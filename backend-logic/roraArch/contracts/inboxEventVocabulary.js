@@ -219,6 +219,19 @@ export const INBOX_EVENT_TYPES = {
     label: "Verse removed",
     icon: "Trash2",
   },
+
+  // ── Rora Main group threads ─────────────────────────────────────────
+  // Also UNGATED, for the same reason as verse_removed: ownership of a group
+  // can land on you while you are not looking — the previous owner walked and
+  // succession fell to you — and you now hold responsibilities (invites,
+  // roles, the group's own survival) you never asked for. There is no useful
+  // preference for "don't tell me I am now in charge of something".
+  group_ownership_transferred: {
+    bucket: "social",
+    setting: null,
+    label: "Group ownership",
+    icon: "UsersRound",
+  },
 };
 
 export const INBOX_EVENT_TYPE_LIST = Object.keys(INBOX_EVENT_TYPES);

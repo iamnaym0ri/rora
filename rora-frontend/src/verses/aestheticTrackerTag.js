@@ -1,3 +1,5 @@
+import { themeForAesthetic } from "./aestheticThemeMap.js";
+
 // Shared derivation for the "core aesthetic" banner tag.
 //
 // The aesthetic profile banner (phone, tablet, desktop) shows a small pill with
@@ -55,6 +57,22 @@ function normalizeAestheticKey(value) {
 // own accent so the text tints toward the live theme.
 export function aestheticTagTheme(identityLabel = "") {
   const key = normalizeAestheticKey(identityLabel);
+
+  // Explicit per-aesthetic theme first. The regex buckets below predate the
+  // 100-aesthetic vocabulary and only ever matched 32 of them — `scene`, now the
+  // largest aesthetic on the platform, fell through to the generic white default
+  // along with 67 others. They are kept as a fallback for labels that are not
+  // canonical seed keys (emergent aesthetics, blends, legacy snapshots).
+  const mapped = themeForAesthetic(identityLabel);
+  if (mapped && mapped.family !== "grotesk") {
+    return {
+      fontFamily: mapped.font,
+      color: `color-mix(in oklab, var(--atrk-accent, ${mapped.accent}) 58%, ${mapped.accent} 42%)`,
+      textShadow: `0 0 14px ${mapped.accent}38`,
+      emoji: mapped.emoji,
+      accent: mapped.accent,
+    };
+  }
 
   if (/soft|coquette|cute|fairy|pastel|kawaii/.test(key)) {
     return {

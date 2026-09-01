@@ -2,7 +2,7 @@ import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 
 const VALID_EVENT_TYPES = new Set([
-  "impression", "click", "enter", "join", "dismiss", "undismiss", "like", "unlike", "dwell", "return",
+  "impression", "click", "enter", "create", "join", "leave", "dismiss", "undismiss", "like", "unlike", "dwell", "return",
 ]);
 
 const EVENT_TO_STAT_COLUMN = {

@@ -3,6 +3,7 @@ import EmergencyOverlay from "../components/EmergencyOverlay.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
+import { obtainExecutionIntent } from "../lib/stepUp.js";
 
 const FAILURE_LIMIT = 3;
 
@@ -27,7 +28,7 @@ function buildOverlayAction(kind, state) {
       key: "full-lockdown",
       endpoint: "/emergency/full-lockdown",
       title: "Activate Full Lockdown",
-      effect: "This will disable both reads and writes for all non-Root sessions.",
+      effect: "This blocks all product traffic and all portal APIs except the exact Root recovery chain.",
       confirmLabel: "Confirm and execute",
       ackLabel: "I understand this will make the platform inaccessible to users.",
       typedAckExpected: "FULL LOCKDOWN",
@@ -111,17 +112,27 @@ export default function EmergencyScreen() {
     setNotice("");
 
     try {
-      const stepUp = await api.post(
-        "/auth/step-up",
-        {
-          password: form.password,
-          totpCode: form.totpCode,
-        },
-        { suppressUnauthorized: true },
-      );
+      const approval = { typedAck: form.typedAck, reason: form.reason };
+      const massRevoke = overlayAction.key === "mass-revoke-sessions";
+      const state = overlayAction.key === "writes-disabled"
+        ? "writes_disabled"
+        : overlayAction.key === "full-lockdown" ? "full_lockdown" : "normal";
+      const scope = massRevoke
+        ? { target: "all_except_current", approval }
+        : state === "normal"
+          ? { state, approval }
+          : { state, message: String(form.message || ""), approval };
+      const intentToken = await obtainExecutionIntent({
+        password: form.password,
+        totpCode: form.totpCode,
+        action: massRevoke ? "mass_session_revoke" : "platform_kill_switch",
+        targetType: massRevoke ? "privileged_sessions" : "platform",
+        targetId: massRevoke ? "all_except_current" : "emergency_state",
+        scope,
+      });
 
       const response = await api.post(overlayAction.endpoint, {
-        stepUpToken: stepUp.stepUpToken,
+        intentToken,
         message: overlayAction.allowMessage ? form.message : undefined,
         reason: form.reason,
         typedAck: form.typedAck,
@@ -176,6 +187,52 @@ export default function EmergencyScreen() {
       {notice ? <div className="inline-success">{notice}</div> : null}
       {error ? <div className="inline-error">{error}</div> : null}
 
+      {/* PHASE 5, §81 + §82 — the four levels of response, named, so an operator
+          reaching for a kill switch can see the three cheaper things first.
+          §46 is why the list stops where it does: nothing on this screen is
+          automatable, and nothing on it ever will be. */}
+      <div className="emergency-panel">
+        <h2>Before you reach for this</h2>
+        <p className="screen-note">
+          A platform-wide switch is the last of four levels, not the first. Each level below is reversible,
+          narrower, and leaves more of Rora working than the one after it.
+        </p>
+        <ul className="control-plane-list">
+          <li>
+            <StatusBadge tone="neutral" outlined>LEVEL 1</StatusBadge>{" "}
+            <strong>Pause a scheduler</strong>
+            <code className="control-plane-reason">
+              Operations → schedulers. Stops a background pass from starting. Nothing in flight is interrupted.
+            </code>
+          </li>
+          <li>
+            <StatusBadge tone="neutral" outlined>LEVEL 2</StatusBadge>{" "}
+            <strong>Pause automation</strong>
+            <code className="control-plane-reason">
+              Automation → pause. Durable, survives a restart, reachable by a mod. Incidents keep being opened.
+            </code>
+          </li>
+          <li>
+            <StatusBadge tone="warning" outlined>LEVEL 3</StatusBadge>{" "}
+            <strong>Contain one Verse</strong>
+            <code className="control-plane-reason">
+              Verses → containment. Restricts or quarantines a single community without touching anything its owner governs.
+            </code>
+          </li>
+          <li>
+            <StatusBadge tone="danger" outlined>LEVEL 4</StatusBadge>{" "}
+            <strong>The platform-wide switches below</strong>
+            <code className="control-plane-reason">
+              Root only, step-up re-authenticated, and never automatable — no policy can reach them and none ever could.
+            </code>
+          </li>
+        </ul>
+        <p className="screen-note">
+          Automation cannot obstruct recovery from any of these. It holds no capability that reaches the emergency
+          controls, and deactivating an emergency does not consult it.
+        </p>
+      </div>
+
       <div className="emergency-stack">
         <div className="emergency-panel">
           <div className="emergency-panel__header">
@@ -215,7 +272,7 @@ export default function EmergencyScreen() {
           <div className="emergency-panel__header">
             <div>
               <h2>Full Lockdown</h2>
-              <p>Disables both reads and writes for all non-Root sessions. Use only in extreme circumstances.</p>
+              <p>Blocks all product traffic and portal operations except shell access, authentication, step-up/intent issuance, state inspection, and Root-only deactivation.</p>
             </div>
             <StatusBadge tone={fullLockdownActive ? "danger" : "accent"}>
               {fullLockdownActive ? "ACTIVE" : "INACTIVE"}

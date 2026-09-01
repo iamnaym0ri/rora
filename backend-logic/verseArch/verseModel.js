@@ -11,6 +11,7 @@ import { moderateVerseProfile } from "../moderationArch/moderationHooks.js";
 import { logger } from "../shared/logger.js";
 import { selectVerseBoundSubaccountIds } from "./services/channelHubChatAuthority.js";
 import { TERMINAL_STATUS_IN_LIST } from "./lifecycle/verseLifecycleStatus.js";
+import { emitLookIntoThreadChanged } from "../realtimeArch/realtimeEmit.js";
 
 const requireCjs = createRequire(import.meta.url);
 const recipeCreationPolicy = requireCjs("./templateCompiler/recipeCreationPolicy.cjs");
@@ -298,6 +299,40 @@ export function extractVerseSettingsFromSubAccRow(subAccRow) {
     null;
 
   return _safeJson(nested);
+}
+
+/**
+ * Subaccount ids in this Verse whose owner has turned `discovery.discoverable`
+ * off.
+ *
+ * Returned as an opt-OUT set rather than an allow-list on purpose: the setting
+ * post-dates almost every stored row, so an allow-list built from present values
+ * would read every untouched member as having declined, and the recommendation
+ * pool would collapse to the handful who have opened settings since.
+ *
+ * One query for the whole Verse — the alternative is a settings read per
+ * candidate inside the population scan.
+ */
+export async function listNonDiscoverableSubAccIds({ verseType }) {
+  const vt = String(verseType || "aesthetics");
+  const { data: settingRows, error } = await supabase
+    .from("verse_user_settings")
+    .select("user_id, settings")
+    .eq("verse_type", vt);
+  if (error || !Array.isArray(settingRows)) return new Set();
+
+  const optedOutUserIds = settingRows
+    .filter((r) => r?.settings?.discovery?.discoverable === false)
+    .map((r) => r.user_id);
+  if (!optedOutUserIds.length) return new Set();
+
+  const { data: accounts } = await supabase
+    .from("subaccounts")
+    .select("id")
+    .eq("versetype", vt)
+    .in("user_id", optedOutUserIds);
+
+  return new Set((accounts || []).map((a) => String(a.id)));
 }
 
 export async function getVerseSettingsForSubAccId({ subAccId, verseType }) {
@@ -854,6 +889,9 @@ export async function insertDmMessage({
     .single();
 
   if (error) throw error;
+  // A doorbell, not the row: the client refetches incrementally from its cursor
+  // and that path applies the Verse-bound sender projection a raw row would not.
+  emitLookIntoThreadChanged({ threadId });
   return data;
 }
 
@@ -2243,7 +2281,7 @@ export async function listPublicBoardsBySubAccIds({
 
   const bq = await supabase
     .from("verse_boards")
-    .select("id, verse_type, subaccount_id, name, description, is_private, cover_image_url, created_at, updated_at")
+    .select("id, verse_type, subaccount_id, name, description, is_private, cover_image_url, cover_image_object_key, created_at, updated_at")
     .eq("verse_type", verseType)
     .in("subaccount_id", ids)
     .or("is_private.is.false,is_private.is.null")
@@ -2260,6 +2298,7 @@ export async function listPublicBoardsBySubAccIds({
     description: b.description || "",
     isPrivate: !!b.is_private,
     displayImageUrl: b.cover_image_url || null,
+    coverStoragePath: b.cover_image_object_key || null,
     createdAt: b.created_at || null,
     updatedAt: b.updated_at || null,
   }));
@@ -2273,7 +2312,7 @@ export async function listPublicBoardsByVerse({
   const lim = Math.max(1, Math.min(Number(limit) || 24, 120));
   let query = supabase
     .from("verse_boards")
-    .select("id, verse_type, subaccount_id, name, description, is_private, cover_image_url, created_at, updated_at")
+    .select("id, verse_type, subaccount_id, name, description, is_private, cover_image_url, cover_image_object_key, created_at, updated_at")
     .eq("verse_type", verseType)
     .or("is_private.is.false,is_private.is.null")
     .order("updated_at", { ascending: false })
@@ -2294,6 +2333,7 @@ export async function listPublicBoardsByVerse({
     description: b.description || "",
     isPrivate: !!b.is_private,
     displayImageUrl: b.cover_image_url || null,
+    coverStoragePath: b.cover_image_object_key || null,
     createdAt: b.created_at || null,
     updatedAt: b.updated_at || null,
   }));
@@ -2412,6 +2452,7 @@ export async function listProfileBoards({
       description: b.description ?? "",
       isPrivate: !!b.is_private,
       displayImageUrl: _boardGetDisplayImageUrl(b),
+      coverStoragePath: b.cover_image_object_key || null,
       itemCount: rows.length,
       createdAt: b.created_at,
       updatedAt: b.updated_at,
@@ -2576,6 +2617,7 @@ export async function getBoardDetail({
     description: board.description ?? "",
     isPrivate: !!board.is_private,
     displayImageUrl: _boardGetDisplayImageUrl(board),
+    coverStoragePath: board.cover_image_object_key || null,
     ownerSubAccId: board.subaccount_id,
     verseType: board.verse_type,
     createdAt: board.created_at,
@@ -2659,6 +2701,7 @@ export async function createBoard({
     description: q.data.description ?? "",
     isPrivate: !!q.data.is_private,
     displayImageUrl: _boardGetDisplayImageUrl(q.data) || (displayImageUrl || null),
+    coverStoragePath: q.data.cover_image_object_key || coverStoragePath || null,
     coverPersisted,
     itemCount: 0,
     items: [],
@@ -2725,6 +2768,7 @@ export async function updateBoard({
     description: q.data.description ?? "",
     isPrivate: !!q.data.is_private,
     displayImageUrl: _boardGetDisplayImageUrl(q.data),
+    coverStoragePath: q.data.cover_image_object_key || null,
     createdAt: q.data.created_at,
     updatedAt: q.data.updated_at,
     previousCoverStoragePath: previousBoard.cover_image_object_key || null,
@@ -3364,6 +3408,7 @@ export async function fetchOwnedVersesByStatus(ownerUserId, statuses = []) {
     status: row.status,
     tagline: row.builder_config?.tagline || null,
     recipe_key: row.compiled_payload?.manifest?.recipe?.key || null,
+    author_description: String(row.builder_config?.authorDescription || "").trim() || null,
   }));
 }
 
@@ -3387,6 +3432,72 @@ export async function countRecentInvites(verseId) {
     .is("revoked_at", null);
   if (error) throw error;
   return count || 0;
+}
+
+/**
+ * Invites one PERSON minted for a Verse in the last hour.
+ *
+ * The per-Verse ceiling alone was sufficient while only the owner could mint.
+ * Once a mod or a custom role can, it stops being a limit on anyone: one
+ * member can spend the whole Verse's hourly budget and lock every other
+ * inviter out, which is a denial of service dressed as a rate limit. The two
+ * ceilings answer different questions and both have to hold.
+ */
+export async function countRecentInvitesByActor(verseId, actorUserId) {
+  const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
+  const { count, error } = await supabase
+    .from("verse_invites")
+    .select("id", { count: "exact", head: true })
+    .eq("verse_id", verseId)
+    .eq("created_by", Number(actorUserId))
+    .gte("created_at", oneHourAgo)
+    .is("revoked_at", null);
+  if (error) throw error;
+  return count || 0;
+}
+
+/**
+ * Every invite ever minted for a Verse, newest first.
+ *
+ * Deliberately returns the raw rows, TOKEN INCLUDED, because the model is not
+ * the redaction boundary — the service is. A model that pre-redacted would
+ * make the revoke path (which needs to match a row) reach for a second read,
+ * and two reads of the same row is how a list and an action disagree about
+ * what they are looking at.
+ *
+ * Capped: a Verse that has minted hundreds of links does not need all of them
+ * on screen, and an unbounded read here is the kind that only hurts the
+ * busiest Verse.
+ */
+export async function listVerseInvites(verseId, { limit = 100 } = {}) {
+  const { data, error } = await supabase
+    .from("verse_invites")
+    .select("id, verse_id, created_by, token, expires_at, max_uses, use_count, revoked_at, created_at")
+    .eq("verse_id", verseId)
+    .order("created_at", { ascending: false })
+    .limit(Math.max(1, Math.min(Number(limit) || 100, 200)));
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * One invite by its primary key.
+ *
+ * The token-keyed lookup below is the PUBLIC path — it is how a recipient's
+ * link resolves. This one is the OPERATOR path: the owner's link list is
+ * keyed on id precisely so revoking from that list never has to put a live
+ * join token in a URL, a browser history entry, or a server access log.
+ */
+export async function fetchInviteById(inviteId) {
+  const id = Number(inviteId);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  const { data, error } = await supabase
+    .from("verse_invites")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
 }
 
 export async function fetchInviteByToken(token) {
@@ -3603,6 +3714,37 @@ export async function fetchOwnerDisplayName(ownerUserId) {
   }
   const pd = data.profiledata || {};
   return pd.displayName || pd.display_name || pd.username || null;
+}
+
+export async function fetchVerseAuthorProfile(ownerUserId) {
+  const userId = Number(ownerUserId);
+  if (!Number.isFinite(userId) || userId <= 0) return null;
+
+  const [accountResult, profileResult] = await Promise.all([
+    supabase
+      .from("rora")
+      .select("id, username, name")
+      .eq("id", userId)
+      .maybeSingle(),
+    supabase
+      .from("user_profiles")
+      .select("user_id, profile_picture")
+      .eq("user_id", userId)
+      .maybeSingle(),
+  ]);
+  if (accountResult.error) throw accountResult.error;
+  if (profileResult.error) throw profileResult.error;
+
+  const account = accountResult.data;
+  if (!account) return null;
+  const username = String(account.username || "").trim();
+  const displayName = String(account.name || username || "Verse author").trim();
+  return {
+    userId,
+    username: username || null,
+    displayName,
+    avatarUrl: profileResult.data?.profile_picture || null,
+  };
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -4566,4 +4708,105 @@ export async function sendRoomMessageByRoomId({
     .single();
   if (error) throw error;
   return data;
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Referrals — attribution for a PUBLIC Verse
+//
+// A referral carries CREDIT, not access. Nothing here grants anything: the
+// visibility gate admits any account to a public Verse with or without a code,
+// which is exactly why these rows can be minted by someone who is not the
+// owner. See `scripts/sql/2026-08-27_verse_referrals.sql`.
+// ─────────────────────────────────────────────────────────────────────
+
+/** One person's durable referral code for one Verse, or null. */
+export async function fetchVerseReferral({ verseId, referrerUserId }) {
+  const { data, error } = await supabase
+    .from("verse_referrals")
+    .select("id, verse_id, referrer_user_id, code, created_at")
+    .eq("verse_id", verseId)
+    .eq("referrer_user_id", Number(referrerUserId))
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function fetchVerseReferralByCode(code) {
+  const clean = String(code || "").trim();
+  if (!clean) return null;
+  const { data, error } = await supabase
+    .from("verse_referrals")
+    .select("id, verse_id, referrer_user_id, code, created_at")
+    .eq("code", clean)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+/**
+ * Get-or-create, and it must be BOTH.
+ *
+ * `(verse_id, referrer_user_id)` is UNIQUE precisely so a link already pasted
+ * somewhere keeps working — so a second share cannot mint a second code. Two
+ * concurrent shares race here, and the loser gets a 23505 rather than a
+ * duplicate; re-reading on conflict turns that into the same answer the winner
+ * got, which is what "get or create" has to mean under concurrency.
+ */
+export async function ensureVerseReferral({ verseId, referrerUserId, code }) {
+  const existing = await fetchVerseReferral({ verseId, referrerUserId });
+  if (existing) return existing;
+
+  const { data, error } = await supabase
+    .from("verse_referrals")
+    .insert({ verse_id: verseId, referrer_user_id: Number(referrerUserId), code })
+    .select("id, verse_id, referrer_user_id, code, created_at")
+    .single();
+
+  if (error) {
+    if (String(error.code) === "23505") {
+      const raced = await fetchVerseReferral({ verseId, referrerUserId });
+      if (raced) return raced;
+    }
+    throw error;
+  }
+  return data;
+}
+
+/**
+ * Credit a join to a referral. Returns the row, or null when this person was
+ * already credited to this Verse.
+ *
+ * FIRST REFERRAL WINS, enforced by the UNIQUE `(verse_id, joined_user_id)`
+ * rather than by a read-then-write here — the read-then-write version has a
+ * window in which two arrivals through two different links both look like the
+ * first one.
+ */
+export async function recordVerseReferralConversion({ referralId, verseId, joinedUserId }) {
+  const { data, error } = await supabase
+    .from("verse_referral_conversions")
+    .insert({
+      referral_id: referralId,
+      verse_id: verseId,
+      joined_user_id: Number(joinedUserId),
+    })
+    .select("id, referral_id, verse_id, joined_user_id, created_at")
+    .single();
+
+  if (error) {
+    // Already credited — to this referral or to someone else's. Either way
+    // there is nothing to do and nothing to report as a failure.
+    if (String(error.code) === "23505") return null;
+    throw error;
+  }
+  return data;
+}
+
+/** How many people have joined through one referral code. */
+export async function countVerseReferralConversions(referralId) {
+  const { count, error } = await supabase
+    .from("verse_referral_conversions")
+    .select("id", { count: "exact", head: true })
+    .eq("referral_id", referralId);
+  if (error) throw error;
+  return count || 0;
 }

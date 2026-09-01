@@ -4,7 +4,9 @@ import { formatShortDate } from "../../utils/verseVisuals.js";
 import { dateKeyFromIso, formatDateHeading } from "../lib/cursorUtils.js";
 import { isImageMime, isImageUrl, messageMedia } from "../lib/messageNormalize.js";
 import { useAttachmentAccess } from "../../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
-import MessageActionMenu from "./MessageActionMenu.jsx";
+import MessageRow from "../../../components/threadActions/MessageRow.jsx";
+import { useUserModeration } from "../../moderation/userModerationContext.js";
+import { REPORT_SUBJECT_TYPES } from "../../moderation/reportCatalog.js";
 
 function isGif(item) {
   return String(item?.type || "").toLowerCase() === "gif";
@@ -168,6 +170,7 @@ export default function LookIntoNativeConversation({
   onConfirmDelete,
 }) {
   const discussion = target?.surfaceKind === "work_discussion";
+  const { openReport } = useUserModeration();
   const attachmentAccess = useAttachmentAccess({
     verseId: target?.surfaceKind === "channel" ? Number(target?.verseId) || null : null,
   });
@@ -205,8 +208,30 @@ export default function LookIntoNativeConversation({
               {showDate ? (
                 <div className="main-chat-date-separator"><span>{formatDateHeading(message.createdAt)}</span></div>
               ) : null}
-              <article
+              <MessageRow
+                as="article"
                 className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}`}
+                canReply={target?.capabilities?.canReply !== false}
+                canEdit={Boolean(canEdit && !isEditing)}
+                canDelete={canManage && !message.pending}
+                messageText={hideBody ? "" : message.text}
+                attachments={media}
+                reportSubject={mine || message.pending ? null : {
+                  subjectType: REPORT_SUBJECT_TYPES.VERSE_CHAT_MESSAGE,
+                  subjectId: id,
+                  originArchitecture: "verse",
+                  verseType: target?.verseKey || null,
+                  displayName: name,
+                }}
+                onReport={openReport}
+                confirmingDelete={isDeleteConfirming}
+                busy={isMutating}
+                deleteLabel="Delete message"
+                onReply={() => onReply?.(message)}
+                onEdit={() => onStartEdit?.(message)}
+                onRequestDelete={() => onRequestDelete?.(message)}
+                onConfirmDelete={() => onConfirmDelete?.(message)}
+                onCancelDelete={onCancelDelete}
               >
                 {avatar ? (
                   <img src={avatar} alt={name} className="main-chat-row-avatar" referrerPolicy="no-referrer" />
@@ -219,20 +244,6 @@ export default function LookIntoNativeConversation({
                     <span className="main-chat-row-time">{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</span>
                     {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                   </div>
-                  <MessageActionMenu
-                    mine={mine}
-                    canReply={target?.capabilities?.canReply !== false}
-                    canEdit={canEdit && !isEditing}
-                    canDelete={canManage && !message.pending}
-                    confirmingDelete={isDeleteConfirming}
-                    busy={isMutating}
-                    deleteLabel="Delete message"
-                    onReply={() => onReply?.(message)}
-                    onEdit={() => onStartEdit?.(message)}
-                    onRequestDelete={() => onRequestDelete?.(message)}
-                    onConfirmDelete={() => onConfirmDelete?.(message)}
-                    onCancelDelete={onCancelDelete}
-                  />
                   {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
                   {isEditing ? (
                     <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); onSaveEdit?.(message); }}>
@@ -246,7 +257,7 @@ export default function LookIntoNativeConversation({
                     </>
                   )}
                 </div>
-              </article>
+              </MessageRow>
             </div>
           );
         })}

@@ -1,10 +1,16 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { Share2 } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useTrackerChangeIndicator } from "../../verses/aestheticTrackerSignal.js";
 import "../../verse.css";
+
+const DEFAULT_TRACKER_THEME = Object.freeze({
+  bg: "#12151a",
+  border: "#3d4757",
+  accent: "#9cb5d8",
+});
 
 function clamp01(v) {
   const n = Number(v);
@@ -240,13 +246,76 @@ function pulseDirection(delta) {
   };
 }
 
+function hasTrackerData(summary, snapshot) {
+  const hasSummary = Boolean(
+    summary && typeof summary === "object" && Object.keys(summary).length
+  );
+  const hasSnapshot = Boolean(
+    snapshot && typeof snapshot === "object" && Object.keys(snapshot).length
+  );
+  return hasSummary || hasSnapshot;
+}
+
+function TrackerCardState({ kind, busy = false, onRetry = null, compact = false }) {
+  const copy = {
+    loading: {
+      title: "Loading your aesthetic tracker",
+      detail: "Gathering your latest taste signals.",
+    },
+    error: {
+      title: "Your tracker could not load",
+      detail: "Your taste data is safe. Try the request again.",
+    },
+    empty: {
+      title: "Your tracker is still empty",
+      detail: "Interact with the verse, then check again to begin shaping your signal.",
+    },
+  }[kind];
+
+  if (!copy) return null;
+
+  return (
+    <div
+      className={`atrk-requestState is-${kind} ${compact ? "is-compact" : ""}`.trim()}
+      role={kind === "error" ? "alert" : "status"}
+      aria-live={kind === "error" ? "assertive" : "polite"}
+      aria-busy={busy ? "true" : undefined}
+    >
+      <strong>{copy.title}</strong>
+      <span>{copy.detail}</span>
+      {onRetry && kind !== "loading" ? (
+        <button type="button" onClick={onRetry} disabled={busy}>
+          {busy ? "Retrying…" : "Retry"}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function TrackerRefreshNotice({ message, busy, onRetry, compact = false }) {
+  return (
+    <div
+      className={`atrk-refreshNotice ${compact ? "is-compact" : ""}`.trim()}
+      role="status"
+      aria-live="polite"
+    >
+      <span>{message} Showing your last saved snapshot.</span>
+      <button type="button" onClick={onRetry} disabled={busy}>
+        {busy ? "Retrying…" : "Retry"}
+      </button>
+    </div>
+  );
+}
+
 export default function AestheticTrackerCard({ variant = "profile", className = "", onThemeChange = null }) {
   const { emitIntent, userSubAccount, verseSettings, verseName, verseId } = useVerse();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [summary, setSummary] = useState(null);
   const [snapshot, setSnapshot] = useState(readCachedTracker(userSubAccount));
   const [stale, setStale] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const requestSequenceRef = useRef(0);
 
   const verseType = normalizeVerseAvailabilityKey(userSubAccount?.versetype || verseName) || "aesthetics";
   const { hasChange: trackerHasChange, markSeen: markTrackerSeen } = useTrackerChangeIndicator({
@@ -374,6 +443,8 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
   }, [widget, latelyTrust, coreTrust, coreStatus]);
 
   const fetchTracker = useCallback(async (forceRefresh = false) => {
+    const requestSequence = requestSequenceRef.current + 1;
+    requestSequenceRef.current = requestSequence;
     setLoading(true);
     setError("");
     try {
@@ -390,18 +461,28 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
       const nextSummary = res.data?.tracker?.summary || null;
       const nextSnapshot = res.data?.tracker?.snapshot || null;
 
-      if (nextSummary) setSummary(nextSummary);
-      if (nextSnapshot) setSnapshot(nextSnapshot);
+      if (requestSequence !== requestSequenceRef.current) return;
+      setSummary(nextSummary);
+      setSnapshot(nextSnapshot);
       setStale(Boolean(res.data?.stale));
     } catch {
-      setError("Tracker unavailable right now.");
+      if (requestSequence !== requestSequenceRef.current) return;
+      setError(forceRefresh
+        ? "The latest signals could not be refreshed."
+        : "Tracker unavailable right now.");
     } finally {
-      setLoading(false);
+      if (requestSequence === requestSequenceRef.current) {
+        setLoading(false);
+        setHasLoaded(true);
+      }
     }
   }, [verseType, verseId]);
 
   useEffect(() => {
     fetchTracker(false);
+    return () => {
+      requestSequenceRef.current += 1;
+    };
   }, [fetchTracker]);
 
   useEffect(() => {
@@ -433,17 +514,16 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
     });
   };
 
-  const theme = snapshot?.theme || {
-    bg: "#12151a",
-    border: "#3d4757",
-    accent: "#9cb5d8",
-  };
+  const theme = useMemo(
+    () => snapshot?.theme || DEFAULT_TRACKER_THEME,
+    [snapshot?.theme]
+  );
 
   useEffect(() => {
     if (typeof onThemeChange === "function") {
       onThemeChange(theme);
     }
-  }, [onThemeChange, theme.accent, theme.bg, theme.border]);
+  }, [onThemeChange, theme]);
 
   const titleText =
     widget?.headline ||
@@ -510,6 +590,14 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
       ? "lately"
       : coreStatus;
 
+  const trackerDataAvailable = hasTrackerData(summary, snapshot);
+  const initialLoading = loading && !trackerDataAvailable;
+  const initialError = Boolean(error) && !trackerDataAvailable;
+  const empty = hasLoaded && !loading && !error && !trackerDataAvailable;
+  const refreshError = Boolean(error) && trackerDataAvailable;
+  const refreshing = loading && trackerDataAvailable;
+  const retryTracker = () => fetchTracker(true);
+
   const miniIdentityText =
     latelyStatus === "ready"
       ? /\baesthetic\b/i.test(latelyIdentityName || "")
@@ -526,21 +614,35 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
           "--atrk-border": theme.border,
           "--atrk-accent": theme.accent,
         }}
+        aria-busy={loading ? "true" : "false"}
       >
         <div className="atrkV3__glow" aria-hidden />
 
         <div className="atrkMini__top">
           <div className="atrkMini__eyebrow">Lately Pulse</div>
           <div className="atrkMini__status">
-            {stale ? <div className="atrk-pill is-stale">Updating</div> : null}
+            {refreshing ? <div className="atrk-pill is-stale" role="status">Refreshing</div> : null}
+            {!refreshing && stale ? <div className="atrk-pill is-stale">Saved signal</div> : null}
             <div className="atrk-pill">{pct(latestPulseTrust)}</div>
           </div>
         </div>
 
-        {error ? (
-          <div className="atrk-message is-error">{error}</div>
-        ) : (
+        {initialLoading ? (
+          <TrackerCardState kind="loading" busy compact />
+        ) : initialError ? (
+          <TrackerCardState kind="error" onRetry={retryTracker} compact />
+        ) : empty ? (
+          <TrackerCardState kind="empty" onRetry={retryTracker} compact />
+        ) : trackerDataAvailable ? (
           <>
+            {refreshError ? (
+              <TrackerRefreshNotice
+                message={error}
+                busy={loading}
+                onRetry={retryTracker}
+                compact
+              />
+            ) : null}
             <div className="atrkMini__hint">
               This tracks your current mood from recent likes, saves, comments, and board activity.
             </div>
@@ -564,7 +666,11 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
             </div>
 
             <div className="atrkMini__sparkWrap">
-              <div className="atrkV3__sparkline atrkMini__sparkline" aria-hidden>
+              <div
+                className="atrkV3__sparkline atrkMini__sparkline"
+                role="img"
+                aria-label={`Lately pulse across ${pulseSeries.length} checkpoints: ${pulseTrend.label}, currently ${pct(latestPulseTrust)} trust.`}
+              >
                 {pulseSeries.map((pt, idx) => {
                   const pointTrust = clamp01(pt?.trust ?? 0);
                   return (
@@ -572,7 +678,7 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
                       key={`mini-pulse-${idx}`}
                       className={`atrkV3__sparkBar ${pt?.status === "ready" ? "is-ready" : "is-forming"}`}
                       style={{ "--h": `${Math.max(12, Math.round(pointTrust * 52))}px` }}
-                      title={pt?.label ? `${pt.label} trust ${pct(pointTrust)}` : `Pulse ${idx + 1} trust ${pct(pointTrust)}`}
+                      aria-hidden="true"
                     />
                   );
                 })}
@@ -583,7 +689,7 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
               </div>
             </div>
           </>
-        )}
+        ) : null}
       </section>
     );
   }
@@ -596,6 +702,7 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
         "--atrk-border": theme.border,
         "--atrk-accent": theme.accent,
       }}
+      aria-busy={loading ? "true" : "false"}
     >
       <div className="atrkV3__glow" aria-hidden />
 
@@ -622,14 +729,20 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
               Shifted
             </div>
           ) : null}
-          {stale ? <div className="atrk-pill is-stale">Updating</div> : null}
+          {refreshing ? <div className="atrk-pill is-stale" role="status">Refreshing</div> : null}
+          {!refreshing && stale ? <div className="atrk-pill is-stale">Saved signal</div> : null}
           <div className="atrk-pill">{relationship?.state || quick?.relationshipState || "forming"}</div>
         </div>
       </div>
 
-      {error ? <div className="atrk-message is-error">{error}</div> : null}
+      {initialLoading ? <TrackerCardState kind="loading" busy /> : null}
+      {initialError ? <TrackerCardState kind="error" onRetry={retryTracker} /> : null}
+      {empty ? <TrackerCardState kind="empty" onRetry={retryTracker} /> : null}
+      {refreshError ? (
+        <TrackerRefreshNotice message={error} busy={loading} onRetry={retryTracker} />
+      ) : null}
 
-      {!error ? (
+      {trackerDataAvailable ? (
         <>
           <div className="atrk-message atrkV3__message">{subtitleText}</div>
 
@@ -709,7 +822,11 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
             </div>
             ) : null}
 
-            <div className="atrkV3__sparkline" aria-hidden>
+            <div
+              className="atrkV3__sparkline"
+              role="img"
+              aria-label={`Lately pulse across ${pulseSeries.length} checkpoints: ${pulseTrend.label}, currently ${pct(latestPulseTrust)} trust.`}
+            >
               {pulseSeries.map((pt, idx) => {
                 const pointTrust = clamp01(pt?.trust ?? 0);
                 return (
@@ -717,7 +834,7 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
                     key={`pulse-${idx}`}
                     className={`atrkV3__sparkBar ${pt?.status === "ready" ? "is-ready" : "is-forming"}`}
                     style={{ "--h": `${Math.max(12, Math.round(pointTrust * 52))}px` }}
-                    title={pt?.label ? `${pt.label} trust ${pct(pointTrust)}` : `Pulse ${idx + 1} trust ${pct(pointTrust)}`}
+                    aria-hidden="true"
                   />
                 );
               })}
@@ -731,7 +848,7 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
         </>
       ) : null}
 
-      {!error && showBadges && footerBadges.length ? (
+      {trackerDataAvailable && showBadges && footerBadges.length ? (
         <div className="atrk-badges atrkV3__badges">
           {footerBadges.map((b, idx) => (
             <span key={`badge-${idx}`} className="atrk-badge">{b}</span>
@@ -754,19 +871,21 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
             <span>Share</span>
           </button>
         ) : null}
-        <button
-          type="button"
-          className="atrk-refreshBtn"
-          disabled={loading}
-          onClick={() => fetchTracker(true)}
-        >
-          {loading ? (
-            <span className="atrkV3ov__refreshBusy">
-              <span className="atrkV3ov__btnSpinner" aria-hidden />
-              Refreshing
-            </span>
-          ) : "Refresh"}
-        </button>
+        {trackerDataAvailable ? (
+          <button
+            type="button"
+            className="atrk-refreshBtn"
+            disabled={loading}
+            onClick={retryTracker}
+          >
+            {loading ? (
+              <span className="atrkV3ov__refreshBusy">
+                <span className="atrkV3ov__btnSpinner" aria-hidden />
+                Refreshing
+              </span>
+            ) : "Refresh"}
+          </button>
+        ) : null}
       </div>
     </section>
   );

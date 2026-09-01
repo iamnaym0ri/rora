@@ -37,6 +37,18 @@ function readVerseNotifications(subAccount) {
   return notifications;
 }
 
+
+/**
+ * Aesthetics-Verse notification keys mapped onto the account-level categories
+ * they correspond to. `follows` has no verse-scoped category — following is an
+ * account-level relationship — so it is deliberately absent rather than forced
+ * into a category it does not belong to.
+ */
+const AESTHETIC_CATEGORY_ALIASES = Object.freeze({
+  versePostEngagement: ["likes", "comments"],
+  directMessages: ["dms"],
+});
+
 /**
  * Decide a per-Verse preference from already-loaded settings. Pure, so the
  * contract test can exercise every branch without a database.
@@ -55,6 +67,24 @@ export function resolveVerseNotificationPreference({ notifications, category }) 
 
   if (notifications[verseKey] === false) {
     return { allowed: false, reason: "verse_category_off" };
+  }
+
+  // Two vocabularies describe the same intent, because two settings surfaces grew
+  // separately: a self-verse says `postEngagement` / `directMessages`, while the
+  // aesthetics Verse says `likes` / `comments` / `dms`. Both are legitimate — each
+  // surface names things the way its members think about them — but a member who
+  // turned Likes off in the aesthetics Verse still got notified when the same post
+  // was liked from the Rora main library, because that path only ever looked at
+  // `postEngagement`.
+  //
+  // So the aesthetic keys are consulted as ALIASES of the same category. Any one
+  // of them being false suppresses: an off switch anywhere the member could have
+  // flipped it means off, which is the only reading that cannot surprise them.
+  const aliases = AESTHETIC_CATEGORY_ALIASES[category] || [];
+  for (const key of aliases) {
+    if (notifications[key] === false) {
+      return { allowed: false, reason: "verse_category_off" };
+    }
   }
 
   return { allowed: true, reason: null };

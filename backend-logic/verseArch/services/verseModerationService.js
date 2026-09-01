@@ -773,7 +773,76 @@ export async function createReport({
     actionId: actionResult.action?.id || null,
   });
 
+  // Surface this report in the PLATFORM moderation queue.
+  //
+  // Two report systems existed and did not talk to each other: a Verse report
+  // landed in `verse_moderation_reports`, while the admin panel's queue lists
+  // `moderation_subject_state` rows whose decision_state is pending_review. So a
+  // member reporting an explicit image in the global room filed a report the
+  // Verse owner could see and a platform moderator could not.
+  //
+  // Escalating here means the reported content itself enters the queue, carrying
+  // the reason and a pointer back to the report — "what brought them here" is
+  // the subject, not a bare user id.
+  //
+  // Fire-and-forget: a queue write must not fail a report that is already
+  // safely stored. The Verse-side record is the durable one.
+  escalateReportToPlatformQueue({ report: data, targetType, severity })
+    .catch((err) => logger?.error?.(
+      { err, reportId: data?.id, context: "createReport.escalate" },
+      "Report stored but not escalated to the platform queue",
+    ));
+
   return { ok: true, report: data, snapshot: resourceSnapshot, available: true };
+}
+
+/**
+ * Mirror a Verse report into `moderation_subject_state` so it appears in the
+ * platform review queue.
+ *
+ * Maps the Verse target vocabulary onto the platform subject vocabulary. A
+ * target with no platform equivalent is skipped rather than guessed at — an
+ * unmapped type in the queue is worse than an absent one, because a moderator
+ * would act on a subject the system cannot then resolve.
+ */
+const REPORT_TARGET_TO_SUBJECT = Object.freeze({
+  message: "verse_chat_message",
+  post: "verse_post",
+  user: "verse_subaccount_profile",
+});
+
+async function escalateReportToPlatformQueue({ report, targetType, severity }) {
+  const subjectType = REPORT_TARGET_TO_SUBJECT[String(targetType || "")];
+  if (!subjectType) return;
+
+  const subjectId =
+    targetType === "message" ? report?.message_id :
+    targetType === "post" ? report?.message_id :
+    targetType === "user" ? report?.reported_user_id : null;
+  if (subjectId == null) return;
+
+  // Never downgrade. If the scanner already removed this, a later user report
+  // must not walk it back to "someone should look at this".
+  const { data: existing } = await supabase
+    .from("moderation_subject_state")
+    .select("visibility_state, decision_state")
+    .eq("subject_type", subjectType)
+    .eq("subject_id", String(subjectId))
+    .maybeSingle();
+  if (existing?.decision_state === "actioned" || existing?.visibility_state === "removed") return;
+
+  await supabase.from("moderation_subject_state").upsert({
+    subject_type: subjectType,
+    subject_id: String(subjectId),
+    origin_architecture: "verse",
+    verse_type: null,
+    owner_user_id: report?.reported_user_id ?? null,
+    visibility_state: existing?.visibility_state || "visible",
+    decision_state: "pending_review",
+    reason_codes: [`user_report:${report?.reason || "unspecified"}`],
+    confidence_scores: { user_report: 1, severity: String(severity || "normal") },
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "subject_type,subject_id" });
 }
 
 export async function listReports({

@@ -163,7 +163,29 @@ export const EXECUTION_INTENT_REQUIRED = new Set([
   "reset_privileged_credentials",
   "revoke_sessions",
   "set_ip_allowlist",
+  // PHASE 5 — the two decisions that let software act on Rora without a person,
+  // and the one that suspends the platform's relationship with a community.
+  // Their control-plane risk levels already demand an intent; listing them here
+  // is what closes the loop, so the Phase 1 issuance path will actually mint one
+  // rather than the engine demanding a token nothing can produce.
+  "arm_automation",
+  "quarantine_verse_platform",
+  "restrict_verse_platform",
+  // CLOSURE PHASE — `platform.runs.reconcile` is `sensitive_mutation`, so the
+  // engine demands an intent for it. Phase 2 and Phase 4 both surfaced that as
+  // a NOTE rather than a failure, which meant the engine would ask for a token
+  // Phase 1's issuance path had no reason to mint. Listing it closes the loop.
+  "reconcile_ops_run",
 ]);
+
+// Phase 1 risk classification. These mutations require action-bound approval
+// and a durable ops-run row before effect. Low-risk reads and ordinary queue
+// work retain best-effort audit semantics.
+export const CRITICAL_PRIVILEGED_ACTIONS = EXECUTION_INTENT_REQUIRED;
+
+export function privilegedActionRisk(action) {
+  return CRITICAL_PRIVILEGED_ACTIONS.has(action) ? "critical" : "standard";
+}
 
 export function requiresExecutionIntent(action) {
   return EXECUTION_INTENT_REQUIRED.has(action);

@@ -24,6 +24,7 @@ function normalizeOwnedRow(row) {
     recipeKey: row?.recipe_key || row?.recipeKey || null,
     visibility: row?.visibility || null,
     status: row?.status || "active",
+    authorDescription: String(row?.author_description || row?.authorDescription || "").trim(),
   };
 }
 
@@ -77,6 +78,30 @@ export default function useOwnedVerseLifecycle() {
 
   const archiveVerse = useCallback((verseId) => runTransition(verseId, "archive"), [runTransition]);
   const restoreVerse = useCallback((verseId) => runTransition(verseId, "restore"), [runTransition]);
+  const updateAuthorDescription = useCallback(async (verseId, authorDescription) => {
+    const id = Number(verseId);
+    if (!Number.isFinite(id) || id <= 0) return false;
+    setBusyVerseId(id);
+    try {
+      await axios.patch(`/verses/${id}/admin/config`, {
+        builder_config: { authorDescription: String(authorDescription || "").trim() },
+      });
+      await load();
+      return true;
+    } finally {
+      setBusyVerseId(null);
+    }
+  }, [load]);
 
-  return { loading, error, ownedRows, archivedRows, busyVerseId, archiveVerse, restoreVerse, reload: load };
+  return {
+    loading,
+    error,
+    ownedRows,
+    archivedRows,
+    busyVerseId,
+    archiveVerse,
+    restoreVerse,
+    updateAuthorDescription,
+    reload: load,
+  };
 }

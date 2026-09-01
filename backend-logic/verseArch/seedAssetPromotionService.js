@@ -102,13 +102,46 @@ function buildPromotedMetadata(asset) {
   };
 }
 
+/**
+ * Normalize an embedding into the `[a,b,c]` literal pgvector accepts.
+ *
+ * THIS GUARD USED TO REQUIRE AN ARRAY, and that single condition is what left
+ * 98.8% of the feed corpus with no vector. PostgREST returns a `vector` column
+ * as a STRING — `"[0.0266,0.1110,…]"` — never a JS array, so `Array.isArray`
+ * rejected every real embedding this function was ever handed. The label
+ * beside it is a plain string and copied fine, which is why promoted posts
+ * ended up carrying an aesthetic NAME with no vector behind it: the feed could
+ * read what a post was called and never what it looked like.
+ *
+ * Both shapes are accepted now. The string path validates rather than trusts —
+ * a malformed literal reaching a `vector(512)` column is a write that fails at
+ * the database with a message nobody reads, and returning null here degrades
+ * to "no vector" instead, which the caller already handles.
+ */
 function coerceVectorLiteral(value) {
-  if (!Array.isArray(value) || !value.length) return null;
-  const numbers = value
-    .map((entry) => Number(entry))
-    .filter((entry) => Number.isFinite(entry));
-  if (!numbers.length) return null;
-  return `[${numbers.join(",")}]`;
+  if (Array.isArray(value)) {
+    if (!value.length) return null;
+    const numbers = value
+      .map((entry) => Number(entry))
+      .filter((entry) => Number.isFinite(entry));
+    if (!numbers.length) return null;
+    return `[${numbers.join(",")}]`;
+  }
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed.startsWith("[") || !trimmed.endsWith("]")) return null;
+    const inner = trimmed.slice(1, -1).trim();
+    if (!inner) return null;
+    // Re-parsed rather than passed through: a literal that is already correct
+    // survives unchanged, and one carrying a NaN, an empty slot or a stray
+    // token is refused here rather than at the column.
+    const numbers = inner.split(",").map((entry) => Number(entry.trim()));
+    if (numbers.some((entry) => !Number.isFinite(entry))) return null;
+    return `[${numbers.join(",")}]`;
+  }
+
+  return null;
 }
 
 function computePromotionModeration(asset) {

@@ -87,6 +87,7 @@ export default function MainInboxOverlay({
   onDismiss,
   onDismissBatch,
   onAction,
+  onOpenActor,
   onMarkAllRead,
   mobileMode = false,
 }) {
@@ -443,6 +444,7 @@ export default function MainInboxOverlay({
                       onMarkRead={onMarkRead}
                       onDismiss={dismissWithMotion}
                       onAction={onAction}
+                      onOpenActor={onOpenActor}
                     />
                   </div>
                 </div>

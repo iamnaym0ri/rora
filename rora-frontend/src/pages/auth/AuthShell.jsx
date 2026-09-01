@@ -1,4 +1,4 @@
-import roraLogo from "../../assets/1.png";
+import roraLogo from "../../assets/RoraSM.png";
 
 export default function AuthShell({ children, variant = "default" }) {
   const isLegal = variant === "legal";

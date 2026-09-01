@@ -2,40 +2,34 @@ import { useMemo } from "react";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
 
-/**
- * AestheticGuidanceBlock (grunge)
- * AI later. For now: shows curated suggestions and emits intent when user applies.
- *
- * Intents:
- * - APPLY_AESTHETIC_SUGGESTION { suggestionId }
- * - FOCUS_AESTHETIC { aestheticId } (optional)
- */
 export default function AestheticGuidanceBlock({ data, ui }) {
   const { emitIntent } = useVerse();
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "AestheticGuidanceBlock", payload, meta });
 
-  const suggestions = useMemo(() => (
-    data?.suggestions || [
-      { id: "s1", title: "Add symbols: chains + rust + cigarettes", reason: "Matches your pinned mood", tags: ["symbols", "texture"] },
-      { id: "s2", title: "Try: Soft Grunge → Underground bridge", reason: "High overlap with your saves", tags: ["location", "mood"] },
-      { id: "s3", title: "Palette: charcoal + off-white + nicotine", reason: "Your feed is drifting bright", tags: ["palette"] },
-    ]
-  ), [data?.suggestions]);
+  const suggestions = useMemo(
+    () => (Array.isArray(data?.suggestions) ? data.suggestions.filter(Boolean) : []),
+    [data?.suggestions]
+  );
 
   return (
     <div className="v-guidance">
       <div className="v-guidance-head">
         <div className="v-guidance-title">{ui?.title || "Guidance"}</div>
-        <span className="v-guidance-badge">AI later</span>
+        <span className="v-guidance-badge">Curated</span>
       </div>
 
       <div className="v-guidance-sub muted">
-        Surgical nudges based on what you save + pin.
+        Ideas shaped by what you save and pin.
       </div>
 
       <div className="v-guidance-list">
-        {suggestions.map((s) => (
+        {!suggestions.length ? (
+          <div className="v-guidance-empty">
+            <strong>No guidance yet.</strong>
+            <span>Suggestions will appear as your collection takes shape.</span>
+          </div>
+        ) : suggestions.map((s) => (
           <div key={s.id} className="v-guidance-card">
             <div className="v-guidance-card-top">
               <div className="v-guidance-card-title">{s.title}</div>
@@ -51,21 +45,13 @@ export default function AestheticGuidanceBlock({ data, ui }) {
             {s.reason && <div className="v-guidance-reason muted">{s.reason}</div>}
 
             <div className="v-guidance-actions">
-              <button
-                type="button"
-                className="v-guidance-btn primary"
-                onClick={() => handleIntent("APPLY_AESTHETIC_SUGGESTION", { suggestionId: s.id })}
-              >
-                Apply
-              </button>
-
               {s.aestheticId && (
                 <button
                   type="button"
                   className="v-guidance-btn ghost"
                   onClick={() => handleIntent("FOCUS_AESTHETIC", { aestheticId: s.aestheticId })}
                 >
-                  View
+                  Explore
                 </button>
               )}
             </div>

@@ -271,7 +271,10 @@ export function userLabel(entity) {
 
 export function threadAvatar(thread) {
   if (String(thread?.kind || "").toLowerCase() === "group") {
-    return thread?.avatar || "";
+    // A group's picture lives in the thread's own meta — it belongs to the
+    // group, not to any participant, so there is no counterpart to fall back
+    // on and an empty string is the correct answer for a group without one.
+    return thread?.meta?.avatarUrl || thread?.avatar || "";
   }
   return (
     thread?.counterpart?.profilePicture ||

@@ -11,7 +11,19 @@ if (!DATABASE_URL) {
 }
 
 const DEFAULT_VERSE_TYPE = "aesthetics";
-const DEFAULT_THRESHOLD = 0.30;
+// MUST MATCH `AESTHETIC_MATCH_THRESH` in embed-worker/rora_embed_worker.py.
+// This sat at 0.30 while the worker used 0.20 — the exact two-paths-disagree
+// failure the margin comment below warns about. Measured against the 100-centroid
+// vocabulary, 0.30 would label only 11.4% of the corpus against 58.7% at 0.20.
+const DEFAULT_THRESHOLD = 0.20;
+// MUST MATCH `AESTHETIC_MATCH_MARGIN` in embed-worker/rora_embed_worker.py.
+//
+// Two paths write `top_aesthetic`: the worker, when it processes a job, and
+// this script, when an operator relabels in bulk. If they apply different
+// rules the corpus ends up labelled two different ways depending on which one
+// touched a row last, and neither is wrong on its own — which makes the
+// disagreement invisible until someone compares counts.
+const DEFAULT_MARGIN = 0.013;  // re-derived for 100 centroids; see the worker for the derivation
 const DEFAULT_TOPK = 3;
 
 function parseArgs(argv = process.argv.slice(2)) {
@@ -100,7 +112,7 @@ async function getCanonicalSeedKeys(client, verseType) {
   return result.rows.map((row) => String(row.seed_key));
 }
 
-async function createProjectionTables(client, verseType, threshold, topK) {
+async function createProjectionTables(client, verseType, threshold, topK, margin) {
   await client.query(`
     create temp table tmp_reclass_canon (
       seed_key text not null,
@@ -139,7 +151,13 @@ async function createProjectionTables(client, verseType, threshold, topK) {
         best.best_seed_key,
         best.best_sim,
         case
-          when best.best_sim is not null and best.best_sim >= $2 then best.best_seed_key
+          -- Two gates, the same pair the worker applies: close enough at all,
+          -- AND clearly closer than the runner-up. A single canonical has no
+          -- runner-up, so a null second_sim satisfies the margin.
+          when best.best_sim is not null
+           and best.best_sim >= $2
+           and (best.second_sim is null or (best.best_sim - best.second_sim) >= $4)
+            then best.best_seed_key
           else null
         end as new_top_aesthetic,
         coalesce(best.top_seed_keys, '{}'::text[]) as new_top_aesthetics
@@ -151,6 +169,7 @@ async function createProjectionTables(client, verseType, threshold, topK) {
         select
           (array_agg(r.seed_key order by r.dist asc, r.seed_key asc))[1] as best_seed_key,
           ((array_agg(r.sim order by r.dist asc, r.seed_key asc))[1])::real as best_sim,
+          ((array_agg(r.sim order by r.dist asc, r.seed_key asc))[2])::real as second_sim,
           array_agg(r.seed_key order by r.dist asc, r.seed_key asc) as top_seed_keys
         from (
           select
@@ -165,7 +184,7 @@ async function createProjectionTables(client, verseType, threshold, topK) {
       where pf.verse_type = $1
         and q.query_emb is not null
     `,
-    [verseType, threshold, topK],
+    [verseType, threshold, topK, margin],
   );
 
   await client.query(
@@ -180,7 +199,13 @@ async function createProjectionTables(client, verseType, threshold, topK) {
         best.best_seed_key,
         best.best_sim,
         case
-          when best.best_sim is not null and best.best_sim >= $2 then best.best_seed_key
+          -- Two gates, the same pair the worker applies: close enough at all,
+          -- AND clearly closer than the runner-up. A single canonical has no
+          -- runner-up, so a null second_sim satisfies the margin.
+          when best.best_sim is not null
+           and best.best_sim >= $2
+           and (best.second_sim is null or (best.best_sim - best.second_sim) >= $4)
+            then best.best_seed_key
           else null
         end as new_top_aesthetic,
         coalesce(best.top_seed_keys, '{}'::text[]) as new_top_aesthetics
@@ -192,6 +217,7 @@ async function createProjectionTables(client, verseType, threshold, topK) {
         select
           (array_agg(r.seed_key order by r.dist asc, r.seed_key asc))[1] as best_seed_key,
           ((array_agg(r.sim order by r.dist asc, r.seed_key asc))[1])::real as best_sim,
+          ((array_agg(r.sim order by r.dist asc, r.seed_key asc))[2])::real as second_sim,
           array_agg(r.seed_key order by r.dist asc, r.seed_key asc) as top_seed_keys
         from (
           select
@@ -206,7 +232,7 @@ async function createProjectionTables(client, verseType, threshold, topK) {
       where sf.verse_type = $1
         and q.query_emb is not null
     `,
-    [verseType, threshold, topK],
+    [verseType, threshold, topK, margin],
   );
 
   await client.query(
@@ -436,6 +462,7 @@ async function main() {
   const args = parseArgs();
   const verseType = String(args.verseType || process.env.VERSE_TYPE || DEFAULT_VERSE_TYPE).trim() || DEFAULT_VERSE_TYPE;
   const threshold = toNumber(args.threshold ?? process.env.RECLASSIFY_THRESHOLD, DEFAULT_THRESHOLD);
+  const margin = toNumber(args.margin ?? process.env.RECLASSIFY_MARGIN, DEFAULT_MARGIN);
   const topK = Math.max(1, Math.floor(toNumber(args.topK ?? process.env.RECLASSIFY_TOPK, DEFAULT_TOPK)));
   const apply = toBoolean(args.apply ?? process.env.APPLY, false) && !toBoolean(args.dryRun ?? process.env.DRY_RUN, false);
 
@@ -453,7 +480,7 @@ async function main() {
 
     await client.query("begin");
 
-    const { canonicalCount } = await createProjectionTables(client, verseType, threshold, topK);
+    const { canonicalCount } = await createProjectionTables(client, verseType, threshold, topK, margin);
     const projectedPosts = await getProjectionStats(client, "tmp_post_reclass", "post_id");
     const projectedSeeds = await getProjectionStats(client, "tmp_seed_reclass", "asset_id");
     const promotedSync = await getPromotedSyncStats(client);

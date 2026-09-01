@@ -18,6 +18,25 @@ function Row({ label, value, tone = "neutral" }) {
   );
 }
 
+function observationValue(observation, fallback = "—", select = (value) => value) {
+  if (!observation) return fallback;
+  if (observation.status === "available") {
+    const value = select(observation.value);
+    return value ?? fallback;
+  }
+  const tone = observation.status === "stale" ? "warning" : "danger";
+  return (
+    <StatusBadge tone={tone} title={observation.reason || ""}>
+      {String(observation.status || "unavailable").replaceAll("_", " ").toUpperCase()}
+    </StatusBadge>
+  );
+}
+
+function observationBoolean(observation) {
+  if (observation?.status !== "available") return observationValue(observation);
+  return <StatusBadge tone={observation.value ? "accent" : "danger"}>{observation.value ? "YES" : "NO"}</StatusBadge>;
+}
+
 export default function ReadinessScreen() {
   const { hasAnyAction } = usePortal();
   const canReap = hasAnyAction(["run_ops_reap_embed_jobs"]);
@@ -50,7 +69,8 @@ export default function ReadinessScreen() {
   const auth = snapshot?.auth || {};
   const workQueues = snapshot?.workQueues || {};
   const protections = snapshot?.protections || null;
-  const schema = snapshot?.schema || {};
+  const observations = snapshot?.observations || {};
+  const liveSignals = snapshot?.liveSignals || {};
   const protectionTone = protections?.mode === "full"
     ? "accent"
     : protections?.mode === "degraded"
@@ -117,56 +137,79 @@ export default function ReadinessScreen() {
           </div>
 
           <div className="emergency-panel">
+            <h2>Live operational signals</h2>
+            <div className="detail-meta-grid">
+              <Row label="Deployed backend version" value={liveSignals.deployment?.short || "UNKNOWN"} />
+              <Row
+                label="Platform heartbeat"
+                value={observationValue(liveSignals.heartbeat, "—", (value) => `fresh · ${value.ageSeconds}s old · ${value.writersInWindow} writer(s)`)}
+              />
+              <Row
+                label="Scheduled substrate probes"
+                value={observationValue(liveSignals.probes, "—", (value) => `${value.length} current observation(s)`)}
+              />
+              <Row label="Worker evidence" value={observationValue(liveSignals.workers, "—", (value) => `${Object.keys(value || {}).length} worker(s) observed in this process`)} />
+              <Row label="Session-store verification" value={observationValue(liveSignals.sessionStore)} />
+            </div>
+            {liveSignals.heartbeat?.reason ? <p className="screen-note">Heartbeat: {liveSignals.heartbeat.reason}</p> : null}
+            {liveSignals.probes?.reason ? <p className="screen-note">Probes: {liveSignals.probes.reason}</p> : null}
+            <p className="screen-note">Heartbeat attests at least one writer, not every replica. Worker evidence is process-local. Session-store configuration is not presented as a successful live round trip.</p>
+          </div>
+
+          <div className="emergency-panel">
             <h2>Auth signals (last 24h)</h2>
             <div className="detail-meta-grid">
-              <Row label="Active privileged sessions" value={sessions.active ?? "—"} />
-              <Row label="…of which mod" value={sessions.byTier?.mod ?? "—"} />
-              <Row label="…of which admin" value={sessions.byTier?.admin ?? "—"} />
-              <Row label="…of which root" value={sessions.byTier?.root ?? "—"} />
-              <Row label="Logins succeeded" value={auth.loginSuccessLast24h ?? "—"} />
-              <Row label="Logins failed" value={auth.loginFailedLast24h ?? "—"} />
-              <Row label="Permission denied (last 1h)" value={auth.permissionDeniedLastHour ?? "—"} />
+              <Row label="Active privileged sessions" value={observationValue(observations.activeSessions, sessions.active ?? "—")} />
+              <Row label="…of which mod" value={observationValue(observations.sessionsByTier, sessions.byTier?.mod ?? "—", (value) => value?.mod)} />
+              <Row label="…of which admin" value={observationValue(observations.sessionsByTier, sessions.byTier?.admin ?? "—", (value) => value?.admin)} />
+              <Row label="…of which root" value={observationValue(observations.sessionsByTier, sessions.byTier?.root ?? "—", (value) => value?.root)} />
+              <Row label="Logins succeeded" value={observationValue(observations.loginSuccessLast24h, auth.loginSuccessLast24h ?? "—")} />
+              <Row label="Logins failed" value={observationValue(observations.loginFailedLast24h, auth.loginFailedLast24h ?? "—")} />
+              <Row label="Permission denied (last 1h)" value={observationValue(observations.permissionDeniedLastHour, auth.permissionDeniedLastHour ?? "—")} />
             </div>
           </div>
 
           <div className="emergency-panel">
             <h2>Operator queues</h2>
             <div className="detail-meta-grid">
-              <Row label="Reports open" value={workQueues.reportsOpen ?? "—"} />
-              <Row label="Appeals open" value={workQueues.appealsOpen ?? "—"} />
-              <Row label="Bug reports open" value={workQueues.bugReportsOpen ?? "—"} />
+              <Row label="Reports open" value={observationValue(observations.reportsOpen, workQueues.reportsOpen ?? "—")} />
+              <Row label="Appeals open" value={observationValue(observations.appealsOpen, workQueues.appealsOpen ?? "—")} />
+              <Row label="Bug reports open" value={observationValue(observations.bugReportsOpen, workQueues.bugReportsOpen ?? "—")} />
             </div>
           </div>
 
           <div className="emergency-panel">
             <h2>Reservations</h2>
             <div className="detail-meta-grid">
-              <Row label="Reserved" value={reservations.reserved ?? "—"} />
-              <Row label="Claimed" value={reservations.claimed ?? "—"} />
-              <Row label="Released" value={reservations.released ?? "—"} />
-              <Row label="Expired" value={reservations.expired ?? "—"} />
-              <Row label="Cancelled" value={reservations.cancelled ?? "—"} />
-              <Row label="Confirmation emails pending" value={reservationReadiness.confirmationsPending ?? "—"} />
-              <Row label="Reopen invites pending" value={reservationReadiness.reopenPending ?? "—"} />
+              <Row label="Reserved" value={observationValue(observations.reservations, reservations.reserved ?? "—", (value) => value?.reserved)} />
+              <Row label="Claimed" value={observationValue(observations.reservations, reservations.claimed ?? "—", (value) => value?.claimed)} />
+              <Row label="Released" value={observationValue(observations.reservations, reservations.released ?? "—", (value) => value?.released)} />
+              <Row label="Expired" value={observationValue(observations.reservations, reservations.expired ?? "—", (value) => value?.expired)} />
+              <Row label="Cancelled" value={observationValue(observations.reservations, reservations.cancelled ?? "—", (value) => value?.cancelled)} />
+              <Row label="Confirmation emails pending" value={observationValue(observations.confirmationEmailsPending, reservationReadiness.confirmationsPending ?? "—")} />
+              <Row label="Reopen invites pending" value={observationValue(observations.reopenInvitesPending, reservationReadiness.reopenPending ?? "—")} />
             </div>
           </div>
 
           <div className="emergency-panel">
             <h2>Backer codes</h2>
             <div className="detail-meta-grid">
-              <Row label="Active" value={backer.active ?? "—"} />
-              <Row label="Reserved" value={backer.reserved ?? "—"} />
-              <Row label="Redeemed" value={backer.redeemed ?? "—"} />
-              <Row label="Revoked" value={backer.revoked ?? "—"} />
-              <Row label="Expired" value={backer.expired ?? "—"} />
+              <Row label="Active" value={observationValue(observations.backerCodes, backer.active ?? "—", (value) => value?.active)} />
+              <Row label="Reserved" value={observationValue(observations.backerCodes, backer.reserved ?? "—", (value) => value?.reserved)} />
+              <Row label="Redeemed" value={observationValue(observations.backerCodes, backer.redeemed ?? "—", (value) => value?.redeemed)} />
+              <Row label="Revoked" value={observationValue(observations.backerCodes, backer.revoked ?? "—", (value) => value?.revoked)} />
+              <Row label="Expired" value={observationValue(observations.backerCodes, backer.expired ?? "—", (value) => value?.expired)} />
             </div>
           </div>
 
           <div className="emergency-panel">
             <h2>Schema sanity</h2>
             <div className="detail-meta-grid">
-              <Row label="system_settings table" value={snapshot.system_settings} tone={snapshot.system_settings ? "accent" : "danger"} />
-              <Row label="privileged session step-up columns" value={schema.privilegedSessionStepUpColumns} tone={schema.privilegedSessionStepUpColumns ? "accent" : "danger"} />
+              <Row label="system_settings table" value={observationBoolean(observations.systemSettings)} />
+              <Row label="privileged execution intents" value={observationBoolean(observations.privilegedExecutionIntents)} />
+              <Row label="privileged ops runs" value={observationBoolean(observations.privilegedOpsRuns)} />
+              <Row label="user case notes" value={observationBoolean(observations.userCaseNotes)} />
+              <Row label="privileged session step-up columns" value={observationBoolean(observations.privilegedSessionStepUpColumns)} />
             </div>
           </div>
 

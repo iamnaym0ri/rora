@@ -240,12 +240,19 @@ await assertAsync("[import] member CANNOT import a file-backed pack (FORBIDDEN)"
   const r = await packService.importResourcePack(MEMBER_OH, "open-hours-host-kit", {}, db);
   return r.ok === false && r.code === "FORBIDDEN";
 });
-await assertAsync("[import] private imported file opens through getResourceAccess signed URL (owner)", async () => {
+// MEDIA GATEWAY. An imported private file still opens for the owner and still
+// reports mode "private"; what it opens is a Rora byte route rather than a
+// signed Storage URL, and the signed-URL host must not appear at all.
+await assertAsync("[import] private imported file opens through a Rora byte route (owner)", async () => {
   const db = seedWorld();
   const r = await packService.importResourcePack(OWNER_OH, "open-hours-host-kit", {}, db);
   const pdf = r.createdResources.find((res) => res.resourceType === "pdf");
   const access = await resourceService.getResourceAccess(OWNER_OH, pdf.id, db);
-  return access.ok && access.access.mode === "private" && typeof access.access.url === "string" && access.access.url.includes("signed.example");
+  return access.ok
+    && access.access.mode === "private"
+    && typeof access.access.url === "string"
+    && access.access.url.endsWith(`/resources/${pdf.id}/content`)
+    && !access.access.url.includes("signed.example");
 });
 await assertAsync("[import] member sees a members-visibility imported PDF on the OH shelf", async () => {
   const db = seedWorld();

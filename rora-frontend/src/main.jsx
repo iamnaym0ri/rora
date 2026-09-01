@@ -6,6 +6,7 @@ import './index.css'
 import App from './App.jsx'
 import Protect from './pages/Components/protect.jsx';
 import AuthProvider from './Auth.jsx';
+import UserModerationProvider from './main/moderation/UserModerationProvider.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import RegisterComplete from './pages/RegisterComplete.jsx';
@@ -29,7 +30,12 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
        <AuthProvider>
-          <Toaster />
+          {/* Block/restrict and report mount ABOVE the router: both decisions
+              are reachable from Rora Main and from inside a Verse runtime, and
+              a modal owned by either would unmount when the other took the
+              screen. */}
+          <UserModerationProvider>
+          <Toaster toastOptions={{ duration: 4000 }} />
           <Routes>
             <Route path='/' element={<Login />} />
             <Route path='/login' element={<Login />} />
@@ -65,6 +71,7 @@ createRoot(document.getElementById('root')).render(
             </Route>
             <Route path="*" element={<Navigate to="/main/feed" replace />} />
           </Routes>
+          </UserModerationProvider>
         </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

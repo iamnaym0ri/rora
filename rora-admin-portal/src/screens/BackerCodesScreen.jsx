@@ -3,7 +3,7 @@ import InlineConfirmPanel from "../components/InlineConfirmPanel.jsx";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
-import { obtainStepUpToken } from "../lib/stepUp.js";
+import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 const STATUS_TONE = {
@@ -96,13 +96,26 @@ function GeneratePanel({ onGenerated }) {
     setError("");
     setResult(null);
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      const approval = { typedAck, reason };
+      const scope = {
+        count: Number.parseInt(count, 10),
+        tier: tier.trim() || "kickstarter_gradient",
+        source: source.trim() || "kickstarter_code_v1",
+        approval,
+      };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "generate_backer_code_batch",
+        targetType: "platform",
+        targetId: "backer_claim_codes",
+        scope,
+      });
       const payload = await api.post("/fulfillment/backer-codes/generate", {
         count: Number(count),
         tier: tier.trim(),
         source: source.trim(),
         dryRun: false,
-        stepUpToken,
+        intentToken,
         reason,
         typedAck,
       });

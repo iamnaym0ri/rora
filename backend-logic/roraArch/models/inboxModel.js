@@ -1,5 +1,10 @@
 import { supabase } from "../../shared/db.js";
 import { bucketForEvent, isKnownEventType } from "../contracts/inboxEventVocabulary.js";
+import {
+  canonicalizeMediaDeep,
+  canonicalizeMediaUrl,
+} from "../../mediaArch/mediaProjection.js";
+import { emitInboxChanged } from "../../realtimeArch/realtimeEmit.js";
 
 // ─── Bucket Classification ─────────────────────────────────
 // The bucket map used to live here as a literal that omitted every self-Verse
@@ -88,11 +93,11 @@ export async function createInboxEvent({
       target_id: targetId != null ? String(targetId) : null,
       parent_type: parentType,
       parent_id: parentId != null ? String(parentId) : null,
-      nav_target: navTarget,
+      nav_target: canonicalizeMediaDeep(navTarget),
       actor_username: actorUsername,
-      actor_pfp: actorPfp,
+      actor_pfp: canonicalizeMediaUrl(actorPfp),
       actor_display_name: actorDisplayName,
-      action_payload: actionPayload,
+      action_payload: canonicalizeMediaDeep(actionPayload),
       idempotency_key: idempotencyKey,
       bucket,
       source_domain: sourceDomain,
@@ -102,12 +107,19 @@ export async function createInboxEvent({
       // `null` reaches here intact and `Object.keys(null)` throws. Callers do
       // pass null (emitModerationNotice always has), so every moderation notice
       // was dying on this line inside a fire-and-forget catch.
-      focus_target: focusTarget && Object.keys(focusTarget).length > 0 ? focusTarget : null,
+      focus_target: focusTarget && Object.keys(focusTarget).length > 0
+        ? canonicalizeMediaDeep(focusTarget)
+        : null,
     })
     .select()
     .single();
 
   if (error) throw error;
+  // Realtime doorbell. One choke point for all ~19 emitters, placed after the
+  // durable write so a notification is never announced before it exists, and
+  // never thrown from — the inbox row is already committed and already readable
+  // over HTTP whether or not the signal lands.
+  emitInboxChanged(userId);
   return data;
 }
 

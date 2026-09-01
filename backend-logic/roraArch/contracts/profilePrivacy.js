@@ -5,7 +5,7 @@
  * for the profile redesign. Governs what outsiders, friends, and self
  * can see on a user profile.
  */
-import { resolveProfilePicture } from "./profileDefaults.js";
+import { resolveProfilePicture, resolveProfileVisual } from "./profileDefaults.js";
 import { deriveBackerBadgeDisplayState } from "./backerBadge.js";
 
 // --- Visibility Levels ---
@@ -34,6 +34,11 @@ export const DEFAULT_PRIVACY = {
   friends_activity_allowed_user_ids: [],
   verse_activity_visibility: VISIBILITY.FRIENDS,
   verse_activity_allowed_user_ids: [],
+  // Split from connector_activity_visibility so the two can differ. WHICH
+  // accounts you have linked is identity — the point of showing it is that
+  // other people see it — so it is public. WHAT those connectors report you
+  // doing (Spotify listening history) is behaviour, and stays self.
+  linked_accounts_visibility: VISIBILITY.PUBLIC,
   connector_activity_visibility: VISIBILITY.SELF,
   friend_list_visibility: VISIBILITY.FRIENDS,
   online_status_visibility: VISIBILITY.FRIENDS,
@@ -269,8 +274,8 @@ export function buildAggregatedProfile({
   // Banner / background
   if (visible("banner_visibility") || visible("background_visibility")) {
     result.banner = {};
-    if (visible("banner_visibility")) result.banner.bannerPicture = profile.banner_picture || null;
-    if (visible("background_visibility")) result.banner.backgroundImage = profile.background_image || null;
+    if (visible("banner_visibility")) result.banner.bannerPicture = resolveProfileVisual(profile.banner_picture);
+    if (visible("background_visibility")) result.banner.backgroundImage = resolveProfileVisual(profile.background_image);
   }
 
   // Saved content

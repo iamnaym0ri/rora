@@ -64,6 +64,7 @@ export default function MainInboxItem({
   onMarkRead,
   onDismiss,
   onAction,
+  onOpenActor,
 }) {
   const meta = getInboxEventMeta(event?.event_type);
   const Icon = ICON_MAP[meta.icon] || Bell;
@@ -83,6 +84,9 @@ export default function MainInboxItem({
   const actorName = getInboxActorName(event);
   const actorInitial = getInboxActorInitial(event);
   const avatar = String(event?.actor_pfp || "").trim();
+  const actorUserId = Number(event?.actor_id ?? event?.actor_user_id ?? 0);
+  const actorUsername = String(event?.actor_username || "").replace(/^@/, "").trim();
+  const canOpenActor = (Number.isFinite(actorUserId) && actorUserId > 0) || !!actorUsername;
   const actionPayload = normalizeInboxActionPayload(event?.action_payload) || {};
   const eventType = String(event?.event_type || "").trim().toLowerCase();
   const isVerseInvite = eventType === "verse_invite_received";
@@ -145,6 +149,18 @@ export default function MainInboxItem({
         </div>
 
         {showResolved ? <p className="main-inbox-row-sub">{messageText}</p> : null}
+        {canOpenActor ? (
+          <button
+            type="button"
+            className="main-inbox-actor-link"
+            onClick={(clickEvent) => {
+              clickEvent.stopPropagation();
+              onOpenActor?.(event);
+            }}
+          >
+            {actorName}{actorUsername && actorName !== actorUsername ? ` · @${actorUsername}` : ""}
+          </button>
+        ) : null}
         {isVerseInvite ? (
           <div className="main-inbox-verseInvite">
             <strong>{inviteVerseName || "Verse invite"}</strong>

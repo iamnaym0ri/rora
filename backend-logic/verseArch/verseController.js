@@ -10,8 +10,11 @@ import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
 import optionalAuth from "../middlewares/optionalAuth.js";
 import { attachVerseRuntimeContext } from "./shared/verseRuntimeContext.js";
+import { containmentRouterGate } from "../verseSupportArch/verseContainmentGate.js";
+import { ACCESS_CLASS } from "../verseSupportArch/verseAccessRegistry.js";
 import { upload, uploadChat, uploadVerseGeneration } from "../middlewares/multer.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
+import { logger } from "../shared/logger.js";
 import { validate } from "../middlewares/validate.js";
 import { verseDmSendSchema } from "./schemas/verseDmSendSchema.js";
 import { verseChatSendSchema } from "./schemas/verseChatSendSchema.js";
@@ -79,6 +82,7 @@ import channelHubProfileRoutes from "./channelHub/profile/profileRoutes.js";
 import readerRoutes from "./recipes/readerRoutes.js";
 import translationRoutes from "./translation/translationRoutes.js";
 import verseLifecycleRoutes from "./lifecycle/verseLifecycleRoutes.js";
+import verseSupportRoutes from "../verseSupportArch/verseSupportRoutes.js";
 import showcaseRoutes from "./recipes/showcaseRoutes.js";
 import operationalTelemetryRoutes from "./operationalTelemetry/operationalTelemetryRoutes.js";
 import serviceOutletRoutes from "./serviceOutlet/serviceOutletRoutes.js";
@@ -96,6 +100,28 @@ function rateLimit(prefix, windowSec, limit) {
 }
 
 const router = express.Router();
+
+// ══ VERSE PLATFORM CONTAINMENT, AT THE VERSE RUNTIME DOOR ══════════════════
+//
+// Mounted FIRST — before the telemetry observer and before every recipe
+// sub-router — because a contained Verse must not produce telemetry, must not
+// reach a recipe runtime, and must not be served by any route mounted below,
+// whichever of them a request lands on.
+//
+// The CLOSURE PASS replaced Phase 5's inline forty lines with the shared
+// factory, so this mount, `/rora/main` and the two share mounts cannot drift
+// apart. The access class decides the posture: `runtime` blocks at
+// `quarantined` only, because "existing members keep working" is the entire
+// distinction between the two containment states.
+//
+// Path shapes this mount actually declares: a bare numeric first segment
+// (`/:id/...`) and `/enter/:verseId`. Both are matched explicitly rather than
+// guessed at — `/verses/settings-root` must not be read as a Verse id.
+router.use(containmentRouterGate({
+  accessClass: ACCESS_CLASS.RUNTIME,
+  leadingSegment: true,
+  pathPrefixes: ["enter"],
+}));
 
 // Command Panel V2, Phase 3 — response-finish observation is attached before
 // recipe sub-routers so it can see their settled status. It never delays or
@@ -236,6 +262,16 @@ router.use("/", translationRoutes);
 // `/verses/archived` is never swallowed by a parameterised route.
 router.use("/", verseLifecycleRoutes);
 
+// PHASE 4 (Admin control plane) — the OWNER'S side of the Verse support
+// drawbridge: see pending requests, grant bounded read access, revoke it, and
+// read the history of what was actually looked at.
+//
+// Mounted here, on the normal product router behind normal `requireAuth`,
+// because the person granting is a Rora user rather than an operator. No
+// privileged surface can call these routes, and no operator can create a grant
+// for themselves through any path at all.
+router.use("/", verseSupportRoutes);
+
 // Variant Layer Phase 2 — Config Core (owner-only mutation/rollback). Mounted
 // ONLY behind an OFF-by-default rollout flag so it is unreachable in production
 // during Phase 2 (blueprint §16 "keep rollout flags off / routes unconsumed").
@@ -281,9 +317,61 @@ router.post(
 router.get("/:id/admin/audit", requireAuth, rateLimit("voa", 60, 60), verseService.getVerseOwnerAudit);
 router.get("/:id/admin/overview", requireAuth, verseService.getVerseControlOverview);
 router.post("/:id/invites", requireAuth, verseService.createVerseInvite);
+// The operator's view of what has been minted, and the id-keyed revoke that
+// goes with it. The id route has FOUR segments and the token route has three,
+// so the two cannot collide — which is the point: revoking from the list never
+// puts a live join token in a URL, a history entry, or an access log.
+router.get("/:id/invites", requireAuth, rateLimit("vinvl", 60, 60), verseService.listVerseInvites);
+router.delete("/:id/invites/id/:inviteId", requireAuth, verseService.revokeVerseInviteById);
 router.get("/join/:token", verseService.resolveVerseInvite);
 router.post("/join/:token", requireAuth, verseService.acceptVerseInvite);
 router.delete("/:id/invites/:token", requireAuth, verseService.revokeVerseInvite);
+
+// ── Aesthetic naming, for the emergent-seed builder ──────────────────
+//
+// NOT `requireAuth`. The caller is `aestheticBuilder/discoverEmergentSeeds.js`,
+// a scheduled job with no session — the same shape as the embed worker, and
+// authenticated the same way, with a shared bearer token. The route does no
+// database work and takes no user input: it forwards a cluster's
+// representative image to the model and returns a name.
+router.post("/internal/aesthetics/name", rateLimit("vname", 60, 30), async (req, res) => {
+  const expected = String(process.env.AESTHETIC_NAMING_TOKEN || "").trim();
+  if (!expected) {
+    return res.status(503).json({ error: "Aesthetic naming is not configured on this server." });
+  }
+  const presented = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
+  // Length-independent comparison is not worth the ceremony here — the token is
+  // compared once per weekly cluster, not per request in a hot path — but the
+  // empty-token case above IS load-bearing: without it an unset env would
+  // authenticate every caller presenting no header at all.
+  if (!presented || presented !== expected) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const { nameEmergentAesthetic } = await import("./aestheticNaming/aestheticNamingService.js");
+    const named = await nameEmergentAesthetic({
+      imageUrl: req.body?.image_url,
+      captions: Array.isArray(req.body?.captions) ? req.body.captions : [],
+      nearestCanonical: Array.isArray(req.body?.nearest_canonical) ? req.body.nearest_canonical : [],
+      clusterSize: req.body?.cluster_size ?? null,
+    });
+    // 204, not 200-with-null: the builder treats any non-OK response as "keep
+    // the fallback", and a 200 carrying nothing would read as a successful
+    // naming that produced an empty name.
+    if (!named) return res.status(204).end();
+    return res.json(named);
+  } catch (err) {
+    logger.warn({ err, context: "aestheticNaming.route" }, "Aesthetic naming request failed");
+    return res.status(502).json({ error: "Naming unavailable" });
+  }
+});
+
+// Referrals. NOT owner-gated: a public Verse admits everyone already, so what
+// these hand out is credit rather than access. The service refuses any Verse
+// that is not public and active.
+router.post("/:id/referrals", requireAuth, rateLimit("vref", 3600, 30), verseService.createVerseReferral);
+router.get("/:id/referrals/mine", requireAuth, rateLimit("vrefr", 60, 60), verseService.getMyVerseReferral);
 
 // Verse System V2 — Phase B4: Chat V2 room CRUD
 router.get   ("/:id/rooms",                    requireAuth, verseService.listVerseRoomsHandler);

@@ -24,12 +24,13 @@ import { VERSE_CAPABILITY } from "../verseAuthority.js";
 
 /**
  * @param {object} options
- * @param {boolean} options.isOwner   only the Verse owner may mint an invite —
- *                                    the endpoint enforces it, and the row must
- *                                    not promise what the endpoint will refuse
+ * @param {boolean} options.canManageAccess whoever holds `verse.access.manage`
+ *                                    may mint an invite — the endpoint resolves
+ *                                    the same capability, and the row must not
+ *                                    promise what the endpoint will refuse
  * @param {string}  options.recipeKey used only for the telemetry key
  */
-export function buildInvitePeopleCommand({ isOwner, recipeKey }) {
+export function buildInvitePeopleCommand({ canManageAccess, recipeKey }) {
   return {
     id:       "comms:invite-people",
     label:    "Send an invite in Rora",
@@ -38,14 +39,46 @@ export function buildInvitePeopleCommand({ isOwner, recipeKey }) {
     keywords: ["invite", "send", "share", "people", "friends", "members", "dm"],
     intent:   "SHARE_VERSE_INVITE",
     payload:  {},
-    enabled:  isOwner === true,
-    disabledReason: isOwner === true ? null : "Only the Verse owner can create invites.",
-    requiredRole: "owner",
+    enabled:  canManageAccess === true,
+    disabledReason: canManageAccess === true ? null : "You cannot create invites for this Verse.",
+    // `requiredRole` is deliberately absent. `requiredCapability` is the exact
+    // gate and `filterByRole` prefers it; naming a role beside it would be a
+    // second answer to the same question, and the one that goes stale.
     requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
     source:   COMMAND_SOURCE.RECIPE,
     // Immediately after `comms:invite` (30 in Channel Hub, 20 in the other two),
     // because the link and the send are one decision made twice.
     priority: 31,
     telemetryKey: `command.${String(recipeKey || "verse")}.invite_people`,
+  };
+}
+
+
+/**
+ * The ledger half: every link this Verse has minted, and the revoke that goes
+ * with it.
+ *
+ * A revoke endpoint existed from the start and nothing could enumerate what
+ * there was to revoke — so an owner who had shared a link and wanted it dead
+ * had to still be holding the link. The panel surface is declared once in
+ * `diversityCatalog.cjs` as `INVITE_LINKS_SURFACE`; this is its row.
+ */
+export function buildInviteLinksCommand({ canManageAccess, recipeKey }) {
+  return {
+    id:       "access:invite-links",
+    label:    "Active invite links",
+    description: "See every invite link this Verse has created, when it expires, and revoke any of them.",
+    group:    GROUP_KEYS.COMMUNICATION,
+    keywords: ["invite", "links", "active", "revoke", "expire", "access", "manage"],
+    intent:   "OPEN_COMMAND_PANEL",
+    payload:  { initialSection: "members", focusCommandId: "access:invite-links" },
+    enabled:  canManageAccess === true,
+    disabledReason: canManageAccess === true ? null : "You cannot manage invites for this Verse.",
+    requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
+    source:   COMMAND_SOURCE.RECIPE,
+    // Directly after the send (31), completing the create / send / audit trio
+    // in the order the decisions are actually made.
+    priority: 32,
+    telemetryKey: `command.${String(recipeKey || "verse")}.invite_links`,
   };
 }

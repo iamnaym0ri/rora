@@ -21,6 +21,7 @@ const { createAttachmentCleanupWorker } = await import("../verseArch/channelHub/
 const { attachSafeChannelHubAttachmentDescriptors } = await import("../verseArch/channelHub/attachments/attachmentProjection.js");
 const {
   createAttachmentAccessHandler,
+  createAttachmentContentHandler,
   createAttachmentStageHandler,
 } = await import("../verseArch/channelHub/attachments/attachmentHandler.js");
 
@@ -279,15 +280,70 @@ await test("HTTP handlers derive the actor from auth context and make signed res
   await stage({ verseCtx: { userId: 5 }, params: { id: "41" }, body: stageRequest(), file: FILE }, stagedResponse);
   assert.equal(stagedResponse.statusCode, 200);
   assert.equal(calls[0][1].actorUserId, 5);
-  const access = createAttachmentAccessHandler({ service: { async access(args) {
-    calls.push(["access", args]);
-    return { url: "https://signed.invalid/token", expiresInSeconds: 120, expiresAt: "2026-07-22T12:02:00.000Z" };
-  } } });
+  // MEDIA GATEWAY. The receipt is still issued only to a viewer who passes the
+  // full authority chain — the handler runs `resolveAccessTarget`, not a bare
+  // lookup — but the URL it names is now a Rora byte route rather than a signed
+  // Storage URL. The envelope is unchanged because the browser transport
+  // validates it field by field.
+  const access = createAttachmentAccessHandler({ service: {
+    async resolveAccessTarget(args) {
+      calls.push(["resolve", args]);
+      return { bucket: "rora-channel-private", objectKey: "channel-hub/stages/x/y", mimeType: "image/png", filename: "proof.png" };
+    },
+    async access(args) {
+      calls.push(["access", args]);
+      return { url: "https://signed.invalid/token", expiresInSeconds: 120, expiresAt: "2026-07-22T12:02:00.000Z" };
+    },
+  } });
   const accessResponse = response();
   await access({ verseCtx: { userId: 5 }, params: { id: "41", messageId: MESSAGE, attachmentId: ATTACHMENT } }, accessResponse);
   assert.equal(accessResponse.headers["Cache-Control"], "private, no-store, max-age=0");
   assert.equal(accessResponse.body.access.expiresInSeconds, 120);
   assert.equal(JSON.stringify(accessResponse.body).includes("objectKey"), false);
+
+  // Authority ran before a URL was produced.
+  assert.equal(calls.some(([name]) => name === "resolve"), true);
+  // No signed Storage URL reaches the browser, and the byte route names the
+  // Verse, the message and the attachment — identities the caller already had.
+  const receiptUrl = accessResponse.body.access.url;
+  assert.equal(receiptUrl.includes("signed.invalid"), false);
+  assert.match(receiptUrl, /^https?:\/\//, "the transport rejects anything not absolute");
+  assert.ok(receiptUrl.endsWith(`/verses/41/channel-hub/messages/${MESSAGE}/attachments/${ATTACHMENT}/content`), receiptUrl);
+  // …and nothing about the private bucket travels with it.
+  assert.equal(JSON.stringify(accessResponse.body).includes("rora-channel-private"), false);
+});
+
+await test("the byte route re-runs authority and never trusts the receipt", async () => {
+  function response() {
+    return {
+      statusCode: 200, headers: {}, body: null,
+      status(code) { this.statusCode = code; return this; },
+      setHeader(name, value) { this.headers[name] = value; },
+      json(body) { this.body = body; return this; },
+    };
+  }
+  const calls = [];
+  const content = createAttachmentContentHandler({ service: {
+    async resolveAccessTarget(args) {
+      calls.push(["resolve", args]);
+      const denied = new Error("Attachment unavailable");
+      denied.code = "CHANNEL_HUB_ATTACHMENT_NOT_FOUND";
+      denied.httpStatus = 404;
+      denied.publicMessage = "Attachment unavailable";
+      throw Object.assign(denied, { name: "ChannelHubAttachmentError" });
+    },
+  } });
+  const denied = response();
+  await content({ verseCtx: { userId: 5 }, params: { id: "41", messageId: MESSAGE, attachmentId: ATTACHMENT } }, denied);
+  // Authority is consulted on the BYTE request, not only when the receipt was
+  // issued — which is what makes a revoked membership take effect at once.
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], "resolve");
+  assert.equal(calls[0][1].actorUserId, 5);
+  // A denied byte request discloses nothing beyond "unavailable".
+  assert.equal(denied.statusCode >= 400, true);
+  assert.equal(JSON.stringify(denied.body).includes("rora-channel-private"), false);
+  assert.equal(JSON.stringify(denied.body).includes("channel-hub/stages"), false);
 });
 
 process.stdout.write(`${passed} passed, ${failures.length} failed\n`);

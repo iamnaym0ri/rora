@@ -23,8 +23,8 @@ function ok(name, fn) {
   catch (err) { failed += 1; console.error(`  ✗ ${name}\n      ${err && err.message}`); }
 }
 
-// ── The live surface is preserved ────────────────────────────────────
-ok("designProfile (the only live /admin/config sender) is allowlisted", () => {
+// ── Established live surfaces are preserved ─────────────────────────
+ok("designProfile remains allowlisted as an established /admin/config sender", () => {
   assert.ok(ALLOWED_OWNER_PATCH_KEYS.includes("designProfile"));
   const r = validateOwnerBuilderPatch({ designProfile: { accent: "sepia", preset: "ink" } });
   assert.equal(r.ok, true);
@@ -39,6 +39,13 @@ ok("empty designProfile reset is accepted (RESET_DESIGN_TO_DEFAULT)", () => {
 ok("showcase content (moderated in W-1) is allowlisted", () => {
   const r = validateOwnerBuilderPatch({ showcase: { title: "Atrium", description: "wall" } });
   assert.equal(r.ok, true);
+});
+
+ok("public Verse author copy is an explicit owner command", () => {
+  const r = validateOwnerBuilderPatch({ authorDescription: "I build quiet study spaces." });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.keys, ["authorDescription"]);
+  assert.equal(getOwnerCommand("authorDescription").source, "explicit_identity");
 });
 
 // ── Forbidden authority/document/envelope keys are rejected ──────────

@@ -73,6 +73,7 @@ const BUILDER_CONFIG_SCHEMA = {
                  pattern: /^[a-z0-9-]+$/ },
   tagline:     { type: 'string', required: false, maxLength: 100 },
   description: { type: 'string', required: false, maxLength: 300 },
+  authorDescription: { type: 'string', required: false, maxLength: 280 },
   showcase: {
     type: 'object', required: false,
     shape: {

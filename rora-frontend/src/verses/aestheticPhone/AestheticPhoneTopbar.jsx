@@ -26,6 +26,7 @@ export default function AestheticPhoneTopbar({
   onOpenSearch,
   onOpenActivity,
   unreadActivity = 0,
+  hiddenFromInteraction = false,
 }) {
   const { emitIntent } = useVerse();
   const title = TAB_TITLES[activeTab] || "Aesthetic";
@@ -42,6 +43,8 @@ export default function AestheticPhoneTopbar({
       className="av-phone-topbar"
       data-role="topbar"
       data-active-tab={activeTab || "feed"}
+      aria-hidden={hiddenFromInteraction ? "true" : undefined}
+      inert={hiddenFromInteraction ? true : undefined}
     >
       <div className="av-phone-topbar__title-slot">
         <span className="av-phone-topbar__eyebrow" aria-hidden="true">
@@ -56,6 +59,7 @@ export default function AestheticPhoneTopbar({
           className="av-phone-topbar__icon-btn"
           data-slot="search"
           aria-label="Search the Aesthetic verse"
+          tabIndex={hiddenFromInteraction ? -1 : undefined}
           onClick={onOpenSearch}
         >
           {/* Phase 8A — strokeWidth lifted from 1.6 → 2.0 so the lucide
@@ -71,6 +75,7 @@ export default function AestheticPhoneTopbar({
           data-slot="activity"
           aria-label="Open activity"
           aria-haspopup="dialog"
+          tabIndex={hiddenFromInteraction ? -1 : undefined}
           onClick={onOpenActivity}
         >
           <Bell size={20} strokeWidth={2} aria-hidden="true" />
@@ -86,6 +91,7 @@ export default function AestheticPhoneTopbar({
           className="av-phone-topbar__icon-btn av-phone-topbar__icon-btn--exit"
           data-slot="exit"
           aria-label="Exit Aesthetic verse"
+          tabIndex={hiddenFromInteraction ? -1 : undefined}
           onClick={handleExit}
         >
           <X size={20} strokeWidth={2.4} aria-hidden="true" />

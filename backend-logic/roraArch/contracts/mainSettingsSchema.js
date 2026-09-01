@@ -83,6 +83,7 @@ const SCHEMA = {
     // deliberately absent here; it is derived from `showOnlineStatus`.
     savedContentVisibility:      { type: "string", default: "friends", enum: PROFILE_FIELD_AUDIENCE },
     friendListVisibility:        { type: "string", default: "friends", enum: PROFILE_FIELD_AUDIENCE },
+    linkedAccountsVisibility:    { type: "string", default: "public",  enum: PROFILE_FIELD_AUDIENCE },
     connectorActivityVisibility: { type: "string", default: "self",    enum: PROFILE_FIELD_AUDIENCE },
     joinedVerseCountVisibility:  { type: "string", default: "public",  enum: PROFILE_FIELD_AUDIENCE },
     subaccountCountVisibility:   { type: "string", default: "public",  enum: PROFILE_FIELD_AUDIENCE },

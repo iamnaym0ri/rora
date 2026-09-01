@@ -8,6 +8,29 @@
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import {
+  canonicalizeMediaDeep,
+  canonicalizeMediaUrl,
+  projectMediaDeep,
+  projectMediaItem,
+  projectMediaUrl,
+} from "../../mediaArch/mediaProjection.js";
+
+export function projectSavedMediaSnapshot(value, depth = 0) {
+  if (depth > 10 || value == null) return value;
+  if (Array.isArray(value)) {
+    return value.map((entry) => projectSavedMediaSnapshot(entry, depth + 1));
+  }
+  if (typeof value !== "object") return projectMediaDeep(value);
+
+  const provider = String(value.storageProvider || value.storage_provider || "").trim().toLowerCase();
+  const projected = provider && provider !== "supabase" ? value : projectMediaItem(value);
+  const out = {};
+  for (const [key, entry] of Object.entries(projected)) {
+    out[key] = projectSavedMediaSnapshot(entry, depth + 1);
+  }
+  return projectMediaDeep(out);
+}
 
 /**
  * POST /rora/main/saved/toggle
@@ -61,9 +84,9 @@ export async function toggleSave(req, res) {
       source_verse_key: req.body.sourceVerseKey || null,
       source_subaccount_id: req.body.sourceSubaccountId || null,
       title_snapshot: req.body.titleSnapshot || null,
-      media_snapshot: req.body.mediaSnapshot || null,
+      media_snapshot: canonicalizeMediaDeep(req.body.mediaSnapshot || null),
       author_username: req.body.authorUsername || null,
-      author_pfp: req.body.authorPfp || null,
+      author_pfp: canonicalizeMediaUrl(req.body.authorPfp || null),
       nav_target: req.body.navTarget || null,
     };
 
@@ -202,9 +225,9 @@ function mapSavedRow(row) {
     sourceVerseKey: row.source_verse_key,
     sourceSubaccountId: row.source_subaccount_id,
     titleSnapshot: row.title_snapshot,
-    mediaSnapshot: row.media_snapshot,
+    mediaSnapshot: projectSavedMediaSnapshot(row.media_snapshot),
     authorUsername: row.author_username,
-    authorPfp: row.author_pfp,
+    authorPfp: projectMediaUrl(row.author_pfp),
     navTarget: row.nav_target,
     savedAt: row.saved_at,
   };

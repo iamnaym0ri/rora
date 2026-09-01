@@ -134,6 +134,33 @@ export const SUPPORT_PERMISSION_SCOPES = Object.freeze({
   MONITOR_HEALTH:    "monitor_health",
 });
 
+export const SUPPORT_POLICY_RUNTIME_EFFECTS = Object.freeze({
+  RUNTIME_CONFIRMED: "runtime_confirmed",
+  CATALOG_POLICY_ONLY: "catalog_policy_only",
+});
+
+// Phase 1 authority truth: only controls with a verified runtime consumer may
+// be presented as platform switches. The recommendation service reads this
+// overlay before producing candidates. The remaining catalog entries are
+// useful posture/annotation records, but no runtime boundary currently reads
+// their platformEnabled value.
+export function getSupportPolicyRuntimeEffect(serviceId) {
+  if (serviceId === RORA_SERVICE_KINDS.RECOMMENDATION_ENGINE) {
+    return {
+      runtimeEffect: SUPPORT_POLICY_RUNTIME_EFFECTS.RUNTIME_CONFIRMED,
+      runtimeControllable: true,
+      runtimeEvidence: "backend-logic/roraArch/services/recommendationV2Service.js",
+      runtimeMessage: "This switch gates Recommendation V2 candidate generation at runtime.",
+    };
+  }
+  return {
+    runtimeEffect: SUPPORT_POLICY_RUNTIME_EFFECTS.CATALOG_POLICY_ONLY,
+    runtimeControllable: false,
+    runtimeEvidence: null,
+    runtimeMessage: "Informational catalog policy only; changing availability is disabled until a runtime consumer exists.",
+  };
+}
+
 const SCOPE = SUPPORT_PERMISSION_SCOPES;
 
 // --- Admin policy normalization ----------------------------------------
@@ -853,6 +880,7 @@ export function buildVerseSupportAttachment(verse, options = {}) {
 export function buildAdminSupportSnapshot(options = {}) {
   const adminPolicy = normalizeAdminSupportPolicy(options.adminPolicy || null);
   const services = SERVICE_CATALOG.map((s) => {
+    const runtime = getSupportPolicyRuntimeEffect(s.id);
     const platformEnabled = adminPolicy[s.id].platformEnabled === true;
     // Catalog-default `serviceState`: with no verse context the admin
     // snapshot reports the platform-wide posture only.
@@ -863,9 +891,11 @@ export function buildAdminSupportSnapshot(options = {}) {
         ? SERVICE_STATES.FUTURE
         : s.implementationStatus === IMPLEMENTATION_STATUS.UNAVAILABLE
         ? SERVICE_STATES.UNAVAILABLE
-        : platformEnabled
+        : runtime.runtimeControllable && !platformEnabled
+        ? SERVICE_STATES.DISABLED
+        : s.implementationStatus === IMPLEMENTATION_STATUS.ACTIVE
         ? SERVICE_STATES.ENABLED
-        : SERVICE_STATES.DISABLED;
+        : SERVICE_STATES.DEGRADED;
     return {
       id:                   s.id,
       label:                s.label,
@@ -882,8 +912,10 @@ export function buildAdminSupportSnapshot(options = {}) {
       currentLimitations:   [...s.currentLimitations],
       failureModes:         [...s.failureModes],
       adminPortalDisplay:   s.adminPortalDisplay,
+      ...runtime,
       policy: {
         platformEnabled: adminPolicy[s.id].platformEnabled,
+        runtimeApplied: runtime.runtimeControllable,
         note:            adminPolicy[s.id].note,
         updatedAt:       adminPolicy[s.id].updatedAt,
         updatedBy:       adminPolicy[s.id].updatedBy,
@@ -896,6 +928,8 @@ export function buildAdminSupportSnapshot(options = {}) {
       total:           services.length,
       platformEnabled: services.filter((s) => s.policy.platformEnabled).length,
       platformDisabled: services.filter((s) => !s.policy.platformEnabled).length,
+      runtimeControllable: services.filter((s) => s.runtimeControllable).length,
+      informationalOnly: services.filter((s) => !s.runtimeControllable).length,
     },
     contractVersion: "2",
   };

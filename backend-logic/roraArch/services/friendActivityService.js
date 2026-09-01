@@ -24,6 +24,7 @@ import {
   resolveProfileActivityPrivacy,
 } from "../contracts/activityPrivacy.js";
 import { logger } from "../../shared/logger.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 
 const VERSE_FRIEND_ACTIVITY_TYPES = new Set([
   "friend_entered_verse",
@@ -402,7 +403,7 @@ export async function getFriendActivityStream(profileOwnerUserId, options = 20) 
     };
   });
 
-  return { recentActivity, totalFriendCount: ownerFriendIds.length };
+  return projectMediaDeep({ recentActivity, totalFriendCount: ownerFriendIds.length });
 }
 
 async function filterVerseEventAccess(events, { viewerUserId, viewerFriendActorIds }) {

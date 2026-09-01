@@ -96,6 +96,7 @@ const CONTROL_CONFIRM_ACTIONS = new Set([
   'resource.archive', 'resource.delete', 'resource.detach',
   'role.delete',
   'service.pause', 'service.detach',
+  'invite.revoke',
 ]);
 const FIELD_KEY_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]{0,47}$/;
 const WIRE_KEY_PATTERN = /^[a-zA-Z_][a-zA-Z0-9_]{0,63}$/;

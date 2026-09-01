@@ -1,5 +1,5 @@
 // ActivityOverlayBlock.jsx
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import { UserPlus } from "lucide-react";
 import { XI, DotI, CheckI, CommentI, HeartI, BellI, TrashI } from "../../../assets/svg.jsx";
@@ -177,33 +177,47 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
   const [tab, setTab] = useState("forYou"); // forYou | unread
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [busy, setBusy] = useState(false);
   const [requestBusyIds, setRequestBusyIds] = useState(new Set());
 
   // selection mode: null | "select-read" | "select-unread" | "select-delete"
   const [mode, setMode] = useState(null);
   const [selected, setSelected] = useState(new Set());
+  const loadRequestRef = useRef(0);
+  const itemsRef = useRef(items);
+
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
   const unreadOnly = tab === "unread";
 
   const load = useCallback(async () => {
-    setLoading(true);
+    const requestId = loadRequestRef.current + 1;
+    loadRequestRef.current = requestId;
+    setLoading(itemsRef.current.length === 0);
+    setLoadError("");
     try {
       const { data: j } = await axios.get("/verses/activity", {
         params: { verseType: resolvedVerseType, verseId: resolvedVerseId, unreadOnly: unreadOnly ? "1" : "0", limit: "60" },
       });
+      if (requestId !== loadRequestRef.current) return;
       setItems(Array.isArray(j?.items) ? j.items : []);
       setMode(null);
       setSelected(new Set());
-    } catch (e) {
-      console.warn("[activity] load crashed", e);
-      setItems([]);
+    } catch {
+      if (requestId !== loadRequestRef.current) return;
+      setLoadError("Activity could not be loaded. Your existing notifications are still here.");
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, [resolvedVerseId, resolvedVerseType, unreadOnly]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { loadRequestRef.current += 1; };
+  }, [load]);
 
   // mark many read
   async function submitMarkRead(ids = []) {
@@ -474,7 +488,12 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
       </div>
 
       <div className="activity-list">
-        {items.length === 0 ? (
+        {loadError ? (
+          <div className="activity-empty activity-error" role="alert">
+            <span>{loadError}</span>
+            <button type="button" onClick={() => void load()}>Try again</button>
+          </div>
+        ) : items.length === 0 ? (
           loading ? <LoadingState compact className="activity-empty" /> : <div className="activity-empty">{emptyText}</div>
         ) : (
           items.map((it) => {
@@ -511,12 +530,19 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
             const accent = pickAccentColor(it.activity_type);
 
             return (
-              <button
+              <div
                 key={it.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 className={`activity-item ${unread ? "unread" : ""} ${isSelected ? "selected" : ""}`}
                 style={{ "--activity-accent": accent }}
                 onClick={(e) => handleClickItem(it, e)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    void handleClickItem(it, e);
+                  }
+                }}
               >
                 <div className="activity-left">
                   <div className="activity-avatar">
@@ -586,7 +612,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
                     unread ? <DotI size={30} color={true} /> : null
                   )}
                 </div>
-              </button>
+              </div>
             );
           })
         )}

@@ -17,6 +17,8 @@ import {
   emitVersePostCommented,
   emitMentionsFromText,
 } from "./inboxService.js";
+import { recordEventSafe } from "./verseEventService.js";
+import { invalidateSnapshotCache } from "./recommendationService.js";
 
 const PROFILE_VERSE_SELECT = `
   verse_id, slug, template_key, visibility, status, builder_config, is_predefined, created_at,
@@ -244,7 +246,7 @@ async function loadPublishedProfileVerse(verseId, viewerUserId) {
   const { data: verse, error } = await supabase
     .from("verses")
     .select(`
-      verse_id, owner_user_id, slug, visibility, status, is_predefined, builder_config,
+      verse_id, owner_user_id, slug, template_key, visibility, status, is_predefined, builder_config,
       compiledName:compiled_payload->>name,
       publication:profile_verse_publications!inner(audience, follows_verse_visibility, status)
     `)
@@ -272,6 +274,25 @@ async function loadPublishedProfileVerse(verseId, viewerUserId) {
     .maybeSingle();
   if (friendError) throw friendError;
   return friendship ? verse : null;
+}
+
+async function loadRecommendablePublicVerse(verseId, viewerUserId) {
+  const numericVerseId = positiveInt(verseId);
+  const numericViewerId = positiveInt(viewerUserId);
+  if (!numericVerseId || !numericViewerId) return null;
+  const { data: verse, error } = await supabase
+    .from("verses")
+    .select("verse_id, owner_user_id, slug, template_key, visibility, status, is_predefined, builder_config, governance, compiledName:compiled_payload->>name")
+    .eq("verse_id", numericVerseId)
+    .eq("is_predefined", false)
+    .eq("status", "active")
+    .eq("visibility", "public")
+    .contains("governance", { roraCanRecommend: true })
+    .maybeSingle();
+  if (error) throw error;
+  if (!verse) return null;
+  if (await blockModel.isBlocked(Number(verse.owner_user_id), numericViewerId)) return null;
+  return verse;
 }
 
 async function loadAccessibleVerse(verseId, viewerUserId) {
@@ -496,7 +517,8 @@ export async function toggleLike(req, res) {
   try {
     const viewerUserId = req.session.user.id;
     const verseId = positiveInt(req.params.verseId);
-    const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
+    const verse = await loadPublishedProfileVerse(verseId, viewerUserId)
+      || await loadRecommendablePublicVerse(verseId, viewerUserId);
     if (!verse) return res.status(404).json({ error: "Verse not found" });
 
     const { data: existing, error: lookupError } = await supabase
@@ -522,6 +544,16 @@ export async function toggleLike(req, res) {
       .from("profile_verse_likes")
       .select("verse_id", { count: "exact", head: true })
       .eq("verse_id", verseId);
+
+    await recordEventSafe(viewerUserId, {
+      verseKey: String(verse.template_key || "aesthetic_club").trim().toLowerCase(),
+      verseId,
+      slug: verse.slug,
+      isPredefined: verse.is_predefined === true,
+      eventType: liked ? "like" : "unlike",
+      surface: "verseRecommendationLike",
+    });
+    invalidateSnapshotCache(viewerUserId);
 
     // A like notifies the owner; an unlike retracts that same row, so a
     // like/unlike/like cycle leaves exactly one card rather than three.

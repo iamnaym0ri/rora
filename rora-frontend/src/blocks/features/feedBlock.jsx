@@ -349,6 +349,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const scrollRef = useRef(null);
   const cursorRef = useRef(null);
@@ -566,6 +567,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
       if (reset) setLoading(true);
       else setLoadingMore(true);
+      setLoadError("");
 
       try {
         const res = await axios.get(cfg.endpoint, {
@@ -612,9 +614,11 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         });
         cursorRef.current = nextCursor;
         setHasMore(Boolean(nextCursor) && normalized.length > 0);
-      } catch (e) {
-        console.error("FeedBlock fetch failed:", e);
-        if (reset) setItems([]);
+      } catch {
+        setLoadError(reset
+          ? "The feed could not be loaded."
+          : "More posts could not be loaded."
+        );
         setHasMore(false);
       } finally {
         setLoading(false);
@@ -642,40 +646,31 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     ]
   );
 
-  const onOpen = async (item) => {
+  const onOpen = (item) => {
     if (item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN) {
-      try {
-        await emitSeedEvent(item.seedAssetId, "open", { surface: "feed_card" });
-      } catch {
-        // best-effort analytics only
-      }
-
       handleIntent("OPEN_POST_FOCUS", {
         postId: item.id,
         verseType,
         post: item,
       });
+      void emitSeedEvent(item.seedAssetId, "open", { surface: "feed_card" }).catch(() => {});
       return;
     }
 
     const key = `${userSubAccount?.id || "me"}:${item.id}`;
-    let vc = item.viewCount;
-
-    if (!viewedOnceRef.current.has(key)) {
-      try {
-        const r = await axios.post(`/verses/posts/${item.id}/view`, { verseType, verseId });
-        viewedOnceRef.current.add(key);
-        vc = r.data?.viewCount ?? vc;
-      } catch (e) {
-        console.error("view failed:", e?.response?.data || e.message);
-      }
-    }
+    const vc = item.viewCount;
 
     const payload = {
       postId: item.id,
       verseType,
       post: { ...item, viewCount: vc },
     };
+
+    if (!viewedOnceRef.current.has(key)) {
+      void axios.post(`/verses/posts/${item.id}/view`, { verseType, verseId })
+        .then(() => viewedOnceRef.current.add(key))
+        .catch(() => {});
+    }
 
     if (item?.focusMode === "reader" || item?.contentFamily === "text_only") {
       handleIntent("OPEN_VERSE_READER", payload);
@@ -700,6 +695,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     }
 
     handleIntent("OPEN_POST_FOCUS", payload);
+
   };
 
   useEffect(() => {
@@ -811,9 +807,18 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         </div>
       )}
 
-      {!loading && visibleItems.length === 0 && (
+      {!loading && loadError ? (
+        <div className="feed-error" role="alert">
+          <p>{loadError}</p>
+          <button type="button" onClick={() => void fetchPage({ reset: visibleItems.length === 0 })}>
+            Try again
+          </button>
+        </div>
+      ) : null}
+
+      {!loading && !loadError && visibleItems.length === 0 && (
         <div className="feed-empty">
-          <p>No posts Yet</p>
+          <p>No posts yet.</p>
         </div>
       )}
 
@@ -947,6 +952,12 @@ function FeedCard({
       onPointerCancel={cancelLongPress}
       role="button"
       tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onClick?.();
+      }}
       title={actionMode === "hide" ? "Click to hide" : "Open"}
     >
       {isSensitiveBlurred && (

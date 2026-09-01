@@ -73,6 +73,7 @@ export default function FriendsActivityCard({
   onRetry,
   onVerseNavigate,
   onVersePreviewNavigate,
+  onProfileNavigate,
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -162,8 +163,17 @@ export default function FriendsActivityCard({
 
                 <div className="profile-friends-activity-copy">
                   <div className="profile-friends-activity-head">
-                    <strong className="profile-friends-mention">@{username || "unknown"}</strong>
-                    <span>{displayName}</span>
+                    <button
+                      type="button"
+                      className="profile-friends-profile-link"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onProfileNavigate?.(row?.actorUserId, username);
+                      }}
+                    >
+                      <strong className="profile-friends-mention">@{username || "unknown"}</strong>
+                      <span>{displayName}</span>
+                    </button>
                     <small>{formatRelativeTimeShort(row?.occurredAt)}</small>
                   </div>
 

@@ -1,39 +1,30 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-  getProfileRealtimeDebugSnapshot,
-  getProfileRealtimeEnabled,
-  subscribeToProfileActivityInserts,
-} from "../lib/realtimeProfileAdapter.js";
+import { useEffect, useState } from "react";
+import { subscribeToProfileActivity } from "../../lib/roraRealtimeAdapter.js";
 
 export default function useProfileActivityRealtime({
   isSelf,
-  onFriendInsert,
-  onConnectorInsert,
-  onVerseInsert,
+  onChanged,
   enabledOverride,
 }) {
   const [statusMap, setStatusMap] = useState({ friend: "idle", connector: "idle", verse: "idle" });
   const [reason, setReason] = useState("idle");
-
-  const enabled = useMemo(() => {
-    if (typeof enabledOverride === "boolean") return enabledOverride;
-    return getProfileRealtimeEnabled();
-  }, [enabledOverride]);
+  const enabled = enabledOverride !== false;
 
   useEffect(() => {
     if (!isSelf) {
       setReason("not_self");
       return undefined;
     }
+    if (!enabled) {
+      setReason("disabled");
+      return undefined;
+    }
 
-    const subscription = subscribeToProfileActivityInserts({
-      enabled,
-      onFriendInsert,
-      onConnectorInsert,
-      onVerseInsert,
-      onStatus: ({ kind, status }) => {
-        if (!kind) return;
-        setStatusMap((prev) => ({ ...prev, [kind]: String(status || "") }));
+    const subscription = subscribeToProfileActivity({
+      onChanged,
+      onStatus: (status) => {
+        const next = String(status || "");
+        setStatusMap({ friend: next, connector: next, verse: next });
       },
     });
 
@@ -42,12 +33,11 @@ export default function useProfileActivityRealtime({
     return () => {
       subscription.unsubscribe?.();
     };
-  }, [enabled, isSelf, onConnectorInsert, onFriendInsert, onVerseInsert]);
+  }, [enabled, isSelf, onChanged]);
 
   return {
     enabled,
     reason,
     statusMap,
-    debug: getProfileRealtimeDebugSnapshot(),
   };
 }

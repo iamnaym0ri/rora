@@ -29,6 +29,9 @@ describe("privilege portal route allowlist", () => {
     "/ops/reap-embed-jobs",
     "/ops/cleanup-auth-onboarding",
     "/platform/readiness",
+    "/support-services",
+    "/support-services/recommendation_engine",
+    "/support-services/recommendation_engine/policy",
   ])("allows mounted admin portal API path %s", (pathname) => {
     expect(isPrivPortalApiPath(pathname)).toBe(true);
   });

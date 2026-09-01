@@ -42,6 +42,11 @@ import { MAIN_TABLET_MEDIA_QUERY } from "./utils/tabletMedia.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
 import { normalizeAvatarSource } from "./utils/profileDefaults.js";
 import { withNextQuery } from "./utils/authNext.js";
+import {
+  buildDeepLinkOrigin,
+  isVerseDeepLinkPath,
+  rememberDeepLinkOrigin,
+} from "./utils/deepLinkReturn.js";
 import LoadingState from "../components/LoadingState.jsx";
 import { MainSupportProvider } from "./support/MainSupportContext.jsx";
 import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
@@ -491,6 +496,21 @@ function MainShellInner({ customStageContent = null }) {
     clearSearchUi();
     setQuickAccessDropdownOpen(false);
   }, [activeSection, clearSearchUi]);
+
+  // Every Main -> Verse handoff gets a short-lived origin snapshot. Individual
+  // entry points may add a precise focus anchor first (Feed does); this generic
+  // shell capture covers search, inbox, messages, profile, Overview and Verse
+  // Hub without requiring each caller to rebuild the return contract.
+  useEffect(() => {
+    const origin = buildDeepLinkOrigin(location, {
+      scrollY: typeof window !== "undefined" ? window.scrollY : null,
+    });
+    return () => {
+      if (!origin || typeof window === "undefined") return;
+      if (!isVerseDeepLinkPath(window.location.pathname)) return;
+      rememberDeepLinkOrigin(origin);
+    };
+  }, [location]);
 
   useEffect(() => {
     if (!isPhone && mobileSearchSheetOpen) {
@@ -1587,7 +1607,7 @@ function MainShellInner({ customStageContent = null }) {
           {!isVerseBrowseChrome ? (
             <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
           ) : (
-            <p className="main-browse-library-navTitle">Verse Library</p>
+            <p className="main-browse-library-navTitle">The Verse Library</p>
           )}
           <div
             className={`main-top-search-wrap${useTabletQuickAccess && quickAccessDropdownOpen ? " is-tablet-compressed" : ""}${isVerseBrowseChrome ? " is-verse-browse" : ""}`}
@@ -2030,7 +2050,7 @@ function MainShellInner({ customStageContent = null }) {
                 </button>
               ) : null}
               <div className="main-mobile-title-copy">
-                <p>{isVerseBrowseChrome ? "Verse Library" : `Rora.${shellMeta.titleSuffix}`}</p>
+                <p>{isVerseBrowseChrome ? "The Verse Library" : `Rora.${shellMeta.titleSuffix}`}</p>
                 <span>{topChromePlaceholder}</span>
               </div>
             </div>
@@ -2264,7 +2284,7 @@ function MainShellInner({ customStageContent = null }) {
         <MobileOverlayStack active={mobileOverlayActive}>
           <MobileBottomSheet
             open={mobileSearchSheetOpen}
-            title={isVerseBrowseChrome ? "Verse Library" : shellMeta.titleSuffix}
+            title={isVerseBrowseChrome ? "The Verse Library" : shellMeta.titleSuffix}
             kicker="Search"
             onClose={closeMobileSearchSheet}
             labelledBy="main-mobile-search-title"
@@ -2442,7 +2462,18 @@ function MainShellInner({ customStageContent = null }) {
             <div className="main-verse-settings-drawer is-tablet-overlay">
           <div className="main-verse-settings-head">
             <h3>Verse Settings</h3>
-            <button type="button" onClick={() => setVerseSettingsOpen(false)}>Close</button>
+            <div className="main-verse-settings-head-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setVerseSettingsOpen(false);
+                  navigate("/verse-settings");
+                }}
+              >
+                Open Verse Settings
+              </button>
+              <button type="button" onClick={() => setVerseSettingsOpen(false)}>Close</button>
+            </div>
           </div>
           {verseSettingsState.loading ? (
             <LoadingState compact />
@@ -2459,16 +2490,6 @@ function MainShellInner({ customStageContent = null }) {
                 >
                   Retry
                 </button>
-                <button
-                  type="button"
-                  className="main-verse-settings-cta"
-                  onClick={() => {
-                    setVerseSettingsOpen(false);
-                    navigate("/verse-settings");
-                  }}
-                >
-                  Open Verse Settings
-                </button>
               </div>
             </div>
           ) : verseSettingsState.joined.length === 0 ? (
@@ -2484,16 +2505,6 @@ function MainShellInner({ customStageContent = null }) {
                   }}
                 >
                   Open Verse Hub
-                </button>
-                <button
-                  type="button"
-                  className="main-verse-settings-cta"
-                  onClick={() => {
-                    setVerseSettingsOpen(false);
-                    navigate("/verse-settings");
-                  }}
-                >
-                  Open Verse Settings
                 </button>
               </div>
             </div>
@@ -2555,11 +2566,12 @@ function MainShellInner({ customStageContent = null }) {
                 </div>
               </div>
 
-              {verseSettingsState.joined.map((verse) => {
-                const verseKey = normalizeVerseKey(verse.verseType);
-                const comingSoon = isComingSoonVerse(verseKey);
-                return (
-                  <div key={`vs-${verseKey}`} className="main-verse-settings-row">
+              <div className="main-verse-settings-scroll-list">
+                {verseSettingsState.joined.map((verse) => {
+                  const verseKey = normalizeVerseKey(verse.verseType);
+                  const comingSoon = isComingSoonVerse(verseKey);
+                  return (
+                    <div key={`vs-${verseKey}`} className="main-verse-settings-row">
                     <div>
                       <p>{verse.title || verseKey}</p>
                       <small>
@@ -2614,20 +2626,9 @@ function MainShellInner({ customStageContent = null }) {
                         {comingSoon ? "Coming soon" : "Enter Verse"}
                       </button>
                     </div>
-                  </div>
-                );
-              })}
-              <div className="main-verse-settings-footer-actions">
-                <button
-                  type="button"
-                  className="main-verse-settings-cta"
-                  onClick={() => {
-                    setVerseSettingsOpen(false);
-                    navigate("/verse-settings");
-                  }}
-                >
-                  Open Verse Settings
-                </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -2637,10 +2638,22 @@ function MainShellInner({ customStageContent = null }) {
       ) : null}
 
       {verseSettingsOpen && !isTabletChromeLayout ? (
-        <div className="main-verse-settings-drawer">
+        <div className="main-verse-settings-overlay-backdrop is-edge-drawer" onClick={() => setVerseSettingsOpen(false)}>
+          <div className="main-verse-settings-drawer" onClick={(event) => event.stopPropagation()}>
           <div className="main-verse-settings-head">
             <h3>Verse Settings</h3>
-            <button type="button" onClick={() => setVerseSettingsOpen(false)}>Close</button>
+            <div className="main-verse-settings-head-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setVerseSettingsOpen(false);
+                  navigate("/verse-settings");
+                }}
+              >
+                Open Verse Settings
+              </button>
+              <button type="button" onClick={() => setVerseSettingsOpen(false)}>Close</button>
+            </div>
           </div>
           {verseSettingsState.loading ? (
             <LoadingState compact />
@@ -2657,16 +2670,6 @@ function MainShellInner({ customStageContent = null }) {
                 >
                   Retry
                 </button>
-                <button
-                  type="button"
-                  className="main-verse-settings-cta"
-                  onClick={() => {
-                    setVerseSettingsOpen(false);
-                    navigate("/verse-settings");
-                  }}
-                >
-                  Open Verse Settings
-                </button>
               </div>
             </div>
           ) : verseSettingsState.joined.length === 0 ? (
@@ -2682,16 +2685,6 @@ function MainShellInner({ customStageContent = null }) {
                   }}
                 >
                   Open Verse Hub
-                </button>
-                <button
-                  type="button"
-                  className="main-verse-settings-cta"
-                  onClick={() => {
-                    setVerseSettingsOpen(false);
-                    navigate("/verse-settings");
-                  }}
-                >
-                  Open Verse Settings
                 </button>
               </div>
             </div>
@@ -2753,11 +2746,12 @@ function MainShellInner({ customStageContent = null }) {
                 </div>
               </div>
 
-              {verseSettingsState.joined.map((verse) => {
-                const verseKey = normalizeVerseKey(verse.verseType);
-                const comingSoon = isComingSoonVerse(verseKey);
-                return (
-                  <div key={`vs-${verseKey}`} className="main-verse-settings-row">
+              <div className="main-verse-settings-scroll-list">
+                {verseSettingsState.joined.map((verse) => {
+                  const verseKey = normalizeVerseKey(verse.verseType);
+                  const comingSoon = isComingSoonVerse(verseKey);
+                  return (
+                    <div key={`vs-${verseKey}`} className="main-verse-settings-row">
                     <div>
                       <p>{verse.title || verseKey}</p>
                       <small>
@@ -2812,23 +2806,13 @@ function MainShellInner({ customStageContent = null }) {
                         {comingSoon ? "Coming soon" : "Enter Verse"}
                       </button>
                     </div>
-                  </div>
-                );
-              })}
-              <div className="main-verse-settings-footer-actions">
-                <button
-                  type="button"
-                  className="main-verse-settings-cta"
-                  onClick={() => {
-                    setVerseSettingsOpen(false);
-                    navigate("/verse-settings");
-                  }}
-                >
-                  Open Verse Settings
-                </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
+          </div>
         </div>
       ) : null}
 
@@ -2853,6 +2837,16 @@ function MainShellInner({ customStageContent = null }) {
         onDismiss={dismissInboxItem}
         onDismissBatch={dismissInboxBatch}
         onAction={runInboxAction}
+        onOpenActor={(event) => {
+          const actorUserId = parseNumericId(event?.actor_id, event?.actor_user_id);
+          const actorUsername = String(event?.actor_username || "").replace(/^@/, "").trim();
+          closeInbox();
+          if (actorUserId) {
+            void openProfileForUser(actorUserId);
+          } else if (actorUsername) {
+            openProfileByUsername(actorUsername);
+          }
+        }}
         onMarkAllRead={markAllInboxRead}
       />
 

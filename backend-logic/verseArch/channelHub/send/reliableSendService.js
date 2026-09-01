@@ -10,6 +10,7 @@ import {
   normalizeChatNumericId,
 } from "../../services/channelHubChatAuthority.js";
 import { RELIABLE_SEND_DB_CODE } from "./reliableSendDbCodes.js";
+import { emitVerseChatChanged } from "../../../realtimeArch/realtimeEmit.js";
 
 export class ReliableSendError extends Error {
   constructor(code, httpStatus, publicMessage) {
@@ -209,6 +210,14 @@ export function createReliableSendService({
       const receipt = channelHubReliableSendReceiptSchema.parse(receiptInput);
 
       if (!committed.replayed) {
+        // Realtime doorbell, after the commit and outside the onCreated
+        // try/catch that follows: this cannot throw by construction, and a
+        // replayed (idempotent duplicate) send must not re-notify.
+        emitVerseChatChanged({
+          verseId: routeVerseId,
+          roomId: receipt.target.roomId,
+          channelId: receipt.target.channelId,
+        });
         try {
           await onCreated({
             messageId: receipt.messageId,

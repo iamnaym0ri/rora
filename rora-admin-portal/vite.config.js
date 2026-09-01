@@ -2,8 +2,32 @@ import fs from "fs";
 import path from "path";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { PRIV_PORTAL_API_PATTERNS } from "../backend-logic/moderationArch/privilege/privPortalRouteAllowlist.js";
 
-const PORTAL_API_PATTERN = /^\/p\/[^/]+\/(csrf|auth(?:\/.*)?|stats|queue\/(?:pending|flagged|assign|item\/[^/]+\/[^/]+)|actions(?:\/.*)?|reports(?:\/(?:transparency|\d+|(?:\d+\/(?:resolve|escalate)))?)?|audit|users\/(?:search|[^/]+\/(?:detail|restrict|ban|lift-ban))|accounts(?:\/(?:create|performance|[^/]+\/(?:suspend|revoke|reactivate|reset-credentials)))?|policy\/(?:active|versions|create|[^/]+\/activate)|emergency\/(?:state|writes-disabled|full-lockdown|deactivate|mass-revoke-sessions)|bug-reports(?:\/(?:[^/]+(?:\/(?:status|override-severity|assign|comment|resolve))?))?|feedback(?:\/(?:[^/]+(?:\/(?:respond|close|assign))?))?|appeals(?:\/(?:[^/]+(?:\/(?:uphold|overturn|escalate)))?)?)$/;
+// PHASE 2 (§22) — the dev proxy is DERIVED from the production route allowlist.
+//
+// It used to be a second hand-maintained regex, and it had already drifted: it
+// admitted none of `/ops/*`, `/platform/readiness`, `/system-settings/*`,
+// `/mail/*`, `/fulfillment/*`, `/sessions/*/revoke` or the erase/purge/case-note
+// user routes, all of which production serves. A developer hitting one of those
+// under `vite dev` got the SPA shell instead of the API, and the mismatch is
+// invisible until somebody tries.
+//
+// The recon called drift between "frontend route / backend mount / production
+// allowlist / dev proxy / test mocks / action policy" a critical risk class, and
+// the Support outage was one instance of it. §22 asks for the POSSIBILITY of
+// recurrence to be reduced rather than for this instance to be patched — so the
+// second catalog is deleted instead of corrected. There is now one authoritative
+// source and this file computes from it.
+//
+// Each allowlist pattern is anchored `^…$` against a PORTAL-RELATIVE path; the
+// proxy matches a full URL, so the anchors are stripped and re-anchored under
+// the concealed `/p/:token` prefix.
+const PORTAL_API_PATTERN = new RegExp(
+  `^/p/[^/]+(?:${PRIV_PORTAL_API_PATTERNS
+    .map((pattern) => pattern.source.replace(/^\^/, "").replace(/\$$/, ""))
+    .join("|")})$`,
+);
 
 function shouldServePortalShell(req) {
   const pathname = String(req.url || "").split("?")[0];

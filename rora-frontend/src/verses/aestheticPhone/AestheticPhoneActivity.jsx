@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import {
   ArrowLeft,
   Bell,
@@ -18,6 +19,7 @@ import {
   firstMediaUrl,
   normalizeActivityTarget,
 } from "./aestheticPhoneUtils.js";
+import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 
 function isFollowRequest(item) {
   return String(item?.activity_type || item?.type || "").toLowerCase().includes("follow_request");
@@ -99,16 +101,27 @@ export default function AestheticPhoneActivity({
   const [tab, setTab] = useState("all");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selected, setSelected] = useState(new Set());
   const [requestBusy, setRequestBusy] = useState(new Set());
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const itemsRef = useRef(items);
+  const loadRequestRef = useRef(0);
+
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
   const unreadOnly = tab === "unread";
 
   const load = useCallback(async () => {
-    setLoading(true);
+    const requestId = loadRequestRef.current + 1;
+    loadRequestRef.current = requestId;
+    setLoading(itemsRef.current.length === 0);
+    setRefreshing(itemsRef.current.length > 0);
     setError("");
     try {
       const response = await axios.get("/verses/activity", {
@@ -119,19 +132,24 @@ export default function AestheticPhoneActivity({
           limit: 80,
         },
       });
+      if (requestId !== loadRequestRef.current) return;
       setItems(Array.isArray(response.data?.items) ? response.data.items : []);
       setSelected(new Set());
       setSelectionMode(false);
     } catch (loadError) {
-      setItems([]);
+      if (requestId !== loadRequestRef.current) return;
       setError(loadError?.response?.data?.error || "Could not load activity.");
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, [unreadOnly, verseId, verseType]);
 
   useEffect(() => {
     void load();
+    return () => { loadRequestRef.current += 1; };
   }, [load, routeState?.activityUnreadNonce]);
 
   const followRequests = useMemo(() => items.filter(isFollowRequest), [items]);
@@ -166,8 +184,10 @@ export default function AestheticPhoneActivity({
         ids,
       });
       await refreshAfterMutation();
+      toast.success(read ? "Selected activity marked as read." : "Selected activity marked as unread.");
     } catch {
       await load();
+      toast.error("That activity update did not save. Please try again.");
     } finally {
       setBusy(false);
       setSelectionMode(false);
@@ -192,8 +212,10 @@ export default function AestheticPhoneActivity({
     try {
       await axios.post("/verses/activity/read-all", { verseType, verseId });
       await refreshAfterMutation();
+      toast.success("All activity marked as read.");
     } catch {
       await load();
+      toast.error("Activity could not be marked as read.");
     } finally {
       setBusy(false);
     }
@@ -205,8 +227,11 @@ export default function AestheticPhoneActivity({
     try {
       await axios.post("/verses/activity/delete", { verseType, verseId, ids: selectedIds });
       await refreshAfterMutation();
+      setConfirmDelete(false);
+      toast.success(selectedIds.length === 1 ? "Activity removed." : `${selectedIds.length} activity items removed.`);
     } catch {
       await load();
+      toast.error("Activity could not be removed.");
     } finally {
       setBusy(false);
       setSelectionMode(false);
@@ -227,8 +252,10 @@ export default function AestheticPhoneActivity({
         decision,
       });
       await refreshAfterMutation();
+      toast.success(decision === "accept" ? "Follow request accepted." : "Follow request declined.");
     } catch {
       await load();
+      toast.error("The follow request could not be updated.");
     } finally {
       setRequestBusy((prev) => {
         const next = new Set(prev);
@@ -247,13 +274,13 @@ export default function AestheticPhoneActivity({
     });
   }, []);
 
-  const openItem = useCallback(async (item) => {
+  const openItem = useCallback((item) => {
     if (!item?.id) return;
     if (selectionMode) {
       toggleSelected(item.id);
       return;
     }
-    await markReadOne(item.id);
+    void markReadOne(item.id);
     const target = normalizeActivityTarget(item);
     const type = String(item?.activity_type || item?.type || "").toLowerCase();
     if (target.postId && !type.includes("follow")) {
@@ -303,9 +330,9 @@ export default function AestheticPhoneActivity({
       </header>
 
       <div className="av-phone-activity__toolbar">
-        <div className="av-phone-activity__segments">
-          <button type="button" data-active={tab === "all" ? "true" : "false"} onClick={() => setTab("all")}>All</button>
-          <button type="button" data-active={tab === "unread" ? "true" : "false"} onClick={() => setTab("unread")}>Unread</button>
+        <div className="av-phone-activity__segments" role="tablist" aria-label="Activity filter">
+          <button type="button" role="tab" aria-selected={tab === "all"} tabIndex={tab === "all" ? 0 : -1} data-active={tab === "all" ? "true" : "false"} onClick={() => setTab("all")}>All</button>
+          <button type="button" role="tab" aria-selected={tab === "unread"} tabIndex={tab === "unread" ? 0 : -1} data-active={tab === "unread" ? "true" : "false"} onClick={() => setTab("unread")}>Unread</button>
         </div>
         <button type="button" onClick={readAll} disabled={busy}>
           <CheckCheck size={16} />
@@ -313,9 +340,9 @@ export default function AestheticPhoneActivity({
         </button>
       </div>
 
-      {loading ? <ActivitySkeleton /> : null}
-      {!loading && error ? (
-        <div className="av-phone-state" data-state="error">
+      {loading && !items.length ? <ActivitySkeleton /> : null}
+      {error && !items.length ? (
+        <div className="av-phone-state" data-state="error" role="alert">
           <h3>Activity could not load.</h3>
           <p>{error}</p>
           <button type="button" onClick={load}>Retry</button>
@@ -324,13 +351,21 @@ export default function AestheticPhoneActivity({
 
       {!loading && !error && !items.length ? (
         <div className="av-phone-state" data-state="empty">
-          <h3>No activity yet.</h3>
-          <p>Likes, follows, comments, and saves will collect here.</p>
+          <h3>{unreadOnly ? "You’re all caught up." : "No activity yet."}</h3>
+          <p>{unreadOnly ? "New unread activity will appear here." : "Likes, follows, comments, and saves will collect here."}</p>
         </div>
       ) : null}
 
-      {!loading && !error && items.length ? (
-        <div className="av-phone-activity__scroll">
+      {items.length ? (
+        <div className="av-phone-activity__scroll" role="tabpanel" aria-label={unreadOnly ? "Unread activity" : "All activity"} aria-busy={refreshing ? "true" : "false"}>
+          {refreshing ? <span className="av-phone-activity__refreshing" role="status">Refreshing activity…</span> : null}
+          {error ? (
+            <div className="av-phone-state is-inline" data-state="error" role="alert">
+              <h3>Couldn’t refresh activity.</h3>
+              <p>{error}</p>
+              <button type="button" onClick={load}>Try again</button>
+            </div>
+          ) : null}
           {followRequests.length ? (
             <section className="av-phone-activity__requests" data-role="activity-follow-requests">
               <h3>Follow requests</h3>
@@ -368,9 +403,23 @@ export default function AestheticPhoneActivity({
           <span>{selectedIds.length} selected</span>
           <button type="button" disabled={!selectedIds.length || busy} onClick={() => mutateRead(selectedIds, true)}><Check size={16} />Read</button>
           <button type="button" disabled={!selectedIds.length || busy} onClick={() => mutateRead(selectedIds, false)}><Bell size={16} />Unread</button>
-          <button type="button" disabled={!selectedIds.length || busy} onClick={deleteSelected}><Trash2 size={16} />Delete</button>
+          <button type="button" disabled={!selectedIds.length || busy} onClick={() => setConfirmDelete(true)}><Trash2 size={16} />Delete</button>
         </div>
       ) : null}
+
+      <AestheticBottomSheet
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        ariaLabel="Remove selected activity"
+        role="alertdialog"
+        dataRole="activity-delete-confirm"
+        bodyClassName="av-phone-sheet__card"
+      >
+        <h3>Remove selected activity?</h3>
+        <p>{selectedIds.length === 1 ? "This activity item will be removed." : `${selectedIds.length} activity items will be removed.`}</p>
+        <button type="button" className="is-danger" disabled={busy} onClick={deleteSelected}><Trash2 size={17} />{busy ? "Removing" : "Remove"}</button>
+        <button type="button" disabled={busy} onClick={() => setConfirmDelete(false)}>Cancel</button>
+      </AestheticBottomSheet>
     </section>
   );
 }

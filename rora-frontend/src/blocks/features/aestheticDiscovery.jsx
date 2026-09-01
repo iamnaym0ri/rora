@@ -6,28 +6,6 @@ import LoadingState from "../../components/LoadingState.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import "../../verse.css";
 
-const FALLBACK_IMAGE_SEEDS = [
-  { id: "grunge", label: "Grunge Aesthetic", image: "https://i.pinimg.com/736x/b7/e4/63/b7e4634c91d5e9e5f39130c671bca31b.jpg" },
-  { id: "y2k", label: "Y2K Aesthetic", image: "https://i.pinimg.com/736x/06/0a/58/060a58eeae55e536397645f0e2931cbe.jpg" },
-  { id: "softgirl", label: "Soft Girl Aesthetic", image: "https://i.pinimg.com/736x/af/41/bf/af41bfe8954eafaa0c203085e1abf31f.jpg" },
-  { id: "scene", label: "Scene Aesthetic", image: "https://i.pinimg.com/736x/73/05/7d/73057dde92e4d44533c4a730ec032b52.jpg" },
-  { id: "pink", label: "Pink Aesthetic", image: "https://i.pinimg.com/736x/12/df/be/12dfbefee9f0933e38c607d983613ebd.jpg" },
-  { id: "goth", label: "Goth Aesthetic", image: "https://i.pinimg.com/736x/70/6e/fb/706efbf7f7c9a3f4051b6aba3f1bf67f.jpg" },
-];
-
-const FALLBACK_IMAGE_BY_ID = Object.fromEntries(
-  FALLBACK_IMAGE_SEEDS.map((x) => [String(x.id).toLowerCase(), x.image])
-);
-
-const FALLBACK_DISCOVERY = FALLBACK_IMAGE_SEEDS.map((x, i) => ({
-  key: `fallback-${x.id}-${i}`,
-  id: x.id,
-  label: x.label,
-  image: x.image,
-  seedText: x.id,
-  seedTags: [x.id],
-}));
-
 function nonEmptyString(value) {
   if (typeof value !== "string") return "";
   return value.trim();
@@ -54,7 +32,7 @@ function prettifyAestheticId(id) {
   );
 }
 
-function pickDiscoveryImage(row, aestheticId, index) {
+function pickDiscoveryImage(row) {
   const meta = row?.meta && typeof row.meta === "object" ? row.meta : {};
   const candidates = [
     row?.image,
@@ -87,12 +65,7 @@ function pickDiscoveryImage(row, aestheticId, index) {
     .map(nonEmptyString)
     .filter(Boolean);
 
-  if (candidates.length) return candidates[0];
-
-  const idKey = nonEmptyString(aestheticId).toLowerCase();
-  if (idKey && FALLBACK_IMAGE_BY_ID[idKey]) return FALLBACK_IMAGE_BY_ID[idKey];
-
-  return FALLBACK_IMAGE_SEEDS[index % FALLBACK_IMAGE_SEEDS.length]?.image || "";
+  return candidates[0] || "";
 }
 
 function normalizeSeedTags(row) {
@@ -129,7 +102,7 @@ function normalizeDiscoveryList(rows = []) {
         key: id || `aesthetic-${index}`,
         id: id || null,
         label,
-        image: pickDiscoveryImage(row, id, index),
+        image: pickDiscoveryImage(row),
         seedText:
           nonEmptyString(row?.seedText) ||
           nonEmptyString(row?.seed_text) ||
@@ -139,7 +112,7 @@ function normalizeDiscoveryList(rows = []) {
         seedTags: normalizeSeedTags(row),
       };
     })
-    .filter((item) => item.image && item.label);
+    .filter((item) => item.label);
 }
 
 export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, behavior, tabletDrawer = false }) {
@@ -232,13 +205,16 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
       [];
     return normalizeDiscoveryList(rows);
   }, [data]);
-  const [discovery, setDiscovery] = useState(
-    payloadDiscovery.length ? payloadDiscovery : FALLBACK_DISCOVERY
-  );
+  const [discovery, setDiscovery] = useState(payloadDiscovery);
   const [loadingDiscovery, setLoadingDiscovery] = useState(false);
   const [discoveryError, setDiscoveryError] = useState("");
+  const [discoveryAttempt, setDiscoveryAttempt] = useState(0);
+  const [historyError, setHistoryError] = useState("");
+  const [historyAttempt, setHistoryAttempt] = useState(0);
+  const [searchError, setSearchError] = useState("");
 
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -270,13 +246,11 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         if (rows.length) {
           setDiscovery(rows);
         } else if (!payloadDiscovery.length) {
-          setDiscovery(FALLBACK_DISCOVERY);
+          setDiscovery([]);
         }
       } catch (e) {
-        console.warn("aesthetic discovery failed:", e);
         if (!alive) return;
-        setDiscoveryError(e?.response?.data?.error || "Discovery unavailable");
-        if (!payloadDiscovery.length) setDiscovery(FALLBACK_DISCOVERY);
+        setDiscoveryError(e?.response?.data?.error || "Discovery is unavailable right now.");
       } finally {
         if (alive) setLoadingDiscovery(false);
       }
@@ -285,7 +259,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     return () => {
       alive = false;
     };
-  }, [cfg.endpoints.discovery, cfg.discoveryLimit, verseId, verseType, payloadDiscovery.length]);
+  }, [cfg.endpoints.discovery, cfg.discoveryLimit, discoveryAttempt, verseId, verseType, payloadDiscovery.length]);
 
   // --- load history ---
   useEffect(() => {
@@ -298,6 +272,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     let alive = true;
     (async () => {
       setLoadingHist(true);
+      setHistoryError("");
       try {
         const res = await axios.get(cfg.endpoints.historyList, {
           params: { verseType, verseId, limit: 60 },
@@ -305,8 +280,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         const rows = Array.isArray(res.data?.items) ? res.data.items : [];
         if (alive) setHistory(rows.map(normHist));
       } catch (e) {
-        console.warn("historyList failed:", e);
-        if (alive) setHistory([]);
+        if (alive) setHistoryError(e?.response?.data?.error || "Search history could not load.");
       } finally {
         if (alive) setLoadingHist(false);
       }
@@ -314,7 +288,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     return () => {
       alive = false;
     };
-  }, [cfg.endpoints.historyList, saveSearchHistory, verseId, verseType]);
+  }, [cfg.endpoints.historyList, historyAttempt, saveSearchHistory, verseId, verseType]);
 
   // --- suggestions (typeahead over history) ---
   const suggestions = useMemo(() => {
@@ -329,7 +303,10 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     if (suggestions.length) setSuggestOpen(true);
   }, [suggestions.length]);
 
-  const closeSuggest = useCallback(() => setSuggestOpen(false), []);
+  const closeSuggest = useCallback(() => {
+    setSuggestOpen(false);
+    setActiveSuggestion(-1);
+  }, []);
 
   // --- helper: apply seed to feed (shared state) ---
   const applyFeedSeed = useCallback(
@@ -349,18 +326,11 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
   const runSearch = useCallback(
     async (q) => {
       const trimmed = String(q || "").trim();
-      if (!trimmed) return;
+      if (!trimmed || busy) return;
 
       setBusy(true);
+      setSearchError("");
       try {
-        // clear aesthetic filter if your VerseNav doesn't do this inside SET_FEED_SEED
-        emitIntent({
-          type: "SET_AESTHETIC_FILTER",
-          from: "AestheticDiscoveryBlock",
-          payload: { aestheticId: null },
-          meta: {},
-        });
-
         const res = await axios.post(cfg.endpoints.search, {
           verseType,
           verseId,
@@ -374,7 +344,17 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         const entry = res.data?.historyItem ?? res.data?.entry;
         const historyItem = entry ? normHist(entry) : null;
 
-        if (seed) applyFeedSeed(seed);
+        if (seed) {
+          // Only replace the current feed after the search succeeded. A failed
+          // request must leave the active filter and results untouched.
+          emitIntent({
+            type: "SET_AESTHETIC_FILTER",
+            from: "AestheticDiscoveryBlock",
+            payload: { aestheticId: null },
+            meta: {},
+          });
+          applyFeedSeed(seed);
+        }
 
         if (saveSearchHistory) {
           if (historyItem?.id) {
@@ -392,12 +372,12 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
           }
         }
       } catch (e) {
-        console.error("search failed:", e);
+        setSearchError(e?.response?.data?.error || "Search could not run. Your current feed is unchanged.");
       } finally {
         setBusy(false);
       }
     },
-    [cfg.endpoints.search, verseId, verseType, emitIntent, applyFeedSeed, saveSearchHistory]
+    [applyFeedSeed, busy, cfg.endpoints.search, emitIntent, saveSearchHistory, verseId, verseType]
   );
 
   // --- remove history entry ---
@@ -406,6 +386,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
       if (!saveSearchHistory) return;
       if (!item?.id) return;
       const id = item.id;
+      const previousHistory = history;
 
       // optimistic
       setHistory((prev) => prev.filter((x) => x.id !== id));
@@ -418,10 +399,11 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
           params: { verseType, verseId },
         });
       } catch (e) {
-        console.warn("delete history failed:", e);
+        setHistory(previousHistory);
+        setHistoryError(e?.response?.data?.error || "That history item could not be removed.");
       }
     },
-    [cfg.endpoints.historyDelete, saveSearchHistory, verseId, verseType]
+    [cfg.endpoints.historyDelete, history, saveSearchHistory, verseId, verseType]
   );
 
   // --- clicking a history entry: re-apply without rebuilding (if it has seedText/tags), else rebuild ---
@@ -465,10 +447,26 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
 
   const isRail = cfg.variant === "rail" || cfg.columns === 1;
   const onKeyDown = (e) => {
+    if (e.key === "ArrowDown" && suggestions.length) {
+      e.preventDefault();
+      setSuggestOpen(true);
+      setActiveSuggestion((current) => (current + 1 + suggestions.length) % suggestions.length);
+      return;
+    }
+    if (e.key === "ArrowUp" && suggestions.length) {
+      e.preventDefault();
+      setSuggestOpen(true);
+      setActiveSuggestion((current) => (current - 1 + suggestions.length) % suggestions.length);
+      return;
+    }
     if (e.key === "Enter") {
       e.preventDefault();
+      if (suggestOpen && activeSuggestion >= 0 && suggestions[activeSuggestion]) {
+        void onPickHistory(suggestions[activeSuggestion]);
+        return;
+      }
       closeSuggest();
-      runSearch(query);
+      void runSearch(query);
     }
     if (e.key === "Escape") {
       closeSuggest();
@@ -496,12 +494,19 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
               onChange={(e) => {
                 setQuery(e.target.value);
                 setSuggestOpen(true);
+                setActiveSuggestion(-1);
+                setSearchError("");
               }}
               onFocus={openSuggest}
               onBlur={() => setTimeout(closeSuggest, 120)}
               onKeyDown={onKeyDown}
               placeholder={cfg.placeholder}
               aria-label="Search vibes"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={suggestOpen && suggestions.length > 0}
+              aria-controls="aesthetic-discovery-suggestions"
+              aria-activedescendant={activeSuggestion >= 0 ? `aesthetic-discovery-suggestion-${activeSuggestion}` : undefined}
               autoComplete="off"
             />
 
@@ -520,14 +525,18 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
             ) : null}
 
             {suggestOpen && suggestions.length > 0 ? (
-              <div className="aest-disc__suggest" role="listbox">
-                {suggestions.map((h) => (
+              <div className="aest-disc__suggest" role="listbox" id="aesthetic-discovery-suggestions">
+                {suggestions.map((h, index) => (
                   <button
                     key={h.id}
                     type="button"
                     className="aest-disc__suggestItem"
+                    id={`aesthetic-discovery-suggestion-${index}`}
+                    role="option"
+                    aria-selected={activeSuggestion === index}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => onPickHistory(h)}
+                    onMouseEnter={() => setActiveSuggestion(index)}
                     title={h.query}
                   >
                     {h.query}
@@ -549,17 +558,26 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         </div>
       ) : null}
 
+      {searchError ? (
+        <div className="aest-disc__notice is-error" role="alert">
+          <span>{searchError}</span>
+          <button type="button" onClick={() => setSearchError("")}>Dismiss</button>
+        </div>
+      ) : null}
+
       {saveSearchHistory ? (
       <div className="aest-disc__sectionHead">
         <div className="aest-disc__sectionTitle">Search history</div>
         {loadingHist ? <LoadingState compact className="aest-disc__sectionHint" /> : null}
 
-        {history.length === 0 && !loadingHist ? (
-          <div className="aest-disc__empty">
-            <p>No searches yet.</p>
-            <span>Type something and hit Enter.</span>
+        {historyError ? (
+          <div className="aest-disc__notice is-error" role="alert">
+            <span>{historyError}</span>
+            <button type="button" onClick={() => setHistoryAttempt((value) => value + 1)}>Try again</button>
           </div>
-        ) : (
+        ) : null}
+
+        {history.length ? (
           <div className="aest-disc__history">
             {history.map((h) => (
               <div key={h.id} className="aest-disc__historyRow">
@@ -584,7 +602,12 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
               </div>
             ))}
           </div>
-        )}
+        ) : !loadingHist && !historyError ? (
+          <div className="aest-disc__empty">
+            <p>No searches yet.</p>
+            <span>Type something and hit Enter.</span>
+          </div>
+        ) : null}
       </div>
       ) : null}
 
@@ -594,10 +617,9 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
           <div className="aest-disc__drawerHeader">
             <span className="aest-disc__drawerHeaderGhost" aria-hidden="true" />
             <div className="aest-disc__drawerHeaderCopy">
-              <div className="aest-disc__sectionTitle">Aesthetics Filters</div>
+              <div className="aest-disc__sectionTitle">Aesthetic filters</div>
               <div className="aest-disc__sectionHint">
                 {loadingDiscovery ? "Refreshing…" : "Click to explore"}
-                {discoveryError ? " (showing fallback list)" : ""}
               </div>
             </div>
             <button
@@ -613,24 +635,34 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
             </button>
           </div>
         ) : (
-          <div className="aest-disc__sectionTitle">Aesthetics Filters</div>
+          <div className="aest-disc__sectionTitle">Aesthetic filters</div>
         )}
         {!isTabletDrawer ? (
           <div className="aest-disc__sectionHint">
             {loadingDiscovery ? "Refreshing…" : "Click to explore"}
-            {discoveryError ? " (showing fallback list)" : ""}
           </div>
         ) : null}
       </div>
 
-      <div className="aest-disc__list" role="list">
+      {discoveryError ? (
+        <div className="aest-disc__notice is-error" role="alert">
+          <span>{discoveryError}{discovery.length ? " Your last filters are still available." : ""}</span>
+          <button type="button" onClick={() => setDiscoveryAttempt((value) => value + 1)}>Try again</button>
+        </div>
+      ) : null}
+
+      <div className="aest-disc__list">
         {loadingDiscovery && discovery.length === 0 ? (
           Array.from({ length: 5 }).map((_, i) => (
             <div key={`disc-skeleton-${i}`} className="aest-disc__card aest-disc__skeleton" />
           ))
-        ) : discovery.map((item, index) => {
+        ) : discovery.length === 0 && !discoveryError ? (
+          <div className="aest-disc__empty">
+            <p>No aesthetic filters are available yet.</p>
+            <span>New filters will appear here as the Verse grows.</span>
+          </div>
+        ) : discovery.map((item) => {
           const itemId = nonEmptyString(item.id);
-          const fallbackImage = pickDiscoveryImage(item, itemId, index);
           const isActive =
             nonEmptyString(activeAestheticId).toLowerCase() === itemId.toLowerCase();
 
@@ -645,18 +677,15 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
               disabled={!itemId}
             >
               <span className="aest-disc__thumb" aria-hidden="true">
-                <img
-                  src={item.image || fallbackImage}
-                  alt=""
-                  loading="lazy"
-                  draggable={false}
-                  onError={(e) => {
-                    if (e.currentTarget.src !== fallbackImage) {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = fallbackImage;
-                    }
-                  }}
-                />
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                    onError={(e) => { e.currentTarget.hidden = true; }}
+                  />
+                ) : <span className="aest-disc__thumbFallback">{item.label.slice(0, 1)}</span>}
               </span>
 
               {cfg.showLabels ? (

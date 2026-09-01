@@ -134,8 +134,37 @@ export function normalizeVerseDm(row, verseType = null) {
 
 /**
  * Normalize a Verse chat message (verse_chat_messages).
+ *
+ * ─── The media gap this closes ─────────────────────────────────────────────
+ *
+ * This read `row.attachments || row.media`. Neither column exists on
+ * `verse_chat_messages`, which stores media as `media_url` + `media_type`. So
+ * `media_payload` came back null for every chat message ever written, and the
+ * moderation pipeline scanned the TEXT of a message while the image attached to
+ * it went unexamined — in the global room, in every aesthetic room, everywhere.
+ *
+ * `main_messages` genuinely uses `attachments`, which is why the same normalizer
+ * shape worked there and hid the problem here. Both spellings are accepted below
+ * so neither path depends on the other's column naming.
  */
 export function normalizeVerseChatMessage(row, verseType = null) {
+  const mediaUrl = String(row.media_url || "").trim();
+  const mediaPayload =
+    row.attachments ||
+    row.media ||
+    (mediaUrl
+      ? [{
+          url: mediaUrl,
+          // Default to "image" rather than null: an unlabelled attachment must
+          // still reach an image scanner, and mislabelling a video as an image
+          // costs one wasted scan where skipping it costs a missed violation.
+          type: String(row.media_type || "image").split("/")[0] || "image",
+          storage_provider: row.media_storage_provider || null,
+          storage_bucket: row.media_storage_bucket || null,
+          storage_object_key: row.media_storage_object_key || null,
+        }]
+      : null);
+
   return {
     subject_type: SUBJECT_TYPES.VERSE_CHAT_MESSAGE,
     subject_id: String(row.id),
@@ -145,9 +174,17 @@ export function normalizeVerseChatMessage(row, verseType = null) {
     verse_subaccount_id: row.subaccount_id ? Number(row.subaccount_id) : null,
     content_kind: "verse_chat",
     text_payload: row.content || row.body || null,
-    media_payload: row.attachments || row.media || null,
+    media_payload: mediaPayload,
+    // A moderator opening the queue needs to know WHERE this happened, not just
+    // what was said. The room key distinguishes the global room from an
+    // aesthetic room, and both from a self-verse channel.
     metadata_snapshot: {
-      chat_id: row.chat_id || row.channel_id,
+      chat_id: row.chat_id || row.channel_key || row.channel_id,
+      channel_key: row.channel_key || row.chat_id || null,
+      room_id: row.room_id ?? null,
+      channel_id: row.channel_id ?? null,
+      verse_id: row.verse_id ?? null,
+      has_media: !!mediaPayload,
     },
     created_at: row.created_at || new Date().toISOString(),
   };

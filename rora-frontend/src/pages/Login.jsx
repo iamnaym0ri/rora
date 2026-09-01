@@ -11,6 +11,7 @@ import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main
 import AuthShell from "./auth/AuthShell.jsx";
 import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
 import { getCachedSignupAvailability, loadSignupAvailability } from "./auth/signupAvailability.js";
+import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
 
 /**
  * OAuth debug findings snapshot (2026-03-11):
@@ -164,8 +165,8 @@ export default function Login() {
   }), []);
   const visibleProviders = useMemo(() => {
     const providers = [];
-    if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
     if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
+    if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
     return providers;
   }, []);
 
@@ -604,10 +605,7 @@ export default function Login() {
           </div>
 
           <div className="auth-entry-field">
-            <div className="auth-entry-label-row">
-              <label htmlFor="login-password">Password</label>
-              <Link to="/forgot-password" className="auth-entry-link">Forgot password?</Link>
-            </div>
+            <label htmlFor="login-password">Password</label>
             <div className="auth-entry-password-shell">
               <input
                 ref={passwordRef}
@@ -634,6 +632,9 @@ export default function Login() {
               </button>
             </div>
             {errors.password ? <p className="auth-entry-field-error">{errors.password}</p> : null}
+            <div className="auth-entry-password-footer">
+              <Link to="/forgot-password" className="auth-entry-link">Forgot password?</Link>
+            </div>
           </div>
 
           <button type="submit" className="auth-entry-submit" disabled={submitting}>
@@ -649,13 +650,15 @@ export default function Login() {
 
         {!twoFactorPending && visibleProviders.length > 0 ? (
           <>
-            <div className="auth-entry-separator" role="separator" aria-label="Or continue with" />
+            <div className="auth-entry-separator" role="separator" aria-label="Or continue with">
+              <span>or</span>
+            </div>
             <div className="auth-entry-oauth-grid">
               {visibleProviders.map((provider) => (
                 <button
                   key={provider}
                   type="button"
-                  className="auth-entry-oauth-btn"
+                  className={`auth-entry-oauth-btn is-${provider}`}
                   onClick={() => startOAuth(provider, "login")}
                   disabled={oauthBusy === provider}
                 >
@@ -664,7 +667,12 @@ export default function Login() {
                       <span className="auth-entry-inline-spinner" aria-hidden="true" />
                       Redirecting...
                     </>
-                  ) : `Continue with ${provider === "discord" ? "Discord" : "Google"}`}
+                  ) : (
+                    <>
+                      <OAuthProviderIcon provider={provider} />
+                      Continue with {provider === "discord" ? "Discord" : "Google"}
+                    </>
+                  )}
                 </button>
               ))}
             </div>

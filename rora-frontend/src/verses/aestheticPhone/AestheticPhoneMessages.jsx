@@ -46,8 +46,6 @@ import {
   MessageCircle,
   MoreHorizontal,
   Paperclip,
-  Pencil,
-  Reply,
   Send,
   Sparkles,
   Trash2,
@@ -57,12 +55,20 @@ import {
   X,
 } from "lucide-react";
 import axios from "../../axios.jsx";
+import MessageRow from "../../components/threadActions/MessageRow.jsx";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 
 const ROOM_POLL_MS = 2500;
 const DM_POLL_MS = 2500;
 const PRESENCE_HEARTBEAT_MS = 45000;
+const MAX_POLL_BACKOFF_MS = 30000;
+const MAX_RECORDED_POLL_FAILURES = 6;
+
+function nextPollDelay(baseDelay, failures) {
+  const exponent = Math.min(Math.max(0, Number(failures) || 0), 4);
+  return Math.min(MAX_POLL_BACKOFF_MS, baseDelay * (2 ** exponent));
+}
 
 const safeStr = (v) => String(v ?? "").trim();
 const safeLower = (v) => safeStr(v).toLowerCase();
@@ -838,6 +844,13 @@ function AestheticPhoneChatDetail({
   const mountedRef = useRef(true);
   const listRef = useRef(null);
   const fileInputRef = useRef(null);
+  const lightboxCloseRef = useRef(null);
+  const lightboxRestoreFocusRef = useRef(null);
+  const activeRequestRef = useRef(null);
+  const requestSequenceRef = useRef(0);
+  const requestInFlightRef = useRef(false);
+  const failureCountRef = useRef(0);
+  const hasLoadedMessagesRef = useRef(false);
   // Scroll-position bookkeeping for smart auto-scroll + "new messages" pill.
   const atBottomRef = useRef(true);
   const seenIdsRef = useRef(new Set());
@@ -870,6 +883,13 @@ function AestheticPhoneChatDetail({
   const channelKey = safeStr(room?.name || "");
   const threadId = thread?.threadId || thread?.id || null;
   const isGroup = !!(threadMeta?.isGroup ?? threadMeta?.is_group ?? thread?.isGroup);
+  const conversationKey = [
+    kind,
+    verseType || "",
+    verseId || "",
+    kind === "dm" ? (threadId || "") : (roomId ?? channelKey),
+  ].join(":");
+  const conversationKeyRef = useRef(conversationKey);
 
   const dmPeer = useMemo(() => {
     if (kind !== "dm") return null;
@@ -953,11 +973,22 @@ function AestheticPhoneChatDetail({
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      requestSequenceRef.current += 1;
+      activeRequestRef.current?.abort?.();
+      activeRequestRef.current = null;
+      requestInFlightRef.current = false;
     };
   }, []);
 
   // Reset state whenever the target room/thread changes.
   useEffect(() => {
+    conversationKeyRef.current = conversationKey;
+    requestSequenceRef.current += 1;
+    activeRequestRef.current?.abort?.();
+    activeRequestRef.current = null;
+    requestInFlightRef.current = false;
+    failureCountRef.current = 0;
+    hasLoadedMessagesRef.current = false;
     setMessages([]);
     setThreadMeta(null);
     setDraft("");
@@ -967,6 +998,9 @@ function AestheticPhoneChatDetail({
     setLoading(true);
     setLoadError("");
     setPollFailures(0);
+    setPresenceStatus("idle");
+    setReplyTarget(null);
+    setLightbox(null);
     setEditingMessageId(null);
     setEditDraft("");
     setDeleteMessageId(null);
@@ -978,22 +1012,41 @@ function AestheticPhoneChatDetail({
     didInitialScrollRef.current = false;
     setIsAtBottom(true);
     setNewMessageCount(0);
-  }, [kind, channelKey, roomId, threadId]);
+  }, [conversationKey]);
 
-  const loadMessages = useCallback(async () => {
+  const loadMessages = useCallback(async ({ showLoading = false } = {}) => {
+    if (requestInFlightRef.current) return { skipped: true };
+
+    const requestKey = conversationKey;
+    const requestSequence = ++requestSequenceRef.current;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    activeRequestRef.current = controller;
+    requestInFlightRef.current = true;
+    if (showLoading && !hasLoadedMessagesRef.current) {
+      setLoading(true);
+      setLoadError("");
+    }
+
+    const isCurrentRequest = () => (
+      mountedRef.current
+      && conversationKeyRef.current === requestKey
+      && requestSequenceRef.current === requestSequence
+    );
+
     try {
       if (kind === "dm") {
-        if (!threadId || !verseType) return;
+        if (!threadId || !verseType) return { skipped: true };
         const res = await axios.get("/verses/dm/messages", {
           params: { verseType, verseId, threadId, limit: 50 },
+          ...(controller ? { signal: controller.signal } : {}),
         });
-        if (!mountedRef.current) return;
+        if (!isCurrentRequest()) return { stale: true };
         const rows = Array.isArray(res?.data?.messages) ? res.data.messages : [];
         setMessages(rows.map(normalizeMessage));
         setThreadMeta(res?.data?.thread || null);
       } else {
-        if (!channelKey && !Number.isFinite(roomId)) return;
-        if (!verseType) return;
+        if (!channelKey && !Number.isFinite(roomId)) return { skipped: true };
+        if (!verseType) return { skipped: true };
         const res = await axios.get("/verses/chat/messages", {
           params: {
             verseType,
@@ -1002,47 +1055,97 @@ function AestheticPhoneChatDetail({
             room_id: Number.isFinite(roomId) ? roomId : undefined,
             limit: 50,
           },
+          ...(controller ? { signal: controller.signal } : {}),
         });
-        if (!mountedRef.current) return;
+        if (!isCurrentRequest()) return { stale: true };
         const rows = Array.isArray(res?.data?.messages) ? res.data.messages : [];
         setMessages(rows.map(normalizeMessage));
       }
-      if (mountedRef.current) {
+      if (isCurrentRequest()) {
+        hasLoadedMessagesRef.current = true;
+        failureCountRef.current = 0;
         setLoadError("");
         setPollFailures(0);
         setPresenceStatus((s) => (s === "offline" ? "online" : s));
       }
+      return { ok: true };
     } catch (err) {
-      if (!mountedRef.current) return;
-      const status = err?.response?.status || 0;
-      // 403 / 404 indicate restricted/unavailable; surface honestly.
-      if (status === 403) {
-        setLoadError("This conversation is restricted.");
-      } else if (status === 404) {
-        setLoadError("Conversation not found.");
-      } else {
-        setLoadError("Could not load messages.");
+      if (!isCurrentRequest() || err?.name === "CanceledError" || err?.code === "ERR_CANCELED") {
+        return { stale: true };
       }
-      setPollFailures((n) => n + 1);
-      if (pollFailures + 1 >= 2) setPresenceStatus("offline");
+      const status = err?.response?.status || 0;
+      const nextFailures = Math.min(
+        MAX_RECORDED_POLL_FAILURES,
+        failureCountRef.current + 1
+      );
+      failureCountRef.current = nextFailures;
+      setPollFailures(nextFailures);
+      if (nextFailures >= 2) setPresenceStatus("offline");
+
+      // A background refresh must never replace a successfully loaded
+      // conversation. Existing content remains usable while the compact
+      // reconnecting banner communicates the degraded state.
+      if (!hasLoadedMessagesRef.current) {
+        if (status === 403) {
+          setLoadError("This conversation is restricted.");
+        } else if (status === 404) {
+          setLoadError("Conversation not found.");
+        } else {
+          setLoadError("Could not load messages.");
+        }
+      }
+      return { ok: false };
     } finally {
-      if (mountedRef.current) setLoading(false);
+      if (requestSequenceRef.current === requestSequence) {
+        requestInFlightRef.current = false;
+        activeRequestRef.current = null;
+      }
+      if (isCurrentRequest()) setLoading(false);
     }
-  }, [kind, channelKey, roomId, threadId, verseType, verseId, pollFailures]);
+  }, [kind, channelKey, roomId, threadId, verseType, verseId, conversationKey]);
 
-  // Initial + polling fetch (visibility-aware).
+  // One sequential visibility-aware poller. Failures back off instead of
+  // feeding state back into this effect and causing an immediate retry storm.
   useEffect(() => {
-    void loadMessages();
-  }, [loadMessages]);
+    let stopped = false;
+    let timer = null;
+    const baseDelay = kind === "dm" ? DM_POLL_MS : ROOM_POLL_MS;
 
-  useEffect(() => {
-    const interval = kind === "dm" ? DM_POLL_MS : ROOM_POLL_MS;
-    const timer = setInterval(() => {
-      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
-      void loadMessages();
-    }, interval);
-    return () => clearInterval(timer);
+    const schedule = () => {
+      if (stopped) return;
+      const delay = nextPollDelay(baseDelay, failureCountRef.current);
+      timer = window.setTimeout(run, delay);
+    };
+
+    const run = async (showLoading = false) => {
+      if (stopped) return;
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") {
+        schedule();
+        return;
+      }
+      await loadMessages({ showLoading });
+      schedule();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== "visible" || stopped) return;
+      if (timer != null) window.clearTimeout(timer);
+      timer = null;
+      void run(!hasLoadedMessagesRef.current);
+    };
+
+    void run(true);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      stopped = true;
+      if (timer != null) window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [kind, loadMessages]);
+
+  const retryMessages = useCallback(() => {
+    return loadMessages({ showLoading: !hasLoadedMessagesRef.current });
+  }, [loadMessages]);
 
   // Presence heartbeat for rooms only — visibility-aware.
   useEffect(() => {
@@ -1215,6 +1318,53 @@ function AestheticPhoneChatDetail({
 
   const clearReply = useCallback(() => setReplyTarget(null), []);
 
+  const closeLightbox = useCallback(() => {
+    setLightbox(null);
+  }, []);
+
+  const openLightbox = useCallback((event, attachment) => {
+    if (!attachment?.url) return;
+    lightboxRestoreFocusRef.current = event?.currentTarget || document.activeElement;
+    // The image viewer is the topmost local layer. A previously open chat
+    // sheet must not remain interactive behind it.
+    setActiveSheet(null);
+    setLightbox({
+      url: attachment.url,
+      alt: attachment.name || "attachment",
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!lightbox) return undefined;
+
+    const focusFrame = requestAnimationFrame(() => {
+      lightboxCloseRef.current?.focus?.();
+    });
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation?.();
+        closeLightbox();
+        return;
+      }
+      if (event.key === "Tab") {
+        // The close control is intentionally the only interactive element in
+        // this viewer, so keep keyboard focus inside the modal.
+        event.preventDefault();
+        lightboxCloseRef.current?.focus?.();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", onKeyDown, true);
+      const restoreTarget = lightboxRestoreFocusRef.current;
+      lightboxRestoreFocusRef.current = null;
+      if (restoreTarget?.isConnected) restoreTarget.focus?.();
+    };
+  }, [closeLightbox, lightbox]);
+
   const messageMutationTarget = useCallback(() => (
     kind === "dm"
       ? { verseType, verseId, threadId }
@@ -1375,12 +1525,16 @@ function AestheticPhoneChatDetail({
 
   // Sheet close hooks back-order rule (sheet → detail → inbox).
   const handleBackPress = useCallback(() => {
+    if (lightbox) {
+      closeLightbox();
+      return;
+    }
     if (activeSheet) {
       setActiveSheet(null);
       return;
     }
     onBack?.();
-  }, [activeSheet, onBack]);
+  }, [activeSheet, closeLightbox, lightbox, onBack]);
 
   // Group manage actions reuse existing endpoints.
   const [groupBusy, setGroupBusy] = useState(false);
@@ -1567,7 +1721,7 @@ function AestheticPhoneChatDetail({
             role="alert"
           >
             <span>{loadError}</span>
-            <button type="button" onClick={() => void loadMessages()}>
+            <button type="button" onClick={() => void retryMessages()}>
               Retry
             </button>
           </div>
@@ -1604,16 +1758,45 @@ function AestheticPhoneChatDetail({
                 : null;
               const replySnippet = replyParent ? replySnippetFromMessage(replyParent) : "Original message";
               return (
-                <article
+                <MessageRow
+                  as="article"
                   key={m.id}
                   className={[
                     "av-phone-chat-msg",
                     isSelf ? "is-self" : "",
                     m.pending ? "is-pending" : "",
                   ].filter(Boolean).join(" ")}
-                  data-role="phone-chat-msg"
-                  data-own={isSelf ? "true" : "false"}
-                  data-msg-id={m.id}
+                  rowAttrs={{
+                    "data-role": "phone-chat-msg",
+                    "data-own": isSelf ? "true" : "false",
+                    "data-msg-id": m.id,
+                  }}
+                  // This runtime is touch-only: swipe right replies and a long
+                  // press opens the menu (both on by default), with the
+                  // ellipsis as the discoverable fallback.
+                  size="compact"
+                  canReply={!m.pending}
+                  canEdit={Boolean(isSelf && !m.pending && m.content && m.content !== "[attachment]" && !m.attachments?.length && String(editingMessageId || "") !== String(m.id))}
+                  canDelete={Boolean(isSelf && !m.pending)}
+                  messageText={m.content === "[attachment]" ? "" : m.content}
+                  attachments={m.attachments || []}
+                  confirmingDelete={String(deleteMessageId || "") === String(m.id)}
+                  busy={String(messageMutationId || "") === String(m.id)}
+                  deleteLabel="Delete message"
+                  onReply={() => startReply(m)}
+                  onEdit={() => {
+                    setMessageMutationError("");
+                    setDeleteMessageId(null);
+                    setEditingMessageId(String(m.id));
+                    setEditDraft(String(m.content || ""));
+                  }}
+                  onRequestDelete={() => {
+                    setMessageMutationError("");
+                    setEditingMessageId(null);
+                    setDeleteMessageId(String(m.id));
+                  }}
+                  onConfirmDelete={() => void removeMessage(m.id)}
+                  onCancelDelete={() => setDeleteMessageId(null)}
                 >
                   {!isSelf && m.senderSubAccId ? (
                     <button
@@ -1642,45 +1825,6 @@ function AestheticPhoneChatDetail({
                     <div className="av-phone-chat-msg__meta">
                       <span className="av-phone-chat-msg__name">{m.displayName}</span>
                       <span className="av-phone-chat-msg__time">{formatTimeLabel(m.createdAt)}</span>
-                      {!m.pending ? (
-                        <button
-                          type="button"
-                          className="av-phone-chat-msg__reply"
-                          data-role="phone-chat-msg-reply"
-                          aria-label={`Reply to ${m.displayName || "message"}`}
-                          onClick={() => startReply(m)}
-                        >
-                          <Reply size={13} aria-hidden="true" />
-                          <span>Reply</span>
-                        </button>
-                      ) : null}
-                      {isSelf && !m.pending && String(editingMessageId || "") !== String(m.id)
-                        && String(deleteMessageId || "") !== String(m.id) ? (
-                        <span className="av-phone-chat-msg__ownActions">
-                          {m.content && m.content !== "[attachment]" && !m.attachments?.length ? (
-                            <button type="button" onClick={() => {
-                              setMessageMutationError("");
-                              setDeleteMessageId(null);
-                              setEditingMessageId(String(m.id));
-                              setEditDraft(String(m.content || ""));
-                            }}><Pencil size={12} aria-hidden="true" /> Edit</button>
-                          ) : null}
-                          <button type="button" className="is-danger" onClick={() => {
-                            setMessageMutationError("");
-                            setEditingMessageId(null);
-                            setDeleteMessageId(String(m.id));
-                          }}><Trash2 size={12} aria-hidden="true" /> Delete</button>
-                        </span>
-                      ) : null}
-                      {String(deleteMessageId || "") === String(m.id) ? (
-                        <span className="av-phone-chat-msg__deleteConfirm">
-                          <span>Delete?</span>
-                          <button type="button" onClick={() => setDeleteMessageId(null)}>Cancel</button>
-                          <button type="button" className="is-danger" disabled={String(messageMutationId || "") === String(m.id)} onClick={() => void removeMessage(m.id)}>
-                            {String(messageMutationId || "") === String(m.id) ? "Deleting…" : "Delete"}
-                          </button>
-                        </span>
-                      ) : null}
                     </div>
                     {m.replyToId ? (
                       <button
@@ -1711,7 +1855,7 @@ function AestheticPhoneChatDetail({
                               type="button"
                               className="av-phone-chat-msg__attach is-image"
                               data-role="phone-chat-image"
-                              onClick={() => setLightbox({ url: a.url, alt: a.name || "attachment" })}
+                              onClick={(event) => openLightbox(event, a)}
                               aria-label="Open image full screen"
                             >
                               <img src={a.url} alt={a.name || "attachment"} loading="lazy" />
@@ -1766,7 +1910,7 @@ function AestheticPhoneChatDetail({
                       || String(messageMutationId || "") === String(m.id)
                     ) ? <p className="av-phone-chat-msg__mutationError" role="alert">{messageMutationError}</p> : null}
                   </div>
-                </article>
+                </MessageRow>
               );
             })}
           </section>
@@ -2038,16 +2182,17 @@ function AestheticPhoneChatDetail({
           role="dialog"
           aria-modal="true"
           aria-label="Image viewer"
-          onClick={() => setLightbox(null)}
+          onClick={closeLightbox}
         >
           <button
+            ref={lightboxCloseRef}
             type="button"
             className="av-phone-chat-lightbox__back"
             data-role="phone-chat-lightbox-back"
             aria-label="Close image"
             onClick={(event) => {
               event.stopPropagation();
-              setLightbox(null);
+              closeLightbox();
             }}
           >
             <ArrowLeft size={22} />
@@ -2297,6 +2442,7 @@ export function AestheticPhoneMessagesDetailLayer({ verseName }) {
   if (isRoomDetailOpen && activeRoom) {
     return (
       <AestheticPhoneChatDetail
+        key={`room:${verseType}:${verseId || ""}:${activeRoom.id ?? activeRoom.name}`}
         kind="room"
         verseType={verseType}
         verseId={verseId}
@@ -2313,6 +2459,7 @@ export function AestheticPhoneMessagesDetailLayer({ verseName }) {
   if (isDmDetailOpen && activeThread) {
     return (
       <AestheticPhoneChatDetail
+        key={`dm:${verseType}:${verseId || ""}:${activeThread.threadId ?? activeThread.id ?? ""}`}
         kind="dm"
         verseType={verseType}
         verseId={verseId}

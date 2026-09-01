@@ -16,7 +16,7 @@ import {
   resolveVerseActor,
 } from "../verseAuthority.js";
 import { isLegacyChannelHubDesignRetired } from "../../main/utils/channelHubDesignAuthority.js";
-import { buildInvitePeopleCommand } from "./inviteCommands.js";
+import { buildInviteLinksCommand, buildInvitePeopleCommand } from "./inviteCommands.js";
 
 function lower(value) {
   return String(value || "").trim().toLowerCase();
@@ -41,6 +41,11 @@ export function buildCommands(ctx) {
   const actor     = ctx?.actor || resolveVerseActor({ role: role ?? null });
   const isOwner   = actor.role === VERSE_ROLE.OWNER;
   const isMod     = can(actor, VERSE_CAPABILITY.MODERATION_REVIEW);
+  // Every invite control resolves ONE capability, the same one the endpoint
+  // resolves. While `verse.access.manage` is owner-exclusive this is exactly
+  // `isOwner`; when the descriptor widens, these rows widen with it and no
+  // provider has to be found and edited again.
+  const canManageAccess = can(actor, VERSE_CAPABILITY.ACCESS_MANAGE);
   const out = [];
 
   // Navigation — rooms.
@@ -110,9 +115,8 @@ export function buildCommands(ctx) {
     keywords: ["invite", "share", "link", "members"],
     intent:   "OPEN_COMMAND_PANEL",
     payload:  { initialSection: "members", focusCommandId: "comms:invite" },
-    enabled:  isOwner,
-    disabledReason: isOwner ? null : "Only the Verse owner can manage invites.",
-    requiredRole: "owner",
+    enabled:  canManageAccess,
+    disabledReason: canManageAccess ? null : "You cannot manage invites for this Verse.",
     requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 30,
@@ -121,7 +125,8 @@ export function buildCommands(ctx) {
   // The send half of the same decision. `comms:invite` mints a link to paste
   // somewhere else; this opens Rora's own share sheet so the owner can reach
   // someone inside the platform without leaving the Verse.
-  out.push(buildInvitePeopleCommand({ isOwner, recipeKey: "channel_hub" }));
+  out.push(buildInvitePeopleCommand({ canManageAccess, recipeKey: "channel_hub" }));
+  out.push(buildInviteLinksCommand({ canManageAccess, recipeKey: "channel_hub" }));
 
   // Communication — request access when relevant.
   const activeChannelId = activeChannel?.id ?? routeState?.activeChannelId ?? null;
@@ -270,8 +275,7 @@ export function buildCommands(ctx) {
     keywords: ["access", "requests", "pending", "approve"],
     intent:   "OPEN_ACCESS_REQUESTS_SHEET",
     payload:  {},
-    enabled:  isOwner,
-    requiredRole: "owner",
+    enabled:  canManageAccess,
     requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
     badge:    pendingAccess > 0 ? pendingAccess : null,
     source:   COMMAND_SOURCE.RECIPE,

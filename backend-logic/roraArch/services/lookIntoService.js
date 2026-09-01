@@ -44,6 +44,11 @@ import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/mod
 import { logger } from "../../shared/logger.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
 import { listRecipeCommunicationTargets } from "./lookIntoCommunicationService.js";
+import {
+  projectMediaDeep,
+  projectMediaItem,
+  projectMediaUrl,
+} from "../../mediaArch/mediaProjection.js";
 
 // ─── Canonical deep-link contract ───────────────────────────────────
 
@@ -119,21 +124,53 @@ async function resolveLookIntoActor({ userId, verseKey, verseId = null, select =
 
 // ─── Helpers ─────────────────────────────────────────────────────────
 
-function normalizeMessage(msg) {
+function projectLookIntoAttachment(attachment, message = null) {
+  if (!attachment || typeof attachment !== "object") return attachment;
+  const projectionInput = {
+    ...attachment,
+    storageProvider:
+      attachment.storageProvider
+      || attachment.storage_provider
+      || message?.media_storage_provider
+      || null,
+    storageBucket:
+      attachment.storageBucket
+      || attachment.storage_bucket
+      || message?.media_storage_bucket
+      || null,
+    storageObjectKey:
+      attachment.storageObjectKey
+      || attachment.storage_object_key
+      || message?.media_storage_object_key
+      || null,
+  };
+  const provider = String(projectionInput.storageProvider || "").toLowerCase();
+  const projected = provider && provider !== "supabase"
+    ? projectionInput
+    : projectMediaItem(projectionInput);
+  return projectMediaDeep({ ...attachment, url: projected.url });
+}
+
+export function projectLookIntoMessageForResponse(msg) {
   const sender = msg.sender || {};
   const pd = sender.profiledata || {};
+  const attachments = msg.attachments || parseAttachments(msg.media_url, msg.media_type);
   return {
     id: msg.id,
     messageId: msg.id,
     threadId: msg.thread_id,
     senderSubaccountId: msg.sender_subaccount_id,
     senderDisplayName: pd.displayName || pd.username || "Unknown",
-    senderPfp: pd.profilePicture || pd.pfp || null,
+    senderPfp: projectMediaUrl(pd.profilePicture || pd.pfp || null),
     text: msg.content || null,
-    attachments: msg.attachments || parseAttachments(msg.media_url, msg.media_type),
+    attachments: (attachments || []).map((attachment) => projectLookIntoAttachment(attachment, msg)),
     replyToMessageId: msg.reply_to_message_id || null,
     createdAt: msg.created_at,
   };
+}
+
+function normalizeMessage(msg) {
+  return projectMediaDeep(projectLookIntoMessageForResponse(msg));
 }
 
 function parseAttachments(mediaUrl, mediaType) {
@@ -690,7 +727,7 @@ export async function getLookIntoSummaries(req, res) {
       summaries.push(summary);
     }
 
-    const sorted = sortLookIntoSummaries(summaries);
+    const sorted = projectMediaDeep(sortLookIntoSummaries(summaries));
     return res.json({ summaries: sorted });
   } catch (err) {
     logger.error({ err, context: "lookInto.getLookIntoSummaries" }, "Failed to fetch Look Into summaries");
@@ -733,6 +770,7 @@ export async function getLookIntoThread(req, res) {
       .from("dm_messages")
       .select(`
         id, thread_id, sender_subaccount_id, content, media_url, media_type,
+        media_storage_provider, media_storage_bucket, media_storage_object_key,
         attachments, reply_to_message_id, created_at,
         sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey (id, profiledata)
       `)
@@ -863,7 +901,7 @@ export async function sendLookIntoMessage(req, res) {
     for (const file of files) {
       try {
         const folder = `verse-dm/${verseKey}/${threadId}`;
-        const { publicUrl } = await uploadToBucket({ file, folder });
+        const { publicUrl, objectKey } = await uploadToBucket({ file, folder });
         const mimeBase = (file.mimetype || "").split("/")[0];
         attachments.push({
           type: mimeBase === "image" ? "image" : mimeBase === "video" ? "video" : "file",
@@ -871,6 +909,7 @@ export async function sendLookIntoMessage(req, res) {
           name: file.originalname || null,
           size: file.size || null,
           mime: file.mimetype || null,
+          _storageObjectKey: objectKey || null,
         });
       } catch (uploadErr) {
         logger.error({ err: uploadErr, context: "lookInto.sendLookIntoMessage" }, "Attachment upload failed");
@@ -901,6 +940,11 @@ export async function sendLookIntoMessage(req, res) {
       content: messageText,
       mediaUrl: primaryAttachment?.url || null,
       mediaType: primaryAttachment?.type || null,
+      mediaStorageProvider: primaryAttachment?._storageObjectKey ? "supabase" : null,
+      mediaStorageBucket: primaryAttachment?._storageObjectKey
+        ? (process.env.SUPABASE_MEDIA_BUCKET || "rora-media")
+        : null,
+      mediaStorageObjectKey: primaryAttachment?._storageObjectKey || null,
       replyToMessageId: replyToMessageId || null,
     });
 
@@ -909,9 +953,10 @@ export async function sendLookIntoMessage(req, res) {
 
     // Store full attachments array
     if (attachments.length > 0) {
+      const persistedAttachments = attachments.map(({ _storageObjectKey, ...attachment }) => attachment);
       await supabase
         .from("dm_messages")
-        .update({ attachments })
+        .update({ attachments: persistedAttachments })
         .eq("id", message.id);
     }
 
@@ -972,9 +1017,19 @@ export async function sendLookIntoMessage(req, res) {
         threadId,
         senderSubaccountId: sa.id,
         senderDisplayName: sa.profiledata?.displayName || sa.profiledata?.username || "Unknown",
-        senderPfp: sa.profiledata?.profilePicture || sa.profiledata?.pfp || null,
+        senderPfp: projectMediaUrl(sa.profiledata?.profilePicture || sa.profiledata?.pfp || null),
         text: messageText,
-        attachments,
+        attachments: attachments.map((attachment) => {
+          const projected = projectLookIntoAttachment(attachment, {
+            media_storage_provider: attachment._storageObjectKey ? "supabase" : null,
+            media_storage_bucket: attachment._storageObjectKey
+              ? (process.env.SUPABASE_MEDIA_BUCKET || "rora-media")
+              : null,
+            media_storage_object_key: attachment._storageObjectKey || null,
+          });
+          const { _storageObjectKey, ...publicAttachment } = projected;
+          return publicAttachment;
+        }),
         replyToMessageId: replyToMessageId || null,
         createdAt: message.created_at,
       },

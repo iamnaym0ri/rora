@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useVerse } from "../../../verseContext.js";
 import "../../../verse.css";
 
@@ -16,7 +16,7 @@ export default function GrungeBoardBlock({
   // nav("board", { boardFilter: { aestheticId } })
   const incomingFilter = routeState?.boardFilter || null;
 
-  const [pins, setPins] = useState([]);
+  const pins = useMemo(() => (Array.isArray(data?.pins) ? data.pins : []), [data?.pins]);
 
   const lanes = useMemo(
     () =>
@@ -30,25 +30,6 @@ export default function GrungeBoardBlock({
       ],
     [data?.lanes]
   );
-
-  const seedPins = useMemo(
-    () => [
-      { id: "p1", lane: "fits", image: "https://images.unsplash.com/photo-1520975916090-3105956dac38", label: "Layered black" },
-      { id: "p2", lane: "bands", image: "https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2", label: "Live show" },
-      { id: "p3", lane: "albums", image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d", label: "Vinyl mood" },
-      { id: "p4", lane: "textures", image: "https://images.unsplash.com/photo-1506157786151-b8491531f063", label: "Concrete / night" },
-      { id: "p5", lane: "photos", image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d", label: "Soft grunge" },
-      { id: "p6", lane: "tattoos", image: "https://images.unsplash.com/photo-1520975869010-3f6c11e55f59", label: "Ink detail" },
-      { id: "p7", lane: "textures", image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee", label: "Rust / grain" },
-      { id: "p8", lane: "fits", image: "https://images.unsplash.com/photo-1520975732133-8e6d4f66b0f1", label: "Boots + denim" },
-    ],
-    []
-  );
-
-  useEffect(() => {
-    const resolved = Array.isArray(data?.pins) ? data.pins : seedPins;
-    setPins(resolved);
-  }, [data?.pins, seedPins]);
 
   const handleIntent = (type, payload = {}, meta = {}) => {
     emitIntent({ type, from: "GrungeBoardBlock", payload, meta });
@@ -99,7 +80,12 @@ export default function GrungeBoardBlock({
       </div>
 
       <div className="gr-board-preview">
-        {previewPins.map((p) => (
+        {!previewPins.length ? (
+          <div className="gr-board-empty">
+            <strong>No pins yet.</strong>
+            <span>Saved Verse items will collect here.</span>
+          </div>
+        ) : previewPins.map((p) => (
           <button
             key={p.id}
             type="button"

@@ -657,6 +657,8 @@ export function buildMembershipPayload({
       isDefault: subaccount?.is_default === true,
       isPinned: subaccount?.is_pinned === true,
       muted: readMuted(membership, subaccount),
+      // Decides whether the Verse can be REFERRED at all — see CONTROL.SHARE.
+      visibility,
     }),
   };
 }

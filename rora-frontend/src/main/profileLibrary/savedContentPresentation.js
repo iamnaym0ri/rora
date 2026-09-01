@@ -6,14 +6,20 @@ function firstNonEmpty(...values) {
   return "";
 }
 
-function mediaPreview(snapshot) {
-  const source = snapshot?.preview || snapshot;
-  if (typeof source === "string") return { url: source, kind: "image" };
-  if (source && typeof source === "object") {
-    const url = firstNonEmpty(source.url, source.src, source.previewUrl);
-    if (url) return { ...source, url, kind: source.kind || source.type || "image" };
+function mediaPreviews(snapshot) {
+  if (!snapshot) return [];
+  if (typeof snapshot === "string") {
+    const url = snapshot.trim();
+    return url ? [{ url, kind: "image" }] : [];
   }
-  return null;
+  if (Array.isArray(snapshot)) return snapshot.flatMap((entry) => mediaPreviews(entry));
+  if (typeof snapshot !== "object") return [];
+
+  const url = firstNonEmpty(snapshot.url, snapshot.src, snapshot.previewUrl);
+  if (url) return [{ ...snapshot, url, kind: snapshot.kind || snapshot.type || "image" }];
+
+  return [snapshot.preview, snapshot.media, snapshot.visualMedia, snapshot.items]
+    .flatMap((entry) => mediaPreviews(entry));
 }
 
 export function packetFromSaved(item = {}) {
@@ -29,7 +35,8 @@ export function packetFromSaved(item = {}) {
     };
   }
 
-  const preview = mediaPreview(item?.mediaSnapshot);
+  const previews = mediaPreviews(item?.mediaSnapshot);
+  const preview = previews[0] || null;
   const recipeKey = item?.navTarget?.params?.recipeKey || null;
   const verseKey = item?.navTarget?.params?.slug || item?.sourceVerseKey || "verse";
   return {
@@ -50,7 +57,7 @@ export function packetFromSaved(item = {}) {
     renderVariant: "standard",
     payload: {
       text: item.titleSnapshot || "Saved Verse content",
-      media: preview ? [preview] : [],
+      media: previews,
       stats: {},
       actions: [],
     },
@@ -106,7 +113,7 @@ export function getSavedMediaItems(packet = {}, item = {}) {
     ? presented
     : Array.isArray(packetMedia) && packetMedia.length > 0
       ? packetMedia
-      : [mediaPreview(item?.mediaSnapshot)].filter(Boolean);
+      : mediaPreviews(item?.mediaSnapshot);
 
   return rows.map(normalizeMediaItem).filter(Boolean);
 }
@@ -175,4 +182,3 @@ export function normalizeSavedComment(row = {}, index = 0) {
     pfp: firstNonEmpty(row.pfp, row.profilePicture, row.user?.pfp),
   };
 }
-

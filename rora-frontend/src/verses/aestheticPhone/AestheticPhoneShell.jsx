@@ -51,8 +51,25 @@ const PATH_TO_TAB = {
   messages: "messages",
   profile: "you",
   activity: "activity",
+  board: "you",
+  boards: "you",
+  tracker: "you",
+  settings: "you",
   item: "feed", // /feed/item — Post Focus owned by Feed tab semantically.
   compose: "feed", // /compose — full-screen route layer over the feed tab.
+};
+
+const PATH_TO_YOU_SCREEN = {
+  board: "boards",
+  boards: "boards",
+  tracker: "tracker",
+  settings: "settings",
+};
+
+const YOU_SCREEN_TO_PATH = {
+  boards: "boards",
+  tracker: "tracker",
+  settings: "settings",
 };
 
 // Matches `/verse/<name>/feed/item` (with optional trailing slash / query).
@@ -70,6 +87,12 @@ function readTabFromPath(pathname) {
   return "feed";
 }
 
+function readYouScreenFromPath(pathname) {
+  const trimmed = String(pathname || "").replace(/\/+$/, "");
+  const tail = trimmed.split("/").filter(Boolean).pop() || "";
+  return PATH_TO_YOU_SCREEN[tail] || "";
+}
+
 function readPostIdFromQuery(search) {
   try {
     const query = new URLSearchParams(search || "");
@@ -78,62 +101,6 @@ function readPostIdFromQuery(search) {
   } catch {
     return "";
   }
-}
-
-const PLACEHOLDER_COPY = {
-  feed: {
-    eyebrow: "Phase 1 placeholder",
-    title: "Your Aesthetic feed will live here.",
-    body: "Phase 2 fills this with the editorial feed, lane chips, and pull-to-refresh. Today we just prove the shell holds.",
-  },
-  explore: {
-    eyebrow: "Phase 1 placeholder",
-    title: "Explore, search, and discovery — staged.",
-    body: "Search field, ✦ moodboards, and the discovery rails land in Phase 2 alongside Feed.",
-  },
-  compose: {
-    eyebrow: "Phase 1 placeholder",
-    title: "Compose is the elevated center action.",
-    body: "Phase 4 wires the real composer overlay. This Phase 1 body confirms the elevated tab routes correctly.",
-  },
-  messages: {
-    eyebrow: "Phase 1 placeholder",
-    title: "Rooms and DMs collapse into Messages.",
-    body: "Phase 5 hosts threads, presence, and chat surfaces here. Phase 1 reserves the route + scroll slot.",
-  },
-  you: {
-    eyebrow: "Phase 1 placeholder",
-    title: "Your profile, boards, tracker, and settings.",
-    body: "Phase 6 lays out Boards, Activity, Tracker, and Settings inside the You tab. Phase 1 reserves the home.",
-  },
-  activity: {
-    eyebrow: "Phase 1 placeholder",
-    title: "Activity inbox skeleton.",
-    body: "Direct link `/verse/aesthetics/activity` restores into the shell so the bell badge has a destination later.",
-  },
-};
-
-function AestheticPhonePlaceholderBody({ tab }) {
-  const copy = PLACEHOLDER_COPY[tab] || PLACEHOLDER_COPY.feed;
-  return (
-    <section
-      className="av-phone-placeholder"
-      data-role="phone-tab-body"
-      data-tab={tab}
-      aria-labelledby={`av-phone-placeholder-title-${tab}`}
-    >
-      <div className="av-phone-placeholder__inner">
-        <span className="av-phone-placeholder__eyebrow">{copy.eyebrow}</span>
-        <h2
-          id={`av-phone-placeholder-title-${tab}`}
-          className="av-phone-placeholder__title"
-        >
-          {copy.title}
-        </h2>
-        <p className="av-phone-placeholder__body">{copy.body}</p>
-      </div>
-    </section>
-  );
 }
 
 function clearPhoneRouteLayers(state = {}) {
@@ -173,7 +140,10 @@ export default function AestheticPhoneShell({ verseName }) {
   const contentRef = useRef(null);
 
   const pathTab = readTabFromPath(location.pathname);
-  const phoneTab = routeState?.phoneTab || pathTab;
+  // The URL is the synchronous navigation authority. `routeState.phoneTab`
+  // remains useful return metadata, but letting it win here showed the wrong
+  // tab for one paint on direct entry and browser Back.
+  const phoneTab = pathTab;
 
   // Phase 3 — derive post-focus state from BOTH the URL and routeState.
   // URL is source of truth (so direct-link + browser back work). When
@@ -406,13 +376,23 @@ export default function AestheticPhoneShell({ verseName }) {
     const direction = previousIndex >= 0 && nextIndex >= 0 && nextIndex < previousIndex ? "back" : "forward";
     previousTabRef.current = renderedTab;
     setRouteMotion({ phase: "enter", direction });
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      setRouteMotion({ phase: "idle", direction });
+      return undefined;
+    }
     const timer = window.setTimeout(() => {
       setRouteMotion((current) => (
         current.direction === direction ? { phase: "idle", direction } : current
       ));
-    }, 280);
+    }, 300);
     return () => window.clearTimeout(timer);
   }, [renderedTab]);
+
+  const finishRouteMotion = useCallback(() => {
+    setRouteMotion((current) => (
+      current.phase === "enter" ? { ...current, phase: "idle" } : current
+    ));
+  }, []);
 
   useEffect(() => {
     if (scrollResetTabRef.current === renderedTab) return;
@@ -468,7 +448,8 @@ export default function AestheticPhoneShell({ verseName }) {
         phoneSettingsSection: options.section || null,
       };
       setRouteState(nextState);
-      navigate(`/verse/${verseName}/profile`, { state: nextState });
+      const path = YOU_SCREEN_TO_PATH[screen] || "profile";
+      navigate(`/verse/${verseName}/${path}`, { state: nextState });
     },
     [navigate, routeState, setRouteState, verseName]
   );
@@ -557,7 +538,7 @@ export default function AestheticPhoneShell({ verseName }) {
     // below the tabbar, so we render nothing in the tab body slot to avoid
     // exposing the Phase 1 placeholder copy if the layer fails to mount.
     if (renderedTab === "activity") return null;
-    return <AestheticPhonePlaceholderBody tab={renderedTab} />;
+    return null;
   };
 
   // Phase 5 — Messages full-screen detail covers the viewport while either
@@ -578,7 +559,8 @@ export default function AestheticPhoneShell({ verseName }) {
     routeState?.activeRoomKey,
   ]);
 
-  const phoneYouScreen = String(routeState?.phoneYouScreen || "");
+  const pathYouScreen = readYouScreenFromPath(location.pathname);
+  const phoneYouScreen = pathYouScreen || String(routeState?.phoneYouScreen || "");
   const boardsOpen = phoneYouScreen === "boards";
   const trackerOpen = phoneYouScreen === "tracker";
   const settingsOpen = phoneYouScreen === "settings";
@@ -610,6 +592,7 @@ export default function AestheticPhoneShell({ verseName }) {
         onOpenSearch={handleOpenSearch}
         onOpenActivity={handleOpenActivity}
         unreadActivity={activityUnread}
+        hiddenFromInteraction={postFocusOpen || composerOpen || messagesDetailOpen || phase6FullRouteOpen}
       />
 
       <main
@@ -619,13 +602,15 @@ export default function AestheticPhoneShell({ verseName }) {
         data-tab={renderedTab}
         data-post-focus-open={postFocusOpen ? "true" : "false"}
         data-composer-open={composerOpen ? "true" : "false"}
-        aria-hidden={postFocusOpen || composerOpen || phase6FullRouteOpen ? "true" : undefined}
+        aria-hidden={postFocusOpen || composerOpen || messagesDetailOpen || phase6FullRouteOpen ? "true" : undefined}
+        inert={postFocusOpen || composerOpen || messagesDetailOpen || phase6FullRouteOpen ? true : undefined}
       >
         <div
           key={renderedTab}
           className="av-phone-routePane"
           data-role="phone-tab-pane"
           data-tab={renderedTab}
+          onAnimationEnd={finishRouteMotion}
         >
           {renderBody()}
         </div>

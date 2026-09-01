@@ -3,7 +3,7 @@
 // Policy: Durable admin overlay store for the Rora support catalog.
 //   The catalog (`roraSupportCatalog.js`) is the static contract; this
 //   module holds the runtime *admin policy* layer that admins mutate
-//   through the privilege portal at `/admin/support-services`.
+//   through the privilege portal at `/support-services`.
 //
 //   Storage is the `rora_support_service_policies` Supabase table
 //   (migration 061). Reads always go to the table; writes upsert into

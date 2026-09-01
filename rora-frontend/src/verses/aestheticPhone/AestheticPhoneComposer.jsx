@@ -114,6 +114,34 @@ function normalizeServerMedia(raw = {}) {
   };
 }
 
+function composerDraftFingerprint({
+  caption = "",
+  vibeTags = [],
+  visibility = "public",
+  contentWarning = false,
+  primaryAesthetic = "",
+  media = [],
+} = {}) {
+  return JSON.stringify({
+    caption: String(caption ?? ""),
+    vibeTags: Array.isArray(vibeTags) ? vibeTags.map((tag) => String(tag)) : [],
+    visibility: String(visibility || "public"),
+    contentWarning: Boolean(contentWarning),
+    primaryAesthetic: String(primaryAesthetic || ""),
+    media: (Array.isArray(media) ? media : []).map((item) => ({
+      id: String(item?.id || ""),
+      url: item?.existing ? String(item?.url || "") : "",
+      name: String(item?.name || item?.file?.name || ""),
+      kind: String(item?.kind || "image"),
+      size: Number(item?.size || item?.file?.size || 0),
+      alt: String(item?.alt || ""),
+      isCover: Boolean(item?.isCover),
+      existing: Boolean(item?.existing),
+      status: String(item?.status || "ready"),
+    })),
+  });
+}
+
 function readPostIdFromSearch(search) {
   try {
     const query = new URLSearchParams(search || "");
@@ -186,6 +214,13 @@ export default function AestheticPhoneComposer({ verseName }) {
 
   const [editLoading, setEditLoading] = useState(mode === "edit");
   const [editError, setEditError] = useState("");
+  const [editReady, setEditReady] = useState(mode !== "edit");
+  const [editAttempt, setEditAttempt] = useState(0);
+  const [baselineFingerprint, setBaselineFingerprint] = useState(() => (
+    mode === "create"
+      ? composerDraftFingerprint()
+      : null
+  ));
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0); // 0..1 aggregate
   const [uploadError, setUploadError] = useState("");
@@ -193,45 +228,79 @@ export default function AestheticPhoneComposer({ verseName }) {
   const fileInputRef = useRef(null);
   const objectUrlRef = useRef(new Set());
   const exitSwipeRef = useRef(null);
+  const editRequestRef = useRef(0);
 
   // ---- Edit mode boot: load existing post ----
   useEffect(() => {
     if (mode !== "edit" || !postId) {
       setEditLoading(false);
+      setEditReady(true);
       return undefined;
     }
+    const requestId = ++editRequestRef.current;
     let cancelled = false;
     setEditLoading(true);
     setEditError("");
+    setEditReady(false);
+    setBaselineFingerprint(null);
     (async () => {
       try {
         const res = await axios.get(GET_ENDPOINT, {
           params: { verseId, postId, verseType },
         });
-        if (cancelled) return;
+        if (cancelled || editRequestRef.current !== requestId) return;
         const post = res?.data?.post || res?.data || null;
+        const hasEditablePayload = Boolean(
+          post
+          && typeof post === "object"
+          && (
+            post.id != null
+            || Object.prototype.hasOwnProperty.call(post, "caption")
+            || Object.prototype.hasOwnProperty.call(post, "text")
+            || Array.isArray(post.media)
+          )
+        );
+        if (!hasEditablePayload) {
+          throw new Error("Could not load this post for editing.");
+        }
         const existingMedia = Array.isArray(post?.media) ? post.media.map(normalizeServerMedia) : [];
         if (existingMedia.length && !existingMedia.some((m) => m.isCover)) {
           existingMedia[0].isCover = true;
         }
-        setCaption(asText(post?.caption || post?.text || ""));
-        setVibeTags(Array.isArray(post?.vibeTags) ? post.vibeTags.filter(Boolean) : []);
-        setVisibility(asText(post?.visibility) || "public");
-        setContentWarning(Boolean(post?.contentWarning));
-        setPrimaryAesthetic(asText(post?.primaryAesthetic) || "");
+        const loadedDraft = {
+          caption: asText(post?.caption || post?.text || ""),
+          vibeTags: Array.isArray(post?.vibeTags) ? post.vibeTags.filter(Boolean) : [],
+          visibility: asText(post?.visibility) || "public",
+          contentWarning: Boolean(post?.contentWarning),
+          primaryAesthetic: asText(post?.primaryAesthetic) || "",
+          media: existingMedia,
+        };
+        setCaption(loadedDraft.caption);
+        setVibeTags(loadedDraft.vibeTags);
+        setVisibility(loadedDraft.visibility);
+        setContentWarning(loadedDraft.contentWarning);
+        setPrimaryAesthetic(loadedDraft.primaryAesthetic);
         setMedia(existingMedia);
         setActiveMediaId(existingMedia.find((m) => m.isCover)?.id || existingMedia[0]?.id || null);
+        setBaselineFingerprint(composerDraftFingerprint(loadedDraft));
+        setEditReady(true);
       } catch (err) {
-        if (cancelled) return;
+        if (cancelled || editRequestRef.current !== requestId) return;
         setEditError(err?.response?.data?.error || "Could not load this post for editing.");
+        setEditReady(false);
       } finally {
-        if (!cancelled) setEditLoading(false);
+        if (!cancelled && editRequestRef.current === requestId) setEditLoading(false);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [mode, postId, verseId, verseType]);
+  }, [editAttempt, mode, postId, verseId, verseType]);
+
+  const retryEditBootstrap = useCallback(() => {
+    if (mode !== "edit" || editLoading) return;
+    setEditAttempt((attempt) => attempt + 1);
+  }, [editLoading, mode]);
 
   // ---- Seed primaryAesthetic / suggested tags from route state ----
   useEffect(() => {
@@ -281,21 +350,31 @@ export default function AestheticPhoneComposer({ verseName }) {
     };
   }, [userSubAccount, runtime.subaccount]);
 
+  const currentFingerprint = useMemo(() => composerDraftFingerprint({
+    caption,
+    vibeTags,
+    visibility,
+    contentWarning,
+    primaryAesthetic,
+    media,
+  }), [caption, contentWarning, media, primaryAesthetic, vibeTags, visibility]);
+
   const dirty = useMemo(() => {
-    if (caption.trim().length > 0) return true;
-    if (vibeTags.length > 0) return true;
-    if (media.some((m) => !m.existing)) return true;
-    if (mode === "edit" && media.some((m) => m.existing && m.status === "removed")) return true;
-    return false;
-  }, [caption, vibeTags, media, mode]);
+    if (mode === "edit" && !editReady) return false;
+    if (baselineFingerprint == null) return false;
+    return currentFingerprint !== baselineFingerprint;
+  }, [baselineFingerprint, currentFingerprint, editReady, mode]);
+
+  const editorAvailable = mode !== "edit" || editReady;
 
   const canPost = useMemo(() => {
     if (uploading) return false;
     if (editLoading) return false;
+    if (!editorAvailable || editError) return false;
     const hasMedia = media.some((m) => m.status !== "removed");
     const hasCaption = caption.trim().length > 0;
     return hasMedia || hasCaption;
-  }, [uploading, editLoading, media, caption]);
+  }, [uploading, editLoading, editorAvailable, editError, media, caption]);
 
   // ---- Media handlers ----
   const addFiles = useCallback((files) => {
@@ -600,7 +679,17 @@ export default function AestheticPhoneComposer({ verseName }) {
       className="av-phone-composer"
       data-role="phone-composer"
       data-mode={mode}
-      data-state={uploading ? "uploading" : uploadError ? "error" : editLoading ? "edit-loading" : "ready"}
+      data-state={
+        uploading
+          ? "uploading"
+          : uploadError
+            ? "error"
+            : editLoading
+              ? "edit-loading"
+              : editError
+                ? "edit-error"
+                : "ready"
+      }
       role="dialog"
       aria-modal="true"
       aria-label={mode === "edit" ? "Edit post" : "Create post"}
@@ -648,9 +737,15 @@ export default function AestheticPhoneComposer({ verseName }) {
         </button>
       </header>
 
-      {editError ? (
-        <div className="av-phone-composer__alert" role="alert" data-role="composer-edit-error">
-          <span>{editError}</span>
+      {editError && mode === "edit" ? (
+        <div className="av-phone-composer__alert av-phone-composer__alert--error" role="alert" data-role="composer-edit-error">
+          <span>{editError} Your original post has not been changed.</span>
+          <button type="button" onClick={retryEditBootstrap} data-role="composer-edit-retry">
+            <RefreshCcw size={14} aria-hidden="true" /> Retry
+          </button>
+          <button type="button" onClick={goBackToFeed} data-role="composer-edit-back">
+            <ArrowLeft size={14} aria-hidden="true" /> Back
+          </button>
         </div>
       ) : null}
 
@@ -691,7 +786,7 @@ export default function AestheticPhoneComposer({ verseName }) {
           </div>
         ) : null}
 
-        {!editLoading ? (
+        {!editLoading && editorAvailable ? (
           <>
             <section className="av-phone-composer__stage" data-role="media-stage">
               <div className="av-phone-composer__stageHeader">
@@ -967,53 +1062,55 @@ export default function AestheticPhoneComposer({ verseName }) {
         ) : null}
       </div>
 
-      <footer
-        className="av-phone-composer__toolbar"
-        data-role="composer-toolbar"
-        aria-label="Compose toolbar"
-      >
-        <button
-          type="button"
-          className="av-phone-composer__toolBtn"
-          data-role="toolbar-add-media"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={uploading || visibleMedia.length >= MAX_FILES}
+      {editorAvailable ? (
+        <footer
+          className="av-phone-composer__toolbar"
+          data-role="composer-toolbar"
+          aria-label="Compose toolbar"
         >
-          <ImageIcon size={18} aria-hidden="true" />
-          <span>Media</span>
-        </button>
-        <button
-          type="button"
-          className="av-phone-composer__toolBtn"
-          data-role="toolbar-camera"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={uploading || visibleMedia.length >= MAX_FILES}
-        >
-          <Camera size={18} aria-hidden="true" />
-          <span>Camera</span>
-        </button>
-        <button
-          type="button"
-          className="av-phone-composer__toolBtn"
-          data-role="toolbar-visibility"
-          onClick={() => setShowVisibilitySheet(true)}
-          disabled={uploading}
-        >
-          <Eye size={18} aria-hidden="true" />
-          <span>{(VISIBILITY_OPTIONS.find((o) => o.value === visibility) || VISIBILITY_OPTIONS[0]).label}</span>
-        </button>
-        <button
-          type="button"
-          className="av-phone-composer__toolBtn"
-          data-role="toolbar-cw"
-          onClick={() => setContentWarning((v) => !v)}
-          disabled={uploading}
-          aria-pressed={contentWarning}
-        >
-          <ShieldAlert size={18} aria-hidden="true" />
-          <span>{contentWarning ? "CW on" : "CW"}</span>
-        </button>
-      </footer>
+          <button
+            type="button"
+            className="av-phone-composer__toolBtn"
+            data-role="toolbar-add-media"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading || visibleMedia.length >= MAX_FILES}
+          >
+            <ImageIcon size={18} aria-hidden="true" />
+            <span>Media</span>
+          </button>
+          <button
+            type="button"
+            className="av-phone-composer__toolBtn"
+            data-role="toolbar-camera"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading || visibleMedia.length >= MAX_FILES}
+          >
+            <Camera size={18} aria-hidden="true" />
+            <span>Camera</span>
+          </button>
+          <button
+            type="button"
+            className="av-phone-composer__toolBtn"
+            data-role="toolbar-visibility"
+            onClick={() => setShowVisibilitySheet(true)}
+            disabled={uploading}
+          >
+            <Eye size={18} aria-hidden="true" />
+            <span>{(VISIBILITY_OPTIONS.find((o) => o.value === visibility) || VISIBILITY_OPTIONS[0]).label}</span>
+          </button>
+          <button
+            type="button"
+            className="av-phone-composer__toolBtn"
+            data-role="toolbar-cw"
+            onClick={() => setContentWarning((v) => !v)}
+            disabled={uploading}
+            aria-pressed={contentWarning}
+          >
+            <ShieldAlert size={18} aria-hidden="true" />
+            <span>{contentWarning ? "CW on" : "CW"}</span>
+          </button>
+        </footer>
+      ) : null}
 
       {showVisibilitySheet ? (
         <AestheticBottomSheet

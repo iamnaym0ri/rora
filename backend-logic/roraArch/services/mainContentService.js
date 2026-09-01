@@ -29,6 +29,7 @@ import {
   resolveVideoMeta,
 } from "../contracts/mainContentContract.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { emitPostLiked, emitPostUnliked, emitCommentCreated, emitMentionsFromText } from "./inboxService.js";
 import { resolveUsernames } from "../models/identityModel.js";
 import { emitPostedMainContent } from "./friendActivityService.js";
@@ -52,7 +53,10 @@ function buildAuthorInfo(userId, userMap, profileMap) {
     userId,
     username: u?.username || "user",
     displayName: u?.name || u?.username || "user",
-    pfp: p?.profile_picture || "",
+    // Projected: this is the same URL-only profile column, and it reaches the
+    // browser on every post. `resolveProfilePicture` is not used here because
+    // this contract returns "" for absent rather than the enforced default.
+    pfp: projectMediaUrl(p?.profile_picture || ""),
     // OVERLAY-RESOLVED: `mainContentModel.resolveAuthors` runs every profile
     // row through `getEffectiveProfileVisibilityMany` before it reaches here,
     // so this key carries the resolved answer rather than the profile row's own

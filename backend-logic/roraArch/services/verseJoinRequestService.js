@@ -4,6 +4,8 @@ import * as joinRequestModel from "../models/verseJoinRequestModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as blockModel from "../models/blockModel.js";
 import { emitVerseJoinRequested } from "./inboxService.js";
+import { refuseIfContained } from "../../verseSupportArch/verseContainmentGate.js";
+import { ACCESS_CLASS, blockStatesFor } from "../../verseSupportArch/verseAccessRegistry.js";
 
 /**
  * Request-to-join for invite-only self-Verses.
@@ -46,6 +48,18 @@ export async function createJoinRequest(req, res) {
     const requesterId = positiveInt(req.user?.id ?? req.session?.user?.id);
     const verseId = positiveInt(req.params.verseId);
     if (!requesterId || !verseId) return res.status(404).json({ error: "Verse not found" });
+
+    // CLOSURE PHASE — platform containment, class `join`.
+    //
+    // Requesting to join is an ADMISSION path: approval mints an invitation, so
+    // a request that succeeds under containment queues up a membership the
+    // containment exists to prevent. It blocks at both states alongside
+    // `joinVerse`, and it is checked BEFORE the Verse is loaded so a contained
+    // Verse does not disclose its own existence through the 404-vs-400 split
+    // below.
+    if (await refuseIfContained(res, verseId, { blockAt: blockStatesFor(ACCESS_CLASS.JOIN) })) {
+      return undefined;
+    }
 
     const verse = await loadRequestableVerse(verseId);
     if (!verse || verse.status !== "active" || verse.is_predefined === true) {

@@ -4,6 +4,8 @@ import requireAuth from "../../middlewares/requireAuth.js";
 import optionalAuth from "../../middlewares/optionalAuth.js";
 import { uploadResource } from "../../middlewares/multer.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import { CORP } from "../../mediaArch/mediaContract.js";
+import { sendMediaFailure, streamStorageObject } from "../../mediaArch/storageObjectStream.js";
 import { logger } from "../../shared/logger.js";
 import {
   ShowcaseRuntimeError,
@@ -13,10 +15,10 @@ import {
   discardShowcaseWorkImage,
   getPublicShowcaseWall,
   getPublicShowcaseWork,
-  getPublicShowcaseWorkImage,
+  getPublicShowcaseWorkImageTarget,
   getShowcaseRuntimeProjection,
   getShowcaseWork,
-  getShowcaseWorkImageAccess,
+  getShowcaseWorkImageTarget,
   listShowcaseDiscussion,
   mutateShowcaseDiscussionComment,
   listShowcaseWorks,
@@ -65,15 +67,43 @@ function sendFailure(res, err, context) {
 
 // A resolved image is redirected to, never proxied and never cached by a shared
 // cache: the URL behind the gate is short-lived and viewer-scoped.
-function sendImageAccess(res, result, { publicScope }) {
+/**
+ * Serve the bytes of a Work image the gate has just authorised.
+ *
+ * This used to be a 302 to the Storage URL, which meant the browser learned the
+ * private Storage host and — for a private object — received a signed URL: a
+ * bearer credential that outlived the visibility check that produced it, worked
+ * from anywhere, and kept working for its whole TTL after the Work was hidden.
+ * The bytes are now streamed through Rora instead, so the visibility decision
+ * and the byte delivery are the same request.
+ *
+ * The two headers below are preserved exactly as they were, and for the same
+ * reasons. Helmet's global `same-origin` CORP would block an <img> on the app
+ * origin from using this response at all — the app and API are sibling origins
+ * in production — and the gate has already re-proved the Work's visibility, so
+ * the authorised response is explicitly embeddable.
+ */
+async function streamImageAccess(req, res, result, { publicScope }, deps = {}) {
+  const stream = deps.streamStorageObject || streamStorageObject;
   res.set("Cache-Control", publicScope ? "private, max-age=60" : "private, no-store");
-  // The app and API use sibling origins in production. Helmet's global
-  // `same-origin` CORP header blocks an <img> before it can follow this signed
-  // redirect, which made both the native Showcase wall and Main feed bundles
-  // display broken media. This gate already re-proves work visibility; allow
-  // the authorized image response to be embedded by the app origin.
   res.set("Cross-Origin-Resource-Policy", "cross-origin");
-  return res.redirect(302, result.access.url);
+  try {
+    await stream({
+      req,
+      res,
+      bucket: result.target.bucket,
+      objectKey: result.target.objectKey,
+      // The gate's own policy wins; the streamer must not substitute a public
+      // media policy for a Work whose visibility is the authority.
+      cacheControl: publicScope ? "private, max-age=60" : "private, no-store",
+      corp: CORP.PUBLIC,
+      contentType: result.target.mimeType || undefined,
+      // Work images render inline on a wall. No disposition, exactly as before.
+      disposition: null,
+    });
+  } catch (error) {
+    sendMediaFailure(res, error);
+  }
 }
 
 // ── Public boundary ──────────────────────────────────────────────────────────
@@ -108,14 +138,22 @@ router.get("/showcase/public/:slug/works/:workId", optionalAuth, publicRateLimit
   }
 });
 
-router.get("/showcase/public/:slug/works/:workId/image", optionalAuth, publicRateLimit("showcase-public-media", 60, 240), async (req, res) => {
-  try {
-    const result = await getPublicShowcaseWorkImage({ slug: req.params.slug, workId: req.params.workId });
-    return sendImageAccess(res, result, { publicScope: true });
-  } catch (err) {
-    return sendFailure(res, err, "showcase.public.work.image");
-  }
-});
+const publicWorkImage = [
+  optionalAuth,
+  publicRateLimit("showcase-public-media", 60, 240),
+  async (req, res) => {
+    try {
+      const result = await getPublicShowcaseWorkImageTarget({ slug: req.params.slug, workId: req.params.workId });
+      return await streamImageAccess(req, res, result, { publicScope: true });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.public.work.image");
+    }
+  },
+];
+router.get("/showcase/public/:slug/works/:workId/image", ...publicWorkImage);
+// HEAD is registered explicitly so a metadata request is not answered by
+// pulling the whole object across the private plane.
+router.head("/showcase/public/:slug/works/:workId/image", ...publicWorkImage);
 
 // ── Authenticated boundary ───────────────────────────────────────────────────
 
@@ -155,15 +193,21 @@ router.get("/:id/showcase/works/:workId", requireAuth, rateLimit("showcase-read"
   }
 });
 
-router.get("/:id/showcase/works/:workId/image", requireAuth, rateLimit("showcase-media", 60, 240), async (req, res) => {
-  try {
-    const context = await resolveShowcaseRuntimeAuthority({ verseId: req.params.id, userId: req.user?.id });
-    const result = await getShowcaseWorkImageAccess(context, req.params.workId);
-    return sendImageAccess(res, result, { publicScope: false });
-  } catch (err) {
-    return sendFailure(res, err, "showcase.works.image");
-  }
-});
+const memberWorkImage = [
+  requireAuth,
+  rateLimit("showcase-media", 60, 240),
+  async (req, res) => {
+    try {
+      const context = await resolveShowcaseRuntimeAuthority({ verseId: req.params.id, userId: req.user?.id });
+      const result = await getShowcaseWorkImageTarget(context, req.params.workId);
+      return await streamImageAccess(req, res, result, { publicScope: false });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.works.image");
+    }
+  },
+];
+router.get("/:id/showcase/works/:workId/image", ...memberWorkImage);
+router.head("/:id/showcase/works/:workId/image", ...memberWorkImage);
 
 router.post("/:id/showcase/works", requireAuth, rateLimit("showcase-write", 60, 20), async (req, res) => {
   try {
@@ -381,4 +425,4 @@ router.delete(
 );
 
 export default router;
-export const __test = Object.freeze({ sendImageAccess });
+export const __test = Object.freeze({ streamImageAccess });

@@ -125,6 +125,39 @@ function countFrom(arr) {
   return Array.isArray(arr) ? arr.length : 0;
 }
 
+function postDraftFingerprint(draft = {}) {
+  const caption = String(draft?.caption ?? "");
+  const hashtags = Array.from(new Set([
+    ...(Array.isArray(draft?.hashtags) ? draft.hashtags : []),
+    ...parseHashtags(caption),
+  ].map((tag) => String(tag)))).sort();
+
+  return JSON.stringify({
+    caption,
+    location: String(draft?.location ?? ""),
+    mood: String(draft?.mood ?? ""),
+    primaryAesthetic: String(draft?.primaryAesthetic ?? ""),
+    vibeTags: Array.isArray(draft?.vibeTags) ? draft.vibeTags.map(String) : [],
+    hashtags,
+    visibility: String(draft?.visibility || "public"),
+    allowComments: Boolean(draft?.allowComments),
+    showLikes: Boolean(draft?.showLikes),
+    allowRemix: Boolean(draft?.allowRemix),
+    contentWarning: Boolean(draft?.contentWarning),
+    style: draft?.style || {},
+    media: (Array.isArray(draft?.media) ? draft.media : []).map((item) => ({
+      id: String(item?.id || ""),
+      url: item?.file ? "" : String(item?.url || ""),
+      name: String(item?.name || item?.file?.name || ""),
+      kind: String(item?.kind || "image"),
+      size: Number(item?.size || item?.file?.size || 0),
+      alt: String(item?.alt || ""),
+      isCover: Boolean(item?.isCover),
+      style: mergeMediaStyle(item?.style || {}),
+    })),
+  });
+}
+
 export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavior = {} }) {
   const { emitIntent } = useVerse();
 
@@ -134,6 +167,10 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
 
   const [loading, setLoading] = useState(false);
   const [booting, setBooting] = useState(true);
+  const [bootError, setBootError] = useState(null);
+  const [bootAttempt, setBootAttempt] = useState(0);
+  const [baselineFingerprint, setBaselineFingerprint] = useState(null);
+  const [discardConfirm, setDiscardConfirm] = useState(false);
   const [error, setError] = useState(null);
   const [stageIndex, setStageIndex] = useState(0);
   const [activeMediaId, setActiveMediaId] = useState(null);
@@ -166,7 +203,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     media: [],
   }));
 
-  const close = useCallback(() => {
+  const closeImmediately = useCallback(() => {
     emitIntent({ type: "CLOSE_OVERLAY", payload: { from: "postCuration" } });
   }, [emitIntent]);
 
@@ -192,10 +229,14 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   // Boot: local create-draft or edit payload
   useEffect(() => {
     let mounted = true;
+    const requestedMode = data?.mode || "create";
 
     const load = async () => {
+      setBooting(true);
+      setBootError(null);
+      setBaselineFingerprint(null);
       try {
-        if ((data?.mode || "create") === "create") {
+        if (requestedMode === "create") {
           const raw = localStorage.getItem(draftKey);
           if (raw) {
             const parsed = JSON.parse(raw);
@@ -212,13 +253,29 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
           }
         }
 
-        if ((data?.mode || "create") === "edit" && data?.postId && behavior?.fetchEndpoint) {
+        if (requestedMode === "edit") {
+          if (!data?.postId || !behavior?.fetchEndpoint) {
+            throw new Error("This post could not be opened for editing.");
+          }
           const res = await axios.get(behavior.fetchEndpoint, {
             params: { verseId, postId: data.postId, verseType },
           });
 
           const post = res?.data?.post || res?.data || null;
-          if (post && mounted) {
+          const hasEditablePayload = Boolean(
+            post
+            && typeof post === "object"
+            && (
+              post.id != null
+              || Object.prototype.hasOwnProperty.call(post, "caption")
+              || Object.prototype.hasOwnProperty.call(post, "text")
+              || Array.isArray(post.media)
+            )
+          );
+          if (!hasEditablePayload) {
+            throw new Error("This post could not be loaded for editing.");
+          }
+          if (mounted) {
             const legacyBlur = Number(post?.style?.blur);
             const legacyContrast = Number(post?.style?.contrast);
             const fallbackMediaStyle = {
@@ -268,7 +325,18 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
           }
         }
       } catch (e) {
-        console.error("[PostCuration] boot failed", e);
+        if (!mounted) return;
+        if (requestedMode === "edit") {
+          setBootError(
+            e?.response?.data?.error
+            || e?.message
+            || "This post could not be loaded for editing."
+          );
+        } else {
+          // A malformed local create draft must not strand the composer. The
+          // blank create surface remains usable and the error is presented.
+          setError("Your saved draft could not be restored. You can start a new post.");
+        }
       } finally {
         if (mounted) setBooting(false);
       }
@@ -278,7 +346,70 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     return () => {
       mounted = false;
     };
-  }, [behavior?.fetchEndpoint, data?.mode, data?.postId, draftKey, verseId, verseType]);
+  }, [behavior?.fetchEndpoint, bootAttempt, data?.mode, data?.postId, draftKey, verseId, verseType]);
+
+  // Capture the complete post only after bootstrap succeeds. This makes an
+  // untouched edit clean while still detecting visibility, safety toggles,
+  // media order/cover/alt/framing, and all text/tag changes.
+  useEffect(() => {
+    if (booting || bootError || baselineFingerprint != null) return;
+    setBaselineFingerprint(postDraftFingerprint(draft));
+  }, [baselineFingerprint, bootError, booting, draft]);
+
+  const dirty = useMemo(() => (
+    baselineFingerprint != null
+    && postDraftFingerprint(draft) !== baselineFingerprint
+  ), [baselineFingerprint, draft]);
+
+  const requestClose = useCallback(() => {
+    if (loading) return;
+    if (dirty) {
+      setDiscardConfirm(true);
+      return;
+    }
+    closeImmediately();
+  }, [closeImmediately, dirty, loading]);
+
+  const retryBoot = useCallback(() => {
+    setBootAttempt((attempt) => attempt + 1);
+  }, []);
+
+  useEffect(() => {
+    if (!dirty) return undefined;
+
+    const onBeforeUnload = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (discardConfirm) {
+        setDiscardConfirm(false);
+      } else {
+        setDiscardConfirm(true);
+      }
+    };
+    const onPointerDown = (event) => {
+      const backdrop = event.target?.closest?.(".v-overlay-backdrop");
+      const ownOverlay = bodyScrollRef.current?.closest?.(".v-overlay-root");
+      if (!backdrop || !ownOverlay?.contains(backdrop)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation?.();
+      setDiscardConfirm(true);
+    };
+
+    window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("pointerdown", onPointerDown, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+    };
+  }, [dirty, discardConfirm]);
 
   // Save non-file create draft
   useEffect(() => {
@@ -665,7 +796,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       }
 
       emitIntent({ type: "POST_CREATED", payload: { postId } });
-      close();
+      closeImmediately();
     } catch (e) {
       console.error("[PostCuration] submit failed:", e);
       setError(e?.response?.data?.error || e?.message || "Failed to publish post");
@@ -676,7 +807,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     behavior.createEndpoint,
     behavior.updateEndpoint,
     canPost,
-    close,
+    closeImmediately,
     draft.allowComments,
     draft.allowRemix,
     draft.caption,
@@ -704,6 +835,34 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     return (
       <div className="pc-root" style={{ padding: 16 }}>
         <LoadingState />
+      </div>
+    );
+  }
+
+  if (bootError) {
+    return (
+      <div className="pc-root" data-role="post-curation-edit-error">
+        <div className="pc-header">
+          <div className="pc-headerLeft">
+            <div className="pc-titleRow">
+              <div className="pc-title">Edit unavailable</div>
+              <div className="pc-pill is-edit">Editing</div>
+            </div>
+            <div className="pc-subtitle">Your original post has not been changed.</div>
+          </div>
+          <div className="pc-actions">
+            <button className="pc-btn pc-btn--ghost" onClick={closeImmediately} type="button">
+              Back
+            </button>
+            <button className="pc-btn pc-btn--primary" onClick={retryBoot} type="button">
+              Retry
+            </button>
+          </div>
+        </div>
+        <div className="pc-alert pc-alert--error" role="alert">
+          <div className="pc-alertTitle">Could not load this post</div>
+          <div className="pc-alertMsg">{bootError}</div>
+        </div>
       </div>
     );
   }
@@ -745,7 +904,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         </div>
 
         <div className="pc-actions">
-          <button className="pc-btn pc-btn--ghost" onClick={close} disabled={loading} type="button">
+          <button className="pc-btn pc-btn--ghost" onClick={requestClose} disabled={loading} type="button">
             Cancel
           </button>
           {stageIndex > 0 ? (
@@ -774,6 +933,23 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         <div className="pc-alert pc-alert--error" role="alert">
           <div className="pc-alertTitle">Could not continue</div>
           <div className="pc-alertMsg">{error}</div>
+        </div>
+      ) : null}
+
+      {discardConfirm ? (
+        <div className="pc-alert pc-alert--error" role="alertdialog" aria-label="Discard post changes" data-role="post-curation-discard-confirm">
+          <div>
+            <div className="pc-alertTitle">Discard your changes?</div>
+            <div className="pc-alertMsg">This edit has not been saved.</div>
+          </div>
+          <div className="pc-actions">
+            <button className="pc-btn pc-btn--ghost" type="button" onClick={() => setDiscardConfirm(false)}>
+              Keep editing
+            </button>
+            <button className="pc-btn pc-btn--primary" type="button" onClick={closeImmediately}>
+              Discard
+            </button>
+          </div>
         </div>
       ) : null}
 

@@ -35,13 +35,14 @@ export const FIELD_AUDIENCE = Object.freeze({
 export const FIELD_AUDIENCE_VALUES = Object.freeze(Object.values(FIELD_AUDIENCE));
 
 /**
- * The eight controls, each mapped to the profile key its enforcement reads.
+ * The nine controls, each mapped to the profile key its enforcement reads.
  * `defaultValue` reproduces the live DEFAULT_PRIVACY value, so exposing a
  * control changes nobody's current visibility.
  */
 export const PROFILE_FIELD_PRIVACY = Object.freeze([
   { settingKey: "savedContentVisibility",     profileKey: "saved_content_visibility",      defaultValue: FIELD_AUDIENCE.FRIENDS },
   { settingKey: "friendListVisibility",       profileKey: "friend_list_visibility",        defaultValue: FIELD_AUDIENCE.FRIENDS },
+  { settingKey: "linkedAccountsVisibility",   profileKey: "linked_accounts_visibility",    defaultValue: FIELD_AUDIENCE.PUBLIC },
   { settingKey: "connectorActivityVisibility", profileKey: "connector_activity_visibility", defaultValue: FIELD_AUDIENCE.SELF },
   { settingKey: "joinedVerseCountVisibility", profileKey: "joined_verse_count_visibility", defaultValue: FIELD_AUDIENCE.PUBLIC },
   { settingKey: "subaccountCountVisibility",  profileKey: "subaccount_count_visibility",   defaultValue: FIELD_AUDIENCE.PUBLIC },

@@ -25,6 +25,8 @@ import {
   normalizeAccessMode,
   RESOURCE_SIGNED_URL_TTL_SECONDS,
 } from "../../shared/resourceStorage.js";
+import { roraApiUrl } from "../../mediaArch/mediaReference.js";
+import { projectMediaUrl, projectStorageObject } from "../../mediaArch/mediaProjection.js";
 import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 // PHASE 5b — content lifecycle observation. Best-effort and never awaited into
@@ -258,9 +260,18 @@ export function shapeResource(row, { context = null, link = null } = {}) {
     const accessMode = normalizeAccessMode(row.storage_access_mode, "public");
     const isPrivate = accessMode === "private";
     shaped.storage = {
-      bucket: row.storage_bucket || null,
-      objectKey: row.storage_object_key || null,
-      publicUrl: isPrivate ? null : (row.storage_public_url || null),
+      // A PRIVATE object's bucket and key are infrastructure facts about bytes
+      // this viewer must ask for by entity id, so neither leaves the backend.
+      // They stay on public rows, where both are already visible inside the
+      // public URL and where the shelf uses objectKey to decide openability.
+      bucket: isPrivate ? null : (row.storage_bucket || null),
+      objectKey: isPrivate ? null : (row.storage_object_key || null),
+      // Projected: a public resource URL is Rora media like any other, and the
+      // durable key is preferred over the stored URL when both exist.
+      publicUrl: isPrivate
+        ? null
+        : (projectStorageObject({ bucket: row.storage_bucket, objectKey: row.storage_object_key })
+          || projectMediaUrl(row.storage_public_url || null)),
       accessMode,
       // isPrivate drives whether the client must call the access endpoint. The
       // field name deliberately avoids the substring "signed" so a PUBLIC shape
@@ -532,14 +543,18 @@ export async function getResourceAccess(ctxInput, resourceId, db = supabase) {
   const originalFilename = row.original_filename || null;
 
   if (accessMode !== "private") {
-    // Public / legacy public-safe file — hand back the permanent public URL.
-    const publicUrl = row.storage_public_url || null;
-    if (!publicUrl) return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
+    // Public / legacy public-safe file. The URL is still permanent and still
+    // needs no authorization — it is simply a Rora media URL now, so the
+    // Storage origin does not travel to the browser with it.
+    const stored = row.storage_public_url || null;
+    const projected = projectStorageObject({ bucket: row.storage_bucket, objectKey: row.storage_object_key })
+      || projectMediaUrl(stored);
+    if (!projected) return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
     return {
       ok: true,
       access: {
         mode: "public",
-        url: publicUrl,
+        url: projected,
         expiresAt: null,
         expiresInSeconds: null,
         mimeType,
@@ -553,6 +568,34 @@ export async function getResourceAccess(ctxInput, resourceId, db = supabase) {
   const objectKey = row.storage_object_key || null;
   if (!bucket || !objectKey) return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
 
+  // Private file. The answer is a Rora byte route rather than a signed Storage
+  // URL, and that is a narrowing, not a widening: the signed URL was a bearer
+  // capability that anyone holding it could redeem from anywhere for its whole
+  // TTL, whereas the byte route re-runs loadContext and canViewResource for
+  // this session on every single request. Revoked membership, a moderation
+  // action or a sign-out all take effect immediately instead of after the TTL.
+  //
+  // `expiresAt` keeps the same bound and the same field name so existing
+  // consumers are unaffected; it now means "revalidate by then".
+  const contentUrl = roraApiUrl(
+    `/verses/${encodeURIComponent(loaded.verseId)}/resources/${encodeURIComponent(row.id)}/content`,
+  );
+  if (contentUrl) {
+    return {
+      ok: true,
+      access: {
+        mode: "private",
+        url: contentUrl,
+        expiresAt: new Date(Date.now() + RESOURCE_SIGNED_URL_TTL_SECONDS * 1000).toISOString(),
+        expiresInSeconds: RESOURCE_SIGNED_URL_TTL_SECONDS,
+        mimeType,
+        originalFilename,
+      },
+    };
+  }
+
+  // No public origin is configured, so no Rora URL can be built. Fall back to
+  // the signed URL rather than making private files unopenable.
   const signed = await __deps.createResourceSignedUrl({
     bucket,
     objectKey,
@@ -571,6 +614,48 @@ export async function getResourceAccess(ctxInput, resourceId, db = supabase) {
       expiresInSeconds: signed.expiresInSeconds,
       mimeType,
       originalFilename,
+    },
+  };
+}
+
+/**
+ * The byte-route authority for a file resource.
+ *
+ * Deliberately a thin re-run of getResourceAccess's checks rather than a new
+ * decision: same loadContext, same canViewResource, same storage-backed test,
+ * same NOT_FOUND for a viewer who may not see the row. It returns the object
+ * coordinates instead of a URL because its caller streams rather than redirects.
+ *
+ * Public resources are served through it too. They do not need it — their bytes
+ * are world-readable — but a resource that is later made private must not leave
+ * a working public URL behind in a rendered page, and routing both modes
+ * through one authority is what guarantees that.
+ */
+export async function getResourceContentTarget(ctxInput, resourceId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+
+  const row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (!row) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (!canViewResource(loaded.context, row)) {
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
+  if (!["file", "image", "pdf"].includes(String(row.resource_type))) {
+    return fail("NOT_FILE_BACKED", "only file resources expose byte access", 422);
+  }
+
+  const bucket = row.storage_bucket || null;
+  const objectKey = row.storage_object_key || null;
+  if (!bucket || !objectKey) return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
+
+  return {
+    ok: true,
+    target: {
+      bucket,
+      objectKey,
+      accessMode: normalizeAccessMode(row.storage_access_mode, "public"),
+      mimeType: row.mime_type || null,
+      originalFilename: row.original_filename || null,
     },
   };
 }
@@ -645,6 +730,59 @@ export async function resolveDelegatedImageAccess(
       expiresInSeconds: signed.expiresInSeconds,
       mimeType: row.mime_type || null,
       originalFilename: null,
+    },
+    intrinsics: managedImageIntrinsics(metadata),
+  };
+}
+
+/**
+ * The BYTE-ACCESS form of `resolveDelegatedImageAccess`.
+ *
+ * Same contract, same checks, same order — it returns the object's coordinates
+ * instead of a URL, because its caller streams rather than redirects.
+ *
+ * Why this exists rather than a projection of the URL: the delegated-image
+ * authority is the WORK row, not the Resource row, so the entitlement decision
+ * belongs to the recipe that owns the Work. A Rora media reference minted here
+ * would be a permanent, viewer-independent handle to bytes whose visibility can
+ * change — which is precisely the property a 302 to a signed Storage URL had.
+ * The recipe route re-proves the Work on every byte request instead.
+ *
+ * `resolveDelegatedImageAccess` is retained: it is the tested minting path and
+ * is still the right answer for a server-side caller that needs a URL.
+ */
+export async function resolveDelegatedImageTarget(
+  { verseId, resourceId, authority = PROFILE_AUTHORITY },
+  db = supabase,
+) {
+  const vid = coerceId(verseId);
+  if (vid == null || !resourceId || !managedAdapter(authority)) {
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
+  const row = await model.getResourceById({ resourceId: String(resourceId), verseId: vid }, db);
+  const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : {};
+  // Byte-for-byte the same gate as resolveDelegatedImageAccess: exact Verse,
+  // image type, the expected recipe authority marker, active, moderation-clean.
+  // A removed or moderated image goes dark without disclosing why.
+  if (!row
+      || String(row.resource_type) !== "image"
+      || String(metadata.authority || "") !== String(authority)
+      || String(row.status) !== "active"
+      || String(row.moderation_status || "clean") !== "clean") {
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
+
+  const bucket = row.storage_bucket || null;
+  const objectKey = row.storage_object_key || null;
+  if (!bucket || !objectKey) return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
+
+  return {
+    ok: true,
+    target: {
+      bucket,
+      objectKey,
+      accessMode: normalizeAccessMode(row.storage_access_mode, "public"),
+      mimeType: row.mime_type || null,
     },
     intrinsics: managedImageIntrinsics(metadata),
   };
@@ -1059,6 +1197,28 @@ export async function getProfileImageRenditionAccess(ctxInput, resourceId, rendi
     return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
   }
   return getResourceAccess(ctxInput, resourceId, db);
+}
+
+/**
+ * The BYTE-ACCESS form of `getProfileImageRenditionAccess`.
+ *
+ * Same two gates in the same order — a known rendition key, then Resource Core's
+ * own `getResource` authority (which is the membership/visibility evaluator, not
+ * the Work row) — and then the object coordinates instead of a URL.
+ *
+ * Unlike the Showcase gate this one IS ordinary Resource Core authority, so it
+ * delegates the second half to `getResourceContentTarget` rather than
+ * re-deriving it.
+ */
+export async function getProfileImageRenditionTarget(ctxInput, resourceId, renditionKey, db = supabase) {
+  if (!MANAGED_RENDITION_KEYS.has(String(renditionKey || ""))) {
+    return fail("RENDITION_NOT_FOUND", "rendition not found", 404);
+  }
+  const resource = await getResource(ctxInput, resourceId, db);
+  if (!resource.ok || resource.resource?.resourceType !== "image") {
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
+  return getResourceContentTarget(ctxInput, resourceId, db);
 }
 
 function shapeViewer(context) {

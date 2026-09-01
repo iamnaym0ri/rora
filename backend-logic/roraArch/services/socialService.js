@@ -10,6 +10,10 @@ import {
   emitFriendRequestCancelled,
 } from "./inboxService.js";
 import { logger } from "../../shared/logger.js";
+import {
+  canonicalizeMediaUrl,
+  projectMediaDeep,
+} from "../../mediaArch/mediaProjection.js";
 
 // ─── Settings-based policy check ───
 async function checkFriendRequestPolicy(receiverId, senderId) {
@@ -46,7 +50,7 @@ async function checkFriendRequestPolicy(receiverId, senderId) {
 
 export async function handleNotificationInsert(notification) {
   const nType = notification.type;
-  const pfp = notification.senderPfp || notification.pfp;
+  const pfp = canonicalizeMediaUrl(notification.senderPfp || notification.pfp);
 
   let message, sendersMsg, sType, link;
 
@@ -89,7 +93,9 @@ export async function notifications(req, res) {
   const authUser = req.user || req.session?.user || null;
   const senderId = Number(authUser?.id ?? notification?.sender);
   const senderUsername = String(authUser?.username || notification?.senderU || "").trim();
-  const senderPfp = String(authUser?.pfp || notification?.senderPfp || notification?.pfp || "").trim();
+  const senderPfp = canonicalizeMediaUrl(
+    String(authUser?.pfp || notification?.senderPfp || notification?.pfp || "").trim()
+  );
 
   if (!notification || !notification.reciver || !Number.isFinite(senderId) || senderId <= 0) {
     return res.status(400).json({ message: "Invalid notification payload." });
@@ -177,7 +183,10 @@ export async function notifications(req, res) {
         logger.error({ err: inboxErr, context: 'notifications.inbox' }, 'Friend request event emission failed');
       }
 
-      return res.status(200).json({ message: `You sent a friend request to @${typeof notification.reciver === "number" ? username : notification.reciver}`, result });
+      return res.status(200).json({
+        message: `You sent a friend request to @${typeof notification.reciver === "number" ? username : notification.reciver}`,
+        result: projectMediaDeep(result),
+      });
     }
 
     return res.status(500).json({ message: "Failed to create notification" });
@@ -193,7 +202,10 @@ export async function newNotification(req, res) {
     const result = await socialModel.getNotifications(userId);
 
     if (result) {
-      return res.status(200).json({ message: "Notifications Fetched!", notification: result });
+      return res.status(200).json({
+        message: "Notifications Fetched!",
+        notification: projectMediaDeep(result),
+      });
     }
 
     return res.status(500).json({ message: "Failed to fetch notifications" });
@@ -217,17 +229,17 @@ export async function previousFriendRqst(req, res) {
       if (result.length != 0 && result[0].senders_notification) {
         return res.status(200).json({ previousReq: [] });
       }
-      return res.status(200).json({ previousReq: result });
+      return res.status(200).json({ previousReq: projectMediaDeep(result) });
     } else if (other) {
       const result = await socialModel.prevFriendReqst(reciverId, senderId, false, other);
 
       if (result.length != 0 && !result[0].friend_status) {
         return res.status(200).json({ previousReq: [] });
       }
-      return res.status(200).json({ previousReq: result });
+      return res.status(200).json({ previousReq: projectMediaDeep(result) });
     } else {
       const result = await socialModel.prevFriendReqst(reciverId, senderId);
-      return res.status(200).json({ previousReq: result });
+      return res.status(200).json({ previousReq: projectMediaDeep(result) });
     }
   } catch (error) {
     logger.error({ err: error, context: 'previousFriendRqst' }, 'Failed to check friend request status');
@@ -268,7 +280,10 @@ export async function updateReqTag(req, res) {
         }
       }
 
-      return res.status(200).json({ message: "Tag updated", updatedRow: result });
+      return res.status(200).json({
+        message: "Tag updated",
+        updatedRow: projectMediaDeep(result),
+      });
     }
 
     return res.status(404).json({ message: "No notification found to update." });
@@ -334,7 +349,7 @@ export async function newFriend(req, res) {
       logger.error({ err: inboxErr, context: 'newFriend.inbox' }, 'Friend accept event emission failed');
     }
 
-    return res.status(200).json({ result, message: "Friend added!" });
+    return res.status(200).json({ result: projectMediaDeep(result), message: "Friend added!" });
   } catch (error) {
     logger.error({ err: error, context: 'newFriend' }, 'Failed to add friend');
     return res.status(500).json({ message: "Failed to add friend" });
@@ -347,7 +362,10 @@ export async function friends(req, res) {
     const result = await socialModel.myFriends(userId);
 
     if (result) {
-      return res.status(200).json({ message: "Friends Pulled!", friends: result });
+      return res.status(200).json({
+        message: "Friends Pulled!",
+        friends: projectMediaDeep(result),
+      });
     }
 
     return res.status(500).json({ message: "Failed to fetch friends" });

@@ -15,6 +15,11 @@ import { parseAndValidateGif } from "./gifProxyService.js";
 import { moderateMainDm, filterMainMessages } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { supabase } from "../../shared/db.js";
+import {
+  canonicalizeMediaDeep,
+  projectMediaDeep,
+  projectMediaItem,
+} from "../../mediaArch/mediaProjection.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,6 +40,39 @@ function parseMetaField(value) {
     }
   }
   return {};
+}
+
+export function projectMainAttachmentForResponse(attachment) {
+  if (!attachment || typeof attachment !== "object") return attachment;
+  const provider = sanitizeText(attachment.storageProvider || attachment.storage_provider).toLowerCase();
+  const projected = provider && provider !== "supabase"
+    ? attachment
+    : projectMediaItem(attachment);
+  return projectMediaDeep(projected);
+}
+
+export function projectMainMessageForResponse(message) {
+  if (!message || typeof message !== "object") return message;
+  const attachments = Array.isArray(message.attachments)
+    ? message.attachments.map(projectMainAttachmentForResponse)
+    : message.attachments;
+  const meta = message.meta && typeof message.meta === "object" && !Array.isArray(message.meta)
+    ? {
+        ...message.meta,
+        ...(Array.isArray(message.meta.attachments)
+          ? { attachments: message.meta.attachments.map(projectMainAttachmentForResponse) }
+          : {}),
+      }
+    : message.meta;
+  return projectMediaDeep({ ...message, attachments, meta });
+}
+
+function projectMainThreadForResponse(thread) {
+  if (!thread || typeof thread !== "object") return thread;
+  return projectMediaDeep({
+    ...thread,
+    lastMessage: projectMainMessageForResponse(thread.lastMessage),
+  });
 }
 
 function sanitizePathChunk(raw, fallback = "asset") {
@@ -400,7 +438,10 @@ export async function getContacts(req, res) {
         pfp: user.pfp || null,
       }));
 
-    return res.status(200).json({ message: "Contacts fetched", contacts });
+    return res.status(200).json({
+      message: "Contacts fetched",
+      contacts: projectMediaDeep(contacts),
+    });
   } catch (error) {
     logger.error({ err: error, context: "messaging.getContacts" }, "Failed to fetch contacts");
     return res.status(500).json({ message: "Failed to fetch contacts" });
@@ -482,10 +523,32 @@ export async function getThreads(req, res) {
       }
     }
 
+    // Restrict is a read-side fact as well as a send-side one: the thread
+    // stays in the rail and stays readable, but it carries no count and sits
+    // below everything live. Zeroing the count here rather than skipping the
+    // signal alone matters for history — messages that arrived BEFORE the
+    // restriction would otherwise keep a stale badge alive forever.
+    const restricted = new Set(await blockModel.getRestrictedUserIds(userId).catch(() => []));
+    if (restricted.size > 0) {
+      for (const thread of enriched) {
+        const counterparts = (thread.participants || [])
+          .map((participant) => Number(participant.userId))
+          .filter((id) => id !== Number(userId));
+        // A group is only muted when EVERY other member is restricted;
+        // one restricted member must not silence the people beside them.
+        const isRestricted = counterparts.length > 0
+          && counterparts.every((id) => restricted.has(id));
+        if (!isRestricted) continue;
+        thread.restricted = true;
+        thread.unreadCount = 0;
+      }
+      enriched.sort((a, b) => Number(!!a.restricted) - Number(!!b.restricted));
+    }
+
     const backendMode = await messagingModel.getBackendMode();
     return res.status(200).json({
       message: "Threads fetched",
-      threads: enriched,
+      threads: enriched.map(projectMainThreadForResponse),
       backendMode,
     });
   } catch (error) {
@@ -512,8 +575,8 @@ export async function getThread(req, res) {
     const filtered = await filterMainMessages(payload.messages, userId);
     return res.status(200).json({
       message: "Thread fetched",
-      thread,
-      messages: filtered,
+      thread: projectMainThreadForResponse(thread),
+      messages: filtered.map(projectMainMessageForResponse),
       pagination: payload.pagination || {
         hasMore: false,
         nextBefore: null,
@@ -563,6 +626,16 @@ export async function createThread(req, res) {
       }
 
       const thread = await messagingModel.findOrCreateDirectThread(userId, Number(target.id));
+
+      // "Talk To X" from a profile is the one reopen path for a DM the viewer
+      // closed. Clearing only the CALLER's seat is deliberate: reopening your
+      // own copy must not drag the thread back into the other person's rail.
+      await messagingModel.setSeatClosed({ threadId: thread.id, userId, closedAt: null })
+        .catch((err) => logger.warn(
+          { err, context: "messaging.createThread.reopen", threadId: thread.id },
+          "DM seat reopen failed"
+        ));
+
       const [enriched] = await enrichThreadsWithUsers(userId, [
         {
           id: thread.id,
@@ -582,7 +655,7 @@ export async function createThread(req, res) {
 
       return res.status(200).json({
         message: "Direct thread ready",
-        thread: enriched,
+        thread: projectMainThreadForResponse(enriched),
       });
     }
 
@@ -614,8 +687,11 @@ export async function createThread(req, res) {
     const thread = await messagingModel.createThreadWithParticipants({
       kind: "group",
       title: title || "Group Thread",
-      meta: req.body.meta || {},
+      meta: canonicalizeMediaDeep(req.body.meta || {}),
       participantUserIds: members,
+      // The creator owns the group. Seated in the same write as the members so
+      // a group can never exist without someone who can run it.
+      roleByUserId: { [String(userId)]: "owner" },
     });
 
     const [enriched] = await enrichThreadsWithUsers(userId, [
@@ -634,7 +710,7 @@ export async function createThread(req, res) {
 
     return res.status(201).json({
       message: "Thread created",
-      thread: enriched,
+      thread: projectMainThreadForResponse(enriched),
     });
   } catch (error) {
     logger.error({ err: error, context: "messaging.createThread" }, "Failed to create thread");
@@ -648,7 +724,7 @@ export async function sendMessage(req, res) {
 
   const uploadedFiles = Array.isArray(req.files) ? req.files : [];
   const text = sanitizeText(req.body.text || req.body.body);
-  const baseMeta = parseMetaField(req.body.meta);
+  const baseMeta = canonicalizeMediaDeep(parseMetaField(req.body.meta));
   const replyToMessageId = sanitizeText(
     req.body.replyToMessageId || req.body.replyToId || baseMeta.replyToMessageId
   ) || null;
@@ -771,15 +847,33 @@ export async function sendMessage(req, res) {
       userId,
     });
 
+    // A message arriving in a thread someone had CLOSED brings it back to
+    // their rail with the full history. Without this the closer would never
+    // learn they had been written to and the sender would be talking into a
+    // conversation nobody can open. Best-effort: the message is already
+    // stored, and a failure here only delays the thread's return to the rail.
+    messagingModel.reopenAllSeats(resolvedThreadId).catch((err) => logger.warn(
+      { err, context: "messaging.sendMessage.reopen", threadId: resolvedThreadId },
+      "Seat reopen after delivery failed"
+    ));
+
     // Ring the recipients' Messages badge. Fire-and-forget: the message is
     // already delivered, and the badge poll is the floor if this fails.
+    //
+    // A recipient who has RESTRICTED the sender is dropped from the fan-out.
+    // That is the whole of what restrict does at send time: the message is
+    // stored and readable exactly as normal, it simply does not ring.
     messageSignalModel
       .directRecipients(resolvedThreadId, userId)
-      .then((recipientUserIds) => messageSignalModel.signalUnread({
-        recipientUserIds,
-        source: messageSignalModel.SIGNAL_SOURCES.DIRECT,
-        threadId: resolvedThreadId,
-      }))
+      .then(async (recipientUserIds) => {
+        const restrictors = new Set(await blockModel.filterRestrictorsOf(userId, recipientUserIds));
+        const audible = (recipientUserIds || []).filter((id) => !restrictors.has(Number(id)));
+        return messageSignalModel.signalUnread({
+          recipientUserIds: audible,
+          source: messageSignalModel.SIGNAL_SOURCES.DIRECT,
+          threadId: resolvedThreadId,
+        });
+      })
       .catch((err) => logger.error(
         { err, context: "messaging.sendMessage.signal", threadId: resolvedThreadId },
         "Unread signal fan-out failed"
@@ -788,7 +882,7 @@ export async function sendMessage(req, res) {
     return res.status(201).json({
       message: "Message sent",
       threadId: resolvedThreadId,
-      payload: {
+      payload: projectMainMessageForResponse({
         id: message.id,
         threadId: message.thread_id || message.threadId,
         senderId: Number(message.sender_id || message.senderId),
@@ -797,7 +891,7 @@ export async function sendMessage(req, res) {
         attachments: message.attachments || (outgoingMeta.attachments || null),
         createdAt: message.created_at || message.createdAt || null,
         editedAt: message.edited_at || message.editedAt || null,
-      },
+      }),
     });
   } catch (error) {
     logger.error({ err: error, context: "messaging.sendMessage" }, "Failed to send message");
@@ -909,7 +1003,7 @@ export async function forwardMessage(req, res) {
     return res.status(201).json({
       message: "Message forwarded",
       threadId: targetThreadId,
-      payload: {
+      payload: projectMainMessageForResponse({
         id: forwarded.id,
         threadId: forwarded.thread_id || forwarded.threadId,
         senderId: Number(forwarded.sender_id || forwarded.senderId),
@@ -917,7 +1011,7 @@ export async function forwardMessage(req, res) {
         meta: forwarded.meta || forwardedMeta,
         attachments: forwarded.attachments || attachments,
         createdAt: forwarded.created_at || forwarded.createdAt || null,
-      },
+      }),
     });
   } catch (error) {
     logger.error({ err: error, context: "messaging.forwardMessage", sourceThreadId, messageId }, "Failed to forward message");
@@ -978,7 +1072,7 @@ async function mutateMessage(req, res, operation) {
 
     return res.status(200).json({
       message: "Message updated",
-      payload: mutation.result,
+      payload: projectMainMessageForResponse(mutation.result),
     });
   } catch (error) {
     logger.error(
@@ -1027,5 +1121,598 @@ export async function markThreadRead(req, res) {
   } catch (error) {
     logger.error({ err: error, context: "messaging.markThreadRead" }, "Failed to mark thread as read");
     return res.status(500).json({ message: "Failed to mark thread as read" });
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Thread closure and group governance
+// ─────────────────────────────────────────────────────────────────────
+
+const GROUP_ROLES = { OWNER: "owner", ADMIN: "admin", MEMBER: "member" };
+const GROUP_TITLE_MAX = 80;
+const GROUP_DESCRIPTION_MAX = 300;
+
+function seatRole(seat) {
+  return String(seat?.role || GROUP_ROLES.MEMBER).toLowerCase();
+}
+
+function canGovernGroup(seat) {
+  const role = seatRole(seat);
+  return role === GROUP_ROLES.OWNER || role === GROUP_ROLES.ADMIN;
+}
+
+function threadIdParam(req) {
+  return sanitizeText(req.params?.threadId);
+}
+
+/**
+ * Load the caller's seat and the thread in one place, with the three refusals
+ * every group route shares. Returns `null` after it has already answered.
+ */
+async function requireSeat(req, res, { requireGroup = false } = {}) {
+  const userId = Number(req.user?.id);
+  const threadId = threadIdParam(req);
+  if (!threadId) {
+    res.status(400).json({ message: "Missing threadId" });
+    return null;
+  }
+
+  const [thread, seat] = await Promise.all([
+    messagingModel.getThreadRow(threadId),
+    messagingModel.getSeat(threadId, userId),
+  ]);
+  if (!thread || !seat) {
+    // One 404 for "no such thread" and "not yours" alike: distinguishing them
+    // would confirm the existence of threads the caller is not in.
+    res.status(404).json({ message: "Thread not found" });
+    return null;
+  }
+  if (requireGroup && String(thread.kind) !== "group") {
+    res.status(400).json({ message: "This conversation is not a group" });
+    return null;
+  }
+  return { userId, threadId, thread, seat };
+}
+
+/**
+ * Erase every attachment stored under a thread's prefix.
+ *
+ * Scoped by object key prefix rather than by sender, because a thread purge
+ * has to take everyone's uploads with it. The prefix check is still what
+ * keeps this from being able to touch anything outside this thread.
+ */
+async function purgeThreadAttachments(threadId) {
+  const messages = await messagingModel.listAllMessagesForPurge(threadId);
+  const expectedBucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
+  const threadPrefix = `main/messages/${sanitizePathChunk(threadId, "thread")}/`;
+  const localPrefix = path.posix.join("uploads", "main-messages", threadPrefix);
+  const uploadRoot = path.resolve(__dirname, "..", "..", "uploads", "main-messages");
+
+  const bucketKeys = [];
+  const localKeys = [];
+  for (const message of messages) {
+    const attachments = Array.isArray(message?.attachments) && message.attachments.length
+      ? message.attachments
+      : (Array.isArray(message?.meta?.attachments) ? message.meta.attachments : []);
+    for (const attachment of attachments || []) {
+      const provider = sanitizeText(attachment?.storageProvider).toLowerCase();
+      const objectKey = sanitizeText(attachment?.storageObjectKey);
+      if (!provider || !objectKey) continue; // external/GIF references are not ours to delete
+      if (provider === "supabase") {
+        if (sanitizeText(attachment.storageBucket) !== expectedBucket) continue;
+        if (!objectKey.startsWith(threadPrefix)) continue;
+        bucketKeys.push(objectKey);
+      } else if (provider === "local") {
+        if (!objectKey.startsWith(localPrefix)) continue;
+        localKeys.push(objectKey);
+      }
+    }
+  }
+
+  if (bucketKeys.length > 0) {
+    const { error } = await supabase.storage.from(expectedBucket).remove(bucketKeys);
+    if (error) {
+      logger.warn(
+        { err: error, context: "messaging.purgeThreadAttachments", threadId, count: bucketKeys.length },
+        "Bucket attachment purge failed; objects orphaned"
+      );
+    }
+  }
+
+  await Promise.allSettled(localKeys.map(async (objectKey) => {
+    const absolute = path.resolve(__dirname, "..", "..", objectKey);
+    if (!absolute.startsWith(`${uploadRoot}${path.sep}`)) return;
+    try {
+      await fs.unlink(absolute);
+    } catch (error) {
+      if (error?.code !== "ENOENT") {
+        logger.warn({ err: error, context: "messaging.purgeThreadAttachments.local", objectKey }, "Local purge failed");
+      }
+    }
+  }));
+
+  return { bucketObjects: bucketKeys.length, localObjects: localKeys.length };
+}
+
+/**
+ * POST /messages/threads/:threadId/close — take a DM out of MY rail.
+ *
+ * One-sided by construction. The counterpart keeps the thread, the history
+ * and every message; nothing is announced to them. When the LAST open seat
+ * closes, nobody can reach the conversation any more, so it is destroyed
+ * outright — rows and uploaded objects — rather than left as unreachable
+ * residue.
+ */
+export async function closeThread(req, res) {
+  try {
+    const ctx = await requireSeat(req, res);
+    if (!ctx) return undefined;
+    const { userId, threadId, thread } = ctx;
+
+    if (String(thread.kind) === "group") {
+      // A group is left, not closed: leaving surrenders the seat and has to
+      // settle succession. Routing it here would silently strand ownership.
+      return res.status(400).json({
+        message: "Leave the group instead of closing it",
+        code: "use_leave_group",
+      });
+    }
+
+    await messagingModel.setSeatClosed({ threadId, userId, closedAt: new Date().toISOString() });
+
+    const seats = await messagingModel.listSeats(threadId);
+    const everyoneClosed = seats.length > 0 && seats.every((seat) => !!seat.closed_at);
+    if (!everyoneClosed) {
+      return res.status(200).json({ message: "Conversation closed", threadId, purged: false });
+    }
+
+    // Attachments first: once the message rows are gone their object keys are
+    // unrecoverable, and an orphaned bucket object is worse than a retry.
+    await purgeThreadAttachments(threadId).catch((error) => {
+      logger.warn({ err: error, context: "messaging.closeThread.purgeAttachments", threadId }, "Attachment purge failed");
+    });
+    await messagingModel.purgeThread(threadId);
+
+    return res.status(200).json({ message: "Conversation closed", threadId, purged: true });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.closeThread" }, "Failed to close thread");
+    return res.status(500).json({ message: "Failed to close this conversation" });
+  }
+}
+
+/**
+ * POST /messages/threads/:threadId/open — put a closed DM back in my rail.
+ * The profile "Talk To X" button reaches the same state through createThread;
+ * this is the direct form for a caller that already holds the thread id.
+ */
+export async function reopenThread(req, res) {
+  try {
+    const ctx = await requireSeat(req, res);
+    if (!ctx) return undefined;
+    await messagingModel.setSeatClosed({ threadId: ctx.threadId, userId: ctx.userId, closedAt: null });
+    return res.status(200).json({ message: "Conversation reopened", threadId: ctx.threadId });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.reopenThread" }, "Failed to reopen thread");
+    return res.status(500).json({ message: "Failed to reopen this conversation" });
+  }
+}
+
+/**
+ * Group avatar upload. Keyed by thread rather than by uploader so a later
+ * owner replacing the picture writes into the same place, and so the object
+ * is unambiguously owned by the group rather than by whoever happened to
+ * create it.
+ */
+async function uploadGroupAvatar({ req, file, threadId }) {
+  if (!file) return null;
+  const folder = `main/groups/${sanitizePathChunk(threadId, "thread")}`;
+  const uploaded = await uploadMainAttachmentWithFallback({ req, file, folder });
+  return uploaded?.url || null;
+}
+
+function shapeGroupMeta(existingMeta, { description, avatarUrl } = {}) {
+  const meta = { ...(existingMeta && typeof existingMeta === "object" ? existingMeta : {}) };
+  if (description !== undefined) {
+    const value = sanitizeText(description).slice(0, GROUP_DESCRIPTION_MAX);
+    if (value) meta.description = value;
+    else delete meta.description;
+  }
+  if (avatarUrl !== undefined && avatarUrl !== null) meta.avatarUrl = avatarUrl;
+  return meta;
+}
+
+/**
+ * Multipart sends every field as a string, so `participantUserIds` arrives
+ * either as a JSON array string, a repeated field, or a comma list depending
+ * on how the client built the FormData. All three mean the same thing.
+ */
+function readUserIdList(raw) {
+  if (raw == null) return [];
+  const values = Array.isArray(raw) ? raw : [raw];
+  const out = [];
+  for (const value of values) {
+    if (typeof value === "string" && value.trim().startsWith("[")) {
+      try {
+        const parsed = JSON.parse(value);
+        if (Array.isArray(parsed)) out.push(...parsed);
+        continue;
+      } catch {
+        // fall through to the comma split
+      }
+    }
+    if (typeof value === "string" && value.includes(",")) {
+      out.push(...value.split(","));
+      continue;
+    }
+    out.push(value);
+  }
+  return [...new Set(out.map((v) => Number(v)).filter((v) => Number.isInteger(v) && v > 0))];
+}
+
+async function shapeGroupDetail(userId, threadId) {
+  const [thread, seats] = await Promise.all([
+    messagingModel.getThreadRow(threadId),
+    messagingModel.listSeats(threadId),
+  ]);
+  if (!thread) return null;
+
+  const profiles = await verseHubModel.getUsersByIds(seats.map((seat) => Number(seat.user_id)));
+  const byId = new Map((profiles || []).map((profile) => [Number(profile.id), profile]));
+  const viewerSeat = seats.find((seat) => Number(seat.user_id) === Number(userId)) || null;
+
+  // owner, then admins, then members — the order the manage overlay renders.
+  const rank = { owner: 0, admin: 1, member: 2 };
+  const members = seats
+    .map((seat) => {
+      const profile = byId.get(Number(seat.user_id)) || null;
+      return {
+        userId: Number(seat.user_id),
+        role: seatRole(seat),
+        username: profile?.username || null,
+        name: profile?.name || null,
+        pfp: profile?.pfp || null,
+        joinedAt: seat.joined_at || null,
+      };
+    })
+    .sort((a, b) => (rank[a.role] ?? 3) - (rank[b.role] ?? 3)
+      || String(a.name || a.username || "").localeCompare(String(b.name || b.username || "")));
+
+  return projectMediaDeep({
+    id: thread.id,
+    kind: thread.kind,
+    title: thread.title || "Group",
+    description: thread.meta?.description || "",
+    avatarUrl: thread.meta?.avatarUrl || null,
+    createdAt: thread.created_at || thread.createdAt || null,
+    viewerRole: viewerSeat ? seatRole(viewerSeat) : null,
+    members,
+  });
+}
+
+/**
+ * POST /messages/group — create a group thread.
+ *
+ * Multipart, because the creation overlay picks a group picture at the same
+ * time as the name. The avatar is uploaded AFTER the thread exists so its
+ * object key can be the thread's — a group with no picture is a normal
+ * outcome, a picture with no group is orphaned bytes.
+ */
+export async function createGroup(req, res) {
+  const userId = Number(req.user?.id);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const title = sanitizeText(req.body?.title).slice(0, GROUP_TITLE_MAX);
+  const description = sanitizeText(req.body?.description).slice(0, GROUP_DESCRIPTION_MAX);
+  const invitees = readUserIdList(req.body?.participantUserIds).filter((id) => id !== userId);
+
+  if (!title) return res.status(400).json({ message: "Give the group a name" });
+  if (invitees.length < 1) {
+    return res.status(400).json({ message: "Invite at least one friend to the group" });
+  }
+
+  try {
+    const policy = await validateFriendDestinations(userId, invitees);
+    if (!policy.allowed) return res.status(403).json({ message: policy.reason });
+
+    const thread = await messagingModel.createThreadWithParticipants({
+      kind: "group",
+      title,
+      meta: description ? { description } : {},
+      participantUserIds: [userId, ...invitees],
+      roleByUserId: { [String(userId)]: GROUP_ROLES.OWNER },
+    });
+
+    if (req.file) {
+      try {
+        const avatarUrl = await uploadGroupAvatar({ req, file: req.file, threadId: thread.id });
+        if (avatarUrl) {
+          const current = await messagingModel.getThreadRow(thread.id);
+          await messagingModel.updateThread({
+            threadId: thread.id,
+            meta: shapeGroupMeta(current?.meta, { avatarUrl }),
+          });
+        }
+      } catch (avatarError) {
+        // A picture that fails to store must not destroy a group that already
+        // exists and already has its members in it.
+        logger.warn(
+          { err: avatarError, context: "messaging.createGroup.avatar", threadId: thread.id },
+          "Group avatar upload failed; group created without one"
+        );
+      }
+    }
+
+    const detail = await shapeGroupDetail(userId, thread.id);
+    return res.status(201).json({ message: "Group created", thread: detail, threadId: thread.id });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.createGroup" }, "Failed to create group");
+    return res.status(500).json({ message: "Could not create the group" });
+  }
+}
+
+/** GET /messages/threads/:threadId/group — details, members and viewer role. */
+export async function getGroupDetail(req, res) {
+  try {
+    const ctx = await requireSeat(req, res, { requireGroup: true });
+    if (!ctx) return undefined;
+    const detail = await shapeGroupDetail(ctx.userId, ctx.threadId);
+    return res.status(200).json({ message: "Group fetched", thread: detail });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.getGroupDetail" }, "Failed to load group");
+    return res.status(500).json({ message: "Could not load this group" });
+  }
+}
+
+/** PATCH /messages/threads/:threadId/group — name, description, picture. */
+export async function updateGroup(req, res) {
+  try {
+    const ctx = await requireSeat(req, res, { requireGroup: true });
+    if (!ctx) return undefined;
+    const { userId, threadId, thread, seat } = ctx;
+
+    if (!canGovernGroup(seat)) {
+      return res.status(403).json({ message: "Only the group owner or an admin can edit the group" });
+    }
+
+    const patch = {};
+    if (req.body?.title !== undefined) {
+      const title = sanitizeText(req.body.title).slice(0, GROUP_TITLE_MAX);
+      if (!title) return res.status(400).json({ message: "Give the group a name" });
+      patch.title = title;
+    }
+
+    let avatarUrl;
+    if (req.file) {
+      avatarUrl = await uploadGroupAvatar({ req, file: req.file, threadId });
+    }
+    if (req.body?.description !== undefined || avatarUrl) {
+      patch.meta = shapeGroupMeta(thread.meta, {
+        description: req.body?.description,
+        avatarUrl,
+      });
+    }
+
+    await messagingModel.updateThread({ threadId, ...patch });
+    const detail = await shapeGroupDetail(userId, threadId);
+    return res.status(200).json({ message: "Group updated", thread: detail });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.updateGroup" }, "Failed to update group");
+    return res.status(500).json({ message: "Could not update the group" });
+  }
+}
+
+/**
+ * POST /messages/threads/:threadId/members — invite friends into a group.
+ *
+ * Friendship is checked against the INVITER, not the owner. An admin was
+ * promoted precisely so they can bring their own people in; requiring the
+ * owner's friendship would make the promotion meaningless.
+ */
+export async function inviteGroupMembers(req, res) {
+  try {
+    const ctx = await requireSeat(req, res, { requireGroup: true });
+    if (!ctx) return undefined;
+    const { userId, threadId } = ctx;
+
+    if (!canGovernGroup(ctx.seat)) {
+      return res.status(403).json({ message: "Only the group owner or an admin can invite" });
+    }
+
+    const seats = await messagingModel.listSeats(threadId);
+    const existing = new Set(seats.map((seat) => Number(seat.user_id)));
+    const requested = readUserIdList(req.body?.userIds);
+    const invitees = requested.filter((id) => !existing.has(id));
+
+    if (requested.length === 0) return res.status(400).json({ message: "Choose at least one friend" });
+    if (invitees.length === 0) {
+      return res.status(200).json({ message: "Already in the group", thread: await shapeGroupDetail(userId, threadId) });
+    }
+
+    const policy = await validateFriendDestinations(userId, invitees);
+    if (!policy.allowed) return res.status(403).json({ message: policy.reason });
+
+    // No invitation to accept: these are already this user's friends, so the
+    // group simply appears in their rail.
+    await messagingModel.addParticipants(threadId, invitees, { role: GROUP_ROLES.MEMBER });
+
+    const detail = await shapeGroupDetail(userId, threadId);
+    return res.status(200).json({ message: "Members added", thread: detail, added: invitees });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.inviteGroupMembers" }, "Failed to add group members");
+    return res.status(500).json({ message: "Could not add those members" });
+  }
+}
+
+/**
+ * POST /messages/threads/:threadId/members/:memberId/role — promote/demote.
+ *
+ * Owner-only, and only between admin and member. Making someone OWNER is a
+ * different operation with different consequences (the caller stops being
+ * owner), so it lives in `transferGroupOwnership` rather than hiding inside a
+ * role write.
+ */
+export async function setGroupMemberRole(req, res) {
+  try {
+    const ctx = await requireSeat(req, res, { requireGroup: true });
+    if (!ctx) return undefined;
+    const { userId, threadId, seat } = ctx;
+
+    if (seatRole(seat) !== GROUP_ROLES.OWNER) {
+      return res.status(403).json({ message: "Only the group owner can change roles" });
+    }
+
+    const memberId = Number(req.params?.memberId);
+    const role = String(req.body?.role || "").trim().toLowerCase();
+    if (!Number.isFinite(memberId) || memberId <= 0) {
+      return res.status(400).json({ message: "Missing member" });
+    }
+    if (role !== GROUP_ROLES.ADMIN && role !== GROUP_ROLES.MEMBER) {
+      return res.status(400).json({ message: "Role must be admin or member" });
+    }
+    if (memberId === userId) {
+      return res.status(400).json({ message: "Transfer ownership instead of changing your own role" });
+    }
+
+    const target = await messagingModel.getSeat(threadId, memberId);
+    if (!target) return res.status(404).json({ message: "That person is not in this group" });
+
+    await messagingModel.setParticipantRole({ threadId, userId: memberId, role });
+    const detail = await shapeGroupDetail(userId, threadId);
+    return res.status(200).json({ message: role === GROUP_ROLES.ADMIN ? "Member promoted" : "Admin demoted", thread: detail });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.setGroupMemberRole" }, "Failed to change member role");
+    return res.status(500).json({ message: "Could not change that role" });
+  }
+}
+
+/**
+ * Hand the group to `nextOwnerId` and demote the current owner to admin.
+ *
+ * Order matters: the new owner is seated FIRST. If the second write fails the
+ * group briefly has two owners, which every read tolerates; the reverse order
+ * would leave it with none, which no read does.
+ */
+async function handOverOwnership({ threadId, currentOwnerId, nextOwnerId }) {
+  await messagingModel.setParticipantRole({ threadId, userId: nextOwnerId, role: GROUP_ROLES.OWNER });
+  if (currentOwnerId != null) {
+    await messagingModel.setParticipantRole({ threadId, userId: currentOwnerId, role: GROUP_ROLES.ADMIN });
+  }
+}
+
+async function notifyNewOwner({ threadId, thread, newOwnerId, actorId, reason }) {
+  try {
+    const [actor] = await verseHubModel.getUsersByIds([Number(actorId)]);
+    const { emitGroupOwnershipTransferred } = await import("./inboxService.js");
+    await emitGroupOwnershipTransferred({
+      userId: Number(newOwnerId),
+      actorId: Number(actorId),
+      actorUsername: actor?.username || null,
+      actorPfp: actor?.pfp || null,
+      actorDisplayName: actor?.name || actor?.username || null,
+      threadId,
+      groupTitle: thread?.title || "a group",
+      reason,
+    });
+  } catch (error) {
+    logger.warn(
+      { err: error, context: "messaging.notifyNewOwner", threadId, newOwnerId },
+      "Group ownership notice failed"
+    );
+  }
+}
+
+/** POST /messages/threads/:threadId/transfer — owner hands the group over. */
+export async function transferGroupOwnership(req, res) {
+  try {
+    const ctx = await requireSeat(req, res, { requireGroup: true });
+    if (!ctx) return undefined;
+    const { userId, threadId, thread, seat } = ctx;
+
+    if (seatRole(seat) !== GROUP_ROLES.OWNER) {
+      return res.status(403).json({ message: "Only the group owner can transfer ownership" });
+    }
+
+    const nextOwnerId = Number(req.body?.userId);
+    if (!Number.isFinite(nextOwnerId) || nextOwnerId <= 0 || nextOwnerId === userId) {
+      return res.status(400).json({ message: "Choose a member to hand the group to" });
+    }
+    const target = await messagingModel.getSeat(threadId, nextOwnerId);
+    if (!target) return res.status(404).json({ message: "That person is not in this group" });
+
+    await handOverOwnership({ threadId, currentOwnerId: userId, nextOwnerId });
+    await notifyNewOwner({ threadId, thread, newOwnerId: nextOwnerId, actorId: userId, reason: "transferred" });
+
+    const detail = await shapeGroupDetail(userId, threadId);
+    return res.status(200).json({ message: "Ownership transferred", thread: detail });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.transferGroupOwnership" }, "Failed to transfer ownership");
+    return res.status(500).json({ message: "Could not transfer ownership" });
+  }
+}
+
+/**
+ * POST /messages/threads/:threadId/leave — surrender a group seat.
+ *
+ * An owner may name a successor in the body. If they do not, succession is
+ * automatic and PREFERS AN ADMIN: an admin already holds the invite power, so
+ * handing the group to one keeps it runnable, where a random member might
+ * never open it. Only when there is no admin does it fall to a member.
+ *
+ * The last person out takes the group with them — an empty group is not a
+ * thing anyone can return to.
+ */
+export async function leaveGroup(req, res) {
+  try {
+    const ctx = await requireSeat(req, res, { requireGroup: true });
+    if (!ctx) return undefined;
+    const { userId, threadId, thread, seat } = ctx;
+
+    const seats = await messagingModel.listSeats(threadId);
+    const others = seats.filter((row) => Number(row.user_id) !== Number(userId));
+
+    if (others.length === 0) {
+      await purgeThreadAttachments(threadId).catch((error) => {
+        logger.warn({ err: error, context: "messaging.leaveGroup.purgeAttachments", threadId }, "Attachment purge failed");
+      });
+      await messagingModel.purgeThread(threadId);
+      return res.status(200).json({ message: "You left the group", threadId, purged: true });
+    }
+
+    let inheritedBy = null;
+    if (seatRole(seat) === GROUP_ROLES.OWNER) {
+      const requested = Number(req.body?.transferToUserId);
+      const named = Number.isFinite(requested) && requested > 0
+        ? others.find((row) => Number(row.user_id) === requested)
+        : null;
+      if (Number.isFinite(requested) && requested > 0 && !named) {
+        return res.status(404).json({ message: "That person is not in this group" });
+      }
+
+      const successor = named
+        || others.find((row) => seatRole(row) === GROUP_ROLES.ADMIN)
+        || others[Math.floor(Math.random() * others.length)];
+
+      await handOverOwnership({ threadId, currentOwnerId: null, nextOwnerId: Number(successor.user_id) });
+      inheritedBy = Number(successor.user_id);
+    }
+
+    await messagingModel.removeParticipant({ threadId, userId });
+
+    if (inheritedBy != null) {
+      await notifyNewOwner({
+        threadId,
+        thread,
+        newOwnerId: inheritedBy,
+        actorId: userId,
+        // Only a hand-off the leaver explicitly named reads as "transferred";
+        // everything else landed on someone who did not ask for it.
+        reason: Number(req.body?.transferToUserId) === inheritedBy ? "transferred" : "inherited",
+      });
+    }
+
+    return res.status(200).json({ message: "You left the group", threadId, purged: false, inheritedBy });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.leaveGroup" }, "Failed to leave group");
+    return res.status(500).json({ message: "Could not leave this group" });
   }
 }

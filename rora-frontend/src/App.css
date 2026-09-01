@@ -382,7 +382,7 @@ p {
   z-index: 1;
   width: min(480px, 100%);
   display: grid;
-  gap: 14px;
+  gap: 24px;
 }
 
 .auth-brand {
@@ -390,16 +390,17 @@ p {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 128px;
+  min-height: 144px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, .12);
+  border: none;
   background: #000000;
-  padding: 14px 18px;
+  padding: 10px 0;
 }
 
 .auth-brand-logo {
-  width: min(430px, 100%);
-  max-height: 98px;
+  flex-shrink: 0;
+  width: min(600px, 125%);
+  max-height: 116px;
   object-fit: cover;
 }
 
@@ -831,8 +832,26 @@ p {
 
 .auth-entry-separator {
   width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgba(255,255,255,.56);
+  font-size: .72rem;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+
+.auth-entry-separator::before,
+.auth-entry-separator::after {
+  content: "";
+  flex: 1 1 auto;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.22));
+}
+
+.auth-entry-separator::after {
+  transform: scaleX(-1);
 }
 
 .auth-entry-oauth-grid {
@@ -858,6 +877,32 @@ p {
 .auth-entry-oauth-btn:hover {
   border-color: rgba(255,255,255,.4);
   background: rgba(255,255,255,.1);
+}
+
+.auth-entry-oauth-btn.is-google {
+  border-color: rgba(255,255,255,.82);
+  background: #fff;
+  color: #141414;
+}
+
+.auth-entry-oauth-btn.is-google:hover,
+.auth-entry-oauth-btn.is-google:focus-visible {
+  border-color: #fff;
+  background: #f2f3f5;
+  box-shadow: 0 7px 20px rgba(0,0,0,.22);
+}
+
+.auth-entry-oauth-btn.is-discord {
+  border-color: #5865f2;
+  background: #5865f2;
+  color: #fff;
+}
+
+.auth-entry-oauth-btn.is-discord:hover,
+.auth-entry-oauth-btn.is-discord:focus-visible {
+  border-color: #6d78f5;
+  background: #4752c4;
+  box-shadow: 0 7px 20px rgba(20,25,90,.3);
 }
 
 .auth-entry-oauth-btn:disabled,
@@ -1356,11 +1401,11 @@ p {
   }
 
   .auth-content {
-    gap: 10px;
+    gap: 18px;
   }
 
   .auth-brand-logo {
-    max-height: 78px;
+    max-height: 92px;
   }
 
   .auth-card {
@@ -1561,20 +1606,26 @@ p {
   gap: 10px;
 }
 
+.auth-entry-password-footer {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 2px;
+}
+
 .auth-entry-link,
 .auth-entry-link:visited {
-  color: rgba(255, 255, 255, .78);
+  color: rgba(255, 78, 190, .94);
   font-size: .73rem;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
 
 .auth-entry-link:hover {
-  color: #fff;
+  color: rgba(255, 143, 219, .95);
 }
 
 .auth-entry-link:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, .6);
+  outline: 2px solid rgba(255, 78, 190, .62);
   outline-offset: 2px;
   border-radius: 3px;
 }

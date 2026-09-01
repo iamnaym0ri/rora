@@ -1,19 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Heart, MessageCircle, Search, Sparkles, UserRound, X } from "lucide-react";
+import { Heart, History, MessageCircle, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import axios from "../../axios.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-const FALLBACK_AESTHETICS = [
-  { id: "ethereal", title: "Ethereal", seedText: "ethereal glowing soft dream" },
-  { id: "pink", title: "Pink", seedText: "pink glossy blush sweet" },
-  { id: "softgirl", title: "Soft Girl", seedText: "soft girl pastel cozy cute" },
-  { id: "scene", title: "Scene", seedText: "scene neon layers hair clips" },
-  { id: "grunge", title: "Grunge", seedText: "grunge rust chains distortion" },
-  { id: "y2k", title: "Y2K", seedText: "y2k chrome cyber glam flash" },
-];
 
 function asText(value) {
   return String(value || "").trim();
@@ -37,7 +28,7 @@ function prettyTitle(value) {
 }
 
 function normalizeDiscovery(rows) {
-  const source = Array.isArray(rows) && rows.length ? rows : FALLBACK_AESTHETICS;
+  const source = Array.isArray(rows) ? rows : [];
   return source.map((row, index) => {
     const id = asText(row?.id || row?.aestheticId || row?.aesthetic_id || row?.seedId || row?.seed_id);
     const title = asText(row?.title || row?.label || row?.name) || prettyTitle(id) || `Aesthetic ${index + 1}`;
@@ -50,8 +41,23 @@ function normalizeDiscovery(rows) {
   });
 }
 
+function normalizeHistoryItem(row) {
+  return {
+    id: row?.id || `local-${asText(row?.query || row?.query_text)}`,
+    query: asText(row?.query || row?.query_text),
+    seedText: asText(row?.seedText || row?.seed_text || row?.meta?.seedText),
+    seedTags: Array.isArray(row?.seedTags)
+      ? row.seedTags
+      : Array.isArray(row?.seed_tags)
+        ? row.seed_tags
+        : Array.isArray(row?.meta?.seedTags)
+          ? row.meta.seedTags
+          : [],
+  };
+}
+
 function normalizeExploreSeeds(rows) {
-  const source = Array.isArray(rows) && rows.length ? rows : FALLBACK_AESTHETICS;
+  const source = Array.isArray(rows) ? rows : [];
   return source.map((row, index) => {
     const id = asText(row?.id || row?.seedId || row?.seed_id || row?.aestheticId || row?.aesthetic_id);
     const title = asText(row?.title || row?.label || row?.name) || prettyTitle(id) || `Aesthetic ${index + 1}`;
@@ -144,10 +150,6 @@ function canOpenPost(row) {
   return Boolean(row && typeof row === "object" && pickPostId(row) && !isEditorialSeedItem(row));
 }
 
-function normalizeFallbackTrendingPosts(rows) {
-  return (Array.isArray(rows) ? rows : []).filter(canOpenPost);
-}
-
 function pickTrendingTitle(row) {
   if (typeof row === "string") return prettyTitle(row);
   const top = Array.isArray(row?.top_aesthetics) ? row.top_aesthetics[0] : null;
@@ -167,9 +169,10 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
   const { emitIntent, routeState, setRouteState, verseSettings } = useVerse();
   const runtime = useVerseRuntime();
   const inputRef = useRef(null);
+  const segmentSourceRef = useRef("auto");
   const [query, setQuery] = useState("");
   const [segment, setSegment] = useState("content");
-  const [discovery, setDiscovery] = useState(FALLBACK_AESTHETICS);
+  const [discovery, setDiscovery] = useState([]);
   const [trending, setTrending] = useState([]);
   const [emergent, setEmergent] = useState([]);
   const [styleRailFallback, setStyleRailFallback] = useState(false);
@@ -180,6 +183,16 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
   const [loadingContent, setLoadingContent] = useState(false);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [history, setHistory] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [historyError, setHistoryError] = useState("");
+  const [discoveryError, setDiscoveryError] = useState("");
+  const [discoveryNonce, setDiscoveryNonce] = useState(0);
+  const [contentSearchError, setContentSearchError] = useState("");
+  const [userSearchError, setUserSearchError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [contentSearchNonce, setContentSearchNonce] = useState(0);
+  const [userSearchNonce, setUserSearchNonce] = useState(0);
 
   const verseId = runtime.verseId;
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
@@ -188,20 +201,55 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
   const activeSearchMode = segment === "users" || searchMode === "users" ? "users" : "content";
   const userSearchQuery = trimmedQuery.replace(/^@+/, "");
   const searchOverlayOpen = historyOpen || trimmedQuery.length > 0;
+  const saveSearchHistory = verseSettings?.discovery?.saveSearchHistory !== false;
 
   useEffect(() => {
     if (!searchFocus) return;
     const raf = requestAnimationFrame(() => {
       inputRef.current?.focus?.({ preventScroll: true });
       setHistoryOpen(true);
+      // Clear the one-shot only after focus has been committed. Clearing it
+      // before the frame cancelled this very effect and made Search feel like
+      // it ignored the first tap.
+      setRouteState((state) => ({ ...(state || {}), phoneSearchFocus: false }));
     });
-    setRouteState((state) => ({ ...(state || {}), phoneSearchFocus: false }));
     return () => cancelAnimationFrame(raf);
   }, [searchFocus, setRouteState]);
+
+  const loadHistory = useCallback(async (signal) => {
+    if (!saveSearchHistory) {
+      setHistory([]);
+      setLoadingHistory(false);
+      setHistoryError("");
+      return;
+    }
+    setLoadingHistory(true);
+    setHistoryError("");
+    try {
+      const response = await axios.get("/verses/search/history", {
+        params: { verseType, verseId, limit: 20 },
+        signal,
+      });
+      if (signal?.aborted) return;
+      const rows = Array.isArray(response.data?.items) ? response.data.items : [];
+      setHistory(rows.map(normalizeHistoryItem).filter((item) => item.query));
+    } catch {
+      if (!signal?.aborted) setHistoryError("Recent searches could not be loaded.");
+    } finally {
+      if (!signal?.aborted) setLoadingHistory(false);
+    }
+  }, [saveSearchHistory, verseId, verseType]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadHistory(controller.signal);
+    return () => controller.abort();
+  }, [loadHistory]);
 
   useEffect(() => {
     let alive = true;
     setLoadingDiscovery(true);
+    setDiscoveryError("");
     const loadExplore = async () => {
       try {
         const [discoveryResult, exploreResult] = await Promise.allSettled([
@@ -212,31 +260,32 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
 
         const discoveryPayload = discoveryResult.status === "fulfilled" ? discoveryResult.value.data : {};
         const explorePayload = exploreResult.status === "fulfilled" ? exploreResult.value.data : {};
-        const discoveryRows = discoveryPayload.items || discoveryPayload.discovery || discoveryPayload.aesthetics;
-        let nextTrending = Array.isArray(explorePayload.trending) ? explorePayload.trending : [];
-
-        if (!nextTrending.some(canOpenPost)) {
-          try {
-            const fallback = await axios.get("/verses/feed", {
-              params: { verseType, verseId, mode: "media", limit: 10 },
-            });
-            const fallbackPosts = normalizeFallbackTrendingPosts(fallback.data?.items).slice(0, 10);
-            if (fallbackPosts.length) nextTrending = fallbackPosts;
-          } catch {
-            // The rail can still render its warm-up state if the post fallback is unavailable.
-          }
+        const discoveryFailed = discoveryResult.status === "rejected";
+        const exploreFailed = exploreResult.status === "rejected";
+        if (discoveryFailed && exploreFailed) {
+          setDiscoveryError("Explore could not refresh. Try again when your connection is stable.");
+          return;
         }
+        if (discoveryFailed || exploreFailed) {
+          setDiscoveryError("Some Explore sections could not refresh. Available results are still shown below.");
+        }
+        const discoveryRows = discoveryPayload.items || discoveryPayload.discovery || discoveryPayload.aesthetics;
+        const nextTrending = Array.isArray(explorePayload.trending) ? explorePayload.trending : [];
 
         const emergentRows = Array.isArray(explorePayload.emergent) ? explorePayload.emergent : [];
         const tasteRows = Array.isArray(explorePayload.tasteRow) ? explorePayload.tasteRow : [];
-        const fallbackStyleRows = tasteRows.length ? tasteRows : (Array.isArray(discoveryRows) ? discoveryRows : []);
+        const fallbackStyleRows = tasteRows.length
+          ? tasteRows
+          : (!discoveryFailed && Array.isArray(discoveryRows) ? discoveryRows : []);
         const nextEmergent = emergentRows.length ? emergentRows : fallbackStyleRows;
 
         if (!alive) return;
-        setDiscovery(normalizeDiscovery(discoveryRows));
-        setTrending(nextTrending);
-        setEmergent(nextEmergent);
-        setStyleRailFallback(!emergentRows.length && fallbackStyleRows.length > 0);
+        if (!discoveryFailed) setDiscovery(normalizeDiscovery(discoveryRows));
+        if (!exploreFailed) {
+          setTrending(nextTrending);
+          setEmergent(nextEmergent);
+          setStyleRailFallback(!emergentRows.length && fallbackStyleRows.length > 0);
+        }
       } finally {
         if (alive) setLoadingDiscovery(false);
       }
@@ -245,7 +294,7 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
     return () => {
       alive = false;
     };
-  }, [verseId, verseType]);
+  }, [discoveryNonce, verseId, verseType]);
 
   useEffect(() => {
     if (activeSearchMode !== "users" || userSearchQuery.length < 1) {
@@ -255,6 +304,7 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
     }
     let alive = true;
     setLoadingUsers(true);
+    setUserSearchError("");
     const timer = setTimeout(async () => {
       try {
         const response = await axios.get("/verses/users/search", {
@@ -262,7 +312,10 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
         });
         if (alive) setUsers(Array.isArray(response.data?.users) ? response.data.users.map(normalizeUser) : []);
       } catch {
-        if (alive) setUsers([]);
+        if (alive) {
+          setUsers([]);
+          setUserSearchError("People search is unavailable. Try again.");
+        }
       } finally {
         if (alive) setLoadingUsers(false);
       }
@@ -271,7 +324,7 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [activeSearchMode, userSearchQuery, verseId, verseType]);
+  }, [activeSearchMode, userSearchNonce, userSearchQuery, verseId, verseType]);
 
   useEffect(() => {
     if (activeSearchMode !== "content" || trimmedQuery.length < 2) {
@@ -281,6 +334,7 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
     }
     let alive = true;
     setLoadingContent(true);
+    setContentSearchError("");
     const timer = setTimeout(async () => {
       try {
         const response = await axios.get("/verses/feed", {
@@ -295,7 +349,10 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
         });
         if (alive) setContentResults(Array.isArray(response.data?.items) ? response.data.items : []);
       } catch {
-        if (alive) setContentResults([]);
+        if (alive) {
+          setContentResults([]);
+          setContentSearchError("Content search is unavailable. Try again.");
+        }
       } finally {
         if (alive) setLoadingContent(false);
       }
@@ -304,13 +361,14 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [activeSearchMode, trimmedQuery, verseId, verseType]);
+  }, [activeSearchMode, contentSearchNonce, trimmedQuery, verseId, verseType]);
 
   const submitSearch = useCallback(
     async (value = query) => {
       const trimmed = asText(value);
       if (!trimmed) return;
       setSearching(true);
+      setSubmitError("");
       try {
         const response = await axios.post("/verses/search/submit", {
           verseType,
@@ -325,6 +383,19 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
           seedTags: Array.isArray(response.data?.seedTags) ? response.data.seedTags : [],
           seedVec: response.data?.seedVec || null,
         };
+        if (saveSearchHistory) {
+          const returnedHistory = response.data?.historyItem || response.data?.entry;
+          const nextHistory = normalizeHistoryItem(returnedHistory || {
+            id: `local-${Date.now()}`,
+            query: trimmed,
+            seedText: seed.seedText,
+            seedTags: seed.seedTags,
+          });
+          setHistory((current) => [
+            nextHistory,
+            ...current.filter((item) => item.id !== nextHistory.id && item.query.toLowerCase() !== trimmed.toLowerCase()),
+          ].slice(0, 20));
+        }
         emitIntent({
           type: "SET_FEED_SEED",
           from: "AestheticPhoneExplore",
@@ -339,14 +410,56 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
           phoneTab: "feed",
         }));
         onReturnToFeed({ feedSeed: seed, aestheticFilter: null });
+      } catch {
+        setSubmitError("That search could not be applied. Your current feed has not changed.");
       } finally {
         setSearching(false);
       }
     },
-    [emitIntent, onReturnToFeed, query, setRouteState, verseId, verseType]
+    [emitIntent, onReturnToFeed, query, saveSearchHistory, setRouteState, verseId, verseType]
   );
 
+  const removeHistoryItem = useCallback(async (item) => {
+    if (!item?.id) return;
+    const previous = history;
+    setHistory((current) => current.filter((entry) => entry.id !== item.id));
+    if (String(item.id).startsWith("local-")) return;
+    try {
+      await axios.delete(`/verses/search/history/${encodeURIComponent(item.id)}`, {
+        params: { verseType, verseId },
+      });
+    } catch {
+      setHistory(previous);
+      setHistoryError("That search could not be removed.");
+    }
+  }, [history, verseId, verseType]);
+
+  const pickHistoryItem = useCallback((item) => {
+    if (!item?.query) return;
+    const hasSeed = item.seedText || item.seedTags.length;
+    if (!hasSeed) {
+      setQuery(item.query);
+      void submitSearch(item.query);
+      return;
+    }
+    const seed = {
+      kind: "search",
+      title: item.query,
+      seedId: item.id,
+      seedText: item.seedText || item.query,
+      seedTags: item.seedTags,
+    };
+    emitIntent({
+      type: "SET_FEED_SEED",
+      from: "AestheticPhoneExploreHistory",
+      payload: { seed },
+      meta: { source: "phone_search_history" },
+    });
+    onReturnToFeed({ feedSeed: seed, aestheticFilter: null });
+  }, [emitIntent, onReturnToFeed, submitSearch]);
+
   const closeSearchMode = useCallback(() => {
+    segmentSourceRef.current = "auto";
     setQuery("");
     setUsers([]);
     setContentResults([]);
@@ -354,6 +467,17 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
     setSegment("content");
     inputRef.current?.blur?.();
   }, []);
+
+  useEffect(() => {
+    if (!searchOverlayOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      closeSearchMode();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [closeSearchMode, searchOverlayOpen]);
 
   const openContentResult = useCallback(
     (item) => {
@@ -389,6 +513,7 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
       }
       const handle = String(user.username || "").replace(/^@+/, "");
       if (!handle) return;
+      segmentSourceRef.current = "prefix";
       setQuery(`@${handle}`);
       setSegment("users");
       setHistoryOpen(true);
@@ -409,6 +534,7 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
         }
       } catch {
         setUsers([]);
+        setUserSearchError("That profile could not be opened. Try the search again.");
       }
     },
     [emitIntent, verseId, verseType]
@@ -489,8 +615,10 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
               const next = event.target.value;
               setQuery(next);
               if (next.trim().startsWith("@")) {
+                if (segment !== "users") segmentSourceRef.current = "prefix";
                 setSegment("users");
-              } else if (segment !== "users") {
+              } else if (segmentSourceRef.current === "prefix") {
+                segmentSourceRef.current = "auto";
                 setSegment("content");
               }
               setHistoryOpen(true);
@@ -512,24 +640,50 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
           ) : null}
         </form>
 
-        <div className="av-phone-segments" role="tablist" aria-label="Search result type">
+        <div
+          className="av-phone-segments"
+          role="tablist"
+          aria-label="Search result type"
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            const next = segment === "content" ? "users" : "content";
+            segmentSourceRef.current = "manual";
+            setSegment(next);
+            setQuery((value) => {
+              const clean = value.trim().replace(/^@+/, "");
+              return next === "users" ? `@${clean}` : clean;
+            });
+            requestAnimationFrame(() => {
+              const button = event.currentTarget.querySelector(`[data-segment="${next}"]`);
+              button?.focus?.();
+            });
+          }}
+        >
           <button
+            id="av-phone-search-tab-content"
             type="button"
             className={segment === "content" ? "is-active" : ""}
             onClick={() => {
+              segmentSourceRef.current = "manual";
               setSegment("content");
               setQuery((value) => value.trim().replace(/^@+/, ""));
               inputRef.current?.focus?.({ preventScroll: true });
             }}
             role="tab"
             aria-selected={segment === "content"}
+            aria-controls="av-phone-search-results-panel"
+            tabIndex={segment === "content" ? 0 : -1}
+            data-segment="content"
           >
             Content
           </button>
           <button
+            id="av-phone-search-tab-users"
             type="button"
             className={segment === "users" ? "is-active" : ""}
             onClick={() => {
+              segmentSourceRef.current = "manual";
               setSegment("users");
               setQuery((value) => {
                 const trimmed = value.trim();
@@ -539,6 +693,9 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
             }}
             role="tab"
             aria-selected={segment === "users"}
+            aria-controls="av-phone-search-results-panel"
+            tabIndex={segment === "users" ? 0 : -1}
+            data-segment="users"
           >
             Users
           </button>
@@ -546,7 +703,33 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
       </div>
 
       <div className="av-phone-explore__body">
-        <div className="av-phone-explore__scroll" data-role="explore-card-scroll">
+        <div
+          className="av-phone-explore__scroll"
+          data-role="explore-card-scroll"
+          aria-hidden={searchOverlayOpen ? "true" : undefined}
+          inert={searchOverlayOpen ? true : undefined}
+        >
+          {!searchOverlayOpen && saveSearchHistory ? (
+            <SearchHistoryList
+              items={history}
+              loading={loadingHistory}
+              error={historyError}
+              compact
+              onPick={pickHistoryItem}
+              onRemove={removeHistoryItem}
+              onRetry={() => void loadHistory()}
+            />
+          ) : null}
+
+          {discoveryError ? (
+            <div className="av-phone-explore__notice" role="status">
+              <span>{discoveryError}</span>
+              <button type="button" onClick={() => setDiscoveryNonce((value) => value + 1)}>
+                <RefreshCw size={14} aria-hidden="true" /> Retry
+              </button>
+            </div>
+          ) : null}
+
           <section className="av-phone-discovery" data-role="aesthetic-discovery-grid">
             <div className="av-phone-section-head">
               <span><Sparkles size={15} /> Aesthetic discovery</span>
@@ -568,6 +751,12 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
                   </button>
                 );
               })}
+              {!loadingDiscovery && !discovery.length ? (
+                <div className="av-phone-discovery__empty">
+                  <strong>No aesthetics to explore yet.</strong>
+                  <span>{discoveryError ? "Retry to load this collection." : "New aesthetics will appear here as the Verse grows."}</span>
+                </div>
+              ) : null}
             </div>
           </section>
 
@@ -592,8 +781,16 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
             className="av-phone-search-overlay"
             data-role="search-results-overlay"
             data-mode={activeSearchMode}
+            role="region"
+            aria-label="Search results"
           >
-            <div className="av-phone-search-results" data-role="search-results">
+            <div
+              id="av-phone-search-results-panel"
+              className="av-phone-search-results"
+              data-role="search-results"
+              role="tabpanel"
+              aria-labelledby={activeSearchMode === "users" ? "av-phone-search-tab-users" : "av-phone-search-tab-content"}
+            >
               {activeSearchMode === "content" ? (
                 <>
                   <div className="av-phone-search-results__head">
@@ -601,7 +798,18 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
                     {searching || loadingContent ? <em>Searching</em> : null}
                   </div>
                   {trimmedQuery.length < 2 ? (
-                    <div className="av-phone-search-results__empty">Type to search aesthetics and posts.</div>
+                    saveSearchHistory ? (
+                      <SearchHistoryList
+                        items={history}
+                        loading={loadingHistory}
+                        error={historyError}
+                        onPick={pickHistoryItem}
+                        onRemove={removeHistoryItem}
+                        onRetry={() => void loadHistory()}
+                      />
+                    ) : (
+                      <div className="av-phone-search-results__empty">Type to search aesthetics and posts.</div>
+                    )
                   ) : (
                     <div className="av-phone-result-grid" data-role="content-results">
                       {loadingContent && !contentResults.length
@@ -620,17 +828,25 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
                                 type="button"
                                 className="av-phone-result-card"
                                 data-role="search-result-post"
+                                aria-label={asText(item?.caption || item?.text || item?.title) || `Open result ${index + 1}`}
                                 onClick={() => openContentResult(item)}
                               >
-                                {image ? <img src={image} alt="" loading="lazy" /> : <span />}
+                                {image ? <img src={image} alt="" loading="lazy" /> : <span aria-hidden="true" />}
                               </button>
                             );
                           })}
-                      {trimmedQuery.length >= 2 && !loadingContent && !contentResults.length ? (
+                      {contentSearchError ? (
+                        <div className="av-phone-search-results__error" role="alert">
+                          <span>{contentSearchError}</span>
+                          <button type="button" onClick={() => setContentSearchNonce((value) => value + 1)}>Try again</button>
+                        </div>
+                      ) : null}
+                      {trimmedQuery.length >= 2 && !loadingContent && !contentResults.length && !contentSearchError ? (
                         <div className="av-phone-search-results__empty">No content yet.</div>
                       ) : null}
                     </div>
                   )}
+                  {submitError ? <p className="av-phone-search-results__error" role="alert">{submitError}</p> : null}
                 </>
               ) : (
                 <div className="av-phone-user-results" data-role="user-results">
@@ -658,7 +874,13 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
                   {userSearchQuery && loadingUsers && !users.length ? (
                     <div className="av-phone-search-results__empty">Searching people…</div>
                   ) : null}
-                  {userSearchQuery && !loadingUsers && !users.length ? (
+                  {userSearchError ? (
+                    <div className="av-phone-search-results__error" role="alert">
+                      <span>{userSearchError}</span>
+                      <button type="button" onClick={() => setUserSearchNonce((value) => value + 1)}>Try again</button>
+                    </div>
+                  ) : null}
+                  {userSearchQuery && !loadingUsers && !users.length && !userSearchError ? (
                     <div className="av-phone-search-results__empty">No people found.</div>
                   ) : null}
                 </div>
@@ -667,6 +889,51 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
           </div>
         ) : null}
       </div>
+    </section>
+  );
+}
+
+function SearchHistoryList({ items, loading, error, compact = false, onPick, onRemove, onRetry }) {
+  const rows = Array.isArray(items) ? items.slice(0, compact ? 5 : 12) : [];
+  return (
+    <section
+      className={`av-phone-search-history${compact ? " is-compact" : ""}`}
+      data-role="search-history"
+      aria-label="Recent searches"
+    >
+      <div className="av-phone-search-history__head">
+        <span><History size={14} aria-hidden="true" /> Recent searches</span>
+        {loading ? <em>Loading</em> : null}
+      </div>
+      {error ? (
+        <div className="av-phone-search-history__state" role="status">
+          <span>{error}</span>
+          <button type="button" onClick={onRetry}>Retry</button>
+        </div>
+      ) : null}
+      {!loading && !error && !rows.length ? (
+        <div className="av-phone-search-history__state">Your recent searches will appear here.</div>
+      ) : null}
+      {rows.length ? (
+        <div className="av-phone-search-history__list">
+          {rows.map((item) => (
+            <div key={item.id || item.query} className="av-phone-search-history__row">
+              <button type="button" className="av-phone-search-history__query" onClick={() => onPick?.(item)}>
+                <Search size={13} aria-hidden="true" />
+                <span>{item.query}</span>
+              </button>
+              <button
+                type="button"
+                className="av-phone-search-history__remove"
+                aria-label={`Remove search: ${item.query}`}
+                onClick={() => onRemove?.(item)}
+              >
+                <Trash2 size={13} aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

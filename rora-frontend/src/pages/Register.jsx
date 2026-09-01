@@ -11,6 +11,7 @@ import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent }
 import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
 import AuthShell from "./auth/AuthShell.jsx";
 import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
+import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
 import {
   WAITLIST_URL_FALLBACK,
   getCachedSignupAvailability,
@@ -217,8 +218,8 @@ export default function Register() {
   }), []);
   const visibleProviders = useMemo(() => {
     const providers = [];
-    if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
     if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
+    if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
     return providers;
   }, []);
 
@@ -834,13 +835,15 @@ export default function Register() {
 
             {visibleProviders.length > 0 ? (
               <>
-                <div className="auth-entry-separator" role="separator" aria-label="Or continue with" />
+                <div className="auth-entry-separator" role="separator" aria-label="Or continue with">
+                  <span>or</span>
+                </div>
                 <div className="auth-entry-oauth-grid">
                   {visibleProviders.map((provider) => (
                     <button
                       key={provider}
                       type="button"
-                      className="auth-entry-oauth-btn"
+                      className={`auth-entry-oauth-btn is-${provider}`}
                       onClick={() => startOAuth(provider)}
                       disabled={busy.oauth === provider}
                     >
@@ -849,7 +852,12 @@ export default function Register() {
                           <span className="auth-entry-inline-spinner" aria-hidden="true" />
                           Redirecting...
                         </>
-                      ) : `Continue with ${provider === "discord" ? "Discord" : "Google"}`}
+                      ) : (
+                        <>
+                          <OAuthProviderIcon provider={provider} />
+                          Continue with {provider === "discord" ? "Discord" : "Google"}
+                        </>
+                      )}
                     </button>
                   ))}
                 </div>

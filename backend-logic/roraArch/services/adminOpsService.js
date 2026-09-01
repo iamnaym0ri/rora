@@ -15,7 +15,11 @@ import crypto from "crypto";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { getRateLimitHealth } from "../../shared/rateLimit.js";
+import { getDeployedVersion } from "../../shared/deploymentVersion.js";
 import { getIpAllowlistCapability } from "../../moderationArch/privilege/privilegeAuthService.js";
+import { getWorkerObservability } from "../../verseArch/configCore/workerObservability.js";
+import { platformProbeModel } from "../../verseArch/platformProbe/platformProbeModel.js";
+import { platformHeartbeatModel } from "../../verseArch/platformHeartbeat/platformHeartbeatModel.js";
 import { sendTransactionalEmail } from "./emailSender.js";
 import {
   allocateReservationClaimCode,
@@ -1205,77 +1209,81 @@ export async function getPlatformReadinessSnapshot() {
   const sinceDayIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
   const [
-    reservationCounts,
-    backerCounts,
-    reopenPending,
-    confirmPending,
+    reservationCountsObservation,
+    backerCountsObservation,
+    reopenPendingObservation,
+    confirmPendingObservation,
     hasSystemSettings,
     redisHealth,
     supabaseHealth,
-    activeSessions,
-    activeSessionsByTier,
-    permissionDeniedHour,
-    loginFailedDay,
-    loginSuccessDay,
-    pendingReports,
-    pendingAppeals,
-    pendingBugs,
+    activeSessionsObservation,
+    activeSessionsByTierObservation,
+    permissionDeniedHourObservation,
+    loginFailedDayObservation,
+    loginSuccessDayObservation,
+    pendingReportsObservation,
+    pendingAppealsObservation,
+    pendingBugsObservation,
+    heartbeatObservation,
+    probeObservation,
   ] = await Promise.all([
-    safeCountByStatus("username_reservations"),
-    getBackerCodeStats().catch(() => null),
-    countRowsSafe("username_reservations", (q) =>
+    observeCountByStatus("username_reservations"),
+    observeCall("backer_claim_codes", () => getBackerCodeStats()),
+    observeCountRows("username_reservations", (q) =>
       q.eq("status", "reserved").is("opening_invite_sent_at", null),
     ),
-    countRowsSafe("username_reservations", (q) =>
+    observeCountRows("username_reservations", (q) =>
       q.eq("status", "reserved").is("confirmation_sent_at", null),
     ),
-    tableExists("system_settings"),
+    observeTable("system_settings"),
     getRateLimitHealth().catch(() => ({ backend: "memory", configured: false, ready: false, latencyMs: null })),
     supabasePing(),
-    countRowsSafe("privileged_sessions", (q) =>
+    observeCountRows("privileged_sessions", (q) =>
       q.is("invalidated_at", null).gt("expires_at", new Date().toISOString()),
     ),
-    sessionsCountByTier(),
-    countRowsSafe("privilege_audit_log", (q) =>
+    observeSessionsCountByTier(),
+    observeCountRows("privilege_audit_log", (q) =>
       q.eq("action_type", "permission_denied").gte("created_at", sinceHourIso),
     ),
-    countRowsSafe("privilege_audit_log", (q) =>
+    observeCountRows("privilege_audit_log", (q) =>
       q.eq("action_type", "login_failed").gte("created_at", sinceDayIso),
     ),
-    countRowsSafe("privilege_audit_log", (q) =>
-      q.eq("action_type", "login_success").gte("created_at", sinceDayIso),
+    observeCountRows("privilege_audit_log", (q) =>
+      q.eq("action_type", "login").gte("created_at", sinceDayIso),
     ),
-    countRowsSafe("reports", (q) => q.eq("status", "open")),
-    countRowsSafe("appeals", (q) => q.eq("status", "open")),
-    countRowsSafe("bug_reports", (q) => q.eq("status", "open")),
+    observeCountRows("content_reports", (q) => q.in("status", ["open", "under_review"])),
+    observeCountRows("appeal_submissions", (q) => q.in("status", ["open", "under_review", "escalated"])),
+    observeCountRows("bug_reports", (q) => q.eq("status", "open")),
+    observeLatestHeartbeat(),
+    observeLatestProbes(),
   ]);
 
   const [intentsTable, runsTable, caseNotesTable, stepUpColumns] = await Promise.all([
-    tableExists("privileged_execution_intents"),
-    tableExists("privileged_ops_runs"),
-    tableExists("user_case_notes"),
-    tableHasColumns("privileged_sessions", ["step_up_token_hash", "step_up_expires_at"]),
+    observeTable("privileged_execution_intents"),
+    observeTable("privileged_ops_runs"),
+    observeTable("user_case_notes"),
+    observeTableColumns("privileged_sessions", ["step_up_token_hash", "step_up_expires_at"]),
   ]);
 
   const protections = summarizeProtectionState({
     redisHealth,
     supabaseHealth,
-    intentsTable,
-    runsTable,
-    stepUpColumns,
+    intentsTable: intentsTable.value === true,
+    runsTable: runsTable.value === true,
+    stepUpColumns: stepUpColumns.value === true,
     sessionStore: getSessionStoreState(),
     ipAllowlistCapability: getIpAllowlistCapability(),
   });
 
   return {
     generatedAt: new Date().toISOString(),
-    system_settings: hasSystemSettings,
-    reservations: reservationCounts,
+    system_settings: hasSystemSettings.value,
+    reservations: reservationCountsObservation.value,
     reservationReadiness: {
-      confirmationsPending: confirmPending,
-      reopenPending,
+      confirmationsPending: confirmPendingObservation.value,
+      reopenPending: reopenPendingObservation.value,
     },
-    backerCodes: backerCounts,
+    backerCodes: backerCountsObservation.value,
     mail: {
       hasResendKey: Boolean(process.env.RESEND_API_KEY),
       hasFromAddress: Boolean(String(process.env.EMAIL_FROM_ADDRESS || "").trim()),
@@ -1289,24 +1297,60 @@ export async function getPlatformReadinessSnapshot() {
       ipAllowlistCapability: getIpAllowlistCapability(),
     },
     sessions: {
-      active: activeSessions,
-      byTier: activeSessionsByTier,
+      active: activeSessionsObservation.value,
+      byTier: activeSessionsByTierObservation.value,
     },
     auth: {
-      permissionDeniedLastHour: permissionDeniedHour,
-      loginFailedLast24h: loginFailedDay,
-      loginSuccessLast24h: loginSuccessDay,
+      permissionDeniedLastHour: permissionDeniedHourObservation.value,
+      loginFailedLast24h: loginFailedDayObservation.value,
+      loginSuccessLast24h: loginSuccessDayObservation.value,
     },
     workQueues: {
-      reportsOpen: pendingReports,
-      appealsOpen: pendingAppeals,
-      bugReportsOpen: pendingBugs,
+      reportsOpen: pendingReportsObservation.value,
+      appealsOpen: pendingAppealsObservation.value,
+      bugReportsOpen: pendingBugsObservation.value,
     },
     schema: {
+      privilegedExecutionIntents: intentsTable.value,
+      privilegedOpsRuns: runsTable.value,
+      userCaseNotes: caseNotesTable.value,
+      privilegedSessionStepUpColumns: stepUpColumns.value,
+    },
+    observations: {
+      systemSettings: hasSystemSettings,
+      reservations: reservationCountsObservation,
+      confirmationEmailsPending: confirmPendingObservation,
+      reopenInvitesPending: reopenPendingObservation,
+      backerCodes: backerCountsObservation,
+      activeSessions: activeSessionsObservation,
+      sessionsByTier: activeSessionsByTierObservation,
+      permissionDeniedLastHour: permissionDeniedHourObservation,
+      loginFailedLast24h: loginFailedDayObservation,
+      loginSuccessLast24h: loginSuccessDayObservation,
+      reportsOpen: pendingReportsObservation,
+      appealsOpen: pendingAppealsObservation,
+      bugReportsOpen: pendingBugsObservation,
       privilegedExecutionIntents: intentsTable,
       privilegedOpsRuns: runsTable,
       userCaseNotes: caseNotesTable,
       privilegedSessionStepUpColumns: stepUpColumns,
+    },
+    liveSignals: {
+      deployment: getDeployedVersion(),
+      heartbeat: heartbeatObservation,
+      probes: probeObservation,
+      workers: {
+        status: Object.keys(getWorkerObservability()).length ? "available" : "never_observed",
+        source: "current_process_memory",
+        value: getWorkerObservability(),
+        reason: Object.keys(getWorkerObservability()).length ? null : "No worker run has been observed in this process.",
+      },
+      sessionStore: {
+        status: "configured_not_probed",
+        source: "runtime_configuration",
+        value: getSessionStoreState(),
+        reason: "Readiness can see configuration but does not perform an active session-store round trip.",
+      },
     },
     protections,
   };
@@ -1401,9 +1445,15 @@ export function summarizeProtectionState({
 
 function getSessionStoreState() {
   if (process.env.DATABASE_URL) {
-    return { backend: "postgres", shared: true, configured: true };
+    return {
+      backend: "postgres",
+      shared: false,
+      configured: true,
+      configuredShared: true,
+      verification: "configuration_only",
+    };
   }
-  return { backend: "memory", shared: false, configured: false };
+  return { backend: "memory", shared: false, configured: false, configuredShared: false, verification: "configuration_only" };
 }
 
 async function supabasePing() {
@@ -1417,7 +1467,29 @@ async function supabasePing() {
   }
 }
 
-async function sessionsCountByTier() {
+function availableObservation(value, source) {
+  return { status: "available", value, source, reason: null };
+}
+
+function unavailableObservation(source, error) {
+  return {
+    status: "unavailable",
+    value: null,
+    source,
+    reason: error?.message || String(error || "Observation failed."),
+  };
+}
+
+async function observeCall(source, reader) {
+  try {
+    return availableObservation(await reader(), source);
+  } catch (error) {
+    return unavailableObservation(source, error);
+  }
+}
+
+async function observeSessionsCountByTier() {
+  const source = "privileged_sessions.tier_at_creation";
   try {
     const tiers = ["mod", "admin", "root"];
     const result = {};
@@ -1429,15 +1501,15 @@ async function sessionsCountByTier() {
         .gt("expires_at", new Date().toISOString())
         .eq("tier_at_creation", tier);
       if (error) throw error;
-      result[tier] = count || 0;
+      result[tier] = count ?? 0;
     }
-    return result;
-  } catch {
-    return null;
+    return availableObservation(result, source);
+  } catch (error) {
+    return unavailableObservation(source, error);
   }
 }
 
-async function safeCountByStatus(table) {
+async function observeCountByStatus(table) {
   try {
     const statuses = ["reserved", "claimed", "released", "expired", "cancelled"];
     const counts = {};
@@ -1447,43 +1519,111 @@ async function safeCountByStatus(table) {
         .select("id", { count: "exact", head: true })
         .eq("status", status);
       if (error) throw error;
-      counts[status] = count || 0;
+      counts[status] = count ?? 0;
     }
-    return counts;
-  } catch {
-    return null;
+    return availableObservation(counts, table);
+  } catch (error) {
+    return unavailableObservation(table, error);
   }
 }
 
-async function countRowsSafe(table, builder) {
+export async function observeCountRows(table, builder, { db = supabase } = {}) {
   try {
-    let query = supabase.from(table).select("id", { count: "exact", head: true });
+    let query = db.from(table).select("id", { count: "exact", head: true });
     query = builder(query);
     const { count, error } = await query;
     if (error) throw error;
-    return count || 0;
-  } catch {
-    return null;
+    return availableObservation(count ?? 0, table);
+  } catch (error) {
+    return unavailableObservation(table, error);
   }
 }
 
-async function tableExists(table) {
+async function observeTable(table) {
   try {
     const { error } = await supabase.from(table).select("*", { count: "exact", head: true }).limit(1);
-    return !error;
-  } catch {
-    return false;
+    if (!error) return availableObservation(true, table);
+    if (["42P01", "PGRST205"].includes(error.code)) {
+      return availableObservation(false, table);
+    }
+    throw error;
+  } catch (error) {
+    return unavailableObservation(table, error);
   }
 }
 
-async function tableHasColumns(table, columns) {
+async function observeTableColumns(table, columns) {
   try {
     const { error } = await supabase
       .from(table)
       .select(columns.join(","), { count: "exact", head: true })
       .limit(1);
-    return !error;
-  } catch {
-    return false;
+    if (!error) return availableObservation(true, `${table}.${columns.join(",")}`);
+    if (["42703", "PGRST204"].includes(error.code)) {
+      return availableObservation(false, `${table}.${columns.join(",")}`);
+    }
+    throw error;
+  } catch (error) {
+    return unavailableObservation(`${table}.${columns.join(",")}`, error);
+  }
+}
+
+export async function observeLatestHeartbeat({ model = platformHeartbeatModel, now = new Date() } = {}) {
+  const at = now instanceof Date ? now : new Date(now);
+  const cadenceSeconds = Number(model.cadenceSeconds) || 300;
+  const from = new Date(at.getTime() - cadenceSeconds * 4 * 1000);
+  try {
+    const read = await model.readCoverageWindow({ from, to: at, limit: 100 });
+    if (!read?.ok) return unavailableObservation("platform_heartbeats", new Error(read?.code || "Heartbeat read failed."));
+    const newest = Array.isArray(read.slots) && read.slots.length ? read.slots[0] : null;
+    if (!newest) {
+      return { status: "never_observed", value: null, source: "platform_heartbeats", reason: "No retained heartbeat tick was found." };
+    }
+    const ageSeconds = Math.max(0, Math.round((at.getTime() - new Date(newest).getTime()) / 1000));
+    const stale = ageSeconds > cadenceSeconds * 3;
+    return {
+      status: stale ? "stale" : "available",
+      value: { latestTickAt: newest, ageSeconds, cadenceSeconds, writersInWindow: read.writersInWindow },
+      source: "platform_heartbeats",
+      reason: stale ? "The newest heartbeat is older than three expected cadence intervals." : null,
+    };
+  } catch (error) {
+    return unavailableObservation("platform_heartbeats", error);
+  }
+}
+
+export async function observeLatestProbes({ model = platformProbeModel, now = new Date() } = {}) {
+  const at = now instanceof Date ? now : new Date(now);
+  try {
+    const read = await model.readLatestObservations();
+    if (!read?.ok) return unavailableObservation("platform_probe_observations", new Error(read?.code || "Probe read failed."));
+    const rows = [...(read.observations instanceof Map ? read.observations.values() : [])];
+    if (!rows.length) {
+      return { status: "never_observed", value: [], source: "platform_probe_observations", reason: "No scheduled probe observation was found." };
+    }
+    const observations = rows.map((row) => {
+      const cadenceSeconds = Number(row.cadence_seconds) || Number(model.cadenceSeconds) || 300;
+      const observedAt = row.observed_at || row.tick_at;
+      const ageSeconds = Math.max(0, Math.round((at.getTime() - new Date(observedAt).getTime()) / 1000));
+      return {
+        probeKey: row.probe_key,
+        outcome: row.outcome,
+        reason: row.reason || null,
+        latencyMs: row.latency_ms ?? null,
+        observedAt,
+        ageSeconds,
+        cadenceSeconds,
+        freshness: ageSeconds <= cadenceSeconds * 3 ? "fresh" : "stale",
+      };
+    });
+    const stale = observations.some((row) => row.freshness === "stale");
+    return {
+      status: stale ? "stale" : "available",
+      value: observations,
+      source: "platform_probe_observations",
+      reason: stale ? "At least one scheduled probe is older than three expected cadence intervals." : null,
+    };
+  } catch (error) {
+    return unavailableObservation("platform_probe_observations", error);
   }
 }

@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import shellController from "./roraShell/shellController.js";
 import mainController from "./roraArch/mainController.js";
+import realtimeRouter from "./realtimeArch/realtimeRoutes.js";
 import verseController from "./verseArch/verseController.js";
 import moderationController from "./moderationArch/moderationController.js";
 import privilegeRouter from "./moderationArch/privilege/privilegeRouter.js";
@@ -51,6 +52,12 @@ export default function attachRoutes(app) {
   if (!isProduction) {
     app.use("/shell", shellController);
   }
+
+  // Rora Realtime Gateway — the public application realtime contract. Mounted
+  // as ordinary routes on purpose: helmet, CORS, the session, sessionTimeout,
+  // the CSRF guard and emergency containment all apply, which is precisely what
+  // a WebSocket upgrade would have bypassed.
+  app.use("/rora/realtime", realtimeRouter);
 
   // Main V2 domain controller — new architecture path
   app.use("/rora/main", mainController);

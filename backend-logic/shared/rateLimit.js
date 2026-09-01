@@ -36,14 +36,28 @@ async function getRedis() {
         connectTimeout: 3000,
         lazyConnect: true,
       });
-      await client.connect();
-      redisClient = client;
-      redisReady = true;
-      logger.info({ context: 'rateLimit' }, 'Rate limiting using Redis store');
+      // An error listener BEFORE connect(). ioredis emits `error` on every
+      // reconnect attempt, and an EventEmitter with no `error` listener throws
+      // — which is why a failed init used to print "Unhandled error event" on a
+      // loop rather than falling back quietly.
       client.on("error", (err) => {
         logger.error({ context: 'rateLimit', err: err.message }, 'Redis connection error');
         redisReady = false;
       });
+      try {
+        await client.connect();
+      } catch (err) {
+        // Without this the client is ORPHANED: connect() rejects, the reference
+        // is dropped, and ioredis keeps retrying forever on a connection nobody
+        // holds. It keeps the event loop alive, so the process never exits, and
+        // it is unreachable so nothing can stop it. That is what made two live
+        // proofs "hang" with all assertions already passing.
+        client.disconnect();
+        throw err;
+      }
+      redisClient = client;
+      redisReady = true;
+      logger.info({ context: 'rateLimit' }, 'Rate limiting using Redis store');
       client.on("ready", () => { redisReady = true; });
       return client;
     } catch (err) {
@@ -53,6 +67,36 @@ async function getRedis() {
     }
   })();
   return redisInitPromise;
+}
+
+/**
+ * Release the Redis connection this module opened.
+ *
+ * The client is created lazily and lives for the life of the process, which is
+ * right for a server and wrong for anything that is supposed to finish. ioredis
+ * keeps the event loop alive — a connected client to hold the socket, and a
+ * disconnected one to run its reconnect timer — so a test or a script that
+ * imports anything reaching this module never exits on its own. Two live proofs
+ * were being killed by their runner with every assertion already green, which
+ * looked like a hang and was really a missing teardown.
+ *
+ * Safe to call more than once, and safe to call when Redis was never used.
+ * `quit()` waits for a graceful QUIT; if the connection is already broken that
+ * would hang too, so a failure falls through to `disconnect()`, which is
+ * immediate and unconditional.
+ */
+export async function closeRateLimitRedis() {
+  const client = redisClient;
+  redisClient = null;
+  redisReady = false;
+  redisInitPromise = null;
+  if (!client) return false;
+  try {
+    await client.quit();
+  } catch {
+    try { client.disconnect(); } catch { /* already gone */ }
+  }
+  return true;
 }
 
 // ─── In-Memory Fallback ─────────────────────────────────────────────

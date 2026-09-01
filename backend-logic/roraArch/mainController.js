@@ -124,7 +124,6 @@ import * as overview from "./services/overviewService.js";
 import * as verseBridge from "./services/verseBridgeService.js";
 import * as subaccountContent from "./services/subaccountContentService.js";
 import * as calls from "./services/callService.js";
-import * as realtimeToken from "./services/realtimeTokenService.js";
 
 // Profile Display Bar services
 import * as verseActivity from "./services/verseActivityService.js";
@@ -164,8 +163,30 @@ import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
 import { sanitizePostgrestValue } from "../shared/sanitizePostgrest.js";
 import { setVerseMuted } from "./services/verseMembershipPayloadService.js";
+import { containmentRouterGate } from "../verseSupportArch/verseContainmentGate.js";
+import { ACCESS_CLASS } from "../verseSupportArch/verseAccessRegistry.js";
 
 const router = express.Router();
+
+// ══ VERSE PLATFORM CONTAINMENT, ON THE MAIN PRODUCT SHELL ══════════════════
+//
+// The second of the three gated mounts. `/rora/main` carries the routes that
+// reach a specific Verse by id — join requests, ownership transfer, the profile
+// Verse library, membership payloads, the overview cockpit — and until the
+// closure pass none of them consulted containment at all.
+//
+// Classified `direct_entry`: blocks at `quarantined`, allows under
+// `restricted`, because a restriction stops Rora ADMITTING people and does not
+// stop the people already there. The admission paths on this mount — join,
+// join-request, discovery, search — carry their own call-site gates at their
+// own classes, which block at both states.
+//
+// Path shapes: `/verses/:verseId/...` and `/profile/verses/:verseId/...`, plus
+// the query/body `verseId` the shell posts on its event and mute endpoints.
+router.use(containmentRouterGate({
+  accessClass: ACCESS_CLASS.DIRECT_ENTRY,
+  pathPrefixes: ["verses", "profile/verses"],
+}));
 const OAUTH_INTENT_MAX_AGE_MS = 15 * 60 * 1000;
 
 // The two screens an OAuth round trip can come back to. Kept as functions
@@ -606,6 +627,43 @@ router.post("/login", validate(loginSchema), identity.login);
 router.post("/createSubaccount", checkHeaders, validate(createSubaccountSchema), identity.createSubaccount);
 // /pullUser is for internal search lookups. The canonical profile resolver is GET /profile/resolve/:username.
 router.post("/pullUser", requireAuth, validate(pullUserSchema), identity.searchUser);
+// ══ CLOSURE PHASE — FRONTEND ERROR INTAKE ══════════════════════════════════
+//
+// Closes Phase 3's `frontend.main: frontend.error_stream`. The product frontend
+// runs on Vercel in a browser; nothing this backend can poll knows whether it
+// is throwing, so it reports.
+//
+// FOUR guards, and the first is the one that matters most:
+//
+//   1. `requireAuth`. An UNAUTHENTICATED intake would be an open write endpoint
+//      on the platform's operational store — a spam surface that any script
+//      could fill. Errors thrown before a session exists are lost, and that is
+//      the right trade: an anonymous visitor's stack trace is not worth an
+//      unauthenticated writer.
+//   2. a hard rate limit, per account.
+//   3. the model accepts four scalar fields and has nowhere to put a token, a
+//      cookie, a stack or user content.
+//   4. the message is sanitized and truncated SERVER-SIDE, so a caller cannot
+//      opt out of it.
+//
+// Always 202. A browser can do nothing useful with a telemetry failure, and
+// telling it about one just produces a second error to report.
+router.post("/platform/client-errors", requireAuth, rateLimit("client-error", 60, 20), async (req, res) => {
+  try {
+    const { clientErrorModel } = await import("../observerArch/clientErrorModel.js");
+    await clientErrorModel.record({
+      surface: req.body?.surface,
+      errorClass: req.body?.errorClass,
+      message: req.body?.message,
+      releaseId: req.body?.releaseId,
+    });
+  } catch {
+    // Deliberately silent. `record` already logs; a throw here would turn an
+    // observability aid into a 500 in the product.
+  }
+  return res.status(202).json({ accepted: true });
+});
+
 router.get("/users/search", requireAuth, rateLimit("user-search", 60, 120), identity.searchUsers);
 router.post("/updateProfile", requireAuth, upload.fields([
   { name: "pfp", maxCount: 1 },
@@ -992,6 +1050,21 @@ router.delete("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 3
 router.post("/messages/threads/:threadId/read", requireAuth, messaging.markThreadRead);
 router.post("/messages/read", requireAuth, messaging.markThreadRead);
 
+// Per-side closure. Closing hides the thread from the caller's rail only; the
+// thread is destroyed outright once every seat on it is closed.
+router.post("/messages/threads/:threadId/close", requireAuth, rateLimit("msg-thread", 60, 20), messaging.closeThread);
+router.post("/messages/threads/:threadId/open", requireAuth, rateLimit("msg-thread", 60, 20), messaging.reopenThread);
+
+// Group threads. `createGroup` and `updateGroup` are multipart because both
+// carry the group picture; the rest are plain JSON.
+router.post("/messages/group", requireAuth, rateLimit("msg-group", 300, 10), uploadChat.single("avatar"), messaging.createGroup);
+router.get("/messages/threads/:threadId/group", requireAuth, messaging.getGroupDetail);
+router.patch("/messages/threads/:threadId/group", requireAuth, rateLimit("msg-group", 60, 20), uploadChat.single("avatar"), messaging.updateGroup);
+router.post("/messages/threads/:threadId/members", requireAuth, rateLimit("msg-group", 60, 20), messaging.inviteGroupMembers);
+router.post("/messages/threads/:threadId/members/:memberId/role", requireAuth, rateLimit("msg-group", 60, 20), messaging.setGroupMemberRole);
+router.post("/messages/threads/:threadId/transfer", requireAuth, rateLimit("msg-group", 60, 10), messaging.transferGroupOwnership);
+router.post("/messages/threads/:threadId/leave", requireAuth, rateLimit("msg-group", 60, 10), messaging.leaveGroup);
+
 // ─── Settings (Foundation) ───────────────────────────────────────────
 
 router.get("/settings", requireAuth, settings.getSettings);
@@ -1009,6 +1082,9 @@ router.post("/ads/preference", requireAuth, backerAds.setAdsPreference);
 router.get("/settings/blocks", requireAuth, blockService.getBlocks);
 router.post("/settings/blocks", requireAuth, blockService.addBlock);
 router.delete("/settings/blocks/:targetUserId", requireAuth, blockService.removeBlock);
+// What relation the caller holds toward one person. The global block/restrict
+// modal opens from anywhere and has to know before it renders.
+router.get("/settings/blocks/relation/:targetUserId", requireAuth, blockService.getRelation);
 
 // ─── Verse Hub (Foundation) ──────────────────────────────────────────
 
@@ -1956,11 +2032,12 @@ router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
       visible("friends_activity_visibility")
         ? friendActivity.getFriendActivityStream(profileUserId, { viewerUserId, limit: 20 }).catch(() => null)
         : Promise.resolve(null),
-      // Linked connectors ride the SAME visibility key as connector activity.
-      // A Discord connector has no activity stream — it is identity plus
-      // verified accounts — so without this it would have been invisible to
-      // everyone no matter what the person set.
-      visible("connector_activity_visibility")
+      // Linked connectors have their OWN visibility key, separate from
+      // connector ACTIVITY. Which accounts you have linked is identity, and
+      // showing it to other people is the entire point, so it defaults public.
+      // What a connector reports you doing — Spotify listening history — is
+      // behaviour, and keeps its own self-by-default key.
+      visible("linked_accounts_visibility")
         ? connectors.getUserConnectors(profileUserId).catch(() => [])
         : Promise.resolve([]),
     ]);
@@ -2045,10 +2122,6 @@ router.post("/calls/end", requireAuth, validate(callSessionSchema), calls.endCal
 router.post("/calls/leave", requireAuth, validate(callSessionSchema), calls.leaveCall);
 router.get("/calls/active", requireAuth, calls.getActiveCall);
 router.post("/calls/webhook", calls.handleWebhook);
-
-// ─── Realtime Token Bridge ───────────────────────────────────────────
-
-router.get("/realtime/token", requireAuth, realtimeToken.getRealtimeToken);
 
 // ─── GIF Proxy ──────────────────────────────────────────────────────
 

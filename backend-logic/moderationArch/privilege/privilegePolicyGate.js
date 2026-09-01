@@ -138,11 +138,66 @@ const ACTION_TIERS = {
   run_ops_reap_embed_jobs: "admin",
   run_ops_cleanup_auth_onboarding: "admin",
 
+  // PHASE 2 — Control-Plane Core.
+  // Reading the control-plane registry: which systems exist, what they depend
+  // on, which capabilities and operations are declared, and this actor's own
+  // authority decision for each. Admin because it is a description of the
+  // platform's operational shape, not of anybody's data.
+  //
+  // Note that this action gates the REGISTRY READ only. Executing a registered
+  // operation is gated by that operation's own action key — the control plane
+  // dispatches, it does not grant.
+  view_control_plane: "admin",
+
+  // PHASE 4 — bounded platform operations and the Verse support drawbridge.
+  //
+  // Every one of these is ALSO gated by a control-plane capability; the two run
+  // in series exactly as Phase 2 established. They are listed here because the
+  // capability registry's anti-drift contract requires every capability action
+  // to exist in this gate, and because a route that forgets the capability
+  // still hits a deny-by-default tier check.
+  view_verse_envelope: "mod",          // the platform side of a Verse. Never its internals.
+  view_platform_jobs: "admin",
+  run_ops_retry_embed_jobs: "admin",
+  run_ops_scheduler_pause: "admin",
+  reconcile_ops_run: "admin",
+  request_verse_support: "admin",      // asking is not authority; only the owner grants.
+  view_verse_support: "admin",
+  // The action a delegate's operations declare. Its TIER is irrelevant — the
+  // capability that uses it has `minTier: null` and is satisfied only by an
+  // owner grant. It sits at `mod` so that the tier gate never becomes the
+  // reason a delegated read is refused: the refusal must come from the grant.
+  support_verse_under_grant: "mod",
+  // Phase 3 — changes recommendation metadata only. It never issues an
+  // execution intent and never dispatches the recommended operation.
+  review_observer_recommendations: "admin",
+
   // PHASE 10B-A3 Task 5 — Rora support catalog admin surface.
   // view_*: every admin can read the catalog and current overlays.
   // patch_*: every admin can flip a single service's platform policy.
   view_support_services: "admin",
   patch_support_service_policy: "admin",
+
+  // PHASE 5 — incidents, automation policy, and Verse platform containment.
+  //
+  // The tiering follows one rule that is worth stating because it is easy to
+  // get backwards: THE SAFE DIRECTION IS CHEAP AND THE DANGEROUS DIRECTION IS
+  // EXPENSIVE. Stopping automation is `mod`, because an emergency stop nobody
+  // can reach is not an emergency stop. Arming it is `root`, because arming is
+  // the decision that lets software act without a person.
+  view_platform_incidents: "mod",
+  manage_platform_incident: "mod",     // declare, annotate, transition
+  close_platform_incident: "admin",    // closing is the record's final word
+  view_automation_policies: "admin",
+  author_automation_policy: "admin",   // writing one. It is born disabled.
+  arm_automation: "root",              // enabling a policy, or resuming globally
+  halt_automation: "mod",              // disabling a policy, or the global pause
+  // §53 — whole-Verse quarantine deserves stronger authority than ordinary
+  // moderation, and it gets it. Restricting and releasing sit at admin because
+  // both are narrow and reversible; quarantine is Root's.
+  restrict_verse_platform: "admin",
+  release_verse_platform: "admin",
+  quarantine_verse_platform: "root",
 
   // View endpoints
   view_moderation_stats: "mod",
@@ -173,6 +228,12 @@ const STEP_UP_REQUIRED = new Set([
   "execute_username_reopen_blast",
   "generate_backer_code_batch",
   "reset_privileged_credentials",
+  // PHASE 5 — arming automation is the decision that lets software act on Rora
+  // without a person, and quarantining a Verse suspends the platform's
+  // relationship with somebody else's community. Both are Root, deliberate, and
+  // re-authenticated.
+  "arm_automation",
+  "quarantine_verse_platform",
 ]);
 
 /**

@@ -8,7 +8,12 @@
  * a storage object with the same filename is reflected in clients immediately.
  */
 
+import { projectStorageObject } from "../mediaArch/mediaProjection.js";
+
 const BUCKET = "rora-media";
+// Same bucket, named separately at the projection seam so the two uses do not
+// silently share one constant if either ever becomes configurable.
+const VERSE_VISUAL_BUCKET = process.env.SUPABASE_MEDIA_BUCKET || BUCKET;
 
 /**
  * Derive the storage base URL from SUPABASE_URL env.
@@ -64,6 +69,16 @@ export function resolvePublicStorageUrl(objectKey) {
 
 /**
  * Resolve a verse assets object into full visual URLs with cache-buster.
+ *
+ * BROWSER-FACING, and the only function in this module that is: every caller
+ * (verse metadata registry, main controller, seed-asset feed items) puts the
+ * result straight into an API response. So the URLs are projected onto the Rora
+ * media origin here.
+ *
+ * `resolvePublicStorageUrl` above is deliberately NOT projected. Its other
+ * caller — seedAssetPromotionService — PERSISTS what it returns, and a
+ * projected URL must never be written to a row.
+ *
  * @param {Object|null} assets - { heroPath, backgroundPath, searchGifPath, carouselPaths, cacheBuster? }
  * @returns {Object} { heroUrl, backgroundUrl, searchGifUrl, carouselUrls }
  */
@@ -74,11 +89,18 @@ export function resolveVerseVisuals(assets) {
 
   const cb = assets.cacheBuster;
 
-  const heroRaw = resolvePublicStorageUrl(assets.heroPath);
-  const bgRaw = resolvePublicStorageUrl(assets.backgroundPath);
-  const gifRaw = resolvePublicStorageUrl(assets.searchGifPath);
+  // Projected from the object key rather than from a URL: these paths are
+  // stored as keys, so the Rora media URL is derived directly and no Storage
+  // URL is ever constructed on the way.
+  const browserUrl = (objectKey) =>
+    projectStorageObject({ bucket: VERSE_VISUAL_BUCKET, objectKey })
+    || resolvePublicStorageUrl(objectKey);
+
+  const heroRaw = browserUrl(assets.heroPath);
+  const bgRaw = browserUrl(assets.backgroundPath);
+  const gifRaw = browserUrl(assets.searchGifPath);
   const carouselRaw = Array.isArray(assets.carouselPaths)
-    ? assets.carouselPaths.map(resolvePublicStorageUrl).filter(Boolean)
+    ? assets.carouselPaths.map(browserUrl).filter(Boolean)
     : [];
 
   return {

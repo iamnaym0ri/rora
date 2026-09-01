@@ -1,0 +1,310 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, NavLink, useParams } from "react-router-dom";
+import StatusBadge from "../components/StatusBadge.jsx";
+import JsonBlock from "../components/JsonBlock.jsx";
+import { api } from "../lib/api.js";
+import { formatDateTime } from "../lib/format.js";
+import { usePortal } from "../portal/PortalContext.jsx";
+
+const VIEWS = [
+  ["health", "Platform Health"],
+  ["systems", "Systems"],
+  ["observer", "Observer"],
+  ["observations", "Observations"],
+  ["anomalies", "Anomalies"],
+  ["analyses", "Analyses"],
+  ["reports", "Reports"],
+  ["recommendations", "Recommendations"],
+];
+
+const HEALTH_TONE = {
+  healthy: "accent",
+  degraded: "warning",
+  unavailable: "danger",
+  stale: "warning",
+  unknown: "danger",
+  never_observed: "neutral",
+};
+
+const SEVERITY_TONE = { low: "neutral", moderate: "warning", high: "warning", critical: "danger" };
+const STATUS_TONE = { completed: "accent", alive: "accent", resolved: "accent", nothing_unusual: "accent", partial: "warning", behind: "warning", candidate: "warning", confirmed: "danger", attention: "danger", failed: "danger", unavailable: "danger", refused: "danger", proposed: "warning", approved: "accent", acknowledged: "neutral", dismissed: "neutral" };
+
+function words(value) {
+  return String(value || "unknown").replaceAll("_", " ");
+}
+
+function Badge({ value, tone }) {
+  return <StatusBadge tone={tone || STATUS_TONE[value] || HEALTH_TONE[value] || "neutral"}>{words(value).toUpperCase()}</StatusBadge>;
+}
+
+function Subnav() {
+  return (
+    <nav className="observer-nav" aria-label="Observability sections">
+      {VIEWS.map(([key, label]) => (
+        <NavLink key={key} to={`/control-plane/${key}`} className={({ isActive }) => `observer-nav__link${isActive ? " observer-nav__link--active" : ""}`}>
+          {label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function Empty({ children = "No durable evidence has been recorded yet." }) {
+  return <div className="empty-state empty-state--compact">{children}</div>;
+}
+
+function HealthRows({ systems, linkSystems = false }) {
+  return (
+    <div className="control-plane-table observer-table" role="table">
+      <div className="control-plane-table__head" role="row">
+        <span>System</span><span>State</span><span>Basis</span><span>Last evidence</span>
+      </div>
+      {systems.map((entry) => (
+        <div className="control-plane-table__row" role="row" key={entry.system.systemId}>
+          <span>
+            {linkSystems ? <Link to={`/control-plane/systems/${entry.system.systemId}`}><strong>{entry.system.displayName}</strong></Link> : <strong>{entry.system.displayName}</strong>}
+            <code className="control-plane-reason">{entry.system.systemId}</code>
+          </span>
+          <span><Badge value={entry.health.state} /><small>{entry.health.text}</small></span>
+          <span><Badge value={entry.health.confidence} tone={entry.health.confidence === "measured" ? "neutral" : "warning"} /><code className="control-plane-reason">{entry.health.reason}</code></span>
+          <span><span>{formatDateTime(entry.health.observedAt)}</span><code className="control-plane-reason">{entry.health.source || "no source"}</code></span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function HealthView({ payload }) {
+  const counts = payload?.counts || {};
+  return (
+    <div className="emergency-stack">
+      <div className="emergency-panel">
+        <h2>Current measured state</h2>
+        <p className="screen-note">Unknown and never observed are explicit states. Stale evidence cannot produce a healthy claim.</p>
+        <div className="observer-metrics">
+          {Object.entries(counts).map(([state, count]) => <div key={state}><Badge value={state} /><strong>{count}</strong></div>)}
+        </div>
+      </div>
+      {payload?.correlation?.correlated ? (
+        <div className="emergency-panel">
+          <h2>Deterministic dependency correlation</h2>
+          <p>{payload.correlation.systems.join(", ")} share {payload.correlation.shared.join(", ")}.</p>
+          <Badge value="derived_high" tone="warning" />
+        </div>
+      ) : null}
+      <div className="emergency-panel"><HealthRows systems={payload?.systems || []} linkSystems /></div>
+    </div>
+  );
+}
+
+function SystemView({ payload }) {
+  if (!payload?.system) return <Empty>System not found.</Empty>;
+  return (
+    <div className="emergency-stack">
+      <div className="emergency-panel">
+        <div className="panel-header panel-header--compact">
+          <div><p className="eyebrow">{payload.system.domain}</p><h2>{payload.system.displayName}</h2></div>
+          <Badge value={payload.health?.state} />
+        </div>
+        <p>{payload.system.description}</p>
+        <div className="detail-meta-grid">
+          <div><span className="detail-meta-grid__label">System id</span><code>{payload.system.systemId}</code></div>
+          <div><span className="detail-meta-grid__label">Authority boundary</span><span>{words(payload.system.authorityBoundary)}</span></div>
+          <div><span className="detail-meta-grid__label">Depends on</span><span>{payload.system.dependsOn.join(", ") || "None"}</span></div>
+          <div><span className="detail-meta-grid__label">Health basis</span><span>{payload.health?.confidence || "unknown"} / {payload.health?.reason || "unknown"}</span></div>
+        </div>
+      </div>
+      <ObservationList observations={payload.recentObservations || []} />
+      <AnomalyList anomalies={payload.recentAnomalies || []} />
+      <RecommendationList recommendations={payload.recentRecommendations || []} readOnly />
+    </div>
+  );
+}
+
+function ObserverView({ payload }) {
+  const runtime = payload?.runtime;
+  return (
+    <div className="emergency-stack">
+      <div className="emergency-panel">
+        <div className="panel-header panel-header--compact">
+          <div><p className="eyebrow">Non-human identity</p><h2>{payload?.contract?.identity?.actorId || "rora.observer.resident"}</h2></div>
+          <Badge value={runtime?.status || "never_observed"} />
+        </div>
+        <div className="detail-meta-grid">
+          <div><span className="detail-meta-grid__label">Heartbeat age</span><span>{runtime?.heartbeatAgeSeconds == null ? "Never" : `${runtime.heartbeatAgeSeconds}s`}</span></div>
+          <div><span className="detail-meta-grid__label">Last sweep</span><span>{formatDateTime(runtime?.state?.last_sweep_completed_at)}</span></div>
+          <div><span className="detail-meta-grid__label">Sources</span><span>{runtime?.state?.sources_succeeded || 0} succeeded / {runtime?.state?.sources_failed || 0} failed</span></div>
+          <div><span className="detail-meta-grid__label">Last AI tier</span><span>{runtime?.state?.highest_tier || "No call"}</span></div>
+          <div><span className="detail-meta-grid__label">Read-only proof</span><span><Badge value={payload?.readOnlyProof?.length ? "failed" : "completed"} /> {payload?.readOnlyProof?.length || 0} violations</span></div>
+          <div><span className="detail-meta-grid__label">Next sweep</span><span>{formatDateTime(runtime?.state?.next_sweep_at)}</span></div>
+        </div>
+      </div>
+      {(payload?.historicalOperationUncertainty || []).length ? (
+        <div className="emergency-panel">
+          <h2>Historical operation uncertainty</h2>
+          <p className="screen-note">These Phase 1 runs remain effect-possible. Phase 3 displays them and does not reconcile them.</p>
+          {(payload.historicalOperationUncertainty || []).map((run) => <div className="list-card" key={run.id}><Badge value={run.lifecycle_state || run.status} /><code>{run.operation_id || run.command_key}</code><span>{run.effect_state || "effect unknown"}</span></div>)}
+        </div>
+      ) : null}
+      <div className="emergency-panel">
+        <h2>Recent sweeps</h2>
+        {(payload?.runs || []).length ? (payload.runs.map((run) => <div className="list-card" key={run.id}><div className="list-card__header"><Badge value={run.lifecycle_state} /><span className="mono">{formatDateTime(run.started_at)}</span></div><p>{run.sources_succeeded}/{run.sources_expected} sources · {run.observations_written} observations · {Object.values(run.intelligence_calls || {}).reduce((a, b) => a + Number(b || 0), 0)} AI calls</p></div>)) : <Empty />}
+      </div>
+    </div>
+  );
+}
+
+function ObservationList({ observations }) {
+  return (
+    <div className="emergency-panel">
+      <h2>Observations</h2>
+      {!observations.length ? <Empty /> : observations.map((entry) => (
+        <div className="list-card" key={entry.id || `${entry.systemId}-${entry.sourceId}`}>
+          <div className="list-card__header"><div><strong>{entry.systemId}</strong><code className="control-plane-reason">{entry.sourceId}</code></div><Badge value={entry.healthImplication || "unknown"} /></div>
+          <div className="tag-list"><Badge value="measured" tone="neutral" /><Badge value={entry.mechanism} tone="neutral" /><Badge value={entry.kind} tone="neutral" /></div>
+          <p className="screen-note">Observed {formatDateTime(entry.observedAt)} · fresh for {entry.freshnessSeconds || "unspecified"}s</p>
+          {entry.detail ? <JsonBlock value={entry.detail} /> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AnomalyList({ anomalies }) {
+  return (
+    <div className="emergency-panel">
+      <h2>Anomaly episodes</h2>
+      {!anomalies.length ? <Empty>No anomaly episodes.</Empty> : anomalies.map((entry) => (
+        <Link className="list-card observer-card-link" to={`/control-plane/anomalies/${entry.id}`} key={entry.id}>
+          <div className="list-card__header"><div><strong>{entry.system_id}</strong><code className="control-plane-reason">{entry.classification}</code></div><div className="tag-list"><Badge value={entry.status} /><Badge value={entry.severity} tone={SEVERITY_TONE[entry.severity]} /></div></div>
+          <p>{entry.reason}</p><span className="mono">{entry.occurrence_count} observations · last {formatDateTime(entry.last_observed_at)}{entry.flapping ? " · flapping" : ""}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function AnalysisList({ analyses }) {
+  return (
+    <div className="emergency-panel">
+      <h2>Infrastructure analyses</h2>
+      {!analyses.length ? <Empty>No intelligence analysis was needed or configured.</Empty> : analyses.map((entry) => (
+        <div className="list-card" key={entry.id}>
+          <div className="list-card__header"><div className="tag-list"><Badge value={entry.tier} tone={entry.tier === "critical" ? "danger" : entry.tier === "reasoning" ? "warning" : "neutral"} /><Badge value={entry.status} /></div><span className="mono">{formatDateTime(entry.started_at)}</span></div>
+          <p><strong>{entry.result?.summary || entry.failure_reason || "Analysis unavailable"}</strong></p>
+          {entry.result?.hypothesis ? <p><Badge value="hypothesis" tone="warning" /> {entry.result.hypothesis}</p> : null}
+          <p className="screen-note">{entry.provider || "provider unavailable"} / {entry.model || "model unavailable"} · confidence {entry.confidence ?? "not established"} · depth {entry.escalation_depth}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ReportList({ reports }) {
+  return (
+    <div className="emergency-panel">
+      <h2>Evidence-backed reports</h2>
+      {!reports.length ? <Empty /> : reports.map((entry) => (
+        <div className="list-card" key={entry.id}>
+          <div className="list-card__header"><div><strong>{entry.title}</strong><span className="mono">{words(entry.report_type)}</span></div><Badge value={entry.status} /></div>
+          <p>{entry.summary}</p>
+          <p className="screen-note">{entry.evidence_refs?.length || 0} evidence refs · {entry.anomaly_ids?.length || 0} anomaly refs · {entry.analysis_ids?.length || 0} analysis refs · AI {entry.intelligence_used ? "used" : "not used"}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RecommendationList({ recommendations, onReview, readOnly = false }) {
+  return (
+    <div className="emergency-panel">
+      <h2>Advisory recommendations</h2>
+      <p className="screen-note">Approval records human judgement only. It does not authorize or execute an operation.</p>
+      {!recommendations.length ? <Empty>No recommendations.</Empty> : recommendations.map((entry) => (
+        <div className="list-card" key={entry.id}>
+          <div className="list-card__header"><div><strong>{entry.recommended_operation_id || "Inspection recommendation"}</strong><code className="control-plane-reason">{entry.scope_ref}</code></div><Badge value={entry.status} /></div>
+          <p><Badge value="recommendation" tone="warning" /> {entry.rationale}</p>
+          <p className="screen-note">Confidence {Number(entry.confidence).toFixed(2)} · {entry.analysis_tier || "deterministic"} · executable: no</p>
+          {!readOnly && ["proposed", "acknowledged"].includes(entry.status) ? (
+            <div className="inline-actions inline-actions--wrap">
+              {entry.status === "proposed" ? <button type="button" className="button button--ghost" onClick={() => onReview(entry, "acknowledge")}>Acknowledge</button> : null}
+              <button type="button" className="button button--accent" onClick={() => onReview(entry, "approve")}>Approve as recommendation</button>
+              <button type="button" className="button button--danger" onClick={() => onReview(entry, "dismiss")}>Dismiss</button>
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AnomalyDetail({ payload }) {
+  const anomaly = payload?.anomaly;
+  if (!anomaly) return <Empty>Anomaly not found.</Empty>;
+  return (
+    <div className="emergency-stack">
+      <div className="emergency-panel"><div className="panel-header panel-header--compact"><div><p className="eyebrow">Anomaly episode</p><h2>{anomaly.system_id}</h2></div><div className="tag-list"><Badge value={anomaly.status} /><Badge value={anomaly.severity} tone={SEVERITY_TONE[anomaly.severity]} /></div></div><p>{anomaly.reason}</p><p className="screen-note">{anomaly.occurrence_count} occurrences · first {formatDateTime(anomaly.first_observed_at)} · last {formatDateTime(anomaly.last_observed_at)}</p></div>
+      <AnalysisList analyses={payload.analyses || []} />
+      <RecommendationList recommendations={payload.recommendations || []} readOnly />
+      <ObservationList observations={payload.observations || []} />
+    </div>
+  );
+}
+
+export default function ObservabilityScreen({ view }) {
+  const { systemId, anomalyId } = useParams();
+  const { can } = usePortal();
+  const [payload, setPayload] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const endpoint = useMemo(() => {
+    if (view === "system") return `/control-plane/systems/${systemId}`;
+    if (view === "anomaly") return `/control-plane/anomalies/${anomalyId}`;
+    if (view === "systems") return "/control-plane/health";
+    return `/control-plane/${view}`;
+  }, [view, systemId, anomalyId]);
+
+  async function load() {
+    setLoading(true); setError("");
+    try { setPayload(await api.get(endpoint)); }
+    catch (loadError) { setError(loadError?.message || "Observability evidence load failed."); }
+    finally { setLoading(false); }
+  }
+
+  useEffect(() => { load(); }, [endpoint]);
+
+  async function review(entry, action) {
+    if (!can("review_observer_recommendations")) return;
+    let reason = null;
+    if (action === "dismiss") {
+      reason = window.prompt("Why is this recommendation being dismissed?");
+      if (!reason?.trim()) return;
+    }
+    if (action === "approve" && !window.confirm("Approve this as an advisory recommendation? This will not execute it.")) return;
+    try {
+      await api.post(`/control-plane/recommendations/${entry.id}/review`, { action, reason });
+      await load();
+    } catch (reviewError) { setError(reviewError?.message || "Recommendation review failed."); }
+  }
+
+  let content = null;
+  if (view === "health" || view === "systems") content = <HealthView payload={payload} />;
+  if (view === "system") content = <SystemView payload={payload} />;
+  if (view === "observer") content = <ObserverView payload={payload} />;
+  if (view === "observations") content = <ObservationList observations={payload?.observations || []} />;
+  if (view === "anomalies") content = <AnomalyList anomalies={payload?.anomalies || []} />;
+  if (view === "anomaly") content = <AnomalyDetail payload={payload} />;
+  if (view === "analyses") content = <AnalysisList analyses={payload?.analyses || []} />;
+  if (view === "reports") content = <ReportList reports={payload?.reports || []} />;
+  if (view === "recommendations") content = <RecommendationList recommendations={payload?.recommendations || []} onReview={review} readOnly={!can("review_observer_recommendations")} />;
+
+  return (
+    <section className="screen-panel screen-panel--system">
+      <div className="panel-header"><div><p className="eyebrow">Phase 3 control plane</p><h1>Platform Observability</h1></div><button type="button" className="button button--ghost" onClick={load} disabled={loading}>{loading ? "Refreshing…" : "Refresh"}</button></div>
+      <Subnav />
+      {error ? <div className="inline-error">{error}</div> : null}
+      {loading && !payload ? <div className="empty-state">Loading durable evidence…</div> : content}
+    </section>
+  );
+}

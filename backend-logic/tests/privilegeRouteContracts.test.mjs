@@ -30,6 +30,10 @@ const mocks = vi.hoisted(() => {
       backerClaimMode: "codes_only",
       emailSenderMode: "log",
     },
+    moderationRows: [],
+    rateLimitAllowed: true,
+    failOpsRunInsert: false,
+    failOpsRunUpdate: false,
   };
 
   function matches(row, filters) {
@@ -43,6 +47,7 @@ const mocks = vi.hoisted(() => {
   function rowsFor(table) {
     if (table === "privileged_execution_intents") return state.intents;
     if (table === "privileged_ops_runs") return state.runs;
+    if (table === "moderation_subject_state") return state.moderationRows;
     return [];
   }
 
@@ -91,6 +96,9 @@ const mocks = vi.hoisted(() => {
     async execute() {
       const rows = rowsFor(this.table);
       if (this.operation === "insert") {
+        if (this.table === "privileged_ops_runs" && state.failOpsRunInsert) {
+          return { data: null, error: new Error("ops run insert unavailable") };
+        }
         const inserted = Array.isArray(this.payload) ? this.payload : [this.payload];
         const out = inserted.map((entry) => {
           if (this.table === "privileged_execution_intents") {
@@ -121,6 +129,9 @@ const mocks = vi.hoisted(() => {
       }
 
       if (this.operation === "update") {
+        if (this.table === "privileged_ops_runs" && state.failOpsRunUpdate) {
+          return { data: null, error: new Error("ops run update unavailable") };
+        }
         const matched = rows.filter((row) => matches(row, this.filters));
         for (const row of matched) Object.assign(row, this.payload);
         return { data: matched, error: null };
@@ -131,12 +142,14 @@ const mocks = vi.hoisted(() => {
 
     async single() {
       const result = await this.execute();
+      if (result.error) return result;
       const data = Array.isArray(result.data) ? result.data[0] : result.data;
       return data ? { data, error: null } : { data: null, error: new Error("No rows") };
     }
 
     async maybeSingle() {
       const result = await this.execute();
+      if (result.error) return result;
       const data = Array.isArray(result.data) ? result.data[0] || null : result.data || null;
       return { data, error: null };
     }
@@ -225,8 +238,33 @@ const mocks = vi.hoisted(() => {
       massSessionRevoke: vi.fn(async () => ({ revoked: 3 })),
     },
     repository: {
-      getSubjectState: vi.fn(async () => null),
-      upsertSubjectState: vi.fn(async (entry) => ({ id: "subject-state-one", ...entry })),
+      // CLOSURE PHASE — reads back what `upsertSubjectState` wrote.
+      //
+      // It returned a flat `null` before, which was fine while nothing read it.
+      // `platform.users.restrict` now runs at `moderated_subject_mutation`,
+      // whose verification is REQUIRED and reads the enforcement point back —
+      // so a mock that never returns a row makes every restriction land
+      // `verification_failed` and answer 409. Making the fixture consistent
+      // with itself is what lets the test prove the verifier works.
+      getSubjectState: vi.fn(async (subjectType, subjectId) => state.moderationRows.find(
+        (row) => row.subject_type === subjectType && String(row.subject_id) === String(subjectId),
+      ) || null),
+      upsertSubjectState: vi.fn(async (entry) => {
+        const row = {
+          id: "subject-state-one",
+          subject_type: entry.subjectType,
+          subject_id: entry.subjectId,
+          visibility_state: entry.visibilityState,
+          decision_state: entry.decisionState,
+          metadata: entry.metadata || {},
+          updated_at: new Date().toISOString(),
+        };
+        state.moderationRows = state.moderationRows.filter((current) => !(
+          current.subject_type === row.subject_type && current.subject_id === row.subject_id
+        ));
+        state.moderationRows.push(row);
+        return { id: row.id, ...entry };
+      }),
       updateSubjectState: vi.fn(async (_subjectType, _subjectId, updates) => updates),
       listPolicyVersions: vi.fn(async () => []),
       createPolicyVersion: vi.fn(async ({ version, policyConfig, createdBy }) => ({
@@ -292,8 +330,15 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock("../shared/db.js", () => ({ supabase: mocks.supabase }));
+vi.mock("../roraArch/contracts/sessionGuard.js", () => ({
+  validateSessionUser: vi.fn(async (req) => {
+    req.user = { id: 123 };
+    return { ok: true, user: req.user };
+  }),
+  clearSessionUser: vi.fn(async () => {}),
+}));
 vi.mock("../shared/rateLimit.js", () => ({
-  rateLimitKeyed: vi.fn(async () => ({ allowed: true, remaining: 99, resetAt: Date.now() + 60_000 })),
+  rateLimitKeyed: vi.fn(async () => ({ allowed: mocks.state.rateLimitAllowed, remaining: 99, resetAt: Date.now() + 60_000 })),
   getRateLimitHealth: vi.fn(async () => ({ backend: "redis", configured: true, ready: true, latencyMs: 1 })),
   resetRateLimitKey: vi.fn(async () => {}),
 }));
@@ -312,12 +357,14 @@ vi.mock("../roraArch/services/portalOpsService.js", () => mocks.portalOpsService
 vi.mock("../roraArch/services/adminOpsService.js", () => mocks.adminOpsService);
 vi.mock("../moderationArch/privilege/privilegeAuditService.js", () => ({
   recordAuditEvent: vi.fn(async () => {}),
+  recordAuditEventRequired: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock("../moderationArch/emergencyMiddleware.js", () => ({
   invalidateEmergencyCache: vi.fn(() => {}),
 }));
 
 const { default: privilegeRouter } = await import("../moderationArch/privilege/privilegeRouter.js");
+const { default: requireAuth } = await import("../middlewares/requireAuth.js");
 const opsRunLedger = await import("../moderationArch/privilege/opsRunLedgerService.js");
 const intentService = await import("../moderationArch/privilege/executionIntentService.js");
 
@@ -357,6 +404,10 @@ function resetState() {
   mocks.state.runs = [];
   mocks.state.nextIntentId = 1;
   mocks.state.nextRunId = 1;
+  mocks.state.moderationRows = [];
+  mocks.state.rateLimitAllowed = true;
+  mocks.state.failOpsRunInsert = false;
+  mocks.state.failOpsRunUpdate = false;
   mocks.state.actor = { ...mocks.state.defaultActor };
   mocks.state.session = { ...mocks.state.defaultSession };
   mocks.state.settings = {
@@ -370,6 +421,149 @@ function resetState() {
 
 describe("privileged execution route contracts", () => {
   beforeEach(resetState);
+
+  test("support catalog is reachable on the portal path and blocks decorative runtime switches", async () => {
+    const app = buildApp();
+    const list = await request(app).get("/priv/support-services").set("Cookie", csrfCookie);
+    expect(list.status).toBe(200);
+    expect(list.body.services).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        id: "recommendation_engine",
+        runtimeControllable: true,
+        runtimeEffect: "runtime_confirmed",
+      }),
+      expect.objectContaining({
+        id: "content_delivery",
+        runtimeControllable: false,
+        runtimeEffect: "catalog_policy_only",
+      }),
+    ]));
+
+    const rejected = await request(app)
+      .patch("/priv/support-services/content_delivery/policy")
+      .set("Cookie", csrfCookie)
+      .set("x-priv-csrf-token", "test-csrf")
+      .send({ platformEnabled: false });
+    expect(rejected.status).toBe(409);
+    expect(rejected.body.errorCode).toBe("support.policy.no_runtime_consumer");
+  });
+
+  // CLOSURE PHASE — the outside-in guarantee is UNCHANGED and the input
+  // contract got stricter. `platform.users.restrict` moved onto the operation
+  // engine at the new `moderated_subject_mutation` risk level, which requires a
+  // stated reason. Everything this test proved before it still proves: the
+  // suspension state is written, sessions are revoked, and the normal
+  // authenticated boundary refuses the user afterwards.
+  test("a temporary restriction REQUIRES a stated reason", async () => {
+    const response = await post(buildApp(), "/users/123/restrict", {
+      duration: 24,
+      restrictions: { reasons: ["spam"] },
+    });
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("reason_required");
+    // And nothing happened: a refused restriction must not have written state.
+    expect(mocks.repository.upsertSubjectState).not.toHaveBeenCalled();
+  });
+
+  test("temporary restriction blocks the user at the normal authenticated boundary", async () => {
+    mocks.supabase.rpc.mockResolvedValueOnce({ data: 1, error: null });
+    const app = buildApp();
+    app.get("/main/protected", requireAuth, (_req, res) => res.json({ ok: true }));
+
+    const restricted = await post(app, "/users/123/restrict", {
+      duration: 24,
+      restrictions: { reasons: ["spam"] },
+      reason: "repeated spam reports, 24h cool-off",
+    });
+    expect(restricted.status).toBe(200);
+    expect(restricted.body).toEqual(expect.objectContaining({
+      restricted: true,
+      durationHours: 24,
+      sessionsRevoked: 1,
+      sessionRevocationFailed: false,
+    }));
+    expect(mocks.repository.upsertSubjectState).toHaveBeenCalledWith(expect.objectContaining({
+      visibilityState: "removed",
+      decisionState: "actioned",
+      metadata: expect.objectContaining({
+        ban_type: "suspension",
+        restriction_kind: "temporary_access_block",
+      }),
+    }));
+
+    const protectedResponse = await request(app).get("/main/protected");
+    expect(protectedResponse.status).toBe(403);
+    expect(protectedResponse.body.code).toBe("account_suspended");
+  });
+
+  test("emergency inspection is still Root-gated after the edge recovery exception", async () => {
+    mocks.state.actor = { ...mocks.state.actor, tier: "mod", username: "moderator" };
+    const denied = await request(buildApp()).get("/priv/emergency/state").set("Cookie", csrfCookie);
+    expect(denied.status).toBe(403);
+
+    mocks.state.actor = { ...mocks.state.defaultActor };
+    const allowed = await request(buildApp()).get("/priv/emergency/state").set("Cookie", csrfCookie);
+    expect(allowed.status).toBe(200);
+  });
+
+  test("step-up attempts are actor/session keyed, rate limited, and auditable", async () => {
+    mocks.state.rateLimitAllowed = false;
+    const response = await post(buildApp(), "/auth/step-up", {
+      password: "wrong",
+      totpCode: "000000",
+    });
+    expect(response.status).toBe(429);
+    expect(response.body.code).toBe("step_up_rate_limited");
+    expect(response.headers["retry-after"]).toBeTruthy();
+  });
+
+  test("critical action stops before effect when durable run evidence cannot start", async () => {
+    const app = buildApp();
+    const body = {
+      mode: "public",
+      typedAck: "SET SIGNUP MODE",
+      reason: "phase 1 durability injection",
+    };
+    const intentToken = await issueIntent(app, {
+      action: "configure_signup_mode",
+      targetType: "platform_setting",
+      targetId: "signup_mode",
+      scope: {
+        setting: "signup_mode",
+        mode: "public",
+        approval: { typedAck: body.typedAck, reason: body.reason },
+      },
+    });
+    mocks.state.failOpsRunInsert = true;
+    const response = await post(app, "/system-settings/signup-mode", { ...body, intentToken });
+    expect(response.status).toBe(500);
+    expect(mocks.state.settings.signupMode).toBe("waitlist_only");
+    expect(mocks.state.runs).toHaveLength(0);
+  });
+
+  test("critical action never returns success when completion evidence fails after effect", async () => {
+    const app = buildApp();
+    const body = {
+      mode: "public",
+      typedAck: "SET SIGNUP MODE",
+      reason: "phase 1 durability injection",
+    };
+    const intentToken = await issueIntent(app, {
+      action: "configure_signup_mode",
+      targetType: "platform_setting",
+      targetId: "signup_mode",
+      scope: {
+        setting: "signup_mode",
+        mode: "public",
+        approval: { typedAck: body.typedAck, reason: body.reason },
+      },
+    });
+    mocks.state.failOpsRunUpdate = true;
+    const response = await post(app, "/system-settings/signup-mode", { ...body, intentToken });
+    expect(response.status).toBe(500);
+    expect(mocks.state.settings.signupMode).toBe("public");
+    expect(mocks.state.runs[0]).toEqual(expect.objectContaining({ status: "running" }));
+  });
 
   const highRiskExecutionRoutes = [
     {
@@ -441,7 +635,15 @@ describe("privileged execution route contracts", () => {
     {
       name: "confirmation blast",
       path: "/fulfillment/reservations/confirmation-blast/execute",
-      body: { limit: 2, typedAck: "SEND CONFIRMATION BLAST", reason: "operator verified recipients" },
+      // `previewPayload` is new: `high_blast` sets `previewBinding: "required"`,
+      // so without one the engine refuses at 400 `preview_required` and this
+      // test would never reach the intent check it exists to make.
+      body: {
+        limit: 2,
+        typedAck: "SEND CONFIRMATION BLAST",
+        reason: "operator verified recipients",
+        previewPayload: { limit: 2, pending: 2, cohortFingerprint: "test-cohort", cohortSize: 2 },
+      },
     },
     {
       name: "reopen blast",
@@ -481,26 +683,36 @@ describe("privileged execution route contracts", () => {
     },
   ];
 
+  // CLOSURE PHASE — a note on what changed and what did not.
+  //
+  // `confirmation blast` moved onto the operation engine, whose `high_blast`
+  // policy checks the typed acknowledgement, the reason and the preview binding
+  // BEFORE the execution intent. A body missing all four now fails on the first
+  // one with a 400 rather than reaching the 403.
+  //
+  // That is a stronger refusal, not a weaker one — but it would let this test
+  // pass while proving something trivial, so the blast's body now satisfies
+  // every OTHER precondition. The assertion is therefore the real guarantee:
+  // with a correct typed ack, a reason and an approved preview, the request is
+  // still refused for want of an intent.
   test.each([
     ...highRiskExecutionRoutes,
-  ])("$name rejects without intent and without step-up", async ({ path, body }) => {
+  ])("$name rejects without an execution intent", async ({ path, body }) => {
     const response = await post(buildApp(), path, body);
     expect(response.status).toBe(403);
-    expect(response.body.code).toBe("intent_or_step_up_required");
+    expect(response.body.code).toBe("execution_intent_required");
   });
 
   test.each([
     ...highRiskExecutionRoutes,
-  ])("$name accepts valid step-up fallback and completes a run", async ({ path, body, expectedStatus = 200 }) => {
+  ])("$name rejects a bare reusable step-up token", async ({ path, body }) => {
     const response = await post(buildApp(), path, { ...body, stepUpToken: "valid-step-up" });
-    expect(response.status).toBe(expectedStatus);
-    expect(response.body.runId).toBeTruthy();
-    const run = mocks.state.runs.find((entry) => entry.id === response.body.runId);
-    expect(run?.status).toBe("success");
-    expect(run?.completed_at).toBeTruthy();
+    expect(response.status).toBe(403);
+    expect(response.body.code).toBe("execution_intent_required");
+    expect(mocks.state.runs).toHaveLength(0);
   });
 
-  test("system controls accept password-only approval without issuing a generic step-up token", async () => {
+  test("system controls reject password-only approval", async () => {
     const response = await post(buildApp(), "/system-settings/signup-mode", {
       mode: "public",
       typedAck: "SET SIGNUP MODE",
@@ -508,14 +720,10 @@ describe("privileged execution route contracts", () => {
       password: "valid-password",
     });
 
-    expect(response.status).toBe(200);
-    expect(response.body.mode).toBe("public");
-    expect(mocks.state.settings.signupMode).toBe("public");
-    expect(mocks.authService.verifyPasswordOnlyStepUp).toHaveBeenCalledWith(expect.objectContaining({
-      accountId: mocks.state.actor.id,
-      password: "valid-password",
-      sessionId: mocks.state.session.id,
-    }));
+    expect(response.status).toBe(403);
+    expect(response.body.code).toBe("execution_intent_required");
+    expect(mocks.state.settings.signupMode).toBe("waitlist_only");
+    expect(mocks.authService.verifyPasswordOnlyStepUp).not.toHaveBeenCalled();
     expect(mocks.authService.consumeStepUpToken).not.toHaveBeenCalled();
   });
 
@@ -528,7 +736,7 @@ describe("privileged execution route contracts", () => {
     });
 
     expect(response.status).toBe(403);
-    expect(response.body.code).toBe("intent_or_step_up_required");
+    expect(response.body.code).toBe("execution_intent_required");
     expect(mocks.authService.verifyPasswordOnlyStepUp).not.toHaveBeenCalled();
   });
 
@@ -637,16 +845,30 @@ describe("privileged execution route contracts", () => {
     expect(mocks.managementService.createAccount).not.toHaveBeenCalled();
   });
 
-  test("admin account creation uses step-up fallback, approval, and run ledger", async () => {
-    const response = await post(buildApp(), "/accounts/create", {
+  test("admin account creation uses an action-bound intent and run ledger", async () => {
+    const app = buildApp();
+    const body = {
       username: "new-admin",
       password: "ValidPassword123!",
       tier: "admin",
       ipAllowlist: ["203.0.113.20"],
       typedAck: "CREATE ADMIN ACCOUNT",
       reason: "approved coverage change",
-      stepUpToken: "valid-step-up",
+    };
+    const intentToken = await issueIntent(app, {
+      action: "promote_admin",
+      targetType: "privileged_account",
+      targetId: "new:new-admin",
+      scope: {
+        username: "new-admin",
+        tier: "admin",
+        linkedUserId: null,
+        ipAllowlist: ["203.0.113.20"],
+        passwordProvided: true,
+        approval: { typedAck: body.typedAck, reason: body.reason },
+      },
     });
+    const response = await post(app, "/accounts/create", { ...body, intentToken });
     expect(response.status).toBe(201);
     expect(response.body.runId).toBeTruthy();
     expect(mocks.managementService.createAccount).toHaveBeenCalled();
@@ -655,20 +877,33 @@ describe("privileged execution route contracts", () => {
     expect(run?.status).toBe("success");
   });
 
-  test("admin account revoke uses step-up fallback, approval, and run ledger", async () => {
+  test("admin account revoke uses an action-bound intent and run ledger", async () => {
+    const app = buildApp();
     const targetAccountId = "77777777-7777-4777-8777-777777777777";
-    mocks.accountModel.getAccountById.mockResolvedValueOnce({
+    const target = {
       id: targetAccountId,
       username: "target-admin",
       tier: "admin",
       status: "active",
       ip_allowlist: [],
-    });
-    const response = await post(buildApp(), `/accounts/${targetAccountId}/revoke`, {
+    };
+    mocks.accountModel.getAccountById.mockResolvedValue(target);
+    const body = {
       typedAck: "REVOKE ADMIN ACCOUNT",
       reason: "access no longer required",
-      stepUpToken: "valid-step-up",
+    };
+    const intentToken = await issueIntent(app, {
+      action: "revoke_admin",
+      targetType: "privileged_account",
+      targetId: targetAccountId,
+      scope: {
+        targetAccountId,
+        targetTier: "admin",
+        targetUsername: "target-admin",
+        approval: { typedAck: body.typedAck, reason: body.reason },
+      },
     });
+    const response = await post(app, `/accounts/${targetAccountId}/revoke`, { ...body, intentToken });
     expect(response.status).toBe(200);
     expect(response.body.runId).toBeTruthy();
     expect(mocks.managementService.revokeAccount).toHaveBeenCalledWith(
@@ -684,9 +919,14 @@ describe("privileged execution route contracts", () => {
   test("session revoke only invalidates the selected session", async () => {
     const app = buildApp();
     const targetSessionId = "44444444-4444-4444-8444-444444444444";
-    const response = await post(app, `/sessions/${targetSessionId}/revoke`, {
-      stepUpToken: "valid-step-up",
+    const targetAccountId = "33333333-3333-4333-8333-333333333333";
+    const intentToken = await issueIntent(app, {
+      action: "revoke_sessions",
+      targetType: "privileged_session",
+      targetId: targetSessionId,
+      scope: { targetAccountId, targetSessionId },
     });
+    const response = await post(app, `/sessions/${targetSessionId}/revoke`, { intentToken });
     expect(response.status).toBe(200);
     expect(mocks.authService.invalidateSession).toHaveBeenCalledTimes(1);
     expect(mocks.authService.invalidateSession).toHaveBeenCalledWith(targetSessionId);
@@ -895,19 +1135,57 @@ describe("privileged execution route contracts", () => {
     expect(response.body.code).toBe("intent_session_mismatch");
   });
 
-  test("failed execution marks run failed", async () => {
+  test("backer code batch rejects an expired intent", async () => {
     const app = buildApp();
-    mocks.adminOpsService.generateBackerCodeBatch.mockRejectedValueOnce(
-      Object.assign(new Error("batch failed"), { status: 503 }),
-    );
-    const response = await post(app, "/fulfillment/backer-codes/generate", {
+    const body = {
       count: 2,
       tier: "kickstarter_gradient",
       source: "contract_test",
       typedAck: "GENERATE BACKER CODES",
       reason: "operator verified code count",
-      stepUpToken: "valid-step-up",
+    };
+    const scope = {
+      count: 2,
+      tier: "kickstarter_gradient",
+      source: "contract_test",
+      approval: { typedAck: body.typedAck, reason: body.reason },
+    };
+    const intentToken = await issueIntent(app, {
+      action: "generate_backer_code_batch",
+      targetType: "platform",
+      targetId: "backer_claim_codes",
+      scope,
     });
+    mocks.state.intents[0].expires_at = new Date(Date.now() - 1000).toISOString();
+    const response = await post(app, "/fulfillment/backer-codes/generate", { ...body, intentToken });
+    expect(response.status).toBe(403);
+    expect(response.body.code).toBe("intent_expired");
+  });
+
+  test("failed execution marks run failed", async () => {
+    const app = buildApp();
+    mocks.adminOpsService.generateBackerCodeBatch.mockRejectedValueOnce(
+      Object.assign(new Error("batch failed"), { status: 503 }),
+    );
+    const body = {
+      count: 2,
+      tier: "kickstarter_gradient",
+      source: "contract_test",
+      typedAck: "GENERATE BACKER CODES",
+      reason: "operator verified code count",
+    };
+    const intentToken = await issueIntent(app, {
+      action: "generate_backer_code_batch",
+      targetType: "platform",
+      targetId: "backer_claim_codes",
+      scope: {
+        count: 2,
+        tier: "kickstarter_gradient",
+        source: "contract_test",
+        approval: { typedAck: body.typedAck, reason: body.reason },
+      },
+    });
+    const response = await post(app, "/fulfillment/backer-codes/generate", { ...body, intentToken });
     expect(response.status).toBe(503);
     expect(mocks.state.runs[0]?.status).toBe("failed");
     expect(mocks.state.runs[0]?.error?.message).toBe("batch failed");

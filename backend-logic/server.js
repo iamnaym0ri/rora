@@ -18,6 +18,8 @@ import { fileURLToPath } from "url";
 import { randomUUID } from "crypto";
 import { logger } from "./shared/logger.js";
 import { supabase } from "./shared/db.js";
+import { boundedTimeoutMs } from "./shared/boundedFetch.js";
+import { classifyInfrastructureError } from "./shared/infrastructureError.js";
 // Variant Layer — observable rollout-flag state (no secrets). Lets an operator
 // verify which Config Core rollout flags are live AFTER a Railway deploy / env
 // change, so the Gate F cutover is never run against a backend whose flags are
@@ -28,6 +30,8 @@ import { rolloutFlagsSnapshot } from "./verseArch/configCore/rolloutFlags.js";
 import { startVariantLayerWorkers } from "./verseArch/configCore/backgroundWorkers.js";
 import { startModerationReviewScheduler } from "./verseArch/moderationService/moderationReviewScheduler.js";
 import { startInterpretationScheduler } from "./verseArch/interpretationService/interpretationScheduler.js";
+import { startAutomationScheduler } from "./automationArch/automationScheduler.js";
+import { startObserverScheduler } from "./observerArch/observerScheduler.js";
 import { startPlatformHeartbeat } from "./verseArch/platformHeartbeat/platformHeartbeatWriter.js";
 import { startPlatformProbe } from "./verseArch/platformProbe/platformProbeRunner.js";
 // Gate L (§17) — safe worker last-success summaries + exact deployed backend SHA
@@ -36,6 +40,11 @@ import { getPublicWorkerHealth } from "./verseArch/configCore/workerObservabilit
 import { getDeployedVersion } from "./shared/deploymentVersion.js";
 import { mapUploadError } from "./middlewares/multer.js";
 import { getRateLimitHealth } from "./shared/rateLimit.js";
+import observerRouter from "./observerArch/observerRouter.js";
+import connectorBridgeRouter from "./internalArch/connectorBridgeRouter.js";
+import { mountMediaGateway } from "./mediaArch/mediaRouter.js";
+import { startRealtimeBus, stopRealtimeBus } from "./realtimeArch/realtimeBus.js";
+import { drainAll as drainRealtime } from "./realtimeArch/realtimeHub.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -127,11 +136,40 @@ app.use(cors({
     return cb(null, false);
   },
   credentials: true,
-  exposedHeaders: ["Retry-After"],
+  exposedHeaders: [
+    "Retry-After",
+    "X-Request-ID",
+    "X-Rora-Service-State",
+    "X-Rora-Emergency-State-Source",
+  ],
 }));
 
 app.use("/rora/main/calls/webhook", express.raw({ type: "application/json", limit: "2mb" }));
 app.use(express.json({ limit: "2mb" }));
+
+// Phase 3 resident observer: a non-browser, token-authenticated control-plane
+// identity. Mount before cookie sessions, CSRF and emergency containment so it
+// neither impersonates an Admin nor disappears precisely when product traffic
+// is locked down. The router owns bearer auth, capability checks and rate limit.
+app.use("/internal/control-plane/observer", observerRouter);
+
+// Connector activity bridge. The one product flow whose writer lives outside
+// this process — a Railway cron poller — and therefore the one that cannot emit
+// its Realtime doorbell in-process. Mounted here for the same reasons as the
+// observer above: it is a non-browser bearer identity, so a session would be
+// meaningless and a CSRF token nonsense, and it must not disappear exactly when
+// product traffic is contained. The router owns its auth, rate limit and the
+// single narrowly-typed action it accepts.
+app.use("/internal/connectors", connectorBridgeRouter);
+
+// Rora Media Gateway — public object bytes. Mounted here, ahead of the cookie
+// and session stack, for two reasons. It carries no session, so a page with
+// fifty images must not cost fifty session-store round trips; and the bytes it
+// serves are world-readable on the Storage origin today, so requiring one would
+// buy no confidentiality. CORS and helmet are already applied above, which is
+// what the route needs. Private media does NOT come through here — it stays
+// inside the domain routers that own its authority.
+mountMediaGateway(app);
 
 app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -167,15 +205,46 @@ const sessionConfig = {
 const databaseUrl = String(process.env.DATABASE_URL || "").trim();
 const hasPgSessionConfig = Boolean(databaseUrl);
 const requiresPgSessionStore = isProduction;
+const sessionConnectionTimeoutMs = boundedTimeoutMs(
+  process.env.SESSION_DB_CONNECTION_TIMEOUT_MS,
+  2_000,
+  { minMs: 500, maxMs: 10_000 },
+);
+const sessionQueryTimeoutMs = boundedTimeoutMs(
+  process.env.SESSION_DB_QUERY_TIMEOUT_MS,
+  3_000,
+  { minMs: 1_000, maxMs: 15_000 },
+);
 if (hasPgSessionConfig) {
   const PgStore = connectPgSimple(session);
   sessionConfig.store = new PgStore({
-    conString: databaseUrl,
+    conObject: {
+      connectionString: databaseUrl,
+      connectionTimeoutMillis: sessionConnectionTimeoutMs,
+      query_timeout: sessionQueryTimeoutMs,
+    },
     tableName: "session",
     createTableIfMissing: true,
     pruneSessionInterval: 60 * 15, // prune expired sessions every 15 min
+    errorLog: (message, error) => {
+      const storeError = error || (message instanceof Error ? message : null);
+      logger.error(
+        {
+          context: "sessionStore",
+          err: {
+            name: storeError?.name,
+            code: storeError?.code,
+            message: storeError?.message,
+          },
+        },
+        typeof message === "string" ? message : "Postgres session store error",
+      );
+    },
   });
-  logger.info("[session] Using Postgres session store");
+  logger.info(
+    { connectionTimeoutMs: sessionConnectionTimeoutMs, queryTimeoutMs: sessionQueryTimeoutMs },
+    "[session] Using Postgres session store",
+  );
 } else {
   logger.warn("[session] No DATABASE_URL — using in-memory session store (dev only)");
 }
@@ -261,7 +330,19 @@ app.get("/health", async (req, res) => {
   });
 });
 
-app.use(session(sessionConfig));
+const sessionMiddleware = session(sessionConfig);
+app.use((req, res, next) => {
+  sessionMiddleware(req, res, (error) => {
+    if (error) {
+      const sessionError = error instanceof Error
+        ? error
+        : new Error(String(error || "Session store request failed"));
+      sessionError.roraDependency = "postgres_session_store";
+      return next(sessionError);
+    }
+    return next();
+  });
+});
 
 app.use(passport.initialize());
 app.use(sessionTimeout);
@@ -279,6 +360,11 @@ app.use(csrfDoubleSubmit([
   "/rora/main/csrf",
   "/p/",  // Privilege portal has its own CSRF
   "/waitlist",  // Public waitlist — no session/CSRF
+  // Server-to-server, called by the scheduled emergent-seed builder. It carries
+  // no cookie and therefore cannot be the target of a cross-site request — CSRF
+  // protects a session, and this route has none. Its own bearer token is the
+  // authority, exactly as /calls/webhook works above.
+  "/verses/internal/",
 ]));
 
 // ─── Platform Emergency State Check ──────────────────────────────────
@@ -297,8 +383,31 @@ try {
 }
 
 // Unified API error response for middleware-level failures (multer, validation, ApiError, etc.).
-app.use((err, _req, res, next) => {
+app.use((err, req, res, next) => {
   if (!err) return next();
+
+  const infrastructureError = classifyInfrastructureError(err);
+  if (infrastructureError) {
+    const retryAfterSeconds = 5;
+    logger.warn(
+      {
+        context: "requestInfrastructureFailure",
+        requestId: req.requestId,
+        dependency: infrastructureError.dependency,
+        causeCode: infrastructureError.causeCode,
+      },
+      "Request stopped because a database dependency is unavailable",
+    );
+    res.setHeader("Retry-After", String(retryAfterSeconds));
+    return res.status(503).json({
+      code: infrastructureError.code,
+      message: "Rora's database is temporarily unavailable. Please retry shortly.",
+      dependency: infrastructureError.dependency,
+      retryable: true,
+      retryAfterSeconds,
+      requestId: req.requestId || null,
+    });
+  }
 
   // ApiError: structured error from service/controller code
   if (err.name === "ApiError") {
@@ -336,6 +445,18 @@ function shutdown(reason, exitCode = 0) {
     process.exit(exitCode || 1);
   }, 10_000);
   if (typeof forceExit.unref === "function") forceExit.unref();
+
+  // An SSE response is an open, never-ending HTTP response, and
+  // `httpServer.close()` waits for in-flight responses to finish. Without this
+  // every deploy would sit out the 10-second force-exit above. Each client is
+  // told to resync on the way out, so it reconnects to the new instance and
+  // rereads rather than silently missing the gap.
+  try {
+    drainRealtime("shutdown");
+    void stopRealtimeBus();
+  } catch (err) {
+    logger.warn({ err: String(err && err.message), context: "realtime.drain" }, "Realtime drain failed (non-fatal)");
+  }
 
   if (!httpServer) {
     clearTimeout(forceExit);
@@ -397,31 +518,63 @@ process.on("uncaughtException", (err) => {
 })();
 
 // ── Wave 3: Background jobs ──────────────────────────────────────────
+//
+// CLOSURE PHASE — these five now leave DURABLE EVIDENCE.
+//
+// Phase 3 declared `worker.retention_jobs: retention.logs` and could not
+// implement it, because every job here wrote to the logger and nowhere else:
+// there was literally nothing for a collector to read. §14 asks for last run,
+// last success, last failure, duration, rows affected and expected cadence,
+// and explicitly forbids inferring success from scheduler liveness.
+//
+// `retentionJob(...)` wraps each one in a `platform_process_runs` record. It
+// changes NOTHING about the work: the same function runs, the same errors are
+// logged, and a failure of the evidence write is swallowed rather than allowed
+// to break the cleanup it was only observing.
+const RETENTION_PROCESS_PREFIX = "worker.retention_jobs";
+
+async function retentionJob(jobKey, cadenceSeconds, work) {
+  const { processRunModel } = await import("./observerArch/processRunModel.js");
+  const runId = `${jobKey}:${Date.now()}`;
+  try {
+    return await processRunModel.record(
+      { processKey: `${RETENTION_PROCESS_PREFIX}:${jobKey}`, runId, cadenceSeconds },
+      work,
+    );
+  } catch (err) {
+    // Already recorded as a failed run by `record` before it re-threw. Logged
+    // here in the shape the existing jobs used, so operator log-greps keep
+    // working unchanged.
+    logger.error({ err, context: jobKey }, `${jobKey} background job failed`);
+    return null;
+  }
+}
 
 // Seed asset promotion — moved out of getFeed request path (runs every 5 minutes)
 const PROMOTION_INTERVAL_MS = 5 * 60 * 1000;
-setInterval(async () => {
-  try {
+setInterval(() => {
+  retentionJob("seed_promotion", PROMOTION_INTERVAL_MS / 1000, async () => {
     const { promoteEligibleSeedAssets } = await import("./verseArch/seedAssetPromotionService.js");
     const result = await promoteEligibleSeedAssets({ verseType: "aesthetics", limit: 60 });
     if (result?.promotedCount > 0) {
       logger.info({ promotedCount: result.promotedCount }, "Background seed promotion completed");
     }
-  } catch (err) {
-    logger.error({ err, context: "backgroundSeedPromotion" }, "Seed promotion background job failed");
-  }
+    return { rowsAffected: result?.promotedCount ?? 0 };
+  });
 }, PROMOTION_INTERVAL_MS);
 
 // Impression cleanup — delete impressions older than 30 days (runs once per day)
 const IMPRESSION_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
-setInterval(async () => {
-  try {
+setInterval(() => {
+  retentionJob("impression_cleanup", IMPRESSION_CLEANUP_INTERVAL_MS / 1000, async () => {
     const verseModel = await import("./verseArch/verseModel.js");
     await verseModel.cleanupOldImpressions();
     logger.info("Impression cleanup completed");
-  } catch (err) {
-    logger.error({ err, context: "impressionCleanup" }, "Impression cleanup failed");
-  }
+    // No count is reported by the model, and `rowsAffected: null` is the
+    // truthful answer — different from zero, which would claim it deleted
+    // nothing.
+    return { rowsAffected: null };
+  });
 }, IMPRESSION_CLEANUP_INTERVAL_MS);
 
 // Message unread signal cleanup — prune doorbells older than 30 days (daily).
@@ -440,8 +593,8 @@ setInterval(async () => {
 // cleanups below and above: this codebase has no cron config at all.
 const MESSAGE_SIGNAL_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const MESSAGE_SIGNAL_RETENTION_DAYS = 30;
-setInterval(async () => {
-  try {
+setInterval(() => {
+  retentionJob("message_signal_cleanup", MESSAGE_SIGNAL_CLEANUP_INTERVAL_MS / 1000, async () => {
     const { supabase } = await import("./shared/db.js");
     const cutoff = new Date(
       Date.now() - MESSAGE_SIGNAL_RETENTION_DAYS * 24 * 60 * 60 * 1000
@@ -455,21 +608,33 @@ setInterval(async () => {
     if ((data || []).length > 0) {
       logger.info({ deleted: data.length }, "Message unread signal cleanup completed");
     }
-  } catch (err) {
-    logger.error({ err, context: "messageSignalCleanup" }, "Message signal cleanup failed");
-  }
+    return { rowsAffected: (data || []).length };
+  });
 }, MESSAGE_SIGNAL_CLEANUP_INTERVAL_MS);
+
+// Recommendation taste checkpoints are deliberately long-lived but not
+// permanent. The current projection remains until consent reset/account
+// deletion; sparse history expires at each row's retain_until (currently 730
+// days). No raw Verse event or user content is touched by this job.
+const TASTE_CHECKPOINT_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
+setInterval(() => {
+  retentionJob("taste_checkpoint_cleanup", TASTE_CHECKPOINT_CLEANUP_INTERVAL_MS / 1000, async () => {
+    const recommendationModel = await import("./roraArch/models/recommendationV2Model.js");
+    const deleted = await recommendationModel.cleanupExpiredTasteCheckpoints();
+    if (deleted > 0) logger.info({ deleted }, "Recommendation taste checkpoint cleanup completed");
+    return { rowsAffected: deleted ?? 0 };
+  });
+}, TASTE_CHECKPOINT_CLEANUP_INTERVAL_MS);
 
 // Tripwire table cleanup — prune diagnostic data older than 60 days (runs weekly)
 const TRIPWIRE_CLEANUP_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
-setInterval(async () => {
-  try {
+setInterval(() => {
+  retentionJob("tripwire_cleanup", TRIPWIRE_CLEANUP_INTERVAL_MS / 1000, async () => {
     const verseModel = await import("./verseArch/verseModel.js");
     await verseModel.cleanupTripwireTables();
     logger.info("Tripwire cleanup completed");
-  } catch (err) {
-    logger.error({ err, context: "tripwireCleanup" }, "Tripwire cleanup failed");
-  }
+    return { rowsAffected: null };
+  });
 }, TRIPWIRE_CLEANUP_INTERVAL_MS);
 
 httpServer = app.listen(PORT, "0.0.0.0", () => {
@@ -483,6 +648,16 @@ httpServer = app.listen(PORT, "0.0.0.0", () => {
     startVariantLayerWorkers();
   } catch (err) {
     logger.warn({ err: String(err && err.message), context: "vl.workers" }, "Variant Layer workers failed to start (non-fatal)");
+  }
+  // Rora Realtime Gateway — the cross-instance event bus. Without REDIS_URL it
+  // degrades to single-instance fan-out rather than failing, and the gateway
+  // itself is gated on RORA_REALTIME_ENABLED, so this is dormant until an
+  // operator opts in. Wrapped for the same reason as every worker above: a bus
+  // failure must never affect request serving.
+  try {
+    void startRealtimeBus();
+  } catch (err) {
+    logger.warn({ err: String(err && err.message), context: "realtime.bus" }, "Realtime bus failed to start (non-fatal)");
   }
   // Command Panel V2, Phase 5b.1 — the moderation review scheduler. It listens
   // for content emissions and runs one debounced pass per Verse; a Verse with no
@@ -503,6 +678,39 @@ httpServer = app.listen(PORT, "0.0.0.0", () => {
     startInterpretationScheduler();
   } catch (err) {
     logger.warn({ err: String(err && err.message), context: "interpretation.scheduler" }, "Interpretation scheduler failed to start (non-fatal)");
+  }
+  // ADMIN CONTROL PLANE, closure phase — the RESIDENT OBSERVER.
+  //
+  // Started here rather than as a second managed process because Rora deploys
+  // as one service and there is no process manager to hand a sidecar to. It is
+  // the same `observerService.runSweep()` the out-of-process
+  // `npm run observer:start` script drives over HTTP — one observer, two
+  // possible triggers, and `RORA_OBSERVER_IN_PROCESS=false` disables this one
+  // so the two can never both sweep.
+  //
+  // Started BEFORE the automation cycle deliberately: the cycle refuses to act
+  // on evidence older than fifteen minutes, so the thing that produces evidence
+  // should be running first.
+  try {
+    const observerStart = startObserverScheduler();
+    if (!observerStart.started) {
+      logger.warn({ reason: observerStart.reason, context: "observer.scheduler" }, "Resident observer sweep not started");
+    }
+  } catch (err) {
+    logger.warn({ err: String(err && err.message), context: "observer.scheduler" }, "Observer scheduler failed to start (non-fatal)");
+  }
+
+  // ADMIN CONTROL PLANE, Phase 5 — the automation cycle. It promotes confirmed
+  // anomalies to incidents, sweeps elapsed monitoring windows, and evaluates
+  // enabled auto-execute policies. Starting it is NOT starting automation:
+  // `automation_runtime_state.posture` defaults to `paused` in the database and
+  // in the code that reads it, so on a deployment where nobody has armed
+  // anything this pass opens incidents and decides, every time, not to act.
+  // Wrapped for the same reason as the three above.
+  try {
+    startAutomationScheduler();
+  } catch (err) {
+    logger.warn({ err: String(err && err.message), context: "automation.scheduler" }, "Automation scheduler failed to start (non-fatal)");
   }
   // Command Panel V2, Phase 7.1 — the platform heartbeat. UNLIKE the three
   // above it is not Verse-scoped and does not wait for a binding: it writes one

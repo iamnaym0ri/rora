@@ -2,8 +2,16 @@
 //
 // Thin React binding over `createAttachmentAccessController`. It builds the
 // browser access transport (credentialed Axios), a safe anchor opener, and a
-// private-image byte loader. Signed URLs are never retained: inline previews
+// private-image byte loader. Capability URLs are never retained: inline previews
 // expose only revocable local blob URLs and disposal revokes them.
+//
+// Media Gateway note. The access receipt used to carry a signed Supabase
+// Storage URL, which was self-authenticating and therefore fetched with
+// `credentials: "omit"`. It now carries a Rora byte route, whose authority is
+// the viewer's own session — so the byte fetch must send credentials, and the
+// opener must be able to carry them too. Everything else about this file is
+// unchanged: the capability still lives only as an argument to the immediate
+// fetch, and observable state still receives a blob URL and nothing else.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../../../../axios.jsx";
@@ -27,7 +35,10 @@ async function browserLoadImageBlob(url, { signal } = {}) {
   }
   const response = await fetch(url, {
     method: "GET",
-    credentials: "omit",
+    // The byte route re-checks chat authority and moderation visibility for
+    // THIS viewer on every request; without the session cookie it has nobody to
+    // check and answers 401.
+    credentials: "include",
     cache: "no-store",
     signal,
   });

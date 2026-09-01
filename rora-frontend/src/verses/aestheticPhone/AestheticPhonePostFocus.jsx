@@ -321,6 +321,21 @@ function buildUrl(template, params) {
   );
 }
 
+function clampCarouselIndex(index, itemCount) {
+  return Math.max(0, Math.min(Math.max(0, itemCount - 1), Number(index) || 0));
+}
+
+function getObservedCarouselIndex(node, itemCount) {
+  if (!node || itemCount <= 0) return 0;
+  const width = node.clientWidth || 1;
+  return clampCarouselIndex(Math.round(node.scrollLeft / width), itemCount);
+}
+
+function carouselScrollBehavior() {
+  if (typeof window === "undefined") return "auto";
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
+}
+
 export default function AestheticPhonePostFocus({ postId, verseType: verseTypeProp, initialPost = null }) {
   const { emitIntent, routeState, setRouteState, userSubAccount } = useVerse();
   const runtime = useVerseRuntime();
@@ -336,18 +351,58 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   const [error, setError] = useState("");
   const [activeMedia, setActiveMedia] = useState(0);
   const [activeSheet, setActiveSheet] = useState(null); // 'comments' | 'save' | 'actions' | 'breakdown' | null
+  const [presentSheet, setPresentSheet] = useState(null);
   const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerPresent, setViewerPresent] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   const viewedRef = useRef(false);
   const rootRef = useRef(null);
   const galleryRef = useRef(null);
+  const activeMediaRef = useRef(0);
+  const galleryTargetRef = useRef(null);
+  const gallerySettleTimerRef = useRef(0);
+  const viewerWasOpenRef = useRef(false);
   const swipeStartRef = useRef(null);
   const mediaItems = post?.media || [];
   const isSeedAsset = Boolean(post?.isSeedAsset);
 
+  // Keep a closing sheet mounted long enough for the shared primitive's exit
+  // state. A direct actions -> save handoff swaps immediately instead of
+  // leaving two interactive sheets in the stack.
+  useEffect(() => {
+    let timer = 0;
+    if (activeSheet) {
+      setPresentSheet(activeSheet);
+    } else if (presentSheet) {
+      timer = window.setTimeout(() => setPresentSheet(null), 220);
+    }
+    return () => {
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [activeSheet, presentSheet]);
+
+  useEffect(() => {
+    let timer = 0;
+    if (viewerOpen) {
+      setViewerPresent(true);
+    } else if (viewerPresent) {
+      const exitDuration = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? 0 : 180;
+      timer = window.setTimeout(() => setViewerPresent(false), exitDuration);
+    }
+    return () => {
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [viewerOpen, viewerPresent]);
+
   useEffect(() => {
     viewedRef.current = false;
+    activeMediaRef.current = 0;
+    galleryTargetRef.current = null;
+    if (gallerySettleTimerRef.current) {
+      window.clearTimeout(gallerySettleTimerRef.current);
+      gallerySettleTimerRef.current = 0;
+    }
     setActiveMedia(0);
     const root = rootRef.current;
     if (root) {
@@ -360,6 +415,10 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
     const node = galleryRef.current;
     if (node) node.scrollLeft = 0;
   }, [postId]);
+
+  useEffect(() => () => {
+    if (gallerySettleTimerRef.current) window.clearTimeout(gallerySettleTimerRef.current);
+  }, []);
 
   // Fetch full post + related on mount / postId change. Skip when the
   // caller already passed a normalized post object that has media
@@ -471,12 +530,12 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       setActiveSheet(null);
       return;
     }
-    if (viewerOpen) {
+    if (viewerPresent) {
       setViewerOpen(false);
       return;
     }
     emitIntent({ type: "CLOSE_POST_FOCUS", from: "AestheticPhonePostFocus" });
-  }, [activeSheet, emitIntent, viewerOpen]);
+  }, [activeSheet, emitIntent, viewerPresent]);
 
   const handleSwipeHome = useCallback(() => {
     emitIntent({
@@ -507,7 +566,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       if (event.pointerType !== "touch") return;
       const start = swipeStartRef.current;
       swipeStartRef.current = null;
-      if (!start || activeSheet || viewerOpen || start.interactive) return;
+      if (!start || activeSheet || viewerPresent || start.interactive) return;
       if (start.inGallery && activeMedia > 0) return;
       const dx = event.clientX - start.x;
       const dy = event.clientY - start.y;
@@ -516,7 +575,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       event.preventDefault();
       handleSwipeHome();
     },
-    [activeMedia, activeSheet, handleSwipeHome, viewerOpen]
+    [activeMedia, activeSheet, handleSwipeHome, viewerPresent]
   );
 
   useEffect(() => {
@@ -535,36 +594,94 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   // route layer is `position: fixed; inset: 0` so the feed is fully
   // covered and cannot receive pointer events; scroll lock is unneeded.
 
-  // Gallery scroll listener — keep active dot in sync with horizontal
-  // scroll position. Touch-driven swipe and the prev/next buttons both
-  // update via the viewport scrollLeft.
+  const commitActiveMedia = useCallback((nextIndex) => {
+    const next = clampCarouselIndex(nextIndex, mediaItems.length);
+    activeMediaRef.current = next;
+    setActiveMedia((previous) => (previous === next ? previous : next));
+  }, [mediaItems.length]);
+
+  // The target requested by an arrow/dot is intentionally separate from the
+  // index observed while smooth scrolling. Otherwise intermediate `scroll`
+  // events overwrite state and a rapid second arrow press targets the same
+  // slide (the source of the old "press twice" behavior).
   useEffect(() => {
     const node = galleryRef.current;
     if (!node || mediaItems.length <= 1) return undefined;
-    const onScroll = () => {
-      const width = node.clientWidth || 1;
-      const idx = Math.max(0, Math.min(mediaItems.length - 1, Math.round(node.scrollLeft / width)));
-      setActiveMedia((prev) => (prev === idx ? prev : idx));
-    };
-    node.addEventListener("scroll", onScroll, { passive: true });
-    return () => node.removeEventListener("scroll", onScroll);
-  }, [mediaItems.length]);
 
-  const goMedia = useCallback(
-    (delta) => {
+    const settle = () => {
+      if (gallerySettleTimerRef.current) {
+        window.clearTimeout(gallerySettleTimerRef.current);
+        gallerySettleTimerRef.current = 0;
+      }
+      const observed = getObservedCarouselIndex(node, mediaItems.length);
+      galleryTargetRef.current = null;
+      commitActiveMedia(observed);
+    };
+
+    const onScroll = () => {
+      const requested = galleryTargetRef.current;
+      if (requested == null) {
+        commitActiveMedia(getObservedCarouselIndex(node, mediaItems.length));
+      } else {
+        const requestedLeft = requested * (node.clientWidth || 1);
+        if (Math.abs(node.scrollLeft - requestedLeft) <= 1) {
+          settle();
+          return;
+        }
+      }
+      if (gallerySettleTimerRef.current) window.clearTimeout(gallerySettleTimerRef.current);
+      gallerySettleTimerRef.current = window.setTimeout(settle, 120);
+    };
+
+    node.addEventListener("scroll", onScroll, { passive: true });
+    node.addEventListener("scrollend", settle);
+    return () => {
+      node.removeEventListener("scroll", onScroll);
+      node.removeEventListener("scrollend", settle);
+      if (gallerySettleTimerRef.current) {
+        window.clearTimeout(gallerySettleTimerRef.current);
+        gallerySettleTimerRef.current = 0;
+      }
+    };
+  }, [commitActiveMedia, mediaItems.length]);
+
+  const goMediaTo = useCallback(
+    (requestedIndex, behavior = carouselScrollBehavior()) => {
       const node = galleryRef.current;
       if (!node || mediaItems.length <= 1) return;
-      const next = Math.max(0, Math.min(mediaItems.length - 1, activeMedia + delta));
+      const next = clampCarouselIndex(requestedIndex, mediaItems.length);
+      galleryTargetRef.current = next;
+      commitActiveMedia(next);
       const width = node.clientWidth || 1;
       try {
-        node.scrollTo({ left: next * width, behavior: "smooth" });
+        node.scrollTo({ left: next * width, behavior });
       } catch {
         node.scrollLeft = next * width;
       }
-      setActiveMedia(next);
     },
-    [activeMedia, mediaItems.length]
+    [commitActiveMedia, mediaItems.length]
   );
+
+  const goMedia = useCallback(
+    (delta) => {
+      const base = galleryTargetRef.current ?? activeMediaRef.current;
+      goMediaTo(base + delta);
+    },
+    [goMediaTo]
+  );
+
+  // If the immersive viewer changed slides, bring the hero strip to the same
+  // settled item before revealing it again. This avoids the old counter/media
+  // mismatch after closing the viewer.
+  useEffect(() => {
+    const wasOpen = viewerWasOpenRef.current;
+    viewerWasOpenRef.current = viewerOpen;
+    if (!wasOpen || viewerOpen) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      goMediaTo(activeMediaRef.current, "auto");
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [goMediaTo, viewerOpen]);
 
   const toggleLike = useCallback(async () => {
     if (!post?.id) return;
@@ -772,15 +889,6 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
     emitIntent({ type: "CLOSE_POST_FOCUS", from: "AestheticPhonePostFocus" });
   }, [emitIntent]);
 
-  const handleSheetOutsidePointerDown = useCallback((event) => {
-    if (!activeSheet) return;
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    if (target.closest('[data-role="sheet-body"]')) return;
-    setActiveSheet(null);
-    event.stopPropagation();
-  }, [activeSheet]);
-
   // Hardware/browser back integration — when the user pops history
   // via the device, the URL changes and the shell will unmount this
   // component. We do not need to intercept popstate ourselves.
@@ -792,20 +900,28 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       data-role="phone-post-focus"
       data-loading={loading ? "true" : "false"}
       data-keyboard-open={keyboardOpen ? "true" : "false"}
-      data-viewer-open={viewerOpen ? "true" : "false"}
+      data-viewer-open={viewerPresent ? "true" : "false"}
       data-active-sheet={activeSheet || "none"}
       data-post-id={postId || ""}
-      onPointerDownCapture={handleSheetOutsidePointerDown}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
     >
       {/* Media hero column: gallery + floating back / more controls */}
-      <div className="av-phone-postFocus__hero" data-role="post-focus-hero">
+      <div
+        className="av-phone-postFocus__hero"
+        data-role="post-focus-hero"
+        aria-hidden={viewerPresent ? "true" : undefined}
+        inert={viewerPresent ? true : undefined}
+      >
         <div
           ref={galleryRef}
           className="av-phone-postFocus__gallery"
           data-role="post-focus-gallery"
           data-count={mediaItems.length || 0}
+          onPointerDownCapture={() => {
+            // A direct drag takes ownership from any in-flight button request.
+            galleryTargetRef.current = null;
+          }}
         >
           {mediaItems.length ? (
             mediaItems.map((item, idx) => {
@@ -881,10 +997,14 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
             </button>
             <div className="av-phone-postFocus__galleryDots" data-role="gallery-dots">
               {mediaItems.map((_, idx) => (
-                <span
+                <button
+                  type="button"
                   key={`av-pf-dot-${idx}`}
                   className={`av-phone-postFocus__galleryDot${idx === activeMedia ? " is-active" : ""}`}
                   data-active={idx === activeMedia ? "true" : "false"}
+                  aria-label={`Show media ${idx + 1} of ${mediaItems.length}`}
+                  aria-current={idx === activeMedia ? "true" : undefined}
+                  onClick={() => goMediaTo(idx)}
                 />
               ))}
             </div>
@@ -915,7 +1035,12 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
 
       {/* Pull-up metadata drawer: author, caption, action bar, vibe tags,
         * related strip. */}
-      <div className="av-phone-postFocus__drawer" data-role="post-focus-drawer">
+      <div
+        className="av-phone-postFocus__drawer"
+        data-role="post-focus-drawer"
+        aria-hidden={viewerPresent ? "true" : undefined}
+        inert={viewerPresent ? true : undefined}
+      >
         <div className="av-phone-postFocus__drawerGrip" aria-hidden="true">
           <span />
         </div>
@@ -986,26 +1111,6 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
               </p>
             ) : null}
 
-            {post.hashtags?.length ? (
-              <div className="av-phone-postFocus__vibeTags" data-role="post-focus-vibe-tags">
-                {post.hashtags.map((tag) => {
-                  const clean = String(tag).replace(/^#/, "");
-                  return (
-                    <button
-                      key={`av-pf-tag-${clean}`}
-                      type="button"
-                      className="av-phone-postFocus__vibeTag"
-                      data-role="post-focus-vibe-tag"
-                      onClick={() => handleTagPress(clean)}
-                      aria-label={`See more #${clean}`}
-                    >
-                      #{clean}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
-
             <div className="av-phone-postFocus__actionBar" data-role="post-focus-actions">
               <button
                 type="button"
@@ -1065,6 +1170,26 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
               ) : null}
             </div>
 
+            {post.hashtags?.length ? (
+              <div className="av-phone-postFocus__vibeTags" data-role="post-focus-vibe-tags">
+                {post.hashtags.map((tag) => {
+                  const clean = String(tag).replace(/^#/, "");
+                  return (
+                    <button
+                      key={`av-pf-tag-${clean}`}
+                      type="button"
+                      className="av-phone-postFocus__vibeTag"
+                      data-role="post-focus-vibe-tag"
+                      onClick={() => handleTagPress(clean)}
+                      aria-label={`See more #${clean}`}
+                    >
+                      #{clean}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+
             <section className="av-phone-postFocus__related" data-role="post-focus-related">
               <header>
                 <span>More like this</span>
@@ -1110,26 +1235,29 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       </div>
 
       {/* Immersive media viewer — hides metadata for media-only zoom. */}
-      {viewerOpen && mediaItems.length ? (
+      {viewerPresent && mediaItems.length ? (
         <ImmersiveMediaViewer
+          open={viewerOpen}
           items={mediaItems}
           index={activeMedia}
           baseUrl={BASE_URL}
           onClose={() => setViewerOpen(false)}
-          onIndexChange={setActiveMedia}
+          onIndexChange={commitActiveMedia}
         />
       ) : null}
 
       {/* Comments bottom sheet */}
-      {activeSheet === "breakdown" ? (
+      {presentSheet === "breakdown" ? (
         <BreakdownSheet
+          open={activeSheet === "breakdown"}
           breakdown={breakdownData}
           onClose={() => setActiveSheet(null)}
         />
       ) : null}
 
-      {activeSheet === "comments" && post?.id && !isSeedAsset ? (
+      {presentSheet === "comments" && post?.id && !isSeedAsset ? (
         <CommentsSheet
+          open={activeSheet === "comments"}
           postId={post.id}
           verseType={verseType}
           verseId={verseId}
@@ -1146,8 +1274,9 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       ) : null}
 
       {/* Save-to-board bottom sheet */}
-      {activeSheet === "save" && post?.id && !isSeedAsset ? (
+      {presentSheet === "save" && post?.id && !isSeedAsset ? (
         <SaveSheet
+          open={activeSheet === "save"}
           postId={post.id}
           verseType={verseType}
           verseId={verseId}
@@ -1174,8 +1303,9 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       ) : null}
 
       {/* Post actions sheet (more menu) */}
-      {activeSheet === "actions" ? (
+      {presentSheet === "actions" ? (
         <PostActionsSheet
+          open={activeSheet === "actions"}
           post={post}
           isOwner={isOwnerOfPost}
           isSeedAsset={isSeedAsset}
@@ -1217,62 +1347,177 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   );
 }
 
-function ImmersiveMediaViewer({ items, index, baseUrl, onClose, onIndexChange }) {
+function ImmersiveMediaViewer({ open, items, index, baseUrl, onClose, onIndexChange }) {
   const viewportRef = useRef(null);
-  const [active, setActive] = useState(index);
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const activeRef = useRef(clampCarouselIndex(index, items.length));
+  const targetRef = useRef(null);
+  const settleTimerRef = useRef(0);
+  const initializedRef = useRef(false);
+  const closeRef = useRef(onClose);
+  const onIndexChangeRef = useRef(onIndexChange);
+  const goToRef = useRef(null);
+  const [active, setActive] = useState(() => clampCarouselIndex(index, items.length));
 
-  useEffect(() => {
-    setActive(index);
+  closeRef.current = onClose;
+  onIndexChangeRef.current = onIndexChange;
+
+  const commit = useCallback((requestedIndex, notify = true) => {
+    const next = clampCarouselIndex(requestedIndex, items.length);
+    const changed = activeRef.current !== next;
+    activeRef.current = next;
+    setActive((previous) => (previous === next ? previous : next));
+    if (notify && changed) onIndexChangeRef.current?.(next);
+    return next;
+  }, [items.length]);
+
+  const settle = useCallback(() => {
     const node = viewportRef.current;
     if (!node) return;
-    const w = node.clientWidth || 1;
-    try {
-      node.scrollTo({ left: index * w, behavior: "auto" });
-    } catch {
-      node.scrollLeft = index * w;
+    if (settleTimerRef.current) {
+      window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = 0;
     }
-  }, [index]);
-
-  useEffect(() => {
-    const onKey = (event) => {
-      if (event.key === "Escape") onClose?.();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    targetRef.current = null;
+    commit(getObservedCarouselIndex(node, items.length));
+  }, [commit, items.length]);
 
   const onScroll = useCallback(() => {
     const node = viewportRef.current;
     if (!node || items.length <= 1) return;
-    const w = node.clientWidth || 1;
-    const idx = Math.max(0, Math.min(items.length - 1, Math.round(node.scrollLeft / w)));
-    setActive((prev) => {
-      if (prev === idx) return prev;
-      onIndexChange?.(idx);
-      return idx;
-    });
-  }, [items.length, onIndexChange]);
-
-  const shift = useCallback(
-    (delta) => {
-      const node = viewportRef.current;
-      if (!node || items.length <= 1) return;
-      const next = Math.max(0, Math.min(items.length - 1, active + delta));
-      const w = node.clientWidth || 1;
-      try {
-        node.scrollTo({ left: next * w, behavior: "smooth" });
-      } catch {
-        node.scrollLeft = next * w;
+    const requested = targetRef.current;
+    if (requested == null) {
+      commit(getObservedCarouselIndex(node, items.length));
+    } else {
+      const requestedLeft = requested * (node.clientWidth || 1);
+      if (Math.abs(node.scrollLeft - requestedLeft) <= 1) {
+        settle();
+        return;
       }
-      setActive(next);
-      onIndexChange?.(next);
-    },
-    [active, items.length, onIndexChange]
-  );
+    }
+    if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = window.setTimeout(settle, 120);
+  }, [commit, items.length, settle]);
+
+  const goTo = useCallback((requestedIndex, behavior = carouselScrollBehavior()) => {
+    const node = viewportRef.current;
+    if (!node || items.length <= 1) return;
+    const next = clampCarouselIndex(requestedIndex, items.length);
+    targetRef.current = next;
+    commit(next);
+    const width = node.clientWidth || 1;
+    try {
+      node.scrollTo({ left: next * width, behavior });
+    } catch {
+      node.scrollLeft = next * width;
+    }
+  }, [commit, items.length]);
+  goToRef.current = goTo;
+
+  const shift = useCallback((delta) => {
+    const base = targetRef.current ?? activeRef.current;
+    goTo(base + delta);
+  }, [goTo]);
+
+  // Align once on entry, then only respond to a genuinely external index
+  // change. Viewer-originated updates already moved the strip and must not be
+  // converted into an immediate auto jump by the parent prop round-trip.
+  useEffect(() => {
+    const node = viewportRef.current;
+    if (!node) return undefined;
+    const next = clampCarouselIndex(index, items.length);
+    if (initializedRef.current && next === activeRef.current) return undefined;
+    initializedRef.current = true;
+    targetRef.current = next;
+    commit(next, false);
+    const frame = window.requestAnimationFrame(() => {
+      const width = node.clientWidth || 1;
+      try {
+        node.scrollTo({ left: next * width, behavior: "auto" });
+      } catch {
+        node.scrollLeft = next * width;
+      }
+      targetRef.current = null;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [commit, index, items.length]);
+
+  useEffect(() => {
+    const node = viewportRef.current;
+    if (!node) return undefined;
+    node.addEventListener("scrollend", settle);
+    return () => {
+      node.removeEventListener("scrollend", settle);
+      if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
+    };
+  }, [settle]);
+
+  // The immersive viewer is a true modal layer: focus enters at the visible
+  // close control, remains contained, and returns to the media trigger. Arrow
+  // keys navigate without leaking into the route beneath it.
+  useEffect(() => {
+    const restoreFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const frame = window.requestAnimationFrame(() => closeButtonRef.current?.focus({ preventScroll: true }));
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeRef.current?.();
+        return;
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        event.stopPropagation();
+        const delta = event.key === "ArrowLeft" ? -1 : 1;
+        const base = targetRef.current ?? activeRef.current;
+        goToRef.current?.(base + delta);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll("button:not([disabled]), video[controls], [tabindex]:not([tabindex='-1'])"))
+        .filter((node) => node instanceof HTMLElement && node.getClientRects().length > 0);
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus({ preventScroll: true });
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const current = document.activeElement;
+      if (event.shiftKey && (current === first || !dialog.contains(current))) {
+        event.preventDefault();
+        last.focus({ preventScroll: true });
+      } else if (!event.shiftKey && (current === last || !dialog.contains(current))) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKey, true);
+      window.setTimeout(() => restoreFocus?.isConnected && restoreFocus.focus({ preventScroll: true }), 0);
+    };
+  }, []);
 
   return (
-    <div className="av-phone-postFocus__viewer" data-role="immersive-viewer" role="dialog" aria-modal="true">
+    <div
+      ref={dialogRef}
+      className="av-phone-postFocus__viewer"
+      data-role="immersive-viewer"
+      data-state={open ? "open" : "closing"}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Media viewer"
+      tabIndex={-1}
+    >
       <button
+        ref={closeButtonRef}
         type="button"
         className="av-phone-postFocus__viewerClose"
         aria-label="Close media viewer"
@@ -1286,6 +1531,9 @@ function ImmersiveMediaViewer({ items, index, baseUrl, onClose, onIndexChange })
         ref={viewportRef}
         className="av-phone-postFocus__viewerStrip"
         onScroll={onScroll}
+        onPointerDown={() => {
+          targetRef.current = null;
+        }}
       >
         {items.map((item, idx) => {
           const isVideo = String(item.type || "image").toLowerCase().startsWith("video");
@@ -1312,9 +1560,23 @@ function ImmersiveMediaViewer({ items, index, baseUrl, onClose, onIndexChange })
           >
             <ChevronLeft size={18} />
           </button>
-          <span data-role="viewer-counter">
-            {active + 1}/{items.length}
-          </span>
+          <div className="av-phone-postFocus__viewerPosition">
+            <span data-role="viewer-counter">
+              {active + 1}/{items.length}
+            </span>
+            <div className="av-phone-postFocus__viewerDots" role="group" aria-label="Choose media">
+              {items.map((_, itemIndex) => (
+                <button
+                  key={`av-pf-viewer-dot-${itemIndex}`}
+                  type="button"
+                  className={itemIndex === active ? "is-active" : ""}
+                  aria-label={`Show media ${itemIndex + 1} of ${items.length}`}
+                  aria-current={itemIndex === active ? "true" : undefined}
+                  onClick={() => goTo(itemIndex)}
+                />
+              ))}
+            </div>
+          </div>
           <button
             type="button"
             aria-label="Next"
@@ -1329,7 +1591,7 @@ function ImmersiveMediaViewer({ items, index, baseUrl, onClose, onIndexChange })
   );
 }
 
-function CommentsSheet({ postId, verseType, verseId, ownerSubAccId, ownerUsername, viewerUserId, viewerSubAccId, viewerUsername, onClose, onCountDelta }) {
+function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerUsername, viewerUserId, viewerSubAccId, viewerUsername, onClose, onCountDelta }) {
   const [rows, setRows] = useState([]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(true);
@@ -1484,6 +1746,7 @@ function CommentsSheet({ postId, verseType, verseId, ownerSubAccId, ownerUsernam
 
   return (
     <BottomSheet
+      open={open}
       ariaLabel="Comments"
       onClose={onClose}
       role="dialog"
@@ -1558,7 +1821,7 @@ function CommentsSheet({ postId, verseType, verseId, ownerSubAccId, ownerUsernam
   );
 }
 
-function SaveSheet({ postId, verseType, verseId, subAccId, onClose, onSaveDelta, onBoardMutation }) {
+function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSaveDelta, onBoardMutation }) {
   const [boards, setBoards] = useState([]);
   const [savedIds, setSavedIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
@@ -1645,7 +1908,7 @@ function SaveSheet({ postId, verseType, verseId, subAccId, onClose, onSaveDelta,
   );
 
   return (
-    <BottomSheet ariaLabel="Save to board" onClose={onClose} role="dialog" dataRole="save-sheet">
+    <BottomSheet open={open} ariaLabel="Save to board" onClose={onClose} role="dialog" dataRole="save-sheet">
       <header className="av-phone-postFocus__sheetHeader">
         <span className="av-phone-postFocus__sheetTitle">Save to board</span>
         <button
@@ -1725,10 +1988,10 @@ function SaveSheet({ postId, verseType, verseId, subAccId, onClose, onSaveDelta,
   );
 }
 
-function PostActionsSheet({ post, isOwner, isSeedAsset, onClose, onHide, onCopyLink, onShare, onSave, onReport, onEdit, onDelete }) {
+function PostActionsSheet({ open, post, isOwner, isSeedAsset, onClose, onHide, onCopyLink, onShare, onSave, onReport, onEdit, onDelete }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
-    <BottomSheet ariaLabel="Post actions" onClose={onClose} role="dialog" dataRole="actions-sheet">
+    <BottomSheet open={open} ariaLabel="Post actions" onClose={onClose} role="dialog" dataRole="actions-sheet">
       <header className="av-phone-postFocus__sheetHeader">
         <span className="av-phone-postFocus__sheetTitle">Post</span>
         <button
@@ -1811,7 +2074,7 @@ function PostActionsSheet({ post, isOwner, isSeedAsset, onClose, onHide, onCopyL
   );
 }
 
-function BottomSheet({ children, onClose, ariaLabel, dataRole, role = "dialog" }) {
+function BottomSheet({ open, children, onClose, ariaLabel, dataRole, role = "dialog" }) {
   // Delegates to the shared verse bottom-sheet primitive. `bodyScroll={false}`
   // because these sheets manage their own internal scroll (the comments list
   // and breakdown body are self-contained scrollers with a pinned header +
@@ -1819,7 +2082,7 @@ function BottomSheet({ children, onClose, ariaLabel, dataRole, role = "dialog" }
   // from the primitive; the `av-phone-postFocus__sheet*` classes stay as skin.
   return (
     <AestheticBottomSheet
-      open
+      open={open}
       onClose={onClose}
       ariaLabel={ariaLabel}
       role={role}
@@ -1832,10 +2095,10 @@ function BottomSheet({ children, onClose, ariaLabel, dataRole, role = "dialog" }
   );
 }
 
-function BreakdownSheet({ breakdown, onClose }) {
+function BreakdownSheet({ open, breakdown, onClose }) {
   const { title, summary, motifs, boardMatches, suggestions, clipEnabled } = breakdown || {};
   return (
-    <BottomSheet ariaLabel="Post breakdown" onClose={onClose} role="dialog" dataRole="breakdown-sheet">
+    <BottomSheet open={open} ariaLabel="Post breakdown" onClose={onClose} role="dialog" dataRole="breakdown-sheet">
       <header className="av-phone-postFocus__sheetHeader">
         <span className="av-phone-postFocus__sheetTitle">Breakdown</span>
         <span className="av-phone-postFocus__breakBadge" data-clip={clipEnabled ? "on" : "off"}>

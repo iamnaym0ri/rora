@@ -8,14 +8,19 @@ import { declareRoute } from "../../configCore/routeCapabilityRegistry.js";
 import { channelHubAttachmentStageRequestSchema } from "./attachmentSchemas.js";
 import {
   accessChannelHubAttachment,
+  contentChannelHubAttachment,
   stageChannelHubAttachment,
 } from "./attachmentHandler.js";
 
 export const CHANNEL_HUB_ATTACHMENT_STAGE_ROUTE = "/:id/channel-hub/attachments/stage";
 export const CHANNEL_HUB_ATTACHMENT_ACCESS_ROUTE = "/:id/channel-hub/messages/:messageId/attachments/:attachmentId/access";
+// The byte route. Same authority, same shape, one segment further on — the
+// receipt names it and the browser fetches it with its session.
+export const CHANNEL_HUB_ATTACHMENT_CONTENT_ROUTE = "/:id/channel-hub/messages/:messageId/attachments/:attachmentId/content";
 
 declareRoute({ method: "POST", path: CHANNEL_HUB_ATTACHMENT_STAGE_ROUTE, classification: "auth_only" });
 declareRoute({ method: "GET", path: CHANNEL_HUB_ATTACHMENT_ACCESS_ROUTE, classification: "auth_only" });
+declareRoute({ method: "GET", path: CHANNEL_HUB_ATTACHMENT_CONTENT_ROUTE, classification: "auth_only" });
 
 function attachmentRateLimit({ prefix, limit }) {
   return async (req, res, next) => {
@@ -47,6 +52,18 @@ router.get(
   attachVerseRuntimeContext,
   accessChannelHubAttachment,
 );
+// A higher ceiling than the receipt route: one open or preview is one receipt
+// but can be several byte requests once a client starts ranging, and a limit
+// tuned for receipts would throttle scrubbing rather than abuse. HEAD is
+// registered explicitly so it is answered without pulling a body.
+const attachmentContentChain = [
+  requireAuth,
+  attachmentRateLimit({ prefix: "vchat-attachment-content", limit: 240 }),
+  attachVerseRuntimeContext,
+  contentChannelHubAttachment,
+];
+router.get(CHANNEL_HUB_ATTACHMENT_CONTENT_ROUTE, ...attachmentContentChain);
+router.head(CHANNEL_HUB_ATTACHMENT_CONTENT_ROUTE, ...attachmentContentChain);
 
 export default router;
 export const __test = Object.freeze({ attachmentRateLimit });

@@ -15,6 +15,27 @@
 
 process.env.SUPABASE_URL ||= "https://example.invalid";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-service-role-key";
+// Media Gateway: pin the browser-facing origin so the assertions below are
+// about the contract rather than about whatever BASE_URL a developer has set.
+process.env.RORA_PUBLIC_MEDIA_ORIGIN = "https://api.rora.test";
+process.env.RORA_MEDIA_REFERENCE_SECRET = "resource-private-storage-contract";
+
+const MEDIA_ORIGIN = "https://api.rora.test";
+
+/** A Rora public media URL: on the Rora origin, and naming no infrastructure. */
+function isRoraMediaUrl(value) {
+  return typeof value === "string"
+    && value.startsWith(`${MEDIA_ORIGIN}/media/v1/o/`)
+    && !value.includes("rora-media")
+    && !value.includes("/storage/v1/");
+}
+
+/** The Rora byte route for one resource, on the Rora origin. */
+function isRoraResourceContentUrl(value, resourceId) {
+  return typeof value === "string"
+    && value.startsWith(`${MEDIA_ORIGIN}/verses/`)
+    && value.endsWith(`/resources/${resourceId}/content`);
+}
 
 const storage = await import("../shared/resourceStorage.js");
 const service = await import("../verseArch/resources/verseResourceService.js");
@@ -259,7 +280,11 @@ await assertAsync("owner_only file upload uses PRIVATE storage", async () => {
   return res.ok && uploadCalls.at(-1).accessMode === "private" && db._tables.verse_resources[0].storage_access_mode === "private";
 });
 
-await assertAsync("public file upload keeps PUBLIC storage + a permanent public url", async () => {
+// MEDIA GATEWAY. The stored row is unchanged — projection is a presentation
+// transform and never rewrites what is persisted — but what the browser is
+// handed is now a Rora media URL. Both halves are asserted, because the
+// separation between them is the property that makes the change reversible.
+await assertAsync("public file upload keeps PUBLIC storage + a permanent public url, projected for the browser", async () => {
   const db = freshWorld(); uploadCalls = [];
   const res = await createPdf(db, OWNER, "public");
   const row = db._tables.verse_resources[0];
@@ -267,8 +292,9 @@ await assertAsync("public file upload keeps PUBLIC storage + a permanent public 
     && uploadCalls.at(-1).accessMode === "public"
     && row.storage_access_mode === "public"
     && typeof row.storage_public_url === "string" && row.storage_public_url.length > 0
+    && row.storage_public_url.includes("pub.test")
     && res.resource.storage.accessMode === "public"
-    && res.resource.storage.publicUrl === row.storage_public_url
+    && isRoraMediaUrl(res.resource.storage.publicUrl)
     && res.resource.storage.publicSafe === true;
 });
 
@@ -280,15 +306,48 @@ await assertAsync("private bucket unavailable → create FAILS clearly (503), ne
 });
 
 // — Access endpoint permission gate —
-await assertAsync("member opening a members private file gets a signed url (helper called once, AFTER permission)", async () => {
+// MEDIA GATEWAY. This used to assert that a signed Storage URL was minted
+// exactly once, after the permission check. The invariant is now stronger: NO
+// signed URL is minted at all, because the answer is a Rora byte route that
+// re-runs the same permission check on every byte request. A capability that is
+// never created cannot be leaked, forwarded, or outlive the membership that
+// justified it.
+await assertAsync("member opening a members private file gets a Rora byte route, and NOTHING is signed", async () => {
   const db = freshWorld(); signedCalls = [];
   const created = await createPdf(db, OWNER, "members");
   const res = await service.getResourceAccess(MEMBER, created.resource.id, db);
   return res.ok
     && res.access.mode === "private"
-    && typeof res.access.url === "string" && res.access.url.includes("signed.test")
+    && isRoraResourceContentUrl(res.access.url, created.resource.id)
     && res.access.expiresInSeconds === storage.RESOURCE_SIGNED_URL_TTL_SECONDS
-    && signedCalls.length === 1;
+    && signedCalls.length === 0;
+});
+
+await assertAsync("a private access URL discloses no bucket, no object key and no Storage host", async () => {
+  const db = freshWorld();
+  const created = await createPdf(db, OWNER, "members");
+  const res = await service.getResourceAccess(MEMBER, created.resource.id, db);
+  const row = db._tables.verse_resources[0];
+  const serialized = JSON.stringify(res);
+  return res.ok
+    && !serialized.includes(storage.RESOURCE_PRIVATE_BUCKET)
+    && !serialized.includes(row.storage_object_key)
+    && !serialized.includes("signed.test")
+    && !serialized.includes("pub.test");
+});
+
+await assertAsync("a PRIVATE resource shape withholds its bucket and object key entirely", async () => {
+  const db = freshWorld();
+  const created = await createPdf(db, OWNER, "members");
+  const shaped = created.resource;
+  const row = db._tables.verse_resources[0];
+  return shaped.storage.isPrivate === true
+    && shaped.storage.bucket === null
+    && shaped.storage.objectKey === null
+    // …while the row itself still holds both, because deletion and cleanup
+    // need them.
+    && row.storage_bucket === storage.RESOURCE_PRIVATE_BUCKET
+    && typeof row.storage_object_key === "string" && row.storage_object_key.length > 0;
 });
 
 await assertAsync("member is DENIED an owner_only private file and NO signed url is minted", async () => {
@@ -313,18 +372,25 @@ await assertAsync("a moderation-removed private file is DENIED to members and NO
   return res.ok === false && res.httpStatus === 404 && signedCalls.length === 0;
 });
 
-await assertAsync("owner CAN access an owner_only private file (signed url minted)", async () => {
+await assertAsync("owner CAN access an owner_only private file (byte route, still nothing signed)", async () => {
   const db = freshWorld(); signedCalls = [];
   const created = await createPdf(db, OWNER, "owner_only");
   const res = await service.getResourceAccess(OWNER, created.resource.id, db);
-  return res.ok && res.access.mode === "private" && signedCalls.length === 1;
+  return res.ok
+    && res.access.mode === "private"
+    && isRoraResourceContentUrl(res.access.url, created.resource.id)
+    && signedCalls.length === 0;
 });
 
-await assertAsync("public file access returns the public url WITHOUT signing", async () => {
+await assertAsync("public file access returns a Rora media url WITHOUT signing", async () => {
   const db = freshWorld(); signedCalls = [];
   const created = await createPdf(db, OWNER, "public");
   const res = await service.getResourceAccess(MEMBER, created.resource.id, db);
-  return res.ok && res.access.mode === "public" && res.access.url.includes("pub.test") && signedCalls.length === 0;
+  return res.ok
+    && res.access.mode === "public"
+    && isRoraMediaUrl(res.access.url)
+    && !res.access.url.includes("pub.test")
+    && signedCalls.length === 0;
 });
 
 await assertAsync("signed url is NEVER persisted on the resource row", async () => {

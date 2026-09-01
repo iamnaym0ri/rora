@@ -90,6 +90,8 @@ export const DELETION_MANIFEST = Object.freeze([
   // ── Behavioural / telemetry ──
   { table: "verse_operational_events",        columns: ["actor_user_id"],  disposition: DISPOSITION.PURGE },
   { table: "verse_hub_events",                columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  { table: "verse_user_taste_profiles",       columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  { table: "verse_user_taste_checkpoints",    columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "user_verse_activity_events",      columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_user_tag_weights",          columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_user_verse_stats",          columns: ["user_id"],        disposition: DISPOSITION.PURGE },
@@ -121,6 +123,12 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "verse_chat_room_members",         columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_setup_tasks",               columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_join_requests",             columns: ["requester_user_id"], disposition: DISPOSITION.PURGE },
+  // A referral code is the departing user's own; the conversions it earned are
+  // credit to a person who no longer exists. Both go. The JOINER's membership
+  // is untouched — they are still in the Verse, they simply stop having been
+  // referred by anybody.
+  { table: "verse_referrals",                 columns: ["referrer_user_id"], disposition: DISPOSITION.PURGE },
+  { table: "verse_referral_conversions",      columns: ["joined_user_id"],   disposition: DISPOSITION.PURGE },
   { table: "verse_channel_access_requests",   columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "call_participants",               columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "main_message_participants",       columns: ["user_id"],        disposition: DISPOSITION.PURGE },

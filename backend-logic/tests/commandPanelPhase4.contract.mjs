@@ -95,12 +95,24 @@ check("all seven recipes declare the migrated operational-control volume", () =>
   //   reader       3 -> 4   + reader:report-archive
   //   discovery_loop / collection_atlas / showcase_wall — unchanged, they have
   //   no sheet-shaped rows at all.
+  //
+  // 2026-08-27, +1 on the three recipes that have invites: `access:invite-links`
+  // joined the `access` group beside `comms:invite`. It is not a sheet
+  // migration — there was no sheet — it is the missing half of a revoke
+  // endpoint that had existed since invites shipped with nothing able to
+  // enumerate what there was to revoke. The four recipes WITHOUT an invite
+  // plane are unchanged, which is the check that this is the new control and
+  // not drift.
+  //
+  //   hearth       7 -> 8
+  //   open_hours   7 -> 8
+  //   channel_hub  13 -> 14
   assert.deepEqual(actual, {
-    hearth: 7,
-    open_hours: 7,
+    hearth: 8,
+    open_hours: 8,
     discovery_loop: 3,
     collection_atlas: 2,
-    channel_hub: 13,
+    channel_hub: 14,
     reader: 4,
     showcase_wall: 1,
   });

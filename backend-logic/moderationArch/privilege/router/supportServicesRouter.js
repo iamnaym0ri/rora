@@ -1,7 +1,7 @@
 // SELF-VERSE REBUILD — PHASE 10B-A3 Task 5
 // Owner: privilege portal (admin)
 // Policy: Read/write surface for the Rora support catalog admin overlay.
-//   Mounted at `/admin/support-services` from privilegeRouter.js.
+//   Mounted at `/support-services` from privilegeRouter.js.
 //   Parent has already run csrfCheck + privilegeSessionMiddleware.
 //
 //   Routes:
@@ -19,6 +19,7 @@ import * as auditService from "../privilegeAuditService.js";
 import {
   buildAdminSupportSnapshot,
   getSupportServiceDefinition,
+  getSupportPolicyRuntimeEffect,
 } from "../../../verseArch/controlPlane/roraSupportCatalog.js";
 import {
   loadSupportPolicy,
@@ -81,12 +82,13 @@ router.get("/:id", async (req, res) => {
         .json({ ok: false, errorCode: "support.service.unknown", error: `Unknown support service '${req.params.id}'` });
     }
     const policy = await getSupportServicePolicy(req.params.id);
+    const runtime = getSupportPolicyRuntimeEffect(req.params.id);
     const counts = await getSupportServiceCounts();
     const serviceCounts = counts.counts[req.params.id] || { available: false, reason: "counts not available" };
     return res.json({
       ok: true,
-      service: def,
-      policy,
+      service: { ...def, ...runtime },
+      policy: { ...policy, runtimeApplied: runtime.runtimeControllable },
       policyStore: getSupportPolicyStoreStatus(),
       verseCounts: serviceCounts,
     });
@@ -103,6 +105,15 @@ router.patch("/:id/policy", async (req, res) => {
       return res
         .status(404)
         .json({ ok: false, errorCode: "support.service.unknown", error: `Unknown support service '${req.params.id}'` });
+    }
+
+    const runtime = getSupportPolicyRuntimeEffect(req.params.id);
+    if (Object.prototype.hasOwnProperty.call(req.body || {}, "platformEnabled") && !runtime.runtimeControllable) {
+      return res.status(409).json({
+        ok: false,
+        errorCode: "support.policy.no_runtime_consumer",
+        error: runtime.runtimeMessage,
+      });
     }
 
     const patch = {
@@ -133,7 +144,12 @@ router.patch("/:id/policy", async (req, res) => {
       })
       .catch((err) => logger.error({ err, context: "supportServices.patch" }, "Audit event write failed"));
 
-    return res.json({ ok: true, service: def, policy: result.after, policyStore: getSupportPolicyStoreStatus() });
+    return res.json({
+      ok: true,
+      service: { ...def, ...runtime },
+      policy: { ...result.after, runtimeApplied: runtime.runtimeControllable },
+      policyStore: getSupportPolicyStoreStatus(),
+    });
   } catch (err) {
     return res.status(err.status || 500).json({ ok: false, error: err.message });
   }

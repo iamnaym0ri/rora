@@ -23,6 +23,7 @@ import { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.j
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { buildProfileVerseTimeline } from "./profileVerseTimeline.js";
 import SavedContentFocusOverlay from "./SavedContentFocusOverlay.jsx";
+import { useMain } from "../useMain.js";
 import {
   getSavedDestination,
   getSavedMediaItems,
@@ -230,11 +231,23 @@ function ProfileVersePublicationModal({ open, verse, publication, profileVisibil
 }
 
 function CommentActor({ comment }) {
+  const { openProfileByUsername, openProfileForUser } = useMain();
   const name = String(comment?.displayName || comment?.username || "Member");
+  const userId = Number(comment?.userId);
+  const username = String(comment?.username || "").replace(/^@/, "").trim();
   return (
     <div className="main-profile-verse-comment-actor">
-      {comment?.profilePicture ? <img src={comment.profilePicture} alt="" /> : <span>{name.charAt(0).toUpperCase()}</span>}
-      <strong>{name}</strong>
+      <button
+        type="button"
+        className="main-profile-verse-comment-profile-link"
+        onClick={() => {
+          if (Number.isFinite(userId) && userId > 0) void openProfileForUser(userId);
+          else if (username) openProfileByUsername(username);
+        }}
+      >
+        {comment?.profilePicture ? <img src={comment.profilePicture} alt="" /> : <span>{name.charAt(0).toUpperCase()}</span>}
+        <strong>{name}</strong>
+      </button>
       <small>{relativeTime(comment?.createdAt)}{comment?.editedAt ? " · edited" : ""}</small>
     </div>
   );
@@ -607,6 +620,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
 
 function SavedLibraryItem({ item, isOwner, viewer, onRequireAuth, onRemove, onShareTarget }) {
   const navigate = useNavigate();
+  const { openProfileByUsername, openProfileForUser } = useMain();
   const [packet, setPacket] = useState(() => packetFromSaved(item));
   const [focusOpen, setFocusOpen] = useState(false);
   const mediaItems = useMemo(() => getSavedMediaItems(packet, item), [item, packet]);
@@ -614,6 +628,7 @@ function SavedLibraryItem({ item, isOwner, viewer, onRequireAuth, onRemove, onSh
   const title = getSavedTitle(packet, item);
   const recipeKey = getSavedRecipeKey(packet, item);
   const authorUsername = String(packet?.content?.authorUsername || item.authorUsername || "member").replace(/^@/, "");
+  const authorUserId = Number(packet?.meta?.authorUserId ?? packet?.content?.authorUserId ?? item?.authorUserId);
   const verseName = packet?.verse?.verseName || item.sourceVerseKey || "Verse";
   const enter = () => {
     const destination = getSavedDestination(item, packet);
@@ -662,10 +677,17 @@ function SavedLibraryItem({ item, isOwner, viewer, onRequireAuth, onRemove, onSh
 
   return (
     <div className="main-profile-saved-native-card">
-      <button
-        type="button"
+      <div
         className={`main-profile-saved-strip${firstMedia ? " has-media" : " is-text-only"}${recipeKey ? ` is-${recipeKey.replace(/[^a-z0-9_-]/g, "-")}` : ""}`}
         onClick={() => setFocusOpen(true)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            setFocusOpen(true);
+          }
+        }}
+        role="button"
+        tabIndex={0}
         aria-label={`Open saved content: ${title}`}
       >
         {firstMedia ? (
@@ -675,12 +697,23 @@ function SavedLibraryItem({ item, isOwner, viewer, onRequireAuth, onRemove, onSh
         ) : null}
         <span className="main-profile-saved-strip-shade" aria-hidden="true" />
         <span className="main-profile-saved-strip-head">
-          {packet?.content?.authorPfp || item.authorPfp ? (
-            <img src={packet?.content?.authorPfp || item.authorPfp} alt="" />
-          ) : (
-            <span>{authorUsername.charAt(0).toUpperCase()}</span>
-          )}
-          <strong>@{authorUsername}</strong>
+          <button
+            type="button"
+            className="main-profile-saved-author-link"
+            onClick={(event) => {
+              event.stopPropagation();
+              if (Number.isFinite(authorUserId) && authorUserId > 0) void openProfileForUser(authorUserId);
+              else if (authorUsername) openProfileByUsername(authorUsername);
+            }}
+            onKeyDown={(event) => event.stopPropagation()}
+          >
+            {packet?.content?.authorPfp || item.authorPfp ? (
+              <img src={packet?.content?.authorPfp || item.authorPfp} alt="" />
+            ) : (
+              <span>{authorUsername.charAt(0).toUpperCase()}</span>
+            )}
+            <strong>@{authorUsername}</strong>
+          </button>
           <small>{verseName}</small>
           <time dateTime={item.savedAt || undefined}>{relativeTime(item.savedAt)}</time>
         </span>
@@ -688,7 +721,7 @@ function SavedLibraryItem({ item, isOwner, viewer, onRequireAuth, onRemove, onSh
           <strong>{title}</strong>
           {mediaItems.length > 1 ? <small>{mediaItems.length} media items</small> : null}
         </span>
-      </button>
+      </div>
       {focusOpen ? (
         <SavedContentFocusOverlay
           item={item}

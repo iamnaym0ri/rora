@@ -1,10 +1,19 @@
 const { Client } = require('pg');
 const { compileVersePayload, validateCompiledPayload } = require('./verseArch/templateCompiler/index.cjs');
+const {
+  createRegressionDatabaseConfig,
+  redactRegressionDatabaseError,
+} = require('./scripts/security/regressionDatabaseConfig.cjs');
 
-const client = new Client({
-  connectionString: 'postgresql://postgres.tsghhaohnxlbdsrawsbc:JN0704631288KOji77%3F%21@aws-0-us-west-2.pooler.supabase.com:5432/postgres',
-  ssl: { rejectUnauthorized: false }
-});
+let databaseConfig;
+try {
+  databaseConfig = createRegressionDatabaseConfig(process.env);
+} catch (error) {
+  process.stderr.write(`ERROR: ${error.message}\n`);
+  process.exit(2);
+}
+
+const client = new Client(databaseConfig);
 
 let passed = 0;
 let failed = 0;
@@ -103,4 +112,7 @@ function assert(condition, msg) {
   // Summary
   console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
   process.exit(failed > 0 ? 1 : 0);
-})().catch(e => { console.error('Fatal:', e.message); process.exit(1); });
+})().catch((error) => {
+  process.stderr.write(`Fatal: ${redactRegressionDatabaseError(error, databaseConfig.connectionString)}\n`);
+  process.exit(1);
+});

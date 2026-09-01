@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import {
   ArrowLeft,
   Clock,
@@ -159,29 +160,46 @@ export default function AestheticPhoneTracker({ onClose }) {
   const [activeTab, setActiveTab] = useState("aesthetic");
   const [selectedCore, setSelectedCore] = useState(null);
   const [selectedLately, setSelectedLately] = useState(null);
+  const trackerRef = useRef(tracker);
+  const requestRef = useRef(0);
+
+  useEffect(() => {
+    trackerRef.current = tracker;
+  }, [tracker]);
 
   const load = useCallback(async ({ force = false } = {}) => {
+    const requestId = requestRef.current + 1;
+    requestRef.current = requestId;
     setError("");
-    if (force) setRefreshing(true);
+    if (force || trackerRef.current) setRefreshing(true);
     else setLoading(true);
     try {
       const response = await axios.get("/verses/aesthetic/tracker", {
         params: { verseType, verseId, detail: 1, forceRefresh: force ? 1 : 0, timezone: timezone() },
       });
-      setTracker(response.data?.tracker || null);
+      if (requestId !== requestRef.current) return;
+      const nextTracker = response.data?.tracker || null;
+      setTracker(nextTracker);
+      if (!nextTracker) setError("Your tracker snapshot is not available yet.");
     } catch (loadError) {
+      if (requestId !== requestRef.current) return;
       setError(loadError?.response?.data?.error || "Could not load tracker.");
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (requestId === requestRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, [verseType, verseId]);
 
   useEffect(() => {
     void load();
+    return () => { requestRef.current += 1; };
   }, [load]);
 
   const refresh = useCallback(async () => {
+    const requestId = requestRef.current + 1;
+    requestRef.current = requestId;
     setRefreshing(true);
     setError("");
     try {
@@ -190,12 +208,20 @@ export default function AestheticPhoneTracker({ onClose }) {
         verseId,
         timezone: timezone(),
       });
-      setTracker(response.data?.tracker || null);
+      if (requestId !== requestRef.current) return;
+      const nextTracker = response.data?.tracker || null;
+      setTracker(nextTracker);
+      if (!nextTracker) setError("Your tracker snapshot is not available yet.");
+      toast.success("Tracker refreshed.");
     } catch (refreshError) {
+      if (requestId !== requestRef.current) return;
       setError(refreshError?.response?.data?.error || "Could not refresh tracker.");
+      toast.error("Tracker could not refresh. Your last snapshot is still here.");
     } finally {
-      setRefreshing(false);
-      setLoading(false);
+      if (requestId === requestRef.current) {
+        setRefreshing(false);
+        setLoading(false);
+      }
     }
   }, [verseType, verseId]);
 
@@ -334,6 +360,24 @@ export default function AestheticPhoneTracker({ onClose }) {
     return a && a.available === false;
   }, [model.avail]);
 
+  useEffect(() => {
+    const current = TABS.find((tab) => tab.id === activeTab);
+    if (!current || !isLocked(current.availKey)) return;
+    const firstAvailable = TABS.find((tab) => !isLocked(tab.availKey));
+    if (firstAvailable) setActiveTab(firstAvailable.id);
+  }, [activeTab, isLocked]);
+
+  const moveTrackerTab = useCallback((direction) => {
+    const available = TABS.filter((tab) => !isLocked(tab.availKey));
+    if (!available.length) return;
+    const currentIndex = Math.max(0, available.findIndex((tab) => tab.id === activeTab));
+    const next = available[(currentIndex + direction + available.length) % available.length];
+    setActiveTab(next.id);
+    window.requestAnimationFrame(() => {
+      document.querySelector(`[data-tracker-tab="${next.id}"]`)?.focus();
+    });
+  }, [activeTab, isLocked]);
+
   const selectedCorePoint = useMemo(() => {
     const list = model.coreTimeline;
     if (!list.length) return null;
@@ -363,13 +407,13 @@ export default function AestheticPhoneTracker({ onClose }) {
         </div>
       </header>
 
-      {loading ? (
+      {loading && !tracker ? (
         <div className="av-phone-tracker__skeleton">
           {Array.from({ length: 6 }).map((_, index) => <span key={index} />)}
         </div>
       ) : null}
 
-      {!loading && error ? (
+      {!loading && error && !tracker ? (
         <div className="av-phone-state" data-state="error">
           <h3>Tracker could not load.</h3>
           <p>{error}</p>
@@ -377,15 +421,36 @@ export default function AestheticPhoneTracker({ onClose }) {
         </div>
       ) : null}
 
-      {!loading && !error ? (
+      {tracker ? (
         <div className="av-phone-tracker__body">
+          {refreshing ? <div className="av-phone-tracker__refreshing" role="status">Refreshing your tracker…</div> : null}
+          {error ? (
+            <div className="av-phone-state is-inline" data-state="error" role="alert">
+              <h3>Tracker couldn’t refresh.</h3>
+              <p>{error}</p>
+              <button type="button" onClick={() => load({ force: true })}>Try again</button>
+            </div>
+          ) : null}
           <section className="av-phone-tracker__hero" data-role="tracker-status-hero">
             <Sparkles size={22} />
             <p>{heroEyebrow(model.coreStatus)}</p>
             <h2>{isFormedLabel(model.coreLabel) ? model.coreLabel : prettyLabel(model.status, "Forming")}</h2>
           </section>
 
-          <nav className="av-phone-tracker__tabs" role="tablist">
+          <nav
+            className="av-phone-tracker__tabs"
+            role="tablist"
+            aria-label="Tracker sections"
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                moveTrackerTab(1);
+              } else if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                moveTrackerTab(-1);
+              }
+            }}
+          >
             {TABS.map((tab) => {
               const locked = isLocked(tab.availKey);
               return (
@@ -394,6 +459,11 @@ export default function AestheticPhoneTracker({ onClose }) {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === tab.id}
+                  aria-controls="av-phone-tracker-panel"
+                  aria-disabled={locked ? "true" : undefined}
+                  disabled={locked}
+                  tabIndex={activeTab === tab.id ? 0 : -1}
+                  data-tracker-tab={tab.id}
                   data-active={activeTab === tab.id ? "true" : "false"}
                   className="av-phone-tracker__tab"
                   onClick={() => setActiveTab(tab.id)}
@@ -406,11 +476,12 @@ export default function AestheticPhoneTracker({ onClose }) {
             })}
           </nav>
 
-          {activeTab === "aesthetic" ? (
-            <AestheticTab model={model} onOpenPost={openPost} />
-          ) : null}
+          <div id="av-phone-tracker-panel" role="tabpanel" tabIndex={0} aria-label={`${TABS.find((tab) => tab.id === activeTab)?.label || "Tracker"} section`}>
+            {activeTab === "aesthetic" ? (
+              <AestheticTab model={model} onOpenPost={openPost} />
+            ) : null}
 
-          {activeTab === "timeline" ? (
+            {activeTab === "timeline" ? (
             isLocked("evolution") ? (
               <LockedPanel label="Timeline" />
             ) : (
@@ -433,9 +504,9 @@ export default function AestheticPhoneTracker({ onClose }) {
                 />
               </div>
             )
-          ) : null}
+            ) : null}
 
-          {activeTab === "people" ? (
+            {activeTab === "people" ? (
             isLocked("people") ? (
               <LockedPanel label="People discovery" />
             ) : (
@@ -444,9 +515,9 @@ export default function AestheticPhoneTracker({ onClose }) {
                 <PeopleGroup title="Lately matches" lane="lately" people={model.people.lately} emptyText={model.people.latelyEmpty} onOpen={openProfile} />
               </div>
             )
-          ) : null}
+            ) : null}
 
-          {activeTab === "recs" ? (
+            {activeTab === "recs" ? (
             isLocked("recommendations") ? (
               <LockedPanel label="Recommendations" />
             ) : (
@@ -473,7 +544,8 @@ export default function AestheticPhoneTracker({ onClose }) {
                 />
               </div>
             )
-          ) : null}
+            ) : null}
+          </div>
         </div>
       ) : null}
     </section>
@@ -508,7 +580,7 @@ function AestheticTab({ model, onOpenPost }) {
           <div className="av-phone-tracker-rep">
             {model.representativeImages.map((img, idx) => (
               <div key={`rep-${idx}`} className="av-phone-tracker-rep__item">
-                <img src={img} alt="" loading="lazy" />
+                <img src={img} alt={`Representative aesthetic ${idx + 1}`} loading="lazy" />
               </div>
             ))}
           </div>
@@ -558,7 +630,7 @@ function PostThumb({ post, onOpen }) {
   const title = post?.topAestheticLabel || post?.topAestheticId || post?.caption || "Recommended";
   return (
     <button type="button" className="av-phone-tracker-thumb" onClick={() => onOpen?.(post)} disabled={!post?.id && !post?.postId}>
-      {image ? <img src={image} alt="" loading="lazy" /> : <span className="av-phone-tracker-thumb__fallback">{String(title).charAt(0)}</span>}
+      {image ? <img src={image} alt={title} loading="lazy" /> : <span className="av-phone-tracker-thumb__fallback">{String(title).charAt(0)}</span>}
       <div className="av-phone-tracker-thumb__overlay">
         <strong>{title}</strong>
         {post?.score != null ? <em>{pct(post.score)}</em> : null}
@@ -679,7 +751,7 @@ function RecLane({ title, lane, boards, posts, creators, onOpenPost, onOpenBoard
                     onClick={() => onOpenBoard?.(board)}
                     disabled={!board?.subAccId}
                   >
-                    {board?.displayImageUrl ? <img src={board.displayImageUrl} alt="" loading="lazy" /> : <span className="av-phone-tracker-thumb__fallback">{String(board?.name || "B").charAt(0)}</span>}
+                    {board?.displayImageUrl ? <img src={board.displayImageUrl} alt={`${board?.name || "Recommended board"} cover`} loading="lazy" /> : <span className="av-phone-tracker-thumb__fallback">{String(board?.name || "B").charAt(0)}</span>}
                     <div className="av-phone-tracker-thumb__overlay">
                       <strong>{board?.name || "Board"}</strong>
                       {board?.score != null ? <em>{pct(board.score)}</em> : null}

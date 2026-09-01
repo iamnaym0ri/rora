@@ -55,6 +55,13 @@ test.describe("visual-verses", () => {
               { id: "activity", label: "Activity", value: "Jun 18, 12:38 AM" },
             ],
           },
+          author: {
+            userId: 42,
+            username: "quietbuilder",
+            displayName: "Quiet Builder",
+            avatarUrl: null,
+            description: "I make focused creative spaces.",
+          },
           viewer: { authenticated: true, cta: "enter" },
           product: {
             blockMode: "predefined",
@@ -88,7 +95,7 @@ test.describe("visual-verses", () => {
 
     await page.goto("/main/aesthetics/preview");
     await waitForAppReady(page, ".main-verse-preview-page.is-shell-embedded");
-    await expect(page.locator(".main-top-create-btn")).toContainText("Post");
+    await expect(page.getByRole("button", { name: "Exit Preview" })).toBeVisible();
 
     const preview = page.locator(".main-verse-preview-page.is-shell-embedded");
     const hero = page.locator(".main-verse-hero-column.is-preview-page");
@@ -96,6 +103,8 @@ test.describe("visual-verses", () => {
     const ownerControls = page.getByText("Owner controls later", { exact: true });
     const railSwitch = page.getByRole("button", { name: "Show structure and controls" });
     await expect(page.getByText("Verse details", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Quiet Builder" })).toBeVisible();
+    await expect(page.getByText("I make focused creative spaces.", { exact: true })).toBeVisible();
     await expect(ownerControls).toBeHidden();
     expect(await railSwitch.evaluate((element) => ({
       width: element.getBoundingClientRect().width,
@@ -130,5 +139,81 @@ test.describe("visual-verses", () => {
     expect(await preview.evaluate((element) => element.scrollTop)).toBe(0);
     await page.getByRole("button", { name: "Show verse details" }).click();
     await expect(page.getByText("Verse details", { exact: true })).toBeVisible();
+  });
+
+  test("Joined and My Verses carousels commit each direction on the first click", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    const pixel = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
+    await page.route("**/hero-*.png", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      await route.fulfill({ status: 200, contentType: "image/png", body: pixel });
+    });
+    await page.route("**/rora/main/verses/hub**", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        joined: [
+          { verseId: 901, verseType: "first-room", templateKey: "aesthetic_club", slug: "first-room", title: "First Room", image: "/hero-one.png", description: "First description", isPredefined: false },
+          { verseId: 902, verseType: "second-room", templateKey: "aesthetic_club", slug: "second-room", title: "Second Room", image: "/hero-two.png", description: "Second description", isPredefined: false },
+        ],
+        recommended: [],
+        directory: [],
+        settingsContext: {},
+      }),
+    }));
+    await page.route("**/verses/mine**", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        owned: [
+          { verse_id: 903, slug: "owned-one", name: "Owned One", template_key: "aesthetic_club", showcase: { heroImageUrl: "/hero-owned-one.png" } },
+          { verse_id: 904, slug: "owned-two", name: "Owned Two", template_key: "aesthetic_club", showcase: { heroImageUrl: "/hero-owned-two.png" } },
+        ],
+      }),
+    }));
+
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-verses-section");
+    const joinedShell = page.locator(".main-verse-hub-grid .main-hero-shell");
+    await expect(joinedShell.locator(".main-hero-media-layer.is-current")).toHaveAttribute("style", /hero-one\.png/, { timeout: 2000 });
+    await joinedShell.getByRole("button", { name: "Next verse" }).click();
+    await expect(joinedShell.locator(".main-hero-media-layer.is-current")).toHaveAttribute("style", /hero-two\.png/, { timeout: 200 });
+    await joinedShell.getByRole("button", { name: "Previous verse" }).click();
+    await expect(joinedShell.locator(".main-hero-media-layer.is-current")).toHaveAttribute("style", /hero-one\.png/, { timeout: 200 });
+
+    await page.getByRole("button", { name: "My Verses", exact: true }).click();
+    const ownedShell = page.locator(".main-myverses-panel .main-hero-shell");
+    await expect(ownedShell.locator(".main-hero-media-layer.is-current")).toHaveAttribute("style", /hero-owned-one\.png/, { timeout: 2000 });
+    await ownedShell.getByRole("button", { name: "Next verse" }).click();
+    await expect(ownedShell.locator(".main-hero-media-layer.is-current")).toHaveAttribute("style", /hero-owned-two\.png/, { timeout: 200 });
+  });
+
+  test("library uses recipe identity and the updated chrome", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    await page.route("**/rora/main/verses/hub**", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ joined: [], recommended: [], directory: [], settingsContext: {} }),
+    }));
+    await page.route("**/verses/discover**", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        verses: [
+          { verse_id: 951, slug: "switchboard", name: "Switchboard", template_key: "aesthetic_club", recipe_key: "channel_hub", visibility: "public", is_predefined: false },
+          { verse_id: 952, slug: "quiet-reader", name: "Quiet Reader", template_key: "aesthetic_club", recipe_key: "reader", visibility: "public", is_predefined: false },
+        ],
+      }),
+    }));
+
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-verses-section");
+    await page.getByRole("button", { name: "Browse Library" }).click();
+    await expect(page.getByText("The Verse Library", { exact: true })).toBeVisible();
+    await expect(page.locator(".main-verse-library-cardBadge").filter({ hasText: "Channel Hub" }).first()).toBeVisible();
+    await expect(page.locator(".main-verse-library-cardBadge").filter({ hasText: "Reader" }).first()).toBeVisible();
+    await expect(page.locator(".main-verse-library-cardBadge").filter({ hasText: "Aesthetic Club" })).toHaveCount(0);
   });
 });

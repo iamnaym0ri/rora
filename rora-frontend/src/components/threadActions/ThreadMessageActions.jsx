@@ -1,0 +1,229 @@
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  Copy,
+  Download,
+  Ellipsis,
+  Flag,
+  Forward,
+  Pencil,
+  Reply,
+  Trash2,
+  X,
+} from "lucide-react";
+import { copyTextToClipboard, isSaveableAttachment, saveAttachmentToDevice } from "./attachmentSave.js";
+import "./threadActions.css";
+
+/**
+ * The one message-action menu, for every thread surface on the platform.
+ *
+ * Rora had four of these: one in Rora Main DMs, one in Look Into, inline text
+ * buttons in the Verse chat rooms, and another pair in the Channel Hub
+ * Switchboard. They offered different verbs, sat in different places, and only
+ * two of them could delete. A person moving between Main and a Verse had to
+ * relearn the same interaction each time.
+ *
+ * Every surface now renders this, so the rules are stated once:
+ *
+ *  - The trigger is always on the FAR RIGHT of the row, whoever sent it.
+ *    Mirroring it to the sender's side meant the control moved as you read
+ *    down a conversation, so the target was never in the same place twice.
+ *  - Which verbs appear follows the CONTENT, not the surface. Text can be
+ *    copied and edited; files and images can be saved; anything can be
+ *    replied to, forwarded and reported; only your own can be deleted.
+ *  - `<details>` is the whole open/close mechanism. No portal, no focus trap:
+ *    the menu is a popover inside a scrolling list, and a portal would need
+ *    to track the row's position on every scroll frame.
+ */
+export default function ThreadMessageActions({
+  canReply = false,
+  canForward = false,
+  canEdit = false,
+  canDelete = false,
+  canCopy = true,
+  messageText = "",
+  attachments = [],
+  reportSubject = null,
+  confirmingDelete = false,
+  busy = false,
+  deleteLabel = "Delete message",
+  size = "default",
+  open: controlledOpen,
+  onOpenChange,
+  onReply,
+  onForward,
+  onEdit,
+  onCopy,
+  onSave,
+  onReport,
+  onRequestDelete,
+  onConfirmDelete,
+  onCancelDelete,
+}) {
+  const detailsRef = useRef(null);
+  const menuId = useId();
+  const [savingUrl, setSavingUrl] = useState("");
+
+  const saveable = (Array.isArray(attachments) ? attachments : []).filter(isSaveableAttachment);
+  const copyText = String(messageText || "").trim();
+  const showCopy = canCopy && !!copyText && copyText !== "[attachment]";
+  const showReport = !!reportSubject && typeof onReport === "function";
+
+  const setOpen = useCallback((next) => {
+    if (detailsRef.current) detailsRef.current.open = next;
+    onOpenChange?.(next);
+  }, [onOpenChange]);
+
+  // A parent can force the menu open — that is how a long-press on the row
+  // reaches a control the finger never actually touched.
+  useEffect(() => {
+    if (controlledOpen === undefined || !detailsRef.current) return;
+    detailsRef.current.open = !!controlledOpen;
+  }, [controlledOpen]);
+
+  useEffect(() => {
+    const closeFromOutside = (event) => {
+      const details = detailsRef.current;
+      if (!details?.open || details.contains(event.target)) return;
+      details.open = false;
+      onOpenChange?.(false);
+    };
+    const closeFromEscape = (event) => {
+      if (event.key !== "Escape" || !detailsRef.current?.open) return;
+      detailsRef.current.open = false;
+      onOpenChange?.(false);
+    };
+    window.addEventListener("pointerdown", closeFromOutside);
+    window.addEventListener("keydown", closeFromEscape);
+    return () => {
+      window.removeEventListener("pointerdown", closeFromOutside);
+      window.removeEventListener("keydown", closeFromEscape);
+    };
+  }, [onOpenChange]);
+
+  const runAndClose = (handler) => {
+    handler?.();
+    setOpen(false);
+  };
+
+  const handleCopy = async () => {
+    const ok = await copyTextToClipboard(copyText);
+    onCopy?.(ok);
+    setOpen(false);
+  };
+
+  const handleSave = async (attachment) => {
+    setSavingUrl(String(attachment?.url || ""));
+    try {
+      const result = await saveAttachmentToDevice(attachment);
+      onSave?.(result, attachment);
+    } finally {
+      setSavingUrl("");
+      setOpen(false);
+    }
+  };
+
+  const hasAnything = canReply || canForward || canEdit || canDelete
+    || showCopy || showReport || saveable.length > 0;
+  if (!hasAnything) return null;
+
+  return (
+    <details
+      ref={detailsRef}
+      className={`rora-msg-actions${size === "compact" ? " is-compact" : ""}`}
+      onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
+    >
+      <summary
+        className="rora-msg-actions-trigger"
+        aria-label="Message actions"
+        aria-haspopup="menu"
+        aria-controls={menuId}
+        title="Message actions"
+      >
+        <Ellipsis size={size === "compact" ? 14 : 16} aria-hidden="true" />
+      </summary>
+
+      <div className="rora-msg-actions-popover" id={menuId} role="menu">
+        {canReply ? (
+          <button type="button" role="menuitem" onClick={() => runAndClose(onReply)}>
+            <Reply size={14} aria-hidden="true" /> Reply
+          </button>
+        ) : null}
+
+        {canForward ? (
+          <button type="button" role="menuitem" onClick={() => runAndClose(onForward)}>
+            <Forward size={14} aria-hidden="true" /> Forward
+          </button>
+        ) : null}
+
+        {showCopy ? (
+          <button type="button" role="menuitem" onClick={handleCopy}>
+            <Copy size={14} aria-hidden="true" /> Copy text
+          </button>
+        ) : null}
+
+        {canEdit ? (
+          <button type="button" role="menuitem" onClick={() => runAndClose(onEdit)}>
+            <Pencil size={14} aria-hidden="true" /> Edit message
+          </button>
+        ) : null}
+
+        {saveable.map((attachment, index) => {
+          const url = String(attachment?.url || "");
+          const isImage = /^image\//i.test(String(attachment?.type || ""))
+            || /\.(png|jpe?g|gif|webp|avif|bmp|svg)(\?|$)/i.test(url);
+          return (
+            <button
+              key={`save-${url}-${index}`}
+              type="button"
+              role="menuitem"
+              disabled={savingUrl === url}
+              onClick={() => handleSave(attachment)}
+            >
+              <Download size={14} aria-hidden="true" />
+              {savingUrl === url
+                ? "Saving…"
+                : saveable.length > 1
+                  ? `Save ${isImage ? "image" : "file"} ${index + 1}`
+                  : `Save ${isImage ? "image" : "file"}`}
+            </button>
+          );
+        })}
+
+        {showReport ? (
+          <button type="button" role="menuitem" onClick={() => runAndClose(() => onReport(reportSubject))}>
+            <Flag size={14} aria-hidden="true" /> Report message
+          </button>
+        ) : null}
+
+        {canDelete ? (
+          confirmingDelete ? (
+            <>
+              <button
+                type="button"
+                role="menuitem"
+                className="is-danger"
+                disabled={busy}
+                onClick={() => runAndClose(onConfirmDelete)}
+              >
+                <Trash2 size={14} aria-hidden="true" /> {busy ? "Working…" : "Confirm delete"}
+              </button>
+              <button type="button" role="menuitem" disabled={busy} onClick={() => runAndClose(onCancelDelete)}>
+                <X size={14} aria-hidden="true" /> Cancel
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              role="menuitem"
+              className="is-danger"
+              disabled={busy}
+              onClick={onRequestDelete}
+            >
+              <Trash2 size={14} aria-hidden="true" /> {deleteLabel}
+            </button>
+          )
+        ) : null}
+      </div>
+    </details>
+  );
+}

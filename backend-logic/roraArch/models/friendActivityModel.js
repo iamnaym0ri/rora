@@ -9,6 +9,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { emitProfileActivityChanged } from "../../realtimeArch/realtimeEmit.js";
 
 /**
  * Insert a batch of friend activity events (fan-out).
@@ -31,6 +32,13 @@ export async function insertFanout(rows) {
   if (error) {
     logger.error({ err: error, context: "insertFanout" }, "Friend activity fan-out insert failed");
     // Non-critical: don't throw, just log
+    return;
+  }
+
+  // One self-scoped doorbell per durable recipient row. The insert above is a
+  // single atomic batch, so none are emitted when the write fails.
+  for (const row of mapped) {
+    emitProfileActivityChanged(row.friend_user_id);
   }
 }
 

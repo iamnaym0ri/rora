@@ -5,6 +5,8 @@
 // :id and authenticated.
 
 import { logger } from "../../shared/logger.js";
+import { CACHE_POLICY, CORP, privateCorpPolicy } from "../../mediaArch/mediaContract.js";
+import { sendMediaFailure, streamStorageObject } from "../../mediaArch/storageObjectStream.js";
 import * as service from "./verseResourceService.js";
 
 function verseId(req) {
@@ -97,15 +99,79 @@ export const getResourceAccess = guard(async ({ req, res, vid, uid }) => {
   return send(res, await service.getResourceAccess({ verseId: vid, userId: uid }, req.params.resourceId));
 }, "getResourceAccess");
 
+// R6+MG — the byte route for a file resource.
+//
+// It answers with the bytes rather than with a URL, so a private resource is
+// read over a session that is checked on every request instead of over a signed
+// Storage URL that is checked once and then travels on its own. The Storage
+// hostname, the private bucket and the object key never reach the browser at
+// all — the caller names a Verse and a resource, which are facts it already
+// knows, and Resource Core decides the rest.
+export const getResourceContent = guard(async ({ req, res, vid, uid }) => {
+  const result = await service.getResourceContentTarget({ verseId: vid, userId: uid }, req.params.resourceId);
+  if (!result?.ok) return send(res, result);
+
+  const { target } = result;
+  const isPrivate = target.accessMode === "private";
+  try {
+    await streamStorageObject({
+      req,
+      res,
+      bucket: target.bucket,
+      objectKey: target.objectKey,
+      // A public resource is the same bytes anyone could already fetch, so it
+      // may be cached like any other public object. A private one is scoped to
+      // the viewer who was just authorised and is stored by nobody.
+      cacheControl: isPrivate ? CACHE_POLICY.PRIVATE : CACHE_POLICY.PUBLIC_REVALIDATE,
+      corp: isPrivate ? privateCorpPolicy() : CORP.PUBLIC,
+      contentType: target.mimeType || undefined,
+      // Resource Core files are documents as often as they are images, and the
+      // product opens them in a tab. Inline stays the default so a PDF or a
+      // Markdown note still renders; ?dl=1 is the explicit save.
+      disposition: String(req.query?.dl || "") === "1"
+        ? { type: "attachment", filename: target.originalFilename || target.objectKey }
+        : null,
+    });
+  } catch (error) {
+    sendMediaFailure(res, error);
+  }
+  return undefined;
+}, "getResourceContent");
+
+// The managed-image rendition gate.
+//
+// It used to answer 302 with the access URL. Streaming instead removes the
+// redirect hop entirely and, more importantly, makes the byte delivery and the
+// authority the same request — the gate re-proves Resource Core visibility and
+// then serves, rather than handing out a URL that is checked once.
 export const getProfileImageRendition = guard(async ({ req, res, vid, uid }) => {
-  const result = await service.getProfileImageRenditionAccess(
+  const result = await service.getProfileImageRenditionTarget(
     { verseId: vid, userId: uid },
     req.params.resourceId,
     req.params.renditionKey,
   );
-  if (!result?.ok || !result.access?.url) return send(res, result);
+  if (!result?.ok) return send(res, result);
+
+  const { target } = result;
   res.setHeader("Cache-Control", "private, no-store");
-  return res.redirect(302, result.access.url);
+  // Sibling origins in production: without this, helmet's global `same-origin`
+  // CORP blocks the <img> that is the only consumer of this route.
+  res.setHeader("Cross-Origin-Resource-Policy", CORP.PUBLIC);
+  try {
+    await streamStorageObject({
+      req,
+      res,
+      bucket: target.bucket,
+      objectKey: target.objectKey,
+      cacheControl: CACHE_POLICY.PRIVATE,
+      corp: CORP.PUBLIC,
+      contentType: target.mimeType || undefined,
+      disposition: null,
+    });
+  } catch (error) {
+    sendMediaFailure(res, error);
+  }
+  return undefined;
 }, "getProfileImageRendition");
 
 export const updateResource = guard(async ({ req, res, vid, uid }) => {

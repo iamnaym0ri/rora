@@ -15,6 +15,15 @@ import {
   REPORT_STATUSES,
 } from "../shared/contracts.js";
 
+export class ModerationStateUnavailableError extends Error {
+  constructor(message = "Moderation visibility state is unavailable.", options = {}) {
+    super(message, options);
+    this.name = "ModerationStateUnavailableError";
+    this.code = "moderation_state_unavailable";
+    this.status = 503;
+  }
+}
+
 // ─── Subject State ──────────────────────────────────────────────────
 
 /**
@@ -28,7 +37,7 @@ export async function getSubjectState(subjectType, subjectId) {
     .eq("subject_id", String(subjectId))
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) throw new ModerationStateUnavailableError(undefined, { cause: error });
   return data;
 }
 
@@ -46,7 +55,7 @@ export async function getSubjectStatesBatch(subjectType, subjectIds) {
     .eq("subject_type", subjectType)
     .in("subject_id", ids);
 
-  if (error) throw error;
+  if (error) throw new ModerationStateUnavailableError(undefined, { cause: error });
 
   const map = new Map();
   for (const row of data || []) {
@@ -297,7 +306,7 @@ export async function getNonVisibleSubjectIds(subjectType, subjectIds) {
 
   if (error) {
     logger.error({ err: error, context: 'getNonVisibleSubjectIds' }, 'Failed to query non-visible subject IDs');
-    return new Set();
+    throw new ModerationStateUnavailableError(undefined, { cause: error });
   }
 
   return new Set((data || []).map((r) => r.subject_id));
@@ -319,7 +328,7 @@ export async function getSubjectModerationMap(subjectType, subjectIds) {
 
   if (error) {
     logger.error({ err: error, context: 'getSubjectModerationMap' }, 'Failed to query subject moderation map');
-    return new Map();
+    throw new ModerationStateUnavailableError(undefined, { cause: error });
   }
 
   const map = new Map();

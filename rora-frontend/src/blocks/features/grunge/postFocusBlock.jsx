@@ -7,6 +7,7 @@ import CardContain from "../../../MainComponents/CardContain.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { useDoubleTapAction } from "../../../utils/useDoubleTapAction.js";
 import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
+import { useAestheticCarousel } from "./useAestheticCarousel.js";
 import {
   getPacketAuthorUsername,
   getPacketCreatedAt,
@@ -326,7 +327,6 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const [tabletPostHeight, setTabletPostHeight] = useState(0);
   const [mediaOverlayOpen, setMediaOverlayOpen] = useState(false);
   const [mediaOverlayClosing, setMediaOverlayClosing] = useState(false);
-  const [mediaOverlayIndex, setMediaOverlayIndex] = useState(0);
   const [confirmPostDelete, setConfirmPostDelete] = useState(false);
   const savePickerRef = useRef(null);
   const rightPanelScrollRef = useRef(null);
@@ -338,7 +338,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const pendingRelatedScrollResetRef = useRef(false);
   const tabletCommentsDragRef = useRef(null);
   const tabletPostInnerRef = useRef(null);
-  const mediaOverlayViewportRef = useRef(null);
+  const mediaOverlayDialogRef = useRef(null);
+  const mediaOverlayCloseButtonRef = useRef(null);
+  const mediaOverlayReturnFocusRef = useRef(null);
+  const mediaOverlayReturnFrameRef = useRef(null);
   const mediaOverlayCloseTimerRef = useRef(null);
   const carouselIndexRef = useRef(0);
 
@@ -604,6 +607,18 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   }, []);
 
   const mediaItems = useMemo(() => extractMediaItems(post?.media), [post?.media, extractMediaItems]);
+  const {
+    viewportRef: mediaOverlayViewportRef,
+    index: mediaOverlayIndex,
+    goToIndex: goToMediaOverlayIndex,
+    shiftBy: shiftMediaOverlay,
+    viewportProps: mediaOverlayViewportProps,
+    reducedMotion: mediaOverlayReducedMotion,
+  } = useAestheticCarousel({
+    count: mediaItems.length,
+    resetKey: post?.id,
+    active: mediaOverlayOpen,
+  });
   const resolvedPostId = useMemo(() => {
     const normalizedPostId = String(post?.id || "").trim();
     if (/^\d+$/.test(normalizedPostId)) return normalizedPostId;
@@ -1170,10 +1185,11 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   // ── Media overlay (single-tap image viewer) ──
   const openMediaOverlay = useCallback((startIndex = 0) => {
     if (!mediaItems.length) return;
+    mediaOverlayReturnFocusRef.current = document.activeElement;
     setMediaOverlayClosing(false);
-    setMediaOverlayIndex(Math.max(0, Math.min(mediaItems.length - 1, startIndex)));
+    goToMediaOverlayIndex(startIndex, { animate: false });
     setMediaOverlayOpen(true);
-  }, [mediaItems.length]);
+  }, [goToMediaOverlayIndex, mediaItems.length]);
   openMediaOverlayRef.current = openMediaOverlay;
 
   const closeMediaOverlay = useCallback(() => {
@@ -1181,50 +1197,110 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       window.clearTimeout(mediaOverlayCloseTimerRef.current);
     }
     setMediaOverlayClosing(true);
+    if (mediaOverlayReducedMotion) {
+      setMediaOverlayOpen(false);
+      setMediaOverlayClosing(false);
+      return;
+    }
     mediaOverlayCloseTimerRef.current = window.setTimeout(() => {
       setMediaOverlayOpen(false);
       setMediaOverlayClosing(false);
-      setMediaOverlayIndex(0);
       mediaOverlayCloseTimerRef.current = null;
     }, 200);
-  }, []);
+  }, [mediaOverlayReducedMotion]);
 
   useEffect(() => {
     if (!mediaOverlayOpen) return undefined;
-    const onKey = (e) => { if (e.key === "Escape") closeMediaOverlay(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [closeMediaOverlay, mediaOverlayOpen]);
+    const dialog = mediaOverlayDialogRef.current;
+    if (mediaOverlayReturnFrameRef.current != null) {
+      window.cancelAnimationFrame(mediaOverlayReturnFrameRef.current);
+      mediaOverlayReturnFrameRef.current = null;
+    }
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const modalSiblings = dialog?.parentElement
+      ? [...dialog.parentElement.children]
+          .filter((node) => node !== dialog)
+          .map((node) => ({
+            node,
+            inert: node.hasAttribute("inert"),
+            ariaHidden: node.getAttribute("aria-hidden"),
+          }))
+      : [];
+    modalSiblings.forEach(({ node }) => {
+      node.setAttribute("inert", "");
+      node.setAttribute("aria-hidden", "true");
+    });
 
-  useEffect(() => {
-    if (!mediaOverlayOpen || mediaItems.length <= 0) return;
-    const vp = mediaOverlayViewportRef.current;
-    if (!vp) return;
-    const w = vp.clientWidth || vp.getBoundingClientRect().width || 1;
-    const bounded = Math.max(0, Math.min(mediaItems.length - 1, mediaOverlayIndex));
-    vp.scrollTo({ left: bounded * w, behavior: "auto" });
-  }, [mediaOverlayOpen, mediaItems.length]);
+    const focusFrame = window.requestAnimationFrame(() => {
+      mediaOverlayCloseButtonRef.current?.focus({ preventScroll: true });
+    });
 
-  const onMediaOverlayScroll = useCallback((e) => {
-    if (mediaItems.length <= 1) return;
-    const vp = e.currentTarget;
-    const w = vp.clientWidth || 1;
-    const next = Math.max(0, Math.min(mediaItems.length - 1, Math.round(vp.scrollLeft / w)));
-    setMediaOverlayIndex((prev) => (prev === next ? prev : next));
-  }, [mediaItems.length]);
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeMediaOverlay();
+        return;
+      }
+      if (event.key === "ArrowLeft" && mediaItems.length > 1) {
+        event.preventDefault();
+        event.stopPropagation();
+        shiftMediaOverlay(-1, { wrap: true });
+        return;
+      }
+      if (event.key === "ArrowRight" && mediaItems.length > 1) {
+        event.preventDefault();
+        event.stopPropagation();
+        shiftMediaOverlay(1, { wrap: true });
+        return;
+      }
+      if (event.key !== "Tab" || !dialog) return;
 
-  const shiftMediaOverlay = useCallback((delta) => {
-    if (mediaItems.length <= 1) return;
-    const vp = mediaOverlayViewportRef.current;
-    if (!vp) return;
-    const next = ((mediaOverlayIndex + delta) % mediaItems.length + mediaItems.length) % mediaItems.length;
-    const w = vp.clientWidth || 1;
-    vp.scrollTo({ left: next * w, behavior: "smooth" });
-    setMediaOverlayIndex(next);
-  }, [mediaItems.length, mediaOverlayIndex]);
+      const focusable = [...dialog.querySelectorAll(
+        "button:not([disabled]), video[controls], [href], [tabindex]:not([tabindex='-1'])"
+      )].filter((node) => node.getClientRects().length > 0);
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus({ preventScroll: true });
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus({ preventScroll: true });
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
+      }
+    };
+
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", onKey, true);
+      document.body.style.overflow = previousBodyOverflow;
+      modalSiblings.forEach(({ node, inert, ariaHidden }) => {
+        if (inert) node.setAttribute("inert", "");
+        else node.removeAttribute("inert");
+        if (ariaHidden == null) node.removeAttribute("aria-hidden");
+        else node.setAttribute("aria-hidden", ariaHidden);
+      });
+      const returnTarget = mediaOverlayReturnFocusRef.current;
+      if (returnTarget?.isConnected && typeof returnTarget.focus === "function") {
+        mediaOverlayReturnFrameRef.current = window.requestAnimationFrame(() => {
+          mediaOverlayReturnFrameRef.current = null;
+          returnTarget.focus({ preventScroll: true });
+        });
+      }
+    };
+  }, [closeMediaOverlay, mediaItems.length, mediaOverlayOpen, shiftMediaOverlay]);
 
   useEffect(() => () => {
     if (mediaOverlayCloseTimerRef.current) window.clearTimeout(mediaOverlayCloseTimerRef.current);
+    if (mediaOverlayReturnFrameRef.current != null) window.cancelAnimationFrame(mediaOverlayReturnFrameRef.current);
   }, []);
 
   const openCreateBoard = () => {
@@ -1813,30 +1889,60 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 {leftView === "stats" ? (
                   <div className="v-postFocus-stats">
                     <div className="v-postFocus-statRow-T">
-                      <div className={`v-postFocus-statLabel-T${!liking && !(isSeedAssetPost && post?.likedByMe) ? " action" : ""}`} onClick={toggleLike}><HeartI filled={!!post?.likedByMe}  /> {post?.likeCount ?? 0}</div>
+                      <button
+                        type="button"
+                        className={`v-postFocus-statLabel-T${!liking && !(isSeedAssetPost && post?.likedByMe) ? " action" : ""}`}
+                        onClick={toggleLike}
+                        disabled={liking || (isSeedAssetPost && post?.likedByMe)}
+                        aria-pressed={Boolean(post?.likedByMe)}
+                        aria-label={`${post?.likedByMe ? "Unlike" : "Like"} post; ${post?.likeCount ?? 0} likes`}
+                        style={{ color: "inherit", font: "inherit" }}
+                      >
+                        <HeartI filled={Boolean(post?.likedByMe)} /> {post?.likeCount ?? 0}
+                      </button>
                       <div className="v-postFocus-statLabel-T"><EyeI /> {post?.viewCount ?? 0}</div>
                     </div>
                     {!isSeedAssetPost ? (
                       <>
-                        <div className="v-postFocus-statRow action" onClick={() => setLeftView("comments")}>
-                          <div className="v-postFocus-statLabel"><CommentI /><p>Comments</p></div>
-                          <div className="v-postFocus-statValue">{post?.commentCount ?? 0}</div>
-                        </div>
-                        <div className="v-postFocus-statRow action" onClick={() => setLeftView("saves")}>
-                          <div className="v-postFocus-statLabel"><StarI /><p>Board Saves</p></div>
-                          <div className="v-postFocus-statValue">{post?.saveCount ?? 0}</div>
-                        </div>
-                        <div className="v-postFocus-statRow action" onClick={() => handleIntent("SHARE_POST", { postId: post?.id, post, verseType })}>
-                          <div className="v-postFocus-statLabel"><Share2 size={16} /><p>Share</p></div>
-                          <div className="v-postFocus-statValue">Open</div>
-                        </div>
+                        <button
+                          type="button"
+                          className="v-postFocus-statRow action"
+                          onClick={() => setLeftView("comments")}
+                          style={{ color: "inherit", font: "inherit", textAlign: "inherit" }}
+                        >
+                          <span className="v-postFocus-statLabel"><CommentI /><span>Comments</span></span>
+                          <span className="v-postFocus-statValue">{post?.commentCount ?? 0}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="v-postFocus-statRow action"
+                          onClick={() => setLeftView("saves")}
+                          style={{ color: "inherit", font: "inherit", textAlign: "inherit" }}
+                        >
+                          <span className="v-postFocus-statLabel"><StarI /><span>Board Saves</span></span>
+                          <span className="v-postFocus-statValue">{post?.saveCount ?? 0}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="v-postFocus-statRow action"
+                          onClick={() => handleIntent("SHARE_POST", { postId: post?.id, post, verseType })}
+                          style={{ color: "inherit", font: "inherit", textAlign: "inherit" }}
+                        >
+                          <span className="v-postFocus-statLabel"><Share2 size={16} /><span>Share</span></span>
+                          <span className="v-postFocus-statValue">Open</span>
+                        </button>
                       </>
                     ) : (
                       sourceHref ? (
-                        <div className="v-postFocus-statRow action" onClick={openSource}>
-                          <div className="v-postFocus-statLabel"><EyeI /><p>View Source</p></div>
-                          <div className="v-postFocus-statValue">Open</div>
-                        </div>
+                        <button
+                          type="button"
+                          className="v-postFocus-statRow action"
+                          onClick={openSource}
+                          style={{ color: "inherit", font: "inherit", textAlign: "inherit" }}
+                        >
+                          <span className="v-postFocus-statLabel"><EyeI /><span>View Source</span></span>
+                          <span className="v-postFocus-statValue">Open</span>
+                        </button>
                       ) : null
                     )}
                   </div>
@@ -1904,7 +2010,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         <div className="v-postFocus-related" ref={relatedScrollRef}>
           <div className="v-postFocus-relatedHead">More Aesthetics like this</div>
 
-          {Array.isArray(related) && related.length >= 3 ? (
+          {Array.isArray(related) && related.length > 0 ? (
             <div className="v-postFocus-relatedGrid">
               {related.slice(0, 12).map((it) => {
                 const thumb = it.image || it.media?.[0]?.url || it.media?.url || null;
@@ -1927,10 +2033,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
             </div>
           ) : (
             <div className="v-postFocus-relatedEmpty">
-              {Array.isArray(related) && related.length > 0
-                ? <p className="v-postFocus-related-E-text">Not enough related posts yet. Post a few more and the similarity stuff will kick in.</p>
-                : <p className="v-postFocus-related-E-text"> No related posts yet. You currently have one lonely post in this verse. Make it some friends.</p>
-              }
+              <p className="v-postFocus-related-E-text">
+                No related posts are available yet. Check back as the Verse grows.
+              </p>
             </div>
           )}
         </div>
@@ -1988,20 +2093,27 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
       {isAestheticTablet && mediaOverlayOpen && mediaItems.length > 0 ? (
         <div
+          ref={mediaOverlayDialogRef}
           className={`v-postFocus-mediaOverlay${mediaOverlayClosing ? " is-closing" : ""}`}
-          onMouseDown={closeMediaOverlay}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeMediaOverlay();
+          }}
           role="dialog"
           aria-modal="true"
+          aria-label="Media viewer"
+          tabIndex={-1}
+          style={mediaOverlayReducedMotion ? { animation: "none", transition: "none" } : undefined}
         >
           <div
             className="v-postFocus-mediaOverlay-shell"
             onMouseDown={(e) => e.stopPropagation()}
+            style={mediaOverlayReducedMotion ? { animation: "none", transition: "none" } : undefined}
           >
             <div className="v-postFocus-mediaOverlay-frame">
               <div
                 ref={mediaOverlayViewportRef}
                 className="v-postFocus-mediaOverlay-viewport"
-                onScroll={onMediaOverlayScroll}
+                {...mediaOverlayViewportProps}
               >
                 {mediaItems.map((m, i) => {
                   const src = resolveMediaUrl(m.url, BASE_URL);
@@ -2030,12 +2142,23 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 })}
               </div>
 
+              <button
+                ref={mediaOverlayCloseButtonRef}
+                type="button"
+                className="v-postFocus-mediaOverlay-nav"
+                onClick={closeMediaOverlay}
+                aria-label="Close media viewer"
+                style={{ top: 12, right: 12, transform: "none", zIndex: 3 }}
+              >
+                <XI size={18} />
+              </button>
+
               {mediaItems.length > 1 ? (
                 <>
                   <button
                     type="button"
                     className="v-postFocus-mediaOverlay-nav is-left"
-                    onClick={() => shiftMediaOverlay(-1)}
+                    onClick={() => shiftMediaOverlay(-1, { wrap: true })}
                     aria-label="Previous"
                   >
                     <LeftI size={20} />
@@ -2043,7 +2166,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   <button
                     type="button"
                     className="v-postFocus-mediaOverlay-nav is-right"
-                    onClick={() => shiftMediaOverlay(1)}
+                    onClick={() => shiftMediaOverlay(1, { wrap: true })}
                     aria-label="Next"
                   >
                     <RightI size={20} />
@@ -2057,14 +2180,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                         key={`ov-dot-${i}`}
                         type="button"
                         className={`v-postFocus-mediaOverlay-dot${i === mediaOverlayIndex ? " is-active" : ""}`}
-                        onClick={() => {
-                          const vp = mediaOverlayViewportRef.current;
-                          if (!vp) return;
-                          const w = vp.clientWidth || 1;
-                          vp.scrollTo({ left: i * w, behavior: "smooth" });
-                          setMediaOverlayIndex(i);
-                        }}
+                        onClick={() => goToMediaOverlayIndex(i)}
                         aria-label={`Go to media ${i + 1}`}
+                        aria-current={i === mediaOverlayIndex ? "true" : undefined}
                       />
                     ))}
                   </div>
@@ -2459,9 +2577,15 @@ function PostFocusCommentsPanel({
 
               <div className="v-postComments-threadMeta">
                 {count > 0 ? (
-                  <span onClick={() => toggleReplies(p.id)} className="v-postComments-viewReplies">
+                  <button
+                    type="button"
+                    onClick={() => toggleReplies(p.id)}
+                    className="v-postComments-viewReplies"
+                    aria-expanded={isOpen}
+                    style={{ appearance: "none", border: 0, padding: 0, background: "transparent", font: "inherit" }}
+                  >
                     {isOpen ? `Hide replies` : `View ${count} repl${count === 1 ? "y" : "ies"}`}
-                  </span>
+                  </button>
                 ) : (
                   <div className="v-postComments-noReplies" />
                 )}
@@ -2534,6 +2658,8 @@ function PostFocusSavesPanel({
 }) {
   const [payload, setPayload] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [retryTick, setRetryTick] = useState(0);
 
   const buildUrl = (tpl, params) =>
     String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
@@ -2548,18 +2674,19 @@ function PostFocusSavesPanel({
     (async () => {
       try {
         setLoading(true);
+        setError("");
         const url = buildUrl(cfg.getSaves, { postId });
         const res = await axios.get(url, { params: { verseType, verseId, limit: 80 } });
         if (!cancelled) setPayload(res.data || null);
       } catch {
-        if (!cancelled) setPayload(null);
+        if (!cancelled) setError("Save details could not be loaded.");
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
 
     return () => { cancelled = true; };
-  }, [cfg?.autoFetch, cfg?.getSaves, postId, verseId, verseType, refreshKey]);
+  }, [cfg?.autoFetch, cfg?.getSaves, postId, retryTick, verseId, verseType, refreshKey]);
 
   const users = useMemo(() => {
     const list = Array.isArray(payload?.users) ? payload.users : [];
@@ -2590,12 +2717,22 @@ function PostFocusSavesPanel({
         <div className="v-postSaves-sub">{total} saves</div>
       </div>
 
-      <div className={`${(loading && !payload) || !loading && payload && !users.length ? "v-postSaves-listEmpty" : "v-postSaves-list" }`}>
+      <div className={`${(loading && !payload) || (!loading && !users.length) ? "v-postSaves-listEmpty" : "v-postSaves-list" }`}>
         {loading && !payload ? <LoadingState compact className="v-postSaves-hint" /> : null}
-        {!loading && payload && !users.length ? (
+        {error ? (
+          <div className="v-postSaves-hint is-error" role="alert">
+            <span>{error}{payload ? " Showing the last available list." : ""}</span>
+            <button type="button" onClick={() => setRetryTick((value) => value + 1)} disabled={loading}>
+              Try again
+            </button>
+          </div>
+        ) : null}
+        {!loading && payload && !users.length && !error ? (
           <div className="v-postSaves-hint">No saves yet.</div>
         ) : null}
-        {!loading && !payload ? <div className="v-postSaves-hint">Not wired yet.</div> : null}
+        {!loading && !payload && !error ? (
+          <div className="v-postSaves-hint">Save details aren’t available for this post.</div>
+        ) : null}
 
         {users.length ? (
           <div className="v-postSaves-section">
@@ -2641,35 +2778,23 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
   const POST_FOCUS_MIN_FRAME_RATIO = 1.15;
   const POST_FOCUS_MAX_FRAME_RATIO = 1.65;
   const POST_FOCUS_FALLBACK_RATIO = 1.22;
-  const viewportRef = useRef(null);
-  const rafRef = useRef(null);
   const settleTimerRef = useRef(null);
   const stableFrameRatioRef = useRef(null);
-  const [idx, setIdx] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(0);
   const [mediaRatios, setMediaRatios] = useState({});
   const [stableFrameRatio, setStableFrameRatio] = useState(null);
 
   const count = items.length;
-
-  const clamp = useCallback((n) => Math.max(0, Math.min(count - 1, n)), [count]);
-
-  const scrollToIndex = useCallback((next) => {
-    const i = clamp(next);
-    const vp = viewportRef.current;
-    if (!vp) return;
-
-    const w = vp.clientWidth || 1;
-    vp.scrollTo({ left: i * w, behavior: "smooth" });
-    setIdx(i);
-  }, [clamp]);
+  const {
+    viewportRef,
+    index: idx,
+    goToIndex,
+    shiftBy,
+    viewportProps,
+  } = useAestheticCarousel({ count, resetKey: postId, onIndexChange });
 
   // reset when opening a different post
   useEffect(() => {
-    const vp = viewportRef.current;
-    if (!vp) return;
-    vp.scrollTo({ left: 0, behavior: "auto" });
-    setIdx(0);
     setMediaRatios({});
     stableFrameRatioRef.current = null;
     setStableFrameRatio(null);
@@ -2680,26 +2805,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
   }, [postId]);
 
   useEffect(() => {
-    setIdx((prev) => clamp(prev));
-  }, [clamp]);
-
-  const onScroll = useCallback(() => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      const vp = viewportRef.current;
-      if (!vp) return;
-      const w = vp.clientWidth || 1;
-      const nextIdx = clamp(Math.round(vp.scrollLeft / w));
-      setIdx((prev) => {
-        if (prev !== nextIdx) onIndexChange?.(nextIdx);
-        return nextIdx;
-      });
-    });
-  }, [clamp, onIndexChange]);
-
-  useEffect(() => {
     return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
       if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
     };
   }, []);
@@ -2724,7 +2830,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
       ro?.disconnect();
       window.removeEventListener("resize", updateWidth);
     };
-  }, [postId]);
+  }, [postId, viewportRef]);
 
   const onMediaSize = useCallback((i, w, h) => {
     const width = Number(w);
@@ -2780,13 +2886,14 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
   const canNav = count > 1;
 
   return (
-    <div className="v-carousel">
+    <div className="v-carousel" role="region" aria-label="Post media carousel">
       {canNav ? (
         <button
           type="button"
           className="v-carouselNav is-prev action"
-          onClick={() => scrollToIndex(idx - 1)}
-          aria-label="Previous"
+          onClick={() => shiftBy(-1)}
+          disabled={idx <= 0}
+          aria-label="Previous media"
         >
           ‹
         </button>
@@ -2795,7 +2902,10 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
       <div
         ref={viewportRef}
         className={`v-carouselViewport${count <= 1 ? " is-single" : ""}`}
-        onScroll={onScroll}
+        role="group"
+        tabIndex={canNav ? 0 : undefined}
+        aria-label="Media slides"
+        {...viewportProps}
         {...(interactionHandlers || {})}
       >
         {items.map((m, i) => {
@@ -2846,8 +2956,9 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
         <button
           type="button"
           className="v-carouselNav is-next action"
-          onClick={() => scrollToIndex(idx + 1)}
-          aria-label="Next"
+          onClick={() => shiftBy(1)}
+          disabled={idx >= count - 1}
+          aria-label="Next media"
         >
           ›
         </button>
@@ -2855,13 +2966,21 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
 
       {canNav ? (
         <div className="v-carouselHud">
-          <div className="v-carouselDots">
+          <div className="v-carouselDots" role="group" aria-label="Choose media">
             {items.map((_, i) => (
-              <span key={i} className={`v-carouselDot ${i === idx ? "is-on" : ""}`} onClick={() => scrollToIndex(i)} aria-label={`Go to media ${i + 1}`}></span>
+              <button
+                key={i}
+                type="button"
+                className={`v-carouselDot ${i === idx ? "is-on" : ""}`}
+                onClick={() => goToIndex(i)}
+                aria-label={`Go to media ${i + 1}`}
+                aria-current={i === idx ? "true" : undefined}
+                style={{ padding: 0 }}
+              />
             ))}
           </div>
 
-          <div className="v-carouselCount">
+          <div className="v-carouselCount" role="status" aria-live="polite" aria-atomic="true">
             {idx + 1}/{count}
           </div>
         </div>

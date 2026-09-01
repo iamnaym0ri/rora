@@ -195,6 +195,21 @@ const SECTION_DEFINITIONS = [
         description: "Who can see who you're friends with.",
       },
       {
+        key: "linkedAccountsVisibility",
+        label: "Linked Accounts",
+        type: "string",
+        defaultValue: "public",
+        enum: ["public", "friends", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Who can see which accounts you've connected, and the accounts Discord has verified for you.",
+      },
+      {
         key: "connectorActivityVisibility",
         label: "Connector Activity",
         type: "string",
@@ -207,7 +222,7 @@ const SECTION_DEFINITIONS = [
           { value: "self", label: "Only me" },
         ],
         enforced: true,
-        description: "Who can see your connector activity.",
+        description: "Who can see what your connected accounts report you doing, like Spotify listening history.",
       },
       {
         key: "joinedVerseCountVisibility",

@@ -140,6 +140,58 @@ function blendEntries(entries = [], aesthetics = []) {
   });
 }
 
+/**
+ * How strongly does this taste vector point at ONE aesthetic?
+ *
+ * The original formula was `primary.score * 0.72 + clarity * 0.48` — the top
+ * aesthetic's raw share of the vector. That is not comparable across vocabulary
+ * sizes, and it broke outright when the canonical set went from 6 to 100.
+ *
+ * A user spread over 99 aesthetics with 15% on their favourite scored 0.152,
+ * while a user who had seen only 2 aesthetics scored 0.676. Measured against the
+ * live corpus, ALL 14 real users fell under the 0.34 readiness gate and every one
+ * reported "forming / low confidence" permanently — while the formula rewarded
+ * the least developed profile on the platform. Raw share falls as 1/N, so it
+ * penalises exactly the exploration that makes a profile worth trusting.
+ *
+ * Replaced with a normalised inverse-Simpson concentration, which is scale-free:
+ *
+ *     effectiveKeys = 1 / SUM(share^2)        "how many aesthetics is this really?"
+ *     concentration = 1 - (effectiveKeys - 1) / (keys - 1)
+ *
+ * 1.0 means a single aesthetic holds everything; 0.0 means taste is spread evenly
+ * across every aesthetic the user has touched. Because it measures concentration
+ * RELATIVE to the user's own breadth, it neither inflates as the vocabulary grows
+ * nor collapses as a user explores. On the same 14 users it spreads 0.25 to 0.80,
+ * placing the 2-key profile lowest and the broad-but-focused one highest.
+ *
+ * `clarity` (the primary-to-runner-up gap) is folded in as a smaller term: it is
+ * the signal for "is the TOP pick decisive", where concentration answers "is
+ * there a shape here at all". Both matter, and they fail independently.
+ */
+function identityConfidence(tasteVec, primary, clarity, rules) {
+  const shares = Object.values(normalizeTasteVec(tasteVec)).filter((x) => x > 0);
+  const k = shares.length;
+  if (!k) return 0;
+  if (k === 1) return 1;
+
+  const sumSq = shares.reduce((s, x) => s + x * x, 0);
+  if (sumSq <= 0) return 0;
+  const effectiveKeys = 1 / sumSq;
+  const concentration = clamp01(1 - (effectiveKeys - 1) / (k - 1));
+
+  // Clarity is already a share difference, so it shrinks with vocabulary size the
+  // same way the old formula did. Scale it against the primary's own share so it
+  // reads as "how far ahead is the leader, in its own terms" instead of an
+  // absolute gap that 100 aesthetics makes unreachable.
+  const relativeClarity = primary?.score > 0 ? clamp01(clarity / primary.score) : 0;
+
+  return clamp01(
+    concentration * toNum(rules.confidencePrimaryWeight, 0.72) +
+      relativeClarity * toNum(rules.confidenceMarginWeight, 0.48) * 0.5
+  );
+}
+
 function deriveIdentityLayer({
   tasteVec = {},
   aesthetics = [],
@@ -152,12 +204,7 @@ function deriveIdentityLayer({
   const nonZeroCount = Object.keys(normalizeTasteVec(tasteVec)).length;
 
   const clarity = primary ? clamp01((primary.score || 0) - (secondary?.score || 0)) : 0;
-  const confidence = primary
-    ? clamp01(
-        (toNum(primary.score) * rules.confidencePrimaryWeight) +
-          (clarity * rules.confidenceMarginWeight)
-      )
-    : 0;
+  const confidence = primary ? identityConfidence(tasteVec, primary, clarity, rules) : 0;
 
   const blendCandidates = ranked.filter((entry, idx) => {
     if (idx === 0) return true;
@@ -553,6 +600,28 @@ function buildLatelyExplanation({ latelyIdentity, relationship }) {
   };
 }
 
+/**
+ * Build the one-line widget summary.
+ *
+ * ─── The balance this used to get wrong ────────────────────────────────────
+ *
+ * The cascade ran: core milestone -> forming -> lately. A milestone is an EVENT
+ * with an 18-hour TTL (core formed, core flipped, core started evolving), so it
+ * is rare and brief. Every other moment fell through to lately.
+ *
+ * The result: once a member's core identity finished forming and no milestone
+ * was live, the widget showed their recent mood and nothing else, permanently —
+ * the long-term identity the tracker exists to build became invisible at exactly
+ * the point it succeeded.
+ *
+ * `TRACKER_CONFIG.v2.widget.shortTermFocusRatio` looked like the dial for this
+ * and was set to 0.99, but nothing ever read it. It has been deleted rather than
+ * repurposed: a config value nothing consults is worse than none, because it
+ * invites the belief the balance is already tunable.
+ *
+ * `focus` is the real control. Milestones still win in every mode — a core that
+ * just moved is news under any preference.
+ */
 function buildWidgetSummary({
   core,
   lately,
@@ -560,6 +629,8 @@ function buildWidgetSummary({
   relationship,
   previousSnapshot = null,
   nowIso,
+  focus = "balanced",
+  showLately = true,
 }) {
   const prevCore = previousSnapshot?.layers?.core || null;
   const prevLately = previousSnapshot?.layers?.lately || null;
@@ -620,7 +691,38 @@ function buildWidgetSummary({
     };
   }
 
-  if (lately?.status === "ready") {
+  // `core` and `balanced` lead with the long-term identity once it is ready.
+  // `balanced` still yields the headline to a lately SHIFT for one cycle,
+  // because a shift is news; a steady lately is not, and letting it hold the
+  // headline forever is the bug this replaces.
+  const latelyShifted =
+    !!prevLately?.identity?.primaryAestheticId &&
+    !!lately?.identity?.primaryAestheticId &&
+    prevLately.identity.primaryAestheticId !== lately.identity.primaryAestheticId;
+  const latelyUsable = showLately && lately?.status === "ready";
+
+  if (focus !== "lately" && core?.status === "ready" && !(focus === "balanced" && latelyShifted && latelyUsable)) {
+    const latelyLine = latelyUsable && lately?.identity?.label
+      ? (relationship?.state === "aligned"
+          ? `Lately you are still in ${lately.identity.label}.`
+          : `Lately you have been leaning ${lately.identity.label}.`)
+      : "Built from everything you have saved and viewed here.";
+
+    return {
+      priority: "core",
+      eventType: "core_steady",
+      expiresAt: null,
+      headline: `Your core aesthetic is ${core?.identity?.label || "forming"}`,
+      subline: latelyLine,
+      badges: [
+        `Core ${pctLabel(core?.identity?.confidence)}`,
+        ...(latelyUsable ? [`Lately ${pctLabel(lately?.identity?.confidence)}`] : []),
+      ],
+      cta: "Open Tracker",
+    };
+  }
+
+  if (latelyUsable) {
     const shifted =
       prevLately?.identity?.primaryAestheticId &&
       lately?.identity?.primaryAestheticId &&
@@ -787,6 +889,11 @@ export function buildTrackerSnapshot({
   timezone = null,
   latelyTimeline = [],
   latelyEventStats = null,
+  // Member preference, from tracker.focus / tracker.showLatelyLayer. Defaulted
+  // here rather than required so an older caller keeps the balanced behaviour
+  // instead of silently falling back to lately-only.
+  trackerFocus = "balanced",
+  showLatelyLayer = true,
 }) {
   const resolvedTz = normalizeTrackerTimeZone(
     timezone || previousSnapshot?.timelines?.timezone || previousSnapshot?.timezone || DEFAULT_TIME_ZONE,
@@ -1051,6 +1158,8 @@ export function buildTrackerSnapshot({
     relationship,
     previousSnapshot,
     nowIso,
+    focus: trackerFocus,
+    showLately: showLatelyLayer,
   });
 
   return {

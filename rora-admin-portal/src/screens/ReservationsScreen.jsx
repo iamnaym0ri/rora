@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import { api } from "../lib/api.js";
-import { obtainStepUpToken } from "../lib/stepUp.js";
+import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 const STATUS_TONE = {
@@ -402,16 +402,44 @@ function ConfirmationBlastPanel({ onChanged }) {
     }
   }
 
+  // CLOSURE PHASE — THE PREVIEW BINDING.
+  //
+  // `high_blast` sets `previewBinding: "required"`: the preview the operator
+  // reviewed must be hashed into the execution intent and re-hashed on
+  // consumption, so an approval cannot be replayed against a different send.
+  // That was the one thing missing, and it is three lines — the SAME preview
+  // object goes to intent issuance and to execute.
+  //
+  // It must be the object the server returned, unmodified. Rebuilding it here,
+  // or passing a subset, changes its hash and the intent is refused — which is
+  // the mechanism working, not a bug to route around.
   async function executeLive({ password, totpCode, reason, typedAck }) {
     setBusy(true);
     setError("");
     setResult(null);
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      if (!preview) {
+        setError("Load the preview first. A blast cannot be approved without one.");
+        setBusy(false);
+        return;
+      }
+      const approval = { typedAck, reason };
+      const normalizedLimit = Number(limit) || 500;
+      const intentScope = { limit: normalizedLimit, approval };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "execute_username_confirmation_blast",
+        targetType: "platform",
+        targetId: "username_reservations",
+        scope: intentScope,
+        previewPayload: preview,
+      });
       const payload = await api.post("/fulfillment/reservations/confirmation-blast/execute", {
-        limit: Number(limit) || 500,
+        limit: normalizedLimit,
         dryRun: false,
-        stepUpToken,
+        intentToken,
+        intentScope,
+        previewPayload: preview,
         reason,
         typedAck,
       });
@@ -438,7 +466,19 @@ function ConfirmationBlastPanel({ onChanged }) {
       </div>
 
       {preview ? (
-        <p>Pending: <strong>{preview.pending}</strong>. Sample: {preview.sample?.map((s) => s.email).join(", ") || "—"}</p>
+        <>
+          <p>Pending: <strong>{preview.pending}</strong>. Sample: {preview.sample?.map((s) => s.email).join(", ") || "—"}</p>
+          {/* CLOSURE PHASE — the cohort the approval is bound to. Shown because
+              the operator is approving THESE recipients, not a count: if new
+              reservations arrive before the send, the run records the drift
+              and stays open rather than quietly mailing a different set. */}
+          <p className="screen-note">
+            This approval will be bound to a cohort of <strong>{preview.cohortSize}</strong> recipient
+            {preview.cohortSize === 1 ? "" : "s"}
+            {preview.cohortFingerprint ? <> (<code className="mono">{String(preview.cohortFingerprint).slice(0, 12)}</code>)</> : null}.
+            If that set changes before the send, the blast still runs and the run stays open for review.
+          </p>
+        </>
       ) : null}
 
       {!armed ? (
@@ -462,8 +502,19 @@ function ConfirmationBlastPanel({ onChanged }) {
       )}
 
       {result ? (
-        <div className="inline-success">
+        <div className={result._controlPlane && !result._controlPlane.verification?.outcome?.startsWith("verified") && !result.dryRun
+          ? "inline-error" : "inline-success"}>
           {result.dryRun ? "Dry run — " : ""}sent {result.stats.sent} · failed {result.stats.failed} · skipped {result.stats.skipped}
+          {result._controlPlane?.verification ? (
+            <>
+              <br />
+              {result._controlPlane.verification.outcome === "verified"
+                ? "Verified: the cohort that received mail is the cohort you approved."
+                : result._controlPlane.verification.evidence?.note
+                  || `Verification: ${result._controlPlane.verification.outcome}.`}
+              {result._controlPlane.runId ? <> Run #{result._controlPlane.runId}.</> : null}
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -516,12 +567,21 @@ function ReopenBlastPanel({ onChanged }) {
     setError("");
     setResult(null);
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      const approval = { typedAck, reason };
+      const normalizedLimit = Number(limit) || 500;
+      const normalizedDays = Number(days) || 30;
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "execute_username_reopen_blast",
+        targetType: "platform",
+        targetId: "username_reservations",
+        scope: { limit: normalizedLimit, days: normalizedDays, approval },
+      });
       const payload = await api.post("/fulfillment/reservations/reopen-blast/execute", {
-        limit: Number(limit) || 500,
-        days: Number(days) || 30,
+        limit: normalizedLimit,
+        days: normalizedDays,
         dryRun: false,
-        stepUpToken,
+        intentToken,
         reason,
         typedAck,
       });

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { Columns2, EyeOff, Heart, MessageCircle, Search, X } from "lucide-react";
 import axios from "../../axios.jsx";
 import {
@@ -209,6 +210,8 @@ export default function AestheticPhoneFeed({
   const rootRef = useRef(null);
   const cursorRef = useRef(null);
   const viewEmittedRef = useRef(new Set());
+  const requestSequenceRef = useRef(0);
+  const requestControllerRef = useRef(null);
   const [items, setItems] = useState([]);
   const [hiddenIds, setHiddenIds] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -246,6 +249,11 @@ export default function AestheticPhoneFeed({
   const fetchPage = useCallback(
     async ({ reset = false } = {}) => {
       if (!verseId) return;
+      requestControllerRef.current?.abort();
+      const controller = new AbortController();
+      requestControllerRef.current = controller;
+      const requestId = requestSequenceRef.current + 1;
+      requestSequenceRef.current = requestId;
       if (reset) {
         setLoading(true);
         setError("");
@@ -266,7 +274,9 @@ export default function AestheticPhoneFeed({
             excludeIds: hiddenIds.length ? hiddenIds.join(",") : undefined,
             ...buildSeedParams(feedSeed),
           },
+          signal: controller.signal,
         });
+        if (requestId !== requestSequenceRef.current || controller.signal.aborted) return;
         const rows = Array.isArray(response.data?.items) ? response.data.items : [];
         const normalized = rows.map(normalizeItem).filter(Boolean);
         cursorRef.current = response.data?.nextCursor || null;
@@ -282,12 +292,14 @@ export default function AestheticPhoneFeed({
           });
         });
       } catch (err) {
-        if (reset) setItems([]);
+        if (requestId !== requestSequenceRef.current || controller.signal.aborted) return;
         setError(err?.response?.data?.error || "Could not load the feed.");
         setHasMore(false);
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
+        if (requestId === requestSequenceRef.current && !controller.signal.aborted) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     },
     [activeAestheticId, feedSeed, hiddenIds, verseId, verseSettings?.feed?.defaultLane, verseType]
@@ -298,6 +310,7 @@ export default function AestheticPhoneFeed({
     viewEmittedRef.current = new Set();
     setHasMore(true);
     void fetchPage({ reset: true });
+    return () => requestControllerRef.current?.abort();
   }, [fetchPage, requestKey]);
 
   // Phase 3 — restore feed scroll position after Post Focus closes.
@@ -420,14 +433,15 @@ export default function AestheticPhoneFeed({
           eventType: "hide",
         });
       } catch {
-        // Local hide remains applied; analytics is best-effort.
+        setHiddenIds((prev) => prev.filter((id) => id !== String(item.id)));
+        toast.error("That post could not be hidden. It has been restored.");
       }
     },
     [verseId, verseType]
   );
 
   const openItem = useCallback(
-    async (item) => {
+    (item) => {
       if (!item?.id) return;
       // Phase 3 — capture feed scroll position BEFORE navigating so
       // CLOSE_POST_FOCUS can restore it. Use the shell-owned scroll
@@ -446,26 +460,6 @@ export default function AestheticPhoneFeed({
       } catch {
         feedScrollTop = 0;
       }
-      try {
-        if (item.entityKind === "seed_asset") {
-          await axios.post(FEED_SEED_EVENT_ENDPOINT, {
-            verseType,
-            verseId,
-            assetId: item.seedAssetId,
-            eventType: "open",
-            metadata: { surface: "phone_feed_card" },
-          });
-        } else {
-          await axios.post(FEED_EVENT_ENDPOINT, {
-            verseType,
-            verseId,
-            postId: item.id,
-            eventType: "open",
-          });
-        }
-      } catch {
-        // Open intent still proceeds if analytics fails.
-      }
       emitIntent({
         type: "OPEN_POST_FOCUS",
         from: "AestheticPhoneFeed",
@@ -477,6 +471,30 @@ export default function AestheticPhoneFeed({
         },
         meta: { source: "phone_feed" },
       });
+      // Navigation is the user's task; analytics is best-effort and must never
+      // sit in front of it on a slow connection.
+      void (async () => {
+        try {
+          if (item.entityKind === "seed_asset") {
+            await axios.post(FEED_SEED_EVENT_ENDPOINT, {
+              verseType,
+              verseId,
+              assetId: item.seedAssetId,
+              eventType: "open",
+              metadata: { surface: "phone_feed_card" },
+            });
+          } else {
+            await axios.post(FEED_EVENT_ENDPOINT, {
+              verseType,
+              verseId,
+              postId: item.id,
+              eventType: "open",
+            });
+          }
+        } catch {
+          // Best-effort event only; Post Focus is already open.
+        }
+      })();
     },
     [emitIntent, getScrollContainer, onBeforeOpenPostFocus, verseId, verseType]
   );
@@ -530,6 +548,7 @@ export default function AestheticPhoneFeed({
         setItems((prev) => prev.map((row) => (
           row.id === item.id ? { ...row, ...previous } : row
         )));
+        toast.error("Your like could not be saved.");
       }
     },
     [verseId, verseType]
@@ -544,8 +563,8 @@ export default function AestheticPhoneFeed({
     >
       <header className="av-phone-feed__header">
         <div className="av-phone-feed__titleGroup">
-          <p className="av-phone-feed__kicker">Embedding-ranked media home</p>
-          <h2>Aesthetic Feed</h2>
+          <p className="av-phone-feed__kicker">A visual edit shaped by your taste</p>
+          <h2>For you</h2>
         </div>
         <div className="av-phone-feed__headerActions">
           <button
@@ -602,12 +621,16 @@ export default function AestheticPhoneFeed({
         ) : null}
       </div>
 
-      {loading ? <FeedSkeleton /> : null}
+      {loading && !visibleItems.length ? <FeedSkeleton /> : null}
+
+      {loading && visibleItems.length ? (
+        <div className="av-phone-feed__refreshing" role="status">Refreshing your feed…</div>
+      ) : null}
 
       {!loading && error ? (
-        <div className="av-phone-state" data-state="error">
-          <h3>Feed could not load.</h3>
-          <p>{error}</p>
+        <div className={`av-phone-state${visibleItems.length ? " is-inline" : ""}`} data-state="error" role="alert">
+          <h3>{visibleItems.length ? "Feed couldn’t refresh." : "Feed could not load."}</h3>
+          <p>{error}{visibleItems.length ? " Showing your last available posts." : ""}</p>
           <button type="button" onClick={() => fetchPage({ reset: true })}>Retry</button>
         </div>
       ) : null}
@@ -632,7 +655,7 @@ export default function AestheticPhoneFeed({
         </div>
       ) : null}
 
-      {!loading && !error && visibleItems.length > 0 ? (
+      {visibleItems.length > 0 ? (
         <div className="av-phone-masonry" data-role="feed-masonry">
           {visibleItems.map((item, index) => (
             <FeedCard
@@ -665,24 +688,10 @@ function FeedSkeleton({ compact = false }) {
 }
 
 function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor }) {
-  const touchRef = useRef(0);
   const author = item.author.displayName || `@${item.author.username}`;
   const authorSubAccId = item.verseSubaccountId || null;
   const mediaUrl = resolveMediaUrl(item.coverUrl, BASE_URL);
   const isVideo = item.mediaType.includes("video");
-
-  const handlePointerUp = (event) => {
-    if (event.pointerType !== "touch") return;
-    const now = Date.now();
-    if (now - touchRef.current < 280) {
-      event.preventDefault();
-      event.stopPropagation();
-      void onLike(item);
-      touchRef.current = 0;
-      return;
-    }
-    touchRef.current = now;
-  };
 
   return (
     <article
@@ -690,15 +699,6 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
       data-role="feed-card"
       data-feed-entity-id={item.entityKind === "seed_asset" ? item.seedAssetId : item.id}
       data-feed-entity-kind={item.entityKind}
-      onClick={() => (hideMode ? onHide(item) : onOpen(item))}
-      onDoubleClick={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        void onLike(item);
-      }}
-      onPointerUp={handlePointerUp}
-      role="button"
-      tabIndex={0}
     >
       <div className="av-phone-card__media">
         {isVideo ? (
@@ -706,6 +706,12 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
         ) : (
           <img src={mediaUrl} alt={item.text || ""} loading="lazy" />
         )}
+        <button
+          type="button"
+          className="av-phone-card__openSurface"
+          onClick={() => (hideMode ? onHide(item) : onOpen(item))}
+          aria-label={hideMode ? `Hide post by ${author}` : `Open ${item.text ? `“${item.text}”` : `post by ${author}`}`}
+        />
         <div className="av-phone-card__top">
           {authorSubAccId && !hideMode ? (
             <button

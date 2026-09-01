@@ -1,5 +1,6 @@
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { emitMessagesUnreadChanged } from "../../realtimeArch/realtimeEmit.js";
 
 /**
  * The Messages badge doorbell (`2026-08-25_message_unread_signals.sql`).
@@ -47,6 +48,10 @@ export async function signalUnread({ recipientUserIds = [], source, threadId }) 
     );
     return 0;
   }
+  // Realtime doorbell, one per recipient. Deliberately content-free: the row
+  // carries `source` and `thread_id`, but the badge rereads the summary because
+  // a signal can dedupe against an idempotency key and write nothing at all.
+  emitMessagesUnreadChanged(recipients);
   return (data || []).length;
 }
 

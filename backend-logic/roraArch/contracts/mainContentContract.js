@@ -128,7 +128,15 @@ export function parseCursor(cursor) {
  * Shape a raw DB row + resolved author into a MainContentRow.
  */
 export function toMainContentRow(row, author, likedByMe = false) {
-  const media = normalizeMedia(row.media);
+  // Browser-facing media, so it is projected onto the Rora media origin here —
+  // the one place every Main post passes through on its way out (list, single
+  // and feed all shape rows with this function).
+  //
+  // Projected from the URL rather than from `metadata.storageObjects`: the key
+  // array and the URL array have no index correspondence, so pairing them would
+  // be a guess. The URL is unambiguous and the resolver refuses anything it
+  // cannot prove is Rora Storage, which leaves provider media untouched.
+  const media = projectMediaDeep(normalizeMedia(row.media));
   const caption = extractCaption(row.media, row.text_content, row.post_type);
   const metadata = row.metadata || {};
 
@@ -207,6 +215,7 @@ export function toInteractionRow(row, userInfo) {
 // ─── Packet Adapter ─────────────────────────────────────────────
 
 import { buildContentPacket, PACKET_TYPES, RENDER_VARIANTS } from "./contentPacket.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 
 /**
  * Convert a MainContentRow into a content packet for mixed-feed rendering.

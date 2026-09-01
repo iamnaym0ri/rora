@@ -84,10 +84,9 @@ function readEnvValue(key, files = ["../.env"]) {
   return null;
 }
 
-// The browser key lives where the browser build reads it from. There is no copy
-// in the backend env and inventing one would be a second thing to rotate.
-const anonKey = () => readEnvValue("SUPABASE_ANON_KEY")
-  || readEnvValue("VITE_SUPABASE_ANON_KEY", ["../../rora-frontend/.env", "../../rora-frontend/.env.local"]);
+// Maintenance probes use backend-owned credentials. The browser build no longer
+// carries a provider key after the private-data-plane migration.
+const anonKey = () => readEnvValue("SUPABASE_ANON_KEY");
 
 let ok = true;
 const fails = [];
@@ -123,7 +122,7 @@ function httpsRequest({ url, method, headers, body, timeoutMs = 90_000 }) {
   });
 }
 
-const REST = () => (readEnvValue("SUPABASE_URL") || readEnvValue("VITE_SUPABASE_URL", ["../../rora-frontend/.env"]) || "").replace(/\/+$/, "");
+const REST = () => (readEnvValue("SUPABASE_URL") || "").replace(/\/+$/, "");
 
 /**
  * A refusal over PostgREST. 401/403 is the privilege check firing (42501).

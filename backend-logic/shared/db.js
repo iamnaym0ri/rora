@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
 dotenv.config();
 import { logger } from "./logger.js";
+import { boundedTimeoutMs, createBoundedFetch } from "./boundedFetch.js";
 
 /**
  * 🔒 ENV VALIDATION (fail fast)
@@ -26,6 +27,15 @@ if (!SERVICE_ROLE_KEY && !allowAnonFallbackInDev) {
 
 const SUPABASE_KEY = SERVICE_ROLE_KEY || requireEnv("SUPABASE_ANON_KEY");
 const keyType = SERVICE_ROLE_KEY ? "service_role" : "anon_dev_fallback";
+const SUPABASE_REQUEST_TIMEOUT_MS = boundedTimeoutMs(
+  process.env.SUPABASE_REQUEST_TIMEOUT_MS,
+  10_000,
+  { minMs: 1_000, maxMs: 30_000 },
+);
+const supabaseFetch = createBoundedFetch({
+  fetchImpl: globalThis.fetch,
+  timeoutMs: SUPABASE_REQUEST_TIMEOUT_MS,
+});
 
 /**
  * 🔗 Create Supabase server client (service_role)
@@ -37,7 +47,10 @@ export const supabase = createClient(
     auth: {
       persistSession: false, // backend only
       autoRefreshToken: false
-    }
+    },
+    global: {
+      fetch: supabaseFetch,
+    },
   }
 );
 
@@ -52,7 +65,10 @@ try {
   // Keep startup log non-sensitive even when URL parsing fails.
 }
 
-logger.info({ keyType, host: supabaseHost }, "Supabase client initialized");
+logger.info(
+  { keyType, host: supabaseHost, requestTimeoutMs: SUPABASE_REQUEST_TIMEOUT_MS },
+  "Supabase client initialized",
+);
 
 /**
  * 🚨 Legacy guard

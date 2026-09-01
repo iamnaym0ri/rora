@@ -129,7 +129,11 @@ const DEFAULT_POLICY_CONFIG = {
   },
   classifiers: {
     textPatternMatching: true,
-    mediaScanning: false,
+    // Enabled 2026-08-30. It sat false while three other pieces of the media
+    // path were also broken — the normalizer dropped verse-chat media, the
+    // enqueue was a no-op placeholder, and nothing called it — so flipping this
+    // alone would have changed nothing. All four are now closed together.
+    mediaScanning: true,
     rateLimitChecks: true,
   },
 };

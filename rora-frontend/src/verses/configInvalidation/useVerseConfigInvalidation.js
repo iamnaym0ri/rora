@@ -37,7 +37,16 @@ export function useVerseConfigInvalidation({ verseId, isOwner, enabled = true, r
     if (!enabled || !isOwner || verseId == null || verseId === "") return undefined;
 
     const controller = createConfigInvalidationController({
-      fetchCapability: () => fetchInvalidationCapability(verseId),
+      // Gateway authority comes from the ordinary session and the numeric Verse
+      // topic. The legacy browser capability fetch is no longer part of
+      // subscription setup; it remains below only as the authoritative revision
+      // read after a successful config reload.
+      fetchCapability: async () => ({
+        enabled: true,
+        channel: String(verseId),
+        configRevision: null,
+        protocolVersion: 1,
+      }),
       subscribe: (channel, onMessage, onStatus) => subscribeToInvalidationChannel(channel, onMessage, onStatus),
       // The reload adapter is FACTORED into a pure, unit-tested unit
       // (makeConfigReloadRefetch) so the F-01 success/failure contract is proven

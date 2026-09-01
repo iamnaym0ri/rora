@@ -10,6 +10,7 @@
  * Provides write-time and read-time hooks that existing services call.
  * This file is the bridge between the moderation engine and the rest
  * of the codebase. Both Main and Verse services import from here.
+import { queueForMediaReview } from "./moderation/asyncMediaReview.js";
  *
  * Write-time: called after content is persisted, evaluates and applies decision.
  * Read-time: called before returning content to the client, filters by visibility.
@@ -46,6 +47,19 @@ function buildWriteModerationResult(decision, extra = {}) {
 
 async function runWriteModeration(subject, options = {}) {
   const decision = await decisionService.moderateAtWriteTime(subject, options);
+
+  // Text is decided synchronously; media cannot be. An image needs a network
+  // round trip to a vision service, and blocking a member's send on that would
+  // make every post with a picture feel broken.
+  //
+  // So media is queued here and reviewed after the fact — the message goes out,
+  // and a violation is removed once the scan returns rather than never. Before
+  // this call existed, `queueForMediaReview` was implemented but invoked by
+  // nothing, so the async half of moderation was inert.
+  //
+  // Deliberately not awaited: a queue outage must not fail the send.
+  queueForMediaReview(subject).catch(() => {});
+
   return buildWriteModerationResult(decision);
 }
 

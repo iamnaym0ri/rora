@@ -78,6 +78,7 @@ export default function ProfileActivityBar({
   metaMap,
   connectionsBackground,
   isPhone = false,
+  onProfileNavigate,
 }) {
   const navigate = useNavigate();
   const isSelf = String(viewerRelation || "").toLowerCase() === "self";
@@ -114,6 +115,7 @@ export default function ProfileActivityBar({
     activity,
     isSelf,
   });
+  const refreshConnectorActivity = connector.refresh;
 
   const friends = useFriendsActivity({
     activity,
@@ -144,27 +146,31 @@ export default function ProfileActivityBar({
   useEffect(() => {
     if (!profileUserId) return undefined;
     const timer = window.setInterval(() => {
-      void refreshProfileActivity();
+      void Promise.allSettled([
+        refreshProfileActivity(),
+        refreshConnectorActivity(),
+      ]);
     }, 30_000);
     return () => window.clearInterval(timer);
-  }, [profileUserId, refreshProfileActivity]);
+  }, [profileUserId, refreshConnectorActivity, refreshProfileActivity]);
 
-  const onVerseInsert = useCallback(() => {
+  const onActivityChanged = useCallback(() => {
     if (!isSelf || !profileUserId) return;
     if (verseRefreshTimerRef.current) {
       clearTimeout(verseRefreshTimerRef.current);
     }
     verseRefreshTimerRef.current = setTimeout(() => {
       verseRefreshTimerRef.current = null;
-      void refreshProfileActivity();
+      void Promise.allSettled([
+        refreshProfileActivity(),
+        refreshConnectorActivity(),
+      ]);
     }, 400);
-  }, [isSelf, profileUserId, refreshProfileActivity]);
+  }, [isSelf, profileUserId, refreshConnectorActivity, refreshProfileActivity]);
 
   useProfileActivityRealtime({
     isSelf,
-    onFriendInsert: friends.onRealtimeInsert,
-    onConnectorInsert: connector.onRealtimeInsert,
-    onVerseInsert,
+    onChanged: onActivityChanged,
   });
 
   const navigateToVerse = useCallback((verseKey, instance = null) => {
@@ -264,6 +270,7 @@ export default function ProfileActivityBar({
       onRetry={refreshProfileActivity}
       onVerseNavigate={navigateToVerse}
       onVersePreviewNavigate={navigateToVersePreview}
+      onProfileNavigate={onProfileNavigate}
     />
   ) : null;
 

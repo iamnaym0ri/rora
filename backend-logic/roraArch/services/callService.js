@@ -21,17 +21,51 @@
 
 import { supabase } from "../../shared/db.js";
 import crypto from "crypto";
-import { AccessToken, WebhookReceiver } from "livekit-server-sdk";
+import { AccessToken, RoomServiceClient, WebhookReceiver } from "livekit-server-sdk";
 import { logger } from "../../shared/logger.js";
 
 // ─── LiveKit config (env) ────────────────────────────────────────────
 
-const LK_WS_URL = process.env.LIVEKIT_URL || null;
-const LK_API_KEY = process.env.LIVEKIT_API_KEY || null;
-const LK_API_SECRET = process.env.LIVEKIT_API_SECRET || null;
+const LK_WS_URL = String(process.env.LIVEKIT_URL || "").trim() || null;
+const LK_API_KEY = String(process.env.LIVEKIT_API_KEY || "").trim() || null;
+const LK_API_SECRET = String(process.env.LIVEKIT_API_SECRET || "").trim() || null;
 
 function isLiveKitConfigured() {
   return !!(LK_WS_URL && LK_API_KEY && LK_API_SECRET);
+}
+
+function liveKitHttpUrl() {
+  return String(LK_WS_URL || "")
+    .replace(/^wss:/i, "https:")
+    .replace(/^ws:/i, "http:");
+}
+
+function getRoomServiceClient() {
+  if (!isLiveKitConfigured()) return null;
+  return new RoomServiceClient(liveKitHttpUrl(), LK_API_KEY, LK_API_SECRET, {
+    requestTimeout: 5_000,
+  });
+}
+
+async function closeProviderRoom(session, context) {
+  if (session?.provider !== "livekit" || !session?.provider_room_id) return true;
+  const roomService = getRoomServiceClient();
+  if (!roomService) return false;
+
+  try {
+    await roomService.deleteRoom(session.provider_room_id);
+    return true;
+  } catch (providerError) {
+    logger.warn(
+      {
+        err: providerError,
+        context,
+        sessionId: session.id,
+      },
+      "Call ended in Rora but LiveKit room cleanup failed",
+    );
+    return false;
+  }
 }
 
 // ─── Identity helpers (Phase 1) ──────────────────────────────────────
@@ -130,6 +164,16 @@ export async function createCall(req, res) {
       return res.status(400).json({ error: "mode must be 'vc' or 'stage'" });
     }
 
+    // A session without a media provider can never become a call. Reject it
+    // before writing session/participant rows so an unavailable deployment does
+    // not leave a permanently "active" ghost call in the DM header.
+    if (!isLiveKitConfigured()) {
+      return res.status(503).json({
+        error: "Voice and video calling is not configured on this deployment.",
+        code: "provider_not_configured",
+      });
+    }
+
     // Resolve identity
     const identity = await resolveParticipantIdentity(userId, scope, verseKey);
     if (!identity) {
@@ -144,12 +188,17 @@ export async function createCall(req, res) {
 
     // Check for existing active call in same thread
     if (safeThreadId) {
-      const { data: existing } = await supabase
+      const existingQuery = supabase
         .from("call_sessions")
         .select("id, status")
         .eq("thread_id", safeThreadId)
+        .eq("scope", scope)
         .in("status", ["waiting", "active"])
-        .maybeSingle();
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (scope === "verse" && verseKey) existingQuery.eq("verse_key", verseKey);
+      const { data: existing } = await existingQuery.maybeSingle();
 
       if (existing) {
         return res.json({
@@ -173,7 +222,7 @@ export async function createCall(req, res) {
         thread_id: safeThreadId,
         mode,
         status: "waiting",
-        provider: isLiveKitConfigured() ? "livekit" : null,
+        provider: "livekit",
         provider_room_id: roomName,
       })
       .select("*")
@@ -232,6 +281,12 @@ export async function joinCall(req, res) {
     if (sessErr) throw sessErr;
     if (!session) return res.status(404).json({ error: "Call session not found" });
     if (session.status === "ended") return res.status(400).json({ error: "Call has ended" });
+    if (session.provider === "livekit" && !isLiveKitConfigured()) {
+      return res.status(503).json({
+        error: "Voice and video calling is not configured on this deployment.",
+        code: "provider_not_configured",
+      });
+    }
 
     const canJoin = await verifyCallAccess(userId, session);
     if (!canJoin) return res.status(403).json({ error: "Not authorized to join this call" });
@@ -369,6 +424,11 @@ export async function getCallToken(req, res) {
 
     const at = new AccessToken(LK_API_KEY, LK_API_SECRET, {
       identity: identity.tokenIdentity,
+      name: String(
+        req.session.user?.name
+        || req.session.user?.username
+        || "Rora user"
+      ).trim(),
       ttl: "6h",
     });
 
@@ -473,12 +533,14 @@ export async function endCall(req, res) {
       endedBy: identity ? identity.tokenIdentity : `user:${userId}`,
     });
 
+    const providerRoomClosed = await closeProviderRoom(session, "endCall.providerRoom");
+
     traceLog("call.end", {
       sessionId: session.id, scope: session.scope, verseKey: session.verse_key,
       actor: identity ? identity.tokenIdentity : `user:${userId}`, result: "ended",
     });
 
-    return res.json({ session: updated });
+    return res.json({ session: updated, providerRoomClosed });
   } catch (err) {
     logger.error({ err, context: 'endCall' }, 'Failed to end call');
     return res.status(500).json({ error: "Failed to end call", code: "internal_error" });
@@ -497,7 +559,7 @@ export async function leaveCall(req, res) {
     // Fetch session to know scope
     const { data: session } = await supabase
       .from("call_sessions")
-      .select("scope, verse_key")
+      .select("id, scope, verse_key, provider, provider_room_id")
       .eq("id", sessionId)
       .maybeSingle();
 
@@ -535,6 +597,7 @@ export async function leaveCall(req, res) {
         .eq("id", sessionId);
 
       await logCallEvent(sessionId, "session_auto_ended", { reason: "no_participants" });
+      await closeProviderRoom(session, "leaveCall.providerRoom");
     }
 
     traceLog("call.leave", {
@@ -724,6 +787,7 @@ export async function getActiveCall(req, res) {
       .from("call_sessions")
       .select("*")
       .eq("thread_id", safeThreadId)
+      .eq("scope", scope)
       .in("status", ["waiting", "active"])
       .order("created_at", { ascending: false })
       .limit(1);

@@ -62,13 +62,11 @@
 //
 // ── THE TWO AUTHENTICATED CLAIM SHAPES, and why both are real ──────────────
 //
-// `auth.users` is EMPTY in this deployment, so the only `authenticated` JWT
-// that exists is the one `roraArch/services/realtimeTokenService.js` mints from
-// a cookie session; it carries `app_user_id`. But Supabase Auth signup is
-// ENABLED on the project (`disable_signup:false`, email provider on), so a
-// stranger can also arrive holding a stock token with NO `app_user_id` claim.
-// Both are swept, because `get_app_user_id()` returns NULL for the second and a
-// policy can behave differently against NULL than against a number.
+// The historical authenticated-side policy shape carries `app_user_id`, while
+// a stock provider token can have no such claim. Both shapes remain in this RLS
+// closure proof because `get_app_user_id()` returns NULL for the second and a
+// policy can behave differently against NULL than against a number. Product
+// browsers no longer mint or use provider realtime tokens.
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

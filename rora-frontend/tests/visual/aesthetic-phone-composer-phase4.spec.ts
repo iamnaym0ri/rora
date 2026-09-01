@@ -89,6 +89,7 @@ const EDIT_POST_DETAIL = {
 
 type Phase4MockState = {
   uploadFailures?: number;
+  failEditLoad?: boolean;
   editPost?: typeof EDIT_POST_DETAIL;
   createPostId?: number | string;
   updatePostId?: number | string;
@@ -108,6 +109,7 @@ type Phase4MockResult = {
 async function mockPhase4Api(page: Page, options: Phase4MockState = {}): Promise<Phase4MockResult> {
   const state: Phase4MockState = {
     uploadFailures: options.uploadFailures ?? 0,
+    failEditLoad: options.failEditLoad ?? false,
     editPost: options.editPost ?? EDIT_POST_DETAIL,
     createPostId: options.createPostId ?? 11234,
     updatePostId: options.updatePostId ?? options.editPost?.post?.id ?? EDIT_POST_DETAIL.post.id,
@@ -158,6 +160,9 @@ async function mockPhase4Api(page: Page, options: Phase4MockState = {}): Promise
     }
 
     if (path.endsWith("/verses/aesthetic/posts/get") && method === "GET") {
+      if (state.failEditLoad) {
+        return recorder(route, 503, { error: "edit temporarily unavailable" });
+      }
       return recorder(route, 200, state.editPost);
     }
 
@@ -194,6 +199,45 @@ async function gotoAestheticPhone(
   await page.goto(`/verse/aesthetics/${surface}${search}`);
   await waitForAppReady(page, PHONE_ROOT_SELECTOR);
   return mock;
+}
+
+async function gotoAestheticDesktop(page: Page, options: Phase4MockState = {}) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockAuthenticatedApi(page);
+  const mock = await mockPhase4Api(page, options);
+  await page.goto("/verse/aesthetics/feed");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".rora-verse-runtime:not(.is-phone) .verse-surface")).toBeVisible({ timeout: 120000 });
+  return mock;
+}
+
+async function mountDesktopEditComposer(page: Page, postId = "9201") {
+  await page.evaluate((id) => {
+    const overlayState = {
+      ...((window.history.state || {}).usr || {}),
+      overlayOverride: {
+        type: "postCuration",
+        shell: { width: "860px", maxWidth: "96vw", maxHeight: "90vh" },
+        props: {
+          data: { mode: "edit", postId: id },
+          ui: { title: "Edit post" },
+          behavior: {
+            verseType: "aesthetics",
+            createEndpoint: "/verses/aesthetic/posts/create",
+            updateEndpoint: "/verses/aesthetic/posts/update",
+            fetchEndpoint: "/verses/aesthetic/posts/get",
+            maxFiles: 10,
+          },
+        },
+      },
+    };
+    window.history.pushState(
+      { ...(window.history.state || {}), usr: overlayState },
+      "",
+      window.location.href
+    );
+    window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
+  }, postId);
 }
 
 async function expectNoHorizontalOverflow(page: Page) {
@@ -544,6 +588,47 @@ test.describe("aesthetic-phone-composer-phase4", () => {
     await expect(tiles.first()).toHaveAttribute("data-existing", "true");
   });
 
+  test("edit mode: failed bootstrap gates the editor until Retry succeeds", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    const mock = await gotoAestheticPhone(page, "compose", "?postId=9201", { failEditLoad: true });
+
+    const composer = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-composer"]`);
+    await expect(composer).toHaveAttribute("data-state", "edit-error");
+    await expect(composer.locator('[data-role="composer-edit-error"]')).toContainText("edit temporarily unavailable");
+    await expect(composer.locator('[data-role="media-stage"]')).toHaveCount(0);
+    await expect(composer.locator('[data-role="composer-toolbar"]')).toHaveCount(0);
+    await expect(composer.locator('[data-role="composer-publish"]')).toBeDisabled();
+
+    mock.state.failEditLoad = false;
+    await composer.locator('[data-role="composer-edit-retry"]').click();
+    await expect(composer).toHaveAttribute("data-state", "ready");
+    await expect(composer.locator('[data-role="composer-caption"]')).toHaveValue(EDIT_POST_DETAIL.post.caption);
+    expect(mock.calls.filter((call) => call.path.endsWith("/verses/aesthetic/posts/get")).length).toBeGreaterThanOrEqual(2);
+  });
+
+  test("edit mode: untouched baseline closes cleanly but visibility and safety changes are dirty", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    await gotoAestheticPhone(page, "compose", "?postId=9201");
+    const composer = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-composer"]`);
+    await expect(composer).toHaveAttribute("data-state", "ready");
+
+    // Server-provided caption, tags, visibility, CW, and media are the edit
+    // baseline; merely opening the post must not manufacture dirty state.
+    await composer.locator('[data-role="composer-close"]').click();
+    await page.waitForURL((url) => /\/feed(?:[/?#]|$)/.test(url.pathname));
+    await expect(page.locator('[data-role="discard-sheet"]')).toHaveCount(0);
+
+    await page.goto("/verse/aesthetics/compose?postId=9201");
+    await waitForAppReady(page, PHONE_ROOT_SELECTOR);
+    const reopened = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-composer"]`);
+    await expect(reopened).toHaveAttribute("data-state", "ready");
+    await reopened.locator('[data-role="visibility-toggle"]').click();
+    await page.locator('[data-role="visibility-option"][data-value="public"]').click();
+    await reopened.locator('[data-role="content-warning-toggle"]').click();
+    await reopened.locator('[data-role="composer-close"]').click();
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="discard-sheet"]`)).toBeVisible();
+  });
+
   test("edit mode: remove existing media + update submit hits existing update endpoint", async ({ page }) => {
     await page.setViewportSize(PHONE_VIEWPORTS[1]);
     const mock = await gotoAestheticPhone(page, "compose", "?postId=9201");
@@ -569,6 +654,50 @@ test.describe("aesthetic-phone-composer-phase4", () => {
 
     // 36. Edit success returns safely.
     await page.waitForURL((url) => /\/feed(?:[/?#]|$)/.test(url.pathname));
+  });
+
+  test("desktop edit bootstrap failure is gated and Retry restores the real post", async ({ page }) => {
+    const mock = await gotoAestheticDesktop(page, { failEditLoad: true });
+    await mountDesktopEditComposer(page);
+
+    const gate = page.locator('[data-role="post-curation-edit-error"]');
+    await expect(gate).toBeVisible();
+    await expect(gate).toContainText("edit temporarily unavailable");
+    await expect(page.locator(".pc-body")).toHaveCount(0);
+
+    mock.state.failEditLoad = false;
+    await gate.getByRole("button", { name: "Retry" }).click();
+    await expect(page.locator(".pc-body")).toBeVisible();
+    await expect(page.locator(".pc-textarea")).toHaveValue(EDIT_POST_DETAIL.post.caption);
+    expect(mock.calls.filter((call) => call.path.endsWith("/verses/aesthetic/posts/get")).length).toBeGreaterThanOrEqual(2);
+  });
+
+  test("desktop edit baseline allows a clean close and protects dirty Cancel/backdrop", async ({ page }) => {
+    await gotoAestheticDesktop(page);
+    await mountDesktopEditComposer(page);
+    await expect(page.locator(".pc-textarea")).toHaveValue(EDIT_POST_DETAIL.post.caption);
+
+    // Loaded content is the baseline, so an untouched edit closes directly.
+    await page.locator(".pc-actions").first().getByRole("button", { name: "Cancel" }).click();
+    await expect(page.locator(".v-overlay-root")).toHaveCount(0);
+
+    await mountDesktopEditComposer(page);
+    const caption = page.locator(".pc-textarea");
+    await expect(caption).toHaveValue(EDIT_POST_DETAIL.post.caption);
+    await caption.fill(`${EDIT_POST_DETAIL.post.caption} — changed`);
+
+    // Backdrop dismissal is intercepted by the editor's dirty guard.
+    await page.locator(".v-overlay-backdrop").dispatchEvent("pointerdown");
+    const confirm = page.locator('[data-role="post-curation-discard-confirm"]');
+    await expect(confirm).toBeVisible();
+    await expect(page.locator(".v-overlay-root")).toBeVisible();
+    await confirm.getByRole("button", { name: "Keep editing" }).click();
+    await expect(confirm).toHaveCount(0);
+
+    await page.locator(".pc-actions").first().getByRole("button", { name: "Cancel" }).click();
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole("button", { name: "Discard" }).click();
+    await expect(page.locator(".v-overlay-root")).toHaveCount(0);
   });
 
   test("Phase 3 Post Focus direct URL still works after Phase 4 changes", async ({ page }) => {

@@ -22,6 +22,7 @@ import * as policyService from "../moderation/policyService.js";
 import { recordPrivilegedEvent } from "../shared/audit.js";
 import { getSubjectAuditTrail } from "../shared/audit.js";
 import { fetchAndNormalize } from "../moderation/subjectNormalizer.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import { invalidateEmergencyCache } from "../emergencyMiddleware.js";
 import * as bugReportService from "../bugReport/bugReportService.js";
 import * as feedbackService from "../feedback/feedbackService.js";
@@ -59,6 +60,13 @@ import * as opsRunLedger from "./opsRunLedgerService.js";
 import * as privilegeSafety from "./privilegeSafetyGuard.js";
 import opsRouter from "./router/opsRouter.js";
 import supportServicesRouter from "./router/supportServicesRouter.js";
+import controlPlaneRouter from "./router/controlPlaneRouter.js";
+// PHASE 2 — the Control-Plane Core. Three representative routes below now run
+// their lifecycle through the engine instead of hand-writing it; every other
+// route is unchanged Phase 1 code.
+import { actorFromPrivilegedRequest } from "../../controlPlaneArch/actor.js";
+import { executeOperation, previewOperation } from "../../controlPlaneArch/operationEngine.js";
+import { inspectConfirmationBlast } from "../../controlPlaneArch/adapters/fulfillmentAdapter.js";
 import {
   PRIV_AUDIT_ACTIONS,
   PRIV_AUDIT_TARGETS,
@@ -117,6 +125,43 @@ function makeBulkRateLimitMiddleware({ bucket, windowSec, limit }) {
 const confirmationBlastLimiter = makeBulkRateLimitMiddleware({ bucket: "confirmation_blast", windowSec: 60, limit: 2 });
 const reopenBlastLimiter = makeBulkRateLimitMiddleware({ bucket: "reopen_blast", windowSec: 60, limit: 2 });
 const backerCodeGenerateLimiter = makeBulkRateLimitMiddleware({ bucket: "backer_code_generate", windowSec: 60, limit: 3 });
+
+async function stepUpAttemptLimiter(req, res, next) {
+  try {
+    const actorId = req.privilegedActor?.id;
+    const sessionId = req.privilegedSession?.id;
+    if (!actorId || !sessionId) return res.status(401).json({ error: "No privileged session" });
+    const decision = await rateLimitKeyed({
+      key: `priv:step-up:actor:${actorId}:session:${sessionId}`,
+      windowSec: 5 * 60,
+      limit: 5,
+    });
+    if (decision.allowed) return next();
+
+    const retrySec = Math.max(1, Math.ceil((decision.resetAt - Date.now()) / 1000));
+    res.setHeader("Retry-After", String(retrySec));
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actorId,
+      actorTier: req.privilegedActor.tier,
+      actionType: "step_up_auth_rate_limited",
+      targetType: PRIV_AUDIT_TARGETS.SESSION,
+      targetId: sessionId,
+      payload: { retryAfterSeconds: retrySec, limit: 5, windowSeconds: 300 },
+      ipAddress: req.ip,
+      sessionId,
+    });
+    return res.status(429).json({
+      code: "step_up_rate_limited",
+      error: `Too many step-up attempts — retry in ${retrySec}s`,
+    });
+  } catch (error) {
+    logger.error({ err: error, context: "privilegeRouter.stepUpRateLimit" }, "Step-up rate-limit check failed");
+    return res.status(error.status || 503).json({
+      code: error.code || "step_up_rate_limit_unavailable",
+      error: "Step-up protection unavailable",
+    });
+  }
+}
 
 async function revokeMainUserSessions(userId, context) {
   try {
@@ -187,6 +232,15 @@ router.post("/auth/login", csrfCheck, async (req, res) => {
   try {
     const { username, password, totpCode } = req.body;
     if (!username || !password || !totpCode) {
+      await auditService.recordAuditEventRequired({
+        actorKind: "unauthenticated",
+        actorAccountId: null,
+        actorTier: null,
+        actionType: PRIV_AUDIT_ACTIONS.LOGIN_FAILED,
+        targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
+        payload: { username: username || null, reason: "missing_credentials" },
+        ipAddress: req.ip || req.connection?.remoteAddress || "",
+      });
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
@@ -248,7 +302,7 @@ router.post("/auth/logout", async (req, res) => {
 
 // ─── Step-Up Authentication ─────────────────────────────────────────
 
-router.post("/auth/step-up", async (req, res) => {
+router.post("/auth/step-up", stepUpAttemptLimiter, async (req, res) => {
   try {
     const { password, totpCode } = req.body;
     const verified = await authService.verifyStepUp({
@@ -294,11 +348,8 @@ async function reqContext(req) {
 //   2. POST /auth/execution-intent/issue with stepUpToken + action + scope
 //   3. POST .../execute with intentToken + the same scope
 //
-// During this rollout batch, the execute routes ALSO accept a bare
-// stepUpToken (the pre-intent behavior). When that fallback is taken, the
-// router emits a `execution_intent_fallback` audit event so Codex can track
-// remaining un-migrated callers. Once frontends are migrated, the fallback
-// can be removed and the action becomes strictly intent-bound.
+// The execute route accepts only the resulting action-bound intent. A bare
+// step-up token or password cannot authorize a destructive mutation.
 
 router.post("/auth/execution-intent/issue", async (req, res) => {
   try {
@@ -343,10 +394,10 @@ router.post("/auth/execution-intent/issue", async (req, res) => {
   }
 });
 
-// Consume an execution intent for an action, or fall back to step-up.
+// Consume an execution intent for an action.
 //
-// On success returns `{ ctx, intentId }` where `intentId` is set only when
-// the intent path was taken.
+// On success returns `{ ctx, intentId }`. There is no generic step-up or
+// password-only mutation path.
 // On failure responds to `res` and returns null — callers must early-return.
 async function requireExecutionIntentOrStepUp(
   req,
@@ -357,7 +408,6 @@ async function requireExecutionIntentOrStepUp(
     targetId = null,
     scope = {},
     previewPayload,
-    allowPasswordOnly = false,
   },
 ) {
   const ctx = {
@@ -391,97 +441,11 @@ async function requireExecutionIntentOrStepUp(
     }
   }
 
-  // Transitional fallback: accept a bare stepUpToken for callers not yet
-  // migrated. Emit an audit event so Codex can track remaining callers.
-  const stepUpToken = req.body?.stepUpToken || req.get("x-step-up-token") || "";
-  if (!stepUpToken) {
-    const password = String(req.body?.password || "");
-    if (allowPasswordOnly && password) {
-      const passwordVerified = await authService.verifyPasswordOnlyStepUp({
-        accountId: req.privilegedActor.id,
-        password,
-        ipAddress: ctx.ipAddress,
-        sessionId: ctx.sessionId,
-      });
-
-      if (!passwordVerified) {
-        res.status(403).json({ code: "password_step_up_required", error: "Password verification failed" });
-        return null;
-      }
-
-      let scopeHash = null;
-      let previewFingerprint = null;
-      try {
-        scopeHash = executionIntentService.hashScope(scope);
-        previewFingerprint = executionIntentService.hashPreviewFingerprint(previewPayload);
-      } catch {
-        // Best-effort audit context only; the run ledger still owns invalid-scope rejection.
-      }
-
-      auditService.recordAuditEvent({
-        actorAccountId: req.privilegedActor.id,
-        actorTier: req.privilegedActor.tier,
-        actionType: "password_step_up_fallback",
-        targetType: targetType || null,
-        targetId: targetId != null ? String(targetId) : null,
-        payload: {
-          action,
-          targetType: targetType || null,
-          targetId: targetId != null ? String(targetId) : null,
-          scopeHash,
-          previewFingerprint,
-          note: "password-only system control approval accepted",
-        },
-        ipAddress: ctx.ipAddress,
-        sessionId: ctx.sessionId,
-        stepUpVerified: true,
-      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
-
-      ctx.stepUpVerified = true;
-      return { ctx, intentId: null };
-    }
-
-    res.status(403).json({
-      code: "intent_or_step_up_required",
-      error: allowPasswordOnly
-        ? "Execution intent, step-up token, or password required"
-        : "Execution intent or step-up token required",
-    });
-    return null;
-  }
-  const verified = await authService.consumeStepUpToken(req.privilegedSession.id, stepUpToken);
-  if (!verified) {
-    res.status(403).json({ code: "step_up_required", error: "Step-up authentication required" });
-    return null;
-  }
-  let scopeHash = null;
-  let previewFingerprint = null;
-  try {
-    scopeHash = executionIntentService.hashScope(scope);
-    previewFingerprint = executionIntentService.hashPreviewFingerprint(previewPayload);
-  } catch {
-    // The run ledger will reject invalid scope before mutation; keep fallback
-    // audit best-effort so audit logging never changes authorization outcome.
-  }
-  auditService.recordAuditEvent({
-    actorAccountId: req.privilegedActor.id,
-    actorTier: req.privilegedActor.tier,
-    actionType: "execution_intent_fallback",
-    targetType: targetType || null,
-    targetId: targetId != null ? String(targetId) : null,
-    payload: {
-      action,
-      targetType: targetType || null,
-      targetId: targetId != null ? String(targetId) : null,
-      scopeHash,
-      previewFingerprint,
-      note: "legacy stepUpToken accepted; migrate caller to execution intents",
-    },
-    ipAddress: ctx.ipAddress,
-    sessionId: ctx.sessionId,
-  }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
-  ctx.stepUpVerified = true;
-  return { ctx, intentId: null };
+  res.status(403).json({
+    code: "execution_intent_required",
+    error: "A fresh action-bound execution intent is required",
+  });
+  return null;
 }
 
 function readStrongApproval(req) {
@@ -677,7 +641,18 @@ router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
     // Enrich audit trail with verdict chain fields
     const enrichedTrail = enrichVerdictChain(auditTrail || []);
 
-    return res.json({ modState, rawContent, auditTrail: enrichedTrail, reports });
+    // Projected at the ROUTE, not in the normalizer. `fetchAndNormalize` also
+    // feeds the moderation decision engine and the Vision worker, which fetch
+    // media by URL server-side and must keep seeing the real Storage URL. The
+    // browser boundary is here, so the substitution happens here — Admin gains
+    // the gateway without Admin gaining any authority it did not have, and
+    // without the analysis path changing at all.
+    return res.json({
+      modState,
+      rawContent: projectMediaDeep(rawContent),
+      auditTrail: enrichedTrail,
+      reports,
+    });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -1126,39 +1101,52 @@ router.post("/reports/:reportId/escalate", async (req, res) => {
 
 // ─── User Management ────────────────────────────────────────────────
 
+// CLOSURE PHASE — migrated to the operation engine.
+//
+// The RESPONSE CONTRACT is unchanged: `{ restricted, durationHours,
+// restrictedUntil, sessionsRevoked, sessionRevocationFailed }` is exactly what
+// UserDetailScreen already reads, and `_controlPlane` is additive.
+//
+// What changed is everything the operator cannot see: a reason is now required,
+// a durable run is written before the effect, the audit is durable-or-refuse,
+// the restriction is verified by reading back the row main-user authentication
+// actually consults, and an unverifiable outcome holds the run open. There is
+// still no step-up — see `RISK_LEVEL.MODERATED_SUBJECT_MUTATION` for why that
+// is a classification decision rather than an exemption.
 router.post("/users/:userId/restrict", async (req, res) => {
   try {
-    const { duration, restrictions } = req.body;
-    const durationHours = parseInt(duration) || 24;
-    const action = durationHours > 24 ? "temp_restrict_user_long" : "temp_restrict_user_short";
-    assertCan(req.privilegedActor, action);
-
-    // Store restriction in a user-facing table or moderation_subject_state
-    const userId = req.params.userId;
-    await repository.upsertSubjectState({
-      subjectType: "user_profile",
-      subjectId: String(userId),
-      originArchitecture: "main",
-      ownerUserId: Number(userId),
-      visibilityState: VISIBILITY_STATES.VISIBLE,
-      decisionState: DECISION_STATES.ACTIONED,
-      reasonCodes: restrictions?.reasons || ["other"],
-    });
-
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.USER_RESTRICTED,
-      targetType: PRIV_AUDIT_TARGETS.USER,
-      targetId: userId,
-      payload: { durationHours, restrictions },
+    const outcome = await executeOperation({
+      operationId: "platform.users.restrict",
+      actor: actorFromPrivilegedRequest(req),
+      legacyActor: req.privilegedActor,
+      session: req.privilegedSession,
+      params: {
+        userId: req.params.userId,
+        durationHours: req.body?.duration,
+        reasons: req.body?.restrictions?.reasons,
+      },
+      reason: req.body?.reason ?? req.body?.restrictions?.note ?? null,
+      previewPayload: req.body?.previewPayload,
       ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
-
-    return res.json({ restricted: true, durationHours });
+    });
+    // A run that landed open is not a 200. An operator whose console says "OK"
+    // after an unverifiable restriction has been told the wrong thing.
+    return res.status(outcome.ok ? 200 : 409).json({
+      restricted: outcome.result.restricted,
+      durationHours: outcome.result.durationHours,
+      restrictedUntil: outcome.result.restrictedUntil,
+      sessionsRevoked: outcome.result.sessionsRevoked,
+      sessionRevocationFailed: outcome.result.sessionRevocationFailed,
+      _controlPlane: {
+        operationId: outcome.operationId,
+        correlationId: outcome.evidence.correlationId,
+        runId: outcome.run?.id ?? null,
+        state: outcome.state,
+        verification: outcome.verification,
+      },
+    });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, detail: err.detail || null });
   }
 });
 
@@ -2059,13 +2047,25 @@ router.post("/policy/:policyId/activate", async (req, res) => {
 
 // ─── Emergency Controls ─────────────────────────────────────────────
 
+// PHASE 2 — migrated. Response shape unchanged: `{ state }` at the top level,
+// which is what EmergencyScreen reads. The Root gate is still the policy gate's
+// `platform_kill_switch`; the engine runs it first and then adds the capability
+// and scope decision on top.
 router.get("/emergency/state", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "platform_kill_switch");
-    const state = await emergencyService.getEmergencyState();
-    return res.json({ state });
+    const outcome = await executeOperation({
+      operationId: "platform.emergency.inspect",
+      actor: actorFromPrivilegedRequest(req),
+      legacyActor: req.privilegedActor,
+      session: req.privilegedSession,
+      ipAddress: req.ip,
+    });
+    return res.json({
+      state: outcome.result.state,
+      _controlPlane: { operationId: outcome.operationId, correlationId: outcome.evidence.correlationId },
+    });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
@@ -2105,7 +2105,7 @@ router.post("/emergency/writes-disabled", async (req, res) => {
         { message: req.body.message },
         ctx
       );
-      invalidateEmergencyCache();
+      invalidateEmergencyCache(result);
       await opsRunLedger.completeRun(run.id, { state: "writes_disabled" });
       return res.json({ state: result, runId: run.id });
     } catch (err) {
@@ -2117,49 +2117,83 @@ router.post("/emergency/writes-disabled", async (req, res) => {
   }
 });
 
+// PHASE 2 §23 — the representative CRITICAL INTENT-BOUND migration.
+//
+// EVERY Phase 1 guarantee is preserved and none of them is re-implemented here:
+// the typed acknowledgement, the required reason, the action/target/scope-bound
+// single-use intent, and the durable pre-effect run are all demanded by
+// `riskPolicy(SECURITY_CRITICAL)` and enforced by the engine.
+//
+// The intent binding material is passed through UNCHANGED — the same
+// `{ state, message, approval }` scope object, the same `platform` /
+// `emergency_state` target — so an intent issued by the existing Admin frontend
+// still hashes to the same value. Rebinding it to the control plane's canonical
+// scope would have been cleaner and would have broken every operator console.
+//
+// What is NEW, and what §11.6/§11.7 asked for:
+//   · the durable emergency state is READ BACK and compared, so `completed`
+//     rests on evidence rather than on the update call returning;
+//   · when that read cannot answer, the run lands in `reconciliation_required`
+//     with `effect_possible` and the response is a 409 — because during a
+//     lockdown, "failed" is the single most dangerous wrong answer this console
+//     can give.
 router.post("/emergency/full-lockdown", async (req, res) => {
   try {
-    const action = "platform_kill_switch";
-    assertCan(req.privilegedActor, action);
     const approval = requireStrongApproval(req, res, {
       typedAck: "FULL LOCKDOWN",
       reasonRequired: true,
     });
     if (!approval) return;
-    const scope = {
+
+    // The exact Phase 1 binding material. Byte-identical to what the Admin
+    // frontend hashed when it requested the intent.
+    const intentScope = {
       state: "full_lockdown",
       message: String(req.body?.message || ""),
       approval,
     };
-    const gate = await requireExecutionIntentOrStepUp(req, res, {
-      action,
-      targetType: "platform",
-      targetId: "emergency_state",
-      scope,
-    });
-    if (!gate) return;
-    const { ctx, intentId } = gate;
-    const run = await opsRunLedger.startRun({
-      commandKey: action,
-      actor: req.privilegedActor,
+
+    const outcome = await executeOperation({
+      operationId: "platform.emergency.full_lockdown",
+      actor: actorFromPrivilegedRequest(req),
+      legacyActor: req.privilegedActor,
       session: req.privilegedSession,
-      scope,
-      intentId,
-      ipAddress: ctx.ipAddress,
+      params: { message: req.body?.message },
+      reason: approval.reason,
+      typedAck: approval.typedAck,
+      intentToken: req.body?.intentToken || req.get("x-execution-intent") || "",
+      intent: {
+        action: "platform_kill_switch",
+        targetType: "platform",
+        targetId: "emergency_state",
+        scope: intentScope,
+      },
+      ipAddress: req.ip,
     });
-    try {
-      const result = await emergencyService.activateFullLockdown(
-        req.privilegedActor,
-        { message: req.body.message },
-        ctx
-      );
-      invalidateEmergencyCache();
-      await opsRunLedger.completeRun(run.id, { state: "full_lockdown" });
-      return res.json({ state: result, runId: run.id });
-    } catch (err) {
-      await opsRunLedger.failRun(run.id, err);
-      throw err;
+
+    invalidateEmergencyCache(outcome.result?.state);
+
+    if (!outcome.ok) {
+      // The effect may have landed. Say so, with the run to look at.
+      return res.status(409).json({
+        state: outcome.result?.state ?? null,
+        runId: outcome.run?.id ?? null,
+        code: "verification_incomplete",
+        error: outcome.state.lifecycleText,
+        controlPlane: outcome,
+      });
     }
+
+    return res.json({
+      state: outcome.result.state,
+      runId: outcome.run?.id ?? null,
+      _controlPlane: {
+        operationId: outcome.operationId,
+        correlationId: outcome.evidence.correlationId,
+        verification: outcome.verification,
+        state: outcome.state,
+      },
+    });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -2193,7 +2227,7 @@ router.post("/emergency/deactivate", async (req, res) => {
     });
     try {
       const result = await emergencyService.deactivateKillSwitch(req.privilegedActor, ctx);
-      invalidateEmergencyCache();
+      invalidateEmergencyCache(result);
       await opsRunLedger.completeRun(run.id, { state: "normal" });
       return res.json({ state: result, runId: run.id });
     } catch (err) {
@@ -2592,7 +2626,7 @@ router.get("/appeals/:appealId", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "review_appeals");
     const detail = await appealService.getAppealDetail(req.params.appealId);
-    return res.json(detail);
+    return res.json(projectMediaDeep(detail));
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -3283,7 +3317,6 @@ router.post("/system-settings/signup-mode", async (req, res) => {
       targetType: "platform_setting",
       targetId: "signup_mode",
       scope,
-      allowPasswordOnly: true,
     });
     if (!gate) return;
     const { ctx, intentId } = gate;
@@ -3365,7 +3398,6 @@ router.post("/system-settings/waitlist-url", async (req, res) => {
       targetType: "platform_setting",
       targetId: "waitlist_url",
       scope,
-      allowPasswordOnly: true,
     });
     if (!gate) return;
     const { ctx, intentId } = gate;
@@ -3441,7 +3473,6 @@ router.post("/system-settings/backer-claim-mode", async (req, res) => {
       targetType: "platform_setting",
       targetId: "backer_claim_mode",
       scope,
-      allowPasswordOnly: true,
     });
     if (!gate) return;
     const { ctx, intentId } = gate;
@@ -3528,7 +3559,6 @@ router.post("/system-settings/email-sender-mode", async (req, res) => {
       targetType: "platform_setting",
       targetId: "email_sender_mode",
       scope,
-      allowPasswordOnly: true,
     });
     if (!gate) return;
     const { ctx, intentId } = gate;
@@ -3775,85 +3805,86 @@ router.post("/fulfillment/reservations/release-expired", async (req, res) => {
   }
 });
 
+// CLOSURE PHASE — the preview is now an ENGINE preview, which is what makes the
+// binding possible: `previewOperation` returns both the payload and the exact
+// `previewFingerprint` that `executionIntentService.hashPreviewFingerprint`
+// computes, so the console can hand the same object to intent issuance and to
+// execute and the binding holds byte-for-byte.
 router.post("/fulfillment/reservations/confirmation-blast/preview", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "execute_username_confirmation_blast");
-    const { limit } = req.body || {};
-    const preview = await adminOpsService.previewReservationConfirmationBlast({
-      limit: limit ? Number.parseInt(limit, 10) : 500,
+    const preview = await previewOperation({
+      operationId: "platform.fulfillment.confirmation_blast",
+      actor: actorFromPrivilegedRequest(req),
+      legacyActor: req.privilegedActor,
+      params: { limit: req.body?.limit },
+      ipAddress: req.ip,
     });
-    return res.json(preview);
+    // Response shape: the preview payload at the top level (what
+    // ReservationsScreen already renders) plus the binding material.
+    return res.json({
+      ...preview.preview,
+      previewFingerprint: preview.previewFingerprint,
+      requiresTypedAck: preview.typedAck,
+      _controlPlane: { operationId: preview.operationId, risk: preview.risk },
+    });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
+// CLOSURE PHASE — migrated. The dry run and the live send are now different
+// things rather than one route with a boolean, and that separation is the
+// point: a dry run is a READ that must never require an intent, and a live send
+// is `high_blast` whose preview must be bound. Collapsing them meant the route
+// had to decide, per request, which set of rules applied.
 router.post("/fulfillment/reservations/confirmation-blast/execute", confirmationBlastLimiter, async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "execute_username_confirmation_blast");
-    const { limit, dryRun } = req.body || {};
-    const isDryRun = dryRun === true;
-    const action = "execute_username_confirmation_blast";
-    const approval = isDryRun ? null : requireStrongApproval(req, res, {
-      typedAck: "SEND CONFIRMATION BLAST",
-      reasonRequired: true,
-    });
-    if (!isDryRun && !approval) return;
-    const scope = {
-      limit: limit ? Number.parseInt(limit, 10) : 500,
-      ...(approval ? { approval } : {}),
-    };
+    // The dry run stays exactly where it was, gated by the same action, and
+    // reaches no engine lifecycle because it has no effect to record.
+    if (req.body?.dryRun === true) {
+      assertCan(req.privilegedActor, "execute_username_confirmation_blast", {
+        ipAddress: req.ip, sessionId: req.privilegedSession?.id,
+      });
+      const result = await inspectConfirmationBlast({ params: { limit: req.body?.limit } });
+      return res.json(result);
+    }
 
-    let intentId = null;
-    let runId = null;
-    if (!isDryRun) {
-      const gate = await requireExecutionIntentOrStepUp(req, res, {
-        action,
+    const outcome = await executeOperation({
+      operationId: "platform.fulfillment.confirmation_blast",
+      actor: actorFromPrivilegedRequest(req),
+      legacyActor: req.privilegedActor,
+      session: req.privilegedSession,
+      params: { limit: req.body?.limit },
+      reason: req.body?.reason ?? null,
+      typedAck: req.body?.typedAck ?? null,
+      intentToken: req.body?.intentToken || req.get("x-execution-intent") || null,
+      intent: {
+        action: "execute_username_confirmation_blast",
         targetType: "platform",
         targetId: "username_reservations",
-        scope,
-      });
-      if (!gate) return;
-      intentId = gate.intentId;
-      const run = await opsRunLedger.startRun({
-        commandKey: action,
-        actor: req.privilegedActor,
-        session: req.privilegedSession,
-        scope,
-        dryRun: false,
-        intentId,
-        ipAddress: req.ip,
-      });
-      runId = run.id;
-    }
-
-    try {
-      const result = await adminOpsService.executeReservationConfirmationBlast({
-        limit: scope.limit,
-        dryRun: isDryRun,
-      });
-
-      if (!result.dryRun) {
-        auditService.recordAuditEvent({
-          actorAccountId: req.privilegedActor.id,
-          actorTier: req.privilegedActor.tier,
-          actionType: PRIV_AUDIT_ACTIONS.USERNAME_CONFIRMATION_BLAST_EXECUTED,
-          targetType: PRIV_AUDIT_TARGETS.PLATFORM,
-          targetId: "username_reservations",
-          payload: { stats: result.stats, limit: result.limit, reason: approval?.reason || null, runId, intentId },
-          ipAddress: req.ip,
-          sessionId: req.privilegedSession.id,
-        }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
-        if (runId) await opsRunLedger.completeRun(runId, { stats: result.stats, limit: result.limit });
-      }
-
-      return res.json({ ...result, runId });
-    } catch (err) {
-      if (runId) await opsRunLedger.failRun(runId, err);
-      throw err;
-    }
+        scope: req.body?.intentScope ?? {},
+        // THE BINDING. The same object the operator reviewed, hashed by the
+        // intent service on issuance and re-hashed here on consumption. A
+        // mismatch is refused by `consumeIntent`, not by this route.
+        previewPayload: req.body?.previewPayload,
+      },
+      // And the same object again, for the engine's own preview note and for
+      // the adapter, which reads the approved cohort fingerprint off it.
+      previewPayload: req.body?.previewPayload,
+      ipAddress: req.ip,
+    });
+    return res.status(outcome.ok ? 200 : 409).json({
+      ...outcome.result,
+      _controlPlane: {
+        operationId: outcome.operationId,
+        correlationId: outcome.evidence.correlationId,
+        runId: outcome.run?.id ?? null,
+        state: outcome.state,
+        verification: outcome.verification,
+      },
+    });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, detail: err.detail || null });
   }
 });
 
@@ -4129,20 +4160,45 @@ router.post("/fulfillment/backer-badge/grant", async (req, res) => {
 // ═══════════════════════════════════════════════════════════════════
 
 router.use("/ops", opsRouter);
-// PHASE 10B-A3 Task 5 — Rora support catalog admin surface.
-router.use("/admin/support-services", supportServicesRouter);
+// PHASE 10B-A3 Task 5 / Phase 1 repair — canonical portal path.
+router.use("/support-services", supportServicesRouter);
+// PHASE 2 — control-plane registry, operation dispatch and run history.
+router.use("/control-plane", controlPlaneRouter);
 
 // ═══════════════════════════════════════════════════════════════════
 // Platform readiness snapshot (admin)
 // ═══════════════════════════════════════════════════════════════════
 
+// PHASE 2 §23 — the representative READ-ONLY migration.
+//
+// The response BODY is unchanged: the Phase 1 snapshot is still spread at the
+// top level, so `ReadinessScreen` and every existing reader keep working. What
+// is added is a `_controlPlane` block carrying the correlation id and the
+// operation identity, which is additive and ignorable.
+//
+// What the engine contributes that the hand-written route did not: the
+// capability/scope decision, the availability answer, and a correlated audit
+// event. A read-only operation needs no intent and no durable run, and the
+// risk policy is what decides that — not this route.
 router.get("/platform/readiness", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "view_platform_health");
-    const snapshot = await adminOpsService.getPlatformReadinessSnapshot();
-    return res.json(snapshot);
+    const outcome = await executeOperation({
+      operationId: "platform.readiness.inspect",
+      actor: actorFromPrivilegedRequest(req),
+      legacyActor: req.privilegedActor,
+      session: req.privilegedSession,
+      ipAddress: req.ip,
+    });
+    return res.json({
+      ...outcome.result,
+      _controlPlane: {
+        operationId: outcome.operationId,
+        risk: outcome.risk,
+        correlationId: outcome.evidence.correlationId,
+      },
+    });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 

@@ -28,6 +28,81 @@ import {
   SELF_VERSE_TEMPLATE_KEY,
 } from "./eventInstanceContext.js";
 import { logger } from "../../shared/logger.js";
+import { invalidateSnapshotCache } from "./recommendationService.js";
+
+const RANKING_AFFECTING_EVENT_TYPES = new Set([
+  "click", "enter", "return", "create", "join", "leave", "like", "unlike", "dismiss", "undismiss",
+]);
+const TASTE_TRAIT_EVENT_TYPES = new Set([
+  "create", "join", "leave", "like", "unlike", "dismiss", "undismiss",
+]);
+
+function shortText(value, max = 500) {
+  return String(value || "").trim().slice(0, max);
+}
+
+function stringList(value, maxItems = 30) {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value
+    .map((item) => typeof item === "string" ? item : item?.label || item?.name || item?.key)
+    .map((item) => shortText(item, 80).toLowerCase())
+    .filter(Boolean))]
+    .slice(0, maxItems);
+}
+
+function truthyKeys(value, maxItems = 30) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+  return Object.entries(value)
+    .filter(([, enabled]) => enabled === true)
+    .map(([key]) => shortText(key, 80).toLowerCase())
+    .filter(Boolean)
+    .slice(0, maxItems);
+}
+
+/**
+ * Persist a compact, server-derived semantic snapshot beside high-value events.
+ * It lets later recommendation models replay what a Verse meant when the user
+ * chose it even if the Verse is subsequently renamed, archived, or deleted.
+ */
+function buildRecommendationTraits(verseRow) {
+  if (!verseRow || verseRow.is_predefined === true) return null;
+  const builder = verseRow.builder_config && typeof verseRow.builder_config === "object"
+    ? verseRow.builder_config
+    : {};
+  const manifest = verseRow.compiled_payload?.manifest;
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) return null;
+  const recipe = manifest.recipe && typeof manifest.recipe === "object" ? manifest.recipe : {};
+  const runtime = manifest.runtime && typeof manifest.runtime === "object" ? manifest.runtime : {};
+  const variant = recipe.variant && typeof recipe.variant === "object" ? recipe.variant : {};
+  return {
+    version: 1,
+    source: "server",
+    ownerUserId: Number(verseRow.owner_user_id) || null,
+    recipeKey: shortText(recipe.key, 80).toLowerCase() || null,
+    archetypeKey: shortText(recipe.archetype || runtime.archetype, 80).toLowerCase() || null,
+    variantKey: shortText(variant.key, 80).toLowerCase() || null,
+    modeKey: shortText(recipe.mode?.key, 80).toLowerCase() || null,
+    starterKey: shortText(recipe.starter, 80).toLowerCase() || null,
+    tone: shortText(builder.tone, 80).toLowerCase() || null,
+    title: shortText(verseRow.compiled_payload?.name || builder.name || verseRow.slug, 160),
+    description: shortText(builder.description, 500),
+    tagline: shortText(builder.tagline, 240),
+    purpose: shortText(builder.purpose, 500),
+    tags: stringList(builder.tags),
+    topics: stringList(builder.topics),
+    interests: stringList(builder.interests),
+    categories: stringList(builder.categories),
+    variantTopics: stringList([
+      ...(Array.isArray(variant.readerTopics) ? variant.readerTopics : []),
+      ...(Array.isArray(variant.showcaseTopics) ? variant.showcaseTopics : []),
+      ...(Array.isArray(variant.suggestedCluster) ? variant.suggestedCluster : []),
+    ]),
+    capabilities: [...new Set([
+      ...truthyKeys(manifest.capabilities),
+      ...truthyKeys(builder.features),
+    ])].slice(0, 40),
+  };
+}
 
 /**
  * Pull canonical instance hints from either top-level params or the (passthrough)
@@ -114,6 +189,7 @@ export async function recordEvent(userId, params = {}) {
   // Predefined: DB-driven predefined `verse_metadata` gate (unchanged).
   // Self-verse: live instance identity (NOT the predefined registry).
   let eventContext;
+  let recommendationTraits = null;
   let verseTags = [];
   let verseDisplayName = null;
   let verseVisibility = null;
@@ -153,6 +229,7 @@ export async function recordEvent(userId, params = {}) {
       || "Verse"
     ).trim();
     verseVisibility = verseRow?.visibility || null;
+    recommendationTraits = buildRecommendationTraits(verseRow);
     // Self-verses have no predefined tags; they do not feed the predefined
     // recommender learning tables (see write set below).
     verseTags = [];
@@ -194,7 +271,20 @@ export async function recordEvent(userId, params = {}) {
   // The event log carries the canonical instance context so consumers can
   // re-enter the exact self-verse instance. The base template key stays as
   // `verse_key` for back-compat; the instance identity rides in `context`.
-  const enrichedContext = { ...(context || {}), verseInstance: verseCtx };
+  // Never persist a client-provided recommendation identity. Candidate ids are
+  // derived from the validated server-side Verse context so one event cannot
+  // be attributed to a different self Verse.
+  const candidateId = verseCtx.isPredefined === true
+    ? `predefined:${cleanKey}`
+    : `verse:${Number(verseCtx.verseId)}`;
+  const enrichedContext = {
+    ...(context || {}),
+    candidateId,
+    verseInstance: verseCtx,
+    recommendationTraits: allowPersonalization && TASTE_TRAIT_EVENT_TYPES.has(cleanType)
+      ? recommendationTraits
+      : null,
+  };
 
   // Fire all writes in parallel (each is independent and idempotent-safe).
   // The event log insert is always first (it is the critical write).
@@ -227,6 +317,10 @@ export async function recordEvent(userId, params = {}) {
   if (results[0].status === "rejected") {
     throw results[0].reason;
   }
+  // Impression and dwell are exposure/analytics only in V2. Evicting on those
+  // events caused the freshly built Hub snapshot to be destroyed as soon as
+  // its cards rendered, despite no possible ranking change.
+  if (RANKING_AFFECTING_EVENT_TYPES.has(cleanType)) invalidateSnapshotCache(userId);
 
   // Fire-and-forget: write to profile display activity table with canonical
   // instance context so self-verse activity cards can re-enter the exact instance.

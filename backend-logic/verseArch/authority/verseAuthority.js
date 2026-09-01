@@ -195,14 +195,27 @@ export const CAPABILITY_DESCRIPTORS = Object.freeze({
     grantedByStanding: false,
     authority: "verseService room/channel handlers via _requireVerseOwner — canonical verses.owner_user_id",
   }),
+  // 2026-08-27. WAS `ownerExclusive: true`, and the flag was an honest
+  // description of the backend at the time: the three invite handlers each
+  // carried their own `owner_user_id !== userId` test. They now resolve this
+  // capability through `resolveInviteAuthority`, so the flag would have become
+  // a lie in the other direction — a capability the backend grants to a mod,
+  // described here as structurally reserved to the owner, and therefore
+  // refused to every custom role at definition time.
+  //
+  // It is NOT `requiresActiveMembership`. Canonical ownership alone is
+  // sufficient, exactly as before: an owner whose membership row has drifted
+  // must not lose the ability to invite people into their own Verse. A mod's
+  // grant comes through the role bundle, and `resolveVerseActor` already
+  // resolves an inactive row to `guest`, so an inactive mod holds nothing.
   "verse.access.manage": Object.freeze({
     key: "verse.access.manage",
     label: "Manage invites and access requests",
-    ownerExclusive: true,
+    ownerExclusive: false,
     requiresActiveMembership: false,
     requiresOwnerMembership: false,
     grantedByStanding: false,
-    authority: "verseService invite and access-request handlers — canonical verses.owner_user_id",
+    authority: "verseService.resolveInviteAuthority — canonical owner OR an active membership holding verse.access.manage; shared by create, list and revoke",
   }),
   "verse.settings.manage": Object.freeze({
     key: "verse.settings.manage",
@@ -377,6 +390,11 @@ export const BUILT_IN_ROLE_BUNDLES = Object.freeze({
   mod: Object.freeze([
     C.MEMBERS_VIEW,
     C.MEMBERS_MODERATE,
+    // A mod can already remove someone from the Verse; being unable to bring
+    // anyone in made the role purely subtractive. Note what this does NOT
+    // grant: `members.ban` and `members.assign_role` stay owner-exclusive, so
+    // a mod can widen the membership and cannot change who runs the place.
+    C.ACCESS_MANAGE,
     C.MODERATION_REPORT,
     C.MODERATION_REVIEW,
     C.MODERATION_RESOLVE,

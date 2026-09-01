@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import toast from "react-hot-toast";
-import { getRealtimeEnabled, subscribeToInboxEvents } from "../messages/lib/realtimeAdapter.js";
+import { subscribeToInbox } from "../lib/roraRealtimeAdapter.js";
 import {
   getInboxActionResolvedText,
   isActionableStatus,
@@ -9,7 +9,7 @@ import {
 } from "./inboxEventRegistry.js";
 
 const PAGE_LIMIT = 50;
-// Floor, not delivery: `subscribeToInboxEvents` pushes the badge in realtime.
+// Floor, not delivery: the Rora gateway pushes the badge doorbell in realtime.
 // A dropped channel degrades to "up to a minute late", never to "silent".
 const BADGE_POLL_MS = 60000;
 
@@ -40,10 +40,8 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [pendingById, setPendingById] = useState({});
-  // "off" | "connecting" | "on" | "unavailable". Exposed so a silently
-  // non-connecting channel is inspectable instead of invisible: without a
-  // configured SUPABASE_JWT_SECRET the token endpoint answers 503, no channel
-  // ever opens, and the badge quietly falls back to the poll forever.
+  // "off" | "connecting" | "on" | "unavailable". The poll below remains the
+  // delivery floor whenever the gateway flag is off or the stream is down.
   const [realtimeState, setRealtimeState] = useState("off");
 
   const cursorRef = useRef(null);
@@ -310,24 +308,14 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   }, [fetchUnreadCount]);
 
   useEffect(() => {
-    if (!userId || !getRealtimeEnabled()) return undefined;
+    if (!userId) return undefined;
 
     setRealtimeState("connecting");
-    const sub = subscribeToInboxEvents({
-      userId,
-      enabled: true,
+    const sub = subscribeToInbox({
       onStatus: (status) => {
         const key = String(status || "").trim().toUpperCase();
         if (key === "SUBSCRIBED") setRealtimeState("on");
-        else if (key === "TOKEN_UNAVAILABLE") {
-          setRealtimeState("unavailable");
-          if (import.meta.env.DEV) {
-            console.warn(
-              "[inbox] realtime token unavailable — badge is polling only. "
-              + "Check SUPABASE_JWT_SECRET on the backend."
-            );
-          }
-        } else if (key === "CHANNEL_ERROR" || key === "TIMED_OUT" || key === "CLOSED") {
+        else if (key === "CHANNEL_ERROR" || key === "TIMED_OUT" || key === "CLOSED") {
           setRealtimeState("off");
         }
       },
@@ -345,6 +333,10 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
         }
       },
     });
+
+    if (!sub.ok) {
+      setRealtimeState(sub.reason === "not_configured" ? "unavailable" : "off");
+    }
 
     return () => {
       sub.unsubscribe();

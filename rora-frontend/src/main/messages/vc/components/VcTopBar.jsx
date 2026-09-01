@@ -1,4 +1,4 @@
-import { RefreshCcw, X } from "lucide-react";
+import { Minus, RefreshCcw } from "lucide-react";
 import { formatRoomStatus } from "../lib/vcFormat.js";
 
 export default function VcTopBar({
@@ -10,7 +10,6 @@ export default function VcTopBar({
   showRetry = false,
   onRetry,
   onClose,
-  onLeave,
   onEnd,
 }) {
   return (
@@ -31,21 +30,16 @@ export default function VcTopBar({
           </button>
         ) : null}
 
-        <button type="button" className="main-vc-inline-btn" onClick={onLeave} disabled={busy}>
-          Leave
-        </button>
-
         {canEnd ? (
           <button type="button" className="main-vc-inline-btn is-danger" onClick={onEnd} disabled={busy}>
-            End call
+            End for everyone
           </button>
         ) : null}
 
-        <button type="button" className="main-vc-icon-btn" onClick={onClose} aria-label="Close call overlay">
-          <X size={14} />
+        <button type="button" className="main-vc-icon-btn" onClick={onClose} aria-label="Minimize call">
+          <Minus size={16} />
         </button>
       </div>
     </header>
   );
 }
-

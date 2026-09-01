@@ -58,7 +58,9 @@ export default function SeedAssetFocusBlock({ data, ui, behavior }) {
       const res = await axios.get(getItemEndpoint, {
         params: { verseType, assetId },
       });
-      setAsset(res.data?.asset || null);
+      const nextAsset = res.data?.asset || null;
+      setAsset(nextAsset);
+      if (!nextAsset) setError("This curated item is no longer available.");
     } catch (err) {
       setError(err?.response?.data?.error || "Failed to load curated item");
     } finally {
@@ -135,10 +137,15 @@ export default function SeedAssetFocusBlock({ data, ui, behavior }) {
 
       <div className="v-seedAssetFocus-scroll">
         {loading ? <div className="v-seedAssetFocus-state">Loading curated item...</div> : null}
-        {!loading && error ? <div className="v-seedAssetFocus-state is-error">{error}</div> : null}
+        {error ? (
+          <div className="v-seedAssetFocus-state is-error" role="alert">
+            <span>{error}</span>
+            <button type="button" onClick={() => void fetchAsset()}>Try again</button>
+          </div>
+        ) : null}
         {!loading && !error && !asset ? <div className="v-seedAssetFocus-state">Curated item not found.</div> : null}
 
-        {!loading && !error && asset ? (
+        {asset ? (
           <div className="v-seedAssetFocus-body">
             <div className="v-seedAssetFocus-mediaWrap">
               {imageSrc ? (
@@ -199,7 +206,7 @@ export default function SeedAssetFocusBlock({ data, ui, behavior }) {
                   disabled={busyAction === "dismiss"}
                 >
                   <XI size={16} />
-                  <span>Dismiss</span>
+                  <span>Not now</span>
                 </button>
 
                 {sourceHref ? (
@@ -217,24 +224,23 @@ export default function SeedAssetFocusBlock({ data, ui, behavior }) {
                 ) : null}
               </div>
 
-              <div className="v-seedAssetFocus-grid">
-                <div className="v-seedAssetFocus-card">
-                  <div className="v-seedAssetFocus-cardLabel">Source</div>
-                  <div className="v-seedAssetFocus-cardValue">{asset?.sourcePlatform || "Editorial seed"}</div>
+              <details className="v-seedAssetFocus-credits">
+                <summary>Credits and usage</summary>
+                <div className="v-seedAssetFocus-grid">
+                  <div className="v-seedAssetFocus-card">
+                    <div className="v-seedAssetFocus-cardLabel">Source</div>
+                    <div className="v-seedAssetFocus-cardValue">{asset?.sourcePlatform || "Editorial seed"}</div>
+                  </div>
+                  <div className="v-seedAssetFocus-card">
+                    <div className="v-seedAssetFocus-cardLabel">License</div>
+                    <div className="v-seedAssetFocus-cardValue">{asset?.licenseType || "Not provided"}</div>
+                  </div>
+                  <div className="v-seedAssetFocus-card">
+                    <div className="v-seedAssetFocus-cardLabel">Creator</div>
+                    <div className="v-seedAssetFocus-cardValue">{asset?.creatorName || "Unknown creator"}</div>
+                  </div>
                 </div>
-                <div className="v-seedAssetFocus-card">
-                  <div className="v-seedAssetFocus-cardLabel">License</div>
-                  <div className="v-seedAssetFocus-cardValue">{asset?.licenseType || "Not provided"}</div>
-                </div>
-                <div className="v-seedAssetFocus-card">
-                  <div className="v-seedAssetFocus-cardLabel">Creator</div>
-                  <div className="v-seedAssetFocus-cardValue">{asset?.creatorName || "Unknown creator"}</div>
-                </div>
-                <div className="v-seedAssetFocus-card">
-                  <div className="v-seedAssetFocus-cardLabel">Status</div>
-                  <div className="v-seedAssetFocus-cardValue">{asset?.feedEligible ? "Feed eligible" : "Editorial only"}</div>
-                </div>
-              </div>
+              </details>
             </div>
           </div>
         ) : null}

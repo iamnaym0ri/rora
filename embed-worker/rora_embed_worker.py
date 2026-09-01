@@ -77,8 +77,59 @@ LOAD_MODEL_ON_STARTUP = os.environ.get("LOAD_MODEL_ON_STARTUP", "0").strip().low
 
 AUTH_TOKEN = os.environ.get("AUTH_TOKEN", os.environ.get("EMBED_WORKER_TOKEN", "")).strip()
 
-# NEW: canonical matching controls (safe defaults)
-AESTHETIC_MATCH_THRESH = float(os.environ.get("AESTHETIC_MATCH_THRESH", "0.24"))
+# Canonical matching controls.
+#
+# THRESHOLD, 2026-08-27: 0.24 -> 0.20.
+#
+# The canonicals are TEXT centroids (see aestheticBuilder/expand_canonicals.py),
+# and CLIP image-to-text cosine similarity lives in a much lower band than
+# image-to-image does. Measured over 800 assets against the 40 live canonicals:
+#
+#     best-sim  avg 0.2425   p50 0.2411   p95 0.3246   max 0.3864
+#
+# So 0.24 sits almost exactly at the MEDIAN — it was rejecting half the corpus
+# by construction, and the observed labelling rate (1,564 of 3,040 = 51%)
+# matches the predicted 50.9% to within noise.
+#
+#     thresh   labelled   labelled AND confident
+#     0.24      50.9%          38.8%
+#     0.22      68.9%          49.3%
+#     0.20      83.0%          55.5%
+#     0.18      91.4%          57.8%
+#
+# 0.20 is the knee: below it the plain count keeps climbing while the CONFIDENT
+# count barely moves, which means everything gained past that point is a tie
+# the margin rule below refuses anyway.
+AESTHETIC_MATCH_THRESH = float(os.environ.get("AESTHETIC_MATCH_THRESH", "0.20"))
+
+# MARGIN — new, and the reason lowering the threshold is safe.
+#
+# An absolute threshold answers "is this close enough"; it cannot answer "is
+# this closer than the runner-up". Without a margin, a lower threshold buys
+# coverage by handing out coin-flips: of the 50.9% labelled at 0.24 today,
+# only 38.8% actually beat their runner-up by a usable gap, so roughly one in
+# eight existing labels is a tie that happened to resolve one way.
+#
+# A label that is wrong is worse than no label, because it feeds the taste
+# vector. An UNLABELLED post is not invisible — it still carries its own
+# embedding and still ranks — so refusing to guess costs far less than it used
+# to before the embedding backfill.
+#
+# Average top1-top2 gap across the corpus is 0.037, so 0.02 admits a clear
+# winner and refuses a photo finish.
+# RE-DERIVED 2026-08-29 for the 100-aesthetic vocabulary. The 0.02 above was set
+# when 40 thin seeds gave a mean top1-top2 gap of 0.037, making 0.02 roughly 54%
+# of the mean — comfortably below it, so it refused photo finishes without eating
+# real matches. With 100 dense centroids the aesthetics sit far closer in image
+# space: the measured mean gap is now 0.0246 and the median 0.0179, so a fixed
+# 0.02 sits ABOVE the median and rejects more than half the corpus.
+#
+# Holding the original ratio (54% of the mean gap) gives 0.0133. Measured against
+# the live corpus at threshold 0.20: 0.02 labels 44.9%, 0.013 labels 58.7% while
+# keeping the top aesthetic at 6.8% of content and 96 of 100 aesthetics in use.
+# The corpus was reclassified at 0.013, so this default must match or newly
+# processed posts get labelled by a stricter rule than everything already stored.
+AESTHETIC_MATCH_MARGIN = float(os.environ.get("AESTHETIC_MATCH_MARGIN", "0.013"))
 AESTHETIC_TOPK = int(os.environ.get("AESTHETIC_TOPK", "3"))
 
 # NEW: embedding + labeling versions (keeps experiments cheap)
@@ -389,6 +440,82 @@ def embed_image(req: ImageReq, authorization: Optional[str] = Header(default=Non
         raise HTTPException(status_code=500, detail=f"embed/image failed: {type(e).__name__}: {str(e)}")
 
 
+# ---------------- worker heartbeat (Admin control plane, closure phase) ----------------
+#
+# Phase 3 declared `worker.embed: embed.worker_heartbeat` and could not implement
+# it: the worker published nothing, so the only visible evidence was its effects
+# on the job table. §14 is explicit that queue depth is NOT proof of liveness —
+# an idle queue and a dead worker look identical from the outside, and that is
+# precisely the case an operator needs to tell apart at 3am.
+#
+# So the worker now writes one row per batch to `platform_process_runs`.
+#
+# WHAT A SUCCEEDED ROW MEANS: the worker process ran a batch. It does NOT mean
+# every job in that batch succeeded — `errors` is carried in `detail` and the
+# per-job truth stays in `verse_embedding_jobs.status`, which is read as a
+# separate observation. §14 asks for exactly that separation.
+#
+# The write is best-effort by construction: a heartbeat failure must never turn
+# a working embedding batch into a failed one.
+
+HEARTBEAT_PROCESS_KEY = "worker.embed"
+
+
+def _record_worker_run(started_at: float, claimed: int, done: int, errors: int, failed: bool = False) -> None:
+    if not DATABASE_URL:
+        return
+    try:
+        psycopg = _lazy_psycopg()
+        run_id = f"{WORKER_ID}:{int(started_at * 1000)}"
+        duration_ms = int(max(0.0, (time.time() - started_at) * 1000.0))
+        detail = json.dumps({
+            "claimed": claimed,
+            "done": done,
+            "errors": errors,
+            "workerId": WORKER_ID,
+        })
+        with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO public.platform_process_runs
+                      (process_key, run_id, started_at, finished_at, outcome,
+                       duration_ms, rows_affected, cadence_seconds, detail, release_id)
+                    VALUES (%s, %s, to_timestamp(%s), now(), %s, %s, %s, %s, %s::jsonb, %s)
+                    ON CONFLICT (process_key, run_id) DO NOTHING
+                    """,
+                    (
+                        HEARTBEAT_PROCESS_KEY,
+                        run_id,
+                        started_at,
+                        "failed" if failed else "succeeded",
+                        duration_ms,
+                        done,
+                        None,
+                        detail,
+                        EMB_VERSION,
+                    ),
+                )
+    except Exception as e:  # noqa: BLE001 — a heartbeat must never break the batch
+        logger.warning("Worker heartbeat write failed", extra={"extra": {"error": str(e)}})
+
+
+
+@app.post("/moderation/scan-media")
+def scan_media(max_jobs: int = 8, authorization: Optional[str] = Header(default=None)):
+    """Drain the moderation media queue on demand.
+
+    The queue is also drained by /process on every embedding batch. This exists so
+    an operator can flush a backlog directly — the two paths claim with SKIP
+    LOCKED, so running both concurrently is safe.
+    """
+    _check_auth(authorization)
+    try:
+        return {"ok": True, **process_media_scan_jobs(max_jobs=max_jobs), "worker_id": WORKER_ID}
+    except Exception as e:
+        logger.error("scan-media failed", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"scan-media failed: {type(e).__name__}: {str(e)}")
+
 @app.post("/process", response_model=ProcessResp)
 def process_queue(
     max_jobs: int = 3,
@@ -562,9 +689,13 @@ def process_queue(
                                 top_aesthetic = None
                                 top_aesthetics = None
                                 top_sim = None
+                                # "{}" not None: the column is jsonb NOT NULL in
+                                # effect for the tracker, and an absent vector must
+                                # read as "no taste signal", never as a stale prior.
+                                aesthetic_vec = "{}"
 
                                 if query_lit:
-                                    top_aesthetic, top_sim, top_aesthetics = classify_aesthetic(
+                                    top_aesthetic, top_sim, top_aesthetics, aesthetic_vec = classify_aesthetic(
                                         cur=cur,
                                         verse_type=str(verse_type),
                                         emb_lit=str(query_lit),
@@ -580,6 +711,7 @@ def process_queue(
                                                 top_aesthetic,
                                                 top_aesthetics,
                                                 top_sim,
+                                                aesthetic_vec,
                                                 int(LABEL_VERSION),
                                                 int(post_id),
                                                 str(verse_type),
@@ -592,6 +724,7 @@ def process_queue(
                                                 top_aesthetic,
                                                 top_aesthetics,
                                                 top_sim,
+                                                aesthetic_vec,
                                                 int(post_id),
                                                 str(verse_type),
                                             ),
@@ -615,11 +748,12 @@ def process_queue(
                 top_aesthetic = None
                 top_aesthetics = None
                 top_sim = None
+                aesthetic_vec = "{}"
 
                 with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
                     with conn.cursor() as cur:
                         if query_lit:
-                            top_aesthetic, top_sim, top_aesthetics = classify_aesthetic(
+                            top_aesthetic, top_sim, top_aesthetics, aesthetic_vec = classify_aesthetic(
                                 cur=cur,
                                 verse_type=str(verse_type),
                                 emb_lit=query_lit,
@@ -726,6 +860,22 @@ def process_queue(
     if classification_results:
         _log_classification_tripwire(classification_results, WORKER_ID)
 
+    _record_worker_run(t0, claimed, done, errors)
+
+    # Drain the moderation media queue on the same tick. It shares this process
+    # because it needs the same Vision credentials and the same outbound network,
+    # and giving it its own scheduler would double the deploy surface for work
+    # measured in a handful of rows per batch.
+    #
+    # Wrapped: a scan failure must not turn a successful embedding batch into a
+    # failed one. The per-job truth already lives in moderation_media_jobs.status.
+    try:
+        media = process_media_scan_jobs()
+        if media.get("claimed"):
+            logger.info("media scan batch", extra={"extra": media})
+    except Exception as e:
+        logger.error("media scan batch failed", extra={"extra": {"error": f"{type(e).__name__}: {str(e)[:200]}"}})
+
     return {"ok": True, "claimed": claimed, "done": done, "errors": errors, "worker_id": WORKER_ID}
 
 
@@ -765,6 +915,161 @@ def _log_classification_tripwire(results: list, worker_id: str):
 
 
 # ---------------- SQL ----------------
+
+
+# ---------------- moderation media scan queue ----------------
+#
+# The Vision SafeSearch scan already existed here, but only INSIDE the
+# post-embedding job — keyed to post_id, so it reached aesthetic feed posts and
+# nothing else. Chat messages have no post_id and need no embedding; they need
+# only the scan. `moderation_media_jobs` carries them.
+#
+# Claiming mirrors CLAIM_BATCH_SQL: SKIP LOCKED so two workers never take the
+# same row, and attempts incremented on claim rather than on failure so a job
+# that crashes the worker mid-scan still counts its try and cannot spin forever.
+
+CLAIM_MEDIA_BATCH_SQL = """
+with jobs as (
+  select id
+  from moderation_media_jobs
+  where status = 'pending' and available_at <= now()
+  order by created_at asc
+  limit %s
+  for update skip locked
+)
+update moderation_media_jobs j
+set status = 'claimed',
+    attempts = j.attempts + 1,
+    claimed_at = now(),
+    claimed_by = %s,
+    updated_at = now()
+from jobs
+where j.id = jobs.id
+returning j.id, j.subject_type, j.subject_id, j.media_url, j.media_type,
+          j.verse_type, j.channel_key, j.user_id, j.subaccount_id, j.attempts;
+"""
+
+MEDIA_DONE_SQL = """
+update moderation_media_jobs
+set status = %s, result = %s::jsonb, last_error = null, updated_at = now()
+where id = %s;
+"""
+
+# Backoff rather than immediate retry: a Vision outage would otherwise burn every
+# attempt in seconds and mark the whole backlog failed while the service is still
+# coming back.
+MEDIA_FAIL_SQL = """
+update moderation_media_jobs
+set status = case when attempts >= 3 then 'failed' else 'pending' end,
+    available_at = now() + (interval '2 minutes' * attempts),
+    last_error = %s,
+    updated_at = now()
+where id = %s;
+"""
+
+MEDIA_REAP_SQL = """
+update moderation_media_jobs
+set status = 'pending', claimed_by = null, claimed_at = null, updated_at = now()
+where status = 'claimed' and claimed_at < now() - (%s * interval '1 minute');
+"""
+
+
+def process_media_scan_jobs(max_jobs: int = 8) -> Dict[str, Any]:
+    """Drain the moderation media queue: claim, scan, record, release.
+
+    Returns counts rather than raising: this runs alongside embedding work and a
+    scan failure must not take the embedding batch down with it.
+    """
+    psycopg = _lazy_psycopg()
+    claimed = scanned = removed = flagged = passed = errors = 0
+
+    if not DATABASE_URL:
+        return {"claimed": 0, "skipped": "no_database_url"}
+
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+        with conn.cursor() as cur:
+            cur.execute(MEDIA_REAP_SQL, (10,))
+            cur.execute(CLAIM_MEDIA_BATCH_SQL, (int(max(1, min(max_jobs, 50))), WORKER_ID))
+            rows = cur.fetchall() or []
+            claimed = len(rows)
+
+            for (job_id, subject_type, subject_id, media_url, media_type,
+                 verse_type, channel_key, user_id, subaccount_id, attempts) in rows:
+                try:
+                    if not GOOGLE_VISION_API_KEY:
+                        # No key configured is a CONFIGURATION state, not a job
+                        # failure. Marking it skipped keeps the backlog honest
+                        # instead of burning three attempts against nothing.
+                        cur.execute(MEDIA_DONE_SQL, ("skipped", json.dumps({"reason": "no_vision_key"}), job_id))
+                        continue
+
+                    annotation = check_image_safety(media_url, GOOGLE_VISION_API_KEY)
+                    if not annotation:
+                        errors += 1
+                        cur.execute(MEDIA_FAIL_SQL, ("vision_returned_nothing", job_id))
+                        continue
+
+                    scanned += 1
+                    action, reason_codes = evaluate_safety(annotation)
+                    result = {
+                        "action": action,
+                        "reason_codes": reason_codes,
+                        "annotation": annotation,
+                        "channel_key": channel_key,
+                    }
+                    cur.execute(MEDIA_DONE_SQL, ("done", json.dumps(result), job_id))
+
+                    if action == "remove":
+                        removed += 1
+                    elif action == "review":
+                        flagged += 1
+                    else:
+                        passed += 1
+
+                    if action in ("remove", "review"):
+                        # Reuse the same writer the post path uses. It is already
+                        # generic over subject_type/subject_id; only the post path
+                        # happened to call it with post_id, which is why chat
+                        # content looked like it needed a parallel writer.
+                        #
+                        # remove -> hidden and actioned. review -> still visible,
+                        # but queued for a human. A scanner confident enough to
+                        # remove is confident enough to act; one that is merely
+                        # suspicious should not silently delete a member's message.
+                        upsert_moderation_subject_state(
+                            cur=cur,
+                            subject_type=str(subject_type),
+                            subject_id=str(subject_id),
+                            verse_type=str(verse_type or "aesthetics"),
+                            owner_user_id=int(user_id) if user_id is not None else None,
+                            owner_subaccount_id=int(subaccount_id) if subaccount_id is not None else None,
+                            visibility_state="removed" if action == "remove" else "visible",
+                            decision_state="actioned" if action == "remove" else "pending_review",
+                            reason_codes=reason_codes,
+                            confidence_score=1.0 if action == "remove" else 0.6,
+                        )
+                        logger.warning(
+                            "Chat media actioned by safety scanner",
+                            extra={"extra": {
+                                "subject_type": subject_type, "subject_id": subject_id,
+                                "channel_key": channel_key, "action": action,
+                                "reason_codes": reason_codes, "user_id": user_id,
+                            }},
+                        )
+                except Exception as e:
+                    errors += 1
+                    logger.error(
+                        "media scan job failed",
+                        extra={"extra": {"job_id": str(job_id), "error": f"{type(e).__name__}: {str(e)[:200]}"}},
+                    )
+                    try:
+                        cur.execute(MEDIA_FAIL_SQL, (f"{type(e).__name__}: {str(e)[:300]}", job_id))
+                    except Exception:
+                        pass
+
+    return {"claimed": claimed, "scanned": scanned, "removed": removed,
+            "flagged": flagged, "passed": passed, "errors": errors}
+
 
 CLAIM_BATCH_SQL = """
 with jobs as (
@@ -879,6 +1184,7 @@ update verse_feed_post_features
 set top_aesthetic = %s,
     top_aesthetics = %s,
     top_aesthetic_sim = %s,
+    aesthetic_vec = %s::jsonb,
     label_version = %s,
     label_updated_at = now(),
     updated_at = now()
@@ -890,20 +1196,35 @@ update verse_feed_post_features
 set top_aesthetic = %s,
     top_aesthetics = %s,
     top_aesthetic_sim = %s,
+    aesthetic_vec = %s::jsonb,
     updated_at = now()
 where post_id = %s and verse_type = %s;
 """
 
 # NEW: top-k canonical lookup (pgvector cosine distance via <=>)
+# Ordered by the DERIVED similarity descending, never by `seed_emb <=> ?` ascending.
+#
+# verse_aesthetics_seed carries an IVFFlat index (vector_cosine_ops, lists=100)
+# over ~100 rows, so each list holds roughly one vector. An index-eligible
+# ORDER BY therefore scans a single list at pgvector's default ivfflat.probes=1
+# and returns near-random neighbours. Measured against post 2077, the indexed
+# form answered `neon_ringmaster 0.2106` where the true nearest was
+# `horned_metal 0.2814` — the correct aesthetic was not even in the top three.
+#
+# Ordering on a computed alias is not index-eligible, which forces the exact
+# scan. Over ~100 rows that costs microseconds, so the index buys nothing here
+# and only ever corrupts the answer.
 TOPK_CANON_SQL = """
-select seed_key,
-       (1 - (seed_emb <=> %s::vector(512))) as sim
-from verse_aesthetics_seed
-where verse_type = %s
-  and kind = 'canonical'
-  and is_active = true
-  and seed_emb is not null
-order by seed_emb <=> %s::vector(512)
+select seed_key, sim from (
+  select seed_key,
+         (1 - (seed_emb <=> %s::vector(512))) as sim
+  from verse_aesthetics_seed
+  where verse_type = %s
+    and kind = 'canonical'
+    and is_active = true
+    and seed_emb is not null
+) c
+order by c.sim desc, c.seed_key asc
 limit %s;
 """
 
@@ -1298,7 +1619,7 @@ def process_seed_asset_job(job_id: str, asset_id: str, verse_type: str, payload:
             if not query_lit:
                 raise Exception("No usable image or text embeddings for seed asset")
 
-            top_aesthetic, top_sim, top_aesthetics = classify_aesthetic(
+            top_aesthetic, top_sim, top_aesthetics, aesthetic_vec = classify_aesthetic(
                 cur=cur,
                 verse_type=str(verse_type),
                 emb_lit=query_lit,
@@ -1437,40 +1758,103 @@ def process_seed_asset_job(job_id: str, asset_id: str, verse_type: str, payload:
 
 # ---------------- canonical matching helper ----------------
 
+def taste_vec_from_rows(rows, thresh: float = AESTHETIC_MATCH_THRESH) -> str:
+    """Build the tracker's taste distribution from the top-k (seed_key, sim) rows.
+
+    The tracker reads `aesthetic_vec`, NOT `top_aesthetic`. Nothing wrote this
+    column before 2026-08-29, which left every taste profile stranded on a
+    six-key vocabulary that predated the 40-aesthetic set.
+
+    Weight is the margin ABOVE the classification floor, then normalised:
+
+        weight_i = max(0, sim_i - thresh)
+
+    Raw cosine would be wrong here: text-to-image similarities sit in a narrow
+    ~0.20-0.40 band, so proportional weighting hands a 0.30 winner and a 0.22
+    third place nearly equal shares. Margin-above-floor keeps (0.30, 0.28, 0.22)
+    genuinely split at (0.50, 0.40, 0.10) while (0.30, 0.21, 0.20) resolves to a
+    decisive (0.91, 0.09, 0.00).
+
+    A vector is emitted even when the label is refused for failing the margin
+    gate: an ambiguous post is poor evidence for ONE aesthetic but perfectly good
+    evidence of taste across the two it sits between.
+    """
+    weighted = []
+    for r in (rows or []):
+        if not r or r[0] is None or r[1] is None:
+            continue
+        w = float(r[1]) - float(thresh)
+        if w > 0:
+            weighted.append((str(r[0]), w))
+    total = sum(w for _, w in weighted)
+    if total <= 0:
+        return "{}"
+    return json.dumps({k: round(w / total, 6) for k, w in weighted})
+
+
 def classify_aesthetic(
     cur,
     verse_type: str,
     emb_lit: str,
     topk: int = 3,
-    thresh: float = 0.34
+    thresh: float = AESTHETIC_MATCH_THRESH,
+    margin: float = AESTHETIC_MATCH_MARGIN,
 ) -> Tuple[Optional[str], Optional[float], Optional[List[str]]]:
     """
     Returns:
       top_aesthetic (str or None),
       top_sim (float or None),
-      top_aesthetics (list[str] or None)
+      top_aesthetics (list[str], never None)
+
+    TWO GATES, and they answer different questions. The THRESHOLD asks "is this
+    close enough to be anything at all"; the MARGIN asks "is it closer to this
+    one than to the runner-up". A threshold alone cannot tell a confident match
+    from a photo finish, which is how a lower threshold turns into a pile of
+    coin-flips. See AESTHETIC_MATCH_MARGIN.
+
+    `top_aesthetics` is now ALWAYS a list. It used to return None when the
+    lookup found no rows, and the caller writes that value straight into
+    `verse_feed_post_features.top_aesthetics`, which is NOT NULL — so every
+    self-verse job (no seeds exist for that verse_type, so zero rows) died with
+    a NotNullViolation and the whole pipeline for that verse type was dead from
+    the day it shipped.
     """
     try:
-        cur.execute(TOPK_CANON_SQL, (emb_lit, verse_type, emb_lit, int(topk)))
+        cur.execute(TOPK_CANON_SQL, (emb_lit, verse_type, int(topk)))
         rows = cur.fetchall() or []
         if not rows:
-            return (None, None, None)
+            return (None, None, [], "{}")
 
-        # rows: [(seed_key, sim), ...]
+        taste_vec = taste_vec_from_rows(rows, thresh)
+
+        # rows: [(seed_key, sim), ...] ordered by descending similarity
         top_key = rows[0][0]
         top_sim = float(rows[0][1]) if rows[0][1] is not None else None
         top_list = [r[0] for r in rows if r and r[0]]
 
-        if top_sim is not None and top_sim >= float(thresh):
-            return (str(top_key), float(top_sim), top_list)
+        if top_sim is None:
+            return (None, None, top_list, taste_vec)
 
-        # below threshold: keep top_list + sim for debugging, label is NULL (emergent pool)
-        return (None, float(top_sim) if top_sim is not None else None, top_list)
+        if top_sim < float(thresh):
+            # Below the floor. The similarity is still returned so the emergent
+            # pool and the debug logs can see how close it came.
+            return (None, top_sim, top_list, taste_vec)
+
+        # Runner-up gap. With a single canonical there is nothing to be
+        # confused with, so the margin is satisfied trivially.
+        runner_up = float(rows[1][1]) if len(rows) > 1 and rows[1][1] is not None else None
+        if runner_up is not None and (top_sim - runner_up) < float(margin):
+            # Ambiguous: two aesthetics fit equally well. Refusing to pick is
+            # the honest answer, and the item keeps its embedding, so it is
+            # still rankable and still a candidate for emergent discovery.
+            return (None, top_sim, top_list, taste_vec)
+
+        return (str(top_key), top_sim, top_list, taste_vec)
 
     except Exception as e:
         # fail-safe: don't crash the worker just because matching had an issue
         logger.warning("Aesthetic classification failed", extra={"extra": {"error": f"{type(e).__name__}: {str(e)[:200]}", "verse_type": verse_type}})
-        return (None, None, None)
+        return (None, None, [], "{}")
 
 
 # ---------------- embedding helpers ----------------
@@ -1582,6 +1966,7 @@ def run_forever(poll_interval_sec: float = 1.0):
         return
     logger.info("Poller starting", extra={"extra": {"worker_id": WORKER_ID}})
     while True:
+        loop_started = time.time()
         try:
             process_queue(
                 max_jobs=3,
@@ -1590,6 +1975,10 @@ def run_forever(poll_interval_sec: float = 1.0):
             )
         except Exception as e:
             logger.error("Poller loop error", extra={"extra": {"error": str(e)}})
+            # A worker that is running and failing every batch must not read as
+            # a worker that is not running. `process_queue` never returned, so
+            # it wrote no row; this one records the attempt as failed.
+            _record_worker_run(loop_started, 0, 0, 1, failed=True)
         time.sleep(max(1.0, float(poll_interval_sec)))
 
 

@@ -58,6 +58,69 @@ function inviteSurface(setupTaskKey) {
   });
 }
 
+/**
+ * ACTIVE INVITE LINKS — the operator's view of what this Verse has minted.
+ *
+ * A revoke endpoint has existed since invites shipped and nothing could
+ * enumerate what there was to revoke, so an owner who had shared a link and
+ * wanted it dead had to still be holding the link. This is the missing half.
+ *
+ * SHARED BY THE THREE RECIPES THAT HAVE INVITES, for the same reason
+ * `inviteSurface` is: a list and its revoke action transcribed three times is
+ * how one copy silently loses the confirmation.
+ *
+ * THE ROWS CARRY NO TOKEN. `GET /verses/:id/invites` returns an id and a
+ * six-character tail, and the row action revokes BY ID — because a list is a
+ * different exposure from the one-time copy at creation: it puts every live
+ * token for a Verse into one payload that lands in browser memory, in a
+ * screenshot, and in any log that captures a response body.
+ */
+const INVITE_LINKS_SOURCE = Object.freeze({
+  key: 'invite-links',
+  label: 'Invite link',
+  from: 'request',
+  endpoint: '/verses/{verseId}/invites',
+  path: 'invites',
+  valuePath: 'id',
+  labelPath: 'token_tail',
+  emptyReason: 'No invite links have been created yet.',
+});
+
+const INVITE_LINKS_SURFACE = Object.freeze({
+  commandId: 'access:invite-links',
+  kind: 'queue',
+  description: 'Every link this Verse has minted, newest first. Revoking one is immediate and cannot be undone — anyone still holding it simply stops being able to join.',
+  rows: {
+    source: 'invite-links',
+    idPath: 'id',
+    summaryPaths: [
+      { path: 'status', label: 'state' },
+      { path: 'expires_at', label: 'expires' },
+      { path: 'use_count', label: 'uses' },
+      { path: 'max_uses', label: 'max' },
+      { path: 'created_by_name', label: 'created by' },
+      { path: 'created_at', label: 'created' },
+    ],
+    emptyMessage: 'No invite links have been created yet.',
+  },
+  rowActions: [{
+    key: 'revoke',
+    label: 'Revoke link',
+    tone: 'danger',
+    confirm: 'invite.revoke',
+    // Only a link that can still let someone in is worth revoking. An expired
+    // or already-revoked row keeps its place in the list as a record and
+    // offers no action, rather than offering one that does nothing.
+    visibleWhen: { rowPath: 'revocable', equals: true },
+    submit: {
+      via: 'request',
+      method: 'DELETE',
+      endpoint: '/verses/{verseId}/invites/id/{rowId}',
+      fallbackErrorMessage: 'Failed to revoke this invite',
+    },
+  }],
+});
+
 const REPORT_REASON_OPTIONS = Object.freeze([
   { value: 'spam', label: 'Spam' },
   { value: 'harassment', label: 'Harassment' },
@@ -279,13 +342,22 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             { key: 'verse', label: 'Attach Verse', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' },
             { key: 'room', label: 'Attach to Hearth', scopeType: 'hearth', target: { kind: 'fixed', value: 'main' }, transport: 'resource_link' },
           ],
-          optionSources: [AUDIT_HISTORY_SOURCE],
+          optionSources: [AUDIT_HISTORY_SOURCE, INVITE_LINKS_SOURCE],
           operationalControls: [
             { key: 'room-state', label: 'Room state', commandIds: ['hearth:mood', 'hearth:host-steward'] },
             { key: 'drop-governance', label: 'Drop governance', commandIds: ['hearth:manage-drops', 'hearth:pinned-drop'] },
             // SHEET ELIMINATION #2 / #7 / #10 — the three surfaces this
             // recipe shares with the others, declared once above.
-            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [inviteSurface('invite-first-members')] },
+            {
+              key: 'access',
+              label: 'Access controls',
+              section: 'members',
+              // The mint and the ledger are one decision seen from two sides, so
+              // they share a group: an owner who creates a link is exactly who
+              // needs to see the four they created last month still open.
+              commandIds: ['comms:invite', 'access:invite-links'],
+              surfaces: [inviteSurface('invite-first-members'), INVITE_LINKS_SURFACE],
+            },
             { key: 'reporting', label: 'Report', section: 'moderation', commandIds: ['moderation:report-verse'], surfaces: [reportSurface('moderation:report-verse')] },
             { key: 'audit', label: 'Audit history', section: 'diagnostics', commandIds: ['audit:history'], surfaces: [AUDIT_HISTORY_SURFACE] },
           ],
@@ -473,13 +545,22 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             { key: 'room', label: 'Attach to Open Hours', scopeType: 'open_hours', target: { kind: 'fixed', value: 'main' }, transport: 'resource_link' },
             { key: 'cadence', label: 'Attach to Open Hours cadence', scopeType: 'open_hours_cadence', target: { kind: 'placement' }, transport: 'declared_endpoint', endpoint: '/verses/{verseId}/open-hours/cadences/{scopeId}/resources/{resourceId}/links' },
           ],
-          optionSources: [AUDIT_HISTORY_SOURCE],
+          optionSources: [AUDIT_HISTORY_SOURCE, INVITE_LINKS_SOURCE],
           operationalControls: [
             { key: 'cadence', label: 'Cadence controls', commandIds: ['openhours:edit-cadence', 'openhours:cadence-lifecycle', 'openhours:start-now'] },
             { key: 'response-governance', label: 'Response governance', commandIds: ['openhours:feature-response'] },
             // SHEET ELIMINATION #2 / #7 / #10 — the three surfaces this
             // recipe shares with the others, declared once above.
-            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [inviteSurface('invite-first-open-hour')] },
+            {
+              key: 'access',
+              label: 'Access controls',
+              section: 'members',
+              // The mint and the ledger are one decision seen from two sides, so
+              // they share a group: an owner who creates a link is exactly who
+              // needs to see the four they created last month still open.
+              commandIds: ['comms:invite', 'access:invite-links'],
+              surfaces: [inviteSurface('invite-first-open-hour'), INVITE_LINKS_SURFACE],
+            },
             { key: 'reporting', label: 'Report', section: 'moderation', commandIds: ['moderation:report-verse'], surfaces: [reportSurface('moderation:report-verse')] },
             { key: 'audit', label: 'Audit history', section: 'diagnostics', commandIds: ['audit:history'], surfaces: [AUDIT_HISTORY_SURFACE] },
           ],
@@ -1279,6 +1360,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             { key: 'pins', label: 'Pin', from: 'recipeState', path: 'pins', valuePath: 'id', labelPath: 'title', emptyReason: 'Nothing pinned in this channel yet.' },
             { key: 'access-requests', label: 'Request', from: 'recipeState', path: 'access_requests', valuePath: 'id', labelPath: 'note', emptyReason: 'No access requests yet.' },
             AUDIT_HISTORY_SOURCE,
+            INVITE_LINKS_SOURCE,
             {
               key: 'restricted-channels',
               label: 'Restricted channel',
@@ -1543,7 +1625,16 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             // Controls in one recipe and Members in the others would make the
             // panel's shape depend on the recipe, which is the one thing the
             // organizing principle forbids.
-            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [inviteSurface('copy-invite')] },
+            {
+              key: 'access',
+              label: 'Access controls',
+              section: 'members',
+              // The mint and the ledger are one decision seen from two sides, so
+              // they share a group: an owner who creates a link is exactly who
+              // needs to see the four they created last month still open.
+              commandIds: ['comms:invite', 'access:invite-links'],
+              surfaces: [inviteSurface('copy-invite'), INVITE_LINKS_SURFACE],
+            },
             {
               key: 'access-requests',
               label: 'Access requests',

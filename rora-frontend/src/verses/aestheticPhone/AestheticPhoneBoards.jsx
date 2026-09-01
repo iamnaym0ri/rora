@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import {
   ArrowLeft,
   Edit3,
@@ -31,6 +32,19 @@ function emptyDraft(board = null) {
   };
 }
 
+function boardDraftSignature(draft) {
+  return JSON.stringify({
+    name: String(draft?.name || ""),
+    description: String(draft?.description || ""),
+    isPrivate: Boolean(draft?.isPrivate),
+    coverImage: draft?.coverImage ? {
+      name: draft.coverImage.name,
+      size: draft.coverImage.size,
+      lastModified: draft.coverImage.lastModified,
+    } : null,
+  });
+}
+
 export default function AestheticPhoneBoards({
   onClose,
   initialBoardId = null,
@@ -52,14 +66,31 @@ export default function AestheticPhoneBoards({
   const [draft, setDraft] = useState(emptyDraft());
   const [saving, setSaving] = useState(false);
   const [sheetError, setSheetError] = useState("");
+  const boardsRequestRef = useRef(0);
+  const detailRequestRef = useRef(0);
+  const boardsRef = useRef(boards);
 
   useEffect(() => {
-    setSelectedBoardId(initialBoardId || routeState?.phoneBoardDetailId || null);
+    boardsRef.current = boards;
+  }, [boards]);
+
+  useEffect(() => {
+    const nextId = initialBoardId || routeState?.phoneBoardDetailId || null;
+    setSelectedBoardId((currentId) => {
+      if (String(currentId || "") !== String(nextId || "")) {
+        detailRequestRef.current += 1;
+        setBoardDetail(null);
+        setDetailError("");
+      }
+      return nextId;
+    });
   }, [initialBoardId, routeState?.phoneBoardDetailId]);
 
   const loadBoards = useCallback(async () => {
     if (readOnly && initialBoardId) return;
-    setBoardsLoading(true);
+    const requestId = boardsRequestRef.current + 1;
+    boardsRequestRef.current = requestId;
+    setBoardsLoading(boardsRef.current.length === 0);
     setBoardsError("");
     try {
       const response = await axios.get("/verses/boards", {
@@ -72,43 +103,54 @@ export default function AestheticPhoneBoards({
         },
       });
       const rows = Array.isArray(response.data?.boards) ? response.data.boards : [];
+      if (requestId !== boardsRequestRef.current) return;
       setBoards(rows.map(normalizeBoard).filter((board) => board.id));
     } catch (error) {
-      setBoards([]);
+      if (requestId !== boardsRequestRef.current) return;
       setBoardsError(error?.response?.data?.error || "Could not load boards.");
     } finally {
-      setBoardsLoading(false);
+      if (requestId === boardsRequestRef.current) setBoardsLoading(false);
     }
   }, [initialBoardId, ownerSubAccId, readOnly, verseId, verseType]);
 
   useEffect(() => {
     void loadBoards();
+    return () => { boardsRequestRef.current += 1; };
   }, [loadBoards, routeState?.boardMutationNonce]);
 
-  const loadBoardDetail = useCallback(async () => {
-    if (!selectedBoardId) {
+  const loadBoardDetail = useCallback(async (requestedBoardId = null) => {
+    const targetBoardId = requestedBoardId && typeof requestedBoardId !== "object"
+      ? requestedBoardId
+      : selectedBoardId;
+    if (!targetBoardId) {
       setBoardDetail(null);
       setDetailError("");
       setDetailLoading(false);
       return;
     }
+    const requestId = detailRequestRef.current + 1;
+    detailRequestRef.current = requestId;
     setDetailLoading(true);
     setDetailError("");
     try {
-      const response = await axios.get(`/verses/boards/${selectedBoardId}`, {
+      const response = await axios.get(`/verses/boards/${targetBoardId}`, {
         params: { verseType, verseId, limit: 160 },
       });
-      setBoardDetail(response.data?.board || null);
+      if (requestId !== detailRequestRef.current) return;
+      const nextBoard = response.data?.board || null;
+      setBoardDetail(nextBoard);
+      if (!nextBoard) setDetailError("This board is no longer available.");
     } catch (error) {
-      setBoardDetail(null);
+      if (requestId !== detailRequestRef.current) return;
       setDetailError(error?.response?.data?.error || "Could not load board.");
     } finally {
-      setDetailLoading(false);
+      if (requestId === detailRequestRef.current) setDetailLoading(false);
     }
   }, [selectedBoardId, verseId, verseType]);
 
   useEffect(() => {
     void loadBoardDetail();
+    return () => { detailRequestRef.current += 1; };
   }, [loadBoardDetail, routeState?.boardMutationNonce]);
 
   const selectedBoard = useMemo(() => (
@@ -149,6 +191,7 @@ export default function AestheticPhoneBoards({
         if (draft.coverImage) form.append("coverImage", draft.coverImage);
         const response = await axios.patch(`/verses/boards/${sheet.board.id}?${params.toString()}`, form);
         setBoardDetail(response.data?.board || boardDetail);
+        toast.success(`“${name}” updated.`);
       } else {
         const form = new FormData();
         form.append("verseType", verseType);
@@ -159,12 +202,17 @@ export default function AestheticPhoneBoards({
         if (draft.coverImage) form.append("coverImage", draft.coverImage);
         const response = await axios.post("/verses/boards", form);
         const created = response.data?.board || null;
-        if (created?.id) setSelectedBoardId(created.id);
+        if (created?.id) {
+          setSelectedBoardId(created.id);
+          setBoardDetail(created);
+        }
+        toast.success(`“${name}” created.`);
       }
       emitIntent({ type: sheet?.type === "edit" ? "BOARD_CONTENT_UPDATED" : "BOARD_CREATED", from: "AestheticPhoneBoards" });
       setSheet(null);
       await loadBoards();
-      await loadBoardDetail();
+      const detailId = sheet?.type === "edit" ? sheet?.board?.id : null;
+      if (detailId) await loadBoardDetail(detailId);
     } catch (error) {
       setSheetError(error?.response?.data?.error || "Could not save board.");
     } finally {
@@ -186,12 +234,13 @@ export default function AestheticPhoneBoards({
       setSelectedBoardId(null);
       setBoardDetail(null);
       await loadBoards();
+      toast.success(`“${selectedBoard.title || "Board"}” deleted.`);
     } catch (error) {
       setSheetError(error?.response?.data?.error || "Could not delete board.");
     } finally {
       setSaving(false);
     }
-  }, [emitIntent, loadBoards, saving, selectedBoard?.id, verseId, verseType]);
+  }, [emitIntent, loadBoards, saving, selectedBoard?.id, selectedBoard?.title, verseId, verseType]);
 
   const openPost = useCallback((item) => {
     const postId = getBoardItemPostId(item);
@@ -213,6 +262,13 @@ export default function AestheticPhoneBoards({
     setBoardDetail(null);
   }, [initialBoardId, onClose, readOnly]);
 
+  const selectBoard = useCallback((boardId) => {
+    detailRequestRef.current += 1;
+    setBoardDetail(null);
+    setDetailError("");
+    setSelectedBoardId(boardId);
+  }, []);
+
   const renderBody = () => {
     if (selectedBoardId) {
       return (
@@ -221,7 +277,6 @@ export default function AestheticPhoneBoards({
           loading={detailLoading}
           error={detailError}
           readOnly={readOnly}
-          onBack={closeDetail}
           onMore={() => setSheet({ type: "more" })}
           onShare={() => emitIntent({
             type: "SHARE_BOARD",
@@ -229,15 +284,16 @@ export default function AestheticPhoneBoards({
             payload: { boardId: selectedBoard?.id, boardTitle: selectedBoard?.title, board: selectedBoard?.raw, verseType, verseId },
           })}
           onOpenPost={openPost}
+          onRetry={() => void loadBoardDetail(selectedBoardId)}
         />
       );
     }
 
     return (
       <div className="av-phone-boards__body">
-        {boardsLoading ? <BoardSkeleton /> : null}
-        {!boardsLoading && boardsError ? (
-          <div className="av-phone-state" data-state="error">
+        {boardsLoading && !boards.length ? <BoardSkeleton /> : null}
+        {boardsError ? (
+          <div className={`av-phone-state${boards.length ? " is-inline" : ""}`} data-state="error" role="alert">
             <h3>Boards could not load.</h3>
             <p>{boardsError}</p>
             <button type="button" onClick={loadBoards}>Retry</button>
@@ -249,10 +305,10 @@ export default function AestheticPhoneBoards({
             <p>Save a post to start a board, or create one here.</p>
           </div>
         ) : null}
-        {!boardsLoading && !boardsError && boards.length ? (
+        {boards.length ? (
           <div className="av-phone-boards__grid" data-role="phone-boards-grid">
             {boards.map((board) => (
-              <button key={board.id} type="button" className="av-phone-board-card" onClick={() => setSelectedBoardId(board.id)}>
+              <button key={board.id} type="button" className="av-phone-board-card" onClick={() => selectBoard(board.id)}>
                 <AestheticPhoneBoardCover board={board} />
                 <span className="av-phone-board-card__meta">
                   <b>{board.title}</b>
@@ -282,6 +338,7 @@ export default function AestheticPhoneBoards({
       {renderBody()}
       {sheet ? (
         <BoardSheet
+          key={`${sheet.type}:${sheet.board?.id || "new"}`}
           sheet={sheet}
           draft={draft}
           setDraft={setDraft}
@@ -304,16 +361,15 @@ function BoardDetail({
   loading,
   error,
   readOnly,
-  onBack,
   onMore,
   onShare,
   onOpenPost,
+  onRetry,
 }) {
   const items = Array.isArray(board?.raw?.items) ? board.raw.items : [];
   return (
     <div className="av-phone-board-detail" data-role="phone-board-detail">
       <div className="av-phone-board-detail__head">
-        <button type="button" onClick={onBack} aria-label="Back to boards"><ArrowLeft size={18} /></button>
         <div>
           <h2>{board?.title || "Board"}</h2>
           <p>{board?.description || `${formatCount(board?.itemCount || 0)} saved items`}</p>
@@ -328,26 +384,28 @@ function BoardDetail({
         <div className="av-phone-board-detail__privacy"><Lock size={14} /> Private board</div>
       ) : null}
 
-      {loading ? <BoardItemSkeleton /> : null}
-      {!loading && error ? (
-        <div className="av-phone-state" data-state="error">
-          <h3>Board could not load.</h3>
+      {loading && !board ? <BoardItemSkeleton /> : null}
+      {loading && board ? <span className="av-phone-board-detail__refreshing" role="status">Refreshing board…</span> : null}
+      {error ? (
+        <div className={`av-phone-state${board ? " is-inline" : ""}`} data-state="error" role="alert">
+          <h3>{board ? "Board couldn’t refresh." : "Board could not load."}</h3>
           <p>{error}</p>
+          <button type="button" onClick={onRetry}>Try again</button>
         </div>
       ) : null}
-      {!loading && !error && !items.length ? (
+      {!loading && !error && board && !items.length ? (
         <div className="av-phone-state" data-state="empty">
           <h3>This board is empty.</h3>
           <p>Saved posts will appear here as a masonry board.</p>
         </div>
       ) : null}
-      {!loading && !error && items.length ? (
+      {items.length ? (
         <div className="av-phone-board-detail__masonry" data-role="phone-board-masonry">
           {items.map((item, index) => {
             const media = getBoardItemMedia(item);
             return (
               <button key={`${getBoardItemPostId(item)}-${index}`} type="button" onClick={() => onOpenPost(item)}>
-                {media ? <img src={media} alt="" loading="lazy" draggable={false} /> : <span>saved</span>}
+                {media ? <img src={media} alt={`Saved post ${index + 1}`} loading="lazy" draggable={false} /> : <span>saved</span>}
               </button>
             );
           })}
@@ -370,6 +428,9 @@ function BoardSheet({
   onConfirmDelete,
   readOnly,
 }) {
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const initialDraftSignatureRef = useRef(boardDraftSignature(draft));
+
   if (sheet.type === "more") {
     return (
       <AestheticBottomSheet open onClose={onClose} ariaLabel="Board actions" dataRole="phone-board-sheet" bodyClassName="av-phone-sheet__card">
@@ -392,33 +453,58 @@ function BoardSheet({
     );
   }
 
+  const hasUnsavedChanges = boardDraftSignature(draft) !== initialDraftSignatureRef.current;
+  const requestClose = () => {
+    if (saving) return;
+    if (confirmDiscard) {
+      setConfirmDiscard(false);
+      return;
+    }
+    if (hasUnsavedChanges) {
+      setConfirmDiscard(true);
+      return;
+    }
+    onClose();
+  };
+
   return (
-    <AestheticBottomSheet open onClose={onClose} ariaLabel="Board form" dataRole="phone-board-form-sheet" bodyClassName="av-phone-sheet__card av-phone-sheet__card--form">
-      <div className="av-phone-sheet__header">
-        <h3>{sheet.type === "edit" ? "Edit board" : "Create board"}</h3>
-        <button type="button" onClick={onClose} aria-label="Close"><X size={18} /></button>
-      </div>
-      <label>
-        <span>Title</span>
-        <input value={draft.name} onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))} />
-      </label>
-      <label>
-        <span>Description</span>
-        <textarea value={draft.description} onChange={(event) => setDraft((prev) => ({ ...prev, description: event.target.value }))} />
-      </label>
-      <label className="av-phone-sheet__check">
-        <input type="checkbox" checked={draft.isPrivate} onChange={(event) => setDraft((prev) => ({ ...prev, isPrivate: event.target.checked }))} />
-        <span>Private board</span>
-      </label>
-      <label>
-        <span>Cover image</span>
-        <input type="file" accept="image/*" onChange={(event) => setDraft((prev) => ({ ...prev, coverImage: event.target.files?.[0] || null }))} />
-      </label>
-      {error ? <span className="av-phone-sheet__error">{error}</span> : null}
-      <button type="button" className="av-phone-sheet__primary" disabled={saving} onClick={onSubmit}>
-        <Grid3X3 size={17} />
-        {saving ? "Saving" : "Save board"}
-      </button>
+    <AestheticBottomSheet open onClose={requestClose} ariaLabel={confirmDiscard ? "Discard board changes" : "Board form"} dataRole="phone-board-form-sheet" bodyClassName="av-phone-sheet__card av-phone-sheet__card--form">
+      {confirmDiscard ? (
+        <div className="av-phone-sheet__confirm" role="group" aria-labelledby="av-board-discard-title" aria-describedby="av-board-discard-copy">
+          <h3 id="av-board-discard-title">Discard your changes?</h3>
+          <p id="av-board-discard-copy">Your board edits have not been saved.</p>
+          <button type="button" className="is-danger" onClick={onClose}>Discard changes</button>
+          <button type="button" onClick={() => setConfirmDiscard(false)}>Keep editing</button>
+        </div>
+      ) : (
+        <>
+          <div className="av-phone-sheet__header">
+            <h3>{sheet.type === "edit" ? "Edit board" : "Create board"}</h3>
+            <button type="button" onClick={requestClose} aria-label="Close"><X size={18} /></button>
+          </div>
+          <label>
+            <span>Title</span>
+            <input value={draft.name} onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))} />
+          </label>
+          <label>
+            <span>Description</span>
+            <textarea value={draft.description} onChange={(event) => setDraft((prev) => ({ ...prev, description: event.target.value }))} />
+          </label>
+          <label className="av-phone-sheet__check">
+            <input type="checkbox" checked={draft.isPrivate} onChange={(event) => setDraft((prev) => ({ ...prev, isPrivate: event.target.checked }))} />
+            <span>Private board</span>
+          </label>
+          <label>
+            <span>Cover image</span>
+            <input type="file" accept="image/*" onChange={(event) => setDraft((prev) => ({ ...prev, coverImage: event.target.files?.[0] || null }))} />
+          </label>
+          {error ? <span className="av-phone-sheet__error">{error}</span> : null}
+          <button type="button" className="av-phone-sheet__primary" disabled={saving} onClick={onSubmit}>
+            <Grid3X3 size={17} />
+            {saving ? "Saving" : "Save board"}
+          </button>
+        </>
+      )}
     </AestheticBottomSheet>
   );
 }

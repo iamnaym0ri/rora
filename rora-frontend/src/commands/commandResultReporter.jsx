@@ -11,10 +11,9 @@
 // navigate away. A surface that lives inside the panel could not report the
 // outcome of the command that dismissed the panel.
 //
-// PERSISTENCE. `failed`, `unavailable` and `partially_applied` do not
-// auto-dismiss. A partial write in particular must survive until the operator
-// reads it: it is the one outcome where the system's state and the operator's
-// belief have diverged, and a four-second toast is not a receipt.
+// PERSISTENCE. Result details are also emitted as a window signal for mounted
+// command surfaces and browser tests. Toast timing follows Main's global
+// four-second notification contract.
 //
 // The `data-` attributes are not decoration. They are how a browser test asserts
 // that a specific command produced a specific state — the evidence the freeze
@@ -126,9 +125,6 @@ export function reportCommandResult(result, { announceHandoff = false } = {}) {
 
   toast.error(body, {
     id,
-    // Attention states never auto-dismiss: the operator must be able to read a
-    // partial write after the surface that caused it has gone.
-    duration: Infinity,
     ariaProps: { role: "alert", "aria-live": "assertive" },
     className: `v-command-result v-command-result--${result.state}`,
   });

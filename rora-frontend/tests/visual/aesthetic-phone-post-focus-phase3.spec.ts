@@ -253,7 +253,7 @@ async function mockPhase3Api(page: Page, options: Phase3MockOptions = {}) {
       return recorder(route, 200, { added: true, postSaveCount: 4, board: { id: 9102, itemCount: 9 } });
     }
 
-    if (/\/verses\/boards\/[^/]+\/items$/i.test(path) && method === "DELETE") {
+    if (/\/verses\/boards\/[^/]+\/items\/[^/]+$/i.test(path) && method === "DELETE") {
       return recorder(route, 200, { removed: true });
     }
 
@@ -583,7 +583,7 @@ test.describe("aesthetic-phone-post-focus-phase3", () => {
 
     await rows.nth(0).click();
     await expect
-      .poll(() => calls.some((call) => /\/verses\/boards\/9101\/items$/i.test(call.path) && call.method === "DELETE"))
+      .poll(() => calls.some((call) => /\/verses\/boards\/9101\/items\/7201$/i.test(call.path) && call.method === "DELETE"))
       .toBeTruthy();
   });
 
@@ -604,6 +604,82 @@ test.describe("aesthetic-phone-post-focus-phase3", () => {
     await expect(sheet.locator('button[data-action="copy-link"]')).toBeVisible();
     await expect(sheet.locator('button[data-action="hide"]')).toBeVisible();
     await expect(sheet.locator('button[data-action="report"]')).toBeVisible();
+  });
+
+  test("gallery and immersive viewer honor rapid two-way targets without skipped presses", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    const carouselDetail = {
+      ...POST_DETAIL_RESPONSE,
+      post: {
+        ...POST_DETAIL_RESPONSE.post,
+        media: [
+          ...POST_DETAIL_RESPONSE.post.media,
+          { url: svgDataUri("#161008", "#d6b56a", "media C"), type: "image" },
+          { url: svgDataUri("#091411", "#7fbfad", "media D"), type: "image" },
+        ],
+      },
+    };
+    await gotoAestheticPhone(page, "feed", "", { postDetail: carouselDetail });
+    await openPostFocusFromFeed(page, 0);
+
+    const dots = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="gallery-dots"] .av-phone-postFocus__galleryDot`);
+    await expect(dots).toHaveCount(4);
+    const next = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="gallery-nav"] button[aria-label="Next media"]`);
+    await next.evaluate((node) => {
+      (node as HTMLButtonElement).click();
+      (node as HTMLButtonElement).click();
+      (node as HTMLButtonElement).click();
+    });
+    await expect(dots.nth(3)).toHaveAttribute("data-active", "true");
+
+    const previous = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="gallery-nav"] button[aria-label="Previous media"]`);
+    await previous.evaluate((node) => {
+      (node as HTMLButtonElement).click();
+      (node as HTMLButtonElement).click();
+    });
+    await expect(dots.nth(1)).toHaveAttribute("data-active", "true");
+
+    await dots.nth(2).click();
+    await expect(dots.nth(2)).toHaveAttribute("aria-current", "true");
+    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="post-focus-expand"]`).click();
+    const viewer = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="immersive-viewer"]`);
+    await expect(viewer).toBeVisible();
+    const viewerNext = viewer.locator('button[aria-label="Next"]');
+    await viewerNext.click();
+    await expect(viewer.locator('[data-role="viewer-counter"]')).toHaveText("4/4");
+    const viewerPrevious = viewer.locator('button[aria-label="Previous"]');
+    await viewerPrevious.evaluate((node) => {
+      (node as HTMLButtonElement).click();
+      (node as HTMLButtonElement).click();
+      (node as HTMLButtonElement).click();
+    });
+    await expect(viewer.locator('[data-role="viewer-counter"]')).toHaveText("1/4");
+  });
+
+  test("portaled Post Focus sheets contain internal clicks and restore focus after top-layer Escape", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    await gotoAestheticPhone(page);
+    await openPostFocusFromFeed(page, 0);
+
+    const trigger = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="post-focus-actions"] button[data-action="comment"]`);
+    await trigger.click();
+    const sheet = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="comments-sheet"]`);
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toHaveAttribute("data-av-sheet-owner", "aesthetic-phone-runtime");
+    await expect(sheet).toHaveAttribute("data-top-layer", "true");
+    await expect(sheet.locator('[data-role="sheet-body"]')).toBeVisible();
+
+    const input = sheet.locator('[data-role="comments-input"]');
+    await input.click();
+    await input.fill("the sheet remains open");
+    await expect(sheet).toBeVisible();
+    await expect(input).toHaveValue("the sheet remains open");
+    expect(await sheet.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-post-focus"]`)).toBeVisible();
   });
 
   test("back button closes top layer first: actions → viewer → post focus → feed with scroll restoration", async ({ page }) => {

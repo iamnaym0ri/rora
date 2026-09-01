@@ -67,16 +67,17 @@ function hashSessionToken(token) {
  * @param {string} userAgent
  */
 export async function authenticate({ username, password, totpCode, ipAddress, userAgent }) {
-  const logLoginFailed = (reason, accountId = null) => {
-    auditService.recordAuditEvent({
-      actorAccountId: accountId,
+  const logLoginFailed = async (reason, accountId = null) => {
+    await auditService.recordAuditEventRequired({
+      actorKind: "unauthenticated",
+      actorAccountId: null,
       actorTier: null,
       actionType: PRIV_AUDIT_ACTIONS.LOGIN_FAILED,
       targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
       targetId: accountId,
       payload: { username, reason },
       ipAddress,
-    }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
+    });
   };
 
   // ── IP rate limit (INCR + check). Rejects enumeration / brute force. ──
@@ -86,7 +87,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
     limit: AUTH_LIMIT,
   });
   if (!ipDecision.allowed) {
-    logLoginFailed("rate_limit_ip");
+    await logLoginFailed("rate_limit_ip");
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
@@ -102,7 +103,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   const account = await accountModel.getAccountByUsername(username);
 
   if (!userDecision.allowed) {
-    logLoginFailed("rate_limit_username", account?.id || null);
+    await logLoginFailed("rate_limit_username", account?.id || null);
     if (account && account.status === PRIV_ACCOUNT_STATUSES.ACTIVE) {
       await lockoutAccount(account, userDecision);
     }
@@ -110,32 +111,32 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   }
 
   if (!account) {
-    logLoginFailed("account_not_found");
+    await logLoginFailed("account_not_found");
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
   if (account.status !== PRIV_ACCOUNT_STATUSES.ACTIVE) {
-    logLoginFailed("account_inactive", account.id);
+    await logLoginFailed("account_inactive", account.id);
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
   const passwordValid = await accountModel.verifyPassword(password, account.password_hash);
   if (!passwordValid) {
-    logLoginFailed("bad_password", account.id);
+    await logLoginFailed("bad_password", account.id);
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
   const totpSecret = accountModel.getDecryptedTotpSecret(account);
   const totpValid = accountModel.verifyTotp(totpSecret, totpCode);
   if (!totpValid) {
-    logLoginFailed("bad_totp", account.id);
+    await logLoginFailed("bad_totp", account.id);
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
   if (account.tier === PRIVILEGE_TIERS.ROOT || account.tier === PRIVILEGE_TIERS.ADMIN) {
     const allowlist = account.ip_allowlist || [];
     if (allowlist.length > 0 && !isIpAllowed(ipAddress, allowlist)) {
-      logLoginFailed("ip_not_allowed", account.id);
+      await logLoginFailed("ip_not_allowed", account.id);
       throw Object.assign(new Error("Invalid credentials"), { status: 401 });
     }
   }
@@ -169,14 +170,23 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   await accountModel.updateLastLogin(account.id);
 
   // Audit log
-  auditService.recordAuditEvent({
-    actorAccountId: account.id,
-    actorTier: account.tier,
-    actionType: PRIV_AUDIT_ACTIONS.LOGIN,
-    ipAddress,
-    sessionId: sessionRow.id,
-    payload: { ip: ipAddress, userAgent },
-  }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
+  try {
+    await auditService.recordAuditEventRequired({
+      actorAccountId: account.id,
+      actorTier: account.tier,
+      actionType: PRIV_AUDIT_ACTIONS.LOGIN,
+      ipAddress,
+      sessionId: sessionRow.id,
+      payload: { ip: ipAddress, userAgent },
+    });
+  } catch (error) {
+    // A login without durable evidence must not become an authenticated browser
+    // session. Invalidate the just-created row before propagating the failure.
+    await invalidateSession(sessionRow.id).catch((err) => {
+      logger.error({ err, sessionId: sessionRow.id, context: "privilegeAuth" }, "Failed to invalidate unaudited login session");
+    });
+    throw error;
+  }
 
   return {
     sessionToken, // plaintext — sent to client as cookie

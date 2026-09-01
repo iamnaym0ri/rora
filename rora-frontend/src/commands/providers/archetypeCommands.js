@@ -10,14 +10,19 @@
 
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
-import { VERSE_CAPABILITY } from "../verseAuthority.js";
+import { VERSE_CAPABILITY, can, resolveVerseActor } from "../verseAuthority.js";
 
 function lower(value) {
   return String(value || "").trim().toLowerCase();
 }
 
-function chatCommunityCommands({ role, activeRoom, activeChannel }) {
-  const isOwner  = lower(role) === "owner";
+function chatCommunityCommands({ actor: suppliedActor, role, activeRoom, activeChannel }) {
+  // This provider is reached with a bare role string on some paths, which is
+  // exactly the input `resolveActorArgument` normalizes downstream. Resolving
+  // it here too means the row's own `enabled` and the capability filter agree
+  // instead of the filter permitting a row the provider already disabled.
+  const actor    = suppliedActor || resolveVerseActor({ role: role ?? null });
+  const canManageAccess = can(actor, VERSE_CAPABILITY.ACCESS_MANAGE);
   const hasRoom  = !!activeRoom;
   const hasChan  = !!activeChannel;
 
@@ -42,8 +47,7 @@ function chatCommunityCommands({ role, activeRoom, activeChannel }) {
       keywords: ["invite", "share", "link", "members"],
       intent:   "OPEN_INVITE_SHEET",
       payload:  {},
-      enabled:  isOwner,
-      requiredRole: "owner",
+      enabled:  canManageAccess,
       requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
       source:   COMMAND_SOURCE.ARCHETYPE,
       priority: 30,

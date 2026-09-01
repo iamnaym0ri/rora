@@ -28,8 +28,11 @@ import {
   invalidateSnapshotCache,
 } from "./recommendationService.js";
 import { recordEventSafe } from "./verseEventService.js";
+import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { refuseIfContained } from "../../verseSupportArch/verseContainmentGate.js";
+import { ACCESS_CLASS, blockStatesFor } from "../../verseSupportArch/verseAccessRegistry.js";
 
 function summarizeFriendVerseActivity(friendVerseParticipation = {}) {
   return Object.entries(friendVerseParticipation || {})
@@ -239,8 +242,63 @@ export async function joinVerse(req, res) {
     return res.status(400).json({ message: "verseType is required" });
   }
   const verseId = req.body?.verseId != null ? Number(req.body.verseId) : undefined;
+  if (verseType === "aesthetic_club" && !(Number.isFinite(verseId) && verseId > 0)) {
+    return res.status(400).json({ message: "verseId is required for a self Verse" });
+  }
 
   try {
+    // Platform containment, class `join`. Blocks at BOTH states: `restricted`
+    // exists precisely to stop new people arriving while existing members keep
+    // working, so the admission path is where it bites.
+    if (Number.isFinite(verseId) && verseId > 0
+      && await refuseIfContained(res, verseId, { blockAt: blockStatesFor(ACCESS_CLASS.JOIN) })) {
+      return undefined;
+    }
+
+    let resolvedVerse = null;
+    if (Number.isFinite(verseId) && verseId > 0) {
+      const { data, error } = await supabase
+        .from("verses")
+        .select("verse_id, template_key, visibility, status, is_predefined")
+        .eq("verse_id", verseId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({ message: "Verse not found" });
+      if (normalizeVerseType(data.template_key) !== verseType) {
+        return res.status(400).json({ message: "verseId does not match verseType" });
+      }
+      if (normalizeVerseType(data.status) !== "active") {
+        return res.status(409).json({ message: "Verse is not active" });
+      }
+      resolvedVerse = data;
+    }
+    const isSelfVerseJoin = resolvedVerse?.is_predefined === false;
+    if (!isSelfVerseJoin) {
+      const metadata = await getVerseMetadata(verseType);
+      const metadataStatus = normalizeVerseType(metadata?.status);
+      if (!metadata || metadata.isEnabled !== true) {
+        return res.status(404).json({ message: "Verse not found" });
+      }
+      if (!metadata.isPublic || !["active", "beta"].includes(metadataStatus)) {
+        return res.status(409).json({ message: "Verse is not available to join" });
+      }
+    }
+    const recordSuccessfulJoin = async (surface) => {
+      // The legacy settings learner is predefined-keyed. Writing a self Verse
+      // there would collapse every instance onto its shared template.
+      if (!isSelfVerseJoin) {
+        await recordVerseSignal(userId, { verseType, action: "join" });
+      }
+      await recordEventSafe(userId, {
+        verseKey: verseType,
+        eventType: "join",
+        surface,
+        verseId,
+        isPredefined: resolvedVerse?.is_predefined,
+      });
+      invalidateSnapshotCache(userId);
+    };
+
     let existing = null;
     if (Number.isFinite(verseId) && verseId > 0) {
       // Instance-aware: look up by (user_id, verse_id) so two self verses
@@ -257,8 +315,6 @@ export async function joinVerse(req, res) {
     }
 
     if (existing) {
-      await recordVerseSignal(userId, { verseType, action: "join" });
-      recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse", verseId });
       return res.status(200).json({
         message: "Verse already joined",
         subaccount: {
@@ -283,9 +339,7 @@ export async function joinVerse(req, res) {
         ? await identityModel.subAccCreation(user, verseType, verseId, "member")
         : await verseHubModel.reactivateSubaccount(deactivated.id);
       if (reactivated) {
-        invalidateSnapshotCache(userId);
-        await recordVerseSignal(userId, { verseType, action: "join" });
-        recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "rejoin", verseId });
+        await recordSuccessfulJoin("rejoin");
         return res.status(200).json({
           message: "Verse rejoined — your previous identity has been restored",
           subaccount: {
@@ -301,13 +355,18 @@ export async function joinVerse(req, res) {
       }
     }
 
+    // New joins through the generic Hub endpoint are public-only. Invite-only
+    // and unlisted Verses retain their dedicated invite/role admission paths;
+    // a numeric id must not become an access-control bypass.
+    if (isSelfVerseJoin && normalizeVerseType(resolvedVerse?.visibility) !== "public") {
+      return res.status(403).json({ message: "This Verse requires an invite" });
+    }
+
     let created;
     try {
       created = await identityModel.subAccCreation(user, verseType, verseId, "member");
     } catch (createError) {
       if (isDuplicateSubaccountError(createError)) {
-        await recordVerseSignal(userId, { verseType, action: "join" });
-        recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse", verseId });
         return res.status(200).json({
           message: "Verse already joined",
           subaccount: {
@@ -324,8 +383,7 @@ export async function joinVerse(req, res) {
       throw createError;
     }
 
-    await recordVerseSignal(userId, { verseType, action: "join" });
-    recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse", verseId });
+    await recordSuccessfulJoin("joinVerse");
     return res.status(201).json({
       message: "Verse joined",
       subaccount: created,
@@ -348,20 +406,53 @@ export async function recordFeedback(req, res) {
 
   const verseType = normalizeVerseType(req.body?.verseType);
   const action = String(req.body?.action || "").trim().toLowerCase();
-  if (!verseType || !action) {
+  if (!verseType || !["dismiss", "undismiss"].includes(action)) {
     return res.status(400).json({ message: "verseType and action are required" });
+  }
+  const rawVerseId = req.body?.verseId;
+  const verseId = rawVerseId == null ? null : Number(rawVerseId);
+  if (verseType === "aesthetic_club" && !(Number.isFinite(verseId) && verseId > 0)) {
+    return res.status(400).json({ message: "verseId is required for self-Verse feedback" });
   }
 
   try {
-    const signal = await recordVerseSignal(userId, { verseType, action });
-    // V1: also emit to learning tables
-    recordEventSafe(userId, { verseKey: verseType, eventType: action, surface: "feedback" });
+    let resolvedVerse = null;
+    if (Number.isFinite(verseId) && verseId > 0) {
+      const { data, error } = await supabase
+        .from("verses")
+        .select("verse_id, template_key, is_predefined")
+        .eq("verse_id", verseId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({ message: "Verse not found" });
+      if (normalizeVerseType(data.template_key) !== verseType) {
+        return res.status(400).json({ message: "verseId does not match verseType" });
+      }
+      resolvedVerse = data;
+    }
+    const isSelfVerse = resolvedVerse?.is_predefined === false;
+    const event = await recordEventSafe(userId, {
+      verseKey: verseType,
+      eventType: action,
+      surface: "feedback",
+      verseId: Number.isFinite(verseId) && verseId > 0 ? verseId : undefined,
+      isPredefined: resolvedVerse?.is_predefined,
+    });
+    if (!event.ok) throw new Error(event.error || "Recommendation event was rejected");
+    let signal = null;
+    if (!isSelfVerse) {
+      signal = await recordVerseSignal(userId, { verseType, action });
+    }
+    invalidateSnapshotCache(userId);
     return res.status(200).json({
       message: "Feedback recorded",
       signal: {
-        verseType: signal.verseType,
-        action: signal.action,
-        lastUpdatedAt: signal.state?.lastUpdatedAt || null,
+        candidateId: event.verseContext?.isPredefined === true
+          ? `predefined:${verseType}`
+          : `verse:${Number(event.verseContext?.verseId)}`,
+        verseType: signal?.verseType || verseType,
+        action: signal?.action || action,
+        lastUpdatedAt: signal?.state?.lastUpdatedAt || new Date().toISOString(),
       },
     });
   } catch (error) {
@@ -619,7 +710,7 @@ export async function getRecommendations(req, res) {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
-  const limit = Math.max(1, Math.min(Number(req.query.limit) || 8, 20));
+  const limit = Math.max(1, Math.min(Number(req.query.limit) || 5, 5));
 
   try {
     const snapshot = await buildRecommendationSnapshot(userId);
@@ -634,6 +725,7 @@ export async function getRecommendations(req, res) {
       hiddenRecommendations: snapshot.hiddenRecommendations || [],
       settingsContext: snapshot.settingsContext,
       signals: snapshot.signals,
+      v2: snapshot.v2 || null,
     });
   } catch (err) {
     logger.error({ err, context: 'getRecommendations' }, 'Failed to fetch recommendations');
@@ -658,6 +750,7 @@ export async function getVerseHub(req, res) {
       settingsContext: snapshot.settingsContext,
       signals: snapshot.signals,
       v1: snapshot.v1 || null,
+      v2: snapshot.v2 || null,
     });
   } catch (err) {
     logger.error({ err, context: 'getVerseHub' }, 'Failed to fetch verse hub');
@@ -692,27 +785,33 @@ export async function leaveVerse(req, res) {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
-  const verseType = normalizeVerseType(req.body?.verseKey || req.body?.verseType);
-  if (!verseType) return res.status(400).json({ message: "verseKey is required" });
+  let verseType = normalizeVerseType(req.body?.verseKey || req.body?.verseType);
   const verseId = req.body?.verseId != null ? Number(req.body.verseId) : undefined;
   const scopedVerseId = Number.isFinite(verseId) && verseId > 0 ? verseId : null;
+  if (!verseType && scopedVerseId == null) {
+    return res.status(400).json({ message: "verseKey or verseId is required" });
+  }
 
   const reason = req.body?.reason ? String(req.body.reason).trim().slice(0, 500) : null;
 
   try {
+    let resolvedVerse = null;
     if (scopedVerseId != null) {
       const { data: verseRow, error: verseErr } = await supabase
         .from("verses")
-        .select("owner_user_id")
+        .select("verse_id, owner_user_id, slug, template_key, is_predefined")
         .eq("verse_id", scopedVerseId)
         .maybeSingle();
       if (verseErr) throw verseErr;
+      if (!verseRow) return res.status(404).json({ message: "Verse not found" });
       if (verseRow?.owner_user_id != null && Number(verseRow.owner_user_id) === Number(userId)) {
         return res.status(403).json({
           message: "Verse owners cannot leave their own verse.",
           code: "VERSE_OWNER_CANNOT_LEAVE",
         });
       }
+      resolvedVerse = verseRow;
+      verseType = normalizeVerseType(verseRow.template_key);
     }
 
     // Prefer membership-aware lookup when verseId is supplied so user-created
@@ -801,13 +900,22 @@ export async function leaveVerse(req, res) {
     // Invalidate cache
     invalidateSnapshotCache(userId);
 
-    // Emit leave event
-    recordEventSafe(userId, {
-      verseKey: verseType,
-      eventType: "dismiss",
+    // A leave removes the active membership exclusion, so persist the canonical
+    // transition before returning. Recommendation V2 treats it as a temporary
+    // candidate-specific hide and a modest negative taste change, while keeping
+    // the semantic distinction from an explicit dismiss in durable history.
+    const leaveEvent = await recordEventSafe(userId, {
+      verseKey: normalizeVerseType(resolvedVerse?.template_key) || verseType,
+      eventType: "leave",
       surface: "leaveVerse",
+      verseId: scopedVerseId || undefined,
+      slug: resolvedVerse?.slug || undefined,
+      isPredefined: resolvedVerse?.is_predefined,
       context: { reason },
     });
+    if (!leaveEvent.ok) {
+      logger.warn({ userId, verseId: scopedVerseId, verseType }, "Verse leave recommendation signal was not recorded");
+    }
 
     return res.status(200).json({
       message: "Verse left successfully",

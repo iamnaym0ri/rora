@@ -1,5 +1,6 @@
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { RoomEvent } from "livekit-client";
+import { isRemoteAudioTrack } from "../lib/vcTracks.js";
 
 /**
  * RemoteAudioRenderer — hidden <audio> elements for every subscribed remote audio track.
@@ -12,10 +13,9 @@ import { RoomEvent } from "livekit-client";
 export default function RemoteAudioRenderer({ room, onAutoplayBlocked, onAutoplayOk }) {
   const audioMapRef = useRef(new Map()); // trackSid → { track, el }
   const containerRef = useRef(null);
-  const [, setTick] = useState(0);
 
   const attachTrack = useCallback((track) => {
-    if (!track || track.kind !== "Audio") return;
+    if (!isRemoteAudioTrack(track)) return;
     if (audioMapRef.current.has(track.sid)) return;
 
     const el = document.createElement("audio");
@@ -33,7 +33,6 @@ export default function RemoteAudioRenderer({ room, onAutoplayBlocked, onAutopla
         .catch(() => onAutoplayBlocked?.());
     }
 
-    setTick((t) => t + 1);
   }, [onAutoplayBlocked, onAutoplayOk]);
 
   const detachTrack = useCallback((track) => {
@@ -45,12 +44,20 @@ export default function RemoteAudioRenderer({ room, onAutoplayBlocked, onAutopla
     try { entry.el.pause(); } catch { /* no-op */ }
     entry.el.remove();
     audioMapRef.current.delete(track.sid);
-    setTick((t) => t + 1);
+  }, []);
+
+  const detachAllTracks = useCallback(() => {
+    for (const entry of audioMapRef.current.values()) {
+      try { entry.track.detach(entry.el); } catch { /* no-op */ }
+      try { entry.el.pause(); } catch { /* no-op */ }
+      entry.el.remove();
+    }
+    audioMapRef.current.clear();
   }, []);
 
   // Sweep already-subscribed remote audio tracks on mount / room change
   useEffect(() => {
-    if (!room) return;
+    if (!room) return undefined;
 
     for (const participant of room.remoteParticipants.values()) {
       for (const pub of participant.audioTrackPublications.values()) {
@@ -59,17 +66,19 @@ export default function RemoteAudioRenderer({ room, onAutoplayBlocked, onAutopla
         }
       }
     }
-  }, [room, attachTrack]);
+
+    return detachAllTracks;
+  }, [room, attachTrack, detachAllTracks]);
 
   // Subscribe to room track events
   useEffect(() => {
     if (!room) return undefined;
 
     const onSubscribed = (track) => {
-      if (track.kind === "Audio") attachTrack(track);
+      if (isRemoteAudioTrack(track)) attachTrack(track);
     };
     const onUnsubscribed = (track) => {
-      if (track.kind === "Audio") detachTrack(track);
+      if (isRemoteAudioTrack(track)) detachTrack(track);
     };
 
     room.on(RoomEvent.TrackSubscribed, onSubscribed);
@@ -80,16 +89,6 @@ export default function RemoteAudioRenderer({ room, onAutoplayBlocked, onAutopla
       room.off(RoomEvent.TrackUnsubscribed, onUnsubscribed);
     };
   }, [room, attachTrack, detachTrack]);
-
-  // Cleanup all on unmount
-  useEffect(() => () => {
-    for (const entry of audioMapRef.current.values()) {
-      try { entry.track.detach(entry.el); } catch { /* no-op */ }
-      try { entry.el.pause(); } catch { /* no-op */ }
-      entry.el.remove();
-    }
-    audioMapRef.current.clear();
-  }, []);
 
   // Hidden container — audio elements live here but are invisible
   return <div ref={containerRef} style={{ display: "none" }} aria-hidden="true" />;

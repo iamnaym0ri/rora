@@ -39,6 +39,7 @@ import {
   describeDelegatedImages,
   discardProfileImageResource,
   resolveDelegatedImageAccess,
+  resolveDelegatedImageTarget,
   validateProfileImageResources,
 } from "../resources/verseResourceService.js";
 import { evaluateSelfVersePostVisibility } from "../shared/selfVerseVisibilityPolicy.js";
@@ -919,6 +920,42 @@ export async function getShowcaseWorkImageAccess(context, workId) {
   return { access: access.access, intrinsics: access.intrinsics };
 }
 
+/**
+ * The Work media gate, in its byte-serving form.
+ *
+ * Identical authority to `getShowcaseWorkImageAccess` and deliberately written
+ * as the same three steps, because the WORK's visibility is what decides this
+ * and it must be decided again on every byte request:
+ *
+ *   1. `fetchWorkRow` — the Verse predicate shares the lookup, so a guessed
+ *      cross-Verse work id is indistinguishable from a missing one, and
+ *      `evaluateSelfVersePostVisibility` refuses a Members/Private Work with the
+ *      same 404 an absent Work produces;
+ *   2. the Work must actually carry a cover Resource;
+ *   3. the Resource must still be this Verse's, an image, under the Showcase
+ *      authority, active and moderation-clean.
+ *
+ * Only then are the object's coordinates returned — and they go to the shared
+ * streamer, never to the browser.
+ */
+export async function getShowcaseWorkImageTarget(context, workId) {
+  const row = await fetchWorkRow(context, workId);
+  const showcase = isObject(row?.metadata?.showcase) ? row.metadata.showcase : null;
+  const resourceId = String(showcase?.coverResourceId || "").trim().toLowerCase();
+  if (!UUID_RE.test(resourceId)) {
+    throw new ShowcaseRuntimeError("SHOWCASE_MEDIA_NOT_FOUND", "This work has no image.", 404);
+  }
+  const resolved = await resolveDelegatedImageTarget({
+    verseId: context.verseId,
+    resourceId,
+    authority: SHOWCASE_WORK_IMAGE_AUTHORITY,
+  });
+  if (!resolved.ok) {
+    throw new ShowcaseRuntimeError("SHOWCASE_MEDIA_NOT_FOUND", "This work image is unavailable.", 404);
+  }
+  return { target: resolved.target, intrinsics: resolved.intrinsics };
+}
+
 // ── Mutations ────────────────────────────────────────────────────────────────
 
 function normalizeWorkFields(raw, existingShowcase, mode) {
@@ -1317,6 +1354,18 @@ export async function getPublicShowcaseWork({ slug, workId }) {
 export async function getPublicShowcaseWorkImage({ slug, workId }) {
   const context = await resolvePublicShowcaseContext({ slug });
   return getShowcaseWorkImageAccess(context, workId);
+}
+
+/**
+ * The public wall's byte gate.
+ *
+ * The public context is resolved from the slug on every request, so a Verse that
+ * stops being publicly listed stops serving its Work images at once — the same
+ * property the JSON wall route already has.
+ */
+export async function getPublicShowcaseWorkImageTarget({ slug, workId }) {
+  const context = await resolvePublicShowcaseContext({ slug });
+  return getShowcaseWorkImageTarget(context, workId);
 }
 
 // ── Work discussion ──────────────────────────────────────────────────────────

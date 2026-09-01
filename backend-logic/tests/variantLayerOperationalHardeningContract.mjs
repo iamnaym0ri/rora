@@ -44,16 +44,11 @@ await ok("emitInvalidation passes ONLY the bounded payload to the transport", as
   assert.ok(!("config" in captured) && !("afterConfig" in captured));
 });
 
-await ok("broadcastVerseConfigInvalidation never throws even with the transport unavailable", async () => {
-  // Force the REST transport to fail fast by blanking the env for this call.
-  const savedUrl = process.env.SUPABASE_URL;
-  process.env.SUPABASE_URL = "";
-  try {
-    const r = await broadcastVerseConfigInvalidation({ verseId: 9, configRevision: 1, effectiveHash: "d".repeat(64) });
-    assert.equal(r.emitted, false); // best-effort, resolved (never threw)
-  } finally {
-    if (savedUrl === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = savedUrl;
-  }
+await ok("broadcastVerseConfigInvalidation accepts a no-listener Rora doorbell without halting workers", async () => {
+  const r = await broadcastVerseConfigInvalidation({ verseId: 9, configRevision: 1, effectiveHash: "d".repeat(64) });
+  assert.equal(r.emitted, true);
+  assert.equal(r.transport, "rora_gateway");
+  assert.ok(Number(r.delivered) >= 0);
 });
 
 console.log("Background workers — idempotent start + gating");

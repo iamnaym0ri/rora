@@ -66,6 +66,7 @@ export async function getEffectiveProfilePrivacy(userId, legacyPrivacy = {}) {
         mainSettings: { privacy: {
           savedContentVisibility: "self",
           friendListVisibility: "self",
+          linkedAccountsVisibility: "self",
           connectorActivityVisibility: "self",
           joinedVerseCountVisibility: "self",
           subaccountCountVisibility: "self",

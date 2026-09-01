@@ -701,7 +701,17 @@ await assertAsync("[status] resource platform summary reports counts + public-sa
     storage_public_url: storage.storage_public_url, mime_type: storage.mime_type, size_bytes: storage.size_bytes,
     original_filename: storage.original_filename, metadata: {},
   });
-  assert("[storage] shaped resource exposes storage.publicUrl", shaped.storage.publicUrl === uploaded.publicUrl);
+  // MEDIA GATEWAY. The shaped URL is no longer the Storage URL the upload
+  // helper produced — it is a Rora media URL derived from the same bucket and
+  // key. What the row stores is unchanged; what the browser is handed is
+  // host-independent.
+  assert("[storage] shaped resource exposes a Rora media URL, not the Storage URL",
+    typeof shaped.storage.publicUrl === "string"
+    && shaped.storage.publicUrl.includes("/media/v1/o/")
+    && shaped.storage.publicUrl !== uploaded.publicUrl);
+  assert("[storage] the shaped public URL names no bucket and no Storage path",
+    !shaped.storage.publicUrl.includes(storage.storage_bucket)
+    && !shaped.storage.publicUrl.includes("/storage/v1/"));
   assert("[storage] shaped resource asserts publicSafe=true (no byte privacy claim)", shaped.storage.publicSafe === true);
   assert("[storage] shaped resource has NO signedUrl", !("signedUrl" in shaped.storage) && !("signedUrl" in shaped));
   const serialized = JSON.stringify(shaped);

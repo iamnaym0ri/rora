@@ -56,11 +56,10 @@ function readEnvValue(key, files = ["../.env"]) {
   return null;
 }
 
-// The browser key. It lives where the browser build reads it from; there is no
-// copy in the backend env, and inventing one would be a second thing to rotate.
+// Maintenance probes use backend-owned credentials. The browser build no longer
+// carries a provider key after the private-data-plane migration.
 function anonKey() {
-  return readEnvValue("SUPABASE_ANON_KEY", ["../.env"])
-    || readEnvValue("VITE_SUPABASE_ANON_KEY", ["../../rora-frontend/.env", "../../rora-frontend/.env.local"]);
+  return readEnvValue("SUPABASE_ANON_KEY", ["../.env"]);
 }
 
 let ok = true;
@@ -161,7 +160,7 @@ function httpsRequest({ url, method, headers, body, timeoutMs = 60_000 }) {
  * privilege check exactly and leaves nothing behind.
  */
 async function anonProbeOverPostgrest({ writes = false } = {}) {
-  const url = readEnvValue("SUPABASE_URL") || readEnvValue("VITE_SUPABASE_URL", ["../../rora-frontend/.env"]);
+  const url = readEnvValue("SUPABASE_URL");
   const key = anonKey();
   if (!url || !key) return { skipped: "SUPABASE_URL or anon key unavailable" };
   const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };

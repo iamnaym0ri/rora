@@ -2,6 +2,7 @@ import * as settingsModel from "../models/settingsModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as blockModel from "../models/blockModel.js";
+import * as recommendationV2Model from "../models/recommendationV2Model.js";
 import { supabase } from "../../shared/db.js";
 import {
   MAIN_SETTINGS_VERSION,
@@ -55,23 +56,34 @@ const CACHE_INVALIDATING_KEYS = new Set([
   "intelligence.explainRecommendations",
   "verseSystem.recommendations.enabled",
   "verseSystem.recommendations.explain",
+  "verseSystem.recommendations.useTaste",
+  "verseSystem.recommendations.useSimilarity",
+  "verseSystem.recommendations.useFriendSignals",
+  "verseSystem.recommendations.useMomentum",
+  "verseSystem.data.allowPersonalization",
+  "verseSystem.data.allowTasteLearning",
+  "verseSystem.data.allowCooccurrenceLearning",
 ]);
 
+function nestedPatchPaths(value, prefix = "") {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return prefix ? [prefix] : [];
+  const paths = [];
+  for (const [key, child] of Object.entries(value)) {
+    const path = prefix ? `${prefix}.${key}` : key;
+    if (child && typeof child === "object" && !Array.isArray(child)) paths.push(...nestedPatchPaths(child, path));
+    else paths.push(path);
+  }
+  return paths;
+}
+
 function patchTouchesCacheKeys(sectionKey, patch) {
-  if (!sectionKey) {
-    for (const [sec, fields] of Object.entries(patch)) {
-      if (typeof fields === "object" && fields !== null) {
-        for (const key of Object.keys(fields)) {
-          if (CACHE_INVALIDATING_KEYS.has(`${sec}.${key}`)) return true;
-        }
-      }
-    }
-    return false;
-  }
-  for (const key of Object.keys(patch)) {
-    if (CACHE_INVALIDATING_KEYS.has(`${sectionKey}.${key}`)) return true;
-  }
-  return false;
+  const paths = sectionKey ? nestedPatchPaths(patch, sectionKey) : nestedPatchPaths(patch);
+  return paths.some((path) => CACHE_INVALIDATING_KEYS.has(path));
+}
+
+function tasteLearningAllowed(settings) {
+  const data = settings?.verseSystem?.data || {};
+  return data.allowPersonalization !== false && data.allowTasteLearning !== false;
 }
 
 // ─── Payload Normalization ─────────────────────────────────────────
@@ -467,6 +479,13 @@ export async function updateSettings(req, res) {
     }
 
     const saved = await settingsModel.upsertSettingsRow(userId, merged);
+
+    // Turning taste learning off is an erasure boundary for the server-owned
+    // projection and checkpoints. Raw Hub events keep their separate product
+    // retention contract and are never read by V2 while personalization is off.
+    if (tasteLearningAllowed(existing) && !tasteLearningAllowed(merged)) {
+      await recommendationV2Model.deleteUserTasteHistory(userId);
+    }
 
     // Log structured update info
     const changedKeys = sectionKey

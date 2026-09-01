@@ -25,6 +25,9 @@ import {
   RECOMMENDATION_PENALTIES,
 } from "./recommendationConfig.js";
 import { logger } from "../../shared/logger.js";
+import { buildRecommendationV2 } from "./recommendationV2Service.js";
+import { containedVerseIds } from "../../verseSupportArch/verseContainmentGate.js";
+import { ACCESS_CLASS, blockStatesFor } from "../../verseSupportArch/verseAccessRegistry.js";
 
 // ─── Per-user snapshot cache ─────────────────────────────────────────
 
@@ -333,17 +336,30 @@ export async function buildRecommendationSnapshot(userId) {
     vsRec.explain !== false;
 
   // Fine-grained feature toggles (default: all on)
-  const useTaste = vsRec.useTaste !== false && vsData.allowTasteLearning !== false;
-  const useSimilarity = vsRec.useSimilarity !== false && vsData.allowCooccurrenceLearning !== false;
-  const useFriendSignals = vsRec.useFriendSignals !== false;
+  const allowPersonalization = vsData.allowPersonalization !== false;
+  const useTaste = allowPersonalization
+    && vsRec.useTaste !== false
+    && vsData.allowTasteLearning !== false;
+  const useSimilarity = allowPersonalization
+    && vsRec.useSimilarity !== false
+    && vsData.allowCooccurrenceLearning !== false;
+  const useFriendSignals = allowPersonalization && vsRec.useFriendSignals !== false;
   const useMomentum = vsRec.useMomentum !== false;
 
   // V1: Load from learning tables
   const [userStats, userTagWeights, globalStatsRows, pairStatsRows] = await Promise.all([
-    safeValue("getUserVerseStats", () => verseEventModel.getUserVerseStats(userId), []),
-    safeValue("getUserTagWeights", () => verseEventModel.getUserTagWeights(userId), []),
-    safeValue("getGlobalStats", () => verseEventModel.getGlobalStatsByWindow(MOMENTUM_WINDOW_DAYS), []),
-    safeValue("getPairStats", () => verseEventModel.getPairStatsByWindow(CO_OCCURRENCE_WINDOW_DAYS), []),
+    allowPersonalization
+      ? safeValue("getUserVerseStats", () => verseEventModel.getUserVerseStats(userId), [])
+      : Promise.resolve([]),
+    useTaste
+      ? safeValue("getUserTagWeights", () => verseEventModel.getUserTagWeights(userId), [])
+      : Promise.resolve([]),
+    useMomentum
+      ? safeValue("getGlobalStats", () => verseEventModel.getGlobalStatsByWindow(MOMENTUM_WINDOW_DAYS), [])
+      : Promise.resolve([]),
+    useSimilarity
+      ? safeValue("getPairStats", () => verseEventModel.getPairStatsByWindow(CO_OCCURRENCE_WINDOW_DAYS), [])
+      : Promise.resolve([]),
   ]);
 
   // Build stat maps
@@ -372,7 +388,7 @@ export async function buildRecommendationSnapshot(userId) {
   }
 
   // Identify user's top engaged verses (for co-occurrence)
-  const userTopVerses = userStats
+  const userTopVerses = (allowPersonalization ? userStats : [])
     .filter(r => (r.enters || 0) + (r.joins || 0) + (r.likes || 0) > 0)
     .map(r => ({
       verseKey: r.verse_key,
@@ -382,13 +398,19 @@ export async function buildRecommendationSnapshot(userId) {
     .slice(0, 5);
 
   // Social signals (reuse V0 model functions)
-  const friendIds = await safeValue("getFriendIds", () => verseHubModel.getFriendIds(userId), []);
-  const friendVerseParticipation = await safeValue("getFriendVerseParticipation",
-    () => verseHubModel.getFriendVerseParticipation(friendIds), {});
+  const friendIds = useFriendSignals
+    ? await safeValue("getFriendIds", () => verseHubModel.getFriendIds(userId), [])
+    : [];
+  const friendVerseParticipation = useFriendSignals
+    ? await safeValue("getFriendVerseParticipation",
+      () => verseHubModel.getFriendVerseParticipation(friendIds), {})
+    : {};
   const friendPresenceNorm = normalizeByMax(friendVerseParticipation);
 
-  const friendActivityEvents = await safeValue("getRecentFriendVerseActivity",
-    () => verseHubModel.getRecentFriendVerseActivity(friendIds, 14), []);
+  const friendActivityEvents = useFriendSignals
+    ? await safeValue("getRecentFriendVerseActivity",
+      () => verseHubModel.getRecentFriendVerseActivity(friendIds, 14), [])
+    : [];
   const friendActivityByVerse = {};
   for (const e of friendActivityEvents) {
     const vt = String(e?.verseType || "").trim();
@@ -423,7 +445,7 @@ export async function buildRecommendationSnapshot(userId) {
     const vk = verse.verseKey;
     const joined = joinedSet.has(vk);
     const stats = userStatsMap.get(vk) || {};
-    const friendCount = Number(friendVerseParticipation[vk] || 0);
+    const friendCount = useFriendSignals ? Number(friendVerseParticipation[vk] || 0) : 0;
 
     // V1 feature values
     const tasteScore = clamp01(tasteNorm[vk] || 0);
@@ -432,7 +454,7 @@ export async function buildRecommendationSnapshot(userId) {
       (clamp01(friendPresenceNorm[vk] || 0) + clamp01(friendActivityNorm[vk] || 0)) / 2
     );
     const momentumScore = clamp01(momentumNorm[vk] || 0);
-    const exploreScore = joined ? 0 : 1;
+    const exploreScore = allowPersonalization && joined ? 0 : 1;
     const metaWeightScore = clamp01(Math.log1p(verse.recommendationWeight || 1) / Math.log1p(5));
 
     // Recency from V1 stats
@@ -467,6 +489,9 @@ export async function buildRecommendationSnapshot(userId) {
     const effectiveSim = useSimilarity ? simScore : 0;
     const effectiveSocial = useFriendSignals ? socialScore : 0;
     const effectiveMomentum = useMomentum ? momentumScore : 0;
+    const effectiveRecency = allowPersonalization ? recencyScore : 0;
+    const effectiveFeedbackPositive = allowPersonalization ? feedbackPositive : 0;
+    const effectiveDismissPenalty = allowPersonalization ? dismissPenalty : 0;
 
     const score =
       effectiveTaste * V1_WEIGHTS.taste +
@@ -475,17 +500,19 @@ export async function buildRecommendationSnapshot(userId) {
       effectiveMomentum * V1_WEIGHTS.momentum +
       exploreScore * V1_WEIGHTS.explore +
       metaWeightScore * V1_WEIGHTS.metaWeight +
-      recencyScore * V1_WEIGHTS.recency +
-      feedbackPositive * V1_WEIGHTS.feedbackPositive -
-      dismissPenalty * V1_PENALTIES.dismiss;
+      effectiveRecency * V1_WEIGHTS.recency +
+      effectiveFeedbackPositive * V1_WEIGHTS.feedbackPositive -
+      effectiveDismissPenalty * V1_PENALTIES.dismiss;
 
     // Find which tags matched for explainability
     const tagWeightMap = new Map(userTagWeights.map(r => [r.tag, r.weight || 0]));
-    const matchedTags = (verse.tags || []).filter(t => (tagWeightMap.get(String(t).toLowerCase()) || 0) > 0.05);
+    const matchedTags = useTaste
+      ? (verse.tags || []).filter(t => (tagWeightMap.get(String(t).toLowerCase()) || 0) > 0.05)
+      : [];
 
     // Find top similar source for explainability
     let topSimilarSource = null;
-    if (simScore > 0.05 && userTopVerses.length > 0) {
+    if (useSimilarity && simScore > 0.05 && userTopVerses.length > 0) {
       topSimilarSource = userTopVerses[0]?.verseKey || null;
       // Find the display name from metadata
       const srcMeta = metadataMap.get(topSimilarSource);
@@ -493,8 +520,15 @@ export async function buildRecommendationSnapshot(userId) {
     }
 
     const reasons = buildV1Reasons({
-      joined, tasteScore, simScore, socialScore, momentumScore,
-      exploreScore, metaWeightScore, dismissPenalty, friendCount,
+      joined: allowPersonalization && joined,
+      tasteScore: effectiveTaste,
+      simScore: effectiveSim,
+      socialScore: effectiveSocial,
+      momentumScore: effectiveMomentum,
+      exploreScore,
+      metaWeightScore,
+      dismissPenalty: effectiveDismissPenalty,
+      friendCount,
       topSimilarSource, matchedTags, explainEnabled,
     });
 
@@ -509,28 +543,30 @@ export async function buildRecommendationSnapshot(userId) {
       reasonSummary: reasons[0] || null,
       reasons,
       breakdown: {
-        taste: round4(tasteScore),
-        similarity: round4(simScore),
-        social: round4(socialScore),
-        momentum: round4(momentumScore),
+        taste: round4(effectiveTaste),
+        similarity: round4(effectiveSim),
+        social: round4(effectiveSocial),
+        momentum: round4(effectiveMomentum),
         explore: round4(exploreScore),
         metaWeight: round4(metaWeightScore),
-        recency: round4(recencyScore),
-        feedbackPositive: round4(feedbackPositive),
-        dismissPenalty: round4(dismissPenalty),
+        recency: round4(effectiveRecency),
+        feedbackPositive: round4(effectiveFeedbackPositive),
+        dismissPenalty: round4(effectiveDismissPenalty),
       },
       // Compat fields
       joined,
       friendCount,
-      directEngagement: round4(recencyScore),
-      relatedUse: round4(simScore),
-      ecosystemMomentum: round4(momentumScore),
-      friendActivity: round4(clamp01(friendActivityNorm[vk] || 0)),
-      recency: round4(recencyScore),
-      feedbackAffinity: round4(feedbackPositive),
-      feedbackPenalty: round4(dismissPenalty),
-      isHiddenByUser: !!hiddenActive,
-      lastInteractionAt: lastEnter || lastClick || lastLike || legacySignal.lastEnterAt || null,
+      directEngagement: round4(effectiveRecency),
+      relatedUse: round4(effectiveSim),
+      ecosystemMomentum: round4(effectiveMomentum),
+      friendActivity: useFriendSignals ? round4(clamp01(friendActivityNorm[vk] || 0)) : 0,
+      recency: round4(effectiveRecency),
+      feedbackAffinity: round4(effectiveFeedbackPositive),
+      feedbackPenalty: round4(effectiveDismissPenalty),
+      isHiddenByUser: allowPersonalization && !!hiddenActive,
+      lastInteractionAt: allowPersonalization
+        ? (lastEnter || lastClick || lastLike || legacySignal.lastEnterAt || null)
+        : null,
       quickSwitchPath: `/verse/${vk}`,
       // V1 new fields
       matchedTags,
@@ -581,6 +617,9 @@ export async function buildRecommendationSnapshot(userId) {
         recipeKey: membership.recipeKey || null,
         ownerUserId: membership.ownerUserId || null,
         title: membership.name || card?.title || `${vt} verse`,
+        description: membership.isPredefined === true
+          ? (card?.description || "")
+          : (membership.description || ""),
         subaccountId: row.id || null,
         profile: {
           username: profile.username || null,
@@ -635,6 +674,7 @@ export async function buildRecommendationSnapshot(userId) {
         verseType: selfVerseIdentity,
         templateKey: row.verseType,
         title: row.title,
+        description: row.description || "",
         subaccountProfile: row.profile || {},
         joinedAt: row.createdAt || null,
       };
@@ -649,23 +689,53 @@ export async function buildRecommendationSnapshot(userId) {
       return (b.score || 0) - (a.score || 0);
     });
 
-  const recommendationCandidates = scored
-    .filter(r => !r.joined)
-    .sort((a, b) => (b.score || 0) - (a.score || 0));
+  const v2Result = recommendEnabled
+    ? await safeValue("buildRecommendationV2", () => buildRecommendationV2({
+      userId,
+      metadataMap,
+      settings,
+      legacyUserStats: userStats,
+      legacyTagWeights: userTagWeights,
+      intelligenceState,
+      friendIds,
+      explainEnabled,
+    }), {
+      recommendations: [],
+      hiddenRecommendations: [],
+      signals: { personalizationAllowed: false, tasteSources: { created: 0, joined: 0, events: 0 } },
+      meta: {
+        scoringModel: "v2-instance-aware",
+        requestedCount: 5,
+        eligibleCount: 0,
+        returnedCount: 0,
+        engineAvailable: false,
+        shortageReason: "v2_build_failed",
+      },
+    })
+    : {
+      recommendations: [],
+      hiddenRecommendations: [],
+      signals: { personalizationAllowed: false, tasteSources: { created: 0, joined: 0, events: 0 } },
+      meta: {
+        scoringModel: "v2-instance-aware",
+        requestedCount: 5,
+        eligibleCount: 0,
+        returnedCount: 0,
+        engineAvailable: true,
+        shortageReason: "user_recommendations_disabled",
+      },
+    };
 
-  const hiddenRecommendations = recommendationCandidates
-    .filter(r => r.isHiddenByUser)
-    .slice(0, 8);
+  const recommendedVerses = v2Result.recommendations || [];
+  const hiddenRecommendations = v2Result.hiddenRecommendations || [];
+  const effectiveRecommendEnabled = recommendEnabled && v2Result.meta?.engineAvailable !== false;
 
-  const recommendedVerses = recommendEnabled
-    ? recommendationCandidates.filter(r => !r.isHiddenByUser)
-    : [];
-
-  // V1 buckets
-  const likelyNext = recommendedVerses.slice(0, 6);
-  const friendRelevant = recommendedVerses.filter(r => r.friendCount > 0).slice(0, 6);
-  const trending = recommendedVerses.filter(r => r.breakdown.momentum >= 0.4).slice(0, 6);
-  const explore = recommendedVerses.filter(r => r.breakdown.explore > 0 && r.breakdown.taste < 0.2).slice(0, 6);
+  // V2 emits one deterministic, score-ordered list of at most five. Secondary
+  // shelves are views over that same order; they never rerank the result.
+  const likelyNext = recommendedVerses.slice(0, 5);
+  const friendRelevant = recommendedVerses.filter(r => r.friendCount > 0).slice(0, 5);
+  const trending = recommendedVerses.filter(r => r.breakdown?.momentum >= 0.4).slice(0, 5);
+  const explore = recommendedVerses.filter(r => r.breakdown?.explore > 0 && r.breakdown?.taste < 0.2).slice(0, 5);
 
   const snapshot = {
     joinedVerses,
@@ -674,15 +744,23 @@ export async function buildRecommendationSnapshot(userId) {
     recommendedBuckets: { likelyNext, friendRelevant, trending, explore },
     hiddenRecommendations,
     subaccountPanel,
-    settingsContext: { defaultVerse, pinnedVerses, favouriteVerses, recommendEnabled, explainEnabled },
+    settingsContext: {
+      defaultVerse,
+      pinnedVerses,
+      favouriteVerses,
+      recommendEnabled: effectiveRecommendEnabled,
+      explainEnabled,
+      recommendationModel: "v2-instance-aware",
+    },
     signals: {
-      topInterestVerse: userTopVerses[0]?.verseKey || null,
+      topInterestVerse: allowPersonalization ? (userTopVerses[0]?.verseKey || null) : null,
       joinedCount: joinedVerses.length,
-      friendCount: friendIds.length,
-      friendVerseParticipation,
-      friendActivityByVerse,
+      friendCount: useFriendSignals ? friendIds.length : 0,
+      friendVerseParticipation: useFriendSignals ? friendVerseParticipation : {},
+      friendActivityByVerse: useFriendSignals ? friendActivityByVerse : {},
+      recommendationV2: v2Result.signals,
       engagementByVerse: Object.fromEntries(
-        userStats.map(r => [r.verse_key, {
+        (allowPersonalization ? userStats : []).map(r => [r.verse_key, {
           eventCount: (r.enters || 0) + (r.clicks || 0) + (r.joins || 0),
           enters: r.enters || 0,
           clicks: r.clicks || 0,
@@ -693,7 +771,7 @@ export async function buildRecommendationSnapshot(userId) {
         }])
       ),
       feedbackByVerse: Object.fromEntries(
-        scored.map(r => [r.verseType, {
+        [...scored, ...recommendedVerses, ...hiddenRecommendations].map(r => [r.candidateId || r.verseType, {
           positive: r.feedbackAffinity,
           penalty: r.feedbackPenalty,
           hidden: r.isHiddenByUser,
@@ -709,10 +787,54 @@ export async function buildRecommendationSnapshot(userId) {
       candidateSource: "verse_metadata",
       candidateCount: allVerses.length,
     },
+    v2: v2Result.meta,
   };
 
-  setCachedSnapshot(userId, snapshot);
-  return snapshot;
+  // ── PHASE 5 — platform containment, applied to DISCOVERY only. ──────────
+  //
+  // Applied to the assembled snapshot rather than to each candidate source,
+  // because the snapshot is where every discovery list finally exists and
+  // `searchVersesForUser` reads `directory` straight off it — one filter covers
+  // both declared surfaces, and a future shelf added to this object inherits it
+  // instead of needing its own gate.
+  //
+  // `joinedVerses` and `subaccountPanel` are deliberately NOT filtered. Those
+  // are the viewer's OWN memberships, not discovery, and silently deleting a
+  // Verse somebody belongs to from their own list would tell them nothing. A
+  // quarantined Verse stays visible there and refuses at the door with a 451
+  // that says the platform withheld it — which is the truth, and is the only
+  // place they can learn it.
+  // Classes `discovery` and `search` both block at BOTH containment states, so
+  // one set covers the snapshot and the search that reads it off the snapshot.
+  const withheld = await safeValue("containedVerseIds",
+    () => containedVerseIds({ states: blockStatesFor(ACCESS_CLASS.DISCOVERY) }), new Set());
+  const snapshotServed = withheld.size ? withholdContained(snapshot, withheld) : snapshot;
+
+  setCachedSnapshot(userId, snapshotServed);
+  return snapshotServed;
+}
+
+/**
+ * Remove contained Verses from every discovery list on a snapshot.
+ *
+ * Note the cache: a snapshot lives 45 seconds, so applying containment can take
+ * up to that long to clear a Verse from a viewer who already has one. That is a
+ * property of the existing cache, not of containment, and it is stated in the
+ * operation's claim text rather than hidden — the entry surfaces refuse
+ * immediately, so the worst case is a stale card that leads to a 451.
+ */
+function withholdContained(snapshot, withheld) {
+  const keep = (row) => !(row?.verseId != null && withheld.has(String(row.verseId)));
+  const buckets = snapshot.recommendedBuckets || {};
+  return {
+    ...snapshot,
+    directory: (snapshot.directory || []).filter(keep),
+    recommendedVerses: (snapshot.recommendedVerses || []).filter(keep),
+    hiddenRecommendations: (snapshot.hiddenRecommendations || []).filter(keep),
+    recommendedBuckets: Object.fromEntries(
+      Object.entries(buckets).map(([name, rows]) => [name, (rows || []).filter(keep)]),
+    ),
+  };
 }
 
 // ─── Search ──────────────────────────────────────────────────────────

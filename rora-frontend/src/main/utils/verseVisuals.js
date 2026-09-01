@@ -116,7 +116,7 @@ export function getVerseMeta(verseKey, metaMap = null) {
       displayName: titleCaseVerse(key),
       fontClass: "verse-font-default",
       accentColor: "#9aa2b5",
-      description: `${titleCaseVerse(key)} surface`,
+      description: "No verse description yet",
       heroImageUrl: null,
       heroBackgroundUrl: null,
       fallbackConfig: {},
@@ -145,6 +145,7 @@ function cleanAssetUrl(value) {
 
 export function resolveBrowseAnimationAsset(meta = null, showcase = null) {
   const browseShowcase = showcase && typeof showcase === "object" ? showcase : {};
+  const browseMeta = meta && typeof meta === "object" ? meta : {};
   return (
     cleanAssetUrl(
       browseShowcase.browseAnimationUrl
@@ -152,6 +153,7 @@ export function resolveBrowseAnimationAsset(meta = null, showcase = null) {
       || browseShowcase.previewGifUrl
       || browseShowcase.previewAnimationUrl
       || browseShowcase.gifUrl
+      || browseMeta.browseAnimationUrl
     )
     || null
   );

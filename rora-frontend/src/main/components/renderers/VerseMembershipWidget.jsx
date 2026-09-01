@@ -294,6 +294,7 @@ export default function VerseMembershipWidget({
       className={`main-vmw${pictured ? " has-hero" : " has-neutral-hero"}`}
       data-role="verse-membership-widget"
       data-verse-id={payload.verseId}
+      style={{ "--main-vmw-accent": String(identity.accentColor || "#ffffff") }}
     >
       <header
         className={`main-vmw-hero${pictured ? " has-art" : " is-neutral"}`}

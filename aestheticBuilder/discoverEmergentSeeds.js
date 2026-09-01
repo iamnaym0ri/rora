@@ -89,6 +89,48 @@ const PROMOTE_MIN_P10 = Number(args.promoteMinP10 || process.env.PROMOTE_MIN_P10
 // Optional dedupe during promotion: if emergent is basically an existing canonical, merge/deactivate.
 const PROMOTE_CANON_DUP_SIM = Number(args.promoteCanonDupSim || process.env.PROMOTE_CANON_DUP_SIM || 0.48);
 
+// EMERGENT IDENTITY ACROSS RUNS.
+//
+// `buildStableSeedKey` hashes the centroid's first 32 dimensions at four
+// decimal places. A cluster that gains or loses a single member moves those
+// digits, so the hash changed on every run and every rediscovery of the SAME
+// cluster was recorded as a brand-new emergent. `runs_seen` therefore never
+// exceeded 1, and `PROMOTE_MIN_RUNS = 2` could never be satisfied: in 23 runs
+// the builder created 23 emergents and promoted none.
+//
+// Identity is now resolved by asking whether this centroid IS an existing
+// emergent, which is the question the hash was standing in for. 0.90 is
+// deliberately high — two runs over an overlapping member set produce nearly
+// parallel centroids, while two genuinely different clusters do not.
+const EMERGENT_MATCH_SIM = Number(args.emergentMatchSim || process.env.EMERGENT_MATCH_SIM || 0.90);
+
+// How many consecutive runs an emergent may go unseen before it is retired.
+// It was retired after ONE, which meant a cluster had to be rediscovered in
+// the very next run or be lost — and since a rediscovery minted a new key, it
+// was lost either way. Three runs is three weeks at the current cadence.
+const EMERGENT_STALE_RUNS = Number(args.emergentStaleRuns || process.env.EMERGENT_STALE_RUNS || 3);
+
+// PROMOTION REACH CEILING — the guard that stops a corpus centroid becoming an
+// aesthetic.
+//
+// Canonicals built by `expand_canonicals.py` are TEXT centroids, and CLIP
+// image-to-text cosine similarity lives around 0.20-0.32. An emergent centroid
+// is an IMAGE centroid, and image-to-image similarity lives around 0.60-0.80.
+// They share one classification threshold (0.34), so a promoted emergent does
+// not compete with the text canonicals — it outranks all of them for every
+// image in the corpus.
+//
+// Measured on 2026-08-27: the first emergent ever promoted reached 400/400 of a
+// sample at 0.34, while the 40 text canonicals reached 0-1. It was not an
+// aesthetic; it was the middle of the corpus wearing a name, and the next
+// worker pass would have labelled the entire verse with it.
+//
+// A real aesthetic describes a MINORITY of the corpus. Anything matching more
+// than this fraction is refused, and the emergent stays an emergent.
+const PROMOTE_MAX_REACH = Number(args.promoteMaxReach || process.env.PROMOTE_MAX_REACH || 0.25);
+const PROMOTE_REACH_SAMPLE = Number(args.promoteReachSample || process.env.PROMOTE_REACH_SAMPLE || 500);
+const PROMOTE_REACH_THRESH = Number(args.promoteReachThresh || process.env.PROMOTE_REACH_THRESH || 0.34);
+
 // Naming API (external intelligence)
 const NAME_API_URL = String(args.nameApiUrl || process.env.NAME_API_URL || "").trim();
 const NAME_API_TOKEN = String(args.nameApiToken || process.env.NAME_API_TOKEN || "").trim();
@@ -231,18 +273,50 @@ class UnionFind {
 }
 
 // ---------------- SQL ----------------
+// Retire an emergent only once it has been ABSENT for several runs.
+//
+// This used to deactivate every emergent whose `run_id` was not the current
+// one — that is, everything not rediscovered in this exact run. Combined with
+// the unstable key it meant an emergent's entire life was one run: minted,
+// then retired before it could ever be counted a second time.
+//
+// `misses` counts consecutive runs an emergent went unseen. Seeing it again
+// resets the counter (in the upsert below), so a cluster that appears every
+// other week accumulates rather than dying.
 const SQL_ROTATE_OUT_STALE_EMERGENTS = `
 update public.verse_aesthetics_seed
-set is_active = false,
+set is_active = case
+      when coalesce((meta->>'misses')::int, 0) + 1 >= $3 then false
+      else is_active
+    end,
     updated_at = now(),
     meta = coalesce(meta, '{}'::jsonb) || jsonb_build_object(
-      'rotated_out_at', now(),
-      'rotated_out_run_id', $2
-    )
+      'misses', coalesce((meta->>'misses')::int, 0) + 1,
+      'last_missed_run_id', $2::text
+    ) || case
+      when coalesce((meta->>'misses')::int, 0) + 1 >= $3
+        then jsonb_build_object('rotated_out_at', now(), 'rotated_out_run_id', $2)
+      else '{}'::jsonb
+    end
 where verse_type = $1
   and kind = 'emergent'
   and is_active = true
-  and (meta->>'run_id') is distinct from $2;
+  and (meta->>'run_id') is distinct from $2
+returning seed_key, (meta->>'misses')::int as misses, is_active;
+`;
+
+// Every emergent this Verse still holds, with its centroid — the pool a new
+// cluster is matched against. Inactive ones are included on purpose: a cluster
+// that went quiet for a fortnight and came back is the SAME aesthetic, and
+// minting it a second identity is exactly the bug being repaired.
+const SQL_EMERGENT_IDENTITY_POOL = `
+select seed_key, seed_emb::text as emb, is_active, meta
+from public.verse_aesthetics_seed
+where verse_type = $1
+  and kind = 'emergent'
+  and seed_emb is not null
+order by updated_at desc
+limit 200;
 `;
 
 const SQL_CANDIDATES = `
@@ -343,16 +417,40 @@ do update set
   updated_at = excluded.updated_at;
 `;
 
+// `$2::text` and `$3::text` are load-bearing casts, not decoration.
+//
+// A parameter used ONLY as a `jsonb_build_object` value has no inferable type
+// and Postgres refuses the statement outright with "could not determine data
+// type of parameter $2". These two statements have carried that defect since
+// they were written and never hit it, because promotion never fired: the
+// unstable seed key kept `runs_seen` at 1, so the gate above was never passed
+// and the SQL beneath it was never executed. Repairing the identity bug is
+// what finally ran this line for the first time.
 const SQL_PROMOTE_TO_CANONICAL = `
 update public.verse_aesthetics_seed
 set kind = 'canonical',
     updated_at = now(),
     meta = coalesce(meta, '{}'::jsonb) || jsonb_build_object(
       'promoted_at', now(),
-      'promoted_run_id', $2
+      'promoted_run_id', $2::text
     )
 where verse_type = $1
-  and seed_key = $3;
+  and seed_key = $3::text;
+`;
+
+// What fraction of the corpus would this centroid claim at the classifier's
+// own threshold? Sampled rather than exhaustive: the answer is a proportion,
+// and 500 rows settle it to well inside the precision the ceiling needs.
+const SQL_PROMOTION_REACH = `
+with sample as (
+  select img_emb from public.verse_builder_feature_sources
+  where verse_type = $2 and img_emb is not null
+  limit $3
+)
+select
+  count(*)::int as n,
+  count(*) filter (where (1 - (img_emb <=> $1::${VECTOR_CAST})) >= $4)::int as reached
+from sample;
 `;
 
 const SQL_DEACTIVATE_MERGED = `
@@ -360,9 +458,9 @@ update public.verse_aesthetics_seed
 set is_active = false,
     updated_at = now(),
     meta = coalesce(meta, '{}'::jsonb) || jsonb_build_object(
-      'merged_into', $3,
+      'merged_into', $3::text,
       'merged_at', now(),
-      'merged_run_id', $4
+      'merged_run_id', $4::text
     )
 where verse_type = $1
   and seed_key = $2;
@@ -470,7 +568,46 @@ function buildStableSeedKey({ verseType, centroid }) {
   return `emg_${verseType}_${h}`;
 }
 
-async function callNamingAPI({ verseType, seedKey, thumbUrl, captions, nearestCanon }) {
+/**
+ * Is this cluster one we already know?
+ *
+ * The centroid hash could only answer "are these the same numbers", and across
+ * runs they never are. This asks the question the hash was standing in for —
+ * "is this the same REGION of the embedding space" — by comparing the new
+ * centroid against every emergent centroid this Verse holds.
+ *
+ * Returns the existing key on a match, so `runs_seen` accumulates against one
+ * identity and the promotion gate can finally be reached. Falls back to the
+ * hash for a genuinely new cluster, which keeps keys deterministic and keeps
+ * an existing installation's keys unchanged.
+ *
+ * `pool` is read once per run by the caller: this is called per cluster, and
+ * re-reading up to 200 rows for each of them would turn a linear pass into a
+ * quadratic one for no new information.
+ */
+function resolveEmergentIdentity({ verseType, centroid, pool }) {
+  const fallback = buildStableSeedKey({ verseType, centroid });
+  if (!Array.isArray(pool) || pool.length === 0) {
+    return { seedKey: fallback, matched: false, matchSim: null };
+  }
+
+  let best = null;
+  let bestSim = -1;
+  for (const row of pool) {
+    const emb = parseVectorLiteral(row.emb);
+    if (!emb || emb.length !== centroid.length) continue;
+    // Both sides are L2-normalized, so the dot product IS cosine similarity.
+    const sim = dot(centroid, emb);
+    if (sim > bestSim) { bestSim = sim; best = row; }
+  }
+
+  if (best && bestSim >= EMERGENT_MATCH_SIM) {
+    return { seedKey: String(best.seed_key), matched: true, matchSim: bestSim };
+  }
+  return { seedKey: fallback, matched: false, matchSim: bestSim >= 0 ? bestSim : null };
+}
+
+async function callNamingAPI({ verseType, seedKey, thumbUrl, captions, nearestCanon, clusterSize }) {
   if (!NAME_API_URL || !thumbUrl) return null;
 
   // Node 18+ has global fetch. If your environment is older, upgrade it instead of suffering.
@@ -482,6 +619,9 @@ async function callNamingAPI({ verseType, seedKey, thumbUrl, captions, nearestCa
     image_url: thumbUrl,
     captions: captions || [],
     nearest_canonical: nearestCanon || [],
+    // How many images the vision model grouped together. It is the one signal
+    // that tells the namer whether it is looking at a movement or an accident.
+    cluster_size: clusterSize ?? null,
   };
 
   const controller = new AbortController();
@@ -845,6 +985,24 @@ async function main() {
     let emergentsCreated = 0;
 
     // 4) Mint emergents
+    //
+    // Read ONCE. `resolveEmergentIdentity` runs per cluster, and re-reading the
+    // pool inside the loop would make an O(clusters) pass O(clusters x rows)
+    // for an answer that cannot change mid-run.
+    let emergentIdentityPool = [];
+    try {
+      const poolRes = await client.query(SQL_EMERGENT_IDENTITY_POOL, [VERSE_TYPE]);
+      emergentIdentityPool = poolRes.rows || [];
+      logger.info({ pool_size: emergentIdentityPool.length, match_sim: EMERGENT_MATCH_SIM },
+        "Emergent identity pool loaded");
+    } catch (err) {
+      // A failure here costs continuity, not correctness: every cluster falls
+      // back to the centroid hash and behaves exactly as it did before.
+      logger.warn({ err: String(err?.message || err) },
+        "Emergent identity pool unavailable — falling back to centroid hashing");
+      emergentIdentityPool = [];
+    }
+
     for (let c = 0; c < clustersToWrite.length; c++) {
       const g = clustersToWrite[c];
       const memberSources = g
@@ -922,9 +1080,20 @@ async function main() {
       }
       // -------------------------------------------------------
 
-      const seedKey = buildStableSeedKey({ verseType: VERSE_TYPE, centroid });
+      const identity = resolveEmergentIdentity({
+        verseType: VERSE_TYPE,
+        centroid,
+        pool: emergentIdentityPool,
+      });
+      const seedKey = identity.seedKey;
+      if (identity.matched) {
+        logger.info(
+          { seed_key: seedKey, match_sim: Number(identity.matchSim.toFixed(4)), size: vecs.length },
+          "Cluster matched an existing emergent — continuing its identity",
+        );
+      }
 
-      // pull any prior meta so runs_seen increments across runs (even though we rotate out each run)
+      // pull any prior meta so runs_seen increments across runs
       let prev = null;
       try {
         const r = await client.query(SQL_GET_SEED, [VERSE_TYPE, seedKey]);
@@ -956,6 +1125,7 @@ async function main() {
         thumbUrl,
         captions,
         nearestCanon,
+        clusterSize: vecs.length,
       });
 
       // Part 4: compute seed_vec from cluster member sources
@@ -983,6 +1153,12 @@ async function main() {
         first_seen_at: firstSeenPrev || nowIso(),
         last_seen_at: nowIso(),
         runs_seen: runsSeenPrev + 1,
+        // Seeing it again clears the staleness counter. Without this a cluster
+        // that missed two runs and then returned would be retired on its next
+        // miss regardless of having come back.
+        misses: 0,
+        identity_matched: identity.matched,
+        identity_match_sim: identity.matchSim != null ? Number(identity.matchSim.toFixed(4)) : null,
 
         window_hours: WINDOW_HOURS,
         thresholds: {
@@ -1061,10 +1237,18 @@ async function main() {
     }
 
     // 5) Rotate out stale emergents (those NOT minted/refreshed in this run)
-    const rot = await client.query(SQL_ROTATE_OUT_STALE_EMERGENTS, [VERSE_TYPE, RUN_ID]);
-    const emergentsRotated = rot.rowCount || 0;
-    summary.emergentsRotated = emergentsRotated;
-    logger.info({ rotated_count: emergentsRotated }, "Stale emergents deactivated");
+    const rot = await client.query(SQL_ROTATE_OUT_STALE_EMERGENTS, [VERSE_TYPE, RUN_ID, EMERGENT_STALE_RUNS]);
+    // Only the ones that actually went inactive count as rotated. A miss that
+    // has not yet reached the budget is an emergent still in play, and
+    // reporting it as rotated is how the old counter made a treadmill look
+    // like healthy turnover.
+    const retired = (rot.rows || []).filter((r) => r.is_active === false);
+    summary.emergentsRotated = retired.length;
+    logger.info({
+      missed_count: rot.rowCount || 0,
+      rotated_count: retired.length,
+      stale_budget: EMERGENT_STALE_RUNS,
+    }, "Emergent staleness pass complete");
 
     // 6) Promotion step: emergent -> canonical if stable + strong
     logger.info("Promotion pass started");
@@ -1108,6 +1292,34 @@ async function main() {
         logger.info({ seed_key: seedKey, merged_into: bestKey, dup_sim: bestSim }, "Emergent merged into existing canonical");
         await client.query(SQL_DEACTIVATE_MERGED, [VERSE_TYPE, seedKey, bestKey, RUN_ID]);
         merged += 1;
+        continue;
+      }
+
+      // Reach guard. See PROMOTE_MAX_REACH — an image centroid that matches
+      // most of the corpus is the corpus, not an aesthetic.
+      try {
+        const reachRes = await client.query(SQL_PROMOTION_REACH, [
+          embLit, VERSE_TYPE, PROMOTE_REACH_SAMPLE, PROMOTE_REACH_THRESH,
+        ]);
+        const sampled = Number(reachRes.rows?.[0]?.n || 0);
+        const reached = Number(reachRes.rows?.[0]?.reached || 0);
+        const reach = sampled > 0 ? reached / sampled : 0;
+        if (sampled > 0 && reach > PROMOTE_MAX_REACH) {
+          logger.warn({
+            seed_key: seedKey,
+            reach: Number(reach.toFixed(3)),
+            ceiling: PROMOTE_MAX_REACH,
+            sampled,
+          }, "Promotion refused: this centroid claims too much of the corpus to be an aesthetic");
+          continue;
+        }
+        logger.info({ seed_key: seedKey, reach: Number(reach.toFixed(3)), sampled }, "Reach guard passed");
+      } catch (reachErr) {
+        // Fail CLOSED. A promotion is permanent and reclassifies live content;
+        // doing it without being able to check the guard is exactly the case
+        // the guard exists for.
+        logger.warn({ seed_key: seedKey, err: String(reachErr?.message || reachErr) },
+          "Promotion refused: reach guard could not be evaluated");
         continue;
       }
 

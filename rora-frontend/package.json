@@ -7,13 +7,15 @@
     "dev": "vite --host 0.0.0.0",
     "prebuild": "npm --prefix ../backend-logic run test:command-panel-phase2",
     "build": "vite build",
+    "postbuild": "node scripts/assertPrivateDataPlaneBundle.mjs",
     "lint": "eslint .",
+    "test:private-plane:bundle": "node scripts/assertPrivateDataPlaneBundle.mjs",
+    "test:private-plane:network": "node scripts/proveRealtimeBrowserNetwork.mjs",
     "preview": "vite preview",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.57.4",
     "axios": "1.18.0",
     "livekit-client": "^2.17.2",
     "lucide-react": "^0.511.0",

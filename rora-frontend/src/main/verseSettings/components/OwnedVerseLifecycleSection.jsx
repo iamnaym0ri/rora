@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import VerseSettingsSectionCard from "./VerseSettingsSectionCard.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 
@@ -25,8 +26,17 @@ export default function OwnedVerseLifecycleSection({
   onCancelArchive,
   onConfirmArchive,
   onRestore,
+  onSaveAuthorDescription,
   onRetry,
 }) {
+  const [authorDrafts, setAuthorDrafts] = useState({});
+
+  useEffect(() => {
+    setAuthorDrafts(Object.fromEntries(
+      ownedRows.map((row) => [String(row.verseId), row.authorDescription || ""])
+    ));
+  }, [ownedRows]);
+
   return (
     <VerseSettingsSectionCard
       id={`verse-settings-${sectionKey}`}
@@ -106,6 +116,34 @@ export default function OwnedVerseLifecycleSection({
                           Archive
                         </button>
                       )}
+                    </div>
+                    <div className="main-verse-settings-author-editor">
+                      <label htmlFor={`verse-author-description-${row.verseId}`}>
+                        <span>Author description</span>
+                        <textarea
+                          id={`verse-author-description-${row.verseId}`}
+                          value={authorDrafts[String(row.verseId)] ?? ""}
+                          maxLength={280}
+                          rows={2}
+                          disabled={busy}
+                          placeholder="Optional note shown beneath this Verse's description"
+                          onChange={(event) => setAuthorDrafts((prev) => ({
+                            ...prev,
+                            [String(row.verseId)]: event.target.value,
+                          }))}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="main-verse-settings-inline-btn"
+                        disabled={busy || (authorDrafts[String(row.verseId)] ?? "").trim() === (row.authorDescription || "")}
+                        onClick={() => onSaveAuthorDescription?.(
+                          row,
+                          (authorDrafts[String(row.verseId)] ?? "").trim()
+                        )}
+                      >
+                        {busy ? "Saving..." : "Save author note"}
+                      </button>
                     </div>
                   </div>
                 );

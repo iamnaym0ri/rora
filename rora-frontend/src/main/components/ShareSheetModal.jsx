@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  Check,
   Copy,
   ExternalLink,
   Heart,
@@ -112,6 +113,11 @@ function shareTypeLabel(type) {
     // honest fallback title instead of the generic word "Share".
     case "verse-invite":
       return "Verse invite";
+    // A referral is not a share-resolver type either — the caller supplies the
+    // canonical URL — and it is not an invite: nothing is minted that anyone
+    // can revoke, because the Verse it points at admits everyone already.
+    case "verse-referral":
+      return "Verse";
     default:
       return "Share";
   }
@@ -282,6 +288,7 @@ export default function ShareSheetModal({
   const [shareError, setShareError] = useState("");
   const [resolvedShare, setResolvedShare] = useState(null);
   const [canonicalUrl, setCanonicalUrl] = useState("");
+  const [completionMessage, setCompletionMessage] = useState("");
 
   const [friendsLoading, setFriendsLoading] = useState(false);
   const [friendsError, setFriendsError] = useState("");
@@ -462,7 +469,14 @@ export default function ShareSheetModal({
       setFriendsError("");
       setFriendsLoading(true);
       try {
-        const nextFriends = await loadShareTargets();
+        const loadedTargets = await loadShareTargets();
+        // Verse invites are directed to individual Rora users. Group threads
+        // are valid content-share destinations, but the invite endpoint takes
+        // one recipient_user_id; showing groups here would mint an undirected
+        // link and then misleadingly imply that it was delivered.
+        const nextFriends = internalShare?.mode === "verse-invite"
+          ? loadedTargets.filter((destination) => destination.targetType === "friend")
+          : loadedTargets;
         if (cancelled) return;
         setFriends(nextFriends);
         if (nextFriends.length === 0) {
@@ -485,7 +499,14 @@ export default function ShareSheetModal({
 
   useEffect(() => {
     setPendingBoardShareFriend(null);
+    setCompletionMessage("");
   }, [open, target?.id, target?.type]);
+
+  useEffect(() => {
+    if (!completionMessage) return undefined;
+    const timer = window.setTimeout(() => setCompletionMessage(""), 4000);
+    return () => window.clearTimeout(timer);
+  }, [completionMessage]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -520,6 +541,11 @@ export default function ShareSheetModal({
     }
   }, [canTrackExternalShare, externalShareContentId, externalShareContentType, target]);
 
+  const announceCompletion = useCallback((message) => {
+    setCompletionMessage(message);
+    toast.success(message);
+  }, []);
+
   const externalActions = useMemo(() => {
     if (!externalReady) return [];
     return [
@@ -530,6 +556,7 @@ export default function ShareSheetModal({
         onClick: () => {
           openDesktopIntent(buildEmailHref(shareTitle, shareDescription, canonicalUrl));
           void trackExternalShareAction("email");
+          announceCompletion("Email share opened.");
         },
       },
       {
@@ -539,6 +566,7 @@ export default function ShareSheetModal({
         onClick: () => {
           openDesktopIntent(buildXHref(shareTitle, canonicalUrl));
           void trackExternalShareAction("x");
+          announceCompletion("X share opened.");
         },
       },
       {
@@ -548,6 +576,7 @@ export default function ShareSheetModal({
         onClick: () => {
           openDesktopIntent(buildRedditHref(shareTitle, canonicalUrl));
           void trackExternalShareAction("reddit");
+          announceCompletion("Reddit share opened.");
         },
       },
       {
@@ -559,13 +588,17 @@ export default function ShareSheetModal({
             toast.error("Clipboard access is unavailable on this device.");
             return;
           }
-          await navigator.clipboard.writeText(buildDiscordCopy(shareTitle, canonicalUrl));
-          await trackExternalShareAction("discord");
-          toast.success("Discord-ready share copied.");
+          try {
+            await navigator.clipboard.writeText(buildDiscordCopy(shareTitle, canonicalUrl));
+            await trackExternalShareAction("discord");
+            announceCompletion("Discord-ready share copied.");
+          } catch {
+            toast.error("Could not copy the Discord share.");
+          }
         },
       },
     ];
-  }, [canonicalUrl, externalReady, shareDescription, shareTitle, trackExternalShareAction]);
+  }, [announceCompletion, canonicalUrl, externalReady, shareDescription, shareTitle, trackExternalShareAction]);
 
   const handleCopyLink = async () => {
     if (!externalReady) return;
@@ -573,9 +606,13 @@ export default function ShareSheetModal({
       toast.error("Clipboard access is unavailable on this device.");
       return;
     }
-    await navigator.clipboard.writeText(canonicalUrl);
-    await trackExternalShareAction("copy_link");
-    toast.success("Public link copied.");
+    try {
+      await navigator.clipboard.writeText(canonicalUrl);
+      await trackExternalShareAction("copy_link");
+      announceCompletion("Public link copied.");
+    } catch {
+      toast.error("Could not copy the public link.");
+    }
   };
 
   const handleShareToTarget = async (destination) => {
@@ -587,7 +624,32 @@ export default function ShareSheetModal({
 
     setSharingFriendId(destinationKey);
     try {
-      if (internalShare.mode === "verse-invite") {
+      if (internalShare.mode === "verse-referral") {
+        // A referral to a Rora friend IS a message with a link in it. There is
+        // no token to mint and no membership to grant, so routing it through
+        // the invite endpoint would create a revocable credential nobody asked
+        // for, and `/feed/share` would need a contentId that does not exist.
+        //
+        // The thread is resolved FIRST because `sendMessageSchema` requires a
+        // `threadId` — the send service accepts `targetUserId` but the schema
+        // in front of it does not, and widening a schema every other sender
+        // shares is the wrong price for one new caller. `/messages/thread` is
+        // find-or-create, so this costs one round trip and no duplicate thread.
+        let referralThreadId = isThread ? destinationId : null;
+        if (!referralThreadId) {
+          const threadRes = await axios.post("/rora/main/messages/thread", {
+            kind: "dm",
+            targetUserId: destinationId,
+          });
+          referralThreadId = threadRes?.data?.thread?.id || null;
+        }
+        if (!referralThreadId) throw new Error("Could not open a conversation with them.");
+        await axios.post("/rora/main/messages/send", {
+          threadId: referralThreadId,
+          text: `Come see ${internalShare.verseName || "this Verse"} on Rora — ${internalShare.referralUrl}`,
+        });
+        toast.success("Sent in Rora.");
+      } else if (internalShare.mode === "verse-invite") {
         // A DIRECTED INVITE, not a DM'd link. `/rora/main/feed/share` delivers a
         // content card into a thread and requires a friendship; an invite is
         // neither content nor conditional on being friends, and it has to be
@@ -779,6 +841,12 @@ export default function ShareSheetModal({
           );
         })}
       </div>
+      {completionMessage ? (
+        <p className="main-share-sheet-completion" role="status">
+          <Check size={15} aria-hidden="true" />
+          <span>{completionMessage}</span>
+        </p>
+      ) : null}
     </>
   );
 

@@ -1,0 +1,221 @@
+/*
+ * The one message-action control, for every thread surface.
+ *
+ * Scoped under `.rora-msg-*` because it renders inside FOUR different CSS
+ * roots — `.main-*` in Rora Main, `.chx` in the Channel Hub, `.v-*` in the
+ * Verse chat rooms, and the phone runtime — and each of those has its own
+ * blanket rules. Two of them are actively hostile:
+ *
+ *   - `verse.css` sets `button { width: fit-content }`, which collapses any
+ *     width-less button, so every dimension here is explicit.
+ *   - `.chx :where(button)` weighs (0,1,0) and loads last, which strips
+ *     background and width from a single-class control. `.rora-msg-actions`
+ *     qualifies its own children so the specificity clears it.
+ *
+ * Both are why nothing below relies on an inherited box model.
+ */
+
+.rora-msg-actions,
+.rora-msg-actions * {
+  box-sizing: border-box;
+}
+
+.rora-msg-actions {
+  position: absolute;
+  top: 6px;
+  /* ALWAYS the far right. Mirroring to the sender's side moved the target as
+     you read down a conversation. */
+  right: 6px;
+  left: auto;
+  z-index: 26;
+  font-family: inherit;
+}
+
+.rora-msg-actions > summary.rora-msg-actions-trigger {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  list-style: none;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(8, 10, 15, .58);
+  backdrop-filter: blur(9px) saturate(1.15);
+  -webkit-backdrop-filter: blur(9px) saturate(1.15);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .34);
+  color: rgba(233, 240, 250, .9);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(.9);
+  transition: opacity .13s ease, transform .13s ease, background .13s ease, border-color .13s ease;
+}
+
+.rora-msg-actions.is-compact > summary.rora-msg-actions-trigger {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+}
+
+.rora-msg-actions > summary > svg { flex: 0 0 auto; }
+.rora-msg-actions > summary::-webkit-details-marker { display: none; }
+.rora-msg-actions > summary::marker { content: ""; }
+
+/* Revealed by hovering the row, by focus, or once the menu is open. The row
+   class list is deliberately explicit rather than a `:hover` on a shared
+   ancestor: each surface names its own row element. */
+.main-chat-row:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+.main-native-message:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+.v-chat-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+.sbw-message:hover .rora-msg-actions,
+.sbw-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+.aph-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+.rora-msg-host:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+.rora-msg-actions[open] > summary.rora-msg-actions-trigger,
+.rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.rora-msg-actions > summary.rora-msg-actions-trigger:hover,
+.rora-msg-actions[open] > summary.rora-msg-actions-trigger {
+  background: rgba(14, 17, 24, .82);
+  border-color: rgba(255, 255, 255, .28);
+}
+
+.rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, .5);
+  outline-offset: 2px;
+}
+
+/* ── The menu ──────────────────────────────────────────────────────── */
+
+.rora-msg-actions .rora-msg-actions-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: auto;
+  width: max-content;
+  min-width: 186px;
+  max-width: 240px;
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 13px;
+  background: rgba(10, 12, 18, .95);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, .56);
+  animation: rora-msg-actions-pop .13s cubic-bezier(.32, .72, 0, 1) both;
+}
+
+@keyframes rora-msg-actions-pop {
+  from { opacity: 0; transform: translate3d(0, -4px, 0) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.rora-msg-actions .rora-msg-actions-popover button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: transparent;
+  color: rgba(234, 241, 250, .9);
+  font: inherit;
+  font-size: .79rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rora-msg-actions .rora-msg-actions-popover button svg { flex: 0 0 auto; }
+.rora-msg-actions .rora-msg-actions-popover button:hover:not(:disabled) { background: rgba(255, 255, 255, .09); }
+.rora-msg-actions .rora-msg-actions-popover button:focus-visible {
+  outline: none;
+  background: rgba(255, 255, 255, .12);
+}
+.rora-msg-actions .rora-msg-actions-popover button.is-danger { color: rgba(255, 146, 156, .95); }
+.rora-msg-actions .rora-msg-actions-popover button.is-danger:hover:not(:disabled) { background: rgba(255, 90, 104, .14); }
+.rora-msg-actions .rora-msg-actions-popover button:disabled { opacity: .5; cursor: wait; }
+
+/* A row near the bottom of a short list would otherwise open its menu off
+   the end of the scroller. */
+.rora-msg-actions[data-drop="up"] .rora-msg-actions-popover {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+/* ── Touch surfaces ────────────────────────────────────────────────── */
+/* No hover exists, so the trigger is always visible and the primary way in
+   is a long press on the row itself. */
+@media (hover: none), (pointer: coarse) {
+  .rora-msg-actions > summary.rora-msg-actions-trigger {
+    opacity: .78;
+    transform: none;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+  .rora-msg-actions .rora-msg-actions-popover {
+    min-width: 200px;
+  }
+  .rora-msg-actions .rora-msg-actions-popover button {
+    padding: 11px 12px;
+    font-size: .84rem;
+  }
+}
+
+/* ── Swipe-to-reply affordance ─────────────────────────────────────── */
+
+.rora-msg-swipe {
+  position: relative;
+  touch-action: pan-y;
+}
+
+/* Host rules in verse.css and the Channel Hub set `position` on the same
+   element at higher specificity. The actions are absolutely positioned
+   against this row, so the containing block has to survive that. */
+.v-chat-msg.rora-msg-swipe,
+.main-chat-row.rora-msg-swipe,
+.main-native-message.rora-msg-swipe,
+.sbw-msg.rora-msg-swipe,
+.aph-msg.rora-msg-swipe {
+  position: relative;
+}
+
+.rora-msg-swipe[data-offset="true"] {
+  transition: none;
+}
+
+.rora-msg-swipe-hint {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .08);
+  color: rgba(226, 234, 246, .7);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease, background .12s ease, color .12s ease;
+}
+
+.rora-msg-swipe-hint[data-armed="true"] {
+  background: rgba(255, 255, 255, .2);
+  color: rgba(255, 255, 255, .96);
+}

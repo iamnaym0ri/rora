@@ -15,6 +15,7 @@ import {
   buildAestheticSelfIdentity,
   resolveCockpitBackerBadgeState,
 } from "./aestheticProfileSharedView.jsx";
+import { useAestheticCarousel } from "./useAestheticCarousel.js";
 import "../../../verse.css";
 
 const AESTHETIC_EXPANDED_BADGE_PROPS = {
@@ -2846,52 +2847,21 @@ function AprofX2MediaCarousel({
   className = "",
   onIndexChange,
 }) {
-  const viewportRef = useRef(null);
-  const rafRef = useRef(null);
-  const [idx, setIdx] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(0);
   const [mediaRatios, setMediaRatios] = useState({});
 
   const count = items.length;
-  const clamp = useCallback((n) => Math.max(0, Math.min(count - 1, n)), [count]);
-
-  const scrollToIndex = useCallback((next) => {
-    const i = clamp(next);
-    const vp = viewportRef.current;
-    if (!vp) return;
-
-    const w = vp.clientWidth || 1;
-    vp.scrollTo({ left: i * w, behavior: "smooth" });
-    setIdx(i);
-  }, [clamp]);
+  const {
+    viewportRef,
+    index: idx,
+    goToIndex,
+    shiftBy,
+    viewportProps,
+  } = useAestheticCarousel({ count, resetKey: postId, onIndexChange });
 
   useEffect(() => {
-    const vp = viewportRef.current;
-    if (!vp) return;
-    vp.scrollTo({ left: 0, behavior: "auto" });
-    setIdx(0);
     setMediaRatios({});
   }, [postId]);
-
-  useEffect(() => {
-    setIdx((prev) => clamp(prev));
-  }, [clamp]);
-
-  const onScroll = useCallback(() => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      const vp = viewportRef.current;
-      if (!vp) return;
-      const w = vp.clientWidth || 1;
-      setIdx(clamp(Math.round(vp.scrollLeft / w)));
-    });
-  }, [clamp]);
-
-  useEffect(() => {
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
 
   useEffect(() => {
     const vp = viewportRef.current;
@@ -2913,7 +2883,7 @@ function AprofX2MediaCarousel({
       ro?.disconnect();
       window.removeEventListener("resize", updateWidth);
     };
-  }, [postId]);
+  }, [postId, viewportRef]);
 
   const onMediaSize = useCallback((i, w, h) => {
     if (fillContainer) return;
@@ -2941,26 +2911,34 @@ function AprofX2MediaCarousel({
     return Math.max(1, Math.round(viewportWidth * minHeightRatio));
   }, [fillContainer, viewportWidth, minHeightRatio]);
 
-  useEffect(() => {
-    onIndexChange?.(idx);
-  }, [idx, onIndexChange]);
-
   const canNav = count > 1;
 
   return (
-    <div className={`v-carousel ${className}`.trim()}>
+    <div
+      className={`v-carousel ${className}`.trim()}
+      role="region"
+      aria-label="Post media carousel"
+    >
       {canNav ? (
         <button
           type="button"
           className="v-carouselNav is-prev action"
-          onClick={() => scrollToIndex(idx - 1)}
+          onClick={() => shiftBy(-1)}
+          disabled={idx <= 0}
           aria-label="Previous media"
         >
           ‹
         </button>
       ) : null}
 
-      <div ref={viewportRef} className="v-carouselViewport" onScroll={onScroll}>
+      <div
+        ref={viewportRef}
+        className="v-carouselViewport"
+        role="group"
+        tabIndex={canNav ? 0 : undefined}
+        aria-label="Media slides"
+        {...viewportProps}
+      >
         {items.map((m, i) => {
           const mediaSrc = safeUrl(apiBase, m?.url);
           const mediaType = String(m?.type || "image").toLowerCase();
@@ -3009,7 +2987,8 @@ function AprofX2MediaCarousel({
         <button
           type="button"
           className="v-carouselNav is-next action"
-          onClick={() => scrollToIndex(idx + 1)}
+          onClick={() => shiftBy(1)}
+          disabled={idx >= count - 1}
           aria-label="Next media"
         >
           ›
@@ -3018,18 +2997,21 @@ function AprofX2MediaCarousel({
 
       {canNav && showHud ? (
         <div className="v-carouselHud">
-          <div className="v-carouselDots">
+          <div className="v-carouselDots" role="group" aria-label="Choose media">
             {items.map((_, i) => (
-              <span
+              <button
                 key={i}
+                type="button"
                 className={`v-carouselDot ${i === idx ? "is-on" : ""}`}
-                onClick={() => scrollToIndex(i)}
+                onClick={() => goToIndex(i)}
                 aria-label={`Go to media ${i + 1}`}
+                aria-current={i === idx ? "true" : undefined}
+                style={{ padding: 0 }}
               />
             ))}
           </div>
           {showCount ? (
-            <div className="v-carouselCount">
+            <div className="v-carouselCount" role="status" aria-live="polite" aria-atomic="true">
               {idx + 1}/{count}
             </div>
           ) : null}
@@ -3253,7 +3235,14 @@ function PostCommentsDropdown({
             ) : null}
           </div>
           <div className="aprofX2__commentText">{body}</div>
-          <span className="aprofX2__commentReplyTrigger" onClick={() => startReply(c)}>reply</span>
+          <button
+            type="button"
+            className="aprofX2__commentReplyTrigger"
+            onClick={() => startReply(c)}
+            style={{ appearance: "none", border: 0, padding: 0, background: "transparent", color: "inherit", font: "inherit" }}
+          >
+            Reply
+          </button>
         </div>
       </div>
     );

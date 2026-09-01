@@ -80,6 +80,9 @@ const EVENT_REGISTRY = {
   verse_archived: { label: "Verse archived", icon: "Archive", bucket: "social" },
   verse_restored: { label: "Verse restored", icon: "ArchiveRestore", bucket: "social" },
   verse_removed:  { label: "Verse removed", icon: "Trash2", bucket: "platform" },
+
+  // ── Rora Main group threads ────────────────────────────────────────
+  group_ownership_transferred: { label: "Group ownership", icon: "UsersRound", bucket: "social" },
 };
 
 const FALLBACK_EVENT_META = {

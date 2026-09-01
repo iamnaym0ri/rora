@@ -208,6 +208,20 @@ export const PRIV_AUDIT_ACTIONS = {
   BACKER_CODE_REVOKED: "backer_code_revoked",
   BACKER_CODE_RESERVATIONS_CLEANED: "backer_code_reservations_cleaned",
   BACKER_BADGE_GRANTED_MANUAL: "backer_badge_granted_manual",
+  // PHASE 2 — Control-Plane Core.
+  //
+  // Three, not thirty. The control plane deliberately does NOT mint one audit
+  // action per registered operation: the operation's canonical identity now
+  // lives in its own `operation_id` column, so encoding it a second time in
+  // `action_type` would give every future operation a vocabulary entry nobody
+  // reads and two places to spell the same fact.
+  //
+  // A migrated operation that already HAS a specific action keeps it — full
+  // lockdown still writes `platform_kill_switch_activated`. These three cover
+  // the operations whose evidence is new.
+  CONTROL_PLANE_OPERATION: "control_plane_operation",
+  CONTROL_PLANE_OPERATION_DENIED: "control_plane_operation_denied",
+  CONTROL_PLANE_SENSITIVE_READ: "control_plane_sensitive_read",
 };
 
 // ─── Privilege Audit Target Types ───────────────────────────────────

@@ -5,7 +5,7 @@ import ReasonCodeField from "../components/ReasonCodeField.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { formatCount, formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
-import { obtainStepUpToken } from "../lib/stepUp.js";
+import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 const USER_TABS = ["moderation", "restrictions", "bans", "appeals", "notes"];
@@ -38,6 +38,10 @@ export default function UserDetailScreen() {
   const [purgeStepUpOpen, setPurgeStepUpOpen] = useState(false);
   const [restrictionHours, setRestrictionHours] = useState("24");
   const [restrictionReasons, setRestrictionReasons] = useState([]);
+  // CLOSURE PHASE — `moderated_subject_mutation` requires a stated reason. The
+  // reason CODES above are a taxonomy; this is the sentence a reviewer reads
+  // six months later, and the server refuses the operation without it.
+  const [restrictionNote, setRestrictionNote] = useState("");
   const [banReason, setBanReason] = useState([]);
   const [suspendOpen, setSuspendOpen] = useState(false);
   const [suspendDays, setSuspendDays] = useState("7");
@@ -104,8 +108,16 @@ export default function UserDetailScreen() {
     setError("");
     setNotice("");
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
-      await api.post(`/users/${userId}/erase`, { stepUpToken, reason, typedAck });
+      const numericUserId = Number.parseInt(userId, 10);
+      const approval = { typedAck, reason };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "erase_user",
+        targetType: "user",
+        targetId: String(numericUserId),
+        scope: { userId: numericUserId, mode: "erase", approval },
+      });
+      await api.post(`/users/${userId}/erase`, { intentToken, reason, typedAck });
       setNotice("Account permanently erased. Moderation records preserved.");
       setEraseOpen(false);
       setEraseConfirm("");
@@ -123,8 +135,16 @@ export default function UserDetailScreen() {
     setBusy("purge");
     setError("");
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
-      await api.post(`/users/${userId}/purge-records`, { stepUpToken, reason, typedAck });
+      const numericUserId = Number.parseInt(userId, 10);
+      const approval = { typedAck, reason };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "erase_user",
+        targetType: "user",
+        targetId: String(numericUserId),
+        scope: { userId: numericUserId, mode: "purge_records", approval },
+      });
+      await api.post(`/users/${userId}/purge-records`, { intentToken, reason, typedAck });
       setNotice("Moderation records purged.");
       setPurgeStepUpOpen(false);
       setTimeout(() => navigate("/users"), 1500);
@@ -244,12 +264,25 @@ export default function UserDetailScreen() {
                     </label>
                   </div>
                   <ReasonCodeField value={restrictionReasons} onChange={setRestrictionReasons} required />
+                  <label className="field">
+                    <span>Reason (recorded permanently)</span>
+                    <input
+                      type="text"
+                      value={restrictionNote}
+                      onChange={(event) => setRestrictionNote(event.target.value)}
+                      placeholder="What happened, in the words a reviewer will read later"
+                    />
+                  </label>
                   <div className="inline-actions">
                     <button
                       type="button"
                       className="button button--accent"
-                      onClick={() => runAction("restrict", () => api.post(`/users/${userId}/restrict`, { duration: restrictionHours, restrictions: { reasons: restrictionReasons } }))}
-                      disabled={busy === "restrict" || !restrictionReasons.length}
+                      onClick={() => runAction("restrict", () => api.post(`/users/${userId}/restrict`, {
+                        duration: restrictionHours,
+                        restrictions: { reasons: restrictionReasons },
+                        reason: restrictionNote.trim(),
+                      }))}
+                      disabled={busy === "restrict" || !restrictionReasons.length || !restrictionNote.trim()}
                     >
                       {busy === "restrict" ? "Applying…" : "Confirm restriction"}
                     </button>

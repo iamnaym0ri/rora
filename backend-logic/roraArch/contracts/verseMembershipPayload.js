@@ -103,6 +103,12 @@ export const CONTROL = Object.freeze({
   // The one owner action that needs no context the card cannot show: an invite
   // is about a link, not about a person or a piece of content.
   INVITE:       Object.freeze({ key: "invite",       label: "Invite people",    minRole: "owner",  destructive: false, ownerAllowed: true }),
+  // REFERRAL, and deliberately not a second kind of invite. An invite mints a
+  // credential for a door that would otherwise be shut; a referral hands out a
+  // link to a Verse that already admits everyone, and carries only credit. So
+  // its floor is `member`, not `owner`: nobody needs the owner's permission to
+  // recommend something anyone can already walk into.
+  SHARE:        Object.freeze({ key: "share",        label: "Share this Verse", minRole: "member", destructive: false, ownerAllowed: true }),
 });
 
 export const CONTROL_KEYS = Object.freeze(Object.values(CONTROL).map((c) => c.key));
@@ -303,6 +309,11 @@ export function resolveControls({
   isDefault = false,
   isPinned = false,
   muted = false,
+  // Referrals exist only where they can lead somewhere. A public Verse admits
+  // anyone, so the link works; an invite-only or unlisted Verse would hand out
+  // a link that either bounces the recipient or quietly undoes the owner's
+  // choice not to be found. The card must not offer either.
+  visibility = null,
 } = {}) {
   const out = [];
   const dormant = String(standing || "").trim().toLowerCase() === "dormant";
@@ -317,6 +328,13 @@ export function resolveControls({
 
   if (!isDefault) out.push({ ...CONTROL.SET_DEFAULT });
   out.push(isPinned ? { ...CONTROL.UNPIN } : { ...CONTROL.PIN });
+
+  // Any member of a public self-Verse may refer, the owner included — an owner
+  // sharing their own Verse outward is the ordinary case, and it is a
+  // different act from minting an access token for a private one.
+  if (!isPredefined && !dormant && String(visibility || "").trim().toLowerCase() === "public") {
+    out.push({ ...CONTROL.SHARE });
+  }
 
   if (isOwner) {
     // Self-verse owners only: a founder Verse has no invite plane.

@@ -1,11 +1,25 @@
 import axios from "axios";
+import toast from "react-hot-toast";
+import {
+    classifyServiceError,
+    formatServiceErrorNotice,
+} from "./api/serviceError.js";
 
 axios.defaults.baseURL = import.meta.env?.VITE_BACKEND_URL;
 axios.defaults.withCredentials = true;
 axios.defaults.xsrfCookieName = "XSRF-TOKEN";
 axios.defaults.xsrfHeaderName = "X-CSRF-Token";
+const configuredTimeout = Number(import.meta.env?.VITE_API_REQUEST_TIMEOUT_MS);
+const API_REQUEST_TIMEOUT_MS = Number.isFinite(configuredTimeout)
+    ? Math.min(60_000, Math.max(3_000, Math.round(configuredTimeout)))
+    : 12_000;
+axios.defaults.timeout = API_REQUEST_TIMEOUT_MS;
 let cachedCsrfToken = "";
 let csrfTokenRequest = null;
+let activeServiceFailure = null;
+
+const SERVICE_STATUS_TOAST_ID = "rora-service-status";
+const SERVICE_STATUS_EVENT = "rora:service-status";
 
 const SAFE_METHODS = new Set(["get", "head", "options"]);
 
@@ -42,6 +56,7 @@ async function fetchCsrfToken({ force = false } = {}) {
                 method: "GET",
                 credentials: "include",
                 headers: { "X-Requested-With": "XMLHttpRequest" },
+                signal: AbortSignal.timeout(Math.min(API_REQUEST_TIMEOUT_MS, 5_000)),
             });
 
             if (!response.ok) return "";
@@ -60,10 +75,54 @@ async function fetchCsrfToken({ force = false } = {}) {
     return csrfTokenRequest;
 }
 
+function requestId() {
+    if (typeof globalThis.crypto?.randomUUID === "function") {
+        return globalThis.crypto.randomUUID();
+    }
+    return `client-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function emitServiceStatus(detail) {
+    if (typeof window === "undefined" || typeof window.dispatchEvent !== "function") return;
+    window.dispatchEvent(new CustomEvent(SERVICE_STATUS_EVENT, { detail }));
+}
+
+function reportServiceFailure(error) {
+    const details = classifyServiceError(error);
+    error.roraServiceError = details;
+    if (!details.notify) return details;
+
+    activeServiceFailure = details;
+    toast.error(formatServiceErrorNotice(details), {
+        id: SERVICE_STATUS_TOAST_ID,
+        duration: 10_000,
+    });
+    emitServiceStatus({ status: "degraded", error: details });
+    return details;
+}
+
+function reportServiceRecovery(response) {
+    if (!activeServiceFailure) return;
+    const recoveredFrom = activeServiceFailure;
+    activeServiceFailure = null;
+    toast.success("Rora's server connection is responding again.", {
+        id: SERVICE_STATUS_TOAST_ID,
+        duration: 3_500,
+    });
+    emitServiceStatus({
+        status: "available",
+        recoveredFrom: recoveredFrom.code,
+        requestId: response?.headers?.["x-request-id"] || null,
+    });
+}
+
 axios.interceptors.request.use(async (config) => {
     config.headers = config.headers || {};
     if (!config.headers["X-Requested-With"]) {
         config.headers["X-Requested-With"] = "XMLHttpRequest";
+    }
+    if (!config.headers["X-Request-ID"]) {
+        config.headers["X-Request-ID"] = requestId();
     }
 
     const method = String(config.method || "get").toLowerCase();
@@ -86,7 +145,10 @@ axios.interceptors.request.use(async (config) => {
 });
 
 axios.interceptors.response.use(
-    res => res,
+    res => {
+        reportServiceRecovery(res);
+        return res;
+    },
     async err => {
         const status = Number(err?.response?.status || 0);
         const code = String(err?.response?.data?.code || "").trim().toLowerCase();
@@ -112,6 +174,7 @@ axios.interceptors.response.use(
                 window.onSessionTimeout();
             }
         }
+        reportServiceFailure(err);
         return Promise.reject(err);
     }
 );

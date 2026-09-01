@@ -4,11 +4,19 @@
 // author/time/content; consecutive same-author messages group
 // under one header. Restricted/removed messages render an authorless tombstone
 // with no content. Sender-owned edit/delete controls call the same runtime
-// actions used by every other recipe surface; reply/report/react remain absent
-// because this stage presentation has no authoritative path for them.
+// actions used by every other recipe surface.
+//
+// Edit/delete/copy now go through the platform's one message-action menu
+// (`MessageRow`), so this stage behaves like every other thread surface.
+// Reply and report stay absent: this presentation still has no authoritative
+// path for either. SAVE is offered only for an image whose preview blob is
+// already decrypted in memory — the attachments here are access-gated and
+// have no public URL to fetch, so offering "save" for anything else would be
+// offering a download that cannot happen.
 
 import { useEffect, useState } from "react";
-import { FileText, Pencil, Trash2 } from "lucide-react";
+import { FileText } from "lucide-react";
+import MessageRow from "../../../../components/threadActions/MessageRow.jsx";
 import { AvatarTile } from "./switchboardBits.jsx";
 import { messageIsTombstone, formatActivityTime } from "./switchboardViewModel.js";
 
@@ -169,8 +177,39 @@ export default function SwitchboardMessageList({
           );
         }
 
+        const isEditing = String(editingId || "") === String(m.id);
+        const isBusy = String(busyId || "") === String(m.id);
+        const previewObjectUrl = m.attachment
+          ? previewState[m.attachment.attachmentId]?.objectUrl
+          : null;
+
         return (
-          <li key={m.id} className={`sbw-msg ${grouped ? "sbw-msg-grouped" : ""}`.trim()}>
+          <MessageRow
+            as="li"
+            key={m.id}
+            className={`sbw-msg ${grouped ? "sbw-msg-grouped" : ""}`.trim()}
+            size="compact"
+            showActions={!!messageActions}
+            canEdit={Boolean(m.isOwn && m.safeText && !m.attachment && !isEditing)}
+            canDelete={Boolean(m.isOwn && !isEditing)}
+            messageText={m.safeText || ""}
+            attachments={previewObjectUrl ? [{
+              url: previewObjectUrl,
+              name: m.attachment?.name,
+              type: "image/*",
+            }] : []}
+            confirmingDelete={String(deleteId || "") === String(m.id)}
+            busy={isBusy}
+            deleteLabel="Delete message"
+            onEdit={() => {
+              setMutationError(""); setDeleteId(null); setEditingId(String(m.id)); setEditDraft(m.safeText);
+            }}
+            onRequestDelete={() => {
+              setMutationError(""); setEditingId(null); setDeleteId(String(m.id));
+            }}
+            onConfirmDelete={() => void confirmDelete(m)}
+            onCancelDelete={() => setDeleteId(null)}
+          >
             <span className="sbw-msg-gutter">
               {!grouped && (
                 <AvatarTile
@@ -224,37 +263,13 @@ export default function SwitchboardMessageList({
               {m.attachment && accessState[m.attachment.attachmentId] === "error" && (
                 <span className="sbw-msg-attach-error" role="status">Couldn't open — try again.</span>
               )}
-              {m.isOwn && messageActions ? (
-                <span className="sbw-msg-own">
-                  {String(deleteId || "") === String(m.id) ? (
-                    <>
-                      <span>Delete this message?</span>
-                      <button type="button" onClick={() => setDeleteId(null)}>Cancel</button>
-                      <button type="button" className="is-danger" disabled={String(busyId || "") === String(m.id)} onClick={() => void confirmDelete(m)}>
-                        {String(busyId || "") === String(m.id) ? "Deleting…" : "Delete"}
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      {m.safeText && !m.attachment ? (
-                        <button type="button" onClick={() => {
-                          setMutationError(""); setDeleteId(null); setEditingId(String(m.id)); setEditDraft(m.safeText);
-                        }}><Pencil size={11} aria-hidden="true" /> Edit</button>
-                      ) : null}
-                      <button type="button" className="is-danger" onClick={() => {
-                        setMutationError(""); setEditingId(null); setDeleteId(String(m.id));
-                      }}><Trash2 size={11} aria-hidden="true" /> Delete</button>
-                    </>
-                  )}
-                </span>
-              ) : null}
               {mutationError && (
                 String(editingId || "") === String(m.id)
                 || String(deleteId || "") === String(m.id)
                 || String(busyId || "") === String(m.id)
               ) ? <span className="sbw-msg-mutation-error" role="alert">{mutationError}</span> : null}
             </span>
-          </li>
+          </MessageRow>
         );
       })}
     </ol>

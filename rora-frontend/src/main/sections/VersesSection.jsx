@@ -27,10 +27,26 @@ import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { resolveVerseEntryPath } from "../utils/verseEntryPath.js";
 import { useMain } from "../useMain.js";
 import {
+  emitVerseClick,
   emitVerseEnter,
   emitVerseDwell,
   emitVerseImpressionOnce,
 } from "../verses/verseEvents.js";
+import {
+  buildRecommendationEntries,
+  recommendationCandidateId,
+  recommendationEventContext,
+  recommendationFeedbackPayload,
+  recommendationJoinPayload,
+  recommendationLikeRequest,
+  recommendationLikeStateKey,
+  recommendationPreviewPath,
+  recommendationTemplateKey,
+  recommendationVerseKey,
+  shouldActivateRecommendationKey,
+  shouldActivateRecommendationPointer,
+  updateRecommendationLikeSet,
+} from "../utils/verseRecommendation.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 // Translation Layer V1 — the describe-first Creator is now the entry point.
 // It still reaches the multi-step Verse Studio through its own "build one by
@@ -42,21 +58,18 @@ import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileActionSheet, MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import { VERSE_RICH_DESCRIPTIONS } from "../contracts/verseMetadata.js";
+import { RECIPE_LABELS, recipeUserFacingLabel } from "../../commands/providers/recipeProviderRegistry.js";
 
 // Shared with the verse preview overlay so both "before you enter" surfaces show
 // the same long-form copy (see verseMetadata.js).
 const PLACEHOLDER_VERSE_DESCRIPTIONS = VERSE_RICH_DESCRIPTIONS;
+const NO_VERSE_DESCRIPTION = "No verse description yet";
 
 function dedupeByVerse(rows = []) {
   const map = new Map();
   for (const row of rows || []) {
-    const verseId = Number(row?.verseId || row?.verse_id);
-    const slug = normalizeVerseKey(row?.slug);
-    const key = Number.isFinite(verseId) && verseId > 0
-      ? `v:${verseId}`
-      : slug
-        ? `s:${slug}`
-        : normalizeVerseKey(row?.verseType || row?.verseKey || row?.name);
+    const key = recommendationCandidateId(row)
+      || normalizeVerseKey(row?.verseType || row?.verseKey || row?.name);
     if (!key || map.has(key)) continue;
     map.set(key, { ...row });
   }
@@ -64,11 +77,8 @@ function dedupeByVerse(rows = []) {
 }
 
 function verseInstanceIdentity(row = {}) {
-  const verseId = Number(row?.verseId || row?.verse_id);
-  if (Number.isFinite(verseId) && verseId > 0) return `v:${verseId}`;
-  const slug = normalizeVerseKey(row?.slug);
-  if (slug) return `s:${slug}`;
-  return normalizeVerseKey(row?.verseType || row?.verseKey || row?.name);
+  return recommendationCandidateId(row)
+    || normalizeVerseKey(row?.verseType || row?.verseKey || row?.name);
 }
 
 function matchesVerseHubIntent(row = {}, intent = {}) {
@@ -138,6 +148,19 @@ function recommendationBreakdownBadges(verse, threshold = 0.12) {
   return badges.slice(0, 4);
 }
 
+function recommendationLikedState(verse = {}) {
+  const value = verse?.liked
+    ?? verse?.isLiked
+    ?? verse?.is_liked
+    ?? verse?.viewerLiked
+    ?? verse?.viewer_liked
+    ?? verse?.viewerHasLiked
+    ?? verse?.viewer_has_liked;
+  if (value === true || value === "true") return true;
+  if (value === false || value === "false") return false;
+  return null;
+}
+
 function countValue(...values) {
   for (const value of values) {
     const numeric = Number(value);
@@ -167,6 +190,13 @@ function resolveTemplateLabel(templateKey = "") {
   const cleaned = String(templateKey || "").trim().replace(/[_-]+/g, " ");
   if (!cleaned) return "Template";
   return cleaned.replace(/\b\w/g, (match) => match.toUpperCase());
+}
+
+function resolveLibraryMetadataLabel(row = {}) {
+  const recipeKey = String(row?.recipe_key || row?.recipeKey || "").trim().toLowerCase();
+  if (recipeKey) return recipeUserFacingLabel(recipeKey);
+  if (row?.is_predefined) return resolveTemplateLabel(row?.template_key);
+  return "Custom Verse";
 }
 
 function describeOwnedActivity(value) {
@@ -212,11 +242,11 @@ function buildDiscoverShelves(rows = []) {
     .sort((left, right) => Number(right?.activity_score || 0) - Number(left?.activity_score || 0));
   const inviteOnlyRows = items.filter((row) => !isBrowseLibraryComingSoon(row) && row?.visibility === "invite_only");
   const comingSoonRows = items.filter((row) => isBrowseLibraryComingSoon(row));
-  const recipeShelves = [
-    { key: "recipe-channel-hub", recipeKey: "channel_hub", label: "Channel Hub Verses" },
-    { key: "recipe-reader", recipeKey: "reader", label: "Reader Verses" },
-    { key: "recipe-showcase", recipeKey: "showcase_wall", label: "Showcase Verses" },
-  ].map((section) => ({
+  const recipeShelves = Object.entries(RECIPE_LABELS).map(([recipeKey, label]) => ({
+    key: `recipe-${recipeKey.replaceAll("_", "-")}`,
+    recipeKey,
+    label: `${label} Verses`,
+  })).map((section) => ({
     ...section,
     rows: items.filter((row) => !isBrowseLibraryComingSoon(row) && row?.recipe_key === section.recipeKey),
   }));
@@ -271,7 +301,7 @@ function resolveOwnedShowcase(verseRow) {
       showcase.description
       || verseRow?.description
       || verseRow?.tagline
-      || "Shape the identity, rooms, and public surface of this place from your command room."
+      || NO_VERSE_DESCRIPTION
     ).trim(),
     showcaseTagline: String(verseRow?.tagline || "").trim(),
     showcaseHeroImageUrl: showcaseHeroImageUrl || null,
@@ -326,7 +356,6 @@ export default function VersesSection({ versePriorityContext = null }) {
     transitioning: false,
     currentVisible: false,
   });
-  const heroImageLoadTokenRef = useRef(0);
   const recommendationObserverRef = useRef(null);
   const recommendationNodeMapRef = useRef(new Map());
   const recommendationDwellTimersRef = useRef(new Map());
@@ -377,10 +406,14 @@ export default function VersesSection({ versePriorityContext = null }) {
   const loadLikes = useCallback(async () => {
     try {
       const res = await axios.get("/rora/main/verses/likes");
-      const likes = new Set((res.data?.likes || []).map((row) => normalizeVerseKey(row.verse_key)));
-      setLikesSet(likes);
+      const likes = (res.data?.likes || []).map((row) => normalizeVerseKey(row.verse_key)).filter(Boolean);
+      setLikesSet((current) => {
+        const next = new Set([...current].filter((key) => key.startsWith("verse:")));
+        for (const key of likes) next.add(key);
+        return next;
+      });
     } catch {
-      setLikesSet(new Set());
+      setLikesSet((current) => new Set([...current].filter((key) => key.startsWith("verse:"))));
     }
   }, []);
 
@@ -415,6 +448,22 @@ export default function VersesSection({ versePriorityContext = null }) {
         settingsContext: res.data?.settingsContext || {},
       };
       setHub(nextHub);
+      const recommendationRows = dedupeByVerse([
+        ...(nextHub.recommended || []),
+        ...(nextHub.directory || []),
+        ...Object.values(nextHub.buckets || {}).flatMap((rows) => (Array.isArray(rows) ? rows : [])),
+      ]);
+      setLikesSet((current) => {
+        const next = new Set(current);
+        for (const row of recommendationRows) {
+          const state = recommendationLikedState(row);
+          const stateKey = recommendationLikeStateKey(row);
+          if (state == null || !stateKey.startsWith("verse:")) continue;
+          if (state) next.add(stateKey);
+          else next.delete(stateKey);
+        }
+        return next;
+      });
       const settingsFavs = [
         ...(Array.isArray(res.data?.settingsContext?.favouriteVerses) ? res.data.settingsContext.favouriteVerses : []),
         ...(Array.isArray(res.data?.settingsContext?.favoriteVerses) ? res.data.settingsContext.favoriteVerses : []),
@@ -549,44 +598,22 @@ export default function VersesSection({ versePriorityContext = null }) {
   }, [tabletRecommendationsOpen, tabletActionsOpen]);
 
   const recommendationEntries = useMemo(() => {
-    const sourceBuckets = [
-      { bucket: "likelyNext", rows: hub.buckets?.likelyNext || [] },
-      { bucket: "friendRelevant", rows: hub.buckets?.friendRelevant || [] },
-      { bucket: "trending", rows: hub.buckets?.trending || [] },
-      { bucket: "explore", rows: hub.recommended || [] },
-    ];
-    const seen = new Set();
-    const entries = [];
-
-    for (const source of sourceBuckets) {
-      const rows = dedupeByVerse(source.rows);
-      for (let index = 0; index < rows.length; index += 1) {
-        const row = rows[index];
-        const key = normalizeVerseKey(row?.verseType);
-        if (!key || seen.has(key)) continue;
-        seen.add(key);
-        const meta = getVerseMeta(key, metaMap);
-        const hasHero = !!(meta?.heroImageUrl || row?.image);
-        entries.push({
-          verse: { ...row, verseType: key },
-          verseKey: key,
-          bucket: source.bucket,
-          rank: index + 1,
-          hasHero,
-        });
-      }
-    }
-
-    return entries.sort((left, right) => {
-      if (left.hasHero !== right.hasHero) return Number(right.hasHero) - Number(left.hasHero);
-      return 0;
+    // The backend score order is the recommendation contract. Artwork should
+    // never silently promote a lower-scored Verse or corrupt its analytics rank.
+    return buildRecommendationEntries({
+      likelyNext: hub.buckets?.likelyNext,
+      friendRelevant: hub.buckets?.friendRelevant,
+      trending: hub.buckets?.trending,
+      recommended: hub.recommended,
     });
-  }, [hub, metaMap]);
+  }, [hub]);
 
   const recommendationContextByKey = useMemo(() => {
     const map = new Map();
     for (const entry of recommendationEntries) {
-      map.set(entry.verseKey, { bucket: entry.bucket, rank: entry.rank });
+      const context = { bucket: entry.bucket, rank: entry.rank };
+      map.set(entry.identityKey, context);
+      map.set(entry.verseKey, context);
     }
     return map;
   }, [recommendationEntries]);
@@ -657,9 +684,14 @@ export default function VersesSection({ versePriorityContext = null }) {
   const activeIsComingSoon = isComingSoonVerse(activeVerseKey);
   const activeMeta = getVerseMeta(activeVerseMetaKey, metaMap);
   const activeBrowseStats = activeVerseKey ? (browseStatsMap[activeVerseKey] || null) : null;
-  const activeLiked = activeVerseKey ? likesSet.has(activeVerseKey) : false;
+  const activeLikeStateKey = activeVerse ? recommendationLikeStateKey(activeVerse) : "";
+  const activeLiked = activeLikeStateKey ? likesSet.has(activeLikeStateKey) : false;
   const joinedVerseSet = useMemo(
     () => new Set((hub.joined || []).map((row) => normalizeVerseKey(row.verseType))),
+    [hub.joined]
+  );
+  const joinedVerseIdentitySet = useMemo(
+    () => new Set((hub.joined || []).map((row) => recommendationCandidateId(row)).filter(Boolean)),
     [hub.joined]
   );
   const activeJoined = activeVerseKey ? joinedVerseSet.has(activeVerseKey) : false;
@@ -722,45 +754,21 @@ export default function VersesSection({ versePriorityContext = null }) {
 
   useEffect(() => {
     const nextImage = String(heroImage || "").trim();
-    const token = heroImageLoadTokenRef.current + 1;
-    heroImageLoadTokenRef.current = token;
-
-    if (!nextImage) {
-      setHeroVisualState({ current: "", previous: "", transitioning: false, currentVisible: false });
-      return undefined;
-    }
-
-    let cancelled = false;
-
-    const commitLoadedImage = () => {
-      if (cancelled || heroImageLoadTokenRef.current !== token) return;
-      setHeroVisualState((prev) => {
-        if (!prev.current) {
-          return { current: nextImage, previous: "", transitioning: false, currentVisible: true };
-        }
-        if (prev.current === nextImage) {
-          return prev;
-        }
-        return {
-          current: nextImage,
-          previous: prev.current,
-          transitioning: true,
-          currentVisible: false,
-        };
-      });
-    };
-
-    const preload = new window.Image();
-    preload.onload = commitLoadedImage;
-    preload.onerror = commitLoadedImage;
-    preload.src = nextImage;
-    if (preload.complete) {
-      commitLoadedImage();
-    }
-
-    return () => {
-      cancelled = true;
-    };
+    setHeroVisualState((prev) => {
+      if (!nextImage) {
+        return { current: "", previous: "", transitioning: false, currentVisible: false };
+      }
+      if (!prev.current) {
+        return { current: nextImage, previous: "", transitioning: false, currentVisible: true };
+      }
+      if (prev.current === nextImage) return prev;
+      return {
+        current: nextImage,
+        previous: prev.current,
+        transitioning: true,
+        currentVisible: false,
+      };
+    });
   }, [heroImage]);
 
   useEffect(() => {
@@ -786,28 +794,31 @@ export default function VersesSection({ versePriorityContext = null }) {
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(settleTimerId);
     };
-  }, [heroVisualState.current, heroVisualState.transitioning]);
+  }, [heroVisualState.transitioning]);
 
   const defaultOverlayDescription = useMemo(() => {
     if (verseBrowseMode) return "";
     return (
       placeholderDescription ||
       activeVerse?.description ||
-      activeMeta?.description ||
-      "Joined verse context with current highlights, style notes, and active community direction."
+      (activeVerse?.is_predefined ? activeMeta?.description : "") ||
+      NO_VERSE_DESCRIPTION
     );
-  }, [verseBrowseMode, placeholderDescription, activeVerse?.description, activeMeta?.description]);
+  }, [verseBrowseMode, placeholderDescription, activeVerse?.description, activeVerse?.is_predefined, activeMeta?.description]);
 
   const browseDescription = useMemo(() => {
-    const base = activeBrowseStats?.description || activeMeta?.description || "";
+    const base = activeBrowseStats?.description
+      || activeVerse?.description
+      || (activeVerse?.is_predefined ? activeMeta?.description : "")
+      || "";
     if (!placeholderDescription) {
-      return base || "Verse description unavailable.";
+      return base || NO_VERSE_DESCRIPTION;
     }
     if (!base) {
       return placeholderDescription;
     }
     return `${placeholderDescription} ${base}`;
-  }, [activeBrowseStats?.description, activeMeta?.description, placeholderDescription]);
+  }, [activeBrowseStats?.description, activeMeta?.description, activeVerse?.description, activeVerse?.is_predefined, placeholderDescription]);
   const weeklyTrafficDisplay = formatCount(
     activeBrowseStats?.activeUserCount,
     activeBrowseStats?.weeklyTraffic,
@@ -821,7 +832,6 @@ export default function VersesSection({ versePriorityContext = null }) {
     activeBrowseStats?.posts7d,
   );
 
-  const subtitleUsername = user?.username || user?.name || "user";
   const ownedHeadingDisplayName = String(
     user?.displayName
     || user?.display_name
@@ -843,14 +853,16 @@ export default function VersesSection({ versePriorityContext = null }) {
   const recommendationsEnabled = hub.settingsContext?.recommendEnabled !== false;
   const hasRecommendations = recommendationEntries.length > 0;
 
-  const resolveHubEventContext = useCallback((verseKey, extras = {}) => {
-    const key = normalizeVerseKey(verseKey);
-    const matched = recommendationContextByKey.get(key);
-    return {
+  const resolveHubEventContext = useCallback((verseOrKey, extras = {}) => {
+    const verse = verseOrKey && typeof verseOrKey === "object" ? verseOrKey : null;
+    const key = verse ? recommendationVerseKey(verse) : normalizeVerseKey(verseOrKey);
+    const identityKey = verse ? recommendationCandidateId(verse) : "";
+    const matched = recommendationContextByKey.get(identityKey) || recommendationContextByKey.get(key);
+    return recommendationEventContext(verse || { verseType: key }, {
       source: "hub",
       ...(matched ? { bucket: matched.bucket, rank: matched.rank } : {}),
       ...extras,
-    };
+    });
   }, [recommendationContextByKey]);
 
   const clearRecommendationDwellTimer = useCallback((verseKey) => {
@@ -870,29 +882,37 @@ export default function VersesSection({ versePriorityContext = null }) {
     recommendationDwellTimersRef.current.clear();
   }, []);
 
-  const attachRecommendationNode = useCallback((verseKey, bucket, rank, postId, node) => {
-    const key = normalizeVerseKey(verseKey);
-    if (!key) return;
+  const attachRecommendationNode = useCallback((entry, postId, node) => {
+    const identityKey = recommendationCandidateId(entry?.verse);
+    const verseKey = recommendationVerseKey(entry?.verse);
+    if (!identityKey || !verseKey) return;
 
     const knownNodes = recommendationNodeMapRef.current;
-    const prevNode = knownNodes.get(key);
+    const prevNode = knownNodes.get(identityKey);
     if (prevNode && recommendationObserverRef.current) {
       recommendationObserverRef.current.unobserve(prevNode);
     }
     if (prevNode) {
-      clearRecommendationDwellTimer(key);
+      clearRecommendationDwellTimer(identityKey);
     }
 
     if (!node) {
-      knownNodes.delete(key);
+      knownNodes.delete(identityKey);
       return;
     }
 
-    node.dataset.verseKey = key;
-    node.dataset.bucket = String(bucket || "explore");
-    node.dataset.rank = String(rank || 0);
+    node.dataset.recommendationIdentity = identityKey;
+    node.dataset.verseKey = verseKey;
+    node.dataset.bucket = String(entry?.bucket || "explore");
+    node.dataset.rank = String(entry?.rank || 0);
     node.dataset.postId = postId != null ? String(postId) : "";
-    knownNodes.set(key, node);
+    node.dataset.eventContext = JSON.stringify(recommendationEventContext(entry?.verse, {
+      source: "hub",
+      ui: "card",
+      bucket: entry?.bucket || "explore",
+      rank: entry?.rank || undefined,
+    }));
+    knownNodes.set(identityKey, node);
     if (recommendationObserverRef.current) {
       recommendationObserverRef.current.observe(node);
     }
@@ -914,54 +934,59 @@ export default function VersesSection({ versePriorityContext = null }) {
     const observer = new window.IntersectionObserver((entries) => {
       for (const entry of entries) {
         const target = entry.target;
-        const key = normalizeVerseKey(target?.dataset?.verseKey);
-        if (!key) continue;
+        const identityKey = String(target?.dataset?.recommendationIdentity || "").trim().toLowerCase();
+        const verseKey = normalizeVerseKey(target?.dataset?.verseKey);
+        if (!identityKey || !verseKey) continue;
         const bucket = String(target?.dataset?.bucket || "explore");
         const rank = Number(target?.dataset?.rank || 0);
         const postId = Number(target?.dataset?.postId || 0);
+        let eventContext = {};
+        try {
+          eventContext = JSON.parse(target?.dataset?.eventContext || "{}");
+        } catch {
+          eventContext = {};
+        }
 
         if (!entry.isIntersecting || entry.intersectionRatio < 0.5) {
-          clearRecommendationDwellTimer(key);
+          clearRecommendationDwellTimer(identityKey);
           continue;
         }
 
         void emitVerseImpressionOnce({
-          verseKey: key,
+          verseKey,
           surface: "versesHub",
           context: {
-            source: "hub",
-            ui: "card",
+            ...eventContext,
             bucket,
             rank: Number.isFinite(rank) && rank > 0 ? rank : undefined,
           },
-          sessionKey: `versesHub:${bucket}:${key}`,
+          sessionKey: `versesHub:${bucket}:${identityKey}`,
         });
 
         if (
-          recommendationDwellEmittedRef.current.has(key) ||
-          recommendationDwellTimersRef.current.has(key)
+          recommendationDwellEmittedRef.current.has(identityKey) ||
+          recommendationDwellTimersRef.current.has(identityKey)
         ) {
           continue;
         }
 
         const timerId = window.setTimeout(() => {
-          recommendationDwellTimersRef.current.delete(key);
-          if (recommendationDwellEmittedRef.current.has(key)) return;
-          recommendationDwellEmittedRef.current.add(key);
+          recommendationDwellTimersRef.current.delete(identityKey);
+          if (recommendationDwellEmittedRef.current.has(identityKey)) return;
+          recommendationDwellEmittedRef.current.add(identityKey);
           void emitVerseDwell({
-            verseKey: key,
+            verseKey,
             surface: "versesHub",
             seconds: 2,
             postId: Number.isFinite(postId) && postId > 0 ? postId : undefined,
             context: {
-              source: "hub",
-              ui: "card",
+              ...eventContext,
               bucket,
               rank: Number.isFinite(rank) && rank > 0 ? rank : undefined,
             },
           });
         }, 2000);
-        recommendationDwellTimersRef.current.set(key, timerId);
+        recommendationDwellTimersRef.current.set(identityKey, timerId);
       }
     }, { threshold: [0.5] });
 
@@ -987,19 +1012,19 @@ export default function VersesSection({ versePriorityContext = null }) {
       void emitVerseImpressionOnce({
         verseKey: entry.verseKey,
         surface: "versesHub",
-        context: {
+        context: recommendationEventContext(entry.verse, {
           source: "hub",
           ui: "card",
           bucket: entry.bucket,
           rank: entry.rank,
-        },
-        sessionKey: `versesHub:${entry.bucket}:${entry.verseKey}`,
+        }),
+        sessionKey: `versesHub:${entry.bucket}:${entry.identityKey}`,
       });
     }
   }, [recommendationEntries, verseBrowseMode]);
 
   const enterVerse = useCallback((verse, context = {}) => {
-    const key = normalizeVerseKey(verse?.verseType || verse?.verseKey);
+    const key = recommendationVerseKey(verse);
     if (!key) return;
     if (isComingSoonVerse(key)) {
       toast.error("Cant enter, in development", { id: "verse-unauthorized" });
@@ -1009,7 +1034,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     void emitVerseEnter({
       verseKey: key,
       surface: "versesHub",
-      context: resolveHubEventContext(key, {
+      context: resolveHubEventContext(verse, {
         ui: "hero",
         ...context,
       }),
@@ -1022,11 +1047,12 @@ export default function VersesSection({ versePriorityContext = null }) {
   }, [navigate, resolveHubEventContext]);
 
   const joinVerse = useCallback(async (verse) => {
-    const key = normalizeVerseKey(verse?.verseType || verse?.verseKey);
-    if (!key) return;
+    const key = recommendationVerseKey(verse);
+    const payload = recommendationJoinPayload(verse);
+    if (!key || !payload.verseType) return;
     setUpdatingVerse(`join:${key}`);
     try {
-      await axios.post("/rora/main/verses/join", { verseType: key });
+      await axios.post("/rora/main/verses/join", payload);
       toast.success(`Joined ${verse?.title || titleCaseVerse(key)}`);
       await loadHub();
     } catch (error) {
@@ -1037,30 +1063,29 @@ export default function VersesSection({ versePriorityContext = null }) {
   }, [loadHub]);
 
   const toggleLike = useCallback(async (verse) => {
-    const key = normalizeVerseKey(verse?.verseType || verse?.verseKey);
-    if (!key) return;
+    const key = recommendationVerseKey(verse);
+    const stateKey = recommendationLikeStateKey(verse);
+    const request = recommendationLikeRequest(verse);
+    if (!key || !stateKey || !request.url) return;
     try {
-      const res = await axios.post("/rora/main/verses/like", { verseKey: key });
+      const res = request.payload == null
+        ? await axios.post(request.url)
+        : await axios.post(request.url, request.payload);
       const liked = !!res.data?.liked;
-      setLikesSet((prev) => {
-        const next = new Set(prev);
-        if (liked) next.add(key);
-        else next.delete(key);
-        return next;
-      });
+      setLikesSet((prev) => updateRecommendationLikeSet(prev, verse, liked));
     } catch {
       toast.error("Could not update verse like.");
     }
   }, []);
 
   const toggleDismiss = useCallback(async (verse) => {
-    const key = normalizeVerseKey(verse?.verseType || verse?.verseKey);
+    const key = recommendationVerseKey(verse);
     if (!key) return;
     const isHidden = !!verse?.isHiddenByUser;
     const action = isHidden ? "undismiss" : "dismiss";
     setUpdatingVerse(`${action}:${key}`);
     try {
-      await axios.post("/rora/main/verses/feedback", { verseType: key, action });
+      await axios.post("/rora/main/verses/feedback", recommendationFeedbackPayload(verse, action));
       await loadHub();
     } catch {
       toast.error("Failed to update recommendation state.");
@@ -1068,6 +1093,31 @@ export default function VersesSection({ versePriorityContext = null }) {
       setUpdatingVerse("");
     }
   }, [loadHub]);
+
+  const activateRecommendationPreview = useCallback((entry, { ui = "card" } = {}) => {
+    const verse = entry?.verse || entry;
+    const verseKey = recommendationVerseKey(verse);
+    const previewPath = recommendationPreviewPath(verse);
+    if (!verseKey || !previewPath) {
+      toast.error("Verse preview is unavailable.");
+      return;
+    }
+
+    void emitVerseClick({
+      verseKey,
+      surface: "versesHub",
+      context: recommendationEventContext(verse, {
+        source: "hub",
+        ui,
+        bucket: entry?.bucket || "explore",
+        rank: entry?.rank,
+      }),
+    });
+    setTabletRecommendationsOpen(false);
+    setPhoneActions(null);
+    setPhoneDetail(null);
+    navigate(previewPath);
+  }, [navigate]);
 
   const toggleFavourite = useCallback(async (verseKey) => {
     const key = normalizeVerseKey(verseKey);
@@ -1289,9 +1339,9 @@ export default function VersesSection({ versePriorityContext = null }) {
         ) : (
           <>
             {hasRecommendations ? recommendationEntries.map((entry) => {
-              const { verse, verseKey: key, bucket, rank } = entry;
-              const liked = likesSet.has(key);
-              const meta = getVerseMeta(key, metaMap);
+              const { verse, verseKey: key, identityKey, bucket, rank } = entry;
+              const liked = likesSet.has(recommendationLikeStateKey(verse));
+              const meta = getVerseMeta(recommendationTemplateKey(verse) || key, metaMap);
               const Renderer = resolveRecommendationRenderer(key);
               const pending = updatingVerse.includes(key);
               const reasons = recommendationReasons(verse);
@@ -1309,23 +1359,22 @@ export default function VersesSection({ versePriorityContext = null }) {
               );
               return (
                 <div
-                  key={`rec-${key}`}
+                  key={`rec-${identityKey}`}
                   className="main-rec-entry"
-                  onClick={() => setFocusVerseKey(key)}
+                  onClick={(event) => {
+                    if (!shouldActivateRecommendationPointer(event)) return;
+                    activateRecommendationPreview(entry, { ui: "card" });
+                  }}
                   onKeyDown={(event) => {
-                    if (event.currentTarget !== event.target) return;
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      setFocusVerseKey(key);
-                    }
+                    if (!shouldActivateRecommendationKey(event)) return;
+                    event.preventDefault();
+                    activateRecommendationPreview(entry, { ui: "card" });
                   }}
                   role="button"
                   tabIndex={0}
                   aria-label={`Preview ${verse.title || meta.displayName || titleCaseVerse(key)}`}
                   ref={(node) => attachRecommendationNode(
-                    key,
-                    bucket,
-                    rank,
+                    entry,
                     Number.isFinite(recommendationPostId) && recommendationPostId > 0
                       ? recommendationPostId
                       : null,
@@ -1334,7 +1383,11 @@ export default function VersesSection({ versePriorityContext = null }) {
                 >
                   <Renderer
                     verse={verse}
-                    meta={meta}
+                    meta={{
+                      ...meta,
+                      displayName: verse?.title || meta?.displayName,
+                      description: verse?.description || meta?.description,
+                    }}
                     liked={liked}
                     onLike={toggleLike}
                     onJoin={joinVerse}
@@ -1351,21 +1404,21 @@ export default function VersesSection({ versePriorityContext = null }) {
                       {reasons.length > 0 ? (
                         <div className="main-rec-chip-row">
                           {reasons.map((reason) => (
-                            <span key={`${key}-reason-${reason}`} className="main-rec-chip">{reason}</span>
+                            <span key={`${identityKey}-reason-${reason}`} className="main-rec-chip">{reason}</span>
                           ))}
                         </div>
                       ) : null}
                       {tags.length > 0 ? (
                         <div className="main-rec-chip-row">
                           {tags.map((tag) => (
-                            <span key={`${key}-tag-${tag}`} className="main-rec-chip is-tag">{tag}</span>
+                            <span key={`${identityKey}-tag-${tag}`} className="main-rec-chip is-tag">{tag}</span>
                           ))}
                         </div>
                       ) : null}
                       {breakdownBadges.length > 0 ? (
                         <div className="main-rec-chip-row">
                           {breakdownBadges.map((badge) => (
-                            <span key={`${key}-score-${badge}`} className="main-rec-chip is-score">{badge}</span>
+                            <span key={`${identityKey}-score-${badge}`} className="main-rec-chip is-score">{badge}</span>
                           ))}
                         </div>
                       ) : null}
@@ -1391,7 +1444,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                 <p>Dismissed</p>
                 {hub.hiddenRecommendations.map((verse) => (
                   <button
-                    key={`hidden-${verse.verseType}`}
+                    key={`hidden-${recommendationCandidateId(verse) || recommendationVerseKey(verse)}`}
                     type="button"
                     className="main-inline-btn"
                     onClick={() => toggleDismiss({ ...verse, isHiddenByUser: true })}
@@ -1457,11 +1510,9 @@ export default function VersesSection({ versePriorityContext = null }) {
   const emptyOwnedShowcase = hubTab === "myVerses" && !verseBrowseMode && !loadingMyVerses && ownedCarousel.length === 0;
 
   const browseTemplateOptions = useMemo(() => {
-    const values = new Map([
-      ["recipe:channel_hub", "Channel Hub recipe"],
-      ["recipe:reader", "Reader recipe"],
-      ["recipe:showcase_wall", "Showcase recipe"],
-    ]);
+    const values = new Map(
+      Object.entries(RECIPE_LABELS).map(([recipeKey, label]) => [`recipe:${recipeKey}`, `${label} recipe`])
+    );
     for (const row of browseVerses) {
       const key = String(row?.template_key || "").trim();
       if (key) values.set(key, resolveTemplateLabel(key));
@@ -1535,10 +1586,10 @@ export default function VersesSection({ versePriorityContext = null }) {
           label: descriptor.comingSoon ? "Coming soon" : joining ? "Joining…" : "Join verse",
           variant: "primary",
           disabled: descriptor.comingSoon || joining,
-          onClick: () => joinVerse({ verseType: key, title: descriptor.title }),
+          onClick: () => joinVerse(descriptor.raw),
         });
       }
-      out.push({ key: "like", label: descriptor.liked ? "Unlike" : "Like", onClick: () => toggleLike({ verseType: key }) });
+      out.push({ key: "like", label: descriptor.liked ? "Unlike" : "Like", onClick: () => toggleLike(descriptor.raw) });
       if (descriptor.kind === "rec") {
         out.push({
           key: "dismiss",
@@ -1550,17 +1601,27 @@ export default function VersesSection({ versePriorityContext = null }) {
       return out;
     };
 
-    const renderPhoneCard = (descriptor, { primaryLabel, onPrimary, primaryDisabled = false } = {}) => (
-      <article key={`${descriptor.kind}-${descriptor.verseKey}`} className="main-verses-mobile-card" data-coming-soon={descriptor.comingSoon ? "true" : "false"}>
+    const renderPhoneCard = (descriptor, {
+      primaryLabel,
+      onPrimary,
+      primaryDisabled = false,
+      onMediaActivate = null,
+      mediaAriaLabel = null,
+    } = {}) => (
+      <article key={`${descriptor.kind}-${descriptor.identityKey || descriptor.verseKey}`} className="main-verses-mobile-card" data-coming-soon={descriptor.comingSoon ? "true" : "false"}>
         <button
           type="button"
           className="main-verses-mobile-card-media"
           style={phoneHeroStyle(descriptor.heroImage)}
           onClick={() => {
             setPhoneActions(null);
+            if (onMediaActivate) {
+              onMediaActivate();
+              return;
+            }
             setPhoneDetail(descriptor);
           }}
-          aria-label={`Open details for ${descriptor.title}`}
+          aria-label={mediaAriaLabel || `Open details for ${descriptor.title}`}
         >
           {descriptor.isDefault ? <span className="main-verses-mobile-chip is-default">Default</span> : null}
           {descriptor.favourited ? <span className="main-verses-mobile-chip is-fav"><Star size={11} fill="currentColor" /></span> : null}
@@ -1574,7 +1635,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           {Array.isArray(descriptor.reasons) && descriptor.reasons.length > 0 ? (
             <div className="main-verses-mobile-card-chips">
               {descriptor.reasons.map((reason) => (
-                <span key={`${descriptor.verseKey}-${reason}`} className="main-rec-chip">{reason}</span>
+                <span key={`${descriptor.identityKey || descriptor.verseKey}-${reason}`} className="main-rec-chip">{reason}</span>
               ))}
             </div>
           ) : null}
@@ -1627,10 +1688,13 @@ export default function VersesSection({ versePriorityContext = null }) {
         title,
         titleClass,
         heroImage: meta?.heroImageUrl || row.image || null,
-        description: PLACEHOLDER_VERSE_DESCRIPTIONS[key] || row.description || meta?.description || "",
+        description: PLACEHOLDER_VERSE_DESCRIPTIONS[key]
+          || row.description
+          || (row?.is_predefined ? meta?.description : "")
+          || NO_VERSE_DESCRIPTION,
         joined: true,
         favourited: favouritesSet.has(key),
-        liked: likesSet.has(key),
+        liked: likesSet.has(recommendationLikeStateKey(row)),
         isDefault: priorityConfig.defaultVerse === key,
         comingSoon,
         raw: row,
@@ -1643,26 +1707,29 @@ export default function VersesSection({ versePriorityContext = null }) {
     };
 
     const renderRecCard = (entry) => {
-      const { verse, verseKey: key } = entry;
-      const meta = getVerseMeta(key, metaMap);
+      const { verse, verseKey: key, identityKey } = entry;
+      const meta = getVerseMeta(recommendationTemplateKey(verse) || key, metaMap);
       const isAesthetic = isAestheticVerseKey(key);
       const baseTitle = verse.title || meta?.displayName || titleCaseVerse(key);
       const title = isAesthetic ? `✨ ${baseTitle} ✨` : baseTitle;
       const titleClass = `${meta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
-      const joined = joinedVerseSet.has(key);
+      const joined = joinedVerseIdentitySet.has(identityKey) || joinedVerseSet.has(key);
       const comingSoon = isComingSoonVerse(key);
       const reasons = recommendationReasons(verse);
       const descriptor = {
         kind: "rec",
         verseKey: key,
+        identityKey,
         title,
         titleClass,
         heroImage: meta?.heroImageUrl || verse.image || null,
-        description: verse.description || meta?.description || "",
+        description: verse.description
+          || (verse?.is_predefined ? meta?.description : "")
+          || NO_VERSE_DESCRIPTION,
         reasons,
         joined,
         favourited: favouritesSet.has(key),
-        liked: likesSet.has(key),
+        liked: likesSet.has(recommendationLikeStateKey(verse)),
         comingSoon,
         raw: verse,
       };
@@ -1670,7 +1737,9 @@ export default function VersesSection({ versePriorityContext = null }) {
       return renderPhoneCard(descriptor, {
         primaryLabel: comingSoon ? "Coming soon" : joined ? "Enter" : joining ? "Joining…" : "Join",
         primaryDisabled: comingSoon || joining,
-        onPrimary: () => (joined ? enterVerse(verse, { ui: "card" }) : joinVerse({ verseType: key, title })),
+        onPrimary: () => (joined ? enterVerse(verse, { ui: "card" }) : joinVerse(verse)),
+        onMediaActivate: () => activateRecommendationPreview(entry, { ui: "phone_card" }),
+        mediaAriaLabel: `Preview ${title}`,
       });
     };
 
@@ -1697,7 +1766,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         heroImage: String(verseBrowseSearch || "").trim()
           ? resolveBrowsePreviewAsset(row, meta)
           : resolveBrowseHeroAsset(meta, row),
-        description: row.tagline || row.description || "A public verse in the Rora library.",
+        description: row.tagline || row.description || NO_VERSE_DESCRIPTION,
         statusLabel,
         comingSoon,
         raw: row,
@@ -2031,14 +2100,14 @@ export default function VersesSection({ versePriorityContext = null }) {
                           disabled={comingSoon}
                         >
                           <span className="main-verse-library-cardBadgeRow">
-                            <span className="main-verse-library-cardBadge">{resolveTemplateLabel(row.template_key)}</span>
+                            <span className="main-verse-library-cardBadge">{resolveLibraryMetadataLabel(row)}</span>
                             <span className={`main-verse-library-cardStatus${comingSoon ? " is-coming-soon" : ""}`}>{statusLabel}</span>
                           </span>
                         </button>
                         <div className="main-verse-library-cardBody">
                           <div className="main-verse-library-cardCopy">
                             <strong className={rowNativeTitleClass}>{rowNativeTitle}</strong>
-                            <span>{row.tagline || row.description || "A public verse in the Rora library."}</span>
+                            <span>{row.tagline || row.description || NO_VERSE_DESCRIPTION}</span>
                           </div>
                           <div className="main-verse-library-cardFooter">
                             <small>{row.visibility === "invite_only" ? "Invite-only verse" : row.is_predefined ? "Platform verse" : "Public domain"}</small>
@@ -2409,7 +2478,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                       <button
                         type="button"
                         className={`main-hero-like-btn${activeLiked ? " is-on" : ""}`}
-                        onClick={() => toggleLike({ verseType: activeVerseKey })}
+                        onClick={() => toggleLike(activeVerse)}
                         aria-label={activeLiked ? "Unlike verse" : "Like verse"}
                         title={activeLiked ? "Unlike verse" : "Like verse"}
                       >

@@ -148,6 +148,10 @@ export default function SettingsPage() {
   const [backerAdsDisabled, setBackerAdsDisabled] = useState(Boolean(user?.backerAdsDisabled));
   const [connectingProvider, setConnectingProvider] = useState("");
   const [disconnectingProvider, setDisconnectingProvider] = useState("");
+  // Set right after a successful link, so the visibility question is asked at
+  // the one moment the person is actually thinking about this connection.
+  const [justConnected, setJustConnected] = useState("");
+  const [visibilitySaving, setVisibilitySaving] = useState(false);
   const [linkedAccounts, setLinkedAccounts] = useState(() => ({
     google: { connected: false, connectedAt: null, email: null },
     discord: { connected: false, connectedAt: null, email: null },
@@ -157,6 +161,40 @@ export default function SettingsPage() {
   const [linkedAccountsNotice, setLinkedAccountsNotice] = useState(
     "Connected account status is synced from server state."
   );
+
+  // The audience for linked accounts. Defaults public — which accounts you have
+  // connected is identity, and the whole point of showing it is that other
+  // people can see it. Behaviour (Spotify listening) keeps its own self-by-
+  // default key, `connectorActivityVisibility`.
+  const linkedAccountsVisibility = String(
+    draftSettings?.privacy?.linkedAccountsVisibility || "public"
+  ).toLowerCase();
+
+  const setLinkedAccountsVisibility = useCallback(async (value) => {
+    if (visibilitySaving) return;
+    setVisibilitySaving(true);
+    try {
+      await axios.patch("/rora/main/settings", {
+        section: "privacy",
+        updates: { linkedAccountsVisibility: value },
+      });
+      await reload();
+      toast.success(
+        value === "public"
+          ? "Linked accounts are visible on your profile."
+          : value === "friends"
+            ? "Only your friends can see your linked accounts."
+            : "Your linked accounts are private.",
+      );
+      setJustConnected("");
+    } catch (err) {
+      toast.error(
+        String(err?.response?.data?.message || "Couldn't update that. Try again."),
+      );
+    } finally {
+      setVisibilitySaving(false);
+    }
+  }, [reload, visibilitySaving]);
 
   const sectionRefs = useRef(new Map());
   const contentScrollerRef = useRef(null);
@@ -319,6 +357,9 @@ export default function SettingsPage() {
         void refreshUser({ clearOnError: false, source: "settings" });
       }
       void loadConnectedAccounts();
+      // Only ask on a genuinely new link. Pressing Connect on something already
+      // connected returns `already=1`, and re-asking then would be nagging.
+      if (!already) setJustConnected(connected);
     }
 
     if (error) {
@@ -921,6 +962,76 @@ export default function SettingsPage() {
               innerRef={(node) => registerSectionRef(CONNECTED_ACCOUNTS_SECTION.key, node)}
             >
               <p className="main-settings-connected-note">{linkedAccountsNotice}</p>
+
+              {/* Asked at connect time, once, on a genuinely new link. This is
+                  the moment the person is thinking about this connection — a
+                  privacy control they have to go hunting for later is one they
+                  will never find. */}
+              {justConnected ? (
+                <div className="main-settings-connect-prompt">
+                  <p className="main-settings-connect-prompt-title">
+                    {justConnected === "google" ? "Google" : "Discord"} connected — who should see it?
+                  </p>
+                  <p className="main-settings-connect-prompt-body">
+                    Your linked accounts show on your profile: how long you've been on
+                    {justConnected === "google" ? " Google" : " Discord"}, and any accounts it has
+                    verified for you. That's what tells people you're a real person rather than a
+                    throwaway. You can change this any time.
+                  </p>
+                  <div className="main-settings-connect-prompt-actions">
+                    <button
+                      type="button"
+                      className="main-settings-connect-prompt-primary"
+                      onClick={() => setLinkedAccountsVisibility("public")}
+                      disabled={visibilitySaving}
+                    >
+                      Show on my profile
+                    </button>
+                    <button
+                      type="button"
+                      className="main-settings-connect-prompt-secondary"
+                      onClick={() => setLinkedAccountsVisibility("friends")}
+                      disabled={visibilitySaving}
+                    >
+                      Friends only
+                    </button>
+                    <button
+                      type="button"
+                      className="main-settings-connect-prompt-secondary"
+                      onClick={() => setLinkedAccountsVisibility("self")}
+                      disabled={visibilitySaving}
+                    >
+                      Keep it private
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              <SettingsRow
+                label="Show linked accounts on your profile"
+                description={
+                  linkedAccountsVisibility === "public"
+                    ? "Anyone viewing your profile can see which accounts you've connected."
+                    : linkedAccountsVisibility === "friends"
+                      ? "Only your friends can see which accounts you've connected."
+                      : "Only you can see which accounts you've connected."
+                }
+              >
+                <div className="main-settings-provider-cell">
+                  <SettingsToggle
+                    ariaLabel="Show linked accounts on your profile"
+                    checked={linkedAccountsVisibility !== "self"}
+                    disabled={visibilitySaving}
+                    onChange={(next) => setLinkedAccountsVisibility(next ? "public" : "self")}
+                  />
+                  {/* The toggle covers the two ends. "Friends" is a real stored
+                      value, so name it rather than letting the toggle imply
+                      it's simply "on". */}
+                  {linkedAccountsVisibility === "friends" ? (
+                    <p className="main-settings-connected-meta"><span>Currently: friends only</span></p>
+                  ) : null}
+                </div>
+              </SettingsRow>
 
               {AUTH_PROVIDER_FLAGS.google ? (
                 <SettingsProviderRow

@@ -15,7 +15,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
@@ -38,6 +38,12 @@ import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 import { resolveMediaUrl } from "../../blocks/features/showcase/showcaseMedia.js";
+import {
+  buildDeepLinkOrigin,
+  deepLinkDestinationState,
+  DEEP_LINK_RESTORE_STATE_KEY,
+  rememberDeepLinkOrigin,
+} from "../utils/deepLinkReturn.js";
 
 const FEED_LIMIT = 30;
 const TRAPDOOR_CLOSE_MS = 340;
@@ -65,6 +71,11 @@ function dedupePackets(rows = []) {
     result.push(row);
   }
   return result;
+}
+
+function feedAnchorId(kind, value) {
+  const key = String(value || "").trim().replace(/[^a-zA-Z0-9_-]+/g, "-");
+  return key ? `main-feed-${kind}-${key}` : "";
 }
 
 function dedupeFriendVerses(rows = []) {
@@ -1105,6 +1116,7 @@ function JoinedVerseMediaTile({
 
 export default function FeedSection({ versePriorityContext = null }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const {
     user,
     openProfileByUsername,
@@ -1159,6 +1171,7 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [isTabletFeedLayout, setIsTabletFeedLayout] = useState(false);
   const [mobileFriendsOpen, setMobileFriendsOpen] = useState(false);
   const packetListRef = useRef(null);
+  const restoredOriginRef = useRef("");
   const feedAutoLoadLockRef = useRef(false);
   const { isPhone: isPhoneFeedLayout } = useMobileViewport();
   const shouldAutoLoadFeed = isTabletFeedLayout || isPhoneFeedLayout;
@@ -1307,6 +1320,40 @@ export default function FeedSection({ versePriorityContext = null }) {
     loadFriends();
   }, [loadFeed, loadFriends, loadMetadata]);
 
+  useEffect(() => {
+    const restore = location.state?.[DEEP_LINK_RESTORE_STATE_KEY];
+    if (!restore || loadingFeed || packets.length === 0) return undefined;
+    const restoreKey = `${restore.createdAt || ""}:${restore.focusId || ""}`;
+    if (restoredOriginRef.current === restoreKey) return undefined;
+    restoredOriginRef.current = restoreKey;
+
+    let firstFrame = 0;
+    let secondFrame = 0;
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        const focusNode = restore.focusId ? document.getElementById(String(restore.focusId)) : null;
+        if (focusNode) {
+          focusNode.scrollIntoView({ block: "center", behavior: "auto" });
+          focusNode.focus?.({ preventScroll: true });
+        } else if (Number.isFinite(Number(restore.scrollY))) {
+          window.scrollTo({ top: Math.max(0, Number(restore.scrollY)), behavior: "auto" });
+        }
+
+        const nextState = { ...(location.state || {}) };
+        delete nextState[DEEP_LINK_RESTORE_STATE_KEY];
+        navigate(
+          { pathname: location.pathname, search: location.search, hash: location.hash },
+          { replace: true, state: nextState },
+        );
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [loadingFeed, location.hash, location.pathname, location.search, location.state, navigate, packets.length]);
+
   const handleLikeChanged = useCallback((packet, liked, likeCount) => {
     setPackets((prev) => prev.map((p) => (
       p.packetId === packet.packetId ? patchPacketLiked(p, liked, likeCount) : p
@@ -1345,6 +1392,11 @@ export default function FeedSection({ versePriorityContext = null }) {
       setPackets((prev) => prev.map((p) => (
         p.packetId === packet.packetId ? patchPacketSaved(p, saved) : p
       )));
+      const verseName = String(packet?.verse?.verseName || "Verse").trim() || "Verse";
+      const postType = String(getPacketFeedPresentation(packet)?.itemLabel || "post").trim().toLowerCase() || "post";
+      toast.success(saved
+        ? `Saved ${verseName} ${postType} to main profile`
+        : `Removed ${verseName} ${postType} from main profile`);
     } catch {
       toast.error("Could not update save state.");
     }
@@ -1836,7 +1888,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     }
   }, [appealDraft, appealModalState.appealMeta, closeAppealModal]);
 
-  const enterVerseFromPacket = useCallback(async (packet) => {
+  const enterVerseFromPacket = useCallback(async (packet, options = {}) => {
     const deepLink = String(
       packet?.enterVerseUrl
       || getPacketAction(packet, "enter_verse")?.endpoint
@@ -1876,8 +1928,35 @@ export default function FeedSection({ versePriorityContext = null }) {
       }
     }
 
+    const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin(location, {
+      focusId: options.focusId || feedAnchorId("packet", packet?.packetId),
+      scrollY: typeof window !== "undefined" ? window.scrollY : null,
+    }));
+    const routeState = deepLinkDestinationState(origin, {
+      verseId: packet?.nav?.params?.verseId || packet?.verse?.verseId || undefined,
+    });
+
+    if (options.bundleEntry === true) {
+      const slug = String(
+        packet?.verse?.slug
+        || packet?.nav?.params?.slug
+        || packet?.nav?.verseKey
+        || packet?.verse?.verseKey
+        || deepLinkVerseKey
+        || ""
+      ).trim();
+      const surface = String(packet?.nav?.params?.defaultSurface || "feed").trim() || "feed";
+      const safeBundleTarget = slug
+        ? getSafeNavigationTarget(`/verse/${encodeURIComponent(slug)}/${encodeURIComponent(surface)}`, { allowExternal: false })
+        : null;
+      if (safeBundleTarget) {
+        navigate(toClientPath(safeBundleTarget), { state: routeState });
+        return;
+      }
+    }
+
     if (safeDeepLink) {
-      navigate(toClientPath(safeDeepLink));
+      navigate(toClientPath(safeDeepLink), { state: routeState });
       return;
     }
     if (deepLink && !safeDeepLink) {
@@ -1889,8 +1968,8 @@ export default function FeedSection({ versePriorityContext = null }) {
       allowExternal: false,
     });
     if (!safeFallback) return;
-    navigate(toClientPath(safeFallback));
-  }, [navigate]);
+    navigate(toClientPath(safeFallback), { state: routeState });
+  }, [location, navigate]);
 
   const openFriendVersePost = useCallback((friendId, verseId, versePost = null) => {
     const parsedFriendId = Number(friendId);
@@ -1948,6 +2027,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     const presentation = getPacketFeedPresentation(packet);
     const appealMeta = resolveAppealMeta(packet, user?.id);
     const packetKey = String(packet?.packetId || packet?.content?.contentId || Math.random().toString(16).slice(2));
+    const packetAnchorId = feedAnchorId("packet", packetKey);
     let card = null;
     const resolvedRendererId = resolveRenderer(
       presentation.recipeKey || verseKey,
@@ -1964,7 +2044,7 @@ export default function FeedSection({ versePriorityContext = null }) {
           onToggleLike={togglePacketLike}
           onSave={toggleSave}
           onShare={openShareModal}
-          onEnterVerse={enterVerseFromPacket}
+          onEnterVerse={(nextPacket) => enterVerseFromPacket(nextPacket, { focusId: packetAnchorId })}
           onOpenOverlay={openPostOverlay}
           onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
         />
@@ -1982,7 +2062,7 @@ export default function FeedSection({ versePriorityContext = null }) {
           onToggleSave={toggleSave}
           onLikeChanged={handleLikeChanged}
           onOpenShare={openShareModal}
-          onEnterVerse={enterVerseFromPacket}
+          onEnterVerse={(nextPacket) => enterVerseFromPacket(nextPacket, { focusId: packetAnchorId })}
           onOpenOverlay={openPostOverlay}
           onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
           viewerUserId={user?.id}
@@ -1998,14 +2078,14 @@ export default function FeedSection({ versePriorityContext = null }) {
           meta={meta}
           onSave={toggleSave}
           onShare={openShareModal}
-          onEnterVerse={enterVerseFromPacket}
+          onEnterVerse={(nextPacket) => enterVerseFromPacket(nextPacket, { focusId: packetAnchorId })}
           onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
         />
       );
     }
 
     return (
-      <div key={packetKey} className="main-feed-packet-shell">
+      <div key={packetKey} id={packetAnchorId} className="main-feed-packet-shell" tabIndex={-1}>
         {card}
         {appealMeta && !hiddenAppeals[appealMeta.key] ? (
           <PacketModerationNotice
@@ -2039,7 +2119,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       <div className="main-friends-corner-tablet-head">
         <div className="main-section-head main-friends-corner-head-copy">
           <h3>Friends Corner</h3>
-          <p>Tap a friend row to expand activity.</p>
+          <p>Open a profile, or use its status bar to expand Verse activity.</p>
         </div>
       </div>
       <button
@@ -2086,8 +2166,8 @@ export default function FeedSection({ versePriorityContext = null }) {
                   <button
                     type="button"
                     className="main-friend-sticky"
-                    onClick={() => onFriendToggle(friend)}
-                    aria-expanded={isExpanded}
+                    onClick={() => void openProfileForUser(friendId)}
+                    aria-label={`Open ${friend.displayName || friend.username || "friend"}'s profile`}
                   >
                     <span className="main-friend-main">
                       <span className="main-friend-avatar-wrap">
@@ -2232,9 +2312,12 @@ export default function FeedSection({ versePriorityContext = null }) {
                     const count = bundle.packets.length;
                     const noun = bundle.presentation.itemLabel || "item";
                     const firstPacket = bundle.packets[0] || null;
+                    const bundleAnchorId = feedAnchorId("bundle", bundle.bundleId);
                     return (
                       <section
                         key={bundle.bundleId}
+                        id={bundleAnchorId}
+                        tabIndex={-1}
                         className={`main-feed-bundle is-${bundle.presentation.layout}${bundle.isRemainder ? " is-remainder" : ""}`}
                         aria-labelledby={`${bundle.bundleId}-title`}
                       >
@@ -2247,7 +2330,13 @@ export default function FeedSection({ versePriorityContext = null }) {
                               {bundle.isRemainder ? " · more from the same source" : ""}
                             </p>
                           </div>
-                          <button type="button" onClick={() => firstPacket && enterVerseFromPacket(firstPacket)}>
+                          <button
+                            type="button"
+                            onClick={() => firstPacket && enterVerseFromPacket(firstPacket, {
+                              bundleEntry: true,
+                              focusId: bundleAnchorId,
+                            })}
+                          >
                             Open Verse <ExternalLink size={13} />
                           </button>
                         </header>

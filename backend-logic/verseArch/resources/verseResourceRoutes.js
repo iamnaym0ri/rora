@@ -18,7 +18,13 @@ router.post("/:id/resources", requireAuth, uploadResource.single("file"), ctrl.c
 router.get("/:id/resources/:resourceId", requireAuth, ctrl.getResource);
 // R6 — permission-gated file access (public URL or short-lived signed URL).
 router.get("/:id/resources/:resourceId/access", requireAuth, ctrl.getResourceAccess);
+// MG — the byte route the access response now points at. Same authority, one
+// segment further on; HEAD is registered explicitly so a metadata request does
+// not pull a body across the private plane.
+router.get("/:id/resources/:resourceId/content", requireAuth, ctrl.getResourceContent);
+router.head("/:id/resources/:resourceId/content", requireAuth, ctrl.getResourceContent);
 router.get("/:id/resources/:resourceId/renditions/:renditionKey", requireAuth, ctrl.getProfileImageRendition);
+router.head("/:id/resources/:resourceId/renditions/:renditionKey", requireAuth, ctrl.getProfileImageRendition);
 router.patch("/:id/resources/:resourceId", requireAuth, ctrl.updateResource);
 router.post("/:id/resources/:resourceId/archive", requireAuth, ctrl.archiveResource);
 router.delete("/:id/resources/:resourceId", requireAuth, ctrl.deleteResource);

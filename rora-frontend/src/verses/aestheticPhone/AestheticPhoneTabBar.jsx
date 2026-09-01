@@ -28,15 +28,33 @@ export default function AestheticPhoneTabBar({
   onSelect,
   hidden = false,
 }) {
+  const moveTabFocus = (event, index) => {
+    let nextIndex = index;
+    if (event.key === "ArrowLeft") nextIndex = (index - 1 + TABS.length) % TABS.length;
+    else if (event.key === "ArrowRight") nextIndex = (index + 1) % TABS.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = TABS.length - 1;
+    else return;
+
+    event.preventDefault();
+    const nextKey = TABS[nextIndex]?.key;
+    event.currentTarget
+      .closest("[role='tablist']")
+      ?.querySelector(`[role="tab"][data-tab="${nextKey}"]`)
+      ?.focus();
+  };
+
   return (
     <nav
       className="av-phone-tabbar"
       data-role="tabbar"
       data-hidden={hidden ? "true" : "false"}
       aria-label="Aesthetic verse navigation"
+      aria-hidden={hidden ? "true" : undefined}
+      inert={hidden ? true : undefined}
     >
       <ul className="av-phone-tabbar__list" role="tablist">
-        {TABS.map((tab) => {
+        {TABS.map((tab, index) => {
           const TabIcon = tab.Icon;
           const isActive = activeTab === tab.key;
           return (
@@ -56,10 +74,12 @@ export default function AestheticPhoneTabBar({
                 role="tab"
                 aria-selected={isActive}
                 aria-label={tab.label}
+                tabIndex={hidden || !isActive ? -1 : 0}
                 className="av-phone-tabbar__btn"
                 data-tab={tab.key}
                 data-elevated={tab.elevated ? "true" : "false"}
                 onClick={() => onSelect?.(tab.key)}
+                onKeyDown={(event) => moveTabFocus(event, index)}
               >
                 <span className="av-phone-tabbar__icon" aria-hidden="true">
                   <TabIcon
@@ -76,4 +96,3 @@ export default function AestheticPhoneTabBar({
     </nav>
   );
 }
-

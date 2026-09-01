@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Share2 } from "lucide-react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
@@ -47,10 +47,53 @@ function getLocalTimeZone() {
   }
 }
 
-const INSIGHT_ROTATE_MS = 4000;
 const MIN_LATE_POSTS = 3;
 const MAX_LATE_POSTS = 4;
 const MAX_REP_IMAGES = 3;
+const TRACKER_HEADING_ID = "aesthetic-tracker-heading";
+const EMPTY_TRACKER_AVAILABILITY = Object.freeze({});
+const TRACKER_TABS = [
+  { id: "aesthetic", label: "Your Aesthetic", availKey: "yourAesthetic" },
+  { id: "timeline", label: "Evolution / Timeline", availKey: "evolution" },
+  { id: "people", label: "Meet Like-Minded People", availKey: "people" },
+  { id: "recs", label: "Stuff You Might Be Into", availKey: "recommendations" },
+];
+
+function readCachedTracker(userSubAccount) {
+  const settings = userSubAccount?.acc_settings || {};
+  return settings.aesthetic_tracker || settings.aestheticTracker || null;
+}
+
+function hasTrackerData(tracker) {
+  if (!tracker || typeof tracker !== "object") return false;
+  const snapshot = tracker.snapshot;
+  const details = tracker.details;
+  return Boolean(
+    (snapshot && typeof snapshot === "object" && Object.keys(snapshot).length) ||
+    (details && typeof details === "object" && Object.keys(details).length)
+  );
+}
+
+function usePrefersReducedMotion() {
+  const [reducedMotion, setReducedMotion] = useState(() => (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ));
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (event) => setReducedMotion(event.matches);
+    setReducedMotion(media.matches);
+    media.addEventListener?.("change", onChange);
+    return () => media.removeEventListener?.("change", onChange);
+  }, []);
+
+  return reducedMotion;
+}
 
 function normalizeAestheticKey(value) {
   return String(value || "")
@@ -339,21 +382,6 @@ function buildLatelyPrediction({ selectedPoint = null, relationship = null, core
   return `Next pulse may refine around ${selectedLabel}.`;
 }
 
-function coreUnlockProgress(snapshot) {
-  const coreStatus = snapshot?.layers?.core?.status || snapshot?.status || "forming";
-  if (coreStatus === "ready") return 100;
-
-  const confidence = clamp01(snapshot?.layers?.core?.identity?.confidence ?? snapshot?.identity?.confidence ?? 0);
-  const interactions = Number(
-    snapshot?.layers?.core?.stats?.interactionCount ??
-      snapshot?.stats?.interactionCount ??
-      0
-  );
-  const interactionSignal = clamp01(interactions / 28);
-  const score = Math.max(confidence, interactionSignal * 0.9);
-  return Math.round(Math.min(95, Math.max(6, score * 100)));
-}
-
 function coreConfidenceForDisplay({
   status = "forming",
   rawConfidence = 0,
@@ -444,8 +472,16 @@ function BlendBar({ blend = [], primaryLabel = null, primaryShare = null }) {
             <span>{primaryLabel || "Core trust"}</span>
             <span>{pct(share)}</span>
           </div>
-          <div className="atrkV3ov__blendTrack">
-            <div className="atrkV3ov__blendFill" style={{ width: pct(share) }} />
+          <div
+            className="atrkV3ov__blendTrack"
+            role="meter"
+            aria-label={primaryLabel || "Core trust"}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow={Math.round(share * 100)}
+            aria-valuetext={pct(share)}
+          >
+            <div className="atrkV3ov__blendFill" style={{ width: pct(share) }} aria-hidden="true" />
           </div>
         </div>
       </div>
@@ -463,8 +499,16 @@ function BlendBar({ blend = [], primaryLabel = null, primaryShare = null }) {
             <span>{b.label || b.id || "Blend"}</span>
             <span>{pct(b.share)}</span>
           </div>
-          <div className="atrkV3ov__blendTrack">
-            <div className="atrkV3ov__blendFill" style={{ width: pct(b.share) }} />
+          <div
+            className="atrkV3ov__blendTrack"
+            role="meter"
+            aria-label={`${b.label || b.id || "Blend"} share`}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow={Math.round(clamp01(b.share) * 100)}
+            aria-valuetext={pct(b.share)}
+          >
+            <div className="atrkV3ov__blendFill" style={{ width: pct(b.share) }} aria-hidden="true" />
           </div>
         </div>
       ))}
@@ -524,8 +568,10 @@ function TimelineLane({
                   key={key}
                   className={`atrkV3ov__node ${isActive ? "is-active" : ""} ${ready ? "is-ready" : "is-forming"} ${lane === "lately" ? "is-lately" : ""}`}
                   onClick={() => onSelect?.(key)}
+                  aria-pressed={isActive}
+                  aria-label={`${formatDay(pt?.at || pt?.dayKey)}: ${pt?.label || "Forming"}, ${nodeStatus}, ${pct(nodeTrust)} trust`}
                 >
-                  <span className="atrkV3ov__nodeDot" />
+                  <span className="atrkV3ov__nodeDot" aria-hidden="true" />
                   <span className="atrkV3ov__nodeDay">{formatDay(pt?.at || pt?.dayKey)}</span>
                   <span className="atrkV3ov__nodeLabel">{pt?.label || "Forming"}</span>
                   <span className="atrkV3ov__nodeSub">
@@ -812,35 +858,12 @@ function EmptySurface({ title, text }) {
   );
 }
 
-function LockedSection({ section, snapshot, label = "Section" }) {
-  const progress = coreUnlockProgress(snapshot);
-  return (
-    <div className="atrkV3ov__lockedSection">
-      <div className="atrkV3ov__lockedVisual" aria-hidden>
-        <div className="atrkV3ov__lockOrbit" />
-        <div className="atrkV3ov__lockRing" style={{ "--atrk-unlock-deg": `${progress * 3.6}deg` }}>
-          <div className="atrkV3ov__lockCore">
-            <LockMiniIcon className="atrkV3ov__lockGlyph" />
-            <span>{progress}%</span>
-          </div>
-        </div>
-      </div>
-      <div className="atrkV3ov__lockedTitle">{label} Unlocking</div>
-      <div className="atrkV3ov__lockedProgressText">
-        Build your core identity to unlock this surface.
-      </div>
-      <div className="atrkV3ov__lockedProgressTrack" aria-hidden>
-        <span style={{ width: `${progress}%` }} />
-      </div>
-      <div className="atrkV3ov__lockedReason">{replaceReadyWord(section?.lockedReason || "This section unlocks once your core aesthetic is formed.")}</div>
-      <div className="atrkV3ov__lockedHint">{section?.lockedHint || "Keep interacting with the feed."}</div>
-    </div>
-  );
-}
-
 function TrackerOverlaySkeleton() {
   return (
     <div className="atrkOverlay__body atrkV3ov__body">
+      <span className="atrk-srOnly" role="status" aria-live="polite">
+        Loading your aesthetic tracker.
+      </span>
       <div className="atrkV3ov__panelStage">
         <section className="atrkV3ov__sectionGrid atrkV3ov__sectionGrid--skeleton" aria-hidden>
           <div className="atrkV3ov__skCard is-hero">
@@ -876,13 +899,52 @@ function TrackerOverlaySkeleton() {
   );
 }
 
+function TrackerOverlayState({ kind, busy = false, onRetry }) {
+  const copy = {
+    error: {
+      title: "Your tracker could not load",
+      detail: "Your saved taste history has not been changed. Try loading it again.",
+    },
+    empty: {
+      title: "Your tracker is ready to learn",
+      detail: "Interact with posts and boards, then check again to start seeing your aesthetic signal.",
+    },
+  }[kind];
+
+  if (!copy) return null;
+
+  return (
+    <div
+      className={`atrkOverlay__requestState is-${kind}`}
+      role={kind === "error" ? "alert" : "status"}
+      aria-live={kind === "error" ? "assertive" : "polite"}
+      aria-busy={busy ? "true" : undefined}
+    >
+      <div className="atrkV3ov__emptyArt" aria-hidden="true">
+        <span className="atrkV3ov__emptyOrb" />
+        <span className="atrkV3ov__emptyOrb is-two" />
+        <span className="atrkV3ov__emptyOrb is-three" />
+      </div>
+      <strong>{copy.title}</strong>
+      <span>{copy.detail}</span>
+      <button type="button" onClick={onRetry} disabled={busy}>
+        {busy ? "Retrying…" : "Retry"}
+      </button>
+    </div>
+  );
+}
+
 export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
   const { emitIntent, userSubAccount, isAestheticTablet, verseId } = useVerse();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [tracker, setTracker] = useState(null);
+  const [tracker, setTracker] = useState(() => {
+    const cachedSnapshot = readCachedTracker(userSubAccount);
+    return cachedSnapshot ? { snapshot: cachedSnapshot, details: null } : null;
+  });
   const [stale, setStale] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [overlaySwitching, setOverlaySwitching] = useState(false);
   const [activeSection, setActiveSection] = useState("aesthetic");
   const [coreExpanded, setCoreExpanded] = useState(false);
@@ -891,10 +953,15 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
   const [coreInsightIndex, setCoreInsightIndex] = useState(0);
   const [repLoaded, setRepLoaded] = useState({});
   const [repRevealCount, setRepRevealCount] = useState(0);
-  const [contentEpoch, setContentEpoch] = useState(0);
   const switchTimersRef = useRef([]);
+  const requestSequenceRef = useRef(0);
+  const overlayRootRef = useRef(null);
+  const tabRefs = useRef(new Map());
+  const reducedMotion = usePrefersReducedMotion();
 
-  const fetchTracker = async ({ force = false } = {}) => {
+  const fetchTracker = useCallback(async ({ force = false } = {}) => {
+    const requestSequence = requestSequenceRef.current + 1;
+    requestSequenceRef.current = requestSequence;
     setError("");
     if (force) setRefreshing(true);
     else setLoading(true);
@@ -909,21 +976,29 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
           timezone: getLocalTimeZone(),
         },
       });
+      if (requestSequence !== requestSequenceRef.current) return;
       setTracker(res.data?.tracker || null);
       setStale(Boolean(res.data?.stale));
-      setContentEpoch((cur) => cur + 1);
     } catch {
-      setError("Could not load tracker details right now.");
+      if (requestSequence !== requestSequenceRef.current) return;
+      setError(force
+        ? "The latest tracker signals could not be refreshed."
+        : "Could not load tracker details right now.");
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (requestSequence === requestSequenceRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+        setHasLoaded(true);
+      }
     }
-  };
+  }, [verseType, verseId]);
 
   useEffect(() => {
     fetchTracker({ force: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return () => {
+      requestSequenceRef.current += 1;
+    };
+  }, [fetchTracker]);
 
   useEffect(
     () => () => {
@@ -933,6 +1008,19 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
     []
   );
 
+  useEffect(() => {
+    const dialog = overlayRootRef.current?.closest?.('[role="dialog"]');
+    if (!dialog || dialog.hasAttribute("aria-label") || dialog.hasAttribute("aria-labelledby")) {
+      return undefined;
+    }
+    dialog.setAttribute("aria-labelledby", TRACKER_HEADING_ID);
+    return () => {
+      if (dialog.getAttribute("aria-labelledby") === TRACKER_HEADING_ID) {
+        dialog.removeAttribute("aria-labelledby");
+      }
+    };
+  }, []);
+
   const snapshot = tracker?.snapshot || null;
   const details = tracker?.details || null;
   const sections = details?.sections || {};
@@ -940,7 +1028,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
   const latelyLayer = snapshot?.layers?.lately || null;
   const relationship = snapshot?.layers?.relationship || null;
 
-  const avail = details?.sectionAvailability || {};
+  const avail = details?.sectionAvailability || EMPTY_TRACKER_AVAILABILITY;
 
   const coreBlock = sections?.yourAesthetic?.core || null;
   const latelyBlock = sections?.yourAesthetic?.lately || null;
@@ -1104,6 +1192,10 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
   }, [repImageToken]);
 
   useEffect(() => {
+    if (reducedMotion) {
+      setRepRevealCount(representativeImages.length);
+      return undefined;
+    }
     setRepRevealCount(0);
     if (activeSection !== "aesthetic" || !coreExpanded || !representativeImages.length) return undefined;
     let index = 0;
@@ -1115,20 +1207,11 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
       }
     }, 160);
     return () => clearInterval(timer);
-  }, [activeSection, coreExpanded, representativeImages.length, repImageToken]);
+  }, [activeSection, coreExpanded, representativeImages.length, repImageToken, reducedMotion]);
 
   useEffect(() => {
     setCoreInsightIndex(0);
   }, [coreInsightToken]);
-
-  useEffect(() => {
-    if (activeSection !== "aesthetic" || !coreExpanded) return undefined;
-    if (coreInsights.length <= 1) return undefined;
-    const timer = setInterval(() => {
-      setCoreInsightIndex((cur) => ((cur + 1) % coreInsights.length));
-    }, INSIGHT_ROTATE_MS);
-    return () => clearInterval(timer);
-  }, [activeSection, coreExpanded, coreInsights.length]);
 
   const theme = snapshot?.theme || {
     bg: "#12151a",
@@ -1145,17 +1228,64 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
   // tracker, so the SHARE_TRACKER intent (external link + internal send) is
   // always safe here — matching the phone tracker's share affordance.
   const trackerShareSubAccId = userSubAccount?.id || null;
+  const trackerDataAvailable = hasTrackerData(tracker);
+  const initialLoading = (loading || refreshing) && !trackerDataAvailable;
+  const initialError = Boolean(error) && !trackerDataAvailable;
+  const empty = hasLoaded && !loading && !refreshing && !error && !trackerDataAvailable;
+  const refreshError = Boolean(error) && trackerDataAvailable;
+  const requestBusy = loading || refreshing;
+  const activeRefresh = requestBusy && trackerDataAvailable;
 
-  const tabs = [
-    { id: "aesthetic", label: "Your Aesthetic", availKey: "yourAesthetic" },
-    { id: "timeline", label: "Evolution / Timeline", availKey: "evolution" },
-    { id: "people", label: "Meet Like-Minded People", availKey: "people" },
-    { id: "recs", label: "Stuff You Might Be Into", availKey: "recommendations" },
-  ];
-
+  const enabledTabs = useMemo(
+    () => TRACKER_TABS.filter((tab) => {
+      const availability = avail[tab.availKey];
+      if (availability?.available === false) return false;
+      if (!details && tab.id !== "aesthetic") return false;
+      return true;
+    }),
+    [avail, details]
+  );
+  const enabledTabIds = useMemo(
+    () => new Set(enabledTabs.map((tab) => tab.id)),
+    [enabledTabs]
+  );
   const isSectionLocked = (availKey) => {
-    const a = avail[availKey];
-    return a && a.available === false;
+    const tab = TRACKER_TABS.find((item) => item.availKey === availKey);
+    return tab ? !enabledTabIds.has(tab.id) : false;
+  };
+
+  useEffect(() => {
+    if (enabledTabIds.has(activeSection)) return;
+    const fallback = enabledTabs[0]?.id || "aesthetic";
+    setActiveSection(fallback);
+  }, [activeSection, enabledTabIds, enabledTabs]);
+
+  const selectTab = (tab) => {
+    if (!tab || !enabledTabIds.has(tab.id)) return;
+    setActiveSection(tab.id);
+  };
+
+  const onTabKeyDown = (event, tab) => {
+    if (!enabledTabIds.has(tab.id)) return;
+    const currentIndex = enabledTabs.findIndex((item) => item.id === tab.id);
+    if (currentIndex < 0) return;
+
+    let nextIndex = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (currentIndex + 1) % enabledTabs.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (currentIndex - 1 + enabledTabs.length) % enabledTabs.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = enabledTabs.length - 1;
+    }
+
+    if (nextIndex == null) return;
+    event.preventDefault();
+    const nextTab = enabledTabs[nextIndex];
+    selectTab(nextTab);
+    tabRefs.current.get(nextTab.id)?.focus({ preventScroll: true });
   };
 
   const insightSlides = coreInsights.length
@@ -1180,6 +1310,22 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
 
   const switchToProfileExpanded = ({ subAccId, tab = "posts", focus = null, boards = [] }) => {
     if (!subAccId || overlaySwitching) return;
+    const openProfileIntent = {
+      type: "OPEN_PROFILE_EXPANDED",
+      from: "AestheticTrackerOverlay",
+      payload: {
+        subAccId,
+        tab,
+        focus,
+        boards: Array.isArray(boards) ? boards : [],
+      },
+    };
+
+    if (reducedMotion) {
+      emitIntent(openProfileIntent);
+      return;
+    }
+
     setOverlaySwitching(true);
     queueSwitchTimer(
       setTimeout(() => {
@@ -1188,17 +1334,11 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
     );
     queueSwitchTimer(
       setTimeout(() => {
-        emitIntent({
-          type: "OPEN_PROFILE_EXPANDED",
-          from: "AestheticTrackerOverlay",
-          payload: {
-            subAccId,
-            tab,
-            focus,
-            boards: Array.isArray(boards) ? boards : [],
-          },
-        });
+        emitIntent(openProfileIntent);
       }, 230)
+    );
+    queueSwitchTimer(
+      setTimeout(() => setOverlaySwitching(false), 700)
     );
   };
 
@@ -1237,21 +1377,24 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
 
   return (
     <div
-      className={`atrkOverlay atrkOverlay--v3 ${overlaySwitching ? "is-switching" : ""} ${isAestheticTablet ? "is-aesthetic-tablet-modal" : ""} is-section-${activeSection}`}
+      ref={overlayRootRef}
+      className={`atrkOverlay atrkOverlay--v3 ${overlaySwitching ? "is-switching" : ""} ${reducedMotion ? "is-reduced-motion" : ""} ${isAestheticTablet ? "is-aesthetic-tablet-modal" : ""} is-section-${activeSection}`}
       style={{
         "--atrk-bg": theme.bg,
         "--atrk-border": theme.border,
         "--atrk-accent": theme.accent,
       }}
+      aria-busy={requestBusy ? "true" : "false"}
     >
       <div className="atrkOverlay__top atrkV3ov__top">
         <div className="atrkV3ov__heroAura" aria-hidden />
         <div>
-          <div className="atrkOverlay__title atrkV3ov__headline">{trackerHeading}</div>
+          <div id={TRACKER_HEADING_ID} className="atrkOverlay__title atrkV3ov__headline">{trackerHeading}</div>
           <div className="atrkV3ov__subtitle">
             Your live taste mirror across the verse, showing your long-term core identity and short-term vibe in one place.
           </div>
-          {stale ? <div className="atrkOverlay__stale">Refreshing with latest signals...</div> : null}
+          {activeRefresh ? <div className="atrkOverlay__stale" role="status">Refreshing tracker signals…</div> : null}
+          {!activeRefresh && stale ? <div className="atrkOverlay__stale">Showing the latest saved signals.</div> : null}
         </div>
         <div className="atrkOverlay__topActions">
           {trackerShareSubAccId ? (
@@ -1274,9 +1417,9 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
             type="button"
             className="atrkOverlay__refresh"
             onClick={() => fetchTracker({ force: true })}
-            disabled={refreshing}
+            disabled={requestBusy}
           >
-            {refreshing ? (
+            {activeRefresh ? (
               <span className="atrkV3ov__refreshBusy">
                 <span className="atrkV3ov__btnSpinner" aria-hidden />
                 Refreshing
@@ -1287,7 +1430,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
             type="button"
             className="atrkOverlay__close"
             onClick={() => emitIntent({ type: "CLOSE_OVERLAY", from: "AestheticTrackerOverlay" })}
-            aria-label="Close"
+            aria-label="Close aesthetic tracker"
           >
             <span className="atrkV3ov__closeGlyph" aria-hidden>
               <XI size={16} />
@@ -1297,18 +1440,38 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
         </div>
       </div>
 
-      <div className="atrkOverlay__tabs atrkV3ov__tabs" role="tablist">
-        {tabs.map((tab) => {
+      {trackerDataAvailable ? (
+      <div className="atrkOverlay__tabs atrkV3ov__tabs" role="tablist" aria-label="Aesthetic tracker sections">
+        {TRACKER_TABS.map((tab) => {
           const locked = isSectionLocked(tab.availKey);
+          const tabId = `aesthetic-tracker-tab-${tab.id}`;
+          const panelId = `aesthetic-tracker-panel-${tab.id}`;
+          const lockedReason = replaceReadyWord(
+            avail[tab.availKey]?.lockedReason ||
+            (details
+              ? "This section unlocks as your core signal forms."
+              : "Section availability is still loading.")
+          );
           return (
             <button
               key={tab.id}
+              ref={(node) => {
+                if (node) tabRefs.current.set(tab.id, node);
+                else tabRefs.current.delete(tab.id);
+              }}
               type="button"
               role="tab"
+              id={tabId}
+              aria-controls={panelId}
               aria-selected={activeSection === tab.id}
               aria-disabled={locked}
+              aria-label={locked ? `${tab.label}, locked. ${lockedReason}` : tab.label}
+              title={locked ? lockedReason : undefined}
+              tabIndex={!locked && activeSection === tab.id ? 0 : -1}
+              disabled={locked}
               className={`atrkOverlay__tab ${activeSection === tab.id ? "is-active" : ""} ${locked ? "is-locked" : ""}`}
-              onClick={locked ? undefined : () => setActiveSection(tab.id)}
+              onClick={() => selectTab(tab)}
+              onKeyDown={(event) => onTabKeyDown(event, tab)}
             >
               {tab.label}
               {locked ? <LockMiniIcon className="atrkV3ov__lockIcon" /> : null}
@@ -1316,19 +1479,57 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
           );
         })}
       </div>
+      ) : null}
 
-      {loading ? <TrackerOverlaySkeleton /> : null}
-      {!loading && error ? <div className="atrkOverlay__error">{error}</div> : null}
+      {initialLoading ? <TrackerOverlaySkeleton /> : null}
+      {initialError ? (
+        <TrackerOverlayState
+          kind="error"
+          busy={activeRefresh}
+          onRetry={() => fetchTracker({ force: true })}
+        />
+      ) : null}
+      {empty ? (
+        <TrackerOverlayState
+          kind="empty"
+          busy={activeRefresh}
+          onRetry={() => fetchTracker({ force: true })}
+        />
+      ) : null}
+      {refreshError ? (
+        <div className="atrkOverlay__refreshNotice" role="status" aria-live="polite">
+          <span>{error} Your last saved tracker remains on screen.</span>
+          <button
+            type="button"
+            onClick={() => fetchTracker({ force: true })}
+            disabled={activeRefresh}
+          >
+            {activeRefresh ? "Retrying…" : "Retry"}
+          </button>
+        </div>
+      ) : null}
 
-      {!loading && !error ? (
-        <div className="atrkOverlay__body atrkV3ov__body">
-          <div className="atrkV3ov__panelStage" key={`${activeSection}:${contentEpoch}`}>
+      {trackerDataAvailable ? (
+        <div
+          className="atrkOverlay__body atrkV3ov__body"
+          role="tabpanel"
+          id={`aesthetic-tracker-panel-${activeSection}`}
+          aria-labelledby={`aesthetic-tracker-tab-${activeSection}`}
+          tabIndex={0}
+        >
+          <div className="atrkV3ov__panelStage" key={activeSection}>
           {activeSection === "aesthetic" ? (
             <section className="atrkV3ov__sectionGrid">
               <div className="atrkV3ov__heroCard">
                 <div className="atrkV3ov__heroHead">
                   <div className="atrkV3ov__sectionTitle">Core Aesthetic</div>
-                  <button type="button" className="atrkV3ov__inlineBtn" onClick={() => setCoreExpanded((v) => !v)}>
+                  <button
+                    type="button"
+                    className="atrkV3ov__inlineBtn"
+                    onClick={() => setCoreExpanded((v) => !v)}
+                    aria-expanded={coreExpanded}
+                    aria-controls="aesthetic-tracker-core-details"
+                  >
                     {coreExpanded ? "Collapse" : "Expand"}
                   </button>
                 </div>
@@ -1371,7 +1572,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                 <BlendBar primaryLabel={corePrimaryLabel} primaryShare={coreDisplayConfidence} />
 
                 {coreExpanded ? (
-                  <>
+                  <div id="aesthetic-tracker-core-details" className="atrkV3ov__coreDetails">
                     <div className="atrkV3ov__repGrid">
                       {representativeImages.map((img, idx) => {
                         const key = `${idx}:${img}`;
@@ -1405,14 +1606,25 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                         </div>
                       ) : null}
                     </div>
-                    <div className="atrkV3ov__insightCarousel">
-                      <div className="atrkV3ov__insightViewport">
+                    <div
+                      className="atrkV3ov__insightCarousel"
+                      role="group"
+                      aria-roledescription="carousel"
+                      aria-label="Core aesthetic insights"
+                    >
+                      <div className="atrkV3ov__insightViewport" aria-live="polite">
                         <div
                           className="atrkV3ov__insightRail"
                           style={{ transform: `translateX(-${coreInsightIndex * 100}%)` }}
                         >
                           {insightSlides.map((text, idx) => (
-                            <div key={`insight-${idx}`} className="atrkV3ov__insightSlide">
+                            <div
+                              key={`insight-${idx}`}
+                              className="atrkV3ov__insightSlide"
+                              role="group"
+                              aria-label={`Insight ${idx + 1} of ${insightSlides.length}`}
+                              aria-hidden={idx !== coreInsightIndex}
+                            >
                               <div className="atrkV3ov__insight atrkV3ov__insight--active">{text}</div>
                             </div>
                           ))}
@@ -1426,7 +1638,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                             aria-label="Previous insight"
                             onClick={() => stepInsight(-1)}
                           >
-                            <LeftI size={16} />
+                            <LeftI size={16} aria-hidden="true" />
                           </button>
                           <button
                             type="button"
@@ -1434,15 +1646,16 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                             aria-label="Next insight"
                             onClick={() => stepInsight(1)}
                           >
-                            <RightI size={16} />
+                            <RightI size={16} aria-hidden="true" />
                           </button>
-                          <div className="atrkV3ov__insightDots" role="tablist" aria-label="Core insight slides">
+                          <div className="atrkV3ov__insightDots" role="group" aria-label="Choose a core insight">
                             {insightSlides.map((_, idx) => (
                               <button
                                 key={`insdot-${idx}`}
                                 type="button"
                                 className={`atrkV3ov__insightDot ${idx === coreInsightIndex ? "is-active" : ""}`}
                                 aria-label={`Show insight ${idx + 1}`}
+                                aria-current={idx === coreInsightIndex ? "true" : undefined}
                                 onClick={() => setCoreInsightIndex(idx)}
                               />
                             ))}
@@ -1450,7 +1663,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                         </>
                       ) : null}
                     </div>
-                  </>
+                  </div>
                 ) : null}
               </div>
 
@@ -1460,8 +1673,16 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                   <span className="atrkV3ov__relationshipStripState">{relationship?.state || "forming"}</span>
                   <span className="atrkV3ov__relationshipStripAlign">Alignment: {pct(relationship?.alignment || 0)}</span>
                 </div>
-                <div className="atrkV3ov__relationshipStripMeter" aria-hidden>
-                  <span style={{ width: pct(relationship?.alignment || 0) }} />
+                <div
+                  className="atrkV3ov__relationshipStripMeter"
+                  role="meter"
+                  aria-label="Core and lately alignment"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow={Math.round(clamp01(relationship?.alignment || 0) * 100)}
+                  aria-valuetext={pct(relationship?.alignment || 0)}
+                >
+                  <span style={{ width: pct(relationship?.alignment || 0) }} aria-hidden="true" />
                 </div>
                 <div className="atrkV3ov__relationshipStripBody">
                   {relationshipSummaryText(relationship, evolution)}
@@ -1507,39 +1728,32 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
           ) : null}
 
           {activeSection === "timeline" ? (
-            isSectionLocked("evolution") ? (
-              <LockedSection section={avail.evolution} snapshot={snapshot} label="Timeline" />
-            ) : (
-              <section className="atrkV3ov__sectionGrid atrkV3ov__sectionGrid--timeline">
-                <TimelineLane
-                  title="Core Timeline"
-                  points={coreTimeline}
-                  selectedKey={selectedCorePoint}
-                  onSelect={setSelectedCorePoint}
-                  emptyHint="Core checkpoints appear as your long-term identity settles."
-                  lane="core"
-                  cadenceHours={48}
-                  predictionText={coreTimelinePrediction}
-                />
-                <TimelineLane
-                  title="Lately Timeline"
-                  points={latelyTimeline}
-                  selectedKey={selectedLatelyPoint}
-                  onSelect={setSelectedLatelyPoint}
-                  emptyHint="Recent pulse points appear from day-to-day interactions."
-                  lane="lately"
-                  cadenceHours={24}
-                  predictionText={latelyTimelinePrediction}
-                />
-              </section>
-            )
+            <section className="atrkV3ov__sectionGrid atrkV3ov__sectionGrid--timeline">
+              <TimelineLane
+                title="Core Timeline"
+                points={coreTimeline}
+                selectedKey={selectedCorePoint}
+                onSelect={setSelectedCorePoint}
+                emptyHint="Core checkpoints appear as your long-term identity settles."
+                lane="core"
+                cadenceHours={48}
+                predictionText={coreTimelinePrediction}
+              />
+              <TimelineLane
+                title="Lately Timeline"
+                points={latelyTimeline}
+                selectedKey={selectedLatelyPoint}
+                onSelect={setSelectedLatelyPoint}
+                emptyHint="Recent pulse points appear from day-to-day interactions."
+                lane="lately"
+                cadenceHours={24}
+                predictionText={latelyTimelinePrediction}
+              />
+            </section>
           ) : null}
 
           {activeSection === "people" ? (
-            isSectionLocked("people") ? (
-              <LockedSection section={avail.people} snapshot={snapshot} label="People Discovery" />
-            ) : (
-              <section className="atrkV3ov__sectionGrid atrkV3ov__sectionGrid--people">
+            <section className="atrkV3ov__sectionGrid atrkV3ov__sectionGrid--people">
                 <div className="atrkV3ov__peopleCard">
                   <div className="atrkV3ov__sectionTitle">Core Matches</div>
                   <div className="atrkV3ov__matchGrid">
@@ -1569,15 +1783,11 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                     ) : null}
                   </div>
                 </div>
-              </section>
-            )
+            </section>
           ) : null}
 
           {activeSection === "recs" ? (
-            isSectionLocked("recommendations") ? (
-              <LockedSection section={avail.recommendations} snapshot={snapshot} label="Recommendations" />
-            ) : (
-              <section className="atrkV3ov__sectionGrid atrkV3ov__sectionGrid--recs">
+            <section className="atrkV3ov__sectionGrid atrkV3ov__sectionGrid--recs">
                 <div className="atrkV3ov__recCard">
                   <div className="atrkV3ov__sectionTitle">Core Recommendations</div>
                   <div className="atrkV3ov__recCategory atrkV3ov__recCategory--boards">
@@ -1659,8 +1869,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                     </div>
                   </div>
                 </div>
-              </section>
-            )
+            </section>
           ) : null}
           </div>
         </div>

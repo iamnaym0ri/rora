@@ -15,6 +15,11 @@ import { ImageI, MessageS, OverviewS, PersonalS, SparklesI, UserI } from "./asse
 import { isVerseRouteAuthorized, normalizeVerseAvailabilityKey } from "./main/utils/verseAvailability.js";
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "./main/utils/tabletMedia.js";
+import {
+  deepLinkRestoreState,
+  readPendingDeepLinkOrigin,
+  resolveDeepLinkOrigin,
+} from "./main/utils/deepLinkReturn.js";
 // PHASE 7 — Verse Runtime mobile hardening. Reuse the Phase 1 mobile
 // primitives WITHOUT borrowing Main's `.main-shell-root.is-phone` chrome.
 // `useMobileViewport` only reads the <600px media query; `useKeyboardInset`
@@ -22,6 +27,7 @@ import { MAIN_TABLET_MEDIA_QUERY } from "./main/utils/tabletMedia.js";
 // Hub composer can lift above the OS keyboard. Neither touches Main state.
 import useMobileViewport from "./main/mobile/useMobileViewport.js";
 import useKeyboardInset from "./main/mobile/useKeyboardInset.js";
+import useBodyScrollLock from "./main/mobile/useBodyScrollLock.js";
 // AESTHETIC PHONE — Phase 1. Runtime-owned phone shell for the Aesthetic
 // Verse. Mounted ONLY when `normalizedVerseName === "aesthetics"` and the
 // phone viewport hook reports a phone. It does not import Main chrome, the
@@ -81,6 +87,10 @@ import "./verseNav.css";
 import { DESTRUCTIVE_ACTION, confirmDestructive } from "./commands/commandConfirmation.js";
 
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
+const AESTHETIC_TABLET_MEDIA_QUERY = [
+  "(min-width: 600px) and (max-width: 1099px)",
+  MAIN_TABLET_MEDIA_QUERY,
+].join(", ");
 const AESTHETIC_TABLET_SECTIONS = new Set(["feed", "explore", "messages", "board", "profile", "viewProfile", "viewBoard"]);
 const AESTHETIC_TABLET_CENTER_TYPE_SET = new Set([
   "aestheticTabletMessages",
@@ -239,8 +249,10 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
     verseType,
     verseId,
   });
-  const clickTimerRef = useRef(null);
   const dragStartRef = useRef(null);
+  const dragCleanupRef = useRef(null);
+  const triggerRef = useRef(null);
+  const widgetRef = useRef(null);
   const [widgetOpen, setWidgetOpen] = useState(false);
   const [top, setTop] = useState(210);
   const [trackerTheme, setTrackerTheme] = useState(() => ({
@@ -282,14 +294,59 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
     return () => window.removeEventListener(AESTHETIC_TABLET_CLOSE_UI_EVENT, close);
   }, []);
 
+  useBodyScrollLock(active && widgetOpen);
+
   useEffect(() => {
-    if (!widgetOpen) return undefined;
+    if (!active || !widgetOpen || typeof document === "undefined") return undefined;
+    const previouslyFocused = document.activeElement;
+    const background = document.querySelector(".rora-verse-runtime .verse-surface");
+    const dock = document.querySelector(".aest-tablet-bottom-dock");
+    const hiddenNodes = [background, dock].filter(Boolean);
+    hiddenNodes.forEach((node) => {
+      node.setAttribute("aria-hidden", "true");
+      node.setAttribute("inert", "");
+    });
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      widgetRef.current?.querySelector("button")?.focus();
+    });
     const onKeyDown = (event) => {
-      if (event.key === "Escape") setWidgetOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setWidgetOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !widgetRef.current) return;
+      const controls = Array.from(widgetRef.current.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ));
+      if (controls.length === 0) {
+        event.preventDefault();
+        widgetRef.current.focus();
+        return;
+      }
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [widgetOpen]);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", onKeyDown);
+      hiddenNodes.forEach((node) => {
+        node.removeAttribute("aria-hidden");
+        node.removeAttribute("inert");
+      });
+      const restoreTarget = triggerRef.current || previouslyFocused;
+      window.requestAnimationFrame(() => restoreTarget?.focus?.());
+    };
+  }, [active, widgetOpen]);
 
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
@@ -298,24 +355,13 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
     return () => document.body.classList.remove("is-aesthetic-tablet-tracker-widget-open");
   }, [active, widgetOpen]);
 
-  const runSingle = useCallback((fn) => {
-    if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
-    clickTimerRef.current = setTimeout(() => {
-      clickTimerRef.current = null;
-      fn();
-    }, 220);
-  }, []);
-
-  const runDouble = useCallback(() => {
-    if (clickTimerRef.current) {
-      clearTimeout(clickTimerRef.current);
-      clickTimerRef.current = null;
-    }
+  const openFullTracker = useCallback(() => {
     window.dispatchEvent(new Event(AESTHETIC_TABLET_CLOSE_UI_EVENT));
     onOpenTracker();
   }, [onOpenTracker]);
 
   const startDrag = useCallback((event) => {
+    dragCleanupRef.current?.();
     const originY = "clientY" in event ? event.clientY : 0;
     dragStartRef.current = { pointerY: originY, top };
 
@@ -329,11 +375,17 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
       dragStartRef.current = null;
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      dragCleanupRef.current = null;
     };
 
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    dragCleanupRef.current = onUp;
   }, [clampTop, top]);
+
+  useEffect(() => () => dragCleanupRef.current?.(), []);
 
   if (!active) return null;
 
@@ -370,19 +422,14 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
 
         {!widgetOpen ? (
           <button
+            ref={triggerRef}
             type="button"
             className="aest-tablet-tracker-rail__button"
             data-has-change={trackerHasChange ? "true" : "false"}
-            onClick={() =>
-              runSingle(() => {
-                markTrackerSeen();
-                window.dispatchEvent(new Event(AESTHETIC_TABLET_CLOSE_UI_EVENT));
-                setWidgetOpen(true);
-              })
-            }
-            onDoubleClick={() => {
+            onClick={() => {
               markTrackerSeen();
-              runDouble();
+              window.dispatchEvent(new Event(AESTHETIC_TABLET_CLOSE_UI_EVENT));
+              setWidgetOpen(true);
             }}
             onPointerDown={startDrag}
             aria-label={trackerHasChange ? "Open tracker — your aesthetic shifted" : "Open tracker widget"}
@@ -395,18 +442,23 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
           </button>
         ) : (
           <div
+            ref={widgetRef}
             className="aest-tablet-tracker-rail__widget"
-            onClick={() => runSingle(() => setWidgetOpen(false))}
-            onDoubleClick={runDouble}
             onPointerDown={startDrag}
-            role="button"
-            tabIndex={0}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Aesthetic tracker preview"
+            tabIndex={-1}
           >
             <AestheticTrackerCard
               variant="tabletMini"
               className="aest-tablet-tracker-card"
               onThemeChange={setTrackerTheme}
             />
+            <div className="aest-tablet-tracker-rail__actions">
+              <button type="button" onClick={() => setWidgetOpen(false)}>Close</button>
+              <button type="button" className="is-primary" onClick={openFullTracker}>Open Tracker</button>
+            </div>
           </div>
         )}
       </div>
@@ -435,13 +487,35 @@ function toLoadingVerseName(rawVerseName) {
   return `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
 }
 
+function toVerseEntryError(error, stage) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return "You appear to be offline. Reconnect, then try entering again.";
+  }
+
+  const status = Number(error?.response?.status || 0);
+  if (status === 401 || status === 403) {
+    return "You do not currently have access to this Verse.";
+  }
+  if (status === 404) {
+    return "This Verse could not be found. It may have moved or become unavailable.";
+  }
+  if (status === 429) {
+    return "Too many entry attempts were made. Wait a moment, then try again.";
+  }
+  if (status >= 500) {
+    return "The Verse could not be opened right now. Your place is safe—please try again.";
+  }
+
+  return stage === "resolve"
+    ? "We could not locate this Verse. Check your connection and try again."
+    : "We could not finish opening this Verse. Please try again.";
+}
+
 function MissingRoute({ routeKey }) {
   return (
-    <div style={{ padding: "1rem" }}>
-      <h3>Route not configured</h3>
-      <p>
-        Missing payload for <code>{routeKey}</code>. Check your verse.routes.
-      </p>
+    <div style={{ padding: "1rem" }} role="status">
+      <h3>This section is unavailable.</h3>
+      <p>{routeKey ? "The Verse has not published this section yet." : "Try another section or return later."}</p>
     </div>
   );
 }
@@ -471,6 +545,7 @@ export default function VerseNav() {
   const overviewIntentHandledRef = useRef("");
   const prevTabletSectionRef = useRef(null);
   const explicitVerseExitRef = useRef(false);
+  const deepLinkOriginRef = useRef(resolveDeepLinkOrigin(state));
 
   // Keep local routeState in sync when navigation updates location.state
   useEffect(() => {
@@ -479,11 +554,32 @@ export default function VerseNav() {
     setRouteState(nextState);
   }, [state]);
 
+  // Generic Main entry points persist their origin during MainShell's passive
+  // cleanup. Read once more after commit so those handoffs are available even
+  // when this Verse rendered before the old shell's cleanup ran.
+  useEffect(() => {
+    if (deepLinkOriginRef.current) return;
+    deepLinkOriginRef.current = resolveDeepLinkOrigin(state);
+  }, [state]);
+
   useEffect(() => {
     routeStateRef.current = routeState;
   }, [routeState]);
 
   const navigate = useNavigate();
+  const returnToDeepLinkOrigin = useCallback(() => {
+    const origin = deepLinkOriginRef.current;
+    if (!origin?.path) return false;
+
+    explicitVerseExitRef.current = true;
+    deepLinkOriginRef.current = null;
+    readPendingDeepLinkOrigin({ consume: true });
+    navigate(origin.path, {
+      replace: true,
+      state: deepLinkRestoreState(origin),
+    });
+    return true;
+  }, [navigate]);
   // Persist router state at the CURRENT location without changing it.
   //
   // These calls used to use `navigate(".", { relative: "path" })`, which
@@ -499,7 +595,11 @@ export default function VerseNav() {
       { replace: true, state: nextState },
     );
   }, [navigate]);
-  const [isTabletViewport, setIsTabletViewport] = useState(false);
+  const [isTabletViewport, setIsTabletViewport] = useState(() => (
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia(AESTHETIC_TABLET_MEDIA_QUERY).matches
+      : false
+  ));
   const [shareSheetTarget, setShareSheetTarget] = useState(null);
 
   // PHASE 7 — Verse Runtime phone marker. `.rora-verse-runtime.is-phone` is
@@ -532,7 +632,7 @@ export default function VerseNav() {
   const verseRuntimeArchetype = isAestheticPhone ? "aesthetic" : undefined;
 
   useEffect(() => {
-    const mql = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
+    const mql = window.matchMedia(AESTHETIC_TABLET_MEDIA_QUERY);
     const sync = () => setIsTabletViewport(mql.matches);
     sync();
 
@@ -562,7 +662,7 @@ export default function VerseNav() {
 
   useEffect(() => {
     if (!verseRouteUnauthorized) return;
-    toast.error("Cant enter, in development", { id: "verse-unauthorized" });
+    toast.error("This Verse is not available yet.", { id: "verse-unauthorized" });
     navigate("/app", { replace: true });
   }, [navigate, verseRouteUnauthorized]);
 
@@ -583,41 +683,99 @@ export default function VerseNav() {
     []
   );
 
-  const [rawPayload, setRawPayload] = useState(null);
-
   const verseIdFromState = state?.verseId;
+  const [rawPayload, setRawPayload] = useState(null);
   const [resolvedVerseId, setResolvedVerseId] = useState(null);
+  const [entryAttempt, setEntryAttempt] = useState(0);
+  const [entryState, setEntryState] = useState({ phase: "resolving", message: "" });
+  const resolveEntryRequestRef = useRef(0);
+  const enterEntryRequestRef = useRef(0);
+  const loadedVerseIdentityRef = useRef("");
 
   useEffect(() => {
     if (verseRouteUnauthorized) return;
+    const loadedIdentity = loadedVerseIdentityRef.current;
+    const requestedIdentity = verseIdFromState ? `${verseName}:${verseIdFromState}` : "";
+    if (
+      loadedIdentity.startsWith(`${verseName}:`)
+      && (!requestedIdentity || requestedIdentity === loadedIdentity)
+    ) {
+      return undefined;
+    }
+    const requestId = resolveEntryRequestRef.current + 1;
+    resolveEntryRequestRef.current = requestId;
+    const controller = new AbortController();
+
+    setRawPayload(null);
     if (verseIdFromState) {
       setResolvedVerseId(verseIdFromState);
-      return;
+      setEntryState({ phase: "entering", message: "" });
+      return () => controller.abort();
     }
 
+    setResolvedVerseId(null);
+    setEntryState({ phase: "resolving", message: "" });
     const resolveVerse = async () => {
       try {
-        const res = await axios.get(`/verses/resolve/${verseName}`);
-        setResolvedVerseId(res.data.verseId);
+        const res = await axios.get(`/verses/resolve/${verseName}`, {
+          signal: controller.signal,
+          timeout: 15000,
+        });
+        if (requestId !== resolveEntryRequestRef.current || controller.signal.aborted) return;
+        const nextVerseId = res?.data?.verseId;
+        if (!nextVerseId) throw new Error("Verse resolution returned no identity");
+        setResolvedVerseId(nextVerseId);
+        setEntryState({ phase: "entering", message: "" });
       } catch (err) {
-        console.error("Failed to resolve verseId:", err);
+        if (requestId !== resolveEntryRequestRef.current || controller.signal.aborted) return;
+        setEntryState({ phase: "error", message: toVerseEntryError(err, "resolve") });
       }
     };
 
-    resolveVerse();
-  }, [verseIdFromState, verseName, verseRouteUnauthorized]);
+    void resolveVerse();
+    return () => controller.abort();
+  }, [entryAttempt, verseIdFromState, verseName, verseRouteUnauthorized]);
 
-  const refetchVerse = useCallback(async () => {
+  const refetchVerse = useCallback(async ({ entryRequest = false, signal } = {}) => {
     if (verseRouteUnauthorized || !resolvedVerseId) return null;
+    const requestId = enterEntryRequestRef.current + 1;
+    enterEntryRequestRef.current = requestId;
+    if (entryRequest) setEntryState({ phase: "entering", message: "" });
     try {
-      const res = await axios.post(`/verses/enter/${resolvedVerseId}`, { verseName });
+      const res = await axios.post(
+        `/verses/enter/${resolvedVerseId}`,
+        { verseName },
+        { signal, timeout: 20000 },
+      );
+      if (requestId !== enterEntryRequestRef.current || signal?.aborted) return null;
+      loadedVerseIdentityRef.current = `${verseName}:${resolvedVerseId}`;
       setRawPayload(res.data);
+      if (entryRequest) setEntryState({ phase: "ready", message: "" });
       return res.data;
     } catch (err) {
-      console.error("Failed to load shi:", err);
+      if (requestId !== enterEntryRequestRef.current || signal?.aborted) return null;
+      if (entryRequest) {
+        setEntryState({ phase: "error", message: toVerseEntryError(err, "enter") });
+      }
       return null;
     }
   }, [resolvedVerseId, verseName, verseRouteUnauthorized]);
+
+  const retryVerseEntry = useCallback(() => {
+    resolveEntryRequestRef.current += 1;
+    enterEntryRequestRef.current += 1;
+    loadedVerseIdentityRef.current = "";
+    setEntryState({ phase: verseIdFromState ? "entering" : "resolving", message: "" });
+    setEntryAttempt((value) => value + 1);
+  }, [verseIdFromState]);
+
+  const exitFailedVerseEntry = useCallback(() => {
+    if (returnToDeepLinkOrigin()) return;
+    navigate("/main/verses", {
+      replace: true,
+      state: { entryFailed: true, fromVerse: verseName },
+    });
+  }, [navigate, returnToDeepLinkOrigin, verseName]);
 
   const refreshVerseRooms = useCallback(async () => {
     if (verseRouteUnauthorized || !resolvedVerseId) return [];
@@ -741,8 +899,11 @@ export default function VerseNav() {
   }, []);
 
   useEffect(() => {
-    void refetchVerse();
-  }, [refetchVerse]);
+    if (!resolvedVerseId) return undefined;
+    const controller = new AbortController();
+    void refetchVerse({ entryRequest: true, signal: controller.signal });
+    return () => controller.abort();
+  }, [entryAttempt, refetchVerse, resolvedVerseId]);
 
   const { verse, subAcc } = rawPayload ?? {};
   const verseManifest = useMemo(() => {
@@ -833,6 +994,10 @@ export default function VerseNav() {
       // the same contract, so a Back press from a Work returns to the wall
       // instead of being swallowed by the seal.
       if (event?.state?.[SHOWCASE_HISTORY_STATE_KEY] === true) return;
+      // Main-origin deep links are an explicit exception to the self-Verse
+      // history seal: Back returns to the Main surface and trigger that opened
+      // the Verse instead of falling through to Verse Hub.
+      if (returnToDeepLinkOrigin()) return;
       // Absorb the Back press by re-parking the guard. Because the guard URL is
       // always the current in-verse URL, this can't bounce the user to the hub.
       parkGuard();
@@ -842,7 +1007,7 @@ export default function VerseNav() {
     return () => {
       window.removeEventListener("popstate", onPopState);
     };
-  }, [commandPanelRouteLockEnabled]);
+  }, [commandPanelRouteLockEnabled, returnToDeepLinkOrigin]);
 
   // ── Verse settings (theme, accent, feed defaults, etc.) ──
   const [verseSettings, setVerseSettings] = useState({});
@@ -1904,6 +2069,16 @@ export default function VerseNav() {
         case "SHARE_TRACKER": {
           const target = buildTrackerShareTarget(payload);
           if (!target) return logVerseDebugWarn("SHARE_TRACKER missing subAccId");
+          // The desktop/tablet tracker is hosted by the generic Verse modal at
+          // z=99999 while ShareSheet is owned by Main at a lower layer. Remove
+          // the tracker in the same render that opens Share so the new surface
+          // can never exist invisibly underneath it. Phone Tracker is a route
+          // layer, not this overlay, and remains as the return destination.
+          setRouteState((current) => (
+            current?.overlayOverride?.type === "aestheticTrackerOverlay"
+              ? { ...current, overlayOverride: null }
+              : current
+          ));
           setShareSheetTarget(target);
           break;
         }
@@ -2092,6 +2267,7 @@ export default function VerseNav() {
           explicitVerseExitRef.current = true;
           routeStateRef.current = {};
           setRouteState({});
+          if (returnToDeepLinkOrigin()) break;
           // Always exit to the Verse hub (never to the main feed) for every
           // self-verse AND predefined verse — leaving a verse should land the
           // user back among their verses, not in the global feed.
@@ -5381,7 +5557,7 @@ export default function VerseNav() {
       return failed(COMMAND_REASON.HANDLER_THREW,
         "That command hit an error and stopped. Nothing was confirmed.");
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, replaceRouteLocationState, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, buildVerseInviteShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, replaceRouteLocationState, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, buildVerseInviteShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, returnToDeepLinkOrigin, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
 
   // One-shot handoff from Main Overview. The runtime must own this operation:
   // it proves owner authority, mints the revocable invite, then opens the same
@@ -5594,11 +5770,10 @@ export default function VerseNav() {
   // Variant Layer Gate K (§16 / D-030) — subscribe to owner-scoped config
   // invalidation ONLY while THIS viewer owns the verse (predefined verses have a
   // null owner and never match). A higher revision triggers refetchVerse (the
-  // authoritative reload); the broadcast payload is never applied as config.
-  // Dormant until VITE_VARIANT_CONFIG_INVALIDATION=1 (and the server capability
-  // endpoint reports enabled). Flags flip together at Gate O.
+  // authoritative reload); the doorbell payload is never applied as config.
+  // Dormant until the shared Rora realtime flag is enabled.
   const configInvalidationEnabled =
-    String(import.meta.env.VITE_VARIANT_CONFIG_INVALIDATION || "").trim() === "1";
+    ["1", "true"].includes(String(import.meta.env.VITE_RORA_REALTIME || "").trim().toLowerCase());
   const isVerseOwner =
     verseRuntime.userId != null && ownerUserId != null &&
     Number(verseRuntime.userId) === Number(ownerUserId);
@@ -5657,6 +5832,7 @@ export default function VerseNav() {
     const loadingVerseKey = normalizeVerseAvailabilityKey(canonicalVerseType || verseName);
     const loadingVerseNativeName = toLoadingVerseName(loadingVerseKey || verseName);
     const loadingVerseStyleClass = VERSE_LOADING_STYLE_CLASS_MAP[loadingVerseKey] || "";
+    const entryFailed = entryState.phase === "error";
 
     return (
       <div
@@ -5665,15 +5841,36 @@ export default function VerseNav() {
         data-verse-phone={isVersePhone ? "true" : undefined}
         data-archetype={verseRuntimeArchetype}
       >
-        <div className="verse-nav-loading-screen" role="status" aria-live="polite" aria-busy="true">
-          <div className="verse-nav-loading-spinner" aria-hidden="true" />
-          <p className="verse-nav-loading-copy">
-            Entering The{" "}
-            <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()}>
-              {loadingVerseNativeName}
-            </span>{" "}
-            Verse
-          </p>
+        <div
+          className={`verse-nav-loading-screen${entryFailed ? " is-error" : ""}`}
+          data-role={entryFailed ? "verse-entry-error" : "verse-entry-loading"}
+          role={entryFailed ? "alert" : "status"}
+          aria-live={entryFailed ? "assertive" : "polite"}
+          aria-busy={entryFailed ? "false" : "true"}
+        >
+          {entryFailed ? (
+            <div className="verse-nav-entry-error-card">
+              <span className="verse-nav-entry-error-mark" aria-hidden="true">!</span>
+              <p className="verse-nav-entry-error-eyebrow">Entry interrupted</p>
+              <h1>We couldn’t open this Verse.</h1>
+              <p className="verse-nav-entry-error-copy">{entryState.message}</p>
+              <div className="verse-nav-entry-error-actions">
+                <button type="button" className="is-primary" onClick={retryVerseEntry}>Try again</button>
+                <button type="button" onClick={exitFailedVerseEntry}>Leave Verse</button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="verse-nav-loading-spinner" aria-hidden="true" />
+              <p className="verse-nav-loading-copy">
+                Entering The{" "}
+                <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()}>
+                  {loadingVerseNativeName}
+                </span>{" "}
+                Verse
+              </p>
+            </>
+          )}
         </div>
       </div>
     );

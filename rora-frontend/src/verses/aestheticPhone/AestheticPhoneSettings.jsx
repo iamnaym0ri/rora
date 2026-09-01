@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ACCENT_CHOICES } from "../aestheticAccentChoices.js";
 import { ArrowLeft, ImagePlus, Save, UserRound, X } from "lucide-react";
 import axios from "../../axios.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
@@ -39,9 +40,17 @@ const DEFAULT_SETTINGS = {
     showEmergentStyles: true,
     showTasteRow: true,
     saveSearchHistory: true,
+    discoverable: true,
+    emergentSensitivity: "normal",
+  },
+  taste: {
+    tracking: true,
+    resetAt: null,
   },
   tracker: {
     showWidget: true,
+    focus: "balanced",
+    showLatelyLayer: true,
     autoRefresh: true,
     refreshIntervalSec: 45,
     showPulse: true,
@@ -95,12 +104,22 @@ const THEME_OPTIONS = [
   ["dark", "Dark"],
   ["light", "Light"],
 ];
-const ACCENT_OPTIONS = [
-  ["pink", "Pink"],
-  ["goth-black", "Goth black"],
-  ["y2k-chrome", "Y2K chrome"],
-  ["neon-green", "Neon green"],
-  ["pastel-lilac", "Pastel lilac"],
+// Sourced from the generated accent list, not hand-maintained. The five values
+// this used to hardcode were the old six-aesthetic vocabulary; when the
+// declaration grew to eleven family accents this file kept showing the old five,
+// which is exactly the desktop/phone drift the settings declaration exists to
+// prevent. Deprecated values stay valid but are not offered as new choices.
+const ACCENT_OPTIONS = ACCENT_CHOICES.map((c) => [c.value, c.label]);
+const FOCUS_OPTIONS = [
+  ["core", "Long-term core"],
+  ["balanced", "Balanced"],
+  ["lately", "Recent mood"],
+];
+const SENSITIVITY_OPTIONS = [
+  ["off", "None"],
+  ["low", "A little"],
+  ["normal", "Normal"],
+  ["high", "A lot"],
 ];
 const REFRESH_OPTIONS = [
   [20, "20 seconds"],
@@ -316,6 +335,22 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
 
           {section === "discovery" ? (
             <SettingsGroup title="Discovery" dataRole="settings-discovery">
+              <ToggleRow label="Learn from what I do here" hint="Builds your aesthetic profile from what you view, save and like." checked={getAtPath(draft, "taste.tracking") !== false} onChange={(value) => setValue("taste.tracking", value)} />
+              <ActionRow
+                label="Start my taste over"
+                hint="Ignores everything before now when building your profile. Your posts and saves are untouched."
+                actionLabel="Reset"
+                doneAt={getAtPath(draft, "taste.resetAt")}
+                onActivate={() => setValue("taste.resetAt", new Date().toISOString())}
+              />
+              <ToggleRow label="Let others find me through shared taste" hint="Allows your public boards and profile to appear to members with similar taste." checked={getAtPath(draft, "discovery.discoverable") !== false} onChange={(value) => setValue("discovery.discoverable", value)} />
+              <SelectRow
+                label="Emerging aesthetics"
+                hint="How much unproven, still-forming style to mix into discovery."
+                value={getAtPath(draft, "discovery.emergentSensitivity") || "normal"}
+                options={SENSITIVITY_OPTIONS}
+                onChange={(value) => setValue("discovery.emergentSensitivity", value)}
+              />
               <ToggleRow label="Show emerging styles" hint="Display AI-discovered aesthetic trends in Explore." checked={getAtPath(draft, "discovery.showEmergentStyles") !== false} onChange={(value) => setValue("discovery.showEmergentStyles", value)} />
               <ToggleRow label="Show my taste profile" hint="Display your top aesthetics at the top of Explore." checked={getAtPath(draft, "discovery.showTasteRow") !== false} onChange={(value) => setValue("discovery.showTasteRow", value)} />
               <ToggleRow label="Save search history" hint="Remember your aesthetic searches for quick access." checked={getAtPath(draft, "discovery.saveSearchHistory") !== false} onChange={(value) => setValue("discovery.saveSearchHistory", value)} />
@@ -325,6 +360,14 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
           {section === "tracker" ? (
             <SettingsGroup title="Aesthetic Tracker" dataRole="settings-tracker">
               <ToggleRow label="Show tracker widget" hint="Display tracker card in chat lobby and discovery surfaces." checked={getAtPath(draft, "tracker.showWidget") !== false} onChange={(value) => setValue("tracker.showWidget", value)} />
+              <SelectRow
+                label="Tracker focus"
+                hint="Whether the widget leads with your long-term core or your recent mood."
+                value={getAtPath(draft, "tracker.focus") || "balanced"}
+                options={FOCUS_OPTIONS}
+                onChange={(value) => setValue("tracker.focus", value)}
+              />
+              <ToggleRow label="Show recent mood" hint="Include your short-term taste alongside your core identity." checked={getAtPath(draft, "tracker.showLatelyLayer") !== false} onChange={(value) => setValue("tracker.showLatelyLayer", value)} />
               <ToggleRow label="Auto-refresh tracker" hint="Keep your tracker state fresh in the background." checked={getAtPath(draft, "tracker.autoRefresh") !== false} onChange={(value) => setValue("tracker.autoRefresh", value)} />
               <SelectRow
                 label="Refresh interval"
@@ -427,6 +470,30 @@ function TextArea({ label, value, onChange }) {
       <span>{label}</span>
       <textarea value={value} rows={4} onChange={(event) => onChange(event.target.value)} />
     </label>
+  );
+}
+
+/**
+ * A button row. Unlike a toggle it has no "off" — activating it records that it
+ * happened, and the recorded timestamp is shown back so the member can see the
+ * reset took effect rather than wondering whether it did.
+ *
+ * Reuses the existing `av-phone-settings-row` classes rather than introducing a
+ * parallel set, so it inherits the row layout, spacing and copy styling already
+ * defined for this surface.
+ */
+function ActionRow({ label, hint = "", actionLabel = "Run", doneAt = null, onActivate }) {
+  const done = doneAt ? new Date(doneAt) : null;
+  const valid = done && !Number.isNaN(done.getTime());
+  return (
+    <div className="av-phone-settings-row av-phone-settings-row--action">
+      <span className="av-phone-settings-row__copy">
+        <b>{label}</b>
+        {hint ? <small>{hint}</small> : null}
+        {valid ? <small data-state="done">Last reset {done.toLocaleDateString()}</small> : null}
+      </span>
+      <button type="button" onClick={onActivate}>{actionLabel}</button>
+    </div>
   );
 }
 

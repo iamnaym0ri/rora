@@ -59,6 +59,7 @@ import {
 import { onContentEventEmitted } from "../operationalTelemetry/contentEventEmitter.js";
 import { moderationServiceRunner as defaultRunner } from "./moderationServiceRunner.js";
 import { MODERATION_SERVICE_KEY } from "./moderationServiceDeclaration.js";
+import { PAUSABLE_SCHEDULER, isSchedulerPaused } from "../../roraArch/contracts/schedulerPause.js";
 
 // Derived, not chosen: above the safety horizon AND above the class's own
 // minimum pull interval, with a margin. A pull inside either is wasted work.
@@ -85,6 +86,17 @@ export function createModerationReviewScheduler({
 
   async function review(verseId) {
     try {
+      // PHASE 4 — the durable operator pause.
+      //
+      // Checked HERE rather than in `schedule()` so a pass already debounced
+      // and about to run is still stopped, and so the check costs one settings
+      // read per pass rather than one per content write. `isSchedulerPaused`
+      // fails OPEN: an unreachable settings row leaves moderation running,
+      // because a config blip must not become a moderation outage.
+      if (await isSchedulerPaused(PAUSABLE_SCHEDULER.MODERATION_REVIEW)) {
+        logger.debug({ verseId }, "Moderation review pass skipped — scheduler is paused by an operator");
+        return { ok: false, reason: "scheduler_paused" };
+      }
       const result = await runner.runOnce({ verseId });
       // A Verse that is not bound refuses the pull by name. That is the
       // CORRECT filter and the reason nothing checks the binding before
@@ -174,7 +186,17 @@ export function createModerationReviewScheduler({
     return { ok: true, bound: verses.length, passes, reviewed, filed };
   }
 
-  return Object.freeze({ start, stop, schedule, review, sweepBoundVerses, pendingCount: () => pending.size });
+  return Object.freeze({
+    start,
+    stop,
+    schedule,
+    review,
+    sweepBoundVerses,
+    pendingCount: () => pending.size,
+    // Phase 3 resident-observer seam. This says only that the event listener is
+    // armed; it deliberately does not claim that a moderation pass succeeded.
+    isArmed: () => unsubscribe != null,
+  });
 }
 
 export const moderationReviewScheduler = createModerationReviewScheduler();

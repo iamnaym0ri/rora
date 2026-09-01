@@ -49,6 +49,7 @@ import {
 import { resolveCockpitDetailRenderer } from "../contracts/rendererRegistry.js";
 import VerseMembershipWidget from "../components/renderers/VerseMembershipWidget.jsx";
 import VerseOrbitCard from "../components/renderers/VerseOrbitCard.jsx";
+import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { verseNameOf, verseTitlePresentation } from "../utils/verseCardData.js";
 import { MAIN_TABLET_MEDIA_QUERY, buildTabletLikeMediaQuery } from "../utils/tabletMedia.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
@@ -90,6 +91,69 @@ function buildOverviewVerseEntryPath(prompt, { tablet = false } = {}) {
   }
 
   return `/verse/${encodeRouteSegment(routeKey)}?surface=activity`;
+}
+
+function buildOverviewVerseInviteTarget({ verseId, payload, invite }) {
+  const inviteUrl = String(invite?.invite_url || "").trim();
+  if (!verseId || !inviteUrl) return null;
+
+  const verseName = String(payload?.identity?.name || "this Verse").trim() || "this Verse";
+  const memberCountRow = (Array.isArray(payload?.details) ? payload.details : [])
+    .find((row) => String(row?.key || "").toLowerCase() === "members");
+  const memberCount = Number(memberCountRow?.value);
+
+  return {
+    type: "verse-invite",
+    id: String(verseId),
+    title: `Join ${verseName} on Rora`,
+    shareHeading: "Invite people to this Verse",
+    description: "Anyone with this link can join. It expires in 7 days, and the Verse owner can revoke it.",
+    canonicalUrl: inviteUrl,
+    invitePreview: {
+      verseName,
+      memberCount: Number.isFinite(memberCount) && memberCount >= 0 ? memberCount : null,
+      expiresInDays: 7,
+    },
+    internalShare: {
+      mode: "verse-invite",
+      verseId,
+      expiresInDays: 7,
+    },
+  };
+}
+
+/**
+ * The REFERRAL share target — a link to a public Verse, carrying credit.
+ *
+ * Deliberately not `type: "verse-invite"`. The two look alike on screen and
+ * are different things: an invite is a revocable credential with an expiry
+ * that the owner can kill, and a referral is a permanent link to a door that
+ * is already open. Giving them one type would put an invite's copy ("expires
+ * in 7 days, the owner can revoke it") on something that does neither.
+ */
+function buildOverviewVerseReferralTarget({ verseId, payload, referral }) {
+  const referralUrl = String(referral?.referral_url || "").trim();
+  if (!verseId || !referralUrl) return null;
+
+  const verseName = String(payload?.identity?.name || "this Verse").trim() || "this Verse";
+  const conversions = Number(referral?.conversions);
+
+  return {
+    type: "verse-referral",
+    id: String(verseId),
+    title: `${verseName} on Rora`,
+    shareHeading: "Share this Verse",
+    description: conversions > 0
+      ? `Anyone can join from this link. ${conversions} ${conversions === 1 ? "person has" : "people have"} joined through yours.`
+      : "Anyone can join from this link — it's a public Verse. You'll be credited for whoever joins through it.",
+    canonicalUrl: referralUrl,
+    internalShare: {
+      mode: "verse-referral",
+      verseId,
+      referralUrl,
+      verseName,
+    },
+  };
 }
 
 const PANEL_ICON_MAP = {
@@ -1608,6 +1672,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   // card that renders wrong points at exactly one of them.
   const [membershipPayloads, setMembershipPayloads] = useState({});
   const [busyControl, setBusyControl] = useState("");
+  const [inviteShareTarget, setInviteShareTarget] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -2578,10 +2643,18 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     setSavingSlots(true);
     try {
       await axios.post("/rora/main/cockpit/slots", { slotMap });
-      const empties = 5 - slotMap.length;
-      toast.success(empties > 0
-        ? `Layout saved — ${slotMap.length} of 5 slots filled.`
-        : "Layout saved.");
+      const before = seedSlotDraft(cockpit);
+      const changes = slotDraft.flatMap((id, index) => {
+        if (String(before[index] || "") === String(id || "")) return [];
+        const selected = slotEditOptions.find((row) => String(row.id) === String(id));
+        const verseName = selected ? verseNameOf(selected, payloadFor(selected)) : "Empty";
+        return [`Slot ${index + 1} changed to ${verseName}`];
+      });
+      toast.success(changes.length === 1
+        ? `${changes[0]}.`
+        : changes.length > 1
+          ? `${changes.join("; ")}.`
+          : "Slot layout saved.");
       setEditMode(false);
       await syncPoll();
     } catch {
@@ -2589,7 +2662,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     } finally {
       setSavingSlots(false);
     }
-  }, [syncPoll, slotDraft]);
+  }, [cockpit, payloadFor, slotDraft, slotEditOptions, syncPoll]);
 
   const setDefault = useCallback(async () => {
     const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
@@ -3271,8 +3344,9 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
    * nothing, which is the failure mode the Command Panel work spent a phase
    * removing.
    *
-   * Nothing here changes the VERSE. `attention` rows carry the things that do,
-   * and they only ever navigate.
+   * The invite arm mints a bounded, revocable token through the existing
+   * owner-gated endpoint. It deliberately keeps the people-picker in Main;
+   * protected Verse changes still live behind the Verse's own controls.
    */
   const runMembershipControl = useCallback(async (control, payload) => {
     const key = String(control?.key || "");
@@ -3346,14 +3420,44 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
           successMessage = `You left ${name}.`;
           break;
         }
+        case "share":
+          // Any member of a public Verse, not just the owner. The endpoint is
+          // idempotent, so re-sharing returns the link already in the world
+          // rather than replacing it.
+          {
+            const response = await axios.post(`/verses/${verseId}/referrals`);
+            const target = buildOverviewVerseReferralTarget({
+              verseId,
+              payload,
+              referral: response?.data,
+            });
+            if (!target) {
+              toast.error("The share link came back empty.");
+              return;
+            }
+            setInviteShareTarget(target);
+          }
+          return;
         case "invite":
-          // The Verse runtime owns invite minting and the shared people-picker.
-          // Carry a one-shot intent so arriving from Overview opens that real
-          // surface instead of merely navigating nearby and making the user
-          // find the command again.
-          navigate(`/verse/${encodeURIComponent(payload?.slug || "")}`, {
-            state: { verseId, overviewIntent: "invite" },
-          });
+          // Overview is a Main surface, so keep this share flow in Main. The
+          // existing server endpoint remains the authority gate and continues
+          // to mint the same revocable seven-day token used by internal owner
+          // commands; no Verse/Main data boundary is changed here.
+          {
+            const response = await axios.post(`/verses/${verseId}/invites`, {
+              expires_in_days: 7,
+            });
+            const target = buildOverviewVerseInviteTarget({
+              verseId,
+              payload,
+              invite: response?.data,
+            });
+            if (!target) {
+              toast.error("The invite was created but came back without a link.");
+              return;
+            }
+            setInviteShareTarget(target);
+          }
           return;
         default:
           toast.error("That control isn't available yet.");
@@ -3370,7 +3474,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     } finally {
       setBusyControl("");
     }
-  }, [navigate, refreshVersePriorityContext, selectedSubaccount?.id, selectedSubaccount?.verseKey, syncPoll]);
+  }, [refreshVersePriorityContext, selectedSubaccount?.id, selectedSubaccount?.verseKey, syncPoll]);
 
   /** An attention row only ever navigates — see the rule in the widget. */
   const openAttention = useCallback((row) => {
@@ -3990,6 +4094,11 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         {renderEditOverlay()}
         {renderDeactivatePrompt()}
         {renderEnterVersePrompt()}
+        <ShareSheetModal
+          open={!!inviteShareTarget}
+          target={inviteShareTarget}
+          onClose={() => setInviteShareTarget(null)}
+        />
       </section>
     );
   };
@@ -4245,6 +4354,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       {renderDeactivatePrompt()}
 
       {renderEnterVersePrompt()}
+
+      <ShareSheetModal
+        open={!!inviteShareTarget}
+        target={inviteShareTarget}
+        onClose={() => setInviteShareTarget(null)}
+      />
     </section>
   );
 }

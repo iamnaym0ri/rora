@@ -84,7 +84,9 @@ export function createChannelHubAttachmentService({
   if (!model || typeof model.allocateStage !== "function") throw new TypeError("Attachment staging requires a model");
   if (!storage || typeof storage.upload !== "function") throw new TypeError("Attachment staging requires private storage");
 
-  return Object.freeze({
+  // Named, then frozen: `access` delegates to `resolveAccessTarget`, and a
+  // caller that destructures the service must still get a working method.
+  const service = {
     async stage({ actorUserId, pathVerseId, request, file } = {}) {
       let actorId;
       let verseId;
@@ -216,7 +218,16 @@ export function createChannelHubAttachmentService({
       }
     },
 
-    async access({ actorUserId, pathVerseId, messageId, attachmentId } = {}) {
+    // The authority, alone. Every check that decides whether this viewer may
+    // read these bytes lives here and nowhere else, so the two things that
+    // consume it — the access receipt and the byte route — cannot drift apart
+    // and cannot each grow their own idea of who is allowed.
+    //
+    // Order is security-critical and unchanged from the original access():
+    // resolve the target inside this verse, prove chat read authority on the
+    // exact room and channel, then run the moderation filter. A viewer who
+    // fails any of them gets NOT_FOUND, never a reason.
+    async resolveAccessTarget({ actorUserId, pathVerseId, messageId, attachmentId } = {}) {
       let actorId;
       let verseId;
       try {
@@ -225,9 +236,8 @@ export function createChannelHubAttachmentService({
       } catch (error) {
         throw mapError(error);
       }
-      let target;
       try {
-        target = await model.getAccessTarget({ messageId, attachmentId });
+        const target = await model.getAccessTarget({ messageId, attachmentId });
         if (!target || target.verseId !== verseId) {
           throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_NOT_FOUND", 404, "Attachment unavailable");
         }
@@ -244,6 +254,35 @@ export function createChannelHubAttachmentService({
         if (!filtered[0] || !new Set(["full", "full_audit", "own_content"]).has(visibility)) {
           throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_NOT_FOUND", 404, "Attachment unavailable");
         }
+
+        // Presentation metadata, read only after authority has passed. It is
+        // never an authority input — it decides how the bytes are labelled, not
+        // whether they are served. Worth having: the S3 import wrote every
+        // object in this bucket as application/octet-stream, so the row is the
+        // only place the real type still exists.
+        const presentation = typeof model.getAttachmentPresentation === "function"
+          ? await model.getAttachmentPresentation({ messageId, attachmentId })
+          : null;
+
+        return {
+          bucket: target.bucket,
+          objectKey: target.objectKey,
+          mimeType: presentation?.mimeType || null,
+          filename: presentation?.displayName || null,
+          mediaClass: presentation?.mediaClass || null,
+          sizeBytes: presentation?.sizeBytes ?? null,
+        };
+      } catch (error) {
+        throw mapError(error);
+      }
+    },
+
+    // The signed-URL form. Retained because it is the tested minting path and
+    // because a Storage-signed URL is still the right answer for any
+    // server-to-server caller; the browser no longer receives one.
+    async access({ actorUserId, pathVerseId, messageId, attachmentId } = {}) {
+      const target = await service.resolveAccessTarget({ actorUserId, pathVerseId, messageId, attachmentId });
+      try {
         return storage.sign({
           bucket: target.bucket,
           objectKey: target.objectKey,
@@ -253,7 +292,9 @@ export function createChannelHubAttachmentService({
         throw mapError(error);
       }
     },
-  });
+  };
+
+  return Object.freeze(service);
 }
 
 export const __test = Object.freeze({ mapError, receipt });

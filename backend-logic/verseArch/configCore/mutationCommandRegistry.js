@@ -116,9 +116,10 @@ function buildOwnerCommandMap() {
   }
 
   // Explicit additions the control-room taxonomy predates but that are real,
-  // currently-exercised owner surfaces. designProfile is the ONLY live one.
+  // currently-exercised owner surfaces.
   const explicit = [
-    { key: "designProfile", source: "explicit_live", note: "design tokens — the only live /admin/config owner sender" },
+    { key: "designProfile", source: "explicit_live", note: "design tokens — an established /admin/config owner sender" },
+    { key: "authorDescription", source: "explicit_identity", note: "optional public author copy shown on Verse previews" },
     { key: "showcase", source: "explicit_recipe", note: "showcase_wall owner content (title/description); moderated in W-1" },
     // editorial_journal.reader archive display identity. It carries ONLY the
     // archive's own display name — the official Verse name stays `name`, which

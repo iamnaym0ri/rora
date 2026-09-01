@@ -9,6 +9,6 @@ import CommandExecutionHarness from "./CommandExecutionHarness.jsx";
 createRoot(document.getElementById("cx-harness-root")).render(
   <StrictMode>
     <CommandExecutionHarness />
-    <Toaster />
+    <Toaster toastOptions={{ duration: 4000 }} />
   </StrictMode>,
 );

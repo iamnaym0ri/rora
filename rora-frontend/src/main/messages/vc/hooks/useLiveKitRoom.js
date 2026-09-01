@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DataPacket_Kind, Room, RoomEvent } from "livekit-client";
+import { DataPacket_Kind, Room, RoomEvent, Track } from "livekit-client";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -13,13 +13,15 @@ function parseJsonSafe(raw) {
   }
 }
 
-function toParticipantSnapshot(participant, isLocal = false) {
+export function toParticipantSnapshot(participant, isLocal = false) {
   const audioPubs = [...(participant?.audioTrackPublications?.values?.() || [])];
   const videoPubs = [...(participant?.videoTrackPublications?.values?.() || [])];
   const hasAudio = audioPubs.length > 0;
   const hasLiveAudioTrack = audioPubs.some((pub) => !!pub?.track);
   const isMuted = hasAudio ? audioPubs.every((pub) => !!pub?.isMuted) : !hasLiveAudioTrack;
-  const activeVideoPub = videoPubs.find((pub) => !!pub?.track) || null;
+  const activeVideoPub = videoPubs.find((pub) => (
+    pub?.source === Track.Source.Camera && !!pub?.track
+  )) || videoPubs.find((pub) => !!pub?.track) || null;
   const camOn = !!activeVideoPub && !activeVideoPub?.isMuted;
 
   return {
@@ -28,6 +30,7 @@ function toParticipantSnapshot(participant, isLocal = false) {
     name: participant?.name || "",
     isLocal,
     isSpeaking: !!participant?.isSpeaking,
+    audioLevel: Math.max(0, Math.min(1, Number(participant?.audioLevel) || 0)),
     isMuted,
     camOn,
     videoTrack: activeVideoPub?.track || null,
@@ -86,6 +89,7 @@ export default function useLiveKitRoom() {
     setParticipants([]);
     setChatMessages([]);
     setCanChat(false);
+    setMediaState({ micEnabled: false, camEnabled: false });
     setRoomStatus("disconnected");
   }, []);
 
@@ -194,22 +198,31 @@ export default function useLiveKitRoom() {
       await room.connect(safeWs, safeToken);
       setCanChat(typeof room.localParticipant?.publishData === "function");
 
-      try {
-        await room.localParticipant.setMicrophoneEnabled(!!micEnabled);
-      } catch {
-        // If permission denied, keep call connected and allow retry from controls.
+      const nextMediaState = { micEnabled: false, camEnabled: false };
+      const mediaErrors = [];
+
+      if (micEnabled) {
+        try {
+          const publication = await room.localParticipant.setMicrophoneEnabled(true);
+          nextMediaState.micEnabled = !!publication && !publication.isMuted;
+          if (!nextMediaState.micEnabled) mediaErrors.push("Microphone did not start.");
+        } catch (error) {
+          mediaErrors.push(String(error?.message || "Microphone permission was denied."));
+        }
       }
 
-      try {
-        await room.localParticipant.setCameraEnabled(!!camEnabled);
-      } catch {
-        // Camera is optional.
+      if (camEnabled) {
+        try {
+          const publication = await room.localParticipant.setCameraEnabled(true);
+          nextMediaState.camEnabled = !!publication && !publication.isMuted;
+          if (!nextMediaState.camEnabled) mediaErrors.push("Camera did not start.");
+        } catch (error) {
+          mediaErrors.push(String(error?.message || "Camera permission was denied."));
+        }
       }
 
-      setMediaState({
-        micEnabled: !!micEnabled,
-        camEnabled: !!camEnabled,
-      });
+      setMediaState(nextMediaState);
+      if (mediaErrors.length > 0) setLastError(mediaErrors.join(" "));
       setRoomStatus("connected");
       refreshParticipants();
       return { ok: true };
@@ -232,10 +245,12 @@ export default function useLiveKitRoom() {
     if (!room?.localParticipant) return { ok: false };
     const next = !mediaState.micEnabled;
     try {
-      await room.localParticipant.setMicrophoneEnabled(next);
-      setMediaState((prev) => ({ ...prev, micEnabled: next }));
+      const publication = await room.localParticipant.setMicrophoneEnabled(next);
+      const actual = next ? !!publication && !publication.isMuted : false;
+      setMediaState((prev) => ({ ...prev, micEnabled: actual }));
+      setLastError(actual === next ? "" : "Microphone did not start. Check browser permission.");
       refreshParticipants();
-      return { ok: true, value: next };
+      return { ok: actual === next, value: actual };
     } catch (error) {
       setLastError(String(error?.message || "Could not toggle microphone."));
       return { ok: false, error };
@@ -247,10 +262,12 @@ export default function useLiveKitRoom() {
     if (!room?.localParticipant) return { ok: false };
     const next = !mediaState.camEnabled;
     try {
-      await room.localParticipant.setCameraEnabled(next);
-      setMediaState((prev) => ({ ...prev, camEnabled: next }));
+      const publication = await room.localParticipant.setCameraEnabled(next);
+      const actual = next ? !!publication && !publication.isMuted : false;
+      setMediaState((prev) => ({ ...prev, camEnabled: actual }));
+      setLastError(actual === next ? "" : "Camera did not start. Check browser permission.");
       refreshParticipants();
-      return { ok: true, value: next };
+      return { ok: actual === next, value: actual };
     } catch (error) {
       setLastError(String(error?.message || "Could not toggle camera."));
       return { ok: false, error };
@@ -328,4 +345,3 @@ export default function useLiveKitRoom() {
     toggleMic,
   ]);
 }
-

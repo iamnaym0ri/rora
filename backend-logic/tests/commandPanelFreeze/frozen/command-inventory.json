@@ -155,8 +155,142 @@
     ],
     "caveat": "The service/authority columns below were traced by the deep recon, not re-executed here. A backend refactor can invalidate them without failing this suite. Named as a gap in the Phase 0a report §F."
   },
-  "commandCount": 197,
+  "commandCount": 200,
   "commands": [
+    {
+      "id": "access:invite-links",
+      "dynamic": false,
+      "recipeKey": "channel_hub",
+      "retired": false,
+      "archetypeKey": "chat_community",
+      "provider": "recipe:channel_hub",
+      "source": "recipe",
+      "group": "communication",
+      "section": "members",
+      "label": "Active invite links",
+      "description": "See every invite link this Verse has created, when it expires, and revoke any of them.",
+      "keywords": [
+        "invite",
+        "links",
+        "active",
+        "revoke",
+        "expire",
+        "access",
+        "manage"
+      ],
+      "requiredRole": null,
+      "requiredCapability": "verse.access.manage",
+      "danger": false,
+      "requiresConfirmation": false,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "focusCommandId": "string",
+        "initialSection": "string"
+      },
+      "embeddedSection": "members",
+      "priority": 32,
+      "telemetryKey": "command.channel_hub.invite_links",
+      "badge": null,
+      "roleStates": {
+        "owner": "emitted-enabled",
+        "admin": "emitted-disabled",
+        "cohost": "emitted-disabled",
+        "co_host": "emitted-disabled",
+        "co-host": "emitted-disabled",
+        "host": "emitted-disabled",
+        "steward": "emitted-disabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
+        "member": "emitted-disabled",
+        "unknown_string": "emitted-disabled",
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "missing": "not-emitted"
+      },
+      "designAuthorityStates": {
+        "testing": true,
+        "sealed": true,
+        "suspended": true,
+        "absent": true
+      },
+      "ownerMembershipStates": {
+        "owner_active": "emitted-enabled",
+        "owner_drifted": "emitted-enabled"
+      },
+      "capabilityGate": "communication",
+      "intentResolves": true,
+      "destinationShapes": [
+        "embedded"
+      ],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3355,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelMembersSection",
+          "source": "blocks/features/commandPanelMembersSection.jsx"
+        }
+      ],
+      "destinationHttp": [
+        {
+          "method": "GET",
+          "url": "/verses/:x/audit/events"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/members"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/roles"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/moderate"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/notes"
+        },
+        {
+          "method": "PUT",
+          "url": "/verses/:x/roles"
+        }
+      ],
+      "panelControlSurface": "queue",
+      "panelControlSection": "members",
+      "observableResultToCaller": "typed-result",
+      "outcomeVisibleAtDestination": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      },
+      "confirmationToday": {
+        "mechanism": "confirmDestructive",
+        "actions": [
+          "MEMBER_BAN",
+          "MEMBER_KICK",
+          "MEMBER_MUTE",
+          "MEMBER_SET_ROLE",
+          "MEMBER_UNBAN",
+          "ROLE_DELETE"
+        ],
+        "prompts": []
+      },
+      "panelDanger": false,
+      "panelRequiresConfirmation": false,
+      "panelConfirmAction": null,
+      "panelExecutable": true,
+      "terminalAuthority": {
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
+      },
+      "knownDefects": [],
+      "annotated": true
+    },
     {
       "id": "audit:history",
       "dynamic": false,
@@ -221,7 +355,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -318,7 +452,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3442,
+      "verseNavLine": 3503,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -419,7 +553,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3614,
+      "verseNavLine": 3675,
       "handlerBodyHash": "e3d9d35b54832ef5",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -465,7 +599,7 @@
         "link",
         "members"
       ],
-      "requiredRole": "owner",
+      "requiredRole": null,
       "requiredCapability": "verse.access.manage",
       "danger": false,
       "requiresConfirmation": false,
@@ -486,8 +620,8 @@
         "co-host": "emitted-disabled",
         "host": "emitted-disabled",
         "steward": "emitted-disabled",
-        "mod": "emitted-disabled",
-        "moderator": "emitted-disabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
         "member": "emitted-disabled",
         "unknown_string": "emitted-disabled",
         "guest": "not-emitted",
@@ -512,7 +646,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -599,7 +733,7 @@
         "members",
         "dm"
       ],
-      "requiredRole": "owner",
+      "requiredRole": null,
       "requiredCapability": "verse.access.manage",
       "danger": false,
       "requiresConfirmation": false,
@@ -617,8 +751,8 @@
         "co-host": "emitted-disabled",
         "host": "emitted-disabled",
         "steward": "emitted-disabled",
-        "mod": "emitted-disabled",
-        "moderator": "emitted-disabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
         "member": "emitted-disabled",
         "unknown_string": "emitted-disabled",
         "guest": "not-emitted",
@@ -641,7 +775,7 @@
         "direct-api"
       ],
       "destinationSheets": [],
-      "verseNavLine": 1892,
+      "verseNavLine": 1952,
       "handlerBodyHash": "b81bbdb38e33b88e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -730,7 +864,7 @@
       "destinationSheets": [
         "requestAccess"
       ],
-      "verseNavLine": 3273,
+      "verseNavLine": 3334,
       "handlerBodyHash": "ac3dbfa18f39e02a",
       "destinationComponents": [
         {
@@ -831,7 +965,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -960,7 +1094,7 @@
       "destinationSheets": [
         "designCustomize"
       ],
-      "verseNavLine": 3018,
+      "verseNavLine": 3079,
       "handlerBodyHash": "633691fa82150bb6",
       "destinationComponents": [
         {
@@ -1058,7 +1192,7 @@
         "direct-api"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3387,
+      "verseNavLine": 3448,
       "handlerBodyHash": "569cdc5fe9fd947c",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -1164,7 +1298,7 @@
         "client-state"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3053,
+      "verseNavLine": 3114,
       "handlerBodyHash": "289792d1372dda14",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -1255,7 +1389,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1358,7 +1492,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1492,7 +1626,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1623,7 +1757,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1752,7 +1886,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1850,7 +1984,7 @@
       "destinationSheets": [
         "reportTarget"
       ],
-      "verseNavLine": 3928,
+      "verseNavLine": 3989,
       "handlerBodyHash": "f07503223384fd14",
       "destinationComponents": [
         {
@@ -1952,7 +2086,7 @@
       "destinationSheets": [
         "reportTarget"
       ],
-      "verseNavLine": 3928,
+      "verseNavLine": 3989,
       "handlerBodyHash": "f07503223384fd14",
       "destinationComponents": [
         {
@@ -2054,7 +2188,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -2164,7 +2298,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 2889,
+      "verseNavLine": 2950,
       "handlerBodyHash": "12043f79486bdaef",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -2256,7 +2390,7 @@
       "destinationSheets": [
         "pinnedPanel"
       ],
-      "verseNavLine": 3849,
+      "verseNavLine": 3910,
       "handlerBodyHash": "96efafad36a27927",
       "destinationComponents": [
         {
@@ -2354,7 +2488,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 2722,
+      "verseNavLine": 2783,
       "handlerBodyHash": "8df4ea0fc5049029",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -2400,7 +2534,7 @@
         "pending",
         "approve"
       ],
-      "requiredRole": "owner",
+      "requiredRole": null,
       "requiredCapability": "verse.access.manage",
       "danger": false,
       "requiresConfirmation": false,
@@ -2418,8 +2552,8 @@
         "co-host": "emitted-disabled",
         "host": "emitted-disabled",
         "steward": "emitted-disabled",
-        "mod": "emitted-disabled",
-        "moderator": "emitted-disabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
         "member": "emitted-disabled",
         "unknown_string": "emitted-disabled",
         "guest": "not-emitted",
@@ -2444,7 +2578,7 @@
       "destinationSheets": [
         "accessRequests"
       ],
-      "verseNavLine": 3492,
+      "verseNavLine": 3553,
       "handlerBodyHash": "c70bf75cf1278931",
       "destinationComponents": [
         {
@@ -2541,7 +2675,7 @@
       "destinationSheets": [
         "createChannel"
       ],
-      "verseNavLine": 3175,
+      "verseNavLine": 3236,
       "handlerBodyHash": "4db9fcb3b0e5ca85",
       "destinationComponents": [
         {
@@ -2641,7 +2775,7 @@
       "destinationSheets": [
         "createChatroom"
       ],
-      "verseNavLine": 3129,
+      "verseNavLine": 3190,
       "handlerBodyHash": "3f10b2590b1914b6",
       "destinationComponents": [
         {
@@ -2748,7 +2882,7 @@
       "destinationSheets": [
         "editChannel"
       ],
-      "verseNavLine": 3083,
+      "verseNavLine": 3144,
       "handlerBodyHash": "43dc00937a9ae93d",
       "destinationComponents": [
         {
@@ -2865,7 +2999,7 @@
       "destinationSheets": [
         "editChatroom"
       ],
-      "verseNavLine": 3152,
+      "verseNavLine": 3213,
       "handlerBodyHash": "8a9c8999782a82fb",
       "destinationComponents": [
         {
@@ -2975,7 +3109,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3126,7 +3260,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3277,7 +3411,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3430,7 +3564,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3581,7 +3715,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3732,7 +3866,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3887,7 +4021,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -4040,7 +4174,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -4193,7 +4327,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -4342,7 +4476,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -4436,7 +4570,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3346,
+      "verseNavLine": 3407,
       "handlerBodyHash": "688cc25c385b24c1",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -4528,7 +4662,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -4625,7 +4759,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -4718,7 +4852,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3478,
+      "verseNavLine": 3539,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -4814,7 +4948,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3752,
+      "verseNavLine": 3813,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -4905,7 +5039,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3752,
+      "verseNavLine": 3813,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -4999,7 +5133,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3752,
+      "verseNavLine": 3813,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5091,7 +5225,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3752,
+      "verseNavLine": 3813,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5182,7 +5316,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3752,
+      "verseNavLine": 3813,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5275,7 +5409,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3752,
+      "verseNavLine": 3813,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5366,7 +5500,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3752,
+      "verseNavLine": 3813,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5458,7 +5592,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3752,
+      "verseNavLine": 3813,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5545,7 +5679,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3442,
+      "verseNavLine": 3503,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -5650,7 +5784,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -5801,7 +5935,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -5952,7 +6086,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6105,7 +6239,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6256,7 +6390,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6407,7 +6541,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6562,7 +6696,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6715,7 +6849,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6868,7 +7002,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -7017,7 +7151,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -7110,7 +7244,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3478,
+      "verseNavLine": 3539,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7200,7 +7334,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3442,
+      "verseNavLine": 3503,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -7306,7 +7440,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7400,7 +7534,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7494,7 +7628,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7585,7 +7719,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7675,7 +7809,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7766,7 +7900,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7858,7 +7992,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7949,7 +8083,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -8040,7 +8174,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -8132,7 +8266,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -8224,7 +8358,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3774,
+      "verseNavLine": 3835,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -8317,7 +8451,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -8451,7 +8585,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -8582,7 +8716,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -8713,7 +8847,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -8864,7 +8998,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9015,7 +9149,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9168,7 +9302,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9319,7 +9453,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9470,7 +9604,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9625,7 +9759,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9778,7 +9912,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9931,7 +10065,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -10080,7 +10214,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -10173,7 +10307,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3478,
+      "verseNavLine": 3539,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -10197,6 +10331,140 @@
       "terminalAuthority": {
         "service": "client-only",
         "enforces": "none — navigates to a manifest `settings` route the compiler does not emit"
+      },
+      "knownDefects": [],
+      "annotated": true
+    },
+    {
+      "id": "access:invite-links",
+      "dynamic": false,
+      "recipeKey": "hearth",
+      "retired": true,
+      "archetypeKey": "hybrid_club",
+      "provider": "recipe:hearth",
+      "source": "recipe",
+      "group": "communication",
+      "section": "members",
+      "label": "Active invite links",
+      "description": "See every invite link this Verse has created, when it expires, and revoke any of them.",
+      "keywords": [
+        "invite",
+        "links",
+        "active",
+        "revoke",
+        "expire",
+        "access",
+        "manage"
+      ],
+      "requiredRole": null,
+      "requiredCapability": "verse.access.manage",
+      "danger": false,
+      "requiresConfirmation": false,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "focusCommandId": "string",
+        "initialSection": "string"
+      },
+      "embeddedSection": "members",
+      "priority": 32,
+      "telemetryKey": "command.hearth.invite_links",
+      "badge": null,
+      "roleStates": {
+        "owner": "emitted-enabled",
+        "admin": "emitted-disabled",
+        "cohost": "emitted-disabled",
+        "co_host": "emitted-disabled",
+        "co-host": "emitted-disabled",
+        "host": "emitted-disabled",
+        "steward": "emitted-disabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
+        "member": "emitted-disabled",
+        "unknown_string": "emitted-disabled",
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "missing": "not-emitted"
+      },
+      "designAuthorityStates": {
+        "testing": true,
+        "sealed": true,
+        "suspended": true,
+        "absent": true
+      },
+      "ownerMembershipStates": {
+        "owner_active": "emitted-enabled",
+        "owner_drifted": "emitted-enabled"
+      },
+      "capabilityGate": "communication",
+      "intentResolves": true,
+      "destinationShapes": [
+        "embedded"
+      ],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3355,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelMembersSection",
+          "source": "blocks/features/commandPanelMembersSection.jsx"
+        }
+      ],
+      "destinationHttp": [
+        {
+          "method": "GET",
+          "url": "/verses/:x/audit/events"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/members"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/roles"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/moderate"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/notes"
+        },
+        {
+          "method": "PUT",
+          "url": "/verses/:x/roles"
+        }
+      ],
+      "panelControlSurface": "queue",
+      "panelControlSection": "members",
+      "observableResultToCaller": "typed-result",
+      "outcomeVisibleAtDestination": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      },
+      "confirmationToday": {
+        "mechanism": "confirmDestructive",
+        "actions": [
+          "MEMBER_BAN",
+          "MEMBER_KICK",
+          "MEMBER_MUTE",
+          "MEMBER_SET_ROLE",
+          "MEMBER_UNBAN",
+          "ROLE_DELETE"
+        ],
+        "prompts": []
+      },
+      "panelDanger": false,
+      "panelRequiresConfirmation": false,
+      "panelConfirmAction": null,
+      "panelExecutable": true,
+      "terminalAuthority": {
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -10265,7 +10533,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -10362,7 +10630,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3442,
+      "verseNavLine": 3503,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -10421,7 +10689,7 @@
         "link",
         "add people"
       ],
-      "requiredRole": "owner",
+      "requiredRole": null,
       "requiredCapability": "verse.access.manage",
       "danger": false,
       "requiresConfirmation": false,
@@ -10441,8 +10709,8 @@
         "co-host": "emitted-disabled",
         "host": "emitted-disabled",
         "steward": "emitted-disabled",
-        "mod": "emitted-disabled",
-        "moderator": "emitted-disabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
         "member": "emitted-disabled",
         "unknown_string": "emitted-disabled",
         "guest": "not-emitted",
@@ -10467,7 +10735,7 @@
       "destinationSheets": [
         "invite"
       ],
-      "verseNavLine": 3111,
+      "verseNavLine": 3172,
       "handlerBodyHash": "d8510449db13a334",
       "destinationComponents": [
         {
@@ -10526,7 +10794,7 @@
         "members",
         "dm"
       ],
-      "requiredRole": "owner",
+      "requiredRole": null,
       "requiredCapability": "verse.access.manage",
       "danger": false,
       "requiresConfirmation": false,
@@ -10544,8 +10812,8 @@
         "co-host": "emitted-disabled",
         "host": "emitted-disabled",
         "steward": "emitted-disabled",
-        "mod": "emitted-disabled",
-        "moderator": "emitted-disabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
         "member": "emitted-disabled",
         "unknown_string": "emitted-disabled",
         "guest": "not-emitted",
@@ -10568,7 +10836,7 @@
         "direct-api"
       ],
       "destinationSheets": [],
-      "verseNavLine": 1892,
+      "verseNavLine": 1952,
       "handlerBodyHash": "b81bbdb38e33b88e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -10657,7 +10925,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -10786,7 +11054,7 @@
       "destinationSheets": [
         "designCustomize"
       ],
-      "verseNavLine": 3018,
+      "verseNavLine": 3079,
       "handlerBodyHash": "633691fa82150bb6",
       "destinationComponents": [
         {
@@ -10884,7 +11152,7 @@
         "direct-api"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3387,
+      "verseNavLine": 3448,
       "handlerBodyHash": "569cdc5fe9fd947c",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -10976,7 +11244,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -11075,7 +11343,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11164,7 +11432,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11253,7 +11521,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11342,7 +11610,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11433,7 +11701,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11523,7 +11791,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11613,7 +11881,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11706,7 +11974,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -11840,7 +12108,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -11971,7 +12239,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12102,7 +12370,7 @@
       "destinationSheets": [
         "reportTarget"
       ],
-      "verseNavLine": 3928,
+      "verseNavLine": 3989,
       "handlerBodyHash": "f07503223384fd14",
       "destinationComponents": [
         {
@@ -12205,7 +12473,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12356,7 +12624,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12507,7 +12775,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12660,7 +12928,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12811,7 +13079,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12962,7 +13230,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13117,7 +13385,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13270,7 +13538,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13423,7 +13691,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13572,7 +13840,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13670,7 +13938,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13767,7 +14035,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13860,7 +14128,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3478,
+      "verseNavLine": 3539,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -13884,6 +14152,140 @@
       "terminalAuthority": {
         "service": "client-only",
         "enforces": "none — navigates to a manifest `settings` route the compiler does not emit"
+      },
+      "knownDefects": [],
+      "annotated": true
+    },
+    {
+      "id": "access:invite-links",
+      "dynamic": false,
+      "recipeKey": "open_hours",
+      "retired": true,
+      "archetypeKey": "hybrid_club",
+      "provider": "recipe:open_hours",
+      "source": "recipe",
+      "group": "communication",
+      "section": "members",
+      "label": "Active invite links",
+      "description": "See every invite link this Verse has created, when it expires, and revoke any of them.",
+      "keywords": [
+        "invite",
+        "links",
+        "active",
+        "revoke",
+        "expire",
+        "access",
+        "manage"
+      ],
+      "requiredRole": null,
+      "requiredCapability": "verse.access.manage",
+      "danger": false,
+      "requiresConfirmation": false,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "focusCommandId": "string",
+        "initialSection": "string"
+      },
+      "embeddedSection": "members",
+      "priority": 32,
+      "telemetryKey": "command.open_hours.invite_links",
+      "badge": null,
+      "roleStates": {
+        "owner": "emitted-enabled",
+        "admin": "emitted-disabled",
+        "cohost": "emitted-disabled",
+        "co_host": "emitted-disabled",
+        "co-host": "emitted-disabled",
+        "host": "emitted-disabled",
+        "steward": "emitted-disabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
+        "member": "emitted-disabled",
+        "unknown_string": "emitted-disabled",
+        "guest": "not-emitted",
+        "visitor": "not-emitted",
+        "missing": "not-emitted"
+      },
+      "designAuthorityStates": {
+        "testing": true,
+        "sealed": true,
+        "suspended": true,
+        "absent": true
+      },
+      "ownerMembershipStates": {
+        "owner_active": "emitted-enabled",
+        "owner_drifted": "emitted-enabled"
+      },
+      "capabilityGate": "communication",
+      "intentResolves": true,
+      "destinationShapes": [
+        "embedded"
+      ],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3355,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelMembersSection",
+          "source": "blocks/features/commandPanelMembersSection.jsx"
+        }
+      ],
+      "destinationHttp": [
+        {
+          "method": "GET",
+          "url": "/verses/:x/audit/events"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/members"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/roles"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/moderate"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/notes"
+        },
+        {
+          "method": "PUT",
+          "url": "/verses/:x/roles"
+        }
+      ],
+      "panelControlSurface": "queue",
+      "panelControlSection": "members",
+      "observableResultToCaller": "typed-result",
+      "outcomeVisibleAtDestination": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      },
+      "confirmationToday": {
+        "mechanism": "confirmDestructive",
+        "actions": [
+          "MEMBER_BAN",
+          "MEMBER_KICK",
+          "MEMBER_MUTE",
+          "MEMBER_SET_ROLE",
+          "MEMBER_UNBAN",
+          "ROLE_DELETE"
+        ],
+        "prompts": []
+      },
+      "panelDanger": false,
+      "panelRequiresConfirmation": false,
+      "panelConfirmAction": null,
+      "panelExecutable": true,
+      "terminalAuthority": {
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -13952,7 +14354,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -14049,7 +14451,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3442,
+      "verseNavLine": 3503,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -14108,7 +14510,7 @@
         "link",
         "add people"
       ],
-      "requiredRole": "owner",
+      "requiredRole": null,
       "requiredCapability": "verse.access.manage",
       "danger": false,
       "requiresConfirmation": false,
@@ -14128,8 +14530,8 @@
         "co-host": "emitted-disabled",
         "host": "emitted-disabled",
         "steward": "emitted-disabled",
-        "mod": "emitted-disabled",
-        "moderator": "emitted-disabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
         "member": "emitted-disabled",
         "unknown_string": "emitted-disabled",
         "guest": "not-emitted",
@@ -14154,7 +14556,7 @@
       "destinationSheets": [
         "invite"
       ],
-      "verseNavLine": 3111,
+      "verseNavLine": 3172,
       "handlerBodyHash": "d8510449db13a334",
       "destinationComponents": [
         {
@@ -14213,7 +14615,7 @@
         "members",
         "dm"
       ],
-      "requiredRole": "owner",
+      "requiredRole": null,
       "requiredCapability": "verse.access.manage",
       "danger": false,
       "requiresConfirmation": false,
@@ -14231,8 +14633,8 @@
         "co-host": "emitted-disabled",
         "host": "emitted-disabled",
         "steward": "emitted-disabled",
-        "mod": "emitted-disabled",
-        "moderator": "emitted-disabled",
+        "mod": "emitted-enabled",
+        "moderator": "emitted-enabled",
         "member": "emitted-disabled",
         "unknown_string": "emitted-disabled",
         "guest": "not-emitted",
@@ -14255,7 +14657,7 @@
         "direct-api"
       ],
       "destinationSheets": [],
-      "verseNavLine": 1892,
+      "verseNavLine": 1952,
       "handlerBodyHash": "b81bbdb38e33b88e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -14344,7 +14746,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -14473,7 +14875,7 @@
       "destinationSheets": [
         "designCustomize"
       ],
-      "verseNavLine": 3018,
+      "verseNavLine": 3079,
       "handlerBodyHash": "633691fa82150bb6",
       "destinationComponents": [
         {
@@ -14571,7 +14973,7 @@
         "direct-api"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3387,
+      "verseNavLine": 3448,
       "handlerBodyHash": "569cdc5fe9fd947c",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -14663,7 +15065,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -14766,7 +15168,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -14900,7 +15302,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -15031,7 +15433,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -15162,7 +15564,7 @@
       "destinationSheets": [
         "reportTarget"
       ],
-      "verseNavLine": 3928,
+      "verseNavLine": 3989,
       "handlerBodyHash": "f07503223384fd14",
       "destinationComponents": [
         {
@@ -15264,7 +15666,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15352,7 +15754,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15442,7 +15844,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15532,7 +15934,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15621,7 +16023,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15708,7 +16110,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15798,7 +16200,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15887,7 +16289,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15975,7 +16377,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -16063,7 +16465,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3641,
+      "verseNavLine": 3702,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -16153,7 +16555,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16304,7 +16706,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16455,7 +16857,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16608,7 +17010,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16759,7 +17161,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16910,7 +17312,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -17065,7 +17467,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -17218,7 +17620,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -17371,7 +17773,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -17520,7 +17922,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -17618,7 +18020,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -17716,7 +18118,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -17809,7 +18211,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3478,
+      "verseNavLine": 3539,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -17899,7 +18301,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3442,
+      "verseNavLine": 3503,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -18017,7 +18419,7 @@
         "client-state"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3053,
+      "verseNavLine": 3114,
       "handlerBodyHash": "289792d1372dda14",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18112,7 +18514,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3699,
+      "verseNavLine": 3760,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18206,7 +18608,7 @@
       "destinationSheets": [
         "designCustomize"
       ],
-      "verseNavLine": 3018,
+      "verseNavLine": 3079,
       "handlerBodyHash": "633691fa82150bb6",
       "destinationComponents": [
         {
@@ -18309,7 +18711,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3699,
+      "verseNavLine": 3760,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18401,7 +18803,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3699,
+      "verseNavLine": 3760,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18496,7 +18898,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3699,
+      "verseNavLine": 3760,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18588,7 +18990,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3699,
+      "verseNavLine": 3760,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18683,7 +19085,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3699,
+      "verseNavLine": 3760,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18776,7 +19178,7 @@
       "destinationSheets": [
         "reportTarget"
       ],
-      "verseNavLine": 3928,
+      "verseNavLine": 3989,
       "handlerBodyHash": "f07503223384fd14",
       "destinationComponents": [
         {
@@ -18878,7 +19280,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3699,
+      "verseNavLine": 3760,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18971,7 +19373,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19069,7 +19471,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3699,
+      "verseNavLine": 3760,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -19162,7 +19564,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19313,7 +19715,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19464,7 +19866,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19617,7 +20019,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19768,7 +20170,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19919,7 +20321,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -20074,7 +20476,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -20227,7 +20629,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -20380,7 +20782,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -20529,7 +20931,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -20622,7 +21024,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3478,
+      "verseNavLine": 3539,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -20712,7 +21114,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3442,
+      "verseNavLine": 3503,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -20830,7 +21232,7 @@
         "client-state"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3053,
+      "verseNavLine": 3114,
       "handlerBodyHash": "289792d1372dda14",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -20923,7 +21325,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21074,7 +21476,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21225,7 +21627,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21378,7 +21780,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21529,7 +21931,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21680,7 +22082,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21835,7 +22237,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21988,7 +22390,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -22141,7 +22543,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -22290,7 +22692,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3294,
+      "verseNavLine": 3355,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -22392,7 +22794,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3724,
+      "verseNavLine": 3785,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22489,7 +22891,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3724,
+      "verseNavLine": 3785,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22585,7 +22987,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3724,
+      "verseNavLine": 3785,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22677,7 +23079,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3724,
+      "verseNavLine": 3785,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22772,7 +23174,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3724,
+      "verseNavLine": 3785,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22867,7 +23269,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3724,
+      "verseNavLine": 3785,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22964,7 +23366,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3724,
+      "verseNavLine": 3785,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -23054,7 +23456,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3478,
+      "verseNavLine": 3539,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],

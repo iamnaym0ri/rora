@@ -29,6 +29,7 @@ import { logger as defaultLogger } from "../../shared/logger.js";
 import { supabase } from "../../shared/db.js";
 import { interpretationServiceRunner as defaultRunner, RUN_STATE } from "./interpretationServiceRunner.js";
 import { INTERPRETATION_SERVICE_KEY } from "./interpretationServiceDeclaration.js";
+import { PAUSABLE_SCHEDULER, isSchedulerPaused } from "../../roraArch/contracts/schedulerPause.js";
 
 export const SWEEP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export const BOOT_DELAY_MS = 2 * 60 * 1000;
@@ -105,6 +106,12 @@ export function createInterpretationScheduler({
   /** Interpret every Verse currently bound to the service. The durable half of the design. */
   async function sweepBoundVerses({ limit = 500 } = {}) {
     if (sweeping) return { ok: true, skipped: true, reason: "sweep_in_progress" };
+    // PHASE 4 — the durable operator pause. Same contract as the moderation
+    // scheduler: one settings read per sweep, fails open, and a sweep already
+    // in flight is not interrupted.
+    if (await isSchedulerPaused(PAUSABLE_SCHEDULER.INTERPRETATION)) {
+      return { ok: false, skipped: true, reason: "scheduler_paused" };
+    }
     sweeping = true;
     try {
       const { data, error } = await db

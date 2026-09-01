@@ -1,5 +1,9 @@
 import { supabase } from "../../shared/db.js";
 import { readStore, writeStore } from "./runtimeStore.js";
+import {
+  emitMainThreadChanged,
+  emitMainThreadMessage,
+} from "../../realtimeArch/realtimeEmit.js";
 
 const STORE_NAME = "rora_main_messaging";
 const IS_PRODUCTION = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
@@ -109,10 +113,16 @@ function shapeThreadSummary({
     meta: thread.meta || {},
     updatedAt: thread.updated_at || thread.updatedAt || null,
     createdAt: thread.created_at || thread.createdAt || null,
+    // The viewer's own seat state. `closedAt` is why a thread can exist and
+    // still be absent from one side's rail; `viewerRole` decides which group
+    // controls that side is offered.
+    closedAt: selfParticipant?.closed_at || selfParticipant?.closedAt || null,
+    viewerRole: selfParticipant?.role || (thread.kind === "group" ? "member" : null),
     participants: (allParticipants || []).map((p) => ({
       userId: Number(p.user_id || p.userId),
       lastReadAt: p.last_read_at || p.lastReadAt || null,
       joinedAt: p.joined_at || p.joinedAt || null,
+      role: p.role || (thread.kind === "group" ? "member" : null),
     })),
     lastMessage: lastMessage
       ? {
@@ -127,10 +137,16 @@ function shapeThreadSummary({
 }
 
 async function listThreadsFromDb(userId) {
+  // `.is("closed_at", null)` is the rail filter. A thread the viewer closed
+  // still exists, still holds its history, and still reaches the OTHER side —
+  // it is simply not one of this viewer's open seats. Filtering here rather
+  // than after the fold also keeps its last message out of the preview and
+  // its unread messages out of the badge.
   const { data: participantRows, error: participantError } = await supabase
     .from("main_message_participants")
-    .select("thread_id, user_id, joined_at, last_read_at")
-    .eq("user_id", userId);
+    .select("thread_id, user_id, joined_at, last_read_at, closed_at, role")
+    .eq("user_id", userId)
+    .is("closed_at", null);
 
   if (participantError) throw participantError;
 
@@ -151,7 +167,7 @@ async function listThreadsFromDb(userId) {
 
   const { data: allParticipants, error: allParticipantError } = await supabase
     .from("main_message_participants")
-    .select("thread_id, user_id, joined_at, last_read_at")
+    .select("thread_id, user_id, joined_at, last_read_at, closed_at, role")
     .in("thread_id", threadIds);
   if (allParticipantError) throw allParticipantError;
 
@@ -220,7 +236,9 @@ async function listThreadsFromDb(userId) {
 
 async function listThreadsFromFile(userId) {
   const state = await loadFileState();
-  const mine = state.participants.filter((p) => Number(p.userId) === Number(userId));
+  const mine = state.participants.filter(
+    (p) => Number(p.userId) === Number(userId) && !p.closedAt
+  );
   const threadIds = new Set(mine.map((p) => String(p.threadId)));
   if (!threadIds.size) return [];
 
@@ -277,7 +295,7 @@ export async function listThreadsForUser(userId) {
 async function getThreadFromDb(userId, threadId, { limit = 60, before = null, since = null } = {}) {
   const { data: membership, error: memberError } = await supabase
     .from("main_message_participants")
-    .select("thread_id, user_id, joined_at, last_read_at")
+    .select("thread_id, user_id, joined_at, last_read_at, closed_at, role")
     .eq("thread_id", threadId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -294,7 +312,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
 
   const { data: participants, error: participantsError } = await supabase
     .from("main_message_participants")
-    .select("thread_id, user_id, joined_at, last_read_at")
+    .select("thread_id, user_id, joined_at, last_read_at, closed_at, role")
     .eq("thread_id", threadId);
   if (participantsError) throw participantsError;
 
@@ -475,7 +493,7 @@ async function createThreadInDb({ kind = "dm", title = null, meta = {} }) {
   return data;
 }
 
-async function addParticipantsInDb(threadId, userIds = []) {
+async function addParticipantsInDb(threadId, userIds = [], { role = "member", roleByUserId = null } = {}) {
   const now = new Date().toISOString();
   const rows = Array.from(new Set(userIds.map((x) => Number(x)).filter((x) => Number.isFinite(x))))
     .map((userId) => ({
@@ -483,6 +501,10 @@ async function addParticipantsInDb(threadId, userIds = []) {
       user_id: userId,
       joined_at: now,
       last_read_at: now,
+      // Re-seating someone who had closed the thread must clear the closure,
+      // otherwise being added back to a group leaves an invisible seat.
+      closed_at: null,
+      role: roleByUserId?.[String(userId)] || role,
     }));
 
   if (!rows.length) return [];
@@ -490,12 +512,12 @@ async function addParticipantsInDb(threadId, userIds = []) {
   const { data, error } = await supabase
     .from("main_message_participants")
     .upsert(rows, { onConflict: "thread_id,user_id" })
-    .select("thread_id, user_id, joined_at, last_read_at");
+    .select("thread_id, user_id, joined_at, last_read_at, closed_at, role");
   if (error) throw error;
   return data || [];
 }
 
-async function createThreadInFile({ kind = "dm", title = null, meta = {}, participantUserIds = [] }) {
+async function createThreadInFile({ kind = "dm", title = null, meta = {}, participantUserIds = [], roleByUserId = null }) {
   const state = await loadFileState();
   const now = new Date().toISOString();
   const id = threadIdFile(state);
@@ -516,6 +538,8 @@ async function createThreadInFile({ kind = "dm", title = null, meta = {}, partic
       userId,
       joinedAt: now,
       lastReadAt: now,
+      closedAt: null,
+      role: roleByUserId?.[String(userId)] || "member",
     });
   }
   await saveFileState(state);
@@ -527,17 +551,18 @@ export async function createThreadWithParticipants({
   title = null,
   meta = {},
   participantUserIds = [],
+  roleByUserId = null,
 }) {
   const mode = await detectMode();
   if (mode === "file") {
-    const thread = await createThreadInFile({ kind, title, meta, participantUserIds });
+    const thread = await createThreadInFile({ kind, title, meta, participantUserIds, roleByUserId });
     return { id: thread.id, kind: thread.kind, title: thread.title, meta: thread.meta };
   }
 
   try {
     const thread = await createThreadInDb({ kind, title, meta });
     try {
-      await addParticipantsInDb(thread.id, participantUserIds);
+      await addParticipantsInDb(thread.id, participantUserIds, { roleByUserId });
     } catch (participantError) {
       // Thread creation and participant insertion are separate PostgREST calls.
       // If the second call fails, do not leave an inaccessible orphan behind.
@@ -664,6 +689,10 @@ async function addMessageInDb({ threadId, senderUserId, body, meta = {} }) {
     throw updateError;
   }
 
+  // The one CONTENT flow. The row is shaped into the Rora application message
+  // contract inside the emitter — no column name crosses the boundary — and
+  // every subscriber to this thread topic has already been proved a participant.
+  emitMainThreadMessage({ threadId, row: data });
   return data;
 }
 
@@ -837,14 +866,25 @@ async function mutateOwnedMessageInFile({ messageId, threadId, senderUserId, ope
 
 export async function mutateOwnedMessage(args) {
   const mode = await detectMode();
-  if (mode === "file") return mutateOwnedMessageInFile(args);
-  try {
-    return await mutateOwnedMessageInDb(args);
-  } catch (error) {
-    if (!canFallback(error)) throw error;
-    cachedMode = "file";
-    return mutateOwnedMessageInFile(args);
+  let mutation;
+  if (mode === "file") {
+    mutation = await mutateOwnedMessageInFile(args);
+  } else {
+    try {
+      mutation = await mutateOwnedMessageInDb(args);
+    } catch (error) {
+      if (!canFallback(error)) throw error;
+      cachedMode = "file";
+      mutation = await mutateOwnedMessageInFile(args);
+    }
   }
+
+  // Inserts have their own content event. Edits and deletes are intentionally
+  // content-free doorbells after (and only after) the durable mutation.
+  if (mutation?.outcome === "updated" || mutation?.outcome === "deleted") {
+    emitMainThreadChanged({ threadId: args?.threadId });
+  }
+  return mutation;
 }
 
 async function markThreadReadInDb({ threadId, userId, readAt = null }) {
@@ -885,15 +925,25 @@ async function markThreadReadInFile({ threadId, userId, readAt = null }) {
 
 export async function markThreadRead({ threadId, userId, readAt = null }) {
   const mode = await detectMode();
-  if (mode === "file") return markThreadReadInFile({ threadId, userId, readAt });
-
-  try {
-    return await markThreadReadInDb({ threadId, userId, readAt });
-  } catch (error) {
-    if (!canFallback(error)) throw error;
-    cachedMode = "file";
-    return markThreadReadInFile({ threadId, userId, readAt });
+  let marker;
+  if (mode === "file") {
+    marker = await markThreadReadInFile({ threadId, userId, readAt });
+  } else {
+    try {
+      marker = await markThreadReadInDb({ threadId, userId, readAt });
+    } catch (error) {
+      if (!canFallback(error)) throw error;
+      cachedMode = "file";
+      marker = await markThreadReadInFile({ threadId, userId, readAt });
+    }
   }
+
+  // Read state is shared thread state, but the event remains a doorbell. A
+  // missing seat produces no marker and therefore no notification.
+  if (marker?.last_read_at || marker?.lastReadAt) {
+    emitMainThreadChanged({ threadId });
+  }
+  return marker;
 }
 
 /**
@@ -928,7 +978,10 @@ export async function countUnreadThreads(userId) {
     const { data: seats, error: seatError } = await supabase
       .from("main_message_participants")
       .select("thread_id, last_read_at")
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      // Same rail filter as listThreadsFromDb. A closed thread has no row to
+      // click, so counting it would leave a badge the user cannot clear.
+      .is("closed_at", null);
     if (seatError) throw seatError;
 
     const rows = seats || [];
@@ -975,4 +1028,303 @@ export async function countUnreadThreads(userId) {
 
 export async function getBackendMode() {
   return await detectMode();
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Per-seat closure, group governance, and thread erasure
+//
+// Everything below operates on the SEAT (`main_message_participants`) rather
+// than the thread, because that is where "one side left" and "who runs this
+// group" actually live. The one exception is `purgeThread`, which is the only
+// operation in this model that destroys history.
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Close or reopen one participant's seat.
+ *
+ * Closing hides the thread from that person's rail and badge; it changes
+ * nothing for anyone else and is never announced. Passing `closedAt: null`
+ * reopens it with the full history still attached.
+ */
+export async function setSeatClosed({ threadId, userId, closedAt }) {
+  const mode = await detectMode();
+  const stamp = closedAt === null ? null : (closedAt || new Date().toISOString());
+
+  if (mode === "file") {
+    const state = await loadFileState();
+    const seat = state.participants.find(
+      (row) => String(row.threadId) === String(threadId) && Number(row.userId) === Number(userId)
+    );
+    if (!seat) return null;
+    seat.closedAt = stamp;
+    await saveFileState(state);
+    return { threadId, userId, closedAt: stamp };
+  }
+
+  const { data, error } = await supabase
+    .from("main_message_participants")
+    .update({ closed_at: stamp })
+    .eq("thread_id", threadId)
+    .eq("user_id", userId)
+    .select("thread_id, user_id, closed_at")
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+/**
+ * Reopen every closed seat on a thread.
+ *
+ * Called on delivery: a message arriving in a thread someone had closed
+ * brings it back to their rail with the whole history, rather than being
+ * dropped into a conversation they can no longer see. Best-effort — the
+ * message is already stored, and failing here must not fail the send.
+ */
+export async function reopenAllSeats(threadId) {
+  const mode = await detectMode();
+  if (mode === "file") {
+    const state = await loadFileState();
+    let touched = 0;
+    for (const row of state.participants) {
+      if (String(row.threadId) !== String(threadId) || !row.closedAt) continue;
+      row.closedAt = null;
+      touched += 1;
+    }
+    if (touched) await saveFileState(state);
+    return touched;
+  }
+
+  const { data, error } = await supabase
+    .from("main_message_participants")
+    .update({ closed_at: null })
+    .eq("thread_id", threadId)
+    .not("closed_at", "is", null)
+    .select("user_id");
+  if (error) throw error;
+  return (data || []).length;
+}
+
+/** Every seat on a thread, closure and role included. Ignores the rail filter. */
+export async function listSeats(threadId) {
+  const mode = await detectMode();
+  if (mode === "file") {
+    const state = await loadFileState();
+    return state.participants
+      .filter((row) => String(row.threadId) === String(threadId))
+      .map((row) => ({
+        thread_id: row.threadId,
+        user_id: Number(row.userId),
+        joined_at: row.joinedAt || null,
+        last_read_at: row.lastReadAt || null,
+        closed_at: row.closedAt || null,
+        role: row.role || "member",
+      }));
+  }
+
+  const { data, error } = await supabase
+    .from("main_message_participants")
+    .select("thread_id, user_id, joined_at, last_read_at, closed_at, role")
+    .eq("thread_id", threadId);
+  if (error) throw error;
+  return data || [];
+}
+
+/** One seat, or null when the user is not a participant. */
+export async function getSeat(threadId, userId) {
+  const seats = await listSeats(threadId);
+  return seats.find((row) => Number(row.user_id) === Number(userId)) || null;
+}
+
+/** The bare thread row, with no participant scoping. */
+export async function getThreadRow(threadId) {
+  const mode = await detectMode();
+  if (mode === "file") {
+    const state = await loadFileState();
+    return state.threads.find((row) => String(row.id) === String(threadId)) || null;
+  }
+
+  const { data, error } = await supabase
+    .from("main_message_threads")
+    .select("id, kind, title, meta, created_at, updated_at")
+    .eq("id", threadId)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+/** Seat someone on a thread. Used by group invites. */
+export async function addParticipants(threadId, userIds = [], options = {}) {
+  const mode = await detectMode();
+  if (mode === "file") {
+    const state = await loadFileState();
+    const now = new Date().toISOString();
+    const existing = new Set(
+      state.participants
+        .filter((row) => String(row.threadId) === String(threadId))
+        .map((row) => Number(row.userId))
+    );
+    for (const raw of userIds) {
+      const userId = Number(raw);
+      if (!Number.isFinite(userId)) continue;
+      if (existing.has(userId)) {
+        const seat = state.participants.find(
+          (row) => String(row.threadId) === String(threadId) && Number(row.userId) === userId
+        );
+        if (seat) seat.closedAt = null;
+        continue;
+      }
+      state.participants.push({
+        threadId,
+        userId,
+        joinedAt: now,
+        lastReadAt: now,
+        closedAt: null,
+        role: options.roleByUserId?.[String(userId)] || options.role || "member",
+      });
+    }
+    await saveFileState(state);
+    return listSeats(threadId);
+  }
+
+  return addParticipantsInDb(threadId, userIds, options);
+}
+
+/** Change one member's group role. */
+export async function setParticipantRole({ threadId, userId, role }) {
+  const mode = await detectMode();
+  if (mode === "file") {
+    const state = await loadFileState();
+    const seat = state.participants.find(
+      (row) => String(row.threadId) === String(threadId) && Number(row.userId) === Number(userId)
+    );
+    if (!seat) return null;
+    seat.role = role;
+    await saveFileState(state);
+    return { thread_id: threadId, user_id: Number(userId), role };
+  }
+
+  const { data, error } = await supabase
+    .from("main_message_participants")
+    .update({ role })
+    .eq("thread_id", threadId)
+    .eq("user_id", userId)
+    .select("thread_id, user_id, role")
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+/** Remove a seat entirely — leaving a group, as opposed to closing a DM. */
+export async function removeParticipant({ threadId, userId }) {
+  const mode = await detectMode();
+  if (mode === "file") {
+    const state = await loadFileState();
+    const before = state.participants.length;
+    state.participants = state.participants.filter(
+      (row) => !(String(row.threadId) === String(threadId) && Number(row.userId) === Number(userId))
+    );
+    await saveFileState(state);
+    return before !== state.participants.length;
+  }
+
+  const { error } = await supabase
+    .from("main_message_participants")
+    .delete()
+    .eq("thread_id", threadId)
+    .eq("user_id", userId);
+  if (error) throw error;
+  return true;
+}
+
+/** Rename a thread or rewrite its meta (group avatar, description). */
+export async function updateThread({ threadId, title, meta }) {
+  const patch = {};
+  if (title !== undefined) patch.title = title;
+  if (meta !== undefined) patch.meta = meta;
+  if (Object.keys(patch).length === 0) return getThreadRow(threadId);
+
+  const mode = await detectMode();
+  if (mode === "file") {
+    const state = await loadFileState();
+    const thread = state.threads.find((row) => String(row.id) === String(threadId));
+    if (!thread) return null;
+    Object.assign(thread, patch, { updatedAt: new Date().toISOString() });
+    await saveFileState(state);
+    return thread;
+  }
+
+  const { data, error } = await supabase
+    .from("main_message_threads")
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq("id", threadId)
+    .select("id, kind, title, meta, created_at, updated_at")
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+/**
+ * Every message on a thread, unpaginated — the input to attachment erasure.
+ *
+ * Only `purgeThread` calls this. Nothing user-facing may, because it has no
+ * limit: it exists to enumerate storage objects before they are destroyed.
+ */
+export async function listAllMessagesForPurge(threadId) {
+  const mode = await detectMode();
+  if (mode === "file") {
+    const state = await loadFileState();
+    return state.messages
+      .filter((row) => String(row.threadId) === String(threadId))
+      .map((row) => ({ id: row.id, meta: row.meta || {}, attachments: row.attachments || null }));
+  }
+
+  const { data, error } = await supabase
+    .from("main_messages")
+    .select("id, meta, attachments")
+    .eq("thread_id", threadId);
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Destroy a thread: messages, seats, then the thread row.
+ *
+ * Deliberately explicit rather than leaning on ON DELETE CASCADE. The cascade
+ * only covers the seats; the messages are deleted first so that a failure
+ * part-way through leaves a thread with FEWER messages rather than a live
+ * thread whose seats have vanished — the second shape is unrecoverable from
+ * the UI, the first is just a shorter history.
+ *
+ * Storage objects are purged by the caller, which owns the bucket client.
+ */
+export async function purgeThread(threadId) {
+  const mode = await detectMode();
+  if (mode === "file") {
+    const state = await loadFileState();
+    state.messages = state.messages.filter((row) => String(row.threadId) !== String(threadId));
+    state.participants = state.participants.filter((row) => String(row.threadId) !== String(threadId));
+    state.threads = state.threads.filter((row) => String(row.id) !== String(threadId));
+    await saveFileState(state);
+    return true;
+  }
+
+  const { error: messageError } = await supabase
+    .from("main_messages")
+    .delete()
+    .eq("thread_id", threadId);
+  if (messageError) throw messageError;
+
+  const { error: seatError } = await supabase
+    .from("main_message_participants")
+    .delete()
+    .eq("thread_id", threadId);
+  if (seatError) throw seatError;
+
+  const { error: threadError } = await supabase
+    .from("main_message_threads")
+    .delete()
+    .eq("id", threadId);
+  if (threadError) throw threadError;
+
+  return true;
 }

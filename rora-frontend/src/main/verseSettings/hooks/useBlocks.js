@@ -5,6 +5,10 @@ export default function useBlocks() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [blocks, setBlocks] = useState([]);
+  // Restrictions live in the same table as blocks and come back from the same
+  // read. They are listed separately because they are a different promise to
+  // the user: a block is visible by its effects, a restriction never is.
+  const [restricted, setRestricted] = useState([]);
   const [pendingUserId, setPendingUserId] = useState("");
 
   const [query, setQuery] = useState("");
@@ -18,9 +22,11 @@ export default function useBlocks() {
     try {
       const res = await axios.get("/rora/main/settings/blocks");
       setBlocks(Array.isArray(res.data?.blocks) ? res.data.blocks : []);
+      setRestricted(Array.isArray(res.data?.restricted) ? res.data.restricted : []);
     } catch (error) {
       setLoadError(error?.response?.data?.message || "Failed to load block list.");
       setBlocks([]);
+      setRestricted([]);
     } finally {
       setLoading(false);
     }
@@ -74,13 +80,13 @@ export default function useBlocks() {
     };
   }, [query]);
 
-  const addBlock = useCallback(async (targetUserId) => {
+  const addBlock = useCallback(async (targetUserId, kind = "block") => {
     const id = Number(targetUserId);
     if (!Number.isFinite(id) || id <= 0) return false;
 
-    setPendingUserId(`block:${id}`);
+    setPendingUserId(`${kind}:${id}`);
     try {
-      await axios.post("/rora/main/settings/blocks", { targetUserId: id });
+      await axios.post("/rora/main/settings/blocks", { targetUserId: id, kind });
       setQuery("");
       setCandidate(null);
       await loadBlocks();
@@ -90,13 +96,13 @@ export default function useBlocks() {
     }
   }, [loadBlocks]);
 
-  const removeBlock = useCallback(async (targetUserId) => {
+  const removeBlock = useCallback(async (targetUserId, kind = null) => {
     const id = Number(targetUserId);
     if (!Number.isFinite(id) || id <= 0) return false;
 
     setPendingUserId(`unblock:${id}`);
     try {
-      await axios.delete(`/rora/main/settings/blocks/${id}`);
+      await axios.delete(`/rora/main/settings/blocks/${id}${kind ? `?kind=${kind}` : ""}`);
       await loadBlocks();
       return true;
     } finally {
@@ -108,6 +114,7 @@ export default function useBlocks() {
     loading,
     loadError,
     blocks,
+    restricted,
     pendingUserId,
     query,
     setQuery,

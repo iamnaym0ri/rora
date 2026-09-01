@@ -32,6 +32,11 @@ const USER_COLUMNS = [
   "author_user_id", "appellant_user_id", "friend_id", "target_user_id",
   "blocked_user_id", "reporter_user_id", "liker_id", "commenter_id",
   "inviter_user_id", "requester_user_id",
+  // Referral attribution (2026-08-27). Added to the census with the tables, not
+  // after them: a user-referencing column the census does not know about is a
+  // column that silently survives a purge, which is the one failure this whole
+  // suite exists to make impossible.
+  "referrer_user_id", "joined_user_id",
 ];
 
 const env = Object.fromEntries(

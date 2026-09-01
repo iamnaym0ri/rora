@@ -107,7 +107,7 @@ export async function getVersePostForShare(postId) {
 // ──────────────────────────────────────────────────────────────────────
 
 const BOARD_PUBLIC_COLUMNS =
-  "id, verse_type, subaccount_id, name, description, is_private, cover_image_url, created_at, updated_at";
+  "id, verse_type, subaccount_id, name, description, is_private, cover_image_url, cover_image_object_key, created_at, updated_at";
 
 export async function getBoardForShare(boardId) {
   const sanitized = String(boardId || "").trim();

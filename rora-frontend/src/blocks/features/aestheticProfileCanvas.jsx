@@ -33,6 +33,9 @@ export default function AestheticProfileCanvasBlock({
 
   // Prefer payload-driven pinned items
   const pinned = data?.pinned || { fashion: [], music: [], objects: [], vibe: [] };
+  // Canvas mutation intents currently navigate but do not persist. Keep this
+  // surface honest until a real write capability is supplied by its payload.
+  const canEdit = editable && data?.capabilities?.persistentMutations === true;
 
   return (
     <div className={`aesthetic-canvas mode-${mode} density-${density}`}>
@@ -54,7 +57,7 @@ export default function AestheticProfileCanvasBlock({
           key={section.id}
           section={section}
           items={pinned[section.id] || []}
-          editable={editable}
+          editable={canEdit}
           onAdd={() => handleIntent("CANVAS_ADD_ITEM_REQUEST", { sectionId: section.id })}
           onRemove={(aestheticId) => handleIntent("CANVAS_REMOVE_ITEM_REQUEST", { sectionId: section.id, aestheticId })}
           onFocus={(aestheticId) => handleIntent("FOCUS_AESTHETIC", { aestheticId })}

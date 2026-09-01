@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Volume2 } from "lucide-react";
+import { AlertCircle, Volume2 } from "lucide-react";
 import VcTopBar from "./components/VcTopBar.jsx";
 import VcParticipants from "./components/VcParticipants.jsx";
 import VcControls from "./components/VcControls.jsx";
@@ -17,6 +17,9 @@ export default function VcRoomOverlay({
   chatMessages = [],
   canChat = false,
   callTitle = "Voice Call",
+  profilesByIdentity = null,
+  backdropUrl = "",
+  errorMessage = "",
   showRetry = false,
   onRetry,
   onClose,
@@ -27,7 +30,7 @@ export default function VcRoomOverlay({
   onToggleCam,
   onSendChat,
 }) {
-  const [chatOpen, setChatOpen] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
   const [audioGate, setAudioGate] = useState("ok"); // "ok" | "blocked"
   const participantCount = useMemo(() => participants.length, [participants]);
 
@@ -35,6 +38,10 @@ export default function VcRoomOverlay({
   useEffect(() => {
     if (!open || !room) setAudioGate("ok");
   }, [open, room]);
+
+  useEffect(() => {
+    if (open) setChatOpen(false);
+  }, [open]);
 
   const onAutoplayBlocked = useCallback(() => setAudioGate("blocked"), []);
   const onAutoplayOk = useCallback(() => setAudioGate("ok"), []);
@@ -66,8 +73,11 @@ export default function VcRoomOverlay({
   if (!open) return null;
 
   return (
-    <div className="main-vc-room-overlay" role="dialog" aria-modal="true" aria-label="Voice call room">
-      <div className="main-vc-room-shell">
+    <div className="main-vc-room-overlay" role="dialog" aria-modal="true" aria-label={callTitle}>
+      <div
+        className="main-vc-room-shell"
+        style={backdropUrl ? { "--vc-room-backdrop": `url(${JSON.stringify(backdropUrl)})` } : undefined}
+      >
         <VcTopBar
           title={callTitle}
           participantCount={participantCount}
@@ -77,7 +87,6 @@ export default function VcRoomOverlay({
           showRetry={showRetry}
           onRetry={onRetry}
           onClose={onClose}
-          onLeave={onLeave}
           onEnd={onEnd}
         />
 
@@ -91,9 +100,20 @@ export default function VcRoomOverlay({
           </div>
         )}
 
-        <div className="main-vc-room-body">
+        {errorMessage ? (
+          <div className="main-vc-error-banner" role="status">
+            <AlertCircle size={14} />
+            <span>{errorMessage}</span>
+          </div>
+        ) : null}
+
+        <div className={`main-vc-room-body${chatOpen ? " is-chat-open" : ""}`}>
           <section className="main-vc-room-stage">
-            <VcParticipants participants={participants} />
+            <VcParticipants
+              participants={participants}
+              profilesByIdentity={profilesByIdentity}
+              fallbackBackdrop={backdropUrl}
+            />
           </section>
           <VcChatPanel
             open={chatOpen}
@@ -111,6 +131,7 @@ export default function VcRoomOverlay({
           onToggleMic={onToggleMic}
           onToggleCam={onToggleCam}
           onToggleChat={() => setChatOpen((prev) => !prev)}
+          onLeave={onLeave}
         />
       </div>
 

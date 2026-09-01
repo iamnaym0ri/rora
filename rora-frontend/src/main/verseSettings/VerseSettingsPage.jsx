@@ -15,6 +15,7 @@ import VerseSettingsLayout from "./components/VerseSettingsLayout.jsx";
 import VerseSettingsRail from "./components/VerseSettingsRail.jsx";
 import VerseSystemSection from "./components/VerseSystemSection.jsx";
 import useBlocks from "./hooks/useBlocks.js";
+import { useUserModeration } from "../moderation/userModerationContext.js";
 import useJoinedVerseList from "./hooks/useJoinedVerseList.js";
 import useOwnedVerseLifecycle from "./hooks/useOwnedVerseLifecycle.js";
 import useVerseRootSettings from "./hooks/useVerseRootSettings.js";
@@ -24,6 +25,7 @@ import {
   VERSE_SYSTEM_GROUPS,
 } from "./lib/verseSettingsRegistry.js";
 import "../main.css";
+import VerseSupportAccessSection from "./components/VerseSupportAccessSection.jsx";
 
 
 const JOINED_SECTION = {
@@ -42,6 +44,15 @@ const LIFECYCLE_SECTION = {
 const BLOCKS_SECTION = {
   key: "blocks",
   label: "Blocked Users",
+};
+
+// PHASE 4 (Admin control plane) — the owner's side of the Verse support
+// drawbridge. Placed here for the same reason the lifecycle section is: this is
+// where Verse settings already live, and consenting to support access is a
+// settings decision, not a new surface.
+const SUPPORT_SECTION = {
+  key: "support-access",
+  label: "Rora Support Access",
 };
 
 function formatTime(value) {
@@ -142,27 +153,30 @@ export default function VerseSettingsPage() {
     busyVerseId,
     archiveVerse,
     restoreVerse,
+    updateAuthorDescription,
     reload: reloadLifecycle,
   } = useOwnedVerseLifecycle();
   const {
     loading: blocksLoading,
     loadError: blocksLoadError,
     blocks,
+    restricted: restrictedUsers,
     pendingUserId,
     query,
     setQuery,
     searching,
     searchError,
     candidate,
-    addBlock,
     removeBlock,
     reload: reloadBlocks,
   } = useBlocks();
+  const { openBlock } = useUserModeration();
 
   const sections = useMemo(
     () => [
       ...VERSE_SYSTEM_GROUPS.map((group) => ({ key: group.key, label: group.label })),
       LIFECYCLE_SECTION,
+      SUPPORT_SECTION,
       JOINED_SECTION,
       BLOCKS_SECTION,
     ],
@@ -315,24 +329,46 @@ export default function VerseSettingsPage() {
     }
   }, [restoreVerse]);
 
-  const handleAddBlock = useCallback(async (targetUserId) => {
+  const handleAuthorDescription = useCallback(async (row, description) => {
     try {
-      const ok = await addBlock(targetUserId);
-      if (ok) toast.success("User blocked");
-      return ok;
+      await updateAuthorDescription(row.verseId, description);
+      toast.success(description ? `Author note saved for ${row.name}.` : `Author note removed from ${row.name}.`);
     } catch (error) {
-      toastApiError(error, "Failed to block user.");
-      return false;
+      toastApiError(error, "Failed to update the Verse author note.");
     }
-  }, [addBlock]);
+  }, [updateAuthorDescription]);
+
+  // Settings hands off to the ONE platform modal instead of blocking outright.
+  // Someone reaching Settings to block a person is exactly who should be shown
+  // that restrict exists, and what the two actually do.
+  const handleAddBlock = useCallback(async (candidateUser) => {
+    const result = await openBlock({
+      id: candidateUser?.id ?? candidateUser,
+      username: candidateUser?.username,
+      name: candidateUser?.name,
+    });
+    if (result) await reloadBlocks();
+    return !!result;
+  }, [openBlock, reloadBlocks]);
 
   const handleRemoveBlock = useCallback(async (targetUserId) => {
     try {
-      const ok = await removeBlock(targetUserId);
+      const ok = await removeBlock(targetUserId, "block");
       if (ok) toast.success("User unblocked");
       return ok;
     } catch (error) {
       toastApiError(error, "Failed to unblock user.");
+      return false;
+    }
+  }, [removeBlock]);
+
+  const handleRemoveRestriction = useCallback(async (targetUserId) => {
+    try {
+      const ok = await removeBlock(targetUserId, "restrict");
+      if (ok) toast.success("Restriction removed");
+      return ok;
+    } catch (error) {
+      toastApiError(error, "Failed to remove the restriction.");
       return false;
     }
   }, [removeBlock]);
@@ -492,7 +528,15 @@ export default function VerseSettingsPage() {
           onCancelArchive={() => setArchiveConfirmId(null)}
           onConfirmArchive={(row) => { void handleArchiveVerse(row); }}
           onRestore={(row) => { void handleRestoreVerse(row); }}
+          onSaveAuthorDescription={(row, description) => { void handleAuthorDescription(row, description); }}
           onRetry={reloadLifecycle}
+        />
+
+        <VerseSupportAccessSection
+          sectionKey={SUPPORT_SECTION.key}
+          title={SUPPORT_SECTION.label}
+          innerRef={(node) => registerSectionRef(SUPPORT_SECTION.key, node)}
+          ownedRows={ownedRows}
         />
 
         <VerseJoinedManager
@@ -524,6 +568,7 @@ export default function VerseSettingsPage() {
           loading={blocksLoading}
           loadError={blocksLoadError}
           blocks={blocks}
+          restricted={restrictedUsers}
           pendingUserId={pendingUserId}
           query={query}
           searching={searching}
@@ -533,6 +578,7 @@ export default function VerseSettingsPage() {
           onRetry={reloadBlocks}
           onBlock={handleAddBlock}
           onUnblock={handleRemoveBlock}
+          onUnrestrict={handleRemoveRestriction}
         />
       </>
     );

@@ -18,6 +18,7 @@ export default function BlocksSection({
   loading = false,
   loadError = "",
   blocks = [],
+  restricted = [],
   pendingUserId = "",
   query = "",
   searching = false,
@@ -27,6 +28,7 @@ export default function BlocksSection({
   onRetry,
   onBlock,
   onUnblock,
+  onUnrestrict,
 }) {
   return (
     <VerseSettingsSectionCard
@@ -62,11 +64,11 @@ export default function BlocksSection({
               disabled={pendingUserId === `block:${candidate.id}`}
               onClick={() => {
                 if (typeof onBlock === "function") {
-                  void onBlock(candidate.id);
+                  void onBlock(candidate);
                 }
               }}
             >
-              {pendingUserId === `block:${candidate.id}` ? "Blocking..." : "Block"}
+              {pendingUserId === `block:${candidate.id}` ? "Blocking..." : "Block or restrict"}
             </button>
           </div>
         ) : null}
@@ -120,6 +122,37 @@ export default function BlocksSection({
           })}
         </div>
       )}
+
+      {restricted.length > 0 ? (
+        <>
+          <p className="main-verse-settings-block-subhead">
+            Restricted — their messages still arrive, silently. They are never told.
+          </p>
+          <div className="main-verse-settings-block-list">
+            {restricted.map((row) => {
+              const targetId = Number(row?.blockedUserId);
+              return (
+                <div key={`restrict-${targetId}`} className="main-verse-settings-block-row">
+                  <div className="main-verse-settings-block-copy">
+                    <p>{displayNameForBlock(row)}</p>
+                    <small>ID: {targetId}</small>
+                  </div>
+                  <button
+                    type="button"
+                    className="main-verse-settings-inline-btn"
+                    disabled={pendingUserId === `unblock:${targetId}`}
+                    onClick={() => {
+                      if (typeof onUnrestrict === "function") void onUnrestrict(targetId);
+                    }}
+                  >
+                    {pendingUserId === `unblock:${targetId}` ? "Removing..." : "Un-restrict"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      ) : null}
     </VerseSettingsSectionCard>
   );
 }

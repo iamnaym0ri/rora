@@ -40,6 +40,12 @@ export const TRACKER_CONFIG = {
     fallbackSuffix: "global",
     assignedSuffix: "global",
     minConfidence: 0.38,
+    // NOTE: this can never bind. Room assignment requires the core layer to be
+    // `ready`, and readiness itself demands v2.core.minReadyInteractions (18).
+    // A member with 15 interactions is refused a room by readiness before this
+    // number is ever consulted, so raising it has an effect and lowering it does
+    // not. Kept at 14 as a floor rather than deleted: if readiness is ever
+    // loosened, this is the gate that should still hold.
     minInteractions: 14,
     minClarityToSwitch: 0.08,
     stickyConfidenceFloor: 0.3,
@@ -85,7 +91,6 @@ export const TRACKER_CONFIG = {
     widget: {
       prioritizeCoreMilestones: true,
       coreMilestoneTtlMs: 1000 * 60 * 60 * 18,
-      shortTermFocusRatio: 0.99,
     },
     details: {
       representativeImages: 3,

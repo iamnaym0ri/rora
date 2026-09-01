@@ -149,10 +149,9 @@ export default function SupportServicesScreen() {
     setNotice("");
     setDetailError("");
     try {
-      await api.patch(`/support-services/${encodeURIComponent(selectedId)}/policy`, {
-        platformEnabled: draft.platformEnabled === true,
-        note: draft.note,
-      });
+      const patch = { note: draft.note };
+      if (detailService?.runtimeControllable) patch.platformEnabled = draft.platformEnabled === true;
+      await api.patch(`/support-services/${encodeURIComponent(selectedId)}/policy`, patch);
       setNotice(`Policy updated for ${selectedListItem?.label || selectedId}.`);
       await load({ preserveSelection: true });
       await loadDetail(selectedId);
@@ -295,6 +294,8 @@ export default function SupportServicesScreen() {
                   <div className="detail-meta-grid">
                     <DetailRow label="Service state" value={<Badge value={detailService.serviceState || selectedListItem?.serviceState} tones={SERVICE_STATE_TONES} />} />
                     <DetailRow label="Implementation" value={<Badge value={detailService.implementationStatus} tones={IMPLEMENTATION_TONES} />} />
+                    <DetailRow label="Runtime effect" value={<StatusBadge tone={detailService.runtimeControllable ? "accent" : "warning"}>{formatLabel(detailService.runtimeEffect)}</StatusBadge>} />
+                    <DetailRow label="Runtime evidence" value={detailService.runtimeEvidence ? <span className="mono">{detailService.runtimeEvidence}</span> : "No runtime consumer verified"} className="support-detail-wide" />
                     <DetailRow label="Owner interaction" value={formatLabel(detailService.ownerInteraction)} />
                     <DetailRow label="Admin interaction" value={formatLabel(detailService.adminInteraction)} />
                     <DetailRow label="Mode" value={formatLabel(detailService.mode)} />
@@ -324,17 +325,18 @@ export default function SupportServicesScreen() {
 
                   <div className="form-panel form-panel--compact support-policy-form">
                     <h3>Policy overlay</h3>
-                    <p className="screen-note">This overlay is intentionally narrow: platform availability and the admin-visible note.</p>
+                    <p className="screen-note">{detailService.runtimeMessage}</p>
                     <label className="field">
                       <span>Platform enabled</span>
                       <select
                         value={draft.platformEnabled ? "true" : "false"}
                         onChange={(event) => setDraft((current) => ({ ...current, platformEnabled: event.target.value === "true" }))}
-                        disabled={saving}
+                        disabled={saving || !detailService.runtimeControllable}
                       >
                         <option value="true">Enabled</option>
                         <option value="false">Disabled</option>
                       </select>
+                      {!detailService.runtimeControllable ? <span className="screen-note">Availability is read-only because this catalog policy has no verified runtime consumer.</span> : null}
                     </label>
                     <label className="field">
                       <span>Admin note</span>

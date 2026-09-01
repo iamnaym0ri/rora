@@ -9,7 +9,7 @@
 //
 // Scope: Aesthetic phone runtime only. No backend / payload assertions.
 
-import { expect, test, Page } from "@playwright/test";
+import { expect, test, Page, Route } from "@playwright/test";
 import { mockAuthenticatedApi, waitForAppReady, stabilizeForScreenshot } from "./helpers";
 
 const PHONE_ROOT_SELECTOR = '.rora-verse-runtime.is-phone[data-archetype="aesthetic"]';
@@ -194,6 +194,130 @@ async function gotoAestheticPhoneProfileWithContent(page: Page) {
   await page.goto("/verse/aesthetics/profile");
   await waitForAppReady(page, PHONE_ROOT_SELECTOR);
   await stabilizeForScreenshot(page);
+}
+
+async function gotoAestheticPhoneProfileWithRecoverableErrors(page: Page) {
+  await mockAuthenticatedApi(page);
+  const attempts = { posts: 0, boards: 0, saved: 0, comments: 0 };
+  const failOnce = async (
+    route: Route,
+    resource: keyof typeof attempts,
+    successBody: Record<string, unknown>,
+  ) => {
+    attempts[resource] += 1;
+    if (attempts[resource] === 1) {
+      return route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ error: `${resource} temporarily unavailable` }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, ...successBody }),
+    });
+  };
+
+  await page.route("**/verses/users/subacc/*/posts**", (route) => (
+    failOnce(route, "posts", { posts: PROFILE_POSTS })
+  ));
+  await page.route("**/verses/users/subacc/*/saved**", (route) => (
+    failOnce(route, "saved", { savedPosts: [PROFILE_POSTS[0]] })
+  ));
+  await page.route("**/verses/boards**", (route) => (
+    failOnce(route, "boards", { boards: PROFILE_BOARDS })
+  ));
+  await page.route("**/verses/posts/*/comments**", (route) => (
+    failOnce(route, "comments", {
+      comments: [
+        { id: "retry-comment", text: "loaded after retry", author: { username: "aurora", name: "Aurora" } },
+      ],
+    })
+  ));
+  await page.goto("/verse/aesthetics/profile");
+  await waitForAppReady(page, PHONE_ROOT_SELECTOR);
+  await stabilizeForScreenshot(page);
+  return attempts;
+}
+
+async function gotoAestheticPhoneProfileForIdentityRace(page: Page) {
+  await mockAuthenticatedApi(page);
+  const profiles: Record<string, { name: string; username: string; profileDelay: number; contentDelay: number }> = {
+    "9102": { name: "Slow profile", username: "slow_profile", profileDelay: 650, contentDelay: 0 },
+    "9103": { name: "Middle profile", username: "middle_profile", profileDelay: 0, contentDelay: 650 },
+    "9104": { name: "Final profile", username: "final_profile", profileDelay: 0, contentDelay: 0 },
+  };
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const fulfill = async (route: Route, body: Record<string, unknown>, delay = 0) => {
+    if (delay) await pause(delay);
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, ...body }),
+    }).catch(() => {});
+  };
+
+  await page.route("**/verses/users/subacc/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const match = path.match(/\/verses\/users\/subacc\/(9102|9103|9104)(?:\/(posts|saved))?$/);
+    if (!match) return route.fallback();
+    const [, id, resource] = match;
+    const profile = profiles[id];
+    if (resource === "posts") {
+      return fulfill(route, {
+        posts: [{
+          id: `${id}-post`,
+          caption: `${profile.name} post`,
+          media: [{ url: profileImage(`${id} POST`), type: "image" }],
+        }],
+      }, profile.contentDelay);
+    }
+    if (resource === "saved") {
+      return fulfill(route, { savedPosts: [] }, profile.contentDelay);
+    }
+    return fulfill(route, {
+      isFollowing: false,
+      me: { id: 9001 },
+      user: {
+        id: Number(id),
+        profiledata: {
+          name: profile.name,
+          username: profile.username,
+          pfp: profileImage(`${id} AVATAR`),
+          banner: profileImage(`${id} BANNER`),
+        },
+        acc_settings: { followers_count: 2, following_count: 3 },
+      },
+    }, profile.profileDelay);
+  });
+  await page.route("**/verses/boards**", async (route) => {
+    const id = new URL(route.request().url()).searchParams.get("subAccId") || "";
+    if (!profiles[id]) return route.fallback();
+    return fulfill(route, { boards: [] }, profiles[id].contentDelay);
+  });
+
+  await page.goto("/verse/aesthetics/profile");
+  await waitForAppReady(page, PHONE_ROOT_SELECTOR);
+  await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-profile"] .av-phone-profile__nameBlock h2`)).toBeVisible();
+}
+
+async function setPhoneProfileStack(page: Page, subAccId: number) {
+  await page.evaluate((id) => {
+    const current = window.history.state || {};
+    const currentRouteState = current.usr && typeof current.usr === "object" ? current.usr : {};
+    const nextRouteState = {
+      ...currentRouteState,
+      phoneProfileStack: {
+        subAccId: id,
+        verseType: "aesthetics",
+        tab: "posts",
+        openedAt: Date.now(),
+      },
+    };
+    window.history.pushState({ ...current, usr: nextRouteState }, "", window.location.href);
+    window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
+  }, subAccId);
 }
 
 async function mockPhonePostFocusEndpoints(page: Page) {
@@ -580,16 +704,40 @@ test.describe("aesthetic-phone-phase8a-visual-polish", () => {
     await page.setViewportSize(PHONE_VIEWPORTS[1]);
     await gotoAestheticPhoneProfileWithContent(page);
 
-    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-posts-grid"] button`)).toHaveCount(3);
-    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-tabs"] button`).nth(0)).toHaveText("Posts (3)");
-    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-tabs"] button`).nth(1)).toHaveText("Boards (2)");
-    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-tabs"] button`).nth(2)).toHaveText("Saved (3)");
+    const tabs = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-tabs"]`);
+    const postOpenButtons = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-posts-grid"] [data-role="profile-post-open"]`);
+    await expect(postOpenButtons).toHaveCount(3);
+    await expect(tabs).toHaveAttribute("role", "tablist");
+    await expect(tabs.locator("button").nth(0)).toHaveText("Posts (3)");
+    await expect(tabs.locator("button").nth(1)).toHaveText("Boards (2)");
+    await expect(tabs.locator("button").nth(2)).toHaveText("Saved (3)");
+    await expect(tabs.locator("button").nth(0)).toHaveAttribute("aria-selected", "true");
 
-    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-posts-grid"] button`).first().click();
+    await tabs.locator("button").nth(0).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.locator("button").nth(1)).toBeFocused();
+    await expect(tabs.locator("button").nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-boards-grid"]`)).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tabs.locator("button").nth(0)).toBeFocused();
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-posts-grid"]`)).toBeVisible();
+
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-posts-grid"] button button`)).toHaveCount(0);
+    await expect(postOpenButtons.first().locator("img")).toHaveAttribute("alt", "first profile post");
+
+    await postOpenButtons.first().click();
     const viewer = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-post-scroll-view"]`);
     await expect(viewer).toBeVisible();
+    await expect(viewer).toHaveAttribute("role", "dialog");
+    await expect(viewer).toHaveAttribute("aria-modal", "true");
+    await expect(viewer.locator(".av-phone-profile-post-viewer__bar button")).toHaveCount(1);
+    await expect(viewer.locator(".av-phone-profile-post-viewer__back")).toBeFocused();
     await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-post-focus"]`)).toHaveCount(0);
     await expect(viewer.locator('[data-role="profile-post-view-item"]')).toHaveCount(3);
+    await expect(viewer.locator('[data-role="profile-post-inline-stats"] button[aria-label="Likes"]')).toHaveCount(0);
+    await expect(viewer.locator('[data-role="profile-post-inline-stats"] button[aria-label="Saves"]')).toHaveCount(0);
+    await expect(viewer.locator('[data-role="profile-post-inline-stats"] .av-phone-profile-post__stat')).toHaveCount(9);
+    await expect(viewer.locator(".av-phone-profile-post__slide img").first()).toHaveAttribute("alt", "first profile post (1 of 2)");
     const viewerGeometry = await viewer.evaluate((node, rootSelector) => {
       const root = document.querySelector(rootSelector as string) as HTMLElement | null;
       const content = root?.querySelector('[data-role="phone-content"]') as HTMLElement | null;
@@ -631,13 +779,13 @@ test.describe("aesthetic-phone-phase8a-visual-polish", () => {
     });
     await expect(firstCarousel.locator(".av-phone-profile-post__dots button").nth(1)).toHaveAttribute("data-active", "true");
 
-    await viewer.locator('[data-role="profile-post-inline-stats"] button[aria-label="View comments"]').first().click();
+    await viewer.locator(".av-phone-profile-post__commentsToggle").first().click();
     await expect(viewer.locator('[data-role="profile-post-comments"] article')).toHaveCount(2);
 
     await viewer.locator(".av-phone-profile-post-viewer__back").click();
     await expect(viewer).toHaveCount(0);
 
-    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-posts-grid"] button`).nth(2).click();
+    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-posts-grid"] [data-role="profile-post-open"]`).nth(2).click();
     await expect(viewer).toBeVisible();
     const orderedPostIds = await viewer.locator('[data-role="profile-post-view-item"]').evaluateAll((nodes) =>
       nodes.map((node) => (node as HTMLElement).dataset.postId)
@@ -665,6 +813,64 @@ test.describe("aesthetic-phone-phase8a-visual-polish", () => {
     await page.mouse.move((viewerBox?.x || 0) + 132, (viewerBox?.y || 0) + 184, { steps: 6 });
     await page.mouse.up();
     await expect(viewer).toHaveCount(0);
+  });
+
+  test("profile collections and comments recover through scoped Retry controls", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    const attempts = await gotoAestheticPhoneProfileWithRecoverableErrors(page);
+    const profile = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-profile"]`);
+
+    await expect(profile.locator('.av-phone-profile__empty[data-state="error"]')).toContainText("posts temporarily unavailable");
+    await profile.locator('.av-phone-profile__empty[data-state="error"] button', { hasText: "Retry" }).click();
+    await expect(profile.locator('[data-role="profile-posts-grid"] [data-role="profile-post-open"]')).toHaveCount(3);
+    expect(attempts.posts).toBe(2);
+
+    await profile.locator('[data-role="profile-posts-grid"] [data-role="profile-post-open"]').first().click();
+    const viewer = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-post-scroll-view"]`);
+    await viewer.locator(".av-phone-profile-post__commentsToggle").first().click();
+    const commentError = viewer.locator('.av-phone-profile__inlineState[role="alert"]').first();
+    await expect(commentError).toContainText("comments temporarily unavailable");
+    await commentError.locator("button", { hasText: "Retry" }).click();
+    await expect(viewer.locator('[data-role="profile-post-comments"] article')).toHaveCount(1);
+    expect(attempts.comments).toBe(2);
+    await viewer.locator(".av-phone-profile-post-viewer__back").click();
+    await expect(viewer).toHaveCount(0);
+
+    await profile.locator('[data-role="profile-tabs"] button', { hasText: "Boards" }).click();
+    await expect(profile.locator('.av-phone-profile__empty[data-state="error"]')).toContainText("boards temporarily unavailable");
+    await profile.locator('.av-phone-profile__empty[data-state="error"] button', { hasText: "Retry" }).click();
+    await expect(profile.locator('[data-role="profile-boards-grid"] .av-phone-board-card')).toHaveCount(2);
+    expect(attempts.boards).toBe(2);
+
+    await profile.locator('[data-role="profile-tabs"] button', { hasText: "Saved" }).click();
+    const savedGrid = profile.locator('[data-role="profile-saved-grid"]');
+    await expect(savedGrid.locator('.av-phone-profile__inlineState[role="alert"]')).toContainText("saved temporarily unavailable");
+    await savedGrid.locator('.av-phone-profile__inlineState button', { hasText: "Retry" }).click();
+    await expect(savedGrid.locator('[data-role="profile-post-open"]')).toHaveCount(1);
+    expect(attempts.saved).toBe(2);
+  });
+
+  test("profile identity and collections ignore superseded requests", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    await gotoAestheticPhoneProfileForIdentityRace(page);
+
+    await setPhoneProfileStack(page, 9102);
+    const profile = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-profile-stack"]`);
+    await expect(profile).toBeVisible();
+    await setPhoneProfileStack(page, 9103);
+    await expect(profile.locator(".av-phone-profile__nameBlock h2")).toHaveText("Middle profile");
+
+    // Middle's profile is current now, but its three collection requests are
+    // deliberately still in flight when the identity changes again.
+    await setPhoneProfileStack(page, 9104);
+    await expect(profile.locator(".av-phone-profile__nameBlock h2")).toHaveText("Final profile");
+    await expect(profile.locator('[data-role="profile-posts-grid"] [data-role="profile-post-open"]')).toHaveCount(1);
+    await expect(profile.locator('[data-role="profile-posts-grid"] img')).toHaveAttribute("alt", "Final profile post");
+
+    await page.waitForTimeout(850);
+    await expect(profile).not.toContainText("Slow profile");
+    await expect(profile).not.toContainText("Middle profile");
+    await expect(profile.locator('[data-role="profile-posts-grid"] img')).toHaveAttribute("alt", "Final profile post");
   });
 
   test("activity post focus returns to activity and related posts use vertical masonry", async ({ page }) => {

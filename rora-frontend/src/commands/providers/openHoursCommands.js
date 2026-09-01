@@ -27,8 +27,8 @@
 
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
-import { VERSE_CAPABILITY, VERSE_ROLE, resolveVerseActor } from "../verseAuthority.js";
-import { buildInvitePeopleCommand } from "./inviteCommands.js";
+import { VERSE_CAPABILITY, VERSE_ROLE, can, resolveVerseActor } from "../verseAuthority.js";
+import { buildInviteLinksCommand, buildInvitePeopleCommand } from "./inviteCommands.js";
 
 const REGION = (region) => ({ intent: "FOCUS_RUNTIME_REGION", payload: { region, recipe: "open_hours" } });
 
@@ -91,6 +91,11 @@ export function buildCommands(ctx) {
   const state = live(ctx);
   const actor = ctx?.actor || resolveVerseActor({ role: ctx?.role ?? null });
   const isOwner = actor.role === VERSE_ROLE.OWNER;
+  // Every invite control resolves ONE capability, the same one the endpoint
+  // resolves. While `verse.access.manage` is owner-exclusive this is exactly
+  // `isOwner`; when the descriptor widens, these rows widen with it and no
+  // provider has to be found and edited again.
+  const canManageAccess = can(actor, VERSE_CAPABILITY.ACCESS_MANAGE);
   const hasCadence = state?.cadence?.exists === true;
   const cadenceStatus = String(state?.cadence?.status || "").toLowerCase();
   const broadcastMode = state?.broadcast?.mode ? String(state.broadcast.mode).toLowerCase() : null;
@@ -241,14 +246,14 @@ export function buildCommands(ctx) {
     keywords: ["invite", "share", "members", "link", "add people"],
     intent:   "OPEN_INVITE_SHEET",
     payload:  { recipe: "open_hours" },
-    enabled:  isOwner,
-    requiredRole: "owner",
+    enabled:  canManageAccess,
     requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 20,
     telemetryKey: "command.open_hours.invite",
   });
-  out.push(buildInvitePeopleCommand({ isOwner, recipeKey: "open_hours" }));
+  out.push(buildInvitePeopleCommand({ canManageAccess, recipeKey: "open_hours" }));
+  out.push(buildInviteLinksCommand({ canManageAccess, recipeKey: "open_hours" }));
   out.push({
     id:       "comms:view-members",
     label:    "View members",

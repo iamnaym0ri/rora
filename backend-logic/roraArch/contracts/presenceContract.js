@@ -103,7 +103,19 @@ export async function getPresence(userId, requestingUserId = null) {
       blocked = true;
     }
 
-    if (hidden || blocked) return { userId, status: "hidden" };
+    // A RESTRICTION also hides presence, in one direction: if `userId`
+    // restricted the caller, the caller stops seeing when they are around.
+    // It returns the same "hidden" a privacy setting returns, deliberately —
+    // a status the restricted party could tell apart from "they hid it" would
+    // announce the restriction, which is the one thing it must never do.
+    let restricted = true;
+    try {
+      restricted = (await blockModel.filterRestrictorsOf(requestingUserId, [userId])).length > 0;
+    } catch {
+      restricted = true;
+    }
+
+    if (hidden || blocked || restricted) return { userId, status: "hidden" };
   }
 
   const { data, error } = await supabase
@@ -131,12 +143,21 @@ export async function getPresenceBatch(userIds, requestingUserId = null) {
   if (!userIds.length) return new Map();
 
   // Load presence + privacy settings in parallel.
-  const [presenceResult, hiddenSet, blockedLookup] = await Promise.all([
+  const [presenceResult, hiddenSet, blockedLookup, restrictorLookup] = await Promise.all([
     supabase.from("user_presence").select("*").in("user_id", userIds),
     getHiddenUserIds(userIds, requestingUserId),
     requestingUserId
       ? blockModel
           .getBidirectionalBlockedIds(requestingUserId)
+          .then((ids) => ({ ids, failed: false }))
+          .catch(() => ({ ids: [], failed: true }))
+      : Promise.resolve({ ids: [], failed: false }),
+    // Who among these people has restricted the CALLER. Same fail-closed
+    // shape as the block lookup: an unavailable answer hides rather than
+    // reveals.
+    requestingUserId
+      ? blockModel
+          .filterRestrictorsOf(requestingUserId, userIds)
           .then((ids) => ({ ids, failed: false }))
           .catch(() => ({ ids: [], failed: true }))
       : Promise.resolve({ ids: [], failed: false }),
@@ -150,6 +171,16 @@ export async function getPresenceBatch(userIds, requestingUserId = null) {
   } else {
     const blockedSet = new Set(blockedLookup?.ids || []);
     for (const id of blockedSet) {
+      if (id !== requestingUserId) hiddenSet.add(id);
+    }
+  }
+
+  if (restrictorLookup?.failed) {
+    for (const id of userIds) {
+      if (id !== requestingUserId) hiddenSet.add(id);
+    }
+  } else {
+    for (const id of restrictorLookup?.ids || []) {
       if (id !== requestingUserId) hiddenSet.add(id);
     }
   }

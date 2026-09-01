@@ -5,6 +5,7 @@ import { XI, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI } from "../../../ass
 import { getPacketLikedByMe, getPacketMetricCounts, getPacketPostText } from "../../../main/contracts/contentPacket.js";
 import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
 import { normalizeAvatarSource } from "../../../main/utils/profileDefaults.js";
+import { useAestheticCarousel } from "./useAestheticCarousel.js";
 import "../../../verse.css";
 
 export function safeUrl(apiBase, u) {
@@ -875,90 +876,16 @@ function AprofX2MediaCarousel({
   className = "",
   onIndexChange,
 }) {
-  const viewportRef = useRef(null);
-  const rafRef = useRef(null);
-  const [idx, setIdx] = useState(0);
-  const [viewportWidth, setViewportWidth] = useState(0);
   const [mediaRatios, setMediaRatios] = useState({});
 
   const count = items.length;
-  const clamp = useCallback((n) => Math.max(0, Math.min(count - 1, n)), [count]);
-
-  const scrollAnimRef = useRef(null);
-  const scrollToIndex = useCallback((next) => {
-    const vp = viewportRef.current;
-    if (!vp) return;
-    if (scrollAnimRef.current) cancelAnimationFrame(scrollAnimRef.current);
-    const target = clamp(next);
-    const width = vp.clientWidth || viewportWidth || 0;
-    const dest = target * width;
-    const start = vp.scrollLeft;
-    const delta = dest - start;
-    if (Math.abs(delta) < 1) return;
-    const duration = 420;
-    let t0 = null;
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-    const step = (ts) => {
-      if (!t0) t0 = ts;
-      const elapsed = ts - t0;
-      const progress = Math.min(elapsed / duration, 1);
-      vp.scrollLeft = start + delta * ease(progress);
-      if (progress < 1) scrollAnimRef.current = requestAnimationFrame(step);
-      else scrollAnimRef.current = null;
-    };
-    scrollAnimRef.current = requestAnimationFrame(step);
-  }, [clamp, viewportWidth]);
-
-  useEffect(() => {
-    onIndexChange?.(idx);
-  }, [idx, onIndexChange]);
-
-  useEffect(() => {
-    const vp = viewportRef.current;
-    if (!vp) return undefined;
-
-    const measure = () => {
-      const width = Math.max(0, Math.round(vp.clientWidth || 0));
-      setViewportWidth((prev) => (prev === width ? prev : width));
-    };
-
-    measure();
-    if (typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", measure);
-      return () => window.removeEventListener("resize", measure);
-    }
-
-    const ro = new ResizeObserver(() => measure());
-    ro.observe(vp);
-    return () => ro.disconnect();
-  }, [postId]);
-
-  useEffect(() => {
-    setIdx(0);
-    const vp = viewportRef.current;
-    if (vp) vp.scrollLeft = 0;
-  }, [postId, count]);
-
-  useEffect(() => {
-    const vp = viewportRef.current;
-    if (!vp) return undefined;
-
-    const onScroll = () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(() => {
-        const width = vp.clientWidth || 1;
-        const next = clamp(Math.round(vp.scrollLeft / width));
-        setIdx((prev) => (prev === next ? prev : next));
-      });
-    };
-
-    vp.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      vp.removeEventListener("scroll", onScroll);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (scrollAnimRef.current) cancelAnimationFrame(scrollAnimRef.current);
-    };
-  }, [clamp]);
+  const {
+    viewportRef,
+    index: idx,
+    goToIndex,
+    shiftBy,
+    viewportProps,
+  } = useAestheticCarousel({ count, resetKey: postId, onIndexChange });
 
   const handleMediaLoad = useCallback((mediaUrl, event) => {
     const target = event?.currentTarget;
@@ -995,8 +922,19 @@ function AprofX2MediaCarousel({
   const canNav = count > 1;
 
   return (
-    <div className={["v-carousel", className].filter(Boolean).join(" ")}>
-      <div ref={viewportRef} className={`v-carouselViewport${count <= 1 ? " is-single" : ""}`}>
+    <div
+      className={["v-carousel", className].filter(Boolean).join(" ")}
+      role="region"
+      aria-label="Post media carousel"
+    >
+      <div
+        ref={viewportRef}
+        className={`v-carouselViewport${count <= 1 ? " is-single" : ""}`}
+        role="group"
+        tabIndex={canNav ? 0 : undefined}
+        aria-label="Media slides"
+        {...viewportProps}
+      >
         {items.map((media, i) => {
           const mediaUrl = safeUrl(apiBase, media?.url || media?.src || null);
           const type = String(media?.type || "image").toLowerCase();
@@ -1033,7 +971,8 @@ function AprofX2MediaCarousel({
           <button
             type="button"
             className="v-carouselNav is-prev"
-            onClick={() => scrollToIndex(idx - 1)}
+            onClick={() => shiftBy(-1)}
+            disabled={idx <= 0}
             aria-label="Previous media"
           >
             ‹
@@ -1041,7 +980,8 @@ function AprofX2MediaCarousel({
           <button
             type="button"
             className="v-carouselNav is-next"
-            onClick={() => scrollToIndex(idx + 1)}
+            onClick={() => shiftBy(1)}
+            disabled={idx >= count - 1}
             aria-label="Next media"
           >
             ›
@@ -1051,18 +991,21 @@ function AprofX2MediaCarousel({
 
       {canNav && showHud ? (
         <div className="v-carouselHud">
-          <div className="v-carouselDots">
+          <div className="v-carouselDots" role="group" aria-label="Choose media">
             {items.map((_, i) => (
-              <span
+              <button
                 key={i}
+                type="button"
                 className={`v-carouselDot ${i === idx ? "is-on" : ""}`}
-                onClick={() => scrollToIndex(i)}
+                onClick={() => goToIndex(i)}
                 aria-label={`Go to media ${i + 1}`}
+                aria-current={i === idx ? "true" : undefined}
+                style={{ padding: 0 }}
               />
             ))}
           </div>
           {showCount ? (
-            <div className="v-carouselCount">
+            <div className="v-carouselCount" role="status" aria-live="polite" aria-atomic="true">
               {idx + 1}/{count}
             </div>
           ) : null}

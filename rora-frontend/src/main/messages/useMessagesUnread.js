@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "../../axios.jsx";
-import { getRealtimeEnabled, subscribeToMessageSignals } from "./lib/realtimeAdapter.js";
+import { subscribeToMessageSignals } from "../lib/roraRealtimeAdapter.js";
 
 // The poll is the FLOOR, not the delivery path — `message_unread_signals`
 // delivers the badge in realtime. It stays long on purpose: this hook is
@@ -54,17 +54,17 @@ export default function useMessagesUnread({ enabled = true, userId = null } = {}
     return () => clearInterval(interval);
   }, [enabled, refresh]);
 
+  // The gateway callback is a doorbell. The number always comes from
+  // `/unread-summary`, which is the authority and is proven exact against SQL
+  // ground truth, so realtime only ever removes latency.
+  //
+  // Re-read rather than incrementing from the payload: a signal fires per
+  // recipient per message, but the badge counts unread MESSAGES per seat, and a
+  // read elsewhere can lower the number between signals. Counting doorbell
+  // rings would drift.
   useEffect(() => {
-    if (!enabled || !userId || !getRealtimeEnabled()) return undefined;
-    const sub = subscribeToMessageSignals({
-      userId,
-      enabled: true,
-      // Re-read rather than incrementing from the payload: a signal fires per
-      // recipient per message, but the badge counts unread MESSAGES per seat,
-      // and a read elsewhere can lower the number between signals. Counting
-      // doorbell rings would drift.
-      onSignal: () => { refresh(); },
-    });
+    if (!enabled || !userId) return undefined;
+    const sub = subscribeToMessageSignals({ onSignal: () => { refresh(); } });
     return () => sub.unsubscribe();
   }, [enabled, refresh, userId]);
 

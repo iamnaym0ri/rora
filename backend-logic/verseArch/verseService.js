@@ -80,6 +80,14 @@ import {
 // embedding worker, and a missing feature table degrades to a no-op.
 import { enqueueSelfVerseTargetFeatureJobsForPost } from "./selfVerseMediaFeatures/selfVerseMediaFeatureService.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
+import {
+  canonicalizeMediaDeep,
+  canonicalizeMediaUrl,
+  projectMediaDeep,
+  projectMediaItem,
+  projectMediaUrl,
+  projectStorageObject,
+} from "../mediaArch/mediaProjection.js";
 import { deleteResourceObject } from "../shared/resourceStorage.js";
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
 import {
@@ -116,6 +124,10 @@ import {
 } from "../moderationArch/moderationHooks.js";
 import { mutateOwnedComment } from "../shared/commentMutationModel.js";
 import { logger } from "../shared/logger.js";
+import {
+  emitVerseChatChanged,
+  emitVersePresenceChanged,
+} from "../realtimeArch/realtimeEmit.js";
 import { attachSafeChannelHubAttachmentDescriptors } from "./channelHub/attachments/attachmentProjection.js";
 // parking2 §7 — opportunistic verse audit emission for Channel Hub
 // mutations. The helper is best-effort and itself swallows missing-table
@@ -165,6 +177,7 @@ import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "
 import { validateUsername } from "../roraArch/contracts/usernamePolicy.js";
 import { emitCreatedVerse } from "../roraArch/services/friendActivityService.js";
 import { recordEventSafe } from "../roraArch/services/verseEventService.js";
+import { invalidateSnapshotCache } from "../roraArch/services/recommendationService.js";
 import { normalizeChannelHubAccountUrl } from "./schemas/channelHubAccountUrlPolicy.js";
 // Verse Resources R3 — Channel Hub runtime adapter. When a channel is
 // archived/deleted its channel-scoped resource links must be cleaned up
@@ -247,6 +260,8 @@ import {
   starterTopicsByChannelId,
 } from "./channelHub/context/setupProgress.js";
 import { designStudioService } from "./designStudio/designStudioService.js";
+import { refuseIfContained } from "../verseSupportArch/verseContainmentGate.js";
+import { ACCESS_CLASS, blockStatesFor } from "../verseSupportArch/verseAccessRegistry.js";
 
 const resolveChannelHubChatAuthority = createChannelHubChatAuthority({ model: verseModel });
 
@@ -457,12 +472,22 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
     roomCount,
     likeCount,
     lastActivityAt,
+    authorProfile,
   ] = await Promise.all([
     getVerseMetadata(verse?.template_key).catch(() => null),
     verseModel.countActiveMembers(verse.verse_id),
     verseModel.countActiveRooms(verse.verse_id),
     verseModel.sumVersePostLikes(verse.verse_id),
     verseModel.fetchVerseLastActivityAt(verse.verse_id),
+    isPredefinedVerse
+      ? Promise.resolve(null)
+      : verseModel.fetchVerseAuthorProfile(verse?.owner_user_id).catch((err) => {
+          logger.warn(
+            { err, verseId: verse?.verse_id, ownerUserId: verse?.owner_user_id, where: "buildVersePreviewPayload.author" },
+            "Verse author profile unavailable for preview"
+          );
+          return null;
+        }),
   ]);
 
   const showcase = verse?.builder_config?.showcase && typeof verse.builder_config.showcase === "object"
@@ -490,9 +515,10 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
   const showcaseDescription = String(
     showcase.description
     || verse?.builder_config?.description
-    || verseMeta?.description
+    || (isPredefinedVerse ? verseMeta?.description : "")
     || ""
   ).trim();
+  const authorDescription = String(verse?.builder_config?.authorDescription || "").trim();
   const heroImageUrl = heroImages.heroImageUrl;
   const backgroundImageUrl = heroImages.backgroundImageUrl;
   const browseAnimationUrl = cleanPreviewUrl(
@@ -556,6 +582,10 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
       browseAnimationUrl,
       stats: showcaseStats.length > 0 ? showcaseStats : fallbackStats,
     },
+    author: authorProfile ? {
+      ...authorProfile,
+      description: authorDescription || null,
+    } : null,
     stats: {
       memberCount,
       roomCount,
@@ -1903,6 +1933,7 @@ function seedFreshnessScore(seed, postsById) {
 }
 
 function rankEmergentDiscoverySeeds({
+  emergentSensitivity = "normal",
   seeds = [],
   posts = [],
   featsByPostId = new Map(),
@@ -1914,7 +1945,21 @@ function rankEmergentDiscoverySeeds({
   limit = 8,
 } = {}) {
   const postsById = new Map((posts || []).map((post) => [String(post?.id), post]));
-  const weights = EXPLORE_PERSONALIZATION.emergent;
+  // discovery.emergentSensitivity scales how much unproven, still-forming style
+  // reaches the member. `showEmergentStyles` was a bare on/off over a system that
+  // already scores novelty, cluster strength, bridging and freshness separately —
+  // all-or-nothing over a graded signal.
+  //
+  // Only the novelty term moves. Cluster strength, bridging and freshness are
+  // measurements of the seed itself, identical for everyone; turning them up for
+  // one member would not show them more emerging work, it would misreport how
+  // established that work is.
+  const SENSITIVITY_MULTIPLIER = { off: 0, low: 0.5, normal: 1, high: 1.6 };
+  const sensitivity = SENSITIVITY_MULTIPLIER[String(emergentSensitivity || "normal")] ?? 1;
+  const weights = {
+    ...EXPLORE_PERSONALIZATION.emergent,
+    noveltyWeight: EXPLORE_PERSONALIZATION.emergent.noveltyWeight * sensitivity,
+  };
 
   return (seeds || [])
     .map((seed) => {
@@ -2357,7 +2402,24 @@ function buildLatelySignalBundle({
   featuresByPostId = new Map(),
   timezone = "UTC",
   nowIso = new Date().toISOString(),
+  // taste.tracking / taste.resetAt. Defaults keep every existing caller on the
+  // previous behaviour: tracking on, no cutoff.
+  tasteTracking = true,
+  tasteResetAt = null,
 }) {
+  // Paused means the profile FREEZES, not that it empties. A member who turns
+  // tracking off still has the taste they built; erasing it is what
+  // taste.resetAt is for, and conflating the two would make a pause button
+  // destructive.
+  if (tasteTracking === false) {
+    return {
+      tasteVec: {},
+      interactionCount: 0,
+      timeline: [],
+      stats: { paused: true, timezone, usableEvents: 0, eventsWithFeatureVec: 0, eventsWithMetaVec: 0 },
+    };
+  }
+  const resetMs = tasteResetAt ? Date.parse(String(tasteResetAt)) : NaN;
   const halfLifeHours = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.lately?.recencyHalfLifeHours, 30));
   const minSignal = Math.max(0, toFinite(TRACKER_CONFIG?.v2?.lately?.minimumSignalWeight, 0.025));
   const dailyMinEvents = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.lately?.dailyMinEvents, 1));
@@ -2374,6 +2436,12 @@ function buildLatelySignalBundle({
 
   for (const evt of Array.isArray(events) ? events : []) {
     const createdAt = evt?.created_at || evt?.createdAt || nowIso;
+    // A reset is a CUTOFF, not a delete. These events are shared infrastructure —
+    // the feed, explore ranking and emergent discovery all read them — so
+    // deleting a member's history to reset their tracker would quietly degrade
+    // four other systems. Skipping them here resets what the member sees while
+    // leaving the corpus whole, and it is reversible if it was a mistake.
+    if (Number.isFinite(resetMs) && Date.parse(String(createdAt)) < resetMs) continue;
     const atMs = Number.isFinite(Date.parse(String(createdAt))) ? Date.parse(String(createdAt)) : nowMs;
     const ageHours = Math.max(0, (nowMs - atMs) / 3600000);
     const decay = Math.pow(0.5, ageHours / halfLifeHours);
@@ -2627,6 +2695,13 @@ async function refreshAestheticTrackerSnapshot({
     }
 
     const acc = resolvedSubAcc.acc_settings || {};
+    // The member's own settings drive tracker.focus / tracker.showLatelyLayer and
+    // the taste controls below. Read once here rather than per-use; a failure
+    // yields {} so every consumer falls back to its declared default instead of
+    // throwing inside a background refresh.
+    const trackerPrefs = await verseModel
+      .getVerseSettingsForSubAccId({ subAccId: resolvedSubAcc.id, verseType })
+      .catch(() => ({})) || {};
     const existingSnapshot = getTrackerFromAccSettings(acc);
     const existingHistory = getTrackerHistoryFromAccSettings(acc);
     const resolvedTimeZone = normalizeTrackerTimeZone(
@@ -2685,11 +2760,15 @@ async function refreshAestheticTrackerSnapshot({
       : [];
     const featureByPostId = new Map((eventFeatures || []).map((f) => [String(f.post_id), f]));
 
+    const tasteTracking = getAtPath(trackerPrefs, "taste.tracking") !== false;
+    const tasteResetAt = getAtPath(trackerPrefs, "taste.resetAt") || null;
     const latelyBundle = buildLatelySignalBundle({
       events: recentEvents || [],
       featuresByPostId: featureByPostId,
       timezone: resolvedTimeZone,
       nowIso,
+      tasteTracking,
+      tasteResetAt,
     });
 
     // Wave 2: Derive core + lately identity from embedding classification
@@ -2749,6 +2828,11 @@ async function refreshAestheticTrackerSnapshot({
       timezone: resolvedTimeZone,
       latelyTimeline: latelyBundle?.timeline || [],
       latelyEventStats: latelyBundle?.stats || null,
+      // tracker.focus / tracker.showLatelyLayer. Both default to the balanced
+      // reading, so a member who has never opened settings sees BOTH layers
+      // rather than the lately-only widget the old cascade produced.
+      trackerFocus: getAtPath(trackerPrefs, "tracker.focus") || "balanced",
+      showLatelyLayer: getAtPath(trackerPrefs, "tracker.showLatelyLayer") !== false,
     });
 
     snapshot.theme = toTrackerTheme(snapshot, _aesthetics);
@@ -3543,11 +3627,26 @@ async function buildTrackerDetails({
       return out;
     }
 
-    const populationRows = await verseModel.listFeedUserProfilesByVerse({
+    const populationRowsRaw = await verseModel.listFeedUserProfilesByVerse({
       verseType,
       excludeSubAccId: subAcc.id,
       limit: TRACKER_CONFIG.recommendations.populationScanLimit,
     });
+
+    // discovery.discoverable — a member can decline being surfaced to others
+    // through shared taste. This governs appearing TO others: their own
+    // recommendations are unaffected, because opting out of being found is not
+    // the same as opting out of finding.
+    //
+    // Absent means yes. The setting post-dates most rows, and a missing value
+    // must not read as a silent opt-out for everyone who has never opened
+    // settings — hence an opt-OUT set rather than an allow-list.
+    const optedOut = await verseModel
+      .listNonDiscoverableSubAccIds({ verseType })
+      .catch(() => new Set());
+    const populationRows = (populationRowsRaw || []).filter(
+      (row) => !optedOut.has(String(row?.subaccount_id ?? row?.subAccId ?? ""))
+    );
 
     const scoredCore = scorePopulationByTaste(coreVec, populationRows);
     const scoredLately = scorePopulationByTaste(latelyVec, populationRows);
@@ -3824,7 +3923,7 @@ async function buildTrackerDetails({
         id: b.id,
         name: b.name,
         description: b.description,
-        displayImageUrl: b.displayImageUrl,
+        displayImageUrl: projectVerseBoardForResponse(b).displayImageUrl,
         subAccId: b.subAccId,
         ownerUsername: ownerPd.username || null,
         ownerDisplayName: ownerPd.name || ownerPd.username || null,
@@ -3905,27 +4004,30 @@ async function buildTrackerDetails({
       Math.max(TRACKER_CONFIG.recommendations.posts, toFinite(TRACKER_CONFIG?.v2?.details?.latelyPostsLimit, 8))
     );
 
-    const toPostDto = ({ post, postId, score, topAestheticId, reason, source }) => ({
-      id: postId ?? pickPostIdFromPost(post),
-      caption: pickCaptionFromPost(post),
-      image:
-        pickCoverUrlFromPost(post) ||
-        post?.image ||
-        post?.image_url ||
-        post?.thumbnail_url ||
-        post?.cover_url ||
-        null,
-      userHandle: pickUserHandleFromPost(post),
-      ownerSubAccId: postOwnerSubAccId(post),
-      score: Number(score.toFixed(4)),
-      topAestheticId: topAestheticId || null,
-      topAestheticLabel: topAestheticId ? resolveAestheticLabel(topAestheticId) : null,
-      reason: reason || null,
-      source: source || null,
-      likeCount: Number(post.like_count || 0),
-      commentCount: Number(post.comment_count || 0),
-      viewCount: Number(post.view_count || 0),
-    });
+    const toPostDto = ({ post, postId, score, topAestheticId, reason, source }) => {
+      const projectedPost = projectVersePostForResponse(post);
+      return {
+        id: postId ?? pickPostIdFromPost(projectedPost),
+        caption: pickCaptionFromPost(projectedPost),
+        image:
+          pickCoverUrlFromPost(projectedPost) ||
+          projectedPost?.image ||
+          projectedPost?.image_url ||
+          projectedPost?.thumbnail_url ||
+          projectedPost?.cover_url ||
+          null,
+        userHandle: pickUserHandleFromPost(projectedPost),
+        ownerSubAccId: postOwnerSubAccId(projectedPost),
+        score: Number(score.toFixed(4)),
+        topAestheticId: topAestheticId || null,
+        topAestheticLabel: topAestheticId ? resolveAestheticLabel(topAestheticId) : null,
+        reason: reason || null,
+        source: source || null,
+        likeCount: Number(projectedPost?.like_count || 0),
+        commentCount: Number(projectedPost?.comment_count || 0),
+        viewCount: Number(projectedPost?.view_count || 0),
+      };
+    };
 
     out.recommendations.posts = rankedCorePosts
       .slice(0, TRACKER_CONFIG.recommendations.posts)
@@ -4167,6 +4269,109 @@ function extractMediaUrls(media) {
   return out;
 }
 
+function projectMediaCollectionForResponse(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => {
+      if (!item || typeof item !== "object") return projectMediaUrl(item);
+      const provider = String(item.storageProvider || item.storage_provider || "").toLowerCase();
+      return projectMediaDeep(
+        provider && provider !== "supabase" ? item : projectMediaItem(item),
+      );
+    });
+  }
+  if (value && typeof value === "object") {
+    if (Array.isArray(value.visualMedia)) {
+      return {
+        ...projectMediaDeep(value),
+        visualMedia: projectMediaCollectionForResponse(value.visualMedia),
+      };
+    }
+    const provider = String(value.storageProvider || value.storage_provider || "").toLowerCase();
+    return projectMediaDeep(
+      provider && provider !== "supabase" ? value : projectMediaItem(value),
+    );
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if ((trimmed.startsWith("[") || trimmed.startsWith("{")) && trimmed.length > 1) {
+      try {
+        return JSON.stringify(projectMediaCollectionForResponse(JSON.parse(trimmed)));
+      } catch {
+        // Historical plain-string URLs are handled below without changing shape.
+      }
+    }
+    return projectMediaUrl(value);
+  }
+  return value;
+}
+
+export function projectVersePostForResponse(post) {
+  if (!post || typeof post !== "object") return post;
+  const media = projectMediaCollectionForResponse(post.media);
+  return projectMediaDeep(media === post.media ? post : { ...post, media });
+}
+
+export function projectVerseMessageForResponse(message) {
+  if (!message || typeof message !== "object") return message;
+  const urlKey = Object.prototype.hasOwnProperty.call(message, "media_url")
+    ? "media_url"
+    : "mediaUrl";
+  const provider = String(
+    message.storageProvider
+      || message.storage_provider
+      || message.media_storage_provider
+      || "",
+  ).toLowerCase();
+  let projected = message;
+  if (!provider || provider === "supabase") {
+    const projectionInput = projectMediaItem({
+      ...message,
+      storageProvider:
+        message.storageProvider
+        || message.storage_provider
+        || message.media_storage_provider,
+      storageBucket:
+        message.storageBucket
+        || message.storage_bucket
+        || message.media_storage_bucket,
+      storageObjectKey:
+        message.storageObjectKey
+        || message.storage_object_key
+        || message.media_storage_object_key,
+    }, { urlKey });
+    if (projectionInput[urlKey] !== message[urlKey]) {
+      projected = { ...message, [urlKey]: projectionInput[urlKey] };
+    }
+  }
+  if (Array.isArray(projected.attachments)) {
+    projected = {
+      ...projected,
+      attachments: projectMediaCollectionForResponse(projected.attachments),
+    };
+  }
+  return projectMediaDeep(projected);
+}
+
+export function projectVerseBoardForResponse(board) {
+  if (!board || typeof board !== "object") return board;
+  const next = { ...board };
+  const objectKey = next.coverStoragePath || next.cover_image_object_key || null;
+  const projectedCover = objectKey
+    ? projectStorageObject({
+        bucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
+        objectKey,
+      })
+    : null;
+  next.displayImageUrl = projectedCover || projectMediaUrl(next.displayImageUrl);
+  if (Array.isArray(next.items)) {
+    next.items = next.items.map(projectVersePostForResponse);
+  }
+  // Durable identity is an internal projection input, not a browser contract.
+  delete next.coverStoragePath;
+  delete next.cover_image_object_key;
+  return projectMediaDeep(next);
+}
+
 /**
  * Attach Feed V2 semantic fields under their camelCase contract names.
  * The DB exposes them as snake_case columns (content_family, etc.); the
@@ -4180,14 +4385,20 @@ function extractMediaUrls(media) {
  */
 function withFeedV2Aliases(item) {
   if (!item || typeof item !== "object") return item;
+  const projected = projectVersePostForResponse(item);
+  const derivedMediaUrls = extractMediaUrls(projected.media);
   return {
-    ...item,
-    contentFamily:      item.contentFamily      ?? item.content_family       ?? null,
-    layoutFamily:       item.layoutFamily       ?? item.layout_family        ?? null,
-    focusMode:          item.focusMode          ?? item.focus_mode           ?? null,
-    compositionMode:    item.compositionMode    ?? item.composition_mode     ?? null,
-    videoDurationClass: item.videoDurationClass ?? item.video_duration_class ?? null,
-    mediaUrls:          Array.isArray(item.mediaUrls) ? item.mediaUrls : extractMediaUrls(item.media),
+    ...projected,
+    contentFamily:      projected.contentFamily      ?? projected.content_family       ?? null,
+    layoutFamily:       projected.layoutFamily       ?? projected.layout_family        ?? null,
+    focusMode:          projected.focusMode          ?? projected.focus_mode            ?? null,
+    compositionMode:    projected.compositionMode    ?? projected.composition_mode      ?? null,
+    videoDurationClass: projected.videoDurationClass ?? projected.video_duration_class  ?? null,
+    mediaUrls:          derivedMediaUrls.length > 0
+      ? derivedMediaUrls
+      : Array.isArray(projected.mediaUrls)
+      ? projectMediaCollectionForResponse(projected.mediaUrls)
+      : [],
   };
 }
 
@@ -5059,6 +5270,7 @@ async function findFailingVerseIdentityField({
         name: config.name || null,
         tagline: config.tagline || null,
         description: config.description || null,
+        authorDescription: config.authorDescription || null,
         showcaseTitle: config.showcase?.title || null,
         showcaseDescription: config.showcase?.description || null,
       },
@@ -5104,7 +5316,7 @@ function summarizeThreadsForCache(threads) {
 
 function normalizeVerseDmThread(thread) {
   if (!thread || typeof thread !== "object") return null;
-  return {
+  return projectMediaDeep({
     ...thread,
     isGroup: !!(thread.isGroup ?? thread.is_group),
     verseType: thread.verseType || thread.verse_type || null,
@@ -5118,7 +5330,7 @@ function normalizeVerseDmThread(thread) {
     other: thread.other || null,
     others: Array.isArray(thread.others) ? thread.others : [],
     members: Array.isArray(thread.members) ? thread.members : [],
-  };
+  });
 }
 
 function logActivityDebug(...args) {
@@ -5371,10 +5583,15 @@ async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder }
   const safeMeta = Array.isArray(mediaMeta) ? mediaMeta : [];
   const out = [];
 
-  // existing meta items with URLs stay as-is
+  // Existing meta items with URLs stay as-is — but they arrive from the BROWSER.
+  // Several surfaces (pin, feature, visibility, cover) re-post the media array
+  // they were rendered with, so what comes back is whatever was projected out.
+  // Canonicalising here is what keeps projection a presentation transform: a
+  // Rora media URL is turned back into the stored Storage URL before it can be
+  // persisted, and everything else — a provider URL, a user link — is untouched.
   for (const m of safeMeta) {
     if (m?.url && typeof m.url === "string") {
-      out.push(m);
+      out.push(canonicalizeMediaDeep(m));
     }
   }
 
@@ -7064,18 +7281,21 @@ function normalizePublicProfileMedia(profiledata) {
     "headerImage",
   ]);
 
-  if (pfp) {
-    pd.pfp = pfp;
-    if (!pd.profile_picture) pd.profile_picture = pfp;
-    if (!pd.profilePicture) pd.profilePicture = pfp;
+  const projectedPfp = projectMediaUrl(pfp);
+  const projectedBanner = projectMediaUrl(banner);
+
+  if (projectedPfp) {
+    pd.pfp = projectedPfp;
+    if (!pd.profile_picture) pd.profile_picture = projectedPfp;
+    if (!pd.profilePicture) pd.profilePicture = projectedPfp;
   }
-  if (banner) {
-    pd.banner = banner;
-    if (!pd.bannerUrl) pd.bannerUrl = banner;
-    if (!pd.banner_url) pd.banner_url = banner;
+  if (projectedBanner) {
+    pd.banner = projectedBanner;
+    if (!pd.bannerUrl) pd.bannerUrl = projectedBanner;
+    if (!pd.banner_url) pd.banner_url = projectedBanner;
   }
 
-  return pd;
+  return projectMediaDeep(pd);
 }
 
 function canDmTarget({ allowDMs, isSelf, isFollowing, verseType }) {
@@ -7499,6 +7719,23 @@ export async function verse(req, res) {
         return sendError(res, traceId, 500, "Subaccount creation failed");
       }
 
+      // A referral is credited HERE — inside the `!subAcc` branch — and that
+      // placement is the whole of its correctness. This is the one moment a
+      // person becomes a member of this Verse for the first time; crediting on
+      // arrival at the preview would count people who looked and left, and
+      // crediting outside this branch would re-credit an existing member every
+      // time they entered.
+      //
+      // Deliberately not awaited into the response and deliberately unable to
+      // fail the request: they are already in.
+      if (req.body?.referralCode) {
+        void creditVerseReferral({
+          code: req.body.referralCode,
+          verseId: Number(verseId),
+          joinedUserId: userId,
+        });
+      }
+
       try {
         subAcc = await fetchSubAccountUserForRequest({
           userId,
@@ -7764,7 +8001,7 @@ export async function verse(req, res) {
     // STEP 9: Return response (same shape as before for frontend compat)
     return res.status(200).json({
       message: "Verse Payload Acquired!",
-      subAcc,
+      subAcc: projectMediaDeep(subAcc),
       verse: {
         ...entryProjection,
         owner_user_id: verseRow.owner_user_id ?? null,
@@ -7839,7 +8076,10 @@ export async function getVersePosts(req, res) {
       verseType,
     });
 
-    return res.json({ posts: visiblePosts, traceId });
+    return res.json({
+      posts: visiblePosts.map(projectVersePostForResponse),
+      traceId,
+    });
   } catch (err) {
     logError({ traceId, where: "getVersePosts.unhandled", req, err });
     return sendError(res, traceId, 500, "Internal server error");
@@ -7858,6 +8098,13 @@ export async function resolveVerse(req, res) {
 
     try {
       const verseId = await verseModel.resolveVerseIdByName(verseName);
+      // Platform containment, class `direct_entry`: a quarantined Verse does
+      // not resolve, so its URL does not open for anybody, member or owner.
+      // A RESTRICTED Verse still resolves — a restriction stops Rora admitting
+      // people, not the people already there.
+      if (await refuseIfContained(res, verseId, {
+        blockAt: blockStatesFor(ACCESS_CLASS.DIRECT_ENTRY),
+      })) return undefined;
       return res.json({ verseId, traceId });
     } catch (err) {
       logError({
@@ -7911,7 +8158,10 @@ export async function getMessages(req, res) {
       selfSubAccId: subAcc.id,
     });
 
-    return res.json({ threads, traceId });
+    return res.json({
+      threads: threads.map(normalizeVerseDmThread).filter(Boolean),
+      traceId,
+    });
   } catch (err) {
     logError({ traceId, where: "getMessages.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to get messages");
@@ -7972,7 +8222,7 @@ export async function getAestheticTracker(req, res) {
       timezone,
     });
 
-    return res.json({
+    return res.json(projectMediaDeep({
       ok: true,
       traceId,
       source: ensured.source,
@@ -7983,7 +8233,7 @@ export async function getAestheticTracker(req, res) {
         snapshot,
         details,
       },
-    });
+    }));
   } catch (err) {
     logError({ traceId, where: "getAestheticTracker.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to load tracker");
@@ -8026,7 +8276,7 @@ export async function refreshAestheticTracker(req, res) {
       timezone,
     });
 
-    return res.json({
+    return res.json(projectMediaDeep({
       ok: true,
       traceId,
       source: fresh?.source || "fresh",
@@ -8036,7 +8286,7 @@ export async function refreshAestheticTracker(req, res) {
         snapshot: fresh?.snapshot || null,
       },
       subAcc: fresh?.subAcc || null,
-    });
+    }));
   } catch (err) {
     logError({ traceId, where: "refreshAestheticTracker.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to refresh tracker");
@@ -8211,7 +8461,7 @@ export async function createDmThread(req, res) {
             selfSubAccId: me.id,
           });
           const existingThread = existingThreads?.[0] || { id: existingThreadId };
-          return res.json({ thread: existingThread, existed: true });
+          return res.json({ thread: normalizeVerseDmThread(existingThread), existed: true });
         }
       }
     }
@@ -8266,7 +8516,7 @@ export async function createDmThread(req, res) {
     const myThreads = await verseModel.getDmThreadsByIds({ threadIds: myThreadIds, verseType, selfSubAccId: me.id });
     await tryUpdateDmCacheForUser({ subAccId: me.id, verseType, threads: myThreads });
 
-    return res.json({ thread });
+    return res.json({ thread: normalizeVerseDmThread(thread) });
   } catch (err) {
     logger.error({ err, context: 'createDmThread' }, 'Failed to create DM thread');
     return res.status(500).json({ error: "Failed to create thread" });
@@ -8316,7 +8566,7 @@ export async function getDmMessages(req, res) {
     // return oldest->newest for UI
     const filtered = await filterVerseDmMessages(messages.slice().reverse(), userId);
     return res.json({
-      messages: filtered,
+      messages: filtered.map(projectVerseMessageForResponse),
       thread: normalizeVerseDmThread(thread),
     });
   } catch (err) {
@@ -8345,7 +8595,7 @@ export async function sendDmMessage(req, res) {
     const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
     const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
     const threadId = String(rawThreadId || "").trim();
-    const mediaUrl = String(rawMediaUrl || "").trim() || null;
+    const mediaUrl = canonicalizeMediaUrl(String(rawMediaUrl || "").trim()) || null;
     const mediaType = String(rawMediaType || "").trim() || null;
     const replyToMessageId = String(rawReplyToMessageId || "").trim() || null;
     const uploadedFiles = Array.isArray(req.files) ? req.files : [];
@@ -8487,7 +8737,7 @@ export async function sendDmMessage(req, res) {
       logger.error({ err: e, context: 'sendDmMessage.activity' }, 'DM activity write failed');
     }
 
-    return res.json({ message: msg });
+    return res.json({ message: projectVerseMessageForResponse(msg) });
   } catch (err) {
     logger.error({ err, context: 'sendDmMessage' }, 'Failed to send DM message');
     return res.status(500).json({ error: "Failed to send message", detail: err?.message || null });
@@ -8584,7 +8834,7 @@ async function mutateDmMessage(req, res, operation) {
 
     return operation === "delete"
       ? res.json({ ok: true, deleted: true, messageId })
-      : res.json({ ok: true, message });
+      : res.json({ ok: true, message: projectVerseMessageForResponse(message) });
   } catch (err) {
     logger.error({ err, operation, context: "mutateDmMessage" }, "Failed to mutate DM message");
     return res.status(500).json({ error: `Failed to ${operation} message` });
@@ -8947,7 +9197,7 @@ export async function searchVerseUsers(req, res) {
       following_count: u.acc_settings?.following_count ?? 0,
     }));
 
-    return res.json({ users: safe });
+    return res.json({ users: projectMediaDeep(safe) });
   } catch (err) {
     logger.error({ err, context: 'searchVerseUsers' }, 'Failed to search verse users');
     return res.status(500).json({ error: "Failed to search users" });
@@ -9067,7 +9317,7 @@ export async function getVerseUserProfile(req, res) {
       user: {
         id: target.id,
         versetype: target.versetype,
-        profiledata: safeProfiledata,
+        profiledata: projectMediaDeep(safeProfiledata),
         isBacker: badgeState.isBacker,
         backerBadgeTier: badgeState.backerBadgeTier,
         showBackerBadge: badgeState.showBackerBadge,
@@ -9646,6 +9896,9 @@ async function resolveAuthorizedPresenceLane({
       subAcc: target.senderSubaccount,
       effectiveVerseType: String(target.verse.template_key || verseType),
       resolvedChannelKey: canonicalChatChannelKey({ verseId: target.verseId, room: target.room, channel: target.channel }),
+      verseId: target.verseId,
+      roomId: target.room.id,
+      channelId: target.channel?.id ?? null,
       routing: { source: target.channel ? "channel_id" : "room_id", reason: "authoritative_target" },
       target,
     };
@@ -9702,6 +9955,9 @@ async function resolveAuthorizedPresenceLane({
       channelKey: routing?.channelKey || String(channelKey),
       isPredefined,
     }),
+    verseId,
+    roomId: null,
+    channelId: null,
     routing,
     target: null,
   };
@@ -9788,7 +10044,7 @@ export async function getChatMessages(req, res) {
         ? await attachSafeChannelHubAttachmentDescriptors(filteredChat)
         : filteredChat;
       return res.json({
-        messages: serializedChat,
+        messages: serializedChat.map(projectVerseMessageForResponse),
         routing: {
           room_id: target.room.id,
           channel_id: target.channel?.id ?? null,
@@ -9879,7 +10135,7 @@ export async function getChatMessages(req, res) {
 
     const filteredChat = await filterVerseChatMessages(messages.slice().reverse(), userId);
     return res.json({
-      messages: filteredChat,
+      messages: filteredChat.map(projectVerseMessageForResponse),
       routing: {
         requestedChannelKey: String(channelKey),
         resolvedChannelKey,
@@ -9920,7 +10176,7 @@ export async function sendChatMessage(req, res) {
     const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
     const channelKey = String(rawChannelKey || "").trim();
     const replyToId = String(rawReplyToId || "").trim() || null;
-    const mediaUrl = String(rawMediaUrl || "").trim() || null;
+    const mediaUrl = canonicalizeMediaUrl(String(rawMediaUrl || "").trim()) || null;
     const mediaType = String(rawMediaType || "").trim() || null;
     const effectiveSendVerseId = ctx?.verseId ?? rawSendVerseId ?? null;
     const sendVerseId = effectiveSendVerseId == null
@@ -10184,8 +10440,19 @@ export async function sendChatMessage(req, res) {
       recipeInstanceId: resolvedRecipeInstanceId,
     });
 
+    // This endpoint is the legacy chat writer. The reliable Channel Hub writer
+    // emits at its own commit seam, so emitting here cannot double-notify an
+    // idempotent reliable replay. Numeric coordinates come only from the
+    // authority/routing work above; channelKey-only legacy lanes deliberately
+    // remain polling-only because the frozen topic grammar cannot name them.
+    emitVerseChatChanged({
+      verseId: sendVerseRow?.id ?? sendVerseId,
+      roomId: resolvedRoomId,
+      channelId: resolvedChannelId,
+    });
+
     return res.json({
-      message: msg,
+      message: projectVerseMessageForResponse(msg),
       routing: {
         requestedChannelKey: String(channelKey),
         resolvedChannelKey,
@@ -10309,7 +10576,7 @@ async function mutateChatMessage(req, res, operation) {
 
     return operation === "delete"
       ? res.json({ ok: true, deleted: true, messageId })
-      : res.json({ ok: true, message });
+      : res.json({ ok: true, message: projectVerseMessageForResponse(message) });
   } catch (err) {
     const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
     if (authorityResponse) return authorityResponse;
@@ -10360,6 +10627,13 @@ export async function heartbeatChatPresence(req, res) {
       verseType: lane.effectiveVerseType,
       channelKey: lane.resolvedChannelKey,
       subAccId: lane.subAcc.id,
+    });
+    // Doorbell only, after the durable heartbeat. The lane is the authority
+    // result; never reconstruct a room/channel from the request or channel key.
+    emitVersePresenceChanged({
+      verseId: lane.verseId,
+      roomId: lane.roomId,
+      channelId: lane.channelId,
     });
     return res.json({
       ok: true,
@@ -10457,7 +10731,7 @@ export async function getChatSummary(req, res) {
       summary: {
         unreadCount,
         lastSeenAt: presence?.last_seen_at || null,
-        latestMessage: latestMessage || null,
+        latestMessage: projectVerseMessageForResponse(latestMessage) || null,
         latestMessagePreview: latestMessage?.content || "",
         latestMessageAt: latestMessage?.created_at || null,
       },
@@ -10536,7 +10810,7 @@ export async function getActiveChatMembers(req, res) {
     }));
 
     return res.json({
-      users,
+      users: projectMediaDeep(users),
       routing: {
         requestedChannelKey: String(channelKey),
         resolvedChannelKey: lane.resolvedChannelKey,
@@ -10718,7 +10992,10 @@ export async function getFeed(req, res) {
         allPosts = privacyFiltered.filter((p) => !hiddenIds.has(String(p.id)));
       }
     } catch (modErr) {
-      logger.warn({ err: modErr, context: 'getFeed' }, 'Moderation filter skipped');
+      // Suppression state is authority-bearing. An empty suppression set on a
+      // failed read would publish every candidate, so withhold the feed pool.
+      allPosts = [];
+      logger.error({ err: modErr, context: 'getFeed' }, 'Moderation filter unavailable; feed candidates withheld');
     }
 
     const excludeSet = new Set(
@@ -12623,7 +12900,7 @@ export async function getFeedItem(req, res) {
         ...(discoveryLoopItemPatch || {}),
       }),
       breakdown,
-      related,
+      related: related.map(projectVersePostForResponse),
     });
   } catch (err) {
     logError({ traceId, where: "getFeedItem.unhandled", req, err });
@@ -12711,7 +12988,7 @@ export async function getWatchPostItem(req, res) {
         saveCount:    Number(post.save_count    || 0),
         likedByMe:    !!likedByMe,
       },
-      comments: filteredComments,
+      comments: projectMediaDeep(filteredComments),
     });
   } catch (err) {
     logError({ traceId, where: "getWatchPostItem.unhandled", req, err });
@@ -13311,7 +13588,7 @@ export async function createAestheticPost(req, res) {
         logger.warn({ err, context: 'createAestheticPost' }, 'Discovery Loop feature enqueue failed (non-blocking)');
       }
     }
-    res.json({ ok: true, postId: post.id, post });
+    res.json({ ok: true, postId: post.id, post: projectVersePostForResponse(post) });
   } catch (e) {
     logger.error({ err: e, context: 'createAestheticPost' }, 'Create aesthetic post failed');
     res.status(400).json({ ok: false, error: e.message || "create failed" });
@@ -13593,7 +13870,7 @@ export async function updateAestheticPost(req, res) {
       }
     }
 
-    return res.json({ ok: true, postId: post.id, post });
+    return res.json({ ok: true, postId: post.id, post: projectVersePostForResponse(post) });
   } catch (e) {
     logger.error({ err: e, context: 'updateAestheticPost' }, 'Update aesthetic post failed');
     return res.status(400).json({ ok: false, error: e.message || "update failed" });
@@ -13699,7 +13976,7 @@ export async function getAestheticPost(req, res) {
     const filteredPost = await filterSinglePost(post, userId);
     if (!filteredPost) return res.status(404).json({ ok: false, error: "Post not found" });
 
-    res.json({ ok: true, post: filteredPost });
+    res.json({ ok: true, post: projectVersePostForResponse(filteredPost) });
   } catch (e) {
     logger.error({ err: e, context: 'getAestheticPost' }, 'Get aesthetic post failed');
     res.status(400).json({ ok: false, error: e.message || "get failed" });
@@ -14241,6 +14518,12 @@ export async function getAestheticExplore(req, res) {
 
     const numericVerseId = verseId == null ? null : Number(verseId) || null;
     const subAcc = await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
+    // discovery.emergentSensitivity — read once per request; a failure falls
+    // back to "normal" so a settings outage never silently mutes emerging work.
+    const emergentSensitivity = await verseModel
+      .getVerseSettingsForSubAccId({ subAccId: subAcc?.id, verseType })
+      .then((cfg) => getAtPath(cfg || {}, "discovery.emergentSensitivity") || "normal")
+      .catch(() => "normal");
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const limitTrending = Math.min(Number(req.query.limitTrending || 24), 60);
@@ -14405,6 +14688,7 @@ export async function getAestheticExplore(req, res) {
     }
 
     const emergent = rankEmergentDiscoverySeeds({
+      emergentSensitivity,
       seeds: [...byId.values()],
       posts,
       featsByPostId,
@@ -14452,6 +14736,12 @@ export async function getAestheticDiscovery(req, res) {
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
     const subAcc = await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
+    // discovery.emergentSensitivity — read once per request; a failure falls
+    // back to "normal" so a settings outage never silently mutes emerging work.
+    const emergentSensitivity = await verseModel
+      .getVerseSettingsForSubAccId({ subAccId: subAcc?.id, verseType })
+      .then((cfg) => getAtPath(cfg || {}, "discovery.emergentSensitivity") || "normal")
+      .catch(() => "normal");
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
@@ -14510,6 +14800,7 @@ export async function getAestheticDiscovery(req, res) {
     }));
 
     const picks = rankEmergentDiscoverySeeds({
+      emergentSensitivity,
       seeds: candidates,
       posts: [],
       featsByPostId,
@@ -14532,7 +14823,7 @@ export async function getAestheticDiscovery(req, res) {
       affinity: Math.round(Number(s._score || 0) * 1000) / 1000,
     }));
 
-    return res.json({ ok: true, traceId, discovery });
+    return res.json({ ok: true, traceId, discovery: projectMediaDeep(discovery) });
   } catch (err) {
     logError({ traceId, where: "getAestheticDiscovery.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to build discovery");
@@ -14570,7 +14861,7 @@ export async function getActivity(req, res) {
       beforeId: beforeId || null,
     });
 
-    return res.json({ ok: true, items, traceId });
+    return res.json({ ok: true, items: projectMediaDeep(items), traceId });
   } catch (err) {
     logError({ traceId, where: "getActivity.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to load activity");
@@ -14778,7 +15069,12 @@ export async function uploadVerseProfileMedia(req, res) {
       ok: true,
       verseType,
       kind,
-      url: mediaUrl,
+      url: projectVerseMessageForResponse({
+        media_url: mediaUrl,
+        media_storage_provider: uploaded?.storageProvider || null,
+        media_storage_bucket: uploaded?.storageBucket || null,
+        media_storage_object_key: uploaded?.storageObjectKey || null,
+      }).media_url,
       traceId,
     });
   } catch (err) {
@@ -14820,7 +15116,7 @@ export async function getVerseSettings(req, res) {
       return res.json({
         ok: true,
         verseType,
-        settings,
+        settings: projectMediaDeep(settings),
         declaration: getVerseSettingsDeclaration(verseType),
         updatedAt: subAcc?.updated_at ?? null,
         traceId,
@@ -14834,7 +15130,7 @@ export async function getVerseSettings(req, res) {
       const created = await verseModel.upsertVerseSettings({
         userId,
         verseType,
-        settings: defaults,
+        settings: projectMediaDeep(defaults),
       });
 
       return res.json({
@@ -14853,7 +15149,7 @@ export async function getVerseSettings(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: resolved,
+      settings: projectMediaDeep(resolved),
       declaration: getVerseSettingsDeclaration(verseType),
       updatedAt: row.updated_at ?? null,
       traceId,
@@ -14882,7 +15178,7 @@ export async function patchVerseSettings(req, res) {
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!isPlainObj(patch)) return sendError(res, traceId, 400, "patch must be an object");
 
-    const cleanPatch = sanitizeAny(patch);
+    const cleanPatch = canonicalizeMediaDeep(sanitizeAny(patch));
 
     // Validate against the declaration. The route schema only asserted
     // `z.record(z.string(), z.unknown())`, so any authenticated client could
@@ -14957,8 +15253,8 @@ export async function patchVerseSettings(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: persisted.settings ?? nextSettings,
-      subAccount: subAcc ?? null,
+      settings: projectMediaDeep(persisted.settings ?? nextSettings),
+      subAccount: projectMediaDeep(subAcc ?? null),
       updatedAt: persisted.updatedAt ?? null,
       traceId,
     });
@@ -14992,7 +15288,7 @@ export async function replaceVerseSettings(req, res) {
       : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-    const clean = sanitizeAny(settings);
+    const clean = canonicalizeMediaDeep(sanitizeAny(settings));
     let nextSettings = clean;
     let channelHubProfileHandled = false;
     if (isPlainObj(clean.profile)) {
@@ -15034,8 +15330,8 @@ export async function replaceVerseSettings(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: persisted.settings ?? nextSettings,
-      subAccount: subAcc ?? null,
+      settings: projectMediaDeep(persisted.settings ?? nextSettings),
+      subAccount: projectMediaDeep(subAcc ?? null),
       updatedAt: persisted.updatedAt ?? null,
       traceId,
     });
@@ -15109,8 +15405,8 @@ export async function resetVerseSettings(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: persisted.settings ?? defaults,
-      subAccount: subAcc ?? null,
+      settings: projectMediaDeep(persisted.settings ?? defaults),
+      subAccount: projectMediaDeep(subAcc ?? null),
       updatedAt: persisted.updatedAt ?? null,
       traceId,
     });
@@ -15144,7 +15440,7 @@ export async function setVerseSettingPath(req, res) {
       : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-    const cleanValue = sanitizeAny(value);
+    const cleanValue = canonicalizeMediaDeep(sanitizeAny(value));
     const currentSettings = await getRuntimeViewerSettings({
       subAcc,
       userId,
@@ -15202,8 +15498,8 @@ export async function setVerseSettingPath(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: persisted.settings ?? nextSettings,
-      subAccount: subAcc ?? null,
+      settings: projectMediaDeep(persisted.settings ?? nextSettings),
+      subAccount: projectMediaDeep(subAcc ?? null),
       updatedAt: persisted.updatedAt ?? null,
       traceId,
     });
@@ -15298,8 +15594,8 @@ export async function deleteVerseSettingPath(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: persisted.settings ?? nextSettings,
-      subAccount: subAcc ?? null,
+      settings: projectMediaDeep(persisted.settings ?? nextSettings),
+      subAccount: projectMediaDeep(subAcc ?? null),
       updatedAt: persisted.updatedAt ?? null,
       traceId,
     });
@@ -15413,7 +15709,11 @@ export async function listBoards(req, res) {
       })
     );
 
-    return res.json({ ok: true, boards: boardsWithVisibleItems, privacy: access });
+    return res.json({
+      ok: true,
+      boards: boardsWithVisibleItems.map(projectVerseBoardForResponse),
+      privacy: access,
+    });
   } catch (err) {
     logger.error({ err, query: req.query, context: 'listBoards' }, 'Failed to list boards');
     const status = Number(err?.status) || 500;
@@ -15511,7 +15811,7 @@ export async function getBoard(req, res) {
       };
     }
 
-    return res.json({ ok: true, board: safeBoard });
+    return res.json({ ok: true, board: projectVerseBoardForResponse(safeBoard) });
   } catch (err) {
     logger.error({ err, params: req.params, query: req.query, context: 'getBoard' }, 'Failed to get board');
     const status = Number(err?.status) || 500;
@@ -15584,7 +15884,11 @@ export async function createBoard(req, res) {
       await cleanupOwnedPublicStorageKey(coverStoragePath, `verse/${verseType}/boards/${userId}/`);
     }
 
-    return res.status(201).json({ ok: true, board, warning });
+    return res.status(201).json({
+      ok: true,
+      board: projectVerseBoardForResponse(board),
+      warning,
+    });
   } catch (err) {
     logger.error({ err, body: req.body, context: 'createBoard' }, 'Failed to create board');
     const status = Number(err?.status) || 500;
@@ -15667,7 +15971,7 @@ export async function updateBoard(req, res) {
       await cleanupOwnedPublicStorageKey(previousCoverStoragePath, `verse/${verseType}/boards/${userId}/`);
     }
 
-    return res.json({ ok: true, board });
+    return res.json({ ok: true, board: projectVerseBoardForResponse(board) });
   } catch (err) {
     logger.error({ err, params: req.params, body: req.body, context: 'updateBoard' }, 'Failed to update board');
     const status = Number(err?.status) || 500;
@@ -15805,7 +16109,7 @@ export async function addPostToBoard(req, res) {
 
     return res.json({
       ok: true,
-      board,
+      board: projectVerseBoardForResponse(board),
       added: result?.added !== false,
       postSaveCount: Number(result?.postSaveCount ?? 0),
     });
@@ -15995,7 +16299,12 @@ export async function getSubAccountPosts(req, res) {
       }
     }
 
-    return res.json({ ok: true, posts, total, privacy: access });
+    return res.json({
+      ok: true,
+      posts: posts.map(projectVersePostForResponse),
+      total,
+      privacy: access,
+    });
   } catch (err) {
     logger.error({ err, params: req.params, query: req.query, context: 'getSubAccountPosts' }, 'Failed to get subaccount posts');
     return res.status(500).json({ error: err?.message || "Failed to get posts" });
@@ -16056,8 +16365,8 @@ export async function getSubAccountSavedPosts(req, res) {
 
     return res.json({
       ok: true,
-      savedPosts: visiblePosts,
-      posts: visiblePosts,
+      savedPosts: visiblePosts.map(projectVersePostForResponse),
+      posts: visiblePosts.map(projectVersePostForResponse),
       privacy: access,
     });
   } catch (err) {
@@ -16814,6 +17123,27 @@ export async function createVerseInstance(req, res) {
       }
     }
 
+    // Keep an account-level, canonical creation choice in the recommendation
+    // history. The active ownership row is immediate taste truth; this event
+    // preserves the choice (and its server-derived semantic snapshot) if the
+    // Verse is later renamed, archived, or deleted.
+    const recommendationCreateEvent = await recordEventSafe(userId, {
+      verseKey: newVerse.template_key,
+      eventType: "create",
+      surface: "createVerse",
+      verseId: Number(newVerse.verse_id),
+      slug: newVerse.slug,
+      templateKey: newVerse.template_key,
+      isPredefined: false,
+      context: { creationTraceId: traceId },
+    });
+    if (!recommendationCreateEvent.ok) {
+      logger.warn(
+        { verseId: newVerse.verse_id, userId, traceId },
+        "Verse creation taste-history event was not recorded"
+      );
+    }
+
     void emitCreatedVerse(userId, {
       verseId: newVerse.verse_id,
       slug: newVerse.slug,
@@ -16823,6 +17153,9 @@ export async function createVerseInstance(req, res) {
       recipeKey: compiled_payload?.manifest?.recipe?.key || null,
       defaultSurface: compiled_payload?.manifest?.runtime?.defaultSurface || "feed",
     });
+    // Ownership is an immediate V2 taste seed. Drop any pre-create snapshot so
+    // the next Hub read learns the new recipe without waiting for TTL expiry.
+    invalidateSnapshotCache(userId);
 
     return res.status(201).json({
       message: "Verse created",
@@ -16994,17 +17327,18 @@ async function enrichOwnedRowsWithManifestSurface(rows) {
   try {
     const { data, error } = await supabase
       .from("verses")
-      .select("verse_id, compiled_payload")
+      .select("verse_id, compiled_payload, builder_config")
       .in("verse_id", ids);
     if (error) throw error;
     for (const row of data || []) {
       const id = Number(row?.verse_id);
       const runtime = row?.compiled_payload?.manifest?.runtime;
-      if (!Number.isFinite(id) || !runtime || typeof runtime !== "object") continue;
+      if (!Number.isFinite(id)) continue;
       manifestById.set(id, {
-        default_surface: runtime.defaultSurface || null,
-        archetype:       runtime.archetype || null,
+        default_surface: runtime?.defaultSurface || null,
+        archetype:       runtime?.archetype || null,
         recipe_key:      row?.compiled_payload?.manifest?.recipe?.key || null,
+        author_description: String(row?.builder_config?.authorDescription || "").trim() || null,
       });
     }
   } catch (err) {
@@ -17023,6 +17357,7 @@ async function enrichOwnedRowsWithManifestSurface(rows) {
       default_surface: row?.default_surface || enrichment.default_surface,
       archetype:       row?.archetype || enrichment.archetype,
       recipe_key:      row?.recipe_key || enrichment.recipe_key,
+      author_description: enrichment.author_description,
     };
   });
 }
@@ -17086,6 +17421,19 @@ export async function getVersePreview(req, res) {
     if (!resolved?.verse_id) {
       return sendError(res, traceId, 404, "Verse not found");
     }
+
+    // Platform containment, class `preview`, checked BEFORE the owner-governed
+    // status and visibility below. The order matters for honesty: a contained
+    // Verse gets a 451 that says the platform withheld it, not a 404 that
+    // pretends it does not exist.
+    //
+    // CLOSURE PASS — this now blocks at RESTRICTED too. The preview page exists
+    // to turn a visitor into a member, and a restricted Verse admits nobody
+    // new; rendering a page whose only action is refused is worse than saying
+    // so up front.
+    if (await refuseIfContained(res, resolved.verse_id, {
+      blockAt: blockStatesFor(ACCESS_CLASS.PREVIEW),
+    })) return undefined;
 
     const verse = await verseModel.fetchVerseById(resolved.verse_id);
     if (!verse || String(verse.status || "").trim().toLowerCase() !== "active") {
@@ -17352,7 +17700,16 @@ export async function updateVerseAdminConfig(req, res) {
       || String(req.query?.dryRun || "").toLowerCase() === "1"
       || String(req.query?.dryRun || "").toLowerCase() === "true";
 
-    const incomingConfig = req.body.builder_config || {};
+    const incomingConfig = { ...(req.body.builder_config || {}) };
+    if (Object.prototype.hasOwnProperty.call(incomingConfig, "authorDescription")) {
+      if (typeof incomingConfig.authorDescription !== "string") {
+        return sendError(res, traceId, 400, "Author description must be text");
+      }
+      incomingConfig.authorDescription = incomingConfig.authorDescription.trim();
+      if (incomingConfig.authorDescription.length > 280) {
+        return sendError(res, traceId, 400, "Author description must be 280 characters or fewer");
+      }
+    }
 
     // D-023: the canonical compatibility envelope (builderSurface) is IMMUTABLE.
     // For a canonical Verse the owner PATCH may carry ONLY allowlisted structured
@@ -17456,7 +17813,7 @@ export async function updateVerseAdminConfig(req, res) {
       : normalizeVerseGovernance(verse.governance);
 
     const moderationFields = [];
-    for (const field of ["name", "tagline", "description", "slug"]) {
+    for (const field of ["name", "tagline", "description", "slug", "authorDescription"]) {
       if (Object.prototype.hasOwnProperty.call(incomingConfig, field)) {
         moderationFields.push(field);
       }
@@ -17800,6 +18157,189 @@ export async function getVerseOwnerAudit(req, res) {
 // server emits a directed `verse_invite_received` inbox event to that user so
 // the invite is actionable from Inbox. Token-based sharing (the default) is
 // unchanged: a shareable canonical invite_url is always returned.
+// ── Invite access: ONE gate for mint, list and revoke ───────────────────────
+//
+// The three invite routes each carried their own `owner_user_id !== userId`
+// test. That is the shape Phase 1 exists to remove: a literal ownership check
+// is an authority the panel cannot see and a custom role can never be granted.
+// All three now resolve the actor and ask `verse.access.manage`, so widening
+// who may invite is a change to the CAPABILITY DESCRIPTOR and nowhere else.
+//
+// While `verse.access.manage` remains `ownerExclusive`, this answers exactly
+// what the three hand-written checks answered. The behaviour changes when the
+// descriptor does, in one place, for every route at once.
+const INVITE_LIMIT_PER_VERSE_PER_HOUR = 10;
+const INVITE_LIMIT_PER_ACTOR_PER_HOUR = 5;
+
+async function resolveInviteAuthority({ res, traceId, verseId, userId }) {
+  if (!Number.isFinite(verseId) || verseId <= 0) {
+    sendError(res, traceId, 400, "Invalid verse id");
+    return null;
+  }
+  const verse = await verseModel.fetchVerseById(verseId);
+  if (!verse) {
+    sendError(res, traceId, 404, "Verse not found");
+    return null;
+  }
+
+  const isOwner = Number(verse.owner_user_id) === Number(userId);
+  // The owner's actor is built WITHOUT a membership read, the same way
+  // `moderationRoutes.resolveAccess` does: canonical ownership is the fact,
+  // and a drifted membership row must not cost an owner their own invites.
+  const membership = isOwner ? null : await verseModel.fetchActiveMembership(verseId, userId);
+  const actor = resolveVerseActor({
+    viewerUserId: userId,
+    ownerUserId: verse.owner_user_id,
+    membership,
+    customRoles: verse.governance?.roles ?? null,
+  });
+
+  if (!can(actor, VERSE_CAPABILITY.ACCESS_MANAGE)) {
+    // One message for "not a member" and "member without the capability".
+    // Distinguishing them would tell an outsider whether they hold a seat in a
+    // Verse whose membership they cannot otherwise see.
+    sendError(res, traceId, 403, "You do not have permission to manage invites for this verse");
+    return null;
+  }
+  return { verse, actor, isOwner };
+}
+
+/**
+ * What an operator is allowed to SEE about an invite.
+ *
+ * The token is the credential. An owner already saw it once, at creation, as
+ * the link they copied — but a LIST is a different exposure: it puts every
+ * live token for a Verse into one payload that lands in browser memory, in a
+ * screenshot, and in any log that captures response bodies. So the list
+ * carries an id and a short tail for recognition ("which of these is the one I
+ * pasted in the group chat"), and revoking is keyed on the id.
+ */
+function shapeInviteForOperator(invite, { now = Date.now() } = {}) {
+  const token = String(invite?.token || "");
+  const expiresAt = invite?.expires_at || null;
+  const maxUses = invite?.max_uses == null ? null : Number(invite.max_uses);
+  const useCount = Number(invite?.use_count || 0);
+
+  const revoked = !!invite?.revoked_at;
+  const expired = !!expiresAt && new Date(expiresAt).getTime() < now;
+  const exhausted = maxUses != null && useCount >= maxUses;
+
+  // Ordered by permanence: a revoked link stays revoked, an expired one cannot
+  // come back, and "exhausted" is the only one an owner could undo by raising
+  // the cap. Reporting the reversible state over an irreversible one would
+  // offer an action that does nothing.
+  let status = "active";
+  if (revoked) status = "revoked";
+  else if (expired) status = "expired";
+  else if (exhausted) status = "exhausted";
+
+  return {
+    id: invite.id,
+    // Never the token. Enough tail to recognise a link you already have.
+    token_tail: token ? token.slice(-6) : null,
+    status,
+    revocable: status === "active" || status === "exhausted",
+    created_by: invite.created_by == null ? null : Number(invite.created_by),
+    created_at: invite.created_at || null,
+    expires_at: expiresAt,
+    max_uses: maxUses,
+    use_count: useCount,
+  };
+}
+
+/**
+ * GET /verses/:id/invites — every link this Verse has minted.
+ *
+ * The surface that made revocation usable. A revoke endpoint has existed since
+ * the invite system shipped, and nothing could enumerate what there was to
+ * revoke — so an owner who had shared a link and wanted it dead had to still
+ * possess the link.
+ */
+export async function listVerseInvites(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    const authority = await resolveInviteAuthority({ res, traceId, verseId, userId });
+    if (!authority) return undefined;
+
+    const rows = await verseModel.listVerseInvites(verseId);
+    const now = Date.now();
+    const invites = rows.map((row) => shapeInviteForOperator(row, { now }));
+
+    // Who minted each link. Reading it from the canonical account tables keeps
+    // the list honest once more than the owner can create one — "who invited
+    // this person" is the question a co-owner actually asks.
+    const creatorIds = [...new Set(invites.map((row) => row.created_by).filter((id) => Number.isFinite(id)))];
+    let creators = new Map();
+    if (creatorIds.length > 0) {
+      try {
+        const { getUsersByIds } = await import("../roraArch/models/verseHubModel.js");
+        const users = await getUsersByIds(creatorIds);
+        creators = new Map((users || []).map((u) => [Number(u.id), u]));
+      } catch (creatorErr) {
+        logger.warn(
+          { err: creatorErr, verseId, context: "listVerseInvites.creators" },
+          "Invite creator lookup failed; list falls back to ids"
+        );
+      }
+    }
+
+    return res.json({
+      invites: invites.map((row) => {
+        const creator = creators.get(row.created_by) || null;
+        return {
+          ...row,
+          created_by_name: creator ? (creator.name || creator.username || null) : null,
+          created_by_username: creator?.username || null,
+        };
+      }),
+      active_count: invites.filter((row) => row.status === "active").length,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "listVerseInvites", req, err });
+    return sendError(res, traceId, 500, "Failed to list invites");
+  }
+}
+
+/**
+ * DELETE /verses/:id/invites/id/:inviteId — revoke by id.
+ *
+ * The token-keyed revoke below stays: it is what someone holding a link uses.
+ * This one exists so the LIST can revoke without the list having to carry
+ * tokens — see `shapeInviteForOperator`.
+ */
+export async function revokeVerseInviteById(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    const authority = await resolveInviteAuthority({ res, traceId, verseId, userId });
+    if (!authority) return undefined;
+
+    const invite = await verseModel.fetchInviteById(req.params.inviteId);
+    // The verse check is not redundant with the authority check: without it, an
+    // id from another Verse would be revoked by whoever can manage THIS one.
+    if (!invite || Number(invite.verse_id) !== verseId) {
+      return sendError(res, traceId, 404, "Invite not found");
+    }
+    if (invite.revoked_at) {
+      return res.json({ message: "Invite already revoked", revoked: true, id: invite.id, traceId });
+    }
+
+    await verseModel.revokeInvite(invite.id);
+    return res.json({ message: "Invite revoked", revoked: true, id: invite.id, traceId });
+  } catch (err) {
+    logError({ traceId, where: "revokeVerseInviteById", req, err });
+    return sendError(res, traceId, 500, "Failed to revoke invite");
+  }
+}
+
 export async function createVerseInvite(req, res) {
   const traceId = getTraceId(req, res);
   try {
@@ -17807,15 +18347,27 @@ export async function createVerseInvite(req, res) {
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
     const verseId = Number(req.params.id);
-    const verse = await verseModel.fetchVerseById(verseId);
-    if (!verse) return sendError(res, traceId, 404, "Verse not found");
-    if (Number(verse.owner_user_id) !== Number(userId)) {
-      return sendError(res, traceId, 403, "Only the verse owner can create invites");
-    }
+    const authority = await resolveInviteAuthority({ res, traceId, verseId, userId });
+    if (!authority) return undefined;
+    const { verse } = authority;
 
-    // Rate limit
-    const recentCount = await verseModel.countRecentInvites(verseId);
-    if (recentCount >= 10) {
+    // TWO ceilings, because they answer different questions. The per-Verse one
+    // bounds how fast a Verse can be opened up at all; the per-ACTOR one stops
+    // any single inviter from spending that budget and locking everyone else
+    // out — which the per-Verse limit alone would have allowed the moment more
+    // than one person could mint.
+    const [recentCount, actorCount] = await Promise.all([
+      verseModel.countRecentInvites(verseId),
+      verseModel.countRecentInvitesByActor(verseId, userId),
+    ]);
+    if (actorCount >= INVITE_LIMIT_PER_ACTOR_PER_HOUR) {
+      return res.status(429).json({
+        error: "You have created too many invites for this verse recently. Try again later.",
+        code: "INVITE_RATE_LIMIT_ACTOR",
+        traceId,
+      });
+    }
+    if (recentCount >= INVITE_LIMIT_PER_VERSE_PER_HOUR) {
       return res.status(429).json({
         error: "Too many invites created recently. Try again later.",
         code: "INVITE_RATE_LIMIT",
@@ -17930,6 +18482,17 @@ export async function resolveVerseInvite(req, res) {
     if (invite.max_uses != null && invite.use_count >= invite.max_uses) {
       return res.status(410).json({ error: "This invite has reached its usage limit", code: "INVITE_EXHAUSTED", traceId });
     }
+
+    // Platform containment, class `invite`. The link is not revoked; it leads
+    // nowhere while the containment holds and works again when it is lifted.
+    //
+    // CLOSURE PASS — this now blocks at RESTRICTED too, because an invite is an
+    // ADMISSION path and follows JOIN rather than PREVIEW. Phase 5 let a
+    // restricted Verse's invite resolve and then had the join refuse, which is
+    // the same answer delivered one step later and less clearly.
+    if (await refuseIfContained(res, invite.verse_id, {
+      blockAt: blockStatesFor(ACCESS_CLASS.INVITE),
+    })) return undefined;
 
     // Load verse preview
     const verse = await verseModel.fetchVerseById(invite.verse_id);
@@ -18143,11 +18706,8 @@ export async function revokeVerseInvite(req, res) {
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
     const verseId = Number(req.params.id);
-    const verse = await verseModel.fetchVerseById(verseId);
-    if (!verse) return sendError(res, traceId, 404, "Verse not found");
-    if (Number(verse.owner_user_id) !== Number(userId)) {
-      return sendError(res, traceId, 403, "Only the verse owner can revoke invites");
-    }
+    const authority = await resolveInviteAuthority({ res, traceId, verseId, userId });
+    if (!authority) return undefined;
 
     const token = req.params.token;
     const invite = await verseModel.fetchInviteByToken(token);
@@ -20308,5 +20868,168 @@ export async function listVerseMembershipsHandler(req, res) {
   } catch (err) {
     logError({ traceId, where: "listVerseMembershipsHandler", req, err });
     return sendError(res, traceId, 500, "Failed to list verse members");
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Referrals — any Rora account may bring someone to a PUBLIC Verse
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * `unlisted` is deliberately excluded alongside `invite_only`.
+ *
+ * It is tempting to allow it — an unlisted Verse is reachable by anyone
+ * holding the link, so a referral would "work". But unlisted means the owner
+ * chose not to be found, and a referral system is a discovery mechanism: it
+ * exists to put the Verse in front of people who were not looking for it.
+ * Handing that to every member of an unlisted Verse would quietly undo the
+ * only thing unlisted does.
+ */
+function verseAcceptsReferrals(verse) {
+  return String(verse?.visibility || "").trim().toLowerCase() === "public"
+    && String(verse?.status || "").trim().toLowerCase() === "active";
+}
+
+/**
+ * POST /verses/:id/referrals — get (or mint) the caller's referral link.
+ *
+ * NOT owner-gated, and that is the whole point: `verse.access.manage` governs
+ * who may hand out ACCESS, and a public Verse grants access to everyone
+ * already. What this hands out is credit. The only gates are that the Verse
+ * actually is public and active, and that the caller is signed in — because an
+ * anonymous referral has nobody to attribute.
+ *
+ * Idempotent. A person's link to a Verse is durable, so a second call returns
+ * the first code rather than orphaning a link already pasted somewhere.
+ */
+export async function createVerseReferral(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    if (!Number.isFinite(verseId) || verseId <= 0) {
+      return sendError(res, traceId, 400, "Invalid verse id");
+    }
+    const verse = await verseModel.fetchVerseById(verseId);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+
+    if (!verseAcceptsReferrals(verse)) {
+      return res.status(403).json({
+        error: "This Verse is not public, so it cannot be referred. Ask the owner for an invite.",
+        code: "VERSE_NOT_PUBLIC",
+        traceId,
+      });
+    }
+
+    // 12 bytes ≈ 16 base64url characters. Shorter than an invite token on
+    // purpose: this one is pasted into conversations by hand and unlocks
+    // nothing, so length buys nothing but friction.
+    const code = crypto.randomBytes(12).toString("base64url");
+    const referral = await verseModel.ensureVerseReferral({
+      verseId,
+      referrerUserId: userId,
+      code,
+    });
+
+    const slug = verse.slug || String(verseId);
+    // Same origin resolution as the invite link, so a referral and an invite
+    // cannot disagree about what this deployment's public origin is.
+    const referral_url = absoluteLink(
+      linkOriginForRequest(req),
+      `/main/${encodeURIComponent(slug)}/preview?ref=${encodeURIComponent(referral.code)}`,
+    );
+
+    const conversions = await verseModel.countVerseReferralConversions(referral.id).catch(() => 0);
+
+    return res.status(200).json({
+      code: referral.code,
+      referral_url,
+      verse_id: verseId,
+      verse_slug: slug,
+      created_at: referral.created_at,
+      conversions,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "createVerseReferral", req, err });
+    return sendError(res, traceId, 500, "Failed to create a referral link");
+  }
+}
+
+/**
+ * GET /verses/:id/referrals/mine — the caller's own link and its credit.
+ * Returns `null` rather than minting: reading how you are doing should not
+ * create a link you never asked to share.
+ */
+export async function getMyVerseReferral(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    if (!Number.isFinite(verseId) || verseId <= 0) {
+      return sendError(res, traceId, 400, "Invalid verse id");
+    }
+    const referral = await verseModel.fetchVerseReferral({ verseId, referrerUserId: userId });
+    if (!referral) return res.json({ referral: null, traceId });
+
+    const verse = await verseModel.fetchVerseById(verseId);
+    const slug = verse?.slug || String(verseId);
+    return res.json({
+      referral: {
+        code: referral.code,
+        referral_url: absoluteLink(
+          linkOriginForRequest(req),
+          `/main/${encodeURIComponent(slug)}/preview?ref=${encodeURIComponent(referral.code)}`,
+        ),
+        created_at: referral.created_at,
+        conversions: await verseModel.countVerseReferralConversions(referral.id).catch(() => 0),
+      },
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "getMyVerseReferral", req, err });
+    return sendError(res, traceId, 500, "Failed to read your referral link");
+  }
+}
+
+/**
+ * Credit a referral at the moment a membership actually appears.
+ *
+ * Called from the join path, never from the click. A code that is claimed on
+ * arrival would count everyone who opened the preview and left, which is not
+ * a referral — it is a page view wearing one's name.
+ *
+ * Best-effort by construction: the person is already in the Verse, and no
+ * failure here may undo or block that. Every refusal below is silent for the
+ * same reason, and none of them is an error the joiner should ever see.
+ */
+export async function creditVerseReferral({ code, verseId, joinedUserId }) {
+  const clean = String(code || "").trim();
+  if (!clean || !Number.isFinite(Number(verseId)) || !Number.isFinite(Number(joinedUserId))) return null;
+
+  try {
+    const referral = await verseModel.fetchVerseReferralByCode(clean);
+    if (!referral) return null;
+    // A code minted for another Verse is not a referral to this one.
+    if (Number(referral.verse_id) !== Number(verseId)) return null;
+    // Self-referral earns nothing. Without this, sharing your own link and
+    // then joining your own Verse from a second tab is a conversion.
+    if (Number(referral.referrer_user_id) === Number(joinedUserId)) return null;
+
+    return await verseModel.recordVerseReferralConversion({
+      referralId: referral.id,
+      verseId: Number(verseId),
+      joinedUserId: Number(joinedUserId),
+    });
+  } catch (err) {
+    logger.warn(
+      { err, code: clean, verseId, joinedUserId, context: "verse.creditVerseReferral" },
+      "Referral attribution failed; the join itself is unaffected"
+    );
+    return null;
   }
 }

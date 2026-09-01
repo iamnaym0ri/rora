@@ -8,6 +8,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { emitProfileActivityChanged } from "../../realtimeArch/realtimeEmit.js";
 
 /**
  * Insert a verse activity event for profile display.
@@ -32,6 +33,10 @@ export async function insertEvent(userId, verseKey, eventType, surface = null, c
     logger.error({ err: error, context: "insertEvent" }, "Verse activity insert failed");
     throw error;
   }
+
+  // The row belongs to the acting account's own activity surface. Realtime is
+  // only a doorbell; the browser rereads the privacy-filtered HTTP projection.
+  emitProfileActivityChanged(userId);
 }
 
 /**

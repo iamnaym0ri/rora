@@ -4,10 +4,9 @@ import "../../../verse.css";
 
 /**
  * OutfitRegistryBlock
- * - Has a registry (seed if none provided)
+ * - Displays the registry supplied by the Verse payload
  * - Uses active board’s tags to score items
  * - Filters by slot + search
- * - Emits APPLY_AVATAR_ITEM {slot, itemId} + optionally ADD_TO_BOARD
  *
  * data (optional):
  * data = {
@@ -16,7 +15,7 @@ import "../../../verse.css";
  * }
  */
 export default function OutfitRegistryBlock({ data, ui, behavior }) {
-  const { emitIntent, routeState } = useVerse();
+  const { routeState } = useVerse();
 
   const cfg = useMemo(
     () => ({
@@ -33,32 +32,7 @@ export default function OutfitRegistryBlock({ data, ui, behavior }) {
   const [slot, setSlot] = useState(cfg.defaultSlot);
   const [query, setQuery] = useState("");
 
-  // seed registry (start tiny; expand later)
-  const seedRegistry = useMemo(
-    () => ([
-      { id: "hair-1", slot: "hair", name: "Messy fringe", thumb: "", layerSrc: "", tags: ["grunge", "scene", "messy"] },
-      { id: "hair-2", slot: "hair", name: "Soft bob",      thumb: "", layerSrc: "", tags: ["soft", "cute", "pink"] },
-
-      { id: "top-1", slot: "top", name: "Band tee",        thumb: "", layerSrc: "", tags: ["rock", "band", "black"] },
-      { id: "top-2", slot: "top", name: "Oversized hoodie",thumb: "", layerSrc: "", tags: ["soft", "cozy", "street"] },
-      { id: "top-3", slot: "top", name: "Neon tank",       thumb: "", layerSrc: "", tags: ["scene", "y2k", "neon"] },
-
-      { id: "bottom-1", slot: "bottom", name: "Ripped jeans",  thumb: "", layerSrc: "", tags: ["grunge", "street", "denim"] },
-      { id: "bottom-2", slot: "bottom", name: "Pink skirt",    thumb: "", layerSrc: "", tags: ["pink", "cute", "soft"] },
-
-      { id: "shoes-1", slot: "shoes", name: "Chunky boots", thumb: "", layerSrc: "", tags: ["rock", "goth", "black"] },
-      { id: "shoes-2", slot: "shoes", name: "Canvas shoes", thumb: "", layerSrc: "", tags: ["casual", "soft", "street"] },
-
-      { id: "acc-1", slot: "accessory", name: "Chain necklace", thumb: "", layerSrc: "", tags: ["metal", "rock", "grunge"] },
-      { id: "acc-2", slot: "accessory", name: "Heart pin",      thumb: "", layerSrc: "", tags: ["cute", "pink", "soft"] },
-
-      { id: "aura-1", slot: "aura", name: "Neon glow", thumb: "", layerSrc: "", tags: ["scene", "neon", "y2k"] },
-      { id: "aura-2", slot: "aura", name: "Dust grain",thumb: "", layerSrc: "", tags: ["grunge", "film", "texture"] },
-    ]),
-    []
-  );
-
-  const registry = Array.isArray(data?.registry) && data.registry.length ? data.registry : seedRegistry;
+  const registry = Array.isArray(data?.registry) ? data.registry : [];
 
   // boards come from routeState if you keep them there; otherwise from data
   const boards = routeState?.boards ?? data?.boards ?? [];
@@ -104,24 +78,6 @@ export default function OutfitRegistryBlock({ data, ui, behavior }) {
   const suggested = useMemo(() => scored.filter((x) => (x._score || 0) > 0).slice(0, 40), [scored]);
   const rest = useMemo(() => scored.filter((x) => (x._score || 0) === 0).slice(0, 80), [scored]);
 
-  const handle = (type, payload = {}, meta = {}) =>
-    emitIntent({ type, from: "OutfitRegistryBlock", payload, meta });
-
-  const apply = (item) => {
-    if (!item?.id || !item?.slot) return;
-    handle("APPLY_AVATAR_ITEM", { slot: item.slot, itemId: item.id });
-  };
-
-  const addToBoard = (item) => {
-    if (!activeBoardId || !item?.id) return;
-    handle("ADD_TO_BOARD", {
-      boardId: activeBoardId,
-      refType: "registryItem",
-      refId: item.id,
-      tags: item.tags || [],
-    });
-  };
-
   // keep slot in sync if UI changes
   useEffect(() => {
     if (cfg.defaultSlot && slot === undefined) setSlot(cfg.defaultSlot);
@@ -137,7 +93,7 @@ export default function OutfitRegistryBlock({ data, ui, behavior }) {
               <span className="aest-reg__muted">Board:</span> <strong>{activeBoard.name}</strong>
             </>
           ) : (
-            <span className="aest-reg__muted">Pick a board to tune suggestions.</span>
+            <span className="aest-reg__muted">Browse the available catalog.</span>
           )}
         </div>
 
@@ -198,7 +154,7 @@ export default function OutfitRegistryBlock({ data, ui, behavior }) {
 
             <div className="aest-reg__grid">
               {suggested.map((it) => (
-                <RegistryCard key={it.id} item={it} onApply={() => apply(it)} onAdd={() => addToBoard(it)} />
+                <RegistryCard key={it.id} item={it} />
               ))}
             </div>
           </>
@@ -212,12 +168,12 @@ export default function OutfitRegistryBlock({ data, ui, behavior }) {
         {scored.length === 0 ? (
           <div className="aest-reg__empty">
             <p>No matches.</p>
-            <span>Try a different slot or keyword.</span>
+            <span>{registry.length ? "Try a different slot or keyword." : "Items will appear when they are added to this Verse."}</span>
           </div>
         ) : (
           <div className="aest-reg__grid">
             {(suggested.length ? rest : scored).map((it) => (
-              <RegistryCard key={it.id} item={it} onApply={() => apply(it)} onAdd={() => addToBoard(it)} />
+              <RegistryCard key={it.id} item={it} />
             ))}
           </div>
         )}
@@ -226,12 +182,12 @@ export default function OutfitRegistryBlock({ data, ui, behavior }) {
   );
 }
 
-function RegistryCard({ item, onApply, onAdd }) {
+function RegistryCard({ item }) {
   return (
     <div className="aest-reg__card">
       <div className="aest-reg__thumb">
         {/* use thumb if provided, otherwise just a placeholder */}
-        {item.thumb ? <img src={item.thumb} alt="" loading="lazy" draggable={false} /> : <span className="aest-reg__ph" />}
+        {item.thumb ? <img src={item.thumb} alt={item.name || "Outfit item"} loading="lazy" draggable={false} /> : <span className="aest-reg__ph" />}
       </div>
 
       <div className="aest-reg__meta">
@@ -250,15 +206,6 @@ function RegistryCard({ item, onApply, onAdd }) {
             ))}
           </div>
         )}
-      </div>
-
-      <div className="aest-reg__actions">
-        <button type="button" className="aest-reg__btn" onClick={onApply}>
-          Apply
-        </button>
-        <button type="button" className="aest-reg__btn ghost" onClick={onAdd}>
-          Add
-        </button>
       </div>
     </div>
   );
@@ -290,4 +237,3 @@ function scoreItem(item, w) {
   }
   return s;
 }
- 

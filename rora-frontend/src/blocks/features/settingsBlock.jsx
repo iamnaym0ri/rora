@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ACCENT_CHOICES } from "../../verses/aestheticAccentChoices.js";
 import { Compass, GalleryVertical } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
@@ -112,13 +113,10 @@ function defaultSectionsFor(verseType) {
                 label: "Accent color",
                 desc: "UI highlight color.",
                 defaultValue: "pink",
-                options: [
-                  { value: "pink", label: "Pink" },
-                  { value: "goth-black", label: "Goth black" },
-                  { value: "y2k-chrome", label: "Y2K chrome" },
-                  { value: "neon-green", label: "Neon green" },
-                  { value: "pastel-lilac", label: "Pastel lilac" },
-                ],
+                // From the generated accent list. This block is only the FALLBACK
+                // for a payload that predates the served declaration, but a stale
+                // fallback is still a wrong surface for whoever hits it.
+                options: ACCENT_CHOICES.map((c) => ({ value: c.value, label: c.label })),
               },
             ],
           },

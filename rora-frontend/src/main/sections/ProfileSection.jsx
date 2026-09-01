@@ -13,6 +13,8 @@ import { CrownI } from "../../assets/svg.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
 import ProfileActivityBar from "../profileActivity/ProfileActivityBar.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
+import { useUserModeration } from "../moderation/userModerationContext.js";
+import { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";
 import { AUTH_PROVIDER_FLAGS } from "../utils/authProviders.js";
 import { buildBackendUrl } from "../utils/backendUrl.js";
 import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
@@ -24,6 +26,12 @@ import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet, MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import ProfileVerseLibrary from "../profileLibrary/ProfileVerseLibrary.jsx";
+import {
+  getSavedMediaItems,
+  getSavedTitle,
+  packetFromSaved,
+} from "../profileLibrary/savedContentPresentation.js";
+import OAuthProviderIcon from "../components/OAuthProviderIcon.jsx";
 
 const PROFILE_EDIT_CLOSE_MS = 190;
 
@@ -718,10 +726,15 @@ function buildProfileVisualDraft(profile = null) {
 
 function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
   return (rows || []).map((row, index) => {
-    const contentType = String(row?.contentType || "").toLowerCase();
-    const mediaUrls = resolveMediaUrls(row?.mediaSnapshot);
-    const mediaUrl = mediaUrls[0] || resolveFirstMediaUrl(row?.mediaSnapshot);
-    const cleanTitle = String(row?.titleSnapshot || "").trim();
+    const savedPacket = packetFromSaved(row);
+    const packetContent = savedPacket?.content || {};
+    const packetStats = savedPacket?.payload?.stats || {};
+    const contentType = String(packetContent?.contentType || row?.contentType || "").toLowerCase();
+    const mediaUrls = getSavedMediaItems(savedPacket, row)
+      .map((item) => String(item?.url || "").trim())
+      .filter(Boolean);
+    const mediaUrl = mediaUrls[0] || "";
+    const cleanTitle = String(getSavedTitle(savedPacket, row) || "").trim();
     let kind = "saved";
     if (contentType.includes("tweet")) {
       kind = "tweet";
@@ -729,7 +742,11 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
       kind = "post";
     }
 
-    const sourceVerseKey = normalizeVerseKey(row?.sourceVerseKey);
+    const sourceVerseKey = normalizeVerseKey(
+      savedPacket?.verse?.verseKey
+      || savedPacket?.verse?.slug
+      || row?.sourceVerseKey
+    );
     const snapshotStats = row?.mediaSnapshot && typeof row.mediaSnapshot === "object"
       ? (
         row.mediaSnapshot?.stats
@@ -742,6 +759,9 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
       row?.likeCount,
       row?.like_count,
       row?.likes,
+      packetStats?.likeCount,
+      packetStats?.like_count,
+      packetStats?.likes,
       snapshotStats?.likeCount,
       snapshotStats?.like_count,
       snapshotStats?.likes
@@ -750,6 +770,9 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
       row?.commentCount,
       row?.comment_count,
       row?.comments,
+      packetStats?.commentCount,
+      packetStats?.comment_count,
+      packetStats?.comments,
       snapshotStats?.commentCount,
       snapshotStats?.comment_count,
       snapshotStats?.comments
@@ -766,18 +789,20 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
       mediaUrl,
       likeCount,
       commentCount,
-      userId: Number.isFinite(Number(row?.authorUserId))
-        ? Number(row.authorUserId)
+      userId: Number.isFinite(Number(savedPacket?.meta?.authorUserId ?? packetContent?.authorUserId ?? row?.authorUserId))
+        ? Number(savedPacket?.meta?.authorUserId ?? packetContent?.authorUserId ?? row?.authorUserId)
         : (Number.isFinite(Number(profileCore?.userId)) ? Number(profileCore.userId) : null),
-      username: row?.authorUsername || profileCore?.username || "user",
-      displayName: row?.authorDisplayName || row?.authorUsername || profileCore?.name || profileCore?.username || "User",
-      profilePicture: row?.authorPfp || profileCore?.profilePicture || "",
+      username: packetContent?.authorUsername || row?.authorUsername || profileCore?.username || "user",
+      displayName: packetContent?.authorDisplayName || row?.authorDisplayName || packetContent?.authorUsername || row?.authorUsername || profileCore?.name || profileCore?.username || "User",
+      profilePicture: packetContent?.authorPfp || row?.authorPfp || profileCore?.profilePicture || "",
       profileVisibility: String(row?.authorProfileVisibility || profileCore?.profileVisibility || "public").toLowerCase(),
       metaLine: row?.savedAt ? `Saved ${formatShortDate(row.savedAt)}` : "Saved item",
       sourceVerseKey: sourceVerseKey || null,
       replyKey: `saved-${row?.id ?? row?.contentId ?? index}`,
       enableReplies: kind === "tweet",
       videoMeta: normalizeVideoMeta(
+        savedPacket?.payload?.extra?.videoMeta ||
+        savedPacket?.payload?.extra?.video_meta ||
         row?.videoMeta ||
         row?.video_meta ||
         row?.metadata?.videoMeta ||
@@ -851,6 +876,7 @@ export default function ProfileSection() {
   const location = useLocation();
   const { username: routeUsernameParam = "" } = useParams();
   const { user: authUser, refreshUser } = useAuth();
+  const { openBlock, openReport } = useUserModeration();
   const {
     user,
     profileTargetUserId,
@@ -1870,6 +1896,40 @@ export default function ProfileSection() {
       setFriendActionBusy(false);
     }
   }, [friendActionBusy, guardGuestProfileInteraction, loadViewerFriendIds, openOwnProfile, profile?.core?.name, profile?.core?.profileVisibility, profile?.core?.username, reloadProfileSurface, user?.id]);
+
+  // Both open the ONE platform modal rather than a profile-local dialog, so
+  // the consequences a user reads here are the same words they read in a DM
+  // header or in Settings.
+  const blockProfileUser = useCallback(async () => {
+    if (guardGuestProfileInteraction()) return;
+    if (!Number.isFinite(targetUserId)) return;
+    setFriendMenuOpen(false);
+    const result = await openBlock({
+      id: targetUserId,
+      username: profile?.core?.username,
+      name: profileDisplayName,
+    });
+    // A block severs the friendship server-side, so the profile the viewer is
+    // standing on has changed underneath them.
+    if (result?.action === "block" || result?.action === "cleared") {
+      await loadViewerFriendIds();
+      reloadProfileSurface();
+    }
+  }, [guardGuestProfileInteraction, loadViewerFriendIds, openBlock, profile?.core?.username, profileDisplayName, reloadProfileSurface, targetUserId]);
+
+  const reportProfileUser = useCallback(async () => {
+    if (guardGuestProfileInteraction()) return;
+    if (!Number.isFinite(targetUserId)) return;
+    setFriendMenuOpen(false);
+    await openReport({
+      subjectType: REPORT_SUBJECT_TYPES.USER,
+      subjectId: targetUserId,
+      userId: targetUserId,
+      originArchitecture: "main",
+      displayName: profile?.core?.username || profileDisplayName,
+      username: profile?.core?.username,
+    });
+  }, [guardGuestProfileInteraction, openReport, profile?.core?.username, profileDisplayName, targetUserId]);
 
   const openDmWithProfileUser = useCallback(async () => {
     if (guardGuestProfileInteraction()) return;
@@ -4806,6 +4866,22 @@ export default function ProfileSection() {
               >
                 {friendActionBusy ? "Unfriending..." : "Unfriend"}
               </button>
+              <button
+                type="button"
+                className="main-profile-corner-unfriend"
+                onClick={blockProfileUser}
+                disabled={!friendMenuOpen}
+              >
+                Block
+              </button>
+              <button
+                type="button"
+                className="main-profile-corner-unfriend is-danger"
+                onClick={reportProfileUser}
+                disabled={!friendMenuOpen}
+              >
+                Report
+              </button>
               {profileShareCornerButton}
               <button
                 type="button"
@@ -4820,8 +4896,33 @@ export default function ProfileSection() {
           ) : null}
 
           {!isSelf && !isFriend ? (
-            <div className="main-profile-corner-actions main-profile-share-corner">
+            <div className={`main-profile-corner-actions${friendMenuOpen ? " is-open" : ""}`}>
+              <button
+                type="button"
+                className="main-profile-corner-unfriend"
+                onClick={blockProfileUser}
+                disabled={!friendMenuOpen}
+              >
+                Block
+              </button>
+              <button
+                type="button"
+                className="main-profile-corner-unfriend is-danger"
+                onClick={reportProfileUser}
+                disabled={!friendMenuOpen}
+              >
+                Report
+              </button>
               {profileShareCornerButton}
+              <button
+                type="button"
+                className="main-profile-owner-menu-btn"
+                aria-label={friendMenuOpen ? "Close profile actions" : "Open profile actions"}
+                title="Profile actions"
+                onClick={() => setFriendMenuOpen((prev) => !prev)}
+              >
+                <EllipsisVertical size={16} />
+              </button>
             </div>
           ) : null}
 
@@ -5011,6 +5112,14 @@ export default function ProfileSection() {
                 onProfileRetry={() => void reloadProfileSurface()}
                 connectionsBackground={connectionsBackground}
                 onPostNavigate={openFriendPost}
+                onProfileNavigate={(actorUserId, actorUsername) => {
+                  const parsedActorId = Number(actorUserId);
+                  if (Number.isFinite(parsedActorId) && parsedActorId > 0) {
+                    void openProfileForUser(parsedActorId);
+                    return;
+                  }
+                  if (actorUsername) openProfileByUsername(actorUsername);
+                }}
                 isPhone={isPhone}
               />
 
@@ -6308,11 +6417,13 @@ export default function ProfileSection() {
 
               {AUTH_PROVIDER_FLAGS.discord ? (
                 <>
-                  <div className="auth-entry-separator" role="separator" aria-label="Or continue with" />
+                  <div className="auth-entry-separator" role="separator" aria-label="Or continue with">
+                    <span>or</span>
+                  </div>
                   <div className="auth-entry-oauth-grid">
                     <button
                       type="button"
-                      className="auth-entry-oauth-btn"
+                      className="auth-entry-oauth-btn is-discord"
                       onClick={() => startGuestProfileOAuth("discord")}
                       disabled={guestAuthOauthBusy === "discord"}
                     >
@@ -6321,7 +6432,12 @@ export default function ProfileSection() {
                           <span className="auth-entry-inline-spinner" aria-hidden="true" />
                           Redirecting...
                         </>
-                      ) : "Continue with Discord"}
+                      ) : (
+                        <>
+                          <OAuthProviderIcon provider="discord" />
+                          Continue with Discord
+                        </>
+                      )}
                     </button>
                   </div>
                 </>

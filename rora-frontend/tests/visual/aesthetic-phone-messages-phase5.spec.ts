@@ -87,6 +87,13 @@ const ROOM_MESSAGES_FIXTURE = [
   {
     id: "rm-1",
     content: "first post in main",
+    attachments: [
+      {
+        name: "midnight-study.svg",
+        type: "image/svg+xml",
+        url: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#171118"/></svg>')}`,
+      },
+    ],
     createdAt: new Date(Date.now() - 5 * 60_000).toISOString(),
     sender_subaccount_id: "sub-401",
     sender: { profiledata: { username: "noir", name: "Noir", pfp: "" } },
@@ -117,6 +124,7 @@ type Phase5MockState = {
   dmMessages?: typeof DM_MESSAGES_FIXTURE;
   dmThreadDetail?: Record<string, unknown> | null;
   sendFailures?: number; // first N /chat/send or /dm/message calls fail
+  failRoomMessages?: boolean;
 };
 
 type Phase5MockResult = {
@@ -151,6 +159,7 @@ async function mockPhase5Api(page: Page, options: Phase5MockState = {}): Promise
         ],
       } as Record<string, unknown>),
     sendFailures: options.sendFailures ?? 0,
+    failRoomMessages: options.failRoomMessages ?? false,
   } satisfies Required<Phase5MockState>;
   const calls: Phase5MockResult["calls"] = [];
   let sendAttempts = 0;
@@ -268,6 +277,9 @@ async function mockPhase5Api(page: Page, options: Phase5MockState = {}): Promise
     }
 
     if (path.endsWith("/verses/chat/messages") && method === "GET") {
+      if (state.failRoomMessages) {
+        return recorder(route, 503, { error: "room refresh unavailable" });
+      }
       return recorder(route, 200, { messages: state.roomMessages });
     }
 
@@ -511,6 +523,44 @@ test.describe("aesthetic-phone-messages-phase5", () => {
     ).toBeGreaterThanOrEqual(2);
   });
 
+  test("failed message polling backs off and Retry recovers without a request storm", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    const mock = await gotoAestheticPhone(page, "messages", "", { failRoomMessages: true });
+    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-messages-segments"] [data-segment="rooms"]`).click();
+    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-room-row"][data-room-key="main"]`).click();
+
+    const error = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-chat-error"]`);
+    await expect(error).toBeVisible();
+    const callsAfterFailure = mock.calls.filter((call) => call.path.endsWith("/verses/chat/messages")).length;
+    await page.waitForTimeout(1200);
+    expect(mock.calls.filter((call) => call.path.endsWith("/verses/chat/messages")).length).toBe(callsAfterFailure);
+
+    mock.state.failRoomMessages = false;
+    await error.getByRole("button", { name: "Retry" }).click();
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-chat-msg"]`)).toHaveCount(2);
+    await expect(error).toHaveCount(0);
+  });
+
+  test("a background refresh failure keeps the last valid conversation visible", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    const mock = await gotoAestheticPhone(page, "messages");
+    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-messages-segments"] [data-segment="rooms"]`).click();
+    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-room-row"][data-room-key="main"]`).click();
+
+    const rows = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-chat-msg"]`);
+    await expect(rows).toHaveCount(2);
+    const successfulCalls = mock.calls.filter((call) => call.path.endsWith("/verses/chat/messages")).length;
+    mock.state.failRoomMessages = true;
+    await expect.poll(
+      () => mock.calls.filter((call) => call.path.endsWith("/verses/chat/messages")).length,
+      { timeout: 6000 }
+    ).toBeGreaterThan(successfulCalls);
+
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first()).toContainText("first post in main");
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-chat-error"]`)).toHaveCount(0);
+  });
+
   test("DMs detail loads via /dm/messages, opens marks read, and shows back to inbox", async ({ page }) => {
     await page.setViewportSize(PHONE_VIEWPORTS[1]);
     const mock = await gotoAestheticPhone(page, "messages");
@@ -606,7 +656,8 @@ test.describe("aesthetic-phone-messages-phase5", () => {
 
     // 41 + 36. Dragging down from the top closes only the sheet, leaving
     // the chat detail intact.
-    await sheet.locator(".av-phone-chat-sheet__grip").dispatchEvent("pointerdown", {
+    const grip = sheet.locator('[data-role="sheet-grip"]');
+    await grip.dispatchEvent("pointerdown", {
       pointerId: 1,
       pointerType: "touch",
       clientX: 180,
@@ -614,7 +665,7 @@ test.describe("aesthetic-phone-messages-phase5", () => {
       bubbles: true,
       cancelable: true,
     });
-    await sheet.locator(".av-phone-chat-sheet__card").dispatchEvent("pointermove", {
+    await grip.dispatchEvent("pointermove", {
       pointerId: 1,
       pointerType: "touch",
       clientX: 180,
@@ -622,7 +673,7 @@ test.describe("aesthetic-phone-messages-phase5", () => {
       bubbles: true,
       cancelable: true,
     });
-    await sheet.locator(".av-phone-chat-sheet__card").dispatchEvent("pointerup", {
+    await grip.dispatchEvent("pointerup", {
       pointerId: 1,
       pointerType: "touch",
       clientX: 180,
@@ -636,8 +687,28 @@ test.describe("aesthetic-phone-messages-phase5", () => {
     await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-chat-attach"]`).click();
     const backdropSheet = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-chat-attachment-sheet"]`);
     await expect(backdropSheet).toBeVisible();
-    await backdropSheet.locator(".av-phone-chat-sheet__backdrop").click();
+    await backdropSheet.locator('[data-role="sheet-backdrop"]').click();
     await expect(backdropSheet).toHaveCount(0);
+  });
+
+  test("image lightbox owns Escape and keyboard focus, then restores its trigger", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    await gotoAestheticPhone(page, "messages");
+    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-messages-segments"] [data-segment="rooms"]`).click();
+    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-room-row"][data-room-key="main"]`).click();
+
+    const trigger = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-chat-image"]`).first();
+    await trigger.click();
+    const lightbox = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-chat-lightbox"]`);
+    const close = lightbox.locator('[data-role="phone-chat-lightbox-back"]');
+    await expect(lightbox).toBeVisible();
+    await expect(close).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(close).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(lightbox).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-room-detail"]`)).toBeVisible();
   });
 
   test("group manage sheet opens on DM group thread", async ({ page }) => {

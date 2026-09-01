@@ -101,12 +101,18 @@ export const CALL_KIND = Object.freeze({
   RECIPE: "recipe",
   STRUCTURE: "structure",
   FRAMING: "framing",
+  // Naming an emergent aesthetic (`verseArch/aestheticNaming`). Short, bounded,
+  // and run once per discovered cluster on a weekly job — the same register as
+  // the two classification calls rather than the authorship one, so it gets
+  // its own override and defaults to whatever `TRANSLATION_MODEL` names.
+  NAMING: "naming",
 });
 
 const CALL_MODEL_ENV = Object.freeze({
   [CALL_KIND.RECIPE]: "TRANSLATION_MODEL_RECIPE",
   [CALL_KIND.STRUCTURE]: "TRANSLATION_MODEL_STRUCTURE",
   [CALL_KIND.FRAMING]: "TRANSLATION_MODEL_FRAMING",
+  [CALL_KIND.NAMING]: "AESTHETIC_NAMING_MODEL",
 });
 
 // `output_config.effort` is NOT universal. Claude Haiku 4.5 rejects it outright:
@@ -122,10 +128,27 @@ export function modelSupportsEffort(model) {
   return !/haiku/i.test(String(model || ""));
 }
 
+// A per-call DEFAULT, distinct from the per-call override above.
+//
+// Naming an aesthetic is a short bounded judgement run once per discovered
+// cluster on a weekly job. Inheriting the authorship model meant the cheapest
+// call in the system ran on the most expensive model by default — configurable,
+// but wrong until somebody noticed and configured it. The env override still
+// wins, so an operator who wants the deliberate model can still say so.
+const CALL_MODEL_DEFAULT = Object.freeze({
+  [CALL_KIND.NAMING]: "claude-haiku-4-5-20251001",
+});
+
 export function modelForCall(callKind) {
   const named = CALL_MODEL_ENV[callKind];
   const override = named ? process.env[named] : null;
-  return (typeof override === "string" && override.trim()) ? override.trim() : activeModel();
+  if (typeof override === "string" && override.trim()) return override.trim();
+  // `TRANSLATION_MODEL` is the deployment-wide setting; if an operator has set
+  // it they meant it, and it beats a per-call default.
+  if (typeof process.env.TRANSLATION_MODEL === "string" && process.env.TRANSLATION_MODEL.trim()) {
+    return process.env.TRANSLATION_MODEL.trim();
+  }
+  return CALL_MODEL_DEFAULT[callKind] || activeModel();
 }
 
 function textFrom(message) {
@@ -160,6 +183,14 @@ export async function generateStructured({
   // An explicit model wins over everything. Used by the E3 bake-off, which has
   // to compare configurations without mutating the environment between runs.
   model: modelOverride = null,
+  // Content blocks, for a call whose input is not only text.
+  //
+  // Aesthetic naming needs the model to SEE the cluster's representative
+  // image, and a URL pasted into a text prompt is just a string — the model
+  // reads the characters and never fetches anything. Passing blocks lets that
+  // call send a real `image` block while every existing caller keeps handing
+  // in a plain string and behaves exactly as before.
+  userContent = null,
 }) {
   const model = modelOverride || (callKind ? modelForCall(callKind) : activeModel());
   const startedAt = Date.now();
@@ -170,7 +201,7 @@ export async function generateStructured({
       model,
       max_tokens: maxTokens,
       system: systemPrompt,
-      messages: [{ role: "user", content: userPrompt }],
+      messages: [{ role: "user", content: Array.isArray(userContent) ? userContent : userPrompt }],
       output_config: {
         ...(modelSupportsEffort(model) ? { effort } : {}),
         format: { type: "json_schema", schema },

@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router";
 import { AuthContext } from "./authContext.js";
 import { getCurrentClientPath, withNextQuery } from "./main/utils/authNext.js";
 import { clearPendingOAuthIntent, getPendingOAuthIntent } from "./main/utils/oauthIntent.js";
+import { closeRealtime } from "./main/lib/roraRealtimeAdapter.js";
 import LegalConsentOverlay from "./components/LegalConsentOverlay.jsx";
 
 function wait(ms) {
@@ -60,6 +61,7 @@ export default function AuthProvider({ children }) {
     const [legalAccepting, setLegalAccepting] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
+    const realtimeAccountIdRef = useRef(null);
 
     // Stash navigate in a ref so effects that should run only once don't have
     // to depend on it. In react-router v6/v7, useNavigate() returns a NEW
@@ -72,6 +74,8 @@ export default function AuthProvider({ children }) {
 
     const setAuthedUser = (nextUser, source = "manual") => {
         if (!nextUser || typeof nextUser !== "object") {
+            closeRealtime();
+            realtimeAccountIdRef.current = null;
             setLegalStatus(null);
             setLegalLoading(false);
             setLegalError("");
@@ -79,6 +83,14 @@ export default function AuthProvider({ children }) {
             setUser(null);
             return;
         }
+        const nextAccountId = String(nextUser.id ?? nextUser.userId ?? "").trim();
+        if (
+            realtimeAccountIdRef.current
+            && nextAccountId !== realtimeAccountIdRef.current
+        ) {
+            closeRealtime();
+        }
+        realtimeAccountIdRef.current = nextAccountId || null;
         clearPendingOAuthIntent();
         setUser({ ...nextUser, source });
     };
@@ -197,6 +209,9 @@ export default function AuthProvider({ children }) {
 
     //logout
     const logout = async () => {
+        // Close the prior account's stream before the network request. Even if
+        // logout fails, no session-bound subscription remains open in this tab.
+        closeRealtime();
         const result = await axios.post("/rora/main/logout", {}, { withCredentials: true });
         setAuthedUser(null);
         clearPendingOAuthIntent();

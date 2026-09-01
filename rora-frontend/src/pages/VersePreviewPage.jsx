@@ -92,6 +92,10 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   // disabled "Invite required" button and showing a working one — the preview
   // is readable to anyone, but its primary action had no way to admit them.
   const inviteToken = String(searchParams.get("invite") || "").trim();
+  // Who sent them here. Carried into the JOIN, not claimed on arrival: a code
+  // claimed on arrival would credit everyone who opened the preview and left,
+  // which is a page view rather than a referral.
+  const referralCode = String(searchParams.get("ref") || "").trim();
   const mainContext = useContext(MainContext);
   const setVerseShellBackground = mainContext?.setVerseShellBackground;
   const setVerseSettingsOpen = mainContext?.setVerseSettingsOpen;
@@ -240,10 +244,11 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     preview?.verse?.template_key || preview?.verse?.slug || verseName
   );
   const previewDescription = String(
-    VERSE_RICH_DESCRIPTIONS[previewVerseKey]
+    (preview?.verse?.is_predefined ? VERSE_RICH_DESCRIPTIONS[previewVerseKey] : "")
     || preview?.showcase?.description
-    || "Verse description unavailable."
+    || "No verse description yet"
   ).trim();
+  const previewAuthor = preview?.author && typeof preview.author === "object" ? preview.author : null;
   const backgroundImageUrl = String(
     preview?.showcase?.backgroundImageUrl
     || preview?.showcase?.heroImageUrl
@@ -400,6 +405,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
         } else {
           await axios.post(`/verses/enter/${preview.verse.verse_id}`, {
             verseName: preview.verse.slug,
+            // Ignored by the server unless it names a live code for THIS
+            // Verse and the joiner is not the referrer.
+            ...(referralCode ? { referralCode } : {}),
           });
           toast.success(`You are now a member of ${previewTitle}.`);
         }
@@ -413,7 +421,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     }
 
     enterVerse(preview.verse.slug, previewDefaultSurface);
-  }, [comingSoon, ctaKind, enterVerse, hasPendingRequest, inviteToken, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, user]);
+  }, [comingSoon, ctaKind, enterVerse, hasPendingRequest, inviteToken, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, referralCode, user]);
 
   useEffect(() => {
     if (!usesShellBackground) return undefined;
@@ -430,6 +438,32 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   // self-scoped bespoke drawer (which mirrors the same glass skin).
   const usePhoneSheet = isPhone && embeddedShell;
 
+  const previewAuthorBlock = previewAuthor ? (
+    <section className="main-verse-preview-author" aria-label="Verse author">
+      {previewAuthor.avatarUrl ? (
+        <img src={previewAuthor.avatarUrl} alt="" loading="lazy" />
+      ) : (
+        <span className="main-verse-preview-authorAvatar" aria-hidden="true">
+          {String(previewAuthor.displayName || previewAuthor.username || "A").charAt(0).toUpperCase()}
+        </span>
+      )}
+      <div>
+        <small>Verse author</small>
+        {previewAuthor.username ? (
+          <button
+            type="button"
+            onClick={() => navigate(`/profile/${encodeURIComponent(previewAuthor.username)}`)}
+          >
+            {previewAuthor.displayName || previewAuthor.username}
+          </button>
+        ) : (
+          <strong>{previewAuthor.displayName || "Verse author"}</strong>
+        )}
+        {previewAuthor.description ? <p>{previewAuthor.description}</p> : null}
+      </div>
+    </section>
+  ) : null;
+
   // Shared details body — used by both the desktop/standalone aside and the
   // embedded phone bottom sheet. On phone the label + title are gated off
   // because they live in the sheet/drawer header instead.
@@ -441,6 +475,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
         {previewTagline ? <p>{previewTagline}</p> : null}
       </div>
       <p className="main-myverses-showcaseDescription">{previewDescription}</p>
+      {previewAuthorBlock}
       {previewArchetype || previewStyleProfile ? (
         <div className="main-myverses-showcaseStatsBlock">
           <span className="main-myverses-showcaseSubLabel">Product posture</span>
@@ -608,6 +643,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                             <aside className="main-hero-description-overlay main-myverses-tabletStatsOverlay">
                               {previewTagline ? <p className="main-myverses-tabletTagline">{previewTagline}</p> : null}
                               <p className="main-myverses-tabletDescription">{previewDescription}</p>
+                              {previewAuthorBlock}
                               <div className="main-hero-description-stats main-myverses-tabletStatsList">
                                 {previewStats.map((row) => (
                                   <p key={`${row.id}-${row.label}`}>

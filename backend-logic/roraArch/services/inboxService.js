@@ -13,6 +13,7 @@ import {
   recordOwnerAuditEvent,
   OWNER_AUDIT_ACTIONS,
 } from "../../verseArch/controlPlane/ownerAuditService.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 
 // ─── Moderation gating for content-related events ────────────
 // Suppresses inbox events for content that has been moderated.
@@ -1190,6 +1191,54 @@ export async function emitModerationNotice({
   });
 }
 
+/**
+ * A Rora Main group thread changed hands.
+ *
+ * Reached two ways, and the distinction matters to the recipient: a
+ * deliberate `transferred` hand-off was chosen for them, while `inherited`
+ * means the previous owner walked out and succession landed on them with no
+ * warning. Only the second is genuinely surprising, so the message says
+ * which happened rather than flattening both into "you are now the owner".
+ */
+export async function emitGroupOwnershipTransferred({
+  userId,
+  actorId = null,
+  actorUsername = null,
+  actorPfp = null,
+  actorDisplayName = null,
+  threadId,
+  groupTitle,
+  reason = "transferred",
+}) {
+  const label = String(groupTitle || "a group").trim() || "a group";
+  const message = reason === "inherited"
+    ? `${handleOf(actorUsername)} left ${label}. You are now its owner.`
+    : `${handleOf(actorUsername)} made you the owner of ${label}.`;
+
+  return inboxModel.createInboxEvent({
+    userId,
+    actorId,
+    eventType: "group_ownership_transferred",
+    status: "unread",
+    message,
+    targetType: "message_thread",
+    targetId: threadId != null ? String(threadId) : null,
+    navTarget: { route: "messages", threadId: threadId != null ? String(threadId) : null },
+    actorUsername,
+    actorPfp,
+    actorDisplayName: actorDisplayName || actorUsername,
+    // Keyed on the thread AND the new owner, so a group that changes hands
+    // twice notifies twice, but one hand-off never double-files.
+    idempotencyKey: `grp_owner_${threadId}_${userId}_${reason}_${Date.now()}`,
+    bodyPreview: truncate(message),
+    focusTarget: {
+      surface: "messages",
+      entityType: "message_thread",
+      entityId: threadId != null ? String(threadId) : null,
+    },
+  });
+}
+
 // ─── Route Handlers ─────────────────────────────────────────
 
 export async function getInbox(req, res) {
@@ -1205,7 +1254,7 @@ export async function getInbox(req, res) {
     });
 
     return res.status(200).json({
-      events: result.events,
+      events: projectMediaDeep(result.events),
       hasMore: result.hasMore,
       nextCursor: result.nextCursor,
     });

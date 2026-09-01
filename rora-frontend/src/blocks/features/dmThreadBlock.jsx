@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, EllipsisVertical, Search, X } from "lucide-react";
+import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import { formatShortDate } from "../../main/utils/verseVisuals.js";
+import useBodyScrollLock from "../../main/mobile/useBodyScrollLock.js";
 import "../../verse.css";
 
 function toTs(value) {
@@ -62,13 +65,7 @@ export default function DmThreadsBlock({ data, ui }) {
     const fromAcc = userSubAccount?.acc_settings?.dm_threads;
     if (Array.isArray(fromAcc) && fromAcc.length) return fromAcc;
 
-    return (
-      data?.seedChats || [
-        { id: "dm-1", title: "Lucia", last: "yo you alive?", handle: "@lucia" },
-        { id: "dm-2", title: "Void", last: "send the fits", handle: "@void" },
-        { id: "dm-3", title: "Dust", last: "industrial palette is insane", handle: "@dust" },
-      ]
-    );
+    return Array.isArray(data?.seedChats) ? data.seedChats : [];
   }, [data, userSubAccount]);
 
   const [threads, setThreads] = useState(initialThreads);
@@ -85,12 +82,17 @@ export default function DmThreadsBlock({ data, ui }) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [groupTitle, setGroupTitle] = useState("");
   const [groupTitleOpen, setGroupTitleOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
   const [errorText, setErrorText] = useState("");
 
   const autoSelectedRef = useRef(false);
   const menuRef = useRef(null);
+  const modalRef = useRef(null);
+  const modalRestoreFocusRef = useRef(null);
   const mountedRef = useRef(true);
+  const refreshRequestRef = useRef(0);
+  const threadsRef = useRef(threads);
   const hasCachedDmThreads =
     Array.isArray(userSubAccount?.acc_settings?.dm_threads) &&
     userSubAccount.acc_settings.dm_threads.length > 0;
@@ -146,15 +148,24 @@ export default function DmThreadsBlock({ data, ui }) {
     };
   }, []);
 
-  useEffect(() => () => {
-    mountedRef.current = false;
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      refreshRequestRef.current += 1;
+    };
   }, []);
+
+  useEffect(() => {
+    threadsRef.current = threads;
+  }, [threads]);
 
   const refreshThreads = useCallback(async () => {
     if (!verseType) return;
 
-    setLoading(true);
-    setLoadedOnce(false);
+    const requestId = refreshRequestRef.current + 1;
+    refreshRequestRef.current = requestId;
+    setLoading(threadsRef.current.length === 0);
     setErrorText("");
 
     try {
@@ -171,7 +182,7 @@ export default function DmThreadsBlock({ data, ui }) {
       const rows = Array.isArray(threadRes.data?.threads) ? threadRes.data.threads : [];
       const mapped = rows.map(normalizeThread);
 
-      if (mountedRef.current) {
+      if (mountedRef.current && requestId === refreshRequestRef.current) {
         setThreads(mapped);
         setGlobalSummary({
           unreadCount: Number(globalRes.data?.summary?.unreadCount || 0),
@@ -180,11 +191,11 @@ export default function DmThreadsBlock({ data, ui }) {
         });
       }
     } catch {
-      if (mountedRef.current) {
+      if (mountedRef.current && requestId === refreshRequestRef.current) {
         setErrorText("Could not refresh messages.");
       }
     } finally {
-      if (mountedRef.current) {
+      if (mountedRef.current && requestId === refreshRequestRef.current) {
         setLoading(false);
         setLoadedOnce(true);
       }
@@ -269,6 +280,7 @@ export default function DmThreadsBlock({ data, ui }) {
     setSelectedIds([]);
     setGroupTitle("");
     setGroupTitleOpen(false);
+    setDeleteConfirmOpen(false);
     setMenuOpen(false);
     setErrorText("");
   }, []);
@@ -338,8 +350,10 @@ export default function DmThreadsBlock({ data, ui }) {
       );
       clearSelection();
       await refreshThreads();
+      toast.success(selectedIds.length === 1 ? "Conversation removed." : `${selectedIds.length} conversations removed.`);
     } catch (error) {
       setErrorText(error?.response?.data?.error || "Could not delete the selected threads.");
+      toast.error("The selected conversations could not be removed.");
     } finally {
       setBusyAction(false);
     }
@@ -377,14 +391,86 @@ export default function DmThreadsBlock({ data, ui }) {
       });
       clearSelection();
       await refreshThreads();
+      toast.success("Group created.");
     } catch (error) {
       setErrorText(error?.response?.data?.error || "Could not create the group.");
+      toast.error("The group could not be created.");
     } finally {
       setBusyAction(false);
     }
   }, [clearSelection, groupTitle, orderedThreads, refreshThreads, selectedSet, verseId, verseType]);
 
   const selectionLabel = selectionAction === "create_group" ? "Create group" : "Delete";
+  const modalOpen = groupTitleOpen || deleteConfirmOpen;
+  useBodyScrollLock(modalOpen);
+
+  useEffect(() => {
+    if (!modalOpen || !modalRef.current) return undefined;
+    modalRestoreFocusRef.current = document.activeElement;
+    const runtimeRoot = modalRef.current.closest(".rora-verse-runtime");
+    const modalRoot = modalRef.current.closest(".v-dmThreads-modalRoot");
+    const hiddenNodes = runtimeRoot
+      ? Array.from(runtimeRoot.children)
+        .filter((node) => node !== modalRoot)
+        .map((node) => ({
+          node,
+          inert: Boolean(node.inert),
+          hadAriaHidden: node.hasAttribute("aria-hidden"),
+          ariaHidden: node.getAttribute("aria-hidden"),
+        }))
+      : [];
+    hiddenNodes.forEach(({ node }) => {
+      node.inert = true;
+      node.setAttribute("aria-hidden", "true");
+    });
+    const focusFrame = window.requestAnimationFrame(() => {
+      const preferred = modalRef.current?.querySelector("input, button:not([disabled])");
+      (preferred || modalRef.current)?.focus?.();
+    });
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setGroupTitleOpen(false);
+        setDeleteConfirmOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !modalRef.current) return;
+      const focusable = Array.from(modalRef.current.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ));
+      if (!focusable.length) {
+        event.preventDefault();
+        modalRef.current.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", onKeyDown);
+      hiddenNodes.forEach(({ node, inert, hadAriaHidden, ariaHidden }) => {
+        if (!node.isConnected) return;
+        node.inert = inert;
+        if (hadAriaHidden) node.setAttribute("aria-hidden", ariaHidden || "true");
+        else node.removeAttribute("aria-hidden");
+      });
+      const target = modalRestoreFocusRef.current;
+      window.requestAnimationFrame(() => target?.isConnected && target.focus?.());
+    };
+  }, [modalOpen]);
+
+  const modalHost = typeof document === "undefined"
+    ? null
+    : document.querySelector(".rora-verse-runtime") || document.body;
 
   if (!isTabletMessages) {
     return (
@@ -394,6 +480,12 @@ export default function DmThreadsBlock({ data, ui }) {
             <div className="v-dmThreads-title">{ui?.title || "Messages"}</div>
             <div className="v-dmThreads-sub">{ui?.subtitle || "Select a chat"}</div>
             {loading ? <LoadingState compact className="v-dmThreads-sub" /> : null}
+            {errorText ? (
+              <div className="v-dmThreads-error" role="alert">
+                <span>{errorText}</span>
+                <button type="button" onClick={() => void refreshThreads()}>Try again</button>
+              </div>
+            ) : null}
           </div>
 
           {!ui?.hideCloseButton ? (
@@ -408,7 +500,7 @@ export default function DmThreadsBlock({ data, ui }) {
         </div>
 
         <div className={`v-dmThreads-list ${!orderedThreads.length ? "v-dmThreads-center" : ""}`}>
-          {!orderedThreads.length && (
+          {!loading && !errorText && !orderedThreads.length && (
             <div className="v-dmThreads-empty">You don’t have any chats yet.</div>
           )}
 
@@ -445,7 +537,7 @@ export default function DmThreadsBlock({ data, ui }) {
 
   return (
     <div className="v-dmThreads v-dmThreads--tablet">
-      <div className="v-dmThreads-tabletHead">
+      <div className="v-dmThreads-tabletHead" aria-hidden={modalOpen ? "true" : undefined} inert={modalOpen ? "" : undefined}>
         <div className="v-dmThreads-tabletTop">
           <div className="v-dmThreads-title">Messages</div>
           <div className="v-dmThreads-tabletActions" ref={menuRef}>
@@ -479,7 +571,10 @@ export default function DmThreadsBlock({ data, ui }) {
                       disabled={selectedIds.length === 0 || busyAction}
                       onClick={() => {
                         if (selectionAction === "create_group") openGroupTitlePrompt();
-                        else void confirmDelete();
+                        else {
+                          setMenuOpen(false);
+                          setDeleteConfirmOpen(true);
+                        }
                       }}
                     >
                       {selectionLabel}
@@ -516,11 +611,16 @@ export default function DmThreadsBlock({ data, ui }) {
         ) : null}
 
         {loading ? <LoadingState compact className="v-dmThreads-sub" /> : null}
-        {errorText ? <div className="v-dmThreads-error">{errorText}</div> : null}
+        {errorText ? (
+          <div className="v-dmThreads-error" role="alert">
+            <span>{errorText}</span>
+            {!groupTitleOpen && !deleteConfirmOpen ? <button type="button" onClick={() => void refreshThreads()}>Try again</button> : null}
+          </div>
+        ) : null}
       </div>
 
-      <div className={`v-dmThreads-list v-dmThreads-list--tablet ${!visibleRows.length ? "v-dmThreads-center" : ""}`}>
-        {!visibleRows.length && (
+      <div className={`v-dmThreads-list v-dmThreads-list--tablet ${!visibleRows.length ? "v-dmThreads-center" : ""}`} aria-hidden={modalOpen ? "true" : undefined} inert={modalOpen ? "" : undefined}>
+        {!loading && !errorText && !visibleRows.length && (
           <div className="v-dmThreads-empty">{searchQuery ? "No results" : "You don’t have any chats yet."}</div>
         )}
 
@@ -592,11 +692,11 @@ export default function DmThreadsBlock({ data, ui }) {
         })}
       </div>
 
-      {groupTitleOpen ? (
-        <div className="v-dmThreads-modalRoot" role="dialog" aria-modal="true">
-          <button type="button" className="v-dmThreads-modalBackdrop" onClick={() => setGroupTitleOpen(false)} />
-          <div className="v-dmThreads-modalCard">
-            <div className="v-dmThreads-modalTitle">Group title</div>
+      {groupTitleOpen && modalHost ? createPortal((
+        <div className="v-dmThreads-modalRoot" role="dialog" aria-modal="true" data-aesthetic-local-modal="true">
+          <button type="button" className="v-dmThreads-modalBackdrop" onClick={() => setGroupTitleOpen(false)} tabIndex={-1} aria-hidden="true" />
+          <div ref={modalRef} className="v-dmThreads-modalCard" tabIndex={-1} aria-labelledby="aesthetic-group-title">
+            <div className="v-dmThreads-modalTitle" id="aesthetic-group-title">Group title</div>
             <input
               className="v-dmThreads-modalInput"
               value={groupTitle}
@@ -614,7 +714,26 @@ export default function DmThreadsBlock({ data, ui }) {
             </div>
           </div>
         </div>
-      ) : null}
+      ), modalHost) : null}
+
+      {deleteConfirmOpen && modalHost ? createPortal((
+        <div className="v-dmThreads-modalRoot" role="alertdialog" aria-modal="true" aria-labelledby="aesthetic-delete-threads-title" data-aesthetic-local-modal="true">
+          <button type="button" className="v-dmThreads-modalBackdrop" onClick={() => setDeleteConfirmOpen(false)} tabIndex={-1} aria-hidden="true" />
+          <div ref={modalRef} className="v-dmThreads-modalCard" tabIndex={-1}>
+            <div className="v-dmThreads-modalTitle" id="aesthetic-delete-threads-title">Remove conversations?</div>
+            <p className="v-dmThreads-modalCopy">
+              {selectedIds.length === 1 ? "This conversation will be removed from your messages." : `${selectedIds.length} conversations will be removed from your messages.`}
+            </p>
+            {errorText ? <div className="v-dmThreads-error" role="alert">{errorText}</div> : null}
+            <div className="v-dmThreads-modalActions">
+              <button type="button" onClick={() => setDeleteConfirmOpen(false)} disabled={busyAction}>Cancel</button>
+              <button type="button" className="is-danger" onClick={() => void confirmDelete()} disabled={busyAction}>
+                {busyAction ? "Removing" : "Remove"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ), modalHost) : null}
     </div>
   );
 }

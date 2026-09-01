@@ -11,6 +11,12 @@ import BackerCodesScreen from "./screens/BackerCodesScreen.jsx";
 import BugReportDetailScreen from "./screens/BugReportDetailScreen.jsx";
 import BugReportsScreen from "./screens/BugReportsScreen.jsx";
 import ContentDetailScreen from "./screens/ContentDetailScreen.jsx";
+import ControlPlaneScreen from "./screens/ControlPlaneScreen.jsx";
+import OperationsScreen from "./screens/OperationsScreen.jsx";
+import IncidentsScreen from "./screens/IncidentsScreen.jsx";
+import AutomationScreen from "./screens/AutomationScreen.jsx";
+import VersesScreen from "./screens/VersesScreen.jsx";
+import ObservabilityScreen from "./screens/ObservabilityScreen.jsx";
 import DashboardScreen from "./screens/DashboardScreen.jsx";
 import EmergencyScreen from "./screens/EmergencyScreen.jsx";
 import FeedbackDetailScreen from "./screens/FeedbackDetailScreen.jsx";
@@ -83,6 +89,21 @@ export default function App() {
         <Route path="/backer-codes" element={<AccessGate anyOf={["view_backer_fulfillment", "generate_backer_code_batch", "grant_backer_badge_manual"]}><BackerCodesScreen /></AccessGate>} />
         <Route path="/readiness" element={<AccessGate anyOf={["view_platform_health"]}><ReadinessScreen /></AccessGate>} />
         <Route path="/support-services" element={<AccessGate anyOf={["view_support_services"]}><SupportServicesScreen /></AccessGate>} />
+        <Route path="/control-plane" element={<AccessGate anyOf={["view_control_plane"]}><ControlPlaneScreen /></AccessGate>} />
+        <Route path="/operations" element={<AccessGate anyOf={["view_control_plane"]}><OperationsScreen /></AccessGate>} />
+        <Route path="/verses" element={<AccessGate anyOf={["view_verse_envelope"]}><VersesScreen /></AccessGate>} />
+        <Route path="/incidents" element={<AccessGate anyOf={["view_platform_incidents"]}><IncidentsScreen /></AccessGate>} />
+        <Route path="/automation" element={<AccessGate anyOf={["view_automation_policies"]}><AutomationScreen /></AccessGate>} />
+        <Route path="/control-plane/health" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="health" /></AccessGate>} />
+        <Route path="/control-plane/systems" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="systems" /></AccessGate>} />
+        <Route path="/control-plane/systems/:systemId" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="system" /></AccessGate>} />
+        <Route path="/control-plane/observer" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="observer" /></AccessGate>} />
+        <Route path="/control-plane/observations" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="observations" /></AccessGate>} />
+        <Route path="/control-plane/anomalies" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="anomalies" /></AccessGate>} />
+        <Route path="/control-plane/anomalies/:anomalyId" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="anomaly" /></AccessGate>} />
+        <Route path="/control-plane/analyses" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="analyses" /></AccessGate>} />
+        <Route path="/control-plane/reports" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="reports" /></AccessGate>} />
+        <Route path="/control-plane/recommendations" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="recommendations" /></AccessGate>} />
         <Route path="/settings" element={<SettingsScreen />} />
       </Route>
       <Route path="*" element={<Navigate to={isAuthenticated ? "/dashboard" : "/"} replace />} />

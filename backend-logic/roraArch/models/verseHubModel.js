@@ -167,6 +167,7 @@ export async function getJoinedMemberships(userId) {
           owner_user_id,
           is_predefined,
           status,
+          builder_config,
           compiled_payload
         )
       `)
@@ -207,6 +208,7 @@ export async function getJoinedMemberships(userId) {
           recipeKey:      (manifest?.recipe?.key
             ? String(manifest.recipe.key).trim().toLowerCase()
             : null),
+          description:    String(row.verse?.builder_config?.description || "").trim() || null,
           joinedAt:       row.joined_at || null,
         };
       });
@@ -225,6 +227,7 @@ export async function getJoinedMemberships(userId) {
       isPredefined:   true,
       defaultSurface: null,
       archetype:      null,
+      description:    null,
       joinedAt:       row.created_at || null,
     }));
   }

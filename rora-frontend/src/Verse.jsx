@@ -9,7 +9,7 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 //      docs/self-verse-rebuild/phase-10/PHASE_10B_CLAUDE_REPAIR_PLAN.md
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
 import SelfVerseCommandLauncher from "./blocks/features/selfVerseCommandLauncher.jsx";
@@ -26,6 +26,7 @@ import {
   isLegacyChannelHubDesignIntentRetired,
   resolveDesignStudioRuntimeVerseId,
 } from "./main/utils/channelHubDesignAuthority.js";
+import useBodyScrollLock from "./main/mobile/useBodyScrollLock.js";
 import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
 import { GridLayout, ChatLayout, ChatHubLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 import "./verse-channel-hub.css";
@@ -55,6 +56,24 @@ const SWITCHBOARD_NEUTRAL_SURFACES = Object.freeze({
   "--rora-bg-elevated": "#181819",
   "--sbw-runtime-bg": "#0c0c0d",
 });
+
+const OVERLAY_FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(",");
+
+function getOverlayFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(OVERLAY_FOCUSABLE_SELECTOR)).filter((node) => (
+    !node.hasAttribute("hidden")
+    && node.getAttribute("aria-hidden") !== "true"
+    && node.getClientRects().length > 0
+  ));
+}
 
 // FINAL UI REALIGNMENT — the Hybrid Club lounge is a complete, full-bleed
 // recipe surface that owns its own topbar/canvas; it must render with ZERO
@@ -374,7 +393,106 @@ export default function Verse({ payload }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [emitIntent]);
 
-  const overlay = routeState?.overlayOverride || null;
+  const routeOverlay = routeState?.overlayOverride || null;
+  const [retainedOverlay, setRetainedOverlay] = useState(null);
+  const [overlayPhase, setOverlayPhase] = useState("closed");
+  const routeOverlayIdentity = routeOverlay?.type
+    ? `${routeOverlay.type}:${routeOverlay?.props?.sheet || routeOverlay?.props?.id || routeOverlay?.key || "root"}`
+    : "";
+
+  useEffect(() => {
+    if (routeOverlay?.type) setRetainedOverlay(routeOverlay);
+  }, [routeOverlay]);
+
+  useEffect(() => {
+    let frame = 0;
+    let timer = 0;
+    if (routeOverlayIdentity) {
+      setOverlayPhase("entering");
+      frame = window.requestAnimationFrame(() => setOverlayPhase("open"));
+    } else if (retainedOverlay?.type) {
+      setOverlayPhase("exiting");
+      timer = window.setTimeout(() => {
+        setRetainedOverlay(null);
+        setOverlayPhase("closed");
+      }, 160);
+    }
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [retainedOverlay?.type, routeOverlayIdentity]);
+
+  const overlay = routeOverlay || retainedOverlay;
+  const overlayRootRef = useRef(null);
+  const overlayPanelRef = useRef(null);
+  const overlayTriggerRef = useRef(null);
+  const overlayVariant = overlay?.shell?.variant || "modal";
+  const overlayIsModal = Boolean(overlay?.type) && overlayVariant === "modal";
+  const overlayIdentity = overlay?.type
+    ? `${overlay.type}:${overlay?.props?.sheet || overlay?.props?.id || overlay?.key || "root"}`
+    : "";
+
+  useBodyScrollLock(overlayIsModal);
+
+  useEffect(() => {
+    if (!overlayIdentity || typeof document === "undefined") return undefined;
+
+    const root = overlayRootRef.current;
+    const panel = overlayPanelRef.current;
+    if (!root || !panel) return undefined;
+
+    const activeAtOpen = document.activeElement;
+    if (activeAtOpen instanceof HTMLElement && !root.contains(activeAtOpen)) {
+      overlayTriggerRef.current = activeAtOpen;
+    }
+
+    const focusPanel = () => {
+      if (root.contains(document.activeElement)) return;
+      const firstFocusable = getOverlayFocusableElements(panel)[0];
+      (firstFocusable || panel).focus({ preventScroll: true });
+    };
+    const frame = window.requestAnimationFrame(focusPanel);
+
+    const onKeyDown = (event) => {
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        emitIntent({ type: "CLOSE_OVERLAY", from: "OverlayRootKeyboard" });
+        return;
+      }
+      if (!overlayIsModal || event.key !== "Tab") return;
+
+      const focusable = getOverlayFocusableElements(panel);
+      if (!focusable.length) {
+        event.preventDefault();
+        panel.focus({ preventScroll: true });
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const current = document.activeElement;
+      if (event.shiftKey && (current === first || !panel.contains(current))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (current === last || !panel.contains(current))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKeyDown);
+      const trigger = overlayTriggerRef.current;
+      overlayTriggerRef.current = null;
+      if (trigger?.isConnected) {
+        window.requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
+      }
+    };
+  }, [emitIntent, overlayIdentity, overlayIsModal]);
 
   let OverlayNode = null;
 
@@ -426,7 +544,9 @@ export default function Verse({ payload }) {
 
       OverlayNode = (
         <div
+          ref={overlayRootRef}
           className={`v-overlay-root variant-${variant}`}
+          data-phase={overlayPhase}
           data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}
           role="dialog"
           aria-modal={variant === "modal" ? "true" : "false"}
@@ -435,11 +555,13 @@ export default function Verse({ payload }) {
         >
           <div
             className={`v-overlay-backdrop backdrop-${backdrop}`}
-            onMouseDown={() => emitIntent({ type: "CLOSE_OVERLAY", from: "OverlayRoot" })}
+            onPointerDown={() => emitIntent({ type: "CLOSE_OVERLAY", from: "OverlayRoot" })}
           />
           <div
+            ref={overlayPanelRef}
             className={`v-overlay-panel ${shell.className || ""}`.trim()}
             data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}
+            tabIndex={-1}
             style={{
               ...panelBaseStyle,
               ...(popStyle || {}),
@@ -501,6 +623,8 @@ export default function Verse({ payload }) {
             verseSettings?.ui?.reduceMotion ? "reduce-motion" : "",
             verseSettings?.ui?.compactMode ? "compact-mode" : "",
           ].filter(Boolean).join(" ")}
+          aria-hidden={overlayIsModal ? "true" : undefined}
+          inert={overlayIsModal ? true : undefined}
           data-theme={verseSettings?.ui?.theme || "dark"}
           data-accent={verseSettings?.ui?.accent || "pink"}
           data-block-mode={blockMode}
@@ -565,6 +689,8 @@ export default function Verse({ payload }) {
          verseSettings?.ui?.reduceMotion ? "reduce-motion" : "",
          verseSettings?.ui?.compactMode ? "compact-mode" : "",
        ].filter(Boolean).join(" ")}
+       aria-hidden={overlayIsModal ? "true" : undefined}
+       inert={overlayIsModal ? true : undefined}
        data-theme={verseSettings?.ui?.theme || "dark"}
        data-accent={verseSettings?.ui?.accent || "pink"}
        data-block-mode={blockMode}

@@ -5,7 +5,7 @@ import PasswordInput from "../components/PasswordInput.jsx";
 import QrSecretPanel from "../components/QrSecretPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
-import { obtainStepUpToken } from "../lib/stepUp.js";
+import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { formatDateTime, normalizeAccountResetResult, parseDelimitedList, shortId } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
@@ -80,7 +80,7 @@ export default function AccountsScreen() {
     return nextMap;
   }, [account, accounts]);
 
-  async function runCreateAccount(payload, stepUpToken = "", approval = {}) {
+  async function runCreateAccount(payload, intentToken = "", approval = {}) {
     setCreateBusy(true);
     setError("");
     setNotice("");
@@ -88,7 +88,7 @@ export default function AccountsScreen() {
     try {
       const response = await api.post("/accounts/create", {
         ...payload,
-        stepUpToken: stepUpToken || undefined,
+        intentToken: intentToken || undefined,
         reason: approval.reason || undefined,
         typedAck: approval.typedAck || undefined,
       });
@@ -177,14 +177,14 @@ export default function AccountsScreen() {
     }
   }
 
-  async function runRevoke(entry, stepUpToken = "", approval = {}) {
+  async function runRevoke(entry, intentToken = "", approval = {}) {
     setBusyAccountId(entry.id);
     setNotice("");
     setError("");
 
     try {
       await api.post(`/accounts/${entry.id}/revoke`, {
-        stepUpToken: stepUpToken || undefined,
+        intentToken: intentToken || undefined,
         reason: approval.reason || undefined,
         typedAck: approval.typedAck || undefined,
       });
@@ -208,11 +208,18 @@ export default function AccountsScreen() {
     setNotice("");
     setError("");
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
       const ipList = parseDelimitedList(allowlistDraft?.value || "");
+      const scope = { targetAccountId: entry.id, ipAllowlist: ipList };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "set_ip_allowlist",
+        targetType: "privileged_account",
+        targetId: entry.id,
+        scope,
+      });
       const response = await api.post(`/accounts/${entry.id}/ip-allowlist`, {
         ipAllowlist: ipList,
-        stepUpToken,
+        intentToken,
       });
       setNotice(`IP allowlist updated for ${entry.username}.`);
       setAllowlistDraft(null);
@@ -251,8 +258,14 @@ export default function AccountsScreen() {
     setError("");
     setNotice("");
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
-      await api.post(`/sessions/${sessionId}/revoke`, { stepUpToken });
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "revoke_sessions",
+        targetType: "privileged_session",
+        targetId: sessionId,
+        scope: { targetAccountId: entry.id, targetSessionId: String(sessionId) },
+      });
+      await api.post(`/sessions/${sessionId}/revoke`, { intentToken });
       setNotice(`Session revoked for ${entry.username}.`);
       setPendingSessionRevoke(null);
       const refreshed = await api.get(`/accounts/${entry.id}/sessions`);
@@ -280,11 +293,24 @@ export default function AccountsScreen() {
     setError("");
 
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      const approval = { typedAck, reason };
+      const scope = {
+        targetAccountId: entry.id,
+        passwordReset: Boolean(resetDraft.newPassword),
+        totpReset: Boolean(resetDraft.resetTotp),
+        approval,
+      };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "reset_privileged_credentials",
+        targetType: "privileged_account",
+        targetId: entry.id,
+        scope,
+      });
       const response = await api.post(`/accounts/${entry.id}/reset-credentials`, {
         newPassword: resetDraft.newPassword || undefined,
         resetTotp: resetDraft.resetTotp,
-        stepUpToken,
+        intentToken,
         reason,
         typedAck,
       });
@@ -424,8 +450,24 @@ export default function AccountsScreen() {
               typedAckExpected="CREATE ADMIN ACCOUNT"
               onCancel={() => setStepUpRequest(null)}
               onSubmit={async (credentials) => {
-                const stepUp = await api.post("/auth/step-up", credentials, { suppressUnauthorized: true });
-                await runCreateAccount(stepUpRequest.payload, stepUp.stepUpToken, credentials);
+                const approval = { typedAck: credentials.typedAck, reason: credentials.reason };
+                const payload = stepUpRequest.payload;
+                const scope = {
+                  username: payload.username.trim(),
+                  tier: payload.tier,
+                  linkedUserId: payload.linkedUserId || null,
+                  ipAllowlist: payload.ipAllowlist,
+                  passwordProvided: Boolean(payload.password),
+                  approval,
+                };
+                const intentToken = await obtainExecutionIntent({
+                  ...credentials,
+                  action: "promote_admin",
+                  targetType: "privileged_account",
+                  targetId: `new:${scope.username}`,
+                  scope,
+                });
+                await runCreateAccount(payload, intentToken, credentials);
               }}
             />
           ) : null}
@@ -647,8 +689,21 @@ export default function AccountsScreen() {
                             typedAckExpected="REVOKE ADMIN ACCOUNT"
                             onCancel={() => setStepUpRequest(null)}
                             onSubmit={async (credentials) => {
-                              const stepUp = await api.post("/auth/step-up", credentials, { suppressUnauthorized: true });
-                              await runRevoke(entry, stepUp.stepUpToken, credentials);
+                              const approval = { typedAck: credentials.typedAck, reason: credentials.reason };
+                              const scope = {
+                                targetAccountId: entry.id,
+                                targetTier: entry.tier,
+                                targetUsername: entry.username,
+                                approval,
+                              };
+                              const intentToken = await obtainExecutionIntent({
+                                ...credentials,
+                                action: "revoke_admin",
+                                targetType: "privileged_account",
+                                targetId: entry.id,
+                                scope,
+                              });
+                              await runRevoke(entry, intentToken, credentials);
                             }}
                           />
                         </td>

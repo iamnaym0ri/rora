@@ -19,6 +19,14 @@ import { buildReaderShareFields } from "../verseArch/recipes/readerMetadata.js";
 import { buildShowcaseShareFields } from "../verseArch/recipes/showcaseMetadata.js";
 import { buildCollectionAtlasShareFields } from "../verseArch/recipes/collectionAtlasMetadata.js";
 import { buildDiscoveryLoopShareFields } from "../verseArch/recipes/discoveryLoopMetadata.js";
+import { containmentFor } from "../verseSupportArch/verseContainmentGate.js";
+import { ACCESS_CLASS, blockStatesFor } from "../verseSupportArch/verseAccessRegistry.js";
+import {
+  projectMediaDeep,
+  projectMediaItem,
+  projectMediaUrl,
+  projectStorageObject,
+} from "../mediaArch/mediaProjection.js";
 
 // ──────────────────────────────────────────────────────────────────────
 // Helpers
@@ -26,17 +34,24 @@ import { buildDiscoveryLoopShareFields } from "../verseArch/recipes/discoveryLoo
 
 function parseMediaField(media) {
   if (!media) return [];
-  if (Array.isArray(media)) return media;
+  let parsed;
+  if (Array.isArray(media)) parsed = media;
   if (typeof media === "string") {
     try {
-      const parsed = JSON.parse(media);
-      return Array.isArray(parsed) ? parsed : [parsed];
+      const decoded = JSON.parse(media);
+      parsed = Array.isArray(decoded) ? decoded : [decoded];
     } catch {
-      return [media];
+      parsed = [media];
     }
   }
-  if (typeof media === "object") return [media];
-  return [];
+  if (!parsed && typeof media === "object") parsed = [media];
+  return (parsed || []).map((item) => {
+    if (!item || typeof item !== "object") return projectMediaUrl(item);
+    const provider = String(item.storageProvider || item.storage_provider || "").toLowerCase();
+    return projectMediaDeep(
+      provider && provider !== "supabase" ? item : projectMediaItem(item),
+    );
+  });
 }
 
 function pickPreviewImage(mediaArray) {
@@ -581,7 +596,14 @@ async function buildBoardPayload(row) {
     })
     .filter(Boolean);
 
-  const displayImage = row.cover_image_url || previewImages[0] || null;
+  const displayImage = (
+    row.cover_image_object_key
+      ? projectStorageObject({
+          bucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
+          objectKey: row.cover_image_object_key,
+        })
+      : null
+  ) || projectMediaUrl(row.cover_image_url) || previewImages[0] || null;
   const slug = buildSlug(row.name || `board-${row.id}`);
   const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.BOARD, id: row.id, slug });
   const destination = buildInAppDestination({
@@ -774,7 +796,43 @@ function buildTrackerPayload({ subAcc, user, profile, verseRouting, snapshot }) 
  *
  * Returns the public payload object (Phase S3 contract).
  */
+/**
+ * CLOSURE PHASE — VERSE PLATFORM CONTAINMENT ON THE SHARE SURFACE.
+ *
+ * A share link is a DIRECT ENTRY path: `/s/verse_post/123` resolves to a
+ * payload carrying `verseRouting`, which is the address a visitor follows into
+ * a Verse. Until the closure pass, a quarantined Verse's share links kept
+ * resolving and kept handing out that address.
+ *
+ * The gate is INSIDE `resolveShare` rather than on the two routers, and that is
+ * not a shortcut — it is the only correct place. A share URL carries a
+ * subaccount, post or board id, never a Verse id; the Verse is only known once
+ * the payload is built. A router-level path gate would have nothing to read.
+ * Enforcing at the resolver means both current routes and any future share
+ * route inherit it, and the refusal travels as the `ApiError` both callers
+ * already render.
+ */
+async function assertShareTargetNotContained(payload) {
+  const verseId = payload?.verseRouting?.verseId ?? payload?.verseRouting?.verse_id ?? payload?.verse?.verseId ?? null;
+  if (!verseId) return payload;
+  const containment = await containmentFor(verseId);
+  if (!containment.contained || !blockStatesFor(ACCESS_CLASS.DIRECT_ENTRY).includes(containment.state)) {
+    return payload;
+  }
+  throw new ApiError(
+    "verse_contained",
+    "Rora has suspended platform access to this Verse. Its contents are unchanged.",
+    451,
+  );
+}
+
 export async function resolveShare({ type, id }) {
+  return projectMediaDeep(
+    await assertShareTargetNotContained(await resolveShareTarget({ type, id }))
+  );
+}
+
+async function resolveShareTarget({ type, id }) {
   const normalizedType = String(type || "").trim().toLowerCase();
   if (!isValidShareType(normalizedType)) {
     throw new ApiError("invalid_share_type", "Unknown share type.", 400);

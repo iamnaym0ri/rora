@@ -4,6 +4,7 @@ import JsonBlock from "../components/JsonBlock.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
+import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 export default function PolicyScreen() {
@@ -57,10 +58,18 @@ export default function PolicyScreen() {
 
   async function handleCreateStepUp(credentials) {
     if (!stepUpRequest?.payload) return;
-    const stepUp = await api.post("/auth/step-up", credentials, { suppressUnauthorized: true });
+    const approval = { typedAck: credentials.typedAck, reason: credentials.reason };
+    const scope = { ...stepUpRequest.payload, approval };
+    const intentToken = await obtainExecutionIntent({
+      ...credentials,
+      action: "create_policy_version",
+      targetType: "policy",
+      targetId: stepUpRequest.payload.version,
+      scope,
+    });
     await api.post("/policy/create", {
       ...stepUpRequest.payload,
-      stepUpToken: stepUp.stepUpToken,
+      intentToken,
       reason: credentials.reason,
       typedAck: credentials.typedAck,
     });
@@ -72,9 +81,17 @@ export default function PolicyScreen() {
 
   async function handleActivateStepUp(credentials) {
     if (!stepUpRequest?.policyId) return;
-    const stepUp = await api.post("/auth/step-up", credentials, { suppressUnauthorized: true });
+    const policyId = String(stepUpRequest.policyId);
+    const approval = { typedAck: credentials.typedAck, reason: credentials.reason };
+    const intentToken = await obtainExecutionIntent({
+      ...credentials,
+      action: "activate_policy",
+      targetType: "policy",
+      targetId: policyId,
+      scope: { policyId, approval },
+    });
     await api.post(`/policy/${stepUpRequest.policyId}/activate`, {
-      stepUpToken: stepUp.stepUpToken,
+      intentToken,
       reason: credentials.reason,
       typedAck: credentials.typedAck,
     });

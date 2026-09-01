@@ -3,18 +3,15 @@
 // =====================================================================
 //
 // The real transports the pure controller (configInvalidationController) is wired
-// with in production: an owner-authorized capability fetch + a Supabase Realtime
-// BROADCAST subscription. Kept separate from the controller so the controller
-// stays framework-free and unit-testable.
+// with in production: an authoritative revision fetch + the Rora realtime
+// gateway. Kept separate so the controller stays framework-free and unit-testable.
 //
-// Security model (D-030 / brief §21.1): the channel name is a non-enumerable HMAC
-// token handed to the authenticated owner by the capability endpoint. The
-// broadcast payload is bounded + content-free (a stale signal, never config), so
-// even if a channel were guessed nothing private leaks. No numeric verse id, owner
-// identity, or server secret is ever exposed to the client.
+// Security model (D-030 / brief §21.1): subscription authority is checked by the
+// gateway against the authenticated session and Verse ownership. The event is a
+// bounded stale signal, never configuration; the client always rereads HTTP.
 
 import axios from "../../axios.jsx";
-import { getSupabaseClient, isSupabaseConfigured } from "../../main/lib/supabaseClient.js";
+import { subscribeToVerseConfig } from "../../main/lib/roraRealtimeAdapter.js";
 
 // Owner-authorized capability fetch. Returns { enabled, channel, configRevision,
 // protocolVersion } (or { enabled:false, reason } when invalidation is off / the
@@ -25,25 +22,14 @@ export async function fetchInvalidationCapability(verseId) {
   return res && res.data ? res.data : null;
 }
 
-// Subscribe to the owner-scoped broadcast channel. onMessage receives ONLY the
-// bounded payload (never applied as config). Returns an unsubscribe function that
-// removes the channel. No-op (returns a noop unsubscribe) when Supabase is not
-// configured so callers never crash in that environment.
-export function subscribeToInvalidationChannel(channel, onMessage, onStatus) {
-  if (!channel || !isSupabaseConfigured()) return () => {};
-  const supabase = getSupabaseClient();
-  if (!supabase) return () => {};
-
-  const ch = supabase
-    .channel(channel)
-    .on("broadcast", { event: "config.invalidated" }, (msg) => {
-      if (typeof onMessage === "function") onMessage(msg && msg.payload);
-    })
-    .subscribe((status) => {
-      if (typeof onStatus === "function") onStatus(status);
-    });
-
-  return () => {
-    try { supabase.removeChannel(ch); } catch { /* cleanup must never throw */ }
-  };
+// Subscribe to the owner-scoped gateway topic. `verseId` is an already-known
+// application coordinate; no browser capability token or provider channel is
+// involved. onMessage receives only the bounded stale signal.
+export function subscribeToInvalidationChannel(verseId, onMessage, onStatus) {
+  const subscription = subscribeToVerseConfig({
+    verseId,
+    onInvalidated: onMessage,
+    onStatus,
+  });
+  return () => subscription.unsubscribe();
 }

@@ -25,6 +25,12 @@ const NAV_GROUPS = [
     { label: "Backer Codes", to: "/backer-codes", actions: ["view_backer_fulfillment", "generate_backer_code_batch", "grant_backer_badge_manual"] },
     { label: "Platform Readiness", to: "/readiness", actions: ["view_platform_health"] },
     { label: "Support Services", to: "/support-services", actions: ["view_support_services"] },
+    { label: "Control Plane", to: "/control-plane", actions: ["view_control_plane"] },
+    { label: "Operations", to: "/operations", actions: ["view_control_plane"] },
+    { label: "Verses", to: "/verses", actions: ["view_verse_envelope"] },
+    { label: "Platform Observability", to: "/control-plane/health", actions: ["view_control_plane"] },
+    { label: "Incidents", to: "/incidents", actions: ["view_platform_incidents"] },
+    { label: "Automation", to: "/automation", actions: ["view_automation_policies"] },
   ],
   [
     { label: "Accounts", to: "/accounts", actions: ["manage_mods", "manage_admins"] },

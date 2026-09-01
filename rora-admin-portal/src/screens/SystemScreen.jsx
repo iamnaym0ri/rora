@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import { api } from "../lib/api.js";
+import { obtainExecutionIntent } from "../lib/stepUp.js";
 
 const SIGNUP_MODE_LABELS = {
   waitlist_only: "Waitlist only",
@@ -48,13 +49,21 @@ function SignupModePanel() {
 
   useEffect(() => { load(); }, []);
 
-  async function confirmWithStepUp({ password, reason, typedAck }) {
+  async function confirmWithStepUp({ password, totpCode, reason, typedAck }) {
     if (!pendingMode) return;
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      const payload = await api.post("/system-settings/signup-mode", { mode: pendingMode, password, reason, typedAck });
+      const approval = { typedAck, reason };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "configure_signup_mode",
+        targetType: "platform_setting",
+        targetId: "signup_mode",
+        scope: { setting: "signup_mode", mode: pendingMode, approval },
+      });
+      const payload = await api.post("/system-settings/signup-mode", { mode: pendingMode, intentToken, reason, typedAck });
       setNotice(`Signup mode set to ${SIGNUP_MODE_LABELS[payload?.mode || pendingMode]}.`);
       setPendingMode(null);
       await load();
@@ -108,7 +117,7 @@ function SignupModePanel() {
           reasonRequired
           typedAckLabel="Type SET SIGNUP MODE"
           typedAckExpected="SET SIGNUP MODE"
-          requireTotp={false}
+          requireTotp
           onSubmit={confirmWithStepUp}
           onCancel={() => setPendingMode(null)}
         />
@@ -142,12 +151,21 @@ function WaitlistUrlPanel() {
 
   useEffect(() => { load(); }, []);
 
-  async function saveWithStepUp({ password, reason, typedAck }) {
+  async function saveWithStepUp({ password, totpCode, reason, typedAck }) {
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      const payload = await api.post("/system-settings/waitlist-url", { url: draft.trim(), password, reason, typedAck });
+      const url = draft.trim();
+      const approval = { typedAck, reason };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "configure_waitlist_url",
+        targetType: "platform_setting",
+        targetId: "waitlist_url",
+        scope: { setting: "waitlist_url", url, approval },
+      });
+      const payload = await api.post("/system-settings/waitlist-url", { url, intentToken, reason, typedAck });
       setNotice(`Waitlist URL updated to ${payload.url}.`);
       setPendingSave(false);
       await load();
@@ -196,7 +214,7 @@ function WaitlistUrlPanel() {
           reasonRequired
           typedAckLabel="Type SET WAITLIST URL"
           typedAckExpected="SET WAITLIST URL"
-          requireTotp={false}
+          requireTotp
           onSubmit={saveWithStepUp}
           onCancel={() => setPendingSave(false)}
         />
@@ -228,13 +246,21 @@ function BackerClaimModePanel() {
 
   useEffect(() => { load(); }, []);
 
-  async function confirmWithStepUp({ password, reason, typedAck }) {
+  async function confirmWithStepUp({ password, totpCode, reason, typedAck }) {
     if (!pendingMode) return;
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      await api.post("/system-settings/backer-claim-mode", { mode: pendingMode, password, reason, typedAck });
+      const approval = { typedAck, reason };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "configure_backer_claim_mode",
+        targetType: "platform_setting",
+        targetId: "backer_claim_mode",
+        scope: { setting: "backer_claim_mode", mode: pendingMode, approval },
+      });
+      await api.post("/system-settings/backer-claim-mode", { mode: pendingMode, intentToken, reason, typedAck });
       setNotice(`Backer claim mode set to ${BACKER_CLAIM_MODE_LABELS[pendingMode]}.`);
       setPendingMode(null);
       await load();
@@ -287,7 +313,7 @@ function BackerClaimModePanel() {
           reasonRequired
           typedAckLabel="Type SET BACKER CLAIM MODE"
           typedAckExpected="SET BACKER CLAIM MODE"
-          requireTotp={false}
+          requireTotp
           onSubmit={confirmWithStepUp}
           onCancel={() => setPendingMode(null)}
         />
@@ -322,13 +348,21 @@ function EmailSenderModePanel() {
 
   useEffect(() => { load(); }, []);
 
-  async function confirmWithStepUp({ password, reason, typedAck }) {
+  async function confirmWithStepUp({ password, totpCode, reason, typedAck }) {
     if (!pendingMode) return;
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      await api.post("/system-settings/email-sender-mode", { mode: pendingMode, password, reason, typedAck });
+      const approval = { typedAck, reason };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "configure_email_sender_mode",
+        targetType: "platform_setting",
+        targetId: "email_sender_mode",
+        scope: { setting: "email_sender_mode", mode: pendingMode, approval },
+      });
+      await api.post("/system-settings/email-sender-mode", { mode: pendingMode, intentToken, reason, typedAck });
       setNotice(`Email sender mode set to ${EMAIL_SENDER_MODE_LABELS[pendingMode]}.`);
       setPendingMode(null);
       await load();
@@ -402,7 +436,7 @@ function EmailSenderModePanel() {
             reasonRequired
             typedAckLabel="Type SET EMAIL SENDER MODE"
             typedAckExpected="SET EMAIL SENDER MODE"
-            requireTotp={false}
+            requireTotp
             onSubmit={confirmWithStepUp}
             onCancel={() => setPendingMode(null)}
           />

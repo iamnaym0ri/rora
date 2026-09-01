@@ -125,6 +125,32 @@ export function makeAttachmentModel(client = supabase) {
       };
     },
 
+    // Presentation metadata for a committed attachment: how the bytes should be
+    // labelled, not whether they may be read. The service calls this ONLY after
+    // getAccessTarget plus chat authority plus the moderation filter have all
+    // passed, so it is deliberately a plain row read with no authority join of
+    // its own — adding one here would create a second, quieter place where
+    // "who may see this" is decided.
+    //
+    // It exists because the object's real MIME type no longer survives in
+    // Storage: the S3 import rewrote every object in this bucket as
+    // application/octet-stream, and this row is where the truth is.
+    async getAttachmentPresentation({ messageId, attachmentId }) {
+      const { data, error } = await client
+        .from("channel_hub_message_attachments")
+        .select("mime_type, display_name, media_class, size_bytes")
+        .eq("id", attachmentId)
+        .eq("message_id", messageId)
+        .maybeSingle();
+      if (error || !data) return null;
+      return {
+        mimeType: data.mime_type || null,
+        displayName: data.display_name || null,
+        mediaClass: data.media_class || null,
+        sizeBytes: data.size_bytes == null ? null : Number(data.size_bytes),
+      };
+    },
+
     async claimCleanupBatch({ limit = 100, leaseSeconds = 120 } = {}) {
       const data = await rpc(client, "claim_channel_hub_attachment_cleanup", {
         p_limit: Math.min(100, Math.max(1, Number(limit) || 100)),

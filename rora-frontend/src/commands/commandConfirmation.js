@@ -60,6 +60,11 @@ export const DESTRUCTIVE_ACTION = Object.freeze({
   ROLE_DELETE: "role.delete",
   SERVICE_PAUSE: "service.pause",
   SERVICE_DETACH: "service.detach",
+  // Revoking an invite is destructive to something already in the world: the
+  // link may be pasted in a group chat nobody here can see, and the people
+  // holding it are given no notice. It cannot be undone — a new link is a new
+  // token, so anyone who had the old one is simply locked out.
+  INVITE_REVOKE: "invite.revoke",
 });
 
 // Verse lifecycle actions are platform-owned controls rather than values a
@@ -104,6 +109,10 @@ const COPY = Object.freeze({
   [DESTRUCTIVE_ACTION.MEMBER_SET_ROLE]: {
     severity: "elevated",
     prompt: (ctx) => `Change ${subject(ctx)}'s role to ${ctx?.targetRole || "member"}?\n\nThis changes what they are allowed to do in this Verse.`,
+  },
+  [DESTRUCTIVE_ACTION.INVITE_REVOKE]: {
+    severity: "severe",
+    prompt: "Revoke this invite link?\n\nAnyone still holding it stops being able to join, immediately and without notice. This cannot be undone — a replacement link is a different link.",
   },
   [DESTRUCTIVE_ACTION.MODERATION_RESOLVE]: {
     severity: "elevated",

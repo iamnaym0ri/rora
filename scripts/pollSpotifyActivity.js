@@ -32,6 +32,57 @@ const supabase = createClient(
 
 import { encryptToken, decryptToken } from "../backend-logic/roraArch/services/spotifyConnectorService.js";
 
+// ─── Realtime doorbell bridge ────────────────────────────────────────
+//
+// BEST-EFFORT, ALWAYS. A failed doorbell must never invalidate, roll back or
+// duplicate connector state: the `connector_activity` row is already committed
+// and the browser observes it through the authoritative HTTP endpoint and its
+// existing 30s poll whether or not this call succeeds.
+//
+// Deliberately absent: any retry. A cron that runs every 60 seconds retrying a
+// notification for an already-durable fact would turn a transient backend blip
+// into a request storm, and the next poll cycle re-rings the doorbell anyway.
+
+const RORA_INTERNAL_URL = String(process.env.RORA_INTERNAL_URL || process.env.INTERNAL_API_URL || "").replace(/\/+$/, "");
+const RORA_CONNECTOR_BRIDGE_TOKEN = String(process.env.RORA_CONNECTOR_BRIDGE_TOKEN || "").trim();
+const BRIDGE_TIMEOUT_MS = 3000;
+
+let bridgeUnconfiguredLogged = false;
+
+async function notifyConnectorActivityChanged(userId) {
+  if (!RORA_INTERNAL_URL || !RORA_CONNECTOR_BRIDGE_TOKEN) {
+    // Unconfigured is a valid deployment state, not an error: without it the
+    // product is exactly as correct as it was before, just less immediate.
+    if (!bridgeUnconfiguredLogged) {
+      bridgeUnconfiguredLogged = true;
+      console.log("[poller] realtime bridge not configured; connector activity will surface through polling only");
+    }
+    return;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), BRIDGE_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${RORA_INTERNAL_URL}/internal/connectors/activity-changed`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${RORA_CONNECTOR_BRIDGE_TOKEN}`,
+      },
+      // The whole vocabulary: who, and which connector. No topic, no event
+      // name, no track, no payload.
+      body: JSON.stringify({ userId, connectorType: "spotify" }),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      console.warn(`[poller] realtime doorbell refused for user ${userId}: HTTP ${response.status}`);
+    }
+  } catch (err) {
+    console.warn(`[poller] realtime doorbell failed for user ${userId}: ${err?.message || err}`);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // ─── Spotify API helpers ─────────────────────────────────────────────
 
 const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID || "";
@@ -192,6 +243,13 @@ async function pollAllConnectors() {
         console.error(`[poller] Insert error for user ${row.user_id}:`, insertErr.message);
       } else {
         console.log(`[poller] User ${row.user_id}: ${nowPlaying.isPlaying ? "Playing" : "Paused"} "${nowPlaying.trackName}"`);
+        // Realtime doorbell, AFTER the durable write and only on success.
+        //
+        // This process runs outside the backend, so it cannot call the emitter
+        // directly; it asks the backend to ring one specific doorbell instead.
+        // It carries no track data — the browser rereads the connector activity
+        // endpoint, which is the authority and applies the privacy filter.
+        await notifyConnectorActivityChanged(row.user_id);
       }
 
       // Update last_sync_at

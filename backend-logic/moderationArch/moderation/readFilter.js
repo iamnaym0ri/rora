@@ -42,7 +42,13 @@ export async function filterContentList(items, {
   if (!items || items.length === 0) return [];
 
   const subjectIds = items.map(getIdFromItem);
-  const modMap = await repository.getSubjectModerationMap(subjectType, subjectIds);
+  let modMap;
+  try {
+    modMap = await repository.getSubjectModerationMap(subjectType, subjectIds);
+  } catch (error) {
+    if (error?.code === "moderation_state_unavailable") return [];
+    throw error;
+  }
 
   // Batch check which items this viewer has already reported
   const reportedIds = await repository.getUserReportedSubjectIds(
@@ -104,7 +110,13 @@ export async function annotateContentPackets(packets, {
   if (!packets || packets.length === 0) return [];
 
   const subjectIds = packets.map((p) => String(p.content?.contentId));
-  const modMap = await repository.getSubjectModerationMap(SUBJECT_TYPES.POST, subjectIds);
+  let modMap;
+  try {
+    modMap = await repository.getSubjectModerationMap(SUBJECT_TYPES.POST, subjectIds);
+  } catch (error) {
+    if (error?.code === "moderation_state_unavailable") return [];
+    throw error;
+  }
   const reportedIds = await repository.getUserReportedSubjectIds(
     viewerUserId,
     SUBJECT_TYPES.POST,
