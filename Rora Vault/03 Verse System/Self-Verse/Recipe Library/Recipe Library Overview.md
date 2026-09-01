@@ -22,7 +22,7 @@ This note distinguishes repo-backed implementation from planned product strategy
 ## Repo Evidence
 
 - `backend-logic/verseArch/templateCompiler/diversityCatalog.cjs` — Archetype and recipe catalog.
-- `docs/self-verse-design/tooling/RECIPE_BLUEPRINT_EXPECTATIONS.md` — Recipe blueprint expectations.
+- `/home/iamnaym0ri/projects/rora-archives/recipe-era-2026-08-13/cross-recipe/recipe-tooling/source-tree/docs/self-verse-design/tooling/RECIPE_BLUEPRINT_EXPECTATIONS.md` — Recipe blueprint expectations.
 
 ## Verification Status
 
@@ -46,7 +46,7 @@ notes:
 
 ### Grounded By
 - `backend-logic/verseArch/templateCompiler/diversityCatalog.cjs`
-- `docs/self-verse-design/tooling/RECIPE_BLUEPRINT_EXPECTATIONS.md`
+- `/home/iamnaym0ri/projects/rora-archives/recipe-era-2026-08-13/cross-recipe/recipe-tooling/source-tree/docs/self-verse-design/tooling/RECIPE_BLUEPRINT_EXPECTATIONS.md`
 - [[monorepo-map]]
 - [[route-domain-map]]
 - [[database-domain-map]]

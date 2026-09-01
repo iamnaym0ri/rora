@@ -780,7 +780,7 @@ function writeChannelHubNotes() {
   writeVault(`${base}/Channel Hub Product Contract.md`, makeSystemNote({
     path: `${base}/Channel Hub Product Contract.md`, title: "Channel Hub Product Contract", type: "recipe", status: "partial",
     summary: "The contract is Verse → chatrooms → channels → messages, with one active channel, honest restrictions, member/invite visibility, mobile drawer, independent scroll, service state visibility, and no cross-recipe data leakage.",
-    evidence: [["docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md", "Authoritative core contract."], ["backend-logic/verseArch/templateCompiler/diversityCatalog.cjs", "Recipe starter/model."], ["rora-frontend/src/verse-channel-hub.css", "Five-region responsive shell."]],
+    evidence: [["/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md", "Authoritative core contract."], ["backend-logic/verseArch/templateCompiler/diversityCatalog.cjs", "Recipe starter/model."], ["rora-frontend/src/verse-channel-hub.css", "Five-region responsive shell."]],
     parent: ["Channel Hub Overview"], dependsOn: ["Permission Model", "Visibility Model", "Action Sheet System"],
   }));
   const gap = readRepo("docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md");
@@ -803,8 +803,8 @@ function writeChannelHubNotes() {
   }));
   writeVault(`${base}/CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE.md`,
     fm({ source: "blueprint-derived", type: "recipe", status: "needs verification", related: ["Channel Hub Overview"] })
-    + "# CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE\n\nThe exact file named `CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE.md` was not found in the repo during this repair. This placeholder links the available blueprint/spec sources instead of inventing a missing artifact.\n\n## Available Blueprint Sources\n\n- `docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`\n- `docs/self-verse-design/chat-community/channel_hub_claude_design_gap_report.md`\n- `docs/self-verse-design/chat-community/recipes/channel_hub/design/channel_hub_blueprint_v1.md`\n- `docs/blueprint.html` (visual/reference only)\n\n## Verification Status\n\nstatus: needs verification\nnotes:\n- If a newer v3A blueprint exists outside this repo, import it here later.\n"
-    + connectionMap({ parent: ["Channel Hub Overview"], groundedBy: ["`docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`"], unlocks: ["Single target for later blueprint import."], risks: ["Brief referenced a file absent from repo."] })
+    + "# CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE\n\nThe exact file named `CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE.md` was not found in the repo during this repair. This placeholder links the available blueprint/spec sources instead of inventing a missing artifact.\n\n## Available Blueprint Sources\n\n- `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`\n- `/home/iamnaym0ri/projects/rora-archives/recipe-era-2026-08-13/channel-hub/source-tree/docs/self-verse-design/chat-community/channel_hub_claude_design_gap_report.md`\n- `/home/iamnaym0ri/projects/rora-archives/recipe-era-2026-08-13/channel-hub/source-tree/docs/self-verse-design/chat-community/recipes/channel_hub/design/channel_hub_blueprint_v1.md`\n- `docs/blueprint.md` (visual/reference only)\n\n## Verification Status\n\nstatus: needs verification\nnotes:\n- If a newer v3A blueprint exists outside this repo, import it here later.\n"
+    + connectionMap({ parent: ["Channel Hub Overview"], groundedBy: ["`/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`"], unlocks: ["Single target for later blueprint import."], risks: ["Brief referenced a file absent from repo."] })
   );
   const extras = [
     ["Required Global Primitives", "Inventory of primitives Channel Hub consumes; it does not privately own them."],
@@ -851,7 +851,7 @@ function writePreservedBranchOverrides() {
       type: "recipe-mode",
       status,
       summary,
-      evidence: [["docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md", "Channel Hub recipe expectations."], ["backend-logic/verseArch/templateCompiler/diversityCatalog.cjs", "Recipe and diversity catalog shape."], ["rora-frontend/src/blocks/features/chatBlock.jsx", "Current chat block runtime behavior."]],
+      evidence: [["/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md", "Channel Hub recipe expectations."], ["backend-logic/verseArch/templateCompiler/diversityCatalog.cjs", "Recipe and diversity catalog shape."], ["rora-frontend/src/blocks/features/chatBlock.jsx", "Current chat block runtime behavior."]],
       parent: ["Channel Hub Overview"],
       uses: ["Channel Hub Required Global Primitives", "Room Channel Message Model", "Permission and Visibility Model"],
       gaps: ["Current live runtime loses channel-scoped routing until channel payload serialization and message channel_id writes are repaired."],
@@ -875,7 +875,7 @@ function writePreservedBranchOverrides() {
       type: "recipe-variant",
       status,
       summary,
-      evidence: [["docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md", "Core spec."], ["docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md", "Current implementation gap analysis."], ["rora-frontend/tests/visual/channel-hub.spec.ts", "Mocked visual regression coverage."]],
+      evidence: [["/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md", "Core spec."], ["docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md", "Current implementation gap analysis."], ["rora-frontend/tests/visual/channel-hub.spec.ts", "Mocked visual regression coverage."]],
       parent: ["Channel Hub Overview"],
       uses: ["Channel Hub Runtime Gap Report", "Channel Hub Implementation Handoff"],
       gaps: ["Variants should not be treated as separate platform systems; they are staged recipe delivery shapes."],
@@ -888,7 +888,7 @@ function writePreservedBranchOverrides() {
     type: "recipe-strategy",
     status: "partial",
     summary: "Channel Hub v3A should be treated as an active recipe strategy, not a platform pillar: prove the generated chatroom verse model by making room/channel/message contracts real, then layer controls, setup, presence, and polish.",
-    evidence: [["docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md", "Primary recipe spec."], ["docs/self-verse-design/chat-community/channel_hub_claude_design_gap_report.md", "Design gap context."], ["docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md", "Current runtime truth."]],
+    evidence: [["/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md", "Primary recipe spec."], ["/home/iamnaym0ri/projects/rora-archives/recipe-era-2026-08-13/channel-hub/source-tree/docs/self-verse-design/chat-community/channel_hub_claude_design_gap_report.md", "Design gap context."], ["docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md", "Current runtime truth."]],
     parent: ["Channel Hub Overview"],
     uses: ["Channel Hub Minimal Launch", "Channel Hub Full Spec", "Channel Hub Runtime Gap Report"],
     gaps: ["Exact external v3A blueprint file was not present in repo during this repair."],

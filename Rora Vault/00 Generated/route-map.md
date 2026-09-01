@@ -314,7 +314,6 @@ do_not_hand_edit: true
 - **GET /queue/flagged** — `backend-logic/moderationArch/privilege/privilegeRouter.js`
 - **GET /queue/item/:subjectType/:subjectId** — `backend-logic/moderationArch/privilege/privilegeRouter.js`
 - **GET /queue/pending** — `backend-logic/moderationArch/privilege/privilegeRouter.js`
-- **GET /realtime/token** — `backend-logic/roraArch/mainController.js`
 - **POST /reap-embed-jobs** — `backend-logic/moderationArch/privilege/router/opsRouter.js`
 - **POST /register** — `backend-logic/roraArch/mainController.js`
 - **POST /register** — `backend-logic/roraShell/shellController.js`

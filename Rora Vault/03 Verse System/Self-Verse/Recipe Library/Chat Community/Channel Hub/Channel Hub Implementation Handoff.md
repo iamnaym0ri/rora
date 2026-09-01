@@ -20,7 +20,7 @@ This note distinguishes repo-backed implementation from planned product strategy
 
 ## Repo Evidence
 
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Detailed P0/P1 repair order.
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Detailed P0/P1 repair order.
 - `backend-logic/verseArch/verseService.js` — Handler and serializer locations.
 - `rora-frontend/src/verseNav.jsx` — Intent handler location.
 
@@ -45,7 +45,7 @@ notes:
 - none
 
 ### Grounded By
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
 - `backend-logic/verseArch/verseService.js`
 - `rora-frontend/src/verseNav.jsx`
 - [[monorepo-map]]

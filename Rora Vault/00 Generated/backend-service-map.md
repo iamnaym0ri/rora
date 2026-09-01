@@ -136,7 +136,6 @@ do_not_hand_edit: true
 - `backend-logic/roraArch/services/overviewService.js`
 - `backend-logic/roraArch/services/passportSetup.js`
 - `backend-logic/roraArch/services/portalOpsService.js`
-- `backend-logic/roraArch/services/realtimeTokenService.js`
 - `backend-logic/roraArch/services/recommendationConfig.js`
 - `backend-logic/roraArch/services/recommendationService.js`
 - `backend-logic/roraArch/services/savedContentService.js`
@@ -257,4 +256,3 @@ do_not_hand_edit: true
 - `backend-logic/roraShell/shellController.js`
 - `backend-logic/roraShell/shellModel.js`
 - `backend-logic/roraShell/shellService.js`
-

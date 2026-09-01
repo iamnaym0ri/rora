@@ -67,7 +67,7 @@ Structural shell is mostly present, but live channel routing is broken. Live roo
 - `backend-logic/verseArch/templateCompiler/diversityCatalog.cjs` — Defines `channel_hub` recipe and starter structures.
 - `backend-logic/verseArch/verseService.js` — Seeds rooms/channels and implements channel handlers.
 - `rora-frontend/src/blocks/features/channelListBlock.jsx` — Channel list UI and selection intent.
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Current runtime gap report.
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Current runtime gap report.
 
 ## Connection Map
 

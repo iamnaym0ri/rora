@@ -13,7 +13,7 @@ do_not_hand_edit: true
 - `backend-logic/moderationArch/moderation/asyncMediaReview.js:38` — // TODO: Push to job queue (e.g., Bull, SQS, or Supabase Edge Function)
 - `docs/parkingLot.md:813` — Grep for TODO, FIXME, XXX, HACK.
 - `docs/parkingLot.md:818` — ### TODO: wire setup-task server endpoint
-- `docs/self-verse-design/chat-community/recipes/channel_hub/implementation/channel_hub_implementation_report.md:90` — 5. **Tablet channel-tab switcher.** CSS hides the channel column at ≤1024px; a tab/drawer surface for channels is still TODO.
+- `/home/iamnaym0ri/projects/rora-archives/recipe-era-2026-08-13/channel-hub/source-tree/docs/self-verse-design/chat-community/recipes/channel_hub/implementation/channel_hub_implementation_report.md:90` — 5. **Tablet channel-tab switcher.** CSS hides the channel column at ≤1024px; a tab/drawer surface for channels is still TODO.
 - `rora-frontend/src/main/contracts/rendererRegistry.js:102` — // TODO(anime): add Anime Verse summary widget when the verse leaves scaffold status.
 - `rora-frontend/src/main/contracts/rendererRegistry.js:103` — // TODO(car): add Car Verse summary widget when the verse leaves scaffold status.
 - `rora-frontend/src/main/contracts/rendererRegistry.js:111` — // TODO(anime): add Anime Verse recommendation widget when generic fallback is no longer sufficient.

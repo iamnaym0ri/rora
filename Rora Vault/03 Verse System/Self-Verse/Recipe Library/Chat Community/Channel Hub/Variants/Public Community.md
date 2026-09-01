@@ -20,8 +20,8 @@ This note distinguishes repo-backed implementation from planned product strategy
 
 ## Repo Evidence
 
-- `docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md` — Core spec.
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Current implementation gap analysis.
+- `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md` — Core spec.
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Current implementation gap analysis.
 - `rora-frontend/tests/visual/channel-hub.spec.ts` — Mocked visual regression coverage.
 
 ## Connection Map
@@ -39,8 +39,8 @@ This note distinguishes repo-backed implementation from planned product strategy
 - none
 
 ### Grounded By
-- `docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
+- `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
 - `rora-frontend/tests/visual/channel-hub.spec.ts`
 - [[monorepo-map]]
 - [[route-domain-map]]

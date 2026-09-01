@@ -16,7 +16,7 @@
 
 ## 0.2 Decision log (pre-seeded)
 
-Maintained at `docs/variant-layer/DECISIONS.md`. Format: `D-nnn | date | decision | reason | supersedes`. Pre-seeded entries resolving the final review:
+Maintained at `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/variant-layer/DECISIONS.md`. Format: `D-nnn | date | decision | reason | supersedes`. Pre-seeded entries resolving the final review:
 
 - **D-001** Phase 4A/4B produce contracts + polish only; layout registry, adapter registration, and compiler disposition rejection live in Phase 6. (Resolves the 4A↔6 dependency inversion.)
 - **D-002** All existing Verses backfill to relationship contract `legacy_open` (permissive superset; never selectable in Creator; migration away is one-way). New Verses created before Creator v2 also stamp `legacy_open`. (Resolves resolver's missing input.)

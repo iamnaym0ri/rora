@@ -62,7 +62,7 @@ So the implementation is best described as:
 
 ## Intended Product Model
 
-Based on `docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md` and the recipe docs, the intended model is:
+Based on `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md` and the recipe docs, the intended model is:
 
 `Verse -> chatrooms -> channels -> messages`
 
@@ -313,7 +313,7 @@ Impact:
 - none
 
 ### Grounded By
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
 - [[database-schema]]
 
 ### Unlocks

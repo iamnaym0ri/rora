@@ -23,7 +23,7 @@ This note distinguishes repo-backed implementation from planned product strategy
 
 ## Repo Evidence
 
-- `docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md` — Authoritative core contract.
+- `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md` — Authoritative core contract.
 - `backend-logic/verseArch/templateCompiler/diversityCatalog.cjs` — Recipe starter/model.
 - `rora-frontend/src/verse-channel-hub.css` — Five-region responsive shell.
 
@@ -44,7 +44,7 @@ This note distinguishes repo-backed implementation from planned product strategy
 - none
 
 ### Grounded By
-- `docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`
+- `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`
 - `backend-logic/verseArch/templateCompiler/diversityCatalog.cjs`
 - `rora-frontend/src/verse-channel-hub.css`
 - [[monorepo-map]]

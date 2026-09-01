@@ -20,7 +20,7 @@ This note distinguishes repo-backed implementation from planned product strategy
 
 ## Repo Evidence
 
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Current gap analysis.
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Current gap analysis.
 - `backend-logic/verseArch/templateCompiler/diversityCatalog.cjs` — Recipe shape.
 - `rora-frontend/src/blocks/features` — Channel Hub block surfaces.
 
@@ -45,7 +45,7 @@ notes:
 - none
 
 ### Grounded By
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
 - `backend-logic/verseArch/templateCompiler/diversityCatalog.cjs`
 - `rora-frontend/src/blocks/features`
 - [[monorepo-map]]

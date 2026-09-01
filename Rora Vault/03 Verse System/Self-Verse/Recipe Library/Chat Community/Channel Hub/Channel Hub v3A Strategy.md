@@ -20,9 +20,9 @@ This note distinguishes repo-backed implementation from planned product strategy
 
 ## Repo Evidence
 
-- `docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md` — Primary recipe spec.
-- `docs/self-verse-design/chat-community/channel_hub_claude_design_gap_report.md` — Design gap context.
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Current runtime truth.
+- `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md` — Primary recipe spec.
+- `/home/iamnaym0ri/projects/rora-archives/recipe-era-2026-08-13/channel-hub/source-tree/docs/self-verse-design/chat-community/channel_hub_claude_design_gap_report.md` — Design gap context.
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Current runtime truth.
 
 ## Connection Map
 
@@ -39,9 +39,9 @@ This note distinguishes repo-backed implementation from planned product strategy
 - none
 
 ### Grounded By
-- `docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`
-- `docs/self-verse-design/chat-community/channel_hub_claude_design_gap_report.md`
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
+- `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`
+- `/home/iamnaym0ri/projects/rora-archives/recipe-era-2026-08-13/channel-hub/source-tree/docs/self-verse-design/chat-community/channel_hub_claude_design_gap_report.md`
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
 - [[monorepo-map]]
 - [[route-domain-map]]
 - [[database-domain-map]]

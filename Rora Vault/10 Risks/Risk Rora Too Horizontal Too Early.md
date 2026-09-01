@@ -21,7 +21,7 @@ This note distinguishes repo-backed implementation from planned product strategy
 ## Repo Evidence
 
 - `Rora Vault/_VAULT_V3_REPAIR_REPORT.md` — Repair findings.
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Current Channel Hub risk evidence.
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Current Channel Hub risk evidence.
 - `backend-logic/roraArch/README.md` — Main V2 scope.
 - `backend-logic/verseArch` — Verse architecture scope.
 
@@ -41,7 +41,7 @@ This note distinguishes repo-backed implementation from planned product strategy
 
 ### Grounded By
 - `Rora Vault/_VAULT_V3_REPAIR_REPORT.md`
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md`
 - `backend-logic/roraArch/README.md`
 - `backend-logic/verseArch`
 - [[monorepo-map]]

@@ -158,8 +158,11 @@ Do these in this order. Each item is scoped and independent.
 
 ## Related docs in this repo
 
-- `docs/privilegePortalManifest.md` — original spec/charter for the portal.
 - `docs/portalControlsImplementationReport.md` — implementation history of the control surface.
-- `docs/full-system-gap-check-2026-03-18.md` — platform-wide gap check from last month; parts of it overlap with this audit but at a higher level.
+
+The original audit also named `docs/privilegePortalManifest.md` and
+`docs/full-system-gap-check-2026-03-18.md`, but neither file is present in the
+repository or the known external archives. Those two references are retained as
+an audit mismatch, not represented as available evidence.
 
 If you're re-reading this doc later and want to re-verify any claim, every finding above has a file path + line number — open the file and check. Do not trust a summary without cross-checking the cited lines.

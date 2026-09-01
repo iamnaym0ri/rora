@@ -132,7 +132,6 @@ do_not_hand_edit: true
 - **GET /profile/public/resolve/:username** — `backend-logic/roraArch/mainController.js`
 - **GET /profile/resolve/:username** — `backend-logic/roraArch/mainController.js`
 - **POST /pullUser** — `backend-logic/roraArch/mainController.js`
-- **GET /realtime/token** — `backend-logic/roraArch/mainController.js`
 - **POST /register** — `backend-logic/roraArch/mainController.js`
 - **POST /remove** — `backend-logic/roraArch/mainController.js`
 - **GET /saved** — `backend-logic/roraArch/mainController.js`
@@ -434,4 +433,3 @@ do_not_hand_edit: true
 ## waitlist
 
 - **POST /** — `backend-logic/waitlistRoute.js`
-

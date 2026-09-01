@@ -1,199 +1,719 @@
-# BRIEF — Command Panel: Visual Structure and Polish
+Rora Evolved Architecture Commit Program
 
-**Executor:** fresh session, Opus.
-**Output report:** `doc_key='panel_visual_polish_report'`
-**Grounding, in the repository:** `doc_key='panel_layout_pass_report'`, `doc_key='naming_tone_pass_report'`, `doc_key='command_panel_corrective_report'`.
+Codex Execution Brief — Reconcile Working Tree, Archive Historical Docs, Commit All Evolved Work, STOP Before Push
 
-**This is presentation work only.** No behaviour changes, no content removal, no new controls. Read §2 before touching anything — several things that look like polish opportunities are load-bearing.
+Executor: Codex
+Mode: Repository reconciliation + commit preparation.
+Hard stop: DO NOT PUSH.
 
-**INSPECT BEFORE CHANGING ANYTHING.** §3.0 is a full survey of the deployed panel, reported to the owner, before a single edit. §1 below is one person's observations from one session — it is a sample of the problem, not its extent.
+The operator has spent roughly the last week evolving Rora entirely in the local working tree while production continued to run an older deployed revision. The private data plane, VPS migration, Railway/Tailscale path, worker recon, Media Gateway, Cloudflare preparation, Recommendation V2, and related application/infrastructure work now need to be committed coherently so the operator can review and push the evolved state.
 
----
+This pass should make the repository push-ready.
 
-## 0. Context
+It should not attempt another architecture redesign. It should preserve all meaningful evolved work, including Recommendation V2.
 
-Rora is a platform where people create self-contained social spaces called Verses, each instantiating a Recipe — Channel Hub (community and chat), Reader (publishing and archive), Showcase (visual gallery), plus four retired from new creation whose instances still run.
+0. Operator Intent — LOCKED
 
-The Command Panel is the operational surface inside a Verse: a full-screen overlay with a left rail of sections and a body. It reads a per-recipe contract and configures itself — no recipe identifier appears in panel code, enforced by `commandPanelOperationsIsolation.mjs`.
+The operator explicitly wants:
 
-Ten phases rebuilt it, then four passes fixed correctness, control placement, tiering, naming and tone. **The content is now right. The visual structure is not.**
+ALL meaningful evolved architecture/code from the recent working-tree period
+    ->
+committed and ready to push
 
-**The visual language, which does not change:** near-black background, thin light borders, monospace-inflected type, restrained. It is deliberately austere. The problem is that austerity without structure reads as undifferentiated — everything is the same black with the same thin line, so nothing has edges.
+INCLUDING:
+    Recommendation V2
+    Media Gateway
+    worker evolution
+    builder evolution
+    private-data-plane application changes
+    Self-Verse / Discovery work
+    current infrastructure code/runbooks
+    Cloudflare configuration artifacts
+    current tests/contracts
+    current migrations/schema work
+
+Do not exclude a real feature merely because it is not yet deployed or fully exercised in production.
+
+Production defects will be resolved after deployment, once the evolved code is running against the still-managed production database.
+
+The purpose of this pass is convergence of source control, not another week of local-only polishing.
+
+1. Hard Safety Rules
+
+Do NOT:
+
+push
+force-push
+rewrite remote history
+change Railway variables
+redeploy Railway
+touch Vercel
+touch Cloudflare live configuration
+touch Tailscale live policy
+touch OVH live configuration
+modify production database
+run migrations against production
+change managed Supabase
+rotate credentials
+delete live services
 
----
+Repository mutations and local file moves/commits are allowed.
 
-## 1. What is wrong
+2. Read Current Authority Before Mutation
 
-Owner review of the deployed panel, with screenshots.
+Read the recent authoritative reports and current git state before staging anything.
 
-### 1.1 — Nothing has boundaries. **The primary defect.**
+At minimum inspect:
+
+docs/reports/infrastructure/vps-direct-tailnet-bind-certification.md
+docs/reports/infrastructure/post-certification-cleanup-report.md
+docs/reports/infrastructure/runtime-worker-data-access-recon.md
+docs/reports/infrastructure/cloudflare-public-media-cdn-certification.md
+docs/reports/infrastructure/railway-tsnet-throughput-recon.md
 
-Controls, groups and sections blend into each other. In Moderation, two separate report forms — one for a channel, one for the Verse — run together with no visible division; a reader cannot tell where one ends and the next begins. This repeats across every section.
+Also inspect:
 
-**Every distinct thing needs an edge.** Thin light borders and real padding, in the existing visual language. Not heavier, not brighter — *present*.
+git status --short
+git status
+git diff --stat
+git diff
+git ls-files --others --exclude-standard
 
-**Internal and external padding both.** Content currently sits against its own container's edge, and containers sit against each other.
+Record the starting branch, HEAD, upstream, and worktree state in the final report.
 
-### 1.2 — Titles are smaller than the text they title
+Do not assume untracked means disposable.
 
-`REPORT THIS CHANNEL` renders smaller and dimmer than the sentence beneath it. `Monitoring coverage` is smaller than its own explanatory line. The hierarchy is inverted throughout.
+3. Preserve The Evolved Architecture — Commit It
 
-**A title must read as a title** — larger, weightier, clearly the thing that owns what follows. This applies at every level: section heading, group heading, control label.
+The following categories are expected to be real work and should be included unless direct evidence shows they are accidental/generated junk:
 
-### 1.3 — Interactive things do not look interactive
+Media Gateway / media projection
+backend containment changes
+Recommendation V2
+Self-Verse / Discovery evolution
+Variant Layer / current backend architecture work
+embedding worker evolution
+builder evolution
+scrapper evolution
+worker/runtime support changes
+database migrations / SQL
+private-data-plane bridge/config code
+VPS bootstrap/runbooks
+Cloudflare configuration artifacts
+tests / contract tests / performance harnesses that remain useful
+health / observability / runtime safety work
+current README/runbook/architecture docs
 
-**Send report** is indistinguishable from a caption. There is no hover state anywhere on desktop, so nothing responds to a cursor.
+Recommendation V2 is explicitly IN SCOPE FOR COMMIT.
 
-**Buttons look like buttons.** If a control is text-only by design, it is a different colour from body text and it responds on hover. Every clickable thing has a hover state and a focus state.
+Do not park it merely because live production still uses V1 today.
 
-### 1.4 — Empty states are paragraphs
+Likewise, newer worker/builder code belongs in source control even though their live deployments are older and currently credential-broken.
 
-> *"Nothing to report yet — Checks have not run yet. That is normal for a new Verse."*
+4. What Must Stay OUT Of Commits
 
-Too many words for a state that means nothing has happened. The prior pass rightly stopped empty states reading as errors; it overshot into explanation.
+Exclude only things that are genuinely not repository source/history:
 
-**A short decisive line, then the default value beneath it.** *Nothing yet* plus a zero or a dash. The person needs to know it is normal and what to expect, not a paragraph about why.
+.env files
+API keys
+database passwords
+JWT values
+Tailscale auth keys
+Cloudflare tokens
+private SSH keys
+credential-bearing URLs
+temporary credential files
+node_modules
+build output
+coverage output
+test result blobs
+cache directories
+temporary benchmark payloads
+raw DB dumps
+raw Storage migration bundles
+VPS transfer bundles
+scratch files
+editor backups
+OS metadata
+transient logs
+one-off temp files
 
-**This does not mean removing the four states' distinction** — see §2.
+Do not remove useful reproducible test scripts just because they were created during benchmarking.
 
-### 1.5 — The Insights grid is broken, not merely tight
+Distinguish:
 
-Screenshot evidence: `Rooms` appears at the bottom of one column with its value at the top of the next. Labels and values are landing in different cells.
+test harness source          -> COMMIT if useful/reproducible
+test output / generated data -> EXCLUDE
 
-**This looks like a column-flow layout wrapping mid-item.** Diagnose it — the result is not a spacing problem, it is a grid whose items are being split.
+5. Secret Scan Before Staging
 
-Also: metric cards have no visible separation from each other, and there are no proper empty states within the grid.
+Before creating commits, scan the entire commit candidate set for secrets.
 
-### 1.6 — Audit history is unbounded
+Use the repository's existing secret-scan tooling where available.
 
-It runs down the page rather than sitting in its own container. **Give it a bounded box with internal scroll**, so the section around it stays navigable.
+Also inspect newly added/untracked files for:
 
-### 1.7 — Scrolling feels wrong
+postgresql://
+postgres://
+SUPABASE_SERVICE_ROLE_KEY=
+SERVICE_ROLE_KEY=
+JWT_SECRET=
+TS_AUTHKEY
+CF_API
+CLOUDFLARE_API
+PRIVATE KEY
+DATABASE_URL=
+password=
+apikey=
+authorization:
+bearer
 
-The scroll behaviour in the body is unpleasant — judder, jump, or momentum that fights the pointer. Diagnose and fix. Check every section, since some contain nested scrollable regions.
+Context matters: variable names and placeholders are fine; live values are not.
 
----
+If a real secret is found:
 
-## 2. What must not change
+do not stage it;
 
-Prior passes fought for these and a visual pass is exactly where they get lost.
+remove/redact it from the file if the file itself is legitimate source;
 
-**The five states stay distinguishable, and stay differently *treated*:**
+report the finding without printing the secret;
 
-| State | Treatment |
-|---|---|
-| **No data yet** | neutral, calm, expected |
-| **Not applicable here** | neutral, plain — never greyed into looking broken |
-| **Couldn't read it** | the only one that looks like a problem |
-| **Nothing unusual** | reads as good news — green tick, not a warning border |
-| **Not permitted** | neutral, never a red box, never retryable |
+continue once the candidate set is clean.
 
-Shortening the words must not collapse the treatments. **A member seeing a red border because they are a member was a real defect** and it was fixed one pass ago.
+Do not perform broad credential rotation in this pass.
 
-**Claim wording is not shortened into stronger claims.** The health surface says the shared systems answered, not that this Verse is fine. `at least one backend instance was alive` is exact. Those sentences may be *placed* differently, put behind a disclosure, or given a title that carries some of the load — **they may not be paraphrased.**
+6. Documentation Archive Policy — FOLLOW THIS EXACTLY
 
-**No information is removed.** The owner has said twice: less jargon, not less data. If a field is on screen today it is on screen after, unless it is genuinely irrelevant — and any removal is reported individually.
+The operator's archive rule is:
 
-**No recipe identifier enters panel code.** `commandPanelOperationsIsolation.mjs`.
+Any reports or documents that do not deal with the infrastructure work and are not at the root of the docs/ folder should go to archive.
 
-**Behaviour is untouched.** Typed results, the confirmation boundary, suggestion/row parity, the shared authority, tier derivation, the three row states.
+Interpretation:
 
----
+KEEP at current location
 
-## 3. The work
+docs/<root-level documents>
 
-### 3.0 — INSPECT FIRST. Change nothing until §3.1 is reported.
+Root-level docs/ files remain where they are, regardless of topic.
 
-**Do not write a line of CSS, adjust a size, or fix a bug until the inspection below is done and reported.**
+Also KEEP the current infrastructure documentation/report structure needed for the active data-plane/CDN/cutover program, especially:
 
-The panel has eleven sections, seven recipes, three tiers and five states. §1 is what one person noticed in one session on one recipe. **It is a sample, not an inventory**, and every prior pass in this program found that the reported symptom was a fraction of the actual spread.
+docs/reports/infrastructure/**
+current infrastructure runbooks
+current infrastructure architecture docs
+current cutover/runtime connectivity authority
 
-**Inspect the deployed application**, not the source and not the prior reports. Open it and look.
+ARCHIVE
 
-**What to record, per section, per recipe, per tier:**
+Nested reports/documents outside the root of docs/ that are not part of the active infrastructure program.
 
-- **Every type size actually rendered**, measured — not what the CSS intends. Which are titles, which are body, and every place a title renders smaller or dimmer than what it titles.
-- **Every boundary that is missing.** Where two distinct things run together with no edge. Where content touches its container. Where a container touches another.
-- **Every interactive element and its states.** What is clickable, whether it looks it, and whether it responds to hover and focus. Name every one that has no hover state.
-- **Every empty and non-populated state on screen**, its current wording, its current treatment, and which of the five it is.
-- **Everything that overflows, mis-wraps, or separates a label from its value.**
-- **Every scrollable region**, including nested ones, and how each behaves.
+Examples conceptually:
 
-**Screenshot everything.** The inspection's output is a survey with evidence, not a description.
+old feature-phase reports
+completed recipe reports
+old Variant Layer phase reports
+superseded product implementation reports
+historical Self-Verse execution reports
+old one-off audits/recons unrelated to current infrastructure
 
-**Then diagnose the three bugs** — §1.5's grid, §1.6's audit container, §1.7's scrolling — to root cause. Do not fix them yet. A grid splitting a label from its value has a specific cause and the fix depends on which.
+Do not delete them.
 
-**Report the survey and stop.** The owner reads it before any change is made. Two things come out of it that cannot be known in advance: how widespread each defect actually is, and whether anything in §1 is a symptom of something larger.
+Move them into a coherent archive hierarchy under docs/archive/, preserving enough path/topic context to locate them later.
 
-**Structure the work so the stop does not idle you** — the type and spacing scales in §3.1 can be drafted against the survey while it is being read.
+Suggested shape where useful:
 
-### 3.1 — Establish the structure, then apply it
+docs/archive/variant-layer/
+docs/archive/self-verse/
+docs/archive/recipes/
+docs/archive/product-phases/
+docs/archive/legacy-reports/
 
-**Do not fix section by section.** The defect is that no shared rules exist, so per-section fixes produce eleven inconsistent sections.
+Do not mechanically flatten hundreds of documents into one folder.
 
-**Derive the scale from what §3.0 measured**, not from taste alone — the survey tells you which sizes are actually in use and where the hierarchy inverts, and a scale built without it will fight the existing type rather than organise it.
+Preserve filenames unless collisions require a safe topic prefix.
 
-Define, once:
+7. Infrastructure Docs That Must Remain Easy To Find
 
-- **Type scale.** Section title, group title, control label, body, caption, value. Each step visibly distinct at the panel's actual rendered size. **Titles above their content, always.**
-- **Spacing scale.** Inside a control, between controls, between groups, between a group and a section edge. A small set of steps, used consistently.
-- **Borders.** What gets one, what does not, and how nested containers stay legible without becoming a stack of boxes.
-- **Interactive states.** Rest, hover, focus, active, disabled — for rows, buttons, text actions, inputs and cards.
-- **Value display.** How a number, a timestamp, a state token and a sparkline each present, and how their labels attach.
+Do not archive the current infrastructure authority needed for the next phases.
 
-**Report the scale before applying it**, with one section rebuilt as a worked example. Moderation is the right one — it has forms, groups, actions and repeated blocks, so it exercises most of the rules.
+Keep current:
 
-### 3.2 — Apply it everywhere
+VPS direct-bind certification
+post-certification cleanup
+runtime worker/data-access recon
+Cloudflare CDN current report/artifacts
+Railway/Tailscale throughput recon
+private administration runbook
+runtime failover/cutover manifests
+Tailnet policy authority
+VPS bootstrap/config
+Cloudflare README/rules/purge runbook
 
-All eleven sections, all recipes, all three tiers, all states.
+Older superseded infrastructure reports may remain in infrastructure if they form the evidence chain.
 
-**The member and visitor tiers matter here.** They were only reviewed by a person one pass ago and the panel's whole visual structure is changing.
+Do not over-archive the infrastructure history if current reports reference it.
 
-### 3.3 — Fix the specific defects
+The operator's archive request is aimed primarily at non-infrastructure nested documentation clutter.
 
-§1.5's grid, §1.6's audit container, §1.7's scrolling. These are bugs rather than scale decisions and may need their own diagnosis.
+8. Archive Pass Must Be Git-Safe
 
----
+Use git mv where possible for tracked documents.
 
-## 4. Verification
+For untracked docs that are legitimate history:
 
-**Screenshots of the deployed application. Not tests, not descriptions.**
+create destination;
 
-- Every section, every recipe, at three viewport widths, **before and after side by side**.
-- Every state visible somewhere: no data, not applicable, couldn't read, nothing unusual, not permitted.
-- Owner, member and visitor tiers.
-- A brand-new empty Verse and a populated one.
-- Hover and focus states demonstrated.
-- Nothing overflowing; nothing where a label and its value are separated.
+move them cleanly;
 
-**Prior suites green**, `npm run e2e:panel` green for all four actors, freeze green or a justified diff.
+ensure final paths are intentional.
 
-**Cautions:**
+After the archive pass verify:
 
-1. **A reported fix is not a working fix.** Two claimed fixes were absent from the running app two passes ago. Verify on screen.
-2. **A neutral fact rendered like a failure is a failure** to whoever reads it. Colours and weights carry as much as words.
-3. **Shortening text is where a claim gets accidentally strengthened.** §2.
-4. **The freeze has failed to measure what it generates five times.** Check its comparison list against its generation list.
+git status --short
 
----
+and make sure no documents were accidentally deleted rather than moved.
 
-## 5. Report
+If references to moved docs exist in active root/infrastructure docs, update those references only where necessary.
 
-`doc_key='panel_visual_polish_report'`:
+Do not spend the pass rewriting every historical link in archived material.
 
-- **A — The inspection.** §3.0's survey in full, with screenshots: every rendered type size, every missing boundary, every interactive element without a state, every empty state and its treatment, everything that overflows or mis-wraps, every scrollable region. Plus root-cause diagnoses for the three bugs. **This section comes back before any change is made.**
-- **B — The system.** Type scale, spacing scale, borders, interactive states, value display — derived from A. With the worked example.
-- **C — Applied.** Per section, before and after, with screenshots.
-- **D — The three bugs.** Grid, audit container, scrolling — cause and fix.
-- **E — States.** All five, shown, with their treatments intact.
-- **F — Tiers.** Member and visitor, after.
-- **G — What was not changed**, and why — particularly anything that looked like a polish opportunity and turned out to be load-bearing.
-- **H — Verification.**
+9. Reconcile Untracked Work
 
----
+Every untracked source file must receive one of these dispositions:
 
-## 6. The test
+COMMIT
+ARCHIVE
+IGNORE
+DELETE AS ACCIDENTAL
 
-> A person can tell, at a glance, where one thing ends and the next begins; every title reads as a title; everything clickable looks and behaves clickable; and an empty Verse says *nothing yet* in a few words rather than explaining itself.
+The default for meaningful Rora source/code from the recent work period is:
 
-**The first clause is what this pass exists for.** The panel is near-black with thin light borders by design, and that austerity is right — but without a consistent structure behind it, every element looks like every other element, and a person cannot parse the screen no matter how good the words on it are.
+COMMIT
+
+Important known examples expected to be committed:
+
+backend-logic/mediaArch/**
+Recommendation V2 model/service files
+new worker/runtime files
+current Cloudflare infra artifacts
+new tests/contracts
+new SQL/migrations
+
+Do not leave meaningful evolved architecture untracked at the end.
+
+10. Current Known Production/Working-Tree Drift — Preserve The Newer Source
+
+Do not revert local code merely to match production.
+
+Known drift includes:
+
+production rora revision is older than local
+production embedding worker is older than local
+production builder is older than local
+Recommendation V2 exists locally but not live
+Media Gateway exists locally but not live
+Cloudflare config exists locally but not applied
+
+This pass should converge Git toward the new evolved local authority, not toward old production.
+
+Production catches up after the operator pushes.
+
+11. Do Not “Fix” Current Production Credentials In Git
+
+Known live issues include stale DATABASE_URL credentials for:
+
+rora
+adorable-analysis
+builder
+
+Those are deployment configuration problems.
+
+Do not embed replacement connection strings or passwords into the repository.
+
+The operator will perform credential repair immediately after the push.
+
+Likewise, do not switch:
+
+SUPABASE_URL
+DATABASE_URL
+
+to OVH in committed production env files.
+
+Final endpoint cutover remains a later explicit phase.
+
+12. Current Runtime Architecture To Preserve
+
+The committed source should remain compatible with this final intended topology:
+
+HTTP/Supabase consumers:
+    rora
+    scrapper
+    verse rec worker
+        ->
+    Railway private gateway bridge
+        ->
+    OVH :8000
+
+
+Direct PostgreSQL consumers:
+    rora session store
+    adorable-analysis
+    builder
+        ->
+    Railway private PG bridge
+        ->
+    OVH Supavisor :6543
+
+
+Redis:
+    Railway-local
+
+Do not introduce a third database transport.
+
+Do not expose raw PostgreSQL :5432.
+
+13. Preserve Verse Recommendation V1 + Commit V2
+
+Current runtime recon proved:
+
+Verse rec worker
+    = ACTIVE_REQUIRED for deployed V1
+
+Recommendation V2 is newer local work and should now be committed.
+
+Therefore source control should contain both:
+
+V1 compatibility/current path
+V2 implementation
+
+Do not delete or disable V1 as part of this commit pass.
+
+Do not force V2 activation unless current local code already intentionally integrates it.
+
+The goal is to commit the evolved code exactly as designed locally, not to invent a new runtime toggle during cleanup.
+
+14. Preserve Builder / Embedding Worker Evolution
+
+Commit the current evolved worker and builder source.
+
+Do not revert them to the older Railway deployments.
+
+Known live defects:
+
+adorable-analysis -> PostgreSQL auth failure
+builder            -> SQLSTATE 28P01
+
+are credential/deployment issues.
+
+Do not misclassify these as source reasons to exclude the evolved worker/builder.
+
+15. Self-Verse / Discovery Work
+
+Commit the current Self-Verse/Discovery code, schemas, tests, and contracts that are part of the recent working-tree evolution.
+
+Current runtime recon found the live Self-Verse media processor incomplete operationally:
+
+pending jobs exist
+0 target features
+0 clusters
+no scheduled production processor found
+Discovery ranking default-off/gated
+
+This is a future operational/product defect, not a reason to discard source work.
+
+Do not fabricate a scheduler in this commit pass.
+
+Commit the current designed state.
+
+16. Media Gateway Is Mandatory In The Commit
+
+Cloudflare is currently blocked because production does not contain the Media Gateway.
+
+Ensure the commit includes the complete intended Media Gateway implementation and server mount, including relevant:
+
+backend-logic/mediaArch/**
+server.js mountMediaGateway integration
+media projection logic
+signed opaque references
+Range/HEAD/conditional support
+provider-origin containment
+tests/contracts
+RORA_PUBLIC_MEDIA_ORIGIN support
+
+Do not set the live Railway variable here.
+
+The operator/next deployment phase will set:
+
+RORA_PUBLIC_MEDIA_ORIGIN=https://api.rorasocial.com
+
+in Railway.
+
+17. Cloudflare Artifacts Must Be Committed
+
+Include the prepared declarative/documentation artifacts:
+
+infra/cloudflare/cache-rules.json
+infra/cloudflare/README.md
+infra/cloudflare/purge-runbook.md
+
+plus any legitimate current tests/scripts generated for Cloudflare certification.
+
+No Cloudflare token belongs in Git.
+
+18. Infrastructure Authority Must Remain Reproducible
+
+Commit durable infrastructure changes made during the VPS/data-plane program, including current:
+
+Tailnet policy authority
+bridge code
+MTU default/guard
+VPS bindings
+VPS IPv6 config
+VPS bootstrap
+systemd/runbook changes
+public SSH closure guard
+private administration docs
+runtime failover manifests
+health tooling
+
+Do not commit live-machine-generated state that belongs only on the VPS.
+
+19. Test / Validation Pass Before Commit
+
+Run the broadest practical local validation that does NOT require production mutation.
+
+Prefer existing tests/contracts and syntax checks over inventing new work.
+
+At minimum, where applicable:
+
+backend test suites
+private-data-plane contracts
+Media Gateway tests
+Recommendation V2 contracts
+Self-Verse contracts
+Discovery contracts
+worker Python compile/syntax
+builder syntax
+scrapper syntax
+Verse rec worker syntax
+bridge Go tests/build
+secret scan
+
+Do not block the commit because:
+
+production credentials are currently stale;
+
+a test requires unavailable live secrets;
+
+a runtime integration requires deployment.
+
+Classify results:
+
+PASS
+EXPECTED ENV BLOCK
+REAL SOURCE FAILURE
+
+If a REAL SOURCE FAILURE clearly comes from the evolved work and has a safe local fix, fix it.
+
+Do not turn this commit pass into a new multi-day feature cycle.
+
+If a nontrivial defect remains, commit the evolved work only if the code is intentionally part of the current architecture and report the defect prominently for immediate post-deploy resolution.
+
+20. Commit Strategy
+
+Prefer a small number of coherent commits rather than one enormous undifferentiated dump.
+
+Recommended structure:
+
+Commit A:
+    Evolved Rora architecture/application/runtime code
+    Media Gateway
+    Recommendation V2
+    worker/builder evolution
+    Self-Verse/Discovery
+    migrations/tests
+
+Commit B:
+    Private data plane / VPS / Railway / Cloudflare infrastructure authority
+    runbooks/manifests/config
+
+Commit C:
+    Documentation archive/reorganization
+
+Adjust boundaries if the actual worktree makes another grouping cleaner.
+
+Do not create dozens of tiny commits.
+
+Do not squash existing history.
+
+Use clear commit messages that explain architecture-level intent.
+
+21. Before Each Commit
+
+Inspect:
+
+git diff --cached --stat
+git diff --cached
+
+Confirm:
+
+no secrets;
+
+no temp files;
+
+no raw dumps;
+
+no accidental deletions;
+
+no unrelated machine-local state.
+
+Then commit.
+
+22. After All Commits — Worktree Reconciliation
+
+At the end:
+
+git status --short
+
+Every remaining change must be explicitly explained.
+
+Ideal result:
+
+clean working tree
+
+Acceptable result:
+
+only deliberate local-only ignored/uncommitted artifacts
+
+There must be no unexplained meaningful architecture work left untracked.
+
+23. NO PUSH — HARD STOP
+
+Do not run:
+
+git push
+
+Do not trigger deployment intentionally.
+
+The operator wants to review the final commits and then push manually.
+
+If repository hooks or automation would auto-push, do not invoke them.
+
+24. Produce A Push-Readiness Report
+
+Write:
+
+docs/reports/infrastructure/evolved-architecture-commit-readiness.md
+
+Keep this current infrastructure report out of archive.
+
+Required sections:
+
+Executive Summary
+Starting Git State
+Archive Policy Applied
+Documents Archived
+Documents Kept Current
+Untracked File Dispositions
+Secret Scan
+Code Included
+Recommendation V2
+Media Gateway
+Worker / Builder
+Self-Verse / Discovery
+Infrastructure Authority
+Cloudflare Artifacts
+Validation Results
+Commits Created
+Remaining Working Tree
+Known Post-Deploy Defects
+Immediate Operator Actions After Push
+Push Readiness Verdict
+Evidence Index
+
+25. Immediate Operator Actions To Record For After Push
+
+The report should remind the operator that once the commits are pushed/deployed, the intended immediate sequence is:
+
+1. Repair managed-production DATABASE_URL credentials:
+       rora
+       adorable-analysis
+       builder
+
+2. Keep managed Supabase as production primary.
+
+3. Set/verify:
+       RORA_PUBLIC_MEDIA_ORIGIN=https://api.rorasocial.com
+
+4. Remove old unused Vercel:
+       VITE_SUPABASE_URL
+       VITE_SUPABASE_ANON_KEY
+
+5. Verify evolved production:
+       /health GREEN
+       sessions GREEN
+       Media Gateway live
+       provider-origin containment live
+       scraper healthy
+       embedding worker drains backlog
+       builder authenticates
+       verse rec worker remains healthy
+
+6. Resume Claude Opus Cloudflare CDN certification.
+
+7. Certify evolved embedding/builder behavior against the intended private PG/Supavisor path.
+
+8. Once everything is GREEN:
+       final managed Supabase -> OVH cutover
+
+Do not perform these actions in this Codex pass.
+
+26. GREEN Criteria
+
+Return GREEN only if:
+
+all meaningful evolved source work is committed;
+
+Recommendation V2 is committed;
+
+Media Gateway + server mount are committed;
+
+evolved worker/builder code is committed;
+
+Self-Verse/Discovery work is committed;
+
+durable private-data-plane infrastructure is committed;
+
+Cloudflare artifacts are committed;
+
+nested non-infrastructure docs are archived according to operator policy;
+
+root-level docs/ files remain in place;
+
+current infrastructure docs/reports remain easy to find;
+
+no real secret is committed;
+
+raw migration/backup/temp artifacts are excluded;
+
+validation has been run and classified;
+
+no unexplained meaningful work remains untracked;
+
+commits are coherent and reviewable;
+
+no push occurred.
+
+27. STOP
+
+After commits + readiness report:
+
+STOP.
+
+Print:
+
+READY_TO_PUSH
+
+only if the repository is genuinely push-ready.
+
+Do not push.

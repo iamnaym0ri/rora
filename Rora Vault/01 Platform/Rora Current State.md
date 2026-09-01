@@ -29,7 +29,7 @@ The current active implementation focus is [[Channel Hub Overview]], but broader
 
 - `backend-logic/roraArch/README.md` — Main V2 domain map.
 - `backend-logic/verseArch/templateCompiler/diversityCatalog.cjs` — Recipe catalog.
-- `docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Channel Hub runtime truth.
+- `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/channel-hub-current-functionality-gap-analysis-2026-05-14.md` — Channel Hub runtime truth.
 
 ## Connection Map
 

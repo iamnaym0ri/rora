@@ -20,7 +20,7 @@ This note distinguishes repo-backed implementation from planned product strategy
 
 ## Repo Evidence
 
-- `docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md` — Channel Hub recipe expectations.
+- `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md` — Channel Hub recipe expectations.
 - `backend-logic/verseArch/templateCompiler/diversityCatalog.cjs` — Recipe and diversity catalog shape.
 - `rora-frontend/src/blocks/features/chatBlock.jsx` — Current chat block runtime behavior.
 
@@ -45,7 +45,7 @@ notes:
 - none
 
 ### Grounded By
-- `docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`
+- `/home/iamnaym0ri/projects/rora-archives/evolved-architecture-docs-2026-09-01/payload/docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md`
 - `backend-logic/verseArch/templateCompiler/diversityCatalog.cjs`
 - `rora-frontend/src/blocks/features/chatBlock.jsx`
 - [[monorepo-map]]

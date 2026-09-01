@@ -538,7 +538,7 @@ That plan will be short. It will also be the one that gets funded.
 3. Backfill `verse_memberships` for the 22 orphan aesthetic subaccounts (SQL in the detailed report).
 4. Resolve duplicate-numbered migrations in `backend-logic/migrations/` so this doesn't happen again.
 
-**Full detail:** `docs/reports/aesthetic-verse-data-outage-2026-05-19.md`.
+**Full detail:** `/home/iamnaym0ri/projects/rora-archives/docs-reports-older-than-one-week-2026-06-24/docs/reports/aesthetic-verse-data-outage-2026-05-19.md`.
 
 **Implication for the business plan:** This is a clean, scoped, single-DDL-apply fix. It doesn't change the platform thesis or the probability estimates above. It does reinforce one of the named risks in Section 10: tests that mock the API surface don't catch the case where the function the API calls has never been deployed. A CI gate that probes each `supabase.rpc("<name>", ...)` reference against the live schema would have caught this on day one.
 
