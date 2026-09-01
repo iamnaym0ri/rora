@@ -1900,6 +1900,8 @@ export default function ProfileSection() {
   // Both open the ONE platform modal rather than a profile-local dialog, so
   // the consequences a user reads here are the same words they read in a DM
   // header or in Settings.
+  const profileDisplayName = String(profile?.core?.name || profile?.core?.username || "User");
+
   const blockProfileUser = useCallback(async () => {
     if (guardGuestProfileInteraction()) return;
     if (!Number.isFinite(targetUserId)) return;
@@ -3929,7 +3931,6 @@ export default function ProfileSection() {
   const friendsPanelEmptyLabel = isSelf ? "No friends yet." : "No mutual friends yet.";
   const isFriendsCollapsed = !isPostsMode && friendsCollapsed;
   const ownerPerspective = isSelf ? "your" : "the";
-  const profileDisplayName = String(profile?.core?.name || profile?.core?.username || "User");
   const profileBio = normalizeBioText(profile?.core?.bio);
   const profileAvatar = normalizeAvatarSource(profile?.core?.profilePicture);
   const profileShareCornerButton = isGuestProfileShareMode ? null : (
