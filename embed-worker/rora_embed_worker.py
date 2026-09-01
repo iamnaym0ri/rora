@@ -19,6 +19,7 @@ from urllib.parse import quote
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
+from database_url import normalize_database_url
 
 
 # ---------------- structured JSON logging ----------------
@@ -61,7 +62,7 @@ logger.addHandler(handler)
 
 # ---------------- config ----------------
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+DATABASE_URL = normalize_database_url(os.environ.get("DATABASE_URL", ""))
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip()
 SUPABASE_MEDIA_BUCKET = os.environ.get("SUPABASE_MEDIA_BUCKET", "rora-media").strip() or "rora-media"
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "ViT-B-32")
