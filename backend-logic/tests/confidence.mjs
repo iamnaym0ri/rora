@@ -179,6 +179,7 @@ await asyncCheck("Embed worker includes SafeSearch helpers, moderation SQL path,
   assert(worker.includes('if safety_action in ("remove", "review"):'), "worker should handle remove/review actions");
   assert(worker.includes("Removed by safety scanner:"), "worker should record removal note");
   assert(worker.includes("continue"), "worker should continue after auto-removal");
+  assert(countOccurrences(worker, "top_aesthetics = []") >= 2, "worker should preserve the NOT NULL top_aesthetics contract without embeddings");
   assert(worker.includes('"safety_scanned": safety_scanned'), "worker batch log should include safety_scanned");
   assert(worker.includes('"safety_removed": safety_removed'), "worker batch log should include safety_removed");
   assert(worker.includes('"safety_flagged": safety_flagged'), "worker batch log should include safety_flagged");

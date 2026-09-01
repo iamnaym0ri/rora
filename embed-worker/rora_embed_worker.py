@@ -688,7 +688,10 @@ def process_queue(
                                 query_lit = img_lit or txt_lit
 
                                 top_aesthetic = None
-                                top_aesthetics = None
+                                # The database column is NOT NULL. Keep the empty
+                                # embedding path honest without turning it into a
+                                # failed job when there is nothing to classify.
+                                top_aesthetics = []
                                 top_sim = None
                                 # "{}" not None: the column is jsonb NOT NULL in
                                 # effect for the tracker, and an absent vector must
@@ -747,7 +750,9 @@ def process_queue(
                 query_lit = img_lit or txt_lit
 
                 top_aesthetic = None
-                top_aesthetics = None
+                # Textless/media-less payloads still need a valid no-label
+                # projection; None violates the feature-table contract.
+                top_aesthetics = []
                 top_sim = None
                 aesthetic_vec = "{}"
 
@@ -1800,7 +1805,7 @@ def classify_aesthetic(
     topk: int = 3,
     thresh: float = AESTHETIC_MATCH_THRESH,
     margin: float = AESTHETIC_MATCH_MARGIN,
-) -> Tuple[Optional[str], Optional[float], Optional[List[str]]]:
+) -> Tuple[Optional[str], Optional[float], List[str], str]:
     """
     Returns:
       top_aesthetic (str or None),
