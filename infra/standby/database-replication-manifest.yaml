@@ -1,0 +1,620 @@
+version: 1
+status: PREPARED_NOT_ACTIVATED
+observed_at: "2026-08-31"
+
+authority:
+  primary: managed_supabase
+  standby: rora_data_self_hosted_supabase
+  write_authority: managed_supabase
+  activation_allowed: false
+  note: >-
+    This is an inventory and allowlist, not executable replication configuration.
+    It must not be used to create a publication, slot, subscription, or second
+    writer until every activation blocker below is closed.
+
+classification_definitions:
+  REPLICATE: application table carried continuously to the standby
+  LOCAL_ONLY: standby-local operational artifact that must not flow upstream
+  MANAGED_INTERNAL: Supabase or extension-owned state outside the app publication
+  REBUILD_FROM_GIT: schema object rebuilt from reviewed repository DDL
+  STORAGE_MANAGED_SEPARATELY: Storage metadata/object state handled by the Storage plan
+  DERIVED_RECOMPUTABLE: derived data intentionally excluded and rebuilt after promotion
+  REVIEW_REQUIRED: continuity-critical or uncertain object with no safe publication decision
+
+evidence:
+  managed_primary:
+    public_catalog:
+      method: service_role_PostgREST_OpenAPI_read
+      result: AVAILABLE
+      exposed_objects: 178
+      application_tables: 177
+      views: 1
+      primary_keys:
+        single_column_tables: 142
+        composite_tables: 35
+        tables_without_primary_key: 0
+        caveat: OpenAPI proves the exposed logical key surface, not pg_catalog replica identity.
+    postgres_catalog:
+      result: BLOCKED
+      reason: >-
+        The stored managed DATABASE_URL reached the Supavisor pooler but failed
+        authentication (SQLSTATE 28P01). No managed pg_catalog claims are made.
+    direct_replication_endpoint:
+      result: BLOCKED
+      hostname_shape: db.<project-ref>.supabase.co
+      dns_from_recon_host: AAAA_ONLY
+      transport_from_recon_host: NO_GLOBAL_IPV6_ROUTE
+      pooler_is_acceptable_for_logical_replication: false
+      note: A direct PostgreSQL endpoint must be proved from the actual replication runner.
+    postgres_version: UNKNOWN
+    wal_level: UNKNOWN
+    replication_role_or_slot_permission: UNKNOWN
+    table_replica_identity: UNKNOWN
+    extensions: UNKNOWN
+    partitions: UNKNOWN
+    sequences: UNKNOWN
+  standby:
+    catalog_method: read_only_PostgreSQL_transaction_via_local_Supavisor_6543
+    postgres_version: "17.6"
+    wal_level: logical
+    max_replication_slots: 5
+    max_wal_senders: 10
+    subscriptions: 0
+    existing_publications:
+      - supabase_realtime
+      - supabase_realtime_messages_publication
+    application_table_count: 177
+    standby_local_public_table_count: 1
+    public_view_count: 1
+    public_sequence_count: 68
+    replicated_application_sequence_count: 67
+    unowned_sequence_count: 0
+    large_object_count: 0
+    application_partitions: []
+    nondefault_replica_identity:
+      - relation: public.verse_chat_messages
+        identity: FULL
+    note: All other observed non-system tables use default replica identity.
+
+activation_blockers:
+  - id: managed_direct_endpoint_unproved
+    severity: BLOCKING
+    closure: Prove a non-pooled direct PostgreSQL connection from the replication runner.
+  - id: managed_replication_capabilities_unknown
+    severity: BLOCKING
+    closure: Read-only inventory wal_level, role attributes, slot/publication permission, and capacity.
+  - id: managed_physical_table_metadata_unknown
+    severity: BLOCKING
+    closure: Inventory managed pg_catalog PKs, replica identities, partitions, sequences, and generated columns.
+  - id: standby_admin_execution_path_unproved
+    severity: BLOCKING
+    closure: >-
+      Prove an administrative session to the standby PostgreSQL server itself.
+      Recon observed only the 6543 transaction pool listener; the host user could
+      not access Docker and no host 5432 listener was present.
+  - id: auth_continuity_unresolved
+    severity: BLOCKING
+    closure: >-
+      Select and prove a supported, narrow auth synchronization/restore plan.
+      Never solve this by broadly publishing the auth schema.
+  - id: storage_continuity_separate
+    severity: BLOCKING
+    closure: Complete the Storage delta/reconciliation plan without replicating storage.objects.
+  - id: schema_fingerprint_not_compared
+    severity: BLOCKING
+    closure: Compare source/standby schema fingerprints immediately before any initial sync.
+  - id: sequence_cutover_not_proved
+    severity: BLOCKING
+    closure: Prove post-sync sequence advancement while all writers are quiesced.
+
+publication_policy:
+  publication_name: rora_app_publication
+  include_classifications:
+    - REPLICATE
+  exclude_classifications:
+    - LOCAL_ONLY
+    - MANAGED_INTERNAL
+    - REBUILD_FROM_GIT
+    - STORAGE_MANAGED_SEPARATELY
+    - DERIVED_RECOMPUTABLE
+    - REVIEW_REQUIRED
+  publish_via_schema_wildcard: false
+  copy_data_default: false
+  reason: Initial copy mode must be chosen only after snapshot/restore and row-count reconciliation.
+  forbidden_schemas:
+    - _realtime
+    - auth
+    - migration_backup
+    - net
+    - realtime
+    - storage
+    - supabase_functions
+    - vault
+
+objects:
+  REPLICATE:
+    - public.account_deletion_requests
+    - public.agent_docs
+    - public.appeal_events
+    - public.appeal_submissions
+    - public.automation_policies
+    - public.automation_policy_conditions
+    - public.automation_policy_decisions
+    - public.automation_runtime_state
+    - public.backer_claim_codes
+    - public.bug_report_comments
+    - public.bug_report_events
+    - public.bug_reports
+    - public.call_events
+    - public.call_participants
+    - public.call_sessions
+    - public.call_webhook_events
+    - public.channel_hub_attachment_stages
+    - public.channel_hub_message_attachments
+    - public.channel_hub_send_receipts
+    - public.connector_activity
+    - public.content_reports
+    - public.dm_members
+    - public.dm_messages
+    - public.dm_threads
+    - public.email_verification_codes
+    - public.event_consumer_cursors
+    - public.feedback_responses
+    - public.feedback_submissions
+    - public.friend_activity_events
+    - public.friend_content_seen
+    - public.friends
+    - public.inbox_events
+    - public.main_message_participants
+    - public.main_message_threads
+    - public.main_messages
+    - public.message_unread_signals
+    - public.moderation_events
+    - public.moderation_media_jobs
+    - public.moderation_policy_versions
+    - public.moderation_subject_state
+    - public.notifications
+    - public.oauth_identities
+    - public.pending_signups
+    - public.platform_analyses
+    - public.platform_anomalies
+    - public.platform_client_errors
+    - public.platform_emergency_state
+    - public.platform_heartbeats
+    - public.platform_incident_events
+    - public.platform_incidents
+    - public.platform_observations
+    - public.platform_observer_reports
+    - public.platform_observer_runs
+    - public.platform_observer_state
+    - public.platform_probe_observations
+    - public.platform_process_runs
+    - public.platform_recommendations
+    - public.privilege_audit_log
+    - public.privileged_accounts
+    - public.privileged_execution_intents
+    - public.privileged_ops_runs
+    - public.privileged_sessions
+    - public.profile_verse_comments
+    - public.profile_verse_likes
+    - public.profile_verse_publications
+    - public.profile_verse_shares
+    - public.rora
+    - public.rora_comments
+    - public.rora_main_settings
+    - public.rora_post_likes
+    - public.rora_post_shares
+    - public.rora_post_views
+    - public.rora_posts
+    - public.rora_support_service_policies
+    - public.saved_content
+    - public.self_verse_interest_profiles
+    - public.self_verse_media_clusters
+    - public.self_verse_signal_events
+    - public.self_verse_target_feature_jobs
+    - public.self_verse_target_features
+    - public.self_verse_target_signal_stats
+    - public.session
+    - public.system_settings
+    - public.user_blocks
+    - public.user_case_notes
+    - public.user_connectors
+    - public.user_presence
+    - public.user_profiles
+    - public.user_verse_activity_events
+    - public.username_reservation_requests
+    - public.username_reservations
+    - public.verse_activity_events
+    - public.verse_aesthetic_builder_runs
+    - public.verse_aesthetics_seed
+    - public.verse_ambient_state
+    - public.verse_audit_events
+    - public.verse_board_items
+    - public.verse_boards
+    - public.verse_cadence_runs
+    - public.verse_cadences
+    - public.verse_canonical_similarity_snapshots
+    - public.verse_channel_access_requests
+    - public.verse_channel_pins
+    - public.verse_chat_channel_reads
+    - public.verse_chat_channels
+    - public.verse_chat_memberships
+    - public.verse_chat_messages
+    - public.verse_chat_presence
+    - public.verse_chat_room_members
+    - public.verse_chat_rooms
+    - public.verse_classification_tripwire
+    - public.verse_config_revisions
+    - public.verse_configs
+    - public.verse_dismissed_suggestions
+    - public.verse_embedding_jobs
+    - public.verse_events
+    - public.verse_explore_engagement_tripwire
+    - public.verse_feed_events
+    - public.verse_feed_impressions
+    - public.verse_feed_post_features
+    - public.verse_feed_score_tripwire
+    - public.verse_feed_user_profiles
+    - public.verse_global_stats_daily
+    - public.verse_hearth_drops
+    - public.verse_hearth_pins
+    - public.verse_hub_events
+    - public.verse_invites
+    - public.verse_join_requests
+    - public.verse_likes
+    - public.verse_memberships
+    - public.verse_metadata
+    - public.verse_moderation_actions
+    - public.verse_moderation_reports
+    - public.verse_open_hours_featured_responses
+    - public.verse_open_hours_streaks
+    - public.verse_operational_events
+    - public.verse_operational_rollups
+    - public.verse_owner_audit_events
+    - public.verse_pair_stats_daily
+    - public.verse_platform_containment
+    - public.verse_platform_containment_events
+    - public.verse_presence_traces
+    - public.verse_prompt_response_reactions
+    - public.verse_prompt_responses
+    - public.verse_prompts
+    - public.verse_recipe_instances
+    - public.verse_referral_conversions
+    - public.verse_referrals
+    - public.verse_resource_import_runs
+    - public.verse_resource_links
+    - public.verse_resources
+    - public.verse_search_history
+    - public.verse_seed_asset_events
+    - public.verse_seed_asset_features
+    - public.verse_seed_assets
+    - public.verse_seed_embedding_jobs
+    - public.verse_seed_fetch_state
+    - public.verse_service_bindings
+    - public.verse_service_results
+    - public.verse_service_taps
+    - public.verse_settings
+    - public.verse_setup_tasks
+    - public.verse_sub_accounts
+    - public.verse_support_access_events
+    - public.verse_support_grant_capabilities
+    - public.verse_support_grants
+    - public.verse_support_request_capabilities
+    - public.verse_support_requests
+    - public.verse_taste_update_tripwire
+    - public.verse_tracker_tripwire
+    - public.verse_user_settings
+    - public.verse_user_tag_weights
+    - public.verse_user_taste_checkpoints
+    - public.verse_user_taste_profiles
+    - public.verse_user_verse_stats
+    - public.verses
+    - public.waitlist_signups
+
+  LOCAL_ONLY:
+    - public.storage_url_rewrite_log
+    - migration_backup.dm_messages
+    - migration_backup.friend_activity_events
+    - migration_backup.inbox_events
+    - migration_backup.main_messages
+    - migration_backup.notifications
+    - migration_backup.rora_posts
+    - migration_backup.saved_content
+    - migration_backup.self_verse_target_feature_jobs
+    - migration_backup.session
+    - migration_backup.user_profiles
+    - migration_backup.verse_activity_events
+    - migration_backup.verse_aesthetics_seed
+    - migration_backup.verse_boards
+    - migration_backup.verse_embedding_jobs
+    - migration_backup.verse_sub_accounts
+    - migration_backup.verse_user_settings
+
+  STORAGE_MANAGED_SEPARATELY:
+    - storage.buckets
+    - storage.buckets_analytics
+    - storage.buckets_vectors
+    - storage.iceberg_namespaces
+    - storage.iceberg_tables
+    - storage.migrations
+    - storage.objects
+    - storage.s3_multipart_uploads
+    - storage.s3_multipart_uploads_parts
+    - storage.vector_indexes
+
+  MANAGED_INTERNAL:
+    - _realtime.extensions
+    - _realtime.feature_flags
+    - _realtime.schema_migrations
+    - _realtime.tenants
+    - auth.schema_migrations
+    - net._http_response
+    - net.http_request_queue
+    - realtime.messages
+    - realtime.messages_2026_08_29
+    - realtime.messages_2026_08_30
+    - realtime.messages_2026_08_31
+    - realtime.messages_2026_09_01
+    - realtime.messages_2026_09_02
+    - realtime.messages_2026_09_03
+    - realtime.schema_migrations
+    - realtime.subscription
+    - supabase_functions.hooks
+    - supabase_functions.migrations
+    - vault.secrets
+
+  REBUILD_FROM_GIT:
+    - public.verse_builder_feature_sources
+
+  DERIVED_RECOMPUTABLE: []
+
+  REVIEW_REQUIRED:
+    - auth.audit_log_entries
+    - auth.custom_oauth_providers
+    - auth.flow_state
+    - auth.identities
+    - auth.instances
+    - auth.mfa_amr_claims
+    - auth.mfa_challenges
+    - auth.mfa_factors
+    - auth.oauth_authorizations
+    - auth.oauth_client_states
+    - auth.oauth_clients
+    - auth.oauth_consents
+    - auth.one_time_tokens
+    - auth.refresh_tokens
+    - auth.saml_providers
+    - auth.saml_relay_states
+    - auth.sessions
+    - auth.sso_domains
+    - auth.sso_providers
+    - auth.users
+    - auth.webauthn_challenges
+    - auth.webauthn_credentials
+
+storage_boundary:
+  storage_objects_classification: STORAGE_MANAGED_SEPARATELY
+  reason: >-
+    The standby already has local Storage object versions and object bytes.
+    Row-level logical replication of storage.objects could overwrite or desynchronize
+    local object metadata from the object store. Bucket/object deltas require a
+    separate API-aware reconciliation plan.
+
+derived_data_decision:
+  excluded_tables: []
+  note: >-
+    No table was assigned DERIVED_RECOMPUTABLE. Although daily statistics and
+    rollups have derivation paths, recomputation completeness and promotion RTO
+    were not proved; they remain REPLICATE for failover fidelity.
+
+primary_key_inventory:
+  managed_public_application_tables:
+    total: 177
+    with_primary_key: 177
+    single_column: 142
+    composite: 35
+  composite_primary_keys:
+    public.channel_hub_send_receipts: [actor_user_id, verse_id, action_id]
+    public.dm_members: [thread_id, subaccount_id]
+    public.friend_content_seen: [user_id, friend_id]
+    public.main_message_participants: [thread_id, user_id]
+    public.platform_client_errors: [fingerprint, release_id, surface]
+    public.platform_heartbeats: [tick_at, writer_id]
+    public.platform_probe_observations: [probe_key, tick_at, writer_id]
+    public.platform_process_runs: [process_key, run_id]
+    public.profile_verse_likes: [verse_id, user_id]
+    public.rora_post_likes: [post_id, user_id]
+    public.rora_post_views: [post_id, user_id]
+    public.self_verse_interest_profiles: [verse_id, recipe_key, viewer_subaccount_id]
+    public.self_verse_media_clusters: [verse_id, recipe_key, cluster_id]
+    public.self_verse_target_features: [verse_id, recipe_key, target_type, target_id, feature_kind]
+    public.self_verse_target_signal_stats: [verse_id, recipe_key, target_type, target_id]
+    public.verse_ambient_state: [verse_id, kind]
+    public.verse_chat_channel_reads: [channel_id, user_id]
+    public.verse_chat_memberships: [verse_type, channel_key, subaccount_id]
+    public.verse_chat_presence: [verse_type, channel_key, subaccount_id]
+    public.verse_dismissed_suggestions: [verse_id, user_id, suggestion_slug]
+    public.verse_feed_post_features: [post_id, verse_type]
+    public.verse_feed_user_profiles: [subaccount_id, verse_type]
+    public.verse_global_stats_daily: [day, verse_key]
+    public.verse_likes: [user_id, verse_key]
+    public.verse_open_hours_streaks: [verse_id, subaccount_id]
+    public.verse_operational_rollups: [verse_id, recipe_instance_id, metric_key, bucket_kind, bucket_start, coordinate_kind, coordinate_key]
+    public.verse_pair_stats_daily: [day, verse_key_a, verse_key_b]
+    public.verse_service_bindings: [verse_id, service_key]
+    public.verse_service_results: [verse_id, service_key, result_key, bucket_kind, bucket_start]
+    public.verse_service_taps: [verse_id, service_key, class_key]
+    public.verse_setup_tasks: [verse_id, user_id, task_key]
+    public.verse_support_grant_capabilities: [grant_id, capability_id]
+    public.verse_support_request_capabilities: [request_id, capability_id]
+    public.verse_user_tag_weights: [user_id, tag]
+    public.verse_user_verse_stats: [user_id, verse_key]
+  pkless_observed_standby_tables:
+    - migration_backup.dm_messages
+    - migration_backup.friend_activity_events
+    - migration_backup.inbox_events
+    - migration_backup.main_messages
+    - migration_backup.notifications
+    - migration_backup.rora_posts
+    - migration_backup.saved_content
+    - migration_backup.self_verse_target_feature_jobs
+    - migration_backup.session
+    - migration_backup.user_profiles
+    - migration_backup.verse_activity_events
+    - migration_backup.verse_aesthetics_seed
+    - migration_backup.verse_boards
+    - migration_backup.verse_embedding_jobs
+    - migration_backup.verse_sub_accounts
+    - migration_backup.verse_user_settings
+    - net._http_response
+    - net.http_request_queue
+  note: Every PK-less observed table is excluded from the application publication.
+
+sequence_inventory:
+  replication_behavior: logical_replication_does_not_advance_sequences
+  promotion_requirement: >-
+    With all writers quiesced, advance each standby application sequence to at
+    least the source value and the maximum owned column value before enabling writes.
+  replicated_application_sequences:
+    - public.account_deletion_requests_id_seq
+    - public.agent_docs_id_seq
+    - public.automation_policies_id_seq
+    - public.automation_policy_conditions_id_seq
+    - public.automation_policy_decisions_id_seq
+    - public.backer_claim_codes_id_seq
+    - public.call_events_id_seq
+    - public.call_participants_id_seq
+    - public.call_sessions_id_seq
+    - public.call_webhook_events_id_seq
+    - public.connector_activity_id_seq
+    - public.email_verification_codes_id_seq
+    - public.friend_activity_events_id_seq
+    - public.friends_id_seq
+    - public.inbox_events_id_seq
+    - public.main_message_threads_id_seq
+    - public.main_messages_id_seq
+    - public.message_unread_signals_id_seq
+    - public.moderation_media_jobs_id_seq
+    - public.notifications_id_seq
+    - public.oauth_identities_id_seq
+    - public.platform_incident_events_id_seq
+    - public.privileged_execution_intents_id_seq
+    - public.privileged_ops_runs_id_seq
+    - public.profile_verse_comments_id_seq
+    - public.profile_verse_shares_id_seq
+    - public.rora_comments_id_seq
+    - public.rora_id_seq
+    - public.rora_post_shares_id_seq
+    - public.rora_posts_id_seq
+    - public.saved_content_id_seq
+    - public.user_blocks_id_seq
+    - public.user_case_notes_id_seq
+    - public.user_connectors_id_seq
+    - public.user_profiles_id_seq
+    - public.user_verse_activity_events_id_seq
+    - public.username_reservation_requests_id_seq
+    - public.username_reservations_id_seq
+    - public.verse_activity_events_id_seq
+    - public.verse_audit_events_id_seq
+    - public.verse_channel_access_requests_id_seq
+    - public.verse_channel_pins_id_seq
+    - public.verse_chat_channels_id_seq
+    - public.verse_chat_room_members_id_seq
+    - public.verse_chat_rooms_id_seq
+    - public.verse_config_revisions_id_seq
+    - public.verse_embedding_jobs_id_seq
+    - public.verse_events_id_seq
+    - public.verse_feed_events_id_seq
+    - public.verse_hub_events_id_seq
+    - public.verse_invites_id_seq
+    - public.verse_join_requests_id_seq
+    - public.verse_memberships_id_seq
+    - public.verse_moderation_actions_id_seq
+    - public.verse_moderation_reports_id_seq
+    - public.verse_operational_events_event_seq_seq
+    - public.verse_owner_audit_events_id_seq
+    - public.verse_platform_containment_events_id_seq
+    - public.verse_referral_conversions_id_seq
+    - public.verse_referrals_id_seq
+    - public.verse_sub_accounts_id_seq
+    - public.verse_support_access_events_id_seq
+    - public.verse_support_grants_id_seq
+    - public.verse_support_requests_id_seq
+    - public.verse_user_settings_id_seq
+    - public.verses_id_seq
+    - public.waitlist_signups_id_seq
+  local_only_sequences:
+    - public.storage_url_rewrite_log_id_seq
+  internal_sequences:
+    - auth.refresh_tokens_id_seq
+    - net.http_request_queue_id_seq
+    - realtime.subscription_id_seq
+    - supabase_functions.hooks_id_seq
+
+identity_inventory:
+  ALWAYS:
+    - public.call_events.id
+    - public.call_participants.id
+    - public.call_sessions.id
+    - public.call_webhook_events.id
+    - public.main_message_threads.id
+    - public.main_messages.id
+    - public.user_blocks.id
+    - public.verse_config_revisions.id
+    - public.verse_events.id
+    - public.verse_operational_events.event_seq
+    - public.verse_user_settings.id
+  BY_DEFAULT:
+    - public.message_unread_signals.id
+    - public.profile_verse_comments.id
+    - public.profile_verse_shares.id
+    - public.verse_feed_events.id
+    - public.verse_join_requests.id
+    - public.verse_referral_conversions.id
+    - public.verse_referrals.id
+
+generated_column_inventory:
+  application_columns: []
+  managed_or_separate_columns:
+    - auth.identities.email
+    - auth.users.confirmed_at
+    - realtime.subscription.claims_role
+    - storage.objects.path_tokens
+
+partition_inventory:
+  application_partitions: []
+  managed_internal_parent: realtime.messages
+  managed_internal_children:
+    - realtime.messages_2026_08_29
+    - realtime.messages_2026_08_30
+    - realtime.messages_2026_08_31
+    - realtime.messages_2026_09_01
+    - realtime.messages_2026_09_02
+    - realtime.messages_2026_09_03
+
+standby_extension_inventory:
+  pg_net: "0.20.3"
+  pg_stat_statements: "1.11"
+  pg_trgm: "1.6"
+  pgcrypto: "1.3"
+  plpgsql: "1.0"
+  supabase_vault: "0.3.1"
+  uuid-ossp: "1.1"
+  vector: "0.8.2"
+  source_parity: UNKNOWN
+
+ddl_boundary:
+  replicated_by_logical_replication: false
+  source_of_truth: reviewed_repository_SQL
+  rebuild_objects:
+    - tables
+    - indexes
+    - constraints
+    - policies
+    - triggers
+    - functions
+    - views
+    - grants
+    - extensions
+  view_evidence:
+    public.verse_builder_feature_sources: backend-logic/scripts/sql/2026-08-21_public_schema_exposure_hardening.sql

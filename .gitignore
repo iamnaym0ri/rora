@@ -46,6 +46,7 @@ lerna-debug.log*
 # Test output
 playwright-report/
 test-results/
+test-results*/
 output/playwright/
 
 # OS and editor files
@@ -63,6 +64,11 @@ nul
 *.sln
 *.sw?
 *~
+*.orig
+
+# Language caches / compiled bytecode
+**/__pycache__/
+*.py[cod]
 
 # Local tooling state
 .claude/settings.local.json
@@ -70,3 +76,8 @@ nul
 # Backend runtime artifacts
 backend-logic/uploads/*
 !backend-logic/uploads/.gitkeep
+
+# Embed worker local proof virtualenv (never committed; see
+# docs/reports/infrastructure/private-data-plane-embed-worker-runtime-closure-report.md)
+embed-worker/.venv/
+embed-worker/proofs/__pycache__/

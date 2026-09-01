@@ -1,0 +1,32 @@
+# Publishes :8000 and :6543 to the Tailnet, and only to the Tailnet.
+#
+# NOT YET INSTALLED — see docs/reports/infrastructure/OPERATOR-ACTIONS.md item 2.
+# `tailscale serve` needs root or a one-time `tailscale set --operator=$USER`.
+# Until that grant exists, the two ports are published by binding the containers
+# to the Tailscale address directly, which the compose override does and which
+# produces the same exposure matrix.
+#
+# Serve config is persistent in tailscaled's state, so this unit re-asserts
+# rather than creates. Running it when the config already matches is a no-op,
+# which is what makes it safe to run on every boot.
+[Unit]
+Description=Publish Rora data ports over Tailscale Serve
+After=rora-data-plane.service rora-tailscale-address.service
+Wants=rora-data-plane.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Wait for the LOCAL listeners before publishing them. Serve would happily
+# advertise a port with nothing behind it, which presents a healthy-looking
+# tailnet endpoint that refuses every connection.
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 90); do \
+    (ss -ltn | grep -q "127.0.0.1:8000") && (ss -ltn | grep -q "127.0.0.1:6543") && exit 0; \
+    sleep 1; \
+  done; echo "local data listeners never appeared" >&2; exit 1'
+ExecStart=/usr/bin/tailscale serve --bg --tcp 8000 tcp://127.0.0.1:8000
+ExecStart=/usr/bin/tailscale serve --bg --tcp 6543 tcp://127.0.0.1:6543
+TimeoutStartSec=150
+
+[Install]
+WantedBy=multi-user.target

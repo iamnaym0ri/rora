@@ -1,0 +1,78 @@
+# Rora data host — IPv6 egress for the Supabase network.
+#
+# WHY THIS EXISTS
+#   A future logical-replication subscriber runs INSIDE PostgreSQL. It therefore
+#   dials out from the supabase-db container's own network namespace, not from the
+#   host's. Managed Supabase's direct endpoint
+#   (db.<ref>.supabase.co) publishes ONLY an AAAA record — there is no A record and
+#   no IPv4 path to it at all. So the container must have working global IPv6 or
+#   replication can never be configured, however healthy the host's own IPv6 is.
+#
+#   Upstream's compose leaves the default network IPv4-only. That is invisible
+#   until something in a container tries to reach a v6-only name, at which point it
+#   fails with ENETUNREACH and looks like a DNS or firewall problem.
+#
+# WHY A ULA SUBNET AND NOT THE GLOBAL PREFIX
+#   OVH allocates this host a single /128, not a routable prefix it may subdelegate.
+#   There is no supply of global addresses to hand to containers. A ULA plus NAT66
+#   is therefore the only correct shape here, and it is also the safer one: a ULA
+#   is not routable from the internet, so enabling container IPv6 grants egress
+#   without creating any new inbound surface. `gateway_mode_ipv6: nat` is stated
+#   rather than left to the daemon default so the masquerade is a property of this
+#   file and survives a daemon-default change.
+#
+#   The subnet is deliberately distinct from the daemon's own fd00:d0c::/64
+#   (docker0), so the two masquerade rules never overlap.
+#
+# EXPOSURE
+#   This changes egress only. Every published port is still pinned by
+#   docker-compose.rora-bindings.yml to 127.0.0.1 or the Tailscale address; `ss -lnt`
+#   shows nothing bound to `::` except sshd. Verified after applying.
+#
+# ACTIVATION
+#   .env pins the file list:
+#     COMPOSE_FILE=docker-compose.yml:docker-compose.rora-bindings.yml:docker-compose.rora-ipv6.yml
+#   Changing a network's IPAM requires the network to be recreated, so this takes
+#   effect via `docker compose down && docker compose up -d` — NEVER with `-v`; the
+#   database is a bind mount under ./volumes/db/data and the config lives in a
+#   named volume, and `-v` would destroy the second.
+# WHY A DEDICATED NETWORK RATHER THAN IPv6 ON `default`
+#   The first version of this file put `enable_ipv6: true` on the shared default
+#   network. That worked for the container's egress and broke the stack, because
+#   Docker's embedded resolver then answered every intra-stack service name with an
+#   AAAA record FIRST, and envoy's clusters are STRICT_DNS with the default
+#   `dns_lookup_family: AUTO` — which prefers IPv6 whenever an AAAA exists.
+#
+#   Measured consequence: `/rest/v1/` and `/storage/v1/bucket` returned
+#   `503 upstream connect error` while `/auth/v1/health` returned 200. The
+#   difference is not envoy, it is the upstreams:
+#
+#     supabase-storage  /proc/net/tcp6 = header only  -> NO IPv6 listener
+#     supabase-rest     (same, distroless image)      -> NO IPv6 listener
+#     supabase-auth     19 rows in /proc/net/tcp6     -> listens on IPv6, so it worked
+#
+#   So envoy dialled a ULA that nothing was bound to and the connection was
+#   refused. Restarting envoy does NOT fix it — this is not stale DNS, it is a
+#   working AAAA pointing at a socket that does not exist.
+#
+#   Only `db` needs IPv6, and only for egress to a v6-only managed endpoint.
+#   Giving it a second, dedicated network confines the AAAA to the one container
+#   that needs it: every other service name keeps resolving A-only, so envoy's
+#   AUTO lookup keeps choosing IPv4 and the stack is unchanged.
+services:
+  db:
+    # `default` must be listed explicitly. Naming any network replaces the implicit
+    # default attachment, and dropping it would cut the database off from every
+    # service that talks to it.
+    networks:
+      default: {}
+      rora-ipv6-egress: {}
+
+networks:
+  rora-ipv6-egress:
+    enable_ipv6: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv6: nat
+    ipam:
+      config:
+        - subnet: "fd00:d0c:5aba::/64"

@@ -1,0 +1,101 @@
+# Rora data-host exposure lockdown.
+#
+# The upstream self-hosted Supabase compose publishes the three data ports on
+# every interface. On this host that means WSL's eth0 and, through WSL's port
+# forwarding, the Windows LAN interface — so anything on the local network could
+# open a PostgreSQL pooler connection, and the only thing standing in front of
+# the API gateway was the gateway's own auth.
+#
+# This file rebinds all three to loopback. Reaching them from off-host then
+# requires a Tailscale-controlled path, which is the point of the whole private
+# data plane.
+#
+# WHY AN OVERRIDE FILE AND NOT THE ENV VARS
+#   The port numbers come from ${POSTGRES_PORT} and ${POOLER_PROXY_PORT_TRANSACTION},
+#   and it is tempting to set POSTGRES_PORT=127.0.0.1:5432. That would be a bug:
+#   POSTGRES_PORT is interpolated into the internal connection URIs of auth,
+#   rest, storage, meta, analytics and supavisor itself. Changing it to carry a
+#   host address would break every one of them.
+#
+# WHY `!override`
+#   Compose MERGES list-valued keys like `ports` across files, so without the
+#   tag this would ADD a loopback binding beside the existing wildcard one and
+#   change nothing about the exposure. `!override` replaces the list.
+#
+# ACTIVATION
+#   `.env` pins COMPOSE_FILE, which disables Compose's automatic
+#   docker-compose.override.yml pickup, so this file is named explicitly:
+#     COMPOSE_FILE=docker-compose.yml:docker-compose.rora-bindings.yml
+#
+# HOW :8000 AND :6543 REACH THE TAILNET
+#   The intended end state publishes them with Tailscale Serve, which forwards
+#   raw TCP from the node's Tailscale address to loopback. Configuring Serve
+#   requires root on this host (or a one-time
+#   `sudo tailscale set --operator=$USER`), which was not available when this was
+#   applied, so they are bound to the Tailscale interface address directly — the
+#   alternative §21 of the phase brief names.
+#
+#   Both shapes give the same exposure: nothing on eth0, nothing on the LAN,
+#   nothing on 0.0.0.0, and the tailnet ACL as the only way in. Serve adds a
+#   layer that terminates the connection in tailscaled rather than in Docker's
+#   proxy.
+#
+#   SERVE WAS TRIED, MEASURED, AND REVERSED. Do not migrate to it.
+#
+#   Serve is the cleaner-looking shape — tailscaled owns the tailnet listener and
+#   Docker publishes only on loopback — and it costs about 23x on single-flow media
+#   throughput. Measured on this exact path, one 40 MiB stream, nothing else
+#   changed:
+#
+#       Tailscale Serve      :  33 Mbit/s
+#       direct tailnet bind  : 765 Mbit/s   (sustained median over 271 transfers)
+#
+#   The cause is that Serve terminates the connection inside tailscaled's USERSPACE
+#   network stack and proxies it to loopback, while a direct bind is handled by the
+#   host kernel through the tailscale0 TUN. The Railway end of this path is tsnet,
+#   which is also userspace, so under Serve every byte crossed two userspace TCP
+#   terminations in series with no kernel window auto-tuning on either side. The
+#   ~33 Mbit/s is 64 KiB / 16 ms RTT almost exactly — a bandwidth-delay-product
+#   limit, which is why it stayed flat at 1, 2, 4 and 8 concurrent streams while
+#   the aggregate scaled.
+#
+#   Exposure is identical under both shapes — the bind is on the tailnet address,
+#   so there is still nothing on eth0, the LAN, 0.0.0.0 or [::], and the tailnet
+#   ACL is still the only way in. That was re-measured from outside after applying,
+#   on both public IPv4 and public IPv6.
+#
+#   `infra/tailnet/publish-data-ports.sh` and rora-tailscale-serve.service are kept
+#   as history and are DISABLED. Re-enabling either silently restores the slow
+#   architecture, because Serve takes precedence for tailnet-addressed traffic.
+#
+#   RORA_TAILNET_IP must equal the data host's Tailscale IPv4. Binding a host
+#   address that does not exist fails the container start loudly, which is the
+#   behaviour we want; infra/tailnet/check-dns-consistency.sh asserts the same
+#   address matches the DNS zone.
+
+services:
+  api-gw:
+    ports: !override
+      - "127.0.0.1:8000:8000/tcp"
+      - "${RORA_TAILNET_IP}:8000:8000/tcp"
+
+  supavisor:
+    ports: !override
+      # THE SESSION POOL IS NOT PUBLISHED AT ALL.
+      #
+      # A repository-wide search for :5432, POSTGRES_PORT, session mode and
+      # Supavisor found no Rora runtime that uses it: the backend, embed worker,
+      # aesthetic builder, scrapper and verse rec worker all use the transaction
+      # pool. The only references were a test that dials both modes to compare
+      # them, and this file.
+      #
+      # Supavisor still listens on 5432 INSIDE the container, so nothing about
+      # its own configuration changed and a future consumer can be given a path
+      # deliberately. What is gone is the host publication — there is now no
+      # socket on this machine, on any interface, for the session pool. That is
+      # a stronger statement than "the ACL denies it", and it holds even if the
+      # ACL is later edited by someone who does not know why.
+      #
+      # Transaction pool — the one every runtime actually uses.
+      - "127.0.0.1:6543:6543"
+      - "${RORA_TAILNET_IP}:6543:6543"

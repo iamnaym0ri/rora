@@ -1,0 +1,44 @@
+# Rora data host — native OVH IPv6.
+#
+# WHY STATIC AND NOT SLAAC/DHCPv6
+#   cloud-init already sets `dhcp6: true` and `accept-ra: true` on ens3, and they
+#   have never produced an address. The reason is not the provider: Docker turns on
+#   net.ipv6.conf.all.forwarding, and the kernel then IGNORES Router Advertisements
+#   unless accept_ra is 2 (the default 1 means "accept, but not while forwarding").
+#   `sysctl net.ipv6.conf.ens3.accept_ra` reads 0 on this host for exactly that
+#   reason. An earlier phase read the resulting silence as "OVH has not allocated
+#   IPv6" and recorded a provider limitation that was really a local one.
+#
+#   Chasing accept_ra=2 would leave the address dependent on a sysctl that Docker
+#   rewrites. The allocation is a fixed operator-supplied value, so pin it.
+#
+# WHY /128 PLUS AN ON-LINK GATEWAY ROUTE
+#   OVH hands out a single address, not a subnet the host owns. Configuring it as
+#   /64 would make the host claim the whole prefix is on-link and answer neighbour
+#   solicitations for addresses that are not its own. The /128 says "this one
+#   address is mine"; the explicit link route to the gateway is then what makes the
+#   default route resolvable, because with a /128 there is no on-link prefix that
+#   would otherwise cover it.
+#
+# WHY A SEPARATE FILE
+#   cloud-init rewrites 50-cloud-init.yaml on boot. It does not touch this file,
+#   and netplan merges both by interface id.
+network:
+  version: 2
+  ethernets:
+    ens3:
+      # No `match` on purpose: repeating cloud-init's macaddress match here would
+      # make this file break silently if the instance is ever rebuilt with a new
+      # NIC. Merging by interface id is enough.
+      dhcp6: false
+      accept-ra: false
+      addresses:
+        - "2604:2dc0:222::114f/128"
+      routes:
+        # Reach the gateway first. Without this the default route below has no
+        # resolvable next hop and installs as unreachable.
+        - to: "2604:2dc0:222::1/128"
+          scope: link
+        - to: "::/0"
+          via: "2604:2dc0:222::1"
+          on-link: true

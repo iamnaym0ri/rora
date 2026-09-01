@@ -1,0 +1,340 @@
+version: 1
+status: PREPARED_NOT_ACTIVATED
+observed_at: "2026-08-31"
+
+scope:
+  managed_authority: managed_supabase
+  standby_authority: rora_data_self_hosted_supabase
+  current_write_authority: managed_supabase
+  runtime_changes_applied: false
+  secrets_embedded: false
+  note: >-
+    Target values are endpoint shapes or secret references only. This manifest
+    does not authorize an environment change or a writer cutover.
+
+target_references:
+  managed:
+    SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+    SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/managed/SUPABASE_SERVICE_ROLE_KEY
+    SUPABASE_ANON_KEY: secretref://runtime/managed/SUPABASE_ANON_KEY
+    DATABASE_URL: secretref://runtime/managed/DATABASE_URL
+  standby:
+    SUPABASE_URL: "http://rora-tail-gateway.railway.internal:8080"
+    SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/standby/SUPABASE_SERVICE_ROLE_KEY
+    SUPABASE_ANON_KEY: secretref://runtime/standby/SUPABASE_ANON_KEY
+    DATABASE_URL: secretref://runtime/standby/DATABASE_URL_at_rora-tail-pg.railway.internal_6543
+  unchanged:
+    REDIS_URL: secretref://runtime/current/REDIS_URL
+
+global_preconditions:
+  - database replication is synchronized and zero-lag is proved
+  - schema fingerprints match for every REPLICATE table
+  - auth continuity and Storage delta plans are complete
+  - all application and scheduled writers are stopped and drained
+  - source and standby sequences are synchronized while writers remain stopped
+  - rollback owner, observation window, and reconciliation procedure are assigned
+
+promotion_groups:
+  - order: 10
+    name: stop_and_drain_writers
+    members:
+      - rora
+      - adorable-analysis
+      - builder
+      - scrapper
+      - verse-rec-worker
+      - spotify-activity-poller-if-deployed
+      - operator-and-scheduled-backend-jobs
+    atomicity: required_before_authority_change
+  - order: 20
+    name: promote_data_authority
+    members:
+      - database_replication_operator
+      - storage_reconciliation_operator
+      - auth_continuity_operator
+    atomicity: coordinated_manual_gate
+  - order: 30
+    name: switch_all_data_consumers
+    members:
+      - rora
+      - adorable-analysis
+      - builder
+      - scrapper
+      - verse-rec-worker
+      - spotify-activity-poller-if-deployed
+    atomicity: one_coordinated_window
+    note: A partial switch is split-brain and is forbidden.
+  - order: 40
+    name: verify_then_resume
+    members:
+      - rora
+      - adorable-analysis
+      - builder
+      - scrapper
+      - verse-rec-worker
+      - spotify-activity-poller-if-deployed
+
+services:
+  - id: rora
+    display_name: Rora backend
+    deployment_inventory: CONFIRMED_RAILWAY_SERVICE
+    repository_root: backend-logic
+    start_command: node server.js
+    writes: true
+    write_surfaces:
+      - PostgREST application tables and RPCs
+      - GoTrue admin/auth operations
+      - Storage object and metadata operations
+      - PostgreSQL-backed HTTP session store
+    managed_target:
+      SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/managed/SUPABASE_SERVICE_ROLE_KEY
+      SUPABASE_ANON_KEY: secretref://runtime/managed/SUPABASE_ANON_KEY
+      DATABASE_URL: secretref://runtime/managed/DATABASE_URL
+    managed_target_note: Current recorded PostgreSQL target is the managed Supavisor 5432 endpoint.
+    standby_target:
+      SUPABASE_URL: "http://rora-tail-gateway.railway.internal:8080"
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/standby/SUPABASE_SERVICE_ROLE_KEY
+      SUPABASE_ANON_KEY: secretref://runtime/standby/SUPABASE_ANON_KEY
+      DATABASE_URL: secretref://runtime/standby/DATABASE_URL_at_rora-tail-pg.railway.internal_6543
+    self_hosted_key_requirement:
+      service_role: REQUIRED
+      anon: REQUIRED_FOR_DEPLOYMENT_PARITY
+    promotion_order: 30
+    atomic_group: all_data_consumers
+    pause_before_promotion: REQUIRED
+    rollback_target:
+      SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/managed/SUPABASE_SERVICE_ROLE_KEY
+      SUPABASE_ANON_KEY: secretref://runtime/managed/SUPABASE_ANON_KEY
+      DATABASE_URL: secretref://runtime/managed/DATABASE_URL
+    verification_command: curl --fail --silent https://api.rorasocial.com/health
+    verification_expectation: HTTP 200 with supabase, sessionStore, and redis healthy
+
+  - id: adorable-analysis
+    display_name: Embed worker
+    deployment_inventory: CONFIRMED_RAILWAY_SERVICE
+    repository_root: embed-worker
+    start_command: uvicorn rora_embed_worker:app
+    writes: true
+    write_surfaces:
+      - embedding and moderation job claims
+      - feature vectors and moderation results
+      - worker heartbeats and stale-job recovery
+    managed_target:
+      DATABASE_URL: secretref://runtime/managed/DATABASE_URL
+      SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+    managed_target_note: Current recorded PostgreSQL target is the managed Supavisor 6543 endpoint.
+    standby_target:
+      DATABASE_URL: secretref://runtime/standby/DATABASE_URL_at_rora-tail-pg.railway.internal_6543
+      SUPABASE_URL: "http://rora-tail-gateway.railway.internal:8080"
+    target_note: SUPABASE_URL constructs public Storage media URLs; DATABASE_URL carries reads and writes.
+    self_hosted_key_requirement:
+      service_role: NOT_USED_BY_SOURCE
+      anon: NOT_USED_BY_SOURCE
+    promotion_order: 30
+    atomic_group: all_data_consumers
+    pause_before_promotion: REQUIRED
+    rollback_target:
+      DATABASE_URL: secretref://runtime/managed/DATABASE_URL
+      SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+    verification_command: >-
+      python -c 'import os,psycopg; c=psycopg.connect(os.environ["DATABASE_URL"]); print(c.execute("select current_database(), current_setting('"'"'server_version'"'"')").fetchone()); c.close()'
+    verification_expectation: read-only connection succeeds against the selected authority
+
+  - id: builder
+    display_name: Aesthetic builder
+    deployment_inventory: CONFIRMED_RAILWAY_SERVICE
+    repository_root: aestheticBuilder
+    start_command: npm start
+    writes: true
+    write_surfaces:
+      - emergent seed and cluster state
+      - aesthetic naming and candidate outputs
+    managed_target:
+      DATABASE_URL: secretref://runtime/managed/DATABASE_URL
+    managed_target_note: Current recorded PostgreSQL target is the managed Supavisor 6543 endpoint.
+    standby_target:
+      DATABASE_URL: secretref://runtime/standby/DATABASE_URL_at_rora-tail-pg.railway.internal_6543
+    self_hosted_key_requirement:
+      service_role: NOT_USED_BY_SOURCE
+      anon: NOT_USED_BY_SOURCE
+    promotion_order: 30
+    atomic_group: all_data_consumers
+    pause_before_promotion: REQUIRED
+    rollback_target:
+      DATABASE_URL: secretref://runtime/managed/DATABASE_URL
+    verification_command: >-
+      node --input-type=module -e 'import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); console.log((await c.query("select current_database() as db")).rows[0]); await c.end()'
+    verification_expectation: read-only connection succeeds; do not run the writer for connectivity proof
+
+  - id: scrapper
+    display_name: Licensed asset fetcher
+    deployment_inventory: CONFIRMED_RAILWAY_SERVICE
+    repository_root: backend-logic
+    start_command: npm run fetch:licensedAssets
+    writes: true
+    write_surfaces:
+      - seed assets and fetch state
+      - embedding jobs
+      - Storage uploads when mirroring is enabled
+    managed_target:
+      SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/managed/SUPABASE_SERVICE_ROLE_KEY
+    standby_target:
+      SUPABASE_URL: "http://rora-tail-gateway.railway.internal:8080"
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/standby/SUPABASE_SERVICE_ROLE_KEY
+    self_hosted_key_requirement:
+      service_role: REQUIRED
+      anon: NOT_USED_IN_PRODUCTION
+    promotion_order: 30
+    atomic_group: all_data_consumers
+    pause_before_promotion: REQUIRED
+    rollback_target:
+      SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/managed/SUPABASE_SERVICE_ROLE_KEY
+    verification_command: >-
+      node --input-type=module -e 'import {createClient} from "@supabase/supabase-js"; const s=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}}); const {error}=await s.from("verse_seed_assets").select("id").limit(1); if(error) throw error'
+    verification_expectation: read succeeds; do not run the fetcher writer for connectivity proof
+
+  - id: verse-rec-worker
+    display_name: Verse recommendation daily-stat worker
+    deployment_inventory: CONFIRMED_RAILWAY_SERVICE
+    repository_root: backend-logic
+    start_command: npm run compute:verseStats
+    writes: true
+    write_surfaces:
+      - verse_global_stats_daily
+      - verse_pair_stats_daily
+    managed_target:
+      SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/managed/SUPABASE_SERVICE_ROLE_KEY
+    standby_target:
+      SUPABASE_URL: "http://rora-tail-gateway.railway.internal:8080"
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/standby/SUPABASE_SERVICE_ROLE_KEY
+    self_hosted_key_requirement:
+      service_role: REQUIRED
+      anon: NOT_USED_IN_PRODUCTION
+    promotion_order: 30
+    atomic_group: all_data_consumers
+    pause_before_promotion: REQUIRED
+    rollback_target:
+      SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/managed/SUPABASE_SERVICE_ROLE_KEY
+    verification_command: >-
+      node --input-type=module -e 'import {createClient} from "@supabase/supabase-js"; const s=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}}); const {error}=await s.from("verse_hub_events").select("id").limit(1); if(error) throw error'
+    verification_expectation: read succeeds; do not run compute:verseStats until writer resume is authorized
+
+  - id: spotify-activity-poller-if-deployed
+    display_name: Spotify activity poller
+    deployment_inventory: REPOSITORY_DECLARED_RAILWAY_CRON_LIVE_STATUS_UNKNOWN
+    repository_root: .
+    start_command: node scripts/pollSpotifyActivity.js
+    writes: true
+    write_surfaces:
+      - user_connectors token refresh state
+      - connector_activity
+      - best-effort backend Realtime doorbell
+    managed_target:
+      SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/managed/SUPABASE_SERVICE_ROLE_KEY
+    standby_target:
+      SUPABASE_URL: "http://rora-tail-gateway.railway.internal:8080"
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/standby/SUPABASE_SERVICE_ROLE_KEY
+    self_hosted_key_requirement:
+      service_role: REQUIRED
+      anon: NOT_USED
+    promotion_order: 30
+    atomic_group: all_data_consumers
+    pause_before_promotion: REQUIRED_IF_DEPLOYED
+    rollback_target:
+      SUPABASE_URL: secretref://runtime/managed/SUPABASE_URL
+      SUPABASE_SERVICE_ROLE_KEY: secretref://runtime/managed/SUPABASE_SERVICE_ROLE_KEY
+    verification_command: repository_static_inventory_only
+    verification_expectation: discover live scheduler first; no read-only mode exists in source
+
+  - id: operator-and-scheduled-backend-jobs
+    display_name: Backend maintenance and one-shot jobs
+    deployment_inventory: REPOSITORY_CONSUMER_FAMILY_LIVE_SCHEDULERS_UNKNOWN
+    repository_root: backend-logic
+    start_command: varies_by_package_script
+    writes: true
+    write_surfaces:
+      - retention and account-deletion sweeps
+      - notification digests and backfills
+      - control-plane heartbeat, probe, observer, and interpretation jobs
+    managed_target:
+      inherited_from: invoking_environment
+    standby_target:
+      inherited_from: selected_authority_only
+    self_hosted_key_requirement:
+      service_role: REQUIRED_FOR_SUPABASE_CLIENT_JOBS
+      anon: JOB_SPECIFIC
+    promotion_order: 10
+    atomic_group: writer_quiescence
+    pause_before_promotion: REQUIRED
+    rollback_target:
+      inherited_from: managed_operator_environment
+    verification_command: inventory_each_live_scheduler_before_cutover
+    verification_expectation: no scheduler or operator shell retains managed credentials after promotion
+
+  - id: rora-frontend
+    display_name: Product browser frontend
+    deployment_inventory: CONFIRMED_REPOSITORY_RUNTIME
+    repository_root: rora-frontend
+    writes: false
+    managed_target: {}
+    standby_target: {}
+    self_hosted_key_requirement:
+      service_role: FORBIDDEN_IN_BROWSER
+      anon: NOT_PRESENT_IN_CURRENT_SOURCE_RESCAN
+    promotion_order: 40
+    atomic_group: none
+    pause_before_promotion: NOT_REQUIRED
+    rollback_target: {}
+    verification_command: rg -n "VITE_SUPABASE|createClient\\(|supabase\\.channel" rora-frontend/src
+    verification_expectation: no direct Supabase data-plane consumer; browser continues through Rora backend
+
+  - id: function-bun
+    display_name: Function Bun service
+    deployment_inventory: CONFIRMED_RAILWAY_SERVICE
+    repository_root: UNKNOWN_IMAGE_OWNED
+    writes: false
+    managed_target: {}
+    standby_target: {}
+    self_hosted_key_requirement:
+      service_role: NOT_APPLICABLE
+      anon: NOT_APPLICABLE
+    promotion_order: 0
+    atomic_group: no_change
+    pause_before_promotion: NOT_REQUIRED
+    rollback_target: {}
+    verification_command: railway_inventory_review
+    verification_expectation: still has no data-plane variables
+
+unchanged_dependencies:
+  - id: redis
+    reason: Railway-local ephemeral coordination remains in Railway by architecture.
+    target_change: NONE
+  - id: rora-tail-gateway
+    reason: Transport bridge carries SUPABASE_URL traffic and stores no data credentials.
+    target_change: NONE
+  - id: rora-tail-pg
+    reason: Transport bridge carries application PostgreSQL traffic and stores no data credentials.
+    target_change: NONE
+
+rollback_policy:
+  automatic_failback_allowed: false
+  preconditions:
+    - stop every standby writer
+    - quantify writes accepted after promotion
+    - reconcile or explicitly discard divergent writes with owner approval
+    - prove managed target health and schema compatibility
+    - switch every data consumer in one coordinated window
+  note: Endpoint rollback without data reconciliation is not failback.
+
+known_unknowns:
+  - Live Railway inventory was not re-queried in this bounded lane; the latest repository report lists seven services.
+  - Spotify poller and backend job scheduler deployment status require operator/Railway confirmation.
+  - Auth and Storage continuity block runtime promotion even if all application table replication is healthy.
+  - Verification commands are prepared but were not run against an activated standby authority.

@@ -18,18 +18,23 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: rora-frontend/package-lock.json
 
       - name: Install frontend dependencies
         run: npm ci --prefix rora-frontend
 
-      - name: Lint frontend
-        run: npm --prefix rora-frontend run -s lint
-
       - name: Build frontend
         run: npm --prefix rora-frontend run -s build
+        env:
+          VITE_RORA_REALTIME: "1"
+          VITE_BACKEND_URL: https://api.test.rora.invalid
+          VITE_SUPABASE_URL: https://bundle-leak-test.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-bundle-anon-key-must-not-ship
+
+      - name: Lint frontend
+        run: npm --prefix rora-frontend run -s lint
 
   backend-syntax:
     name: Backend Syntax Gate
@@ -41,7 +46,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: backend-logic/package-lock.json
 
@@ -50,6 +55,82 @@ jobs:
 
       - name: Verify backend syntax
         run: npm --prefix backend-logic run -s check:syntax
+
+  admin-control-plane:
+    name: Admin Control Plane
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend-logic/package-lock.json
+            rora-admin-portal/package-lock.json
+
+      - name: Install admin and backend dependencies
+        run: |
+          npm ci --prefix backend-logic
+          npm ci --prefix rora-admin-portal
+
+      - name: Run privilege portal contracts
+        run: npm --prefix backend-logic run -s test:privilege:phase1
+        env:
+          # Readiness helpers import the production DB client, but the suite
+          # injects/mocks all queries and must never need CI database secrets.
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ci-test-service-role-key
+
+      # Phase 2. The control-plane semantics every later phase is written
+      # against: the scope/capability/risk/operation contracts, the Verse-moat
+      # regression proven by exhaustion, the observer read-only proof, and the
+      # operation lifecycle driven end to end at each risk level.
+      - name: Run control-plane core contracts
+        run: npm --prefix backend-logic run -s test:privilege:phase2
+        env:
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ci-test-service-role-key
+
+      # Phase 3. The resident observer plane: collector/registry parity, the
+      # six-state health fold, anomaly hysteresis, exact intelligence tier
+      # routing, and the observer's read-only proof.
+      - name: Run control-plane observability contracts
+        run: npm --prefix backend-logic run -s test:privilege:phase3
+        env:
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ci-test-service-role-key
+
+      # Phase 4. The Verse support drawbridge and the bounded platform
+      # operations: the §72 moat regression by exhaustion, grant expiry and
+      # revocation, the delegated read's owner-visible access events, and the
+      # human reconciliation workflow.
+      - name: Run control-plane Verse support contracts
+        run: npm --prefix backend-logic run -s test:privilege:phase4
+        env:
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ci-test-service-role-key
+
+      # §76 — the standalone privilege contracts and the Verse authority
+      # workload. The parity proof is the one that must never be allowed to
+      # regress quietly: 61,440 paired assertions over 1,280 actors.
+      - name: Run privilege contracts
+        run: npm --prefix backend-logic run -s test:privilege
+        env:
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ci-test-service-role-key
+
+      - name: Run Verse authority parity
+        run: npm --prefix backend-logic run -s test:command-panel-phase6
+        env:
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ci-test-service-role-key
+
+      - name: Build admin portal
+        run: npm --prefix rora-admin-portal run -s build
 
   public-schema-exposure:
     name: Public Schema Exposure Gate
@@ -61,7 +142,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: backend-logic/package-lock.json
 

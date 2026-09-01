@@ -1,0 +1,30 @@
+# Brings the Rora private data plane up in a defined order, after the Tailscale
+# address exists.
+#
+# Every container already carries `restart: unless-stopped`, so this unit is not
+# what keeps them running — Docker does. What it provides is (a) a deterministic
+# start AFTER the address is available, so the pinned binds succeed first time,
+# and (b) a single place to ask "is the data plane up?" rather than inferring it
+# from twelve containers.
+[Unit]
+Description=Rora private data plane (self-hosted Supabase + private DNS)
+After=docker.service rora-tailscale-address.service
+Requires=docker.service
+Wants=rora-tailscale-address.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=iamnaym0ri
+Group=docker
+WorkingDirectory=/home/iamnaym0ri/projects/rora-infra/supabase
+Environment=COMPOSE_FILE=docker-compose.yml:docker-compose.rora-bindings.yml
+ExecStart=/usr/bin/docker compose up -d
+ExecStart=/usr/bin/docker compose -f /home/iamnaym0ri/projects/rora/infra/private-dns/docker-compose.yml up -d
+# Deliberately no ExecStop. Stopping this unit must not tear down the data
+# plane: a `systemctl restart` should be able to re-assert desired state without
+# a window where the standby is down.
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

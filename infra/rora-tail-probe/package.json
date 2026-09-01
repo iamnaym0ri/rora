@@ -1,0 +1,7 @@
+{
+  "name": "rora-tail-probe",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node probe.mjs" },
+  "dependencies": { "pg": "8.17.2" }
+}

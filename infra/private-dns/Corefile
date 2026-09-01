@@ -1,0 +1,27 @@
+# Rora private authoritative DNS.
+#
+# This resolver has exactly one job: answer `data.rorasocial.com` with the Rora
+# data host's stable Tailscale address, for Tailnet clients that Tailscale's
+# split-DNS ("restricted nameserver") routing sends here.
+#
+# It is deliberately NOT a resolver for the Tailnet. It forwards nothing, caches
+# nothing, and recurses nowhere. A query for any other name is REFUSED, so if the
+# split-DNS route were ever mis-scoped to a broader domain the failure would be
+# loud and immediate rather than silently turning this host into open infrastructure.
+
+data.rorasocial.com:53 {
+    # Authoritative from a checked-in zone file. No upstream, no fallthrough.
+    file /etc/coredns/db.data.rorasocial.com
+
+    errors
+    log
+}
+
+# Everything outside the private zone. Present as an explicit, reviewable refusal
+# rather than relying on CoreDNS's implicit behaviour for unhandled zones.
+.:53 {
+    template ANY ANY {
+        rcode REFUSED
+    }
+    errors
+}

@@ -1,0 +1,30 @@
+# Rora private authoritative DNS — the only service that makes
+# data.rorasocial.com resolvable, and only inside the Rora tailnet.
+#
+# EXPOSURE
+#   The published port binds the Tailscale interface address explicitly. It is
+#   never 0.0.0.0, so the resolver is unreachable from WSL's eth0, from the
+#   Windows LAN interface, and from the Internet. Verify with:
+#       ss -lunp | grep :53
+#
+# BOOT ORDERING
+#   Binding a specific host IP requires tailscale0 to already carry that address,
+#   so this stack must start after tailscaled. `restart: unless-stopped` recovers
+#   from a lost race; full boot-order hardening is a later phase.
+name: rora-private-dns
+
+services:
+  dns:
+    image: coredns/coredns:1.14.7
+    container_name: rora-private-dns
+    restart: unless-stopped
+    command: ["-conf", "/etc/coredns/Corefile"]
+    volumes:
+      - ./Corefile:/etc/coredns/Corefile:ro
+      - ./db.data.rorasocial.com:/etc/coredns/db.data.rorasocial.com:ro
+    ports:
+      - "${RORA_DNS_BIND_IP:-100.101.215.2}:53:53/udp"
+      - "${RORA_DNS_BIND_IP:-100.101.215.2}:53:53/tcp"
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }

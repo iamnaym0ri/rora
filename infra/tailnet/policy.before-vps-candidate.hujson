@@ -1,0 +1,174 @@
+// Rora Tailnet policy — iamnaym0ri.github
+//
+// Source of truth for the Rora private data plane's network authorization.
+// Applied via the Tailscale API; kept in the repository so a grant change is a
+// reviewable diff rather than a console click nobody can reconstruct later.
+//
+// The shape of the whole thing is: ordinary Tailnet membership grants NOTHING on
+// the data host. Reaching a Rora data service requires a machine TAG, and each
+// tag reaches exactly the ports its role needs.
+{
+	// ── Private name delivery ────────────────────────────────────────────────
+	//
+	// data.rorasocial.com is delivered to OS clients — Windows, laptops, phones —
+	// by the SPLIT-DNS route in the tailnet DNS settings, which points them at
+	// the authoritative CoreDNS on the data host. Measured working: a
+	// cache-cleared Windows lookup produced a matching authoritative answer in
+	// the resolver's own query log.
+	//
+	// The Railway bridges do NOT use it, and cannot. They are tsnet — Tailscale
+	// as a Go library — which resolves a name from the NetworkMap and otherwise
+	// falls through to the container's own resolver. It never consults
+	// nm.DNS.Routes, so the split-DNS route is delivered to them and ignored.
+	// That is true in the pinned v1.86.5 and still true on upstream main, so no
+	// version bump changes it. The bridges therefore keep the MagicDNS name as
+	// their transport destination; see the phase report's tsnet dependency
+	// decision.
+	//
+	// An `extraDNSRecords` entry was tried here, because tsnet's netmap resolver
+	// does read that field. The policy accepted it and `GET /acl` echoed it back,
+	// but the control plane delivered ExtraRecords=[] to a tagged ephemeral node,
+	// so it changed nothing. It is deliberately NOT left in this file: config
+	// that looks load-bearing and is inert is worse than no config at all.
+
+	// Named operator devices. Addresses are pinned once here so a grant reads as
+	// a role rather than a number, and so changing a device's address is a
+	// one-line edit instead of a search.
+	"hosts": {
+		"josh-laptop": "100.110.63.1",  // the operator's laptop; the only SSH principal
+		"rora-server": "100.70.158.44", // the Windows host the data plane runs on
+	},
+
+	"tagOwners": {
+		// The WSL node that runs self-hosted Supabase, Supavisor and PostgreSQL.
+		"tag:rora-data-host": ["autogroup:admin"],
+
+		// Railway egress bridges ONLY. This tag belongs on nothing else — not the
+		// browser, not JOSH-LAPTOP, not rora-Server, not rora-data, not Redis,
+		// not an ad-hoc cron container. It is the durable security identity of
+		// the Railway→Tailnet path; the bridge nodes themselves are ephemeral and
+		// their 100.x addresses are not an authorization boundary.
+		"tag:rora-backend-egress": ["autogroup:admin"],
+	},
+
+	"grants": [
+		// Every member reaches their own devices. rora-data is TAGGED, and a
+		// tagged device has no user owner, so this rule deliberately does not
+		// reach it — which is exactly why JOSH-LAPTOP is denied on :8000, :5432
+		// and :6543 today.
+		{
+			"src": ["autogroup:member"],
+			"dst": ["autogroup:self"],
+			"ip":  ["*"],
+		},
+
+		// Operator SSH to the data host. Pre-existing and deliberately preserved:
+		// this is how the WSL node is administered, and no part of this phase may
+		// weaken it. Port 4367, not 22.
+		{
+			"src": ["josh-laptop"],
+			"dst": ["tag:rora-data-host"],
+			"ip":  ["tcp:4367"],
+		},
+
+		// ── Private DNS ──────────────────────────────────────────────────────
+		//
+		// data.rorasocial.com is answered by an authoritative-only CoreDNS on the
+		// data host, and Tailscale's split-DNS route sends the whole tailnet's
+		// queries for that ONE name here. So every device that might ever resolve
+		// it needs :53 — and nothing more.
+		//
+		// This is deliberately separate from the data-port grants below: DNS
+		// authority and data authority are different powers, and bundling them
+		// would mean the next person who needs a name lookup gets a database
+		// connection with it. A member that reaches :53 still cannot reach :8000,
+		// :6543 or :5432 — asserted in the tests at the bottom of this file and
+		// re-measured live each phase.
+		{
+			"src": ["josh-laptop", "rora-server"],
+			"dst": ["tag:rora-data-host"],
+			"ip":  ["tcp:53", "udp:53"],
+		},
+
+		// ── Railway egress → Rora data services ──────────────────────────────
+		//
+		// The two ports the tested service topology actually requires, and
+		// nothing else. Written as two rules rather than one with two ports so
+		// that removing either path is a one-line revert and shows up plainly in
+		// a diff.
+		//
+		// Absent on purpose, and each absence is a decision this program made:
+		//   :5432  Supavisor SESSION pool — listening, but every runtime client
+		//          was measured onto the transaction pool. Granting it would
+		//          create a path nothing uses.
+		//   :4367  SSH — a forwarder must never be able to reach a shell.
+		//   raw PostgreSQL — publishes no host port at all; there is nothing to
+		//          grant even if we wanted to.
+		{
+			"src": ["tag:rora-backend-egress"],
+			"dst": ["tag:rora-data-host"],
+			"ip":  ["tcp:8000"], // Supabase gateway
+		},
+		{
+			"src": ["tag:rora-backend-egress"],
+			"dst": ["tag:rora-data-host"],
+			"ip":  ["tcp:6543"], // Supavisor, transaction pool
+		},
+	],
+
+	"ssh": [
+		{
+			"action": "check",
+			"src":    ["autogroup:member"],
+			"dst":    ["autogroup:self"],
+			"users":  ["autogroup:nonroot", "root"],
+		},
+	],
+
+	// Assertions, not documentation. The API refuses the whole policy if any of
+	// these disagree with the rules above, so the denials below cannot rot into
+	// accidental allows.
+	// Assertions, not documentation. The API refuses the whole policy if any of
+	// these disagree with the rules above, so the denials cannot rot into allows.
+	//
+	// NOTE: a test's `src` must be a concrete user or host. The API rejects an
+	// autogroup here with `unknown user or host`, and reports the rejection
+	// against EVERY test in the file rather than the offending one.
+	"tests": [
+		{
+			// The egress identity reaches the two data ports and nothing else. It is
+			// deliberately denied :53 — tsnet cannot use the split-DNS route.
+			"src": "tag:rora-backend-egress",
+			"accept": ["tag:rora-data-host:8000", "tag:rora-data-host:6543"],
+			"deny": [
+				"tag:rora-data-host:5432", // session pool: no grant AND no listener
+				"tag:rora-data-host:4367", // SSH: a bridge must not reach a shell
+				"tag:rora-data-host:53",   // authority it cannot use
+				"tag:rora-data-host:22",
+				"tag:rora-data-host:5000",
+			],
+		},
+		{
+			// The operator laptop: private-name resolution and SSH, no data ports.
+			"src": "josh-laptop",
+			"accept": ["tag:rora-data-host:4367", "tag:rora-data-host:53"],
+			"deny": [
+				"tag:rora-data-host:8000",
+				"tag:rora-data-host:6543",
+				"tag:rora-data-host:5432",
+			],
+		},
+		{
+			// The Windows operator surface: resolution only. Not SSH — that stays a
+			// single principal — and no data port.
+			"src": "rora-server",
+			"accept": ["tag:rora-data-host:53"],
+			"deny": [
+				"tag:rora-data-host:8000",
+				"tag:rora-data-host:6543",
+				"tag:rora-data-host:5432",
+				"tag:rora-data-host:4367",
+			],
+		},
+	],
+}
