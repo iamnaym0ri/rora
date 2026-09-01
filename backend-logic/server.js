@@ -386,6 +386,20 @@ try {
 app.use((err, req, res, next) => {
   if (!err) return next();
 
+  // A session-store callback can report a dependency failure after a response
+  // has already started (for example while a slow managed-Supabase request is
+  // being abandoned). Express's only safe action at that point is its standard
+  // post-headers error path. Trying to add Retry-After or serialize a second
+  // response raises ERR_HTTP_HEADERS_SENT and hides the original dependency
+  // failure behind a misleading application exception.
+  if (res.headersSent) {
+    logger.warn(
+      { context: "requestFailureAfterHeaders", requestId: req.requestId },
+      "Request dependency failed after response headers were sent",
+    );
+    return next(err);
+  }
+
   const infrastructureError = classifyInfrastructureError(err);
   if (infrastructureError) {
     const retryAfterSeconds = 5;

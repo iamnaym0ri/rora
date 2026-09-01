@@ -173,6 +173,27 @@ check("§8 projected media canonicalizes back to the durable stored URL on write
   );
 });
 
+check("§8a repeated object references stay projected in every response position", () => {
+  const shared = { pfp: STORED };
+  const projected = projection.projectMediaDeep({
+    joined: [{ profile: shared }],
+    subaccounts: [{ profile: shared }],
+  });
+
+  assertGatewayUrl(projected.joined[0].profile.pfp);
+  assertGatewayUrl(projected.subaccounts[0].profile.pfp);
+  assert.equal(projected.joined[0].profile, projected.subaccounts[0].profile);
+  assertNoStorageLeak(projected);
+
+  const canonical = projection.canonicalizeMediaDeep({
+    joined: [{ profile: projected.joined[0].profile }],
+    subaccounts: [{ profile: projected.joined[0].profile }],
+  });
+  assert.equal(canonical.joined[0].profile.pfp, STORED);
+  assert.equal(canonical.subaccounts[0].profile.pfp, STORED);
+  assert.equal(canonical.joined[0].profile, canonical.subaccounts[0].profile);
+});
+
 check("§9 every assigned API family has an explicit response projection seam", () => {
   const seams = [
     ["backend-logic/verseArch/verseService.js", /posts:\s*visiblePosts\.map\(projectVersePostForResponse\)/],

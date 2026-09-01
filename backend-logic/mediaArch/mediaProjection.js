@@ -180,15 +180,20 @@ function defaultMediaBucket() {
 export function projectMediaDeep(value, { query = null } = {}) {
   if (!isMediaReferenceConfigured()) return value;
   let budget = MAX_NODES;
-  const seen = new WeakSet();
+  const seen = new WeakMap();
 
   const walk = (node, depth) => {
     if (budget-- <= 0 || depth > MAX_DEPTH) return node;
     if (typeof node === "string") return projectMediaUrl(node, { query });
     if (!node || typeof node !== "object") return node;
     if (node instanceof Date || Buffer.isBuffer(node)) return node;
-    if (seen.has(node)) return node;
-    seen.add(node);
+    if (seen.has(node)) return seen.get(node);
+
+    // Snapshot builders deliberately reuse profile/media objects across
+    // shelves. Remember the projected value, not just that the input was seen:
+    // returning the original object on a later appearance would put its raw
+    // Storage URLs back into the serialized response.
+    seen.set(node, node);
 
     if (Array.isArray(node)) {
       let changed = false;
@@ -197,7 +202,9 @@ export function projectMediaDeep(value, { query = null } = {}) {
         if (projected !== entry) changed = true;
         return projected;
       });
-      return changed ? next : node;
+      const result = changed ? next : node;
+      seen.set(node, result);
+      return result;
     }
 
     let changed = false;
@@ -207,7 +214,9 @@ export function projectMediaDeep(value, { query = null } = {}) {
       if (projected !== entry) changed = true;
       next[key] = projected;
     }
-    return changed ? next : node;
+    const result = changed ? next : node;
+    seen.set(node, result);
+    return result;
   };
 
   return walk(value, 0);
@@ -249,15 +258,15 @@ export function canonicalizeMediaUrl(value) {
 export function canonicalizeMediaDeep(value) {
   if (!mediaPublicOrigin()) return value;
   let budget = MAX_NODES;
-  const seen = new WeakSet();
+  const seen = new WeakMap();
 
   const walk = (node, depth) => {
     if (budget-- <= 0 || depth > MAX_DEPTH) return node;
     if (typeof node === "string") return canonicalizeMediaUrl(node);
     if (!node || typeof node !== "object") return node;
     if (node instanceof Date || Buffer.isBuffer(node)) return node;
-    if (seen.has(node)) return node;
-    seen.add(node);
+    if (seen.has(node)) return seen.get(node);
+    seen.set(node, node);
 
     if (Array.isArray(node)) {
       let changed = false;
@@ -266,7 +275,9 @@ export function canonicalizeMediaDeep(value) {
         if (canonical !== entry) changed = true;
         return canonical;
       });
-      return changed ? next : node;
+      const result = changed ? next : node;
+      seen.set(node, result);
+      return result;
     }
 
     let changed = false;
@@ -276,7 +287,9 @@ export function canonicalizeMediaDeep(value) {
       if (canonical !== entry) changed = true;
       next[key] = canonical;
     }
-    return changed ? next : node;
+    const result = changed ? next : node;
+    seen.set(node, result);
+    return result;
   };
 
   return walk(value, 0);

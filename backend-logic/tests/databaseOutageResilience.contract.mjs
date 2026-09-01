@@ -26,6 +26,11 @@ assert.ok(
 assert.match(server, /connectionTimeoutMillis:\s*sessionConnectionTimeoutMs/);
 assert.match(server, /query_timeout:\s*sessionQueryTimeoutMs/);
 assert.match(server, /sessionError\.roraDependency = "postgres_session_store"/);
+assert.ok(
+  server.indexOf("if (res.headersSent)")
+    < server.indexOf("const infrastructureError = classifyInfrastructureError(err)"),
+  "post-header dependency failures must bypass the structured 503 writer",
+);
 assert.match(server, /code:\s*infrastructureError\.code/);
 assert.match(server, /res\.status\(503\)\.json/);
 
