@@ -1,6 +1,12 @@
 # Cloudflare CDN for Rora public media
 
-**Status: designed and ready, NOT APPLIED.** Two gates block application — see below.
+**Status: APPLIED and CERTIFIED 2026-09-01 — CLOUDFLARE_CDN_GREEN.** SSL/TLS Full (strict),
+Browser Cache TTL respects origin, both cache rules live, Tiered Cache on, minimum TLS 1.2,
+Always Use HTTPS on. Final regression 25/25.
+
+Invalidation: **purge by PREFIX on the object path** is the certified primitive — surgical and
+live-proven. Exact-URL (`files`) purge returns `success: true` and evicts nothing; see
+`purge-runbook.md` for the measurement and the reason.
 
 ## DNS / proxy contract (measured 2026-09-01, correct as-is)
 
@@ -82,30 +88,55 @@ Capture before mutating: DNS record state, existing rulesets, SSL/TLS mode, cach
 
 ---
 
-## GATE 1 — the Media Gateway is not deployed
+## GATE 1 — CLOSED 2026-09-01
 
-`/media/v1/o/*` returns **404** in production, from the generic Express handler.
+The Media Gateway is deployed (`deployedSha 134814d5`) and serving real public media: 200,
+correct type/length, ETag, `accept-ranges: bytes`, `CORP: cross-origin`, and **no `Set-Cookie`**.
+Runtime projection is confirmed against a real production row — raw
+`*.supabase.co/storage/v1/object/...` URLs are no longer browser-facing.
+
+## REQUIRED ZONE SETTING — Browser Cache TTL
+
+Measured 2026-09-01, same object, same moment:
+
+| | `Cache-Control` |
+|---|---|
+| true origin (`rora-production-94a0.up.railway.app`) | `public, max-age=300, stale-while-revalidate=86400` |
+| Cloudflare edge | `public, max-age=14400, stale-while-revalidate=86400` |
+
+`14400` is in no Rora source file. It is the zone's **Browser Cache TTL** (4 h, the Free-plan
+default when not *Respect Existing Headers*), overriding a shorter origin `max-age` while leaving
+`immutable` untouched.
+
+That converts a deliberately short **browser** TTL into a four-hour one, and a browser cache
+cannot be purged — so a removal would stay visible to an already-visiting user for up to four
+hours instead of five minutes. **Set Browser Cache TTL to *Respect Existing Headers*.** A Cache
+Rule cannot substitute for this: the zone setting also applies to responses the rules do not match.
+
+## WHY RULE 1 IS LOAD-BEARING (measured, not theoretical)
+
+Cloudflare's default extension heuristic is already caching `/media/v1/o/*` with no rules applied.
+Probing private paths that carry an extension:
 
 ```
-backend-logic/mediaArch/        -> untracked (?? in git status)
-mountMediaGateway in committed server.js -> 0 occurrences
-production deployedSha          -> 87aaf188…  (contains neither)
+/rora/main/settings          401/DYNAMIC     (no extension)
+/rora/main/settings.jpg      404/BYPASS
+/rora/main/posts/1.png       404/BYPASS
+/health.css                  404/BYPASS
 ```
 
-So the route these cache rules exist to serve **does not exist in production**, and applying them
-today would cache nothing.
+`BYPASS`, not `DYNAMIC` — Cloudflare considered them cacheable by extension and then declined only
+because the origin attaches a `Set-Cookie`. Today's safety rests on a cookie being present. A
+future private route returning 200 with a file extension and no cookie would be cacheable by
+default. Rule 1 removes that dependency.
 
-It also means public media is not currently served through Rora's origin at all. Production rows
-store direct Storage URLs and, with the projection undeployed, that is what the API returns:
+## GATE 2 — CLOSED 2026-09-01
 
-```
-rora_posts.media.visualMedia[0]
-  = https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/...
-```
+A scoped, short-lived token (zone `rorasocial.com` only) was supplied and used. Applied:
+`ssl=strict`, `browser_cache_ttl=0` (Respect Existing Headers), the two cache rules, and Tiered
+Cache. Rollback state captured in `rollback-snapshot.json`.
 
-Applying cache rules is safe but pointless until the gateway ships. Ship it first.
-
-## GATE 2 — no Cloudflare API token
+### Original permission request, kept for reference
 
 No Cloudflare credential exists in any checked location.
 

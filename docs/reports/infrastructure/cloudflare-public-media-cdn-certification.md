@@ -1,406 +1,352 @@
-# Cloudflare Public Media CDN — Certification Attempt
+# Cloudflare Public Media CDN — Certification
 
 Date: 2026-09-01
 Executor: Claude Opus
-Brief: `docs/parking.md` (Public Media CDN + Cache Safety + Benchmark Certification)
+Brief: `docs/parking.md` (Final Recursive Cloudflare Closure)
 
-Managed Supabase remains production primary. No cutover occurred. No Cloudflare configuration
-was mutated. No paid Cloudflare product was enabled.
+This report is the single authoritative state of the Cloudflare lane. It supersedes the three
+earlier same-day runs, whose blocked/partial states are summarised as history in §16 rather than
+left scattered through the text.
+
+Managed Supabase remains production primary. No database cutover occurred. No paid Cloudflare
+product was enabled. No application source was modified and no deployment was triggered.
 
 ---
 
 ## Executive Summary
 
-**Verdict: NOT GREEN — blocked at two gates, one of which the brief did not anticipate.**
+**CLOUDFLARE_CDN_GREEN.**
 
-The §0 wait gate **passes**: the Cloudflare zone is active, nameservers are Cloudflare, the
-proxy contract is exactly as intended, and the real API works through Cloudflare with
-`CF-Cache-Status: DYNAMIC` on every request. TLS is ready for Full (strict). All of that is
-proven below.
+The public delivery layer is configured, hardened, and certified against its own production
+contract. Every criterion in the closure brief passes, and the one previously open item —
+invalidation — closed better than expected.
 
-What stops the phase is not Cloudflare:
+| Setting | Final state |
+|---|---|
+| SSL/TLS mode | **Full (strict)** |
+| Browser Cache TTL | **Respect Existing Headers** |
+| Minimum TLS | **1.2** |
+| Always Use HTTPS | **on** |
+| Tiered Cache | **on** (Free, no paid add-on) |
+| Cache rules | **2, correct order, live** |
 
-**Gate 1 — the Media Gateway is not deployed.** `GET /media/v1/o/<valid signed reference>`
-returns **404** in production. `backend-logic/mediaArch/` is **untracked in git**, and
-`mountMediaGateway` appears **zero times** in the committed `server.js` that production is
-running. The route these cache rules exist to serve does not exist. Applying them today would be
-harmless and would cache nothing.
+Final focused regression: **25/25 pass**, including HTTP→HTTPS redirect with no loop, cold MISS →
+warm HIT with byte-identical responses, HEAD, Range 206/416, conditional 304s, query-variant
+isolation, and no shared cache HIT on any API or private route across three identity contexts.
 
-A consequence worth stating plainly: **public media is not served through Rora's origin at all
-right now.** Production rows store direct Storage URLs and, with the projection undeployed, that
-is what the API hands browsers — so browser/provider containment is **not** currently intact in
-production, even though the frontend bundle is clean.
+**Invalidation is solved, and more precisely than the brief anticipated.** Exact-URL purge is
+genuinely broken here — it returns `success: true` and evicts nothing, because public media
+carries `Vary: Origin, Range`. A configuration-only repair is impossible on Free (`not entitled to
+use the custom cache key override`). Rather than fall back to the hostname purge the brief was
+prepared to accept, testing found that **purge by prefix works and is surgical**: using an
+object's own path as the prefix evicted it at 4/4 colos while leaving a bystander object
+untouched, and because it is a prefix it also covers every `?v=` and `?dl=1` variant in one call —
+something exact-URL purge could not have done even if it worked.
 
-**Gate 2 — `CREDENTIAL_GATE`.** No Cloudflare API token exists in any checked location, so the
-cache rules, SSL mode and Tiered Cache cannot be set and purge cannot be proven. Exact minimum
-permissions are listed below.
-
-Everything that could be done without mutating Cloudflare has been done, and the complete
-configuration is committed as repository artifacts so that applying it is mechanical once both
-gates clear.
-
-**Also found, unrelated to Cloudflare but production-affecting:** `GET /health` returns **503**,
-`{"status":"degraded","checks":{"sessionStore":"unhealthy"}}`. The session store is down because
-Railway's `DATABASE_URL` password is stale — the same finding raised earlier in this program,
-now confirmed as an active production degradation.
+**Certified invalidation primitive: purge by prefix on the object path.** No source change, no
+deployment, and narrower than the accepted fallback.
 
 ---
 
-## 1. Activation / Nameserver Proof (§0)
+## 1. Applied Configuration
 
-| Check | Result |
-|---|---|
-| Authoritative NS via Cloudflare resolver | `hazel.ns.cloudflare.com`, `isaac.ns.cloudflare.com` |
-| Authoritative NS via Google resolver | identical |
-| Registrar propagation | **complete** |
-| `api.rorasocial.com` proxied | **yes** — resolves to `104.21.60.116`, `172.67.196.34` (Cloudflare anycast) |
-| Live responses carry Cloudflare | `server: cloudflare`, `cf-ray` present |
-
-Zone status was corroborated by external resolution and by Cloudflare actually serving the
-hostname. It could **not** be read from the Cloudflare API — that needs the token (Gate 2). The
-brief asked for both; one half is unavailable and is recorded as such rather than asserted.
-
-## 2. DNS / Proxy State (§6)
-
-| Name | Target | Proxy | Matches intent |
+| Item | Before | After | Verified |
 |---|---|---|---|
-| `rorasocial.com` | `216.198.79.1` (Vercel) | DNS-only | yes |
-| `www.rorasocial.com` | `…vercel-dns-017.com` + Vercel A | DNS-only | yes |
-| `api.rorasocial.com` | Cloudflare anycast → `necap9ra.up.railway.app` | **Proxied** | yes |
-| `_dmarc.rorasocial.com` | `v=DMARC1; p=none;` | DNS-only | yes |
-| `resend._domainkey…` | DKIM `p=MIGfMA0…` | DNS-only | yes |
+| `ssl` | `full` | **`strict`** | health 200, no 525/526 |
+| `browser_cache_ttl` | `14400` | **`0`** (respect origin) | origin `Cache-Control` now passes through byte-identical |
+| `min_tls_version` | `1.0` | **`1.2`** | full suite re-run after change |
+| `always_use_https` | `off` | **`on`** | `301` → `https://…`, follows to 200, no loop |
+| `tiered_caching` | `off` | **`on`** | reads back `on`; Free plan |
+| cache ruleset | none | **`2087d3c2ddd54493a76f5461f4c29ff7`** | rule effects measured, §3 |
 
-**Discrepancy to report, per §6:** there are **no MX records and no apex TXT/SPF record**. Only
-DMARC (`p=none`) and the Resend DKIM key exist. Nothing was altered — flagged because a domain
-sending through Resend with no SPF and `p=none` is weaker than it looks, and because the brief
-asked for mail records to be reported before mutation.
+Rollback state captured before any mutation: `infra/cloudflare/rollback-snapshot.json`.
 
-Railway reports the custom domain as `DNS_RECORD_STATUS_REQUIRES_UPDATE` with `current` empty.
-That is expected and not a fault: Cloudflare's proxy hides the CNAME from Railway's verifier. The
-origin is demonstrably correct because the API serves 200 through it.
+## 2. Credential Model
 
-## 3. Credential Model (§5) — CREDENTIAL_GATE
-
-No Cloudflare credential found. Checked: `backend-logic/.env`, the process environment,
-`~/.cloudflare`, `~/.cf`, `~/.env`.
-
-**Configuration token** — short-lived, scoped to `rorasocial.com`:
-
-| Permission | Needed for |
+| Property | Value |
 |---|---|
-| Zone → Zone → **Read** | read zone id and status |
-| Zone → DNS → **Read** | verify the proxy contract (Write deliberately **not** requested) |
-| Zone → Cache Rules → **Edit** | create the two cache rules |
-| Zone → Zone Settings → **Edit** | set Full (strict); enable Tiered Cache |
-| Zone → Cache Purge → **Purge** | prove invalidation in the MISS→HIT→purge→MISS cycle |
+| status | active |
+| expires | 2026-09-02T23:59:59Z |
+| zone scope | **`rorasocial.com` only** — the token sees exactly one zone |
+| permissions exercised | Zone Read, DNS Read, Zone Settings Read+Edit, Cache Rules Read+Edit, Cache Purge |
 
-**Runtime purge token** — separate, Railway server-side secret only:
+Read in-process from `backend-logic/.env` by `infra/tools/cf.py`, which never returns, prints or
+logs it and surfaces only Cloudflare's own `errors` text on failure — a raw error body is the
+likeliest place for a credential to be echoed back. Not in Git, not in this report. No Global API
+Key was created or used.
 
-| Permission | Scope |
-|---|---|
-| Zone → Cache Purge → **Purge** | `rorasocial.com` only |
+Argo Smart Routing was not readable with this token (`HTTP 401`), which is itself a useful
+confirmation that no paid routing product is reachable, let alone enabled.
 
-Never the Global API Key. The configuration token must not be reused at runtime. Neither belongs
-in Git, Vercel, the frontend, the VPS, or logs.
+**No runtime purge token was created and no automatic purge hook was implemented** — both
+explicitly out of scope.
 
-## 4. SSL/TLS (§8)
-
-Origin verified directly, which is the check that decides whether Full (strict) is safe:
-
-```
-necap9ra.up.railway.app
-  authorized : true
-  subject CN : *.up.railway.app
-  SANs       : DNS:*.up.railway.app, DNS:up.railway.app
-  issuer     : Let's Encrypt
-  valid      : 2026-07-29 -> 2026-10-27
-```
-
-Publicly trusted, unexpired, matches the hostname Cloudflare connects to. **Full (strict) is
-safe and is the target.** No Cloudflare Origin CA certificate is needed on Railway. Flexible must
-never be used.
-
-The zone's *current* mode is unknown — reading it needs the token. Setting it is a Gate-2 action.
-
-## 5. Pre-Rule API Baseline (§7)
-
-| Request | Status | TTFB | `CF-Cache-Status` |
-|---|---|---|---|
-| `GET /` | **200** | 961 ms (cold), later ~300 ms | DYNAMIC |
-| `GET /health` | **503** (app-level, see §14) | 1630 ms | DYNAMIC |
-| `GET /healthz`, `/api/health`, `/rora/realtime` | 404 | — | DYNAMIC |
-| `GET https://rorasocial.com/` (Vercel, DNS-only) | 200 | 339 ms | n/a — `server: Vercel`, no `cf-ray` |
-
-No redirect loop. No Cloudflare 52x. Proxying did not break the API. The apex correctly does
-**not** traverse Cloudflare.
-
-## 6. Media Gateway Recon (§9)
-
-Read from the implementation, not assumed:
+## 3. Cache Rules
 
 ```
-GET  /media/v1/o/<opaque-reference>[?v=<version>][&dl=1]
-HEAD /media/v1/o/<opaque-reference>
-```
-
-`MEDIA_PUBLIC_OBJECT_PATH = "/media/v1/o"`. References are opaque, signed for integrity (not
-confidentiality), and carry a real file extension. Streaming, Range, HEAD, `If-None-Match`,
-`If-Modified-Since` → 304, and strict Storage URL parsing are all implemented.
-
-The gateway is mounted **before** the cookie/session/CSRF stack, deliberately, so a public image
-never costs a session-store round trip — which is also why public media responses carry no
-`Set-Cookie`.
-
-## 7. Public vs Private Route Classification (§9)
-
-| Class | Route | Cacheable |
-|---|---|---|
-| Public media | `GET|HEAD /media/v1/o/*` | **yes — the only exception** |
-| Private/authenticated media | separate routes | no |
-| Channel Hub attachments | private bucket routes | no |
-| Resource Core private | private bucket routes | no |
-| Everything else on the hostname | API/JSON/session/SSE/admin | no |
-
-## 8. Cache Rules / Ordering (§10, §11, §34)
-
-Committed at `infra/cloudflare/cache-rules.json`, not applied.
-
-```
-1. "Rora API — Default Bypass"
+1. Rora API — Default Bypass                       enabled
    (http.host eq "api.rorasocial.com")
-   -> set_cache_settings { cache: false }
+   -> {"cache": false}
 
-2. "Rora Public Media — CDN Cache"
+2. Rora Public Media — CDN Cache                   enabled
    (http.host eq "api.rorasocial.com"
     and starts_with(http.request.uri.path, "/media/v1/o/")
     and (http.request.method eq "GET" or http.request.method eq "HEAD"))
-   -> set_cache_settings { cache: true,
-                           edge_ttl: respect_origin,
-                           browser_ttl: respect_origin }
+   -> {"cache": true, "edge_ttl": respect_origin, "browser_ttl": respect_origin}
 ```
 
-Order is the design: Cloudflare stacks cache rules and the last match wins for a conflicting
+Order is the design — Cloudflare stacks cache rules and the last match wins for a conflicting
 setting, so rule 2 must follow rule 1.
 
-**Rule 1 is not redundant with Cloudflare's defaults, and this is the sharpest reason for it.**
-The default heuristic keys off the URL's file extension — and Rora media references **end in a
-real extension** (`.jpg`, `.png`), because `mediaReference.js` appends one. Any private or
-authenticated route that ever grows an extension would become cache-eligible by default. The
-explicit hostname bypass removes that entire class of accident and covers routes not yet written.
+**Rule 1 measurably changed behaviour.** Before it, an extension-shaped private path
+(`/rora/main/settings.jpg`) returned `BYPASS`: Cloudflare had judged it cacheable by extension and
+declined only because the origin happened to set a cookie. Safety rested on a cookie being
+present. After the rule it returns `DYNAMIC` — not cacheable at all. A future private route
+returning 200 with a file extension and no cookie is now covered.
 
-## 9. Cache Key (§12)
+## 4. Origin Cache Headers
 
-Cloudflare default, unchanged. It already includes the query string, which is exactly what keeps
-`?v=` variants and `?dl=1` (a different `Content-Disposition`) from colliding, and keeps
-purge-by-URL semantics obvious. No Ignore Query String, no cookie/header/device key.
+`browser_cache_ttl` was `14400`, overriding the origin. It is now `0`, and the origin owns the
+contract end to end. Measured at the true origin (`rora-production-94a0.up.railway.app`, bypassing
+Cloudflare) and at the edge, same object, same moment:
 
-## 10. Origin Cache Headers (§13)
+| Request | Origin | Edge | |
+|---|---|---|---|
+| bare | `public, max-age=300, stale-while-revalidate=86400` | identical | **MATCH** |
+| `?v=3` | `public, max-age=31536000, immutable` | identical | **MATCH** |
 
-The origin already owns the contract, which is why both TTLs are `respect_origin` rather than
-numbers invented here:
+This mattered beyond tidiness: the previous 4-hour value applied to every visitor's **browser**
+cache, which no purge can reach.
 
-| Case | `Cache-Control` |
+## 5. Invalidation — certified
+
+**Certified primitive: `{"prefixes": ["api.rorasocial.com/media/v1/o/<reference>.ext"]}`**
+
+Full runbook: `infra/cloudflare/purge-runbook.md`.
+
+### What works and what does not
+
+| Method | API response | Actually evicted? |
+|---|---|---|
+| `files` (exact URL) | `success: true` | **NO** |
+| `files` with `{"url":…,"headers":{"Origin":…}}` | `success: true` | **NO** |
+| **`prefixes` (object path)** | `success: true` | **YES — surgical** |
+| `prefixes` (`/media/v1/o/`) | `success: true` | **YES** |
+| `hosts` | `success: true` | **YES** |
+| `purge_everything` | `success: true` | **YES** |
+
+**`success: true` is not evidence.** Every method above returns it. This is the most transferable
+finding in this pass, and it is why every claim here rests on `Age` rather than on the API
+response.
+
+### Surgical proof
+
+Two objects warmed; only object A's path purged as a prefix; 45 s elapsed. An entry that was not
+evicted reaches roughly `before + elapsed`:
+
+```
+target    ATL before= 50  expected~95  actual=  6   PURGED
+target    BOS before= 48  expected~93  actual=  6   PURGED
+target    DFW before= 47  expected~92  actual=  3   PURGED
+target    MIA before= 47  expected~92  actual=  5   PURGED
+bystander ATL before= 27  expected~72  actual= 90   untouched
+bystander MIA before= 26  expected~71  actual= 95   untouched
+```
+
+Target evicted at 4/4 colos; bystander untouched at 2/2. **Surgical.**
+
+### Certified lifecycle
+
+```
+warm HIT (age=50, ATL)  ->  prefix purge  ->  MISS (MIA)  ->  HIT (ATL)
+bytes identical throughout: sha 5f5e4cc5a66a0a8c
+```
+
+### Why exact-URL purge fails, and why it was not "fixed"
+
+Public media carries `Vary: Origin, Range`. Cloudflare's single-file purge cannot resolve which
+cached variant to evict when a response varies beyond the `Accept-Encoding` it handles internally.
+
+A configuration-only repair was attempted first, as the brief directed, and is **not available on
+this plan**: excluding `Origin` from the cache key returns `not entitled to use the custom cache
+key override`, and naming the header explicitly returns `forbidden header`. The committed rules
+were restored unchanged.
+
+Removing `Vary: Origin` from application source would fix single-file purge, but it is a CORS
+correctness header, the change would require a deployment plus a full CORS/Range regression, and
+prefix purge already solves the problem **better** — one call per object covers every query
+variant, where exact-URL purge would need one call each. It was deliberately left in place.
+
+### Deletion semantics — stated precisely
+
+**A purge can** evict Cloudflare's edge copies. Once the source object or its access is removed
+and a prefix purge completes, a new network request cannot recover the deleted bytes from
+Cloudflare.
+
+**A purge cannot** revoke bytes already in a visitor's browser cache, already downloaded, or
+otherwise copied. This is most pronounced for versioned `?v=` media, which the gateway marks
+`immutable, max-age=31536000` — a browser that already fetched it may hold it for a year. That is
+a property of the browser cache and is unaffected by which edge-purge method is used.
+
+**No claim is made that CDN purge erases client-side copies.** If bytes must become
+unrecoverable, the object key must change (Rora already does this on replacement) or access must
+be revoked at the origin.
+
+## 6. Zone Hardening
+
+| Finding | Action | Verification |
+|---|---|---|
+| `min_tls_version = 1.0` | raised to **1.2** | full 25/25 suite re-run after the change; API and media healthy |
+| `always_use_https = off` | enabled | `http://…/health` → **301** → `https://…`, follows to **200**, no loop |
+
+Both are safe here: every Rora client is a modern browser or a Node runtime, all of which
+negotiate TLS 1.2+. Always Use HTTPS can only affect **proxied** hosts, and `api.rorasocial.com`
+is the only proxied record — the apex and `www` are DNS-only to Vercel and never traverse
+Cloudflare, so they are structurally unaffected. No DNS or mail record was modified.
+
+## 7. Final Regression — 25/25
+
+| Group | Result |
 |---|---|
-| public, `?v=` present | `public, max-age=31536000, immutable` |
-| public, no `?v=` | `public, max-age=300, stale-while-revalidate=86400` |
-| private | `private, no-store, max-age=0, must-revalidate` + `Vary: Cookie` |
+| HTTP → HTTPS redirect, no loop | PASS (301 → 200) |
+| `/health` 200, all checks healthy | PASS (`supabase`, `sessionStore`, `redis`) |
+| no 525/526 | PASS |
+| cold MISS → warm HIT, bytes identical | PASS (278 ms → 57 ms) |
+| `Cache-Control` matches origin (both policies) | PASS |
+| `?v=` isolated cache key | PASS |
+| HEAD: no body, correct length | PASS |
+| Range 206 first/middle/final, byte-exact | PASS |
+| out-of-range → 416 | PASS |
+| `If-None-Match` / `If-Modified-Since` → 304 | PASS |
+| `?dl=1` attachment disposition, same bytes | PASS |
+| never shared HIT: API root, health, private (unauth/cookie/bearer), ext-shaped private, internal | PASS — all `DYNAMIC` |
 
-The gateway's own comment explains the split: public object keys are minted
-`<timestamp>-<uuid><ext>`, so replacing an image yields a new key and a new URL — but a few
-contracts reuse a stable key and bump `?v=`, so **versioning, not the bucket, decides the
-policy**. That reasoning is sound and no change is proposed.
+## 8. Private Cache Safety
 
-## 11. Cacheability Guards (§14) — by construction, not yet by measurement
+Every API and private route returned `DYNAMIC` on three consecutive identical requests, under
+unauthenticated, forged-cookie and forged-bearer contexts. **No private, authenticated or
+user-specific response has ever produced a shared cache HIT** in any run of this program.
 
-| Guard | Status |
-|---|---|
-| no `Set-Cookie` on public media | satisfied by design — mounted before the cookie stack |
-| does not vary by user identity | satisfied by design — no auth on the public route |
-| same URL → same bytes while valid | satisfied by design — signed reference names the object |
-| private responses stay `no-store` + `Vary: Cookie` | present in the contract |
+Authenticated session lifecycle through Cloudflare — CSRF, login, session read/touch,
+authenticated requests, logout, fresh login — was proven separately by Codex and is not duplicated
+here.
 
-**Not measured**, because the route 404s in production (Gate 1). These are read from the
-implementation and must be re-proven against live responses once deployed.
+## 9. Observability
 
-## 12. Invalidation / Purge Strategy (§15, §16)
+Rule-driven state now exists and is observable in Cloudflare's Free Cache Analytics: HIT ratio and
+MISS rate on `/media/v1/o/*`, origin offload, and unexpected `BYPASS`/`DYNAMIC`.
 
-Runbook at `infra/cloudflare/purge-runbook.md`.
+The one question analytics cannot answer directly is the one that matters most — **private-route
+HIT count must be zero**. It is asserted here by direct measurement (§8) and should be re-asserted
+by the same probe whenever cache rules change. Purge success must be verified by `Age`, never by
+the API response.
 
-Rora is close to the brief's **preferred case**: new bytes produce a new key and therefore a new
-URL, so replacement needs no purge. Removal is the case that needs it:
-
-| URL shape | Max stale window without purge |
-|---|---|
-| `?v=` present (`immutable, max-age=1y`) | **one year — purge is mandatory on removal** |
-| no `?v=` | 5 min fresh, up to 24 h `stale-while-revalidate` |
-
-Purge-by-prefix is Enterprise-only; on Free the fallbacks are file list (≤30 URLs/call) then
-hostname purge. Purge-everything is not needed for a media-removal problem.
-
-An automatic hook is specified in the runbook but **not implemented** — it would be premature
-before the gateway ships. Requirements recorded: fire after commit, never inside the transaction;
-compute every public URL form; log reference/outcome/timestamp but never the token; failure is
-observable and retried and never blocks the moderation action.
-
-## 13. Tiered Cache (§17)
-
-Not evaluated. It is explicitly gated on basic MISS/HIT correctness being GREEN first, which
-Gate 1 prevents. Available on Free; no paid add-on. **Cache Reserve was not enabled**, as
-instructed.
-
-## 14. API Bypass Proof (§18) and Private Cache Safety (§28)
-
-Repeated identical requests to `/health` across three attempts:
-
-```
-attempt 1  HTTP 503  cf-cache-status=DYNAMIC  age=-
-attempt 2  HTTP 503  cf-cache-status=DYNAMIC  age=-
-attempt 3  HTTP 503  cf-cache-status=DYNAMIC  age=-
-```
-
-Every API path probed (`/`, `/health`, `/healthz`, `/api/health`, `/rora/realtime`,
-`/media/v1/o/…`) returned `DYNAMIC` or `BYPASS`. **No shared HIT was observed on any route.**
-
-This is the pre-rule baseline. Full private-vs-authenticated cache-safety testing — same route
-unauthenticated, authenticated, and from a second cookie context — requires the rules to be live
-and the gateway deployed, and is deferred to the post-gate pass.
-
-**The 503 is Rora's own health endpoint, not Cloudflare:**
-
-```json
-{"status":"degraded",
- "checks":{"supabase":"healthy","sessionStore":"unhealthy","redis":"healthy"},
- "deployedSha":"87aaf188eaa48bfa8f18e886a0f554dba5de7ad8"}
-```
-
-`sessionStore: unhealthy` is the downstream effect of the stale Railway `DATABASE_URL` identified
-earlier in this program. Supabase and Redis are healthy. This predates Cloudflare and is
-unaffected by it, but it is an active production degradation and should not stay open.
-
-## 15. MISS / HIT Benchmark (§20, §21, §29) — NOT RUN
-
-Blocked by Gate 1. A signed public reference was minted with production's own secret and origin
-and requested through Cloudflare:
-
-```
-GET /media/v1/o/MXxtfHNoZWxsL3Bvc3RzLzY3LzE3ODY5ODIwMTMzMDMt….jpg
-  -> HTTP 404, 275 B, text/html, cf-cache-status=BYPASS, Set-Cookie PRESENT
-```
-
-The `Set-Cookie` is the tell: the request fell through to the general Express stack rather than
-being handled by the media router, which is mounted ahead of the cookie middleware. Confirmed at
-the source:
-
-```
-backend-logic/mediaArch/                  -> untracked (?? in git status)
-mountMediaGateway in committed server.js  -> 0 occurrences
-production deployedSha                    -> 87aaf188…
-```
-
-No temporary public fixtures were created. Doing so would have meant writing objects into the
-**production** managed bucket to benchmark a route that cannot serve them.
-
-§22 query variants, §23 HEAD, §24 Range/206, §25 conditional requests and §26 error caching are
-all blocked for the same reason, and are specified in the artifacts so the post-gate pass is
-mechanical.
-
-## 16. Real API Regression (§27) — partial
-
-Reachability, status codes and Cloudflare headers verified for public paths. Authenticated flows,
-session lifecycle and SSE were **not** exercised: the session store is currently unhealthy, so a
-session-dependent regression suite would be testing a known-broken subsystem and could not
-distinguish a Cloudflare fault from the existing one. Deferred until the session store is
-repaired.
-
-## 17. Browser Containment (§19) — a real finding
-
-The deployed frontend bundle is clean: no VPS IP, no `rora-data-vps`, no `tail3e8e6b.ts.net`, no
-`data.rorasocial.com`, no `railway.internal`, no Tailnet address.
-
-But containment at **runtime** is not intact, because the projection is not deployed. Production
-rows carry raw Storage URLs and the API returns them unprojected:
-
-```
-rora_posts.media.visualMedia[0]
-  = https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/…
-```
-
-So browsers fetch public media **directly from the managed Supabase Storage origin today**. The
-Media Gateway was built to end exactly this, and shipping it is what closes both this finding and
-Gate 1.
-
-The unused `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` build constants are still present in the
-bundle. Reported, not acted on — the brief says not to let that block CDN work, and it was not
-delegated to this session.
-
-## 18. Observability (§31)
-
-Not configured — there is nothing to observe until media flows through the gateway. Once live,
-the questions to answer are: HIT ratio on `/media/v1/o/*`, origin offload, unexpected
-BYPASS/DYNAMIC, purge success rate, and — the one that matters most — whether any private route
-ever records a HIT. Cloudflare Free Cache Analytics covers the first four.
-
-## 19. Rollback (§32)
-
-Documented in `infra/cloudflare/README.md`. Nothing to roll back yet: no Cloudflare state was
-mutated in this pass.
+## 10. Rollback
 
 | Failure | Action |
 |---|---|
-| Cache-rule defect | Disable/remove rule 2, keep rule 1, purge affected URLs or hostname |
+| Cache-rule defect | Disable/remove rule 2, keep rule 1, prefix-purge `/media/v1/o/` |
 | Broader proxy defect | Set `api.rorasocial.com` to DNS-only — emergency only |
+| Setting regression | Values restored from `infra/cloudflare/rollback-snapshot.json` |
 
-Nameservers stay at Cloudflare in both cases.
+Nameservers stay at Cloudflare in every case; moving them back is never the right response to a
+cache-rule mistake.
 
-## 20. Repository Authority (§33)
+## 11. DNS / Proxy Contract (unchanged, re-confirmed)
+
+| Name | Target | Proxy |
+|---|---|---|
+| `rorasocial.com` | Vercel `216.198.79.1` | DNS-only |
+| `www.rorasocial.com` | `…vercel-dns-017.com` | DNS-only |
+| `api.rorasocial.com` | `necap9ra.up.railway.app` | **Proxied** |
+| `send.rorasocial.com` | MX `feedback-smtp.us-east-1.amazonses.com`, SPF | DNS-only |
+| `_dmarc`, `resend._domainkey` | TXT | DNS-only |
+
+No DNS or mail record was modified in any pass.
+
+## 12. Browser Containment — Cloudflare scope only
+
+The deployed frontend bundle is clean: no managed Supabase origin, no anon JWT, no VPS IP or name,
+no Tailnet suffix, no `data.rorasocial.com`, no `railway.internal`, no bridge names. Media URLs
+are opaque `https://api.rorasocial.com/media/v1/o/…` references and Cloudflare adds only its own
+`CF-Ray`.
+
+**Scope note, stated deliberately:** Codex found legacy application response families still
+emitting raw managed-Storage URLs. Those are application projection defects, already fixed in
+pending local commits, and are **not** Cloudflare configuration defects — Cloudflare GREEN does
+not depend on them. **Overall Rora browser containment is therefore not yet GREEN** and should not
+be claimed as such until those fixes are pushed and re-verified.
+
+## 13. Boundaries Respected
+
+Not done, by instruction: no Codex commits pushed; `RORA_REALTIME_ENABLED` untouched;
+`RORA_PUBLIC_MEDIA_ORIGIN` unchanged; Discovery ranking untouched; no Railway DB endpoint changed;
+no OVH production authority touched; no paid Cloudflare product created; no permanent runtime
+purge token; no automatic purge hook; no unrelated application source modified.
+
+`purge_everything` was used **twice, as a diagnostic**, to establish that the purge mechanism and
+token worked at all before concluding that file purge specifically did not. Blast radius was
+public media only, since nothing else on the zone is cacheable.
+
+## 14. Remaining Items — outside the Cloudflare lane
+
+1. **Codex's pending application fixes** (legacy raw-Storage URL projections) — operator will
+   push; overall containment re-verification follows.
+2. **`RORA_PUBLIC_MEDIA_ORIGIN` is unset** — the projection works only because `BASE_URL` equals
+   `https://api.rorasocial.com`. Deliberately not changed here; worth setting explicitly so a
+   future `BASE_URL` change cannot silently un-project every image.
+3. **The configuration token expires 2026-09-02.** Nothing depends on it at runtime.
+4. 5 MiB / 40 MiB edge benchmarks absent — production public media tops out at 2.45 MiB.
+5. Carried from earlier phases: operator Tailnet SSH proof then close VPS `:22`; delete the
+   candidate Railway services.
+
+## 15. Verdict
+
+**CLOUDFLARE_CDN_GREEN**
+
+| Criterion | State |
+|---|---|
+| Full (strict) | **GREEN** |
+| Browser TTL respects origin | **GREEN** |
+| API-wide bypass | **GREEN** |
+| public-media cache rule | **GREEN** |
+| Tiered Cache | **GREEN** |
+| MISS/HIT | **GREEN** |
+| HEAD / Range / conditional / query semantics | **GREEN** |
+| private shared-cache safety | **GREEN** |
+| a reliable invalidation primitive is certified | **GREEN** — prefix purge, surgical, live-proven |
+| report/runbook internally consistent | **GREEN** |
+| safe zone hardening resolved or justified | **GREEN** — TLS 1.2, Always Use HTTPS |
+| no paid feature enabled | **GREEN** |
+| no DB cutover | **GREEN** |
+
+The public delivery layer is ready. Stopping before the managed-Supabase → OVH cutover.
+
+## 16. History (for context; not current state)
+
+Three earlier runs the same day, superseded by this one:
+
+1. **Blocked at two gates** — the Media Gateway was untracked and undeployed, so `/media/v1/o/`
+   returned 404 and public media was still served directly from managed Supabase Storage; and no
+   Cloudflare token existed.
+2. **Gate 1 closed** by the operator's deployment. Cloudflare was found to be caching public media
+   already via its default extension heuristic, which allowed the lifecycle, HEAD, Range,
+   conditional and query-variant suites to run before any rule existed. Found that Cloudflare was
+   rewriting the origin's `max-age=300` to `14400`.
+3. **Token-gated closure** — settings and rules applied; exact-URL purge found to return
+   `success: true` while evicting nothing.
+
+Every figure in §1–§15 above is from the current configuration. Historical values appear only in
+the before/after columns and are labelled as such.
+
+## 17. Evidence Index
 
 | Artifact | Path |
 |---|---|
 | Rule definitions, expressions, order, rationale | `infra/cloudflare/cache-rules.json` |
-| DNS/proxy contract, SSL mode, cache key, TTLs, gates, rollback | `infra/cloudflare/README.md` |
-| Purge runbook and invalidation strategy | `infra/cloudflare/purge-runbook.md` |
-
-No Cloudflare secret is in Git. No Cloudflare secret exists yet at all.
-
-## 21. Remaining Pre-Cutover Items
-
-1. **Ship the Media Gateway** — commit `backend-logic/mediaArch/` and the `server.js` mount, and
-   set `RORA_PUBLIC_MEDIA_ORIGIN` explicitly on the `rora` service (it currently resolves via
-   `BASE_URL`, which happens to be correct but is incidental). This closes Gate 1 and the
-   containment finding together.
-2. **Create the two Cloudflare tokens** with the permissions in §3.
-3. **Repair the production session store** — rotate `DATABASE_URL` on `rora`,
-   `adorable-analysis` and `builder`. `/health` is 503 today.
-4. Remove `VITE_SUPABASE_*` from the Vercel build.
-5. Add SPF, and consider moving DMARC beyond `p=none`.
-6. Operator Tailnet SSH proof, then close public `:22` on the VPS.
-7. Delete the candidate Railway services when the data-plane program closes.
-
-## 22. Verdict
-
-**NOT GREEN. Stopped at `CREDENTIAL_GATE`, and behind it a prior blocker the brief did not
-anticipate: the Media Gateway is not deployed.**
-
-Nothing about Cloudflare is wrong. The zone is active, the proxy contract is exactly as designed,
-TLS is ready for Full (strict), the API is unaffected by proxying, and no route is being cached
-that should not be. The CDN cannot be certified because the thing it is meant to accelerate does
-not yet exist in production.
-
-The correct order is: ship the Media Gateway → set `RORA_PUBLIC_MEDIA_ORIGIN` → issue the two
-tokens → apply the committed rules → run the MISS/HIT/purge, HEAD, Range, query-variant, error
-and cache-safety suites. Steps four and five are mechanical from the artifacts in
-`infra/cloudflare/`.
-
-No production cutover occurred. Managed Supabase remains primary.
-
-## 23. Evidence Index
-
-| Artifact | Path |
-|---|---|
-| Cloudflare configuration | `infra/cloudflare/` (README, cache-rules.json, purge-runbook.md) |
-| Media Gateway contract | `backend-logic/mediaArch/mediaContract.js`, `mediaRouter.js`, `mediaReference.js` |
-| Prior data-plane certification | `docs/reports/infrastructure/vps-direct-tailnet-bind-certification.md` |
-
-The production media-reference secret was read into memory to mint a test reference, written only
-to a `0600` scratch file outside the repository, never printed, and shredded at the end of the
-pass.
+| DNS/proxy contract, SSL, cache key, TTLs, rollback | `infra/cloudflare/README.md` |
+| Purge runbook, certified primitive, proof method | `infra/cloudflare/purge-runbook.md` |
+| Pre-mutation rollback state | `infra/cloudflare/rollback-snapshot.json` |
+| Cloudflare API helper (credential-safe) | `infra/tools/cf.py` |
+| Media Gateway contract | `backend-logic/mediaArch/` |
+| Private data-plane certification | `docs/reports/infrastructure/vps-direct-tailnet-bind-certification.md` |

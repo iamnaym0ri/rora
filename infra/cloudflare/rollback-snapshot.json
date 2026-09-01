@@ -1,0 +1,55 @@
+{
+  "captured_at": "2026-09-01T19:33:03.946518+00:00",
+  "zone_id": "d1343ab529fc97ee0f1281eca178a637",
+  "ssl": "full",
+  "browser_cache_ttl": 14400,
+  "always_use_https": "off",
+  "cache_level": "aggressive",
+  "tiered_caching": "unreadable: HTTP 400 /zones/d1343ab529fc97ee0f1281eca178a637/settings/tiered_caching -> 1003",
+  "min_tls_version": "1.0",
+  "cache_ruleset_before": null,
+  "dns": [
+    {
+      "name": "rorasocial.com",
+      "type": "A",
+      "content": "216.198.79.1",
+      "proxied": false
+    },
+    {
+      "name": "api.rorasocial.com",
+      "type": "CNAME",
+      "content": "necap9ra.up.railway.app",
+      "proxied": true
+    },
+    {
+      "name": "www.rorasocial.com",
+      "type": "CNAME",
+      "content": "6d0df3247e854f9a.vercel-dns-017.com",
+      "proxied": false
+    },
+    {
+      "name": "send.rorasocial.com",
+      "type": "MX",
+      "content": "feedback-smtp.us-east-1.amazonses.com",
+      "proxied": false
+    },
+    {
+      "name": "_dmarc.rorasocial.com",
+      "type": "TXT",
+      "content": "\"v=DMARC1; p=none;\"",
+      "proxied": false
+    },
+    {
+      "name": "resend._domainkey.rorasocial.com",
+      "type": "TXT",
+      "content": "\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDD7LGztPiLUCEhxZACHvf0mtZKoZWeOT5y3xGFWY0qllM5tlsGbMneE4w2D7LQ8/rIPch2azmoUc3BxUV5M/a/TApH8AO2tnZ4gjOxBQ5plssAiKVojRGevJ8LXLO+zKvLoCcLv709ghmgg1zgcc/EqV3SKiFxBhXCGMoFTQcU/wIDAQAB\"",
+      "proxied": false
+    },
+    {
+      "name": "send.rorasocial.com",
+      "type": "TXT",
+      "content": "\"v=spf1 include:amazonses.com ~all\"",
+      "proxied": false
+    }
+  ]
+}
