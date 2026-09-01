@@ -1449,12 +1449,35 @@ export async function batchInsertImpressions(rows) {
   if (error) throw error;
 }
 
+// `get_unengaged_impression_counts` is not present in every deployment — it is
+// absent from managed production today, so the RPC below answers PGRST202
+// ("function not found") on every feed request and the direct-table fallback
+// does the real work. Paying that guaranteed-failing round trip on each feed
+// request is pure waste, so the first PGRST202 latches for the process
+// lifetime and later calls go straight to the fallback.
+//
+// Only the "function not found" code latches. A transient RPC error still
+// falls back for that one call and leaves the RPC path armed, so deploying the
+// function later restores it on the next process start rather than being
+// permanently disabled by one bad response.
+let _unengagedImpressionRpcMissing = false;
+
 export async function getUnengagedImpressionCounts(userId, postIds) {
   if (!postIds || postIds.length === 0) return new Map();
-  const { data, error } = await supabase.rpc("get_unengaged_impression_counts", {
-    p_user_id: userId,
-    p_post_ids: postIds,
-  });
+
+  let data = null;
+  let error = _unengagedImpressionRpcMissing
+    ? { code: "PGRST202", message: "get_unengaged_impression_counts unavailable (latched)" }
+    : null;
+
+  if (!_unengagedImpressionRpcMissing) {
+    ({ data, error } = await supabase.rpc("get_unengaged_impression_counts", {
+      p_user_id: userId,
+      p_post_ids: postIds,
+    }));
+    if (error?.code === "PGRST202") _unengagedImpressionRpcMissing = true;
+  }
+
   // Fallback: if RPC doesn't exist yet, use direct query via raw SQL
   if (error) {
     // Use direct table query as fallback

@@ -1278,13 +1278,39 @@ function isSameDim(a, b) {
   return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.length >= 32;
 }
 
+// Feature reads are chunked because the id list rides in a PostgREST `in.()`
+// filter and a whole feed pool would overflow the request line. The chunks
+// cover disjoint id sets and every caller indexes the result by `post_id`, so
+// they are independent reads and their order does not matter. Issuing them one
+// after another made the wait the SUM of the chunk latencies; on the Aesthetic
+// Verse pool (1,000 posts capped by PostgREST, 3 chunks of ~3.8 MB each) that
+// was measured at ~2.9 s of purely serial provider wait per request. They are
+// now issued with bounded concurrency, so the wait is the MAX instead.
+//
+// Concurrency is bounded rather than unbounded so a large pool cannot open an
+// arbitrary number of simultaneous provider connections. A failing chunk still
+// rejects the whole call exactly as the serial loop did.
+const FEED_FEATURE_CHUNK_CONCURRENCY = 4;
+
 async function chunkedGetFeedPostFeatures(postIds, verseType, chunkSize = 400) {
   const ids = Array.isArray(postIds) ? postIds : [];
-  const out = [];
+  if (!ids.length) return [];
+
+  const chunks = [];
   for (let i = 0; i < ids.length; i += chunkSize) {
-    const chunk = ids.slice(i, i + chunkSize);
-    const rows = await verseModel.getFeedPostFeatures(chunk, verseType);
-    if (Array.isArray(rows)) out.push(...rows);
+    chunks.push(ids.slice(i, i + chunkSize));
+  }
+
+  const out = [];
+  for (let i = 0; i < chunks.length; i += FEED_FEATURE_CHUNK_CONCURRENCY) {
+    const wave = await Promise.all(
+      chunks
+        .slice(i, i + FEED_FEATURE_CHUNK_CONCURRENCY)
+        .map((chunk) => verseModel.getFeedPostFeatures(chunk, verseType))
+    );
+    for (const rows of wave) {
+      if (Array.isArray(rows)) out.push(...rows);
+    }
   }
   return out;
 }
@@ -10846,10 +10872,19 @@ function getExplorePositions(pageSize) {
   return positions;
 }
 
-async function getExplorePosts(userId, verseType, subAcc, count, scoredCandidates, followedSubaccountIds) {
+// `tasteVecInput` lets a caller that has already loaded the viewer's feed
+// profile hand the taste vector over instead of making this function re-read
+// the same row. `getFeed` loads that profile for its own scoring pass earlier
+// in the request, so without this the explore-slot step issued a second,
+// identical `verse_feed_user_profiles` read on every taste-based feed request.
+// Callers that do not have the profile can still omit it and the read happens
+// here as before.
+async function getExplorePosts(userId, verseType, subAcc, count, scoredCandidates, followedSubaccountIds, tasteVecInput = null) {
   // 1. Get user's top engaged aesthetics (to AVOID them)
-  const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
-  const tasteVec = profile?.taste_vec || {};
+  const profile = tasteVecInput
+    ? null
+    : await verseModel.getFeedUserProfile(subAcc.id, verseType);
+  const tasteVec = tasteVecInput || profile?.taste_vec || {};
   const topSlugs = Object.entries(tasteVec)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
@@ -11418,7 +11453,7 @@ export async function getFeed(req, res) {
     if (!seedVecNorm && effectiveSort !== "latest" && page.length >= 6) {
       try {
         const exploreCount = Math.max(1, Math.floor(pageSize * 0.1));
-        const explorePosts = await getExplorePosts(userId, verseType, subAcc, exploreCount, candidates, followedSubaccountIds);
+        const explorePosts = await getExplorePosts(userId, verseType, subAcc, exploreCount, candidates, followedSubaccountIds, profile?.taste_vec || null);
         if (explorePosts.length > 0) {
           page = assembleExploreSlotFeed(page, explorePosts, pageSize);
         }
