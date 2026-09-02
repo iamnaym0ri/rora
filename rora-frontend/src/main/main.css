@@ -180,6 +180,33 @@ body.main-shell-viewport-lock {
   transform: scale(.94) rotate(90deg);
 }
 
+/* Close controls use the same responsive motion language. Keep the button's
+   hit area still and animate only the X so rectangular/chip controls never
+   tilt, while circular close controls retain the rotation seen in overlays. */
+.main-shell-root :is(button, a, [role="button"])
+  :is(svg.lucide-x, svg.lucide-x-icon) {
+  transform-origin: 50% 50%;
+  transition: transform .24s cubic-bezier(.2,.75,.25,1);
+  will-change: transform;
+}
+
+.main-shell-root :is(button, a, [role="button"]):focus-visible
+  :is(svg.lucide-x, svg.lucide-x-icon) {
+  transform: scale(1.08) rotate(90deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .main-shell-root :is(button, a, [role="button"]):not(:disabled):hover
+    :is(svg.lucide-x, svg.lucide-x-icon) {
+    transform: scale(1.08) rotate(90deg);
+  }
+}
+
+.main-shell-root :is(button, a, [role="button"]):not(:disabled):active
+  :is(svg.lucide-x, svg.lucide-x-icon) {
+  transform: scale(.94) rotate(90deg);
+}
+
 .main-shell-root *::-webkit-scrollbar { width: 10px; height: 10px; }
 .main-shell-root *::-webkit-scrollbar-track { background: rgba(255,255,255,.02); }
 .main-shell-root *::-webkit-scrollbar-thumb {
@@ -311,7 +338,7 @@ body.main-shell-viewport-lock {
     animation: none !important;
   }
   .main-shell-root :is(button, a, [role="button"])
-    :is(svg.lucide-ellipsis-vertical, svg.lucide-more-vertical) {
+    :is(svg.lucide-ellipsis-vertical, svg.lucide-more-vertical, svg.lucide-x, svg.lucide-x-icon) {
     transition: none !important;
   }
 }
@@ -24123,7 +24150,7 @@ body.main-shell-viewport-lock {
   color: #fff;
   box-shadow: 0 8px 22px rgba(0,0,0,.38), 0 0 0 2px rgba(255,255,255,.1);
   outline: none;
-  transform: rotate(90deg) scale(1.06);
+  transform: translateY(-1px) scale(1.06);
 }
 @media (hover: hover) and (pointer: fine) {
   .main-profile-saved-focus-close:hover {
@@ -24131,11 +24158,11 @@ body.main-shell-viewport-lock {
     background: rgba(10,12,13,.88);
     color: #fff;
     box-shadow: 0 8px 22px rgba(0,0,0,.38), 0 0 0 2px rgba(255,255,255,.1);
-    transform: rotate(90deg) scale(1.06);
+    transform: translateY(-1px) scale(1.06);
   }
 }
 .main-profile-saved-focus-close:active {
-  transform: rotate(90deg) scale(.94);
+  transform: scale(.94);
 }
 .main-profile-saved-focus-text {
   min-height: min(52vh, 460px);

@@ -454,7 +454,10 @@ test.describe("profile preview return and mutual-friend privacy", () => {
     await expect(viewInsideButton).toHaveCSS("background-color", "rgba(12, 56, 27, 0.86)");
     await expect(viewInsideButton).toHaveCSS("border-color", "rgba(93, 224, 140, 0.6)");
     await closeButton.hover();
-    await expect.poll(() => closeButton.evaluate((node) => getComputedStyle(node).transform)).not.toBe("none");
+    await expect.poll(() => closeButton.locator(".lucide-x").evaluate((node) => {
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+      return Math.abs(matrix.a) < 0.08 && Math.abs(matrix.b) > 1;
+    })).toBe(true);
 
     const backdrop = page.locator(".main-profile-saved-focus-backdrop");
     await closeButton.click();

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Ban, Ellipsis, Flag, Info, LogOut, MessageSquareOff, Users } from "lucide-react";
+import { Ban, EllipsisVertical, Flag, Info, LogOut, MessageSquareOff, Users } from "lucide-react";
 
 /**
  * The conversation-level menu in the chat header, immediately left of the
@@ -124,7 +124,7 @@ export default function ConversationMenu({
         title="Conversation options"
         onClick={() => setOpen((value) => !value)}
       >
-        <Ellipsis size={16} aria-hidden="true" />
+        <EllipsisVertical size={16} aria-hidden="true" />
       </button>
       {popover && typeof document !== "undefined" ? createPortal(popover, document.body) : null}
     </div>
