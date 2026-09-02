@@ -138,6 +138,15 @@ import {
   buildSectionEnvelope,
 } from "./shared/exploreSectionState.js";
 import {
+  TRACKER_SCHEMA_VERSION,
+  TRACKER_ENGINE_REVISION,
+  TRACKER_STATUS,
+  TRACKER_FRESHNESS,
+  TRACKER_REFRESH,
+  isSnapshotCurrent,
+  evaluateTrackingControls,
+} from "./shared/trackerSnapshotContract.js";
+import {
   emitVerseChatChanged,
   emitVersePresenceChanged,
 } from "../realtimeArch/realtimeEmit.js";
@@ -2728,7 +2737,138 @@ function buildFallbackTrackerSnapshot(verseType, reason = "tracker_unavailable")
   };
 }
 
-async function refreshAestheticTrackerSnapshot({
+/**
+ * Bounded re-materialization of stale or superseded tracker snapshots.
+ *
+ * At recon time ALL 21 persisted snapshots were stale and 9 of 30 active
+ * Aesthetic subaccounts had none at all. Bumping engineRevision invalidates
+ * every remaining snapshot at once by design, so the rebuild has to be paced:
+ * an unbounded sweep would simply become the refresh storm this phase exists to
+ * remove.
+ *
+ * Deliberately bounded three ways — a batch cap, the single-flight each refresh
+ * already goes through, and the caller's own interval. It is exported so a
+ * scheduler or an operator can drive it; nothing calls it on the request path.
+ *
+ * @returns {Promise<{scanned:number, rebuilt:number, failed:number}>}
+ */
+export async function rebuildStaleTrackerSnapshots({
+  verseType = AESTHETIC_VERSE_TYPE,
+  limit = TRACKER_REFRESH.rebuildBatchSize,
+  traceId = null,
+} = {}) {
+  const staleBefore = new Date(Date.now() - TRACKER_FRESHNESS.staleAfterMs).toISOString();
+
+  let candidates = [];
+  try {
+    candidates = await verseModel.listStaleTrackerSnapshots({
+      verseType,
+      engineRevision: TRACKER_ENGINE_REVISION,
+      staleBefore,
+      limit,
+    });
+  } catch (err) {
+    logger.warn(
+      { err, context: "tracker.rebuildSweep.census", verseType },
+      "Could not enumerate stale tracker snapshots",
+    );
+    return { scanned: 0, rebuilt: 0, failed: 0 };
+  }
+
+  let rebuilt = 0;
+  let failed = 0;
+
+  for (const row of candidates) {
+    try {
+      const subAcc = await verseModel.fetchSubAccountById({ subAccId: row.subaccount_id });
+      if (!subAcc) continue;
+
+      // Not forced: a snapshot another path has just refreshed is skipped by
+      // the minimum-interval guard rather than recomputed again.
+      await refreshAestheticTrackerSnapshot({
+        userId: subAcc.user_id,
+        subAcc,
+        verseType,
+        traceId,
+        reason: `rebuild:${row.reason}`,
+      });
+      rebuilt += 1;
+    } catch (err) {
+      failed += 1;
+      logger.warn(
+        { err, context: "tracker.rebuildSweep.item", subAccId: row.subaccount_id, verseType },
+        "Tracker snapshot rebuild failed for one subaccount",
+      );
+    }
+  }
+
+  logger.info(
+    { context: "tracker.rebuildSweep", verseType, scanned: candidates.length, rebuilt, failed },
+    "Tracker snapshot rebuild sweep completed",
+  );
+  return { scanned: candidates.length, rebuilt, failed };
+}
+
+// ── Tracker refresh coalescing ─────────────────────────────────────────────
+//
+// Production telemetry showed CLUSTERED duplicate tracker recomputations. The
+// only guard that existed covered the background "stale" kick — a 60-second
+// throttle plus an in-flight set — and every FORCED refresh went straight past
+// it. Forced refreshes are exactly what user interactions trigger, so the storm
+// came in through the unguarded door.
+//
+// This wrapper carries the original name, so all eight existing call sites are
+// covered without being touched. Concurrent callers JOIN the in-flight refresh
+// and receive its result instead of starting a second computation.
+//
+// A minimum interval also applies to non-forced refreshes: a burst of events
+// marks the snapshot dirty, it does not each recompute it. Forced refreshes
+// (an explicit user request, a timezone change) still bypass the interval —
+// what they cannot bypass is the single-flight.
+const _trackerRefreshPromises = new Map();
+const _trackerLastComputeAt = new Map();
+
+function trackerRefreshKey(subAccId, verseType) {
+  return `${subAccId}::${verseType}`;
+}
+
+async function refreshAestheticTrackerSnapshot(args) {
+  const subAccId = args?.subAcc?.id ?? args?.subAccId ?? args?.userId;
+  const key = trackerRefreshKey(subAccId, args?.verseType || AESTHETIC_VERSE_TYPE);
+
+  const inFlight = _trackerRefreshPromises.get(key);
+  if (inFlight) {
+    trackerLog(args?.traceId, "refresh_joined_inflight", {
+      subAccId, verseType: args?.verseType, reason: args?.reason,
+    });
+    return inFlight;
+  }
+
+  if (!args?.force) {
+    const last = Number(_trackerLastComputeAt.get(key) || 0);
+    const since = Date.now() - last;
+    if (last && since < TRACKER_REFRESH.minIntervalMs) {
+      trackerLog(args?.traceId, "refresh_suppressed_min_interval", {
+        subAccId, verseType: args?.verseType, sinceMs: since,
+      });
+      return { subAcc: args?.subAcc || null, snapshot: null, suppressed: true };
+    }
+  }
+
+  const promise = (async () => {
+    try {
+      return await computeAestheticTrackerSnapshot(args);
+    } finally {
+      _trackerLastComputeAt.set(key, Date.now());
+      _trackerRefreshPromises.delete(key);
+    }
+  })();
+
+  _trackerRefreshPromises.set(key, promise);
+  return promise;
+}
+
+async function computeAestheticTrackerSnapshot({
   userId,
   subAcc = null,
   verseType = AESTHETIC_VERSE_TYPE,
@@ -2758,7 +2898,24 @@ async function refreshAestheticTrackerSnapshot({
     const trackerPrefs = await verseModel
       .getVerseSettingsForSubAccId({ subAccId: resolvedSubAcc.id, verseType })
       .catch(() => ({})) || {};
-    const existingSnapshot = getTrackerFromAccSettings(acc);
+    // PHASE 5: the dedicated table is authoritative; acc_settings is a
+    // bootstrap fallback for subaccounts not yet migrated. Reading the stored
+    // revision here is what makes the compare-and-swap write below meaningful —
+    // without it every writer would think it was the first.
+    let storedSnapshotRow = null;
+    try {
+      storedSnapshotRow = await verseModel.readTrackerSnapshot({
+        subaccountId: resolvedSubAcc.id,
+        verseType,
+      });
+    } catch (readErr) {
+      logger.warn(
+        { err: readErr, context: "tracker.readSnapshot", subAccId: resolvedSubAcc.id, verseType },
+        "Tracker snapshot read failed; falling back to the legacy acc_settings copy",
+      );
+    }
+    const existingSnapshotRevision = storedSnapshotRow?.revision ?? null;
+    const existingSnapshot = storedSnapshotRow?.payload || getTrackerFromAccSettings(acc);
     const existingHistory = getTrackerHistoryFromAccSettings(acc);
     const resolvedTimeZone = normalizeTrackerTimeZone(
       timezone ||
@@ -2818,8 +2975,48 @@ async function refreshAestheticTrackerSnapshot({
 
     const tasteTracking = getAtPath(trackerPrefs, "taste.tracking") !== false;
     const tasteResetAt = getAtPath(trackerPrefs, "taste.resetAt") || null;
+
+    // PHASE 5: pause/reset must gate EVERY lately path, not just the keyword
+    // one.
+    //
+    // These two controls were passed to buildLatelySignalBundle (the keyword
+    // lane) and ignored by computeLatelyTasteEmb (the embedding lane) — and the
+    // embedding lane is the one that actually produces the lately taste vector
+    // whenever classification succeeds. So a paused tracker kept advancing
+    // through the lane that mattered, and a reset did not clear it.
+    //
+    // Gating the EVENT LIST once, before either lane reads it, makes the
+    // control impossible to bypass: a lane cannot honour or dishonour a rule it
+    // is never given the data to break.
+    const trackingControls = evaluateTrackingControls(
+      { tracking: tasteTracking, resetAt: tasteResetAt },
+      existingSnapshot,
+      Date.parse(nowIso) || Date.now(),
+    );
+
+    const resetBoundaryMs = tasteResetAt ? Date.parse(tasteResetAt) : NaN;
+    const gatedRecentEvents = !trackingControls.mayAdvance
+      ? []
+      : (Number.isFinite(resetBoundaryMs)
+          ? (recentEvents || []).filter((e) => {
+              const t = Date.parse(e?.created_at || "");
+              return Number.isFinite(t) && t >= resetBoundaryMs;
+            })
+          : (recentEvents || []));
+
+    if (!trackingControls.mayAdvance || gatedRecentEvents.length !== (recentEvents || []).length) {
+      trackerLog(traceId, "tracking_controls_applied", {
+        userId,
+        verseType,
+        paused: trackingControls.paused,
+        resetInvalidates: trackingControls.resetInvalidates,
+        eventsBefore: (recentEvents || []).length,
+        eventsAfter: gatedRecentEvents.length,
+      });
+    }
+
     const latelyBundle = buildLatelySignalBundle({
-      events: recentEvents || [],
+      events: gatedRecentEvents,
       featuresByPostId: featureByPostId,
       timezone: resolvedTimeZone,
       nowIso,
@@ -2842,7 +3039,7 @@ async function refreshAestheticTrackerSnapshot({
     // Lately: compute short-term taste_emb, then classify
     const shortWindowDays = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.time?.shortWindowDays, 10));
     const shortHalfLife = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.lately?.recencyHalfLifeHours, 30));
-    const latelyEmbResult = computeLatelyTasteEmb(recentEvents, featureByPostId, shortWindowDays, shortHalfLife);
+    const latelyEmbResult = computeLatelyTasteEmb(gatedRecentEvents, featureByPostId, shortWindowDays, shortHalfLife);
 
     const latelyEmbClassification = latelyEmbResult.eventsUsed > 0
       ? classifyEmbAgainstCanonicals(latelyEmbResult.emb, canonicals)
@@ -2912,13 +3109,120 @@ async function refreshAestheticTrackerSnapshot({
       wave_version: "feed_intelligence",
     }).catch(() => {});
 
-    const nextAcc = {
-      ...acc,
-      aesthetic_tracker: snapshot,
-      aesthetic_tracker_history: Array.isArray(snapshot.history) ? snapshot.history : existingHistory,
-    };
+    // PHASE 5: stamp the snapshot with its identity BEFORE persisting.
+    //
+    // `version: 2` described the SHAPE, so a snapshot produced by a superseded
+    // algorithm was indistinguishable from a current one — every stale snapshot
+    // observed in production said `version: 2`. schemaVersion keeps that
+    // meaning; engineRevision is new and is what actually invalidates.
+    snapshot.schemaVersion = TRACKER_SCHEMA_VERSION;
+    snapshot.engineRevision = TRACKER_ENGINE_REVISION;
+    snapshot.computedAt = nowIso;
+    snapshot.sourceEventWatermark = gatedRecentEvents.length
+      ? gatedRecentEvents
+          .map((e) => e?.created_at)
+          .filter(Boolean)
+          .sort()
+          .slice(-1)[0]
+      : (existingSnapshot?.sourceEventWatermark ?? null);
+    if (trackingControls.paused) snapshot.status = TRACKER_STATUS.PAUSED;
 
-    const updatedSubAcc = await verseModel.updateAccSettingsForSubAccId(resolvedSubAcc.id, nextAcc);
+    // PHASE 5: the BACKEND authors presentation. Every tracker surface used to
+    // re-derive these for itself — the compact card, phone hero, tablet mini and
+    // profile tag each reinterpreted core-vs-lately priority, forming-vs-ready,
+    // the headline, and "trust" differently from the full overlay. Raw
+    // confidence and the displayed support-adjusted percentage are materially
+    // different numbers, and clients were each computing their own, so the same
+    // snapshot rendered as different numbers in different places.
+    //
+    // One authored block, rendered verbatim. A surface that disagrees is now a
+    // bug in that surface rather than a difference of opinion.
+    {
+      const coreIdentity = snapshot?.layers?.core?.identity || {};
+      const latelyIdentity = snapshot?.layers?.lately?.identity || {};
+      const confidence = Number(coreIdentity.confidence ?? 0) || 0;
+      const support = Number(snapshot?.signals?.support ?? snapshot?.stats?.support ?? 0) || 0;
+
+      // ONE user-facing number. `confidence` is the raw model confidence and
+      // `support` is how much evidence backs it; `displayed` is the only value a
+      // surface may render as a percentage, and it is computed here so it cannot
+      // differ between surfaces.
+      const displayed = Math.round(confidence * (support > 0 ? support : 1) * 100);
+
+      snapshot.priority =
+        snapshot.status !== TRACKER_STATUS.READY ? "balanced"
+        : (latelyIdentity.primaryAestheticId &&
+           latelyIdentity.primaryAestheticId !== coreIdentity.primaryAestheticId)
+            ? "lately"
+            : "core";
+
+      snapshot.metrics = {
+        confidence: Number(confidence.toFixed(4)),
+        support: Number(support.toFixed(4)),
+        displayed,
+      };
+
+      snapshot.widget = {
+        // Rendered as-is. Clients must not re-phrase it, and must not parse a
+        // percentage back out of it — that is what `metrics.displayed` is for.
+        headline:
+          snapshot.status === TRACKER_STATUS.PAUSED ? "Tracking paused"
+          : snapshot.status !== TRACKER_STATUS.READY ? "Still forming"
+          : (coreIdentity.primaryAestheticLabel || coreIdentity.primaryAestheticId || "Mixed signals"),
+        priority: snapshot.priority,
+        // The single gate every surface must respect. Identity labels are not
+        // shown while forming or paused — phone and profile tags were showing
+        // them anyway.
+        mayDisplayIdentity: snapshot.status === TRACKER_STATUS.READY,
+        metricLabel: "confidence",
+      };
+    }
+
+    // PHASE 5: persist to the dedicated table under compare-and-swap.
+    //
+    // The tracker used to be written by spreading the WHOLE acc_settings
+    // document and putting it back, so two overlapping refreshes could drop
+    // each other's unrelated settings. That write is gone. acc_settings stays
+    // READABLE as a bootstrap source through the migration, so nothing breaks
+    // the moment this lands — it simply stops being the write target.
+    //
+    // A refused write is a normal outcome under coalescing, not an error:
+    // another refresh got there first, and its result is at least as fresh as
+    // this one. Retrying would just race again.
+    let persistedRevision = null;
+    try {
+      const written = await verseModel.writeTrackerSnapshot({
+        subaccountId: resolvedSubAcc.id,
+        verseType,
+        schemaVersion: TRACKER_SCHEMA_VERSION,
+        engineRevision: TRACKER_ENGINE_REVISION,
+        status: snapshot.status || TRACKER_STATUS.FORMING,
+        payload: snapshot,
+        sourceEventWatermark: snapshot.sourceEventWatermark,
+        expectedRevision: existingSnapshotRevision,
+      });
+      persistedRevision = written?.out_revision ?? null;
+      if (!written) {
+        trackerLog(traceId, "snapshot_write_superseded", {
+          userId,
+          subAccId: resolvedSubAcc.id,
+          verseType,
+          expectedRevision: existingSnapshotRevision,
+        });
+      }
+    } catch (persistErr) {
+      logger.warn(
+        { err: persistErr, context: "tracker.persistSnapshot", subAccId: resolvedSubAcc.id, verseType },
+        "Tracker snapshot persistence failed; serving the computed snapshot without storing it",
+      );
+    }
+    // The row's `revision` column is the authority for compare-and-swap; the
+    // payload carries it only so a reader that already has the snapshot can see
+    // which revision it is holding. It is attached AFTER the write, so it is
+    // never part of the value the CAS compared.
+    if (persistedRevision != null) snapshot.revision = persistedRevision;
+
+    const updatedSubAcc = resolvedSubAcc;
 
     trackerLog(traceId, "compute_completed", {
       userId,

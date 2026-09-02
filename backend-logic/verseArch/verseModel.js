@@ -1393,6 +1393,86 @@ export async function listFeedUserProfilesByVerse({
  * actor, which is a person browsing rather than a trend, and no per-post
  * threshold can detect that.
  */
+// ── Tracker snapshots ──────────────────────────────────────────────────────
+//
+// These replace read-modify-write of acc_settings as the tracker's persistence.
+// The snapshot used to be written by spreading the WHOLE acc_settings document
+// and putting it back, so two overlapping refreshes could drop each other's
+// unrelated settings. Production telemetry showed clustered duplicate
+// recomputations, so that race was live, not theoretical.
+
+/**
+ * Read a snapshot. Returns null when absent — the caller may then bootstrap
+ * from the legacy acc_settings copy, which stays readable through the
+ * migration.
+ */
+export async function readTrackerSnapshot({ subaccountId, verseType }) {
+  const { data, error } = await supabase
+    .from("verse_tracker_snapshots")
+    .select("subaccount_id, verse_type, schema_version, engine_revision, revision, source_event_watermark, computed_at, status, payload")
+    .eq("subaccount_id", subaccountId)
+    .eq("verse_type", verseType)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data || null;
+}
+
+/**
+ * Write a snapshot under compare-and-swap.
+ *
+ * `expectedRevision` is the revision the caller READ. Pass null for a first
+ * write. Returns null when the write was refused because someone else got there
+ * first — a refused write is a normal outcome under coalescing, not an error,
+ * and the caller should keep the snapshot it has rather than retrying blindly.
+ */
+export async function writeTrackerSnapshot({
+  subaccountId,
+  verseType,
+  schemaVersion,
+  engineRevision,
+  status,
+  payload,
+  sourceEventWatermark = null,
+  expectedRevision = null,
+}) {
+  const { data, error } = await supabase.rpc("verse_tracker_snapshot_put", {
+    p_subaccount_id: subaccountId,
+    p_verse_type: verseType,
+    p_schema_version: schemaVersion,
+    p_engine_revision: engineRevision,
+    p_status: status,
+    p_payload: payload,
+    p_source_event_watermark: sourceEventWatermark,
+    p_expected_revision: expectedRevision,
+  });
+
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  return row || null;
+}
+
+/**
+ * Which snapshots need rebuilding. Returns ids and reasons only, never
+ * payloads, so the sweep does not transfer the snapshots it is about to
+ * replace.
+ */
+export async function listStaleTrackerSnapshots({
+  verseType,
+  engineRevision,
+  staleBefore,
+  limit = 25,
+}) {
+  const { data, error } = await supabase.rpc("verse_tracker_stale_snapshots", {
+    p_verse_type: verseType,
+    p_engine_revision: engineRevision,
+    p_stale_before: staleBefore,
+    p_limit: limit,
+  });
+  if (error) throw error;
+  return data || [];
+}
+
 export async function getTrendingSupply({ verseType, windowHours = 168 }) {
   const since = new Date(Date.now() - windowHours * 3600 * 1000).toISOString();
 
