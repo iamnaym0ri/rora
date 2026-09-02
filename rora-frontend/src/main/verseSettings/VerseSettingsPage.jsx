@@ -30,7 +30,7 @@ import VerseSupportAccessSection from "./components/VerseSupportAccessSection.js
 
 const JOINED_SECTION = {
   key: "joined-manager",
-  label: "Joined Manager",
+  label: "Join Manager",
 };
 
 // Translation Layer V2 / A4 — owner archive + restore. Placed here because this
@@ -191,7 +191,6 @@ export default function VerseSettingsPage() {
   const [backerBadgeLoading, setBackerBadgeLoading] = useState(false);
   const [backerBadgeError, setBackerBadgeError] = useState("");
   const [backerBadgeRows, setBackerBadgeRows] = useState([]);
-  const [selectedBackerSubaccountId, setSelectedBackerSubaccountId] = useState("");
   const [savingBackerBadge, setSavingBackerBadge] = useState(false);
   const contentScrollerRef = useRef(null);
 
@@ -268,13 +267,8 @@ export default function VerseSettingsPage() {
       const response = await axios.get("/rora/main/cockpit");
       const nextRows = normalizeBackerBadgeRows(response?.data || {});
       setBackerBadgeRows(nextRows);
-      setSelectedBackerSubaccountId((current) => {
-        if (nextRows.some((row) => String(row.id) === String(current))) return String(current);
-        return String(nextRows[0]?.id || "");
-      });
     } catch (error) {
       setBackerBadgeRows([]);
-      setSelectedBackerSubaccountId("");
       setBackerBadgeError(error?.response?.data?.error || "Failed to load backer badge settings.");
     } finally {
       setBackerBadgeLoading(false);
@@ -285,11 +279,6 @@ export default function VerseSettingsPage() {
     void loadBackerBadgeRows();
   }, [loadBackerBadgeRows]);
 
-  const selectedBackerRow = useMemo(() => (
-    backerBadgeRows.find((row) => String(row.id) === String(selectedBackerSubaccountId))
-    || backerBadgeRows[0]
-    || null
-  ), [backerBadgeRows, selectedBackerSubaccountId]);
   const showBackerBadgeManager = useMemo(
     () => backerBadgeLoading || !!backerBadgeError || backerBadgeRows.some((row) => row.isBacker),
     [backerBadgeError, backerBadgeLoading, backerBadgeRows]
@@ -373,18 +362,18 @@ export default function VerseSettingsPage() {
     }
   }, [removeBlock]);
 
-  const handleToggleBackerBadge = useCallback(async () => {
-    if (!selectedBackerRow?.id || savingBackerBadge) return;
+  const handleToggleBackerBadge = useCallback(async (targetRow) => {
+    if (!targetRow?.id || savingBackerBadge) return;
 
     setSavingBackerBadge(true);
     try {
       const response = await axios.post("/rora/main/cockpit/backer-badge", {
-        subaccountId: selectedBackerRow.id,
-        showBackerBadge: !(selectedBackerRow.showBackerBadge !== false),
+        subaccountId: targetRow.id,
+        showBackerBadge: !(targetRow.showBackerBadge !== false),
       });
       const badgeState = resolveBackerBadgeState(response?.data);
       setBackerBadgeRows((prev) => prev.map((row) => (
-        String(row.id) === String(selectedBackerRow.id)
+        String(row.id) === String(targetRow.id)
           ? {
               ...row,
               isBacker: badgeState.isBacker,
@@ -400,7 +389,7 @@ export default function VerseSettingsPage() {
     } finally {
       setSavingBackerBadge(false);
     }
-  }, [savingBackerBadge, selectedBackerRow]);
+  }, [savingBackerBadge]);
 
   const handleBackToPrevious = useCallback(() => {
     if (window.history.length > 1) {
@@ -553,11 +542,9 @@ export default function VerseSettingsPage() {
           backerBadgeLoading={backerBadgeLoading}
           backerBadgeError={backerBadgeError}
           backerBadgeRows={backerBadgeRows}
-          selectedBackerRow={selectedBackerRow}
           savingBackerBadge={savingBackerBadge}
-          onSelectBackerRow={(nextId) => setSelectedBackerSubaccountId(String(nextId || ""))}
-          onToggleBackerBadge={() => {
-            void handleToggleBackerBadge();
+          onToggleBackerBadge={(row) => {
+            void handleToggleBackerBadge(row);
           }}
         />
 

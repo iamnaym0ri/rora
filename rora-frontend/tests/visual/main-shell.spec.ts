@@ -29,12 +29,12 @@ test.describe("visual-main-shell", () => {
   }
 });
 
-test("verse settings keeps controls fixed, scrolls only the verse list, and closes from the backdrop", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("verse settings keeps a wide single-line header, static cards, and unclipped pinned actions", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
   await mockAuthenticatedApi(page);
   const joined = Array.from({ length: 12 }, (_, index) => ({
     verseType: index === 0 ? "aesthetics" : `test-verse-${index + 1}`,
-    title: index === 0 ? "Aesthetics Verse" : `Test Verse ${index + 1}`,
+    title: index === 0 ? "Aesthetics Verse" : `Representative Verse ${index + 1}`,
     isPredefined: true,
   }));
   await page.route("**/rora/main/verses/joined-list**", async (route) => {
@@ -52,39 +52,116 @@ test("verse settings keeps controls fixed, scrolls only the verse list, and clos
 
   await page.goto("/app");
   await waitForAppReady(page, ".main-shell-root");
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("button", { name: "Verse Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Verse settings" }).click();
 
   const backdrop = page.locator(".main-verse-settings-overlay-backdrop");
   const drawer = page.locator(".main-verse-settings-drawer");
-  const content = page.locator(".main-verse-settings-list");
-  const verseList = page.locator(".main-verse-settings-scroll-list");
+  const title = page.getByRole("heading", { name: "Verse Setting QA" });
+  const openFull = page.getByRole("button", { name: "Open Verse Settings" });
+  const close = page.getByRole("button", { name: "Close verse settings" });
   const defaultControl = page.locator(".main-verse-settings-default-row");
   const pinnedControl = page.locator(".main-verse-settings-pinned-row");
+  const pinControl = page.locator(".main-verse-settings-pin-row");
+  const pillRow = page.locator(".main-verse-settings-pill-row");
 
   await expect(backdrop).toBeVisible();
   await expect(drawer).toBeVisible();
+  await expect(title).toBeVisible();
+  await expect(openFull).toBeVisible();
+  await expect(close).toBeVisible();
   await expect(defaultControl).toBeVisible();
   await expect(pinnedControl).toBeVisible();
-  await expect(verseList).toHaveCSS("overflow-y", "auto");
-  await expect(content).toHaveCSS("overflow-y", "hidden");
-  await expect(drawer).toHaveCSS("overflow-y", "hidden");
+  await expect(pinControl).toBeVisible();
 
-  const defaultTopBefore = (await defaultControl.boundingBox())?.y;
-  const pinnedTopBefore = (await pinnedControl.boundingBox())?.y;
-  const scrollMetrics = await verseList.evaluate((node) => {
-    node.scrollTop = 240;
+  const headerGeometry = await drawer.evaluate((node) => {
+    const titleNode = node.querySelector(".main-verse-settings-head h3");
+    const actionNode = node.querySelector(".main-verse-settings-open-full");
+    const titleRect = titleNode?.getBoundingClientRect();
+    const actionRect = actionNode?.getBoundingClientRect();
+    const style = actionNode ? window.getComputedStyle(actionNode) : null;
     return {
-      clientHeight: node.clientHeight,
-      scrollHeight: node.scrollHeight,
-      scrollTop: node.scrollTop,
+      drawerWidth: node.getBoundingClientRect().width,
+      titleActionOverlap: Boolean(titleRect && actionRect && titleRect.right > actionRect.left),
+      titleClientWidth: titleNode?.clientWidth || 0,
+      titleScrollWidth: titleNode?.scrollWidth || 0,
+      actionClientWidth: actionNode?.clientWidth || 0,
+      actionScrollWidth: actionNode?.scrollWidth || 0,
+      actionWhiteSpace: style?.whiteSpace || "",
+      actionRadius: Number.parseFloat(style?.borderTopLeftRadius || "0"),
     };
   });
-  expect(scrollMetrics.scrollHeight).toBeGreaterThan(scrollMetrics.clientHeight);
-  expect(scrollMetrics.scrollTop).toBeGreaterThan(0);
-  expect((await defaultControl.boundingBox())?.y).toBe(defaultTopBefore);
-  expect((await pinnedControl.boundingBox())?.y).toBe(pinnedTopBefore);
+  expect(headerGeometry.drawerWidth).toBeGreaterThanOrEqual(550);
+  expect(headerGeometry.titleActionOverlap).toBe(false);
+  expect(headerGeometry.titleScrollWidth).toBeLessThanOrEqual(headerGeometry.titleClientWidth);
+  expect(headerGeometry.actionScrollWidth).toBeLessThanOrEqual(headerGeometry.actionClientWidth);
+  expect(headerGeometry.actionWhiteSpace).toBe("nowrap");
+  expect(headerGeometry.actionRadius).toBeGreaterThan(15);
+
+  const pinnedBefore = await pinnedControl.evaluate((node) => {
+    const style = window.getComputedStyle(node);
+    return { background: style.backgroundColor, border: style.borderColor, transform: style.transform };
+  });
+  await pinnedControl.hover();
+  const pinnedAfter = await pinnedControl.evaluate((node) => {
+    const style = window.getComputedStyle(node);
+    return { background: style.backgroundColor, border: style.borderColor, transform: style.transform };
+  });
+  expect(pinnedAfter).toEqual(pinnedBefore);
+
+  const firstPill = page.locator(".main-verse-settings-pill").first();
+  await firstPill.hover();
+  const pinnedClearance = await pillRow.evaluate((node) => {
+    const remove = node.querySelector(".main-verse-settings-pill-remove");
+    const rowRect = node.getBoundingClientRect();
+    const removeRect = remove?.getBoundingClientRect();
+    return {
+      clientHeight: node.clientHeight,
+      removeBottom: removeRect?.bottom || 0,
+      removeTop: removeRect?.top || 0,
+      rowBottom: rowRect.bottom,
+      rowTop: rowRect.top,
+    };
+  });
+  expect(pinnedClearance.clientHeight).toBeGreaterThanOrEqual(49);
+  expect(pinnedClearance.removeTop).toBeGreaterThanOrEqual(pinnedClearance.rowTop);
+  expect(pinnedClearance.removeBottom).toBeLessThanOrEqual(pinnedClearance.rowBottom);
+
+  const info = page.getByRole("button", { name: "About the default verse" });
+  await expect(info).toHaveCSS("border-top-width", "0px");
+  await expect(info).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await info.click();
+  const infoPopover = page.locator(".main-verse-settings-info-popover");
+  await expect(infoPopover).toBeVisible();
+  expect(await infoPopover.evaluate((node) => Number(window.getComputedStyle(node).zIndex))).toBeGreaterThan(2_000_000_000);
+
+  await close.hover();
+  await expect(close).toHaveCSS("background-color", "rgba(174, 27, 45, 0.62)");
 
   await backdrop.click({ position: { x: 10, y: 10 } });
   await expect(drawer).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "Verse Settings", exact: true }).click();
+  await expect(drawer).toBeVisible();
+  const compactHeaderGeometry = await drawer.evaluate((node) => {
+    const drawerRect = node.getBoundingClientRect();
+    const titleNode = node.querySelector(".main-verse-settings-head h3");
+    const actionNode = node.querySelector(".main-verse-settings-open-full");
+    const titleRect = titleNode?.getBoundingClientRect();
+    const actionRect = actionNode?.getBoundingClientRect();
+    return {
+      actionInside: Boolean(actionRect && actionRect.right <= drawerRect.right - 8),
+      actionSingleLine: Boolean(actionNode && actionNode.scrollWidth <= actionNode.clientWidth),
+      actionRight: actionRect?.right || 0,
+      drawerRight: drawerRect.right,
+      drawerWidth: drawerRect.width,
+      titleRight: titleRect?.right || 0,
+      actionLeft: actionRect?.left || 0,
+      titleActionOverlap: Boolean(titleRect && actionRect && titleRect.right > actionRect.left),
+    };
+  });
+  expect(compactHeaderGeometry.actionInside, JSON.stringify(compactHeaderGeometry)).toBe(true);
+  expect(compactHeaderGeometry.actionSingleLine).toBe(true);
+  expect(compactHeaderGeometry.titleActionOverlap).toBe(false);
 });

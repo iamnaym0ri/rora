@@ -789,6 +789,22 @@ export async function handleOAuthCallback(req, res, profile) {
       // Load user and set session
       const userRow = await identityModel.findUserByIdentifier(existingIdentity.user_id);
       if (userRow) {
+        const { resolveDeactivationForLogin } = await import("./accountLifecycleService.js");
+        try {
+          const deactivation = await resolveDeactivationForLogin(userRow.id);
+          if (deactivation) {
+            return redirectWithSession(req, res, appendQueryParams(errorUrl, {
+              oauth_error: "account_deactivated",
+              reactivate_after: deactivation.reactivateAfter,
+            }), "account_deactivated");
+          }
+        } catch (lifecycleError) {
+          const code = String(lifecycleError?.code || "").toUpperCase();
+          const message = String(lifecycleError?.message || "").toLowerCase();
+          const migrationMissing = code === "42P01" || code === "PGRST205" || message.includes("account_deactivation_requests");
+          if (!migrationMissing) throw lifecycleError;
+          logger.warn({ err: lifecycleError, userId: userRow.id, context: "authOnboarding.deactivation" }, "Could not check OAuth account deactivation");
+        }
         const userProfile = await identityModel.findUserProfile(userRow.id).catch(() => ({}));
         const sessionUser = buildSessionUser({ userRow, profileRow: userProfile || {} });
         await new Promise((resolve, reject) => {

@@ -1,4 +1,5 @@
 import {
+  ArrowRightLeft,
   AtSign,
   Bell,
   Check,
@@ -35,6 +36,7 @@ import { formatInboxRelativeTime } from "../inbox/inboxTime.js";
 const ICON_MAP = {
   Archive,
   ArchiveRestore,
+  ArrowRightLeft,
   AtSign,
   Trash2,
   Bell,

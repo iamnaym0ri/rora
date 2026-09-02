@@ -5,6 +5,7 @@ import {
   Compass,
   EllipsisVertical,
   GalleryVertical,
+  Info,
   LibraryBig,
   Mail,
   MessageSquare,
@@ -14,7 +15,6 @@ import {
   Settings,
   Settings2,
   SlidersHorizontal,
-  Star,
   UserCircle2,
   X,
 } from "lucide-react";
@@ -47,7 +47,6 @@ import {
   isVerseDeepLinkPath,
   rememberDeepLinkOrigin,
 } from "./utils/deepLinkReturn.js";
-import LoadingState from "../components/LoadingState.jsx";
 import { MainSupportProvider } from "./support/MainSupportContext.jsx";
 import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
 import useKeyboardInset from "./mobile/useKeyboardInset.js";
@@ -174,6 +173,205 @@ function scoreVerseMatch(query, key, title, tagline) {
   return Number.POSITIVE_INFINITY;
 }
 
+function verseSettingValue(verse) {
+  return verse?.verseId ? `id:${verse.verseId}` : `key:${normalizeVerseKey(verse?.verseType)}`;
+}
+
+function VerseSettingsPanel({
+  state,
+  updating,
+  compactPointer,
+  onClose,
+  onOpenFull,
+  onOpenHub,
+  onRetry,
+  onSetDefault,
+  onTogglePinned,
+}) {
+  const [defaultInfoOpen, setDefaultInfoOpen] = useState(false);
+  const [activePinnedVerse, setActivePinnedVerse] = useState(null);
+  const joined = Array.isArray(state?.joined) ? state.joined : [];
+  const pinned = joined.filter((verse) => verse.isPinned);
+  const availableToPin = joined.filter((verse) => !verse.isPinned);
+  const defaultVerse = joined.find((verse) => verse.isDefault) || null;
+  const activePinnedData = pinned.find((verse) => verseSettingValue(verse) === activePinnedVerse) || null;
+  const hasStableContent = joined.length > 0;
+
+  useEffect(() => {
+    const closePopovers = (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target?.closest(".main-verse-settings-info, .main-verse-settings-info-popover")) {
+        setDefaultInfoOpen(false);
+      }
+      if (!target?.closest(".main-verse-settings-pill, .main-verse-settings-pill-menu")) {
+        setActivePinnedVerse(null);
+      }
+    };
+    document.addEventListener("pointerdown", closePopovers);
+    return () => document.removeEventListener("pointerdown", closePopovers);
+  }, []);
+
+  const resolveSelectedVerse = (rawValue) => {
+    if (rawValue.startsWith("id:")) {
+      const verseId = Number(rawValue.slice(3));
+      return joined.find((verse) => Number(verse.verseId) === verseId) || null;
+    }
+    const verseKey = normalizeVerseKey(rawValue.replace(/^key:/, ""));
+    return joined.find((verse) => !verse.verseId && normalizeVerseKey(verse.verseType) === verseKey) || null;
+  };
+
+  return (
+    <div className={`main-verse-settings-panel${state?.loading ? " is-refreshing" : ""}`}>
+      <div className="main-verse-settings-head">
+        <h3>Verse Setting QA</h3>
+        <div className="main-verse-settings-head-actions">
+          <button type="button" className="main-verse-settings-open-full" onClick={onOpenFull}>
+            <span>Open Verse Settings</span>
+            <Settings2 size={14} aria-hidden="true" />
+          </button>
+          <button type="button" className="main-verse-settings-close" onClick={onClose} aria-label="Close verse settings">
+            <X size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {state?.loading && !hasStableContent ? (
+        <div className="main-verse-settings-skeleton" aria-label="Loading verse settings" aria-busy="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      ) : state?.error && !hasStableContent ? (
+        <div className="main-verse-settings-empty is-error">
+          <p>{state.error}</p>
+          <div className="main-verse-settings-footer-actions">
+            <button type="button" className="main-verse-settings-cta" onClick={onRetry}>Retry</button>
+          </div>
+        </div>
+      ) : joined.length === 0 ? (
+        <div className="main-verse-settings-empty">
+          <p>No verses joined yet. Join one from Verse Hub.</p>
+          <div className="main-verse-settings-footer-actions">
+            <button type="button" className="main-verse-settings-cta" onClick={onOpenHub}>Open Verse Hub</button>
+          </div>
+        </div>
+      ) : (
+        <div className="main-verse-settings-list">
+          <section className="main-verse-settings-pinned-row" aria-labelledby="quick-pinned-title">
+            <p id="quick-pinned-title">Current Quick Pinned Verses</p>
+            <div className="main-verse-settings-pill-row">
+              {pinned.length > 0 ? pinned.map((verse) => {
+                const verseIdentity = verseSettingValue(verse);
+                const isMenuOpen = activePinnedVerse === verseIdentity;
+                return (
+                  <span key={`pin-pill-${verseIdentity}`} className={`main-verse-settings-pill${isMenuOpen ? " is-menu-open" : ""}`}>
+                    <button
+                      type="button"
+                      className="main-verse-settings-pill-main"
+                      onClick={() => {
+                        if (compactPointer) setActivePinnedVerse(isMenuOpen ? null : verseIdentity);
+                      }}
+                      aria-label={compactPointer ? `Actions for ${verse.title}` : verse.title}
+                    >
+                      {verse.title}
+                    </button>
+                    {!compactPointer ? (
+                      <button
+                        type="button"
+                        className="main-verse-settings-pill-remove"
+                        onClick={() => onTogglePinned(verse.verseType, true, verse.verseId)}
+                        disabled={updating === `pin:${normalizeVerseKey(verse.verseType)}`}
+                        aria-label={`Remove ${verse.title} from quick pinned verses`}
+                      >
+                        <X size={11} aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </span>
+                );
+              }) : (
+                <span className="main-verse-settings-pill is-empty">No pinned verses yet</span>
+              )}
+            </div>
+            {compactPointer && activePinnedData ? (
+              <div className="main-verse-settings-pill-menu" role="dialog" aria-label={`${activePinnedData.title} quick pin actions`}>
+                <span>{activePinnedData.title}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActivePinnedVerse(null);
+                    onTogglePinned(activePinnedData.verseType, true, activePinnedData.verseId);
+                  }}
+                >
+                  Remove
+                </button>
+              </div>
+            ) : null}
+          </section>
+
+          <section className="main-verse-settings-default-row">
+            <div className="main-verse-settings-label-line">
+              <p>Default verse</p>
+              <button
+                type="button"
+                className="main-verse-settings-info"
+                onClick={() => {
+                  setActivePinnedVerse(null);
+                  setDefaultInfoOpen((open) => !open);
+                }}
+                aria-label="About the default verse"
+                aria-expanded={defaultInfoOpen}
+              >
+                <Info size={12} aria-hidden="true" />
+              </button>
+              {defaultInfoOpen ? (
+                <div className="main-verse-settings-info-popover" role="dialog" aria-label="Default verse information">
+                  Default verse is the verse you will always see first in the Verse Hub and it is pinned by default to Quick Actions.
+                </div>
+              ) : null}
+            </div>
+            <select
+              className="main-verse-settings-select"
+              value={defaultVerse ? verseSettingValue(defaultVerse) : ""}
+              onChange={(event) => {
+                const target = resolveSelectedVerse(String(event.target.value || ""));
+                if (target) onSetDefault(target.verseType, target.verseId);
+              }}
+              disabled={updating.startsWith("default:")}
+            >
+              <option value="" disabled>Choose a joined verse</option>
+              {joined.map((verse) => {
+                const value = verseSettingValue(verse);
+                return <option key={`default-opt-${value}`} value={value}>{verse.title}</option>;
+              })}
+            </select>
+          </section>
+
+          <section className="main-verse-settings-pin-row">
+            <p>Pin a verse</p>
+            <select
+              className="main-verse-settings-select"
+              value=""
+              onChange={(event) => {
+                const target = resolveSelectedVerse(String(event.target.value || ""));
+                if (target) onTogglePinned(target.verseType, false, target.verseId);
+                event.target.value = "";
+              }}
+              disabled={updating.startsWith("pin:") || availableToPin.length === 0}
+            >
+              <option value="">{availableToPin.length ? "Select a joined or owned verse" : "All joined verses are pinned"}</option>
+              {availableToPin.map((verse) => {
+                const value = verseSettingValue(verse);
+                return <option key={`pin-opt-${value}`} value={value}>{verse.title}</option>;
+              })}
+            </select>
+          </section>
+        </div>
+      )}
+      {state?.loading && hasStableContent ? <span className="main-verse-settings-refresh-bar" aria-hidden="true" /> : null}
+    </div>
+  );
+}
+
 function normalizeRequestState(value) {
   const state = String(value || "").trim().toLowerCase();
   if (["outgoing_pending", "incoming_pending", "none"].includes(state)) return state;
@@ -241,6 +439,7 @@ function MainShellInner({ customStageContent = null }) {
     context: { defaultVerse: "", pinned: [], favourites: [] },
   });
   const [updatingVerseSetting, setUpdatingVerseSetting] = useState("");
+  const [verseSettingsRendered, setVerseSettingsRendered] = useState(verseSettingsOpen);
   const [quickAccessDropdownOpen, setQuickAccessDropdownOpen] = useState(false);
   const [mobileSearchSheetOpen, setMobileSearchSheetOpen] = useState(false);
   const [mobileTopbarMenuOpen, setMobileTopbarMenuOpen] = useState(false);
@@ -275,6 +474,15 @@ function MainShellInner({ customStageContent = null }) {
   });
 
   useBodyScrollLock(mobileOverlayActive);
+
+  useEffect(() => {
+    if (verseSettingsOpen) {
+      setVerseSettingsRendered(true);
+      return undefined;
+    }
+    const closeTimer = window.setTimeout(() => setVerseSettingsRendered(false), 220);
+    return () => window.clearTimeout(closeTimer);
+  }, [verseSettingsOpen]);
 
   // Section switches use a single, consistent CSS entry animation (the
   // direction-aware fade-slide keyframed in main.css). We deliberately do NOT
@@ -1341,29 +1549,6 @@ function MainShellInner({ customStageContent = null }) {
       await loadVerseSettings({ silent: true });
     } catch (error) {
       toast.error(error?.response?.data?.message || "Failed to update pinned verses.");
-    } finally {
-      setUpdatingVerseSetting("");
-    }
-  }, [loadVerseSettings]);
-
-  const toggleFavouriteVerse = useCallback(async (verseType, isFavourite, verseId = null) => {
-    const key = normalizeVerseKey(verseType);
-    if (!key) return;
-    const idNum = Number(verseId);
-    const safeVerseId = Number.isFinite(idNum) && idNum > 0 ? idNum : null;
-    setUpdatingVerseSetting(`fav:${key}`);
-    try {
-      const res = await axios.post("/rora/main/verses/favourite", {
-        verseType: key,
-        ...(safeVerseId ? { verseId: safeVerseId } : {}),
-      });
-      const favourited = typeof res?.data?.favourited === "boolean"
-        ? res.data.favourited
-        : !isFavourite;
-      toast.success(favourited ? "Verse favourited" : "Verse unfavourited");
-      await loadVerseSettings({ silent: true });
-    } catch (error) {
-      toast.error(error?.response?.data?.message || "Failed to update favourite verses.");
     } finally {
       setUpdatingVerseSetting("");
     }
@@ -2456,362 +2641,34 @@ function MainShellInner({ customStageContent = null }) {
         </MobileOverlayStack>
       ) : null}
 
-      {verseSettingsOpen && isTabletChromeLayout ? (
-        <div className="main-verse-settings-overlay-backdrop" onClick={() => setVerseSettingsOpen(false)}>
-          <div className="main-verse-settings-overlay-center" onClick={(e) => e.stopPropagation()}>
-            <div className="main-verse-settings-drawer is-tablet-overlay">
-          <div className="main-verse-settings-head">
-            <h3>Verse Settings</h3>
-            <div className="main-verse-settings-head-actions">
-              <button
-                type="button"
-                onClick={() => {
+      {verseSettingsRendered ? (
+        <div
+          className={`main-verse-settings-overlay-backdrop${isTabletChromeLayout ? "" : " is-edge-drawer"}${verseSettingsOpen ? " is-open" : " is-closing"}`}
+          onClick={() => setVerseSettingsOpen(false)}
+        >
+          <div
+            className={isTabletChromeLayout ? "main-verse-settings-overlay-center" : "main-verse-settings-edge-anchor"}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={`main-verse-settings-drawer${isTabletChromeLayout ? " is-tablet-overlay" : ""}`}>
+              <VerseSettingsPanel
+                state={verseSettingsState}
+                updating={updatingVerseSetting}
+                compactPointer={!isDesktopChromeLayout}
+                onClose={() => setVerseSettingsOpen(false)}
+                onOpenFull={() => {
                   setVerseSettingsOpen(false);
                   navigate("/verse-settings");
                 }}
-              >
-                Open Verse Settings
-              </button>
-              <button type="button" onClick={() => setVerseSettingsOpen(false)}>Close</button>
-            </div>
-          </div>
-          {verseSettingsState.loading ? (
-            <LoadingState compact />
-          ) : verseSettingsState.error ? (
-            <div className="main-verse-settings-empty is-error">
-              <p>{verseSettingsState.error}</p>
-              <div className="main-verse-settings-footer-actions">
-                <button
-                  type="button"
-                  className="main-verse-settings-cta"
-                  onClick={() => {
-                    void loadVerseSettings();
-                  }}
-                >
-                  Retry
-                </button>
-              </div>
-            </div>
-          ) : verseSettingsState.joined.length === 0 ? (
-            <div className="main-verse-settings-empty">
-              <p>No verses joined yet. Join one from Verse Hub.</p>
-              <div className="main-verse-settings-footer-actions">
-                <button
-                  type="button"
-                  className="main-verse-settings-cta"
-                  onClick={() => {
-                    setVerseSettingsOpen(false);
-                    navigate("/main/verses");
-                  }}
-                >
-                  Open Verse Hub
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="main-verse-settings-list">
-              <div className="main-verse-settings-default-row">
-                <p>Default verse</p>
-                <select
-                  className="main-verse-settings-select"
-                  value={(() => {
-                    const def = verseSettingsState.joined.find((verse) => verse.isDefault);
-                    if (!def) return "";
-                    return def.verseId ? `id:${def.verseId}` : `key:${def.verseType}`;
-                  })()}
-                  onChange={(event) => {
-                    // PHASE 10B-A2 Task 6 — instance-aware default selection.
-                    // Self-verses always carry a numeric verseId; predefined
-                    // verses fall back to versetype-keyed selection.
-                    const raw = String(event.target.value || "");
-                    if (!raw) return;
-                    if (raw.startsWith("id:")) {
-                      const id = Number(raw.slice(3));
-                      const target = verseSettingsState.joined.find((v) => v.verseId === id);
-                      if (target) void setDefaultVerse(target.verseType, target.verseId);
-                      return;
-                    }
-                    const key = normalizeVerseKey(raw.replace(/^key:/, ""));
-                    if (!key) return;
-                    void setDefaultVerse(key, null);
-                  }}
-                  disabled={updatingVerseSetting.startsWith("default:")}
-                >
-                  <option value="" disabled>Choose a joined verse</option>
-                  {verseSettingsState.joined.map((verse) => {
-                    const optValue = verse.verseId ? `id:${verse.verseId}` : `key:${verse.verseType}`;
-                    return (
-                      <option key={`default-opt-${optValue}`} value={optValue}>
-                        {verse.title}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-
-              <div className="main-verse-settings-pinned-row">
-                <p>Quick pinned</p>
-                <div className="main-verse-settings-pill-row">
-                  {verseSettingsState.joined.filter((verse) => verse.isPinned).length > 0 ? (
-                    verseSettingsState.joined
-                      .filter((verse) => verse.isPinned)
-                      .map((verse) => (
-                        <span key={`pin-pill-${verse.verseType}`} className="main-verse-settings-pill">
-                          {verse.title}
-                        </span>
-                      ))
-                  ) : (
-                    <span className="main-verse-settings-pill is-empty">No pinned verses yet</span>
-                  )}
-                </div>
-              </div>
-
-              <div className="main-verse-settings-scroll-list">
-                {verseSettingsState.joined.map((verse) => {
-                  const verseKey = normalizeVerseKey(verse.verseType);
-                  const comingSoon = isComingSoonVerse(verseKey);
-                  return (
-                    <div key={`vs-${verseKey}`} className="main-verse-settings-row">
-                    <div>
-                      <p>{verse.title || verseKey}</p>
-                      <small>
-                        {verse.isDefault
-                          ? "Default"
-                          : verse.isPinned
-                            ? "Pinned"
-                            : verse.isFavourite
-                              ? "Favourite"
-                              : "Joined"}
-                      </small>
-                    </div>
-                    <div className="main-verse-settings-actions">
-                      <button
-                        type="button"
-                        className="main-verse-settings-action-btn"
-                        onClick={() => setDefaultVerse(verseKey, verse.verseId)}
-                        disabled={updatingVerseSetting === `default:${verseKey}` || verse.isDefault}
-                      >
-                        {verse.isDefault ? "Default" : "Set default"}
-                      </button>
-                      <button
-                        type="button"
-                        className="main-verse-settings-action-btn"
-                        onClick={() => togglePinnedVerse(verseKey, verse.isPinned, verse.verseId)}
-                        disabled={updatingVerseSetting === `pin:${verseKey}`}
-                      >
-                        {verse.isPinned ? "Unpin" : "Pin"}
-                      </button>
-                      <button
-                        type="button"
-                        className={`main-verse-settings-action-btn is-favourite${verse.isFavourite ? " is-on" : ""}`}
-                        onClick={() => toggleFavouriteVerse(verseKey, verse.isFavourite, verse.verseId)}
-                        disabled={updatingVerseSetting === `fav:${verseKey}`}
-                        aria-label={verse.isFavourite ? "Unfavourite verse" : "Favourite verse"}
-                      >
-                        <Star
-                          size={13}
-                          className={`main-verse-settings-fav-star${verse.isFavourite ? " is-on" : ""}`}
-                          fill={verse.isFavourite ? "currentColor" : "none"}
-                        />
-                        <span>{verse.isFavourite ? "Favourited" : "Favourite"}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="main-verse-settings-action-btn"
-                        onClick={() => {
-                          setVerseSettingsOpen(false);
-                          openVerseFromMain(verseKey, { verseRow: verse });
-                        }}
-                      >
-                        {comingSoon ? "Coming soon" : "Enter Verse"}
-                      </button>
-                    </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {verseSettingsOpen && !isTabletChromeLayout ? (
-        <div className="main-verse-settings-overlay-backdrop is-edge-drawer" onClick={() => setVerseSettingsOpen(false)}>
-          <div className="main-verse-settings-drawer" onClick={(event) => event.stopPropagation()}>
-          <div className="main-verse-settings-head">
-            <h3>Verse Settings</h3>
-            <div className="main-verse-settings-head-actions">
-              <button
-                type="button"
-                onClick={() => {
+                onOpenHub={() => {
                   setVerseSettingsOpen(false);
-                  navigate("/verse-settings");
+                  navigate("/main/verses");
                 }}
-              >
-                Open Verse Settings
-              </button>
-              <button type="button" onClick={() => setVerseSettingsOpen(false)}>Close</button>
+                onRetry={() => { void loadVerseSettings(); }}
+                onSetDefault={(verseType, verseId) => { void setDefaultVerse(verseType, verseId); }}
+                onTogglePinned={(verseType, pinned, verseId) => { void togglePinnedVerse(verseType, pinned, verseId); }}
+              />
             </div>
-          </div>
-          {verseSettingsState.loading ? (
-            <LoadingState compact />
-          ) : verseSettingsState.error ? (
-            <div className="main-verse-settings-empty is-error">
-              <p>{verseSettingsState.error}</p>
-              <div className="main-verse-settings-footer-actions">
-                <button
-                  type="button"
-                  className="main-verse-settings-cta"
-                  onClick={() => {
-                    void loadVerseSettings();
-                  }}
-                >
-                  Retry
-                </button>
-              </div>
-            </div>
-          ) : verseSettingsState.joined.length === 0 ? (
-            <div className="main-verse-settings-empty">
-              <p>No verses joined yet. Join one from Verse Hub.</p>
-              <div className="main-verse-settings-footer-actions">
-                <button
-                  type="button"
-                  className="main-verse-settings-cta"
-                  onClick={() => {
-                    setVerseSettingsOpen(false);
-                    navigate("/main/verses");
-                  }}
-                >
-                  Open Verse Hub
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="main-verse-settings-list">
-              <div className="main-verse-settings-default-row">
-                <p>Default verse</p>
-                <select
-                  className="main-verse-settings-select"
-                  value={(() => {
-                    const def = verseSettingsState.joined.find((verse) => verse.isDefault);
-                    if (!def) return "";
-                    return def.verseId ? `id:${def.verseId}` : `key:${def.verseType}`;
-                  })()}
-                  onChange={(event) => {
-                    // PHASE 10B-A2 Task 6 — instance-aware default selection.
-                    // Self-verses always carry a numeric verseId; predefined
-                    // verses fall back to versetype-keyed selection.
-                    const raw = String(event.target.value || "");
-                    if (!raw) return;
-                    if (raw.startsWith("id:")) {
-                      const id = Number(raw.slice(3));
-                      const target = verseSettingsState.joined.find((v) => v.verseId === id);
-                      if (target) void setDefaultVerse(target.verseType, target.verseId);
-                      return;
-                    }
-                    const key = normalizeVerseKey(raw.replace(/^key:/, ""));
-                    if (!key) return;
-                    void setDefaultVerse(key, null);
-                  }}
-                  disabled={updatingVerseSetting.startsWith("default:")}
-                >
-                  <option value="" disabled>Choose a joined verse</option>
-                  {verseSettingsState.joined.map((verse) => {
-                    const optValue = verse.verseId ? `id:${verse.verseId}` : `key:${verse.verseType}`;
-                    return (
-                      <option key={`default-opt-${optValue}`} value={optValue}>
-                        {verse.title}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-
-              <div className="main-verse-settings-pinned-row">
-                <p>Quick pinned</p>
-                <div className="main-verse-settings-pill-row">
-                  {verseSettingsState.joined.filter((verse) => verse.isPinned).length > 0 ? (
-                    verseSettingsState.joined
-                      .filter((verse) => verse.isPinned)
-                      .map((verse) => (
-                        <span key={`pin-pill-${verse.verseType}`} className="main-verse-settings-pill">
-                          {verse.title}
-                        </span>
-                      ))
-                  ) : (
-                    <span className="main-verse-settings-pill is-empty">No pinned verses yet</span>
-                  )}
-                </div>
-              </div>
-
-              <div className="main-verse-settings-scroll-list">
-                {verseSettingsState.joined.map((verse) => {
-                  const verseKey = normalizeVerseKey(verse.verseType);
-                  const comingSoon = isComingSoonVerse(verseKey);
-                  return (
-                    <div key={`vs-${verseKey}`} className="main-verse-settings-row">
-                    <div>
-                      <p>{verse.title || verseKey}</p>
-                      <small>
-                        {verse.isDefault
-                          ? "Default"
-                          : verse.isPinned
-                            ? "Pinned"
-                            : verse.isFavourite
-                              ? "Favourite"
-                              : "Joined"}
-                      </small>
-                    </div>
-                    <div className="main-verse-settings-actions">
-                      <button
-                        type="button"
-                        className="main-verse-settings-action-btn"
-                        onClick={() => setDefaultVerse(verseKey, verse.verseId)}
-                        disabled={updatingVerseSetting === `default:${verseKey}` || verse.isDefault}
-                      >
-                        {verse.isDefault ? "Default" : "Set default"}
-                      </button>
-                      <button
-                        type="button"
-                        className="main-verse-settings-action-btn"
-                        onClick={() => togglePinnedVerse(verseKey, verse.isPinned, verse.verseId)}
-                        disabled={updatingVerseSetting === `pin:${verseKey}`}
-                      >
-                        {verse.isPinned ? "Unpin" : "Pin"}
-                      </button>
-                      <button
-                        type="button"
-                        className={`main-verse-settings-action-btn is-favourite${verse.isFavourite ? " is-on" : ""}`}
-                        onClick={() => toggleFavouriteVerse(verseKey, verse.isFavourite, verse.verseId)}
-                        disabled={updatingVerseSetting === `fav:${verseKey}`}
-                        aria-label={verse.isFavourite ? "Unfavourite verse" : "Favourite verse"}
-                      >
-                        <Star
-                          size={13}
-                          className={`main-verse-settings-fav-star${verse.isFavourite ? " is-on" : ""}`}
-                          fill={verse.isFavourite ? "currentColor" : "none"}
-                        />
-                        <span>{verse.isFavourite ? "Favourited" : "Favourite"}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="main-verse-settings-action-btn"
-                        onClick={() => {
-                          setVerseSettingsOpen(false);
-                          openVerseFromMain(verseKey, { verseRow: verse });
-                        }}
-                      >
-                        {comingSoon ? "Coming soon" : "Enter Verse"}
-                      </button>
-                    </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
           </div>
         </div>
       ) : null}

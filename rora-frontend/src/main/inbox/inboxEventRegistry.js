@@ -80,6 +80,14 @@ const EVENT_REGISTRY = {
   verse_archived: { label: "Verse archived", icon: "Archive", bucket: "social" },
   verse_restored: { label: "Verse restored", icon: "ArchiveRestore", bucket: "social" },
   verse_removed:  { label: "Verse removed", icon: "Trash2", bucket: "platform" },
+  verse_ownership_transfer_requested: {
+    label: "Verse ownership",
+    icon: "ArrowRightLeft",
+    bucket: "requests",
+    actionable: true,
+    actions: ["accept", "reject"],
+    actionLabels: { accept: "Accept", reject: "Reject" },
+  },
 
   // ── Rora Main group threads ────────────────────────────────────────
   group_ownership_transferred: { label: "Group ownership", icon: "UsersRound", bucket: "social" },
@@ -134,6 +142,11 @@ export function getInboxActionResolvedText(eventType, action, actorHandle = "thi
     return action === "approve"
       ? `You invited ${who} to join.`
       : `You declined ${who}'s join request.`;
+  }
+  if (type === "verse_ownership_transfer_requested") {
+    return action === "accept"
+      ? "You accepted this Verse ownership handover."
+      : "You rejected this Verse ownership handover.";
   }
   return action === "accept" || action === "approve" ? "Accepted." : "Declined.";
 }

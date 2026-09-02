@@ -77,7 +77,7 @@ const SESSION_SECTION = {
 
 const DANGER_SECTION = {
   key: "danger",
-  label: "Delete Account",
+  label: "Account Lifecycle",
 };
 
 function formatTime(value) {

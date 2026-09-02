@@ -38,7 +38,11 @@ test.describe("mobile-settings-phase5", () => {
 
       await expect(page.locator(".main-settings-shell.is-phone-settings")).toBeVisible();
 
-      // Section cards fit the phone width.
+      // Phone opens on the compact section index; selecting a section reveals
+      // its cards without ever borrowing the desktop two-column layout.
+      const firstSection = page.locator(".main-settings-rail-btn").first();
+      await expect(firstSection).toBeVisible();
+      await firstSection.click();
       const card = page.locator(".main-settings-card").first();
       await expect(card).toBeVisible();
       const widths = await card.evaluate((node) => ({
@@ -53,6 +57,7 @@ test.describe("mobile-settings-phase5", () => {
 
   test("settings index rows fit width", async ({ page }) => {
     await preparePhoneSettings(page, { width: 360, height: 740 });
+    await page.locator(".main-settings-rail-btn").first().click();
 
     const rows = page.locator(".main-settings-row");
     const count = await rows.count();
@@ -81,6 +86,7 @@ test.describe("mobile-settings-phase5", () => {
 
   test("a toggle control is touch-safe", async ({ page }) => {
     await preparePhoneSettings(page, { width: 390, height: 844 });
+    await page.locator(".main-settings-rail").getByRole("button", { name: /Privacy/ }).click();
 
     const toggle = page.locator(".main-settings-toggle-switch").first();
     await expect(toggle).toBeVisible();
@@ -95,14 +101,16 @@ test.describe("mobile-settings-phase5", () => {
   test("connected accounts, legal and session rows are reachable", async ({ page }) => {
     await preparePhoneSettings(page, { width: 390, height: 844 });
 
-    // Connected accounts (Discord connect is always exposed).
+    await page.locator(".main-settings-rail").getByRole("button", { name: /Connected Accounts/ }).click();
     await expect(page.locator("#settings-connected-accounts")).toBeVisible();
     await expect(page.getByText("Discord", { exact: true })).toBeVisible();
 
-    // Legal links.
+    await page.getByRole("button", { name: "Back to settings" }).click();
+    await page.locator(".main-settings-rail").getByRole("button", { name: /Legal/ }).click();
     await expect(page.getByRole("link", { name: /Open Terms/ })).toBeVisible();
 
-    // Session / destructive action stays reachable and within viewport.
+    await page.getByRole("button", { name: "Back to settings" }).click();
+    await page.locator(".main-settings-rail").getByRole("button", { name: /Sessions & Password/ }).click();
     const logout = page.getByRole("button", { name: /Log Out/ });
     await expect(logout).toBeVisible();
     const widths = await logout.evaluate((node) => ({

@@ -14,7 +14,9 @@ import bcrypt from "bcrypt";
 import * as deletionModel from "../models/accountDeletionModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as sessionModel from "../models/sessionModel.js";
+import * as lifecycleModel from "../models/accountLifecycleModel.js";
 import { loadOwnedVerseSummaries } from "./verseOwnershipService.js";
+import { notifyLifecycleMembers, recordLifecycleFeedback } from "./accountLifecycleService.js";
 import { supabase } from "../../shared/db.js";
 import {
   DELETION_HOLD_DAYS,
@@ -37,7 +39,7 @@ function requireUserId(req, res) {
 
 async function buildEligibility(userId) {
   const owned = await loadOwnedVerseSummaries(userId);
-  return { ...assessDeletionEligibility(owned), ownedCount: owned.length };
+  return { ...assessDeletionEligibility(owned), ownedCount: owned.length, owned };
 }
 
 /**
@@ -84,6 +86,9 @@ export async function requestDeletion(req, res) {
   if (!userId) return undefined;
 
   const password = String(req.body?.password || "");
+  const reason = String(req.body?.reason || "");
+  const additionalInfo = String(req.body?.additionalInfo || "").trim();
+  const force = req.body?.force === true;
   if (!password) {
     return res.status(400).json({ message: "Your password is required.", code: "missing_fields" });
   }
@@ -93,6 +98,8 @@ export async function requestDeletion(req, res) {
     return res.status(429).json({ message: "Too many attempts. Try again later.", code: "rate_limited" });
   }
 
+  let dormancyStarted = false;
+  let requestCreated = false;
   try {
     const existing = await deletionModel.findPendingRequest(userId);
     if (existing) {
@@ -112,7 +119,7 @@ export async function requestDeletion(req, res) {
     }
 
     const eligibility = await buildEligibility(userId);
-    if (!eligibility.canDelete) {
+    if (!eligibility.canDelete && !force) {
       return res.status(409).json({
         message: "Hand over or close these Verses before deleting your account.",
         code: "verses_block_deletion",
@@ -121,24 +128,44 @@ export async function requestDeletion(req, res) {
     }
 
     const purgeAfter = buildPurgeDate();
+    if (force && eligibility.blockers.length > 0) {
+      await lifecycleModel.beginVerseDormancy({ userId, kind: "deletion" });
+      dormancyStarted = true;
+    }
     const request = await deletionModel.createRequest({
       userId,
       purgeAfter,
-      planSnapshot: { willErase: eligibility.willErase, holdDays: DELETION_HOLD_DAYS },
+      planSnapshot: {
+        willErase: eligibility.willErase,
+        dormantVerses: dormancyStarted ? eligibility.owned : [],
+        holdDays: DELETION_HOLD_DAYS,
+        force: dormancyStarted,
+      },
       requestedFrom: coarsenAddress(req.ip || req.headers?.["x-forwarded-for"]),
+      reason,
+      additionalInfo,
+      force: dormancyStarted,
     });
+    requestCreated = true;
 
     // Warn everyone whose Verse is about to disappear, so the hold window is
     // theirs to use as well. Best-effort: a notice that fails must not undo a
     // deletion the owner has already authorised.
-    await notifyMembersOfErasure(userId, eligibility.willErase, purgeAfter);
+    if (dormancyStarted) {
+      await notifyLifecycleMembers({ userId, verses: eligibility.owned, kind: "deletion" });
+    } else {
+      await notifyMembersOfErasure(userId, eligibility.willErase, purgeAfter);
+    }
+    await recordLifecycleFeedback({ userId, kind: "deletion", reason, additionalInfo });
 
     // Sign out everywhere else. A pending deletion should not be sitting live
     // on a device the owner has forgotten about.
-    await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]);
+    await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]).catch((sessionError) => {
+      logger.warn({ err: sessionError, userId, context: "requestDeletion.sessions" }, "Deletion scheduled but other sessions could not be revoked");
+    });
 
     logger.info(
-      { userId, purgeAfter, erasing: eligibility.willErase.length, context: "requestDeletion" },
+      { userId, purgeAfter, erasing: eligibility.willErase.length, dormant: dormancyStarted ? eligibility.owned.length : 0, context: "requestDeletion" },
       "Account deletion scheduled",
     );
     return res.status(200).json({
@@ -148,6 +175,11 @@ export async function requestDeletion(req, res) {
       willErase: eligibility.willErase,
     });
   } catch (error) {
+    if (dormancyStarted && !requestCreated) {
+      await lifecycleModel.restoreVerseDormancy({ userId, kind: "deletion", resolution: "deletion_cancelled" }).catch((restoreError) => {
+        logger.error({ err: restoreError, userId, context: "requestDeletion.rollback" }, "Failed to roll back forced Verse dormancy");
+      });
+    }
     logger.error({ err: error, userId, context: "requestDeletion" }, "Failed to schedule deletion");
     return res.status(500).json({ message: "Could not schedule deletion." });
   }
@@ -167,8 +199,14 @@ export async function cancelDeletion(req, res) {
       return res.status(404).json({ message: "Your account is not scheduled for deletion.", code: "no_pending_request" });
     }
 
-    const plan = cancelled.plan_snapshot?.willErase || [];
-    await notifyMembersOfCancellation(userId, plan);
+    const dormantVerses = cancelled.plan_snapshot?.dormantVerses || [];
+    if (dormantVerses.length > 0) {
+      await lifecycleModel.restoreVerseDormancy({ userId, kind: "deletion", resolution: "deletion_cancelled" });
+      await notifyLifecycleMembers({ userId, verses: dormantVerses, kind: "deletion", restored: true });
+    } else {
+      const plan = cancelled.plan_snapshot?.willErase || [];
+      await notifyMembersOfCancellation(userId, plan);
+    }
 
     logger.info({ userId, context: "cancelDeletion" }, "Account deletion cancelled");
     return res.status(200).json({ message: "Deletion cancelled. Your account is active again." });
@@ -266,6 +304,27 @@ async function notifyMembersOfCancellation(userId, willErase) {
  */
 export async function purgeAccount(request, { dryRun = false } = {}) {
   const userId = Number(request.user_id);
+  const forced = request?.forced === true || request?.plan_snapshot?.force === true;
+
+  if (forced) {
+    const dormantVerses = request?.plan_snapshot?.dormantVerses || [];
+    if (dryRun) {
+      return {
+        ok: true,
+        dryRun: true,
+        versesRetainedDormant: dormantVerses.length,
+        manifest: deletionModel.describeManifest(),
+      };
+    }
+
+    const detached = await lifecycleModel.finalizeDeletedOwnerVerses(userId);
+    const result = await deletionModel.purgeUserData(userId);
+    if (result.ok) {
+      await deletionModel.markPurged(request.id);
+      logger.info({ userId, detached, steps: result.steps.length, context: "purgeAccount.force" }, "Forced account deletion purged; Verses retained dormant");
+    }
+    return { ...result, versesRetainedDormant: detached };
+  }
 
   // Recomputed rather than trusted from the snapshot: 30 days is long enough
   // for a Verse to have been handed over, archived, or filled with members.

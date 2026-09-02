@@ -219,6 +219,15 @@ export const INBOX_EVENT_TYPES = {
     label: "Verse removed",
     icon: "Trash2",
   },
+  verse_ownership_transfer_requested: {
+    bucket: "requests",
+    setting: null,
+    actionable: true,
+    actions: ["accept", "reject"],
+    actionLabels: { accept: "Accept", reject: "Reject" },
+    label: "Verse ownership",
+    icon: "ArrowRightLeft",
+  },
 
   // ── Rora Main group threads ─────────────────────────────────────────
   // Also UNGATED, for the same reason as verse_removed: ownership of a group

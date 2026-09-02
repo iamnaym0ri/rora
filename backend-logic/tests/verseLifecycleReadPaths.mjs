@@ -183,10 +183,13 @@ test("the Verse entry handler still requires an active Verse", () => {
   assert.match(src, /if \(String\(verseRow\.status \|\| ""\)\.trim\(\)\.toLowerCase\(\) !== "active"\) \{/);
 });
 
-test("the Verse preview handler still requires an active, non-private Verse", () => {
+test("the Verse preview handler admits only active or lifecycle-dormant Verses", () => {
   const src = read("verseArch/verseService.js");
   const body = functionBody(src, "export async function getVersePreview(");
-  assert.match(body, /verse\.status \|\| ""\)\.trim\(\)\.toLowerCase\(\) !== "active"/);
+  assert.match(body, /!\["active", "dormant"\]\.includes\(status\)/);
+  assert.match(body, /visibility \|\| ""\)\.trim\(\)\.toLowerCase\(\) === "private" && status === "dormant"/,
+    "private dormant previews must remain membership-gated");
+  assert.match(body, /fetchActiveMembership\(verse\.verse_id, viewerId\)/);
 });
 
 test("Channel Hub chat authority still requires an active Verse row", () => {

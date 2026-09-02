@@ -27,3 +27,35 @@ test.describe("visual-messages", () => {
     });
   }
 });
+
+test("conversation header display name keeps the thin aesthetic font and transform-only hover", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await mockAuthenticatedApi(page, { useDefaultTabletMessages: true });
+
+  await page.goto("/app");
+  await waitForAppReady(page, ".main-shell-root");
+  await page.getByRole("button", { name: "Messages" }).click();
+  await expect(page.locator(".main-thread-row").first()).toBeVisible({ timeout: 20_000 });
+  await page.locator(".main-thread-row").first().click();
+
+  const displayName = page.locator(".main-chat-head-profile-link");
+  await expect(displayName).toHaveText("leah spikes");
+  const resting = await displayName.evaluate((node) => {
+    const style = window.getComputedStyle(node);
+    return {
+      family: style.fontFamily,
+      weight: style.fontWeight,
+      decoration: style.textDecorationLine,
+      transform: style.transform,
+    };
+  });
+  expect(resting.family).toContain("Edu AU VIC WA NT Pre");
+  expect(resting.weight).toBe("400");
+  expect(resting.decoration).toBe("none");
+
+  await displayName.hover();
+  await expect(displayName).toHaveCSS("text-decoration-line", "none");
+  await expect.poll(
+    async () => displayName.evaluate((node) => window.getComputedStyle(node).transform),
+  ).not.toBe(resting.transform);
+});

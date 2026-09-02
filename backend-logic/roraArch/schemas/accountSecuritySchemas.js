@@ -6,6 +6,15 @@ import { z } from "zod";
 const password = z.string().min(1).max(200);
 const sixDigitCode = z.string().trim().length(6).regex(/^\d{6}$/, "Code must be 6 digits");
 const email = z.string().trim().toLowerCase().email().max(320);
+const lifecycleReason = z.enum([
+  "taking_a_break",
+  "not_useful",
+  "privacy",
+  "too_many_notifications",
+  "community_issues",
+  "technical_problems",
+  "other",
+]);
 
 export const changePasswordSchema = z.object({
   currentPassword: password,
@@ -32,8 +41,25 @@ export const disableTwoFactorSchema = z.object({
 
 export const requestDeletionSchema = z.object({
   password,
+  reason: lifecycleReason,
+  additionalInfo: z.string().trim().max(2000).optional().default(""),
+  force: z.boolean().optional().default(false),
+});
+
+export const requestDeactivationSchema = z.object({
+  password,
+  reason: lifecycleReason,
+  additionalInfo: z.string().trim().max(2000).optional().default(""),
+  durationDays: z.number().int().min(1).max(90).optional().default(7),
+  force: z.boolean().optional().default(false),
 });
 
 export const transferVerseSchema = z.object({
   heirUserId: z.number().int().positive(),
-});
+}).strict();
+
+export const transferVersesSchema = z.object({
+  heirUserId: z.number().int().positive(),
+  verseIds: z.array(z.number().int().positive()).min(1).max(100)
+    .refine((ids) => new Set(ids).size === ids.length, "Verse ids must be unique."),
+}).strict();

@@ -78,6 +78,8 @@ export const FEEDBACK_CATEGORIES = [
   "experience_feedback",
   "praise",
   "complaint",
+  "deletion_event",
+  "deactivation_event",
   "other",
 ];
 

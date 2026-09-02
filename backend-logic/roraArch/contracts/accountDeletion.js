@@ -123,6 +123,7 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "verse_chat_room_members",         columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_setup_tasks",               columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_join_requests",             columns: ["requester_user_id"], disposition: DISPOSITION.PURGE },
+  { table: "verse_ownership_transfer_requests", columns: ["from_owner_user_id", "recipient_user_id"], disposition: DISPOSITION.PURGE },
   // A referral code is the departing user's own; the conversions it earned are
   // credit to a person who no longer exists. Both go. The JOINER's membership
   // is untouched — they are still in the Verse, they simply stop having been
@@ -173,8 +174,9 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "verse_owner_audit_events",        columns: ["actor_user_id"],     disposition: DISPOSITION.ANONYMISE },
   { table: "bug_reports",                     columns: ["reporter_user_id"],  disposition: DISPOSITION.ANONYMISE },
 
-  // Their own feedback, and the column is NOT NULL. Goes with them.
-  { table: "feedback_submissions",            columns: ["reporter_user_id"],  disposition: DISPOSITION.PURGE },
+  // Lifecycle feedback must survive anonymously so admins can identify
+  // deletion/deactivation trends. The migration makes the reporter nullable.
+  { table: "feedback_submissions",            columns: ["reporter_user_id"],  disposition: DISPOSITION.ANONYMISE },
 
   // ── The deletion record itself ──
   // Anonymised, not purged: "an account was deleted on this date" is exactly
@@ -184,6 +186,8 @@ export const DELETION_MANIFEST = Object.freeze([
   // The manifest scan caught this one the moment the table was created — it
   // would otherwise have survived every purge still naming the person it erased.
   { table: "account_deletion_requests",       columns: ["user_id"],        disposition: DISPOSITION.ANONYMISE },
+  { table: "account_deactivation_requests",   columns: ["user_id"],        disposition: DISPOSITION.ANONYMISE },
+  { table: "verse_dormancy_records",          columns: ["owner_user_id"],  disposition: DISPOSITION.ANONYMISE },
 
   // ── Handled by the Verse erasure step ──
   { table: "verses",                          columns: ["owner_user_id"],  disposition: DISPOSITION.CASCADE },

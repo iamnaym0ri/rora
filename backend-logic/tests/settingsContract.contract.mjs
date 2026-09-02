@@ -890,14 +890,29 @@ check("an inbox notice survives an explicit null focusTarget", () => {
   );
 });
 
-check("a Verse is un-published before its owner changes", () => {
-  // Two DB triggers make an owner change on a published Verse fail with
-  // "Profile publication identity is immutable" (P0001).
+check("ownership changes only inside the atomic recipient-accept RPC", () => {
   const service = read("backend-logic/roraArch/services/verseOwnershipService.js");
-  const unpublish = service.indexOf('.from("profile_verse_publications")');
-  const update = service.indexOf('.from("verses")\n      .update({ owner_user_id: heirUserId })');
-  assert.ok(unpublish > 0, "transfer does not drop the profile publication");
-  assert.ok(unpublish < service.indexOf("owner_user_id: heirUserId"), "un-publish must run BEFORE the owner change");
+  const migration = read("backend-logic/scripts/sql/2026-09-01_verse_ownership_transfer_offers.sql");
+  assert.ok(service.includes("request_verse_ownership_transfer_v1") || service.includes("requestOwnershipTransfer"));
+  assert.ok(!service.includes('.update({ owner_user_id:'), "the offer endpoint still changes ownership immediately");
+  const acceptStart = migration.indexOf("accept_verse_ownership_transfer_v1");
+  const acceptBody = migration.slice(acceptStart, migration.indexOf("reject_verse_ownership_transfer_v1", acceptStart));
+  const unpublish = acceptBody.indexOf("delete from public.profile_verse_publications");
+  const update = acceptBody.indexOf("set owner_user_id = p_recipient_user_id");
+  assert.ok(unpublish > 0, "accept does not drop the old profile publication");
+  assert.ok(update > unpublish, "publication must be dropped before the owner changes");
+  assert.ok(acceptBody.includes("set role = 'owner', status = 'active'"), "recipient is not promoted to full owner authority");
+  assert.ok(acceptBody.includes("ensure_self_verse_identity_v1"), "a friend who is not already a member is not added during acceptance");
+});
+
+check("ownership handover is friend-based rather than membership-based", () => {
+  const service = read("backend-logic/roraArch/services/verseOwnershipService.js");
+  const migration = read("backend-logic/scripts/sql/2026-09-01_verse_ownership_transfer_offers.sql");
+  assert.ok(service.includes('.from("friends")'), "handover candidates do not come from the owner's friends");
+  assert.ok(service.includes('code: "recipient_not_friend"'), "the service does not reject non-friend recipients");
+  assert.ok(migration.includes("ownership can only be handed over to a friend"), "the database does not enforce the friendship boundary");
+  assert.ok(!migration.includes("active member of every populated Verse"), "the request RPC still requires existing Verse membership");
+  assert.ok(!migration.includes("proposed owner is no longer an active member"), "the accept RPC still reimposes the old membership constraint");
 });
 
 check("verse display names never come from a `verses.name` column", () => {

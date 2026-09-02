@@ -49,8 +49,9 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     return null;
   }, [slots, ui.slots]);
   const mode = String(ui.mode || "horizontal").toLowerCase(); // "horizontal" | "vertical"
-  const tabletUnifiedSearch =
-    isAestheticTablet && !!verseType && mode !== "vertical";
+  const unifiedAestheticSearch =
+    ["aesthetic", "aesthetics"].includes(String(verseType || "").trim().toLowerCase())
+    && mode !== "vertical";
   const isSettingsVerticalNav = mode === "vertical" && ui.activeFrom === "settings.section";
 
   const activeId =
@@ -78,13 +79,14 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
   const searchEnabled = searchCfg.enabled ?? true;
   const searchPlaceholder =
     searchCfg.placeholder || ui.searchPlaceholder || "Search users…";
-  const resolvedSearchPlaceholder = tabletUnifiedSearch
-    ? (searchCfg.placeholder || `@users or ${verseType}…`)
+  const resolvedSearchPlaceholder = unifiedAestheticSearch
+    ? "search @users or aesthetics"
     : searchPlaceholder;
   const searchLimit = Number.isFinite(searchCfg.limit) ? searchCfg.limit : 8;
   const debounceMs =
     Number.isFinite(searchCfg.debounceMs) ? searchCfg.debounceMs : 200;
-  const tabletHistoryKey = `rora:${verseType}:tablet:user-history`;
+  const userHistoryKey = `rora:${verseType}:user-search-history`;
+  const legacyTabletHistoryKey = `rora:${verseType}:tablet:user-history`;
 
   const [q, setQ] = useState("");
   const [results, setResults] = useState([]);
@@ -92,7 +94,8 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
   const [loading, setLoading] = useState(false);
   const [contentHistory, setContentHistory] = useState([]);
   const [userHistory, setUserHistory] = useState([]);
-  const searchMode = tabletUnifiedSearch && q.trim().startsWith("@") ? "user" : "content";
+  const [searchError, setSearchError] = useState("");
+  const searchMode = unifiedAestheticSearch && q.trim().startsWith("@") ? "user" : "content";
   const userQuery = searchMode === "user" ? q.trim().slice(1).trim() : "";
   const contentQuery = searchMode === "content" ? q.trim() : "";
 
@@ -108,26 +111,29 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
   };
 
   const readUserHistory = useCallback(() => {
-    if (!tabletUnifiedSearch) return [];
+    if (!unifiedAestheticSearch) return [];
     try {
-      const raw = JSON.parse(window.localStorage.getItem(tabletHistoryKey) || "[]");
+      const stored = window.localStorage.getItem(userHistoryKey)
+        || window.localStorage.getItem(legacyTabletHistoryKey)
+        || "[]";
+      const raw = JSON.parse(stored);
       return Array.isArray(raw) ? raw : [];
     } catch {
       return [];
     }
-  }, [tabletHistoryKey, tabletUnifiedSearch]);
+  }, [legacyTabletHistoryKey, unifiedAestheticSearch, userHistoryKey]);
 
   const writeUserHistory = useCallback((entries) => {
-    if (!tabletUnifiedSearch) return;
+    if (!unifiedAestheticSearch) return;
     try {
-      window.localStorage.setItem(tabletHistoryKey, JSON.stringify(entries));
+      window.localStorage.setItem(userHistoryKey, JSON.stringify(entries));
     } catch {
       // ignore storage failures
     }
-  }, [tabletHistoryKey, tabletUnifiedSearch]);
+  }, [unifiedAestheticSearch, userHistoryKey]);
 
   const storeUserHistoryEntry = useCallback((user) => {
-    if (!tabletUnifiedSearch || !user?.id) return;
+    if (!unifiedAestheticSearch || !user?.id) return;
     const entry = {
       id: String(user.id),
       subAccId: String(user.id),
@@ -142,9 +148,9 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     ].slice(0, 12);
     setUserHistory(next);
     writeUserHistory(next);
-  }, [readUserHistory, tabletUnifiedSearch, writeUserHistory]);
+  }, [readUserHistory, unifiedAestheticSearch, writeUserHistory]);
 
-  const runTabletContentSearch = useCallback(async (queryText) => {
+  const runAestheticSearch = useCallback(async (queryText) => {
     const query = String(queryText || "").trim();
     if (!query) return;
 
@@ -155,16 +161,15 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
         query,
       });
 
-      handle("OPEN_AESTHETIC_TABLET_FEED_SEED", {
-        seed: {
-          kind: "search",
-          title: query,
-          seedId: res.data?.searchId || null,
-          seedText: res.data?.seedText || query,
-          seedTags: Array.isArray(res.data?.seedTags) ? res.data.seedTags : [],
-          seedVec: res.data?.seedVec || null,
-        },
-      });
+      const seed = {
+        kind: "search",
+        title: query,
+        seedId: res.data?.searchId || null,
+        seedText: res.data?.seedText || query,
+        seedTags: Array.isArray(res.data?.seedTags) ? res.data.seedTags : [],
+        seedVec: res.data?.seedVec || null,
+      };
+      handle(isAestheticTablet ? "OPEN_AESTHETIC_TABLET_FEED_SEED" : "SET_FEED_SEED", { seed });
       setContentHistory((prev) => [
         {
           id: res.data?.searchId || `local-${Date.now()}`,
@@ -181,10 +186,12 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
       ].slice(0, 24));
       setOpen(false);
       setQ("");
+      setSearchError("");
     } catch (e) {
-      console.error("Content search failed:", e);
+      setSearchError(e?.response?.data?.error || "Aesthetic search is unavailable right now.");
+      setOpen(true);
     }
-  }, [handle, verseId, verseType]);
+  }, [handle, isAestheticTablet, verseId, verseType]);
 
   const pickContentHistory = useCallback(async (item) => {
     if (!item) return;
@@ -192,23 +199,22 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
       (typeof item.seedText === "string" && item.seedText.trim()) ||
       (Array.isArray(item.seedTags) && item.seedTags.length)
     ) {
-      handle("OPEN_AESTHETIC_TABLET_FEED_SEED", {
-        seed: {
-          kind: "search",
-          title: item.query || item.queryText || "Search",
-          seedId: item.id || null,
-          seedText: item.seedText || item.query || "",
-          seedTags: Array.isArray(item.seedTags) ? item.seedTags : [],
-          seedVec: item.seedVec || null,
-        },
-      });
+      const seed = {
+        kind: "search",
+        title: item.query || item.queryText || "Search",
+        seedId: item.id || null,
+        seedText: item.seedText || item.query || "",
+        seedTags: Array.isArray(item.seedTags) ? item.seedTags : [],
+        seedVec: item.seedVec || null,
+      };
+      handle(isAestheticTablet ? "OPEN_AESTHETIC_TABLET_FEED_SEED" : "SET_FEED_SEED", { seed });
       setOpen(false);
       setQ("");
       return;
     }
 
-    await runTabletContentSearch(item.query || item.queryText || "");
-  }, [handle, runTabletContentSearch]);
+    await runAestheticSearch(item.query || item.queryText || "");
+  }, [handle, isAestheticTablet, runAestheticSearch]);
 
   const titleAsHome = ui.titleAsHome !== false;
   const titleIntent = ui.titleIntent || "OPEN_HOME";
@@ -223,7 +229,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     setOpen(false);
     setQ("");
     setResults([]);
-    if (tabletUnifiedSearch) storeUserHistoryEntry(u);
+    if (unifiedAestheticSearch) storeUserHistoryEntry(u);
     handle("OPEN_USER_OVERLAY", { subAccId: u.id, verseType });
   };
 
@@ -283,7 +289,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
   }, [mode]);
 
   useEffect(() => {
-    if (!tabletUnifiedSearch) {
+    if (!unifiedAestheticSearch) {
       setContentHistory([]);
       setUserHistory([]);
       return;
@@ -318,24 +324,24 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     return () => {
       alive = false;
     };
-  }, [readUserHistory, tabletUnifiedSearch, verseId, verseType]);
+  }, [readUserHistory, unifiedAestheticSearch, verseId, verseType]);
 
   // user search (horizontal mode only)
   useEffect(() => {
     if (!searchEnabled) return;
     if (mode === "vertical") return;
 
-    if (tabletUnifiedSearch && searchMode !== "user") {
+    if (unifiedAestheticSearch && searchMode !== "user") {
       setResults([]);
       setLoading(false);
       return;
     }
 
-    const query = tabletUnifiedSearch ? userQuery : q.trim();
+    const query = unifiedAestheticSearch ? userQuery : q.trim();
 
     if (!query) {
       setResults([]);
-      if (!tabletUnifiedSearch) setOpen(false);
+      if (!unifiedAestheticSearch) setOpen(false);
       return;
     }
 
@@ -352,9 +358,9 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
         setResults(users);
         setOpen(true);
       } catch (e) {
-        console.error("User search failed:", e);
+        setSearchError(e?.response?.data?.error || "User search is unavailable right now.");
         setResults([]);
-        setOpen(false);
+        setOpen(unifiedAestheticSearch);
       } finally {
         setLoading(false);
       }
@@ -363,7 +369,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     return () => {
       if (tRef.current) clearTimeout(tRef.current);
     };
-  }, [q, verseType, mode, searchEnabled, searchLimit, debounceMs, tabletUnifiedSearch, searchMode, userQuery]);
+  }, [q, verseType, verseId, mode, searchEnabled, searchLimit, debounceMs, unifiedAestheticSearch, searchMode, userQuery]);
 
   const isActivityItem = (it) =>
     it?.intent === "OPEN_ACTIVITY_OVERLAY" || it?.id === "activity";
@@ -429,40 +435,23 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
 
   const filteredRightItems = useMemo(
     () =>
-      tabletUnifiedSearch
+      isAestheticTablet
         ? legacyRightItems.filter((item) => item?.icon !== "profile" && item?.id !== "profile")
         : legacyRightItems,
-    [legacyRightItems, tabletUnifiedSearch]
+    [isAestheticTablet, legacyRightItems]
   );
 
   const filteredContentHistory = useMemo(() => {
-    if (!tabletUnifiedSearch) return [];
+    if (!unifiedAestheticSearch) return [];
     const needle = contentQuery.trim().toLowerCase();
     if (!needle) return contentHistory;
     return contentHistory.filter((item) =>
       String(item?.query || item?.queryText || "").toLowerCase().includes(needle)
     );
-  }, [contentHistory, contentQuery, tabletUnifiedSearch]);
-
-  const mixedRecentItems = useMemo(() => {
-    if (!tabletUnifiedSearch) return [];
-    const contentRows = contentHistory.map((item) => ({
-      ...item,
-      kind: "content",
-      sortAt: item?.lastUsedAt || item?.createdAt || null,
-    }));
-    const userRows = userHistory.map((item) => ({
-      ...item,
-      kind: "user",
-      sortAt: item?.lastUsedAt || null,
-    }));
-    return [...contentRows, ...userRows]
-      .sort((a, b) => new Date(b?.sortAt || 0).getTime() - new Date(a?.sortAt || 0).getTime())
-      .slice(0, 5);
-  }, [contentHistory, tabletUnifiedSearch, userHistory]);
+  }, [contentHistory, contentQuery, unifiedAestheticSearch]);
 
   const visibleUserHistory = useMemo(() => {
-    if (!tabletUnifiedSearch) return [];
+    if (!unifiedAestheticSearch) return [];
     if (!userQuery) return userHistory.slice(0, 5);
     const needle = userQuery.toLowerCase();
     return userHistory
@@ -472,7 +461,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
         return username.includes(needle) || displayName.includes(needle);
       })
       .slice(0, 5);
-  }, [tabletUnifiedSearch, userHistory, userQuery]);
+  }, [unifiedAestheticSearch, userHistory, userQuery]);
 
   const renderBtn = (it) => {
     const IconComp = it.iconKey && Icons[it.iconKey] ? Icons[it.iconKey] : null;
@@ -591,10 +580,14 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
       <input
         className="v-nav-search"
         value={q}
-        onChange={(e) => setQ(e.target.value)}
+        onChange={(e) => {
+          setQ(e.target.value);
+          setSearchError("");
+          if (unifiedAestheticSearch) setOpen(true);
+        }}
         placeholder={resolvedSearchPlaceholder}
         onFocus={() => {
-          if (tabletUnifiedSearch) {
+          if (unifiedAestheticSearch) {
             setOpen(true);
             return;
           }
@@ -602,17 +595,18 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
         }}
         onKeyDown={(e) => {
           if (e.key === "Escape") setOpen(false);
-          if (tabletUnifiedSearch && searchMode === "content" && e.key === "Enter") {
+          if (unifiedAestheticSearch && searchMode === "content" && e.key === "Enter") {
             e.preventDefault();
-            runTabletContentSearch(contentQuery);
+            runAestheticSearch(contentQuery);
           }
         }}
       />
 
       {open && (
         <div className="v-nav-searchDrop">
-          {tabletUnifiedSearch ? (
+          {unifiedAestheticSearch ? (
             <>
+              {searchError ? <div className="v-nav-searchHint is-error">{searchError}</div> : null}
               {searchMode === "user" ? (
                 <>
                   {visibleUserHistory.map((u) => (
@@ -689,13 +683,31 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
                 </>
               ) : (
                 <>
-                  {!contentQuery && mixedRecentItems.length === 0 ? (
+                  {!contentQuery && contentHistory.length === 0 && userHistory.length === 0 ? (
                     <div className="v-nav-searchHint">No recent searches yet.</div>
                   ) : null}
 
-                  {!contentQuery &&
-                    mixedRecentItems.map((item) =>
-                      item.kind === "user" ? (
+                  {!contentQuery && contentHistory.length > 0 ? (
+                    <div className="v-nav-searchGroupLabel">Recent aesthetics</div>
+                  ) : null}
+
+                  {!contentQuery && contentHistory.slice(0, 5).map((item) => (
+                    <button
+                      key={`recent-content-${item.id}`}
+                      type="button"
+                      className="v-nav-searchRow"
+                      onClick={() => pickContentHistory(item)}
+                    >
+                      <span className="v-nav-searchRow__title">{item.query || item.queryText}</span>
+                      <span className="v-nav-searchRow__meta">Aesthetic search</span>
+                    </button>
+                  ))}
+
+                  {!contentQuery && userHistory.length > 0 ? (
+                    <div className="v-nav-searchGroupLabel">Recent users</div>
+                  ) : null}
+
+                  {!contentQuery && userHistory.slice(0, 5).map((item) => (
                         <button
                           key={`recent-user-${item.subAccId || item.id}`}
                           type="button"
@@ -724,24 +736,13 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
                             <div className="v-nav-userHandle">@{item.username || "user"}</div>
                           </div>
                         </button>
-                      ) : (
-                        <button
-                          key={`recent-content-${item.id}`}
-                          type="button"
-                          className="v-nav-searchRow"
-                          onClick={() => pickContentHistory(item)}
-                        >
-                          <span className="v-nav-searchRow__title">{item.query || item.queryText}</span>
-                          <span className="v-nav-searchRow__meta">Recent search</span>
-                        </button>
-                      )
-                    )}
+                  ))}
 
                   {contentQuery ? (
                     <button
                       type="button"
                       className="v-nav-searchRow v-nav-searchRow--cta"
-                      onClick={() => runTabletContentSearch(contentQuery)}
+                      onClick={() => runAestheticSearch(contentQuery)}
                     >
                       <span className="v-nav-searchRow__title">Search for "{contentQuery}"</span>
                       <span className="v-nav-searchRow__meta">Open in Feed</span>
@@ -868,11 +869,12 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
       return <div key={`${side}-title-${index}`} className="v-nav-slotTitle">{TitleNode}</div>;
     }
     if (item.type === "search") {
+      if (unifiedAestheticSearch) return null;
       return <div key={`${side}-search-${index}`} className="v-nav-slotSearch">{SearchNode}</div>;
     }
     const buttonConfig = typedItemToButton(item, index, side);
     return buttonConfig ? renderBtn(buttonConfig) : null;
-  }, [SearchNode, TitleNode, renderBtn, typedItemToButton]);
+  }, [SearchNode, TitleNode, renderBtn, typedItemToButton, unifiedAestheticSearch]);
 
   const slotLeft = typedSlots ? typedSlots.left.map((item, index) => renderSlot(item, index, "left")).filter(Boolean) : null;
   const slotCenter = typedSlots ? typedSlots.center.map((item, index) => renderSlot(item, index, "center")).filter(Boolean) : null;
@@ -881,7 +883,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
   // Vertical nav (used for Settings sidebar)
   if (mode === "vertical") {
     return (
-      <div className="v-navbar v-navbar-vertical">
+      <div className={`v-navbar v-navbar-vertical${isSettingsVerticalNav ? " is-settings-navigation" : ""}`}>
         <div className="v-nav-vertHeader">
           {titleAsHome ? (
             <button
@@ -942,7 +944,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
   // Horizontal nav (main verse top bar)
   return (
     <div
-      className={`v-navbar title-${titlePlacement}`}
+      className={`v-navbar title-${titlePlacement}${unifiedAestheticSearch ? " is-aesthetic-unified-search" : ""}`}
       data-conversation-posture={conversationPosture?.posture || undefined}
       data-conversation-surfacing={conversationPosture?.surfacingPolicy || undefined}
     >
@@ -954,18 +956,20 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
               {titlePlacement === "left" ? (
                 <div className="v-nav-titleWrap">{TitleNode}</div>
               ) : null}
-              {SearchNode}
+              {!unifiedAestheticSearch ? SearchNode : null}
               {legacyLeftItems.map(renderBtn)}
             </>
           )}
       </div>
 
       <div className="v-nav-center">
-        {typedSlots
-          ? slotCenter
-          : titlePlacement === "center"
-            ? <div className="v-nav-titleWrap">{TitleNode}</div>
-            : null}
+        {unifiedAestheticSearch
+            ? SearchNode
+            : typedSlots
+              ? slotCenter
+            : titlePlacement === "center"
+              ? <div className="v-nav-titleWrap">{TitleNode}</div>
+              : null}
       </div>
 
       <div className="v-nav-right">

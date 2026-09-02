@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { KeyRound, LogOut, MonitorSmartphone, ShieldCheck } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { KeyRound, LogOut, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 import SettingsSectionCard from "./SettingsSectionCard.jsx";
@@ -27,45 +27,6 @@ function formatWhen(value) {
   const days = Math.round(hours / 24);
   if (days < 30) return `${days}d ago`;
   return date.toLocaleDateString();
-}
-
-function SessionRow({ session, busy, onRevoke }) {
-  const lastActive = formatWhen(session.lastActiveAt);
-  const signedIn = formatWhen(session.signedInAt);
-
-  const detail = [
-    session.network,
-    lastActive ? `active ${lastActive}` : null,
-    // Sessions that predate device stamping have no signedInAt. Saying nothing
-    // is better than inventing a time from the expiry.
-    signedIn ? `signed in ${signedIn}` : null,
-  ].filter(Boolean).join(" · ");
-
-  return (
-    <div className="main-settings-session-row">
-      <div className="main-settings-session-id">
-        <MonitorSmartphone size={16} />
-        <div>
-          <p className="main-settings-session-label">
-            {session.label}
-            {session.current ? <span className="main-settings-session-current">This device</span> : null}
-          </p>
-          {detail ? <p className="main-settings-session-detail">{detail}</p> : null}
-        </div>
-      </div>
-
-      {session.current ? null : (
-        <button
-          type="button"
-          className="main-settings-connected-btn"
-          disabled={busy}
-          onClick={() => onRevoke(session.id)}
-        >
-          {busy ? "Ending…" : "End session"}
-        </button>
-      )}
-    </div>
-  );
 }
 
 function PasswordChangeForm() {
@@ -296,6 +257,7 @@ export default function SettingsSessionSection({ innerRef, sectionKey, onLogout,
   const [loadError, setLoadError] = useState("");
   const [busySessionId, setBusySessionId] = useState("");
   const [revokingOthers, setRevokingOthers] = useState(false);
+  const [selectedSessionId, setSelectedSessionId] = useState("all");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -341,7 +303,26 @@ export default function SettingsSessionSection({ innerRef, sectionKey, onLogout,
     }
   }, [load]);
 
-  const otherCount = sessions.filter((s) => !s.current).length;
+  const otherSessions = useMemo(() => sessions.filter((session) => !session.current), [sessions]);
+  const otherCount = otherSessions.length;
+  const selectedSession = otherSessions.find((session) => String(session.id) === selectedSessionId) || null;
+  const selectedSessionDetail = selectedSession ? [
+    selectedSession.network,
+    formatWhen(selectedSession.lastActiveAt) ? `active ${formatWhen(selectedSession.lastActiveAt)}` : null,
+    formatWhen(selectedSession.signedInAt) ? `signed in ${formatWhen(selectedSession.signedInAt)}` : null,
+  ].filter(Boolean).join(" · ") : "";
+
+  useEffect(() => {
+    if (selectedSessionId === "all") return;
+    if (!otherSessions.some((session) => String(session.id) === selectedSessionId)) {
+      setSelectedSessionId("all");
+    }
+  }, [otherSessions, selectedSessionId]);
+
+  const endSelectedSessions = useCallback(() => {
+    if (selectedSessionId === "all") return revokeOthers();
+    return revokeOne(selectedSessionId);
+  }, [revokeOne, revokeOthers, selectedSessionId]);
 
   return (
     <SettingsSectionCard
@@ -378,40 +359,48 @@ export default function SettingsSessionSection({ innerRef, sectionKey, onLogout,
           : "Your account is only open here."}
         helper={loadError || ""}
       >
-        <div className="main-settings-session-list">
+        <div className="main-settings-action-box main-settings-session-action-box">
           {loading ? (
             <p className="main-settings-connected-note">Loading…</p>
           ) : sessions.length === 0 ? (
             <p className="main-settings-connected-note">No active sessions found.</p>
+          ) : otherSessions.length === 0 ? (
+            <p className="main-settings-connected-note">Only this device is signed in.</p>
           ) : (
-            sessions.map((session) => (
-              <SessionRow
-                key={session.id}
-                session={session}
-                busy={busySessionId === session.id}
-                onRevoke={revokeOne}
-              />
-            ))
+            <>
+              <div className="main-settings-action-box-controls">
+                <select
+                  className="main-settings-select"
+                  value={selectedSessionId}
+                  onChange={(event) => setSelectedSessionId(event.target.value)}
+                  aria-label="Choose sessions to end"
+                >
+                  <option value="all">All other sessions ({otherSessions.length})</option>
+                  {otherSessions.map((session) => (
+                    <option key={session.id} value={session.id}>
+                      {session.label}{session.network ? ` — ${session.network}` : ""}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className="main-settings-connected-btn"
+                  disabled={revokingOthers || Boolean(busySessionId)}
+                  onClick={endSelectedSessions}
+                >
+                  <ShieldCheck size={14} />
+                  <span>{revokingOthers || busySessionId ? "Ending…" : selectedSessionId === "all" ? "End all sessions" : "End session"}</span>
+                </button>
+              </div>
+              <p className="main-settings-action-box-summary">
+                {selectedSession
+                  ? `${selectedSession.label}${selectedSessionDetail ? ` · ${selectedSessionDetail}` : ""}`
+                  : `Ends ${otherSessions.length} session${otherSessions.length === 1 ? "" : "s"} and keeps this device signed in.`}
+              </p>
+            </>
           )}
         </div>
       </SettingsRow>
-
-      {otherCount > 0 ? (
-        <SettingsRow
-          label="Sign out everywhere else"
-          description="Ends every session except this one. Use this if you don't recognise a device above."
-        >
-          <button
-            type="button"
-            className="main-settings-connected-btn"
-            disabled={revokingOthers}
-            onClick={revokeOthers}
-          >
-            <ShieldCheck size={14} />
-            <span>{revokingOthers ? "Ending…" : `End ${otherCount} other session${otherCount === 1 ? "" : "s"}`}</span>
-          </button>
-        </SettingsRow>
-      ) : null}
 
       <SettingsRow label="Sign out" description="Log out from this device.">
         <button

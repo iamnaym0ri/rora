@@ -94,6 +94,7 @@ function defaultSectionsFor(verseType) {
         groups: [
           {
             title: "Appearance",
+            description: "Choose the base theme and accent color used throughout Aesthetic Verse.",
             fields: [
               {
                 path: "ui.theme",
@@ -122,6 +123,7 @@ function defaultSectionsFor(verseType) {
           },
           {
             title: "Motion & density",
+            description: "Tune animation and spacing together without changing the Verse's visual theme.",
             fields: [
               {
                 path: "ui.reduceMotion",
@@ -140,7 +142,8 @@ function defaultSectionsFor(verseType) {
             ],
           },
           {
-            title: "Account",
+            title: "Account visibility",
+            description: "Control who can see the identity and activity attached to this Verse profile.",
             fields: [
               {
                 path: "privacy.accountPrivate",
@@ -159,6 +162,7 @@ function defaultSectionsFor(verseType) {
         groups: [
           {
             title: "Profile editor",
+            description: "Edit the profile people see when you post, interact and appear inside this Verse.",
             className: "is-profile-editor",
             fields: [
               {
@@ -837,7 +841,25 @@ function Field({ field, value, onChange, userSubAccount, apiBase, verseType, ver
     );
   }
 
-  if (kind === "profileEditor") {
+  if (kind === "action") {
+    return (
+      <div className="vs-field vs-action-field">
+        <div className="vs-field-text">
+          <div className="vs-field-label">{field.label}</div>
+          {field.desc ? <div className="vs-field-desc">{field.desc}</div> : null}
+        </div>
+        <button
+          type="button"
+          className="vs-btn ghost vs-field-action"
+          onClick={() => onChange(new Date().toISOString())}
+        >
+          {value ? "Start over again" : "Start over"}
+        </button>
+      </div>
+    );
+  }
+
+  if (kind === "profileEditor" || kind === "profile") {
     return (
       <ProfileEditorField
         field={field}
@@ -1155,7 +1177,10 @@ export default function VerseSettingsBlock(props) {
   };
 
   return (
-    <div className={`vs-root${isAestheticTabletSettings ? " is-aesthetic-tablet-settings" : ""}`}>
+    <div
+      className={`vs-root verse-settings-root${isAestheticTabletSettings ? " is-aesthetic-tablet-settings" : ""}`}
+      data-testid="verse-settings"
+    >
       {isAestheticTabletSettings ? (
         <>
           {!drawerOpen ? (
@@ -1255,36 +1280,51 @@ export default function VerseSettingsBlock(props) {
               </div>
 
               <div className={`vs-content${activeSection?.id === "profile" ? " is-profile-section" : ""}`}>
-                {(activeSection?.groups || []).map((g) => (
-                  <div
-                    key={g.title}
-                    className={["vs-group", g.className || ""].filter(Boolean).join(" ")}
-                  >
-                    <div className="vs-group-title">{g.title}</div>
+                {(activeSection?.groups || []).map((g) => {
+                  const isProfileEditorGroup = (g.fields || []).some((field) => (
+                    field?.kind === "profile" || field?.kind === "profileEditor"
+                  ));
 
-                    <div className="vs-group-body">
-                      {(g.fields || []).map((f) => {
-                        const v =
-                          getAtPath(draft, f.path) ??
-                          getAtPath(serverSettings, f.path) ??
-                          f.defaultValue;
+                  return (
+                    <section
+                      key={g.title}
+                      className={[
+                        "vs-group",
+                        g.className || "",
+                        isProfileEditorGroup ? "is-profile-editor" : "",
+                      ].filter(Boolean).join(" ")}
+                    >
+                      <div className="vs-group-heading">
+                        <div className="vs-group-title">{g.title}</div>
+                        {g.description || g.subtitle ? (
+                          <div className="vs-group-description">{g.description || g.subtitle}</div>
+                        ) : null}
+                      </div>
 
-                        return (
-                          <Field
-                            key={f.path}
-                            field={f}
-                            value={v}
-                            onChange={(val) => setField(f.path, val)}
-                            userSubAccount={userSubAccount}
-                            apiBase={API_BASE}
-                            verseType={verseType}
-                            verseId={verseId}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
+                      <div className="vs-group-body">
+                        {(g.fields || []).map((f) => {
+                          const v =
+                            getAtPath(draft, f.path) ??
+                            getAtPath(serverSettings, f.path) ??
+                            f.defaultValue;
+
+                          return (
+                            <Field
+                              key={f.path}
+                              field={f}
+                              value={v}
+                              onChange={(val) => setField(f.path, val)}
+                              userSubAccount={userSubAccount}
+                              apiBase={API_BASE}
+                              verseType={verseType}
+                              verseId={verseId}
+                            />
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                })}
               </div>
             </>
           )}

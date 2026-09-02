@@ -43,7 +43,8 @@ export const FIELD_KINDS = Object.freeze(["toggle", "select", "profile", "action
 // ─── Shared groups ───────────────────────────────────────────────────
 
 const APPEARANCE_GROUP = {
-  title: "Appearance",
+  title: "Motion & layout",
+  description: "Tune animation and spacing together without changing the Verse's visual theme.",
   fields: [
     {
       path: "ui.reduceMotion",
@@ -68,6 +69,7 @@ const IDENTITY_SECTION = {
   groups: [
     {
       title: "Your identity in this Verse",
+      description: "Edit the profile people see when you post, interact and appear inside this Verse.",
       fields: [
         {
           path: "profile",
@@ -156,6 +158,7 @@ const AESTHETICS_SECTIONS = [
     groups: [
       {
         title: "Appearance",
+        description: "Choose the base theme and accent color used throughout Aesthetic Verse.",
         fields: [
           {
             path: "ui.theme",
@@ -207,11 +210,12 @@ const AESTHETICS_SECTIONS = [
               { value: "pastel-lilac", label: "Pastel lilac", deprecated: true },
             ],
           },
-          ...APPEARANCE_GROUP.fields,
         ],
       },
+      APPEARANCE_GROUP,
       {
-        title: "Account",
+        title: "Account visibility",
+        description: "Control who can see the identity and activity attached to this Verse profile.",
         fields: [
           {
             path: "privacy.accountPrivate",
@@ -230,7 +234,8 @@ const AESTHETICS_SECTIONS = [
     label: "Feed",
     groups: [
       {
-        title: "Defaults",
+        title: "Opening defaults",
+        description: "Choose the lane and ordering the feed uses whenever it opens.",
         fields: [
           {
             path: "feed.defaultLane",
@@ -259,6 +264,12 @@ const AESTHETICS_SECTIONS = [
               { value: "for_you", label: "For You" },
             ],
           },
+        ],
+      },
+      {
+        title: "Playback & content",
+        description: "Control how media and marked content behave while you browse.",
+        fields: [
           {
             path: "feed.autoplay",
             kind: "toggle",
@@ -282,7 +293,8 @@ const AESTHETICS_SECTIONS = [
     label: "Discovery",
     groups: [
       {
-        title: "Explore",
+        title: "Explore presentation",
+        description: "Choose which discovery context appears while you browse emerging styles.",
         fields: [
           {
             path: "discovery.showEmergentStyles",
@@ -298,6 +310,12 @@ const AESTHETICS_SECTIONS = [
             desc: "Display your taste row on Explore.",
             defaultValue: true,
           },
+        ],
+      },
+      {
+        title: "Taste learning",
+        description: "Manage how Aesthetic Verse learns from your activity and when that learning restarts.",
+        fields: [
           {
             path: "taste.tracking",
             kind: "toggle",
@@ -312,6 +330,12 @@ const AESTHETICS_SECTIONS = [
             desc: "Ignores everything before now when building your profile. Your posts and saves are untouched.",
             defaultValue: null,
           },
+        ],
+      },
+      {
+        title: "Recommendations & history",
+        description: "Control recommendation reach, emerging-style sensitivity and saved searches.",
+        fields: [
           {
             path: "discovery.discoverable",
             kind: "toggle",
@@ -348,15 +372,9 @@ const AESTHETICS_SECTIONS = [
     label: "Tracker",
     groups: [
       {
-        title: "Widget",
+        title: "Timing & focus",
+        description: "Set how often the tracker refreshes and which part of your taste it emphasizes.",
         fields: [
-          {
-            path: "tracker.showWidget",
-            kind: "toggle",
-            label: "Show tracker widget",
-            desc: "Display the aesthetic tracker.",
-            defaultValue: true,
-          },
           {
             path: "tracker.autoRefresh",
             kind: "toggle",
@@ -379,6 +397,31 @@ const AESTHETICS_SECTIONS = [
             ],
           },
           {
+            path: "tracker.focus",
+            kind: "select",
+            label: "Tracker focus",
+            desc: "Whether the widget leads with your long-term core or your recent mood.",
+            defaultValue: "balanced",
+            options: [
+              { value: "core", label: "Long-term core" },
+              { value: "balanced", label: "Balanced" },
+              { value: "lately", label: "Recent mood" },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Tracker display",
+        description: "Choose which supporting layers and explanations appear in the tracker widget.",
+        fields: [
+          {
+            path: "tracker.showWidget",
+            kind: "toggle",
+            label: "Show tracker widget",
+            desc: "Display the aesthetic tracker.",
+            defaultValue: true,
+          },
+          {
             path: "tracker.showPulse",
             kind: "toggle",
             label: "Show lately pulse",
@@ -391,18 +434,6 @@ const AESTHETICS_SECTIONS = [
             label: "Show explanations",
             desc: "Explain why the tracker shows what it shows.",
             defaultValue: true,
-          },
-          {
-            path: "tracker.focus",
-            kind: "select",
-            label: "Tracker focus",
-            desc: "Whether the widget leads with your long-term core or your recent mood.",
-            defaultValue: "balanced",
-            options: [
-              { value: "core", label: "Long-term core" },
-              { value: "balanced", label: "Balanced" },
-              { value: "lately", label: "Recent mood" },
-            ],
           },
           {
             path: "tracker.showLatelyLayer",
@@ -428,6 +459,7 @@ const AESTHETICS_SECTIONS = [
     groups: [
       {
         title: "What notifies you",
+        description: "Choose which Aesthetic Verse activity is allowed to reach you.",
         fields: [
           { path: "notifications.likes", kind: "toggle", label: "Likes", desc: "When someone likes your post.", defaultValue: true },
           { path: "notifications.comments", kind: "toggle", label: "Comments", desc: "When someone comments on your post.", defaultValue: true },
@@ -443,6 +475,7 @@ const AESTHETICS_SECTIONS = [
     groups: [
       {
         title: "Reach",
+        description: "Set who can contact you and who can open your Verse profile.",
         fields: [
           {
             path: "privacy.allowDMs",
@@ -457,13 +490,6 @@ const AESTHETICS_SECTIONS = [
             ],
           },
           {
-            path: "privacy.allowFollows",
-            kind: "toggle",
-            label: "Allow follows",
-            desc: "Let people follow you in this verse.",
-            defaultValue: true,
-          },
-          {
             path: "privacy.profileVisibility",
             kind: "select",
             label: "Profile visibility",
@@ -474,6 +500,19 @@ const AESTHETICS_SECTIONS = [
               { value: "followers", label: "Followers only" },
               { value: "no_one", label: "No one" },
             ],
+          },
+        ],
+      },
+      {
+        title: "Connections",
+        description: "Control whether other members can form an ongoing connection with this profile.",
+        fields: [
+          {
+            path: "privacy.allowFollows",
+            kind: "toggle",
+            label: "Allow follows",
+            desc: "Let people follow you in this verse.",
+            defaultValue: true,
           },
         ],
       },

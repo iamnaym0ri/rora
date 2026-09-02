@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Ban, Ellipsis, Flag, Info, LogOut, MessageSquareOff, Users } from "lucide-react";
 
 /**
@@ -22,71 +23,111 @@ export default function ConversationMenu({
   onReport,
   disabled = false,
 }) {
-  const detailsRef = useRef(null);
+  const triggerRef = useRef(null);
+  const popoverRef = useRef(null);
   const menuId = useId();
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState({ top: 0, left: 0 });
+
+  const positionMenu = useCallback(() => {
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const width = 280;
+    const height = popoverRef.current?.offsetHeight || 150;
+    const below = rect.bottom + 7;
+    const top = below + height <= window.innerHeight - 12
+      ? below
+      : Math.max(12, rect.top - height - 7);
+    setPosition({
+      top,
+      left: Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12)),
+    });
+  }, []);
 
   useEffect(() => {
     const closeFromOutside = (event) => {
-      const details = detailsRef.current;
-      if (!details?.open || details.contains(event.target)) return;
-      details.open = false;
+      if (!open) return;
+      if (triggerRef.current?.contains(event.target) || popoverRef.current?.contains(event.target)) return;
+      setOpen(false);
     };
     const closeFromEscape = (event) => {
-      if (event.key === "Escape" && detailsRef.current?.open) detailsRef.current.open = false;
+      if (event.key === "Escape") setOpen(false);
     };
+    const closeFromViewportMove = () => setOpen(false);
     window.addEventListener("pointerdown", closeFromOutside);
     window.addEventListener("keydown", closeFromEscape);
+    window.addEventListener("resize", closeFromViewportMove);
+    window.addEventListener("scroll", closeFromViewportMove, true);
     return () => {
       window.removeEventListener("pointerdown", closeFromOutside);
       window.removeEventListener("keydown", closeFromEscape);
+      window.removeEventListener("resize", closeFromViewportMove);
+      window.removeEventListener("scroll", closeFromViewportMove, true);
     };
-  }, []);
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (open) positionMenu();
+  }, [open, positionMenu]);
 
   const runAndClose = (handler) => {
-    if (detailsRef.current) detailsRef.current.open = false;
+    setOpen(false);
     handler?.();
   };
 
   const isGroup = kind === "group";
   const shortName = String(displayName || "").trim() || "this person";
 
+  const popover = open ? (
+    <div
+      ref={popoverRef}
+      className="main-conversation-menu-popover"
+      id={menuId}
+      role="menu"
+      style={{ top: position.top, left: position.left }}
+    >
+      {isGroup ? (
+        <>
+          <button type="button" role="menuitem" onClick={() => runAndClose(onOpenGroup)}>
+            <Users size={14} aria-hidden="true" /> Group details
+          </button>
+          <button type="button" role="menuitem" className="is-danger" disabled={disabled} onClick={() => runAndClose(onLeaveGroup)}>
+            <LogOut size={14} aria-hidden="true" /> Leave group
+          </button>
+        </>
+      ) : (
+        <>
+          <button type="button" role="menuitem" disabled={disabled} onClick={() => runAndClose(onCloseDm)}>
+            <MessageSquareOff size={14} aria-hidden="true" /> Close DM with {shortName}
+          </button>
+          <button type="button" role="menuitem" onClick={() => runAndClose(onBlock)}>
+            <Ban size={14} aria-hidden="true" /> Block {shortName}
+          </button>
+          <button type="button" role="menuitem" className="is-danger" onClick={() => runAndClose(onReport)}>
+            <Flag size={14} aria-hidden="true" /> Report this user
+          </button>
+        </>
+      )}
+    </div>
+  ) : null;
+
   return (
-    <details ref={detailsRef} className="main-conversation-menu">
-      <summary
+    <div className={`main-conversation-menu${open ? " is-open" : ""}`}>
+      <button
+        ref={triggerRef}
+        type="button"
         className="main-vc-icon-btn main-conversation-menu-trigger"
         aria-label="Conversation options"
         aria-haspopup="menu"
         aria-controls={menuId}
+        aria-expanded={open}
         title="Conversation options"
+        onClick={() => setOpen((value) => !value)}
       >
         <Ellipsis size={16} aria-hidden="true" />
-      </summary>
-
-      <div className="main-conversation-menu-popover" id={menuId} role="menu">
-        {isGroup ? (
-          <>
-            <button type="button" role="menuitem" onClick={() => runAndClose(onOpenGroup)}>
-              <Users size={14} aria-hidden="true" /> Group details
-            </button>
-            <button type="button" role="menuitem" className="is-danger" disabled={disabled} onClick={() => runAndClose(onLeaveGroup)}>
-              <LogOut size={14} aria-hidden="true" /> Leave group
-            </button>
-          </>
-        ) : (
-          <>
-            <button type="button" role="menuitem" disabled={disabled} onClick={() => runAndClose(onCloseDm)}>
-              <MessageSquareOff size={14} aria-hidden="true" /> Close DM with {shortName}
-            </button>
-            <button type="button" role="menuitem" onClick={() => runAndClose(onBlock)}>
-              <Ban size={14} aria-hidden="true" /> Block {shortName}
-            </button>
-            <button type="button" role="menuitem" className="is-danger" onClick={() => runAndClose(onReport)}>
-              <Flag size={14} aria-hidden="true" /> Report this user
-            </button>
-          </>
-        )}
-      </div>
-    </details>
+      </button>
+      {popover && typeof document !== "undefined" ? createPortal(popover, document.body) : null}
+    </div>
   );
 }
 

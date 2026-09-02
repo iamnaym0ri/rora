@@ -230,6 +230,11 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   }, [verseName]);
 
   const preview = previewPayload;
+  const isDormant = String(preview?.verse?.status || "").trim().toLowerCase() === "dormant";
+  const dormantKind = String(preview?.lifecycle?.kind || "deactivation").trim().toLowerCase();
+  const dormantCopy = dormantKind === "deletion"
+    ? "The owner deleted or scheduled deletion of their account and may not return. This Verse and its data are being kept dormant. Members will be notified if it reopens."
+    : "The owner has gone dormant and will be back soon. This Verse is unavailable for now, and members will be notified when it reopens.";
   const previewTitle = String(
     preview?.showcase?.title
     || preview?.verse?.name
@@ -285,7 +290,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const usesShellBackground = embeddedShell && typeof setVerseShellBackground === "function";
   const isAuthedViewer = !!(user && preview?.viewer?.authenticated);
   const comingSoon = isComingSoonVerse(verseKey);
-  const rawCta = comingSoon ? "coming_soon" : !isAuthedViewer ? "enter" : String(preview?.viewer?.cta || "enter").trim().toLowerCase();
+  const rawCta = isDormant ? "dormant" : comingSoon ? "coming_soon" : !isAuthedViewer ? "enter" : String(preview?.viewer?.cta || "enter").trim().toLowerCase();
   // An invite token turns the one dead end this page has into an action. The
   // server still decides whether the token is valid — this only stops the
   // button from refusing before it has asked.
@@ -294,7 +299,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   // action asks for one; once asked it holds "Requested" until the owner
   // decides, and the decision arrives as an invitation in the inbox.
   const hasPendingRequest = !!joinRequest;
-  const ctaLabel = comingSoon
+  const ctaLabel = isDormant
+    ? "Verse unavailable"
+    : comingSoon
     ? "Coming soon"
     : !isAuthedViewer
       ? "Enter"
@@ -307,14 +314,16 @@ export default function VersePreviewPage({ embeddedShell = false }) {
             : "Enter Verse";
   // "Invite required" stays visible as the STATE; the button carries the
   // action. Previously the two were the same disabled word and nothing moved.
-  const ctaCaption = ctaKind === "invite_required"
+  const ctaCaption = isDormant
+    ? "This Verse is dormant."
+    : ctaKind === "invite_required"
     ? (hasPendingRequest
         ? "Invite requested — you will get an invitation in your inbox if approved."
         : "Invite required")
     : "";
   // Only "Requested" and the non-actions are dead. `invite_required` itself is
   // now the live Request-access button.
-  const ctaDisabled = joining || comingSoon || (ctaKind === "invite_required" && hasPendingRequest);
+  const ctaDisabled = joining || comingSoon || isDormant || (ctaKind === "invite_required" && hasPendingRequest);
 
   const enterVerse = useCallback((slug, surface) => {
     navigate(`/verse/${encodeURIComponent(slug)}/${surface || previewDefaultSurface}`);
@@ -322,7 +331,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
   const handlePrimaryAction = useCallback(async () => {
     if (!preview?.verse?.slug) return;
-    if (comingSoon) return;
+    if (comingSoon || isDormant) return;
 
     // Carry the destination through auth. This used to be a bare
     // `navigate("/login")`, which drops whatever the visitor was looking at and
@@ -421,7 +430,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     }
 
     enterVerse(preview.verse.slug, previewDefaultSurface);
-  }, [comingSoon, ctaKind, enterVerse, hasPendingRequest, inviteToken, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, referralCode, user]);
+  }, [comingSoon, ctaKind, enterVerse, hasPendingRequest, inviteToken, isDormant, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, referralCode, user]);
 
   useEffect(() => {
     if (!usesShellBackground) return undefined;
@@ -571,7 +580,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
   const content = (
     <section
-      className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}`}
+      className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}${isDormant ? " is-dormant" : ""}`}
       onTouchStart={isPhone ? onPreviewSectionTouchStart : undefined}
       onTouchEnd={isPhone ? onPreviewSectionTouchEnd : undefined}
     >
@@ -622,6 +631,12 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                         />
                       ) : null}
                       <span className="main-myverses-showcaseHeroShade" />
+                      {isDormant ? (
+                        <div className="main-verse-preview-dormantNotice" role="status">
+                          <strong>{dormantKind === "deletion" ? "This Verse is dormant" : "The owner is taking a break"}</strong>
+                          <p>{dormantCopy}</p>
+                        </div>
+                      ) : null}
                       <div className={`main-myverses-showcaseHeroOverlay${isTabletLayout ? "" : " is-preview-page"}`}>
                         {isTabletLayout ? (
                           <>

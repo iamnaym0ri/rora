@@ -16,6 +16,17 @@ function rateLimit(prefix, windowSec, limit) {
   };
 }
 
+async function isDormantAccount(userId) {
+  try {
+    return Boolean(await accountLifecycleModel.findActiveDeactivation(Number(userId)));
+  } catch (error) {
+    const code = String(error?.code || "").toUpperCase();
+    const message = String(error?.message || "").toLowerCase();
+    if (code === "42P01" || code === "PGRST205" || message.includes("account_deactivation_requests")) return false;
+    throw error;
+  }
+}
+
 // Domain services
 import * as identity from "./services/identityService.js";
 import * as social from "./services/socialService.js";
@@ -24,6 +35,8 @@ import * as messaging from "./services/messagingService.js";
 import * as settings from "./services/settingsService.js";
 import * as accountSecurity from "./services/accountSecurityService.js";
 import * as accountDeletion from "./services/accountDeletionService.js";
+import * as accountLifecycle from "./services/accountLifecycleService.js";
+import * as accountLifecycleModel from "./models/accountLifecycleModel.js";
 import * as verseOwnership from "./services/verseOwnershipService.js";
 import * as legalConsent from "./services/legalConsentService.js";
 import * as backerAds from "./services/backerAdsService.js";
@@ -117,7 +130,9 @@ import {
   twoFactorCodeSchema,
   disableTwoFactorSchema,
   requestDeletionSchema,
+  requestDeactivationSchema,
   transferVerseSchema,
+  transferVersesSchema,
 } from "./schemas/accountSecuritySchemas.js";
 
 // Overview & bridge services (overview/message foundation pass)
@@ -722,6 +737,13 @@ router.post("/auth/2fa/verify", validate(twoFactorCodeSchema), accountSecurity.v
 // which makes it a precondition of account deletion rather than a convenience.
 router.get("/verses/:verseId/transfer-candidates", requireAuth, verseOwnership.listTransferCandidates);
 router.post("/verses/:verseId/transfer", requireAuth, validate(transferVerseSchema), verseOwnership.transferVerseOwnership);
+router.post(
+  "/verses/ownership-transfers",
+  requireAuth,
+  rateLimit("verse-ownership-transfer", 60, 10),
+  validate(transferVersesSchema),
+  verseOwnership.requestVerseOwnershipTransfers,
+);
 
 // ─── Account deletion ────────────────────────────────────────────────
 // Nothing is destroyed at request time. The hold is a real window in which the
@@ -729,6 +751,7 @@ router.post("/verses/:verseId/transfer", requireAuth, validate(transferVerseSche
 router.get("/account/deletion", requireAuth, accountDeletion.getDeletionStatus);
 router.post("/account/deletion", requireAuth, validate(requestDeletionSchema), accountDeletion.requestDeletion);
 router.delete("/account/deletion", requireAuth, accountDeletion.cancelDeletion);
+router.post("/account/deactivation", requireAuth, validate(requestDeactivationSchema), accountLifecycle.requestDeactivation);
 
 router.get("/me", async (req, res) => {
   const oauthDebug = normalizeFlag(process.env.OAUTH_DEBUG, false)
@@ -1563,6 +1586,9 @@ router.get("/profile/public/resolve/:username", async (req, res) => {
     if (!resolved) {
       return res.status(404).json({ error: "Profile not found" });
     }
+    if (await isDormantAccount(resolved.userId)) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
 
     const payload = await buildPublicProfilePayload(resolved.userId, { contentLimit: 1 });
     if (!payload?.ok) {
@@ -1586,6 +1612,9 @@ router.get("/profile/public/resolve/:username", async (req, res) => {
 
 router.get("/profile/public/:userId", async (req, res) => {
   try {
+    if (await isDormantAccount(req.params.userId)) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
     const payload = await buildPublicProfilePayload(req.params.userId, {
       contentLimit: Math.max(10, Math.min(parseInt(req.query.contentLimit) || 24, 80)),
       contentBefore: req.query.contentBefore || null,
@@ -1619,6 +1648,9 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
 
     const { userId: profileUserId, canonicalUsername } = resolved;
     const isOwnProfile = Number(viewerUserId) === Number(profileUserId);
+    if (!isOwnProfile && await isDormantAccount(profileUserId)) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
 
     // Block check
     if (!isOwnProfile) {
@@ -1754,6 +1786,9 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
   try {
     const viewerUserId = req.session.user.id;
     const profileUserId = parseInt(req.params.userId);
+    if (Number(viewerUserId) !== Number(profileUserId) && await isDormantAccount(profileUserId)) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
 
     // Block check: return 403 if blocked
     if (viewerUserId !== profileUserId) {

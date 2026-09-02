@@ -34,6 +34,130 @@ test("desktop settings uses the full body beside the rail and separates row cont
   expect(controlBox!.x + controlBox!.width).toBeGreaterThan(rowBox!.x + rowBox!.width * .7);
 });
 
+test("desktop settings keeps action surfaces compact and offers ownership to friends", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await mockAuthenticatedApi(page);
+
+  await page.route("**/rora/main/account/sessions**", async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const sessions = [
+      { id: "current", current: true, label: "Chrome on Linux", network: "Local network" },
+      ...Array.from({ length: 8 }, (_, index) => ({
+        id: `other-${index + 1}`,
+        current: false,
+        label: index % 2 ? "Safari on Linux" : "Unknown device",
+        network: "89.222.103.x",
+        lastActiveAt: "2026-09-01T12:00:00.000Z",
+        signedInAt: "2026-09-01T11:00:00.000Z",
+      })),
+    ];
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ sessions }) });
+  });
+  await page.route("**/rora/main/auth/connect/status**", async (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      providers: {
+        discord: { connected: true, email: "visual@example.com", connectedAt: "2026-03-11T00:00:00.000Z" },
+      },
+    }),
+  }));
+  await page.route("**/rora/main/account/deletion**", async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        holdDays: 30,
+        pending: null,
+        blockers: [
+          { verseId: 701, name: "Aesthetic Verse", status: "active", activeMemberCount: 4 },
+          { verseId: 702, name: "Anime Verse", status: "active", activeMemberCount: 2 },
+        ],
+        willErase: [{ verseId: 703, name: "Quiet Verse", status: "active", activeMemberCount: 0 }],
+      }),
+    });
+  });
+  await page.route("**/rora/main/verses/701/transfer-candidates**", async (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      verseId: 701,
+      candidates: [{ userId: 2002, username: "friend_only", displayName: "Friend Only", relationship: "friend" }],
+    }),
+  }));
+
+  await page.goto("/settings");
+  await waitForAppReady(page, ".main-settings-shell");
+
+  const sessionBox = page.locator(".main-settings-session-action-box");
+  await sessionBox.scrollIntoViewIfNeeded();
+  await expect(sessionBox).toBeVisible();
+  const sessionGeometry = await sessionBox.evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    const control = node.parentElement?.getBoundingClientRect();
+    return { width: rect.width, right: rect.right, controlRight: control?.right || 0 };
+  });
+  expect(sessionGeometry.width).toBeLessThanOrEqual(681);
+  expect(Math.abs(sessionGeometry.controlRight - sessionGeometry.right)).toBeLessThanOrEqual(2);
+  await page.screenshot({ path: testInfo.outputPath("session-action-box.png") });
+
+  const connectedCard = page.locator("#settings-connected-accounts");
+  await connectedCard.scrollIntoViewIfNeeded();
+  const connectedMeta = connectedCard.locator(".main-settings-connected-meta").filter({ hasText: "visual@example.com" });
+  await expect(connectedMeta).toBeVisible();
+  const metaGeometry = await connectedMeta.evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    const cell = node.closest(".main-settings-provider-cell")?.getBoundingClientRect();
+    return { right: rect.right, cellRight: cell?.right || 0, textAlign: getComputedStyle(node).textAlign };
+  });
+  expect(Math.abs(metaGeometry.cellRight - metaGeometry.right)).toBeLessThanOrEqual(2);
+  expect(metaGeometry.textAlign).toBe("right");
+  await page.screenshot({ path: testInfo.outputPath("connected-account-meta.png") });
+
+  const dangerCard = page.locator("#settings-danger");
+  await dangerCard.scrollIntoViewIfNeeded();
+  const targetSelect = dangerCard.getByRole("combobox", { name: "Choose Verse or all populated Verses" });
+  await targetSelect.selectOption("all");
+  const recipientSelect = dangerCard.getByRole("combobox", { name: "Choose the new owner" });
+  await expect(recipientSelect.getByRole("option", { name: "Friend Only" })).toHaveCount(1);
+  await recipientSelect.selectOption("2002");
+  await expect(dangerCard.getByRole("button", { name: "Hand over" })).toBeEnabled();
+
+  const passiveRow = targetSelect.locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' main-settings-row ')]").first();
+  const rowBefore = await passiveRow.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return { transform: style.transform, background: style.backgroundColor, border: style.borderColor };
+  });
+  await passiveRow.hover({ position: { x: 8, y: 8 } });
+  const rowAfter = await passiveRow.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return { transform: style.transform, background: style.backgroundColor, border: style.borderColor };
+  });
+  expect(rowAfter).toEqual(rowBefore);
+
+  const selectBorderBefore = await targetSelect.evaluate((node) => getComputedStyle(node).borderColor);
+  await targetSelect.hover();
+  const selectBorderAfter = await targetSelect.evaluate((node) => getComputedStyle(node).borderColor);
+  expect(selectBorderAfter).not.toBe(selectBorderBefore);
+
+  const includeEmptyToggle = dangerCard.locator(".main-settings-transfer-include");
+  const toggleBox = includeEmptyToggle.locator(".main-settings-force-check-box");
+  const toggleBorderBefore = await toggleBox.evaluate((node) => getComputedStyle(node).borderColor);
+  await includeEmptyToggle.hover();
+  const toggleBorderAfter = await toggleBox.evaluate((node) => getComputedStyle(node).borderColor);
+  expect(toggleBorderAfter).not.toBe(toggleBorderBefore);
+
+  await dangerCard.getByRole("button", { name: "Hand over" }).click();
+  await expect(page.getByRole("dialog", { name: "Confirm transfer offer" })).toContainText(
+    "all your populated Verses to Friend Only",
+  );
+  await expect(page.getByRole("dialog", { name: "Confirm transfer offer" })).toContainText(
+    "automatically joins every transferred Verse as its owner",
+  );
+  await page.screenshot({ path: testInfo.outputPath("friend-handover-confirmation.png") });
+});
+
 test("phone DM header keeps voice and video entry controls reachable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockAuthenticatedApi(page, {

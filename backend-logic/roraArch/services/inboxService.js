@@ -1504,6 +1504,49 @@ export async function handleInboxAction(req, res) {
       }
     }
 
+    if (event.event_type === "verse_ownership_transfer_requested") {
+      const payload = event.action_payload || {};
+      const transferRequestId = Number(payload.transferRequestId || event.target_id);
+      if (!Number.isInteger(transferRequestId) || transferRequestId <= 0) {
+        return res.status(400).json({ message: "Ownership transfer id missing from event payload." });
+      }
+
+      try {
+        const ownership = await import("./verseOwnershipService.js");
+        const result = await ownership.decideVerseOwnershipTransfer({
+          transferRequestId,
+          recipientUserId: userId,
+          action,
+        });
+        const verseCount = Number(result?.verseCount || payload.verseCount || 1);
+        const firstName = result?.verseNames?.[0] || payload.verseNames?.[0] || "this Verse";
+        await inboxModel.resolveEvent(event.id, userId, {
+          resolvedMessage: action === "accept"
+            ? verseCount === 1
+              ? `You accepted ownership of ${firstName}.`
+              : `You accepted ownership of ${verseCount} Verses.`
+            : verseCount === 1
+              ? `You rejected the ownership handover for ${firstName}.`
+              : `You rejected the ownership handover for ${verseCount} Verses.`,
+        });
+        return res.status(200).json({ resolved: true, action, ownershipTransfer: result });
+      } catch (err) {
+        const code = String(err?.code || "").toUpperCase();
+        const message = String(err?.message || "Could not decide this ownership handover.");
+        if (code === "P0002") {
+          await inboxModel.dismissEvent(event.id, userId);
+          return res.status(404).json({ message });
+        }
+        if (code === "42501") return res.status(403).json({ message });
+        if (code === "P0001" || code === "22023") return res.status(409).json({ message });
+        logger.error(
+          { err, userId, eventId: event.id, transferRequestId, action, event_type: event.event_type },
+          "Inbox action ownership transfer decision failed",
+        );
+        return res.status(500).json({ message: "Failed to decide this ownership handover." });
+      }
+    }
+
     if (event.event_type === "verse_invite_received") {
       // Verse System V2 — inbox-native verse invite accept/decline.
       // Accept routes through the existing token-based accept flow; decline

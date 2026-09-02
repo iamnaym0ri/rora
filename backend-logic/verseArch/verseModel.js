@@ -3498,6 +3498,7 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
       .from("verses")
       .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined")
       .not("visibility", "eq", "private")
+      .eq("status", "active")
       .not("status", "in", `(${TERMINAL_STATUS_IN_LIST.slice(1, -1)},"provisioning","failed")`)
       .order("verse_id", { ascending: false })
       .range(offset, offset + pageSize - 1);

@@ -6,12 +6,13 @@
  * to leave a Verse that other people are still using, so it is a precondition
  * of deletion rather than a convenience.
  *
- * The transfer is deliberately not silent. The new owner is told, because
- * inheriting a community is a responsibility they did not ask for a moment ago.
+ * The transfer is deliberately consent-gated. The recipient gets one inbox
+ * offer and ownership remains unchanged until they accept it.
  */
 import { supabase } from "../../shared/db.js";
-import { rankHeirCandidates } from "../contracts/accountDeletion.js";
 import { logger } from "../../shared/logger.js";
+import * as transferModel from "../models/verseOwnershipTransferModel.js";
+import { emitInboxChanged } from "../../realtimeArch/realtimeEmit.js";
 
 function requireUserId(req, res) {
   const userId = Number(req.session?.user?.id ?? req.user?.id);
@@ -62,37 +63,38 @@ export async function listTransferCandidates(req, res) {
       });
     }
 
-    const { data: members, error } = await supabase
-      .from("verse_memberships")
-      .select("user_id, role, joined_at, status")
-      .eq("verse_id", verseId)
-      .neq("status", "inactive");
-    if (error) throw error;
+    const { data: friendRows, error: friendError } = await supabase
+      .from("friends")
+      .select("friend_id")
+      .eq("user_id", userId);
+    if (friendError) throw friendError;
 
-    const candidates = rankHeirCandidates(
-      (members || []).map((m) => ({ userId: m.user_id, role: m.role, joinedAt: m.joined_at })),
-      userId,
-    );
-    if (candidates.length === 0) {
-      return res.status(200).json({ verseId, candidates: [], message: "This Verse has no other members." });
+    const friendIds = [...new Set((friendRows || [])
+      .map((row) => Number(row.friend_id))
+      .filter((friendId) => Number.isInteger(friendId) && friendId > 0 && friendId !== userId))];
+    if (friendIds.length === 0) {
+      return res.status(200).json({ verseId, candidates: [], message: "You do not have any friends available for this handover." });
     }
 
-    // Names come from a second read rather than a join, because
-    // `verse_memberships` carries no display fields.
-    const { data: users } = await supabase
+    const { data: users, error: userError } = await supabase
       .from("rora")
       .select("id, username, name")
-      .in("id", candidates.map((c) => c.userId));
-    const byId = new Map((users || []).map((u) => [Number(u.id), u]));
+      .in("id", friendIds);
+    if (userError) throw userError;
+
+    const candidates = (users || [])
+      .map((user) => ({
+        userId: Number(user.id),
+        username: user.username || null,
+        displayName: user.name || user.username || null,
+        relationship: "friend",
+      }))
+      .sort((a, b) => String(a.displayName || a.username || "").localeCompare(String(b.displayName || b.username || "")));
 
     return res.status(200).json({
       verseId,
       verseName: verseDisplayName(verse),
-      candidates: candidates.map((c) => ({
-        ...c,
-        username: byId.get(c.userId)?.username || null,
-        displayName: byId.get(c.userId)?.name || byId.get(c.userId)?.username || null,
-      })),
+      candidates,
     });
   } catch (error) {
     logger.error({ err: error, userId, verseId, context: "listTransferCandidates" }, "Failed to list heirs");
@@ -100,117 +102,98 @@ export async function listTransferCandidates(req, res) {
   }
 }
 
-/**
- * Hand the Verse over.
- *
- * The new owner must already be an active member — handing a community to
- * someone who has never been in it is not a transfer, it is an abandonment
- * with extra steps.
- */
-export async function transferVerseOwnership(req, res) {
+function transferErrorResponse(error, res) {
+  const message = String(error?.message || "");
+  const code = String(error?.code || "").toUpperCase();
+  if (code === "42883" || code === "PGRST202") {
+    return res.status(503).json({
+      message: "Ownership handover is being prepared. Apply the ownership-transfer migration and try again.",
+      code: "ownership_transfer_schema_pending",
+    });
+  }
+  if (code === "22023") return res.status(400).json({ message });
+  if (code === "42501") return res.status(403).json({ message });
+  if (code === "P0002") return res.status(404).json({ message });
+  if (code === "P0001") return res.status(409).json({ message });
+  return null;
+}
+
+async function createOwnershipTransferOffer(req, res, requestedVerseIds) {
   const userId = requireUserId(req, res);
   if (!userId) return undefined;
 
-  const verseId = Number(req.params?.verseId);
   const heirUserId = Number(req.body?.heirUserId);
-  if (!Number.isInteger(verseId) || verseId <= 0 || !Number.isInteger(heirUserId) || heirUserId <= 0) {
-    return res.status(400).json({ message: "A verse id and a new owner are required." });
+  const verseIds = [...new Set((requestedVerseIds || []).map(Number))]
+    .filter((verseId) => Number.isInteger(verseId) && verseId > 0);
+  if (verseIds.length === 0 || !Number.isInteger(heirUserId) || heirUserId <= 0) {
+    return res.status(400).json({ message: "At least one Verse and a new owner are required." });
   }
   if (heirUserId === userId) {
-    return res.status(400).json({ message: "You already own this Verse.", code: "already_owner" });
+    return res.status(400).json({ message: "You already own these Verses.", code: "already_owner" });
   }
 
   try {
-    const { verse, reason } = await loadOwnedVerse(userId, verseId);
-    if (!verse) {
-      return res.status(reason === "not_owner" ? 403 : 404).json({
-        message: reason === "not_owner" ? "You do not own that Verse." : "Verse not found.",
-        code: reason,
-      });
-    }
-
-    const { data: membership, error: memberError } = await supabase
-      .from("verse_memberships")
-      .select("user_id, status")
-      .eq("verse_id", verseId)
-      .eq("user_id", heirUserId)
-      .neq("status", "inactive")
+    const { data: friendship, error: friendshipError } = await supabase
+      .from("friends")
+      .select("friend_id")
+      .eq("user_id", userId)
+      .eq("friend_id", heirUserId)
       .maybeSingle();
-    if (memberError) throw memberError;
-    if (!membership) {
-      return res.status(400).json({
-        message: "The new owner must already be a member of this Verse.",
-        code: "heir_not_a_member",
+    if (friendshipError) throw friendshipError;
+    if (!friendship) {
+      return res.status(403).json({
+        message: "Ownership can only be handed over to one of your friends.",
+        code: "recipient_not_friend",
       });
     }
 
-    // A Verse published to a profile asserts "this is mine". Two database
-    // triggers enforce that: changing `verses.owner_user_id` fires
-    // `sync_profile_verse_publication`, which tries to UPDATE the publication's
-    // owner, and `validate_profile_verse_publication` then refuses it with
-    // "Profile publication identity is immutable" (P0001).
-    //
-    // Dropping the publication first is the correct resolution, not a
-    // workaround: the departing owner should not keep a Verse they no longer
-    // own published on their profile, and the sync trigger then re-inserts a
-    // fresh publication owned by the heir. Publishing it is theirs to undo.
-    const { error: unpublishError } = await supabase
-      .from("profile_verse_publications")
-      .delete()
-      .eq("verse_id", verseId);
-    if (unpublishError) throw unpublishError;
-
-    const { error: updateError } = await supabase
-      .from("verses")
-      .update({ owner_user_id: heirUserId })
-      .eq("verse_id", verseId)
-      .eq("owner_user_id", userId); // guards against a concurrent transfer
-    if (updateError) throw updateError;
-
-    // Roles are a DB-closed vocabulary (`owner|mod|member`), so the heir is
-    // promoted through it rather than given a new word.
-    await supabase
-      .from("verse_memberships")
-      .update({ role: "owner" })
-      .eq("verse_id", verseId)
-      .eq("user_id", heirUserId);
-    await supabase
-      .from("verse_memberships")
-      .update({ role: "member" })
-      .eq("verse_id", verseId)
-      .eq("user_id", userId);
-
-    // Tell them. Inheriting a community unannounced is how a Verse goes
-    // unmoderated for a week.
-    try {
-      const { emitPlatformNotice } = await import("./inboxService.js");
-      await emitPlatformNotice({
-        recipientId: heirUserId,
-        title: "You now own a Verse",
-        body: `${verseDisplayName(verse)} was transferred to you.`,
-        targetType: "verse",
-        targetId: verseId,
-        navTarget: { route: "verse", id: verseId },
-        idempotencyKey: `verse_transfer_${verseId}_${heirUserId}`,
-      });
-    } catch (noticeError) {
-      logger.warn(
-        { err: noticeError, verseId, heirUserId, context: "transferVerseOwnership" },
-        "Ownership transferred but the new owner could not be notified",
-      );
-    }
-
-    logger.info({ userId, heirUserId, verseId, context: "transferVerseOwnership" }, "Verse ownership transferred");
-    return res.status(200).json({
-      message: "Ownership transferred. It is no longer published on your profile.",
-      verseId,
-      previousOwnerUserId: userId,
-      ownerUserId: heirUserId,
+    const transfer = await transferModel.requestOwnershipTransfer({
+      ownerUserId: userId,
+      recipientUserId: heirUserId,
+      verseIds,
+    });
+    emitInboxChanged(heirUserId);
+    logger.info(
+      { userId, heirUserId, verseIds, transferRequestId: transfer?.transferRequestId, context: "requestVerseOwnershipTransfer" },
+      "Verse ownership offer created",
+    );
+    return res.status(202).json({
+      message: verseIds.length === 1
+        ? "Ownership offer sent. The Verse stays yours until your friend accepts."
+        : `One ownership offer for ${verseIds.length} Verses was sent. Nothing changes until it is accepted.`,
+      transfer,
     });
   } catch (error) {
-    logger.error({ err: error, userId, verseId, context: "transferVerseOwnership" }, "Transfer failed");
-    return res.status(500).json({ message: "Could not transfer this Verse." });
+    const handled = transferErrorResponse(error, res);
+    if (handled) return handled;
+    logger.error({ err: error, userId, heirUserId, verseIds, context: "requestVerseOwnershipTransfer" }, "Transfer offer failed");
+    return res.status(500).json({ message: "Could not send the ownership offer." });
   }
+}
+
+/** Existing single-Verse route, now consent-gated instead of immediate. */
+export async function transferVerseOwnership(req, res) {
+  return createOwnershipTransferOffer(req, res, [req.params?.verseId]);
+}
+
+/** Batch route used by Settings for an All handover. */
+export async function requestVerseOwnershipTransfers(req, res) {
+  return createOwnershipTransferOffer(req, res, req.body?.verseIds);
+}
+
+/** Called only by the authenticated inbox action authority. */
+export async function decideVerseOwnershipTransfer({ transferRequestId, recipientUserId, action }) {
+  if (action === "accept") {
+    const result = await transferModel.acceptOwnershipTransfer({ transferRequestId, recipientUserId });
+    emitInboxChanged(result?.previousOwnerUserId);
+    return result;
+  }
+  if (action === "reject") {
+    const result = await transferModel.rejectOwnershipTransfer({ transferRequestId, recipientUserId });
+    emitInboxChanged(result?.ownerUserId);
+    return result;
+  }
+  throw Object.assign(new Error("Unknown ownership transfer decision."), { code: "22023" });
 }
 
 /**
@@ -231,7 +214,7 @@ export async function loadOwnedVerseSummaries(userId) {
     .from("verse_memberships")
     .select("verse_id, user_id, status")
     .in("verse_id", ids)
-    .neq("status", "inactive");
+    .eq("status", "active");
   if (memberError) throw memberError;
 
   const othersByVerse = new Map();

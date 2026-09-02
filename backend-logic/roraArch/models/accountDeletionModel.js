@@ -28,7 +28,15 @@ export async function findPendingRequest(userId) {
   return data || null;
 }
 
-export async function createRequest({ userId, purgeAfter, planSnapshot, requestedFrom }) {
+export async function createRequest({
+  userId,
+  purgeAfter,
+  planSnapshot,
+  requestedFrom,
+  reason,
+  additionalInfo,
+  force = false,
+}) {
   const { data, error } = await supabase
     .from(TABLE)
     .insert({
@@ -37,6 +45,9 @@ export async function createRequest({ userId, purgeAfter, planSnapshot, requeste
       purge_after: purgeAfter,
       plan_snapshot: planSnapshot || {},
       requested_from: requestedFrom || null,
+      reason_code: reason,
+      additional_info: additionalInfo || null,
+      forced: force === true,
     })
     .select("*")
     .single();

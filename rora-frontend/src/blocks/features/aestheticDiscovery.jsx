@@ -46,6 +46,10 @@ function pickDiscoveryImage(row) {
     row?.cover_image,
     row?.coverImageUrl,
     row?.cover_image_url,
+    row?.representativeImageUrl,
+    row?.representative_image_url,
+    row?.previewImageUrl,
+    row?.preview_image_url,
     meta?.image,
     meta?.imageUrl,
     meta?.image_url,
@@ -115,6 +119,28 @@ function normalizeDiscoveryList(rows = []) {
     .filter((item) => item.label);
 }
 
+function AestheticThumbnail({ image, label }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [image]);
+
+  if (!image || failed) {
+    return <span className="aest-disc__thumbFallback">{label.slice(0, 1)}</span>;
+  }
+
+  return (
+    <img
+      src={image}
+      alt=""
+      loading="lazy"
+      draggable={false}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, behavior, tabletDrawer = false }) {
   const { emitIntent, routeState, verseSettings } = useVerse();
   const runtime = useVerseRuntime();
@@ -175,6 +201,13 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     return merged;
   }, [ui, behavior, discoveryPosture]);
 
+  const usesUnifiedNavbarSearch =
+    !tabletDrawer
+    && ["aesthetic", "aesthetics"].includes(String(verseType || "").trim().toLowerCase());
+  const discoveryFetchLimit = usesUnifiedNavbarSearch
+    ? Math.max(Number(cfg.discoveryLimit) || 8, 16)
+    : Number(cfg.discoveryLimit) || 8;
+
   const normHist = (r) => ({
     id: r.id,
     query: r.query ?? r.query_text ?? "",
@@ -191,7 +224,9 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     null;
 
   const isTabletDrawer = tabletDrawer === true;
-  const saveSearchHistory = !isTabletDrawer && verseSettings?.discovery?.saveSearchHistory !== false;
+  const saveSearchHistory = !isTabletDrawer
+    && !usesUnifiedNavbarSearch
+    && verseSettings?.discovery?.saveSearchHistory !== false;
 
   const [query, setQuery] = useState("");
   const [history, setHistory] = useState([]); // [{id, query, seedText, seedTags, createdAt}]
@@ -233,7 +268,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
           params: {
             verseType,
             verseId,
-            limit: Number(cfg.discoveryLimit) || 8,
+            limit: discoveryFetchLimit,
           },
         });
 
@@ -259,7 +294,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     return () => {
       alive = false;
     };
-  }, [cfg.endpoints.discovery, cfg.discoveryLimit, discoveryAttempt, verseId, verseType, payloadDiscovery.length]);
+  }, [cfg.endpoints.discovery, discoveryAttempt, discoveryFetchLimit, verseId, verseType, payloadDiscovery.length]);
 
   // --- load history ---
   useEffect(() => {
@@ -485,7 +520,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         "--aest-disc-cols": String(cfg.columns || 1),
       }}
     >
-      {!isTabletDrawer && isRail ? (
+      {!isTabletDrawer && isRail && !usesUnifiedNavbarSearch ? (
         <div className="aest-disc__search">
           <div className="aest-disc__searchWrap">
             <input
@@ -677,15 +712,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
               disabled={!itemId}
             >
               <span className="aest-disc__thumb" aria-hidden="true">
-                {item.image ? (
-                  <img
-                    src={item.image}
-                    alt=""
-                    loading="lazy"
-                    draggable={false}
-                    onError={(e) => { e.currentTarget.hidden = true; }}
-                  />
-                ) : <span className="aest-disc__thumbFallback">{item.label.slice(0, 1)}</span>}
+                <AestheticThumbnail image={item.image} label={item.label} />
               </span>
 
               {cfg.showLabels ? (

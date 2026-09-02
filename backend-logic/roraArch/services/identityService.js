@@ -432,6 +432,36 @@ export async function login(req, res) {
         "Login continuing with default profile data because user profile row is missing"
       );
     }
+    // Check voluntary dormancy before creating a session or sending a 2FA
+    // challenge. The first login after the selected window restores the exact
+    // previous Verse states and notifies their members.
+    try {
+      const { resolveDeactivationForLogin } = await import("./accountLifecycleService.js");
+      const deactivation = await resolveDeactivationForLogin(foundUser.id);
+      if (deactivation) {
+        return res.status(423).json({
+          message: `This account is dormant until ${new Date(deactivation.reactivateAfter).toLocaleDateString()}.`,
+          code: "account_deactivated",
+          reactivateAfter: deactivation.reactivateAfter,
+        });
+      }
+    } catch (error) {
+      // During a staged deploy the lifecycle migration may not exist yet. Do
+      // not turn that rollout mismatch into a platform-wide login outage.
+      logger.warn(
+        { err: error, userId: foundUser.id, context: "login.deactivation" },
+        "Could not check account deactivation"
+      );
+      const code = String(error?.code || "").toUpperCase();
+      const message = String(error?.message || "").toLowerCase();
+      const migrationMissing = code === "42P01" || code === "PGRST205" || message.includes("account_deactivation_requests");
+      if (!migrationMissing) {
+        return res.status(503).json({
+          message: "We could not verify your account state. Try again shortly.",
+          code: "account_state_unavailable",
+        });
+      }
+    }
     // ── Second factor ──
     // A correct password is no longer a session when 2FA is on. The challenge
     // lives in the session; no `user` is set until the code is verified.
@@ -930,6 +960,17 @@ export async function searchUsers(req, res) {
 
   try {
     const candidates = await identityModel.searchUsersByUsername(query, { limit });
+    const { listActiveDeactivatedUserIds } = await import("../models/accountLifecycleModel.js");
+    let dormantIds = [];
+    try {
+      dormantIds = await listActiveDeactivatedUserIds(candidates.map((candidate) => candidate.id));
+    } catch (lifecycleError) {
+      const code = String(lifecycleError?.code || "").toUpperCase();
+      const message = String(lifecycleError?.message || "").toLowerCase();
+      if (code !== "42P01" && code !== "PGRST205" && !message.includes("account_deactivation_requests")) {
+        throw lifecycleError;
+      }
+    }
 
     let blockedIds;
     try {
@@ -942,7 +983,10 @@ export async function searchUsers(req, res) {
       return res.status(200).json({ message: "Users fetched", users: [] });
     }
 
-    const visibleCandidates = candidates.filter((candidate) => !blockedIds.has(Number(candidate.id)));
+    const dormantSet = new Set(dormantIds);
+    const visibleCandidates = candidates.filter((candidate) => (
+      !blockedIds.has(Number(candidate.id)) && !dormantSet.has(Number(candidate.id))
+    ));
     let relationshipRows = { friends: [], outgoingRequests: [], incomingRequests: [] };
     try {
       relationshipRows = await socialModel.getRelationshipRows(
