@@ -35,6 +35,26 @@ import OAuthProviderIcon from "../components/OAuthProviderIcon.jsx";
 
 const PROFILE_EDIT_CLOSE_MS = 190;
 
+function resolveProfileOuterScrollContainer(frame) {
+  if (!frame) return null;
+  const panel = frame.closest?.(".main-profile-content-panel") || null;
+  if (panel && panel.scrollHeight > panel.clientHeight + 2) return panel;
+  const phoneSection = frame.closest?.(".main-profile-section.is-phone-profile") || null;
+  if (phoneSection && phoneSection.scrollHeight > phoneSection.clientHeight + 2) return phoneSection;
+  return panel || phoneSection;
+}
+
+function syncProfileMediaAspect(event) {
+  const media = event.currentTarget;
+  const width = Number(media?.naturalWidth || media?.videoWidth || 0);
+  const height = Number(media?.naturalHeight || media?.videoHeight || 0);
+  if (!(width > 0 && height > 0)) return;
+  const card = media.closest?.(".main-profile-media-card");
+  if (!card) return;
+  card.style.setProperty("--profile-media-aspect", String(Math.max(0.58, Math.min(2.5, width / height))));
+  card.style.setProperty("--profile-media-natural-width", `${Math.round(width)}px`);
+}
+
 // On phone the profile section is a `contain: layout paint` + `overflow-y: auto`
 // scroll container, which traps `position: fixed` descendants: they scroll with
 // the section and clip to its (padded) box. Portal phone overlays up to the
@@ -902,6 +922,7 @@ export default function ProfileSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [mode, setMode] = useState("content");
+  const [profileStreamPinned, setProfileStreamPinned] = useState(false);
   // When the user flips between Posts and Saved, snap the stream pane into
   // view so the new tab is read from the top instead of starting mid-scroll
   // at whatever offset the previous tab had. Skip the very first mount so
@@ -911,9 +932,11 @@ export default function ProfileSection() {
       initialModeMountRef.current = false;
       return;
     }
-    const node = streamWrapperRef.current;
-    if (!node || typeof node.scrollIntoView !== "function") return;
-    node.scrollIntoView({ block: "start", behavior: "smooth" });
+    const stream = streamWrapperRef.current;
+    const tabs = profileTabsRef.current;
+    if (!stream || !tabs || typeof tabs.scrollIntoView !== "function") return;
+    stream.scrollTo?.({ top: 0, behavior: "auto" });
+    tabs.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [mode]);
   const [friendsCollapsed, setFriendsCollapsed] = useState(true);
   const [friendsPanelMode, setFriendsPanelMode] = useState("friends");
@@ -1000,7 +1023,17 @@ export default function ProfileSection() {
   const handledInboxFocusTokensRef = useRef(new Set());
   const handledPreviewReturnTokensRef = useRef(new Set());
   const friendsPanelRef = useRef(null);
+  const profileTabsRef = useRef(null);
   const streamWrapperRef = useRef(null);
+  const profileLoadMoreSentinelRef = useRef(null);
+  const profileLoadMorePendingRef = useRef(false);
+  const profileStreamTouchRef = useRef(null);
+  const profileStreamInertiaRef = useRef({ frame: 0 });
+  // Scroll-independent geometry for the pin boundary. Measured on mount and on
+  // resize only: reading it during a gesture costs a full style recalc of the
+  // panel subtree (~27ms measured at 1637 nodes) because the gesture itself
+  // dirties style, and that recalc is what made the handoff drop frames.
+  const profileStreamGeometryRef = useRef({ ready: false, contentHeight: -1, pinScrollTop: 0, stickyTop: 45, activeHeight: 420 });
   const initialModeMountRef = useRef(true);
   const profileModeSwipeRef = useRef(null);
   const profileTabletDrawerRef = useRef(null);
@@ -1029,6 +1062,123 @@ export default function ProfileSection() {
     y: 0,
   });
   const suppressDeleteTapUntilRef = useRef(0);
+
+  // Measure the pin boundary once per layout change. Everything here is
+  // scroll-independent, so a gesture never has to re-run it.
+  const measureProfileStreamLayout = useCallback(() => {
+    const stream = streamWrapperRef.current;
+    const tabs = profileTabsRef.current;
+    const outer = resolveProfileOuterScrollContainer(stream);
+    const geometry = profileStreamGeometryRef.current;
+    if (!stream || !tabs || !outer) {
+      geometry.ready = false;
+      return null;
+    }
+
+    const outerStyle = window.getComputedStyle(outer);
+    const tabsStyle = window.getComputedStyle(tabs);
+    const pinInset = Number.parseFloat(outerStyle.paddingTop || "0") || 0;
+    const bottomInset = Number.parseFloat(outerStyle.paddingBottom || "0") || 0;
+    const borderTop = Number.parseFloat(outerStyle.borderTopWidth || "0") || 0;
+    const tabsStickyTop = Number.parseFloat(tabsStyle.top || "0") || 0;
+
+    // `top` is what makes the switcher stick, so once we are past the boundary
+    // its rect reports the stuck position and the pin point can no longer be
+    // derived from it. Drop it out of sticky flow for a single measurement to
+    // read where it actually sits in the scrolled content.
+    const previousPosition = tabs.style.position;
+    tabs.style.position = "static";
+    const tabsFlowTop = tabs.getBoundingClientRect().top;
+    const tabsHeight = tabs.offsetHeight;
+    tabs.style.position = previousPosition;
+
+    const stickyEdge = outer.getBoundingClientRect().top + borderTop + pinInset + tabsStickyTop;
+    const pinScrollTop = Math.max(0, Math.round(outer.scrollTop + tabsFlowTop - stickyEdge));
+    const stickyTop = Math.round(tabsStickyTop + tabsHeight + 12);
+    const activeHeight = Math.max(280, Math.round(outer.clientHeight - stickyTop - bottomInset - 12));
+
+    geometry.ready = true;
+    geometry.contentHeight = outer.scrollHeight;
+    geometry.pinScrollTop = pinScrollTop;
+    geometry.stickyTop = stickyTop;
+
+    // Only write when the value actually moves: a custom property on this
+    // subtree invalidates ~1600 nodes, and a dirtied style turns the otherwise
+    // free reads above into a full recalc on the next frame.
+    if (geometry.activeHeight !== activeHeight) {
+      geometry.activeHeight = activeHeight;
+      stream.style.setProperty("--profile-stream-active-height", `${activeHeight}px`);
+    }
+    if (geometry.writtenStickyTop !== stickyTop) {
+      geometry.writtenStickyTop = stickyTop;
+      stream.style.setProperty("--profile-stream-sticky-top", `${stickyTop}px`);
+    }
+    return geometry;
+  }, []);
+
+  // The header keeps growing after mount — connection cards, avatars and hero
+  // images all land late — and every one of them moves the pin point. Now that
+  // the stream is a fixed-height box, the profile's own `scrollHeight` tracks
+  // exactly that and nothing else, so it is the cheap staleness signal.
+  const readProfileStreamGeometry = useCallback((outer) => {
+    const geometry = profileStreamGeometryRef.current;
+    if (geometry.ready && outer.scrollHeight === geometry.contentHeight) return geometry;
+    return measureProfileStreamLayout();
+  }, [measureProfileStreamLayout]);
+
+  useEffect(() => {
+    if (loading) return undefined;
+    const stream = streamWrapperRef.current;
+    const outer = resolveProfileOuterScrollContainer(stream);
+    if (!stream || !outer) return undefined;
+
+    measureProfileStreamLayout();
+
+    // Per scroll frame this is one comparison against the cached pin point.
+    // `is-scroll-active` is now cosmetic — the stream keeps the same size and
+    // position on both sides of the boundary — so a late flip cannot move
+    // anything the user is looking at.
+    let frame = 0;
+    const syncPinnedState = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const geometry = readProfileStreamGeometry(outer);
+        if (!geometry?.ready) return;
+        setProfileStreamPinned((current) => {
+          const pinned = outer.scrollTop >= geometry.pinScrollTop - (current ? 2 : 0.75);
+          return current === pinned ? current : pinned;
+        });
+      });
+    };
+    const remeasure = () => {
+      measureProfileStreamLayout();
+      syncPinnedState();
+    };
+
+    syncPinnedState();
+    outer.addEventListener("scroll", syncPinnedState, { passive: true });
+    window.addEventListener("resize", remeasure, { passive: true });
+    const resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(remeasure) : null;
+    resizeObserver?.observe(outer);
+    if (profileTabsRef.current) resizeObserver?.observe(profileTabsRef.current);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      outer.removeEventListener("scroll", syncPinnedState);
+      window.removeEventListener("resize", remeasure);
+      resizeObserver?.disconnect();
+      // Clear the written-value cache alongside the properties themselves, or a
+      // re-measure that lands on the same numbers would skip the write and leave
+      // the stream on the stylesheet fallback height.
+      const geometry = profileStreamGeometryRef.current;
+      geometry.ready = false;
+      geometry.activeHeight = null;
+      geometry.writtenStickyTop = null;
+      stream.style.removeProperty("--profile-stream-sticky-top");
+      stream.style.removeProperty("--profile-stream-active-height");
+    };
+  }, [isPhone, isTabletProfileLayout, loading, measureProfileStreamLayout, mode, profile?.core?.userId, readProfileStreamGeometry]);
 
   const routeUsername = useMemo(
     () => normalizeHandle(routeUsernameParam),
@@ -2365,9 +2515,20 @@ export default function ProfileSection() {
       }
 
       if (cancelled) return;
-      const scrollContainer = node?.closest?.(".main-profile-content-panel")
+      const scrollContainer = node?.closest?.(".main-profile-stream-shell")
+        || node?.closest?.(".main-profile-content-panel")
+        || document.querySelector(".main-profile-stream-shell")
         || document.querySelector(".main-profile-content-panel");
       if (!scrollContainer) return;
+
+      if (scrollContainer.matches?.(".main-profile-stream-shell")) {
+        profileTabsRef.current?.scrollIntoView?.({ behavior: "auto", block: "start" });
+        let activationGuard = 0;
+        while (!cancelled && !scrollContainer.classList.contains("is-scroll-active") && activationGuard < 12) {
+          await waitForPaint();
+          activationGuard += 1;
+        }
+      }
 
       const savedScrollTop = intent?.scrollTop == null ? null : Number(intent.scrollTop);
       if (Number.isFinite(savedScrollTop)) {
@@ -2999,17 +3160,67 @@ export default function ProfileSection() {
   }, [mode, targetUserId]);
 
   const onLoadMore = useCallback(async () => {
+    if (loadingMore || profileLoadMorePendingRef.current) return;
     if (mode === "content") {
       const cursor = profile?.content?.nextCursor;
       if (!cursor) return;
-      await loadProfile({ append: true, appendMode: "content", contentBefore: cursor });
+      profileLoadMorePendingRef.current = true;
+      try {
+        await loadProfile({ append: true, appendMode: "content", contentBefore: cursor });
+      } finally {
+        profileLoadMorePendingRef.current = false;
+      }
       return;
     }
 
     const cursor = profile?.savedContent?.nextCursor;
     if (!cursor) return;
-    await loadProfile({ append: true, appendMode: "saved", savedBefore: cursor });
-  }, [loadProfile, mode, profile?.content?.nextCursor, profile?.savedContent?.nextCursor]);
+    profileLoadMorePendingRef.current = true;
+    try {
+      await loadProfile({ append: true, appendMode: "saved", savedBefore: cursor });
+    } finally {
+      profileLoadMorePendingRef.current = false;
+    }
+  }, [loadProfile, loadingMore, mode, profile?.content?.nextCursor, profile?.savedContent?.nextCursor]);
+
+  useEffect(() => {
+    const sentinel = profileLoadMoreSentinelRef.current;
+    const stream = streamWrapperRef.current;
+    const hasMore = mode === "content" ? profile?.content?.hasMore : profile?.savedContent?.hasMore;
+    if (!sentinel || !stream || !hasMore || isDesktopDeleteSelectionMode) return undefined;
+
+    const scrollRoot = profileStreamPinned
+      ? stream
+      : resolveProfileOuterScrollContainer(stream);
+    if (!scrollRoot) return undefined;
+
+    if (typeof window.IntersectionObserver === "function") {
+      const observer = new window.IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) void onLoadMore();
+      }, {
+        root: scrollRoot,
+        rootMargin: "0px 0px 420px 0px",
+        threshold: 0.01,
+      });
+      observer.observe(sentinel);
+      return () => observer.disconnect();
+    }
+
+    const checkDistance = () => {
+      const remaining = scrollRoot.scrollHeight - scrollRoot.scrollTop - scrollRoot.clientHeight;
+      if (remaining <= 420) void onLoadMore();
+    };
+    scrollRoot.addEventListener("scroll", checkDistance, { passive: true });
+    checkDistance();
+    return () => scrollRoot.removeEventListener("scroll", checkDistance);
+  }, [
+    isDesktopDeleteSelectionMode,
+    mode,
+    onLoadMore,
+    profile?.content?.hasMore,
+    profile?.savedContent?.hasMore,
+    profileStreamPinned,
+  ]);
 
   const toggleReplies = useCallback((replyKey, postKey = null) => {
     if (guardGuestProfileInteraction()) return;
@@ -3138,6 +3349,157 @@ export default function ProfileSection() {
       selectProfileMode("content");
     }
   }, [isPhone, mode, selectProfileMode]);
+
+  const cancelProfileStreamInertia = useCallback(() => {
+    const inertia = profileStreamInertiaRef.current;
+    if (inertia.frame) window.cancelAnimationFrame(inertia.frame);
+    inertia.frame = 0;
+  }, []);
+
+  useEffect(() => cancelProfileStreamInertia, [cancelProfileStreamInertia]);
+
+  // The single scroll authority for the profile stream. One gesture is split
+  // across the two scrollers in the same frame, so the switcher pinning is not
+  // a stop: leftover pixels carry straight into the stream, and on the way back
+  // out of the stream straight into the profile.
+  //
+  // Every quantity here is either cached geometry or a `scrollTop`, and neither
+  // dirties style, so a frame costs no recalc.
+  const routeProfileStreamDelta = useCallback((deltaY, event) => {
+    if (!Number.isFinite(deltaY) || Math.abs(deltaY) < 0.5) return false;
+    const stream = streamWrapperRef.current;
+    const outer = resolveProfileOuterScrollContainer(stream);
+    if (!stream || !outer) return false;
+    const geometry = readProfileStreamGeometry(outer);
+    if (!geometry?.ready) return false;
+
+    if (deltaY > 0) {
+      // Downward: the profile consumes exactly the pixels needed to pin the
+      // switcher, the stream takes the rest.
+      const outerRoom = Math.min(
+        Math.max(0, geometry.pinScrollTop - outer.scrollTop),
+        Math.max(0, outer.scrollHeight - outer.clientHeight - outer.scrollTop),
+      );
+      const outerDelta = Math.min(deltaY, outerRoom);
+      const streamMax = Math.max(0, stream.scrollHeight - stream.clientHeight);
+      const streamDelta = Math.min(deltaY - outerDelta, Math.max(0, streamMax - stream.scrollTop));
+      if (outerDelta <= 0 && streamDelta <= 0) return false;
+      event?.preventDefault?.();
+      if (outerDelta > 0) outer.scrollTop += outerDelta;
+      if (streamDelta > 0) stream.scrollTop += streamDelta;
+      return true;
+    }
+
+    // Upward: unwind the stream first, then give what is left back to the
+    // profile so the header comes down in the same motion.
+    const streamDelta = Math.max(deltaY, -stream.scrollTop);
+    const outerDelta = Math.max(deltaY - streamDelta, -outer.scrollTop);
+    if (streamDelta >= 0 && outerDelta >= 0) return false;
+    event?.preventDefault?.();
+    if (streamDelta < 0) stream.scrollTop += streamDelta;
+    if (outerDelta < 0) outer.scrollTop += outerDelta;
+    return true;
+  }, [readProfileStreamGeometry]);
+
+  const onProfileStreamWheel = useCallback((event) => {
+    cancelProfileStreamInertia();
+    routeProfileStreamDelta(event.deltaY, event);
+  }, [cancelProfileStreamInertia, routeProfileStreamDelta]);
+
+  const onProfileStreamTouchStart = useCallback((event) => {
+    cancelProfileStreamInertia();
+    const touch = event.touches?.[0];
+    profileStreamTouchRef.current = touch ? {
+      x: touch.clientX,
+      y: touch.clientY,
+      time: window.performance.now(),
+      velocityY: 0,
+    } : null;
+  }, [cancelProfileStreamInertia]);
+
+  const onProfileStreamTouchMove = useCallback((event) => {
+    const touch = event.touches?.[0];
+    const previous = profileStreamTouchRef.current;
+    if (!touch || !previous) return;
+    const deltaX = previous.x - touch.clientX;
+    const deltaY = previous.y - touch.clientY;
+    const now = window.performance.now();
+    const elapsed = Math.max(8, Math.min(48, now - (previous.time || now - 16)));
+    const instantaneousVelocity = deltaY / elapsed;
+    const continuedDirection = Math.sign(instantaneousVelocity) === Math.sign(previous.velocityY || instantaneousVelocity);
+    const velocityY = continuedDirection
+      ? (previous.velocityY || 0) * 0.58 + instantaneousVelocity * 0.42
+      : instantaneousVelocity;
+    profileStreamTouchRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      time: now,
+      velocityY,
+    };
+    if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
+    routeProfileStreamDelta(deltaY, event);
+  }, [routeProfileStreamDelta]);
+
+  // Release momentum runs through the same router, so a flick that starts in
+  // the stream keeps decelerating through the profile behind it (and back).
+  const onProfileStreamTouchEnd = useCallback(() => {
+    const touchState = profileStreamTouchRef.current;
+    profileStreamTouchRef.current = null;
+    if (!touchState || Math.abs(touchState.velocityY || 0) < 0.06) return;
+
+    cancelProfileStreamInertia();
+    let velocityY = Math.max(-2.4, Math.min(2.4, touchState.velocityY));
+    let previousTime = window.performance.now();
+    const startedAt = previousTime;
+    const advance = (now) => {
+      const elapsed = Math.max(1, Math.min(32, now - previousTime));
+      previousTime = now;
+      const moved = routeProfileStreamDelta(velocityY * elapsed, null);
+      velocityY *= Math.pow(0.95, elapsed / 16.667);
+
+      if (!moved || Math.abs(velocityY) < 0.01 || now - startedAt > 1600) {
+        profileStreamInertiaRef.current.frame = 0;
+        return;
+      }
+      profileStreamInertiaRef.current.frame = window.requestAnimationFrame(advance);
+    };
+    profileStreamInertiaRef.current.frame = window.requestAnimationFrame(advance);
+  }, [cancelProfileStreamInertia, routeProfileStreamDelta]);
+
+  const cancelProfileStreamTouch = useCallback(() => {
+    profileStreamTouchRef.current = null;
+    cancelProfileStreamInertia();
+  }, [cancelProfileStreamInertia]);
+
+  // React registers wheel/touchstart/touchmove on its root container as passive
+  // listeners — in the capture phase too — so `preventDefault()` inside a
+  // synthetic handler is a silent no-op and the browser scrolls a second time on
+  // top of whatever the router moved. Binding natively is what makes these
+  // events cancelable, and it is the difference between one scroll and two.
+  useEffect(() => {
+    const stream = streamWrapperRef.current;
+    if (loading || !stream) return undefined;
+    stream.addEventListener("wheel", onProfileStreamWheel, { passive: false });
+    stream.addEventListener("touchstart", onProfileStreamTouchStart, { passive: true });
+    stream.addEventListener("touchmove", onProfileStreamTouchMove, { passive: false });
+    stream.addEventListener("touchend", onProfileStreamTouchEnd, { passive: true });
+    stream.addEventListener("touchcancel", cancelProfileStreamTouch, { passive: true });
+    return () => {
+      stream.removeEventListener("wheel", onProfileStreamWheel);
+      stream.removeEventListener("touchstart", onProfileStreamTouchStart);
+      stream.removeEventListener("touchmove", onProfileStreamTouchMove);
+      stream.removeEventListener("touchend", onProfileStreamTouchEnd);
+      stream.removeEventListener("touchcancel", cancelProfileStreamTouch);
+    };
+  }, [
+    cancelProfileStreamTouch,
+    loading,
+    onProfileStreamTouchEnd,
+    onProfileStreamTouchMove,
+    onProfileStreamTouchStart,
+    onProfileStreamWheel,
+    profile?.core?.userId,
+  ]);
 
   const scrollFriendsPanelTop = useCallback((behavior = "smooth") => {
     const panel = friendsPanelRef.current;
@@ -4045,12 +4407,10 @@ export default function ProfileSection() {
               )}
               <span className={`main-presence-dot ${statusClass(friend.presenceStatus)} main-profile-friend-presence`} />
             </span>
-            {!collapsed ? (
-              <span className="main-profile-friend-copy">
-                <p>{displayName}</p>
-                <span>{statusCopy}</span>
-              </span>
-            ) : null}
+            <span className="main-profile-friend-copy" aria-hidden={collapsed}>
+              <p>{displayName}</p>
+              <span>{statusCopy}</span>
+            </span>
           </button>
         );
       })}
@@ -5105,8 +5465,7 @@ export default function ProfileSection() {
           </div>
 
           {!isLimitedPrivateProfile ? (
-            <>
-              <ProfileActivityBar
+            <ProfileActivityBar
                 profile={profile}
                 viewerRelation={viewerRelation}
                 metaMap={metaMap}
@@ -5123,20 +5482,6 @@ export default function ProfileSection() {
                 }}
                 isPhone={isPhone}
               />
-
-              <div className="main-profile-tabs">
-                <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => selectProfileMode("content")}>
-                  {profile.core?.username}’s Verse library
-                </button>
-                <button
-                  type="button"
-                  className={mode === "saved" ? "is-active" : ""}
-                  onClick={() => selectProfileMode("saved")}
-                >
-                  Saved
-                </button>
-              </div>
-            </>
           ) : (
             <div className="main-empty-state">
               <p>This profile is private. Become friends to view Main content.</p>
@@ -5175,7 +5520,23 @@ export default function ProfileSection() {
           {!isLimitedPrivateProfile ? (
             <>
               <div
-                className={`main-profile-stream-shell${showInlinePostFocus ? " is-focused-posts" : ""}`}
+                ref={profileTabsRef}
+                className={`main-profile-tabs${profileStreamPinned ? " is-scroll-active" : ""}`}
+              >
+                <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => selectProfileMode("content")}>
+                  {profile.core?.username}’s Verse library
+                </button>
+                <button
+                  type="button"
+                  className={mode === "saved" ? "is-active" : ""}
+                  onClick={() => selectProfileMode("saved")}
+                >
+                  Saved
+                </button>
+              </div>
+
+              <div
+                className={`main-profile-stream-shell${profileStreamPinned ? " is-scroll-active" : ""}${showInlinePostFocus ? " is-focused-posts" : ""}`}
                 ref={streamWrapperRef}
                 onTouchStart={isPhone ? onProfileModeSwipeStart : undefined}
                 onTouchEnd={isPhone ? onProfileModeSwipeEnd : undefined}
@@ -5208,6 +5569,7 @@ export default function ProfileSection() {
                     savedVisible={!!profile.savedContent}
                     owner={profile.core || {}}
                     viewer={user || {}}
+                    metaMap={metaMap}
                     onRequireAuth={() => guardGuestProfileInteraction()}
                     onVerseHidden={(verseId) => {
                       setProfile((current) => {
@@ -5251,7 +5613,7 @@ export default function ProfileSection() {
                                   return (
                                     <article
                                       key={item.id}
-                                      className={`main-profile-media-card is-clickable${isDesktopDeleteSelectionMode ? " is-delete-selectable" : ""}${isSelectedForDelete ? " is-selected" : ""}${isDeleteTarget ? " is-delete-target" : ""}${canLongPressDelete ? " can-long-press-delete" : ""}`}
+                                      className={`main-profile-media-card${item.mediaUrl ? " has-media" : ""} is-clickable${isDesktopDeleteSelectionMode ? " is-delete-selectable" : ""}${isSelectedForDelete ? " is-selected" : ""}${isDeleteTarget ? " is-delete-target" : ""}${canLongPressDelete ? " can-long-press-delete" : ""}`}
                                       role="button"
                                       tabIndex={0}
                                       onClick={() => {
@@ -5283,7 +5645,7 @@ export default function ProfileSection() {
                                       onContextMenu={canLongPressDelete ? onDeleteLongPressContextMenu : undefined}
                                     >
                                       {item.mediaUrl ? (
-                                        <img src={item.mediaUrl} alt={item.text || "post preview"} />
+                                        <img src={item.mediaUrl} alt={item.text || "post preview"} onLoad={syncProfileMediaAspect} />
                                       ) : (
                                         <div className="main-profile-media-fallback">Preview unavailable</div>
                                       )}
@@ -5554,7 +5916,7 @@ export default function ProfileSection() {
                                 return (
                                   <article
                                     key={item.id}
-                                    className="main-profile-media-card is-saved is-clickable"
+                                    className={`main-profile-media-card is-saved${item.mediaUrl ? " has-media" : ""} is-clickable`}
                                     role="button"
                                     tabIndex={0}
                                     onClick={() => openPostViewer(item)}
@@ -5566,7 +5928,7 @@ export default function ProfileSection() {
                                     }}
                                   >
                                     {item.mediaUrl ? (
-                                      <img src={item.mediaUrl} alt={item.text || "saved preview"} />
+                                      <img src={item.mediaUrl} alt={item.text || "saved preview"} onLoad={syncProfileMediaAspect} />
                                     ) : (
                                       <div className="main-profile-media-fallback">Saved preview</div>
                                     )}
@@ -5775,13 +6137,10 @@ export default function ProfileSection() {
                     </div>
                   </div>
                 )}
-              </div>
-
-              {!isTabletProfileLayout && !isDesktopDeleteSelectionMode && (mode === "content" ? profile.content?.hasMore : profile.savedContent?.hasMore) ? (
-                <button type="button" className="main-load-more" onClick={onLoadMore} disabled={loadingMore}>
-                  {loadingMore ? "Loading..." : "Load more"}
-                </button>
+              {!isDesktopDeleteSelectionMode && (mode === "content" ? profile.content?.hasMore : profile.savedContent?.hasMore) ? (
+                <div ref={profileLoadMoreSentinelRef} className="main-profile-auto-load-sentinel" aria-hidden="true" />
               ) : null}
+              </div>
             </>
           ) : null}
         </div>
@@ -5799,14 +6158,19 @@ export default function ProfileSection() {
           ) : null}
 
           <div className="main-profile-friends-head">
-            {isFriendsCollapsed ? (
-              <h3 className="main-profile-friends-abbrev" aria-label={friendsPanelTitle}>
+            <h3 className="main-profile-friends-title" aria-hidden={isFriendsCollapsed}>
+              {isPostsMode ? "Posts" : friendsPanelTitle}
+            </h3>
+            {!isPostsMode ? (
+              <h3
+                className="main-profile-friends-abbrev"
+                aria-label={friendsPanelTitle}
+                aria-hidden={!isFriendsCollapsed}
+              >
                 <span>{isSelf ? "F" : "M"}</span>
                 <span>{isSelf ? "L" : "F"}</span>
               </h3>
-            ) : (
-              <h3 className="main-profile-friends-title">{isPostsMode ? "Posts" : friendsPanelTitle}</h3>
-            )}
+            ) : null}
             {isPostsMode ? (
               <button
                 type="button"

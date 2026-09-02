@@ -57,8 +57,11 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     if (effectiveSection !== "verses") return;
     if (location.state?.openVerseLibrary === true) {
       setVerseBrowseMode(true);
+    } else if (location.state?.openVerseHub === true) {
+      setVerseBrowseMode(false);
+      setVerseBrowseSearch("");
     }
-  }, [effectiveSection, location.state?.openVerseLibrary]);
+  }, [effectiveSection, location.state?.openVerseHub, location.state?.openVerseLibrary]);
 
   useEffect(() => {
     if (user?.id && !Number.isFinite(Number(profileTargetUserId))) {

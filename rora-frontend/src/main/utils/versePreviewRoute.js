@@ -29,6 +29,16 @@ export function resolveVersePreviewReturn(locationState = null) {
     };
   }
 
+  const isSafeInAppOrigin = /^\/(?:main|profile|verse)(?:[/?#]|$)/i.test(originPath)
+    && !/^\/main\/[^/?#]+\/preview(?:[/?#]|$)/i.test(originPath);
+  if (isSafeInAppOrigin) {
+    return {
+      to: originPath,
+      replace: true,
+      state: origin?.state && typeof origin.state === "object" ? origin.state : null,
+    };
+  }
+
   return {
     to: "/main/verses",
     replace: false,

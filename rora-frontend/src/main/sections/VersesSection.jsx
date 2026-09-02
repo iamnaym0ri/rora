@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Compass, LibraryBig, MoreHorizontal, Plus, Settings, Settings2, SquarePen, Star, Users } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import { HeartI } from "../../assets/svg.jsx";
@@ -315,6 +315,20 @@ function resolveOwnedShowcase(verseRow) {
 
 export default function VersesSection({ versePriorityContext = null }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const openVersePreview = useCallback((rawSlug) => {
+    const slug = String(rawSlug || "").trim();
+    if (!slug) return;
+    navigate(buildVersePreviewPath(slug), {
+      state: {
+        versePreviewOrigin: {
+          kind: "verses",
+          path: `${location.pathname || "/main/verses"}${location.search || ""}${location.hash || ""}`,
+          state: { openVerseHub: true },
+        },
+      },
+    });
+  }, [location.hash, location.pathname, location.search, navigate]);
   const {
     user,
     verseHubIntent,
@@ -1566,7 +1580,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           label: descriptor.comingSoon ? "Coming soon" : "Preview verse",
           variant: "primary",
           disabled: descriptor.comingSoon,
-          onClick: () => { if (!descriptor.comingSoon && descriptor.raw?.slug) navigate(buildVersePreviewPath(descriptor.raw.slug)); },
+          onClick: () => { if (!descriptor.comingSoon && descriptor.raw?.slug) openVersePreview(descriptor.raw.slug); },
         });
         return out;
       }
@@ -1774,7 +1788,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       return renderPhoneCard(descriptor, {
         primaryLabel: comingSoon ? "Coming soon" : "Preview",
         primaryDisabled: comingSoon,
-        onPrimary: () => { if (!comingSoon && row.slug) navigate(buildVersePreviewPath(row.slug)); },
+        onPrimary: () => { if (!comingSoon && row.slug) openVersePreview(row.slug); },
       });
     };
 
@@ -2094,7 +2108,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                           style={heroStyle}
                           onClick={() => {
                             if (comingSoon) return;
-                            navigate(buildVersePreviewPath(row.slug));
+                            openVersePreview(row.slug);
                           }}
                           aria-label={`Preview ${row.name || row.slug}`}
                           disabled={comingSoon}
@@ -2116,7 +2130,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                               className="main-myverses-enterBtn"
                               onClick={() => {
                                 if (comingSoon) return;
-                                navigate(buildVersePreviewPath(row.slug));
+                                openVersePreview(row.slug);
                               }}
                               disabled={comingSoon}
                             >

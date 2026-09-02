@@ -67,9 +67,8 @@ async function mockAssemblyApi(page: Page) {
 }
 
 async function openDesktopAssembly(page: Page) {
-  await page.goto("/app");
-  await waitForAppReady(page, ".main-shell-root");
-  await page.getByRole("button", { name: "Verse Hub" }).click();
+  await page.goto("/main/verses");
+  await waitForAppReady(page, ".main-verses-section");
   await page.getByRole("button", { name: "Create a Verse" }).first().click();
   await expect(page.locator("[data-testid='verse-generate']")).toBeVisible();
 }
@@ -84,6 +83,10 @@ test.describe("Describe-it Verse assembly overlay", () => {
     const panel = page.locator("[data-testid='verse-generate']");
     const panelBox = await panel.boundingBox();
     expect(panelBox?.width).toBeGreaterThan(1000);
+    expect(panelBox?.height).toBeGreaterThanOrEqual(860);
+    expect(panelBox?.height).toBeLessThanOrEqual(870);
+    expect(panelBox?.height).toBeLessThan(900);
+    await expect(panel).toHaveCSS("background-color", "rgb(8, 9, 11)");
 
     await expect(page.getByRole("heading", { name: "Create your new Verse!" })).toBeVisible();
     await expect(panel.getByText("New Verse", { exact: true })).toHaveCount(0);
@@ -96,7 +99,7 @@ test.describe("Describe-it Verse assembly overlay", () => {
     await expect(panel.getByText("Appears on browser", { exact: true })).toBeVisible();
     await expect(panel.getByText("Primary assembly brief", { exact: true })).toHaveCount(0);
     await expect(panel.locator(".vg-descriptionField")).toHaveCSS("border-top-width", "0px");
-    await expect(panel.locator(".vg-descriptionField textarea")).toHaveCSS("min-height", "230px");
+    await expect(panel.locator(".vg-descriptionField textarea")).toHaveCSS("min-height", "290px");
     expect((await panel.locator(".vg-toggle").boundingBox())?.width).toBeLessThan(780);
     await expect(panel.getByRole("button", { name: "Assemble my Verse" })).toBeDisabled();
     await page.screenshot({ path: testInfo.outputPath("desktop-assembly-form.png") });
@@ -137,10 +140,11 @@ test.describe("Describe-it Verse assembly overlay", () => {
 
     const panel = page.locator("[data-testid='verse-generate']");
     await expect(panel).toBeVisible();
+    await expect(panel).toHaveCSS("background-color", "rgb(8, 9, 11)");
     await expect(page.getByRole("heading", { name: "Create your new Verse!" })).toBeVisible();
     await expect(panel.getByText("Appears on browser", { exact: true })).toBeHidden();
-    await expect(panel.locator(".vg-row")).toHaveCSS("grid-template-columns", "354px");
-    await expect(panel.locator(".vg-toggle")).toHaveCSS("grid-template-columns", "354px");
+    await expect(panel.locator(".vg-row")).toHaveCSS("grid-template-columns", "322px");
+    await expect(panel.locator(".vg-toggle")).toHaveCSS("grid-template-columns", "322px");
     await page.screenshot({ path: testInfo.outputPath("phone-assembly-form.png") });
   });
 });

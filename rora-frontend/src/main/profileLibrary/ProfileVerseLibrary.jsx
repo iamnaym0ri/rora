@@ -24,13 +24,23 @@ import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { buildProfileVerseTimeline } from "./profileVerseTimeline.js";
 import SavedContentFocusOverlay from "./SavedContentFocusOverlay.jsx";
 import { useMain } from "../useMain.js";
+import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
+import { getVerseMeta } from "../utils/verseVisuals.js";
 import {
   getSavedDestination,
   getSavedMediaItems,
+  getSavedPacketAction,
   getSavedRecipeKey,
   getSavedTitle,
   packetFromSaved,
 } from "./savedContentPresentation.js";
+
+const SAVED_RECIPE_NATIVE_RENDERERS = new Set([
+  "ReaderWorkCard",
+  "ShowcaseWorkCard",
+  "CollectionAtlasEntryCard",
+  "DiscoveryLoopSignalCard",
+]);
 
 function countLabel(value) {
   const count = Math.max(0, Number(value || 0));
@@ -618,7 +628,15 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
   );
 }
 
-function SavedLibraryItem({ item, isOwner, viewer, onRequireAuth, onRemove, onShareTarget }) {
+function SavedLibraryItem({
+  item,
+  isOwner,
+  viewer,
+  metaMap,
+  onRequireAuth,
+  onRemove,
+  onShareTarget,
+}) {
   const navigate = useNavigate();
   const { openProfileByUsername, openProfileForUser } = useMain();
   const [packet, setPacket] = useState(() => packetFromSaved(item));
@@ -629,7 +647,9 @@ function SavedLibraryItem({ item, isOwner, viewer, onRequireAuth, onRemove, onSh
   const recipeKey = getSavedRecipeKey(packet, item);
   const authorUsername = String(packet?.content?.authorUsername || item.authorUsername || "member").replace(/^@/, "");
   const authorUserId = Number(packet?.meta?.authorUserId ?? packet?.content?.authorUserId ?? item?.authorUserId);
+  const verseKey = packet?.verse?.verseKey || item.sourceVerseKey || "verse";
   const verseName = packet?.verse?.verseName || item.sourceVerseKey || "Verse";
+  const meta = getVerseMeta(verseKey, metaMap);
   const enter = () => {
     const destination = getSavedDestination(item, packet);
     const safeTarget = destination ? getSafeNavigationTarget(destination, { allowExternal: false }) : null;
@@ -675,53 +695,131 @@ function SavedLibraryItem({ item, isOwner, viewer, onRequireAuth, onRemove, onSh
     });
   };
 
+  const patchLike = (liked, likeCount) => {
+    setPacket((current) => {
+      const actions = Array.isArray(current?.payload?.actions) ? current.payload.actions : [];
+      return {
+        ...current,
+        payload: {
+          ...(current?.payload || {}),
+          stats: {
+            ...(current?.payload?.stats || {}),
+            likeCount: Math.max(0, Number(likeCount || 0)),
+          },
+          actions: actions.map((action) => (
+            String(action?.key || "").toLowerCase() === "like"
+              ? { ...action, active: !!liked }
+              : action
+          )),
+        },
+      };
+    });
+  };
+
+  const toggleLike = async (currentPacket = packet) => {
+    const likeAction = getSavedPacketAction(currentPacket, "like");
+    const endpoint = String(likeAction?.endpoint || "").trim();
+    if (!endpoint) return;
+    const optimisticLiked = likeAction?.active !== true;
+    const currentCount = Number(currentPacket?.payload?.stats?.likeCount || 0);
+    try {
+      const response = await axios.post(endpoint);
+      const liked = typeof response?.data?.liked === "boolean" ? response.data.liked : optimisticLiked;
+      const responseCount = Number(response?.data?.likeCount);
+      patchLike(
+        liked,
+        Number.isFinite(responseCount) ? responseCount : Math.max(0, currentCount + (liked ? 1 : -1)),
+      );
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not update like state.");
+    }
+  };
+
+  const openActorProfile = (rawUserId, fallbackUsername = authorUsername) => {
+    const parsedUserId = Number(rawUserId);
+    if (Number.isFinite(parsedUserId) && parsedUserId > 0) {
+      void openProfileForUser(parsedUserId);
+      return;
+    }
+    const username = String(fallbackUsername || "").replace(/^@/, "").trim();
+    if (username) openProfileByUsername(username);
+  };
+
+  const rendererId = resolveRenderer(
+    recipeKey || verseKey,
+    packet?.packetType,
+    packet?.renderVariant,
+  );
+  const usesNativeWorkRenderer = SAVED_RECIPE_NATIVE_RENDERERS.has(rendererId);
+  let renderedCard = null;
+  if (usesNativeWorkRenderer) {
+    const Renderer = RENDERER_COMPONENTS[rendererId];
+    renderedCard = (
+      <Renderer
+        packet={packet}
+        meta={meta}
+        onToggleLike={toggleLike}
+        onSave={() => void unsave()}
+        onShare={share}
+        onEnterVerse={enter}
+        onOpenOverlay={() => setFocusOpen(true)}
+        onOpenAuthorProfile={(userId) => openActorProfile(userId)}
+      />
+    );
+  }
+
   return (
     <div className="main-profile-saved-native-card">
-      <div
-        className={`main-profile-saved-strip${firstMedia ? " has-media" : " is-text-only"}${recipeKey ? ` is-${recipeKey.replace(/[^a-z0-9_-]/g, "-")}` : ""}`}
-        onClick={() => setFocusOpen(true)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            setFocusOpen(true);
-          }
-        }}
-        role="button"
-        tabIndex={0}
-        aria-label={`Open saved content: ${title}`}
-      >
-        {firstMedia ? (
-          firstMedia.kind === "video"
-            ? <video src={firstMedia.url} muted playsInline preload="metadata" />
-            : <img src={firstMedia.url} alt="" loading="lazy" />
-        ) : null}
-        <span className="main-profile-saved-strip-shade" aria-hidden="true" />
-        <span className="main-profile-saved-strip-head">
-          <button
-            type="button"
-            className="main-profile-saved-author-link"
-            onClick={(event) => {
-              event.stopPropagation();
-              if (Number.isFinite(authorUserId) && authorUserId > 0) void openProfileForUser(authorUserId);
-              else if (authorUsername) openProfileByUsername(authorUsername);
-            }}
-            onKeyDown={(event) => event.stopPropagation()}
-          >
-            {packet?.content?.authorPfp || item.authorPfp ? (
-              <img src={packet?.content?.authorPfp || item.authorPfp} alt="" />
-            ) : (
-              <span>{authorUsername.charAt(0).toUpperCase()}</span>
-            )}
-            <strong>@{authorUsername}</strong>
-          </button>
-          <small>{verseName}</small>
-          <time dateTime={item.savedAt || undefined}>{relativeTime(item.savedAt)}</time>
-        </span>
-        <span className="main-profile-saved-strip-copy">
-          <strong>{title}</strong>
-          {mediaItems.length > 1 ? <small>{mediaItems.length} media items</small> : null}
-        </span>
-      </div>
+      {usesNativeWorkRenderer ? (
+        <div className="main-profile-saved-feed-card main-feed-packet-shell">
+          {renderedCard}
+        </div>
+      ) : (
+        <div
+          className={`main-profile-saved-strip${firstMedia ? " has-media" : " is-text-only"}${recipeKey ? ` is-${recipeKey.replace(/[^a-z0-9_-]/g, "-")}` : ""}`}
+          onClick={() => setFocusOpen(true)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              setFocusOpen(true);
+            }
+          }}
+          role="button"
+          tabIndex={0}
+          aria-label={`Open saved content: ${title}`}
+        >
+          {firstMedia ? (
+            firstMedia.kind === "video"
+              ? <video src={firstMedia.url} muted playsInline preload="metadata" />
+              : <img src={firstMedia.url} alt="" loading="lazy" />
+          ) : null}
+          <span className="main-profile-saved-strip-shade" aria-hidden="true" />
+          <span className="main-profile-saved-strip-head">
+            <button
+              type="button"
+              className="main-profile-saved-author-link"
+              onClick={(event) => {
+                event.stopPropagation();
+                openActorProfile(authorUserId, authorUsername);
+              }}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {packet?.content?.authorPfp || item.authorPfp ? (
+                <img src={packet?.content?.authorPfp || item.authorPfp} alt="" />
+              ) : (
+                <span>{authorUsername.charAt(0).toUpperCase()}</span>
+              )}
+              <strong>@{authorUsername}</strong>
+            </button>
+            <small>{verseName}</small>
+            <time dateTime={item.savedAt || undefined}>{relativeTime(item.savedAt)}</time>
+          </span>
+          <span className="main-profile-saved-strip-copy">
+            <strong>{title}</strong>
+            {mediaItems.length > 1 ? <small>{mediaItems.length} media items</small> : null}
+          </span>
+        </div>
+      )}
       {focusOpen ? (
         <SavedContentFocusOverlay
           item={item}
@@ -747,6 +845,7 @@ export default function ProfileVerseLibrary({
   savedVisible = true,
   owner = {},
   viewer = {},
+  metaMap = {},
   onRequireAuth,
   onVerseHidden,
 }) {
@@ -769,7 +868,9 @@ export default function ProfileVerseLibrary({
   }, [timelineNow, visibleVerses]);
   const isOwner = Number(owner?.userId) === Number(viewer?.id);
   const openPreview = (verse, cardNode = null) => {
-    const scrollContainer = cardNode?.closest?.(".main-profile-content-panel") || null;
+    const scrollContainer = cardNode?.closest?.(".main-profile-stream-shell")
+      || cardNode?.closest?.(".main-profile-content-panel")
+      || null;
     const cardBounds = cardNode?.getBoundingClientRect?.() || null;
     const scrollBounds = scrollContainer?.getBoundingClientRect?.() || null;
     navigate(buildVersePreviewPath(verse.slug), {
@@ -843,6 +944,7 @@ export default function ProfileVerseLibrary({
               item={item}
               isOwner={isOwner}
               viewer={viewer}
+              metaMap={metaMap}
               onRequireAuth={onRequireAuth}
               onRemove={removeSaved}
               onShareTarget={setShareTarget}

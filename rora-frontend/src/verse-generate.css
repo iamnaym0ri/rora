@@ -11,6 +11,7 @@
 .vg-root {
   --vg-focus-border: rgba(216, 58, 123, 0.1);
   --vg-focus-fill: rgba(216, 58, 123, 0.08);
+  --vg-panel-surface: #08090b;
 }
 
 .vg-root > .vc-backdrop.vs-backdrop {
@@ -19,10 +20,10 @@
 
 .vg-panel {
   width: min(96vw, 1080px);
-  height: auto;
+  height: min(89dvh, 870px);
   min-height: 0;
-  max-height: calc(100dvh - 32px);
-  background: #060708;
+  max-height: calc(100dvh - 48px);
+  background: var(--vg-panel-surface);
   border-color: rgba(255, 255, 255, 0.09);
   border-radius: 22px;
   box-shadow:
@@ -70,7 +71,7 @@
   min-height: 0;
   overflow-y: auto;
   padding: 18px clamp(30px, 5vw, 62px) 44px;
-  background: #060708;
+  background: var(--vg-panel-surface);
 }
 
 .vg-error {

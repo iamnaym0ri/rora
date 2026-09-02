@@ -409,6 +409,7 @@ function MainShellInner({ customStageContent = null }) {
     verseShellBackground,
     verseBrowseMode,
     verseBrowseSearch,
+    setVerseBrowseMode,
     setVerseBrowseSearch,
     toggleVerseBrowseMode,
     pushInboxFocusIntent,
@@ -580,12 +581,16 @@ function MainShellInner({ customStageContent = null }) {
     clearSearchUi();
     setQuickAccessDropdownOpen(false);
     setVerseSettingsOpen(false);
+    if (location.state?.versePreviewOrigin?.kind === "verses") {
+      setVerseBrowseMode(false);
+      setVerseBrowseSearch("");
+    }
     const destination = resolveVersePreviewReturn(location.state);
     navigate(destination.to, {
       replace: destination.replace,
       state: destination.state,
     });
-  }, [clearSearchUi, location.state, navigate, setVerseSettingsOpen]);
+  }, [clearSearchUi, location.state, navigate, setVerseBrowseMode, setVerseBrowseSearch, setVerseSettingsOpen]);
 
   const {
     events: inboxEvents,
@@ -620,6 +625,13 @@ function MainShellInner({ customStageContent = null }) {
     && /^\/main\/[^/?#]+\/preview\/?$/i.test(String(location.pathname || ""));
   const previewReturnsToProfile = isVersePreviewChrome
     && location.state?.versePreviewOrigin?.kind === "profile";
+  const previewReturnsToVerseHub = isVersePreviewChrome
+    && location.state?.versePreviewOrigin?.kind === "verses";
+  const previewBackLabel = previewReturnsToProfile
+    ? "Back to Profile"
+    : previewReturnsToVerseHub
+      ? "Back to Verse Hub"
+      : "Back to Verse Library";
   const topChromeSearchValue = isVerseBrowseChrome ? verseBrowseSearch : searchQuery;
   const setLiveUserSearchQuery = useCallback((value) => {
     const nextQuery = String(value || "");
@@ -1278,9 +1290,20 @@ function MainShellInner({ customStageContent = null }) {
   const openVersePreviewFromMain = useCallback((rawSlug) => {
     const slug = String(rawSlug || "").trim();
     if (!slug) return false;
-    navigate(buildVersePreviewPath(slug));
+    const returnsToVerseHub = activeSection === "verses";
+    navigate(buildVersePreviewPath(slug), {
+      state: {
+        versePreviewOrigin: {
+          kind: returnsToVerseHub ? "verses" : "main",
+          path: returnsToVerseHub
+            ? "/main/verses"
+            : `${location.pathname || "/main/feed"}${location.search || ""}${location.hash || ""}`,
+          state: returnsToVerseHub ? { openVerseHub: true } : null,
+        },
+      },
+    });
     return true;
-  }, [navigate]);
+  }, [activeSection, location.hash, location.pathname, location.search, navigate]);
 
   const getUserSearchUiState = useCallback((row = {}) => {
     const userId = Number(row?.id);
@@ -2268,8 +2291,8 @@ function MainShellInner({ customStageContent = null }) {
                 type="button"
                 className="main-circle-btn main-top-preview-back-circle"
                 onClick={returnFromVersePreview}
-                aria-label={previewReturnsToProfile ? "Back to Profile" : "Back to Verse Library"}
-                title={previewReturnsToProfile ? "Back to Profile" : "Back to Verse Library"}
+                aria-label={previewBackLabel}
+                title={previewBackLabel}
               >
                 <ArrowLeft size={18} />
               </button>
@@ -2295,7 +2318,7 @@ function MainShellInner({ customStageContent = null }) {
                 <button
                   type="button"
                   className="main-mobile-icon-btn main-mobile-back-btn"
-                  aria-label={previewReturnsToProfile ? "Back to Profile" : "Back to Verse Library"}
+                  aria-label={previewBackLabel}
                   onClick={returnFromVersePreview}
                 >
                   <ArrowLeft size={18} />

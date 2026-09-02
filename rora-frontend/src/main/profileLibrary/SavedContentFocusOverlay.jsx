@@ -24,6 +24,8 @@ import {
   normalizeSavedComment,
 } from "./savedContentPresentation.js";
 
+const SAVED_FOCUS_EXIT_MS = 240;
+
 function compactCount(value) {
   const count = Math.max(0, Number(value || 0) || 0);
   if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1).replace(".0", "")}M`;
@@ -33,17 +35,67 @@ function compactCount(value) {
 
 function SavedFocusMedia({ mediaItems, title }) {
   const viewportRef = useRef(null);
+  const mediaDimensionsRef = useRef(new Map());
   const [activeIndex, setActiveIndex] = useState(0);
 
-  useEffect(() => setActiveIndex(0), [mediaItems]);
+  const applyMediaFit = useCallback((index) => {
+    const viewport = viewportRef.current;
+    const shell = viewport?.closest?.(".main-profile-saved-focus-shell");
+    const dimensions = mediaDimensionsRef.current.get(index);
+    if (!viewport || !shell || !dimensions) return;
+
+    const viewportWidth = Math.max(320, Number(window.innerWidth || 0));
+    const viewportHeight = Math.max(480, Number(window.innerHeight || 0));
+    const phoneLayout = viewportWidth <= 720;
+    const maxWidth = Math.max(260, Math.min(920, viewportWidth - (phoneLayout ? 32 : 72)));
+    const maxHeight = Math.max(220, Math.min(780, viewportHeight - (phoneLayout ? 238 : 190)));
+    const minimumWidth = Math.min(phoneLayout ? maxWidth : 732, maxWidth);
+    const scale = Math.min(maxWidth / dimensions.width, maxHeight / dimensions.height);
+    const aspectWidth = dimensions.width * scale;
+    const fittedWidth = Math.max(minimumWidth, aspectWidth);
+    const fittedHeight = Math.min(maxHeight, fittedWidth / (dimensions.width / dimensions.height));
+
+    shell.style.setProperty("--saved-focus-media-width", `${Math.round(fittedWidth)}px`);
+    shell.style.setProperty("--saved-focus-media-height", `${Math.round(fittedHeight)}px`);
+    shell.dataset.savedMediaFit = aspectWidth < minimumWidth
+      ? "minimum"
+      : "intrinsic";
+  }, []);
+
+  useEffect(() => {
+    setActiveIndex(0);
+    mediaDimensionsRef.current.clear();
+    const shell = viewportRef.current?.closest?.(".main-profile-saved-focus-shell");
+    if (shell) {
+      delete shell.dataset.savedMediaFit;
+      shell.style.removeProperty("--saved-focus-media-width");
+      shell.style.removeProperty("--saved-focus-media-height");
+    }
+  }, [mediaItems]);
+
+  useEffect(() => {
+    const animationFrame = window.requestAnimationFrame(() => applyMediaFit(activeIndex));
+    return () => window.cancelAnimationFrame(animationFrame);
+  }, [activeIndex, applyMediaFit]);
+
+  useEffect(() => {
+    const onResize = () => applyMediaFit(activeIndex);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => window.removeEventListener("resize", onResize);
+  }, [activeIndex, applyMediaFit]);
+
+  const rememberMediaDimensions = useCallback((index, event) => {
+    const media = event.currentTarget;
+    const width = Number(media?.naturalWidth || media?.videoWidth || 0);
+    const height = Number(media?.naturalHeight || media?.videoHeight || 0);
+    if (!(width > 0 && height > 0)) return;
+    mediaDimensionsRef.current.set(index, { width, height });
+    if (index === activeIndex) applyMediaFit(index);
+  }, [activeIndex, applyMediaFit]);
 
   const scrollTo = useCallback((nextIndex) => {
     if (mediaItems.length <= 1) return;
-    const viewport = viewportRef.current;
-    if (!viewport) return;
     const bounded = ((Number(nextIndex) % mediaItems.length) + mediaItems.length) % mediaItems.length;
-    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
-    viewport.scrollTo({ left: bounded * width, behavior: "smooth" });
     setActiveIndex(bounded);
   }, [mediaItems.length]);
 
@@ -52,17 +104,29 @@ function SavedFocusMedia({ mediaItems, title }) {
       <div
         ref={viewportRef}
         className="main-feed-post-overlay-viewport"
-        onScroll={(event) => {
-          const width = event.currentTarget.clientWidth || event.currentTarget.getBoundingClientRect().width || 1;
-          setActiveIndex(Math.max(0, Math.min(mediaItems.length - 1, Math.round(event.currentTarget.scrollLeft / width))));
-        }}
       >
         {mediaItems.map((media, index) => (
-          <div key={media.key || `${media.url}-${index}`} className="main-feed-post-overlay-slide">
+          <div
+            key={media.key || `${media.url}-${index}`}
+            className={`main-feed-post-overlay-slide${index === activeIndex ? " is-active" : ""}`}
+            aria-hidden={index !== activeIndex}
+          >
             {media.kind === "video" ? (
-              <video src={media.url} controls autoPlay={index === activeIndex} preload="metadata" className="main-feed-post-overlay-media" />
+              <video
+                src={media.url}
+                controls
+                autoPlay={index === activeIndex}
+                preload="metadata"
+                className="main-feed-post-overlay-media"
+                onLoadedMetadata={(event) => rememberMediaDimensions(index, event)}
+              />
             ) : (
-              <img src={media.url} alt={title} className="main-feed-post-overlay-media" />
+              <img
+                src={media.url}
+                alt={title}
+                className="main-feed-post-overlay-media"
+                onLoad={(event) => rememberMediaDimensions(index, event)}
+              />
             )}
           </div>
         ))}
@@ -114,6 +178,8 @@ export default function SavedContentFocusOverlay({
   const [comments, setComments] = useState([]);
   const [draft, setDraft] = useState("");
   const [commentPending, setCommentPending] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const closeTimerRef = useRef(null);
 
   const mediaItems = useMemo(() => getSavedMediaItems(packet, item), [item, packet]);
   const recipeKey = getSavedRecipeKey(packet, item);
@@ -125,13 +191,29 @@ export default function SavedContentFocusOverlay({
   const liked = likeAction?.active === true;
   const interactionEndpoints = useMemo(() => getSavedInteractionEndpoints(packet, item), [item, packet]);
 
+  const finishAfterExit = useCallback((callback) => {
+    if (closing) return;
+    setClosing(true);
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      callback?.();
+    }, SAVED_FOCUS_EXIT_MS);
+  }, [closing]);
+
+  const requestClose = useCallback(() => finishAfterExit(onClose), [finishAfterExit, onClose]);
+
+  useEffect(() => () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key === "Escape") onClose?.();
+      if (event.key === "Escape") requestClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  }, [requestClose]);
 
   const requireAccount = () => onRequireAuth?.() === true;
 
@@ -254,9 +336,9 @@ export default function SavedContentFocusOverlay({
   );
 
   const modal = (
-    <div className="main-feed-post-overlay-backdrop main-profile-saved-focus-backdrop" role="dialog" aria-modal="true" aria-label={`Saved content: ${title}`} onMouseDown={onClose}>
+    <div className={`main-feed-post-overlay-backdrop main-profile-saved-focus-backdrop${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true" aria-label={`Saved content: ${title}`} onMouseDown={requestClose}>
       <div className="main-feed-post-overlay-shell main-profile-saved-focus-shell" onMouseDown={(event) => event.stopPropagation()}>
-        <button type="button" className="main-profile-saved-focus-close" onClick={onClose} aria-label="Close saved content">
+        <button type="button" className="main-profile-saved-focus-close" onClick={requestClose} aria-label="Close saved content">
           <X size={18} />
         </button>
         <div className={frameClassName}>{focusedContent}</div>
@@ -281,9 +363,9 @@ export default function SavedContentFocusOverlay({
           </button>
           <button type="button" onClick={onShare}><Share2 size={15} /><span>Share</span></button>
           {isOwner ? (
-            <button type="button" className="is-unsave" onClick={onUnsave}><BookmarkX size={15} /><span>Unsave</span></button>
+            <button type="button" className="is-unsave" onClick={() => finishAfterExit(onUnsave)}><BookmarkX size={15} /><span>Unsave</span></button>
           ) : null}
-          <button type="button" className="is-view-inside" onClick={onViewInsideVerse}>
+          <button type="button" className="is-view-inside" onClick={() => finishAfterExit(onViewInsideVerse)}>
             <ExternalLink size={15} /><span>View Inside Verse</span>
           </button>
         </div>

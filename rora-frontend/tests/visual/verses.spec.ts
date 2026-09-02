@@ -252,6 +252,9 @@ test.describe("visual-verses", () => {
         textOverflow: descriptionStyle?.textOverflow || "",
         previewRadius: Number.parseFloat(previewStyle?.borderTopLeftRadius || "0"),
         previewBlur: previewStyle?.backdropFilter || previewStyle?.webkitBackdropFilter || "",
+        previewBackground: previewStyle?.backgroundColor || "",
+        previewFontWeight: Number(previewStyle?.fontWeight || 0),
+        previewHeight: preview?.getBoundingClientRect().height || 0,
       };
     });
     expect(descriptionGeometry.descriptionWidth, JSON.stringify(descriptionGeometry)).toBeLessThanOrEqual(descriptionGeometry.cardWidth * 0.5 + 1);
@@ -259,9 +262,15 @@ test.describe("visual-verses", () => {
     expect(descriptionGeometry.textOverflow).toBe("ellipsis");
     expect(descriptionGeometry.previewRadius).toBeGreaterThan(20);
     expect(descriptionGeometry.previewBlur).not.toBe("none");
+    expect(descriptionGeometry.previewBackground).toBe("rgba(0, 0, 0, 0)");
+    expect(descriptionGeometry.previewFontWeight).toBeLessThanOrEqual(450);
+    expect(descriptionGeometry.previewHeight).toBeLessThanOrEqual(32);
 
     await quietSearchResult.getByRole("button", { name: "Preview Quiet Reader" }).click();
     await expect(page).toHaveURL(/\/main\/quiet-reader\/preview$/);
+    await page.getByRole("button", { name: "Exit Preview" }).click();
+    await expect(page).toHaveURL(/\/main\/verses$/);
+    await expect(page.locator(".main-verse-hub-grid")).toBeVisible();
   });
 
   test("mobile Verse search keeps native titles and exposes Preview as its own touch target", async ({ page }) => {
@@ -297,7 +306,12 @@ test.describe("visual-verses", () => {
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    await page.getByRole("button", { name: "Open Quiet Reader" }).click();
-    await expect(page).toHaveURL(/\/verse\/quiet-reader$/);
+
+    await preview.click();
+    await expect(page).toHaveURL(/\/main\/quiet-reader\/preview$/);
+    await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
+    await page.getByRole("button", { name: "Back to Verse Hub" }).click();
+    await expect(page).toHaveURL(/\/main\/verses$/);
+    await expect(page.locator(".main-verses-section.is-phone-verses")).toBeVisible();
   });
 });

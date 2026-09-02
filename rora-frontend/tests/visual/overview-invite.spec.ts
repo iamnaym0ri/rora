@@ -94,3 +94,87 @@ test("Overview opens the Verse invite sheet in Main without entering the Verse",
   await expect(page.locator(".main-share-sheet-link-field")).toHaveValue(/\/join\/overview-seven-day-token$/);
   expect(inviteCreates).toBe(1);
 });
+
+test("Overview Enter and identity icon stay neutral until the green interaction state", async ({ page }) => {
+  await mockAuthenticatedApi(page, { usePinnedWorkbenchFixture: true });
+
+  const verseId = 236;
+  await page.route("**/rora/main/overview/poll**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        cockpit: {
+          visible: [{
+            id: 9101,
+            verseId,
+            verseKey: "aesthetic_club",
+            verseName: "Quiet Machines",
+            displaySlot: 0,
+            isDefault: true,
+            isPinned: true,
+            state: "active",
+          }],
+          overflow: [],
+          deactivated: [],
+        },
+        mainUnreadCount: 0,
+        membershipPayloads: {
+          [verseId]: {
+            version: 2,
+            available: true,
+            verseId,
+            slug: "quiet-machines",
+            recipeKey: "reader",
+            recipeLabel: "Reader",
+            templateKey: "aesthetic_club",
+            isPredefined: false,
+            identity: { name: "Quiet Machines", tagline: "Notes on systems", visibility: "public" },
+            viewer: {
+              role: "owner",
+              standing: "active",
+              isDefault: true,
+              isPinned: true,
+              subaccount: {
+                id: 9101,
+                username: "visual_user",
+                displayName: "Visual User",
+                isPublicFace: true,
+                hasIdentity: true,
+              },
+            },
+            surfaces: { profile: true, feed: true, activity: true },
+            facts: [{ key: "members", label: "Members", value: 4 }],
+            details: [],
+            attention: [],
+            controls: [{ key: "enter", label: "Enter", primary: true }],
+          },
+        },
+      }),
+    });
+  });
+
+  await page.goto("/main/overview");
+  await waitForAppReady(page, ".main-vmw");
+
+  const enter = page.locator('.main-vmw-control[data-control="enter"]');
+  const identityIcon = page.locator('.main-vmw-identity-block[data-public-face="true"] .main-vmw-section-icon');
+  await expect(enter).toBeVisible();
+  await expect(identityIcon).toBeVisible();
+
+  const neutral = await Promise.all([enter, identityIcon].map((locator) => locator.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return { background: style.backgroundColor, border: style.borderColor, color: style.color };
+  })));
+  expect(neutral[0].background).toBe("rgb(5, 5, 6)");
+  expect(JSON.stringify(neutral)).not.toContain("150, 190, 255");
+  expect(JSON.stringify(neutral)).not.toContain("116, 180, 223");
+
+  await enter.hover();
+  const interactive = await enter.evaluate((node) => {
+    const match = getComputedStyle(node).borderColor.match(/[\d.]+/g)?.map(Number) || [];
+    return { red: match[0] || 0, green: match[1] || 0, blue: match[2] || 0 };
+  });
+  expect(interactive.green).toBeGreaterThan(interactive.red);
+  expect(interactive.green).toBeGreaterThan(interactive.blue);
+});
