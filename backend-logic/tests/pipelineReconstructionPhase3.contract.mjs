@@ -52,11 +52,26 @@ const slice = (from, to) => {
   const body = slice("export async function getFeedItem(req, res) {", "export async function getWatchPostItem(");
   ok(body.length > 0, "getFeedItem must be locatable");
 
-  const iBranch = body.indexOf("if (!seedAssetId) {");
-  const iPool = body.indexOf("fetchSelfVerseFeedPool");
-  ok(iBranch > -1, "the identity branch must exist and be unconditional");
-  ok(iPool > -1, "the legacy pool fetch must still exist for the fallback");
-  ok(iBranch < iPool, "the identity branch must run BEFORE the pool fetch it exists to avoid");
+  // PHASE 7: there is no longer a branch, because there is no longer anything
+  // to branch AWAY from. Every id — curated or native — is served by identity.
+  ok(
+    body.indexOf("fetchSelfVerseFeedPool") === -1,
+    "the pool traversal must be gone from Post Focus entirely",
+  );
+  ok(
+    body.indexOf("if (!seedAssetId) {") === -1,
+    "the identity path must be unconditional, not a branch around the pool",
+  );
+  // Seed assets resolve to a promoted numeric post id and then take the SAME
+  // path. They were never a reason to keep a corpus pull alive.
+  const iSeed = body.indexOf("if (seedAssetId) {");
+  const iServe = body.indexOf("servePostFocusFromPrimitives({");
+  ok(iSeed > -1, "seed-asset promotion must still run — 3,200 assets depend on it");
+  ok(iServe > iSeed, "promotion must resolve the id BEFORE the primitive serves it");
+  ok(
+    /if \(!resolvedPostId \|\| !\/\^\\d\+\$\/\.test\(String\(resolvedPostId\)\)\)/.test(body),
+    "promotion must be asserted to end at a numeric id, which is what the primitive takes",
+  );
 
   ok(
     /servePostFocusFromPrimitives\(\{/.test(body),
@@ -67,11 +82,11 @@ const slice = (from, to) => {
     "the post must be fetched by primary key",
   );
 
-  // Seed assets need the promotion path; they are declined outright. The guard
-  // is now the whole condition rather than a clause on a flag check.
+  // PHASE 7: seed assets are no longer "left to" anything. They promote to a
+  // numeric post id and are served by the same primitive as every other id.
   ok(
-    /if \(!seedAssetId\) \{/.test(body),
-    "seed-asset ids must be left to the legacy handler",
+    !/if \(!seedAssetId\) \{/.test(body),
+    "seed-asset ids must no longer be routed away from the primitive",
   );
   ok(
     service.includes("if (!/^\\d+$/.test(String(postId))) return null;"),
@@ -202,9 +217,11 @@ const slice = (from, to) => {
     /^function buildPostBreakdown\(post, \{ vecInput, topsInput, hasClip, boardMatchesInput = \[\], verseType = null \}\) \{/m.test(service),
     "the breakdown builder must be module-level and take post explicitly",
   );
+  // PHASE 7: the second caller is gone, which is the strongest possible form of
+  // "the two paths cannot drift" — there is only one path.
   ok(
-    /const buildBasicBreakdown = \(args\) => buildPostBreakdown\(post, \{ \.\.\.args, verseType \}\);/.test(service),
-    "the legacy handler must bind the SAME implementation, so the two paths cannot drift",
+    !/const buildBasicBreakdown = /.test(service),
+    "the legacy binding must be gone with the handler that needed it",
   );
   ok(
     (service.match(/function buildPostBreakdown\(/g) || []).length === 1,
@@ -244,23 +261,32 @@ const slice = (from, to) => {
   ok(/relatedState/.test(focus), "relatedState must be exposed so empty is distinguishable from unrelatable");
 }
 
-// ── 7. Failure falls back; the legacy path stays intact ────────────────────
+// ── 7. Failure SURFACES; the legacy path is gone (PHASE 7) ─────────────────
 {
   ok(
-    /"Post Focus primitive path failed; falling back to the legacy pool path"/.test(service),
-    "a primitive-path failure must fall back rather than surface",
+    !/"Post Focus primitive path failed; falling back to the legacy pool path"/.test(service),
+    "a primitive-path failure must surface, not silently pull the pool",
   );
-  ok(/obs\.count\("postDetail\.errors", 1\)/.test(service), "fallbacks must be counted");
-  ok(/obs\.count\("postDetail\.declined", 1\)/.test(service), "declines must be counted");
+  ok(!/obs\.count\("postDetail\.errors", 1\)/.test(service), "there is no fallback left to count");
+  ok(!/obs\.count\("postDetail\.declined", 1\)/.test(service), "there is no decline left to count");
 
-  // Phase 7 deletes the branch whole, which requires the legacy path to work.
+  // The Array.find over a whole pool — the defect this phase existed to remove.
   ok(
-    /const allFeats = await obs\.track\(\s*\n?\s*FEED_STAGES\.RELATED,/.test(service),
-    "the legacy related fetch must still be present and instrumented",
+    !service.includes("const postRaw2 = posts.find((p) => String(p.id) === String(resolvedPostId));"),
+    "the pool-wide Array.find lookup must be gone",
+  );
+
+  // Related is now fetched CONCURRENTLY with the authority pass. Both need only
+  // the detail row and neither needs the other, so serialising them made the
+  // shell wait on a round trip it never depended on. Measured: related's cost is
+  // flat from limit=1 to limit=48 — it was never the payload, only the position.
+  ok(
+    /const \[authorized, relatedResult\] = await Promise\.all\(\[/.test(service),
+    "the authority pass and the related fetch must run concurrently",
   );
   ok(
-    service.includes("const postRaw2 = posts.find((p) => String(p.id) === String(resolvedPostId));"),
-    "the legacy Array.find lookup must be untouched until Phase 7 removes it",
+    /const \{ related, state: relatedState \} = relatedResult;/.test(service),
+    "related must be consumed from the concurrent result",
   );
 }
 

@@ -342,6 +342,10 @@ const eq = (a, b, label) => {
 // ── 6. The legacy defects are still present (Phase 0 changes no behavior) ───
 {
   const service = fs.readFileSync(new URL("../verseArch/verseService.js", import.meta.url), "utf8");
+const observability = fs.readFileSync(
+  new URL("../verseArch/shared/feedObservability.js", import.meta.url),
+  "utf8",
+);
 
   // These two assertions used to check that the seed defects were STILL present,
   // which is how Phase 0 proved it changed no behavior. Phase 4 closed both, so
@@ -360,9 +364,16 @@ const eq = (a, b, label) => {
     !service.includes('String(seedKind || "").toLowerCase() === "aesthetic"'),
     "the literal kind comparison must be gone (closed in Phase 4)",
   );
+  // PHASE 7: the legacy resolution site this used to point at is deleted. The
+  // guarantee is stronger now — there is exactly ONE seed resolution in the
+  // service, so label and query cannot diverge by drifting apart in two places.
   ok(
-    /parseSeedRef\(\{ seedId, seedKind, seedText: null \}\)/.test(service),
+    /parseSeedRef\(\{ seedId: rawSeed, seedKind \}\)/.test(service),
     "seed resolution must go through the shared contract this phase introduced",
+  );
+  ok(
+    (service.match(/parseSeedRef\(/g) || []).length === 1,
+    "there must be exactly one seed resolution site — two is how label and query diverge",
   );
 
   // Observability must be wired into all three heavy handlers, and must cover
@@ -379,21 +390,52 @@ const eq = (a, b, label) => {
     service.includes("import { beginFeedObservation, FEED_STAGES }"),
     "the observability envelope must be imported",
   );
-  for (const stage of ["FEED_STAGES.POOL", "FEED_STAGES.FEATURES", "FEED_STAGES.MODERATION", "FEED_STAGES.TASTE", "FEED_STAGES.VISIBILITY", "FEED_STAGES.IMPRESSIONS", "FEED_STAGES.RELATED"]) {
+  // The vocabulary is permanent — it is how the BEFORE measurements stay
+  // readable — so it must still be declared.
+  for (const stage of ["POOL", "FEATURES", "MODERATION", "TASTE", "VISIBILITY", "IMPRESSIONS", "RELATED"]) {
+    ok(observability.includes(`${stage}:`), `${stage} must remain in the stage vocabulary`);
+  }
+  // But after PHASE 7 the legacy stages must no longer be REACHABLE. Each one
+  // named a step that only the corpus traversal performed: pull the pool, fetch
+  // every feature row, batch-check moderation over 1,000 ids, read the taste
+  // profile separately. Their absence from the service is the measurement that
+  // the traversal is gone — stronger than any comment claiming it.
+  for (const stage of ["FEED_STAGES.POOL", "FEED_STAGES.FEATURES", "FEED_STAGES.MODERATION", "FEED_STAGES.TASTE", "FEED_STAGES.IMPRESSIONS"]) {
+    ok(!service.includes(stage), `${stage} must no longer be reachable — it was a step only the corpus traversal took`);
+  }
+  // What survives is the shape of the new path: select candidates, decide
+  // authority, fetch related.
+  for (const stage of ["FEED_STAGES.CANDIDATE_SELECTION", "FEED_STAGES.VISIBILITY", "FEED_STAGES.RELATED"]) {
     ok(service.includes(stage), `${stage} must be instrumented`);
   }
   ok(
     (service.match(/obs\.finish\(/g) || []).length >= 6,
     "every measured return path, success and failure, must emit its summary",
   );
+  // PHASE 7 renamed the variable when the legacy response composition went
+  // away; the budget itself is still recorded on every feed response.
   ok(
-    service.includes("obs.bytes(JSON.stringify(responseBody).length)"),
+    service.includes("obs.bytes(JSON.stringify(body).length)"),
     "the feed must record its response payload size — the headline payload budget",
   );
+  // PHASE 7: the feed's chunked feature read is gone — shipping every
+  // candidate's two vector(512) columns to Node WAS the 10.5 MB. The helper
+  // survives only for bounded callers (the Tracker's own reads), so the
+  // assertion is now about where it may appear, not how it is counted.
   ok(
-    /roundTrips: Math\.ceil\(postIds\.length \/ 400\)/.test(service),
-    "chunked feature reads must report their REAL round-trip count, not 1",
+    /async function chunkedGetFeedPostFeatures\(/.test(service),
+    "the helper must survive for its bounded callers",
   );
+  {
+    const feed = service.slice(
+      service.indexOf("export async function getFeed(req, res) {"),
+      service.indexOf("export async function logFeedEvent("),
+    );
+    ok(
+      feed.indexOf("chunkedGetFeedPostFeatures") === -1,
+      "the feed must not read feature rows at all — that read was the 10.5 MB",
+    );
+  }
 
   // The contract modules exist and are importable from the shared boundary.
   for (const f of [

@@ -1648,59 +1648,6 @@ export async function batchInsertImpressions(rows) {
   if (error) throw error;
 }
 
-// `get_unengaged_impression_counts` is not present in every deployment — it is
-// absent from managed production today, so the RPC below answers PGRST202
-// ("function not found") on every feed request and the direct-table fallback
-// does the real work. Paying that guaranteed-failing round trip on each feed
-// request is pure waste, so the first PGRST202 latches for the process
-// lifetime and later calls go straight to the fallback.
-//
-// Only the "function not found" code latches. A transient RPC error still
-// falls back for that one call and leaves the RPC path armed, so deploying the
-// function later restores it on the next process start rather than being
-// permanently disabled by one bad response.
-let _unengagedImpressionRpcMissing = false;
-
-export async function getUnengagedImpressionCounts(userId, postIds) {
-  if (!postIds || postIds.length === 0) return new Map();
-
-  let data = null;
-  let error = _unengagedImpressionRpcMissing
-    ? { code: "PGRST202", message: "get_unengaged_impression_counts unavailable (latched)" }
-    : null;
-
-  if (!_unengagedImpressionRpcMissing) {
-    ({ data, error } = await supabase.rpc("get_unengaged_impression_counts", {
-      p_user_id: userId,
-      p_post_ids: postIds,
-    }));
-    if (error?.code === "PGRST202") _unengagedImpressionRpcMissing = true;
-  }
-
-  // Fallback: if RPC doesn't exist yet, use direct query via raw SQL
-  if (error) {
-    // Use direct table query as fallback
-    const { data: rows, error: err2 } = await supabase
-      .from("verse_feed_impressions")
-      .select("post_id")
-      .eq("user_id", userId)
-      .eq("engaged", false)
-      .in("post_id", postIds)
-      .gte("shown_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
-    if (err2) throw err2;
-    const map = new Map();
-    for (const r of (rows || [])) {
-      map.set(String(r.post_id), (map.get(String(r.post_id)) || 0) + 1);
-    }
-    return map;
-  }
-  const map = new Map();
-  for (const r of (data || [])) {
-    map.set(String(r.post_id), Number(r.unengaged_count || 0));
-  }
-  return map;
-}
-
 export async function markImpressionEngaged(userId, postId) {
   // Mark the most recent unengaged impression for this user+post
   const { data, error } = await supabase
@@ -1866,26 +1813,7 @@ export async function upsertEmbeddingJob({ postId, verseType, payload = {}, stat
   return data;
 }
 
-// KNN helpers (DB does cosine math; Node just maps ids -> post objects)
-export async function aestheticKnnPostIds({ verseType, queryEmbText, limit = 200 }) {
-  const { data, error } = await supabase.rpc("aesthetic_knn_post_ids", {
-    p_verse_type: verseType,
-    p_query: queryEmbText,
-    p_limit: limit,
-  });
-  if (error) throw error;
-  return data || [];
-}
 
-export async function aestheticRelatedPostIds({ verseType, postId, limit = 24 }) {
-  const { data, error } = await supabase.rpc("aesthetic_related_post_ids", {
-    p_verse_type: verseType,
-    p_post_id: postId,
-    p_limit: limit,
-  });
-  if (error) throw error;
-  return data || [];
-}
 
 // Update user taste embedding (pass vector literal string: "[0.1,0.2,...]")
 export async function upsertFeedUserTasteEmb({ subAccId, verseType, tasteEmbText }) {
@@ -1923,6 +1851,26 @@ export async function getSearchHistoryById(id, subAccId, verseType) {
 
   if (error) throw error;
   return data; 
+}
+
+/**
+ * Existence check for a seed key — deliberately NOT getAestheticSeedById.
+ *
+ * That one does `select("*")`, which pulls `seed_emb`: a 512-float vector we
+ * would fetch only to throw away. This asks the one question the feed needs,
+ * and returns the resolved key so a caller can prove the row it matched is the
+ * row it asked for.
+ */
+export async function resolveSeedKeyExists(verseType, seedKey) {
+  const { data, error } = await supabase
+    .from("verse_aesthetics_seed")
+    .select("seed_key, kind, is_active")
+    .eq("verse_type", verseType)
+    .eq("seed_key", seedKey)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data || null;
 }
 
 export async function getAestheticSeedById(verseType, seedId) {

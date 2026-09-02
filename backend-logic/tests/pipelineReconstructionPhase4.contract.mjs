@@ -33,6 +33,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const service = fs.readFileSync(new URL("../verseArch/verseService.js", import.meta.url), "utf8");
+const model = fs.readFileSync(new URL("../verseArch/verseModel.js", import.meta.url), "utf8");
 const explore = fs.readFileSync(
   new URL("../../rora-frontend/src/blocks/features/exploreBlock.jsx", import.meta.url),
   "utf8",
@@ -62,21 +63,35 @@ const ok = (cond, label) => {
 
   // The legacy resolver must accept canonical AND emergent, via the shared
   // resolver rather than a literal string comparison.
+  // PHASE 7: the legacy resolution site is deleted, so the assertion moves to
+  // the one that remains. Emergent acceptance is now expressed as a negative —
+  // everything that parses and is not a search ref resolves — which is why the
+  // companion check below proves it against the live seed vocabulary instead of
+  // against a string in the source.
   ok(
-    /const parsedSeed = parseSeedRef\(\{ seedId, seedKind, seedText: null \}\);/.test(service),
-    "legacy seed resolution must go through the shared resolver",
+    /const parsed = parseSeedRef\(\{ seedId: rawSeed, seedKind \}\);/.test(service),
+    "seed resolution must go through the shared resolver",
   );
   ok(
-    /parsedSeed\.seed\.kind === SEED_KINDS\.CANONICAL \|\|\s*\n?\s*parsedSeed\.seed\.kind === SEED_KINDS\.EMERGENT/.test(service),
-    "emergent seeds must resolve too — they silently fell through before",
+    /if \(!parsed\.ok\) return null;/.test(service)
+    && /if \(parsed\.seed\.kind === SEED_KINDS\.SEARCH\) return null;/.test(service),
+    "emergent seeds must resolve too — only unparseable and search refs decline",
   );
   ok(
     !/if \(String\(seedKind \|\| ""\)\.toLowerCase\(\) === "aesthetic"\) \{\s*\n\s*const row = await verseModel\.getAestheticSeedById/.test(service),
     "the literal kind comparison must be gone",
   );
+  // PHASE 7: the Node-side seed lookup is gone with the legacy path — the
+  // primitive resolves the seed vector IN the database, which is the reason no
+  // embedding crosses the wire any more. The normalization guarantee moves to
+  // where resolution now happens.
   ok(
-    /getAestheticSeedById\(verseType, parsedSeed\.seed\.seedKey\)/.test(service),
-    "the lookup must use the normalized seed_key",
+    /seedKey: parsed\.seed\.seedKey/.test(service),
+    "the primitive must be handed the NORMALIZED seed_key, never the raw request value",
+  );
+  ok(
+    !/getAestheticSeedById\(verseType, parsedSeed/.test(service),
+    "the Node-side seed row fetch must be gone — the vector is resolved in SQL",
   );
 }
 
@@ -153,11 +168,15 @@ const ok = (cond, label) => {
   );
   const iBranch = handler.indexOf("buildTrendingSection({ ctx, subAcc, obs");
   const iPool = handler.indexOf("fetchSelfVerseFeedPool");
-  ok(iBranch > -1 && iPool > -1 && iBranch < iPool,
-     "the bounded lanes must run before the legacy traversal they replace");
+  ok(iBranch > -1, "the bounded lanes must exist");
+  // PHASE 7. This traversal was the more expensive of the two: it ran
+  // CONCURRENTLY with the feed's own corpus pull at every Verse open, so one
+  // page open cost two full-corpus reads. Deleting it removes a whole pull from
+  // the Verse-open wall, not just from this handler.
+  ok(iPool === -1, "the second full-corpus traversal must be gone from Explore");
   ok(
-    /"Bounded explore path failed; falling back to the legacy corpus traversal"/.test(handler),
-    "a bounded-path failure must fall back rather than surface",
+    !/"Bounded explore path failed; falling back to the legacy corpus traversal"/.test(handler),
+    "an explore lane failure must surface, not silently pull the corpus",
   );
   ok(
     /sections: \{\s*\n?\s*trending: trendingSection,/.test(handler),
@@ -261,6 +280,62 @@ const ok = (cond, label) => {
      "the tile must set an explicit width, or fit-content collapses it to its border");
   ok(/absolutely positioned/.test(tile),
      "the fix must record WHY, so it is not tidied away later");
+}
+
+// ── Seed EXISTENCE, not just seed shape (PHASE 7) ──────────────────────────
+{
+  // parseSeedRef validates the FORM of a seed reference. It cannot validate
+  // existence, and "__nonsense__" is a perfectly well-formed canonical key.
+  //
+  // The primitive handles a missing seed correctly at the vector level — with
+  // no embedding it degrades to chronological rather than borrowing the
+  // viewer's taste vector. But it has no way to report that, so the response
+  // still said `mode: "aesthetic"` and `seedApplied: true`, and a client would
+  // render the seed's label over rows never ranked against it. Label A,
+  // vector B — arriving through the one door nobody had checked.
+  ok(
+    /const needsSeedProof = selection\.mode === "aesthetic" && Boolean\(selection\.seedKey\);/.test(service),
+    "an aesthetic seed must be proven to exist, not merely parsed",
+  );
+  ok(
+    /verseModel\.resolveSeedKeyExists\(verseType, selection\.seedKey\)/.test(service),
+    "the proof must resolve against the seed table",
+  );
+  ok(
+    /if \(needsSeedProof && !seedRow\) \{/.test(service),
+    "an unproven seed must decline",
+  );
+
+  // It must cost NOTHING. The proof rides alongside the followed-ids read the
+  // request already makes, so correctness here does not buy back latency.
+  ok(
+    /const \[followedIds, seedRow\] = await Promise\.all\(\[/.test(service),
+    "the seed proof must run concurrently with the followed-ids read",
+  );
+
+  // And it must ask a cheap question. getAestheticSeedById does select("*"),
+  // which pulls seed_emb — a 512-float vector fetched only to be discarded.
+  ok(
+    /\.select\("seed_key, kind, is_active"\)/.test(model),
+    "the existence check must not fetch the seed embedding it does not need",
+  );
+
+  // Executed: the decision the guard makes.
+  const decide = (mode, seedKey, row) => {
+    const needs = mode === "aesthetic" && Boolean(seedKey);
+    if (needs && !row) return "decline_400";
+    return "serve";
+  };
+  ok(decide("aesthetic", "goth", { seed_key: "goth" }) === "serve", "a real seed serves");
+  ok(decide("aesthetic", "__nonsense__", null) === "decline_400", "a well-formed but absent seed declines");
+  ok(decide("for_you", null, null) === "serve", "an unseeded request is unaffected");
+  ok(decide("latest", null, null) === "serve", "chronological is unaffected");
+  // An INACTIVE seed still has a real vector, so label and query still agree.
+  // Rejecting it would break deep links for no correctness gain.
+  ok(
+    decide("aesthetic", "emg_x", { seed_key: "emg_x", is_active: false }) === "serve",
+    "an inactive seed still serves — it has a vector, so it cannot mislabel",
+  );
 }
 
 console.log(`pipelineReconstructionPhase4.contract: ${checks} checks passed`);

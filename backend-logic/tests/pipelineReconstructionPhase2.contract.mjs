@@ -53,13 +53,29 @@ const ok = (cond, label) => {
     /function resolveFeedCandidateMode\(/.test(service),
     "the mode resolver must still exist — it is what declines unsupported requests",
   );
+  // PHASE 7 removed both fallbacks along with the path they led to. The
+  // assertions invert: what mattered before was that they were distinguished,
+  // what matters now is that neither exists.
   ok(
-    /MODE FALLBACK/.test(service) && /ERROR FALLBACK/.test(service),
-    "the two remaining fallbacks must be distinguished in the source, not conflated",
+    !/falling back to the legacy corpus path/.test(service),
+    "no request may fall back to a corpus traversal",
   );
   ok(
-    /TRANSITIONAL/.test(service),
-    "the error fallback must be marked transitional — Phase 7 removes it with the legacy path",
+    !/Bounded explore path failed; falling back/.test(service),
+    "no explore lane may fall back to a corpus traversal",
+  );
+  ok(
+    !/falling back to the legacy pool path/.test(service),
+    "Post Focus may not fall back to a pool traversal",
+  );
+  // The decline that remains must be an honest answer, not a silent taste feed.
+  ok(
+    /candidates\.unresolved_seed/.test(service),
+    "an unresolvable seed must be counted, not absorbed",
+  );
+  ok(
+    /return sendError\(res, traceId, 400, "Unrecognized feed selection"\);/.test(service),
+    "an unresolvable seed must answer 400, never the viewer's own taste under another label",
   );
 }
 
@@ -71,10 +87,12 @@ const ok = (cond, label) => {
 
   const iBranch = body.indexOf("const cSeedTags = typeof seedTags");
   const iPool = body.indexOf("fetchSelfVerseFeedPool");
-  ok(iBranch > -1 && iPool > -1, "both the candidate block and the legacy pool fetch must exist");
+  ok(iBranch > -1, "the candidate block must exist");
+  // PHASE 7: ordering no longer needs asserting, because there is nothing to
+  // order against. The fetch that was "the cost being avoided" is deleted.
   ok(
-    iBranch < iPool,
-    "the candidate block must run BEFORE the corpus fetch — that fetch is the cost being avoided",
+    iPool === -1,
+    "the corpus fetch must be gone from getFeed — avoiding it was never the goal, removing it was",
   );
 
   const iSubacc = body.indexOf("const subAcc = await ensureSubaccount(ctx);");
@@ -88,14 +106,58 @@ const ok = (cond, label) => {
   const resolver = service.slice(start, end);
   ok(resolver.length > 0, "the mode resolver must exist");
 
-  // What still declines, and why each one is a real limitation rather than an
-  // oversight.
-  for (const [what, pattern] of [
-    ["lane", /if \(lane && String\(lane\)\.trim\(\)\) return null;/],
-    ["tag-only seeds", /seedTagsArr\.length > 0\) return null;/],
-  ]) {
-    ok(pattern.test(resolver), `${what} must be declined, not approximated`);
-  }
+  // PHASE 7 amends this section. lane and tag-only seeds USED to decline here,
+  // and at Phase 2 that was right: the candidate path could not express them.
+  // It can. The legacy lane filter was a soft hashtag post-filter — nothing
+  // about it needed a 1,000-row corpus pull — so it moved across verbatim, and
+  // tag seeds now ride the same filter instead of a keyword vector that is
+  // empty on 100% of the newest cohort. Neither may decline any more, because
+  // declining is what kept the legacy traversal alive.
+  ok(
+    !/if \(lane && String\(lane\)\.trim\(\)\) return null;/.test(resolver),
+    "lane must no longer decline — it is a soft filter the candidate path supports",
+  );
+  ok(
+    !/seedTagsArr\.length > 0\) return null;/.test(resolver),
+    "tag-only seeds must no longer decline to a dead keyword vector",
+  );
+  ok(
+    /const softTags = \[\.\.\.new Set\(/.test(resolver),
+    "both coordinates must be carried as one soft filter",
+  );
+  ok(
+    /function applySoftTagFilter\(/.test(service),
+    "the soft filter must exist as a named, testable unit",
+  );
+  // SOFT is the legacy semantics and the part easiest to lose: a lane nobody
+  // has posted to shows the feed, not an empty page.
+  ok(
+    /return matched\.length > 0 \? matched : rows;/.test(service),
+    "an unmatched filter must fall through to the unfiltered rows, not empty the feed",
+  );
+
+  // Executed: the filter itself.
+  const applySoft = (rows, tags) => {
+    if (!Array.isArray(tags) || tags.length === 0) return rows;
+    const wanted = new Set(tags);
+    const matched = rows.filter((p) => {
+      const raw = p?.hashtags ?? p?.tags ?? null;
+      let t = [];
+      if (Array.isArray(raw)) t = raw;
+      else if (typeof raw === "string") t = raw.split(",");
+      return t.some((x) => wanted.has(String(x).replace(/^#/, "").trim().toLowerCase()));
+    });
+    return matched.length > 0 ? matched : rows;
+  };
+  const corpus = [
+    { id: 1, hashtags: ["#Goth", "night"] },
+    { id: 2, hashtags: "streetwear,urban" },
+    { id: 3, hashtags: null },
+  ];
+  ok(applySoft(corpus, []).length === 3, "no tags means no filtering");
+  ok(applySoft(corpus, ["goth"]).map((r) => r.id).join() === "1", "a hash prefix and case are normalized away");
+  ok(applySoft(corpus, ["urban"]).map((r) => r.id).join() === "2", "a comma string is split");
+  ok(applySoft(corpus, ["nobody_posted_this"]).length === 3, "an unmatched lane shows the feed, not a void");
 
   // contentFamily must NOT decline. Every self-verse declares a feedFamily in
   // its compiled manifest, and `requestedContentFamily` falls back to that
@@ -112,7 +174,7 @@ const ok = (cond, label) => {
 
   // Search is supported: the query embedding is resolved through the worker.
   ok(
-    /if \(isSearch\) return \{ mode: "search", searchText: seedTextStr \};/.test(resolver),
+    /if \(isSearch\) return \{ mode: "search", searchText: seedTextStr, softTags \};/.test(resolver),
     "free-text search must be served, not declined",
   );
   ok(
@@ -204,19 +266,28 @@ const ok = (cond, label) => {
   ok(simulate(30, 5, 30) === maxPasses + 1, "a heavily filtered page widens to the bound and stops");
 }
 
-// ── 5. Failure falls back rather than surfacing ────────────────────────────
+// ── 5. Failure SURFACES rather than falling back (PHASE 7) ─────────────────
 {
+  // This section inverted. A silent fallback is how a broken fast path stays
+  // invisible: the request still answers, the error rate stays flat, and the
+  // only symptom is latency nobody can attribute to a cause.
   ok(
-    /"Candidate feed path failed; falling back to the legacy corpus path"/.test(service),
-    "a candidate-path failure must fall back to legacy, not 500 the request",
+    !/"Candidate feed path failed; falling back to the legacy corpus path"/.test(service),
+    "a candidate-path failure must surface, not silently serve a corpus traversal",
   );
   ok(
-    /obs\.count\("candidates\.errors", 1\)/.test(service),
-    "a fallback must be counted so it is visible rather than silent",
+    !/obs\.count\("candidates\.errors", 1\)/.test(service),
+    "there is no fallback left to count",
   );
+  // The decline is now terminal rather than a hand-off, so it is counted under
+  // the name of the thing that actually happened.
   ok(
-    /obs\.count\("candidates\.declined", 1\)/.test(service),
+    /obs\.count\("candidates\.unresolved_seed", 1\)/.test(service),
     "a decline must be counted too — a path that always declines should be obvious",
+  );
+  ok(
+    !/obs\.count\("candidates\.declined", 1\)/.test(service),
+    "there is no generic decline left — the only one names its cause",
   );
 }
 
@@ -281,25 +352,34 @@ const ok = (cond, label) => {
   );
 }
 
-// ── 8. The legacy path is untouched ────────────────────────────────────────
+// ── 8. The legacy path is GONE (PHASE 7) ───────────────────────────────────
 {
-  // Phase 7 deletes the branch whole, which is only safe if the legacy path
-  // still works exactly as before.
+  // Each of these named a specific cost. Their absence is the deliverable.
   ok(
-    /const \[allPostsRaw, followedIds\] = await obs\.track\(/.test(service),
-    "the legacy pool fetch must still be present and instrumented",
+    !/const \[allPostsRaw, followedIds\] = await obs\.track\(/.test(service),
+    "the pool fetch must be gone — it pulled up to 1,000 rows to return 30",
   );
+  // Scoped to getFeed: the helper itself survives for bounded callers (the
+  // Tracker's own reads), and deleting it there was never the goal.
+  {
+    const feed = service.slice(
+      service.indexOf("export async function getFeed(req, res) {"),
+      service.indexOf("export async function logFeedEvent("),
+    );
+    ok(
+      feed.indexOf("chunkedGetFeedPostFeatures") === -1,
+      "the feed's feature fetch must be gone — two vector(512) columns per row WAS the 10.5 MB",
+    );
+  }
   ok(
-    /chunkedGetFeedPostFeatures\(postIds, verseType\)/.test(service),
-    "the legacy feature fetch must be unchanged",
+    !service.includes("const scored = candidates.map(({ post, vec, feat }) => {"),
+    "the Node scoring loop must be gone — ranking happens where the vectors live",
   );
+  // The PostgREST 1,000-row ceiling is the reason this mattered beyond speed:
+  // ranking could only ever see a third of the corpus.
   ok(
-    service.includes("const scored = candidates.map(({ post, vec, feat }) => {"),
-    "the legacy Node scoring loop must be unchanged",
-  );
-  ok(
-    /getExplorePosts\(userId, verseType, subAcc, exploreCount, candidates, followedSubaccountIds, profile\?\.taste_vec \|\| null\)/.test(service),
-    "the legacy explore-slot path must be unchanged, including the Phase-0 fix",
+    !/getExplorePosts\(userId, verseType, subAcc, exploreCount, candidates, followedSubaccountIds, profile\?\.taste_vec \|\| null\)/.test(service),
+    "the legacy explore-slot path must be gone with the pool it sliced",
   );
 }
 

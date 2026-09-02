@@ -1,0 +1,93 @@
+-- ─────────────────────────────────────────────────────────────────────────────
+-- PHASE 7 — drop the two superseded KNN functions
+--
+-- `aesthetic_knn_post_ids` and `aesthetic_related_post_ids` were the first
+-- attempt at moving similarity into the database. They work, and the idea was
+-- right, but they return ONLY ids and similarities — so every caller still had
+-- to fetch the rows, apply moderation and privacy, and rank in Node. Nothing
+-- ever called them: `aestheticKnnPostIds` and `aestheticRelatedPostIds` in
+-- verseModel.js had zero callers at the time of this drop (verified across the
+-- repo, including the frontend and the embed worker).
+--
+-- They are superseded by `verse_feed_candidates_v1` modes `aesthetic` and
+-- `related`, which do the same KNN and then apply eligibility, moderation,
+-- privacy, exclusions, the impression penalty and ranking in the same
+-- statement, returning the compact rows the response actually needs.
+--
+-- THEY ARE ALSO PUBLIC-EXECUTE. Both carry `=X/postgres` in `proacl`, meaning
+-- `anon` may execute them. Each takes a caller-supplied vector literal and a
+-- LIMIT against the whole feature corpus, so dropping them closes two reachable
+-- surfaces as well as two dead ones.
+--
+-- NOT DROPPED, and deliberately so:
+--   * self_verse_similar_targets
+--   * self_verse_related_targets
+-- These ARE reachable — `rpcSimilarTargets`/`rpcRelatedTargets` are called by
+-- selfVerseMediaFeatureService.js. The service they serve is the Discovery Loop
+-- ranker, which is dormant by decision (verseArch/discoveryLoop/DORMANT.md),
+-- not dead by accident. Dropping a function a live code path calls would turn a
+-- dormant feature into a broken one.
+--
+-- Additive-safe: this artifact drops nothing any code path reaches, and the
+-- rollback below restores both functions byte-identically, grants included.
+-- ─────────────────────────────────────────────────────────────────────────────
+
+BEGIN;
+
+DROP FUNCTION IF EXISTS public.aesthetic_knn_post_ids(text, text, integer);
+DROP FUNCTION IF EXISTS public.aesthetic_related_post_ids(text, bigint, integer);
+
+COMMIT;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- ROLLBACK — restores both functions and their original ACLs verbatim.
+--
+-- The grants are part of the rollback because they are part of what was there.
+-- Restoring the body without them would silently change the security posture,
+-- which is exactly the kind of drift this repo's artifacts exist to prevent.
+-- (If you are restoring these to fix a caller, prefer adding the mode to
+-- verse_feed_candidates_v1 instead — these return too little to be useful.)
+-- ─────────────────────────────────────────────────────────────────────────────
+--
+-- CREATE OR REPLACE FUNCTION public.aesthetic_knn_post_ids(p_verse_type text, p_query text, p_limit integer DEFAULT 200)
+--  RETURNS TABLE(post_id bigint, img_sim real, txt_sim real)
+--  LANGUAGE sql
+--  STABLE
+-- AS $function$
+--   select
+--     post_id,
+--     1 - (img_emb <=> (p_query::vector(512))) as img_sim,
+--     case when txt_emb is null then null else 1 - (txt_emb <=> (p_query::vector(512))) end as txt_sim
+--   from verse_feed_post_features
+--   where verse_type = p_verse_type
+--     and img_emb is not null
+--   order by img_emb <=> (p_query::vector(512))
+--   limit p_limit;
+-- $function$;
+--
+-- CREATE OR REPLACE FUNCTION public.aesthetic_related_post_ids(p_verse_type text, p_post_id bigint, p_limit integer DEFAULT 24)
+--  RETURNS TABLE(post_id bigint, img_sim real)
+--  LANGUAGE sql
+--  STABLE
+-- AS $function$
+--   with base as (
+--     select img_emb as q
+--     from verse_feed_post_features
+--     where verse_type = p_verse_type
+--       and post_id = p_post_id
+--       and img_emb is not null
+--     limit 1
+--   )
+--   select
+--     f.post_id,
+--     1 - (f.img_emb <=> base.q) as img_sim
+--   from verse_feed_post_features f, base
+--   where f.verse_type = p_verse_type
+--     and f.post_id <> p_post_id
+--     and f.img_emb is not null
+--   order by f.img_emb <=> base.q
+--   limit p_limit;
+-- $function$;
+--
+-- GRANT EXECUTE ON FUNCTION public.aesthetic_knn_post_ids(text, text, integer) TO PUBLIC, anon, authenticated, service_role;
+-- GRANT EXECUTE ON FUNCTION public.aesthetic_related_post_ids(text, bigint, integer) TO PUBLIC, anon, authenticated, service_role;

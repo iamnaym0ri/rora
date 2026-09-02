@@ -13,8 +13,28 @@
  *   3. `getUnengagedImpressionCounts` stops re-calling an RPC that the
  *      deployment does not have.
  *
- * The source assertions follow the convention of the neighbouring contracts.
- * The behavioural sections below actually execute the shipped code paths.
+ * PHASE 7 SUPERSEDED TWO OF THE THREE, and this contract is kept as the record
+ * of it — a fix that stops existing should say so, not disappear.
+ *
+ *   * (1) STANDS, narrowed. The feed no longer reads feature rows at all, so
+ *     the concurrency now serves the Tracker's bounded call sites instead.
+ *
+ *   * (2) SUPERSEDED by something better than deduplication: getFeed reads the
+ *     taste profile ZERO times. `taste_emb` is resolved inside the database by
+ *     the candidate primitive, so the vector never crosses the wire at all.
+ *     `getExplorePosts` — the function this fix threaded a parameter through —
+ *     is deleted.
+ *
+ *   * (3) SUPERSEDED, and the measurement is worth keeping: the RPC it latched
+ *     against, `get_unengaged_impression_counts`, DOES NOT EXIST in the live
+ *     database (verified). The latch was therefore permanently engaged in
+ *     production and every call took the fallback. The impression penalty is
+ *     now a join inside the primitive, so the function, the latch and the
+ *     fallback are all gone.
+ *
+ * The behavioural sections below still execute, because what they prove — a
+ * bounded concurrent gather, and a latch that distinguishes "not deployed" from
+ * "transient failure" — are the reusable lessons, not the call sites.
  */
 
 import assert from "node:assert/strict";
@@ -53,47 +73,44 @@ const ok = (cond, label) => {
   ok(bound && Number(bound[1]) <= 8, "the concurrency bound must stay bounded");
 }
 
-// ── 2. the explore slot step must not re-read the taste profile ────────────
+// ── 2. SUPERSEDED — the taste read is not deduplicated, it is gone ─────────
 {
   ok(
-    /async function getExplorePosts\([^)]*tasteVecInput = null\)/.test(service),
-    "getExplorePosts must accept a caller-supplied taste vector",
-  );
-  ok(
-    /getExplorePosts\(\s*userId,\s*verseType,\s*subAcc,\s*exploreCount,\s*candidates,\s*followedSubaccountIds,\s*profile\?\.taste_vec \|\| null\s*\)/.test(service),
-    "getFeed must pass the profile it already loaded into getExplorePosts",
+    !/async function getExplorePosts\(/.test(service),
+    "getExplorePosts is deleted — the function this fix threaded a parameter through",
   );
 
-  // Exactly one taste-profile read may remain in the feed request path.
+  // The original gate said "exactly once". The correct number turned out to be
+  // zero: the primitive resolves taste_emb in SQL, so the 512-float vector is
+  // never sent to Node to be compared there.
   const start = service.indexOf("export async function getFeed(");
   const end = service.indexOf("export async function logFeedEvent(");
   ok(start > -1 && end > start, "getFeed body must be locatable");
   const getFeedBody = service.slice(start, end);
   assert.equal(
     (getFeedBody.match(/verseModel\.getFeedUserProfile\(/g) || []).length,
-    1,
-    "getFeed must read verse_feed_user_profiles exactly once per request",
+    0,
+    "getFeed must not read verse_feed_user_profiles at all — the vector resolves in SQL",
   );
   checks += 1;
 }
 
-// ── 3. a missing impressions RPC must not be retried every request ─────────
+// ── 3. SUPERSEDED — the RPC, the latch and the fallback are all gone ───────
 {
+  // get_unengaged_impression_counts does not exist in the live database, so the
+  // latch was permanently engaged in production and every call took the
+  // fallback path. The penalty is now a join inside verse_feed_candidates_v1.
   ok(
-    /let _unengagedImpressionRpcMissing = false;/.test(model),
-    "the missing-RPC latch must exist",
+    !/_unengagedImpressionRpcMissing/.test(model),
+    "the latch must be gone with the caller it protected",
   );
   ok(
-    /if \(error\?\.code === "PGRST202"\) _unengagedImpressionRpcMissing = true;/.test(model),
-    "only a function-not-found response may latch",
+    !/getUnengagedImpressionCounts/.test(model),
+    "the function must be gone — its work moved into the primitive as a join",
   );
   ok(
-    /if \(!_unengagedImpressionRpcMissing\) \{/.test(model),
-    "the RPC must be skipped once the latch is set",
-  );
-  ok(
-    !/^\s*const \{ data, error \} = await supabase\.rpc\("get_unengaged_impression_counts"/m.test(model),
-    "the unconditional RPC call must be gone",
+    !/get_unengaged_impression_counts/.test(model),
+    "no code may still reach for an RPC the database does not have",
   );
 }
 

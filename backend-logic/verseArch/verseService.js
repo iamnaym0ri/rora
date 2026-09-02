@@ -426,15 +426,6 @@ function compileAndValidate(templateKey, builderConfig, compileOptions) {
   return validated.payload;
 }
 
-function isCuratedSeedFeedEnabled(verseType) {
-  if (normalizeOptionalVerseType(verseType) !== AESTHETIC_VERSE_TYPE) return false;
-  const raw = String(
-    process.env.AESTHETIC_CURATED_SEEDS_ENABLED
-    || process.env.VERSE_SEED_FEED_BLEND_ENABLED
-    || ""
-  ).trim().toLowerCase();
-  return raw === "1" || raw === "true" || raw === "yes" || raw === "on";
-}
 
 function sanitizePathChunk(input, fallback = "attachment") {
   const raw = String(input || "").trim();
@@ -2200,20 +2191,6 @@ function mergeActors(existingActors, nextActor, max = 3) {
   return out;
 }
 
-async function mapLimit(items, limit, fn) {
-  const arr = Array.isArray(items) ? items : [];
-  const n = Math.max(1, Math.floor(limit || 1));
-
-  let i = 0;
-  const workers = new Array(Math.min(n, arr.length)).fill(0).map(async () => {
-    while (i < arr.length) {
-      const idx = i++;
-      try { await fn(arr[idx], idx); } catch (_) {}
-    }
-  });
-
-  await Promise.all(workers);
-}
 
 function sumPosAesthetic(vec) {
   let s = 0;
@@ -4920,25 +4897,6 @@ async function resolveReaderPublicationAuthority({ verseId, userId }) {
   }
 }
 
-/**
- * Fetch the Reader-relevant columns for a post by id. Used by the Reader feed
- * projections because the self-verse feed-pool RPC projects neither `metadata`
- * nor `visibility`. Returns `{ metadata, visibility }`; null on any error so
- * callers degrade gracefully.
- */
-async function fetchPostMetadataById(postId) {
-  try {
-    const { data, error } = await supabase
-      .from("rora_posts")
-      .select("metadata, visibility")
-      .eq("id", postId)
-      .maybeSingle();
-    if (error) return null;
-    return { metadata: data?.metadata ?? null, visibility: data?.visibility ?? null };
-  } catch {
-    return null;
-  }
-}
 
 /**
  * For a page of feed items belonging to a Reader verse, attach each post's
@@ -5176,20 +5134,7 @@ function getAuthIds(req) {
   return { userId, verseSubaccountId: verseSubaccountId || null };
 }
 
-//Cursor helper functions
-function encodeCursor(obj) {
-  return Buffer.from(JSON.stringify(obj), "utf8").toString("base64url");
-}
 
-function decodeCursor(cur) {
-  if (!cur) return null;
-  try {
-    const json = Buffer.from(String(cur), "base64url").toString("utf8");
-    return JSON.parse(json);
-  } catch {
-    return null;
-  }
-}
 
 function b64urlEncode(obj) {
   const s = JSON.stringify(obj);
@@ -5277,33 +5222,6 @@ function seedAssetAestheticVec(row) {
   return ensureNormalizedAestheticVec(fallback);
 }
 
-function scoreSeedAssetCandidate({
-  row,
-  qEmb,
-  tasteVecNorm,
-  seedVecNorm,
-  aestheticId,
-  now,
-}) {
-  const vec = seedAssetAestheticVec(row);
-  const emb = getFeatEmbedding(row);
-  const useEmb = isSameDim(qEmb, emb);
-  const simEmb = useEmb ? dot(qEmb, emb) : 0;
-  const simTasteKW = dotAesthetic(vec, tasteVecNorm);
-  const simSeedKW = seedVecNorm ? dotAesthetic(vec, seedVecNorm) : 0;
-  const simKW = seedVecNorm ? ((0.72 * simSeedKW) + (0.28 * simTasteKW)) : simTasteKW;
-  const recencyHours = Math.max(0, (now - toEpochMs(row?.source_published_at || row?.source_created_at, now)) / 36e5);
-  const recency = Math.exp(-recencyHours / 120);
-  const wEmb = seedVecNorm ? 0.84 : 0.78;
-  const baseSim = useEmb ? ((wEmb * simEmb) + ((1 - wEmb) * simKW)) : simKW;
-  const aestheticBoost = aestheticId ? Math.min(0.05, Number(vec?.[aestheticId] || 0) * 0.05) : 0;
-
-  return {
-    ...row,
-    aesthetic_vec: vec,
-    score: (0.88 * baseSim) + (0.12 * recency) + aestheticBoost,
-  };
-}
 
 function buildSeedAssetPostId(assetId) {
   const normalized = String(assetId || "").trim();
@@ -5491,63 +5409,10 @@ function buildSeedAssetFeedMedia(row = {}) {
   }];
 }
 
-function isRenderableSeedAssetFeedItem(row = {}) {
-  const assetId = String(row?.asset_id || row?.assetId || row?.id || "").trim();
-  if (!isUuidLike(assetId)) return false;
-  return buildSeedAssetFeedMedia(row).length > 0;
-}
 
-function blendCuratedSeedFeedItems(posts, assets, { pageSize, cursor }) {
-  const safePosts = Array.isArray(posts) ? posts : [];
-  const safeAssets = Array.isArray(assets) ? assets : [];
-  if (!safePosts.length || !safeAssets.length) return safePosts;
-
-  const maxByShare = Math.max(0, Math.floor(pageSize * CURATED_SEED_MAX_SHARE));
-  const maxByBlocks = Math.max(0, Math.floor(safePosts.length / CURATED_SEED_BLOCK_SIZE));
-  const slots = Math.max(0, Math.min(maxByShare, maxByBlocks, safeAssets.length));
-  if (slots <= 0) return safePosts;
-
-  const offset = seedAssetOffsetFromCursor(cursor, safeAssets.length);
-  const rotated = safeAssets.slice(offset).concat(safeAssets.slice(0, offset)).slice(0, slots);
-  const merged = [];
-  let assetIdx = 0;
-
-  for (let i = 0; i < safePosts.length; i++) {
-    merged.push(safePosts[i]);
-    const completedBlock = (i + 1) % CURATED_SEED_BLOCK_SIZE === 0;
-    if (completedBlock && assetIdx < rotated.length) {
-      merged.push(rotated[assetIdx]);
-      assetIdx += 1;
-    }
-  }
-
-  return merged;
-}
 
 //activity helpers
 
-// Helper you can call from anywhere in verseService (likes, follows, dm, etc)
-async function pushActivity({
-  verseType,
-  recipientSubAccId,
-  actorSubAccId = null,
-  activityType,
-  objectType = null,
-  objectId = null,
-  payload = {},
-  dedupeKey = null,
-}) {
-  return await verseModel.upsertActivity({
-    verseType,
-    recipientSubAccId,
-    actorSubAccId,
-    activityType,
-    objectType,
-    objectId,
-    payload,
-    dedupeKey,
-  });
-}
 
 //Error handling functions
 function getTraceId(req, res) {
@@ -5736,11 +5601,6 @@ async function findFailingVerseIdentityField({
   return null;
 }
 
-function logFeedDebug(traceId, payload) {
-  try {
-    logger.info({ traceId, ...payload }, 'feedDebug');
-  } catch (_) {}
-}
 
 function uniqBigints(arr) {
   return Array.from(
@@ -5840,17 +5700,6 @@ function pickOwnerSubAccIdFromPost(post) {
   );
 }
 
-function summarizePostShape(post) {
-  if (!post) return { post: null };
-  return {
-    id: post.id,
-    keys: Object.keys(post).slice(0, 40),
-    ownerUserId_guess: pickOwnerUserIdFromPost(post),
-    ownerSubAccId_guess: pickOwnerSubAccIdFromPost(post),
-    user_profile_keys: post.user_profile ? Object.keys(post.user_profile).slice(0, 25) : null,
-    userProfile_keys: post.userProfile ? Object.keys(post.userProfile).slice(0, 25) : null,
-  };
-}
 
 
 
@@ -7642,14 +7491,6 @@ function canViewCanvas({ visibility, isSelf, isFollowing }) {
   return true;
 }
 
-function stripCanvasFields(profiledata) {
-  const pd = isObj(profiledata) ? { ...profiledata } : {};
-  // Only strip obvious canvas-like fields. Keep the rest of profile overlay intact.
-  if ("canvas" in pd) pd.canvas = null;
-  if ("aestheticCanvas" in pd) pd.aestheticCanvas = null;
-  if ("aesthetic_canvas" in pd) pd.aesthetic_canvas = null;
-  return pd;
-}
 
 function stripProfileContent(profiledata) {
   const pd = isObj(profiledata) ? { ...profiledata } : {};
@@ -11293,80 +11134,7 @@ function getExplorePositions(pageSize) {
   return positions;
 }
 
-// `tasteVecInput` lets a caller that has already loaded the viewer's feed
-// profile hand the taste vector over instead of making this function re-read
-// the same row. `getFeed` loads that profile for its own scoring pass earlier
-// in the request, so without this the explore-slot step issued a second,
-// identical `verse_feed_user_profiles` read on every taste-based feed request.
-// Callers that do not have the profile can still omit it and the read happens
-// here as before.
-async function getExplorePosts(userId, verseType, subAcc, count, scoredCandidates, followedSubaccountIds, tasteVecInput = null) {
-  // 1. Get user's top engaged aesthetics (to AVOID them)
-  const profile = tasteVecInput
-    ? null
-    : await verseModel.getFeedUserProfile(subAcc.id, verseType);
-  const tasteVec = tasteVecInput || profile?.taste_vec || {};
-  const topSlugs = Object.entries(tasteVec)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([slug]) => slug);
-  const avoidSet = new Set(topSlugs);
 
-  // 2. Find candidates NOT in the user's top aesthetics
-  const scoredPostIds = new Set(scoredCandidates.map(({ post }) => String(post.id)));
-  const exploreCandidates = scoredCandidates.filter(({ post, feat }) => {
-    const topAesthetic = feat?.top_aesthetics?.[0] || null;
-    // Must have an aesthetic that is NOT in the user's top engaged set
-    if (!topAesthetic || avoidSet.has(topAesthetic)) return false;
-    return true;
-  });
-
-  if (exploreCandidates.length === 0) return [];
-
-  // 3. Score explore candidates by quality + freshness (different from main scoring)
-  const now = Date.now();
-  const exploreScored = exploreCandidates.map(({ post, vec, feat }) => {
-    const likeCount = Number(post.like_count || post.likes_count || 0);
-    const commentCount = Number(post.comment_count || 0);
-    const quality = Math.log(1 + likeCount * 1.0 + commentCount * 0.8);
-    const createdAtMs = new Date(post.created_at || post.createdAt || 0).getTime();
-    const ageHrs = Math.max(0, (now - createdAtMs) / 36e5);
-    const freshness = Math.exp(-ageHrs / 48);
-    const exploreScore = quality * 0.4 + freshness * 0.6;
-    return { post, vec, feat, exploreScore, score: 0, reasonTags: feat?.top_aesthetics || [], createdAtMs };
-  });
-
-  // 4. Sort by explore score, then sample with randomness
-  exploreScored.sort((a, b) => b.exploreScore - a.exploreScore);
-  const topPool = exploreScored.slice(0, count * 5);
-  // Shuffle the top pool
-  for (let i = topPool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [topPool[i], topPool[j]] = [topPool[j], topPool[i]];
-  }
-
-  return topPool.slice(0, count).map((item) => ({
-    ...item,
-    _is_explore: true,
-  }));
-}
-
-function assembleExploreSlotFeed(scoredPage, explorePosts, pageSize) {
-  const feed = [];
-  const explorePositions = getExplorePositions(pageSize);
-  let scoreIdx = 0;
-  let exploreIdx = 0;
-
-  for (let i = 0; i < pageSize && (scoreIdx < scoredPage.length || exploreIdx < explorePosts.length); i++) {
-    if (explorePositions.includes(i) && exploreIdx < explorePosts.length) {
-      feed.push(explorePosts[exploreIdx++]);
-    } else if (scoreIdx < scoredPage.length) {
-      feed.push(scoredPage[scoreIdx++]);
-    }
-  }
-
-  return feed;
-}
 
 // ─────────────────────────────────────────────────────────────────────────
 // PHASE 2 — Aesthetic Feed served from the bounded candidate primitive.
@@ -11393,18 +11161,24 @@ function assembleExploreSlotFeed(scoredPage, explorePosts, pageSize) {
 // traversal, and there is no configuration in which the 10.5 MB shape is the
 // intended one.
 //
-// Two internal fallbacks remain, and they are different things:
+// PHASE 7 removed the legacy corpus traversal and both fallbacks that led to
+// it. What each one turned out to be, now that they are gone:
 //
-//   1. MODE FALLBACK — `resolveFeedCandidateMode` returns null for requests the
-//      candidate implementation genuinely cannot serve faithfully yet (search,
-//      contentFamily, lane, unresolvable seeds). Those reach the legacy handler
-//      untouched, because approximating them would be worse than being slow.
+//   * The ERROR FALLBACK was always transitional. A throw inside the candidate
+//     path used to log and quietly serve the request the old way, which meant a
+//     broken fast path still answered — no alarm, no error rate, just seconds of
+//     latency nobody could attribute. Failures are now real failures.
 //
-//   2. ERROR FALLBACK — a throw inside the candidate path logs and falls
-//      through rather than 500-ing the request. This is TRANSITIONAL: it exists
-//      only while the legacy path is still present, and Phase 7 removes both
-//      together. It is counted (`candidates.errors`) precisely so a path that
-//      silently fails cannot look healthy.
+//   * The MODE FALLBACK shrank to nothing as each "genuinely unsupported" mode
+//     turned out to be supported. contentFamily was a SQL filter. search needed
+//     the worker call moved, not a different corpus. lane was a soft hashtag
+//     filter that never needed 1,000 rows. Tag seeds rode a keyword vector that
+//     is empty on 100% of new posts.
+//
+// One decline remains, and it is a real one: a seed reference that resolves to
+// no vector. It answers 400. The legacy path answered it by ranking with the
+// viewer's taste embedding while the chosen label stayed on screen — which is
+// not a fallback, it is a wrong answer delivered confidently.
 
 /** How many times the page may be re-selected with a wider budget when the
  *  Node authority pass removes rows. Bounded so a hostile visibility state
@@ -11421,6 +11195,31 @@ const FEED_WIDENING_FACTOR = 3;
  * Decide which candidate mode (if any) can serve this request.
  * Returns null when the legacy path must handle it.
  */
+/**
+ * The soft hashtag filter, lifted verbatim from the legacy pool path.
+ *
+ * "Soft" is the load-bearing word and it is the legacy semantics exactly: if
+ * NOTHING matches the tag, the filter is skipped entirely rather than returning
+ * an empty feed. A lane is a lens on the feed, not a hard predicate — a lane
+ * nobody has posted to yet shows the feed, not a void.
+ */
+function applySoftTagFilter(rows, softTags) {
+  if (!Array.isArray(softTags) || softTags.length === 0) return rows;
+  const wanted = new Set(softTags);
+  const matched = rows.filter((post) => {
+    const raw = post?.hashtags ?? post?.tags ?? null;
+    let tags = [];
+    if (Array.isArray(raw)) tags = raw;
+    else if (typeof raw === "string") tags = raw.split(",");
+    for (const t of tags) {
+      const norm = String(t).replace(/^#/, "").trim().toLowerCase();
+      if (norm && wanted.has(norm)) return true;
+    }
+    return false;
+  });
+  return matched.length > 0 ? matched : rows;
+}
+
 function resolveFeedCandidateMode({
   effectiveSort,
   aestheticId,
@@ -11438,28 +11237,45 @@ function resolveFeedCandidateMode({
   // falls back to that declaration — so declining on it sent EVERY self-verse
   // to the legacy corpus traversal while appearing to affect only explicit
   // client filters.
-  if (lane && String(lane).trim()) return null;
+  // lane USED to decline to the legacy corpus pull. It never needed to: the
+  // legacy implementation was a soft hashtag post-filter over the pool, which
+  // applies just as well to a bounded candidate set. Carried over verbatim
+  // below as `softTags`, so lane keeps its exact meaning without a 1,000-row
+  // traversal behind it.
+  const laneTag = lane && String(lane).trim() ? String(lane).trim() : null;
 
   // Free-text search IS supported: the query embedding is resolved through the
   // embedding worker (cache-or-compute) and handed to the primitive as
   // `p_query_emb`. It used to decline because the worker resolution lived
   // inline in the legacy handler.
   //
-  // Tag-only seeds still decline. A bare tag list has no text to embed and the
-  // legacy path treats it as a keyword vector, which the primitive has no
-  // equivalent for — approximating it with a text embedding of the joined tags
-  // would change what the user is shown.
-  if (Array.isArray(seedTagsArr) && seedTagsArr.length > 0) return null;
+  // Tag-only seeds used to decline to the legacy keyword-vector lane. That lane
+  // reads `aesthetic_vec`, which is EMPTY on 100% of the newest cohort (measured:
+  // 21/21 rows in 2026-09) and 5.6% of the corpus overall — so the behavior being
+  // "preserved" already returned nothing for recent posts and decays further every
+  // day. Declining to it is not preserving a feature, it is preserving a bug and
+  // paying a full-corpus traversal for it.
+  //
+  // Tags are therefore applied the same way lane is: a soft hashtag match over
+  // bounded candidates. Literal, explainable, and honest about what it does.
+  // No client sends seedTags to this endpoint today (verified across the
+  // frontend), so this changes nothing a user can currently reach.
+  const seedTagList = Array.isArray(seedTagsArr)
+    ? seedTagsArr.map((t) => String(t || '').replace(/^#/, '').trim().toLowerCase()).filter(Boolean)
+    : [];
+
+  // One soft filter carrying both coordinates. Empty means "no filter".
+  const softTags = [...new Set([...(laneTag ? [laneTag.toLowerCase()] : []), ...seedTagList])];
 
   const isSearch =
     String(seedKind || "").toLowerCase() === "search" ||
     (!seedPostId && Boolean(seedTextStr && seedTextStr.length > 0));
-  if (isSearch) return { mode: "search", searchText: seedTextStr };
+  if (isSearch) return { mode: "search", searchText: seedTextStr, softTags };
 
-  if (effectiveSort === "latest") return { mode: "latest" };
+  if (effectiveSort === "latest") return { mode: "latest", softTags };
 
   // "More like this post" is a similarity query seeded by the post itself.
-  if (seedPostId) return { mode: "related", seedPostId };
+  if (seedPostId) return { mode: "related", seedPostId, softTags };
 
   // A named aesthetic. parseSeedRef normalizes the legacy synthetic `seed_`
   // prefix — the live seed_key is `scene`, never `seed_scene` — and recognizes
@@ -11469,10 +11285,10 @@ function resolveFeedCandidateMode({
     const parsed = parseSeedRef({ seedId: rawSeed, seedKind });
     if (!parsed.ok) return null;
     if (parsed.seed.kind === SEED_KINDS.SEARCH) return null;
-    return { mode: "aesthetic", seedKey: parsed.seed.seedKey, requestedSeed: parsed.seed };
+    return { mode: "aesthetic", seedKey: parsed.seed.seedKey, requestedSeed: parsed.seed, softTags };
   }
 
-  return { mode: "for_you" };
+  return { mode: "for_you", softTags };
 }
 
 /** The content family a candidate request must filter on, if any. */
@@ -11568,11 +11384,44 @@ async function serveFeedFromCandidates({
   const cursorScore = cur && typeof cur.s === "number" ? Number(cur.s) : null;
   const cursorId = cur && cur.i != null ? String(cur.i) : null;
 
-  const followedIds = await obs.track(
-    "candidates.followed",
-    () => verseModel.getFollowedSubaccountIds(userId, verseType).catch(() => []),
-    { roundTrips: 1 },
-  );
+  // The seed existence check rides ALONGSIDE the followed-ids read, so proving
+  // the seed is real costs no wall-clock time.
+  //
+  // Why it is needed at all: parseSeedRef validates the SHAPE of a seed
+  // reference, not its existence — "__nonsense__" is a perfectly well-formed
+  // canonical key. The primitive then looks it up, finds nothing, and degrades
+  // to chronological, which is the right thing to do with no vector. But it has
+  // no way to SAY so, and the response still carried `mode: "aesthetic"` and
+  // `seedApplied: true`. A client would show the seed's label over rows that
+  // were never ranked against it — label A, vector B, which is the exact defect
+  // class this reconstruction exists to remove, arriving through the one door
+  // nobody had checked.
+  const needsSeedProof = selection.mode === "aesthetic" && Boolean(selection.seedKey);
+  const [followedIds, seedRow] = await Promise.all([
+    obs.track(
+      "candidates.followed",
+      () => verseModel.getFollowedSubaccountIds(userId, verseType).catch(() => []),
+      { roundTrips: 1 },
+    ),
+    needsSeedProof
+      ? obs.track(
+          "candidates.seedProof",
+          () => verseModel.resolveSeedKeyExists(verseType, selection.seedKey).catch(() => null),
+          { roundTrips: 1 },
+        )
+      : Promise.resolve(null),
+  ]);
+
+  if (needsSeedProof && !seedRow) {
+    // Decline rather than serve. The caller answers 400: an unrecognized
+    // filter is a real answer, and it is the only one that cannot mislead.
+    obs.count("candidates.unresolved_seed", 1);
+    logger.warn(
+      { context: "serveFeedFromCandidates.unresolvedSeed", traceId, verseType, seedKey: selection.seedKey },
+      "Seed reference parsed but resolves to no seed row; declining rather than serving unranked rows under its label",
+    );
+    return null;
+  }
 
   let budget = Math.max(pageSize * 4, 200);
   let accepted = [];
@@ -11615,6 +11464,11 @@ async function serveFeedFromCandidates({
       () => filterPostsByPrivateAccess({ posts: rows, viewerSubAcc: subAcc, verseType }),
       { roundTrips: 2, rows: (r) => (Array.isArray(r) ? r.length : 0) },
     );
+
+    // The lane/tag lens applies AFTER authority and INSIDE the loop: a page
+    // thinned by the filter widens the budget rather than being served short.
+    // The legacy path filtered a fixed 1,000-row pool and could not widen.
+    accepted = applySoftTagFilter(accepted, selection.softTags);
 
     if (accepted.length >= pageSize || rows.length < pageSize) break;
     budget = Math.min(budget * FEED_WIDENING_FACTOR, 1000);
@@ -11692,6 +11546,7 @@ async function serveFeedFromCandidates({
         candidateBudget: budget,
         wideningPasses: passes,
         rejectedByAuthority: Math.max(0, rawCount - accepted.length),
+        ...(selection.softTags?.length ? { softTags: selection.softTags } : {}),
       },
     },
   };
@@ -11768,666 +11623,61 @@ export async function getFeed(req, res) {
     const subAcc = await ensureSubaccount(ctx);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    // PHASE 2: try the bounded candidate path before the legacy corpus pull.
-    // The branch sits here, above the pool fetch, because that fetch is the
-    // cost being avoided. The parsing below duplicates a few lines of pure
-    // string work from further down the legacy path rather than hoisting them,
-    // so the legacy path stays byte-for-byte what it was and this branch can be
-    // deleted whole in Phase 7.
-    {
-      const cSeedTags = typeof seedTags === "string"
-        ? seedTags.split(",").map((x) => x.replace(/^#/, "").trim()).filter(Boolean)
-        : [];
-      const cSeedText = typeof seedText === "string" ? seedText.trim() : "";
-      const cSeedPostMatch = cSeedText.match(/^__post:(\d+)$/);
-      const cExclude = new Set(
-        typeof excludeIds === "string"
-          ? excludeIds.split(",").map((x) => String(x).trim()).filter(Boolean)
-          : [],
-      );
-
-      try {
-        const body = await serveFeedFromCandidates({
-          ctx, req, obs, traceId, subAcc, manifest,
-          effectiveSort,
-          aestheticId,
-          seedId,
-          seedKind,
-          seedPostId: cSeedPostMatch ? Number(cSeedPostMatch[1]) : null,
-          seedTextStr: cSeedPostMatch ? "" : cSeedText,
-          seedTagsArr: cSeedTags,
-          requestedContentFamily,
-          lane,
-          pageSize: Math.max(6, Math.min(96, Number(limit) || 60)),
-          cursor,
-          excludeSet: cExclude,
-        });
-
-        if (body) {
-          obs.count("returned", body.items.length);
-          try { obs.bytes(JSON.stringify(body).length); } catch { /* sizing is best-effort */ }
-          obs.finish({ path: "candidates" });
-          return res.json(body);
-        }
-        // body === null: this path declined the request; fall through to legacy.
-        obs.count("candidates.declined", 1);
-      } catch (candErr) {
-        // A failure here must never be a user-visible failure while the legacy
-        // path still works. Log loudly, then serve the request the old way.
-        logger.error(
-          { err: candErr, context: "getFeed.candidatePath", traceId, verseType },
-          "Candidate feed path failed; falling back to the legacy corpus path",
-        );
-        obs.count("candidates.errors", 1);
-      }
-    }
-
-    // NOTE: promoteEligibleSeedAssets moved to background job (Wave 3) — no longer runs in feed path
-
-    // Part 10: fetch followed subaccount IDs in parallel with posts
-    const [allPostsRaw, followedIds] = await obs.track(
-      FEED_STAGES.POOL,
-      () => Promise.all([
-        fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId }),
-        verseModel.getFollowedSubaccountIds(userId, verseType).catch(() => []),
-      ]),
-      { roundTrips: 2, rows: (r) => (Array.isArray(r?.[0]) ? r[0].length : 0) },
-    );
-    const followedSubaccountIds = new Set(followedIds);
-    const privacyFiltered = await obs.track(
-      FEED_STAGES.VISIBILITY,
-      () => filterPostsByPrivateAccess({ posts: allPostsRaw, viewerSubAcc: subAcc, verseType }),
-      { roundTrips: 2, rows: (r) => (Array.isArray(r) ? r.length : 0) },
-    );
-
-    // ── Moderation: exclude removed/quarantined content from feed candidates ──
-    let allPosts = privacyFiltered;
-    try {
-      const repoMod = await import("../moderationArch/moderation/repository.js");
-      const postIds = privacyFiltered.map((p) => String(p.id));
-      const hiddenIds = await obs.track(
-        FEED_STAGES.MODERATION,
-        () => repoMod.getNonVisibleSubjectIds("post", postIds),
-        { roundTrips: 1 },
-      );
-      if (hiddenIds.size > 0) {
-        allPosts = privacyFiltered.filter((p) => !hiddenIds.has(String(p.id)));
-      }
-    } catch (modErr) {
-      // Suppression state is authority-bearing. An empty suppression set on a
-      // failed read would publish every candidate, so withhold the feed pool.
-      allPosts = [];
-      logger.error({ err: modErr, context: 'getFeed' }, 'Moderation filter unavailable; feed candidates withheld');
-    }
-
-    const excludeSet = new Set(
+    // PHASE 7: the bounded candidate path IS the feed.
+    //
+    // What stood here until now was a ~620-line full-corpus traversal: fetch up
+    // to 1,000 posts (PostgREST caps there, so 66% of the corpus was invisible
+    // to it), fetch every candidate's feature row including two vector(512)
+    // columns — ~10.5 MB — and rank them in Node while the HNSW indexes sat
+    // unused. It is deleted, along with the fallback that guarded it.
+    //
+    // Nothing falls back any more, and that is the point. A silent fallback is
+    // how a broken fast path stays invisible: the request still answers, so no
+    // alarm fires, and the only symptom is the multi-second latency this whole
+    // reconstruction existed to remove. A failure here is now a real failure.
+    const cSeedTags = typeof seedTags === "string"
+      ? seedTags.split(",").map((x) => x.replace(/^#/, "").trim()).filter(Boolean)
+      : [];
+    const cSeedText = typeof seedText === "string" ? seedText.trim() : "";
+    const cSeedPostMatch = cSeedText.match(/^__post:(\d+)$/);
+    const cExclude = new Set(
       typeof excludeIds === "string"
         ? excludeIds.split(",").map((x) => String(x).trim()).filter(Boolean)
-        : []
+        : [],
     );
 
-    // seed tags
-    const seedTagsArr =
-      typeof seedTags === "string"
-        ? seedTags.split(",").map((s) => s.replace(/^#/, "").trim()).filter(Boolean)
-        : [];
-
-    const seedTextStr = typeof seedText === "string" ? seedText.trim() : "";
-    const seedPostMatch = seedTextStr.match(/^__post:(\d+)$/);
-    const seedPostId = seedPostMatch ? Number(seedPostMatch[1]) : null;
-
-    const hasSeedSignals =
-      !!seedPostId ||
-      (seedTextStr.length > 0) ||
-      seedTagsArr.length > 0;
-
-    const discoveryMode = Boolean(aestheticId) && !hasSeedSignals;
-
-    // If seed is a post-id seed, pull its feature row once (to get its embedding + vec)
-    let seedPostFeat = null;
-    let seedPost = null;
-
-    if (seedPostId) {
-      seedPost = allPosts.find((p) => String(p.id) === String(seedPostId)) || null;
-      try {
-        const rows = await verseModel.getFeedPostFeatures([seedPostId], verseType);
-        seedPostFeat = rows?.[0] || null;
-      } catch (_) {
-        seedPostFeat = null;
-      }
-    }
-
-    // PHASE-6: pool-sizing reads `effectiveSort` so the manifest-declared
-    // default reaches both pool sizing and the chronological branch below.
-    const preferLatestPool = effectiveSort === "latest";
-    const feedPoolLimit = hasSeedSignals || discoveryMode
-      ? 2200
-      : (preferLatestPool ? 2600 : 1600);
-    const posts = selectPostCandidatePool(allPosts, {
-      limit: feedPoolLimit,
-      preferLatest: preferLatestPool,
-      pinnedPostIds: seedPostId ? [seedPostId] : [],
+    const body = await serveFeedFromCandidates({
+      ctx, req, obs, traceId, subAcc, manifest,
+      effectiveSort,
+      aestheticId,
+      seedId,
+      seedKind,
+      seedPostId: cSeedPostMatch ? Number(cSeedPostMatch[1]) : null,
+      seedTextStr: cSeedPostMatch ? "" : cSeedText,
+      seedTagsArr: cSeedTags,
+      requestedContentFamily,
+      lane,
+      pageSize: Math.max(6, Math.min(96, Number(limit) || 60)),
+      cursor,
+      excludeSet: cExclude,
     });
 
-
-    // ---------- keyword seed vec ----------
-    const MIN_POSTS_FOR_SEED = 25;
-    let seedVec = null;
-    let seedTop = null;
-
-    if ((hasSeedSignals || discoveryMode) && allPosts.length >= MIN_POSTS_FOR_SEED) {
-      if (seedPostId) {
-        seedVec = ensureNormalizedAestheticVec(seedPostFeat?.aesthetic_vec || (seedPost ? computeAestheticVec(seedPost) : emptyVec()));
-      } else {
-        const seedTextForKW = hasSeedSignals ? String(seedTextStr || "").trim() : getAestheticPrompt(String(aestheticId));
-        const seedTagsForKW = hasSeedSignals ? seedTagsArr : [];
-        seedVec = computeAestheticVec({ tweet: seedTextForKW, hashtags: seedTagsForKW });
-        seedVec = ensureNormalizedAestheticVec(seedVec);
-      }
-      seedTop = topAesthetics(seedVec, 3);
+    if (!body) {
+      // The one remaining decline: a seed reference that cannot be resolved to
+      // a real vector. The legacy path "handled" this by ranking with the
+      // viewer's taste embedding while the chosen label stayed on screen —
+      // label A over vector B, the precise defect this reconstruction removed.
+      // Saying so is the honest answer; quietly showing someone their own taste
+      // under another name is not.
+      obs.count("candidates.unresolved_seed", 1);
+      obs.finish({ path: "candidates", declined: true });
+      return sendError(res, traceId, 400, "Unrecognized feed selection");
     }
 
-    // ---------- CLIP query embedding ----------
-    let seedEmb = null;
-
-    //Post-seed: use stored post embedding only
-    if (seedPostId) {
-      seedEmb = getFeatEmbedding(seedPostFeat) || null;
-    }
-
-    //Explicit seedId: fetch from DB 
-    else if (seedId) {
-      // Seed identity goes through the shared resolver rather than a literal
-      // kind comparison. The old `=== "aesthetic"` check missed two live cases:
-      //
-      //   * ids carrying the legacy synthetic `seed_` prefix, which no
-      //     seed_key has ever matched;
-      //   * database emergent cards, which send kind="emergent" (real keys look
-      //     like emg_aesthetics_<hash>) and so fell into the search-history
-      //     branch, found nothing, and silently ranked by the viewer's general
-      //     taste while the chosen label stayed on screen.
-      //
-      // parseSeedRef normalizes both, so the label and the query agree.
-      const parsedSeed = parseSeedRef({ seedId, seedKind, seedText: null });
-      const seedIsAesthetic =
-        parsedSeed.ok &&
-        (parsedSeed.seed.kind === SEED_KINDS.CANONICAL ||
-         parsedSeed.seed.kind === SEED_KINDS.EMERGENT);
-
-      if (seedIsAesthetic) {
-        const row = await verseModel.getAestheticSeedById(verseType, parsedSeed.seed.seedKey);
-        seedEmb =
-          parseVectorLiteral(row?.seed_emb) ||
-          (Array.isArray(row?.seed_emb_arr) ? row.seed_emb_arr : null) ||
-          null;
-      } else {
-        // search history embedding
-        const h = await verseModel.getSearchHistoryById(String(seedId), subAcc.id, verseType);
-        seedEmb =
-          (h?.meta && Array.isArray(h.meta.query_emb) ? h.meta.query_emb : null) ||
-          parseVectorLiteral(h?.query_emb) ||
-          null;
-      }
-    }
-
-    //Discovery mode aestheticId: fetch canonical embedding
-    else if (discoveryMode && aestheticId) {
-      const row = await verseModel.getAestheticSeedById(verseType, String(aestheticId));
-      seedEmb =
-        parseVectorLiteral(row?.seed_emb) ||
-        (Array.isArray(row?.seed_emb_arr) ? row.seed_emb_arr : null) ||
-        null;
-    }
-
-    // Live search query (raw seedText, no seedId yet): resolve a CLIP text
-    // embedding so results rank by the actual query instead of silently
-    // falling back to the viewer's taste vector. Cache-or-compute: reuse a
-    // stored history embedding when the same query was searched before,
-    // otherwise embed once via the worker (and persist it when a history
-    // row already exists so the next identical search is free).
-    else if (
-      !seedPostId &&
-      String(seedKind || "").toLowerCase() === "search" &&
-      seedTextStr.length > 0
-    ) {
-      try {
-        const queryNorm = seedTextStr.toLowerCase().replace(/\s+/g, " ").trim();
-        const cached = await verseModel.findSearchHistoryByNorm(subAcc.id, verseType, queryNorm);
-        const cachedEmb =
-          (cached?.meta && Array.isArray(cached.meta.query_emb) && cached.meta.query_emb.length >= 32
-            ? cached.meta.query_emb
-            : null) ||
-          parseVectorLiteral(cached?.query_emb) ||
-          null;
-
-        if (cachedEmb) {
-          seedEmb = cachedEmb;
-        } else {
-          const embQuery = [seedTextStr, ...seedTagsArr.map((t) => `#${t}`)].join(" ").trim();
-          const computed = embQuery ? await embedTextViaWorker(embQuery, { traceId }) : null;
-          if (computed) {
-            seedEmb = computed;
-            if (cached?.id) {
-              try {
-                await verseModel.updateSearchHistoryEntry(cached.id, {
-                  meta: { ...(cached.meta || {}), query_emb: computed },
-                });
-              } catch (_) {
-                // Caching is best-effort; ranking already has the live embedding.
-              }
-            }
-          }
-        }
-      } catch (err) {
-        logger.warn(
-          { err, context: "verseService.getFeed", traceId, verseType },
-          "Live search embedding resolution failed; falling back to keyword/taste ranking"
-        );
-      }
-    }
-
-    // no embedding available => seedEmb stays null
-
-
-    // ---------- user taste ----------
-    const profile = await obs.track(
-      FEED_STAGES.TASTE,
-      () => verseModel.getFeedUserProfile(subAcc.id, verseType),
-      { roundTrips: 1 },
-    );
-    const tasteVec = ensureNormalizedAestheticVec(profile?.taste_vec || emptyVec());
-    const tasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
-
-    // query embedding priority:
-    // - search/discovery query (seedEmb)
-    // - otherwise user taste embedding (tasteEmb)
-    const queryEmbRaw = seedEmb || (discoveryMode ? null : tasteEmb);;
-    const qEmb = queryEmbRaw ? l2Normalize(queryEmbRaw) : null;
-
-    const seedVecNorm = seedVec || null;
-    const tasteVecNorm = tasteVec;
-
-    // ---------- features ----------
-    const postIds = posts.map((p) => p.id);
-    const existing = await obs.track(
-      FEED_STAGES.FEATURES,
-      () => chunkedGetFeedPostFeatures(postIds, verseType),
-      { roundTrips: Math.ceil(postIds.length / 400), rows: (r) => (Array.isArray(r) ? r.length : 0) },
-    );
-    const byPostId = new Map(existing.map((r) => [String(r.post_id), r]));
-
-    const cur = b64urlDecode(cursor);
-    const now = cur?.n ? Number(cur.n) : Date.now();
-
-    const pendingBackfill = new Map();
-    let candidates = posts
-      .filter((p) => !excludeSet.has(String(p.id)))
-      .map((p) => {
-        const key = String(p.id);
-        const feat = byPostId.get(key);
-
-        const hasVec = !!feat?.aesthetic_vec;
-        const hasTop = Array.isArray(feat?.top_aesthetics) && feat.top_aesthetics.length > 0;
-
-        const vec = ensureNormalizedAestheticVec(hasVec ? feat.aesthetic_vec : computeAestheticVec(p));
-        const tops = hasTop ? feat.top_aesthetics : topAesthetics(vec, 3);
-
-        if (!hasVec || !hasTop) pendingBackfill.set(key, { vec, tops });
-
-        return {
-          post: p,
-          vec,
-          feat: feat ? { ...feat, aesthetic_vec: vec, top_aesthetics: tops } : { aesthetic_vec: vec, top_aesthetics: tops },
-        };
-      });
-
-    // V2 — contentFamily hard filter (e.g. video_short rail, text_only reader)
-    // Posts without an explicit content_family default to image_dominant per migration backfill,
-    // so the comparison stays correct against missing-column fallbacks.
-    if (requestedContentFamily) {
-      candidates = candidates.filter(({ post }) => {
-        const fam = post.content_family || post.contentFamily || "image_dominant";
-        return fam === requestedContentFamily;
-      });
-    }
-
-    // lane-based filtering (feed.defaultLane): match against post hashtags/tags
-    // Soft filter: if no posts match the lane tag, skip the filter entirely
-    if (lane && typeof lane === "string" && lane.trim()) {
-      const laneLC = lane.trim().toLowerCase();
-      const laneFiltered = candidates.filter(({ post }) => {
-        let tags = [];
-        if (Array.isArray(post.hashtags)) tags = post.hashtags;
-        else if (typeof post.hashtags === "string") tags = post.hashtags.split(",");
-        else if (Array.isArray(post.tags)) tags = post.tags;
-        else if (typeof post.tags === "string") tags = post.tags.split(",");
-        const normalized = tags.map((t) => String(t).replace(/^#/, "").trim().toLowerCase()).filter(Boolean);
-        return normalized.includes(laneLC);
-      });
-      // Only apply if at least some posts match; otherwise show everything
-      if (laneFiltered.length > 0) {
-        candidates = laneFiltered;
-      }
-    }
-
-    if (aestheticId) {
-      const clipMode = discoveryMode && seedEmb && qEmb;
-
-      if (clipMode) {
-        const enriched = candidates.map((x) => {
-          const kw = Number(x.vec?.[aestheticId] || 0);
-
-          const pEmb = getFeatEmbedding(x.feat);
-          const simEmb = isSameDim(qEmb, pEmb) ? dot(qEmb, pEmb) : null;
-
-          return { ...x, _kw: kw, _simEmb: simEmb };
-        });
-
-        const sims = enriched
-          .map((x) => x._simEmb)
-          .filter((v) => typeof v === "number" && Number.isFinite(v))
-          .sort((a, b) => b - a);
-
-        // Keep top slice by CLIP similarity (tune these)
-        const KEEP_FRAC = 0.45;                
-        const HARD_FLOOR = 0.16;               
-        const KEEP_MIN = 18;                   
-
-        let cutoff = HARD_FLOOR;
-        if (sims.length) {
-          const idx = Math.min(
-            sims.length - 1,
-            Math.max(KEEP_MIN - 1, Math.floor(sims.length * KEEP_FRAC) - 1)
-          );
-          cutoff = Math.max(HARD_FLOOR, sims[idx]);
-        }
-
-        const SOFT_MARGIN = 0.02; //near-miss if keywords strongly agree
-
-        candidates = enriched.filter((x) => {
-          // If CLIP sim for the post, CLIP decides
-          if (typeof x._simEmb === "number"){
-            if (x._simEmb >= cutoff) return true;
-            return x._simEmb >= (cutoff - SOFT_MARGIN) && x._kw > 0.12;
-          }
-
-          return x._kw > 0.10; 
-        });
-      } else {
-        // No CLIP query available -> keyword-only filter
-        candidates = candidates.filter((x) => Number(x.vec?.[aestheticId] || 0) > 0.05);
-      }
-    }
-
-    // Wave 3: Batch-load unengaged impression counts for scoring penalty
-    let impressionMap = null;
-    try {
-      const candidatePostIds = candidates.map(({ post }) => String(post.id));
-      impressionMap = await obs.track(
-        FEED_STAGES.IMPRESSIONS,
-        () => verseModel.getUnengagedImpressionCounts(userId, candidatePostIds),
-        { roundTrips: 1 },
-      );
-    } catch (impErr) {
-      logger.warn({ err: impErr, context: "getFeed.impressionCounts" }, "Impression count load failed — scoring without penalty");
-    }
-
-    // scoring
-    let postsWithEmb = 0;
-    let usedEmbCount = 0;
-
-    const scored = candidates.map(({ post, vec, feat }) => {
-      let createdAtMs = new Date(post.created_at || post.createdAt || 0).getTime();
-      if (!Number.isFinite(createdAtMs)) createdAtMs = now;
-
-      const ageHrs = Math.max(0, (now - createdAtMs) / 36e5);
-      const recency = Math.exp(-ageHrs / 48);
-
-      const likeCount = Number(post.like_count || post.likes_count || 0);
-      const commentCount = Number(post.comment_count || 0);
-      const viewCount = Number(post.view_count || 0);
-      const pop = Math.log(1 + (likeCount * 1.0) + (commentCount * 0.8) + (viewCount * 0.1)) / 5;
-
-      // Wave 2: Pure embedding similarity (keyword blend removed from scoring)
-      const pEmb = getFeatEmbedding(feat);
-      if (pEmb) postsWithEmb += 1;
-
-      const useEmb = isSameDim(qEmb, pEmb);
-      const simEmb = useEmb ? dot(qEmb, pEmb) : 0;
-
-      if (useEmb) usedEmbCount += 1;
-
-      // Keyword similarity kept only as fallback when no embedding available
-      const simKW = seedVecNorm
-        ? (0.72 * dotAesthetic(vec, seedVecNorm) + 0.28 * dotAesthetic(vec, tasteVecNorm))
-        : dotAesthetic(vec, tasteVecNorm);
-
-      // Wave 2: embedding-only when available, keyword fallback otherwise
-      const sim = useEmb ? simEmb : simKW;
-
-      // tiny aesthetic boost (keywords as “cherry”)
-      const aestheticBoost = aestheticId ? Math.min(0.06, Number(vec?.[aestheticId] || 0) * 0.06) : 0;
-
-      // Wave 3: exploreJitter removed — replaced by real explore slots
-
-      // Wave 3: impression-aware penalty (batch-loaded above scoring loop)
-      const unengagedCount = impressionMap ? (impressionMap.get(String(post.id)) || 0) : 0;
-      const impressionPenalty = -0.04 * Math.min(unengagedCount, 4);
-
-      const socialBoost = followedSubaccountIds.has(post.verse_subaccount_id) ? 0.08 : 0;
-      const score = (0.60 * sim) + (0.24 * recency) + (0.12 * pop) + aestheticBoost + impressionPenalty + socialBoost;
-
-      const reasonTags =
-        seedVecNorm
-          ? (seedTop || topAesthetics(seedVecNorm, 3))
-          : (feat?.top_aesthetics || topAesthetics(vec, 3));
-
-      return { post, score, reasonTags, createdAtMs, _dbg: { useEmb, simEmb, simKW, _emb_sim: simEmb, _recency: recency, _pop: pop, _aestheticBoost: aestheticBoost, _impressionPenalty: impressionPenalty, _socialBoost: socialBoost, _score: score } };
-    });
-
-    // sort=latest → pure chronological; otherwise score-based (trending / for_you)
-    // PHASE-6: `effectiveSort` honors the manifest-declared default when
-    // the client did not pin a `sort` query.
-    if (effectiveSort === "latest") {
-      scored.sort((a, b) => {
-        if (b.createdAtMs !== a.createdAtMs) return b.createdAtMs - a.createdAtMs;
-        const ia = BigInt(String(a.post.id));
-        const ib = BigInt(String(b.post.id));
-        return ib > ia ? 1 : ib < ia ? -1 : 0;
-      });
-    } else {
-      scored.sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        if (b.createdAtMs !== a.createdAtMs) return b.createdAtMs - a.createdAtMs;
-        const ia = BigInt(String(a.post.id));
-        const ib = BigInt(String(b.post.id));
-        return ib > ia ? 1 : ib < ia ? -1 : 0;
-      });
-    }
-
-    // Tripwire 7+13: Feed score breakdown sampling (5% of requests) — Wave 3 updated
-    if (Math.random() < 0.05 && scored.length > 0) {
-      const breakdown = scored.slice(0, 5).map(p => ({
-        post_id: p.post.id,
-        emb_sim: p._dbg?._emb_sim ?? p._dbg?.simEmb ?? 0,
-        recency: p._dbg?._recency ?? 0,
-        pop: p._dbg?._pop ?? 0,
-        aesthetic_boost: p._dbg?._aestheticBoost ?? 0,
-        social_boost: p._dbg?._socialBoost ?? 0,
-        impression_penalty: p._dbg?._impressionPenalty ?? 0,
-        is_explore: p._is_explore || false,
-        final_score: p._dbg?._score ?? p.score,
-      }));
-      verseModel.insertFeedScoreTripwire({
-        user_id: userId,
-        top5_breakdown: breakdown,
-        wave_version: "feed_intelligence",
-      }).catch(() => {});
-    }
-
-    // cursor gating
-    let gated = scored;
-    if (cur && typeof cur.t === "number" && cur.i != null) {
-      const lastTime = Number(cur.t);
-      const lastId = BigInt(String(cur.i));
-
-      if (effectiveSort === "latest") {
-        gated = scored.filter((x) => {
-          const t = Number(x.createdAtMs || 0);
-          const i = BigInt(String(x.post.id));
-          if (t < lastTime) return true;
-          if (t > lastTime) return false;
-          return i < lastId;
-        });
-      } else if (typeof cur.s === "number") {
-        const lastScore = Number(cur.s);
-        gated = scored.filter((x) => {
-          const s = Number(x.score || 0);
-          const t = Number(x.createdAtMs || 0);
-          const i = BigInt(String(x.post.id));
-
-          if (s < lastScore) return true;
-          if (s > lastScore) return false;
-          if (t < lastTime) return true;
-          if (t > lastTime) return false;
-          return i < lastId;
-        });
-      }
-    }
-
-    const pageSize = Math.max(6, Math.min(96, Number(limit) || 60));
-    let page = gated.slice(0, pageSize);
-
-    // ── Wave 3: Explore slots ─────────────────────────────────────────
-    // Reserve 10% of feed positions for explore posts (from outside user's top aesthetics)
-    // Only for taste-based feeds (not seed/discovery queries, not latest sort)
-    if (!seedVecNorm && effectiveSort !== "latest" && page.length >= 6) {
-      try {
-        const exploreCount = Math.max(1, Math.floor(pageSize * 0.1));
-        const explorePosts = await getExplorePosts(userId, verseType, subAcc, exploreCount, candidates, followedSubaccountIds, profile?.taste_vec || null);
-        if (explorePosts.length > 0) {
-          page = assembleExploreSlotFeed(page, explorePosts, pageSize);
-        }
-      } catch (exploreErr) {
-        logger.warn({ err: exploreErr, context: "getFeed.exploreSlots" }, "Explore slot selection failed — serving without explore");
-      }
-    }
-
-    let nextCursor = null;
-    if (page.length >= pageSize && gated.length > pageSize) {
-      const last = page[page.length - 1];
-      nextCursor = b64urlEncode({
-        s: Number(last.score || 0),
-        t: Number(last.createdAtMs || 0),
-        i: String(last.post.id),
-        n: now,
-      });
-    }
-
-    // optional: keep your top-K backfill logic unchanged (keyword vec / top_aesthetics)
-    const BACKFILL_K = Math.max(100, pageSize * 2);
-    const backfillTargets = gated.slice(0, BACKFILL_K);
-
-    const toUpsert = backfillTargets
-      .map((x) => String(x.post.id))
-      .filter((id) => pendingBackfill.has(id));
-
-    await mapLimit(toUpsert, 8, async (id) => {
-      const data = pendingBackfill.get(id);
-      if (!data) return;
-
-      const row = await verseModel.upsertFeedPostFeatures({
-        postId: Number(id),
-        verseType,
-        aestheticVec: data.vec,
-        topAesthetics: data.tops,
-      });
-
-      byPostId.set(String(id), row);
-      pendingBackfill.delete(String(id));
-    });
-
-    // ---- PROOF LOGS ----
-    logFeedDebug(traceId, {
-      where: "getFeed",
-      verseType,
-      totalPosts: allPosts.length,
-      pooledPosts: posts.length,
-      candidates: candidates.length,
-      queryEmb: Boolean(qEmb),
-      querySource: seedEmb ? (seedPostId ? "seedPost" : (discoveryMode ? "discoveryPrompt" : "seed")) : (tasteEmb ? "taste" : "none"),
-      postsWithEmb,
-      usedEmbCount,
-      usedEmbRate: candidates.length ? Number((usedEmbCount / candidates.length).toFixed(3)) : 0,
-      top3: page.slice(0, 3).map((x) => ({ id: x.post.id, score: Number(x.score.toFixed(4)), useEmb: x._dbg?.useEmb, simEmb: Number((x._dbg?.simEmb || 0).toFixed(4)) })),
-    });
-
-    const items = page.map(({ post, score, reasonTags, _is_explore }) => withFeedV2Aliases({
-      ...post,
-      score,
-      reasonTags,
-      ...(_is_explore ? { _is_explore: true } : {}),
-    }));
-
-    // Wave 3: Batch-insert impressions asynchronously (non-blocking)
-    setImmediate(async () => {
-      try {
-        const impressionRows = items.map((item, index) => ({
-          user_id: userId,
-          post_id: String(item.id),
-          shown_at: new Date().toISOString(),
-          feed_position: index,
-          engaged: false,
-        }));
-        await verseModel.batchInsertImpressions(impressionRows);
-      } catch (impErr) {
-        logger.warn({ err: impErr, context: "getFeed.impressionWrite" }, "Failed to write feed impressions");
-      }
-    });
-
-    // Reader / Showcase / Collection Atlas / Discovery Loop recipes: the
-    // self-verse feed-pool RPC does not project the metadata or visibility
-    // columns, so recipe works ship without their metadata by default. For
-    // Reader verses enrich with metadata.reader; for Showcase verses with
-    // metadata.showcase; for Collection Atlas verses with
-    // metadata.collectionAtlas; for Discovery Loop verses with
-    // metadata.discoveryLoop. Each attaches a sanitized top-level projection +
-    // visibility (batch-fetched). Recipes are mutually exclusive. Non-recipe
-    // feeds are untouched — no extra query, identical payload.
-    const responseItems = isReaderManifest(manifest)
-      ? await enrichReaderFeedItemsMetadata(items)
-      : isShowcaseManifest(manifest)
-        ? await enrichShowcaseFeedItemsMetadata(items)
-        : isCollectionAtlasManifest(manifest)
-          ? await enrichCollectionAtlasFeedItemsMetadata(items)
-          : isDiscoveryLoopManifest(manifest)
-            ? await enrichDiscoveryLoopFeedItemsMetadata(items)
-            : items;
-
-    // PHASE-0: record the payload budget and emit the single request summary.
-    const responseBody = {
-      items: responseItems,
-      nextCursor,
-      meta: {
-        seedApplied: Boolean(seedVecNorm),
-        seedTop: seedTop || null,
-        totalPosts: posts.length,
-        clipApplied: Boolean(qEmb),
-        clipUsedCount: usedEmbCount,
-        clipCoverage: candidates.length ? usedEmbCount / candidates.length : 0,
-        querySource: seedEmb ? (seedPostId ? "seedPost" : (discoveryMode ? "discoveryPrompt" : "seed")) : (tasteEmb ? "taste" : "none"),
-        curatedBlendEnabled: false,
-        curatedBlendCount: 0,
-      },
-    };
-
-    obs.count("candidates", candidates.length);
-    obs.count("pooled", posts.length);
-    obs.count("returned", responseItems.length);
-    try { obs.bytes(JSON.stringify(responseBody).length); } catch { /* sizing is best-effort */ }
-    obs.finish();
-
-    return res.json(responseBody);
+    obs.count("returned", body.items.length);
+    try { obs.bytes(JSON.stringify(body).length); } catch { /* sizing is best-effort */ }
+    obs.finish({ path: "candidates" });
+    return res.json(body);
   } catch (err) {
     obs.finish({ failed: true });
     logger.error({ err, context: 'getFeed' }, 'Failed to fetch feed');
@@ -13348,18 +12598,32 @@ async function servePostFocusFromPrimitives({
   // THE AUTHORITY PASS. The SQL applied moderation and the predefined-path
   // visibility predicate; account privacy and mutual-follow are decided here,
   // exactly as on the legacy path.
-  const authorized = await obs.track(
-    FEED_STAGES.VISIBILITY,
-    () => filterPostsByPrivateAccess({ posts: [detail], viewerSubAcc: subAcc, verseType }),
-    { roundTrips: 2 },
-  );
+  //
+  // It runs CONCURRENTLY with the related fetch. Both need `detail` and neither
+  // needs anything of the other's: the authority pass reads the author's
+  // subaccount and privacy settings (2 sequential round trips — the settings
+  // lookup needs the subaccount rows), while related is a KNN seeded by the
+  // post's own embedding. Serialising them made the shell wait for a round trip
+  // it never depended on. Measured: related's cost is flat from limit=1 to
+  // limit=48, so it was never the payload — it was the position in the chain.
+  //
+  // If the viewer turns out to be unauthorized we discard the related result
+  // and return notFound, exactly as before. That wastes one query on a 404,
+  // which is the rare path; the common path is one round trip shorter.
+  const [authorized, relatedResult] = await Promise.all([
+    obs.track(
+      FEED_STAGES.VISIBILITY,
+      () => filterPostsByPrivateAccess({ posts: [detail], viewerSubAcc: subAcc, verseType }),
+      { roundTrips: 2 },
+    ),
+    fetchBoundedRelated({
+      userId, subAcc, verseType, verseId, postId, limit: relatedLimit, detail, traceId, obs,
+    }),
+  ]);
   if (!authorized.length) return { notFound: true };
 
   const post = authorized[0];
-
-  const { related, state: relatedState } = await fetchBoundedRelated({
-    userId, subAcc, verseType, verseId, postId, limit: relatedLimit, detail, traceId, obs,
-  });
+  const { related, state: relatedState } = relatedResult;
 
   // The breakdown the shell needs is derived from the post's OWN feature row,
   // which verse_post_detail_v1 already returned. Board matches — the part that
@@ -13480,38 +12744,11 @@ export async function getFeedItem(req, res) {
     }
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-    // PHASE 3: serve by identity before the corpus pull. Seed-asset ids need
-    // the promotion path, so they are left to the legacy handler entirely.
-    if (!seedAssetId) {
-      try {
-        const body = await servePostFocusFromPrimitives({
-          ctx, obs, traceId, subAcc,
-          postId: resolvedPostId,
-          relatedLimit: Math.max(1, Math.min(48, Number(relatedLimit) || 24)),
-        });
-
-        if (body?.notFound) {
-          obs.finish({ path: "postDetail", notFound: true });
-          return sendError(res, traceId, 404, "Post not found");
-        }
-        if (body) {
-          obs.count("related", body.related.length);
-          try { obs.bytes(JSON.stringify(body).length); } catch { /* sizing is best-effort */ }
-          obs.finish({ path: "postDetail" });
-          return res.json(body);
-        }
-        obs.count("postDetail.declined", 1);
-      } catch (focusErr) {
-        // Same rule as the feed: a failure on the new path must never be a
-        // user-visible failure while the legacy path still works.
-        logger.error(
-          { err: focusErr, context: "getFeedItem.primitivePath", traceId, verseType },
-          "Post Focus primitive path failed; falling back to the legacy pool path",
-        );
-        obs.count("postDetail.errors", 1);
-      }
-    }
-
+    // PHASE 7: seed-asset ids resolve to a promoted post FIRST, then every id —
+    // curated or native — is served by identity through verse_post_detail_v1.
+    // The old shape treated seed assets as a reason to keep the corpus pull
+    // alive; they never were. Promotion already ends at a numeric post id
+    // (asserted below), which is exactly what the primitive takes.
     if (seedAssetId) {
       let asset;
       try {
@@ -13557,552 +12794,31 @@ export async function getFeedItem(req, res) {
 
     if (!/^\d+$/.test(String(resolvedPostId))) return sendError(res, traceId, 400, "Invalid postId");
 
-    // 2) posts
-    let posts;
-    try {
-      // The whole pool is fetched here only to locate ONE post by id — the
-      // defect Phase 3 replaces with verse_post_detail_v1. Instrumented first
-      // so the improvement is measured rather than asserted.
-      const postsRaw = await obs.track(
-        FEED_STAGES.POOL,
-        () => fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId }),
-        { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
-      );
-      posts = await obs.track(
-        FEED_STAGES.VISIBILITY,
-        () => filterPostsByPrivateAccess({ posts: postsRaw, viewerSubAcc: subAcc, verseType }),
-        { roundTrips: 2 },
-      );
-    } catch (err) {
-      logError({ traceId, where: "getFeedItem.getVersePostsForSubaccount", req, extra: { userId, verseType, subAccId: subAcc.id }, err });
-      return sendError(res, traceId, 500, "Failed to fetch posts");
-    }
-
-    if (!Array.isArray(posts) || posts.length === 0) {
-      obs.finish({ emptyPool: true });
-      return res.json({ post: null, breakdown: null, related: [], traceId });
-    }
-
-    const postRaw2 = posts.find((p) => String(p.id) === String(resolvedPostId));
-    if (!postRaw2) return sendError(res, traceId, 404, "Post not found");
-
-    const post = await filterSinglePost(postRaw2, userId);
-    if (!post) return sendError(res, traceId, 404, "Post not found");
-    const canonicalPostId = Number(post?.id || resolvedPostId);
-
-    // 3) likedByMe
-    let likedByMe = false;
-    try {
-      likedByMe = await verseModel.hasUserLikedPost(post.id, userId);
-    } catch (err) {
-      logError({ traceId, where: "getFeedItem.hasUserLikedPost", req, extra: { userId, postId: post.id }, err });
-      likedByMe = false;
-    }
-
-    // 4) breakdown (rule-based intelligence + LLM-ready payload scaffold)
-    let vec = computeAestheticVec(post);
-    let targetFeat = null;
-    let targetEmb = null;
-
-    const scoreBoardsForBreakdown = async ({
-      ownerSubAccId,
-      verseTypeInput,
-      targetPostId,
-      targetVecInput,
-      targetEmbInput,
-      maxBoards = 4,
-    }) => {
-      const ownerId = Number(ownerSubAccId);
-      if (!Number.isFinite(ownerId) || ownerId <= 0) return [];
-
-      const boards = await verseModel.listProfileBoards({
-        verseType: verseTypeInput,
-        subAccId: ownerId,
-        previewPerBoard: 0,
-        limit: 60,
-        includePostIds: true,
-      });
-
-      if (!Array.isArray(boards) || boards.length === 0) return [];
-
-      const uniquePostIds = [];
-      const seenPostIds = new Set();
-      const boardRows = boards.map((board) => {
-        const rawIds = Array.isArray(board?.postIds) ? board.postIds : [];
-        const postIds = rawIds
-          .map((id) => String(id || "").trim())
-          .filter((id) => id && id !== String(targetPostId))
-          .slice(0, 120);
-
-        for (const pid of postIds) {
-          if (seenPostIds.has(pid)) continue;
-          seenPostIds.add(pid);
-          uniquePostIds.push(pid);
-        }
-
-        return {
-          board,
-          postIds,
-        };
-      });
-
-      if (!uniquePostIds.length) return [];
-
-      let featureRows = [];
-      try {
-        featureRows = await obs.track(
-          FEED_STAGES.BREAKDOWN,
-          () => chunkedGetFeedPostFeatures(uniquePostIds, verseTypeInput, 300),
-          { roundTrips: Math.ceil(uniquePostIds.length / 300), rows: (r) => (Array.isArray(r) ? r.length : 0) },
-        );
-      } catch (err) {
-        logError({
-          traceId,
-          where: "getFeedItem.breakdown.boardFeatureFetch",
-          req,
-          extra: { userId, verseType: verseTypeInput, postId: targetPostId, boardCount: boards.length },
-          err,
-        });
-        featureRows = [];
-      }
-
-      const featureMap = new Map((Array.isArray(featureRows) ? featureRows : []).map((row) => [String(row.post_id), row]));
-      const targetVec = ensureNormalizedAestheticVec(targetVecInput || {});
-      const targetEmbNorm = targetEmbInput ? l2Normalize(targetEmbInput) : null;
-      const hasTargetKeywordSignal = sumPosAesthetic(targetVec) > 0;
-      const targetTop = hasTargetKeywordSignal ? topAesthetics(targetVec, 3) : [];
-
-      const scored = [];
-      for (const row of boardRows) {
-        const board = row.board || {};
-        const boardPostIds = Array.isArray(row.postIds) ? row.postIds : [];
-        if (!boardPostIds.length) continue;
-
-        const vecAccum = {};
-        let kwSourceCount = 0;
-        let featSourceCount = 0;
-
-        let embAccum = null;
-        let embSourceCount = 0;
-
-        for (const pid of boardPostIds) {
-          const feat = featureMap.get(String(pid));
-          if (feat) featSourceCount += 1;
-
-          const pv = ensureNormalizedAestheticVec(feat?.aesthetic_vec || {});
-          if (sumPosAesthetic(pv) > 0) {
-            kwSourceCount += 1;
-            for (const key of Object.keys(pv)) {
-              vecAccum[key] = Number(vecAccum[key] || 0) + Number(pv[key] || 0);
-            }
-          }
-
-          const pEmb = getFeatEmbedding(feat);
-          if (targetEmbNorm && pEmb && isSameDim(targetEmbNorm, pEmb)) {
-            if (!embAccum) embAccum = new Array(pEmb.length).fill(0);
-            for (let i = 0; i < pEmb.length; i++) embAccum[i] += pEmb[i];
-            embSourceCount += 1;
-          }
-        }
-
-        if (kwSourceCount === 0 && embSourceCount === 0) continue;
-
-        const boardVec =
-          kwSourceCount > 0
-            ? ensureNormalizedAestheticVec(vecAccum)
-            : emptyVec();
-        const kwSim = hasTargetKeywordSignal && kwSourceCount > 0
-          ? clamp01(dotAesthetic(targetVec, boardVec))
-          : 0;
-
-        let embSim = null;
-        if (targetEmbNorm && embSourceCount > 0 && Array.isArray(embAccum)) {
-          const avgEmb = embAccum.map((value) => value / embSourceCount);
-          embSim = clamp01(dot(targetEmbNorm, l2Normalize(avgEmb)));
-        }
-
-        const featureCoverage =
-          boardPostIds.length > 0
-            ? clamp01(featSourceCount / boardPostIds.length)
-            : 0;
-        const sizeNorm = clamp01(Math.log1p(boardPostIds.length) / Math.log(15));
-
-        const useEmb = embSim != null;
-        const hasSemanticMatch = useEmb ? Number(embSim || 0) > 0 : kwSim > 0;
-        if (!hasSemanticMatch) continue;
-
-        const score = useEmb
-          ? clamp01((Number(embSim || 0) * 0.72) + (kwSim * 0.20) + (featureCoverage * 0.05) + (sizeNorm * 0.03))
-          : clamp01((kwSim * 0.86) + (featureCoverage * 0.08) + (sizeNorm * 0.06));
-
-        const minMatchScore = useEmb ? 0.18 : 0.12;
-        if (score < minMatchScore) continue;
-
-        const confidence = Math.max(15, Math.min(95, Math.round((score * 100) / 5) * 5));
-        const boardTop = topAesthetics(boardVec, 3);
-        const overlap = boardTop.filter((id) => targetTop.includes(id)).slice(0, 2);
-
-        const reasonBits = [];
-        if (overlap.length) {
-          reasonBits.push(
-            `Shares ${overlap.map((id) => prettyBreakTag(id) || id).join(", ")} signals`
-          );
-        } else if (useEmb) {
-          reasonBits.push("Visual style is close to this board");
-        } else if (boardTop[0]) {
-          reasonBits.push(`Board leans ${prettyBreakTag(boardTop[0]) || boardTop[0]}`);
-        }
-        reasonBits.push(`${boardPostIds.length} saved post${boardPostIds.length === 1 ? "" : "s"}`);
-        if (useEmb) reasonBits.push("visual match active");
-
-        scored.push({
-          id: board?.id,
-          label: String(board?.name || "Untitled board"),
-          confidence,
-          reason: reasonBits.join(" • "),
-          score: Number(score.toFixed(4)),
-          signals: {
-            usedEmbedding: !!useEmb,
-            keywordSimilarity: Number(kwSim.toFixed(4)),
-            embeddingSimilarity: useEmb ? Number(embSim.toFixed(4)) : null,
-            featureCoverage: Number(featureCoverage.toFixed(4)),
-            sourcePosts: boardPostIds.length,
-            overlapAesthetics: overlap,
-          },
-        });
-      }
-
-      return scored
-        .sort((a, b) => {
-          if (Number(b.score || 0) !== Number(a.score || 0)) {
-            return Number(b.score || 0) - Number(a.score || 0);
-          }
-          return Number(b.confidence || 0) - Number(a.confidence || 0);
-        })
-        .slice(0, Math.max(1, Number(maxBoards) || 4));
-    };
-
-    // Bound to this request's post; the implementation is module-level so the
-    // Phase 3 identity path produces an identical breakdown.
-    const buildBasicBreakdown = (args) => buildPostBreakdown(post, { ...args, verseType });
-
-    let breakdown = buildBasicBreakdown({
-      vecInput: vec,
-      topsInput: topAesthetics(ensureNormalizedAestheticVec(vec), 3),
-      hasClip: false,
+    // PHASE 7: one post, fetched by primary key.
+    //
+    // What stood here pulled the ENTIRE verse pool and then located a single
+    // post with Array.find, and fetched every candidate's feature row — two
+    // vector(512) columns among them — to render 24 related thumbnails. Board
+    // matches, the expensive half of the breakdown, ran inline too. They are
+    // now their own request (`focus.boardMatches: "deferred"`), and the shell
+    // is a keyed read.
+    //
+    // No fallback: a failure is reported, not papered over with a corpus pull.
+    const body = await servePostFocusFromPrimitives({
+      ctx, obs, traceId, subAcc,
+      postId: resolvedPostId,
+      relatedLimit: Math.max(1, Math.min(48, Number(relatedLimit) || 24)),
     });
 
-    try {
-      const feats = await verseModel.getFeedPostFeatures([canonicalPostId], verseType);
-      targetFeat = feats?.[0] || null;
-
-      vec = targetFeat?.aesthetic_vec ? targetFeat.aesthetic_vec : vec;
-      targetEmb = getFeatEmbedding(targetFeat);
-
-      const normalizedVec = ensureNormalizedAestheticVec(vec);
-      const tops = topAesthetics(normalizedVec, 3);
-      let boardMatches = [];
-
-      try {
-        boardMatches = await scoreBoardsForBreakdown({
-          ownerSubAccId: subAcc?.id,
-          verseTypeInput: verseType,
-          targetPostId: canonicalPostId,
-          targetVecInput: normalizedVec,
-          targetEmbInput: targetEmb,
-          maxBoards: 4,
-        });
-      } catch (boardErr) {
-        logError({
-          traceId,
-          where: "getFeedItem.breakdown.boardMatches",
-          req,
-          extra: { userId, verseType, postId: canonicalPostId, ownerSubAccId: subAcc?.id ?? null },
-          err: boardErr,
-        });
-        boardMatches = [];
-      }
-
-      breakdown = buildBasicBreakdown({
-        vecInput: normalizedVec,
-        topsInput: tops,
-        hasClip: !!targetEmb,
-        boardMatchesInput: boardMatches,
-      });
-    } catch (err) {
-      logError({ traceId, where: "getFeedItem.breakdown", req, extra: { userId, verseType, postId: canonicalPostId }, err });
-      // keep deterministic fallback breakdown even if feature fetch fails
+    if (!body || body.notFound) {
+      obs.finish({ path: "postDetail", notFound: true });
+      return sendError(res, traceId, 404, "Post not found");
     }
 
-    // 5) related (CLIP-first, canonical when labeled; fallback only when unlabeled)
-    let related = [];
-
-    try {
-      const relatedPool = selectPostCandidatePool(posts, {
-        limit: 1800,
-        preferLatest: false,
-        pinnedPostIds: [canonicalPostId],
-      });
-      const ids = relatedPool.map((p) => p.id);
-      const allFeats = await obs.track(
-        FEED_STAGES.RELATED,
-        () => chunkedGetFeedPostFeatures(ids, verseType),
-        { roundTrips: Math.ceil(ids.length / 400), rows: (r) => (Array.isArray(r) ? r.length : 0) },
-      );
-      const featMap = new Map(allFeats.map((r) => [String(r.post_id), r]));
-
-      const normStr = (x) => {
-        const s = String(x ?? "").trim();
-        return s ? s : null;
-      };
-
-      // STRICT: emergent if worker did NOT label it (top_aesthetic is null/empty)
-      const topAestheticId = normStr(targetFeat?.top_aesthetic ?? targetFeat?.topAesthetic ?? null);
-      const topSim = Number(targetFeat?.top_aesthetic_sim ?? targetFeat?.topAestheticSim ?? NaN);
-      const hasTopSim = Number.isFinite(topSim);
-
-      const isEmergent = !topAestheticId;
-
-      async function resolveAestheticCanonicalSeed(aestheticId) {
-        if (!aestheticId) return { seedEmb: null, seedVec: null, seedSource: "none" };
-        try {
-          const row = await verseModel.getAestheticSeedById(verseType, String(aestheticId));
-          const rawEmb =
-            parseVectorLiteral(row?.seed_emb) ||
-            (Array.isArray(row?.seed_emb_arr) ? row.seed_emb_arr : null) ||
-            null;
-
-          const seedEmb = rawEmb ? l2Normalize(rawEmb) : null;
-
-          // stable keyword vec for structure (small weight anyway)
-          const seedVec = computeAestheticVec({
-            tweet: getAestheticPrompt(String(aestheticId)),
-            hashtags: [String(aestheticId)],
-          });
-
-          return { seedEmb, seedVec, seedSource: "aestheticSeed:topAesthetic" };
-        } catch (_) {
-          return { seedEmb: null, seedVec: null, seedSource: "aestheticSeed:missing" };
-        }
-      }
-
-      // Canonical only when worker labeled the post with top_aesthetic
-      let canon = { seedEmb: null, seedVec: null, seedSource: "none" };
-      if (!isEmergent && topAestheticId) {
-        canon = await resolveAestheticCanonicalSeed(topAestheticId);
-      }
-
-      const canonEmb = canon.seedEmb ? l2Normalize(canon.seedEmb) : null;
-      const clickEmb = targetEmb ? l2Normalize(targetEmb) : null;
-
-      // agreement gate (prevents canonical seed hijacking when it doesn't match clicked post)
-      const canonAgreement =
-        (canonEmb && clickEmb && isSameDim(canonEmb, clickEmb))
-          ? dot(canonEmb, clickEmb)
-          : null;
-
-      const CANON_MIN_AGREE = 0.12;
-
-      const useCanon =
-        !isEmergent &&
-        canonEmb &&
-        (!clickEmb || (canonAgreement != null && canonAgreement >= CANON_MIN_AGREE));
-
-      // Query embedding:
-      // - if canonical labeled + agrees -> canonical
-      // - else -> clicked post emb
-      // - else -> canonical emb (if click missing)
-      const queryEmb = useCanon ? canonEmb : (clickEmb || canonEmb || null);
-
-      // keyword vec for structure:
-      // - canonical seed vec (if using canonical)
-      // - else clicked post vec
-      const baseVec = (useCanon && canon.seedVec) ? canon.seedVec : vec;
-      const targetVecNorm = ensureNormalizedAestheticVec(baseVec);
-
-      let candidatesWithEmb = 0;
-      let usedEmb = 0;
-
-      related = relatedPool
-        .filter((p) => String(p.id) !== String(canonicalPostId))
-        .map((p) => {
-          const f = featMap.get(String(p.id));
-          const pv = ensureNormalizedAestheticVec(f?.aesthetic_vec || computeAestheticVec(p));
-          const simKW = dotAesthetic(targetVecNorm, pv);
-
-          const pEmb = getFeatEmbedding(f);
-          if (pEmb) candidatesWithEmb += 1;
-
-          const canUseEmb = queryEmb && pEmb && isSameDim(queryEmb, pEmb);
-          const simEmb = canUseEmb ? dot(queryEmb, pEmb) : 0;
-          if (canUseEmb) usedEmb += 1;
-
-          const score = canUseEmb
-            ? (0.90 * simEmb + 0.10 * simKW)
-            : simKW;
-
-          return { p, score };
-        })
-        .sort((a, b) => b.score - a.score)
-        .slice(0, Number(relatedLimit))
-        .map(({ p }) => ({
-          id: p.id,
-          caption: pickCaption(p),
-          image: pickCoverUrl(p),
-          userHandle: pickUserHandle(p),
-        }));
-
-      logFeedDebug(traceId, {
-        where: "getFeedItem.related",
-        verseType,
-        postId: String(canonicalPostId),
-
-        top_aesthetic: topAestheticId,
-        top_aesthetic_sim: hasTopSim ? Number(topSim.toFixed(4)) : null,
-        isEmergent,
-
-        queryEmb: Boolean(queryEmb),
-        usedCanon: Boolean(useCanon),
-        canonAgreement: canonAgreement != null ? Number(canonAgreement.toFixed(4)) : null,
-        querySource: useCanon
-          ? (canon.seedSource || "aestheticSeed:topAesthetic")
-          : (clickEmb ? "clickedPost:emergentFallback" : (canonEmb ? "canonicalOnly:noClickEmb" : "none")),
-
-        candidates: relatedPool.length - 1,
-        candidatesWithEmb,
-        usedEmb,
-        usedEmbRate: (posts.length > 1) ? Number((usedEmb / (posts.length - 1)).toFixed(3)) : 0,
-      });
-    } catch (err) {
-      logError({ traceId, where: "getFeedItem.related", req, extra: { userId, verseType, postId: canonicalPostId, relatedLimit, postsCount: posts.length }, err });
-      related = [];
-    }
-
-    const username = pickUserHandle(post);
-
-    // Reader recipe: the feed-pool RPC omits the metadata column, so a Reader
-    // work's metadata.reader would never reach Reader View. For Reader verses we
-    // fetch the post's metadata directly and expose both the raw metadata and a
-    // sanitized reader projection. Only ids/metadata are returned — no file URLs
-    // or resource contents; Resource Core still gates signed access.
-    let readerItemPatch = null;
-    if (await isReaderVerseContext(ctx)) {
-      const cols = await fetchPostMetadataById(post.id);
-      const md = cols?.metadata ?? null;
-      const readerProjection = projectReaderMetadata(md);
-      readerItemPatch = {
-        metadata: md,
-        ...(cols && cols.visibility != null ? { visibility: cols.visibility } : {}),
-        ...(readerProjection ? { reader: readerProjection } : {}),
-      };
-    }
-
-    // Showcase Wall recipe: same feed-pool gap as Reader. For Showcase verses
-    // expose the raw metadata + a sanitized showcase projection + visibility so
-    // the future Showcase Work View (focusPostId) and the public/private share
-    // guard have what they need. Only ids/metadata are returned — no file URLs
-    // or resource contents; Resource Core still gates signed access. Recipes
-    // are mutually exclusive, so at most one of these patches is non-null.
-    let showcaseItemPatch = null;
-    if (await isShowcaseVerseContext(ctx)) {
-      const cols = await fetchPostMetadataById(post.id);
-      const md = cols?.metadata ?? null;
-      const showcaseProjection = projectShowcaseMetadata(md);
-      showcaseItemPatch = {
-        metadata: md,
-        ...(cols && cols.visibility != null ? { visibility: cols.visibility } : {}),
-        ...(showcaseProjection ? { showcase: showcaseProjection } : {}),
-      };
-    }
-
-    // Collection Atlas recipe: same feed-pool gap as Reader/Showcase. For
-    // Collection Atlas verses expose the raw metadata + a sanitized
-    // collectionAtlas projection + visibility so the Entry Ledger (focusPostId)
-    // and the public/private share guard have what they need. Only ids/metadata
-    // are returned — no file URLs or resource contents; Resource Core still
-    // gates signed access. Recipes are mutually exclusive, so at most one of
-    // these patches is non-null.
-    let collectionAtlasItemPatch = null;
-    if (await isCollectionAtlasVerseContext(ctx)) {
-      const cols = await fetchPostMetadataById(post.id);
-      const md = cols?.metadata ?? null;
-      const atlasProjection = projectCollectionAtlasMetadata(md);
-      collectionAtlasItemPatch = {
-        metadata: md,
-        ...(cols && cols.visibility != null ? { visibility: cols.visibility } : {}),
-        ...(atlasProjection ? { collectionAtlas: atlasProjection } : {}),
-      };
-    }
-
-    // Discovery Loop recipe: same feed-pool gap as Reader/Showcase/Atlas. For
-    // Discovery Loop verses expose the raw metadata + a sanitized discoveryLoop
-    // projection + visibility so the future Discovery Loop detail view
-    // (focusPostId) and the public/private share guard have what they need. Only
-    // ids/metadata are returned — no file URLs or resource contents; Resource
-    // Core still gates signed access. Recipes are mutually exclusive, so at most
-    // one of these patches is non-null.
-    let discoveryLoopItemPatch = null;
-    if (await isDiscoveryLoopVerseContext(ctx)) {
-      const cols = await fetchPostMetadataById(post.id);
-      const md = cols?.metadata ?? null;
-      const discoveryLoopProjection = projectDiscoveryLoopMetadata(md);
-      discoveryLoopItemPatch = {
-        metadata: md,
-        ...(cols && cols.visibility != null ? { visibility: cols.visibility } : {}),
-        ...(discoveryLoopProjection ? { discoveryLoop: discoveryLoopProjection } : {}),
-      };
-    }
-
-    obs.count("related", Array.isArray(related) ? related.length : 0);
-    obs.finish();
-
-    return res.json({
-      traceId,
-      post: withFeedV2Aliases({
-        id: post.id,
-        post_type: post.post_type || "post",
-        text_content: post.text_content ?? null,
-        caption: pickCaption(post),
-        media: post.media ?? null,
-
-        user_id: post.user_id ?? null,
-        verse_subaccount_id: post.verse_subaccount_id ?? null,
-        user_profile:
-          post.user_profile ||
-          post.userProfile ||
-          { id: post.user_id ?? null, username, name: username, pfp: null },
-
-        created_at: post.created_at || null,
-        like_count: Number(post.like_count || 0),
-        liked_by_me: !!likedByMe,
-        comment_count: Number(post.comment_count || 0),
-        view_count: Number(post.view_count || 0),
-        save_count: Number(post.save_count || 0),
-
-        // Carry the post's hashtags through so the post-focus view keeps
-        // rendering them. Without this the whitelisted response dropped them
-        // and the chips would flash in (from the feed-list payload) then
-        // vanish once the fresh fetch replaced the post.
-        hashtags: post.hashtags ?? null,
-
-        content_family:       post.content_family       ?? null,
-        layout_family:        post.layout_family        ?? null,
-        focus_mode:           post.focus_mode           ?? null,
-        composition_mode:     post.composition_mode     ?? null,
-        video_duration_class: post.video_duration_class ?? null,
-
-        // Reader metadata + sanitized projection (Reader verses only).
-        ...(readerItemPatch || {}),
-        // Showcase metadata + sanitized projection (Showcase verses only).
-        ...(showcaseItemPatch || {}),
-        // Collection Atlas metadata + sanitized projection (Atlas verses only).
-        ...(collectionAtlasItemPatch || {}),
-        // Discovery Loop metadata + sanitized projection (Discovery Loop only).
-        ...(discoveryLoopItemPatch || {}),
-      }),
-      breakdown,
-      related: related.map(projectVersePostForResponse),
-    });
+    obs.count("related", body.related.length);
+    try { obs.bytes(JSON.stringify(body).length); } catch { /* sizing is best-effort */ }
+    obs.finish({ path: "postDetail" });
+    return res.json(body);
   } catch (err) {
     obs.finish({ failed: true });
     logError({ traceId, where: "getFeedItem.unhandled", req, err });
@@ -15973,12 +14689,12 @@ export async function getAestheticExplore(req, res) {
     const limitTrending = Math.min(Number(req.query.limitTrending || 24), 60);
     const limitEmergent = Math.min(Number(req.query.limitEmergent || 6), 24);
 
-    // All posts visible in the verse for this subaccount (capped pool for stable latency at scale)
-    // PHASE 4: bounded lanes. Each is independently sized; none pulls the
-    // corpus. Falls through to the legacy traversal when the flag is off or a
-    // lane fails, so a regression here is never user-visible.
+    // PHASE 4/7: bounded lanes. Each is independently sized and none pulls the
+    // corpus. There is no longer anything behind them: the second full-corpus
+    // traversal that used to sit below — fired CONCURRENTLY with the feed's own
+    // at every Verse open, which is how one page open cost two corpus pulls —
+    // is deleted, and with it the fallback that hid lane failures.
     {
-      try {
         // This handler predates attachVerseRuntimeContext and reads req.user /
         // req.query directly, so the shared helpers get an equivalent context
         // built from its own locals rather than a second resolution pass.
@@ -16060,211 +14776,7 @@ export async function getAestheticExplore(req, res) {
         try { obs.bytes(JSON.stringify(boundedBody).length); } catch { /* best-effort */ }
         obs.finish({ path: "bounded" });
         return res.json(boundedBody);
-      } catch (boundedErr) {
-        logger.error(
-          { err: boundedErr, context: "getAestheticExplore.boundedPath", traceId, verseType },
-          "Bounded explore path failed; falling back to the legacy corpus traversal",
-        );
-        obs.count("explore.errors", 1);
-      }
     }
-
-    // A SECOND independent full-corpus traversal, fired concurrently with the
-    // feed at Verse open. Retained as the fallback until Phase 7.
-    const allPostsRaw = await obs.track(
-      FEED_STAGES.POOL,
-      () => fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId }),
-      { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
-    );
-    const allPosts = await filterPostsByPrivateAccess({
-      posts: allPostsRaw,
-      viewerSubAcc: subAcc,
-      verseType,
-    });
-    const posts = selectPostCandidatePool(allPosts, {
-      limit: 2200,
-      preferLatest: false,
-    });
-
-    // Taste row (known aesthetics)
-    const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
-    const tasteVec = ensureNormalizedAestheticVec(profile?.taste_vec || emptyVec());
-    const tasteEmb = l2Normalize(parseVectorLiteral(profile?.taste_emb) || null);
-    const hasTaste = Object.values(tasteVec).some((v) => Number(v) > 0);
-    const topTaste = topAesthetics(tasteVec, 3);
-
-    const tasteRow = topTaste.length
-      ? topTaste.map((id) => buildExploreSeedFromAesthetic(id))
-      : _aestheticIds.slice(0, 3).map((id) => buildExploreSeedFromAesthetic(id));
-
-    // Features (used by both personalized trending + emergent ranking)
-    const ids = (posts || []).map((p) => p.id);
-    const feats = await obs.track(
-      FEED_STAGES.FEATURES,
-      () => chunkedGetFeedPostFeatures(ids, verseType),
-      { roundTrips: Math.ceil(ids.length / 400), rows: (r) => (Array.isArray(r) ? r.length : 0) },
-    );
-    const featsByPostId = new Map((feats || []).map((r) => [String(r.post_id), r]));
-
-    let recentEvents = [];
-    try {
-      recentEvents = await verseModel.listRecentFeedEventsForSubAcc({
-        subAccId: subAcc.id,
-        verseType,
-        windowDays: EXPLORE_PERSONALIZATION.emergent.recentEventWindowDays,
-        limit: EXPLORE_PERSONALIZATION.emergent.recentEventLimit,
-      });
-
-      const missingEventPostIds = Array.from(
-        new Set(
-          (recentEvents || [])
-            .map((event) => event?.post_id)
-            .filter((id) => id != null)
-            .filter((id) => !featsByPostId.has(String(id)))
-        )
-      );
-      if (missingEventPostIds.length) {
-        const eventFeats = await chunkedGetFeedPostFeatures(missingEventPostIds, verseType);
-        for (const feat of eventFeats || []) {
-          featsByPostId.set(String(feat.post_id), feat);
-        }
-      }
-    } catch (err) {
-      logger.warn(
-        { err, context: "getAestheticExplore.discoveryInteractionProfile", traceId, verseType },
-        "Failed to load recent discovery interactions"
-      );
-    }
-
-    const discoveryInteractionProfile = buildDiscoveryInteractionProfile({
-      recentEvents,
-      featsByPostId,
-    });
-
-    // Trending (taste-aligned for this user; engagement still contributes)
-    const nowMs = Date.now();
-    const baseTrending = (posts || []).map((p) => {
-      const feat = featsByPostId.get(String(p.id));
-      const vec = ensureNormalizedAestheticVec(feat?.aesthetic_vec || computeAestheticVec(p));
-      const tops = Array.isArray(feat?.top_aesthetics) && feat.top_aesthetics.length
-        ? feat.top_aesthetics
-        : topAesthetics(vec, 3);
-
-      const affinity = hasTaste ? dotAesthetic(vec, tasteVec) : 0;
-      const engagement = engagementScore(p);
-      const createdAtMs = Number(new Date(p.created_at || p.createdAt || 0).getTime()) || nowMs;
-      const ageHours = Math.max(0, (nowMs - createdAtMs) / 36e5);
-      const recency = Math.exp(-ageHours / EXPLORE_PERSONALIZATION.trending.recencyHalfLifeHours);
-
-      return { p, tops, affinity, engagement, recency };
-    });
-
-    const maxEngagement = Math.max(
-      1,
-      ...baseTrending.map((x) => Number(x.engagement || 0))
-    );
-
-    const trending = baseTrending
-      .map((row) => {
-        const engagementNorm = Number(row.engagement || 0) / maxEngagement;
-        const score = hasTaste
-          ? (
-              row.affinity * EXPLORE_PERSONALIZATION.trending.tasteWeight +
-              engagementNorm * EXPLORE_PERSONALIZATION.trending.engagementWeight +
-              row.recency * EXPLORE_PERSONALIZATION.trending.recencyWeight
-            )
-          : (
-              engagementNorm * (EXPLORE_PERSONALIZATION.trending.tasteWeight + EXPLORE_PERSONALIZATION.trending.engagementWeight) +
-              row.recency * EXPLORE_PERSONALIZATION.trending.recencyWeight
-            );
-
-        return { ...row, score };
-      })
-      .sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        if (b.engagement !== a.engagement) return b.engagement - a.engagement;
-        return Number(b.p?.id || 0) - Number(a.p?.id || 0);
-      })
-      .slice(0, limitTrending)
-      .map(({ p, tops, affinity }) => ({
-        id: p.id,
-        caption: pickCaptionFromPost(p),
-        image: pickCoverUrlFromPost(p),
-        userHandle: pickUserHandleFromPost(p),
-        like_count: Number(p.like_count || p.likes_count || 0),
-        comment_count: Number(p.comment_count || 0),
-        view_count: Number(p.view_count || 0),
-        top_aesthetics: tops.map((id) => ({ id })),
-        aesthetic_id: tops[0] || null,
-        affinity: Number((affinity || 0).toFixed(4)),
-      }));
-
-    // Emergent seeds from the aesthetic builder (DB)
-    const emergentDBRows = await verseModel.getActiveEmergentAesthetics(verseType);
-    const emergentFromDB = (emergentDBRows || []).map((row) => ({
-      id: row.seed_key,
-      kind: "emergent",
-      title:
-        row.title ||
-        buildEmergentSeedTitle({
-          topIds: Array.isArray(row.seed_tags) ? row.seed_tags : [],
-        }),
-      subtitle: row.subtitle || "Emergent aesthetic",
-      image: row.image_url || null,
-      seedText: row.seed_text || row.seed_key,
-      seedTags: Array.isArray(row.seed_tags) ? row.seed_tags : [],
-      meta: row.meta || {},
-      updatedAt: row.updated_at || null,
-      // keep raw seed embedding available for scoring; do not expose in response
-      _seedEmb: parseVectorLiteral(row.seed_emb) || null,
-    }));
-
-    // Emergent seeds from farthest-first embedding diversity
-    const emergentFromEmbeddings = buildEmergentSeedsFromEmbeddings({
-      userId,
-      posts,
-      featsByPostId,
-      k: limitEmergent,
-      pool: 160,
-    });
-
-    // Merge + dedupe first
-    const emergentMerged = [...emergentFromDB, ...emergentFromEmbeddings];
-    const byId = new Map();
-    for (const seed of emergentMerged) {
-      if (!seed?.id || byId.has(seed.id)) continue;
-      byId.set(seed.id, seed);
-    }
-
-    const emergent = rankEmergentDiscoverySeeds({
-      emergentSensitivity,
-      seeds: [...byId.values()],
-      posts,
-      featsByPostId,
-      tasteVec,
-      tasteEmb,
-      hasTaste,
-      interactionProfile: discoveryInteractionProfile,
-      userId,
-      limit: limitEmergent,
-    })
-      .map((seed) => ({
-        id: seed.id,
-        kind: seed.kind,
-        title: seed.title,
-        subtitle: seed.subtitle,
-        image: seed.image || null,
-        seedText: seed.seedText || seed.id,
-        seedTags: Array.isArray(seed.seedTags) ? seed.seedTags : [],
-        affinity: Number((seed._score || 0).toFixed(4)),
-      }));
-
-    const exploreBody = { tasteRow, trending, emergent, traceId };
-    obs.count("trending", Array.isArray(trending) ? trending.length : 0);
-    obs.count("emergent", Array.isArray(emergent) ? emergent.length : 0);
-    try { obs.bytes(JSON.stringify(exploreBody).length); } catch { /* best-effort */ }
-    obs.finish();
-    return res.json(exploreBody);
   } catch (err) {
     obs.finish({ failed: true });
     logError({ traceId, where: "getAestheticExplore.unhandled", req, err });
