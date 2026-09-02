@@ -384,6 +384,10 @@ DROP FUNCTION IF EXISTS public.verse_feed_candidates_v1(
   integer, integer, text, text, text, integer, integer, vector, text, bigint,
   bigint[], double precision, bigint, double precision, integer, integer
 );
+DROP FUNCTION IF EXISTS public.verse_feed_candidates_v1(
+  integer, integer, text, text, text, integer, integer, vector, text, bigint,
+  bigint[], double precision, bigint, double precision, integer, integer, integer[]
+);
 
 CREATE OR REPLACE FUNCTION public.verse_feed_candidates_v1(
   p_user_id           integer,
@@ -405,7 +409,12 @@ CREATE OR REPLACE FUNCTION public.verse_feed_candidates_v1(
   -- Viewer's followed author subaccounts, for the social boost term. Passed in
   -- rather than joined because the follow set lives in a jsonb column on
   -- verse_sub_accounts and the caller already loads it for other purposes.
-  p_followed_subaccount_ids integer[] DEFAULT NULL
+  p_followed_subaccount_ids integer[] DEFAULT NULL,
+  -- Feed-V2 content family. EVERY self-verse declares one in its compiled
+  -- manifest (measured: 29 text_image, 17 text_only, 14 image_dominant, and
+  -- none without), so a candidate path that could not filter on it declined
+  -- every self-verse to the legacy corpus traversal.
+  p_content_family    text    DEFAULT NULL
 )
 RETURNS TABLE (
   id                  bigint,
@@ -526,6 +535,10 @@ BEGIN
         OR p.visibility IS NULL
         OR p.visibility = 'public'
         OR p.user_id = p_user_id
+      )
+      AND (
+        p_content_family IS NULL
+        OR COALESCE(p.content_family, 'image_dominant') = p_content_family
       )
       AND (p_exclude_ids IS NULL OR NOT (p.id = ANY(p_exclude_ids)))
       AND (p_min_score IS NULL OR cand.score >= p_min_score)
@@ -758,14 +771,14 @@ REVOKE ALL ON FUNCTION public._vfc_candidates_vector(text, vector, integer, bigi
 REVOKE ALL ON FUNCTION public._vfc_candidates_latest(text, text, integer) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public._vfc_candidates_trending(text, text, integer, integer, integer) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public._vfc_candidates(text, text, text, vector, integer, bigint, integer, integer) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer, integer[]) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer, integer[], text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.verse_post_detail_v1(bigint, integer, text, text) FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public._vfc_candidates_vector(text, vector, integer, bigint) TO service_role;
 GRANT EXECUTE ON FUNCTION public._vfc_candidates_latest(text, text, integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public._vfc_candidates_trending(text, text, integer, integer, integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public._vfc_candidates(text, text, text, vector, integer, bigint, integer, integer) TO service_role;
-GRANT EXECUTE ON FUNCTION public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer, integer[]) TO service_role;
+GRANT EXECUTE ON FUNCTION public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer, integer[], text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.verse_post_detail_v1(bigint, integer, text, text) TO service_role;
 
 COMMIT;
@@ -779,7 +792,7 @@ COMMIT;
 --
 -- BEGIN;
 --   DROP FUNCTION IF EXISTS public.verse_post_detail_v1(bigint, integer, text, text);
---   DROP FUNCTION IF EXISTS public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer, integer[]);
+--   DROP FUNCTION IF EXISTS public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer, integer[], text);
 --   DROP FUNCTION IF EXISTS public._vfc_candidates(text, text, text, vector, integer, bigint, integer, integer);
 --   DROP FUNCTION IF EXISTS public._vfc_candidates_trending(text, text, integer, integer, integer);
 --   DROP FUNCTION IF EXISTS public._vfc_candidates_latest(text, text, integer);

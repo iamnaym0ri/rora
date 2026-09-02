@@ -841,6 +841,28 @@ function _buildAestheticKW(aesthetics) {
   });
 }
 
+function pickAestheticSeedImage(row) {
+  const meta = row?.meta && typeof row.meta === "object" ? row.meta : {};
+  return [
+    row?.image,
+    row?.image_url,
+    row?.imageUrl,
+    row?.display_image_url,
+    row?.displayImageUrl,
+    row?.representative_image_url,
+    row?.representativeImageUrl,
+    meta?.image,
+    meta?.image_url,
+    meta?.imageUrl,
+    meta?.representative_image_url,
+    meta?.representativeImageUrl,
+    meta?.preview_image_url,
+    meta?.previewImageUrl,
+    meta?.top_clip_image_url,
+    meta?.topClipImageUrl,
+  ].find((value) => typeof value === "string" && value.trim()) || null;
+}
+
 async function refreshAestheticsIfNeeded() {
   if (Date.now() - _lastAestheticRefresh < AESTHETIC_REFRESH_INTERVAL) return;
   try {
@@ -851,7 +873,7 @@ async function refreshAestheticsIfNeeded() {
         keywords: Array.isArray(r.seed_tags) ? r.seed_tags : [],
         title: r.title || r.seed_key,
         subtitle: r.subtitle || "",
-        image: r.image_url || null,
+        image: pickAestheticSeedImage(r),
         meta: r.meta || {},
         seed_emb: r.seed_emb || null,
       }));
@@ -11405,14 +11427,29 @@ function resolveFeedCandidateMode({
   requestedContentFamily,
   lane,
 }) {
-  // Filters the SQL primitive does not implement yet.
-  if (requestedContentFamily) return null;
+  // contentFamily is now filtered IN SQL. It must not decline: every self-verse
+  // declares a feedFamily in its compiled manifest (measured: 29 text_image,
+  // 17 text_only, 14 image_dominant, none without), and `requestedContentFamily`
+  // falls back to that declaration — so declining on it sent EVERY self-verse
+  // to the legacy corpus traversal while appearing to affect only explicit
+  // client filters.
   if (lane && String(lane).trim()) return null;
 
-  // A free-text search needs an embedding from the worker; legacy owns it.
-  if (String(seedKind || "").toLowerCase() === "search") return null;
-  if (!seedPostId && seedTextStr && seedTextStr.length > 0) return null;
+  // Free-text search IS supported: the query embedding is resolved through the
+  // embedding worker (cache-or-compute) and handed to the primitive as
+  // `p_query_emb`. It used to decline because the worker resolution lived
+  // inline in the legacy handler.
+  //
+  // Tag-only seeds still decline. A bare tag list has no text to embed and the
+  // legacy path treats it as a keyword vector, which the primitive has no
+  // equivalent for — approximating it with a text embedding of the joined tags
+  // would change what the user is shown.
   if (Array.isArray(seedTagsArr) && seedTagsArr.length > 0) return null;
+
+  const isSearch =
+    String(seedKind || "").toLowerCase() === "search" ||
+    (!seedPostId && Boolean(seedTextStr && seedTextStr.length > 0));
+  if (isSearch) return { mode: "search", searchText: seedTextStr };
 
   if (effectiveSort === "latest") return { mode: "latest" };
 
@@ -11431,6 +11468,11 @@ function resolveFeedCandidateMode({
   }
 
   return { mode: "for_you" };
+}
+
+/** The content family a candidate request must filter on, if any. */
+function contentFamilyForCandidates(requestedContentFamily) {
+  return requestedContentFamily || null;
 }
 
 /**
@@ -11453,6 +11495,49 @@ async function serveFeedFromCandidates({
   const userId = ctx.userId;
   const verseType = ctx.verseType;
   const numericVerseId = ctx.verseId ?? null;
+
+  // Search needs a CLIP text embedding. Cache-or-compute, exactly as the legacy
+  // path did: reuse a stored history embedding when the same query was searched
+  // before, otherwise embed once through the worker. If the worker is
+  // unreachable the request DECLINES rather than silently ranking by taste —
+  // returning the viewer's own taste under a search box is the same class of
+  // defect as showing an aesthetic label over unrelated posts.
+  let searchEmbedding = null;
+  if (selection.mode === "search") {
+    try {
+      const queryNorm = String(selection.searchText || "").toLowerCase().replace(/\s+/g, " ").trim();
+      const cached = await verseModel.findSearchHistoryByNorm(subAcc.id, verseType, queryNorm);
+      searchEmbedding =
+        (cached?.meta && Array.isArray(cached.meta.query_emb) && cached.meta.query_emb.length >= 32
+          ? cached.meta.query_emb
+          : null)
+        || parseVectorLiteral(cached?.query_emb)
+        || null;
+
+      if (!searchEmbedding && selection.searchText) {
+        searchEmbedding = await obs.track(
+          "search.embed",
+          () => embedTextViaWorker(selection.searchText, { traceId }),
+          { roundTrips: 1 },
+        );
+        if (searchEmbedding && cached?.id) {
+          verseModel.updateSearchHistoryEntry(cached.id, {
+            meta: { ...(cached.meta || {}), query_emb: searchEmbedding },
+          }).catch(() => { /* caching is best-effort; ranking already has it */ });
+        }
+      }
+    } catch (err) {
+      logger.warn(
+        { err, context: "serveFeedFromCandidates.searchEmbed", traceId, verseType },
+        "Search embedding resolution failed; declining to the legacy path",
+      );
+      searchEmbedding = null;
+    }
+    if (!searchEmbedding) {
+      obs.count("candidates.search_unresolved", 1);
+      return null;
+    }
+  }
 
   const cur = b64urlDecode(cursor);
   const cursorScore = cur && typeof cur.s === "number" ? Number(cur.s) : null;
@@ -11487,10 +11572,12 @@ async function serveFeedFromCandidates({
         candidateBudget: budget,
         seedKey: selection.seedKey ?? null,
         seedPostId: selection.seedPostId ?? null,
+        queryEmbedding: searchEmbedding,
         excludeIds: excludeSet.size ? [...excludeSet] : null,
         cursorScore,
         cursorId,
         followedSubaccountIds: followedIds,
+        contentFamily: contentFamilyForCandidates(requestedContentFamily),
       }),
       { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
     );
@@ -11575,6 +11662,7 @@ async function serveFeedFromCandidates({
         contract: "verse_feed_candidates_v1",
         version: 1,
         mode: selection.mode,
+        contentFamily: contentFamilyForCandidates(requestedContentFamily),
         candidateBudget: budget,
         wideningPasses: passes,
         rejectedByAuthority: Math.max(0, rawCount - accepted.length),
@@ -16232,7 +16320,7 @@ export async function getAestheticDiscovery(req, res) {
       kind: row.kind || "canonical",
       title: row.title || row.seed_key,
       subtitle: row.subtitle || "",
-      image: row.image_url || null,
+      image: pickAestheticSeedImage(row),
       seedText: row.seed_text || row.seed_key,
       seedTags: Array.isArray(row.seed_tags) ? row.seed_tags : [],
       meta: row.meta || {},

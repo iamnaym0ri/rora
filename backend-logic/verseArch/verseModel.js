@@ -1519,6 +1519,7 @@ export async function fetchFeedCandidates({
   windowHours = 168,
   halfLifeHours = 48,
   followedSubaccountIds = null,
+  contentFamily = null,
 }) {
   const { data, error } = await supabase.rpc("verse_feed_candidates_v1", {
     p_user_id: userId,
@@ -1542,6 +1543,7 @@ export async function fetchFeedCandidates({
       Array.isArray(followedSubaccountIds) && followedSubaccountIds.length
         ? followedSubaccountIds.map(Number).filter(Number.isFinite)
         : null,
+    p_content_family: contentFamily || null,
   });
 
   if (error) throw error;

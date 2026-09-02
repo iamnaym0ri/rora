@@ -88,15 +88,44 @@ const ok = (cond, label) => {
   const resolver = service.slice(start, end);
   ok(resolver.length > 0, "the mode resolver must exist");
 
+  // What still declines, and why each one is a real limitation rather than an
+  // oversight.
   for (const [what, pattern] of [
-    ["content family", /if \(requestedContentFamily\) return null;/],
     ["lane", /if \(lane && String\(lane\)\.trim\(\)\) return null;/],
-    ["search", /=== "search"\) return null;/],
-    ["free text", /if \(!seedPostId && seedTextStr && seedTextStr\.length > 0\) return null;/],
-    ["seed tags", /seedTagsArr\.length > 0\) return null;/],
+    ["tag-only seeds", /seedTagsArr\.length > 0\) return null;/],
   ]) {
     ok(pattern.test(resolver), `${what} must be declined, not approximated`);
   }
+
+  // contentFamily must NOT decline. Every self-verse declares a feedFamily in
+  // its compiled manifest, and `requestedContentFamily` falls back to that
+  // declaration — so declining on it sent EVERY self-verse to the legacy
+  // corpus traversal while looking like it only affected explicit filters.
+  ok(
+    !/if \(requestedContentFamily\) return null;/.test(resolver),
+    "contentFamily must be filtered in SQL, not declined — it gates every self-verse",
+  );
+  ok(
+    /contentFamily: contentFamilyForCandidates\(requestedContentFamily\)/.test(service),
+    "the requested family must reach the primitive",
+  );
+
+  // Search is supported: the query embedding is resolved through the worker.
+  ok(
+    /if \(isSearch\) return \{ mode: "search", searchText: seedTextStr \};/.test(resolver),
+    "free-text search must be served, not declined",
+  );
+  ok(
+    /embedTextViaWorker\(selection\.searchText, \{ traceId \}\)/.test(service),
+    "search must resolve its embedding through the worker",
+  );
+  // An unresolvable search must decline rather than rank by taste — returning
+  // the viewer's own taste under a search box is the same class of defect as
+  // showing an aesthetic label over unrelated posts.
+  ok(
+    /if \(!searchEmbedding\) \{\s*\n\s*obs\.count\("candidates\.search_unresolved", 1\);\s*\n\s*return null;/.test(service),
+    "a search with no resolvable embedding must decline, never fall back to taste",
+  );
 
   // An unresolvable seed must decline — never fall through to a taste query
   // while the chosen label stays on screen. That silent substitution is the
