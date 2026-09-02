@@ -11329,6 +11329,38 @@ function resolveFeedCandidateMode({
   return { mode: "for_you", softTags };
 }
 
+/**
+ * The relevance floor for an EXPLICITLY chosen aesthetic.
+ *
+ * Measured cosine similarity to the seed vector, by how much content the
+ * aesthetic actually has:
+ *
+ *   streetwear   87 posts   top-1 0.350   top-12 0.296
+ *   goth         85         0.349         0.316
+ *   cottagecore  36         0.333         0.293
+ *   y2k          11         0.302         0.277
+ *   signal_loss   5         0.323         0.239
+ *   brick_gothic  1         0.271         0.199
+ *   old_money     0         0.250         0.226
+ *   art_studio    0         0.256         0.209
+ *
+ * A rich aesthetic still holds ~0.29+ at rank 12; one with no content is at
+ * 0.226 or below. 0.26 sits in that gap, and the resulting counts land almost
+ * exactly on real depth (old_money 0, brick_gothic 1, signal_loss 7).
+ *
+ * Without it the KNN returns the nearest N rows however far away they are, so
+ * picking "Old Money" — which has zero matching posts — returned twelve posts
+ * that were simply the least-unrelated things in the corpus. Twelve wrong
+ * answers presented as a filter result is worse than none, because the user
+ * cannot tell the aesthetic is empty.
+ *
+ * Applied ONLY to an explicit aesthetic choice. `for_you` has no stated intent
+ * and must keep returning a full page.
+ */
+const AESTHETIC_FILTER_MIN_SIMILARITY = Number(
+  process.env.AESTHETIC_FILTER_MIN_SIMILARITY || 0.26,
+);
+
 /** The content family a candidate request must filter on, if any. */
 function contentFamilyForCandidates(requestedContentFamily) {
   return requestedContentFamily || null;
@@ -11492,6 +11524,10 @@ async function serveFeedFromCandidates({
         cursorId,
         followedSubaccountIds: followedIds,
         contentFamily: contentFamilyForCandidates(requestedContentFamily),
+        // Only an explicit aesthetic choice carries a floor. Below it the page
+        // is deliberately short — "still growing" is the truthful answer for an
+        // aesthetic nobody has posted to yet.
+        minScore: selection.mode === "aesthetic" ? AESTHETIC_FILTER_MIN_SIMILARITY : null,
       }),
       { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
     );
@@ -11586,6 +11622,9 @@ async function serveFeedFromCandidates({
         candidateBudget: budget,
         wideningPasses: passes,
         rejectedByAuthority: Math.max(0, rawCount - accepted.length),
+        ...(selection.mode === "aesthetic"
+          ? { minSimilarity: AESTHETIC_FILTER_MIN_SIMILARITY, relevanceOrdered: true }
+          : {}),
         ...(selection.softTags?.length ? { softTags: selection.softTags } : {}),
       },
     },
