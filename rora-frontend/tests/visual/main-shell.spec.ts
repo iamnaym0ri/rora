@@ -129,10 +129,22 @@ test("verse settings keeps a wide single-line header, static cards, and unclippe
   const info = page.getByRole("button", { name: "About the default verse" });
   await expect(info).toHaveCSS("border-top-width", "0px");
   await expect(info).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await info.click();
+  await info.hover();
   const infoPopover = page.locator(".main-verse-settings-info-popover");
   await expect(infoPopover).toBeVisible();
   expect(await infoPopover.evaluate((node) => Number(window.getComputedStyle(node).zIndex))).toBeGreaterThan(2_000_000_000);
+  const desktopInfoGeometry = await page.evaluate(() => {
+    const trigger = document.querySelector(".main-verse-settings-info")?.getBoundingClientRect();
+    const popover = document.querySelector(".main-verse-settings-info-popover")?.getBoundingClientRect();
+    return {
+      triggerRight: trigger?.right || 0,
+      popoverLeft: popover?.left || 0,
+      popoverRight: popover?.right || 0,
+      viewportWidth: window.innerWidth,
+    };
+  });
+  expect(desktopInfoGeometry.popoverLeft).toBeGreaterThan(desktopInfoGeometry.triggerRight);
+  expect(desktopInfoGeometry.popoverRight).toBeLessThanOrEqual(desktopInfoGeometry.viewportWidth);
 
   await close.hover();
   await expect(close).toHaveCSS("background-color", "rgba(174, 27, 45, 0.62)");
@@ -164,4 +176,19 @@ test("verse settings keeps a wide single-line header, static cards, and unclippe
   expect(compactHeaderGeometry.actionInside, JSON.stringify(compactHeaderGeometry)).toBe(true);
   expect(compactHeaderGeometry.actionSingleLine).toBe(true);
   expect(compactHeaderGeometry.titleActionOverlap).toBe(false);
+
+  await page.getByRole("button", { name: "About the default verse" }).click();
+  await expect(infoPopover).toBeVisible();
+  const touchInfoGeometry = await page.evaluate(() => {
+    const trigger = document.querySelector(".main-verse-settings-info")?.getBoundingClientRect();
+    const popover = document.querySelector(".main-verse-settings-info-popover")?.getBoundingClientRect();
+    return {
+      triggerRight: trigger?.right || 0,
+      popoverLeft: popover?.left || 0,
+      popoverRight: popover?.right || 0,
+      viewportWidth: window.innerWidth,
+    };
+  });
+  expect(touchInfoGeometry.popoverLeft).toBeGreaterThan(touchInfoGeometry.triggerRight);
+  expect(touchInfoGeometry.popoverRight).toBeLessThanOrEqual(touchInfoGeometry.viewportWidth);
 });

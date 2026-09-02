@@ -1330,7 +1330,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           </>
         )}
       </div>
-      <div className="main-rec-list">
+      <div className={`main-rec-list${recommendationsEnabled && !hasRecommendations && hub.hiddenRecommendations.length === 0 ? " is-empty" : ""}`}>
         {!recommendationsEnabled ? (
           <div className="main-rec-disabled-card">
             <p>Recommendations disabled in Settings.</p>
@@ -1434,7 +1434,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                 </div>
               );
             }) : (
-              <div className="main-rec-disabled-card">
+              <div className="main-rec-disabled-card is-empty-state">
                 <p>No recommendations available right now.</p>
                 <span>Interact with more verses to improve recommendation coverage.</span>
               </div>

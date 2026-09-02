@@ -231,6 +231,49 @@ test.describe("mobile-profile-phase5", () => {
     await expectNoHorizontalOverflow(page);
   });
 
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 390, height: 844 }]) {
+    test(`profile tabs stay pinned while posts scroll at ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await mockAuthenticatedApi(page);
+      await applyProfileFixtures(page, "self");
+      await page.goto("/profile/visual_user");
+      await waitForAppReady(page, ".main-profile-content-panel");
+
+      const panel = page.locator(".main-profile-content-panel");
+      const tabs = page.locator(".main-profile-tabs");
+      await expect(tabs).toBeVisible();
+      await expect(tabs).toHaveCSS("position", "sticky");
+
+      const scrollSurface = viewport.width < 600
+        ? page.locator(".main-profile-section.is-phone-profile")
+        : panel;
+      await panel.evaluate((node) => {
+        const spacer = document.createElement("div");
+        spacer.dataset.testProfileScrollSpacer = "true";
+        spacer.style.height = "1600px";
+        node.appendChild(spacer);
+      });
+      await scrollSurface.evaluate((node) => {
+        node.scrollTo({ top: node.scrollHeight, behavior: "auto" });
+      });
+
+      const geometry = await page.evaluate((phone) => {
+        const surfaceSelector = phone
+          ? ".main-profile-section.is-phone-profile"
+          : ".main-profile-content-panel";
+        const panelRect = document.querySelector(surfaceSelector)?.getBoundingClientRect();
+        const tabsRect = document.querySelector(".main-profile-tabs")?.getBoundingClientRect();
+        return {
+          panelTop: panelRect?.top || 0,
+          tabsTop: tabsRect?.top || 0,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      }, viewport.width < 600);
+      expect(Math.abs(geometry.tabsTop - geometry.panelTop)).toBeLessThanOrEqual(18);
+      expect(geometry.overflow).toBeLessThanOrEqual(1);
+    });
+  }
+
   test("edit profile sheet opens and closes", async ({ page }) => {
     await preparePhoneProfile(page, { width: 390, height: 844 }, "self");
 

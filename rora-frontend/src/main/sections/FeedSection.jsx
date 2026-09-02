@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown,
   Bookmark,
   ChevronLeft,
   ChevronRight,
@@ -1174,7 +1173,6 @@ export default function FeedSection({ versePriorityContext = null }) {
   const restoredOriginRef = useRef("");
   const feedAutoLoadLockRef = useRef(false);
   const { isPhone: isPhoneFeedLayout } = useMobileViewport();
-  const shouldAutoLoadFeed = isTabletFeedLayout || isPhoneFeedLayout;
   useBodyScrollLock(isPhoneFeedLayout && mobileFriendsOpen);
   const viewerFriendIdSet = useMemo(
     () => new Set(
@@ -1533,7 +1531,7 @@ export default function FeedSection({ versePriorityContext = null }) {
   }, [openProfileByUsername]);
 
   const maybeAutoLoadFeed = useCallback(() => {
-    if (!shouldAutoLoadFeed || loadingFeed || loadingMore || feedError || !hasMorePackets) return;
+    if (loadingFeed || loadingMore || feedError || !hasMorePackets) return;
     if (feedAutoLoadLockRef.current) return;
 
     const scrollSurface = packetListRef.current;
@@ -1546,14 +1544,9 @@ export default function FeedSection({ versePriorityContext = null }) {
     void loadFeed({ append: true }).finally(() => {
       feedAutoLoadLockRef.current = false;
     });
-  }, [feedError, hasMorePackets, loadFeed, loadingFeed, loadingMore, shouldAutoLoadFeed]);
+  }, [feedError, hasMorePackets, loadFeed, loadingFeed, loadingMore]);
 
   useEffect(() => {
-    if (!shouldAutoLoadFeed) {
-      feedAutoLoadLockRef.current = false;
-      return undefined;
-    }
-
     const scrollSurface = packetListRef.current;
     if (!scrollSurface) return undefined;
 
@@ -1578,7 +1571,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       window.removeEventListener("resize", onResize);
       window.cancelAnimationFrame(frameId);
     };
-  }, [maybeAutoLoadFeed, packets.length, shouldAutoLoadFeed]);
+  }, [maybeAutoLoadFeed, packets.length]);
 
   const loadShareTargets = useCallback(async ({ force = false } = {}) => {
     if (!force && shareTargets.length > 0) return;
@@ -2347,28 +2340,15 @@ export default function FeedSection({ versePriorityContext = null }) {
                     );
                   })}
                 </div>
+                {loadingMore ? (
+                  <div className="main-feed-infinite-loader" role="status" aria-live="polite">
+                    <Loader2 size={15} className="spin" aria-hidden="true" />
+                    <span>Loading more posts…</span>
+                  </div>
+                ) : hasMorePackets ? (
+                  <div className="main-feed-infinite-sentinel" aria-hidden="true" />
+                ) : null}
               </div>
-
-              {!isTabletFeedLayout && !isPhoneFeedLayout && hasMorePackets ? (
-                <button
-                  type="button"
-                  className="main-load-more"
-                  onClick={() => loadFeed({ append: true })}
-                  disabled={loadingMore}
-                >
-                  {loadingMore ? (
-                    <>
-                      <Loader2 size={14} className="spin" />
-                      Loading...
-                    </>
-                  ) : (
-                    <>
-                      <ArrowDown size={14} />
-                      Load more
-                    </>
-                  )}
-                </button>
-              ) : null}
             </>
           )}
         </div>

@@ -447,7 +447,7 @@ function Form({
       />
 
       <label className="vg-field vg-descriptionField">
-        <span className="vg-label">Lastly, Tell us about your Verse</span>
+        <span className="vg-label">Lastly, tell us about your Verse!</span>
         <textarea
           value={description}
           onChange={(event) => setDescription(event.target.value.slice(0, DESCRIPTION_MAX))}

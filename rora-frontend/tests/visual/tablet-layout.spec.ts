@@ -256,6 +256,7 @@ const SECTION_CASES = [
       await expect(page.locator(".main-friends-corner.is-tablet-open")).toBeVisible({ timeout: 20000 });
       await expect(page.locator(".main-top-chrome[data-section='feed'] .main-top-create-btn")).toBeHidden();
       await expectBackdropBlur(page, [".main-friends-corner", ".main-top-left"]);
+      await expect(page.getByText(/server connection is responding again/i)).toBeHidden({ timeout: 5000 });
     },
   },
   {

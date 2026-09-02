@@ -162,3 +162,30 @@ test("joined feed bundles self-Verse recipe content without flattening its nativ
   expect(phoneGeometry.columns).toBe(1);
   expect(phoneGeometry.overflow).toBeLessThanOrEqual(1);
 });
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 820, height: 1180 }]) {
+  test(`feed auto-loads the next page near the bottom without a load-more control at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await mockAuthenticatedApi(page, { useDefaultTabletFeed: true, usePinnedWorkbenchFixture: true });
+    await page.goto("/main/feed");
+    await waitForAppReady(page, ".main-feed-section");
+
+    const packetCards = page.locator(".main-feed-packet-shell");
+    await expect(packetCards.first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Load more" })).toHaveCount(0);
+    const initialCardCount = await packetCards.count();
+
+    const secondPage = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return url.pathname.endsWith("/rora/main/feed/joined-verses")
+        && url.searchParams.get("before") === "feed-page-2"
+        && response.status() === 200;
+    });
+    await page.locator(".main-packet-list").evaluate((node) => {
+      node.scrollTo({ top: node.scrollHeight, behavior: "auto" });
+    });
+    await secondPage;
+    await expect.poll(async () => packetCards.count()).toBeGreaterThan(initialCardCount);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  });
+}

@@ -311,23 +311,37 @@ function VerseSettingsPanel({
           <section className="main-verse-settings-default-row">
             <div className="main-verse-settings-label-line">
               <p>Default verse</p>
-              <button
-                type="button"
-                className="main-verse-settings-info"
-                onClick={() => {
-                  setActivePinnedVerse(null);
-                  setDefaultInfoOpen((open) => !open);
+              <span
+                className="main-verse-settings-info-anchor"
+                onPointerEnter={() => {
+                  if (!compactPointer) setDefaultInfoOpen(true);
                 }}
-                aria-label="About the default verse"
-                aria-expanded={defaultInfoOpen}
+                onPointerLeave={() => {
+                  if (!compactPointer) setDefaultInfoOpen(false);
+                }}
+                onFocusCapture={() => setDefaultInfoOpen(true)}
+                onBlurCapture={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setDefaultInfoOpen(false);
+                }}
               >
-                <Info size={12} aria-hidden="true" />
-              </button>
-              {defaultInfoOpen ? (
-                <div className="main-verse-settings-info-popover" role="dialog" aria-label="Default verse information">
-                  Default verse is the verse you will always see first in the Verse Hub and it is pinned by default to Quick Actions.
-                </div>
-              ) : null}
+                <button
+                  type="button"
+                  className="main-verse-settings-info"
+                  onClick={() => {
+                    setActivePinnedVerse(null);
+                    setDefaultInfoOpen(true);
+                  }}
+                  aria-label="About the default verse"
+                  aria-expanded={defaultInfoOpen}
+                >
+                  <Info size={12} aria-hidden="true" />
+                </button>
+                {defaultInfoOpen ? (
+                  <div className="main-verse-settings-info-popover" role="dialog" aria-label="Default verse information">
+                    Default verse is the verse you will always see first in the Verse Hub and it is pinned by default to Quick Actions.
+                  </div>
+                ) : null}
+              </span>
             </div>
             <select
               className="main-verse-settings-select"
@@ -1101,24 +1115,31 @@ function MainShellInner({ customStageContent = null }) {
         });
         const verseRows = (Array.isArray(res.data?.verses) ? res.data.verses : [])
           .map((row) => {
-            const verseKey = normalizeVerseKey(row?.slug || row?.verseType || row?.verseKey || "");
-            if (!verseKey) return null;
-            const meta = getVerseMeta(verseKey, verseSearchMetadata);
-            const displayName = String(row?.name || meta?.displayName || titleCaseVerse(verseKey)).trim();
+            const slug = String(row?.slug || "").trim();
+            const templateKey = normalizeVerseKey(row?.template_key || row?.verseType || row?.verseKey || slug);
+            if (!slug && !templateKey) return null;
+            const meta = getVerseMeta(templateKey || slug, verseSearchMetadata);
+            const displayName = String(row?.name || meta?.displayName || titleCaseVerse(templateKey || slug)).trim();
             const tagline = String(
               row?.tagline
               || row?.description
               || resolveVerseSearchTagline(meta)
             ).trim();
-            const score = scoreVerseMatch(query, verseKey, displayName, tagline);
+            const score = scoreVerseMatch(query, slug || templateKey, displayName, tagline);
             if (!Number.isFinite(score)) return null;
             return {
-              verseKey,
-              verseType: verseKey,
-              slug: String(row?.slug || verseKey).trim(),
+              verseId: Number(row?.verse_id) || null,
+              verseKey: templateKey || slug,
+              verseType: templateKey || slug,
+              templateKey: templateKey || null,
+              recipeKey: String(row?.recipe_key || "").trim().toLowerCase() || null,
+              isPredefined: row?.is_predefined === true,
+              defaultSurface: row?.default_surface || row?.defaultSurface || null,
+              slug: slug || templateKey,
               title: displayName,
               tagline,
               previewUrl: resolveBrowsePreviewAsset(row, meta),
+              fontClass: meta?.fontClass || null,
               score,
             };
           })
@@ -1144,10 +1165,13 @@ function MainShellInner({ customStageContent = null }) {
             return {
               verseKey,
               verseType: verseKey,
+              templateKey: verseKey,
+              isPredefined: true,
               slug: verseKey,
               title: displayName,
               tagline,
               previewUrl: resolveBrowsePreviewAsset(null, meta),
+              fontClass: meta?.fontClass || null,
               score,
             };
           })
@@ -1757,6 +1781,86 @@ function MainShellInner({ customStageContent = null }) {
     return () => clearShellBackgroundTransitionTimers();
   }, [clearShellBackgroundTransitionTimers, shellBackground]);
 
+  const renderVerseSearchResult = (row, index, { mobile = false, keyPrefix = "verse" } = {}) => {
+    const templateKey = String(
+      row?.templateKey
+      || row?.template_key
+      || row?.verseType
+      || row?.verseKey
+      || ""
+    ).trim().toLowerCase();
+    const verseRouteKey = String(row?.slug || templateKey).trim();
+    const verseKey = templateKey || verseRouteKey.toLowerCase();
+    const recipeKey = String(row?.recipeKey || row?.recipe_key || "").trim().toLowerCase();
+    const meta = getVerseMeta(verseKey, verseSearchMetadata);
+    const recipeFontClass = recipeKey ? `verse-font-${recipeKey.replace(/_/g, "-")}` : "";
+    const metadataFontClass = String(row?.fontClass || meta?.fontClass || "").trim();
+    const nativeFontClass = metadataFontClass && metadataFontClass !== "verse-font-default"
+      ? metadataFontClass
+      : (recipeFontClass || metadataFontClass || "verse-font-default");
+    const isAesthetic = ["aesthetic", "aesthetics", "aesthetic_club"].includes(verseKey);
+    const titleClassName = `${nativeFontClass}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
+    const comingSoon = isComingSoonVerse(verseKey);
+    const resultClassName = mobile ? "main-mobile-search-verse-card" : "main-search-verse-card";
+    const primaryClassName = mobile ? "main-mobile-search-verse-card-primary" : "main-search-verse-card-primary";
+    const previewClassName = mobile ? "main-mobile-search-verse-preview" : "main-search-verse-preview";
+    const closeResults = mobile ? closeMobileSearchSheet : clearSearchUi;
+    const title = row?.title || row?.verseType || "Verse";
+
+    const enterResult = () => {
+      if (verseKey && verseRouteKey) {
+        void emitVerseClick({
+          verseKey,
+          surface: mobile ? "mobile_search" : "search",
+          context: {
+            source: mobile ? "mobile_search" : "search",
+            query: topChromeTrimmedSearch,
+            rank: index + 1,
+            ui: mobile ? "sheet" : "card",
+          },
+        });
+        openVerseFromMain(verseKey, { verseRow: row });
+      }
+      closeResults();
+    };
+
+    const previewResult = () => {
+      if (verseRouteKey) openVersePreviewFromMain(verseRouteKey);
+      closeResults();
+    };
+
+    return (
+      <article
+        key={`${keyPrefix}-${row?.verseId || row?.verse_id || row?.slug || verseKey || index}`}
+        className={resultClassName}
+        style={row?.previewUrl ? {
+          backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.previewUrl})`,
+        } : undefined}
+      >
+        <button
+          type="button"
+          className={primaryClassName}
+          onClick={enterResult}
+          aria-label={`Open ${title}`}
+        >
+          <span className={mobile ? "main-mobile-search-verse-card-copy" : "main-search-verse-card-copy"}>
+            <strong className={titleClassName}>{title}</strong>
+            {comingSoon ? <small>Coming soon</small> : null}
+            {!comingSoon && row?.tagline ? <small>{row.tagline}</small> : null}
+          </span>
+        </button>
+        <button
+          type="button"
+          className={previewClassName}
+          onClick={previewResult}
+          aria-label={`Preview ${title}`}
+        >
+          Preview
+        </button>
+      </article>
+    );
+  };
+
   return (
     <div
       ref={shellRootRef}
@@ -1810,44 +1914,7 @@ function MainShellInner({ customStageContent = null }) {
                 {searchResults.verses.length > 0 ? (
                   <div className="main-search-verse-list">
                     {searchResults.verses.map((row, index) => (
-                      (() => {
-                        const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
-                        const verseRouteKey = String(row.slug || verseKey).trim();
-                        const comingSoon = isComingSoonVerse(verseKey);
-                        return (
-                          <button
-                            key={`verse-inline-${row.verseType || row.verseKey || index}`}
-                            type="button"
-                            className="main-search-verse-card"
-                            style={row.previewUrl ? {
-                              backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.previewUrl})`,
-                            } : undefined}
-                            onClick={() => {
-                              if (verseKey && verseRouteKey) {
-                                void emitVerseClick({
-                                  verseKey,
-                                  surface: "search",
-                                  context: {
-                                    source: "search",
-                                    query: topChromeTrimmedSearch,
-                                    rank: index + 1,
-                                    ui: "card",
-                                  },
-                                });
-                                if (isVerseBrowseChrome) openVersePreviewFromMain(verseRouteKey);
-                                else openVerseFromMain(verseRouteKey);
-                              }
-                              clearSearchUi();
-                            }}
-                          >
-                            <span className="main-search-verse-card-copy">
-                              <strong>{row.title || row.verseType}</strong>
-                              {comingSoon ? <small>Coming soon</small> : null}
-                              {!comingSoon && row.tagline ? <small>{row.tagline}</small> : null}
-                            </span>
-                          </button>
-                        );
-                      })()
+                      renderVerseSearchResult(row, index, { keyPrefix: "verse-inline" })
                     ))}
                   </div>
                 ) : !searching ? (
@@ -2415,44 +2482,7 @@ function MainShellInner({ customStageContent = null }) {
                 <p className="main-search-group-title">Verses</p>
                 <div className="main-search-verse-list">
                   {searchResults.verses.map((row, index) => (
-                    (() => {
-                      const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
-                      const verseRouteKey = String(row.slug || verseKey).trim();
-                      const comingSoon = isComingSoonVerse(verseKey);
-                      return (
-                        <button
-                          key={`verse-${row.verseType || row.verseKey || index}`}
-                          type="button"
-                          className="main-search-verse-card"
-                          style={row.previewUrl ? {
-                            backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.previewUrl})`,
-                          } : undefined}
-                          onClick={() => {
-                            if (verseKey && verseRouteKey) {
-                              void emitVerseClick({
-                                verseKey,
-                                surface: "search",
-                                context: {
-                                  source: "search",
-                                  query: topChromeTrimmedSearch,
-                                  rank: index + 1,
-                                  ui: "card",
-                                },
-                              });
-                              if (isVerseBrowseChrome) openVersePreviewFromMain(verseRouteKey);
-                              else openVerseFromMain(verseRouteKey);
-                            }
-                            clearSearchUi();
-                          }}
-                        >
-                          <span className="main-search-verse-card-copy">
-                            <strong>{row.title || row.verseType}</strong>
-                            {comingSoon ? <small>Coming soon</small> : null}
-                            {!comingSoon && row.tagline ? <small>{row.tagline}</small> : null}
-                          </span>
-                        </button>
-                      );
-                    })()
+                    renderVerseSearchResult(row, index)
                   ))}
                 </div>
               </>
@@ -2589,44 +2619,9 @@ function MainShellInner({ customStageContent = null }) {
               {searchResults.verses.length > 0 ? (
                 <div className="main-mobile-search-group">
                   <p className="main-mobile-search-group-title">Verses</p>
-                  {searchResults.verses.map((row, index) => {
-                    const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
-                    const verseRouteKey = String(row.slug || verseKey).trim();
-                    const comingSoon = isComingSoonVerse(verseKey);
-                    return (
-                      <button
-                        key={`mobile-verse-${row.verseType || row.verseKey || index}`}
-                        type="button"
-                        className="main-mobile-search-verse-card"
-                        style={row.previewUrl ? {
-                          backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.68), rgba(4,7,10,.84)), url(${row.previewUrl})`,
-                        } : undefined}
-                        onClick={() => {
-                          if (verseKey && verseRouteKey) {
-                            void emitVerseClick({
-                              verseKey,
-                              surface: "mobile_search",
-                              context: {
-                                source: "mobile_search",
-                                query: topChromeTrimmedSearch,
-                                rank: index + 1,
-                                ui: "sheet",
-                              },
-                            });
-                            if (isVerseBrowseChrome) openVersePreviewFromMain(verseRouteKey);
-                            else openVerseFromMain(verseRouteKey);
-                          }
-                          closeMobileSearchSheet();
-                        }}
-                      >
-                        <span>
-                          <strong>{row.title || row.verseType}</strong>
-                          {comingSoon ? <small>Coming soon</small> : null}
-                          {!comingSoon && row.tagline ? <small>{row.tagline}</small> : null}
-                        </span>
-                      </button>
-                    );
-                  })}
+                  {searchResults.verses.map((row, index) => (
+                    renderVerseSearchResult(row, index, { mobile: true, keyPrefix: "mobile-verse" })
+                  ))}
                 </div>
               ) : null}
 
