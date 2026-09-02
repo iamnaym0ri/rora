@@ -72,22 +72,47 @@ const semanticProse = prose(semantic);
       `the ${key} gate must keep its measured before (${before}) and target (${max})`,
     );
   }
+  // The response-size gate must NOT claim the 10.5 MB provider baseline. That
+  // number is Railway-to-Supabase traffic, invisible to a client harness, and
+  // comparing it against an 86 KB response produced a false "PASS (−99%)" on a
+  // build that predates the reconstruction.
   ok(
-    /key: "feed_bytes"[^}]*before: 10_500_000[^}]*max: 150 \* 1024/.test(gates),
-    "the payload gate must keep its measured 10.5 MB baseline and 150 KB target",
+    /key: "feed_bytes"[^}]*before: 87_642[^}]*max: 150 \* 1024/.test(gates),
+    "the response-size gate must use the measured RESPONSE baseline, not provider traffic",
+  );
+  ok(
+    !/feed_bytes[^}]*10_500_000/.test(gates),
+    "the provider-traffic figure must not be used as a response-size baseline",
+  );
+  ok(
+    /not provider traffic/.test(gates),
+    "the gate's label must say what it does not measure",
   );
 
   // Executed: a target must never be looser than what was already measured, or
   // the gate would pass on the unfixed system.
-  const parsed = [...gates.matchAll(/before: ([\d_]+),\s*max: ([^,]+),/g)].map((m) => [
-    Number(m[1].replace(/_/g, "")),
-    Function(`return ${m[2]}`)(),
-  ]);
-  ok(parsed.length >= 7, "every gate must declare a before and a max");
+  const parsed = [...gates.matchAll(/before: ([\d_]+),\s*max: ([^,]+),\s*unit: "[^"]+",\s*kind: "(\w+)"/g)].map((m) => ({
+    before: Number(m[1].replace(/_/g, "")),
+    max: Function(`return ${m[2]}`)(),
+    kind: m[3],
+  }));
+  ok(parsed.length >= 7, "every gate must declare a before, a max and a kind");
+
+  // An IMPROVEMENT gate whose target is looser than the measured baseline would
+  // pass on the unfixed system and prove nothing.
+  const improvements = parsed.filter((g) => g.kind === "improvement");
+  ok(improvements.length >= 6, "the latency gates must be declared as improvements");
   ok(
-    parsed.every(([before, max]) => max < before),
-    "no gate may target a value the unfixed system already met",
+    improvements.every((g) => g.max < g.before),
+    "no improvement gate may target a value the unfixed system already met",
   );
+
+  // A NON-REGRESSION gate is legitimately looser — it asserts a value does not
+  // grow. It must be labelled as such rather than smuggled in among the
+  // improvement gates, which is how the response-size gate briefly reported a
+  // false "PASS (−99%)".
+  const nonRegression = parsed.filter((g) => g.kind === "non_regression");
+  ok(nonRegression.length >= 1, "a non-regression gate must be declared explicitly");
 }
 
 // ── 2. A gate result is meaningless without the deployed SHA ───────────────

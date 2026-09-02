@@ -49,14 +49,34 @@ const CTRL_VERSE_TYPE = process.env.CTRL_VERSE_TYPE || "aesthetic_club";
  * The gates. `before` is the measured pre-reconstruction number, kept in the
  * file so a reader can see the distance travelled without hunting for a report.
  */
+//
+// `kind` distinguishes two genuinely different things:
+//   improvement    — the target must be TIGHTER than the measured baseline, or
+//                    the gate would pass on the unfixed system
+//   non_regression — the value must simply not grow; the baseline was already
+//                    acceptable and is not what this work set out to change
 const GATES = [
-  { key: "feed_min",      label: "Aesthetic feed — minimum",      before: 2326,  max: 600,   unit: "ms" },
-  { key: "feed_p50",      label: "Aesthetic feed — p50",          before: 3265,  max: 800,   unit: "ms" },
-  { key: "feed_p95",      label: "Aesthetic feed — p95",          before: 5001,  max: 1500,  unit: "ms" },
-  { key: "focus_p50",     label: "Post Focus shell — p50",        before: 3826,  max: 400,   unit: "ms" },
-  { key: "ordinary_p50",  label: "Ordinary Verse feed — p50",     before: 1301,  max: 600,   unit: "ms" },
-  { key: "open_wall_max", label: "Verse-open wall — max",         before: 15888, max: 1500,  unit: "ms" },
-  { key: "feed_bytes",    label: "Bytes per feed request",        before: 10_500_000, max: 150 * 1024, unit: "B" },
+  { key: "feed_min",      label: "Aesthetic feed — minimum",      before: 2326,  max: 600,   unit: "ms", kind: "improvement" },
+  { key: "feed_p50",      label: "Aesthetic feed — p50",          before: 3265,  max: 800,   unit: "ms", kind: "improvement" },
+  { key: "feed_p95",      label: "Aesthetic feed — p95",          before: 5001,  max: 1500,  unit: "ms", kind: "improvement" },
+  { key: "focus_p50",     label: "Post Focus shell — p50",        before: 3826,  max: 400,   unit: "ms", kind: "improvement" },
+  { key: "ordinary_p50",  label: "Ordinary Verse feed — p50",     before: 1301,  max: 600,   unit: "ms", kind: "improvement" },
+  { key: "open_wall_max", label: "Verse-open wall — max",         before: 15888, max: 1500,  unit: "ms", kind: "improvement" },
+  // NOTE ON THIS GATE. It measures the API RESPONSE, which is not the quantity
+  // the reconstruction set out to reduce. The ~10.5 MB figure from the latency
+  // recon is PROVIDER traffic — the pool RPC plus the `select *` feature chunks
+  // between Railway and Supabase — and no client-side harness can observe that.
+  //
+  // The first run of this file made exactly that mistake: it compared a 10.5 MB
+  // provider baseline against an 86 KB response and reported "PASS (−99%)" on a
+  // build that predates the entire reconstruction. The gate had always passed
+  // and measured nothing.
+  //
+  // So the baseline is now the response size actually measured before the work
+  // (87 KB for a 60-item page), and the target only asks that the response does
+  // not REGRESS. The provider-traffic budget is verified server-side in
+  // semanticRegression.mjs, which can see it.
+  { key: "feed_bytes",    label: "Feed response size (not provider traffic)", before: 87_642, max: 150 * 1024, unit: "B", kind: "non_regression" },
 ];
 
 const jar = new Map();
@@ -71,16 +91,43 @@ function absorb(res) {
 }
 const cookie = () => [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
 
+/**
+ * Every request carries a hard timeout.
+ *
+ * `fetch` has no default timeout, so a single hung request blocks the whole
+ * run indefinitely — which is exactly what happened on the first execution of
+ * this file: it printed its header and then produced nothing at all. A
+ * benchmark that can hang forever is a bad instrument for measuring latency,
+ * and it is worse than a slow one because it yields no partial data.
+ *
+ * A timed-out request is recorded as the timeout value rather than dropped, so
+ * it still counts against the gate. Silently discarding the slowest samples
+ * would make the numbers look better the worse the system got.
+ */
+const REQUEST_TIMEOUT_MS = Number(process.env.REQUEST_TIMEOUT_MS || 20000);
+
 async function request(method, path, body, extra = {}) {
   const t = performance.now();
-  const res = await fetch(API + path, {
-    method,
-    headers: { Cookie: cookie(), "Content-Type": "application/json", ...extra },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  absorb(res);
-  const text = await res.text();
-  return { ms: Math.round(performance.now() - t), status: res.status, bytes: text.length, text };
+  try {
+    const res = await fetch(API + path, {
+      method,
+      headers: { Cookie: cookie(), "Content-Type": "application/json", ...extra },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    absorb(res);
+    const text = await res.text();
+    return { ms: Math.round(performance.now() - t), status: res.status, bytes: text.length, text };
+  } catch (err) {
+    const timedOut = err?.name === "TimeoutError" || err?.name === "AbortError";
+    return {
+      ms: timedOut ? REQUEST_TIMEOUT_MS : Math.round(performance.now() - t),
+      status: timedOut ? 408 : 0,
+      bytes: 0,
+      text: "",
+      error: err?.message || String(err),
+    };
+  }
 }
 
 function stats(samples) {
@@ -89,18 +136,27 @@ function stats(samples) {
   return { min: s[0], p50: at(0.5), p95: at(0.95), max: s[s.length - 1] };
 }
 
-async function sample(path, n = N) {
+async function sample(label, path, n = N) {
   const ms = [];
   let bytes = 0;
   let status = null;
+  let timeouts = 0;
   for (let i = 0; i < n; i++) {
     const r = await request("GET", path);
     ms.push(r.ms);
-    bytes = r.bytes;
+    if (r.status === 408) timeouts += 1;
+    if (r.bytes) bytes = r.bytes;
     status = status === null || status === r.status ? r.status : `${status}/${r.status}`;
     if (i < n - 1) await sleep(GAP_MS);
   }
-  return { ...stats(ms), bytes, status };
+  const s = { ...stats(ms), bytes, status, timeouts };
+  // Progressive output: a hang later in the run cannot erase what was already
+  // measured.
+  console.log(
+    `  measured ${label.padEnd(26)} min=${String(s.min).padStart(6)} p50=${String(s.p50).padStart(6)} ` +
+    `p95=${String(s.p95).padStart(6)} bytes=${s.bytes}${timeouts ? `  TIMEOUTS=${timeouts}` : ""}`,
+  );
+  return s;
 }
 
 console.log(`\nManaged-Supabase acceptance gates`);
@@ -133,13 +189,13 @@ console.log(`  deployed: ${deployedSha}\n`);
 
 const measured = {};
 
-const feed = await sample(`/verses/feed?verseType=${VERSE_TYPE}&limit=60`);
+const feed = await sample("aesthetic feed", `/verses/feed?verseType=${VERSE_TYPE}&limit=60`);
 measured.feed_min = feed.min;
 measured.feed_p50 = feed.p50;
 measured.feed_p95 = feed.p95;
 measured.feed_bytes = feed.bytes;
 
-const ordinary = await sample(`/verses/feed?verseType=${CTRL_VERSE_TYPE}&verseId=${CTRL_VERSE_ID}&limit=60`);
+const ordinary = await sample("ordinary verse feed", `/verses/feed?verseType=${CTRL_VERSE_TYPE}&verseId=${CTRL_VERSE_ID}&limit=60`);
 measured.ordinary_p50 = ordinary.p50;
 
 // Post Focus needs a real id from the verse under test.
@@ -149,7 +205,7 @@ if (!postId) {
   try { postId = String(JSON.parse(one.text).items?.[0]?.id || ""); } catch { /* fall through */ }
 }
 if (postId) {
-  const focus = await sample(`/verses/feed/item?verseType=${VERSE_TYPE}&postId=${postId}`, Math.min(N, 6));
+  const focus = await sample("post focus", `/verses/feed/item?verseType=${VERSE_TYPE}&postId=${postId}`, Math.min(N, 6));
   measured.focus_p50 = focus.p50;
 }
 
