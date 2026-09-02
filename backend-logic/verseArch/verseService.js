@@ -26,6 +26,7 @@ import { subAccCreation } from "../roraArch/models/identityModel.js";
 import {
   fetchSubAccountUserForRequest,
   fetchSelfVerseFeedPool,
+  verseIsPredefined,
   fetchAuthorizedSelfVersePost,
   resolveSelfVersePostVerseId,
 } from "./shared/verseContentSubstrate.js";
@@ -11220,6 +11221,43 @@ function applySoftTagFilter(rows, softTags) {
   return matched.length > 0 ? matched : rows;
 }
 
+/**
+ * The verse id a CANDIDATE PRIMITIVE may filter on.
+ *
+ * Every primitive applies `AND (p_verse_id IS NULL OR p.verse_id = p_verse_id)`,
+ * so whatever is passed here must match how posts actually store their verse
+ * key. Those two things are not the same value:
+ *
+ *   - A SELF-VERSE stores the numeric instance id: verse_id = '238'.
+ *   - A PREDEFINED verse stores the TEMPLATE: the 2,989 Aesthetics posts carry
+ *     verse_id = 'aesthetics', not '1'.
+ *
+ * The runtime context cannot tell them apart, because it classifies purely on
+ * presence: `mode = verseId != null ? "self-verse" : "predefined"`. The
+ * Aesthetics verse is predefined AND has row id 1, and the client sends that
+ * id — so the primitive filtered verse_id = '1', which matches exactly ONE row
+ * out of 3,024. The feed answered 200 with zero items and the UI rendered
+ * "No posts yet." on a verse holding three thousand posts.
+ *
+ * The legacy pool never had this bug: fetchSelfVerseFeedPool checked
+ * verseIsPredefined() and dropped the id. That check did not come across when
+ * the candidate path was cut over. This restores it, in one place, for every
+ * primitive that takes a verse id.
+ *
+ * Returns null for a predefined verse — verse_type already scopes it correctly.
+ */
+async function resolveCandidateVerseId(numericVerseId) {
+  const id = normalizeRuntimeVerseId(numericVerseId);
+  if (id == null) return null;
+  try {
+    return (await verseIsPredefined(id)) ? null : id;
+  } catch {
+    // Fail OPEN to the template scope. A wrong id returns an empty feed; no id
+    // returns a correctly scoped one.
+    return null;
+  }
+}
+
 function resolveFeedCandidateMode({
   effectiveSort,
   aestheticId,
@@ -11315,7 +11353,9 @@ async function serveFeedFromCandidates({
 
   const userId = ctx.userId;
   const verseType = ctx.verseType;
-  const numericVerseId = ctx.verseId ?? null;
+  // NOT ctx.verseId directly — see resolveCandidateVerseId. A predefined
+  // verse's row id is not a post verse_id, and passing it empties the feed.
+  const numericVerseId = await resolveCandidateVerseId(ctx.verseId ?? null);
 
   // Search needs a CLIP text embedding. Cache-or-compute, exactly as the legacy
   // path did: reuse a stored history embedding when the same query was searched
@@ -12586,7 +12626,9 @@ async function servePostFocusFromPrimitives({
 
   const userId = ctx.userId;
   const verseType = ctx.verseType;
-  const verseId = ctx.verseId ?? null;
+  // verse_post_detail_v1 carries the same verse_id predicate as the feed, so a
+  // predefined verse's row id would make a real post unfindable by identity.
+  const verseId = await resolveCandidateVerseId(ctx.verseId ?? null);
 
   const detail = await obs.track(
     "postDetail",
@@ -14567,6 +14609,9 @@ async function buildTrendingSection({ ctx, subAcc, obs, limit }) {
     });
   }
 
+  // Same predicate, same trap: a predefined verse's row id scopes this to
+  // nothing, which reads as "no trend" rather than as a bad filter.
+  const trendingVerseId = await resolveCandidateVerseId(ctx.verseId ?? null);
   const rows = await obs.track(
     "trending.candidates",
     () => verseModel.fetchFeedCandidates({
@@ -14574,7 +14619,7 @@ async function buildTrendingSection({ ctx, subAcc, obs, limit }) {
       subaccountId: subAcc.id,
       verseType,
       mode: "trending",
-      verseId: ctx.verseId ?? null,
+      verseId: trendingVerseId,
       limit,
       candidateBudget: Math.max(limit * 4, 120),
       windowHours: TRENDING_WINDOWS.primaryHours,
@@ -14626,6 +14671,7 @@ async function buildTrendingSection({ ctx, subAcc, obs, limit }) {
  * chunk instead of a full-corpus traversal.
  */
 async function buildBoundedEmergentPool({ ctx, subAcc, obs, poolSize }) {
+  const emergentVerseId = await resolveCandidateVerseId(ctx.verseId ?? null);
   const rows = await obs.track(
     "emergent.candidates",
     () => verseModel.fetchFeedCandidates({
@@ -14633,7 +14679,7 @@ async function buildBoundedEmergentPool({ ctx, subAcc, obs, poolSize }) {
       subaccountId: subAcc.id,
       verseType: ctx.verseType,
       mode: "for_you",
-      verseId: ctx.verseId ?? null,
+      verseId: emergentVerseId,
       limit: Math.min(96, poolSize),
       candidateBudget: Math.max(poolSize, 200),
     }),

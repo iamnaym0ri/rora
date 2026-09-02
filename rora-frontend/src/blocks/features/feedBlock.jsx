@@ -353,6 +353,19 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
   const scrollRef = useRef(null);
   const cursorRef = useRef(null);
+  // Single-flight guard. Without these, this block fired the SAME feed request
+  // up to six times per Verse entry: `fetchPage` listed `cfg.filters` — an
+  // object rebuilt whenever the `behavior` prop changed identity — so the
+  // callback got a new identity, the effect that depends on it re-ran, and
+  // every one of those requests landed. None was cancelled and none was
+  // sequence-checked, so a slow early response could overwrite a fast later
+  // one, and `setLoading(false)` in the first `finally` cleared the spinner
+  // while five requests were still in flight. That is the flicker.
+  const requestSequenceRef = useRef(0);
+  const requestControllerRef = useRef(null);
+  // Always-current view of cfg, so fetchPage can read live values without
+  // taking an unstable object as a dependency.
+  const cfgRef = useRef(null);
   const viewedOnceRef = useRef(new Set());
   const viewEmittedRef = useRef(new Set());
 
@@ -560,22 +573,42 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     [items, hiddenSet]
   );
 
+  // The STABLE identity of the filter set. `cfg.filters` is a fresh object on
+  // every cfg rebuild; its serialization is not. fetchPage depends on this
+  // string and reads the object through cfgRef, so a re-render that changes
+  // nothing semantically no longer produces a new fetchPage — and therefore no
+  // longer produces another request.
+  const filtersKey = useMemo(() => JSON.stringify(cfg.filters || {}), [cfg.filters]);
+  cfgRef.current = cfg;
+
   const fetchPage = useCallback(
     async ({ reset = false } = {}) => {
-      if (!cfg.autoFetch || !verseId) return;
+      const activeCfg = cfgRef.current || {};
+      if (!activeCfg.autoFetch || !verseId) return;
       if (Array.isArray(data?.items)) return;
+
+      // Cancel whatever is still in flight before starting another. The
+      // AestheticPhone feed has done this since it was written; the desktop
+      // block never did.
+      requestControllerRef.current?.abort();
+      const controller = new AbortController();
+      requestControllerRef.current = controller;
+      const requestId = requestSequenceRef.current + 1;
+      requestSequenceRef.current = requestId;
+      const isCurrent = () => requestId === requestSequenceRef.current && !controller.signal.aborted;
 
       if (reset) setLoading(true);
       else setLoadingMore(true);
       setLoadError("");
 
       try {
-        const res = await axios.get(cfg.endpoint, {
+        const res = await axios.get(activeCfg.endpoint, {
+          signal: controller.signal,
           params: {
             verseId,
             verseType,
             mode,
-            limit: cfg.limit,
+            limit: activeCfg.limit,
             cursor: reset ? null : cursorRef.current,
             aestheticId: aestheticId || undefined,
             lane: defaultLane || undefined,
@@ -591,9 +624,11 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
             // request when manifest fetch is still in-flight.
             contentEmphasis: contentEmphasis || undefined,
             mediaWeightHint: contentEmphasisMediaWeight ?? undefined,
-            ...cfg.filters,
+            ...activeCfg.filters,
           },
         });
+
+        if (!isCurrent()) return;
 
         const rows = Array.isArray(res.data?.items) ? res.data.items : [];
         const nextCursor = res.data?.nextCursor ?? null;
@@ -614,22 +649,30 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         });
         cursorRef.current = nextCursor;
         setHasMore(Boolean(nextCursor) && normalized.length > 0);
-      } catch {
+      } catch (err) {
+        // An abort is this component cancelling itself, not a failure. Showing
+        // "the feed could not be loaded" for it is how a superseded request
+        // produced a visible error state on a page that was loading fine.
+        const aborted = controller.signal.aborted
+          || err?.name === "CanceledError" || err?.name === "AbortError" || err?.code === "ERR_CANCELED";
+        if (aborted || !isCurrent()) return;
         setLoadError(reset
           ? "The feed could not be loaded."
           : "More posts could not be loaded."
         );
         setHasMore(false);
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
+        // Only the newest request may clear the spinner. Previously the FIRST
+        // response to arrive cleared it for all of them.
+        if (isCurrent()) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     },
     [
-      cfg.autoFetch,
-      cfg.endpoint,
-      cfg.limit,
-      cfg.filters,
+      // cfg.* are read through cfgRef; only the STABLE key participates here.
+      filtersKey,
       verseId,
       verseType,
       mode,
@@ -705,8 +748,6 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     setHasMore(false);
   }, [data?.items, normalizeFeedItem]);
 
-  const filtersKey = useMemo(() => JSON.stringify(cfg.filters || {}), [cfg.filters]);
-
   useEffect(() => {
     if (Array.isArray(data?.items)) return;
 
@@ -715,6 +756,16 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     setHasMore(true);
     fetchPage({ reset: true });
   }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit, seedKey, data?.items, fetchPage]);
+
+  // Cancel on unmount. Measured on the live site: leaving the Aesthetic Verse
+  // left its feed request running for 8.9 SECONDS after the user was already
+  // back on the Verse hub, competing with the hub's own requests (which took
+  // 6.4s in the same window). The request could not be used by anyone once the
+  // block was gone; it only consumed the connection and the server.
+  useEffect(() => () => {
+    requestSequenceRef.current += 1;
+    requestControllerRef.current?.abort();
+  }, []);
 
   useEffect(() => {
     const el = scrollRef.current;

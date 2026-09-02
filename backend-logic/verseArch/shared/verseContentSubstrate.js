@@ -187,7 +187,7 @@ export async function fetchSubAccountUserForRequest({
 // lifetime of a verse row, so this cache is safe across the process lifetime.
 const _isPredefinedCache = new Map();
 
-async function verseIsPredefined(numericVerseId) {
+export async function verseIsPredefined(numericVerseId) {
   if (_isPredefinedCache.has(numericVerseId)) {
     return _isPredefinedCache.get(numericVerseId);
   }
