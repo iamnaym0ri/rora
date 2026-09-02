@@ -116,15 +116,30 @@ const ok = (cond, label) => {
     "free-text search must be served, not declined",
   );
   ok(
-    /embedTextViaWorker\(selection\.searchText, \{ traceId \}\)/.test(service),
+    /embedTextViaWorker\(selection\.searchText, \{ traceId, timeoutMs: SEARCH_EMBED_TIMEOUT_MS \}\)/.test(service),
     "search must resolve its embedding through the worker",
   );
   // An unresolvable search must decline rather than rank by taste — returning
   // the viewer's own taste under a search box is the same class of defect as
   // showing an aesthetic label over unrelated posts.
+  // An unresolvable embedding must NOT decline to legacy. Legacy retries the
+  // same failing worker call and then ranks by taste — twice the wait for a
+  // wrong answer. Measured: 16,394 ms on a cold worker, versus ~1-3.5 s warm.
   ok(
-    /if \(!searchEmbedding\) \{\s*\n\s*obs\.count\("candidates\.search_unresolved", 1\);\s*\n\s*return null;/.test(service),
-    "a search with no resolvable embedding must decline, never fall back to taste",
+    /selection\.mode = "latest";\s*\n\s*selection\.searchUnavailable = true;/.test(service),
+    "an unresolvable search must serve recency, not decline into legacy's taste fallback",
+  );
+  ok(
+    /searchState: "embedding_unavailable"/.test(service),
+    "the response must say the query could not be understood, so a client can stop calling it a match",
+  );
+  ok(
+    /const SEARCH_EMBED_TIMEOUT_MS = Number\(process\.env\.SEARCH_EMBED_TIMEOUT_MS \|\| 15000\);/.test(service),
+    "the search embed timeout must cover a cold worker start (~12 s model load)",
+  );
+  ok(
+    /timeoutMs: SEARCH_EMBED_TIMEOUT_MS/.test(service),
+    "the search path must actually use that timeout rather than the 6 s default",
   );
 
   // An unresolvable seed must decline — never fall through to a taste query

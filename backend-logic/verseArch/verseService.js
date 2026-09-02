@@ -11410,6 +11410,11 @@ function assembleExploreSlotFeed(scoredPage, explorePosts, pageSize) {
  *  Node authority pass removes rows. Bounded so a hostile visibility state
  *  cannot turn one request into unbounded work. */
 const FEED_WIDENING_MAX_PASSES = 2;
+
+/** Covers a cold embedding-worker start (measured ~12 s model load). Only the
+ *  first search after the worker idles pays it; the rest hit the cached
+ *  history embedding. */
+const SEARCH_EMBED_TIMEOUT_MS = Number(process.env.SEARCH_EMBED_TIMEOUT_MS || 15000);
 const FEED_WIDENING_FACTOR = 3;
 
 /**
@@ -11515,9 +11520,19 @@ async function serveFeedFromCandidates({
         || null;
 
       if (!searchEmbedding && selection.searchText) {
+        // The embedding worker is scale-to-zero, and a cold start loads the
+        // CLIP model: measured ~12 s. The default 6 s timeout therefore expires
+        // on the FIRST search after the worker idles, and the legacy path — which
+        // uses the same 6 s default — then falls back to ranking by the viewer's
+        // taste. That silently serves someone their own taste under a search box,
+        // which is the defect class this reconstruction exists to remove.
+        //
+        // So the search path gets a timeout that actually covers a cold start.
+        // The cost lands on one request after idle; every subsequent search
+        // reuses the cached history embedding and never calls the worker at all.
         searchEmbedding = await obs.track(
           "search.embed",
-          () => embedTextViaWorker(selection.searchText, { traceId }),
+          () => embedTextViaWorker(selection.searchText, { traceId, timeoutMs: SEARCH_EMBED_TIMEOUT_MS }),
           { roundTrips: 1 },
         );
         if (searchEmbedding && cached?.id) {
@@ -11534,8 +11549,18 @@ async function serveFeedFromCandidates({
       searchEmbedding = null;
     }
     if (!searchEmbedding) {
+      // Declining here would hand the request to a path that retries the same
+      // failing call and then ranks by taste — twice the wait for a wrong
+      // answer. Serve the honest thing instead: recency, with an explicit state
+      // saying the query could not be understood. A client can then say
+      // "search is unavailable" rather than presenting taste results as matches.
       obs.count("candidates.search_unresolved", 1);
-      return null;
+      logger.warn(
+        { context: "serveFeedFromCandidates.searchUnavailable", traceId, verseType },
+        "Search embedding unavailable; serving recency with an explicit state rather than ranking by taste",
+      );
+      selection.mode = "latest";
+      selection.searchUnavailable = true;
     }
   }
 
@@ -11662,6 +11687,7 @@ async function serveFeedFromCandidates({
         contract: "verse_feed_candidates_v1",
         version: 1,
         mode: selection.mode,
+        ...(selection.searchUnavailable ? { searchState: "embedding_unavailable" } : {}),
         contentFamily: contentFamilyForCandidates(requestedContentFamily),
         candidateBudget: budget,
         wideningPasses: passes,
