@@ -1012,19 +1012,47 @@ export default function VerseNav() {
   // ── Verse settings (theme, accent, feed defaults, etc.) ──
   const [verseSettings, setVerseSettings] = useState({});
 
+  // Single-flight. TWO effects call this — one keyed on `rawPayload`, one on
+  // `subAccState?.versetype` — and both re-fire when this callback's identity
+  // changes as verseType/verseId resolve. Measured live: /verses/settings was
+  // requested THREE times on every Verse entry, in every recipe (reader,
+  // channel_hub, showcase_wall and the Aesthetic Verse alike), at 600-1100ms
+  // each.
+  //
+  // The two effects are both legitimate — settings must refresh when the verse
+  // payload arrives AND after a settings save changes the subaccount — so the
+  // fix is to coalesce rather than to delete one. Concurrent callers share the
+  // in-flight promise; a later call for a DIFFERENT verse supersedes it.
+  const settingsFlightRef = useRef({ key: null, promise: null });
   const fetchVerseSettings = useCallback(async () => {
     if (!resolvedVerseId || !canonicalVerseType) return;
-    try {
-      const r = await axios.get("/verses/settings", {
-        params: {
-          verseType: canonicalVerseType,
-          verseId: resolvedVerseId,
-        },
-      });
-      setVerseSettings(r?.data?.settings ?? {});
-    } catch {
-      // settings are optional; silently fall back to defaults
-    }
+    const key = `${canonicalVerseType}:${resolvedVerseId}`;
+    const flight = settingsFlightRef.current;
+    if (flight.key === key && flight.promise) return flight.promise;
+
+    const promise = (async () => {
+      try {
+        const r = await axios.get("/verses/settings", {
+          params: {
+            verseType: canonicalVerseType,
+            verseId: resolvedVerseId,
+          },
+        });
+        // Only apply if this is still the verse we are on.
+        if (settingsFlightRef.current.key === key) {
+          setVerseSettings(r?.data?.settings ?? {});
+        }
+      } catch {
+        // settings are optional; silently fall back to defaults
+      } finally {
+        if (settingsFlightRef.current.key === key) {
+          settingsFlightRef.current = { key: null, promise: null };
+        }
+      }
+    })();
+
+    settingsFlightRef.current = { key, promise };
+    return promise;
   }, [canonicalVerseType, resolvedVerseId]);
 
   // Fetch settings once the verse payload is ready
