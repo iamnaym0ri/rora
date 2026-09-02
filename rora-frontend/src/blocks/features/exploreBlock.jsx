@@ -1,58 +1,36 @@
 //exploreBlock.jsx
-import { useEffect, useMemo, useCallback, useState } from "react";
+import { useEffect, useMemo, useCallback, useState, useRef } from "react";
 import axios from "../../axios.jsx";
 import { SparklesI, XI } from "../../assets/svg.jsx";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import "../../verse.css";
 
-const FALLBACK_SEEDS = [
-  {
-    id: "goth",
-    title: "Goth",
-    subtitle: "Black lace, silver, cathedrals",
-    image:
-      "https://images.unsplash.com/photo-1520975661595-6453be3f7070?auto=format&fit=crop&w=1400&q=60",
-    seedText: "goth black lace cathedral silver dark",
-    seedTags: ["goth", "dark", "black", "lace", "cathedral"],
-  },
-  {
-    id: "y2k",
-    title: "Y2K",
-    subtitle: "Chrome pop, cyber-glam, flash",
-    image:
-      "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=60",
-    seedText: "y2k chrome glossy cyber glam flash",
-    seedTags: ["y2k", "chrome", "glossy", "cyber", "flash"],
-  },
-  {
-    id: "softgirl",
-    title: "Soft Girl",
-    subtitle: "Pastels, cozy minimal, cute",
-    image:
-      "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=1400&q=60",
-    seedText: "soft girl pastel cozy minimal cute blush",
-    seedTags: ["softgirl", "pastel", "cozy", "cute"],
-  },
-  {
-    id: "grunge",
-    title: "Grunge",
-    subtitle: "Rust, chains, flash, distortion",
-    image:
-      "https://images.unsplash.com/photo-1520975958225-8fbf1b1a4c8a?auto=format&fit=crop&w=1400&q=60",
-    seedText: "grunge rust chains flash distortion band merch",
-    seedTags: ["grunge", "rust", "chains", "distortion"],
-  },
-  {
-    id: "pink",
-    title: "Pink",
-    subtitle: "Sweet, dreamy, glossy charm",
-    image:
-      "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=1400&q=60",
-    seedText: "pink dreamy glossy bows blush sweet",
-    seedTags: ["pink", "dreamy", "glossy", "sweet"],
-  },
-];
+// Explore section states. A section is in exactly one of these, and three of
+// them carry NO content — which is the whole point. Previously this file kept a
+// hard-coded FALLBACK_SEEDS list and rendered it whenever the taste row was
+// empty, which included while still loading, on a successful empty response,
+// AND on request failure. All three looked like real data. A viewer could not
+// tell "still loading" from "nothing here" from "the request failed", and in
+// every case was shown fabricated aesthetics that do not exist in this Verse.
+const SECTION_STATE = {
+  LOADING: "loading",
+  SUCCESS: "success",
+  SUCCESS_EMPTY: "success_empty",
+  ERROR: "error",
+  STALE_REFRESH: "stale_refresh",
+};
+
+const CONTENT_BEARING = new Set([SECTION_STATE.SUCCESS, SECTION_STATE.STALE_REFRESH]);
+const mayRenderContent = (state) => CONTENT_BEARING.has(state);
+
+function deriveSectionState({ loading, error, items, hasPrevious }) {
+  if (error) return SECTION_STATE.ERROR;
+  if (loading) return hasPrevious ? SECTION_STATE.STALE_REFRESH : SECTION_STATE.LOADING;
+  if (!Array.isArray(items)) return SECTION_STATE.LOADING;
+  return items.length ? SECTION_STATE.SUCCESS : SECTION_STATE.SUCCESS_EMPTY;
+}
+
 
 function pickPostImage(p) {
   return (
@@ -93,6 +71,11 @@ export default function ExploreBlock({ data, ui, behavior }) {
   const [tasteRow, setTasteRow] = useState([]);
   const [trending, setTrending] = useState([]);
   const [emergent, setEmergent] = useState([]);
+  const [sections, setSections] = useState(null);
+
+  const requestSeqRef = useRef(0);
+  const abortRef = useRef(null);
+  const loadedOnceRef = useRef(false);
 
   const endpointBase = behavior?.endpointBase || "/verses";
   const endpoints = {
@@ -101,11 +84,22 @@ export default function ExploreBlock({ data, ui, behavior }) {
   };
 
   const refresh = useCallback(async () => {
+    // Monotonic sequencing + abort. Without these an older in-flight response
+    // could land after a newer one and overwrite it — desktop Explore had no
+    // guard at all, while the Tracker card and phone Tracker already do this
+    // correctly. The abort saves the work; the ticket prevents a late response
+    // from being applied.
+    const ticket = ++requestSeqRef.current;
+    if (abortRef.current) abortRef.current.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setErr(null);
 
     try {
       const r = await axios.get(endpoints.explore, {
+        signal: controller.signal,
         params: {
           verseType,
           verseId,
@@ -114,17 +108,30 @@ export default function ExploreBlock({ data, ui, behavior }) {
         },
       });
 
+      if (ticket !== requestSeqRef.current) return; // superseded
+
       const payload = r?.data || {};
       setTasteRow(Array.isArray(payload.tasteRow) ? payload.tasteRow : []);
       setTrending(Array.isArray(payload.trending) ? payload.trending : []);
       setEmergent(Array.isArray(payload.emergent) ? payload.emergent : []);
+      // Per-section status from the backend, when it sends one. `trending` can
+      // legitimately be empty because there is not enough activity to claim a
+      // trend, which is a different thing from an error or a slow load.
+      setSections(payload.sections && typeof payload.sections === "object" ? payload.sections : null);
     } catch (e) {
+      if (e?.name === "CanceledError" || e?.code === "ERR_CANCELED") return;
+      if (ticket !== requestSeqRef.current) return;
+
+      // An error is an error. It must NOT be dressed as content: previously
+      // this substituted hard-coded seeds, so a failed request rendered as a
+      // successful-looking row of aesthetics that do not exist here.
       setErr(e?.response?.data?.error || "Failed to load explore");
-      setTasteRow(FALLBACK_SEEDS.slice(0, 3));
+      setTasteRow([]);
       setTrending([]);
-      setEmergent(FALLBACK_SEEDS.slice(1, 5));
+      setEmergent([]);
+      setSections(null);
     } finally {
-      setLoading(false);
+      if (ticket === requestSeqRef.current) setLoading(false);
     }
   }, [verseId, verseType, behavior?.limitTrending, behavior?.limitEmergent, endpoints.explore]);
 
@@ -237,10 +244,23 @@ export default function ExploreBlock({ data, ui, behavior }) {
     : "Tap a theme to re-tune the feed.";
   const stylesTitle = isAestheticTablet ? "New Styles" : "Styles";
 
-  const hero = useMemo(() => {
-    const row = tasteRow?.length ? tasteRow : FALLBACK_SEEDS.slice(0, 3);
-    return row.slice(0, 3);
-  }, [tasteRow]);
+  // No fabricated hero. An empty taste row renders an empty hero, and the
+  // section state below says why it is empty.
+  const hero = useMemo(() => (Array.isArray(tasteRow) ? tasteRow.slice(0, 3) : []), [tasteRow]);
+
+  const trendingState = deriveSectionState({
+    loading, error: err, items: trending, hasPrevious: loadedOnceRef.current,
+  });
+  const stylesState = deriveSectionState({
+    loading, error: err, items: emergent, hasPrevious: loadedOnceRef.current,
+  });
+  // The backend's own reason, when it sent one — e.g. there is genuinely not
+  // enough activity to claim a trend yet.
+  const trendingReason = sections?.trending?.reason || null;
+
+  useEffect(() => {
+    if (!loading && !err) loadedOnceRef.current = true;
+  }, [loading, err]);
 
   return (
     <div className="aesthetic-explore-block">
@@ -300,24 +320,59 @@ export default function ExploreBlock({ data, ui, behavior }) {
         </div>
         )}
 
-        <ExploreTrending loading={loading} items={trending} onOpen={onOpenPost} />
+        <ExploreTrending
+          loading={loading}
+          items={trending}
+          onOpen={onOpenPost}
+          state={trendingState}
+          reason={trendingReason}
+          onRetry={refresh}
+        />
         {verseSettings?.discovery?.showEmergentStyles !== false && (
-          <ExploreStyles loading={loading} items={emergent} onPick={onPickSeed} title={stylesTitle} />
+          <ExploreStyles
+            loading={loading}
+            items={emergent}
+            onPick={onPickSeed}
+            title={stylesTitle}
+            state={stylesState}
+            onRetry={refresh}
+          />
         )}
       </div>
     </div>
   );
 }
 
-function ExploreTrending({ loading, items, onOpen }) {
+function ExploreTrending({ loading, items, onOpen, state, reason, onRetry }) {
+  // The heading no longer says "For You": Trending does not take viewer taste
+  // as an input. A personalized popular rail is a legitimate surface, but it
+  // needs its own name rather than borrowing this one.
   return (
-    <div className="af-exploreSection af-ex">
+    <div className="af-exploreSection af-ex" data-section-state={state}>
       <div className="af-exploreSectionHead">
-        <div className="af-exploreTitle">Trending For You</div>
-        <p style={{ opacity: 0.7 }}>Popular posts weighted toward your current aesthetic taste.</p>
+        <div className="af-exploreTitle">Trending</div>
+        <p style={{ opacity: 0.7 }}>Posts gaining momentum across this Verse right now.</p>
       </div>
 
-      {loading ? (
+      {state === SECTION_STATE.ERROR ? (
+        <div className="af-exploreNotice">
+          <span>Trending could not be loaded.</span>
+          {onRetry ? (
+            <button type="button" className="af-exploreRetry" onClick={onRetry}>Retry</button>
+          ) : null}
+        </div>
+      ) : state === SECTION_STATE.SUCCESS_EMPTY ? (
+        <div className="af-exploreNotice">
+          {/* An honest empty. `not_enough_distinct_actors` is the live case:
+              plenty of posts carry events, but from a single person, which is
+              not a trend and must not be presented as one. */}
+          <span>
+            {reason === "not_enough_distinct_actors" || reason === "not_enough_eligible_posts"
+              ? "Not enough activity yet to show what's trending."
+              : "Nothing is trending right now."}
+          </span>
+        </div>
+      ) : loading ? (
         <div className="af-postCarousel">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="af-trendingCard is-skeleton" />
@@ -358,7 +413,7 @@ function ExploreTrending({ loading, items, onOpen }) {
   );
 }
 
-function ExploreStyles({ loading, items, onPick, title = "Styles" }) {
+function ExploreStyles({ loading, items, onPick, title = "Styles", state, onRetry }) {
   return (
     <div className="af-exploreSection af-ex">
       <div className="af-exploreSectionHead">

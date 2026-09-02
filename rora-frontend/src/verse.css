@@ -1663,6 +1663,15 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCop
   gap:10px;
 }
 .af-exploreTile{
+  /* The global `button { width: fit-content }` at the top of this file applies
+     here, and this tile's only in-flow child is an <img> sized `width:100%`.
+     A percentage width against a fit-content parent resolves to nothing, and
+     the overlay is absolutely positioned and so contributes no width either,
+     so the tile collapsed to roughly its 2px of border on desktop and tablet.
+     The grid track cannot rescue it: `width:fit-content` overrides the default
+     `justify-self:stretch`. The phone layout already carries this same
+     explicit width; desktop was simply missing it. */
+  width:100%;
   border-radius:16px;
   overflow:hidden;
   border:1px solid rgba(255,255,255,0.10);
@@ -1672,6 +1681,31 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCop
   position:relative;
   min-height:140px;
 }
+
+/* Honest section states. LOADING, SUCCESS_EMPTY and ERROR carry no content by
+   contract, so each needs a real affordance rather than a fabricated row. */
+.af-exploreNotice{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 12px;
+  border-radius:12px;
+  border:1px dashed rgba(255,255,255,0.14);
+  background:rgba(255,255,255,0.03);
+  color:rgba(255,255,255,0.72);
+  font-size:.9rem;
+}
+.af-exploreRetry{
+  width:fit-content;
+  padding:6px 12px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,0.18);
+  background:rgba(255,255,255,0.06);
+  color:inherit;
+  cursor:pointer;
+  font-size:.85rem;
+}
+.af-exploreRetry:hover{ background:rgba(255,255,255,0.12); }
 .af-exploreTile img{
   width:100%;
   height:100%;

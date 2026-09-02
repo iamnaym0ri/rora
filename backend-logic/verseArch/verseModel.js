@@ -1383,6 +1383,44 @@ export async function listFeedUserProfilesByVerse({
  *
  * @returns {Promise<Array<object>>} at most `limit` ranked, hydrated rows
  */
+/**
+ * Measure whether there is enough activity to claim a trend.
+ *
+ * Trending's floors are a product contract, not a query detail, so the numbers
+ * are read here and judged by verseArch/shared/trendingContract.js. The actor
+ * count matters as much as the post count: at the time of writing the entire
+ * aesthetics corpus produced 206 events across 151 posts in 24 hours from ONE
+ * actor, which is a person browsing rather than a trend, and no per-post
+ * threshold can detect that.
+ */
+export async function getTrendingSupply({ verseType, windowHours = 168 }) {
+  const since = new Date(Date.now() - windowHours * 3600 * 1000).toISOString();
+
+  const [events, impressions] = await Promise.all([
+    supabase
+      .from("verse_feed_events")
+      .select("post_id, subaccount_id")
+      .eq("verse_type", verseType)
+      .gte("created_at", since)
+      .limit(5000),
+    supabase
+      .from("verse_feed_impressions")
+      .select("id", { count: "exact", head: true })
+      .gte("shown_at", since),
+  ]);
+
+  if (events.error) throw events.error;
+
+  const rows = events.data || [];
+  return {
+    eligiblePosts: new Set(rows.map((r) => String(r.post_id)).filter(Boolean)).size,
+    distinctActors: new Set(rows.map((r) => String(r.subaccount_id)).filter(Boolean)).size,
+    impressionsInWindow: Number(impressions.count || 0),
+    events: rows.length,
+    windowHours,
+  };
+}
+
 export async function fetchFeedCandidates({
   userId,
   subaccountId,

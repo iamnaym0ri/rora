@@ -127,6 +127,17 @@ import { logger } from "../shared/logger.js";
 import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
 import { parseSeedRef, SEED_KINDS } from "./shared/seedIdentity.js";
 import {
+  TRENDING_WINDOWS,
+  TRENDING_RECENCY_HALF_LIFE_HOURS,
+  TRENDING_STATES,
+  evaluateTrendingSupply,
+} from "./shared/trendingContract.js";
+import {
+  EXPLORE_SECTION_STATE,
+  EXPLORE_SECTIONS,
+  buildSectionEnvelope,
+} from "./shared/exploreSectionState.js";
+import {
   emitVerseChatChanged,
   emitVersePresenceChanged,
 } from "../realtimeArch/realtimeEmit.js";
@@ -1659,8 +1670,20 @@ function selectPostCandidatePool(posts = [], {
 function buildExploreSeedFromAesthetic(aestheticId) {
   const a = (_aesthetics || []).find((x) => x.id === aestheticId);
   return {
-    id: `seed_${aestheticId}`,
-    kind: "aesthetic",
+    // The id IS the seed_key. It used to be `seed_${aestheticId}`, which no row
+    // has ever matched: `seed_key = 'scene'` exists with an embedding,
+    // `seed_key = 'seed_scene'` matches zero rows, and no seed_key anywhere
+    // carries a `seed_` prefix. Every click on one of these cards therefore
+    // failed its lookup and fell through to the viewer's general taste vector
+    // while the chosen label stayed on screen — the user was told they were
+    // looking at "Scene" and served their own generic taste instead.
+    //
+    // Fixing it here fixes BOTH paths: the legacy getFeed lookup
+    // (getAestheticSeedById) now resolves, and the Phase 2 candidate path
+    // resolves through parseSeedRef, which tolerates the old prefix so links
+    // and telemetry already in flight keep working.
+    id: aestheticId,
+    kind: "canonical",
     title: a?.title || toTitle(aestheticId),
     subtitle: a?.subtitle || "Curated vibe",
     image: a?.image || null,
@@ -11411,8 +11434,25 @@ export async function getFeed(req, res) {
 
     //Explicit seedId: fetch from DB 
     else if (seedId) {
-      if (String(seedKind || "").toLowerCase() === "aesthetic") {
-        const row = await verseModel.getAestheticSeedById(verseType, String(seedId));
+      // Seed identity goes through the shared resolver rather than a literal
+      // kind comparison. The old `=== "aesthetic"` check missed two live cases:
+      //
+      //   * ids carrying the legacy synthetic `seed_` prefix, which no
+      //     seed_key has ever matched;
+      //   * database emergent cards, which send kind="emergent" (real keys look
+      //     like emg_aesthetics_<hash>) and so fell into the search-history
+      //     branch, found nothing, and silently ranked by the viewer's general
+      //     taste while the chosen label stayed on screen.
+      //
+      // parseSeedRef normalizes both, so the label and the query agree.
+      const parsedSeed = parseSeedRef({ seedId, seedKind, seedText: null });
+      const seedIsAesthetic =
+        parsedSeed.ok &&
+        (parsedSeed.seed.kind === SEED_KINDS.CANONICAL ||
+         parsedSeed.seed.kind === SEED_KINDS.EMERGENT);
+
+      if (seedIsAesthetic) {
+        const row = await verseModel.getAestheticSeedById(verseType, parsedSeed.seed.seedKey);
         seedEmb =
           parseVectorLiteral(row?.seed_emb) ||
           (Array.isArray(row?.seed_emb_arr) ? row.seed_emb_arr : null) ||
@@ -15245,6 +15285,157 @@ export async function viewVersePost(req, res) {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────
+// PHASE 4 — Explore truth closure.
+//
+// Two separate defects, and only one of them is speed.
+//
+// SPEED: getAestheticExplore performs its own full-corpus traversal, and the
+// browser fires it CONCURRENTLY with the feed at Verse open. That collision
+// produced the measured 14,837 ms and 15,888 ms walls, past the client's
+// 12,000 ms timeout. Here every lane is bounded.
+//
+// TRUTH: the surface called "Trending" ranked
+//     66% legacy aesthetic_vec affinity (viewer taste)
+//   + 22% pool-normalized LIFETIME likes/comments/views
+//   + 12% creation-time recency
+// over a pool PostgREST caps at 1,000 rows. Three things are wrong with that:
+// the dominant term is dead on new content (the evolved worker leaves
+// aesthetic_vec empty — 21 of 21 rows in the newest month are '{}'), lifetime
+// totals are not momentum, and viewer taste has no business in a surface named
+// "Trending". A personalized popular rail is a legitimate product; it is just
+// not this one, and it should carry its own name.
+//
+// The floors live in verseArch/shared/trendingContract.js because they are a
+// product contract. On live data they currently REFUSE to claim a trend: 175
+// posts carry events in the window, but from ONE actor. That is a person
+// browsing. `insufficient_signal` is the honest answer, and no per-post
+// threshold could have caught it.
+// ─────────────────────────────────────────────────────────────────────────
+
+/**
+ * Trending, to its own contract.
+ *
+ * Returns a section envelope rather than a bare array, so "no trend yet" is
+ * distinguishable from "the request failed" and from "nothing matched".
+ */
+async function buildTrendingSection({ ctx, subAcc, obs, limit }) {
+  const verseType = ctx.verseType;
+
+  const supply = await obs.track(
+    "trending.supply",
+    () => verseModel.getTrendingSupply({
+      verseType,
+      windowHours: TRENDING_WINDOWS.primaryHours,
+    }),
+    { roundTrips: 2 },
+  );
+
+  const verdict = evaluateTrendingSupply(supply);
+  obs.count("trending.distinctActors", supply.distinctActors);
+
+  if (verdict.state === TRENDING_STATES.INSUFFICIENT_SIGNAL) {
+    return buildSectionEnvelope({
+      section: EXPLORE_SECTIONS.TRENDING,
+      state: EXPLORE_SECTION_STATE.SUCCESS_EMPTY,
+      items: [],
+      reason: verdict.reason,
+      meta: {
+        trendingState: TRENDING_STATES.INSUFFICIENT_SIGNAL,
+        windowHours: supply.windowHours,
+        observed: verdict.observed,
+      },
+    });
+  }
+
+  const rows = await obs.track(
+    "trending.candidates",
+    () => verseModel.fetchFeedCandidates({
+      userId: ctx.userId,
+      subaccountId: subAcc.id,
+      verseType,
+      mode: "trending",
+      verseId: ctx.verseId ?? null,
+      limit,
+      candidateBudget: Math.max(limit * 4, 120),
+      windowHours: TRENDING_WINDOWS.primaryHours,
+      halfLifeHours: TRENDING_RECENCY_HALF_LIFE_HOURS,
+    }),
+    { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
+  );
+
+  const authorized = await filterPostsByPrivateAccess({
+    posts: rows, viewerSubAcc: subAcc, verseType,
+  });
+
+  const items = authorized.slice(0, limit).map((row) => ({
+    id: row.id,
+    caption: row.text_content ?? "",
+    image: projectRelatedItem(row).image,
+    userHandle: row.user_profile?.username || "anon",
+    like_count: Number(row.like_count || 0),
+    comment_count: Number(row.comment_count || 0),
+    view_count: Number(row.view_count || 0),
+    top_aesthetics: row.top_aesthetic ? [{ id: row.top_aesthetic }] : [],
+    aesthetic_id: row.top_aesthetic || null,
+    // `momentum` replaces the old `affinity` field on this rail. The old name
+    // was doubly wrong here: the number was never pure affinity, and Trending
+    // no longer takes taste as an input at all.
+    momentum: Number(Number(row.score || 0).toFixed(4)),
+  }));
+
+  return buildSectionEnvelope({
+    section: EXPLORE_SECTIONS.TRENDING,
+    state: items.length ? EXPLORE_SECTION_STATE.SUCCESS : EXPLORE_SECTION_STATE.SUCCESS_EMPTY,
+    items,
+    meta: {
+      trendingState: TRENDING_STATES.OK,
+      scoringMode: verdict.scoringMode,
+      windowHours: supply.windowHours,
+      observed: verdict.observed,
+    },
+  });
+}
+
+/**
+ * Bounded emergent discovery.
+ *
+ * The farthest-first sampling genuinely needs embeddings in Node, so it cannot
+ * move into SQL wholesale. What it does NOT need is the whole corpus: it only
+ * ever considered its top `pool` rows by engagement. So the candidate set comes
+ * from the primitive and features are fetched for THOSE ids only — one bounded
+ * chunk instead of a full-corpus traversal.
+ */
+async function buildBoundedEmergentPool({ ctx, subAcc, obs, poolSize }) {
+  const rows = await obs.track(
+    "emergent.candidates",
+    () => verseModel.fetchFeedCandidates({
+      userId: ctx.userId,
+      subaccountId: subAcc.id,
+      verseType: ctx.verseType,
+      mode: "for_you",
+      verseId: ctx.verseId ?? null,
+      limit: Math.min(96, poolSize),
+      candidateBudget: Math.max(poolSize, 200),
+    }),
+    { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
+  );
+
+  if (!rows.length) return { posts: [], featsByPostId: new Map() };
+
+  const ids = rows.map((r) => r.id);
+  const feats = await obs.track(
+    "emergent.features",
+    () => chunkedGetFeedPostFeatures(ids, ctx.verseType),
+    { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
+  );
+
+  return {
+    posts: rows,
+    featsByPostId: new Map((feats || []).map((f) => [String(f.post_id), f])),
+  };
+}
+
 export async function getAestheticExplore(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -15280,8 +15471,103 @@ export async function getAestheticExplore(req, res) {
     const limitEmergent = Math.min(Number(req.query.limitEmergent || 6), 24);
 
     // All posts visible in the verse for this subaccount (capped pool for stable latency at scale)
+    // PHASE 4: bounded lanes. Each is independently sized; none pulls the
+    // corpus. Falls through to the legacy traversal when the flag is off or a
+    // lane fails, so a regression here is never user-visible.
+    if (FEED_CANDIDATE_PATH_ENABLED) {
+      try {
+        // This handler predates attachVerseRuntimeContext and reads req.user /
+        // req.query directly, so the shared helpers get an equivalent context
+        // built from its own locals rather than a second resolution pass.
+        const ctx = {
+          userId,
+          verseType,
+          verseId: normalizeRuntimeVerseId(verseId),
+          subaccount: subAcc,
+        };
+
+        // The taste row is the viewer's own top aesthetics as CARDS; it needs
+        // the profile but not the corpus, so it is computed here rather than
+        // inherited from the legacy path further down.
+        const [trendingSection, emergentPool, boundedProfile] = await Promise.all([
+          buildTrendingSection({ ctx, subAcc, obs, limit: limitTrending }),
+          buildBoundedEmergentPool({ ctx, subAcc, obs, poolSize: 96 }),
+          obs.track(
+            "explore.tasteProfile",
+            () => verseModel.getFeedUserProfile(subAcc.id, verseType),
+            { roundTrips: 1 },
+          ),
+        ]);
+
+        const boundedTasteVec = ensureNormalizedAestheticVec(boundedProfile?.taste_vec || emptyVec());
+        const boundedTopTaste = topAesthetics(boundedTasteVec, 3);
+        const tasteRow = boundedTopTaste.length
+          ? boundedTopTaste.map((id) => buildExploreSeedFromAesthetic(id))
+          : _aestheticIds.slice(0, 3).map((id) => buildExploreSeedFromAesthetic(id));
+
+        const boundedEmergentFromEmbeddings = buildEmergentSeedsFromEmbeddings({
+          userId,
+          posts: emergentPool.posts,
+          featsByPostId: emergentPool.featsByPostId,
+          k: limitEmergent,
+          pool: 96,
+        });
+
+        const emergentDBRowsBounded = await obs.track(
+          "emergent.dbSeeds",
+          () => verseModel.getActiveEmergentAesthetics(verseType),
+          { roundTrips: 1 },
+        );
+
+        const emergentBounded = [];
+        const seenEmergent = new Set();
+        for (const seed of [
+          ...(emergentDBRowsBounded || []).map((row) => ({
+            id: row.seed_key,
+            kind: "emergent",
+            title: row.title || toTitle(row.seed_key),
+            subtitle: row.subtitle || "",
+            image: row.image_url || null,
+            seedText: row.seed_text || "",
+            seedTags: Array.isArray(row.seed_tags) ? row.seed_tags : [],
+          })),
+          ...boundedEmergentFromEmbeddings,
+        ]) {
+          if (!seed?.id || seenEmergent.has(seed.id)) continue;
+          seenEmergent.add(seed.id);
+          emergentBounded.push(seed);
+        }
+
+        const boundedBody = {
+          // Existing keys keep their shape so no client has to change.
+          tasteRow,
+          trending: trendingSection.items,
+          emergent: emergentBounded.slice(0, limitEmergent),
+          traceId,
+          // Additive: per-section status, so a lane that has nothing to show
+          // can say WHY instead of looking identical to a failure.
+          sections: {
+            trending: trendingSection,
+          },
+          contract: { name: "explore.bounded", version: 1 },
+        };
+
+        obs.count("trending", boundedBody.trending.length);
+        obs.count("emergent", boundedBody.emergent.length);
+        try { obs.bytes(JSON.stringify(boundedBody).length); } catch { /* best-effort */ }
+        obs.finish({ path: "bounded" });
+        return res.json(boundedBody);
+      } catch (boundedErr) {
+        logger.error(
+          { err: boundedErr, context: "getAestheticExplore.boundedPath", traceId, verseType },
+          "Bounded explore path failed; falling back to the legacy corpus traversal",
+        );
+        obs.count("explore.errors", 1);
+      }
+    }
+
     // A SECOND independent full-corpus traversal, fired concurrently with the
-    // feed at Verse open. Phase 4 replaces it with bounded lanes.
+    // feed at Verse open. Retained as the fallback until Phase 7.
     const allPostsRaw = await obs.track(
       FEED_STAGES.POOL,
       () => fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId }),

@@ -343,13 +343,26 @@ const eq = (a, b, label) => {
 {
   const service = fs.readFileSync(new URL("../verseArch/verseService.js", import.meta.url), "utf8");
 
+  // These two assertions used to check that the seed defects were STILL present,
+  // which is how Phase 0 proved it changed no behavior. Phase 4 closed both, so
+  // they now assert the fix instead — a contract that still demanded the bug
+  // would fail for the right reason but the wrong outcome.
+  //
+  // The defects were: an explore card id of `seed_<key>`, which no seed_key has
+  // ever matched, and a resolver that accepted only kind==="aesthetic", so
+  // database emergent cards fell through. Both ended in the same place — the
+  // viewer's general taste vector, under the chosen label.
   ok(
-    /id: `seed_\$\{aestheticId\}`/.test(service),
-    "the synthetic seed id is still in the legacy builder — Phase 0 must not have changed behavior",
+    !/id: `seed_\$\{aestheticId\}`/.test(service),
+    "the synthetic seed id must be gone (closed in Phase 4)",
   );
   ok(
-    service.includes('String(seedKind || "").toLowerCase() === "aesthetic"'),
-    "getFeed still resolves only kind==='aesthetic' — the emergent gap is untouched in Phase 0",
+    !service.includes('String(seedKind || "").toLowerCase() === "aesthetic"'),
+    "the literal kind comparison must be gone (closed in Phase 4)",
+  );
+  ok(
+    /parseSeedRef\(\{ seedId, seedKind, seedText: null \}\)/.test(service),
+    "seed resolution must go through the shared contract this phase introduced",
   );
 
   // Observability must be wired into all three heavy handlers, and must cover
