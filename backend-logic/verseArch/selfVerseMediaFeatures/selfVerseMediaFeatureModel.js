@@ -414,8 +414,88 @@ export async function claimFeatureJobs(
   return { ok: true, jobs: claimed };
 }
 
+/**
+ * Return leases that have expired back to the queue.
+ *
+ * `claimFeatureJobs` only ever queries status='pending', so a worker that dies
+ * between claim and complete leaves its row at 'processing' with locked_at set
+ * and NOTHING looks at it again — there was no TTL reclaim anywhere in the
+ * codebase. This is that reclaim.
+ *
+ * Attempts are deliberately preserved across a reclaim: a job that repeatedly
+ * wedges its worker should eventually dead-letter rather than crash-loop a
+ * consumer forever.
+ */
+export async function reclaimExpiredFeatureJobs({ leaseSeconds = 900, limit = 50 }, db = supabase) {
+  const { data, error } = await db.rpc("self_verse_reclaim_expired_jobs", {
+    p_lease_seconds: leaseSeconds,
+    p_limit: limit,
+  });
+  if (error) {
+    if (isMissingStoreError(error)) return { ok: false, code: FEATURE_STORE_ABSENT, reclaimed: [] };
+    return { ok: false, code: error.code || "FEATURE_JOB_RECLAIM_FAILED", error, reclaimed: [] };
+  }
+  return { ok: true, reclaimed: data || [] };
+}
+
+/**
+ * Fail a job with backoff, dead-lettering it at the attempt ceiling.
+ *
+ * The retry/give-up decision lives in SQL so it is made in exactly one place.
+ * `attempts` was incremented on every claim and never read, which is why
+ * nothing could ever stop retrying a permanently broken job.
+ */
+export async function failFeatureJob({ id, error: failureError, maxAttempts = 5, baseBackoffSeconds = 60 }, db = supabase) {
+  const { data, error } = await db.rpc("self_verse_fail_job", {
+    p_job_id: id,
+    p_error: failureError ? String(failureError).slice(0, 2000) : null,
+    p_max_attempts: maxAttempts,
+    p_base_backoff_seconds: baseBackoffSeconds,
+  });
+  if (error) {
+    if (isMissingStoreError(error)) return { ok: false, code: FEATURE_STORE_ABSENT };
+    return { ok: false, code: error.code || "FEATURE_JOB_FAIL_FAILED", error };
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  return { ok: true, status: row?.out_status || null, attempts: row?.out_attempts ?? null };
+}
+
+/**
+ * Queue health.
+ *
+ * `oldestPendingAgeSeconds` is the number that would have surfaced this whole
+ * problem: the queue's oldest pending job is ~54 days old, which no count-based
+ * check would have flagged as unusual.
+ */
+export async function getFeatureJobHealth({ verseId = null } = {}, db = supabase) {
+  const { data, error } = await db.rpc("self_verse_job_health", { p_verse_id: verseId });
+  if (error) {
+    if (isMissingStoreError(error)) return { ok: false, code: FEATURE_STORE_ABSENT, byStatus: {} };
+    return { ok: false, code: error.code || "FEATURE_JOB_HEALTH_FAILED", error, byStatus: {} };
+  }
+  const byStatus = {};
+  let oldestPendingAgeSeconds = 0;
+  for (const row of data || []) {
+    byStatus[row.status] = Number(row.job_count || 0);
+    if (row.status === "pending" && row.oldest_pending_age_seconds != null) {
+      oldestPendingAgeSeconds = Number(row.oldest_pending_age_seconds);
+    }
+  }
+  return {
+    ok: true,
+    byStatus,
+    pending: byStatus.pending || 0,
+    processing: byStatus.processing || 0,
+    deadLetter: byStatus.dead_letter || 0,
+    oldestPendingAgeSeconds,
+  };
+}
+
 export async function completeFeatureJob({ id, status, lastError = null }, db = supabase) {
-  const safeStatus = ["done", "failed", "skipped", "pending"].includes(String(status))
+  // `dead_letter` is admitted here because the live CHECK constraint now allows
+  // it; without this, a caller passing it would be silently downgraded to
+  // "failed" and the job would be retried forever.
+  const safeStatus = ["done", "failed", "skipped", "pending", "dead_letter"].includes(String(status))
     ? String(status)
     : "failed";
   const { error } = await db
