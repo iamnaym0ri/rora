@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import { projectTrackerSnapshot } from "../../verses/trackerStore.js";
 import { Share2 } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
@@ -82,6 +83,12 @@ function blendItems(identity) {
     .filter((x) => x.share > 0);
 }
 
+// Backend-authored when available. This local implementation is the
+// bridge for snapshots written before the presentation contract, and
+// for per-point historical series, which the backend does not author.
+// It is a COPY of the backend formula, not a second opinion: when
+// `metrics` is present the authored value wins, so surfaces cannot
+// drift apart again.
 function coreTrustForDisplay({
   status = "forming",
   rawConfidence = 0,
@@ -106,6 +113,12 @@ function coreTrustForDisplay({
   return display;
 }
 
+// Backend-authored when available. This local implementation is the
+// bridge for snapshots written before the presentation contract, and
+// for per-point historical series, which the backend does not author.
+// It is a COPY of the backend formula, not a second opinion: when
+// `metrics` is present the authored value wins, so surfaces cannot
+// drift apart again.
 function latelyTrustForDisplay({
   status = "forming",
   rawConfidence = 0,
@@ -367,12 +380,19 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
   const relationAlignment = clamp01(relationship?.alignment ?? 0);
   const evolutionStatus = quick?.evolutionStatus || coreLayer?.signals?.evolutionStatus || coreStatus;
 
-  const coreTrust = coreTrustForDisplay({
-    status: coreStatus,
-    rawConfidence: coreLayer?.identity?.confidence ?? quick?.confidence ?? 0,
-    interactionCount: coreInteractionCount,
-    stabilityStatus: evolutionStatus,
-  });
+  // ONE authority for the displayed numbers. `projectTrackerSnapshot` returns
+  // the backend-authored metrics when the snapshot carries them, and falls back
+  // to the local copy only for pre-contract snapshots. Recomputing here is what
+  // let four surfaces show four different percentages for one snapshot.
+  const projected = projectTrackerSnapshot(snapshot);
+  const coreTrust = projected.metrics?.core?.displayed != null
+    ? projected.metrics.core.displayed / 100
+    : coreTrustForDisplay({
+        status: coreStatus,
+        rawConfidence: coreLayer?.identity?.confidence ?? quick?.confidence ?? 0,
+        interactionCount: coreInteractionCount,
+        stabilityStatus: evolutionStatus,
+      });
   const coreUniqueness = clamp01(
     quick?.distinctiveness ??
       coreLayer?.signals?.distinctiveness ??
@@ -380,13 +400,15 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
       0
   );
 
-  const latelyTrust = latelyTrustForDisplay({
-    status: latelyStatus,
-    rawConfidence: latelyLayer?.identity?.confidence ?? quick?.latelyConfidence ?? 0,
-    interactionCount: latelyInteractionCount,
-    evolutionStatus,
-    alignment: relationAlignment,
-  });
+  const latelyTrust = projected.metrics?.lately?.displayed != null
+    ? projected.metrics.lately.displayed / 100
+    : latelyTrustForDisplay({
+        status: latelyStatus,
+        rawConfidence: latelyLayer?.identity?.confidence ?? quick?.latelyConfidence ?? 0,
+        interactionCount: latelyInteractionCount,
+        evolutionStatus,
+        alignment: relationAlignment,
+      });
 
   const pulseSeries = useMemo(() => {
     const fallbackPoint = {

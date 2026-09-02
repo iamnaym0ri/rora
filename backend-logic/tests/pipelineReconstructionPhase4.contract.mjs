@@ -151,10 +151,10 @@ const ok = (cond, label) => {
     service.indexOf("export async function getAestheticExplore("),
     service.indexOf("export async function getAestheticDiscovery("),
   );
-  const iBranch = handler.indexOf("if (FEED_CANDIDATE_PATH_ENABLED)");
+  const iBranch = handler.indexOf("buildTrendingSection({ ctx, subAcc, obs");
   const iPool = handler.indexOf("fetchSelfVerseFeedPool");
   ok(iBranch > -1 && iPool > -1 && iBranch < iPool,
-     "the bounded branch must run before the legacy traversal it replaces");
+     "the bounded lanes must run before the legacy traversal they replace");
   ok(
     /"Bounded explore path failed; falling back to the legacy corpus traversal"/.test(handler),
     "a bounded-path failure must fall back rather than surface",
@@ -178,7 +178,7 @@ const ok = (cond, label) => {
     service.indexOf("export async function getAestheticDiscovery(") + 4000,
   );
   ok(
-    !/FEED_CANDIDATE_PATH_ENABLED/.test(disc),
+    !/buildTrendingSection|buildBoundedEmergentPool/.test(disc),
     "canonical Discovery must be left alone — it never had the defect",
   );
 }

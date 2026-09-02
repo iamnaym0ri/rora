@@ -52,9 +52,9 @@ const slice = (from, to) => {
   const body = slice("export async function getFeedItem(req, res) {", "export async function getWatchPostItem(");
   ok(body.length > 0, "getFeedItem must be locatable");
 
-  const iBranch = body.indexOf("if (FEED_CANDIDATE_PATH_ENABLED && !seedAssetId)");
+  const iBranch = body.indexOf("if (!seedAssetId) {");
   const iPool = body.indexOf("fetchSelfVerseFeedPool");
-  ok(iBranch > -1, "the identity branch must exist");
+  ok(iBranch > -1, "the identity branch must exist and be unconditional");
   ok(iPool > -1, "the legacy pool fetch must still exist for the fallback");
   ok(iBranch < iPool, "the identity branch must run BEFORE the pool fetch it exists to avoid");
 
@@ -67,9 +67,10 @@ const slice = (from, to) => {
     "the post must be fetched by primary key",
   );
 
-  // Seed assets need the promotion path; they are declined outright.
+  // Seed assets need the promotion path; they are declined outright. The guard
+  // is now the whole condition rather than a clause on a flag check.
   ok(
-    /&& !seedAssetId/.test(body),
+    /if \(!seedAssetId\) \{/.test(body),
     "seed-asset ids must be left to the legacy handler",
   );
   ok(

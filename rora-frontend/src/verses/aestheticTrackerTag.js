@@ -1,4 +1,5 @@
 import { themeForAesthetic } from "./aestheticThemeMap.js";
+import { projectTrackerSnapshot } from "./trackerStore.js";
 
 // Shared derivation for the "core aesthetic" banner tag.
 //
@@ -139,7 +140,19 @@ export function buildTrackerTagModel(snapshot) {
   const core = snapshot?.layers?.core || null;
   const identity = core?.identity || snapshot?.identity || null;
   const label = coreIdentityLabel(identity);
-  const formed = Boolean(label);
+
+  // `formed` decides whether an identity LABEL is shown, and it used to be
+  // `Boolean(label)` — i.e. "show it if one exists". That is why phone and
+  // profile tags displayed identities while the snapshot's status was still
+  // `forming`: a partially-formed snapshot carries a primaryAestheticId long
+  // before the backend considers it ready.
+  //
+  // The gate is now the backend-authored one, projected through the shared
+  // store so this tag, the compact card and the overlay cannot disagree about
+  // whether an identity may be shown at all. A label is still required — an
+  // authorized-but-empty identity has nothing to render.
+  const projected = projectTrackerSnapshot(snapshot);
+  const formed = Boolean(label) && projected.mayDisplayIdentity;
 
   const status =
     core?.signals?.evolutionStatus ||

@@ -32,24 +32,35 @@ const ok = (cond, label) => {
   checks += 1;
 };
 
-// ── 1. The flag defaults OFF ───────────────────────────────────────────────
+// ── 1. The candidate path is CANONICAL, not configurable ───────────────────
 {
+  // The flag is gone. It existed so the cutover could be staged, and keeping it
+  // afterwards would mean a deployment could accidentally serve the 10.5 MB
+  // corpus traversal — there is no configuration in which that is the intended
+  // shape.
   ok(
-    /const FEED_CANDIDATE_PATH_ENABLED =\s*\n?\s*String\(process\.env\.FEED_CANDIDATE_PATH_ENABLED \|\| ""\)\.toLowerCase\(\) === "true";/.test(service),
-    "the flag must be opt-in: anything other than an explicit \"true\" leaves the legacy path serving",
+    !/FEED_CANDIDATE_PATH_ENABLED/.test(service),
+    "no environment variable may gate the canonical feed path",
   );
   ok(
-    /if \(FEED_CANDIDATE_PATH_ENABLED\) \{/.test(service),
-    "the candidate path must be gated on the flag",
+    !/process\.env\.FEED_CANDIDATE/.test(service),
+    "no residual env lookup may remain",
   );
 
-  // Executed, not just matched: with the variable unset the expression is false.
-  const evaluate = (value) => String(value || "").toLowerCase() === "true";
-  ok(evaluate(undefined) === false, "unset means off");
-  ok(evaluate("") === false, "empty means off");
-  ok(evaluate("1") === false, "a truthy-looking non-\"true\" value means off");
-  ok(evaluate("false") === false, "\"false\" means off");
-  ok(evaluate("TRUE") === true, "\"true\" is case-insensitive");
+  // What DOES remain is a mode-level fallback, which is a different thing: it
+  // covers requests the candidate implementation cannot serve faithfully yet.
+  ok(
+    /function resolveFeedCandidateMode\(/.test(service),
+    "the mode resolver must still exist — it is what declines unsupported requests",
+  );
+  ok(
+    /MODE FALLBACK/.test(service) && /ERROR FALLBACK/.test(service),
+    "the two remaining fallbacks must be distinguished in the source, not conflated",
+  );
+  ok(
+    /TRANSITIONAL/.test(service),
+    "the error fallback must be marked transitional — Phase 7 removes it with the legacy path",
+  );
 }
 
 // ── 2. The branch is above the corpus fetch ────────────────────────────────
@@ -58,16 +69,16 @@ const ok = (cond, label) => {
   const end = service.indexOf("export async function logFeedEvent(");
   const body = service.slice(start, end);
 
-  const iBranch = body.indexOf("if (FEED_CANDIDATE_PATH_ENABLED)");
+  const iBranch = body.indexOf("const cSeedTags = typeof seedTags");
   const iPool = body.indexOf("fetchSelfVerseFeedPool");
-  ok(iBranch > -1 && iPool > -1, "both the branch and the legacy pool fetch must exist");
+  ok(iBranch > -1 && iPool > -1, "both the candidate block and the legacy pool fetch must exist");
   ok(
     iBranch < iPool,
-    "the candidate branch must run BEFORE the corpus fetch — that fetch is the cost being avoided",
+    "the candidate block must run BEFORE the corpus fetch — that fetch is the cost being avoided",
   );
 
   const iSubacc = body.indexOf("const subAcc = await ensureSubaccount(ctx);");
-  ok(iSubacc > -1 && iSubacc < iBranch, "the branch must still have a resolved subaccount");
+  ok(iSubacc > -1 && iSubacc < iBranch, "the candidate block must still have a resolved subaccount");
 }
 
 // ── 3. Declines instead of approximating ───────────────────────────────────

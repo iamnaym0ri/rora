@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { projectTrackerSnapshot } from "../../../verses/trackerStore.js";
 import { Share2 } from "lucide-react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
@@ -178,6 +179,12 @@ function aestheticDisplayTheme(identity = null, lane = "core") {
   };
 }
 
+// Backend-authored when available. This local implementation is the
+// bridge for snapshots written before the presentation contract, and
+// for per-point historical series, which the backend does not author.
+// It is a COPY of the backend formula, not a second opinion: when
+// `metrics` is present the authored value wins, so surfaces cannot
+// drift apart again.
 function latelyTrustForDisplay({
   status = "forming",
   rawConfidence = 0,
@@ -1087,13 +1094,19 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
       0
   );
   const latelyEvolutionStatus = latelyBlock?.evolutionStatus || latelyLayer?.signals?.evolutionStatus || "forming";
-  const latelyDisplayTrust = latelyTrustForDisplay({
-    status: latelyStatus,
-    rawConfidence: latelyRawConfidence,
-    interactionCount: latelyInteractionCount,
-    evolutionStatus: latelyEvolutionStatus,
-    alignment: relationship?.alignment || 0,
-  });
+  // Backend-authored when present. The overlay and the compact card previously
+  // computed this independently, so the same snapshot could read differently in
+  // the two places a user is most likely to compare.
+  const overlayProjected = projectTrackerSnapshot(snapshot);
+  const latelyDisplayTrust = overlayProjected.metrics?.lately?.displayed != null
+    ? overlayProjected.metrics.lately.displayed / 100
+    : latelyTrustForDisplay({
+        status: latelyStatus,
+        rawConfidence: latelyRawConfidence,
+        interactionCount: latelyInteractionCount,
+        evolutionStatus: latelyEvolutionStatus,
+        alignment: relationship?.alignment || 0,
+      });
 
   const targetMatchKeys = useMemo(() => {
     const keys = new Set();

@@ -16,6 +16,7 @@ const require = createRequire(import.meta.url);
 const templateCompiler = require("./templateCompiler/index.cjs");
 const { compileVersePayload, validateCompiledPayload } = templateCompiler;
 import * as verseModel from "./verseModel.js";
+import * as accountLifecycleModel from "../roraArch/models/accountLifecycleModel.js";
 import * as seedAssetModel from "./seedAssetModel.js";
 import {
   ensureSeedAssetPromotionState,
@@ -493,6 +494,7 @@ function normalizePreviewStatRows(rows = []) {
 
 async function buildVersePreviewPayload({ verse, userId = null }) {
   const isPredefinedVerse = verse?.is_predefined === true || verse?.owner_user_id == null;
+  const isDormant = String(verse?.status || "").trim().toLowerCase() === "dormant";
   const [
     verseMeta,
     memberCount,
@@ -578,7 +580,9 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
   }
 
   let cta = "enter";
-  if (!userId) {
+  if (isDormant) {
+    cta = "dormant";
+  } else if (!userId) {
     cta = "enter";
   } else if (isOwner || isMember) {
     cta = "enter";
@@ -587,6 +591,13 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
   } else {
     cta = "join";
   }
+
+  const dormancy = isDormant
+    ? await accountLifecycleModel.findDormancyForVerse(verse.verse_id).catch((err) => {
+        logger.warn({ err, verseId: verse.verse_id, where: "buildVersePreviewPayload.lifecycle" }, "Dormant Verse lifecycle record unavailable");
+        return null;
+      })
+    : null;
 
   return {
     verse: {
@@ -659,6 +670,13 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
       isMember,
       cta,
     },
+    lifecycle: dormancy ? {
+      state: "dormant",
+      kind: dormancy.lifecycle_kind,
+      startedAt: dormancy.started_at,
+      restoreAfter: dormancy.restore_after,
+      ownerDeleted: dormancy.resolution === "owner_deleted",
+    } : null,
   };
 }
 
@@ -1101,7 +1119,17 @@ function computeAestheticVec(post) {
 // The Python worker does heavy compute; Node only calls it for query/text embeddings and queues jobs.
 
 const EMBED_WORKER_URL = process.env.EMBED_WORKER_URL || process.env.RORA_EMBED_WORKER_URL || "";
-const EMBED_WORKER_TOKEN = process.env.EMBED_WORKER_TOKEN || "";
+// The token is read under several names on purpose. The worker itself accepts
+// AUTH_TOKEN or EMBED_WORKER_TOKEN (rora_embed_worker.py:79), the URL above
+// already accepts two names, and deployments in this project supply EMBED_TOKEN.
+// Reading only one of them meant the Authorization header was omitted entirely
+// and every embed call returned 401 "Missing Authorization header" — a silent
+// auth failure that presents as a queue that will not drain.
+const EMBED_WORKER_TOKEN =
+  process.env.EMBED_WORKER_TOKEN
+  || process.env.EMBED_TOKEN
+  || process.env.AUTH_TOKEN
+  || "";
 
 function toVectorLiteral(arr) {
   // Postgres pgvector literal format: '[0.1,0.2,...]'
@@ -3140,14 +3168,52 @@ async function computeAestheticTrackerSnapshot({
     {
       const coreIdentity = snapshot?.layers?.core?.identity || {};
       const latelyIdentity = snapshot?.layers?.lately?.identity || {};
-      const confidence = Number(coreIdentity.confidence ?? 0) || 0;
-      const support = Number(snapshot?.signals?.support ?? snapshot?.stats?.support ?? 0) || 0;
+      const sig = snapshot?.signals || {};
+      const stats = snapshot?.stats || {};
 
-      // ONE user-facing number. `confidence` is the raw model confidence and
-      // `support` is how much evidence backs it; `displayed` is the only value a
-      // surface may render as a percentage, and it is computed here so it cannot
-      // differ between surfaces.
-      const displayed = Math.round(confidence * (support > 0 ? support : 1) * 100);
+      const clamp01 = (n) => Math.max(0, Math.min(1, Number(n) || 0));
+
+      // These are the formulas the compact card was already computing locally
+      // (coreTrustForDisplay / latelyTrustForDisplay). They are RELOCATED here
+      // rather than replaced: the point of centralizing was that four surfaces
+      // disagreed, not that the arithmetic was wrong. Substituting a simpler
+      // metric would have quietly changed every displayed percentage.
+      const coreRaw = clamp01(coreIdentity.confidence);
+      const coreSupport = clamp01(
+        Math.log1p(Math.max(0, Number(stats.interactionCount || 0))) / Math.log1p(40),
+      );
+      const stabilityStatus = String(sig.evolutionStatus || "forming");
+      const stabilityWeight =
+        stabilityStatus === "stable" ? 1
+        : stabilityStatus === "evolving" ? 0.72
+        : (stabilityStatus === "changed" || stabilityStatus === "changing") ? 0.52
+        : 0.45;
+
+      let coreDisplayed = clamp01(coreRaw * 0.2 + coreSupport * 0.45 + stabilityWeight * 0.35);
+      if (snapshot.status === TRACKER_STATUS.READY && coreSupport >= 0.75 && stabilityWeight >= 0.8) {
+        coreDisplayed = Math.max(coreDisplayed, 0.9);
+      }
+
+      const latelyRaw = clamp01(latelyIdentity.confidence);
+      const latelySupport = clamp01(
+        Math.log1p(Math.max(0, Number(stats.latelyInteractionCount || 0))) / Math.log1p(18),
+      );
+      const alignment = clamp01(snapshot?.layers?.relationship?.alignment);
+      let latelyDisplayed = clamp01(
+        latelyRaw * 0.34 + latelySupport * 0.42 + alignment * 0.12 + stabilityWeight * 0.12,
+      );
+      latelyDisplayed = snapshot.status === TRACKER_STATUS.READY
+        ? Math.max(latelyDisplayed, latelySupport >= 0.45 ? 0.62 : 0.52)
+        : Math.max(latelyDisplayed, 0.34);
+
+      // `confidence` is the raw model confidence; `support` is how much evidence
+      // backs it. `displayed` is the ONLY value a surface may render as a
+      // percentage. Clients previously each computed their own from materially
+      // different inputs, which is why the same snapshot showed different
+      // numbers in different places.
+      const confidence = coreRaw;
+      const support = coreSupport;
+      const displayed = Math.round(coreDisplayed * 100);
 
       snapshot.priority =
         snapshot.status !== TRACKER_STATUS.READY ? "balanced"
@@ -3160,6 +3226,10 @@ async function computeAestheticTrackerSnapshot({
         confidence: Number(confidence.toFixed(4)),
         support: Number(support.toFixed(4)),
         displayed,
+        // Per-layer, because the card renders both and they are genuinely
+        // different numbers with different inputs.
+        core: { confidence: Number(coreRaw.toFixed(4)), support: Number(coreSupport.toFixed(4)), displayed: Math.round(coreDisplayed * 100) },
+        lately: { confidence: Number(latelyRaw.toFixed(4)), support: Number(latelySupport.toFixed(4)), displayed: Math.round(latelyDisplayed * 100) },
       };
 
       snapshot.widget = {
@@ -11296,8 +11366,23 @@ function assembleExploreSlotFeed(scoredPage, explorePosts, pageSize) {
 //   * unresolvable seeds — an explicit miss, never a silent taste fallback
 // ─────────────────────────────────────────────────────────────────────────
 
-const FEED_CANDIDATE_PATH_ENABLED =
-  String(process.env.FEED_CANDIDATE_PATH_ENABLED || "").toLowerCase() === "true";
+// The bounded candidate path is the CANONICAL feed path. It is not gated on an
+// environment variable: a deployment cannot accidentally serve the corpus
+// traversal, and there is no configuration in which the 10.5 MB shape is the
+// intended one.
+//
+// Two internal fallbacks remain, and they are different things:
+//
+//   1. MODE FALLBACK — `resolveFeedCandidateMode` returns null for requests the
+//      candidate implementation genuinely cannot serve faithfully yet (search,
+//      contentFamily, lane, unresolvable seeds). Those reach the legacy handler
+//      untouched, because approximating them would be worse than being slow.
+//
+//   2. ERROR FALLBACK — a throw inside the candidate path logs and falls
+//      through rather than 500-ing the request. This is TRANSITIONAL: it exists
+//      only while the legacy path is still present, and Phase 7 removes both
+//      together. It is counted (`candidates.errors`) precisely so a path that
+//      silently fails cannot look healthy.
 
 /** How many times the page may be re-selected with a wider budget when the
  *  Node authority pass removes rows. Bounded so a hostile visibility state
@@ -11575,7 +11660,7 @@ export async function getFeed(req, res) {
     // string work from further down the legacy path rather than hoisting them,
     // so the legacy path stays byte-for-byte what it was and this branch can be
     // deleted whole in Phase 7.
-    if (FEED_CANDIDATE_PATH_ENABLED) {
+    {
       const cSeedTags = typeof seedTags === "string"
         ? seedTags.split(",").map((x) => x.replace(/^#/, "").trim()).filter(Boolean)
         : [];
@@ -13283,7 +13368,7 @@ export async function getFeedItem(req, res) {
 
     // PHASE 3: serve by identity before the corpus pull. Seed-asset ids need
     // the promotion path, so they are left to the legacy handler entirely.
-    if (FEED_CANDIDATE_PATH_ENABLED && !seedAssetId) {
+    if (!seedAssetId) {
       try {
         const body = await servePostFocusFromPrimitives({
           ctx, obs, traceId, subAcc,
@@ -15778,7 +15863,7 @@ export async function getAestheticExplore(req, res) {
     // PHASE 4: bounded lanes. Each is independently sized; none pulls the
     // corpus. Falls through to the legacy traversal when the flag is off or a
     // lane fails, so a regression here is never user-visible.
-    if (FEED_CANDIDATE_PATH_ENABLED) {
+    {
       try {
         // This handler predates attachVerseRuntimeContext and reads req.user /
         // req.query directly, so the shared helpers get an equivalent context
@@ -18727,7 +18812,15 @@ export async function getMyVerses(req, res) {
     const rawScope = String(req.query?.scope || "all").toLowerCase();
     const scope = rawScope === "owned" ? "owned" : "all";
 
-    const result = await verseModel.fetchMyVerses(userId);
+    const [result, dormantJoinedRows] = await Promise.all([
+      verseModel.fetchMyVerses(userId),
+      scope === "owned"
+        ? Promise.resolve([])
+        : accountLifecycleModel.listDormantJoinedVerses(userId).catch((err) => {
+            logger.warn({ err, userId, where: "getMyVerses.dormant" }, "Dormant Verse projection unavailable");
+            return [];
+          }),
+    ]);
     // Gate I / Gate G (D-028): the ID-first hidden lifecycle statuses
     // (provisioning/failed) must NEVER surface in a normal user-facing list —
     // including the owner's own "My Verses". The get_my_verses RPC filters JOINED
@@ -18736,7 +18829,12 @@ export async function getMyVerses(req, res) {
     const isHiddenStatus = (row) =>
       ID_FIRST_HIDDEN_STATUSES.includes(String(row?.status || "").trim().toLowerCase());
     const ownedVisible  = (result.owned  || []).filter((r) => !isHiddenStatus(r));
-    const joinedVisible = (result.joined || []).filter((r) => !isHiddenStatus(r));
+    const joinedById = new Map(
+      [...(result.joined || []), ...(dormantJoinedRows || [])]
+        .filter((r) => !isHiddenStatus(r))
+        .map((row) => [Number(row.verse_id), row]),
+    );
+    const joinedVisible = [...joinedById.values()];
     const owned  = await enrichOwnedRowsWithManifestSurface(ownedVisible);
     const joined = scope === "owned"
       ? []
@@ -18792,11 +18890,20 @@ export async function getVersePreview(req, res) {
     })) return undefined;
 
     const verse = await verseModel.fetchVerseById(resolved.verse_id);
-    if (!verse || String(verse.status || "").trim().toLowerCase() !== "active") {
+    const status = String(verse?.status || "").trim().toLowerCase();
+    if (!verse || !["active", "dormant"].includes(status)) {
       return sendError(res, traceId, 404, "Verse not found");
     }
-    if (String(verse.visibility || "").trim().toLowerCase() === "private") {
+    if (String(verse.visibility || "").trim().toLowerCase() === "private" && status !== "dormant") {
       return sendError(res, traceId, 404, "Verse not found");
+    }
+    if (String(verse.visibility || "").trim().toLowerCase() === "private" && status === "dormant") {
+      const viewerId = Number(req.user?.id || 0);
+      const isOwner = viewerId > 0 && Number(verse.owner_user_id) === viewerId;
+      const membership = viewerId > 0 && !isOwner
+        ? await verseModel.fetchActiveMembership(verse.verse_id, viewerId)
+        : null;
+      if (!isOwner && !membership) return sendError(res, traceId, 404, "Verse not found");
     }
 
     const preview = await buildVersePreviewPayload({

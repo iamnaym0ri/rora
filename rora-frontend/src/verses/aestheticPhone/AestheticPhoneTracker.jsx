@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { projectTrackerSnapshot } from "../trackerStore.js";
 import toast from "react-hot-toast";
 import {
   ArrowLeft,
@@ -95,6 +96,12 @@ function coreConfidenceForDisplay({ status = "forming", rawConfidence = 0, inter
   return display;
 }
 
+// Backend-authored when available. This local implementation is the
+// bridge for snapshots written before the presentation contract, and
+// for per-point historical series, which the backend does not author.
+// It is a COPY of the backend formula, not a second opinion: when
+// `metrics` is present the authored value wins, so surfaces cannot
+// drift apart again.
 function latelyTrustForDisplay({ status = "forming", rawConfidence = 0, interactionCount = 0, evolutionStatus = "forming", alignment = 0 }) {
   const raw = clamp01(rawConfidence);
   const support = clamp01(Math.log1p(Math.max(0, Number(interactionCount || 0))) / Math.log1p(18));
@@ -293,13 +300,18 @@ export default function AestheticPhoneTracker({ onClose }) {
 
     const latelyStatus = lately?.status || "forming";
     const latelyInteractions = Number(lately?.stats?.interactionCount ?? snapshot?.stats?.latelyInteractionCount ?? 0);
-    const latelyTrust = latelyTrustForDisplay({
-      status: latelyStatus,
-      rawConfidence: clamp01(latelyBlock?.confidence ?? latelyIdentity?.confidence ?? 0),
-      interactionCount: latelyInteractions,
-      evolutionStatus: latelyBlock?.evolutionStatus || lately?.signals?.evolutionStatus || "forming",
-      alignment: relationship?.alignment || 0,
-    });
+    // Backend-authored when present, so the phone cannot disagree with the
+    // desktop overlay about the same snapshot.
+    const phoneProjected = projectTrackerSnapshot(snapshot);
+    const latelyTrust = phoneProjected.metrics?.lately?.displayed != null
+      ? phoneProjected.metrics.lately.displayed / 100
+      : latelyTrustForDisplay({
+          status: latelyStatus,
+          rawConfidence: clamp01(latelyBlock?.confidence ?? latelyIdentity?.confidence ?? 0),
+          interactionCount: latelyInteractions,
+          evolutionStatus: latelyBlock?.evolutionStatus || lately?.signals?.evolutionStatus || "forming",
+          alignment: relationship?.alignment || 0,
+        });
 
     const chips = [
       coreIdentity?.primaryAestheticId,

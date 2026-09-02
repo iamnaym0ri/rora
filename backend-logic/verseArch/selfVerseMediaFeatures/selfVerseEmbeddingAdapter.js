@@ -28,7 +28,17 @@
 import { logger } from "../../shared/logger.js";
 
 const EMBED_WORKER_URL = process.env.EMBED_WORKER_URL || process.env.RORA_EMBED_WORKER_URL || "";
-const EMBED_WORKER_TOKEN = process.env.EMBED_WORKER_TOKEN || "";
+// The token is read under several names on purpose. The worker itself accepts
+// AUTH_TOKEN or EMBED_WORKER_TOKEN (rora_embed_worker.py:79), the URL above
+// already accepts two names, and deployments in this project supply EMBED_TOKEN.
+// Reading only one of them meant the Authorization header was omitted entirely
+// and every embed call returned 401 "Missing Authorization header" — a silent
+// auth failure that presents as a queue that will not drain.
+const EMBED_WORKER_TOKEN =
+  process.env.EMBED_WORKER_TOKEN
+  || process.env.EMBED_TOKEN
+  || process.env.AUTH_TOKEN
+  || "";
 
 // Worker model identity (embed-worker/rora_embed_worker.py `emb_model` format:
 // f"{EMBED_MODEL}/{EMBED_PRETRAINED}"). Stored on every feature row and used
