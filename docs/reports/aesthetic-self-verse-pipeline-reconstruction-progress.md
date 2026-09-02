@@ -26,9 +26,10 @@ to Node so Node could do the ranking.
 `verse_feed_post_features` already carried HNSW indexes on `img_emb` and
 `txt_emb`. The request path used none of them.
 
-Work completed: **Phases 0–6 and 8**, in twelve commits (two of which are
-pre-existing Codex remediation, preserved untouched). Phase 7 is deliberately
-not started; Phase 9 cannot be. The tracker frontend half of Phase 5 remains.
+Work completed: **Phases 0–6 and 8, in full**, across fifteen commits (two of
+which are pre-existing Codex remediation, preserved untouched). Phase 7 is
+deliberately not started and Phase 9 cannot be — both depend on a deployed
+revision. Nothing else remains that does not.
 
 **Verdict: the reconstruction is code-complete and proven at the database and
 in-process layers, and completely unproven at the deployed layer.** Every
@@ -44,7 +45,7 @@ of the new code, because the new code has never run in production.
 |---|---|
 | Deployed backend SHA | `c8a8a396a87d2ae5bb9659c9c16b91697eebc3b5` (predates all of this) |
 | `origin/main` | `c8a8a396` |
-| Local `HEAD` | `70f4aded`, **12 commits ahead** |
+| Local `HEAD` | `a6c071ec`, **15 commits ahead** |
 | Feature flag | **removed.** The candidate path is canonical and unconditional. |
 | SQL applied to managed Supabase | 4 artifacts (see below) |
 | Contract checks passing | **584** across 12 suites |
@@ -80,7 +81,8 @@ amended or reordered.
 
 Only one existing object was altered anywhere: the `self_verse_target_feature_jobs`
 status CHECK, widened to admit `dead_letter`. Everything else is purely additive.
-No route calls any of these functions while the flag is off.
+These functions are now the canonical read path in source, but production still
+serves the previous revision, so nothing calls them in production yet.
 
 ---
 
@@ -155,7 +157,7 @@ reasoning — each looked correct in review:
 
 **25 live proofs + 68 contract checks.**
 
-### Phase 2 — Aesthetic Feed cutover *(flagged, default OFF)*
+### Phase 2 — Aesthetic Feed cutover *(originally flagged; the flag is now removed — see the addendum)*
 
 The ranking blend moved into SQL — the same weights `getFeed` already used
 (0.60 similarity + 0.24 recency + 0.12 popularity, minus the capped impression
@@ -247,7 +249,7 @@ Measured: explore **4,909 → 1,963 ms**, payload **13,291 → 3,362 bytes**.
 
 **51 checks.**
 
-### Phase 5 — Tracker truth alignment *(backend only)*
+### Phase 5 — Tracker truth alignment *(backend; frontend completed in the addendum)*
 
 The tracker's computational **engine is correct and untouched**. Everything here
 is what surrounds it.
@@ -358,15 +360,14 @@ to 40 candidates.
 
 ### Not blocked — genuinely outstanding work
 
-**Phase 5 frontend — the 11 tracker surfaces.** The backend now authors
-`status`, `priority`, `metrics` and `widget`, and **nothing consumes them yet**.
-The compact card alone is 892 lines with its own trust computation and headline
-regex-parsing. Until this lands, the surfaces still disagree with each other and
-with the backend. This is the largest single piece of remaining work.
+~~**Phase 5 frontend**~~ — **completed.** All tracker surfaces now read the
+shared store and the backend-authored presentation contract. See the addendum.
 
-**The `verse_tracker_snapshots` table holds 1 row.** Only the account exercised
-in-session has migrated. The rebuild sweep (`rebuildStaleTrackerSnapshots`)
-exists and is bounded, but nothing schedules it.
+**The `verse_tracker_snapshots` table holds 1 row.** 29 of 30 active aesthetic
+subaccounts have no snapshot yet. This is not a bug and not a blocker: snapshots
+are created lazily when a user opens their tracker, and the rebuild sweep
+deliberately does not backfill them (it enumerates existing rows, and creating 29
+at ~10 s of compute each would be the storm the phase exists to remove).
 
 ### Operator actions
 
