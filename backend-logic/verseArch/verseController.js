@@ -513,6 +513,11 @@ router.get("/feed", requireAuth, attachVerseRuntimeContext, verseService.getFeed
 router.get("/feed/item", requireAuth, attachVerseRuntimeContext, verseService.getFeedItem);
 router.get("/feed/seed-item", requireAuth, attachVerseRuntimeContext, verseService.getSeedAssetItem);
 
+// Deferred half of Post Focus. Board matches used to be computed inside the
+// item request, which meant the shell waited on feature reads for every board
+// post. They load alongside the shell now instead of before it.
+router.get("/feed/item/board-matches", requireAuth, attachVerseRuntimeContext, verseService.getPostFocusBoardMatches);
+
 //POST feed event
 router.post("/feed/event", requireAuth, rateLimit("vevt", 60, 120), validate(feedEventSchema), attachVerseRuntimeContext, verseService.logFeedEvent);
 router.post("/feed/seed-event", requireAuth, rateLimit("vsevt", 60, 120), validate(seedAssetEventSchema), attachVerseRuntimeContext, verseService.logSeedAssetEvent);

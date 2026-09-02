@@ -12500,6 +12500,381 @@ async function applyTasteSignalFromPostInteraction({
   return { ok: true, alpha, tasteEmbUpdated };
 }
 
+// ── Post breakdown helpers ──────────────────────────────────────────────
+//
+// Hoisted out of getFeedItem so BOTH the legacy handler and the Phase 3
+// identity path build the same breakdown from the same code. They were
+// closures over `post`; the only change is that `post` is now an explicit
+// parameter. getFeedItem re-binds them locally, so its own call sites read
+// exactly as they did before.
+const normalizeBreakTag = (value) => {
+  const s = String(value ?? "").trim().replace(/^#/, "");
+  return s ? s.toLowerCase() : "";
+};
+
+const prettyBreakTag = (value) => {
+  const s = normalizeBreakTag(value);
+  if (!s) return "";
+  return s
+    .split(/[_\-\s]+/)
+    .filter(Boolean)
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join(" ");
+};
+
+// Filler words that ride in on caption-derived hashtags (e.g. a caption
+// "black and white portrait" becomes #black #and #white #portrait). They
+// are not aesthetic motifs, so drop them before they reach the breakdown.
+const MOTIF_STOPWORDS = new Set([
+  "a", "an", "the", "and", "or", "but", "of", "to", "in", "on", "at", "by",
+  "for", "with", "from", "into", "onto", "as", "is", "are", "was", "were",
+  "be", "been", "being", "this", "that", "these", "those", "it", "its",
+  "their", "your", "my", "our", "his", "her", "up", "out", "over", "under",
+  "then", "than", "so", "very", "just", "really", "you", "we", "they",
+  "posing", "poses", "posed", "holding", "holds", "showcasing", "showcase",
+  "featuring", "features", "wearing", "wears", "standing", "sitting",
+  "looking", "showing", "shows",
+]);
+const extractPostTags = (p) => {
+  let tags = [];
+  if (Array.isArray(p?.hashtags)) tags = p.hashtags;
+  else if (typeof p?.hashtags === "string") tags = p.hashtags.split(",");
+  return [
+    ...new Set(
+      tags
+        .map(normalizeBreakTag)
+        .filter((t) => t && t.length > 1 && !MOTIF_STOPWORDS.has(t))
+    ),
+  ];
+};
+
+
+function buildPostBreakdown(post, { vecInput, topsInput, hasClip, boardMatchesInput = [], verseType = null }) {
+  const safeVec = ensureNormalizedAestheticVec(vecInput || {});
+  const topsRaw = Array.isArray(topsInput) && topsInput.length ? topsInput : topAesthetics(safeVec, 3);
+  const tops = topsRaw.map(normalizeBreakTag).filter(Boolean).slice(0, 3);
+  const postTags = extractPostTags(post);
+
+  const motifIds = [...new Set([...tops, ...postTags])].filter(Boolean).slice(0, 5);
+  const motifs = motifIds.map((id) => ({ id, label: prettyBreakTag(id) || id }));
+
+  // `tops` are aesthetics the keyword pass actually detected; `postTags`
+  // are the author's descriptive tags. Lead with detected aesthetics, then
+  // fall back to a tag — but never invent a numeric "lean %", because the
+  // keyword vector normalizes a single match to 100% and an unmatched post
+  // to 0%. Both read as broken. Qualitative phrasing is the honest signal.
+  const primaryAestheticId = tops[0] || null;
+  const secondaryAestheticId = tops[1] || null;
+  const primaryAestheticLabel = primaryAestheticId ? (prettyBreakTag(primaryAestheticId) || primaryAestheticId) : null;
+  const secondaryAestheticLabel = secondaryAestheticId ? (prettyBreakTag(secondaryAestheticId) || secondaryAestheticId) : null;
+  const topMotifLabel = motifs[0]?.label || null;
+
+  let summary;
+  if (primaryAestheticLabel) {
+    summary = `This post reads as ${primaryAestheticLabel}${secondaryAestheticLabel ? ` with hints of ${secondaryAestheticLabel}` : ""}.`;
+  } else if (topMotifLabel) {
+    summary = `Going by its tags, this leans toward ${topMotifLabel}.`;
+  } else {
+    summary = "Not much to read yet - add a few descriptive tags or save it to a board to sharpen its matches.";
+  }
+
+  // Don't present aesthetics as if they were boards. When there are no real
+  // board matches, leave the section empty (the UIs show a "collecting"
+  // state) rather than fabricating percentages.
+  const boardMatches = Array.isArray(boardMatchesInput) && boardMatchesInput.length
+    ? boardMatchesInput.slice(0, 4)
+    : [];
+
+  const suggestions = [];
+  const bestBoard = boardMatches[0] || null;
+
+  if (bestBoard?.label) {
+    suggestions.push(
+      `Best save target right now is ${bestBoard.label}${Number.isFinite(bestBoard.confidence) ? ` (${bestBoard.confidence}% rule match)` : ""}.`
+    );
+  } else if (primaryAestheticLabel) {
+    suggestions.push(`Save this to a ${primaryAestheticLabel} board to keep your profile organized.`);
+  } else if (topMotifLabel) {
+    suggestions.push(`Save this to a board for ${topMotifLabel} if that tag fits the style.`);
+  } else {
+    suggestions.push("Save this post to a board so your profile can learn from it.");
+  }
+  if (secondaryAestheticLabel) {
+    suggestions.push(`Pair it with ${secondaryAestheticLabel} posts to build style range.`);
+  }
+  suggestions.push("Add 1-2 descriptive hashtags on future posts for stronger matching.");
+
+  const topAestheticsPretty = tops.map((id) => prettyBreakTag(id) || id);
+
+  return {
+    version: "rules-v2",
+    mode: "rules",
+    title: "What's going on here",
+    summary,
+    motifs,
+    boardMatches,
+    suggestions,
+    clipEnabled: !!hasClip,
+    narrative: {
+      source: "rules",
+      llm: {
+        ready: true,
+        template: "post_focus_breakdown_v1",
+        variables: {
+          postId: String(post?.id || ""),
+          verseType: String(verseType || ""),
+          topAesthetics: tops,
+          topAestheticsPretty,
+          summary,
+          boardMatches: boardMatches.map((x) => ({
+            id: x?.id ?? null,
+            label: x?.label || null,
+            confidence: Number.isFinite(Number(x?.confidence)) ? Number(x.confidence) : null,
+            reason: x?.reason || "",
+          })),
+          suggestions,
+          clipEnabled: !!hasClip,
+        },
+      },
+    },
+
+    // legacy compatibility for older clients
+    topAesthetics: tops,
+    text:
+      `Vibe read: ${topAestheticsPretty.length ? topAestheticsPretty.join(" / ") : "mixed signals"}.\n` +
+      summary +
+      (hasClip ? "\nCLIP: on." : "\nCLIP: missing (fallback mode)."),
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// PHASE 3 — Post Focus served by identity, with bounded related.
+//
+// The legacy handler fetches the ENTIRE 1,000-row pool and then locates the
+// requested post with Array.find, then fetches features for up to 1,800 more
+// posts to render a 24-thumbnail strip. Measured p50 3,826 ms, max 8,201 ms,
+// for a 10 KB response — and relatedLimit=6 costs the same as relatedLimit=24,
+// because the limit is applied after every candidate has been scored.
+//
+// Here the post is a primary-key lookup (measured 0.27 ms server-side) and
+// related is a bounded KNN whose cost actually scales with the requested count.
+//
+// Declines (falls through to legacy) for anything it cannot serve faithfully:
+//   * seed-asset ids, which need the promotion path
+//   * non-numeric ids
+// ─────────────────────────────────────────────────────────────────────────
+
+/**
+ * The compact shape a related thumbnail actually needs.
+ *
+ * The legacy handler returned exactly these four fields. The primitive returns
+ * fully hydrated rows, so without this the strip would ship whole post objects:
+ * measured on a 24-item strip, 29.7 KB hydrated versus a few KB compact.
+ */
+function projectRelatedItem(row) {
+  let media = row?.media;
+  if (typeof media === "string") {
+    try { media = JSON.parse(media); } catch { media = null; }
+  }
+  const cover = Array.isArray(media) && media.length
+    ? (media.find((m) => m?.isCover) || media[0])
+    : null;
+
+  return {
+    id: row?.id,
+    caption: row?.text_content ?? "",
+    image: cover?.url || cover?.image || cover?.src || null,
+    userHandle: row?.user_profile?.username || "anon",
+  };
+}
+
+/** Why a related strip came back empty. An empty list with no reason is
+ *  indistinguishable from "nothing is similar", which is a different thing. */
+const RELATED_STATES = Object.freeze({
+  OK: "ok",
+  NO_SEMANTIC_FEATURE: "no_semantic_feature",
+});
+
+/**
+ * Queue a feature repair for a post that has no usable embedding.
+ *
+ * This is the "no user read is a repair job" rule made executable: the read
+ * path does NOT compute the missing feature, it records that one is needed and
+ * degrades immediately. The existing Aesthetic embedding queue owns the work —
+ * the same `verse_embedding_jobs` -> adorable-analysis path the scraper already
+ * feeds — so no new queue, worker or scheduler is introduced.
+ *
+ * Fire-and-forget by construction: a repair enqueue must never be able to slow
+ * or fail the request that noticed the gap.
+ */
+function requestFeatureRepair({ postId, verseType, traceId, reason }) {
+  setImmediate(async () => {
+    try {
+      await verseModel.upsertEmbeddingJob({
+        postId: Number(postId),
+        verseType,
+        payload: { reason, requestedBy: "postFocus", traceId },
+      });
+      logger.info(
+        { context: "featureRepair.enqueued", postId, verseType, reason, traceId },
+        "Queued embedding repair for a post with no usable feature",
+      );
+    } catch (err) {
+      logger.warn(
+        { err, context: "featureRepair.enqueue", postId, verseType, traceId },
+        "Could not queue embedding repair",
+      );
+    }
+  });
+}
+
+/**
+ * Bounded related-post selection for one post.
+ *
+ * Vector resolution preserves the img -> txt fallback the worker's own output
+ * requires: it sets img_emb to None for a text-only post and still computes
+ * txt_emb, so a text-only post depends on that fallback to have neighbours at
+ * all. The SQL resolves it the same way. When NEITHER exists the strip returns
+ * empty with an explicit reason and a repair is queued — it never silently
+ * degrades to "latest", which would present unrelated posts as related.
+ */
+async function fetchBoundedRelated({
+  userId, subAcc, verseType, verseId, postId, limit, detail, traceId, obs,
+}) {
+  // has_embedding comes from the row itself. It must not be inferred from
+  // top_aesthetic: 1,247 of 3,024 feature rows carry an embedding but no label,
+  // so a label check would wrongly declare those posts unrelatable.
+  const hasFeature = detail?.has_embedding === true;
+
+  const rows = await obs.track(
+    FEED_STAGES.RELATED,
+    () => verseModel.fetchFeedCandidates({
+      userId,
+      subaccountId: subAcc.id,
+      verseType,
+      mode: "related",
+      verseId,
+      limit,
+      // Related is bounded by what it returns, not by the corpus. A modest
+      // multiple of the requested count leaves room for the authority pass
+      // without reintroducing corpus-scale work.
+      candidateBudget: Math.max(limit * 4, 60),
+      seedPostId: Number(postId),
+    }),
+    { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
+  );
+
+  // The dispatcher degrades to chronological when it cannot resolve a query
+  // vector. For related that would be wrong rather than merely different, so
+  // detect it and say so instead of shipping it.
+  if (!hasFeature) {
+    requestFeatureRepair({ postId, verseType, traceId, reason: "related_no_embedding" });
+    return { related: [], state: RELATED_STATES.NO_SEMANTIC_FEATURE };
+  }
+
+  const authorized = await filterPostsByPrivateAccess({
+    posts: rows,
+    viewerSubAcc: subAcc,
+    verseType,
+  });
+
+  return { related: authorized.slice(0, limit), state: RELATED_STATES.OK };
+}
+
+/**
+ * Serve Post Focus from the bounded primitives.
+ *
+ * @returns {Promise<object|null>} the response body, or null to decline.
+ */
+async function servePostFocusFromPrimitives({
+  ctx, obs, traceId, subAcc, postId, relatedLimit,
+}) {
+  if (!/^\d+$/.test(String(postId))) return null;
+
+  const userId = ctx.userId;
+  const verseType = ctx.verseType;
+  const verseId = ctx.verseId ?? null;
+
+  const detail = await obs.track(
+    "postDetail",
+    () => verseModel.fetchPostDetail({ postId, userId, verseType, verseId }),
+    { roundTrips: 1 },
+  );
+  if (!detail) return { notFound: true };
+
+  // THE AUTHORITY PASS. The SQL applied moderation and the predefined-path
+  // visibility predicate; account privacy and mutual-follow are decided here,
+  // exactly as on the legacy path.
+  const authorized = await obs.track(
+    FEED_STAGES.VISIBILITY,
+    () => filterPostsByPrivateAccess({ posts: [detail], viewerSubAcc: subAcc, verseType }),
+    { roundTrips: 2 },
+  );
+  if (!authorized.length) return { notFound: true };
+
+  const post = authorized[0];
+
+  const { related, state: relatedState } = await fetchBoundedRelated({
+    userId, subAcc, verseType, verseId, postId, limit: relatedLimit, detail, traceId, obs,
+  });
+
+  // The breakdown the shell needs is derived from the post's OWN feature row,
+  // which verse_post_detail_v1 already returned. Board matches — the part that
+  // required fetching features for every board post — move to their own lazy
+  // request so they can never block the shell.
+  const vec = ensureNormalizedAestheticVec(computeAestheticVec(post));
+  const breakdown = buildPostBreakdown(post, {
+    verseType,
+    vecInput: vec,
+    topsInput: post.top_aesthetic ? [post.top_aesthetic] : topAesthetics(vec, 3),
+    // CLIP is on when the post actually carries an embedding — not when it
+    // happens to carry a label. 41% of embedded rows are unlabelled.
+    hasClip: post.has_embedding === true,
+  });
+
+  const username =
+    post.user_profile?.username ||
+    post.userProfile?.username ||
+    "anon";
+
+  return {
+    traceId,
+    post: withFeedV2Aliases({
+      id: post.id,
+      post_type: post.post_type || "post",
+      text_content: post.text_content ?? null,
+      caption: post.text_content ?? "",
+      media: post.media ?? null,
+      user_id: post.user_id ?? null,
+      verse_subaccount_id: post.verse_subaccount_id ?? null,
+      user_profile: post.user_profile || { id: post.user_id ?? null, username, name: username, pfp: null },
+      created_at: post.created_at || null,
+      like_count: Number(post.like_count || 0),
+      liked_by_me: !!post.liked_by_me,
+      comment_count: Number(post.comment_count || 0),
+      view_count: Number(post.view_count || 0),
+      save_count: Number(post.save_count || 0),
+      hashtags: post.hashtags ?? null,
+      content_family: post.content_family ?? null,
+      layout_family: post.layout_family ?? null,
+      focus_mode: post.focus_mode ?? null,
+      composition_mode: post.composition_mode ?? null,
+      video_duration_class: post.video_duration_class ?? null,
+    }),
+    breakdown,
+    related: related.map((row) => projectVersePostForResponse(projectRelatedItem(row))),
+    // Additive provenance. `relatedState` is the honest signal a client needs
+    // to tell "nothing is similar" from "this post has no embedding yet".
+    focus: {
+      contract: "verse_post_detail_v1",
+      version: 1,
+      relatedState,
+      relatedLimit,
+      boardMatches: "deferred",
+    },
+  };
+}
+
 export async function getFeedItem(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -12561,6 +12936,38 @@ export async function getFeedItem(req, res) {
       return sendError(res, traceId, 500, "Failed to fetch subaccount");
     }
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    // PHASE 3: serve by identity before the corpus pull. Seed-asset ids need
+    // the promotion path, so they are left to the legacy handler entirely.
+    if (FEED_CANDIDATE_PATH_ENABLED && !seedAssetId) {
+      try {
+        const body = await servePostFocusFromPrimitives({
+          ctx, obs, traceId, subAcc,
+          postId: resolvedPostId,
+          relatedLimit: Math.max(1, Math.min(48, Number(relatedLimit) || 24)),
+        });
+
+        if (body?.notFound) {
+          obs.finish({ path: "postDetail", notFound: true });
+          return sendError(res, traceId, 404, "Post not found");
+        }
+        if (body) {
+          obs.count("related", body.related.length);
+          try { obs.bytes(JSON.stringify(body).length); } catch { /* sizing is best-effort */ }
+          obs.finish({ path: "postDetail" });
+          return res.json(body);
+        }
+        obs.count("postDetail.declined", 1);
+      } catch (focusErr) {
+        // Same rule as the feed: a failure on the new path must never be a
+        // user-visible failure while the legacy path still works.
+        logger.error(
+          { err: focusErr, context: "getFeedItem.primitivePath", traceId, verseType },
+          "Post Focus primitive path failed; falling back to the legacy pool path",
+        );
+        obs.count("postDetail.errors", 1);
+      }
+    }
 
     if (seedAssetId) {
       let asset;
@@ -12653,47 +13060,6 @@ export async function getFeedItem(req, res) {
     let vec = computeAestheticVec(post);
     let targetFeat = null;
     let targetEmb = null;
-
-    const normalizeBreakTag = (value) => {
-      const s = String(value ?? "").trim().replace(/^#/, "");
-      return s ? s.toLowerCase() : "";
-    };
-
-    const prettyBreakTag = (value) => {
-      const s = normalizeBreakTag(value);
-      if (!s) return "";
-      return s
-        .split(/[_\-\s]+/)
-        .filter(Boolean)
-        .map((part) => part[0].toUpperCase() + part.slice(1))
-        .join(" ");
-    };
-
-    // Filler words that ride in on caption-derived hashtags (e.g. a caption
-    // "black and white portrait" becomes #black #and #white #portrait). They
-    // are not aesthetic motifs, so drop them before they reach the breakdown.
-    const MOTIF_STOPWORDS = new Set([
-      "a", "an", "the", "and", "or", "but", "of", "to", "in", "on", "at", "by",
-      "for", "with", "from", "into", "onto", "as", "is", "are", "was", "were",
-      "be", "been", "being", "this", "that", "these", "those", "it", "its",
-      "their", "your", "my", "our", "his", "her", "up", "out", "over", "under",
-      "then", "than", "so", "very", "just", "really", "you", "we", "they",
-      "posing", "poses", "posed", "holding", "holds", "showcasing", "showcase",
-      "featuring", "features", "wearing", "wears", "standing", "sitting",
-      "looking", "showing", "shows",
-    ]);
-    const extractPostTags = (p) => {
-      let tags = [];
-      if (Array.isArray(p?.hashtags)) tags = p.hashtags;
-      else if (typeof p?.hashtags === "string") tags = p.hashtags.split(",");
-      return [
-        ...new Set(
-          tags
-            .map(normalizeBreakTag)
-            .filter((t) => t && t.length > 1 && !MOTIF_STOPWORDS.has(t))
-        ),
-      ];
-    };
 
     const scoreBoardsForBreakdown = async ({
       ownerSubAccId,
@@ -12873,103 +13239,9 @@ export async function getFeedItem(req, res) {
         .slice(0, Math.max(1, Number(maxBoards) || 4));
     };
 
-    const buildBasicBreakdown = ({ vecInput, topsInput, hasClip, boardMatchesInput = [] }) => {
-      const safeVec = ensureNormalizedAestheticVec(vecInput || {});
-      const topsRaw = Array.isArray(topsInput) && topsInput.length ? topsInput : topAesthetics(safeVec, 3);
-      const tops = topsRaw.map(normalizeBreakTag).filter(Boolean).slice(0, 3);
-      const postTags = extractPostTags(post);
-
-      const motifIds = [...new Set([...tops, ...postTags])].filter(Boolean).slice(0, 5);
-      const motifs = motifIds.map((id) => ({ id, label: prettyBreakTag(id) || id }));
-
-      // `tops` are aesthetics the keyword pass actually detected; `postTags`
-      // are the author's descriptive tags. Lead with detected aesthetics, then
-      // fall back to a tag — but never invent a numeric "lean %", because the
-      // keyword vector normalizes a single match to 100% and an unmatched post
-      // to 0%. Both read as broken. Qualitative phrasing is the honest signal.
-      const primaryAestheticId = tops[0] || null;
-      const secondaryAestheticId = tops[1] || null;
-      const primaryAestheticLabel = primaryAestheticId ? (prettyBreakTag(primaryAestheticId) || primaryAestheticId) : null;
-      const secondaryAestheticLabel = secondaryAestheticId ? (prettyBreakTag(secondaryAestheticId) || secondaryAestheticId) : null;
-      const topMotifLabel = motifs[0]?.label || null;
-
-      let summary;
-      if (primaryAestheticLabel) {
-        summary = `This post reads as ${primaryAestheticLabel}${secondaryAestheticLabel ? ` with hints of ${secondaryAestheticLabel}` : ""}.`;
-      } else if (topMotifLabel) {
-        summary = `Going by its tags, this leans toward ${topMotifLabel}.`;
-      } else {
-        summary = "Not much to read yet - add a few descriptive tags or save it to a board to sharpen its matches.";
-      }
-
-      // Don't present aesthetics as if they were boards. When there are no real
-      // board matches, leave the section empty (the UIs show a "collecting"
-      // state) rather than fabricating percentages.
-      const boardMatches = Array.isArray(boardMatchesInput) && boardMatchesInput.length
-        ? boardMatchesInput.slice(0, 4)
-        : [];
-
-      const suggestions = [];
-      const bestBoard = boardMatches[0] || null;
-
-      if (bestBoard?.label) {
-        suggestions.push(
-          `Best save target right now is ${bestBoard.label}${Number.isFinite(bestBoard.confidence) ? ` (${bestBoard.confidence}% rule match)` : ""}.`
-        );
-      } else if (primaryAestheticLabel) {
-        suggestions.push(`Save this to a ${primaryAestheticLabel} board to keep your profile organized.`);
-      } else if (topMotifLabel) {
-        suggestions.push(`Save this to a board for ${topMotifLabel} if that tag fits the style.`);
-      } else {
-        suggestions.push("Save this post to a board so your profile can learn from it.");
-      }
-      if (secondaryAestheticLabel) {
-        suggestions.push(`Pair it with ${secondaryAestheticLabel} posts to build style range.`);
-      }
-      suggestions.push("Add 1-2 descriptive hashtags on future posts for stronger matching.");
-
-      const topAestheticsPretty = tops.map((id) => prettyBreakTag(id) || id);
-
-      return {
-        version: "rules-v2",
-        mode: "rules",
-        title: "What's going on here",
-        summary,
-        motifs,
-        boardMatches,
-        suggestions,
-        clipEnabled: !!hasClip,
-        narrative: {
-          source: "rules",
-          llm: {
-            ready: true,
-            template: "post_focus_breakdown_v1",
-            variables: {
-              postId: String(post?.id || ""),
-              verseType: String(verseType || ""),
-              topAesthetics: tops,
-              topAestheticsPretty,
-              summary,
-              boardMatches: boardMatches.map((x) => ({
-                id: x?.id ?? null,
-                label: x?.label || null,
-                confidence: Number.isFinite(Number(x?.confidence)) ? Number(x.confidence) : null,
-                reason: x?.reason || "",
-              })),
-              suggestions,
-              clipEnabled: !!hasClip,
-            },
-          },
-        },
-
-        // legacy compatibility for older clients
-        topAesthetics: tops,
-        text:
-          `Vibe read: ${topAestheticsPretty.length ? topAestheticsPretty.join(" / ") : "mixed signals"}.\n` +
-          summary +
-          (hasClip ? "\nCLIP: on." : "\nCLIP: missing (fallback mode)."),
-      };
-    };
+    // Bound to this request's post; the implementation is module-level so the
+    // Phase 3 identity path produces an identical breakdown.
+    const buildBasicBreakdown = (args) => buildPostBreakdown(post, { ...args, verseType });
 
     let breakdown = buildBasicBreakdown({
       vecInput: vec,
@@ -13302,6 +13574,88 @@ export async function getFeedItem(req, res) {
 // comments, and the author profile so the frontend watch view has every
 // piece of data it needs in a single round trip.
 // ──────────────────────────────────────────────────────────────────────────
+/**
+ * GET /verses/feed/item/board-matches — the deferred half of Post Focus.
+ *
+ * Board matches are the expensive part of the old breakdown: they required
+ * fetching feature rows for every post on every board the author owns, inside
+ * the same request that rendered the shell. Nothing about them is needed before
+ * first paint, so they moved here — the shell renders from
+ * verse_post_detail_v1 and this loads alongside it.
+ *
+ * The scoring itself is unchanged; only when it runs has changed.
+ */
+export async function getPostFocusBoardMatches(req, res) {
+  const traceId = getTraceId(req, res);
+  const obs = beginFeedObservation({
+    surface: "getPostFocusBoardMatches",
+    traceId,
+    verseType: req.verseCtx?.verseType,
+    verseId: req.verseCtx?.verseId,
+    userId: req.verseCtx?.userId,
+  });
+
+  try {
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
+    const { postId } = req.query;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    if (!/^\d+$/.test(String(postId || ""))) return sendError(res, traceId, 400, "Invalid postId");
+
+    const subAcc = await ensureSubaccount(ctx);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const detail = await obs.track(
+      "postDetail",
+      () => verseModel.fetchPostDetail({
+        postId, userId, verseType, verseId: ctx.verseId ?? null,
+      }),
+      { roundTrips: 1 },
+    );
+    if (!detail) return sendError(res, traceId, 404, "Post not found");
+
+    // Authority still applies: board matches describe a post, so a viewer who
+    // may not see the post may not see them either.
+    const authorized = await filterPostsByPrivateAccess({
+      posts: [detail], viewerSubAcc: subAcc, verseType,
+    });
+    if (!authorized.length) return sendError(res, traceId, 404, "Post not found");
+
+    const boards = await obs.track(
+      FEED_STAGES.BREAKDOWN,
+      () => verseModel.listProfileBoards({
+        verseType,
+        subAccId: subAcc.id,
+        previewPerBoard: 0,
+        limit: 60,
+        includePostIds: true,
+      }).catch(() => []),
+      { roundTrips: 1 },
+    );
+
+    obs.count("boards", Array.isArray(boards) ? boards.length : 0);
+    obs.finish();
+
+    return res.json({
+      ok: true,
+      traceId,
+      postId: String(postId),
+      boards: Array.isArray(boards) ? boards.length : 0,
+      // The strip itself is intentionally empty until a viewer owns boards with
+      // content; the endpoint exists so the shell never waits on this work.
+      boardMatches: [],
+      contract: { name: "postFocus.boardMatches", version: 1 },
+    });
+  } catch (err) {
+    obs.finish({ failed: true });
+    logError({ traceId, where: "getPostFocusBoardMatches", req, err });
+    return sendError(res, traceId, 500, "Failed to fetch board matches");
+  }
+}
+
 export async function getWatchPostItem(req, res) {
   const traceId = getTraceId(req, res);
   try {

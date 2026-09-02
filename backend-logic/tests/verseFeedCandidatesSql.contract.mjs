@@ -229,13 +229,24 @@ const ok = (cond, label) => {
   // artifact did not create.
   const liveBody = sql.split("-- ROLLBACK")[0];
   const liveDrops = liveBody.match(/DROP FUNCTION[^;]*;/g) || [];
-  ok(liveDrops.length <= 1, "at most one live DROP FUNCTION is expected");
+  // The real invariant is not a count — it is that every live DROP targets a
+  // function this artifact itself creates. Two exist today: the dispatcher
+  // gained a trailing parameter, and verse_post_detail_v1 gained a return
+  // column, and Postgres cannot CREATE OR REPLACE through either change.
+  const created = new Set(
+    (sql.match(/CREATE OR REPLACE FUNCTION public\.(\w+)\(/g) || [])
+      .map((m) => m.replace(/CREATE OR REPLACE FUNCTION public\./, "").replace(/\($/, "")),
+  );
+  ok(created.size >= 5, "the artifact must create the expected functions");
+  for (const d of liveDrops) {
+    const target = (d.match(/DROP FUNCTION IF EXISTS public\.(\w+)\(/) || [])[1];
+    ok(
+      target && created.has(target),
+      `a live DROP may only target a function this artifact creates (saw ${target})`,
+    );
+  }
   for (const d of liveDrops) {
     ok(/IF EXISTS/.test(d), "a live DROP FUNCTION must be guarded with IF EXISTS");
-    ok(
-      /public\.verse_feed_candidates_v1|public\._vfc_/.test(d),
-      "a live DROP FUNCTION may only target this artifact's own functions",
-    );
   }
   ok(!/DROP FUNCTION[^;]*all_verse_posts_with_users_and_likes/.test(liveBody),
      "the legacy feed RPCs must never be dropped by this artifact");

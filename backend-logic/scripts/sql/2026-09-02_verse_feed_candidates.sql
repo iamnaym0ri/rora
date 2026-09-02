@@ -652,6 +652,10 @@ $$;
 --
 -- Same authority model as above: moderation and the predefined-path visibility
 -- predicate are applied; account privacy remains Node's.
+-- Return type changed (has_embedding added), so the prior definition is
+-- dropped rather than replaced. Safe: this artifact has never had a caller.
+DROP FUNCTION IF EXISTS public.verse_post_detail_v1(bigint, integer, text, text);
+
 CREATE OR REPLACE FUNCTION public.verse_post_detail_v1(
   p_post_id       bigint,
   p_user_id       integer,
@@ -682,7 +686,11 @@ RETURNS TABLE (
   video_duration_class text,
   top_aesthetic       text,
   top_aesthetic_sim   real,
-  moderation_state    text
+  moderation_state    text,
+  -- Explicit, because it cannot be inferred from top_aesthetic: 1,247 of 3,024
+  -- rows carry an embedding but no label. A caller deciding whether related
+  -- posts are even possible needs this, not a proxy.
+  has_embedding       boolean
 )
 LANGUAGE sql
 STABLE
@@ -717,7 +725,8 @@ AS $$
     p.video_duration_class,
     f.top_aesthetic,
     f.top_aesthetic_sim,
-    m.visibility_state
+    m.visibility_state,
+    (COALESCE(f.img_emb, f.txt_emb) IS NOT NULL) AS has_embedding
   FROM public.rora_posts p
   JOIN public.verse_sub_accounts author_sa ON author_sa.id = p.verse_subaccount_id
   JOIN public.rora u ON u.id = p.user_id
