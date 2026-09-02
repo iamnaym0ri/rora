@@ -1,0 +1,251 @@
+/**
+ * Phase 2 contract — Aesthetic Feed cutover behind a flag.
+ *
+ * Phase 2 makes the feed servable from the bounded candidate primitive while
+ * the legacy corpus path stays intact and default. The properties that matter
+ * are the ones that make a flagged cutover safe rather than merely possible:
+ *
+ *   1. The flag defaults OFF, so landing this changes nothing.
+ *   2. The new path DECLINES what it cannot serve faithfully, instead of
+ *      approximating it. A mode it does not understand must reach the legacy
+ *      handler untouched.
+ *   3. Node keeps visibility authority. The SQL filter is an optimization; the
+ *      authority pass still runs, and the page is widened rather than shortened
+ *      when the authority removes rows.
+ *   4. The branch sits ABOVE the corpus fetch — below it, the cost being
+ *      avoided has already been paid.
+ *   5. A failure on the new path falls back rather than surfacing to the user.
+ *   6. The legacy path is untouched, so Phase 7 can delete the branch whole.
+ *
+ * Run: node tests/pipelineReconstructionPhase2.contract.mjs
+ */
+
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const service = fs.readFileSync(new URL("../verseArch/verseService.js", import.meta.url), "utf8");
+const model = fs.readFileSync(new URL("../verseArch/verseModel.js", import.meta.url), "utf8");
+
+let checks = 0;
+const ok = (cond, label) => {
+  assert.ok(cond, label);
+  checks += 1;
+};
+
+// ── 1. The flag defaults OFF ───────────────────────────────────────────────
+{
+  ok(
+    /const FEED_CANDIDATE_PATH_ENABLED =\s*\n?\s*String\(process\.env\.FEED_CANDIDATE_PATH_ENABLED \|\| ""\)\.toLowerCase\(\) === "true";/.test(service),
+    "the flag must be opt-in: anything other than an explicit \"true\" leaves the legacy path serving",
+  );
+  ok(
+    /if \(FEED_CANDIDATE_PATH_ENABLED\) \{/.test(service),
+    "the candidate path must be gated on the flag",
+  );
+
+  // Executed, not just matched: with the variable unset the expression is false.
+  const evaluate = (value) => String(value || "").toLowerCase() === "true";
+  ok(evaluate(undefined) === false, "unset means off");
+  ok(evaluate("") === false, "empty means off");
+  ok(evaluate("1") === false, "a truthy-looking non-\"true\" value means off");
+  ok(evaluate("false") === false, "\"false\" means off");
+  ok(evaluate("TRUE") === true, "\"true\" is case-insensitive");
+}
+
+// ── 2. The branch is above the corpus fetch ────────────────────────────────
+{
+  const start = service.indexOf("export async function getFeed(req, res) {");
+  const end = service.indexOf("export async function logFeedEvent(");
+  const body = service.slice(start, end);
+
+  const iBranch = body.indexOf("if (FEED_CANDIDATE_PATH_ENABLED)");
+  const iPool = body.indexOf("fetchSelfVerseFeedPool");
+  ok(iBranch > -1 && iPool > -1, "both the branch and the legacy pool fetch must exist");
+  ok(
+    iBranch < iPool,
+    "the candidate branch must run BEFORE the corpus fetch — that fetch is the cost being avoided",
+  );
+
+  const iSubacc = body.indexOf("const subAcc = await ensureSubaccount(ctx);");
+  ok(iSubacc > -1 && iSubacc < iBranch, "the branch must still have a resolved subaccount");
+}
+
+// ── 3. Declines instead of approximating ───────────────────────────────────
+{
+  const start = service.indexOf("function resolveFeedCandidateMode(");
+  const end = service.indexOf("async function serveFeedFromCandidates(");
+  const resolver = service.slice(start, end);
+  ok(resolver.length > 0, "the mode resolver must exist");
+
+  for (const [what, pattern] of [
+    ["content family", /if \(requestedContentFamily\) return null;/],
+    ["lane", /if \(lane && String\(lane\)\.trim\(\)\) return null;/],
+    ["search", /=== "search"\) return null;/],
+    ["free text", /if \(!seedPostId && seedTextStr && seedTextStr\.length > 0\) return null;/],
+    ["seed tags", /seedTagsArr\.length > 0\) return null;/],
+  ]) {
+    ok(pattern.test(resolver), `${what} must be declined, not approximated`);
+  }
+
+  // An unresolvable seed must decline — never fall through to a taste query
+  // while the chosen label stays on screen. That silent substitution is the
+  // defect the seed identity contract exists to remove.
+  ok(
+    /if \(!parsed\.ok\) return null;/.test(resolver),
+    "an unresolvable seed must decline the request",
+  );
+  ok(
+    !/taste_emb|tasteEmb/.test(resolver),
+    "the resolver must never reach for a taste vector as a seed fallback",
+  );
+
+  // The synthetic `seed_` prefix must be normalized through the shared contract
+  // rather than hand-stripped here.
+  ok(
+    /parseSeedRef\(\{ seedId: rawSeed, seedKind \}\)/.test(resolver),
+    "seed identity must go through the shared resolver",
+  );
+  ok(
+    /import \{ parseSeedRef, SEED_KINDS \} from "\.\/shared\/seedIdentity\.js";/.test(service),
+    "the seed identity contract must be imported",
+  );
+}
+
+// ── 4. Node keeps visibility authority, and the page widens ────────────────
+{
+  const start = service.indexOf("async function serveFeedFromCandidates(");
+  const end = service.indexOf("export async function getFeed(req, res) {");
+  const path = service.slice(start, end);
+  ok(path.length > 0, "the candidate serving function must exist");
+
+  ok(
+    /filterPostsByPrivateAccess\(\{ posts: rows, viewerSubAcc: subAcc, verseType \}\)/.test(path),
+    "the Node authority pass must run over the candidate rows",
+  );
+  ok(
+    /for \(let pass = 0; pass <= FEED_WIDENING_MAX_PASSES; pass\+\+\)/.test(path),
+    "under-filled pages must be widened, not returned short",
+  );
+  ok(
+    /budget = Math\.min\(budget \* FEED_WIDENING_FACTOR, 1000\)/.test(path),
+    "widening must grow the budget and stay bounded",
+  );
+
+  const maxPasses = Number((service.match(/const FEED_WIDENING_MAX_PASSES = (\d+);/) || [])[1]);
+  ok(Number.isFinite(maxPasses) && maxPasses >= 1 && maxPasses <= 4,
+     "the widening bound must be small and finite");
+
+  // Executed: the loop must terminate on a full page and on an exhausted set.
+  const simulate = (returned, acceptedCount, pageSize) => {
+    let passes = 0;
+    for (let pass = 0; pass <= maxPasses; pass++) {
+      passes = pass + 1;
+      if (acceptedCount >= pageSize || returned < pageSize) break;
+    }
+    return passes;
+  };
+  ok(simulate(30, 30, 30) === 1, "a full page stops after one pass");
+  ok(simulate(12, 12, 30) === 1, "an exhausted candidate set stops after one pass");
+  ok(simulate(30, 5, 30) === maxPasses + 1, "a heavily filtered page widens to the bound and stops");
+}
+
+// ── 5. Failure falls back rather than surfacing ────────────────────────────
+{
+  ok(
+    /"Candidate feed path failed; falling back to the legacy corpus path"/.test(service),
+    "a candidate-path failure must fall back to legacy, not 500 the request",
+  );
+  ok(
+    /obs\.count\("candidates\.errors", 1\)/.test(service),
+    "a fallback must be counted so it is visible rather than silent",
+  );
+  ok(
+    /obs\.count\("candidates\.declined", 1\)/.test(service),
+    "a decline must be counted too — a path that always declines should be obvious",
+  );
+}
+
+// ── 6. Response contract: existing fields preserved, new ones additive ─────
+{
+  const start = service.indexOf("async function serveFeedFromCandidates(");
+  const end = service.indexOf("export async function getFeed(req, res) {");
+  const path = service.slice(start, end);
+
+  // Every meta field the legacy response carried must still be present, so no
+  // client needs to change when the flag flips.
+  for (const field of [
+    "seedApplied", "seedTop", "totalPosts", "clipApplied", "clipUsedCount",
+    "clipCoverage", "querySource", "curatedBlendEnabled", "curatedBlendCount",
+  ]) {
+    ok(new RegExp(`\\b${field}:`).test(path), `meta.${field} must be preserved`);
+  }
+  ok(/items: responseItems/.test(path), "the items key must be preserved");
+  ok(/nextCursor/.test(path), "the cursor key must be preserved");
+
+  // New provenance is additive and versioned, not a reshape.
+  ok(/ranking: \{/.test(path), "ranking provenance must be added");
+  ok(/contract: "verse_feed_candidates_v1"/.test(path), "provenance must name the contract");
+  ok(/version: 1/.test(path), "provenance must be versioned");
+  ok(/wideningPasses/.test(path) && /rejectedByAuthority/.test(path),
+     "provenance must expose how hard the page was to fill");
+
+  // Items go through the same projection as the legacy path.
+  ok(/withFeedV2Aliases\(\{/.test(path), "items must use the shared response projection");
+
+  // Recipe enrichment must not be dropped on the new path.
+  for (const fn of [
+    "enrichReaderFeedItemsMetadata",
+    "enrichShowcaseFeedItemsMetadata",
+    "enrichCollectionAtlasFeedItemsMetadata",
+    "enrichDiscoveryLoopFeedItemsMetadata",
+  ]) {
+    ok(path.includes(fn), `${fn} must still run on the candidate path`);
+  }
+
+  // Impressions stay off the critical path.
+  ok(/setImmediate\(async \(\) => \{/.test(path), "impression writes must remain deferred");
+}
+
+// ── 7. The model boundary sends no embeddings and asks for none back ───────
+{
+  ok(/export async function fetchFeedCandidates\(\{/.test(model), "the candidate model function must exist");
+  ok(/export async function fetchPostDetail\(\{/.test(model), "the post detail model function must exist");
+  ok(
+    /supabase\.rpc\("verse_feed_candidates_v1"/.test(model),
+    "candidates must be fetched through the RPC, not reassembled client-side",
+  );
+  ok(
+    /p_query_emb: Array\.isArray\(queryEmbedding\)/.test(model),
+    "an embedding may only cross the wire when the caller genuinely supplies one (search)",
+  );
+  ok(
+    !/select\("\*"\)[\s\S]{0,80}verse_feed_post_features/.test(
+      model.slice(model.indexOf("export async function fetchFeedCandidates")),
+    ),
+    "the candidate path must not fall back to bulk feature reads",
+  );
+}
+
+// ── 8. The legacy path is untouched ────────────────────────────────────────
+{
+  // Phase 7 deletes the branch whole, which is only safe if the legacy path
+  // still works exactly as before.
+  ok(
+    /const \[allPostsRaw, followedIds\] = await obs\.track\(/.test(service),
+    "the legacy pool fetch must still be present and instrumented",
+  );
+  ok(
+    /chunkedGetFeedPostFeatures\(postIds, verseType\)/.test(service),
+    "the legacy feature fetch must be unchanged",
+  );
+  ok(
+    service.includes("const scored = candidates.map(({ post, vec, feat }) => {"),
+    "the legacy Node scoring loop must be unchanged",
+  );
+  ok(
+    /getExplorePosts\(userId, verseType, subAcc, exploreCount, candidates, followedSubaccountIds, profile\?\.taste_vec \|\| null\)/.test(service),
+    "the legacy explore-slot path must be unchanged, including the Phase-0 fix",
+  );
+}
+
+console.log(`pipelineReconstructionPhase2.contract: ${checks} checks passed`);

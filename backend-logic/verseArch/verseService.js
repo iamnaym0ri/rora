@@ -125,6 +125,7 @@ import {
 import { mutateOwnedComment } from "../shared/commentMutationModel.js";
 import { logger } from "../shared/logger.js";
 import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
+import { parseSeedRef, SEED_KINDS } from "./shared/seedIdentity.js";
 import {
   emitVerseChatChanged,
   emitVersePresenceChanged,
@@ -10948,6 +10949,228 @@ function assembleExploreSlotFeed(scoredPage, explorePosts, pageSize) {
   return feed;
 }
 
+// ─────────────────────────────────────────────────────────────────────────
+// PHASE 2 — Aesthetic Feed served from the bounded candidate primitive.
+//
+// The legacy path pulls the whole corpus and every candidate's 512-float
+// embedding into Node, then ranks there: ~10.5 MB across ~13 blocking round
+// trips, measured 2,326-6,524 ms end to end. This path asks the database for a
+// ranked page instead: one round trip, ~35 KB, ~57 ms server-side.
+//
+// It is behind a flag and it is deliberately PARTIAL. It serves the modes it
+// can serve faithfully and returns null for everything else, so the legacy
+// handler continues to own them. That is the safe shape for an incremental
+// cutover: a mode this path does not understand is never silently approximated.
+//
+// Not served here (falls through to legacy):
+//   * search          — needs a CLIP text embedding resolved through the worker
+//   * contentFamily   — the SQL primitive has no content-family filter yet
+//   * lane            — same
+//   * unresolvable seeds — an explicit miss, never a silent taste fallback
+// ─────────────────────────────────────────────────────────────────────────
+
+const FEED_CANDIDATE_PATH_ENABLED =
+  String(process.env.FEED_CANDIDATE_PATH_ENABLED || "").toLowerCase() === "true";
+
+/** How many times the page may be re-selected with a wider budget when the
+ *  Node authority pass removes rows. Bounded so a hostile visibility state
+ *  cannot turn one request into unbounded work. */
+const FEED_WIDENING_MAX_PASSES = 2;
+const FEED_WIDENING_FACTOR = 3;
+
+/**
+ * Decide which candidate mode (if any) can serve this request.
+ * Returns null when the legacy path must handle it.
+ */
+function resolveFeedCandidateMode({
+  effectiveSort,
+  aestheticId,
+  seedId,
+  seedKind,
+  seedPostId,
+  seedTextStr,
+  seedTagsArr,
+  requestedContentFamily,
+  lane,
+}) {
+  // Filters the SQL primitive does not implement yet.
+  if (requestedContentFamily) return null;
+  if (lane && String(lane).trim()) return null;
+
+  // A free-text search needs an embedding from the worker; legacy owns it.
+  if (String(seedKind || "").toLowerCase() === "search") return null;
+  if (!seedPostId && seedTextStr && seedTextStr.length > 0) return null;
+  if (Array.isArray(seedTagsArr) && seedTagsArr.length > 0) return null;
+
+  if (effectiveSort === "latest") return { mode: "latest" };
+
+  // "More like this post" is a similarity query seeded by the post itself.
+  if (seedPostId) return { mode: "related", seedPostId };
+
+  // A named aesthetic. parseSeedRef normalizes the legacy synthetic `seed_`
+  // prefix — the live seed_key is `scene`, never `seed_scene` — and recognizes
+  // emergent keys, which the legacy path could not resolve at all.
+  const rawSeed = seedId || aestheticId;
+  if (rawSeed) {
+    const parsed = parseSeedRef({ seedId: rawSeed, seedKind });
+    if (!parsed.ok) return null;
+    if (parsed.seed.kind === SEED_KINDS.SEARCH) return null;
+    return { mode: "aesthetic", seedKey: parsed.seed.seedKey, requestedSeed: parsed.seed };
+  }
+
+  return { mode: "for_you" };
+}
+
+/**
+ * Serve a feed page from `verse_feed_candidates_v1`.
+ *
+ * @returns {Promise<object|null>} the response body, or null if this path
+ *   declines the request and the legacy handler should serve it.
+ */
+async function serveFeedFromCandidates({
+  ctx, req, obs, traceId, subAcc, manifest,
+  effectiveSort, aestheticId, seedId, seedKind, seedPostId, seedTextStr,
+  seedTagsArr, requestedContentFamily, lane, pageSize, cursor, excludeSet,
+}) {
+  const selection = resolveFeedCandidateMode({
+    effectiveSort, aestheticId, seedId, seedKind, seedPostId, seedTextStr,
+    seedTagsArr, requestedContentFamily, lane,
+  });
+  if (!selection) return null;
+
+  const userId = ctx.userId;
+  const verseType = ctx.verseType;
+  const numericVerseId = ctx.verseId ?? null;
+
+  const cur = b64urlDecode(cursor);
+  const cursorScore = cur && typeof cur.s === "number" ? Number(cur.s) : null;
+  const cursorId = cur && cur.i != null ? String(cur.i) : null;
+
+  const followedIds = await obs.track(
+    "candidates.followed",
+    () => verseModel.getFollowedSubaccountIds(userId, verseType).catch(() => []),
+    { roundTrips: 1 },
+  );
+
+  let budget = Math.max(pageSize * 4, 200);
+  let accepted = [];
+  let rawCount = 0;
+  let passes = 0;
+
+  // Widening loop. The database filter is deliberately no stricter than the
+  // Node authority, so the authority pass can only remove rows. When it removes
+  // enough to under-fill the page, re-select with a wider budget rather than
+  // returning a short page.
+  for (let pass = 0; pass <= FEED_WIDENING_MAX_PASSES; pass++) {
+    passes = pass + 1;
+    const rows = await obs.track(
+      FEED_STAGES.CANDIDATE_SELECTION,
+      () => verseModel.fetchFeedCandidates({
+        userId,
+        subaccountId: subAcc.id,
+        verseType,
+        mode: selection.mode,
+        verseId: numericVerseId,
+        limit: pageSize,
+        candidateBudget: budget,
+        seedKey: selection.seedKey ?? null,
+        seedPostId: selection.seedPostId ?? null,
+        excludeIds: excludeSet.size ? [...excludeSet] : null,
+        cursorScore,
+        cursorId,
+        followedSubaccountIds: followedIds,
+      }),
+      { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
+    );
+    rawCount = rows.length;
+
+    // THE AUTHORITY PASS. SQL optimized the candidate set; Node decides.
+    // Account privacy and mutual-follow live here and only here.
+    accepted = await obs.track(
+      FEED_STAGES.VISIBILITY,
+      () => filterPostsByPrivateAccess({ posts: rows, viewerSubAcc: subAcc, verseType }),
+      { roundTrips: 2, rows: (r) => (Array.isArray(r) ? r.length : 0) },
+    );
+
+    if (accepted.length >= pageSize || rows.length < pageSize) break;
+    budget = Math.min(budget * FEED_WIDENING_FACTOR, 1000);
+  }
+
+  obs.count("candidates.widening_passes", passes);
+  obs.count("candidates.rejected_by_authority", Math.max(0, rawCount - accepted.length));
+
+  const page = accepted.slice(0, pageSize);
+
+  const nextCursor = page.length >= pageSize
+    ? b64urlEncode({
+        s: Number(page[page.length - 1].score || 0),
+        i: String(page[page.length - 1].id),
+        n: Date.now(),
+      })
+    : null;
+
+  const items = page.map((row) => withFeedV2Aliases({
+    ...row,
+    reasonTags: row.top_aesthetic ? [row.top_aesthetic] : [],
+  }));
+
+  // Unchanged from the legacy path: impressions are written after the response
+  // is composed, never on the critical path.
+  setImmediate(async () => {
+    try {
+      await verseModel.batchInsertImpressions(items.map((item, index) => ({
+        user_id: userId,
+        post_id: String(item.id),
+        shown_at: new Date().toISOString(),
+        feed_position: index,
+        engaged: false,
+      })));
+    } catch (impErr) {
+      logger.warn({ err: impErr, context: "serveFeedFromCandidates.impressionWrite" }, "Failed to write feed impressions");
+    }
+  });
+
+  const responseItems = isReaderManifest(manifest)
+    ? await enrichReaderFeedItemsMetadata(items)
+    : isShowcaseManifest(manifest)
+      ? await enrichShowcaseFeedItemsMetadata(items)
+      : isCollectionAtlasManifest(manifest)
+        ? await enrichCollectionAtlasFeedItemsMetadata(items)
+        : isDiscoveryLoopManifest(manifest)
+          ? await enrichDiscoveryLoopFeedItemsMetadata(items)
+          : items;
+
+  return {
+    items: responseItems,
+    nextCursor,
+    meta: {
+      // Existing fields keep their meaning so the client needs no change.
+      seedApplied: selection.mode === "aesthetic" || selection.mode === "related",
+      seedTop: selection.seedKey ? [selection.seedKey] : null,
+      totalPosts: rawCount,
+      clipApplied: selection.mode !== "latest",
+      clipUsedCount: rawCount,
+      clipCoverage: rawCount ? 1 : 0,
+      querySource:
+        selection.mode === "related" ? "seedPost"
+        : selection.mode === "aesthetic" ? "seed"
+        : selection.mode === "latest" ? "none"
+        : "taste",
+      curatedBlendEnabled: false,
+      curatedBlendCount: 0,
+      // Additive, versioned provenance. New fields only — nothing existing changed.
+      ranking: {
+        contract: "verse_feed_candidates_v1",
+        version: 1,
+        mode: selection.mode,
+        candidateBudget: budget,
+        wideningPasses: passes,
+        rejectedByAuthority: Math.max(0, rawCount - accepted.length),
+      },
+    },
+  };
+}
+
 export async function getFeed(req, res) {
   const traceId = (req.headers["x-request-id"] || `tr_${Date.now()}_${Math.random().toString(16).slice(2)}`).toString();
   res.setHeader("Cache-Control", "no-store");
@@ -11018,6 +11241,60 @@ export async function getFeed(req, res) {
 
     const subAcc = await ensureSubaccount(ctx);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    // PHASE 2: try the bounded candidate path before the legacy corpus pull.
+    // The branch sits here, above the pool fetch, because that fetch is the
+    // cost being avoided. The parsing below duplicates a few lines of pure
+    // string work from further down the legacy path rather than hoisting them,
+    // so the legacy path stays byte-for-byte what it was and this branch can be
+    // deleted whole in Phase 7.
+    if (FEED_CANDIDATE_PATH_ENABLED) {
+      const cSeedTags = typeof seedTags === "string"
+        ? seedTags.split(",").map((x) => x.replace(/^#/, "").trim()).filter(Boolean)
+        : [];
+      const cSeedText = typeof seedText === "string" ? seedText.trim() : "";
+      const cSeedPostMatch = cSeedText.match(/^__post:(\d+)$/);
+      const cExclude = new Set(
+        typeof excludeIds === "string"
+          ? excludeIds.split(",").map((x) => String(x).trim()).filter(Boolean)
+          : [],
+      );
+
+      try {
+        const body = await serveFeedFromCandidates({
+          ctx, req, obs, traceId, subAcc, manifest,
+          effectiveSort,
+          aestheticId,
+          seedId,
+          seedKind,
+          seedPostId: cSeedPostMatch ? Number(cSeedPostMatch[1]) : null,
+          seedTextStr: cSeedPostMatch ? "" : cSeedText,
+          seedTagsArr: cSeedTags,
+          requestedContentFamily,
+          lane,
+          pageSize: Math.max(6, Math.min(96, Number(limit) || 60)),
+          cursor,
+          excludeSet: cExclude,
+        });
+
+        if (body) {
+          obs.count("returned", body.items.length);
+          try { obs.bytes(JSON.stringify(body).length); } catch { /* sizing is best-effort */ }
+          obs.finish({ path: "candidates" });
+          return res.json(body);
+        }
+        // body === null: this path declined the request; fall through to legacy.
+        obs.count("candidates.declined", 1);
+      } catch (candErr) {
+        // A failure here must never be a user-visible failure while the legacy
+        // path still works. Log loudly, then serve the request the old way.
+        logger.error(
+          { err: candErr, context: "getFeed.candidatePath", traceId, verseType },
+          "Candidate feed path failed; falling back to the legacy corpus path",
+        );
+        obs.count("candidates.errors", 1);
+      }
+    }
 
     // NOTE: promoteEligibleSeedAssets moved to background job (Wave 3) — no longer runs in feed path
 

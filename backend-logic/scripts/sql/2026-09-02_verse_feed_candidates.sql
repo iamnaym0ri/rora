@@ -376,6 +376,15 @@ $$;
 -- was never the defect. The defect was running it over the whole corpus.
 --
 -- NEVER returns an embedding column. Embeddings are the 9.45 MB.
+-- The signature gained p_followed_subaccount_ids after first install; adding a
+-- trailing defaulted parameter would leave the old arity resolvable and make
+-- calls ambiguous, so the previous signature is dropped explicitly. Safe: this
+-- artifact has never had a caller.
+DROP FUNCTION IF EXISTS public.verse_feed_candidates_v1(
+  integer, integer, text, text, text, integer, integer, vector, text, bigint,
+  bigint[], double precision, bigint, double precision, integer, integer
+);
+
 CREATE OR REPLACE FUNCTION public.verse_feed_candidates_v1(
   p_user_id           integer,
   p_subaccount_id     integer,
@@ -392,7 +401,11 @@ CREATE OR REPLACE FUNCTION public.verse_feed_candidates_v1(
   p_cursor_id         bigint  DEFAULT NULL,
   p_min_score         double precision DEFAULT NULL,
   p_window_hours      integer DEFAULT 168,
-  p_half_life_hours   integer DEFAULT 48
+  p_half_life_hours   integer DEFAULT 48,
+  -- Viewer's followed author subaccounts, for the social boost term. Passed in
+  -- rather than joined because the follow set lives in a jsonb column on
+  -- verse_sub_accounts and the caller already loads it for other purposes.
+  p_followed_subaccount_ids integer[] DEFAULT NULL
 )
 RETURNS TABLE (
   id                  bigint,
@@ -415,6 +428,7 @@ RETURNS TABLE (
   composition_mode    text,
   video_duration_class text,
   score               double precision,
+  similarity          double precision,
   top_aesthetic       text,
   top_aesthetic_sim   real,
   unengaged_impressions integer
@@ -481,6 +495,7 @@ BEGIN
       p.media,
       p.hashtags,
       (p.created_at AT TIME ZONE 'UTC') AS created_at_utc,
+      p.created_at AS created_at_naive,
       COALESCE(p.view_count, 0)::integer AS view_count,
       COALESCE(p.save_count, 0)::integer AS save_count,
       p.content_family,
@@ -516,21 +531,78 @@ BEGIN
       AND (p_min_score IS NULL OR cand.score >= p_min_score)
       -- Keyset: (score, id) descending. Stable for a fixed query vector; the
       -- caller pins an as_of basis for modes whose scores move over time.
-      AND (
-        p_cursor_score IS NULL
-        OR cand.score < p_cursor_score
-        OR (cand.score = p_cursor_score AND p.id < coalesce(p_cursor_id, p.id + 1))
-      )
+
   ),
-  -- Rank and LIMIT BEFORE hydrating. Hydration runs per row, so doing it over
-  -- the whole candidate set would pay the per-row cost ~7x more often than the
-  -- response needs. The caller widens the budget and re-calls if its own
-  -- authority pass rejects rows, so hydrating only the returned page is
-  -- correct as well as cheaper.
-  ranked AS (
-    SELECT fl.*
+  -- The ranking blend, relocated from Node.
+  --
+  -- These are the SAME weights getFeed already used
+  -- (0.60 similarity + 0.24 recency + 0.12 popularity, minus an impression
+  -- penalty, plus a social boost), so this is a relocation and not a redesign.
+  -- What changes is WHERE it runs: in Node it required every candidate's
+  -- 512-float embedding to cross the wire, which is the 9.45 MB. Here the
+  -- embeddings never leave the database.
+  --
+  -- The blend applies only to the similarity modes. `latest` is chronological
+  -- by definition, `trending` already carries its own momentum score, and
+  -- `related` is deliberately pure similarity — mixing recency into "related
+  -- posts" would make a fresh unrelated post outrank a genuinely similar one.
+  --
+  -- Aggregating over the whole candidate set (not just the page) is what makes
+  -- the blend meaningful: a lower-similarity but very recent post must be able
+  -- to climb into the page. Measured at 33.7 ms for 200 candidates.
+  scored AS (
+    SELECT
+      fl.*,
+      lk.like_count,
+      cm.comment_count,
+      im.unengaged,
+      CASE
+        WHEN v_mode IN ('latest', 'trending', 'related') THEN fl.score
+        ELSE
+            0.60 * fl.score
+          + 0.24 * exp(
+              -greatest(0, extract(epoch FROM ((now() AT TIME ZONE 'UTC') - fl.created_at_naive)) / 3600.0)
+              / 48.0
+            )
+          + 0.12 * (ln(1 + lk.like_count + 0.8 * cm.comment_count + 0.1 * fl.view_count) / 5.0)
+          - 0.04 * least(im.unengaged, 4)
+          + CASE
+              WHEN p_followed_subaccount_ids IS NOT NULL
+               AND fl.verse_subaccount_id = ANY(p_followed_subaccount_ids)
+              THEN 0.08 ELSE 0
+            END
+      END::double precision AS final_score
     FROM filtered fl
-    ORDER BY fl.score DESC, fl.post_id DESC
+    CROSS JOIN LATERAL (
+      SELECT count(DISTINCT l.user_id)::integer AS like_count
+      FROM public.rora_post_likes l WHERE l.post_id = fl.post_id
+    ) lk
+    CROSS JOIN LATERAL (
+      SELECT count(*)::integer AS comment_count
+      FROM public.rora_comments c
+      WHERE c.post_id = fl.post_id AND c.parent_comment_id IS NULL
+    ) cm
+    CROSS JOIN LATERAL (
+      SELECT count(*)::integer AS unengaged
+      FROM public.verse_feed_impressions i
+      WHERE i.user_id = p_user_id AND i.post_id = fl.post_id AND i.engaged = false
+    ) im
+  ),
+  -- Rank and LIMIT before the remaining per-row work. The caller widens the
+  -- budget and re-calls if its own authority pass rejects rows, so producing
+  -- only the returned page here is correct as well as cheaper.
+  ranked AS (
+    SELECT sc.*
+    FROM scored sc
+    -- Keyset on the FINAL blended score, because that is the order the caller
+    -- pages through. Gating on raw similarity would skip or repeat rows the
+    -- blend had reordered.
+    WHERE (
+      p_cursor_score IS NULL
+      OR sc.final_score < p_cursor_score
+      OR (sc.final_score = p_cursor_score AND sc.post_id < coalesce(p_cursor_id, sc.post_id + 1))
+    )
+    ORDER BY sc.final_score DESC, sc.post_id DESC
     LIMIT greatest(1, least(coalesce(p_limit, 30), 96))
   )
   SELECT
@@ -542,9 +614,8 @@ BEGIN
     r.media,
     r.hashtags,
     r.created_at_utc,
-    (SELECT count(DISTINCT l.user_id) FROM public.rora_post_likes l WHERE l.post_id = r.post_id)::integer,
-    (SELECT count(*) FROM public.rora_comments c
-       WHERE c.post_id = r.post_id AND c.parent_comment_id IS NULL)::integer,
+    r.like_count,
+    r.comment_count,
     r.view_count,
     r.save_count,
     EXISTS (SELECT 1 FROM public.rora_post_likes l
@@ -560,15 +631,14 @@ BEGIN
     r.focus_mode,
     r.composition_mode,
     r.video_duration_class,
+    r.final_score,
     r.score,
     r.top_aesthetic,
     r.top_aesthetic_sim,
-    COALESCE((SELECT count(*) FROM public.verse_feed_impressions i
-               WHERE i.user_id = p_user_id AND i.post_id = r.post_id
-                 AND i.engaged = false), 0)::integer
+    r.unengaged
   FROM ranked r
   JOIN public.rora u ON u.id = r.user_id
-  ORDER BY r.score DESC, r.post_id DESC;
+  ORDER BY r.final_score DESC, r.post_id DESC;
 END;
 $$;
 
@@ -679,14 +749,14 @@ REVOKE ALL ON FUNCTION public._vfc_candidates_vector(text, vector, integer, bigi
 REVOKE ALL ON FUNCTION public._vfc_candidates_latest(text, text, integer) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public._vfc_candidates_trending(text, text, integer, integer, integer) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public._vfc_candidates(text, text, text, vector, integer, bigint, integer, integer) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer, integer[]) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.verse_post_detail_v1(bigint, integer, text, text) FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public._vfc_candidates_vector(text, vector, integer, bigint) TO service_role;
 GRANT EXECUTE ON FUNCTION public._vfc_candidates_latest(text, text, integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public._vfc_candidates_trending(text, text, integer, integer, integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public._vfc_candidates(text, text, text, vector, integer, bigint, integer, integer) TO service_role;
-GRANT EXECUTE ON FUNCTION public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer, integer[]) TO service_role;
 GRANT EXECUTE ON FUNCTION public.verse_post_detail_v1(bigint, integer, text, text) TO service_role;
 
 COMMIT;
@@ -700,7 +770,7 @@ COMMIT;
 --
 -- BEGIN;
 --   DROP FUNCTION IF EXISTS public.verse_post_detail_v1(bigint, integer, text, text);
---   DROP FUNCTION IF EXISTS public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer);
+--   DROP FUNCTION IF EXISTS public.verse_feed_candidates_v1(integer, integer, text, text, text, integer, integer, vector, text, bigint, bigint[], double precision, bigint, double precision, integer, integer, integer[]);
 --   DROP FUNCTION IF EXISTS public._vfc_candidates(text, text, text, vector, integer, bigint, integer, integer);
 --   DROP FUNCTION IF EXISTS public._vfc_candidates_trending(text, text, integer, integer, integer);
 --   DROP FUNCTION IF EXISTS public._vfc_candidates_latest(text, text, integer);

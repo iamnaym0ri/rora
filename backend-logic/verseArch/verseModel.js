@@ -1368,6 +1368,85 @@ export async function listFeedUserProfilesByVerse({
   return data || [];
 }
 
+/**
+ * Bounded candidate selection through `verse_feed_candidates_v1`.
+ *
+ * This is the replacement for the pool-plus-features shape: instead of pulling
+ * every post and every 512-float embedding into Node and ranking there, the
+ * database selects, filters, ranks and returns only the page. It never returns
+ * an embedding column — those were the ~9.45 MB.
+ *
+ * The caller is still the visibility AUTHORITY. Everything this function
+ * applies (moderation, and the predefined-path visibility predicate) is
+ * deliberately no stricter than the Node pass, so the Node pass can only ever
+ * remove rows, never need to add them back.
+ *
+ * @returns {Promise<Array<object>>} at most `limit` ranked, hydrated rows
+ */
+export async function fetchFeedCandidates({
+  userId,
+  subaccountId,
+  verseType,
+  mode = "for_you",
+  verseId = null,
+  limit = 30,
+  candidateBudget = 200,
+  queryEmbedding = null,
+  seedKey = null,
+  seedPostId = null,
+  excludeIds = null,
+  cursorScore = null,
+  cursorId = null,
+  minScore = null,
+  windowHours = 168,
+  halfLifeHours = 48,
+  followedSubaccountIds = null,
+}) {
+  const { data, error } = await supabase.rpc("verse_feed_candidates_v1", {
+    p_user_id: userId,
+    p_subaccount_id: subaccountId,
+    p_verse_type: verseType,
+    p_mode: mode,
+    p_verse_id: verseId == null ? null : String(verseId),
+    p_limit: limit,
+    p_candidate_budget: candidateBudget,
+    // pgvector accepts its text literal form over PostgREST.
+    p_query_emb: Array.isArray(queryEmbedding) ? `[${queryEmbedding.join(",")}]` : null,
+    p_seed_key: seedKey,
+    p_seed_post_id: seedPostId == null ? null : Number(seedPostId),
+    p_exclude_ids: Array.isArray(excludeIds) && excludeIds.length ? excludeIds.map(Number) : null,
+    p_cursor_score: cursorScore,
+    p_cursor_id: cursorId == null ? null : Number(cursorId),
+    p_min_score: minScore,
+    p_window_hours: windowHours,
+    p_half_life_hours: halfLifeHours,
+    p_followed_subaccount_ids:
+      Array.isArray(followedSubaccountIds) && followedSubaccountIds.length
+        ? followedSubaccountIds.map(Number).filter(Number.isFinite)
+        : null,
+  });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * One post by canonical identity, for Post Focus.
+ *
+ * Replaces "fetch the entire pool, then Array.find" — same authority caveat as
+ * above: this is a fast lookup, not the visibility authority.
+ */
+export async function fetchPostDetail({ postId, userId, verseType, verseId = null }) {
+  const { data, error } = await supabase.rpc("verse_post_detail_v1", {
+    p_post_id: Number(postId),
+    p_user_id: userId,
+    p_verse_type: verseType,
+    p_verse_id: verseId == null ? null : String(verseId),
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] || null : data || null;
+}
+
 export async function getFeedPostFeatures(postIds, verseType) {
   if (!postIds?.length) return [];
   const { data, error } = await supabase

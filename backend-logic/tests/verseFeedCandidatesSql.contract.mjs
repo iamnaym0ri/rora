@@ -109,23 +109,65 @@ const ok = (cond, label) => {
   );
 }
 
-// ── Hydration order ────────────────────────────────────────────────────────
+// ── Ranking blend and pipeline order ───────────────────────────────────────
 {
   const dispatcher = sql.slice(
     sql.indexOf("CREATE OR REPLACE FUNCTION public.verse_feed_candidates_v1("),
     sql.indexOf("-- 4. Post Focus"),
   );
+
+  // The pipeline order is load-bearing in both directions:
+  //   filtered -> scored -> ranked -> project
+  // `scored` must come BEFORE `ranked` so the blend sees every candidate — a
+  // lower-similarity but very recent post has to be able to climb into the
+  // page. `ranked` must come BEFORE the projection so the remaining per-row
+  // work happens on the page, not the candidate set.
+  const iFiltered = dispatcher.indexOf("filtered AS (");
+  const iScored = dispatcher.indexOf("scored AS (");
+  const iRanked = dispatcher.indexOf("ranked AS (");
+  ok(iFiltered > -1 && iScored > -1 && iRanked > -1, "the pipeline CTEs must all exist");
+  ok(iFiltered < iScored, "filtering must precede scoring");
   ok(
-    /ranked AS \(/.test(dispatcher),
-    "there must be a ranked CTE that limits before hydration",
+    iScored < iRanked,
+    "the blend must be computed over the whole candidate set, before the LIMIT",
+  );
+  ok(/FROM ranked r/.test(dispatcher), "the projection must read from the limited set");
+
+  // Counts are computed once in `scored` and reused. Recomputing them in the
+  // projection would pay for them twice.
+  const projection = dispatcher.slice(iRanked);
+  ok(
+    /r\.like_count/.test(projection) && /r\.comment_count/.test(projection),
+    "the projection must reuse the counts computed during scoring",
   );
   ok(
-    dispatcher.indexOf("ranked AS (") < dispatcher.indexOf("rora_post_likes"),
-    "the LIMIT must come before the per-row like/comment hydration",
+    !/SELECT count\(DISTINCT l\.user_id\)[\s\S]{0,120}FROM public\.rora_post_likes/.test(projection),
+    "the projection must not recompute like counts",
+  );
+
+  // The blend is a RELOCATION of getFeed's existing formula, not a redesign.
+  // These weights must stay recognisable as that formula.
+  ok(/0\.60 \* fl\.score/.test(dispatcher), "similarity weight must be 0.60");
+  ok(/0\.24 \* exp\(/.test(dispatcher), "recency weight must be 0.24 with exponential decay");
+  ok(/0\.12 \* \(ln\(1 \+ lk\.like_count \+ 0\.8 \* cm\.comment_count \+ 0\.1 \* fl\.view_count\)/.test(dispatcher),
+     "popularity term must keep its log form and 0.8/0.1 sub-weights");
+  ok(/- 0\.04 \* least\(im\.unengaged, 4\)/.test(dispatcher), "impression penalty must stay capped at 4");
+  ok(/THEN 0\.08 ELSE 0/.test(dispatcher), "social boost must be 0.08");
+
+  // Modes that must NOT be blended.
+  ok(
+    /WHEN v_mode IN \('latest', 'trending', 'related'\) THEN fl\.score/.test(dispatcher),
+    "latest, trending and related must keep their own ordering, unblended",
+  );
+
+  // The cursor must key on the score the caller actually pages through.
+  ok(
+    /sc\.final_score < p_cursor_score/.test(dispatcher),
+    "the keyset cursor must gate on the final blended score, not raw similarity",
   );
   ok(
-    /FROM ranked r/.test(dispatcher),
-    "hydration must read from the ranked (limited) set",
+    /ORDER BY sc\.final_score DESC, sc\.post_id DESC/.test(dispatcher),
+    "ranking must order by the final score",
   );
 }
 
@@ -180,10 +222,23 @@ const ok = (cond, label) => {
 {
   ok(!/\bDROP TABLE\b/i.test(sql), "the artifact must not drop tables");
   ok(!/\bALTER TABLE\b/i.test(sql), "the artifact must not alter existing tables");
-  ok(
-    !/DROP FUNCTION(?![\s\S]{0,4000}ROLLBACK)/.test(sql.split("-- ROLLBACK")[0]),
-    "no live DROP FUNCTION outside the rollback block",
-  );
+  // One live DROP is legitimate and intentional: the dispatcher gained a
+  // trailing parameter after first install, and leaving the old arity
+  // resolvable would make every call ambiguous. It must be IF EXISTS, and it
+  // must only ever target this artifact's OWN functions — never anything the
+  // artifact did not create.
+  const liveBody = sql.split("-- ROLLBACK")[0];
+  const liveDrops = liveBody.match(/DROP FUNCTION[^;]*;/g) || [];
+  ok(liveDrops.length <= 1, "at most one live DROP FUNCTION is expected");
+  for (const d of liveDrops) {
+    ok(/IF EXISTS/.test(d), "a live DROP FUNCTION must be guarded with IF EXISTS");
+    ok(
+      /public\.verse_feed_candidates_v1|public\._vfc_/.test(d),
+      "a live DROP FUNCTION may only target this artifact's own functions",
+    );
+  }
+  ok(!/DROP FUNCTION[^;]*all_verse_posts_with_users_and_likes/.test(liveBody),
+     "the legacy feed RPCs must never be dropped by this artifact");
   ok(/^-- ROLLBACK$/m.test(sql) || /ROLLBACK/.test(sql), "a rollback block must be present");
   for (const fn of [
     "verse_post_detail_v1",
