@@ -45,9 +45,9 @@ of the new code, because the new code has never run in production.
 | Deployed backend SHA | `c8a8a396a87d2ae5bb9659c9c16b91697eebc3b5` (predates all of this) |
 | `origin/main` | `c8a8a396` |
 | Local `HEAD` | `70f4aded`, **12 commits ahead** |
-| Feature flag | `FEED_CANDIDATE_PATH_ENABLED` — **default OFF**, never set in any deployed environment |
+| Feature flag | **removed.** The candidate path is canonical and unconditional. |
 | SQL applied to managed Supabase | 4 artifacts (see below) |
-| Contract checks passing | **517** across 11 suites |
+| Contract checks passing | **584** across 12 suites |
 | Live proofs passing | 25 (SQL primitives) + 14 (semantic regression) |
 
 ### Commits (oldest first)
@@ -373,10 +373,10 @@ exists and is bounded, but nothing schedules it.
 | # | Action | Consequence if skipped |
 |---|---|---|
 | 1 | **Push the 12 commits.** Push authority remains blocked on this host (`Permission denied (publickey)`) — unchanged from prior reports, an authentication issue rather than a code one. | Nothing below is possible. |
-| 2 | **Deploy and set `FEED_CANDIDATE_PATH_ENABLED=true`** after reviewing the Phase 2 ranking diff. | The reconstruction stays inert; the legacy path continues serving. |
-| 3 | **Schedule `node scripts/drainSelfVerseFeatureJobs.mjs`** as a Railway cron where `EMBED_WORKER_URL` is set. | The Self-Verse queue stays stalled. All of Phase 6 is machinery nothing calls. |
+| 2 | **Deploy.** No flag to set — the candidate path is canonical. Review the Phase 2 ranking diff first; it is a visible product change. | The reconstruction stays inert; the legacy path continues serving. |
+| 3 | **Schedule `node scripts/drainSelfVerseFeatureJobs.mjs`** as a Railway cron. *(The queue was drained manually this session and is now empty; scheduling is what keeps it that way.)* | New feature jobs accumulate again with nothing to drain them. |
 | 4 | **Re-run the acceptance gates** post-deploy from the same vantage. | No verdict on whether the reconstruction met its targets. |
-| 5 | Decide on the tracker frontend refactor. | Tracker surfaces keep disagreeing. |
+| 5 | ~~Decide on the tracker frontend refactor.~~ **Done** — all surfaces now read the shared store. | — |
 
 ### Known data-quality issue introduced by this session
 
@@ -387,6 +387,89 @@ during the latency recon. They feed that account's own impression penalty
 The Trending contract accounts for this via `MIN_IMPRESSIONS_FOR_NORMALIZATION`,
 and the acceptance harness now warns about the side effect. Cleanup, if wanted,
 is a scoped delete on `user_id = 28 AND shown_at > '2026-09-01T20:00Z'`.
+
+---
+
+## Addendum — session continuation (2026-09-02)
+
+Four further pieces of work, none of which depended on a deployed revision.
+
+### The flag is gone; the candidate path is canonical
+
+`FEED_CANDIDATE_PATH_ENABLED` is removed from source and tests. It was never
+set in `.env` or in any deployed environment, so removing it changes no running
+system — but keeping it would have meant a deployment could accidentally serve
+the 10.5 MB corpus traversal, and there is no configuration in which that is the
+intended shape.
+
+Two internal fallbacks remain, now distinguished in the source rather than
+conflated:
+
+| Fallback | Purpose | Fate |
+|---|---|---|
+| **Mode** | search, contentFamily, lane, unresolvable seeds reach the legacy handler untouched | stays until each mode is genuinely supported |
+| **Error** | a throw falls through instead of 500-ing | **transitional** — Phase 7 removes it with the legacy path |
+
+Verified with no environment variable set: for_you / latest / aesthetic → candidates,
+search / contentFamily → legacy, Post Focus → primitive, Explore → bounded lanes.
+
+### Tracker frontend — one authority instead of six
+
+`rora-frontend/src/verses/trackerStore.js` (projection + revision-guarded store)
+and `useTrackerSnapshot.js` (a `useSyncExternalStore` binding) are the single
+authority. The compact card, full overlay, phone tracker and profile tag read
+backend-authored `status`, `priority`, `metrics` and `widget` through it.
+
+The profile tag was the clearest defect: it gated on `Boolean(label)` — *show an
+identity if one exists* — which is why tags rendered identities while status was
+still `forming`. It now respects the authored gate.
+
+The backend authors the **same formulas the compact card was computing locally** —
+relocated, not replaced. A simpler metric would have silently changed every
+displayed percentage in the product. Local copies survive only as a bridge for
+pre-contract snapshots and for per-point historical series the backend does not
+author, and are labelled as such.
+
+### Rebuild sweep, run once against managed production
+
+```
+before:  snapshots=1  superseded=0  aged=1  revision=4
+sweep:   scanned=1  rebuilt=1  failed=0   (10.5 s)
+after:   snapshots=1  superseded=0  aged=0  revision=5
+storm:   max revision delta 1 for 1 rebuild — none
+```
+
+All rows carry the current `engineRevision`.
+
+**Honest gap:** 29 of 30 active aesthetic subaccounts still have no snapshot.
+The sweep enumerates rows that **exist**, so it cannot create a first snapshot —
+that happens lazily when a user opens their tracker. Backfilling 29 at ~10 s of
+compute each would be precisely the storm this phase exists to remove.
+
+### Self-Verse queue drained manually, end to end
+
+A non-mutating preflight found a real defect **before** anything was drained: the
+Node side read only `EMBED_WORKER_TOKEN` while deployments supply `EMBED_TOKEN`,
+so the `Authorization` header was omitted entirely and every embed call returned
+`401 Missing Authorization header`. That is a silent auth failure which presents
+as *a queue that will not drain*. Both Node readers now accept
+`EMBED_WORKER_TOKEN` / `EMBED_TOKEN` / `AUTH_TOKEN`, matching the worker, which
+already accepted two names.
+
+Drain proof — verse 207, post 2130:
+
+| Stage | Evidence |
+|---|---|
+| claim | `attempts` 0 → 1; `locked_by` set then cleared |
+| embedding | 512-dim, `ViT-B-32/laion2b_s34b_b79k`, v1, **L2 norm exactly 1.00000** on both vectors |
+| feature write | 2 rows in `self_verse_target_features`, status `ready`, `source_hash` set |
+| completion | both jobs `done`, `attempts=1`, no error |
+| queue health | pending 2 → 0; `oldest_pending_age_seconds` null (was 4,684,219 — 54 days) |
+| idempotency | re-running claimed 0 and wrote no duplicates |
+| clusters | `assignSelfVerseMediaClusters` → `insufficient_features`; correct, one vector is not a cluster |
+
+No Railway cron was created. The lease / reclaim / retry / backoff / dead-letter
+/ health machinery is untouched and still bounded.
 
 ---
 
