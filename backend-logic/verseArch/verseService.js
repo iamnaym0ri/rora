@@ -124,6 +124,7 @@ import {
 } from "../moderationArch/moderationHooks.js";
 import { mutateOwnedComment } from "../shared/commentMutationModel.js";
 import { logger } from "../shared/logger.js";
+import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
 import {
   emitVerseChatChanged,
   emitVersePresenceChanged,
@@ -10953,6 +10954,16 @@ export async function getFeed(req, res) {
   res.setHeader("Pragma", "no-cache");
   res.setHeader("Vary", "Cookie");
 
+  // PHASE-0 (pipeline reconstruction): one compact observation per request.
+  // Measurement only — nothing here changes what this handler returns.
+  const obs = beginFeedObservation({
+    surface: "getFeed",
+    traceId,
+    verseType: req.verseCtx?.verseType,
+    verseId: req.verseCtx?.verseId,
+    userId: req.verseCtx?.userId,
+  });
+
   try {
     await refreshAestheticsIfNeeded();
 
@@ -11011,23 +11022,31 @@ export async function getFeed(req, res) {
     // NOTE: promoteEligibleSeedAssets moved to background job (Wave 3) — no longer runs in feed path
 
     // Part 10: fetch followed subaccount IDs in parallel with posts
-    const [allPostsRaw, followedIds] = await Promise.all([
-      fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId }),
-      verseModel.getFollowedSubaccountIds(userId, verseType).catch(() => []),
-    ]);
+    const [allPostsRaw, followedIds] = await obs.track(
+      FEED_STAGES.POOL,
+      () => Promise.all([
+        fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId }),
+        verseModel.getFollowedSubaccountIds(userId, verseType).catch(() => []),
+      ]),
+      { roundTrips: 2, rows: (r) => (Array.isArray(r?.[0]) ? r[0].length : 0) },
+    );
     const followedSubaccountIds = new Set(followedIds);
-    const privacyFiltered = await filterPostsByPrivateAccess({
-      posts: allPostsRaw,
-      viewerSubAcc: subAcc,
-      verseType,
-    });
+    const privacyFiltered = await obs.track(
+      FEED_STAGES.VISIBILITY,
+      () => filterPostsByPrivateAccess({ posts: allPostsRaw, viewerSubAcc: subAcc, verseType }),
+      { roundTrips: 2, rows: (r) => (Array.isArray(r) ? r.length : 0) },
+    );
 
     // ── Moderation: exclude removed/quarantined content from feed candidates ──
     let allPosts = privacyFiltered;
     try {
       const repoMod = await import("../moderationArch/moderation/repository.js");
       const postIds = privacyFiltered.map((p) => String(p.id));
-      const hiddenIds = await repoMod.getNonVisibleSubjectIds("post", postIds);
+      const hiddenIds = await obs.track(
+        FEED_STAGES.MODERATION,
+        () => repoMod.getNonVisibleSubjectIds("post", postIds),
+        { roundTrips: 1 },
+      );
       if (hiddenIds.size > 0) {
         allPosts = privacyFiltered.filter((p) => !hiddenIds.has(String(p.id)));
       }
@@ -11191,7 +11210,11 @@ export async function getFeed(req, res) {
 
 
     // ---------- user taste ----------
-    const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
+    const profile = await obs.track(
+      FEED_STAGES.TASTE,
+      () => verseModel.getFeedUserProfile(subAcc.id, verseType),
+      { roundTrips: 1 },
+    );
     const tasteVec = ensureNormalizedAestheticVec(profile?.taste_vec || emptyVec());
     const tasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
 
@@ -11206,7 +11229,11 @@ export async function getFeed(req, res) {
 
     // ---------- features ----------
     const postIds = posts.map((p) => p.id);
-    const existing = await chunkedGetFeedPostFeatures(postIds, verseType);
+    const existing = await obs.track(
+      FEED_STAGES.FEATURES,
+      () => chunkedGetFeedPostFeatures(postIds, verseType),
+      { roundTrips: Math.ceil(postIds.length / 400), rows: (r) => (Array.isArray(r) ? r.length : 0) },
+    );
     const byPostId = new Map(existing.map((r) => [String(r.post_id), r]));
 
     const cur = b64urlDecode(cursor);
@@ -11316,7 +11343,11 @@ export async function getFeed(req, res) {
     let impressionMap = null;
     try {
       const candidatePostIds = candidates.map(({ post }) => String(post.id));
-      impressionMap = await verseModel.getUnengagedImpressionCounts(userId, candidatePostIds);
+      impressionMap = await obs.track(
+        FEED_STAGES.IMPRESSIONS,
+        () => verseModel.getUnengagedImpressionCounts(userId, candidatePostIds),
+        { roundTrips: 1 },
+      );
     } catch (impErr) {
       logger.warn({ err: impErr, context: "getFeed.impressionCounts" }, "Impression count load failed — scoring without penalty");
     }
@@ -11553,7 +11584,8 @@ export async function getFeed(req, res) {
             ? await enrichDiscoveryLoopFeedItemsMetadata(items)
             : items;
 
-    return res.json({
+    // PHASE-0: record the payload budget and emit the single request summary.
+    const responseBody = {
       items: responseItems,
       nextCursor,
       meta: {
@@ -11567,8 +11599,17 @@ export async function getFeed(req, res) {
         curatedBlendEnabled: false,
         curatedBlendCount: 0,
       },
-    });
+    };
+
+    obs.count("candidates", candidates.length);
+    obs.count("pooled", posts.length);
+    obs.count("returned", responseItems.length);
+    try { obs.bytes(JSON.stringify(responseBody).length); } catch { /* sizing is best-effort */ }
+    obs.finish();
+
+    return res.json(responseBody);
   } catch (err) {
+    obs.finish({ failed: true });
     logger.error({ err, context: 'getFeed' }, 'Failed to fetch feed');
     return res.status(500).json({ error: "Failed to fetch feed" });
   }
@@ -12185,6 +12226,15 @@ async function applyTasteSignalFromPostInteraction({
 export async function getFeedItem(req, res) {
   const traceId = getTraceId(req, res);
 
+  // PHASE-0 (pipeline reconstruction): measurement only.
+  const obs = beginFeedObservation({
+    surface: "getFeedItem",
+    traceId,
+    verseType: req.verseCtx?.verseType,
+    verseId: req.verseCtx?.verseId,
+    userId: req.verseCtx?.userId,
+  });
+
   try {
     // PHASE-4: kernel-provided runtime context.
     const ctx = req.verseCtx;
@@ -12283,18 +12333,26 @@ export async function getFeedItem(req, res) {
     // 2) posts
     let posts;
     try {
-      const postsRaw = await fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId });
-      posts = await filterPostsByPrivateAccess({
-        posts: postsRaw,
-        viewerSubAcc: subAcc,
-        verseType,
-      });
+      // The whole pool is fetched here only to locate ONE post by id — the
+      // defect Phase 3 replaces with verse_post_detail_v1. Instrumented first
+      // so the improvement is measured rather than asserted.
+      const postsRaw = await obs.track(
+        FEED_STAGES.POOL,
+        () => fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId }),
+        { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
+      );
+      posts = await obs.track(
+        FEED_STAGES.VISIBILITY,
+        () => filterPostsByPrivateAccess({ posts: postsRaw, viewerSubAcc: subAcc, verseType }),
+        { roundTrips: 2 },
+      );
     } catch (err) {
       logError({ traceId, where: "getFeedItem.getVersePostsForSubaccount", req, extra: { userId, verseType, subAccId: subAcc.id }, err });
       return sendError(res, traceId, 500, "Failed to fetch posts");
     }
 
     if (!Array.isArray(posts) || posts.length === 0) {
+      obs.finish({ emptyPool: true });
       return res.json({ post: null, breakdown: null, related: [], traceId });
     }
 
@@ -12406,7 +12464,11 @@ export async function getFeedItem(req, res) {
 
       let featureRows = [];
       try {
-        featureRows = await chunkedGetFeedPostFeatures(uniquePostIds, verseTypeInput, 300);
+        featureRows = await obs.track(
+          FEED_STAGES.BREAKDOWN,
+          () => chunkedGetFeedPostFeatures(uniquePostIds, verseTypeInput, 300),
+          { roundTrips: Math.ceil(uniquePostIds.length / 300), rows: (r) => (Array.isArray(r) ? r.length : 0) },
+        );
       } catch (err) {
         logError({
           traceId,
@@ -12690,7 +12752,11 @@ export async function getFeedItem(req, res) {
         pinnedPostIds: [canonicalPostId],
       });
       const ids = relatedPool.map((p) => p.id);
-      const allFeats = await chunkedGetFeedPostFeatures(ids, verseType);
+      const allFeats = await obs.track(
+        FEED_STAGES.RELATED,
+        () => chunkedGetFeedPostFeatures(ids, verseType),
+        { roundTrips: Math.ceil(ids.length / 400), rows: (r) => (Array.isArray(r) ? r.length : 0) },
+      );
       const featMap = new Map(allFeats.map((r) => [String(r.post_id), r]));
 
       const normStr = (x) => {
@@ -12895,6 +12961,9 @@ export async function getFeedItem(req, res) {
       };
     }
 
+    obs.count("related", Array.isArray(related) ? related.length : 0);
+    obs.finish();
+
     return res.json({
       traceId,
       post: withFeedV2Aliases({
@@ -12943,6 +13012,7 @@ export async function getFeedItem(req, res) {
       related: related.map(projectVersePostForResponse),
     });
   } catch (err) {
+    obs.finish({ failed: true });
     logError({ traceId, where: "getFeedItem.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to fetch item");
   }
@@ -14547,6 +14617,15 @@ export async function viewVersePost(req, res) {
 export async function getAestheticExplore(req, res) {
   const traceId = getTraceId(req, res);
 
+  // PHASE-0 (pipeline reconstruction): measurement only.
+  const obs = beginFeedObservation({
+    surface: "getAestheticExplore",
+    traceId,
+    verseType: req.verseCtx?.verseType,
+    verseId: req.verseCtx?.verseId,
+    userId: req.verseCtx?.userId,
+  });
+
   try {
     await refreshAestheticsIfNeeded();
     const userId = req.user?.id;
@@ -14570,7 +14649,13 @@ export async function getAestheticExplore(req, res) {
     const limitEmergent = Math.min(Number(req.query.limitEmergent || 6), 24);
 
     // All posts visible in the verse for this subaccount (capped pool for stable latency at scale)
-    const allPostsRaw = await fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId });
+    // A SECOND independent full-corpus traversal, fired concurrently with the
+    // feed at Verse open. Phase 4 replaces it with bounded lanes.
+    const allPostsRaw = await obs.track(
+      FEED_STAGES.POOL,
+      () => fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId }),
+      { roundTrips: 1, rows: (r) => (Array.isArray(r) ? r.length : 0) },
+    );
     const allPosts = await filterPostsByPrivateAccess({
       posts: allPostsRaw,
       viewerSubAcc: subAcc,
@@ -14594,7 +14679,11 @@ export async function getAestheticExplore(req, res) {
 
     // Features (used by both personalized trending + emergent ranking)
     const ids = (posts || []).map((p) => p.id);
-    const feats = await chunkedGetFeedPostFeatures(ids, verseType);
+    const feats = await obs.track(
+      FEED_STAGES.FEATURES,
+      () => chunkedGetFeedPostFeatures(ids, verseType),
+      { roundTrips: Math.ceil(ids.length / 400), rows: (r) => (Array.isArray(r) ? r.length : 0) },
+    );
     const featsByPostId = new Map((feats || []).map((r) => [String(r.post_id), r]));
 
     let recentEvents = [];
@@ -14750,8 +14839,14 @@ export async function getAestheticExplore(req, res) {
         affinity: Number((seed._score || 0).toFixed(4)),
       }));
 
-    return res.json({ tasteRow, trending, emergent, traceId });
+    const exploreBody = { tasteRow, trending, emergent, traceId };
+    obs.count("trending", Array.isArray(trending) ? trending.length : 0);
+    obs.count("emergent", Array.isArray(emergent) ? emergent.length : 0);
+    try { obs.bytes(JSON.stringify(exploreBody).length); } catch { /* best-effort */ }
+    obs.finish();
+    return res.json(exploreBody);
   } catch (err) {
+    obs.finish({ failed: true });
     logError({ traceId, where: "getAestheticExplore.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to build explore");
   }
