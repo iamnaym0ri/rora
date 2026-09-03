@@ -85,18 +85,22 @@ var allowedTargets = []string{
 	"rora-data.tail3e8e6b.ts.net:8000", // Supabase gateway
 	"rora-data.tail3e8e6b.ts.net:6543", // Supavisor, transaction pool
 
-	// The OVH VPS while it is a CANDIDATE. Reached by the candidate bridges only;
-	// the tailnet policy gives tag:rora-backend-egress no grant to
-	// tag:rora-data-candidate, so a PRODUCTION bridge that somehow had this
-	// TARGET_ADDR would still be refused at the tailnet. Two independent controls,
-	// which is the point.
+	// The OVH VPS while it is a CANDIDATE.
+	//
+	// CORRECTED 2026-09-03: this comment previously claimed the tailnet gave
+	// tag:rora-backend-egress no grant to tag:rora-data-candidate, so that a
+	// bridge holding this TARGET_ADDR would still be refused at the network. The
+	// operator has since granted exactly that reach on TCP 8000 and 6543 to allow
+	// the cutover, so the second control is no longer in force and this list is
+	// now the ONLY thing standing between a bridge and the candidate host.
+	//
+	// Restoring the second control is part of the post-cutover policy cleanup:
+	// once the VPS is promoted, these two lines are removed (not edited) because
+	// it becomes rora-data and the first two entries already cover it.
 	//
 	// The MagicDNS name is used rather than data.rorasocial.com because the split
 	// DNS route still resolves that name to the WSL host, and tsnet cannot consume
 	// the split-DNS route in any case (proven in an earlier phase).
-	//
-	// These two lines are removed, not edited, when the VPS is promoted: at that
-	// moment it becomes rora-data and the first two entries already cover it.
 	"rora-data-vps.tail3e8e6b.ts.net:8000", // Supabase gateway (candidate)
 	"rora-data-vps.tail3e8e6b.ts.net:6543", // Supavisor transaction pool (candidate)
 }
