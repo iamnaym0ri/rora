@@ -5,6 +5,7 @@
 **Target:** `rora-data-vps` — `100.115.119.16` (tailnet) / `40.160.137.98` (public), OVH Public Cloud, `vps-b16b28cb`
 **Source:** managed Supabase, frozen, snapshot `final-managed-20260903T162552Z`
 **Production:** NOT cut over. Nothing retargeted, nothing promoted, managed unmodified.
+**Amended 2026-09-03 (post-certification):** operator accepted the pgvector difference; `public` default privileges fixed. See §*Default Privileges* and the revised verdict.
 
 ---
 
@@ -25,7 +26,7 @@ The OVH private data plane is now an exact copy of the frozen managed authority:
 | Functional probes | **19/19 pass** |
 | Exposure posture | correct — tailnet + loopback only, nothing public |
 
-**Two findings the certification caught that a count-based check would have missed**, both detailed below: a substantial **ACL over-grant** on the restored objects (since reconciled), and an irreducible **pgvector version difference** which is the single remaining non-pass.
+**Two findings the certification caught that a count-based check would have missed**, both detailed below: a substantial **ACL over-grant** on the restored objects — since reconciled, *and its root cause fixed* — and an irreducible **pgvector version difference**, which the operator has accepted as a documented known difference.
 
 ---
 
@@ -485,9 +486,67 @@ All certification traffic used an SSH-forwarded tunnel rather than widening any 
 
 ---
 
+## Default Privileges — fixed after certification
+
+The one-off ACL reconciliation corrected the objects that existed. It did not
+correct the *cause*, so any future object created in `public` on OVH would have
+re-acquired the same `anon` grants.
+
+Measured cause — `ALTER DEFAULT PRIVILEGES` for `role=postgres` in `schema=public`:
+
+| objtype | managed | OVH (before) |
+|---|---|---|
+| tables | `postgres=arwdDxtm` | + `anon`, `authenticated`, `service_role` |
+| sequences | `postgres=rwU` | + `anon`, `authenticated`, `service_role` |
+| functions | `postgres=X` | + `anon`, `authenticated`, `service_role` |
+
+Fixed with three `ALTER DEFAULT PRIVILEGES … REVOKE` statements applied as
+`postgres` (rc=0). Artifact:
+`rora-infra/migrations/evidence-20260903/default-privileges-fix.sql`, with a
+rollback block.
+
+**Deliberately not touched**, because each is identical to managed or is platform
+config for a schema managed does not have:
+
+- `role=supabase_admin schema=public` — identical on managed; it is how the
+  platform's own objects receive their grants.
+- `schema=storage`, `graphql`, `graphql_public`, `realtime`, `auth` — identical.
+- `schema=supabase_functions` — managed has no such schema (confirmed: managed
+  lacks `supabase_functions`, `net` and `migration_backup` entirely).
+
+After the fix, the catalog matches managed exactly:
+
+```
+OVH     : objtype=f acl=postgres=X/postgres
+          objtype=r acl=postgres=arwdDxtm/postgres
+          objtype=S acl=postgres=rwU/postgres
+MANAGED : objtype=f acl=postgres=X/postgres
+          objtype=r acl=postgres=arwdDxtm/postgres
+          objtype=S acl=postgres=rwU/postgres
+```
+
+**Behavioural proof**, not just a catalog read — create as `postgres` in `public`,
+inspect, drop:
+
+```
+table    acl=(default: owner only)
+function acl=postgres=X/postgres
+sequence acl=(default: owner only)
+anon can EXECUTE the new function: false
+anon can INSERT into the new table: false
+probe objects removed
+```
+
+Re-verified afterwards: exposure still matches managed
+(`anon_exec=194/271`, `anon_table_writes=252 across 84 tables` on both), and
+Phase 9 re-run holds at **92/93** with the `ef_search` gate still passing across
+12 concurrent clients and 12 distinct backend PIDs.
+
+---
+
 ## Known Differences
 
-**1. pgvector 0.8.0 (managed) vs 0.8.2 (OVH) — irreducible, forward-compatible.**
+**1. pgvector 0.8.0 (managed) vs 0.8.2 (OVH) — irreducible, forward-compatible. ACCEPTED BY THE OPERATOR 2026-09-03.**
 
 `pg_available_extension_versions` on the VPS lists **`0.8.2` only**; the image ships no 0.8.0, so downgrade is impossible without rebuilding it. Managed is frozen and must not be modified (§18), so it cannot be raised either.
 
@@ -532,7 +591,7 @@ Against the brief's §20 checklist:
 | database fidelity is proven | **PASS** — 181/181 exact, structure identical |
 | final Storage sync succeeds | **PASS** — 460, 0 failures |
 | Storage fidelity is proven | **PASS** — fetched and hashed, 0 missing |
-| Phase 9 parity certification passes | **92/93 — one gate fails** (pgvector version) |
+| Phase 9 parity certification passes | **92/93** — the one failing gate (pgvector version) **accepted by the operator 2026-09-03** |
 | `ef_search` 200-not-40 through real OVH `:6543` | **PASS** |
 | critical direct OVH functional probes pass | **PASS** — 19/19 |
 | public/private exposure posture correct | **PASS** |
@@ -541,15 +600,25 @@ Against the brief's §20 checklist:
 
 ## Remaining Blockers
 
-**One, and it is a judgement call rather than a defect.**
+**None.**
 
-Phase 9 does not fully pass: pgvector is 0.8.0 on managed and 0.8.2 on OVH. It cannot be reconciled — 0.8.2 is the only version the VPS image provides, and managed is frozen. Every behavioural consequence that the version could have affects has been tested directly and passes.
+The single Phase 9 non-pass — pgvector 0.8.0 on managed against 0.8.2 on OVH —
+was **accepted by the operator on 2026-09-03** as a documented known difference.
+It is irreducible in both directions (0.8.2 is the only version the VPS image
+ships; managed is frozen under brief §18) and every behavioural consequence it
+could have was tested directly and passes: all 8 HNSW indexes valid and ready,
+KNN at `ef_search=200` returning exactly 200 rows, and the `ef_search` hard gate
+passing through the real pooler across 12 distinct backends.
 
-The brief states `READY_FOR_PROMOTION_SESSION` is permitted **only if** Phase 9 parity certification passes. It does not, on a strict reading. That gate is not mine to waive, so the verdict below reflects the strict reading, and the operator has the evidence needed to accept the difference explicitly if they judge it acceptable.
+The default-privileges cause behind the ACL over-grant has since been fixed and
+proven behaviourally, so the exposure cannot silently return when new objects are
+created in `public` on OVH.
 
-Nothing else is outstanding. If the version difference is accepted, the checklist is otherwise complete.
-
-**Secondary, not blocking:** the observer still writing to managed should be stopped before promotion if managed and OVH are expected to remain identical, and the self-hosted `ALTER DEFAULT PRIVILEGES` will re-introduce the ACL over-grant for **any future object created in `public` on OVH** — worth fixing at the schema level before the platform starts creating objects there.
+**Secondary, not blocking:** the observer still writing telemetry to managed
+should be stopped before promotion if managed and OVH are expected to remain
+identical at handoff. Six `platform_*` tables have drifted since the snapshot
+(+820 observations, +80 probe observations, +20 heartbeats, +20 observer runs,
++20 process runs, +1 report). It is observability only and one-directional.
 
 ---
 
@@ -575,10 +644,20 @@ Nothing else is outstanding. If the version difference is accepted, the checklis
 
 **Database / Storage:** `OVH_REFRESH_GREEN`
 
-The refresh itself succeeded completely. Schema, data and Storage on OVH are an exact copy of the frozen managed authority, proven by exact per-table counts, structural comparison, and per-object fetch-and-hash — not by spot checks.
+The refresh succeeded completely. Schema, data and Storage on OVH are an exact
+copy of the frozen managed authority, proven by exact per-table counts,
+structural comparison, and per-object fetch-and-hash — not by spot checks.
 
-**Cutover readiness:** `NOT_READY_FOR_PROMOTION`
+**Cutover readiness:** `READY_FOR_PROMOTION_SESSION`
 
-Withheld solely because Phase 9 reports 92/93, and the brief permits promotion only on a full pass. The single failing gate is the pgvector version difference, which is irreducible in both directions and has no measured behavioural consequence. If the operator accepts it as a documented known difference, every other criterion is met and this becomes `READY_FOR_PROMOTION_SESSION` without further work.
+Every §20 criterion is met. Phase 9 reports 92/93, and the single non-pass —
+the pgvector version difference — was explicitly accepted by the operator on
+2026-09-03 after review of the evidence that it is irreducible and behaviourally
+inert. The ACL over-grant it surfaced was reconciled and its root cause fixed and
+proven, so the exposure posture on OVH now matches managed both in its current
+state and for objects created in future.
 
-**Stopped before promotion, as instructed.** No writer restarted, no bridge retargeted, no endpoint changed, nothing promoted, managed intact.
+**Stopped before promotion, as instructed.** No writer restarted, no bridge
+retargeted, no endpoint changed, nothing promoted. Managed remains frozen and
+intact as the rollback authority, with the OVH pre-refresh dump hashed and
+retained beside it.
