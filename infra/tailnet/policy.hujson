@@ -35,8 +35,15 @@
 	// a role rather than a number, and so changing a device's address is a
 	// one-line edit instead of a search.
 	"hosts": {
-		"josh-laptop": "100.110.63.1",  // the operator's laptop; the only SSH principal
+		"josh-laptop": "100.110.63.1", // the operator's laptop; the only SSH principal
 		"rora-server": "100.70.158.44", // the Windows host the data plane runs on
+
+		// TEMPORARY, added 2026-09-03 for the cutover closeout. The migration is
+		// driven from this WSL node, which until now was identified by
+		// tag:rora-data-host. It loses that tag when the OVH host takes it, so it
+		// needs a name of its own to keep SSH during the closeout.
+		// REMOVE once the old data plane is retired and the closeout is signed off.
+		"rora-wsl-migration": "100.101.215.2",
 	},
 
 	"tagOwners": {
@@ -49,26 +56,6 @@
 		// the Railway→Tailnet path; the bridge nodes themselves are ephemeral and
 		// their 100.x addresses are not an authorization boundary.
 		"tag:rora-backend-egress": ["autogroup:admin"],
-
-		// The OVH VPS while it is a CANDIDATE. It is deliberately NOT
-		// tag:rora-data-host: the production egress bridges resolve that tag's
-		// node, and a half-restored candidate must never be reachable by them.
-		// It gets operator access for setup and testing, and nothing else, until
-		// promotion deliberately moves the canonical name.
-		"tag:rora-data-candidate": ["autogroup:admin"],
-
-		// The Railway egress identity for the CANDIDATE path, and only that path.
-		//
-		// It exists because the policy deliberately DENIES tag:rora-backend-egress
-		// any access to tag:rora-data-candidate, and that denial is the thing keeping
-		// a production backend from reaching a half-certified database. Reusing the
-		// production tag for candidate testing would have meant deleting the denial —
-		// which is the one line most worth keeping. Two tags is what lets a candidate
-		// bridge exist without the assertion becoming a lie.
-		//
-		// It is granted the candidate's two data ports and nothing else. On promotion
-		// this tag is retired, not widened.
-		"tag:rora-backend-candidate-egress": ["autogroup:admin"],
 	},
 
 	"grants": [
@@ -110,20 +97,24 @@
 			"ip":  ["tcp:53", "udp:53"],
 		},
 
-		// ── VPS candidate, operator access only ──────────────────────────────
+		// ── Operator SSH to the canonical data host ──────────────────────────
 		//
-		// Setup and certification traffic for rora-data-vps. Ports mirror the
-		// production data plane so the candidate can be tested the same way, plus
-		// :53 for its own private-DNS testing and :22 because a native Linux host
-		// is administered over SSH rather than a Windows portproxy.
+		// Added 2026-09-03. Nothing previously granted tcp:22 to
+		// tag:rora-data-host, because that tag lived on the WSL node, which is
+		// administered on :4367 above. The OVH host that now carries the tag has
+		// NO public SSH — 40.160.137.98:22 measured blocked — so the tailnet is
+		// the only path in. This grant had to exist BEFORE the VPS was untagged
+		// from the migration identity, or the host would have become unreachable
+		// outside the provider console.
 		//
-		// tag:rora-backend-egress is ABSENT here on purpose. Production bridges
-		// must keep reaching the old WSL node throughout candidate testing; an
-		// isolated candidate bridge is created deliberately when that is wanted.
+		// rora-server is deliberately absent: it is a resolution-only surface.
+		//
+		// TEMPORARY: rora-wsl-migration is the retiring WSL node, kept only while
+		// it still drives closeout work. Remove the alias with the node.
 		{
-			"src": ["josh-laptop", "rora-server"],
-			"dst": ["tag:rora-data-candidate"],
-			"ip":  ["tcp:22", "tcp:53", "udp:53", "tcp:8000", "tcp:6543"],
+			"src": ["josh-laptop", "rora-wsl-migration"],
+			"dst": ["tag:rora-data-host"],
+			"ip":  ["tcp:22"],
 		},
 
 		// ── Railway egress → Rora data services ──────────────────────────────
@@ -150,33 +141,6 @@
 			"dst": ["tag:rora-data-host"],
 			"ip":  ["tcp:6543"], // Supavisor, transaction pool
 		},
-
-		// ── Railway CANDIDATE egress → VPS candidate data plane ──────────────
-		//
-		// The same two ports as production, aimed at the candidate instead. Written
-		// as two rules for the same reason as above: removing either is a one-line
-		// revert that is legible in a diff.
-		//
-		// Deliberately absent, and each absence is load-bearing:
-		//   tag:rora-data-host  the candidate bridge must never reach the PRODUCTION
-		//                       data host. Asserted in the tests below, because
-		//                       "we did not write that rule" is not a control.
-		//   tcp:5432            the session pool. No runtime uses it and the VPS
-		//                       publishes no host port for it.
-		//   tcp:22              a forwarder must never be able to reach a shell.
-		//   :53                 tsnet cannot use the split-DNS route (proven in an
-		//                       earlier phase), so this would be authority the
-		//                       bridge is structurally unable to exercise.
-		{
-			"src": ["tag:rora-backend-candidate-egress"],
-			"dst": ["tag:rora-data-candidate"],
-			"ip":  ["tcp:8000"], // Supabase gateway (candidate)
-		},
-		{
-			"src": ["tag:rora-backend-candidate-egress"],
-			"dst": ["tag:rora-data-candidate"],
-			"ip":  ["tcp:6543"], // Supavisor transaction pool (candidate)
-		},
 	],
 
 	"ssh": [
@@ -186,29 +150,17 @@
 			"dst":    ["autogroup:self"],
 			"users":  ["autogroup:nonroot", "root"],
 		},
-
-		// Operator administration of the VPS over Tailscale.
+		// Tailscale SSH gates the SESSION; the tcp:22 grant only gates the packet.
+		// autogroup:admin covers a user-owned device, but the closeout is driven
+		// from a TAGGED node, and a tagged device carries no user identity — so it
+		// matches no autogroup. tag:rora-data-host is therefore listed explicitly.
 		//
-		// The rule above cannot cover it: `autogroup:self` means devices the user
-		// OWNS, and a TAGGED device has no owner. So with only that rule the VPS
-		// reported, correctly, "Tailscale SSH enabled, but access controls don't
-		// allow anyone to access this device" — nothing could administer it over the
-		// tailnet, which is why public :22 is still open.
-		//
-		// `accept` rather than `check`: `check` requires a periodic browser
-		// re-auth, and the point of this rule is to be the path that still works
-		// when the public one is closed. The narrowing is done by src (two operator
-		// devices), dst (the candidate only) and users (never root — sudo is a
-		// second, audited step).
+		// TEMPORARY: remove the tag entry once the old WSL node is untagged and
+		// retired; autogroup:admin alone is the intended steady state.
 		{
-			// src is autogroup:admin, not the two host aliases used elsewhere in this
-			// file: an `ssh` rule's src must be a principal (user, group, tag or
-			// autogroup), and the API rejects a `hosts` entry with
-			// `"josh-laptop": hosts are not allowed`. Host aliases are an IP concept
-			// and SSH authorization is an identity one.
 			"action": "accept",
-			"src":    ["autogroup:admin"],
-			"dst":    ["tag:rora-data-candidate"],
+			"src":    ["autogroup:admin", "tag:rora-data-host"],
+			"dst":    ["tag:rora-data-host"],
 			"users":  ["autogroup:nonroot"],
 		},
 	],
@@ -216,67 +168,40 @@
 	// Assertions, not documentation. The API refuses the whole policy if any of
 	// these disagree with the rules above, so the denials below cannot rot into
 	// accidental allows.
-	// Assertions, not documentation. The API refuses the whole policy if any of
-	// these disagree with the rules above, so the denials cannot rot into allows.
 	//
 	// NOTE: a test's `src` must be a concrete user or host. The API rejects an
 	// autogroup here with `unknown user or host`, and reports the rejection
 	// against EVERY test in the file rather than the offending one.
 	"tests": [
 		{
-			// The egress identity reaches the two data ports and nothing else. It is
-			// deliberately denied :53 — tsnet cannot use the split-DNS route.
 			"src": "tag:rora-backend-egress",
-			"accept": ["tag:rora-data-host:8000", "tag:rora-data-host:6543"],
+			"accept": [
+				"tag:rora-data-host:8000",
+				"tag:rora-data-host:6543",
+			],
 			"deny": [
-				"tag:rora-data-host:5432", // session pool: no grant AND no listener
-				"tag:rora-data-host:4367", // SSH: a bridge must not reach a shell
-				"tag:rora-data-host:53",   // authority it cannot use
+				"tag:rora-data-host:5432",
+				"tag:rora-data-host:4367",
+				"tag:rora-data-host:53",
 				"tag:rora-data-host:22",
 				"tag:rora-data-host:5000",
 			],
 		},
 		{
-			// The candidate is isolated from production authority. This is the
-			// assertion that fails if anyone gives the VPS egress rights before it is
-			// promoted — which would let the production backend reach a half-restored
-			// database.
-			"src": "tag:rora-backend-egress",
+			// The operator laptop: private-name resolution and SSH, no data ports.
+			"src":    "josh-laptop",
+			"accept": ["tag:rora-data-host:4367", "tag:rora-data-host:53"],
 			"deny": [
-				"tag:rora-data-candidate:8000",
-				"tag:rora-data-candidate:6543",
-				"tag:rora-data-candidate:5432",
-			],
-		},
-		{
-			// The operator can reach the candidate for setup and certification.
-			"src": "josh-laptop",
-			"accept": ["tag:rora-data-candidate:22", "tag:rora-data-candidate:8000"],
-		},
-		{
-			// The CANDIDATE egress identity: exactly two ports on exactly one host.
-			//
-			// The denials against tag:rora-data-host are the important half. A
-			// candidate bridge that could reach the production data host would let a
-			// test run write into live data while every dashboard still said
-			// "candidate". This assertion is what makes that a policy error rather
-			// than a code review.
-			"src": "tag:rora-backend-candidate-egress",
-			"accept": ["tag:rora-data-candidate:8000", "tag:rora-data-candidate:6543"],
-			"deny": [
-				"tag:rora-data-candidate:5432", // session pool: no grant, no listener
-				"tag:rora-data-candidate:22",   // a forwarder must not reach a shell
-				"tag:rora-data-candidate:53",   // authority tsnet cannot use
-				"tag:rora-data-host:8000",      // PRODUCTION data host — never
+				"tag:rora-data-host:8000",
 				"tag:rora-data-host:6543",
 				"tag:rora-data-host:5432",
-				"tag:rora-data-host:4367",
 			],
 		},
 		{
-			// The operator laptop: private-name resolution and SSH, no data ports.
-			"src": "josh-laptop",
-			"accept": ["tag:rora-data-host:4367", "tag:rora-data-host:53"],
+			// The closeout SSH path. If this stops passing, the OVH host is
+			// unreachable except through the provider console.
+			"src":    "rora-wsl-migration",
+			"accept": ["tag:rora-data-host:22"],
 			"deny": [
 				"tag:rora-data-host:8000",
 				"tag:rora-data-host:6543",
@@ -286,7 +211,7 @@
 		{
 			// The Windows operator surface: resolution only. Not SSH — that stays a
 			// single principal — and no data port.
-			"src": "rora-server",
+			"src":    "rora-server",
 			"accept": ["tag:rora-data-host:53"],
 			"deny": [
 				"tag:rora-data-host:8000",
