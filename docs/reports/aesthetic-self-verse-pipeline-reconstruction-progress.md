@@ -5,7 +5,16 @@ Executor: Claude Opus
 Briefs: `docs/parking.md` (latency recon, then reconstruction plan), `docs/parking3.md` (plan amendments)
 Plan: approved in-session, amended against `docs/reports/aesthetic-explore-tracker-truth-recon.md`
 
+> **SUPERSEDED 2026-09-02** by
+> [`2026-09-02-pipeline-state-and-cutover-readiness.md`](./2026-09-02-pipeline-state-and-cutover-readiness.md).
+> Everything below was written before anything was pushed. It has since been
+> deployed (`af8debbf`), and live browser verification found defects that no
+> API-level test in this report could see — most importantly that the Aesthetic
+> Verse was serving an **empty feed to every user**. Read the newer report for
+> current state; keep this one for the reconstruction's reasoning and measurements.
+
 **Nothing is pushed. Nothing is deployed. Production still serves `c8a8a396`.**
+_(historical — see the supersession notice above)_
 Four SQL artifacts ARE applied to managed Supabase, additively and reversibly.
 
 ---
