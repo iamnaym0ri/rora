@@ -544,6 +544,94 @@ Phase 9 re-run holds at **92/93** with the `ef_search` gate still passing across
 
 ---
 
+## Managed Writer Freeze & Telemetry Delta Sync
+
+**Added 2026-09-03, after certification, on operator instruction.**
+
+### The brief's premise was not true
+
+Brief §4 stated managed writers had been scaled to zero. They had not — the
+`rora` service was live and healthy on `af8debbf` throughout this session, and
+its in-process writers were appending to six `platform_*` tables. That is the
+sole reason managed and OVH were not identical.
+
+### Writers found, and what controls them
+
+All four use `supabase` from `shared/db.js` — i.e. `createClient(SUPABASE_URL, …)`
+over PostgREST, **not** `DATABASE_URL`.
+
+| writer | tables | gate |
+|---|---|---|
+| resident observer | `platform_observations`, `platform_observer_runs`, `platform_observer_reports` | `RORA_OBSERVER_IN_PROCESS=false` |
+| platform heartbeat | `platform_heartbeats` | `DISABLE_PLATFORM_TELEMETRY_WRITERS=1` |
+| platform probe | `platform_probe_observations` | `DISABLE_PLATFORM_TELEMETRY_WRITERS=1` |
+| retention jobs | `platform_process_runs` | **none — unconditional `setInterval`** |
+
+Both gates were set on the Railway `rora` service. Neither had been set before.
+
+### Result — measured by write recency, cadence is 5 minutes
+
+| writer | last write | status |
+|---|---|---|
+| `platform_heartbeats` | 16m 21s ago | **frozen** |
+| `platform_observations` | 13m 23s ago | **frozen** |
+| `platform_observer_runs` | 13m 25s ago | **frozen** |
+| `platform_probe_observations` | 16m 21s ago | **frozen** |
+| `platform_process_runs` | **31s ago** | **still writing** |
+
+`platform_process_runs` is fed by `worker.retention_jobs:seed_promotion`, which
+records one evidence row per run every five minutes (~12/hour). Those
+`setInterval` jobs carry **no environment gate**, so they cannot be stopped by
+configuration — only by scaling the service to zero replicas or by a code change.
+
+### Delta sync
+
+`backend-logic/scripts/syncTelemetryDelta.mjs` moves the rows that exist only on
+managed. It uses `row_to_json` on the source and `jsonb_populate_recordset` on the
+destination rather than CSV — no hand-rolled escaping, and mapping by column name
+so column order cannot drift. Every insert is `ON CONFLICT DO NOTHING` against the
+real primary key, so it is idempotent and only ever ADDS.
+
+```
+table                           managed   before   added    after
+platform_heartbeats                3554     3525      29     3554
+platform_observations             25655    24466    1189    25655
+platform_observer_runs              628      599      29      628
+platform_observer_reports           154      153       1      154
+platform_probe_observations       14201    14085     116    14201
+platform_process_runs               598      568      30      598
+
+total rows added to OVH: 1394
+```
+
+**Result: 180 of 181 tables byte-identical.** The one exception is
+`platform_process_runs`, which drifted by 1 *during the verification query itself*
+as the retention job fired again — which is the behaviour described above, not a
+sync failure.
+
+### Post-cutover answer
+
+**Yes — these writers will write to OVH after cutover, unless the gates stay set.**
+
+They resolve their destination from `SUPABASE_URL` through PostgREST. Post-cutover
+that points at the OVH gateway, so all six tables receive writes on OVH. The two
+gates are the control; they are now set on `rora` and should be **kept** unless the
+observer is deliberately wanted against the new database.
+
+The retention jobs will likewise resume writing `platform_process_runs` on OVH,
+and have no gate. That is arguably correct — seed promotion is real work — but it
+means `platform_process_runs` is not a table to expect parity on while the service
+runs.
+
+### To hold a byte-for-byte state through cutover
+
+Re-run `node scripts/syncTelemetryDelta.mjs` from `backend-logic/` immediately
+before promotion. It is idempotent and takes seconds. Full parity only *holds*
+if `rora` is scaled to zero replicas first — which is what brief §4 assumed had
+already happened, and had not.
+
+---
+
 ## Known Differences
 
 **1. pgvector 0.8.0 (managed) vs 0.8.2 (OVH) — irreducible, forward-compatible. ACCEPTED BY THE OPERATOR 2026-09-03.**
