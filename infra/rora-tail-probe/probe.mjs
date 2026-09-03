@@ -18,6 +18,28 @@ const results = [];
 const ok = (n, d) => { results.push(["PASS", n, d]); console.log(`PASS  ${n} — ${d}`); };
 const no = (n, d) => { results.push(["FAIL", n, d]); console.log(`FAIL  ${n} — ${d}`); };
 
+/**
+ * Both bridges expose /health on their own port (8081), separate from the
+ * forwarding port. Railway gates a deploy on it, so a bridge can only be running
+ * if it answered — but proving it here makes the health contract part of the
+ * recorded evidence rather than an inference from "the deploy went green".
+ */
+async function healthChecks() {
+  for (const [name, url] of [
+    ["gateway", `http://rora-tail-gateway.railway.internal:8081/health`],
+    ["pg", `http://rora-tail-pg.railway.internal:8081/health`],
+  ]) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      const body = await r.text();
+      let detail = body.slice(0, 200).replace(/\s+/g, " ");
+      r.status === 200
+        ? ok(`${name}.health`, `HTTP 200 — ${detail}`)
+        : no(`${name}.health`, `HTTP ${r.status} — ${detail}`);
+    } catch (e) { no(`${name}.health`, String(e.message).slice(0, 90)); }
+  }
+}
+
 async function gatewayChecks() {
   try {
     const r = await fetch(`${GATEWAY}/storage/v1/version`, { signal: AbortSignal.timeout(15000) });
@@ -99,6 +121,7 @@ async function negativeChecks() {
 
 console.log("── Rora Railway→Tailnet egress probe ──");
 console.log(`gateway=${GATEWAY} pg=${PGHOST}:${PGPORT}`);
+await healthChecks();
 await gatewayChecks();
 await pgChecks();
 await negativeChecks();
