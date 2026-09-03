@@ -282,29 +282,100 @@ Unchanged, deliberately: OVH is still `rora-data-vps` / `tag:rora-data-candidate
 
 ## Policy Cleanup
 
-Outstanding, none blocking:
+### Done
 
-1. Retire `tag:rora-data-host` from the old WSL host.
-2. Promote OVH to `tag:rora-data-host`; ensure one canonical data-host node.
-3. Remove the temporary `backend-egress → data-candidate` grant. **This restores the second control** the allowlist comment described.
-4. Remove the temporary WSL → candidate SSH grant if no longer needed.
-5. Preserve canonical `backend-egress → data-host:8000/6543`.
-6. Once promoted, **delete** the two `rora-data-vps` lines from `allowedTargets` — remove, not edit.
-7. Update operator SSH policy for native OVH port 22; keep Railway tsnet MagicDNS behaviour intact.
+**`rora-tail-probe` deleted.** The temporary probe service and the OVH Supavisor
+credentials in its environment are gone. Production verified healthy immediately
+after: `{"supabase":"healthy","sessionStore":"healthy","redis":"healthy"}`.
 
-### Housekeeping from this session
+**The duplicate stale bridge peers resolved themselves.** The extra
+`rora-rail-gateway` / `rora-rail-pg` nodes from the failed deployments have aged
+out; the tailnet now shows exactly one of each.
 
-- **`rora-tail-probe` is still deployed and idling, with OVH Supavisor credentials in its environment.** No public domain, but it should be deleted. This token cannot delete services.
-- OVH shows `rora-rail-gateway` and `rora-rail-pg` **twice each** — stale nodes from the failed deployments. Harmless; prune in the Tailscale console.
-- `TS_AUTHKEY` and `ANTHROPIC_API_KEY` remain pending rotation from an earlier transcript exposure.
+### Blocked — no Tailscale admin access
+
+`API_ACCESS_TOKEN_TAILSCALE` is the correct key *type* (`tskey-api-k1…`, 60 chars)
+but returns **HTTP 401 on both basic and bearer auth**, against `/devices` and
+`/acl` alike. It is expired or revoked — Tailscale API keys cap at 90 days.
+
+The local CLI cannot substitute: `tailscale set` exposes `--hostname` but tag
+changes require `--advertise-tags` with re-authentication, and ACL policy is not
+editable from a node at all.
+
+### Current tailnet state
+
+```
+SELF  rora-data          100.101.215.2    tag:rora-data-host        (old WSL)
+peer  rora-data-vps      100.115.119.16   tag:rora-data-candidate   (OVH, LIVE)
+peer  rora-rail-gateway  100.89.55.69     tag:rora-backend-egress
+peer  rora-rail-pg       100.123.68.99    tag:rora-backend-egress
+peer  JOSH-LAPTOP, rora-Server            untagged
+```
+
+**Production depends on the temporary grant right now.** Traffic flows
+Railway → bridges (`tag:rora-backend-egress`) → `rora-data-vps:8000/:6543`
+(`tag:rora-data-candidate`), which only works because of the temporary
+`backend-egress → data-candidate` grant. **Removing that grant before the tag
+promotion is an immediate outage.**
+
+### Part A — tag promotion (do this; it is the security-meaningful half)
+
+No rename, so the bridges' `TARGET_ADDR` keeps resolving — a MagicDNS name follows
+the machine, not the tag. Verify `curl https://api.rorasocial.com/health` returns
+all three checks healthy after each step; stop and reverse if not.
+
+1. **Add** `tag:rora-data-host` to `rora-data-vps` — it now carries both tags, so
+   the canonical grant starts covering it while the temporary grant still does.
+2. Verify production.
+3. **Remove** `tag:rora-data-candidate` from `rora-data-vps`. Production is now
+   riding the canonical `backend-egress → data-host:8000,6543` grant.
+4. Verify production. **This is the step that proves the canonical grant works** —
+   if it fails here, re-add the candidate tag and stop.
+5. **Remove** `tag:rora-data-host` from the old WSL `rora-data`. One canonical
+   data-host node now exists.
+6. **Remove** the temporary `backend-egress → data-candidate` grant from the
+   policy file. This restores the second control described in
+   `infra/rora-tail-bridge/main.go`.
+7. **Remove** the temporary WSL → candidate SSH grant if operator SSH now goes to
+   OVH directly.
+8. **Preserve** the canonical `backend-egress → data-host:8000,6543` grant.
+
+### Part B — name promotion (defer; interrupts the live path for tidiness only)
+
+Dropping the two `rora-data-vps` lines from `allowedTargets` requires the OVH
+machine to actually *be* `rora-data`, which means:
+
+1. The old WSL host must release the name `rora-data` (rename or remove the device).
+2. Rename `rora-data-vps` → `rora-data`.
+3. Update both bridges' `TARGET_ADDR` to `rora-data.tail3e8e6b.ts.net:8000` / `:6543`.
+4. Rebuild both bridges from source with the candidate lines removed.
+
+Every step momentarily breaks MagicDNS resolution on the **live** production data
+path, and the only gain is removing two allowlist entries. **Recommend a
+maintenance window, not now.** Part A already satisfies the brief's "promote OVH
+and ensure only one canonical data-host node exists".
+
+Until Part B, the two candidate entries stay in `allowedTargets` and remain
+correct — they are what production currently dials.
 
 ## Remaining External Actions
 
-**None blocking.** Production is live on OVH and verified.
+**Nothing blocking production.** It is live on OVH and verified.
 
-Discretionary, in rough priority: delete `rora-tail-probe`; complete the tailnet identity promotion and policy cleanup; rotate the two exposed secrets; prune the duplicate bridge peers.
+**One action needed to finish the security cleanup:**
 
-One standing constraint: `railway scale` remains `Unauthorized` for this token, so any future replica operation needs the dashboard or a wider-scoped token.
+> **Issue a fresh Tailscale API key** (the current `API_ACCESS_TOKEN_TAILSCALE` is
+> expired — 401 on every endpoint), **or** perform Part A above in the Tailscale
+> admin console.
+>
+> **Why it matters:** until the tag promotion completes, the temporary
+> `backend-egress → data-candidate` grant must stay in place, because production
+> depends on it. That grant is the second control the bridge allowlist comment
+> describes, and it is currently absent.
+
+Also outstanding, neither urgent: rotate `TS_AUTHKEY` and `ANTHROPIC_API_KEY` from
+the earlier transcript exposure; and note that `railway scale` remains
+`Unauthorized` for this token, so replica operations still need the dashboard.
 
 ## Rollback Procedure
 
