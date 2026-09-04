@@ -186,6 +186,18 @@ function nativeFontFamilyOf(verse) {
   return null;
 }
 
+function browseAnimationUrlOf(verse) {
+  const showcase = verse?.builder_config?.showcase;
+  if (!showcase || typeof showcase !== "object" || Array.isArray(showcase)) return null;
+  const value = String(
+    showcase.browseAnimationUrl
+    || showcase.searchImageUrl
+    || showcase.search_image_url
+    || "",
+  ).trim();
+  return value || null;
+}
+
 function countMap(rows, key, { since = null, sinceKey = "" } = {}) {
   const out = new Map();
   const floor = since instanceof Date ? since.getTime() : null;
@@ -562,6 +574,10 @@ export function buildMembershipPayload({
       tagline: String(verse?.builder_config?.tagline || "").trim() || null,
       heroImageUrl: hero.heroImageUrl,
       backgroundImageUrl: hero.backgroundImageUrl,
+      // The universal Verse-search visual is intentionally independent from
+      // both hero slots. It may be a still image or a GIF despite this field's
+      // historical `Animation` name.
+      browseAnimationUrl: browseAnimationUrlOf(verse),
       // A token, not CSS — the frontend owns the palette table this names.
       heroPalette: resolvePaletteFromParts({ builderConfig: verse.builder_config, heroUi }),
       accentColor: hero.accentColor,

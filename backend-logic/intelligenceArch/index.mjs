@@ -11,6 +11,10 @@
 // every physical attempt — all in one boundary.
 
 export { invoke, resetRoutingCache } from "./invoke.mjs";
+// Consumers that own a logical operation open its run here. Exported from the
+// entry point rather than reached for directly, so the boundary the isolation
+// suite enforces stays intact.
+export { createLedger } from "./accounting/ledger.mjs";
 export {
   WORKLOAD, CALL_ROLE, routeKey, allRouteKeys, rolesFor, isValidWorkloadRole,
 } from "./contract/workloads.mjs";

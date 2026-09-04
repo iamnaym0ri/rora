@@ -26,6 +26,7 @@ import { SELF_VERSE_TEMPLATE_KEY } from "./core/choiceSpace.mjs";
 import { DESCRIPTION_INPUT_MAX, IDENTITY_BOUNDS } from "./core/planSchema.mjs";
 import { PLANNER_ERROR, generatePlan } from "./core/planner.mjs";
 import { ModelProviderError, modelProvider } from "./core/modelProvider.mjs";
+import { createLedger } from "../../intelligenceArch/index.mjs";
 import { RESOLVER_STEP, resolvePlan } from "./core/resolver.mjs";
 import { describeRepair } from "./core/presentationRepair.mjs";
 import { adapterFor, recipeIds } from "./core/registry.mjs";
@@ -330,9 +331,29 @@ router.post(
         }
       }
 
-      // Gate 3 — reroll cleanup. Runs AFTER the cheap gates so a rejected slug
-      // or name never destroys the Verse the person is still looking at, and
-      // BEFORE any model spend so a successful reroll never leaves two Verses.
+      // Gate 3 — the recipe hint.
+      //
+      // The recipe is chosen BY THE DESCRIPTION. `recipeHint` is the blueprint's
+      // sanctioned fallback (D3) and is the only way a caller can influence it:
+      // an unknown value is refused rather than silently ignored, because a
+      // silently ignored hint is worse than no hint.
+      //
+      // THIS IS A CHEAP GATE AND MUST STAY ABOVE THE DISCARD. It used to sit
+      // just before generatePlan, below the reroll cleanup — so an unrecognised
+      // hint discarded the Verse the person was still looking at and then
+      // returned 400 with nothing created, no replacement, and no compensating
+      // restore. The gate below already states the rule this broke: a rejected
+      // request must never destroy the Verse it was meant to replace.
+      const recipeHint = typeof req.body?.recipeHint === "string" ? req.body.recipeHint.trim() : "";
+      if (recipeHint && !adapterFor(recipeHint)) {
+        return fail(res, 400, GENERATE_ERROR.INVALID_REQUEST,
+          "That is not a kind of Verse this platform makes.", { known: recipeIds() });
+      }
+
+      // Gate 4 — reroll cleanup. Runs AFTER the cheap gates so a rejected slug,
+      // name or recipe hint never destroys the Verse the person is still
+      // looking at, and BEFORE any model spend so a successful reroll never
+      // leaves two Verses.
       if (hasReplacement) {
         const discarded = await discardVerse({
           verseId: replacesVerseId,
@@ -348,21 +369,33 @@ router.post(
         }
       }
 
-      // ---- Generate ------------------------------------------------------
-      // The recipe is chosen BY THE DESCRIPTION. `recipeHint` is the blueprint's
-      // sanctioned fallback (D3) and is the only way a caller can influence it:
-      // an unknown value is refused rather than silently ignored, because a
-      // silently ignored hint is worse than no hint.
-      const recipeHint = typeof req.body?.recipeHint === "string" ? req.body.recipeHint.trim() : "";
-      if (recipeHint && !adapterFor(recipeHint)) {
-        return fail(res, 400, GENERATE_ERROR.INVALID_REQUEST,
-          "That is not a kind of Verse this platform makes.", { known: recipeIds() });
-      }
+      // ONE RUN PER GENERATION.
+      //
+      // Without this every call opened its own implicit run, so a four-call
+      // generation landed as four unrelated runs and "cost per accepted Verse"
+      // could not be computed at all — the ledger held the attempts but nothing
+      // said which ones belonged to the same request.
+      //
+      // Non-fatal, like everything else in the accounting path: a null run id
+      // costs correlation, never the Verse.
+      const intelligenceRun = await ledger.openRun({
+        workload: "translation",
+        user_id: actor.id,
+        recipe_id: recipeHint || null,
+        replaces_verse_id: hasReplacement ? replacesVerseId : null,
+        logical_call_count: 0,
+        physical_attempt_count: 0,
+      });
 
       let planResult;
       try {
-        planResult = await generatePlan({ description, recipeId: recipeHint || null });
+        planResult = await generatePlan({
+          description,
+          recipeId: recipeHint || null,
+          run: intelligenceRun ? { runId: intelligenceRun } : null,
+        });
       } catch (error) {
+        await completeIntelligenceRun(intelligenceRun, "rejected", planResult);
         if (error instanceof ModelProviderError) {
           logger.warn(
             { code: error.code, userId: actor.id, where: "translation.generate" },
@@ -374,6 +407,9 @@ router.post(
         throw error;
       }
       if (!planResult.ok) {
+        // Rejected, but the attempts were still paid for — a run that closes as
+        // `rejected` is exactly how "cost per ACCEPTED Verse" stays honest.
+        await completeIntelligenceRun(intelligenceRun, "rejected", planResult);
         // A plan that will not validate is a generation failure the caller can
         // act on by rewording — it is not a server fault.
         logger.info(
@@ -497,6 +533,10 @@ router.post(
         },
         "Verse generated",
       );
+
+      // The Verse id is only knowable now, which is why the run carries it as a
+      // late backfill rather than opening with it.
+      await completeIntelligenceRun(intelligenceRun, "accepted", planResult, resolved.verseId);
 
       return res.status(201).json({
         ok: true,

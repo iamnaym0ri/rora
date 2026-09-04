@@ -450,6 +450,27 @@ check("a hex hero is reported as a hex, because both shapes occur live", () => {
   );
 });
 
+check("the membership payload keeps the Verse search image separate from hero artwork", () => {
+  const payload = buildMembershipPayload({
+    membership: { role: "member", verse_id: 900 },
+    verse: verse({
+      builder_config: {
+        name: "Test Verse",
+        tagline: "A place",
+        showcase: {
+          heroImageUrl: "https://assets.test/hero.jpg",
+          backgroundImageUrl: "https://assets.test/background.jpg",
+          browseAnimationUrl: "https://assets.test/verse-search-banner.gif",
+        },
+      },
+    }),
+    counters: emptyCounters,
+  });
+  assert.equal(payload.identity.browseAnimationUrl, "https://assets.test/verse-search-banner.gif");
+  assert.notEqual(payload.identity.browseAnimationUrl, payload.identity.heroImageUrl);
+  assert.notEqual(payload.identity.browseAnimationUrl, payload.identity.backgroundImageUrl);
+});
+
 check("the card never falls back to the viewer's own main-account banner", () => {
   const card = read("main/components/renderers/VerseOrbitCard.jsx");
   assert.ok(
