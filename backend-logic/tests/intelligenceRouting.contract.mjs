@@ -209,6 +209,34 @@ test("the bootstrap honours the legacy per-call model env overrides", () => {
     "claude-sonnet-5");
 });
 
+test("the bootstrap honours the OBSERVER tier model overrides", () => {
+  // The same defect as the translation one, in a second workload, missed the
+  // same way. resolveIntelligenceTier read these variables and the old adapter
+  // passed the resolved model explicitly; the first policy resolved tiers from
+  // its own table, which would have run `reasoning` on the authorship model
+  // rather than the one the operator chose.
+  const env = { ANTHROPIC_API_KEY: "k",
+    RORA_INTELLIGENCE_MODEL_FAST: "claude-haiku-4-5-20251001",
+    RORA_INTELLIGENCE_MODEL_REASONING: "claude-sonnet-5",
+    RORA_INTELLIGENCE_MODEL_CRITICAL: "claude-opus-5" };
+  assert.equal(resolveRoute({ workload: "observability", callRole: "fast", env }).model,
+    "claude-haiku-4-5-20251001");
+  assert.equal(resolveRoute({ workload: "observability", callRole: "reasoning", env }).model,
+    "claude-sonnet-5");
+  assert.equal(resolveRoute({ workload: "observability", callRole: "critical", env }).model,
+    "claude-opus-5");
+});
+
+test("TRANSLATION_MODEL never leaks into the Observer's tiers", () => {
+  // It was a translation-wide setting and never reached the Observer, whose
+  // tiers resolved only from their own variables. Letting it fall through would
+  // invent an inheritance the old seam did not have.
+  const env = { ANTHROPIC_API_KEY: "k", TRANSLATION_MODEL: "claude-sonnet-5",
+                RORA_INTELLIGENCE_MODEL_CRITICAL: "claude-opus-5" };
+  assert.equal(resolveRoute({ workload: "observability", callRole: "critical", env }).model,
+    "claude-opus-5");
+});
+
 test("the deployment-wide TRANSLATION_MODEL still outranks a per-call default", () => {
   const env = { ANTHROPIC_API_KEY: "k", TRANSLATION_MODEL: "claude-sonnet-5" };
   assert.equal(resolveRoute({ workload: "translation", callRole: "framing", env }).model,

@@ -84,7 +84,7 @@ const MODEL_BY_PROVIDER_POLICY = Object.freeze({
   }),
 });
 
-export const MODEL_POLICY_REVISION = "2026-09-04.3";
+export const MODEL_POLICY_REVISION = "2026-09-04.4";
 
 // What production runs TODAY, before any policy revision is activated.
 //
@@ -130,6 +130,15 @@ const LEGACY_MODEL_ENV_BY_ROUTE = Object.freeze({
   [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.OVERRIDES)]: "TRANSLATION_MODEL_STRUCTURE",
   [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.FRAMING)]: "TRANSLATION_MODEL_FRAMING",
   [routeKey(WORKLOAD.AESTHETIC_NAMING, CALL_ROLE.NAME)]: "AESTHETIC_NAMING_MODEL",
+  // The Observer's tier variables. These are the SAME class of override as the
+  // translation ones and were missed the same way: resolveIntelligenceTier read
+  // them, the old adapter passed the resolved model explicitly, and the first
+  // version of this policy resolved tiers from its own table instead — which
+  // would have run `reasoning` on the authorship model rather than the one the
+  // operator chose.
+  [routeKey(WORKLOAD.OBSERVABILITY, CALL_ROLE.FAST)]: "RORA_INTELLIGENCE_MODEL_FAST",
+  [routeKey(WORKLOAD.OBSERVABILITY, CALL_ROLE.REASONING)]: "RORA_INTELLIGENCE_MODEL_REASONING",
+  [routeKey(WORKLOAD.OBSERVABILITY, CALL_ROLE.CRITICAL)]: "RORA_INTELLIGENCE_MODEL_CRITICAL",
 });
 
 const LEGACY_CALL_DEFAULT = Object.freeze({
@@ -151,8 +160,13 @@ function legacyEnvModel(workload, callRole, env) {
   const named = LEGACY_MODEL_ENV_BY_ROUTE[key];
   const override = named ? env?.[named] : null;
   if (typeof override === "string" && override.trim()) return override.trim();
-  const wide = env?.TRANSLATION_MODEL;
-  if (typeof wide === "string" && wide.trim()) return wide.trim();
+  // TRANSLATION_MODEL was a TRANSLATION-wide setting. It never reached the
+  // Observer, whose tiers resolved only from their own variables — so letting it
+  // fall through here would invent an inheritance the old seam did not have.
+  if (workload !== WORKLOAD.OBSERVABILITY) {
+    const wide = env?.TRANSLATION_MODEL;
+    if (typeof wide === "string" && wide.trim()) return wide.trim();
+  }
   if (LEGACY_CALL_DEFAULT[key]) return LEGACY_CALL_DEFAULT[key];
   // Only translation fell through to the deployment-wide default in the old
   // seam; observability resolved from its own tier variables.
