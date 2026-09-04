@@ -44,6 +44,7 @@ import {
 } from "./planSchema.mjs";
 import { validatePlan } from "./planValidator.mjs";
 import { CALL_KIND, modelProvider as defaultProvider } from "./modelProvider.mjs";
+import { CALL_ROLE } from "../../../intelligenceArch/index.mjs";
 import { adapterFor, recipeIds, serializeRecipeMenuForPrompt } from "./registry.mjs";
 
 export const PLANNER_ERROR = Object.freeze({
@@ -769,6 +770,9 @@ export async function generatePlan({
       systemPrompt: overrideSystem,
       userPrompt: describeUserBrief(brief),
       schema: overrideSchema(),
+      // Its own role. `callKind` still says STRUCTURE so model selection is
+      // unchanged; this is what the ledger records the attempt AS.
+      callRole: CALL_ROLE.OVERRIDES,
       effort: "low",
       maxTokens: 4000,
       callKind: CALL_KIND.STRUCTURE,
@@ -840,6 +844,10 @@ export async function generatePlan({
         systemPrompt: overrideSystem,
         userPrompt: `${describeUserBrief(brief)}\n\n${retryPrompt({ overrides }, overrideErrors)}`,
         schema: overrideSchema(),
+        callRole: CALL_ROLE.OVERRIDES,
+      // Its own role. `callKind` still says STRUCTURE so model selection is
+      // unchanged; this is what the ledger records the attempt AS.
+      callRole: CALL_ROLE.OVERRIDES,
         effort: "low",
         maxTokens: 4000,
         callKind: CALL_KIND.STRUCTURE,

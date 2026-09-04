@@ -213,6 +213,18 @@ export async function generateStructured({
   // Correlation from the planner. Threaded to the Core so the four to seven
   // paid calls of one generation land under one run.
   run = null,
+  // The caller's TRUE call role, when `callKind` cannot express it.
+  //
+  // The override call passes CALL_KIND.STRUCTURE, because the old seam had only
+  // four call kinds and override selected its model from STRUCTURE's variable.
+  // That collapse is exactly what the recon flagged as making callKind
+  // "insufficient as an attempt-role identifier", and it survived into the
+  // ledger: override attempts were being recorded as `structure`, inflating one
+  // role's counts and making per-role override economics invisible.
+  //
+  // Model selection still follows callKind, so routing is unchanged. Only the
+  // recorded identity is corrected.
+  callRole = null,
 }) {
   const model = modelOverride || (callKind ? modelForCall(callKind) : activeModel());
 
@@ -239,7 +251,8 @@ export async function generateStructured({
     privacy: Object.freeze({ store: false }),
   });
 
-  const route = ROUTE_BY_CALL_KIND[callKind] || null;
+  const mapped = ROUTE_BY_CALL_KIND[callKind] || null;
+  const route = mapped && callRole ? { ...mapped, callRole } : mapped;
   let result;
   try {
     if (route && !modelOverride) {
