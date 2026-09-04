@@ -212,6 +212,43 @@ test("a caller may shorten a deadline but never extend it past the route budget"
     requestedMs: 9_000_000 }), route, "a per-request override must not restore the 10-minute call");
 });
 
+test("a TRUNCATED call is recorded as billed, not indeterminate", async () => {
+  // Found in production: an Observer reasoning call hit max_tokens with 6,497
+  // in / 3,000 out — fully reported, definitely billed — and was stored as
+  // `indeterminate`, which valued it NULL and dropped real spend.
+  withFetch(async () => new Response(JSON.stringify({
+    id: "msg_t", model: "claude-opus-5", stop_reason: "max_tokens",
+    content: [{ type: "text", text: "{" }],
+    usage: { input_tokens: 6497, output_tokens: 3000 },
+  }), { status: 200, headers: { "content-type": "application/json" } }));
+  try {
+    await executeInvocation({ adapter, invocation: invocation(), model: "claude-opus-5",
+      workload: WORKLOAD.TRANSLATION, callRole: CALL_ROLE.FRAMING });
+    assert.fail("should have thrown");
+  } catch (e) {
+    const a = e.attempts.at(-1);
+    assert.equal(a.billingState, BILLING_STATE.KNOWN_USAGE,
+      "a truncation is billed: the provider generated every one of those tokens");
+    assert.equal(a.usage.input, 6497);
+    assert.equal(a.usage.output, 3000);
+  }
+});
+
+test("a REFUSAL is likewise recorded as billed", async () => {
+  withFetch(async () => new Response(JSON.stringify({
+    id: "msg_r", model: "claude-opus-5", stop_reason: "refusal",
+    stop_details: { category: "policy" }, content: [],
+    usage: { input_tokens: 40, output_tokens: 5 },
+  }), { status: 200, headers: { "content-type": "application/json" } }));
+  try {
+    await executeInvocation({ adapter, invocation: invocation(), model: "claude-opus-5",
+      workload: WORKLOAD.TRANSLATION, callRole: CALL_ROLE.FRAMING });
+    assert.fail("should have thrown");
+  } catch (e) {
+    assert.equal(e.attempts.at(-1).billingState, BILLING_STATE.KNOWN_USAGE);
+  }
+});
+
 for (const run of queue) await run();
 globalThis.fetch = realFetch;
 console.log(`\nintelligenceExecution.contract: ${passed} passed, ${failed} failed`);

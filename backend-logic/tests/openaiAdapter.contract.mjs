@@ -95,14 +95,20 @@ test("nested objects are validated too, not just the root", () => {
 
 // --------------------------------------------------- response handling -----
 
-test("usage maps to the six dimensions, and reasoning stays a subset", () => {
+test("usage maps to the six dimensions, with cached subtracted from input", () => {
   const u = normalizeOpenAIUsage({
     input_tokens: 100, output_tokens: 50,
     input_tokens_details: { cached_tokens: 20, cache_write_tokens: 5 },
     output_tokens_details: { reasoning_tokens: 30 },
   });
-  assert.equal(u.input, 100);
+  // OpenAI's cached_tokens is a SUBSET of input_tokens. Rora's `input`
+  // dimension means ORDINARY UNCACHED input, so the subset is subtracted here
+  // rather than special-cased at valuation — otherwise every cached token would
+  // be billed twice, once at the full input rate and once at the cached rate.
+  // This assertion previously expected 100 and encoded that double count.
+  assert.equal(u.input, 80);
   assert.equal(u.cachedInput, 20);
+  assert.equal(u.input + u.cachedInput, 100, "the dimensions must reconcile to the provider total");
   assert.equal(u.cacheWrite5m, 5);
   assert.equal(u.cacheWrite1h, null, "OpenAI reports one cache-write figure; the other is not invented");
   assert.equal(u.reasoning, 30);

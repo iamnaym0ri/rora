@@ -78,6 +78,29 @@ const MODELS = Object.freeze([
     }),
   },
   {
+    provider: "anthropic",
+    id: "claude-sonnet-5",
+    // Provenance: in live production use — the operator routes
+    // translation.structure, translation.framing and observability.reasoning to
+    // it by environment. Capabilities are stated CONSERVATIVELY: only what that
+    // production use demonstrates, plus what the pricing packet confirms.
+    provenance: "production use via TRANSLATION_MODEL_STRUCTURE/_FRAMING and RORA_INTELLIGENCE_MODEL_REASONING; pricing packet 2026-09-04",
+    capabilities: Object.freeze({
+      known: true,
+      structuredOutput: true, strictSchema: true,
+      // NOT PROVEN. No Rora call has sent this model an image, so vision is
+      // left false rather than assumed — preflight refusing a naming route it
+      // has never served is the safe direction.
+      vision: false,
+      reasoningEfforts: Object.freeze(["low", "high", "max"]),
+      maxOutputTokens: null,
+      usageDimensions: ANTHROPIC_USAGE_DIMENSIONS,
+      serviceTiers: ANTHROPIC_SERVICE_TIERS,
+      storageControl: false,
+      unsupportedSchemaKeywords: ANTHROPIC_UNSUPPORTED_SCHEMA_KEYWORDS,
+    }),
+  },
+  {
     provider: "openai",
     id: "gpt-5.4-nano-2026-03-17",
     // Provenance: LIVE PROOF 2026-09-04. One real call per schema against this
@@ -154,4 +177,4 @@ export function listModels() {
 }
 
 /** Bumped whenever a capability fact changes, and snapshotted onto every call. */
-export const CAPABILITY_REVISION = "2026-09-04.2";
+export const CAPABILITY_REVISION = "2026-09-04.3";

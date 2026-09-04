@@ -159,6 +159,37 @@ test("no pricing revision yet -> unpriced_pending, and the usage row still lands
   assert.equal(model.store.valuations[0].amount, null);
 });
 
+test("a ZERO-token dimension with no rate does not block pricing", () => {
+  // OpenAI publishes no cache-write price, so the catalogue has no such row —
+  // and OpenAI reports cache_write as 0 rather than omitting it. Treating that
+  // as unpriceable stranded 27 fully-reported production calls at
+  // `usage_incomplete`. Zero tokens cost zero whether a rate exists or not.
+  const openaiRates = [
+    { dimension: "input", service_tier: null, unit_rate: "0.0000002" },
+    { dimension: "cachedInput", service_tier: null, unit_rate: "0.00000002" },
+    { dimension: "output", service_tier: null, unit_rate: "0.00000125" },
+  ];
+  const v = valueAttempt({ attempt: attempt({
+    usage: normalizeUsage({ input: 1000, cachedInput: 0, cacheWrite5m: 0, output: 500 }) }),
+    revision: REV, rates: openaiRates });
+  assert.equal(v.pricingStatus, PRICING_STATUS.PRICED);
+  assert.ok(v.amount > 0);
+});
+
+test("a dimension with REAL tokens and no rate is still unpriceable", () => {
+  // The guarantee the fix above must not erode: a genuinely billed dimension
+  // the catalogue cannot price makes the total a lower bound, not a total.
+  const openaiRates = [
+    { dimension: "input", service_tier: null, unit_rate: "0.0000002" },
+    { dimension: "output", service_tier: null, unit_rate: "0.00000125" },
+  ];
+  const v = valueAttempt({ attempt: attempt({
+    usage: normalizeUsage({ input: 1000, cacheWrite5m: 42, output: 500 }) }),
+    revision: REV, rates: openaiRates });
+  assert.equal(v.pricingStatus, PRICING_STATUS.USAGE_INCOMPLETE);
+  assert.equal(v.amount, null);
+});
+
 test("a model with no rates is unknown_model, not free", () => {
   const v = valueAttempt({ attempt: attempt(), revision: REV, rates: [] });
   assert.equal(v.pricingStatus, PRICING_STATUS.UNKNOWN_MODEL);

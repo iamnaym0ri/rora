@@ -41,7 +41,19 @@ function refineBillingState(error, attempt) {
 
 function attemptRecord({ physical, adapterResult, error, provider, model, callRole, workload,
                          attemptIndex, logicalInvocationId, retryOfCallId }) {
+  // `error.result.billingState` comes FIRST among the error sources.
+  //
+  // A refusal, a truncation and a malformed response all arrive as thrown
+  // errors that carry a full `result` — the provider answered, usage is known,
+  // and the call was billed. Only transport failures set `billingState` on the
+  // error itself. Reading the error before its result recorded a real truncated
+  // call — 6,497 in / 3,000 out, fully reported — as `indeterminate`, which
+  // then valued it NULL and dropped genuine spend out of the totals.
+  //
+  // The usage chain below already preferred `error.result`; this one did not,
+  // so the same row carried real tokens and an "we don't know" billing state.
   const billingState = adapterResult?.billingState
+    ?? error?.result?.billingState
     ?? error?.billingState
     ?? BILLING_STATE.INDETERMINATE;
   return Object.freeze({

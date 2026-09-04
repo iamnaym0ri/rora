@@ -124,9 +124,21 @@ const FINISH_BY_STATUS = Object.freeze({
 
 export function normalizeOpenAIUsage(usage) {
   if (!usage) return normalizeUsage({});
+  // OpenAI's `cached_tokens` is a SUBSET of `input_tokens`, not a sibling of it.
+  // Reporting both raw would bill every cached token twice — once at the full
+  // input rate inside the total, once again at the cached rate. Rora's `input`
+  // dimension means ORDINARY UNCACHED input, so the subset is subtracted here.
+  //
+  // clamped at zero: a provider that ever reported cached > total should not be
+  // able to produce a negative token count in the ledger.
+  const totalInput = usage.input_tokens;
+  const cached = usage.input_tokens_details?.cached_tokens ?? null;
+  const ordinaryInput = (typeof totalInput === "number" && typeof cached === "number")
+    ? Math.max(0, totalInput - cached)
+    : totalInput;
   return normalizeUsage({
-    input: usage.input_tokens,
-    cachedInput: usage.input_tokens_details?.cached_tokens ?? null,
+    input: ordinaryInput,
+    cachedInput: cached,
     // OpenAI reports one cache-write figure; it maps to the 5m dimension and the
     // 1h dimension stays null rather than being invented.
     cacheWrite5m: usage.input_tokens_details?.cache_write_tokens ?? null,

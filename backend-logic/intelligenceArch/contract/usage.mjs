@@ -19,6 +19,16 @@
 //     visibility and excluded from the additive cost fold unless a provider
 //     prices it separately.
 
+// DIMENSIONS ARE DISJOINT. `input` means ORDINARY, UNCACHED input — it does not
+// include cache reads or cache writes. Every dimension can therefore be
+// multiplied by its rate and summed, with no term counted twice.
+//
+// This is Anthropic's native shape: input_tokens, cache_read_input_tokens and
+// cache_creation_input_tokens are separate counters. It is NOT OpenAI's, where
+// input_tokens_details.cached_tokens is a SUBSET of input_tokens — so the
+// OpenAI adapter subtracts before reporting. Normalising at the adapter, rather
+// than special-casing at valuation, is what lets the pricing code stay
+// provider-neutral and lets `input` mean one thing in the ledger.
 export const USAGE_DIMENSION = Object.freeze({
   INPUT: "input",
   CACHED_INPUT: "cachedInput",

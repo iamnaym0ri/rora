@@ -64,23 +64,43 @@ export function valueAttempt({ attempt, revision = null, rates = [] }) {
     return { ...base, pricingStatus: PRICING_STATUS.USAGE_INCOMPLETE };
   }
 
-  // The tier selects the rate card; a tier-specific rate wins over the generic.
-  const tier = attempt.usage.serviceTier ?? null;
-  const pick = (dimension) =>
-    rates.find((r) => r.dimension === dimension && r.service_tier === tier)
-    ?? rates.find((r) => r.dimension === dimension && r.service_tier === null)
-    ?? null;
+  // The service tier SELECTS the rate card. It is not a discount to apply on
+  // top of a default, and falling back to the standard card for a tier the
+  // catalogue does not cover would silently misprice a real charge —
+  // Anthropic's priority and batch tiers differ from standard by 2x and 0.5x
+  // respectively, in opposite directions.
+  //
+  // A catalogue row with service_tier NULL means "the standard/default card",
+  // so a call reporting "standard" matches it. Anything else needs its own row
+  // or the call stays unpriced.
+  const reported = attempt.usage.serviceTier ?? null;
+  const isDefaultTier = reported === null || reported === "standard" || reported === "default";
+  const pick = (dimension) => {
+    const exact = rates.find((r) => r.dimension === dimension && r.service_tier === reported);
+    if (exact) return exact;
+    if (!isDefaultTier) return null;   // never silently fall back to standard
+    return rates.find((r) => r.dimension === dimension && r.service_tier === null) ?? null;
+  };
 
   let amount = 0;
   const snapshot = {};
   for (const dimension of ADDITIVE_DIMENSIONS) {
     const field = USAGE_FIELD_BY_DIMENSION[dimension];
     const tokens = attempt.usage[field];
+    // Not reported at all — nothing to price.
     if (tokens === null || tokens === undefined) continue;
+    // Reported as ZERO. Zero tokens cost zero whether or not a rate exists, so
+    // a missing rate here is not a gap in the catalogue.
+    //
+    // This mattered immediately: the OpenAI model pages publish no cache-write
+    // price, so the catalogue correctly has no such row — and OpenAI reports
+    // cache_write as 0 rather than omitting it. Treating that as unpriceable
+    // left 27 real, fully-reported calls stuck at `usage_incomplete`.
+    if (tokens === 0) { snapshot[dimension] = { tokens: 0, unitRate: 0, serviceTier: null }; continue; }
     const rate = pick(dimension);
     if (!rate) {
-      // A billed dimension with no rate makes the total a lower bound, not a
-      // total. Saying "incomplete" beats quietly under-reporting.
+      // A dimension with ACTUAL tokens and no rate makes the total a lower
+      // bound, not a total. Saying "incomplete" beats quietly under-reporting.
       return { ...base, pricingStatus: PRICING_STATUS.USAGE_INCOMPLETE };
     }
     const unit = Number(rate.unit_rate);
