@@ -6,9 +6,11 @@
 // "the one interface", and it leaked anyway — through `userContent`, which let
 // one caller hand Anthropic wire objects straight through.
 //
-// Phase 1 establishes the contracts and registries. `invoke()` arrives with the
-// Anthropic adapter in Phase 2; nothing in the runtime calls this module yet.
+// `invoke()` is the single entry point: it validates, routes, refuses before
+// spend, executes with a bounded deadline and Core-owned retry, and records
+// every physical attempt — all in one boundary.
 
+export { invoke, resetRoutingCache } from "./invoke.mjs";
 export {
   WORKLOAD, CALL_ROLE, routeKey, allRouteKeys, rolesFor, isValidWorkloadRole,
 } from "./contract/workloads.mjs";
@@ -20,4 +22,6 @@ export {
 export { OUTCOME, FINISH, BILLING_STATE, mustNotValueAsZero } from "./contract/result.mjs";
 export { REASONING, normalizeInvocation } from "./contract/invocation.mjs";
 export { listProviders, providerIds, isProviderConfigured } from "./registry/providers.mjs";
+export { resolveRoute, validateRevision, isWorkloadProviderConfigured, ROUTING_SOURCE }
+  from "./policy/routingPolicy.mjs";
 export { capabilitiesForModel, isRegisteredModel, CAPABILITY_REVISION } from "./registry/models.mjs";

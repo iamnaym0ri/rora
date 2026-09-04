@@ -32,10 +32,13 @@
  */
 import { logger } from "../../shared/logger.js";
 import {
-  CALL_KIND,
-  generateStructured,
-  isModelProviderConfigured,
-} from "../translation/core/modelProvider.mjs";
+  invoke,
+  WORKLOAD,
+  CALL_ROLE,
+  textPart,
+  imageUrlPart,
+  isWorkloadProviderConfigured,
+} from "../../intelligenceArch/index.mjs";
 
 /** Names are worn by users. Keep them short enough to be a label, not a sentence. */
 export const NAME_MAX = 32;
@@ -146,7 +149,11 @@ export async function nameEmergentAesthetic({
   nearestCanonical = [],
   clusterSize = null,
 }) {
-  if (!isModelProviderConfigured()) return null;
+  // Configuration is a question about the provider THIS WORKLOAD routes to, not
+  // about one vendor's key. The old call asked "does Anthropic have a key" on
+  // behalf of all three workloads, which becomes the wrong question the moment
+  // two providers are in play. This service never learns which vendor answered.
+  if (!isWorkloadProviderConfigured(WORKLOAD.AESTHETIC_NAMING)) return null;
   if (!imageUrl || !/^https?:\/\//i.test(String(imageUrl))) return null;
 
   const neighbours = (nearestCanonical || [])
@@ -174,23 +181,24 @@ export async function nameEmergentAesthetic({
   ].filter(Boolean).join("\n\n");
 
   try {
-    const { parsed } = await generateStructured({
-      systemPrompt: SYSTEM_PROMPT,
-      userPrompt,
-      // The image is a real content block, not a URL in the prose. A URL in
-      // the prose is a string the model reads and cannot open — it would name
-      // the cluster from the neighbour list alone, which is precisely the
-      // "near alt" failure this replaces, arrived at more expensively.
-      userContent: [
-        { type: "image", source: { type: "url", url: String(imageUrl) } },
-        { type: "text", text: userPrompt },
-      ],
+    // Neutral ordered parts. This service no longer builds a vendor's wire
+    // object: it says "an image, then this text" and the adapter decides what
+    // that looks like on the wire. The image is still a real content part
+    // rather than a URL in the prose — a URL in prose is a string the model
+    // reads and cannot open, which would name the cluster from the neighbour
+    // list alone: the exact "near alt" failure this replaces, arrived at more
+    // expensively.
+    const { parsed } = await invoke({
+      workload: WORKLOAD.AESTHETIC_NAMING,
+      callRole: CALL_ROLE.NAME,
+      instructions: SYSTEM_PROMPT,
+      content: [imageUrlPart(String(imageUrl)), textPart(userPrompt)],
       schema: NAMING_SCHEMA,
-      // Naming is a short, bounded judgement over a closed shape — the same
-      // register as the classification calls, not the authorship one.
-      callKind: CALL_KIND.NAMING,
-      effort: "low",
-      maxTokens: 400,
+      // Naming is a short, bounded judgement over a closed shape. The routing
+      // policy resolves that to a fast tier; this service does not name a model.
+      reasoning: "low",
+      maxOutputTokens: 400,
+      run: { runId: null },
     });
 
     const title = clean(parsed?.title, NAME_MAX);

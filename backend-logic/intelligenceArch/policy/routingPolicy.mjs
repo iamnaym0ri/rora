@@ -92,6 +92,28 @@ export function resolveRoute({ workload, callRole, revision = null, env = proces
 }
 
 /**
+ * Is the provider this workload currently routes to configured?
+ *
+ * Consumers use this for their cheap early-exit guard. It exists so a consumer
+ * never has to name a vendor to ask whether it can proceed — the aesthetic
+ * naming service used to call `isModelProviderConfigured()`, which asked "does
+ * Anthropic have a key" on behalf of all three workloads, and would have been
+ * the wrong question the moment two providers were in play.
+ *
+ * Answers from the bootstrap rather than the active revision: this runs before
+ * any work, and trading a free guard for a database round trip is a bad deal.
+ * A mis-answer costs one refused invocation, which the Core reports as
+ * `unconfigured` without spending anything.
+ */
+export function isWorkloadProviderConfigured(workload, { env = process.env } = {}) {
+  try {
+    return isProviderConfigured(bootstrapProvider({ workload, env }), env);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Validate a revision BEFORE it can become active.
  *
  * A revision that would route aesthetic naming to a model without vision, or to

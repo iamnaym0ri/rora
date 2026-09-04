@@ -208,6 +208,34 @@ test("an unpriced call is later valued WITHOUT rewriting its usage", async () =>
   assert.ok(latest.amount > 0);
 });
 
+// ------------------------- regression: the silent unaccounted invocation ---
+
+test("an invocation with NO caller-supplied run is still accounted", async () => {
+  // Found by an end-to-end live call, not by a mocked test — every double here
+  // supplied a runId out of habit, so the boundary that drops attempts when one
+  // is absent went unnoticed. A consumer that does not manage a run lifecycle
+  // (aesthetic naming does not) had its entire spend silently discarded.
+  const model = fakeModel({ revision: REV, rates: RATES });
+  const ledger = createLedger({ model, log: silent });
+  const runId = await ledger.openRun({ workload: "aesthetic_naming",
+    logical_call_count: 0, physical_attempt_count: 0 });
+  assert.ok(runId, "the Core must be able to open a run on the consumer's behalf");
+  await ledger.recordAttempts({ runId, attempts: [attempt({ workload: "aesthetic_naming",
+    callRole: "name" })] });
+  assert.equal(model.store.calls.length, 1,
+    "an implicitly-opened run must still carry its attempts to the ledger");
+});
+
+test("a run opens with BOTH counters at zero", async () => {
+  // `physical_attempt_count >= logical_call_count` is a live CHECK. Seeding a
+  // logical call before any attempt exists is refused, correctly: a logical
+  // call that produced no attempt did not happen.
+  const src = await import("node:fs").then((fs) =>
+    fs.readFileSync("intelligenceArch/invoke.mjs", "utf8"));
+  assert.match(src, /logical_call_count:\s*0,\s*physical_attempt_count:\s*0/,
+    "opening a run with a non-zero logical count violates the live attempt-shape CHECK");
+});
+
 for (const run of queue) await run();
 console.log(`\nintelligenceLedger.contract: ${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);
