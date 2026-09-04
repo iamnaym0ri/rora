@@ -34,12 +34,22 @@ function test(name, fn) {
 // Routing to a provider with no credential makes that structural: invoke()
 // refuses at the configured check, which runs BEFORE a run is opened and before
 // any request is built.
-// Deleting the credentials is NOT enough: shared/db.js loads dotenv during the
-// import chain and puts them straight back. So the guard is routing instead —
-// an override naming a provider that has no registered adapter. invoke() then
-// refuses at the adapter lookup, which is the FIRST thing it does after
-// resolving a route: before the configured check, before a run is opened,
-// before a request is built. Nothing can reach a socket or a table from here.
+// TWO guards, because the first one on its own was not enough — twice.
+//
+// Attempt 1 deleted the credentials at the top of the file. shared/db.js calls
+// dotenv.config() during the import chain and put them straight back, so the
+// failure path made real calls and wrote to the production ledger.
+//
+// Attempt 2 used a route override naming a provider with no adapter. That held
+// only while routing came from the environment bootstrap: the moment a routing
+// REVISION was activated, policy outranked the override, naming resolved to a
+// real provider with a real key, and the suite leaked live calls again.
+//
+// So the guard that actually holds is the absence of a CREDENTIAL, applied
+// AFTER every import has run (see the bottom of this file, immediately before
+// the queue). invoke() checks `adapter.configured(env)` before opening a run
+// and before building a request, and no routing policy can supply a key.
+// The route override stays as defence in depth.
 process.env.RORA_INTELLIGENCE_ROUTE_OVERRIDE = "no-such-provider";
 const svc = await import("../verseArch/aestheticNaming/aestheticNamingService.js");
 const src = await import("node:fs").then((fs) =>
@@ -105,13 +115,16 @@ test("a provider failure returns null — the builder keeps its placeholder", as
 });
 
 test("this suite cannot reach a provider or a production table", async () => {
-  // Structural, not a promise in a comment. Credentials ARE present here —
-  // dotenv restores them — so the guarantee has to come from routing to a
-  // provider with no adapter, which invoke() refuses before doing anything.
-  assert.equal(process.env.RORA_INTELLIGENCE_ROUTE_OVERRIDE, "no-such-provider");
-  const { adapterFor } = await import("../intelligenceArch/adapters/index.mjs");
-  assert.equal(await adapterFor("no-such-provider"), null,
-    "the override must name a provider with no adapter, or this suite can spend money");
+  // No credential for ANY registered provider, checked at run time rather than
+  // at import time — that distinction is the whole fix.
+  const { listProviders, isProviderConfigured } =
+    await import("../intelligenceArch/registry/providers.mjs");
+  for (const p of listProviders()) {
+    assert.equal(isProviderConfigured(p.id), false,
+      `${p.id} still has a credential — this suite can spend money and write to production`);
+  }
+  // And the refusal happens before a run is opened or a request is built,
+  // whatever the active routing policy says.
   const { INTELLIGENCE_ERROR } = await import("../intelligenceArch/contract/errors.mjs");
   const { invoke } = await import("../intelligenceArch/invoke.mjs");
   const { textPart } = await import("../intelligenceArch/contract/content.mjs");
@@ -122,7 +135,7 @@ test("this suite cannot reach a provider or a production table", async () => {
                        properties: { a: { type: "string" } } },
              reasoning: "low", maxOutputTokens: 10 }),
     (e) => e.code === INTELLIGENCE_ERROR.UNCONFIGURED,
-    "invoke must refuse an unadapted provider before opening a run");
+    "invoke must refuse before opening a run when no provider is configured");
 });
 
 test("the fallback surface is unchanged: 5 return-null statements, 6 conditions", () => {
@@ -178,6 +191,10 @@ test("naming requires VISION, and preflight would refuse a text-only model", asy
   assert.match(String(preflight(textOnly, { requiredCapabilities: inv.requiredCapabilities })),
     /does not support vision/);
 });
+
+// AFTER every import — dotenv has finished restoring the environment by now, so
+// this is the last word. Deleting these at the top of the file did not work.
+for (const provider of ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"]) delete process.env[provider];
 
 for (const run of queue) await run();
 console.log(`\naestheticNaming.contract: ${passed} passed, ${failed} failed`);
