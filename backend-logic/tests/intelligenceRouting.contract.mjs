@@ -179,6 +179,67 @@ test("every registered OpenAI tier resolves to a DATED, pinned id", () => {
   }
 });
 
+// ------------- regression: the bootstrap must equal what PRODUCTION runs -----
+
+test("the bootstrap honours the legacy per-call model env overrides", () => {
+  // FOUND IN PRODUCTION, ALREADY DEPLOYED. The operator had tuned translation to
+  // a Haiku/Sonnet mix via TRANSLATION_MODEL_RECIPE / _STRUCTURE / _FRAMING. The
+  // first version of the model policy ignored them and resolved every call to
+  // the authorship model, so every Self-Verse generation silently ran on the
+  // most expensive option available.
+  //
+  // The bootstrap's whole purpose is "what production runs today". It was
+  // written against the CODE defaults, and the deployed environment was never
+  // consulted — the local .env had none of these set, so nothing surfaced it.
+  const prodEnv = {
+    ANTHROPIC_API_KEY: "k",
+    TRANSLATION_MODEL_RECIPE: "claude-haiku-4-5-20251001",
+    TRANSLATION_MODEL_STRUCTURE: "claude-sonnet-5",
+    TRANSLATION_MODEL_FRAMING: "claude-sonnet-5",
+  };
+  assert.equal(resolveRoute({ workload: "translation", callRole: "recipe", env: prodEnv }).model,
+    "claude-haiku-4-5-20251001");
+  assert.equal(resolveRoute({ workload: "translation", callRole: "structure", env: prodEnv }).model,
+    "claude-sonnet-5");
+  // `overrides` shared STRUCTURE's variable in the old seam; reproducing that
+  // faithfully matters more than tidiness while the bootstrap is effective.
+  assert.equal(resolveRoute({ workload: "translation", callRole: "overrides", env: prodEnv }).model,
+    "claude-sonnet-5");
+  assert.equal(resolveRoute({ workload: "translation", callRole: "framing", env: prodEnv }).model,
+    "claude-sonnet-5");
+});
+
+test("the deployment-wide TRANSLATION_MODEL still outranks a per-call default", () => {
+  const env = { ANTHROPIC_API_KEY: "k", TRANSLATION_MODEL: "claude-sonnet-5" };
+  assert.equal(resolveRoute({ workload: "translation", callRole: "framing", env }).model,
+    "claude-sonnet-5");
+  // Naming inherited it too — the trap the recon documented. Preserved exactly,
+  // because the bootstrap reproduces behaviour rather than improving it.
+  assert.equal(resolveRoute({ workload: "aesthetic_naming", callRole: "name", env }).model,
+    "claude-sonnet-5");
+});
+
+test("an ACTIVATED revision retires the legacy env overrides", () => {
+  // Legacy variables are the bootstrap's business only. Once an operator has
+  // made a deliberate routing decision, an env var must not silently outrank it.
+  const env = { ANTHROPIC_API_KEY: "k", TRANSLATION_MODEL_FRAMING: "claude-sonnet-5" };
+  const revision = { revision_seq: 3, rules: [
+    { workload: "translation", call_role: null, provider_id: "anthropic",
+      model_policy_key: "deep", enabled: true } ] };
+  assert.equal(resolveRoute({ workload: "translation", callRole: "framing", revision, env }).model,
+    "claude-opus-5");
+});
+
+test("legacy overrides are Anthropic-only — they never leak onto another provider", () => {
+  // These variables named Anthropic models. Applying them to OpenAI would send a
+  // model id that provider does not have.
+  const env = { OPENAI_API_KEY: "k", TRANSLATION_MODEL_FRAMING: "claude-sonnet-5",
+                RORA_INTELLIGENCE_ROUTE_OVERRIDE: "openai" };
+  const r = resolveRoute({ workload: "translation", callRole: "framing", env });
+  assert.equal(r.provider, "openai");
+  assert.match(r.model, /^gpt-/, `openai route resolved to ${r.model}`);
+});
+
 for (const run of queue) await run();
 console.log(`\nintelligenceRouting.contract: ${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);

@@ -90,7 +90,7 @@ export function resolveRoute({ workload, callRole, revision = null, env = proces
   // an ACTIVATED revision moves a route onto the task-matched tiers.
   const { model, policyKey, revision: modelPolicyRevision } =
     resolveModel({ provider, workload, callRole, policyKey: rulePolicyKey,
-                   bootstrap: source === ROUTING_SOURCE.BOOTSTRAP });
+                   bootstrap: source === ROUTING_SOURCE.BOOTSTRAP, env });
 
   return Object.freeze({
     routeKey: routeKey(workload, callRole),

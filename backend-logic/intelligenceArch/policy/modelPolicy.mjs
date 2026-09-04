@@ -84,7 +84,7 @@ const MODEL_BY_PROVIDER_POLICY = Object.freeze({
   }),
 });
 
-export const MODEL_POLICY_REVISION = "2026-09-04.2";
+export const MODEL_POLICY_REVISION = "2026-09-04.3";
 
 // What production runs TODAY, before any policy revision is activated.
 //
@@ -110,19 +110,83 @@ const BOOTSTRAP_POLICY_BY_ROUTE = Object.freeze({
   [routeKey(WORKLOAD.OBSERVABILITY, CALL_ROLE.CRITICAL)]: MODEL_POLICY_KEY.DEEP,
 });
 
+// The LEGACY per-call model overrides, reproduced exactly.
+//
+// These are not decoration: production had them set, tuned to a Haiku/Sonnet
+// mix, and the first version of this module ignored them — so the deployed
+// build silently promoted every translation call to the authorship model. The
+// bootstrap's whole job is "what production runs today", and today that is
+// whatever these env vars say, not what the code defaults to.
+//
+// Precedence is the old seam's, unchanged:
+//   per-call override -> TRANSLATION_MODEL -> per-call default -> DEFAULT_MODEL
+//
+// Note `overrides` deliberately shares STRUCTURE's variable, because the old
+// seam had no separate call kind for it. Reproducing that faithfully matters
+// more than tidiness while the bootstrap is the effective route.
+const LEGACY_MODEL_ENV_BY_ROUTE = Object.freeze({
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.RECIPE)]: "TRANSLATION_MODEL_RECIPE",
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.STRUCTURE)]: "TRANSLATION_MODEL_STRUCTURE",
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.OVERRIDES)]: "TRANSLATION_MODEL_STRUCTURE",
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.FRAMING)]: "TRANSLATION_MODEL_FRAMING",
+  [routeKey(WORKLOAD.AESTHETIC_NAMING, CALL_ROLE.NAME)]: "AESTHETIC_NAMING_MODEL",
+});
+
+const LEGACY_CALL_DEFAULT = Object.freeze({
+  [routeKey(WORKLOAD.AESTHETIC_NAMING, CALL_ROLE.NAME)]: "claude-haiku-4-5-20251001",
+});
+
+const LEGACY_DEFAULT_MODEL = "claude-opus-5";
+
+/**
+ * The model the OLD seam would have chosen for this route, from environment.
+ *
+ * Returns null when nothing in the legacy chain applies, so tier policy takes
+ * over. Only consulted on the bootstrap path — an activated revision means an
+ * operator has made a deliberate choice, and these variables are retired at
+ * that point rather than silently outranking it.
+ */
+function legacyEnvModel(workload, callRole, env) {
+  const key = routeKey(workload, callRole);
+  const named = LEGACY_MODEL_ENV_BY_ROUTE[key];
+  const override = named ? env?.[named] : null;
+  if (typeof override === "string" && override.trim()) return override.trim();
+  const wide = env?.TRANSLATION_MODEL;
+  if (typeof wide === "string" && wide.trim()) return wide.trim();
+  if (LEGACY_CALL_DEFAULT[key]) return LEGACY_CALL_DEFAULT[key];
+  // Only translation fell through to the deployment-wide default in the old
+  // seam; observability resolved from its own tier variables.
+  if (workload === WORKLOAD.TRANSLATION) return LEGACY_DEFAULT_MODEL;
+  return null;
+}
+
 export function policyKeyForRoute(workload, callRole, { bootstrap = false } = {}) {
   const table = bootstrap ? BOOTSTRAP_POLICY_BY_ROUTE : DEFAULT_POLICY_BY_ROUTE;
   return table[routeKey(workload, callRole)] ?? MODEL_POLICY_KEY.BALANCED;
 }
 
 /** @returns {{ model: string|null, policyKey: string, revision: string }} */
-export function resolveModel({ provider, workload, callRole, policyKey = null, bootstrap = false }) {
+export function resolveModel({ provider, workload, callRole, policyKey = null,
+                               bootstrap = false, env = process.env }) {
   const key = policyKey || policyKeyForRoute(workload, callRole, { bootstrap });
   const table = MODEL_BY_PROVIDER_POLICY[provider] || {};
+
+  // On the BOOTSTRAP path the legacy environment overrides win, because they are
+  // what production is actually running. Anthropic only: these variables named
+  // Anthropic models and were never provider-neutral, so applying them to a
+  // different vendor would produce a model id that provider does not have.
+  if (bootstrap && !policyKey && provider === "anthropic") {
+    const legacy = legacyEnvModel(workload, callRole, env);
+    if (legacy) {
+      return { model: legacy, policyKey: key, revision: MODEL_POLICY_REVISION, source: "legacy_env" };
+    }
+  }
+
   return {
     model: table[key] ?? null,
     policyKey: key,
     revision: MODEL_POLICY_REVISION,
+    source: bootstrap ? "bootstrap_policy" : "policy",
   };
 }
 
