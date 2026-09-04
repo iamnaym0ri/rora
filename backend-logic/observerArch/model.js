@@ -153,6 +153,27 @@ export function createObserverModel({ db = supabase } = {}) {
     return data || [];
   }
 
+  /**
+   * The cached analysis for a fingerprint+tier, if one already exists.
+   *
+   * Exists so deduplication can happen BEFORE the provider call instead of
+   * after it. `recordAnalysis` deduplicates on write, which is the wrong side of
+   * the money: a duplicate used to pay for a fresh call, have its row discarded
+   * by `ignoreDuplicates`, and then be handed the OLD row relabelled "cached" —
+   * so the cache could never save a call, only throw one away.
+   */
+  async function findAnalysisByFingerprint(inputFingerprint, tier) {
+    const { data, error } = await db
+      .from(OBSERVER_TABLE.ANALYSES)
+      .select("*")
+      .eq("input_fingerprint", inputFingerprint)
+      .eq("tier", tier)
+      .maybeSingle();
+    requireOk(error, "observer_analysis_cache_read_failed");
+    if (!data) return null;
+    return { ...data, status: data.status === "completed" ? "cached" : data.status };
+  }
+
   async function recordAnalysis(row) {
     const { data, error } = await db.from(OBSERVER_TABLE.ANALYSES).upsert(row, { onConflict: "input_fingerprint,tier", ignoreDuplicates: true }).select("*").maybeSingle();
     requireOk(error, "observer_analysis_write_failed");
@@ -233,7 +254,8 @@ export function createObserverModel({ db = supabase } = {}) {
   return Object.freeze({
     recordObservations, listObservations, startRun, completeRun, writeState, readState, listRuns, getRun,
     findOpenAnomaly, createAnomaly, updateAnomaly, listAnomalies,
-    recordAnalysis, listAnalyses, createReport, listReports, latestRoutineReport,
+    recordAnalysis,
+    findAnalysisByFingerprint, listAnalyses, createReport, listReports, latestRoutineReport,
     createRecommendation, listRecommendations, getRecommendation, updateRecommendation, pruneExpired,
   });
 }

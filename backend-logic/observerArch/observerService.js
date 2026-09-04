@@ -42,6 +42,27 @@ function validateSweepId(value) {
 
 async function persistAnalysis({ model, anomaly, tier, depth, context, evidenceRefs, intelligence = analyzeInfrastructure, env, now }) {
   const startedAt = new Date(now).toISOString();
+  const inputFingerprint = fingerprint({ anomalyId: anomaly.id, tier, context: context.fingerprint });
+
+  // DEDUPLICATE BEFORE SPENDING.
+  //
+  // The provider call used to precede the deduplicating upsert, so a repeated
+  // fingerprint paid for a fresh analysis, had that row silently discarded by
+  // `ignoreDuplicates`, and was then handed the previous row relabelled
+  // "cached". The cache sat downstream of the money: it could never save a
+  // call, only throw one away — and because a "cached" status also skips
+  // recommendation creation and breaks the escalation loop, a duplicate both
+  // paid AND degraded.
+  //
+  // A read failure here is NOT fatal: if the cache cannot be consulted the
+  // right answer is to do the work, not to fail the sweep.
+  try {
+    const cached = await model.findAnalysisByFingerprint(inputFingerprint, tier);
+    if (cached) return { ...cached, providerCalled: false };
+  } catch {
+    // fall through and analyse
+  }
+
   const result = await intelligence({ tier, context, env });
   const stored = await model.recordAnalysis({
     anomaly_id: anomaly.id,
@@ -57,7 +78,7 @@ async function persistAnalysis({ model, anomaly, tier, depth, context, evidenceR
     evidence_refs: evidenceRefs,
     confidence: result.result?.confidence ?? null,
     escalation_depth: depth,
-    input_fingerprint: fingerprint({ anomalyId: anomaly.id, tier, context: context.fingerprint }),
+    input_fingerprint: inputFingerprint,
     failure_reason: result.failureReason,
     usage: result.usage,
   });

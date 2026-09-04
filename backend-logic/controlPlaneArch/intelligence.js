@@ -160,24 +160,56 @@ export function shouldEscalate({ severity, question = null, deterministicAnswerA
   }
 }
 
-/** The JSON Schema an intelligence call must return. Passed to the provider seam. */
+/**
+ * The JSON Schema an intelligence call must return.
+ *
+ * PROVIDER-NEUTRAL as of the Intelligence Core migration. All ten properties are
+ * `required`, and the six that carry optional MEANING express it as a null type
+ * union instead of by absence.
+ *
+ * Why: OpenAI strict Structured Outputs requires every property to be listed in
+ * `required`, so a schema with four of ten was not portable. Making them
+ * required-and-nullable is the documented way to keep optional semantics.
+ *
+ * Why this is SAFE rather than a weakening: `parseIntelligenceOutput` below
+ * already null-coalesces every one of the six — classification defaults to
+ * "unclassified", the two arrays to [], the three strings to null, and
+ * escalationRequested to false. Explicit null therefore behaves identically to
+ * absent, and the parser needed no change. The two fields that legitimately
+ * refuse null, `summary` and `severity`, were already required.
+ *
+ * LIVE PROVEN on both providers, 2026-09-04, one real call each. That proof was
+ * not optional: this repository has three recorded incidents where an assumed
+ * structured-output subset was wrong in production, and one of them made EVERY
+ * intelligence call this architecture ever issued fail while the contract tests
+ * stayed green.
+ */
+const NULLABLE_ANALYSIS_FIELDS = Object.freeze([
+  "correlatedSystems", "evidenceRefs", "hypothesis",
+  "recommendedInspection", "recommendedOperationId", "escalationRequested",
+]);
+
 export const ANALYSIS_SCHEMA = Object.freeze({
   type: "object",
   additionalProperties: false,
-  required: ["summary", "classification", "severity", "confidence"],
+  required: ["summary", "classification", "severity", "confidence",
+             "correlatedSystems", "evidenceRefs", "hypothesis",
+             "recommendedInspection", "recommendedOperationId", "escalationRequested"],
   properties: {
     summary: { type: "string" },
     classification: { type: "string" },
     severity: { type: "string", enum: Object.values(ANALYSIS_SEVERITY) },
     confidence: { type: "number" },
-    correlatedSystems: { type: "array", items: { type: "string" } },
-    evidenceRefs: { type: "array", items: { type: "string" } },
-    hypothesis: { type: "string" },
-    recommendedInspection: { type: "string" },
-    recommendedOperationId: { type: "string" },
-    escalationRequested: { type: "boolean" },
+    correlatedSystems: { type: ["array", "null"], items: { type: "string" } },
+    evidenceRefs: { type: ["array", "null"], items: { type: "string" } },
+    hypothesis: { type: ["string", "null"] },
+    recommendedInspection: { type: ["string", "null"] },
+    recommendedOperationId: { type: ["string", "null"] },
+    escalationRequested: { type: ["boolean", "null"] },
   },
 });
+
+export { NULLABLE_ANALYSIS_FIELDS };
 
 // ─── CLOSURE PHASE: WHY THE BOUNDS LEFT THIS SCHEMA ─────────────────────────
 //

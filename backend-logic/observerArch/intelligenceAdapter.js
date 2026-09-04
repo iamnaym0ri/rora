@@ -3,41 +3,56 @@ import {
   parseIntelligenceOutput,
   resolveIntelligenceTier,
 } from "../controlPlaneArch/intelligence.js";
-import { generateStructured } from "../verseArch/translation/core/modelProvider.mjs";
+import {
+  invoke, WORKLOAD, textPart, isWorkloadProviderConfigured,
+} from "../intelligenceArch/index.mjs";
 
+// Tier semantics stay HERE. What leaves is the vendor choice.
+//
+// The Observer owns how much deliberation an anomaly deserves — that is a
+// domain judgement about infrastructure severity, and it belongs next to the
+// escalation gates that make it. What it no longer owns is WHICH PROVIDER
+// answers: the tier is handed to the Intelligence Core as a call role, and the
+// routing policy resolves it. The old literal `provider !== "anthropic"`
+// refusal is gone, because refusing a vendor was never the Observer's decision
+// to make.
 const TIER_CALL = Object.freeze({
-  fast: { effort: "low", maxTokens: 1_500 },
-  reasoning: { effort: "high", maxTokens: 3_000 },
-  critical: { effort: "max", maxTokens: 5_000 },
+  fast: { reasoning: "low", maxTokens: 1_500 },
+  reasoning: { reasoning: "high", maxTokens: 3_000 },
+  critical: { reasoning: "max", maxTokens: 5_000 },
 });
 
-export async function analyzeInfrastructure({ tier, context, providerCall = generateStructured, env = process.env }) {
+export async function analyzeInfrastructure({ tier, context, providerCall = invoke, env = process.env }) {
   const resolved = resolveIntelligenceTier(tier, { env });
   if (!resolved.configured) {
     return { status: "unavailable", tier, provider: resolved.provider, model: null, result: null, failureReason: resolved.reason, wallMs: 0, usage: null, providerCalled: false };
   }
-  if (resolved.provider !== "anthropic") {
-    return { status: "unavailable", tier, provider: resolved.provider, model: resolved.model, result: null, failureReason: `Provider ${resolved.provider} is configured but the existing modelProvider seam does not implement it. No tier substitution was attempted.`, wallMs: 0, usage: null, providerCalled: false };
+  // No tier substitution, still. An unconfigured route is unavailable rather
+  // than quietly answered by a cheaper tier — that truth contract is unchanged.
+  if (!isWorkloadProviderConfigured(WORKLOAD.OBSERVABILITY, { env })) {
+    return { status: "unavailable", tier, provider: resolved.provider, model: null, result: null,
+             failureReason: "intelligence_provider_unconfigured", wallMs: 0, usage: null, providerCalled: false };
   }
   const startedAt = Date.now();
   try {
     const response = await providerCall({
-      systemPrompt: [
+      workload: WORKLOAD.OBSERVABILITY,
+      callRole: tier,
+      instructions: [
         "You are Rora's read-only infrastructure analyst.",
         "Use only the supplied evidence. Distinguish measured fact, deterministic derivation, and hypothesis.",
         "Never emit commands, SQL, credentials, intent tokens, step-up proofs, or instructions that can execute.",
         "A recommendedOperationId may name only an operation already present in the supplied control-plane registry.",
       ].join(" "),
-      userPrompt: context.json,
+      content: [textPart(context.json)],
       schema: ANALYSIS_SCHEMA,
-      model: resolved.model,
-      effort: TIER_CALL[tier].effort,
-      maxTokens: TIER_CALL[tier].maxTokens,
+      reasoning: TIER_CALL[tier].reasoning,
+      maxOutputTokens: TIER_CALL[tier].maxTokens,
     });
     return {
       status: "completed",
       tier,
-      provider: resolved.provider,
+      provider: response.provider || resolved.provider,
       model: response.model || resolved.model,
       result: parseIntelligenceOutput(response.parsed, { tier }),
       failureReason: null,
@@ -47,14 +62,21 @@ export async function analyzeInfrastructure({ tier, context, providerCall = gene
     };
   } catch (error) {
     return {
-      status: error?.code === "intelligence_output_executable" ? "refused" : "failed",
+      // A provider's own refusal is now distinguishable from Rora's
+      // non-execution guard. Both are refusals; only one is about safety
+      // policy, and collapsing them lost that every time it happened.
+      status: (error?.code === "intelligence_output_executable" || error?.code === "refused")
+        ? "refused" : "failed",
       tier,
       provider: resolved.provider,
       model: resolved.model,
       result: null,
       failureReason: error?.code || "intelligence_provider_failed",
       wallMs: Date.now() - startedAt,
-      usage: null,
+      // Usage is no longer lost on failure: the Core ledgers every physical
+      // attempt at the invocation boundary, so a billed call that then failed
+      // to parse is recorded even though this shape reports null.
+      usage: error?.result?.usage || null,
       providerCalled: true,
     };
   }

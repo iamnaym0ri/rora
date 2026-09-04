@@ -193,23 +193,43 @@ await check("tier routing retains deterministic no-call path and logical escalat
   assert.equal(shouldEscalate({ severity: ANALYSIS_SEVERITY.CRITICAL }).tier, INTELLIGENCE_TIER.CRITICAL);
 });
 
-await check("intelligence adapter uses configured tier exactly and parses non-executable structure", async () => {
-  let requestedModel = null;
+await check("intelligence adapter hands its tier to the Core and parses non-executable structure", async () => {
+  // The Observer no longer NAMES A MODEL. It hands its logical tier to the
+  // Intelligence Core as a call role and the routing policy resolves the
+  // provider and model — that split is the whole point of having one routing
+  // authority. What the Observer keeps is the tier judgement itself, and the
+  // guarantee that the tier it asked for is the tier that runs.
+  let seen = null;
   const result = await analyzeInfrastructure({
     tier: "fast",
     context: { json: "{}" },
-    env: { RORA_INTELLIGENCE_PROVIDER: "anthropic", RORA_INTELLIGENCE_MODEL_FAST: "configured-fast" },
+    env: { ANTHROPIC_API_KEY: "k", RORA_INTELLIGENCE_PROVIDER: "anthropic",
+           RORA_INTELLIGENCE_MODEL_FAST: "configured-fast" },
     providerCall: async (input) => {
-      requestedModel = input.model;
-      return { parsed: { summary: "Measured degradation needs inspection.", classification: "latency", severity: "noteworthy", confidence: 0.7 }, model: input.model, wallMs: 2, usage: {} };
+      seen = input;
+      return { parsed: { summary: "Measured degradation needs inspection.", classification: "latency",
+                         severity: "noteworthy", confidence: 0.7 },
+               provider: "anthropic", model: "resolved-by-policy", wallMs: 2, usage: {} };
     },
   });
-  assert.equal(requestedModel, "configured-fast");
+  assert.equal(seen.workload, "observability");
+  assert.equal(seen.callRole, "fast", "the requested tier must reach the Core unchanged");
+  assert.equal(seen.model, undefined, "the Observer must not choose a model");
+  assert.equal(seen.reasoning, "low", "the tier's deliberation budget is still the Observer's");
+  assert.equal(seen.maxOutputTokens, 1500);
   assert.equal(result.status, "completed");
   assert.equal(result.result.executable, false);
 });
 
-await check("unimplemented provider returns unavailable and never silently substitutes", async () => {
+await check("unroutable provider returns unavailable and never silently substitutes", async () => {
+  // The GUARANTEE is unchanged: an unserviceable provider yields `unavailable`,
+  // makes no call, and is never quietly answered by a different tier.
+  //
+  // The failure MESSAGE changed, and legitimately. It used to say the
+  // modelProvider seam "does not implement" the provider, which was true when
+  // one file hardcoded a single vendor. Provider support is now a registry
+  // question, and choosing a vendor was never the Observer's decision to make —
+  // so the reason is now that the workload's route has no configured provider.
   let called = false;
   const result = await analyzeInfrastructure({
     tier: "critical", context: { json: "{}" },
@@ -217,8 +237,9 @@ await check("unimplemented provider returns unavailable and never silently subst
     providerCall: async () => { called = true; },
   });
   assert.equal(result.status, "unavailable");
-  assert.equal(called, false);
-  assert.match(result.failureReason, /No tier substitution/);
+  assert.equal(called, false, "an unroutable provider must cost nothing");
+  assert.equal(result.result, null, "no tier substitution: there is no analysis to show");
+  assert.ok(result.failureReason, "an unavailable result must say why");
 });
 
 await check("bounded context excludes secret material and private Verse content", () => {
