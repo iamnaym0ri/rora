@@ -319,7 +319,30 @@ export async function buildRecommendationSnapshot(userId) {
   const defaultVerse = String(settings?.verses?.defaultVerse || "").trim().toLowerCase() || null;
   const pinnedVerses = listToLower(settings?.platform?.quickSwitchPinnedVerses || []);
   const favouriteVerses = listToLower(settings?.verses?.favouriteVerses || []);
+  const favouriteVerseIds = (Array.isArray(settings?.verses?.favouriteVerseIds)
+    ? settings.verses.favouriteVerseIds
+    : [])
+    .map(Number)
+    .filter((value) => Number.isFinite(value) && value > 0);
+  const favouriteVerseOrder = Array.isArray(settings?.verses?.favouriteVerseOrder)
+    ? settings.verses.favouriteVerseOrder.map((value) => String(value || "").trim().toLowerCase()).filter(Boolean)
+    : [];
   const favSet = new Set(favouriteVerses);
+  const favIdSet = new Set(favouriteVerseIds);
+  const effectiveFavouriteOrder = favouriteVerseOrder.length > 0
+    ? favouriteVerseOrder
+    : [
+        ...favouriteVerseIds.map((verseId) => `verse:${verseId}`).reverse(),
+        ...favouriteVerses.map((verseKey) => `predefined:${verseKey}`).reverse(),
+      ];
+  const favouriteOrderMap = new Map(effectiveFavouriteOrder.map((identity, index) => [identity, index]));
+  const favouriteOrderIndex = (row = {}) => {
+    const verseId = Number(row?.verseId);
+    const identity = row?.isPredefined !== true && Number.isFinite(verseId) && verseId > 0
+      ? `verse:${verseId}`
+      : `predefined:${String(row?.verseType || "").trim().toLowerCase()}`;
+    return favouriteOrderMap.get(identity) ?? Number.MAX_SAFE_INTEGER;
+  };
   const intelligenceState = settings?.intelligenceState || emptyIntelligenceState();
 
   // Verse root settings (verseSystem) — fine-grained recommendation controls
@@ -631,7 +654,9 @@ export async function buildRecommendationSnapshot(userId) {
         lastUsedAt,
         isDefault: defaultVerse === vt,
         isPinned: pinSet.has(vt),
-        isFavourite: favSet.has(vt),
+        isFavourite: isSelfVerse && Number(membership.verseId) > 0
+          ? favIdSet.has(Number(membership.verseId))
+          : favSet.has(vt),
         activityScore: round4(clamp01(recencyDecay(lastUsedAt, 45))),
         quickSwitchPath: defaultSurface && isSelfVerse
           ? `/verse/${encodeURIComponent(routeKey)}/${encodeURIComponent(defaultSurface)}`
@@ -642,6 +667,10 @@ export async function buildRecommendationSnapshot(userId) {
     .sort((a, b) => {
       const priorityDelta = rankByMainPriority(a, hasDefaultVerse) - rankByMainPriority(b, hasDefaultVerse);
       if (priorityDelta !== 0) return priorityDelta;
+      if (a.isFavourite && b.isFavourite) {
+        const favouriteDelta = favouriteOrderIndex(a) - favouriteOrderIndex(b);
+        if (favouriteDelta !== 0) return favouriteDelta;
+      }
       if (a.isPinned && b.isPinned) {
         const pinDelta = pinOrderIndex(a.verseType) - pinOrderIndex(b.verseType);
         if (pinDelta !== 0) return pinDelta;
@@ -682,6 +711,10 @@ export async function buildRecommendationSnapshot(userId) {
     .sort((a, b) => {
       const priorityDelta = rankByMainPriority(a, hasDefaultVerse) - rankByMainPriority(b, hasDefaultVerse);
       if (priorityDelta !== 0) return priorityDelta;
+      if (a.isFavourite && b.isFavourite) {
+        const favouriteDelta = favouriteOrderIndex(a) - favouriteOrderIndex(b);
+        if (favouriteDelta !== 0) return favouriteDelta;
+      }
       if (a.isPinned && b.isPinned) {
         const pinDelta = pinOrderIndex(a.verseType) - pinOrderIndex(b.verseType);
         if (pinDelta !== 0) return pinDelta;
@@ -748,6 +781,8 @@ export async function buildRecommendationSnapshot(userId) {
       defaultVerse,
       pinnedVerses,
       favouriteVerses,
+      favouriteVerseIds,
+      favouriteVerseOrder,
       recommendEnabled: effectiveRecommendEnabled,
       explainEnabled,
       recommendationModel: "v2-instance-aware",

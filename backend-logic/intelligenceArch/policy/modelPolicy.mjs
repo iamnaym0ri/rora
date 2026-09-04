@@ -68,10 +68,13 @@ const DEFAULT_POLICY_BY_ROUTE = Object.freeze({
 const MODEL_BY_PROVIDER_POLICY = Object.freeze({
   anthropic: Object.freeze({
     [MODEL_POLICY_KEY.FAST]: "claude-haiku-4-5-20251001",
-    // Anthropic has no registered mid model, so BALANCED and DEEP resolve to the
-    // same id. That is recorded honestly rather than papered over with a third
-    // name that would imply a distinction this provider does not offer here.
-    [MODEL_POLICY_KEY.BALANCED]: "claude-opus-5",
+    // BALANCED is a real tier again now that claude-sonnet-5 is registered. It
+    // previously collapsed onto DEEP because no mid model was registered — and
+    // that collapse is why the first draft of routing revision seq 1, which was
+    // supposed to be a no-op rehearsal, would have moved five of eight routes
+    // onto the authorship model. A tier table that cannot express what
+    // production runs cannot express a no-op.
+    [MODEL_POLICY_KEY.BALANCED]: "claude-sonnet-5",
     [MODEL_POLICY_KEY.DEEP]: "claude-opus-5",
   }),
   // Every id below was LIVE PROVEN on 2026-09-04 against all six of Rora's real
@@ -84,7 +87,7 @@ const MODEL_BY_PROVIDER_POLICY = Object.freeze({
   }),
 });
 
-export const MODEL_POLICY_REVISION = "2026-09-04.4";
+export const MODEL_POLICY_REVISION = "2026-09-04.5";
 
 // What production runs TODAY, before any policy revision is activated.
 //

@@ -50,6 +50,7 @@ const CACHE_INVALIDATING_KEYS = new Set([
   "verses.defaultVerseId",
   "verses.favouriteVerses",
   "verses.favouriteVerseIds",
+  "verses.favouriteVerseOrder",
   "platform.quickSwitchPinnedVerses",
   "platform.quickSwitchPinnedVerseIds",
   "intelligence.recommendVerses",

@@ -526,6 +526,45 @@ function dedupeNumericIds(values) {
   );
 }
 
+function favouriteOrderToken(verseType, verseId = null) {
+  const numericVerseId = Number(verseId);
+  if (Number.isFinite(numericVerseId) && numericVerseId > 0) return `verse:${numericVerseId}`;
+  const key = normalizeVerseType(verseType);
+  return key ? `predefined:${key}` : "";
+}
+
+function normalizeFavouriteOrder(values, favouriteVerses = [], favouriteVerseIds = []) {
+  const validTokens = new Set([
+    ...listToLower(favouriteVerses).map((key) => favouriteOrderToken(key)),
+    ...dedupeNumericIds(favouriteVerseIds).map((verseId) => favouriteOrderToken("", verseId)),
+  ]);
+  const ordered = [];
+  const seen = new Set();
+  for (const value of Array.isArray(values) ? values : []) {
+    const raw = String(value || "").trim().toLowerCase();
+    const verseId = raw.match(/^(?:verse|self):(\d+)$/)?.[1];
+    const token = verseId
+      ? favouriteOrderToken("", Number(verseId))
+      : favouriteOrderToken(raw.replace(/^predefined:/, ""));
+    if (!token || !validTokens.has(token) || seen.has(token)) continue;
+    seen.add(token);
+    ordered.push(token);
+  }
+
+  // Backfill settings written before the unified order existed. The legacy
+  // arrays append new favourites, so reversing each yields newest-first.
+  const legacyNewestFirst = [
+    ...dedupeNumericIds(favouriteVerseIds).map((verseId) => favouriteOrderToken("", verseId)).reverse(),
+    ...listToLower(favouriteVerses).map((key) => favouriteOrderToken(key)).reverse(),
+  ];
+  for (const token of legacyNewestFirst) {
+    if (!token || seen.has(token)) continue;
+    seen.add(token);
+    ordered.push(token);
+  }
+  return ordered;
+}
+
 export async function updatePinnedVerse(req, res) {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
@@ -628,12 +667,18 @@ export async function toggleFavouriteVerse(req, res) {
     const settings = row?.settings && typeof row.settings === "object" ? row.settings : {};
     const existing = listToLower(settings?.verses?.favouriteVerses || []);
     const existingIds = dedupeNumericIds(settings?.verses?.favouriteVerseIds || []);
+    const existingOrder = normalizeFavouriteOrder(
+      settings?.verses?.favouriteVerseOrder,
+      existing,
+      existingIds,
+    );
     const verseTypeSet = new Set(existing);
     const verseIdSet = new Set(existingIds);
 
     const favourited = numericVerseId
       ? !verseIdSet.has(numericVerseId)
       : !verseTypeSet.has(verseType);
+    const orderToken = favouriteOrderToken(verseType, numericVerseId);
 
     if (favourited) {
       verseTypeSet.add(verseType);
@@ -643,7 +688,10 @@ export async function toggleFavouriteVerse(req, res) {
       if (numericVerseId) verseIdSet.delete(numericVerseId);
     }
 
-    const versesPatch = { favouriteVerses: [...verseTypeSet] };
+    const favouriteVerseOrder = favourited
+      ? [orderToken, ...existingOrder.filter((token) => token !== orderToken)]
+      : existingOrder.filter((token) => token !== orderToken);
+    const versesPatch = { favouriteVerses: [...verseTypeSet], favouriteVerseOrder };
     if (numericVerseId || existingIds.length > 0) {
       versesPatch.favouriteVerseIds = [...verseIdSet];
     }
@@ -665,6 +713,11 @@ export async function toggleFavouriteVerse(req, res) {
       favourited,
       favouriteVerses: listToLower(saved?.verses?.favouriteVerses || []),
       favouriteVerseIds: dedupeNumericIds(saved?.verses?.favouriteVerseIds || []),
+      favouriteVerseOrder: normalizeFavouriteOrder(
+        saved?.verses?.favouriteVerseOrder,
+        saved?.verses?.favouriteVerses,
+        saved?.verses?.favouriteVerseIds,
+      ),
     });
   } catch (error) {
     logger.error({ err: error, context: 'toggleFavouriteVerse' }, 'Failed to toggle favourite verse');
@@ -870,6 +923,19 @@ export async function leaveVerse(req, res) {
     if (scopedVerseId == null && favs.includes(verseType)) {
       const filtered = favs.filter((v) => v !== verseType);
       patch.verses = { ...(patch.verses || {}), favouriteVerses: filtered };
+    }
+
+    const favouriteOrder = normalizeFavouriteOrder(
+      settings?.verses?.favouriteVerseOrder,
+      settings?.verses?.favouriteVerses,
+      settings?.verses?.favouriteVerseIds,
+    );
+    const leavingFavouriteToken = favouriteOrderToken(verseType, scopedVerseId);
+    if (favouriteOrder.includes(leavingFavouriteToken)) {
+      patch.verses = {
+        ...(patch.verses || {}),
+        favouriteVerseOrder: favouriteOrder.filter((token) => token !== leavingFavouriteToken),
+      };
     }
 
     const pinnedIds = dedupeNumericIds(settings?.platform?.quickSwitchPinnedVerseIds || []);

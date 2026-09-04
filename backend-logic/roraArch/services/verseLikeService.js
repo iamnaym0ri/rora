@@ -38,7 +38,7 @@ export async function toggleVerseLike(req, res) {
         .eq("user_id", userId)
         .eq("verse_key", verseKey);
       await decrementVerseLikeCount(verseKey);
-      recordEventSafe(userId, { verseKey, eventType: "unlike", surface: "verseLike" });
+      await recordEventSafe(userId, { verseKey, eventType: "unlike", surface: "verseLike" });
 
       const count = await getLikeCount(verseKey);
       return res.json({ liked: false, likeCount: count });
@@ -48,7 +48,7 @@ export async function toggleVerseLike(req, res) {
         .from("verse_likes")
         .insert({ user_id: userId, verse_key: verseKey });
       await incrementVerseLikeCount(verseKey);
-      recordEventSafe(userId, { verseKey, eventType: "like", surface: "verseLike" });
+      await recordEventSafe(userId, { verseKey, eventType: "like", surface: "verseLike" });
 
       const count = await getLikeCount(verseKey);
       return res.json({ liked: true, likeCount: count });
@@ -66,14 +66,34 @@ export async function getUserVerseLikes(req, res) {
   try {
     const userId = req.session.user.id;
 
-    const { data, error } = await supabase
-      .from("verse_likes")
-      .select("verse_key, created_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+    // One read hydrates the like state used across the Verse Hub and profile
+    // Verse publications. Predefined Verses are keyed by `verse_key`; created
+    // Verse instances are keyed by `verse_id`, so neither identity is folded
+    // into the other.
+    const [predefinedResult, instanceResult] = await Promise.all([
+      supabase
+        .from("verse_likes")
+        .select("verse_key, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("profile_verse_likes")
+        .select("verse_id, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false }),
+    ]);
 
-    if (error) throw error;
-    return res.json({ likes: data || [] });
+    if (predefinedResult.error) throw predefinedResult.error;
+    if (instanceResult.error) throw instanceResult.error;
+
+    const likes = [
+      ...(predefinedResult.data || []).map((row) => ({ ...row, kind: "predefined" })),
+      ...(instanceResult.data || []).map((row) => ({ ...row, kind: "instance" })),
+    ].sort((left, right) => (
+      new Date(right.created_at || 0).getTime() - new Date(left.created_at || 0).getTime()
+    ));
+
+    return res.json({ likes });
   } catch (err) {
     logger.error({ err, context: "getUserVerseLikes" }, "Failed to fetch verse likes");
     return res.status(500).json({ error: "Failed to fetch verse likes" });

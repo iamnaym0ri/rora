@@ -1170,6 +1170,9 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
     const defaultVerseIdValue = Number.isFinite(defaultVerseId) && defaultVerseId > 0 ? defaultVerseId : null;
     const pinnedIds = dedupeIds(settings?.platform?.quickSwitchPinnedVerseIds);
     const favouriteIds = dedupeIds(settings?.verses?.favouriteVerseIds);
+    const favouriteVerseOrder = Array.isArray(settings?.verses?.favouriteVerseOrder)
+      ? settings.verses.favouriteVerseOrder.map((value) => String(value || "").trim().toLowerCase()).filter(Boolean)
+      : [];
 
     // PHASE 3 — instance-native settings isolation. A self-verse (non
     // predefined, carries a verseId) resolves default/pin/favourite ONLY from
@@ -1217,6 +1220,7 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
       pinnedVerseIds: pinnedIds,
       favourites,
       favouriteVerseIds: favouriteIds,
+      favouriteVerseOrder,
     });
   } catch (error) {
     logger.error({ err: error, context: "verses.joined-list" }, "Failed to fetch joined verse list");
