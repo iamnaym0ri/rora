@@ -86,13 +86,38 @@ const MODEL_BY_PROVIDER_POLICY = Object.freeze({
 
 export const MODEL_POLICY_REVISION = "2026-09-04.2";
 
-export function policyKeyForRoute(workload, callRole) {
-  return DEFAULT_POLICY_BY_ROUTE[routeKey(workload, callRole)] ?? MODEL_POLICY_KEY.BALANCED;
+// What production runs TODAY, before any policy revision is activated.
+//
+// The task-matched tiers above are the intended destination, but applying them
+// the moment the planner started routing through the Core would have silently
+// moved translation.recipe from the authorship model to the fast one — a change
+// to the call that decides which recipe a Verse becomes, made by a refactor
+// nobody reviewed as a quality decision.
+//
+// So the bootstrap mirrors current behaviour exactly, and the task-matched tiers
+// take effect when an operator ACTIVATES a revision. Phase 9's bake-off exists
+// to produce the evidence for that decision; until then, cheaper is a proposal,
+// not a default.
+const BOOTSTRAP_POLICY_BY_ROUTE = Object.freeze({
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.RECIPE)]: MODEL_POLICY_KEY.DEEP,
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.STRUCTURE)]: MODEL_POLICY_KEY.DEEP,
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.OVERRIDES)]: MODEL_POLICY_KEY.DEEP,
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.FRAMING)]: MODEL_POLICY_KEY.DEEP,
+  // Naming already ran on the fast model, so this is unchanged.
+  [routeKey(WORKLOAD.AESTHETIC_NAMING, CALL_ROLE.NAME)]: MODEL_POLICY_KEY.FAST,
+  [routeKey(WORKLOAD.OBSERVABILITY, CALL_ROLE.FAST)]: MODEL_POLICY_KEY.FAST,
+  [routeKey(WORKLOAD.OBSERVABILITY, CALL_ROLE.REASONING)]: MODEL_POLICY_KEY.BALANCED,
+  [routeKey(WORKLOAD.OBSERVABILITY, CALL_ROLE.CRITICAL)]: MODEL_POLICY_KEY.DEEP,
+});
+
+export function policyKeyForRoute(workload, callRole, { bootstrap = false } = {}) {
+  const table = bootstrap ? BOOTSTRAP_POLICY_BY_ROUTE : DEFAULT_POLICY_BY_ROUTE;
+  return table[routeKey(workload, callRole)] ?? MODEL_POLICY_KEY.BALANCED;
 }
 
 /** @returns {{ model: string|null, policyKey: string, revision: string }} */
-export function resolveModel({ provider, workload, callRole, policyKey = null }) {
-  const key = policyKey || policyKeyForRoute(workload, callRole);
+export function resolveModel({ provider, workload, callRole, policyKey = null, bootstrap = false }) {
+  const key = policyKey || policyKeyForRoute(workload, callRole, { bootstrap });
   const table = MODEL_BY_PROVIDER_POLICY[provider] || {};
   return {
     model: table[key] ?? null,
@@ -105,6 +130,7 @@ export function describeModelPolicy() {
   return Object.freeze({
     revision: MODEL_POLICY_REVISION,
     routes: DEFAULT_POLICY_BY_ROUTE,
+    bootstrapRoutes: BOOTSTRAP_POLICY_BY_ROUTE,
     models: MODEL_BY_PROVIDER_POLICY,
   });
 }

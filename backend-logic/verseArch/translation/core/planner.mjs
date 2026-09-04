@@ -587,7 +587,17 @@ export async function generatePlan({
   // from the critical path. Default ON; the sequential lane is kept so the two
   // can be compared and so a regression has somewhere to fall back to.
   parallel = true,
+  // Correlation only. The planner does not read it, does not branch on it, and
+  // does not know what it is for — it threads it to the provider so the four to
+  // seven paid calls of ONE generation land in the ledger as one run instead of
+  // seven unrelated ones.
+  run = null,
 }) {
+  // Every provider call in this function goes through here. Threading `run` at
+  // eight separate call sites is eight chances to miss one, and a missed one is
+  // a paid call that lands under no run.
+  const callProvider = (args) => provider.generateStructured({ ...args, run });
+
   const brief = typeof description === "string" ? description.trim() : "";
   if (!brief) {
     return {
@@ -618,7 +628,7 @@ export async function generatePlan({
   // ---- Call 0: recipe (cross-recipe classification — low effort) ----------
   let adapter = recipeId ? adapterFor(recipeId) : null;
   if (!adapter) {
-    const call0 = await provider.generateStructured({
+    const call0 = await callProvider({
       systemPrompt: recipeSystemPrompt(),
       userPrompt: describeUserBrief(brief),
       schema: recipeSchema(),
@@ -694,7 +704,7 @@ export async function generatePlan({
   // instead was measured at 8.2k / 9.8k / 12.5k characters against a 6,000
   // budget, so it is not the cheaper option, only the worse one.
   const shapeSystem = shapeSystemPrompt(choiceSpace, promptCopy);
-  const shapeCall = () => provider.generateStructured({
+  const shapeCall = () => callProvider({
     systemPrompt: shapeSystem,
     userPrompt: describeUserBrief(brief),
     schema: shapeSchema(),
@@ -712,7 +722,7 @@ export async function generatePlan({
     contentSystem = contentSystemPrompt({ choiceSpace, structure: null, promptCopy });
     const [callA, callB] = await Promise.all([
       shapeCall(),
-      provider.generateStructured({
+      callProvider({
         systemPrompt: contentSystem,
         userPrompt: describeUserBrief(brief),
         schema: contentSchema(),
@@ -735,7 +745,7 @@ export async function generatePlan({
     structure = callA.parsed;
 
     contentSystem = contentSystemPrompt({ choiceSpace, structure, promptCopy });
-    const callB = await provider.generateStructured({
+    const callB = await callProvider({
       systemPrompt: contentSystem,
       userPrompt: describeUserBrief(brief),
       schema: contentSchema(),
@@ -755,7 +765,7 @@ export async function generatePlan({
   const runOverrideCall = async () => {
     if (!findPreset(choiceSpace, structure?.presetKey)) return [];
     overrideSystem = overrideSystemPrompt({ choiceSpace, structure, promptCopy });
-    const callC = await provider.generateStructured({
+    const callC = await callProvider({
       systemPrompt: overrideSystem,
       userPrompt: describeUserBrief(brief),
       schema: overrideSchema(),
@@ -809,7 +819,7 @@ export async function generatePlan({
     const failedContent = result.errors.some((error) => error.path.startsWith("/content"));
 
     if (failedShape) {
-      const retry = await provider.generateStructured({
+      const retry = await callProvider({
         systemPrompt: shapeSystem,
         userPrompt: `${describeUserBrief(brief)}\n\n${retryPrompt(structure, result.errors.filter((e) =>
           e.path.startsWith("/structure")
@@ -826,7 +836,7 @@ export async function generatePlan({
       if (!overrideSystem) {
         overrideSystem = overrideSystemPrompt({ choiceSpace, structure, promptCopy });
       }
-      const retry = await provider.generateStructured({
+      const retry = await callProvider({
         systemPrompt: overrideSystem,
         userPrompt: `${describeUserBrief(brief)}\n\n${retryPrompt({ overrides }, overrideErrors)}`,
         schema: overrideSchema(),
@@ -838,7 +848,7 @@ export async function generatePlan({
       overrides = Array.isArray(retry.parsed?.overrides) ? retry.parsed.overrides : [];
     }
     if (failedContent) {
-      const retry = await provider.generateStructured({
+      const retry = await callProvider({
         systemPrompt: contentSystem,
         userPrompt: `${describeUserBrief(brief)}\n\n${retryPrompt(content, result.errors.filter((e) =>
           e.path.startsWith("/content")))}`,

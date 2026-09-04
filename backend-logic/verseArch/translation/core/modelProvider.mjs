@@ -37,6 +37,7 @@
 // to the Core directly in its own phase, and this file is deleted when the last
 // one does.
 import anthropicAdapter from "../../../intelligenceArch/adapters/anthropicAdapter.mjs";
+import { invoke } from "../../../intelligenceArch/invoke.mjs";
 import { executeInvocation } from "../../../intelligenceArch/execute.mjs";
 import { WORKLOAD, CALL_ROLE } from "../../../intelligenceArch/contract/workloads.mjs";
 import { IntelligenceError, INTELLIGENCE_ERROR } from "../../../intelligenceArch/contract/errors.mjs";
@@ -209,6 +210,9 @@ export async function generateStructured({
   // receives a vendor object from a caller. The parameter itself disappears
   // when naming migrates to the Core and emits neutral parts directly.
   userContent = null,
+  // Correlation from the planner. Threaded to the Core so the four to seven
+  // paid calls of one generation land under one run.
+  run = null,
 }) {
   const model = modelOverride || (callKind ? modelForCall(callKind) : activeModel());
 
@@ -235,19 +239,36 @@ export async function generateStructured({
     privacy: Object.freeze({ store: false }),
   });
 
-  // PHASE 3: the call goes through the Core's bounded executor, so it inherits
-  // a per-route deadline and Core-owned retry instead of the SDK's inherited
-  // 10-minute timeout and invisible double-retry.
   const route = ROUTE_BY_CALL_KIND[callKind] || null;
   let result;
   try {
-    ({ result } = await executeInvocation({
-      adapter: anthropicAdapter,
-      invocation,
-      model,
-      workload: route?.workload ?? null,
-      callRole: route?.callRole ?? null,
-    }));
+    if (route && !modelOverride) {
+      // A call that knows its ROUTE goes through the full Core boundary:
+      // routing policy decides the provider, capability preflight can refuse
+      // before spend, and every physical attempt is ledgered under `run`.
+      result = await invoke({
+        workload: route.workload,
+        callRole: route.callRole,
+        instructions: systemPrompt,
+        content,
+        schema,
+        reasoning: effort,
+        maxOutputTokens: maxTokens,
+        run: run || undefined,
+      });
+    } else {
+      // No route, or an explicit model override (the bake-off harness and the
+      // Observer adapter both pass one). Those bypass routing by definition, so
+      // they take the bounded executor directly and stay on Anthropic — which
+      // is exactly what they did before.
+      ({ result } = await executeInvocation({
+        adapter: anthropicAdapter,
+        invocation,
+        model,
+        workload: route?.workload ?? null,
+        callRole: route?.callRole ?? null,
+      }));
+    }
   } catch (error) {
     throw toModelProviderError(error);
   }

@@ -65,6 +65,7 @@ export function resolveRoute({ workload, callRole, revision = null, env = proces
   let provider = null;
   let source = ROUTING_SOURCE.BOOTSTRAP;
   let revisionId = null;
+  let rulePolicyKey = null;
 
   if (revision?.rules?.length) {
     const exact = revision.rules.find(
@@ -76,12 +77,20 @@ export function resolveRoute({ workload, callRole, revision = null, env = proces
       provider = rule.provider_id;
       source = ROUTING_SOURCE.POLICY;
       revisionId = revision.revision_seq ?? revision.id ?? null;
+      // A rule's model_policy_key is the whole reason the column exists: it is
+      // how an operator moves ONE route to a different tier without touching
+      // the checked-in defaults. It was being stored and then ignored, so every
+      // rule silently resolved to the route's default tier.
+      rulePolicyKey = rule.model_policy_key || null;
     }
   }
   if (!provider) provider = bootstrapProvider({ workload, env });
 
+  // A bootstrap route uses the bootstrap model policy — today's behaviour. Only
+  // an ACTIVATED revision moves a route onto the task-matched tiers.
   const { model, policyKey, revision: modelPolicyRevision } =
-    resolveModel({ provider, workload, callRole });
+    resolveModel({ provider, workload, callRole, policyKey: rulePolicyKey,
+                   bootstrap: source === ROUTING_SOURCE.BOOTSTRAP });
 
   return Object.freeze({
     routeKey: routeKey(workload, callRole),
