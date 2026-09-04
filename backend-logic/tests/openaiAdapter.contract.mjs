@@ -1,12 +1,11 @@
 #!/usr/bin/env node
-// Phase 7 gate (PARTIAL) — OpenAI request mapping and response normalization.
+// Phase 7 gate — OpenAI request mapping, normalization and routability.
 //
-// This is the half of the gate that can be certified without a credential. The
-// other half — that a chosen model accepts each exact schema, that image URLs
-// are fetchable, that store:false is honoured — is LIVE PROOF REQUIRED and is
-// NOT satisfied here. The adapter is therefore code-complete and unroutable:
-// registry/models.mjs registers no OpenAI model, so routing validation refuses
-// any revision naming it.
+// The mocked half runs here. The LIVE half was satisfied on 2026-09-04 by
+// scripts/intelligence/openaiLiveProof.mjs, which made one real call per schema
+// per candidate model: all four translation schemas, the naming schema WITH
+// vision, and the required-nullable Observer canonical form, all under strict
+// mode with store:false. Models were registered only after that passed.
 //
 // No network, no SDK, no provider spend.
 
@@ -132,18 +131,42 @@ test("the adapter declares zero SDK retries, like every adapter must", () => {
   assert.equal(adapter.describeRetryPolicy().sdkManagedRetries, 0);
 });
 
-test("the adapter is UNROUTABLE until a model is proven and registered", async () => {
+test("PHASE 7 CLOSED: OpenAI is routable now that models are live-proven", async () => {
+  // This assertion is inverted from its Phase 7-partial form, and the inversion
+  // IS the certification: models were registered only after one real call per
+  // schema succeeded (scripts/intelligence/openaiLiveProof.mjs, 2026-09-04).
   const { resolveModel } = await import("../intelligenceArch/policy/modelPolicy.mjs");
   const { validateRevision } = await import("../intelligenceArch/policy/routingPolicy.mjs");
-  assert.equal(resolveModel({ provider: "openai", workload: "translation", callRole: "framing" }).model,
-    null, "no OpenAI model may be registered from memory");
+  for (const key of ["fast", "balanced", "deep"]) {
+    const r = resolveModel({ provider: "openai", workload: "translation",
+      callRole: "framing", policyKey: key });
+    assert.ok(r.model, `openai has no model for the ${key} tier`);
+    assert.match(r.model, /^gpt-[\d.]+(-[a-z]+)?-\d{4}-\d{2}-\d{2}$/,
+      `${r.model} must be a DATED, pinned id so an upstream reassignment cannot change what Rora runs`);
+  }
   const problems = validateRevision({ rules: [{ workload: "translation", call_role: null,
     provider_id: "openai", model_policy_key: "deep", enabled: true }],
     env: { OPENAI_API_KEY: "k" } });
-  assert.ok(problems.length > 0, "a revision routing to OpenAI must not be activatable yet");
+  assert.deepEqual(problems, [], "a proven OpenAI revision must now validate clean");
+});
+
+test("model tiers are matched to task weight, not applied uniformly", async () => {
+  const { policyKeyForRoute, MODEL_POLICY_KEY } =
+    await import("../intelligenceArch/policy/modelPolicy.mjs");
+  // Closed-menu classification must not sit on the authorship model. The old
+  // seam ran the cheapest, most mechanical call in the pipeline on the most
+  // expensive model available, on every generation.
+  assert.equal(policyKeyForRoute("translation", "recipe"), MODEL_POLICY_KEY.FAST);
+  assert.equal(policyKeyForRoute("aesthetic_naming", "name"), MODEL_POLICY_KEY.FAST);
+  assert.equal(policyKeyForRoute("observability", "fast"), MODEL_POLICY_KEY.FAST);
+  // The only call that writes prose a user reads.
+  assert.equal(policyKeyForRoute("translation", "framing"), MODEL_POLICY_KEY.DEEP);
+  assert.notEqual(policyKeyForRoute("translation", "recipe"),
+    policyKeyForRoute("translation", "framing"),
+    "classification and authorship must not share a tier");
 });
 
 for (const run of queue) await run();
 console.log(`\nopenaiAdapter.contract: ${passed} passed, ${failed} failed`);
-console.log("NOTE: live proof (schema/vision/store) NOT satisfied — no credential in this environment.");
+console.log("live proof: scripts/intelligence/openaiLiveProof.mjs (run 2026-09-04, all schemas OK).");
 process.exit(failed === 0 ? 0 : 1);

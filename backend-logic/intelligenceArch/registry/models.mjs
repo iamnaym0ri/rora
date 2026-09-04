@@ -30,6 +30,12 @@ const ANTHROPIC_USAGE_DIMENSIONS = Object.freeze([
 ]);
 const ANTHROPIC_SERVICE_TIERS = Object.freeze(["standard", "priority", "batch"]);
 
+// OpenAI reports one cache-write figure rather than Anthropic's TTL split, so
+// cacheWrite1h is absent rather than invented.
+const OPENAI_USAGE_DIMENSIONS = Object.freeze([
+  "input", "cachedInput", "cacheWrite5m", "output", "reasoning",
+]);
+
 const MODELS = Object.freeze([
   {
     provider: "anthropic",
@@ -71,6 +77,55 @@ const MODELS = Object.freeze([
       unsupportedSchemaKeywords: ANTHROPIC_UNSUPPORTED_SCHEMA_KEYWORDS,
     }),
   },
+  {
+    provider: "openai",
+    id: "gpt-5.4-nano-2026-03-17",
+    // Provenance: LIVE PROOF 2026-09-04. One real call per schema against this
+    // exact pinned id. All six of Rora's real schemas accepted under strict
+    // mode, vision accepted, store:false accepted, reasoning effort accepted.
+    provenance: "live proof 2026-09-04: recipe/shape/content/override/naming+vision/observer all OK",
+    capabilities: Object.freeze({
+      known: true,
+      structuredOutput: true, strictSchema: true,
+      vision: true,                      // PROVEN: input_image accepted
+      reasoningEfforts: Object.freeze(["low", "high", "max"]),
+      maxOutputTokens: null,             // UNPROVEN — no call was refused for asking too much
+      usageDimensions: OPENAI_USAGE_DIMENSIONS,
+      serviceTiers: null,
+      storageControl: true,              // PROVEN: store:false accepted
+      unsupportedSchemaKeywords: Object.freeze([]),
+    }),
+  },
+  {
+    provider: "openai",
+    id: "gpt-5.4-mini-2026-03-17",
+    provenance: "live proof 2026-09-04: recipe/shape/content/override/naming+vision/observer all OK",
+    capabilities: Object.freeze({
+      known: true,
+      structuredOutput: true, strictSchema: true, vision: true,
+      reasoningEfforts: Object.freeze(["low", "high", "max"]),
+      maxOutputTokens: null,
+      usageDimensions: OPENAI_USAGE_DIMENSIONS,
+      serviceTiers: null,
+      storageControl: true,
+      unsupportedSchemaKeywords: Object.freeze([]),
+    }),
+  },
+  {
+    provider: "openai",
+    id: "gpt-5.5-2026-04-23",
+    provenance: "live proof 2026-09-04: recipe/shape/content/override/naming+vision/observer all OK",
+    capabilities: Object.freeze({
+      known: true,
+      structuredOutput: true, strictSchema: true, vision: true,
+      reasoningEfforts: Object.freeze(["low", "high", "max"]),
+      maxOutputTokens: null,
+      usageDimensions: OPENAI_USAGE_DIMENSIONS,
+      serviceTiers: null,
+      storageControl: true,
+      unsupportedSchemaKeywords: Object.freeze([]),
+    }),
+  },
 ]);
 
 // `maxOutputTokens: null` above is deliberate and load-bearing. The repository
@@ -99,4 +154,4 @@ export function listModels() {
 }
 
 /** Bumped whenever a capability fact changes, and snapshotted onto every call. */
-export const CAPABILITY_REVISION = "2026-09-04.1";
+export const CAPABILITY_REVISION = "2026-09-04.2";

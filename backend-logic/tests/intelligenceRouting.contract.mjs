@@ -89,9 +89,11 @@ test("an unknown route is refused rather than silently defaulted", () => {
 // -------------------------------------------------- activation validation --
 
 test("a revision naming a provider with no model cannot be activated", () => {
+  // The rule still holds; it is demonstrated with a tier no provider serves,
+  // now that OpenAI's three tiers are live-proven and registered.
   const problems = validateRevision({ rules: [
     { workload: "aesthetic_naming", call_role: null, provider_id: "openai",
-      model_policy_key: "fast", enabled: true },
+      model_policy_key: "no_such_tier", enabled: true },
   ], env: { OPENAI_API_KEY: "k" } });
   assert.equal(problems.length, 1);
   assert.match(problems[0], /no model for policy/,
@@ -167,10 +169,14 @@ test("every resolved route snapshots an exact model and a policy revision", () =
   assert.ok(describeModelPolicy().revision);
 });
 
-test("OpenAI has NO models registered — target selection is deferred, not guessed", () => {
-  const r = resolveModel({ provider: "openai", workload: "translation", callRole: "framing" });
-  assert.equal(r.model, null,
-    "inventing an OpenAI model id would make an unproven guess enforceable as fact");
+test("every registered OpenAI tier resolves to a DATED, pinned id", () => {
+  // Registered only after live proof. Dated snapshots so an upstream
+  // reassignment of a floating alias cannot silently change what Rora runs.
+  for (const key of ["fast", "balanced", "deep"]) {
+    const r = resolveModel({ provider: "openai", workload: "translation",
+      callRole: "framing", policyKey: key });
+    assert.match(r.model, /^gpt-[\d.]+(-[a-z]+)?-\d{4}-\d{2}-\d{2}$/, `${key}: ${r.model}`);
+  }
 });
 
 for (const run of queue) await run();

@@ -26,11 +26,31 @@ export const MODEL_POLICY_KEY = Object.freeze({
   DEEP: "deep",
 });
 
-// Checked-in defaults, chosen to reproduce the models each route runs on today.
+// Tiers are matched to what the CALL actually does, not applied uniformly.
+//
+// This is the intent the previous architecture wrote down and never achieved.
+// modelProvider.mjs describes its own three calls as:
+//
+//   recipe    cross-recipe classification against a CLOSED MENU
+//   structure layout/preset/tone/palette, ALSO a closed menu
+//   framing   THE ONLY CALL THAT WRITES PROSE
+//
+// and its V2/E notes say the classification calls should run on a fast model
+// while authorship stays on the deliberate one. That never happened, because
+// every per-call override fell through to a single TRANSLATION_MODEL — so the
+// cheapest, most mechanical call in the pipeline ran on the most expensive
+// model available, on every generation, forever.
+//
+// Picking from a closed menu does not need a reasoning-heavy model. Writing a
+// Verse's framing does. These keys say so.
 const DEFAULT_POLICY_BY_ROUTE = Object.freeze({
-  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.RECIPE)]: MODEL_POLICY_KEY.DEEP,
-  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.STRUCTURE)]: MODEL_POLICY_KEY.DEEP,
-  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.OVERRIDES)]: MODEL_POLICY_KEY.DEEP,
+  // Classification against a closed menu, and it can exit the run at one call.
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.RECIPE)]: MODEL_POLICY_KEY.FAST,
+  // Also a closed menu, but it decides the Verse's whole shape and a bad pick
+  // costs the owner a reroll — mid tier, not the cheapest.
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.STRUCTURE)]: MODEL_POLICY_KEY.BALANCED,
+  [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.OVERRIDES)]: MODEL_POLICY_KEY.BALANCED,
+  // The only call that writes prose a user will read. This one is worth it.
   [routeKey(WORKLOAD.TRANSLATION, CALL_ROLE.FRAMING)]: MODEL_POLICY_KEY.DEEP,
   [routeKey(WORKLOAD.AESTHETIC_NAMING, CALL_ROLE.NAME)]: MODEL_POLICY_KEY.FAST,
   [routeKey(WORKLOAD.OBSERVABILITY, CALL_ROLE.FAST)]: MODEL_POLICY_KEY.FAST,
@@ -48,13 +68,23 @@ const DEFAULT_POLICY_BY_ROUTE = Object.freeze({
 const MODEL_BY_PROVIDER_POLICY = Object.freeze({
   anthropic: Object.freeze({
     [MODEL_POLICY_KEY.FAST]: "claude-haiku-4-5-20251001",
+    // Anthropic has no registered mid model, so BALANCED and DEEP resolve to the
+    // same id. That is recorded honestly rather than papered over with a third
+    // name that would imply a distinction this provider does not offer here.
     [MODEL_POLICY_KEY.BALANCED]: "claude-opus-5",
     [MODEL_POLICY_KEY.DEEP]: "claude-opus-5",
   }),
-  openai: Object.freeze({}),      // OPERATOR VERIFY + LIVE PROOF REQUIRED
+  // Every id below was LIVE PROVEN on 2026-09-04 against all six of Rora's real
+  // schemas, plus vision, store:false and reasoning effort. Pinned to dated
+  // snapshots so a silent upstream reassignment cannot change what Rora runs.
+  openai: Object.freeze({
+    [MODEL_POLICY_KEY.FAST]: "gpt-5.4-nano-2026-03-17",
+    [MODEL_POLICY_KEY.BALANCED]: "gpt-5.4-mini-2026-03-17",
+    [MODEL_POLICY_KEY.DEEP]: "gpt-5.5-2026-04-23",
+  }),
 });
 
-export const MODEL_POLICY_REVISION = "2026-09-04.1";
+export const MODEL_POLICY_REVISION = "2026-09-04.2";
 
 export function policyKeyForRoute(workload, callRole) {
   return DEFAULT_POLICY_BY_ROUTE[routeKey(workload, callRole)] ?? MODEL_POLICY_KEY.BALANCED;
