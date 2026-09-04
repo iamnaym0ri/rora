@@ -10,7 +10,12 @@ const BASE = "http://127.0.0.1:4174";
 const OUT = "/tmp/claude-1000/-home-iamnaym0ri-projects-rora/ccf845e0-bc5c-4901-8704-896230facf35/scratchpad";
 mkdirSync(OUT, { recursive: true });
 
-const ACTIONS = ["view_control_plane", "view_intelligence_economics", "view_platform_metrics"];
+// A ROOT actor's action set. The admin case below deliberately omits the
+// mutation actions, which is what proves the controls are gated by permission
+// rather than merely hidden by a route.
+const ACTIONS = ["view_control_plane", "view_intelligence_economics", "view_platform_metrics",
+                 "manage_intelligence_routing", "manage_intelligence_pricing",
+                 "revalue_intelligence_calls", "halt_intelligence_routing"];
 
 const ECONOMICS = {
   state: "ok", windowHours: 24, currency: "USD", totalAttempts: 98,
@@ -183,6 +188,39 @@ const tone = await page.evaluate(() => {
   return cell?.querySelector(".status-badge")?.className || "none";
 });
 check("possibly-processed is flagged as danger", /status-badge--danger/.test(tone), tone);
+
+// ── root controls: visible to root, absent for admin ────────────────────────
+await page.setViewportSize({ width: 1440, height: 860 });
+await page.goto(`${BASE}/control-plane/intelligence/routing`, { waitUntil: "networkidle" });
+await page.waitForTimeout(500);
+const rootView = await page.evaluate(() => document.body.innerText);
+check("root sees the routing controls", /routing controls/i.test(rootView) && /preview & arm/i.test(rootView), "");
+check("root sees the halt control", /halt to bootstrap/i.test(rootView), "");
+await page.screenshot({ path: `${OUT}/intel-routing-root.png` });
+
+// Re-authenticate as an ADMIN: economics reads, no mutation controls.
+await page.unrouteAll({ behavior: "ignoreErrors" });
+await page.route("**/*", async (route) => {
+  const type = route.request().resourceType();
+  if (type !== "fetch" && type !== "xhr") return route.continue();
+  const u = route.request().url();
+  const json = (x) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(x) });
+  if (u.includes("/auth/me")) return json({ account: { id: "2", username: "adm", tier: "admin" },
+    availableActions: ["view_control_plane", "view_intelligence_economics"] });
+  if (u.includes("/csrf")) return json({ csrfToken: "t" });
+  if (u.includes("/intelligence/routing")) return json(ROUTING);
+  if (u.includes("/intelligence/economics")) return json(ECONOMICS);
+  if (u.includes("/intelligence/accounting-gaps")) return json(GAPS);
+  return json({});
+});
+await page.goto(`${BASE}/control-plane/intelligence/routing`, { waitUntil: "networkidle" });
+await page.waitForTimeout(600);
+const adminView = await page.evaluate(() => document.body.innerText);
+check("admin still sees effective routing", /effective routing/i.test(adminView), "");
+check("admin does NOT see mutation controls",
+  !/routing controls/i.test(adminView) && !/preview & arm/i.test(adminView) && !/halt to bootstrap/i.test(adminView),
+  adminView.match(/routing controls|preview & arm|halt to bootstrap/i)?.[0] || "");
+await page.screenshot({ path: `${OUT}/intel-routing-admin.png` });
 
 // A malformed payload must degrade, not blank the portal. The routing view
 // took the whole shell down on `payload.models.map` when the endpoint answered

@@ -148,6 +148,14 @@ export const EXECUTION_INTENT_REQUIRED = new Set([
   "configure_backer_claim_mode",
   "configure_email_sender_mode",
   "create_policy_version",
+  // Intelligence Core. Each of these changes what Rora pays or what its users
+  // receive: arming a route switches provider mid-flight, a pricing revision
+  // rewrites what every subsequent call is worth, and a revaluation restates
+  // historical spend. `halt_intelligence_routing` is deliberately ABSENT — the
+  // safe direction stays cheap.
+  "manage_intelligence_routing",
+  "manage_intelligence_pricing",
+  "revalue_intelligence_calls",
   "activate_policy",
   "platform_kill_switch",
   "mass_session_revoke",

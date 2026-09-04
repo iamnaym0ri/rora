@@ -60,6 +60,21 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/control-plane\/automation\/policies\/[0-9]+\/(?:arm|halt|simulate)$/,
   /^\/control-plane\/verses\/[0-9]+\/containment$/,
   /^\/control-plane\/verses\/[0-9]+\/containment\/(?:restrict|quarantine|release)$/,
+  // INTELLIGENCE CORE — economics reads, and the root-gated mutations.
+  //
+  // The reads shipped before this line existed, which made every one of them
+  // unreachable from the portal: this allowlist is an explicit enumeration, and
+  // a handler alone does not make a path reachable. Nothing surfaced it because
+  // the read model was unit-tested directly and the browser test mocked the API.
+  //
+  // The four views are enumerated rather than written `[^/]+`, and the mutation
+  // verbs are enumerated for the same reason the operation and containment verbs
+  // are: a fifth one must require a deliberate edit here.
+  /^\/control-plane\/intelligence\/(?:economics|reliability|routing|health|accounting-gaps)$/,
+  /^\/intelligence\/routing\/[0-9]+\/(?:preview|activate)$/,
+  /^\/intelligence\/routing\/rollback$/,
+  /^\/intelligence\/pricing\/[0-9]+\/activate$/,
+  /^\/intelligence\/revalue$/,
 ];
 
 export function isPrivPortalApiPath(pathname) {

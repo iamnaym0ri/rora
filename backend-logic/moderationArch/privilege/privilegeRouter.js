@@ -26,6 +26,7 @@ import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import { invalidateEmergencyCache } from "../emergencyMiddleware.js";
 import * as bugReportService from "../bugReport/bugReportService.js";
 import * as feedbackService from "../feedback/feedbackService.js";
+import * as intelligenceMutations from "../../intelligenceArch/policy/policyMutations.mjs";
 import * as appealService from "../appeals/appealService.js";
 import {
   applySeedAssetModerationAction,
@@ -1985,6 +1986,204 @@ router.post("/policy/create", async (req, res) => {
     }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// ─── Intelligence Core — high-blast mutations ──────────────────────────────
+//
+// The reads live on the control-plane router. These are the writes, and they
+// ride the SAME ladder as automation policy activation, in the same order:
+//
+//   assertCan -> requireStrongApproval -> requireExecutionIntentOrStepUp
+//     -> opsRunLedger.startRun BEFORE the effect -> audit -> completeRun/failRun
+//
+// `target_type` is "policy" on every one of them because the live
+// privilege_audit_log CHECK admits only six values and a routing or pricing
+// revision is, precisely, a policy. Inventing "intelligence_routing" there
+// would have been refused at write time, after the effect had already landed.
+
+/** Preview an activation so an operator approves a DIFF, not a revision number. */
+router.get("/intelligence/routing/:seq/preview", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "manage_intelligence_routing");
+    const seq = Number(req.params.seq);
+    return res.json(await intelligenceMutations.previewRoutingActivation({ seq }));
+  } catch (err) {
+    return res.status(err?.status || 500).json({ code: err?.code || "preview_failed", error: err?.message, detail: err?.detail ?? null });
+  }
+});
+
+router.post("/intelligence/routing/:seq/activate", async (req, res) => {
+  try {
+    const action = "manage_intelligence_routing";
+    assertCan(req.privilegedActor, action);
+    const seq = Number(req.params.seq);
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "ACTIVATE ROUTING",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+
+    const scope = { revisionSeq: seq, approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action, targetType: "policy", targetId: `intelligence_routing:${seq}`, scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action, actor: req.privilegedActor, session: req.privilegedSession,
+      scope, intentId, ipAddress: ctx.ipAddress,
+    });
+
+    try {
+      const result = await intelligenceMutations.activateRoutingRevision({
+        seq, privilegedAccountId: req.privilegedActor.id,
+      });
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.POLICY_ACTIVATED, targetType: PRIV_AUDIT_TARGETS.POLICY,
+        targetId: `intelligence_routing:${seq}`,
+        payload: { reason: approval.reason, runId: run.id, intentId,
+                   changedRoutes: result.changedRoutes, diff: result.diff },
+        ipAddress: req.ip, sessionId: req.privilegedSession.id, stepUpVerified: ctx.stepUpVerified,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      await opsRunLedger.completeRun(run.id, { revisionSeq: seq, changedRoutes: result.changedRoutes });
+      return res.json({ activated: result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
+  } catch (err) {
+    return res.status(err?.status || 500).json({ code: err?.code || "activation_failed", error: err?.message, detail: err?.detail ?? null });
+  }
+});
+
+/**
+ * Stand routing down to the environment bootstrap.
+ *
+ * THE SAFE DIRECTION IS CHEAP. This is mod-tier and needs no execution intent,
+ * because an emergency stop nobody can reach is not an emergency stop. It still
+ * takes a typed acknowledgement and a reason, and it still writes a durable run.
+ */
+router.post("/intelligence/routing/rollback", async (req, res) => {
+  try {
+    const action = "halt_intelligence_routing";
+    assertCan(req.privilegedActor, action);
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "HALT ROUTING", reasonRequired: true,
+    });
+    if (!approval) return;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action, actor: req.privilegedActor, session: req.privilegedSession,
+      scope: { approval }, intentId: null, ipAddress: req.ip,
+    });
+    try {
+      const result = await intelligenceMutations.rollbackRoutingRevision({
+        privilegedAccountId: req.privilegedActor.id,
+      });
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.POLICY_ACTIVATED, targetType: PRIV_AUDIT_TARGETS.POLICY,
+        targetId: `intelligence_routing:rollback`,
+        payload: { reason: approval.reason, runId: run.id, supersededSeq: result.supersededSeq },
+        ipAddress: req.ip, sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      await opsRunLedger.completeRun(run.id, result);
+      return res.json({ rolledBack: result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
+  } catch (err) {
+    return res.status(err?.status || 500).json({ code: err?.code || "rollback_failed", error: err?.message });
+  }
+});
+
+router.post("/intelligence/pricing/:seq/activate", async (req, res) => {
+  try {
+    const action = "manage_intelligence_pricing";
+    assertCan(req.privilegedActor, action);
+    const seq = Number(req.params.seq);
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "ACTIVATE PRICING", reasonRequired: true,
+    });
+    if (!approval) return;
+
+    const scope = { revisionSeq: seq, approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action, targetType: "policy", targetId: `intelligence_pricing:${seq}`, scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action, actor: req.privilegedActor, session: req.privilegedSession,
+      scope, intentId, ipAddress: ctx.ipAddress,
+    });
+    try {
+      const result = await intelligenceMutations.activatePricingRevision({
+        seq, privilegedAccountId: req.privilegedActor.id,
+      });
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.POLICY_ACTIVATED, targetType: PRIV_AUDIT_TARGETS.POLICY,
+        targetId: `intelligence_pricing:${seq}`,
+        payload: { reason: approval.reason, runId: run.id, intentId, models: result.models },
+        ipAddress: req.ip, sessionId: req.privilegedSession.id, stepUpVerified: ctx.stepUpVerified,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      await opsRunLedger.completeRun(run.id, { revisionSeq: seq, rateCount: result.rateCount });
+      return res.json({ activated: result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
+  } catch (err) {
+    return res.status(err?.status || 500).json({ code: err?.code || "activation_failed", error: err?.message, detail: err?.detail ?? null });
+  }
+});
+
+router.post("/intelligence/revalue", async (req, res) => {
+  try {
+    const action = "revalue_intelligence_calls";
+    assertCan(req.privilegedActor, action);
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "REVALUE CALLS", reasonRequired: true,
+    });
+    if (!approval) return;
+
+    const scope = { approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action, targetType: "policy", targetId: "intelligence_valuations", scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action, actor: req.privilegedActor, session: req.privilegedSession,
+      scope, intentId, ipAddress: ctx.ipAddress,
+    });
+    try {
+      const result = await intelligenceMutations.revalueUnpricedCalls({
+        privilegedAccountId: req.privilegedActor.id,
+      });
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.POLICY_ACTIVATED, targetType: PRIV_AUDIT_TARGETS.POLICY,
+        targetId: "intelligence_valuations",
+        payload: { reason: approval.reason, runId: run.id, intentId,
+                   applied: result.applied, totalAmount: result.totalAmount },
+        ipAddress: req.ip, sessionId: req.privilegedSession.id, stepUpVerified: ctx.stepUpVerified,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      await opsRunLedger.completeRun(run.id, { applied: result.applied });
+      return res.json({ revalued: result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
+  } catch (err) {
+    return res.status(err?.status || 500).json({ code: err?.code || "revaluation_failed", error: err?.message });
   }
 });
 

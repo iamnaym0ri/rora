@@ -2179,3 +2179,23 @@ a {
   flex: 0 0 auto;
   align-self: flex-start;
 }
+
+/* The shared toolbar justifies space-between, which flung the arm and halt
+   buttons to opposite ends of the panel. These controls read as one decision,
+   so they sit together. */
+.intel-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.intel-controls .input { max-width: 9rem; }
+
+.inline-notice {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(120, 200, 140, 0.35);
+  border-radius: 0.4rem;
+  background: rgba(80, 180, 110, 0.08);
+  font-size: 0.82rem;
+}

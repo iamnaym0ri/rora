@@ -16,6 +16,10 @@ import JsonBlock from "../components/JsonBlock.jsx";
 import TimeRangeControl from "../components/TimeRangeControl.jsx";
 import CostSeries from "../components/CostSeries.jsx";
 import AccountingBadge from "../components/AccountingBadge.jsx";
+import InlineConfirmPanel from "../components/InlineConfirmPanel.jsx";
+import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
+import { obtainExecutionIntent } from "../lib/stepUp.js";
+import { usePortal } from "../portal/PortalContext.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
 import { formatMoney, formatUnitCost, formatTokens, formatMs } from "../lib/money.js";
@@ -224,11 +228,163 @@ function ReliabilityView({ payload }) {
   );
 }
 
-function RoutingView({ payload }) {
+/**
+ * Root-only routing controls.
+ *
+ * The ladder is the backend's; this is the surface that feeds it. An operator
+ * types the acknowledgement and a reason, then proves execution intent — and
+ * for an activation they approve a DIFF rather than a revision number, because
+ * "revision 2" tells you nothing about which models are about to change.
+ *
+ * Halting needs no intent, deliberately: an emergency stop nobody can reach is
+ * not an emergency stop.
+ */
+function RoutingControls({ activeSeq, onDone }) {
+  const { can } = usePortal();
+  const [pending, setPending] = useState(null);     // { kind, seq, reason }
+  const [preview, setPreview] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [seqDraft, setSeqDraft] = useState("");
+
+  const mayArm = can("manage_intelligence_routing");
+  const mayHalt = can("halt_intelligence_routing");
+  if (!mayArm && !mayHalt) return null;
+
+  async function beginActivate() {
+    setError(""); setNotice("");
+    const seq = Number(seqDraft);
+    if (!Number.isInteger(seq) || seq < 1) { setError("Enter a revision number."); return; }
+    try {
+      setBusy(true);
+      setPreview(await api.get(`/intelligence/routing/${seq}/preview`));
+      setPending({ kind: "activate", seq });
+    } catch (e) { setError(e?.message || "Could not preview that revision."); }
+    finally { setBusy(false); }
+  }
+
+  async function submitConfirm(reason) {
+    if (pending.kind === "halt") {
+      setBusy(true);
+      try {
+        const r = await api.post("/intelligence/routing/rollback", {
+          typedAck: "HALT ROUTING", reason,
+        });
+        setNotice(`Routing stood down. Revision ${r.rolledBack.supersededSeq} superseded; the environment bootstrap is effective.`);
+        setPending(null); await onDone();
+      } catch (e) { setError(e?.message || "Rollback failed."); throw e; }
+      finally { setBusy(false); }
+      return;
+    }
+    // Arming needs execution intent, so the reason is carried to the step-up.
+    setPending({ ...pending, reason });
+  }
+
+  async function submitStepUp({ password, totpCode }) {
+    setBusy(true);
+    try {
+      const scope = { revisionSeq: pending.seq };
+      const intentToken = await obtainExecutionIntent({
+        password, totpCode,
+        action: "manage_intelligence_routing",
+        targetType: "policy",
+        targetId: `intelligence_routing:${pending.seq}`,
+        scope,
+      });
+      const r = await api.post(`/intelligence/routing/${pending.seq}/activate`, {
+        typedAck: "ACTIVATE ROUTING", reason: pending.reason, intentToken,
+      });
+      setNotice(`Revision ${pending.seq} armed. ${r.activated.changedRoutes} route(s) changed. Run ${r.runId}.`);
+      setPending(null); setPreview(null); setSeqDraft(""); await onDone();
+    } catch (e) { setError(e?.message || "Activation failed."); throw e; }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="list-card">
+      <div className="list-card__header">
+        <h2>Routing controls</h2>
+        <StatusBadge tone="danger">root</StatusBadge>
+      </div>
+      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-notice">{notice}</div> : null}
+
+      {!pending ? (
+        <div className="intel-controls">
+          {mayArm ? (
+            <>
+              <input className="input" style={{ maxWidth: "9rem" }} value={seqDraft}
+                onChange={(e) => setSeqDraft(e.target.value)}
+                placeholder="revision seq" inputMode="numeric" aria-label="Revision to activate" />
+              <button type="button" className="button" disabled={busy} onClick={beginActivate}>
+                {busy ? "Previewing…" : "Preview & arm"}
+              </button>
+            </>
+          ) : null}
+          {mayHalt && activeSeq ? (
+            <button type="button" className="button button--ghost" disabled={busy}
+              onClick={() => { setError(""); setPending({ kind: "halt" }); }}>
+              Halt to bootstrap
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {pending?.kind === "activate" && !pending.reason && preview ? (
+        <>
+          <div className="control-plane-table control-plane-table--cols3" role="table">
+            <div className="control-plane-table__head" role="row">
+              <span role="columnheader">Route</span>
+              <span role="columnheader">Now</span>
+              <span role="columnheader">After activation</span>
+            </div>
+            {preview.diff.map((d) => (
+              <div className="control-plane-table__row" role="row" key={d.route}>
+                <span role="cell" className="mono">{d.route}</span>
+                <span role="cell" className="mono">{d.before}</span>
+                <span role="cell" className="mono">
+                  {d.after}{d.changed ? <StatusBadge tone="warning">changed</StatusBadge> : null}
+                </span>
+              </div>
+            ))}
+          </div>
+          {preview.problems?.length ? (
+            <div className="inline-error">This revision does not validate: {preview.problems.join("; ")}</div>
+          ) : null}
+          <InlineConfirmPanel
+            title={`Arm routing revision ${pending.seq}`}
+            description={`${preview.changedCount} of ${preview.diff.length} routes change. This decides which provider serves live traffic.`}
+            confirmLabel="ACTIVATE ROUTING" tone="danger"
+            reasonLabel="Reason" reasonRequired busy={busy}
+            onSubmit={submitConfirm}
+            onCancel={() => { setPending(null); setPreview(null); }} />
+        </>
+      ) : null}
+
+      {pending?.kind === "activate" && pending.reason ? (
+        <InlineStepUpPanel busy={busy} onSubmit={submitStepUp}
+          onCancel={() => setPending(null)} />
+      ) : null}
+
+      {pending?.kind === "halt" ? (
+        <InlineConfirmPanel
+          title="Stand routing down to the environment bootstrap"
+          description="Every workload falls back to its bootstrap provider. This needs no deploy and no database."
+          confirmLabel="HALT ROUTING" tone="warning"
+          reasonLabel="Reason" reasonRequired busy={busy}
+          onSubmit={submitConfirm} onCancel={() => setPending(null)} />
+      ) : null}
+    </div>
+  );
+}
+
+function RoutingView({ payload, onDone }) {
   if (!payload) return null;
   const rev = payload.activeRevision;
   return (
     <>
+      <RoutingControls activeSeq={rev?.seq ?? null} onDone={onDone} />
       <div className="list-card">
         <div className="list-card__header">
           <h2>Effective routing</h2>
@@ -431,7 +587,7 @@ export default function IntelligenceScreen({ view }) {
   let content = null;
   if (view === "economics") content = <EconomicsView payload={payload} gaps={gaps} />;
   if (view === "reliability") content = <ReliabilityView payload={payload} />;
-  if (view === "routing") content = <RoutingView payload={payload} />;
+  if (view === "routing") content = <RoutingView payload={payload} onDone={load} />;
   if (view === "health") content = <HealthView payload={payload} />;
   if (view === "accounting") content = <AccountingView payload={payload} />;
 
