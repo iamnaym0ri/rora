@@ -63,7 +63,11 @@ const NAMING_SCHEMA = {
       type: "string",
       description:
         "One sentence describing what someone would SEE in this aesthetic — materials, palette, "
-        + "light, subject matter. Concrete and visual. No marketing language, no 'this aesthetic is'.",
+        + "light, subject matter. Concrete and visual. No marketing language, no 'this aesthetic is'. "
+        // The budget is stated because the service truncates at it. Without
+        // this the model wrote past 120 characters and the subtitle shipped
+        // cut off mid-clause.
+        + `Keep it under ${SUBTITLE_MAX} characters — it is displayed in full and is not shortened for you.`,
     },
     tags: {
       type: "array",
@@ -109,7 +113,19 @@ const SYSTEM_PROMPT = [
 function clean(value, max) {
   const text = String(value == null ? "" : value).trim().replace(/\s+/g, " ");
   if (!text) return "";
-  return text.length > max ? text.slice(0, max).trim() : text;
+  if (text.length <= max) return text;
+  // Cut on a word boundary. The hard slice this replaces shipped a live
+  // subtitle reading "...lone figures framed by pools of color and" — a
+  // user-visible sentence stopped mid-clause, because the model was never told
+  // a budget and the service chopped whatever came back at exactly `max`.
+  // The schema now states the budget, so this path is the fallback rather than
+  // the norm; when it does run it should still read as finished text.
+  const slice = text.slice(0, max);
+  const lastSpace = slice.lastIndexOf(" ");
+  // A single token longer than the budget has no boundary to cut on — take the
+  // hard slice rather than returning nothing.
+  const cut = lastSpace > Math.floor(max * 0.6) ? slice.slice(0, lastSpace) : slice;
+  return cut.replace(/[\s,;:.\-—]+$/, "").trim();
 }
 
 /**
