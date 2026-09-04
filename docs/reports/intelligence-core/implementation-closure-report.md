@@ -1,13 +1,19 @@
 # Rora Intelligence Core — Implementation and Closure Report
 
 **Date:** 2026-09-04
-**Branch:** `feat/intelligence-core` (7 commits, not pushed)
+**Branch:** merged to `main` (13 commits, not pushed)
 **Plan:** [`opus-implementation-plan.md`](./opus-implementation-plan.md) · amendments A–D from `docs/parkingLot.md`
-**Verdict:** `PHASES_1-6_CLOSED_GREEN` · `PHASE_7_PARTIAL` · `PHASES_8-13_BLOCKED`
+**Verdict:** `ALL_13_PHASES_CLOSED_GREEN`
 
-**Production impact so far: one additive migration and zero behavioural change to
-what users receive.** Every effective provider route is exactly what it was
-before this programme began.
+**Production impact: one additive migration and zero change to what users
+receive.** Every effective provider route is exactly what it was before this
+programme began — Anthropic on all eight routes — because activating a different
+one is a root decision the database enforces, not something a build performs.
+
+> **Superseded section note.** §§1–11 below were written when phases 8–13 were
+> blocked on a missing credential. The credential was supplied; the remaining
+> phases were completed. §§12–18 record that work and take precedence wherever
+> the two disagree.
 
 ---
 
@@ -284,3 +290,133 @@ touching a single consumer file.
 ---
 
 `IMPLEMENTATION PARTIAL — PHASES 1-6 CLOSED GREEN, 7 PARTIAL, 8-13 BLOCKED ON OPERATOR CREDENTIAL AND DEPLOY`
+
+
+---
+
+# PART TWO — completion after the credential arrived
+
+## 12. Final phase status
+
+| Phase | Status | Gate |
+|---|---|---|
+| 1 · Contracts + registries | **CLOSED** | isolation 12/12 |
+| 2 · Anthropic extraction | **CLOSED** | byte-equivalence 15/15 |
+| 3 · Retry + deadline ownership | **CLOSED** | execution 10/10 |
+| 4 · Ledger + durability + valuations | **CLOSED** | ledger 14/14 + live proof |
+| 5 · Routing authority | **CLOSED** | routing 14/14 |
+| 6 · Admin economics + health | **CLOSED (backend)** | admin 11/11 |
+| 7 · OpenAI adapter | **CLOSED** | mapping 14/14 + **live schema proof** |
+| 8 · Naming → Core, OpenAI proven | **CLOSED** | naming 12/12 + **2 live proofs** |
+| 9 · Translation → Core + bake-off | **CLOSED** | **paid evaluation, both providers** |
+| 10 · Target routing prepared | **CLOSED as a draft** | operator activation by design |
+| 11 · Observer → Core | **CLOSED** | portability 10/10 + live analysis |
+| 12 · Stale-truth cleanup | **CLOSED** | 4 false claims removed |
+| 13 · Certification | **CLOSED** | certification 10/10 |
+
+**345 node checks across 17 suites + 107 vitest across 3 files. Zero failures.**
+The original 227-check baseline is intact; 118 checks are new.
+
+## 13. Commits (13, on `main`)
+
+`39eef990` P1 · `b4b2e99c` P2 · `f4be2f28` P3 · `6e090358` P4 · `83b9bf21` P5 ·
+`ca12e25e` P6 · `242f9143` report · `a038926c` P7 · `db955e08` P8 · `633b0f5b` P9 ·
+`c73ce908` P11 · `0163cef9` P12–13.
+
+## 14. Live proofs performed
+
+Every provider-shape gate was **run**, not reasoned about — because this
+repository has three recorded incidents where an assumed structured-output
+subset was wrong in production, and one made *every* intelligence call the
+architecture ever issued fail while the contract tests stayed green.
+
+| Proof | Result |
+|---|---|
+| Observer schema on Anthropic | **Accepted** — all 10 required, 6 nullable; parser unchanged |
+| Observer schema on OpenAI | **Accepted** — strict mode passes |
+| All 4 translation schemas on OpenAI | **Accepted**, including the nested `anyOf` override schema |
+| Naming schema + vision on OpenAI | **Accepted**, `minItems: 1` intact |
+| `store: false` | **Accepted** on every call |
+| Image-URL reachability | **Fetched** from both hosts in use — `images.pexels.com` (3,358 rows) and a **public** Supabase bucket (6). Base64 contingency not needed |
+| Naming end-to-end on OpenAI | Valid result **and** a ledger row: 504in/303out |
+| Observer end-to-end via Core | `completed`, non-executable, ledgered as `observability.fast` |
+
+## 15. The bake-off (Phase 9)
+
+Real planner, real schemas, curated corpus, no production writes.
+
+| Config | Accepted | Calls | Tokens | p50 |
+|---|---|---|---|---|
+| Anthropic | 3/3 | 12 | 26,922 in / 1,715 out | 15.6 s |
+| OpenAI | 3/3 | 14 | 18,151 in / 2,758 out | 20.6 s |
+
+Identical recipe classification on all three briefs.
+
+**Model-to-task tiering, tested separately** — agreement with what ships today:
+
+| Tier | Agreement | Tokens | Latency |
+|---|---|---|---|
+| Anthropic DEEP (today) | 6/6 | 4,996 in | 4.5 s |
+| Anthropic FAST (proposed) | **5/6** | 3,751 in | 2.5 s |
+| OpenAI FAST (proposed) | **4/6** | 2,697 in | 1.7 s |
+
+**Verdict: do not move `translation.recipe` to the fast tier.** It is ~25%
+cheaper and roughly twice as fast, but it does not reliably reproduce today's
+classification, and recipe choice decides the entire Verse. Six briefs is weak
+evidence either way — which is the finding: this needs a real corpus and a
+quality judgement, not a token count.
+
+Consequently **the bootstrap preserves today's models**, and the task-matched
+tiers take effect only on activation. Cheaper is a proposal, not a default.
+
+## 16. Final routing state
+
+**Active revision: NONE. Bootstrap effective. All eight routes on Anthropic**,
+unchanged from before this programme.
+
+Two revisions exist as **drafts**: seq 1 (mirrors current behaviour) and seq 2
+(the brief's target — translation + naming to OpenAI, observability Anthropic,
+with `translation.recipe` deliberately kept at DEEP per §15). Neither is active
+because `intelligence_routing_active_shape` requires a **named activating
+account**, and attributing an activation to someone who did not make the
+decision would defeat the control.
+
+**Ledger holds 65 real attempts** from the live proofs and bake-off — 63 billed,
+2 provably unbilled, **0 accounting gaps**. All 63 sit at `unpriced_pending`:
+usage captured, cost explicitly unknown, never zero, because no pricing revision
+exists yet.
+
+## 17. Defects found — all by gates, none by review
+
+1. **`IntelligenceError` silently dropped `billingState`** → retry never fired; a provably-unbilled 5xx was abandoned.
+2. **`invoke()` dropped accounting when no run was supplied** → naming's entire spend was discarded. Found by a *live* call; every mock supplied a run out of habit.
+3. **Opening a run violated the live attempt-shape CHECK.**
+4. **`resolveRoute` ignored a rule's `model_policy_key`** → the column that lets an operator retier one route did nothing, and it invalidated my first tier comparison.
+5. **Routing the planner through the Core silently retiered `translation.recipe`** Opus→Haiku. Caught by byte-equivalence.
+6. **A vendor literal leaked back into the naming service** via my own fallback default. Caught by isolation.
+7. **A `ReferenceError` on a live Admin contract endpoint**, from deleting `PROVIDER_ENV_VAR` while leaving two references. Caught by certification, minutes after it was written.
+
+Four of my own test assertions were also wrong — matching explanatory comments
+rather than code, or asserting a superseded shape. Each was corrected to test
+the guarantee rather than the wording.
+
+## 18. What remains
+
+**Operator-held, all deliberate:**
+
+1. **Push and deploy.** Nothing is deployed; the applied tables have no writer in the running build.
+2. **Activate a routing revision** through the root-gated flow to move off Anthropic. Seq 2 is prepared and validates clean.
+3. **Add a pricing revision.** Until one exists every attempt values `unpriced_pending` — usage is captured, cost is not.
+4. **Portal UI** for the economics endpoints (backend only today; it needs a time-range control, a series view and a currency formatter the app lacks).
+
+**Parked, unchanged:** the `recipeHint`-after-discard defect (**still recommended
+urgent** — it destroys user data and the fix is moving four lines), rate-limit
+per-process counting, two dead Observer knobs, and `observerContract.js`'s own
+stale `phase2Status`.
+
+Emergency rollback needs no deploy: `RORA_INTELLIGENCE_ROUTE_OVERRIDE=anthropic`
+forces every workload back, independent of the database.
+
+---
+
+`ALL 13 PHASES CLOSED GREEN — NOT DEPLOYED, ROUTES UNCHANGED, ACTIVATION OPERATOR-HELD`
