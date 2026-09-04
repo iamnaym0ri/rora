@@ -23,7 +23,22 @@
 //   · a missing credential is a clean, typed failure, not a crash at request
 //     time deep inside a resolver.
 
-import Anthropic from "@anthropic-ai/sdk";
+// PHASE 2 — this file is now a COMPATIBILITY FAÇADE.
+//
+// The Anthropic client, its wire format, its error classes and its usage shape
+// have all moved to `intelligenceArch/adapters/anthropicAdapter.mjs`. Nothing
+// about the behaviour of this function changed: `tests/anthropicAdapter.contract.mjs`
+// compares the BYTES this path puts on the wire against the bytes the previous
+// implementation put on the wire, for every call shape in the platform.
+//
+// What remains here is the old vocabulary — `PROVIDER_ERROR`, the old return
+// shape, `callKind` model precedence — kept exactly so its four consumers do
+// not have to change in the same phase that moved the provider. Each migrates
+// to the Core directly in its own phase, and this file is deleted when the last
+// one does.
+import anthropicAdapter from "../../../intelligenceArch/adapters/anthropicAdapter.mjs";
+import { IntelligenceError, INTELLIGENCE_ERROR } from "../../../intelligenceArch/contract/errors.mjs";
+import { textPart, imageUrlPart } from "../../../intelligenceArch/contract/content.mjs";
 
 // Opus 5 is the default deliberately: these calls decide a Verse's whole
 // structure and write its framing, and a bad choice costs the owner a slow
@@ -63,23 +78,12 @@ export class ModelProviderError extends Error {
  * and failing late.
  */
 export function isModelProviderConfigured() {
-  return typeof process.env.ANTHROPIC_API_KEY === "string"
-    && process.env.ANTHROPIC_API_KEY.length > 0;
-}
-
-let cachedClient = null;
-
-function client() {
-  if (!isModelProviderConfigured()) {
-    throw new ModelProviderError(
-      PROVIDER_ERROR.NOT_CONFIGURED,
-      "Verse generation is not configured on this server.",
-    );
-  }
-  if (!cachedClient) {
-    cachedClient = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  }
-  return cachedClient;
+  // Delegates to the adapter's own predicate. PHASE 2 note: this remains an
+  // ANTHROPIC-ONLY answer, because it is still the only routed provider and
+  // Phase 2 changes no behaviour. Phase 5 replaces it with a per-workload
+  // route health fold, which is what makes "configured" stop meaning
+  // "Anthropic has a key" for all three workloads at once.
+  return anthropicAdapter.configured(process.env);
 }
 
 export function activeModel() {
@@ -185,94 +189,113 @@ export async function generateStructured({
   model: modelOverride = null,
   // Content blocks, for a call whose input is not only text.
   //
-  // Aesthetic naming needs the model to SEE the cluster's representative
-  // image, and a URL pasted into a text prompt is just a string — the model
-  // reads the characters and never fetches anything. Passing blocks lets that
-  // call send a real `image` block while every existing caller keeps handing
-  // in a plain string and behaves exactly as before.
+  // PHASE 2: this parameter is the last provider-native leak in the platform —
+  // aesthetic naming hands in Anthropic `image` blocks. They are translated to
+  // neutral parts below rather than passed through, so the adapter never
+  // receives a vendor object from a caller. The parameter itself disappears
+  // when naming migrates to the Core and emits neutral parts directly.
   userContent = null,
 }) {
   const model = modelOverride || (callKind ? modelForCall(callKind) : activeModel());
-  const startedAt = Date.now();
-  let message;
 
+  // Old shape -> neutral content parts. `userContent` is either an Anthropic
+  // block array (naming) or absent (everything else).
+  const content = Array.isArray(userContent)
+    ? userContent.map((block) => (block?.type === "image"
+        ? imageUrlPart(block?.source?.url)
+        : textPart(block?.text ?? "")))
+    : [textPart(userPrompt)];
+
+  // The façade constructs the invocation directly rather than through
+  // `normalizeInvocation`, because it has no workload/call-role to declare: its
+  // callers still speak `callKind`, and inventing a route for them would put a
+  // fabricated coordinate into the ledger the moment Phase 4 lands. Each
+  // consumer supplies its real route when it migrates.
+  const invocation = Object.freeze({
+    instructions: systemPrompt,
+    content: Object.freeze(content),
+    schema,
+    reasoning: effort,
+    maxOutputTokens: maxTokens,
+    requiredCapabilities: Object.freeze([]),
+    privacy: Object.freeze({ store: false }),
+  });
+
+  let result;
   try {
-    message = await client().messages.create({
-      model,
-      max_tokens: maxTokens,
-      system: systemPrompt,
-      messages: [{ role: "user", content: Array.isArray(userContent) ? userContent : userPrompt }],
-      output_config: {
-        ...(modelSupportsEffort(model) ? { effort } : {}),
-        format: { type: "json_schema", schema },
-      },
-    });
+    result = await anthropicAdapter.invoke({ invocation, model });
   } catch (error) {
-    if (error instanceof ModelProviderError) throw error;
-    if (error instanceof Anthropic.RateLimitError) {
-      throw new ModelProviderError(
-        PROVIDER_ERROR.RATE_LIMITED,
-        "Verse generation is busy. Try again shortly.",
-        { retryable: true },
-      );
-    }
-    if (error instanceof Anthropic.AuthenticationError) {
-      // Deliberately does not echo the provider's message, which can name the
-      // key prefix.
-      throw new ModelProviderError(
-        PROVIDER_ERROR.NOT_CONFIGURED,
-        "Verse generation is not configured on this server.",
-      );
-    }
-    throw new ModelProviderError(
-      PROVIDER_ERROR.UNAVAILABLE,
-      "Verse generation is temporarily unavailable.",
-      { retryable: true, cause: error?.status ?? null },
-    );
-  }
-
-  // A safety decline arrives as HTTP 200 with `stop_reason: "refusal"`, so
-  // `content` must never be read before `stop_reason` is checked.
-  if (message.stop_reason === "refusal") {
-    throw new ModelProviderError(
-      PROVIDER_ERROR.REFUSED,
-      "That description could not be used to generate a Verse.",
-      { cause: message.stop_details?.category || null },
-    );
-  }
-  if (message.stop_reason === "max_tokens") {
-    throw new ModelProviderError(
-      PROVIDER_ERROR.TRUNCATED,
-      "Verse generation produced an incomplete result.",
-      { retryable: true },
-    );
-  }
-
-  const raw = textFrom(message);
-  let parsed;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    throw new ModelProviderError(
-      PROVIDER_ERROR.MALFORMED,
-      "Verse generation produced an unreadable result.",
-      { retryable: true },
-    );
+    throw toModelProviderError(error);
   }
 
   return {
-    raw,
-    parsed,
-    model: message.model || model,
-    // E1: wall time per call, measured around the provider call and nothing
-    // else, so a slow planner and a slow model are distinguishable.
-    wallMs: Date.now() - startedAt,
+    raw: result.raw,
+    parsed: result.parsed,
+    model: result.model,
+    wallMs: result.wallMs,
     usage: {
-      inputTokens: message.usage?.input_tokens ?? null,
-      outputTokens: message.usage?.output_tokens ?? null,
-      cacheReadTokens: message.usage?.cache_read_input_tokens ?? null,
+      inputTokens: result.usage.input,
+      outputTokens: result.usage.output,
+      cacheReadTokens: result.usage.cachedInput,
     },
   };
+}
+
+// The Core's taxonomy folded back into the old six codes.
+//
+// PHASE 2 IS BEHAVIOUR-PRESERVING, so this deliberately RE-COLLAPSES the
+// distinction the Core just gained: `schema_unsupported` and
+// `capability_unsupported` map onto `UNAVAILABLE` with `retryable: true`,
+// exactly as before, because `translationRoutes.js` turns that into a 503 and
+// changing it here would change a user-facing response in the phase whose whole
+// purpose is changing nothing. Consumers see the sharper codes when they
+// migrate to the Core and stop reading this vocabulary.
+const CODE_BY_INTELLIGENCE_ERROR = Object.freeze({
+  [INTELLIGENCE_ERROR.UNCONFIGURED]: PROVIDER_ERROR.NOT_CONFIGURED,
+  [INTELLIGENCE_ERROR.AUTH]: PROVIDER_ERROR.NOT_CONFIGURED,
+  [INTELLIGENCE_ERROR.RATE_LIMITED]: PROVIDER_ERROR.RATE_LIMITED,
+  [INTELLIGENCE_ERROR.REFUSED]: PROVIDER_ERROR.REFUSED,
+  [INTELLIGENCE_ERROR.INCOMPLETE]: PROVIDER_ERROR.TRUNCATED,
+  [INTELLIGENCE_ERROR.MALFORMED]: PROVIDER_ERROR.MALFORMED,
+  [INTELLIGENCE_ERROR.UNAVAILABLE]: PROVIDER_ERROR.UNAVAILABLE,
+  [INTELLIGENCE_ERROR.TIMEOUT]: PROVIDER_ERROR.UNAVAILABLE,
+  [INTELLIGENCE_ERROR.SCHEMA_UNSUPPORTED]: PROVIDER_ERROR.UNAVAILABLE,
+  [INTELLIGENCE_ERROR.CAPABILITY_UNSUPPORTED]: PROVIDER_ERROR.UNAVAILABLE,
+});
+
+const RETRYABLE_BY_CODE = Object.freeze({
+  [PROVIDER_ERROR.NOT_CONFIGURED]: false,
+  [PROVIDER_ERROR.RATE_LIMITED]: true,
+  [PROVIDER_ERROR.REFUSED]: false,
+  [PROVIDER_ERROR.TRUNCATED]: true,
+  [PROVIDER_ERROR.MALFORMED]: true,
+  [PROVIDER_ERROR.UNAVAILABLE]: true,
+});
+
+const MESSAGE_BY_CODE = Object.freeze({
+  [PROVIDER_ERROR.NOT_CONFIGURED]: "Verse generation is not configured on this server.",
+  [PROVIDER_ERROR.RATE_LIMITED]: "Verse generation is busy. Try again shortly.",
+  [PROVIDER_ERROR.REFUSED]: "That description could not be used to generate a Verse.",
+  [PROVIDER_ERROR.TRUNCATED]: "Verse generation produced an incomplete result.",
+  [PROVIDER_ERROR.MALFORMED]: "Verse generation produced an unreadable result.",
+  [PROVIDER_ERROR.UNAVAILABLE]: "Verse generation is temporarily unavailable.",
+});
+
+function toModelProviderError(error) {
+  if (error instanceof ModelProviderError) return error;
+  if (!(error instanceof IntelligenceError)) {
+    return new ModelProviderError(
+      PROVIDER_ERROR.UNAVAILABLE, MESSAGE_BY_CODE[PROVIDER_ERROR.UNAVAILABLE],
+      { retryable: true, cause: null },
+    );
+  }
+  const code = CODE_BY_INTELLIGENCE_ERROR[error.code] || PROVIDER_ERROR.UNAVAILABLE;
+  return new ModelProviderError(code, MESSAGE_BY_CODE[code], {
+    retryable: RETRYABLE_BY_CODE[code] ?? false,
+    // The old seam carried `stop_details.category` for a refusal and the HTTP
+    // status for an outage. Both survive; neither is ever a provider object.
+    cause: error.code === INTELLIGENCE_ERROR.REFUSED ? error.cause : (error.providerStatus ?? null),
+  });
 }
 
 /**
