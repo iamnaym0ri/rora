@@ -35,15 +35,18 @@
 	// a role rather than a number, and so changing a device's address is a
 	// one-line edit instead of a search.
 	"hosts": {
-		"josh-laptop": "100.110.63.1", // the operator's laptop; the only SSH principal
-		"rora-server": "100.70.158.44", // the Windows host the data plane runs on
+		"josh-laptop": "100.110.63.1", // the operator's laptop
+		"rora-server": "100.70.158.44", // the Windows host; resolution-only, no data ports
 
-		// TEMPORARY, added 2026-09-03 for the cutover closeout. The migration is
-		// driven from this WSL node, which until now was identified by
-		// tag:rora-data-host. It loses that tag when the OVH host takes it, so it
-		// needs a name of its own to keep SSH during the closeout.
-		// REMOVE once the old data plane is retired and the closeout is signed off.
-		"rora-wsl-migration": "100.101.215.2",
+		// The WSL box on rora-Server. It ran the self-hosted data plane until the
+		// 2026-09-03 OVH cutover; that stack is now stopped and marked retired
+		// (rora-infra/supabase/RETIRED.md), and the node was re-authenticated as a
+		// user-owned device so that tag:rora-data-host has exactly one holder.
+		//
+		// Kept as a named host because it is still an operator workstation and
+		// needs SSH to the data host. autogroup:self does not cover that: the data
+		// host is TAGGED, so it has no user owner to be "self" to.
+		"rora-wsl": "100.101.215.2",
 	},
 
 	"tagOwners": {
@@ -109,10 +112,8 @@
 		//
 		// rora-server is deliberately absent: it is a resolution-only surface.
 		//
-		// TEMPORARY: rora-wsl-migration is the retiring WSL node, kept only while
-		// it still drives closeout work. Remove the alias with the node.
 		{
-			"src": ["josh-laptop", "rora-wsl-migration"],
+			"src": ["josh-laptop", "rora-wsl"],
 			"dst": ["tag:rora-data-host"],
 			"ip":  ["tcp:22"],
 		},
@@ -151,15 +152,16 @@
 			"users":  ["autogroup:nonroot", "root"],
 		},
 		// Tailscale SSH gates the SESSION; the tcp:22 grant only gates the packet.
-		// autogroup:admin covers a user-owned device, but the closeout is driven
-		// from a TAGGED node, and a tagged device carries no user identity — so it
-		// matches no autogroup. tag:rora-data-host is therefore listed explicitly.
 		//
-		// TEMPORARY: remove the tag entry once the old WSL node is untagged and
-		// retired; autogroup:admin alone is the intended steady state.
+		// autogroup:admin is sufficient because every operator device in this
+		// tailnet is user-owned. It briefly was not: during the cutover closeout
+		// this rule was driven from a TAGGED node, and a tagged device carries no
+		// user identity, so it matched no autogroup and SSH failed with "tailnet
+		// policy does not permit you to SSH to this node". That node is untagged
+		// now and the explicit tag entry has been removed.
 		{
 			"action": "accept",
-			"src":    ["autogroup:admin", "tag:rora-data-host"],
+			"src":    ["autogroup:admin"],
 			"dst":    ["tag:rora-data-host"],
 			"users":  ["autogroup:nonroot"],
 		},
@@ -200,7 +202,7 @@
 		{
 			// The closeout SSH path. If this stops passing, the OVH host is
 			// unreachable except through the provider console.
-			"src":    "rora-wsl-migration",
+			"src":    "rora-wsl",
 			"accept": ["tag:rora-data-host:22"],
 			"deny": [
 				"tag:rora-data-host:8000",
