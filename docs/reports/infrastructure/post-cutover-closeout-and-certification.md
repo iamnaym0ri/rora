@@ -4,7 +4,7 @@
 **Follows:** [`bridge-repair-and-production-ovh-cutover.md`](./bridge-repair-and-production-ovh-cutover.md)
 **Scope:** the five closeout steps, plus a CDN / pipeline-stability / managed-vs-OVH comparison.
 
-**Verdict:** `CLOSEOUT_GREEN` · one operator action remains (§8).
+**Verdict:** `CLOSEOUT_GREEN` · no blocking action remains; two operator-held items noted in §8.
 
 ---
 
@@ -25,8 +25,9 @@ Two things were found that the cutover itself did not surface:
    production is on OVH (§7). Nothing is broken, but local development now reads
    and writes a different database from production.
 
-One item genuinely needs the operator: Tailscale refuses to untag a tagged node
-over the API, so two nodes still carry `tag:rora-data-host` (§8).
+Tailscale refused to untag the retired node over the API; the operator
+re-authenticated it interactively, so `tag:rora-data-host` now has exactly one
+holder and no temporary policy entries remain (§8).
 
 ---
 
@@ -296,38 +297,51 @@ developer's environment is the operator's call, not a closeout action.
 
 ---
 
-## 8. The one remaining operator action
+## 8. Tailnet identity — closed
 
-**Two nodes still carry `tag:rora-data-host`** — `rora-data-vps` (OVH, live) and
-`rora-data` (WSL, retired).
+**`tag:rora-data-host` now has exactly one holder**, the live OVH node.
+
+The API refused to untag the retired WSL node:
 
 ```
 POST /device/4819277311025032/tags  {"tags":[]}
   -> 400  "tagged nodes cannot be untagged without reauth"
 ```
 
-Tailscale will not untag a node that authenticated with a tagged auth key. The
-options are re-authenticating the node interactively, or deleting it from the
-tailnet — both need a browser login, and both change how the operator's own
-machine reaches the tailnet, so neither was taken unilaterally.
+Tailscale will not untag a node that authenticated with a tagged auth key, so
+the operator re-authenticated it interactively. Two details mattered:
+`tailscale up` requires every non-default flag to be restated
+(`--accept-dns=false --hostname=rora-data`), and keeping the hostname kept the
+node on `100.101.215.2`, which is what keeps its host alias valid.
 
-**The residual grant is currently inert**, verified rather than assumed:
+```
+rora-data-vps   100.115.119.16   ['tag:rora-data-host']
+rora-data       100.101.215.2    (untagged — user-owned)
+```
 
-- `:8000` and `:6543` are **closed** on the WSL node — the stack is stopped and
-  `unless-stopped` keeps it that way
-- both bridges dial `rora-data-vps.tail3e8e6b.ts.net` **by name**, never by tag
-- so the permission exists but has nothing to connect to
+With that, the last TEMPORARY entries came out:
 
-It becomes live only if someone deliberately restarts the retired stack.
+- `tag:rora-data-host` removed from the ssh rule's `src`. It existed only
+  because a **tagged** node carries no user identity and therefore matches no
+  autogroup — the reason SSH broke mid-closeout with *"tailnet policy does not
+  permit you to SSH to this node"*. Untagged, the node matches
+  `autogroup:admin`; that was verified **before** the entry was removed.
+- `rora-wsl-migration` renamed to `rora-wsl`, and its `tcp:22` grant **kept**.
+  Its purpose changed rather than ended: it is an operator workstation, not
+  migration scaffolding, and `autogroup:self` cannot cover it because the data
+  host is tagged and so has no user owner to be "self" to.
 
-Three policy entries are labelled TEMPORARY and are removed together with the
-node: the `rora-wsl-migration` host alias, its `tcp:22` grant, and
-`tag:rora-data-host` in the ssh rule's `src`. The policy already works in both
-states — once untagged this node matches `autogroup:admin`, since every device
-in the tailnet is owned by the same admin user.
+Verified after apply: policy accepted (the API runs its own accept/deny tests),
+SSH to OVH OK, pipeline probe 14 PASS, production `/health` 200 ×4.
+`infra/tailnet/policy.hujson` is byte-identical to live. Commit `e769063d`.
 
-**Also still outstanding, deliberately out of scope here:** rotating
-`TS_AUTHKEY` and `ANTHROPIC_API_KEY`.
+### Still outstanding
+
+| item | why not done here |
+|---|---|
+| Rotate `TS_AUTHKEY` and `ANTHROPIC_API_KEY` | operator-held; explicitly out of scope for this pass |
+| Provider-level OVH snapshot | needs OVH console credentials this session does not hold |
+| `backend-logic/.env` still points at managed | see §7 — changing a developer environment is the operator's call |
 
 ---
 
