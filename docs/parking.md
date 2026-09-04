@@ -1,1314 +1,577 @@
-Rora Cloudflare CDN Program
+Claude Opus Continuation Brief — Finish Rora Intelligence Core Rollout
 
-Claude Opus Execution Brief — Public Media CDN + Cache Safety + Benchmark Certification
+Post-deploy verification → pricing → routing activation → live proof → Admin economics UI → final closure
 
 Executor: Claude Opus
-Mode: Begin only after Cloudflare reports the rorasocial.com zone ACTIVE.
-Purpose: Put Cloudflare in front of api.rorasocial.com, cache only Rora's explicitly public Media Gateway responses, prove that all dynamic/private API traffic remains uncached, benchmark MISS vs HIT behavior, and leave the CDN production-ready before the final managed-Supabase → OVH cutover.
+Mode: Active rollout + verification + UI completion
+Current operator state: backend has been pushed and deployed; OPENAI_API_KEY has been provisioned in the backend service
+Primary implementation report: latest docs/reports/intelligence-core/implementation-and-closure-report.md
+Primary plan: docs/reports/intelligence-core/opus-implementation-plan.md
+Deep recon: docs/reports/intelligence-core/deep-recon-truth-packet.md
 
-This is a public delivery/CDN phase. It is not a private-data-plane migration phase.
+0. Mission
 
-0. WAIT GATE — DO NOT MUTATE UNTIL CLOUDFLARE IS ACTIVE
+The Intelligence Core implementation is complete in source and all 13 phases closed green in the implementation report.
 
-The operator has already:
+What remains is the production rollout and final operational closure:
 
-added rorasocial.com to Cloudflare Free
-changed Namecheap nameservers to:
-    hazel.ns.cloudflare.com
-    isaac.ns.cloudflare.com
+deployed-build verification
+↓
+pricing revision
+↓
+safe routing activation rehearsal
+↓
+target routing activation
+↓
+full live production verification
+↓
+Admin economics UI completion
+↓
+final certification / closure
 
-configured Cloudflare DNS so:
-    rorasocial.com       DNS-only
-    www.rorasocial.com   DNS-only
-    api.rorasocial.com   PROXIED
+Do not reopen architecture design unless live evidence proves a real defect.
+Do not skip the production verification gates.
 
-At the time this brief was prepared, Cloudflare was still waiting for registrar propagation.
+The goal is to reach a stable checkpoint where the full-platform product recon can begin immediately afterward.
 
-Before doing anything else, prove:
+1. Intended final routing
 
-Cloudflare zone status = active
-authoritative NS = Cloudflare nameservers
-api.rorasocial.com is proxied through Cloudflare
-rorasocial.com remains DNS-only to Vercel
-www.rorasocial.com remains DNS-only to Vercel
-MX/TXT mail records remain DNS-only
+The desired production route split is:
 
-Use both Cloudflare zone state and external DNS resolution.
+translation.recipe       -> OpenAI DEEP model policy
+translation.structure    -> OpenAI selected model policy
+translation.framing      -> OpenAI selected model policy
+translation.overrides    -> OpenAI selected model policy
 
-If the zone is not ACTIVE:
+aesthetic_naming.name    -> OpenAI vision-capable model policy
 
-STOP WITH WAITING_FOR_CLOUDFLARE_ACTIVATION.
+observability.fast       -> Anthropic
+observability.reasoning  -> Anthropic
+observability.critical   -> Anthropic
 
-Do not partially configure caching against a pending zone.
+Important: translation.recipe must retain the deeper tier unless new evidence overturns the bake-off result.
 
-1. Locked Rora Architecture
+Do not retier recipe classification merely for cost.
 
-Do not change the platform separation:
+2. Verify the deployed build first
 
-USER
-  |
-  +--------------------------+
-  |                          |
-  v                          v
-rorasocial.com          api.rorasocial.com
-Vercel                  Cloudflare
-frontend                    |
-                            v
-                         Railway
-                         backend
-                            |
-                    private Rora transport
-                            |
-                            v
-                        data plane
+Before touching pricing or routing, prove production is actually running the Intelligence Core build.
 
-Current production authority during this phase:
+Verify:
 
-Managed Supabase = production PRIMARY
+deployed SHA / release
+backend health
+Intelligence Core runtime present
+OpenAI credential recognized as configured
+Anthropic credential still configured
+routing state readable
+ledger writer active
+Admin intelligence backend endpoints reachable
 
-Certified future data plane:
+Expected routing at this moment should still be:
 
-OVH rora-data-vps = certified candidate
+bootstrap effective
+all routes -> Anthropic
 
-Cloudflare must not know or connect directly to:
+unless the operator already activated a revision.
 
-OVH VPS
-Tailscale
-PostgreSQL
-Supavisor
-Supabase Storage origin
-Railway-private bridge names
-private DNS
+If production is not running the intended build:
 
-Cloudflare's origin is the normal public Rora application authority:
+STOP
+DEPLOYMENT_STATE_MISMATCH
 
-https://api.rorasocial.com
+Do not proceed.
 
-The Railway backend remains the sole application boundary to private data.
+3. Post-deploy baseline
 
-2. What The Prior Infrastructure Program Already Proved
+Before changing effective provider routes, run a bounded baseline through the deployed system.
 
-Do not recreate candidate infrastructure.
+Verify:
 
-The OVH private data plane has already been certified GREEN.
+Self-Verse generation works under current route
+Aesthetic Naming works
+Observer path works
+retry/deadline ownership behaves as certified
+ledger records attempts
+no accounting gaps
+health states are coherent
 
-Latest direct-bind certification established approximately:
+Do not run a large paid corpus. This is only to establish a pre-activation production baseline.
 
-real Rora integration             27/27 PASS
-fixtures                          0 leaked
+Record baseline attempt counts, gap state, and effective routes.
 
-API p50                           ~20 ms
-PG select p50                     ~17 ms
-PG connect                        ~71–73 ms
-40 MiB origin transfer            ~723–792 Mbit/s
-post-reboot 40 MiB                ~735 Mbit/s
+4. Create the first authoritative pricing revision
 
-public :8000                      blocked
-public :6543                      blocked
-public :5432                      blocked
-Tailscale Serve                   disabled
-direct Tailnet bind               certified
-TS_DEBUG_MTU                      1100 required
+The current ledger contains real attempts but they may still be unpriced_pending.
 
-The private origin path is production-class.
+Create a pricing revision using current authoritative provider/account pricing for the exact registered models.
 
-A CDN is now an optimization for:
+Requirements:
 
-global public-media delivery;
+provider
+exact model ID
+currency
+effective_from
+billable dimension
+unit rate
+service tier where rate-selecting
+cache dimensions where applicable
 
-origin offload;
+Do not guess prices.
 
-repeated reads;
+Preserve the architecture:
 
-edge latency;
+usage truth       = intelligence_calls
+pricing truth     = intelligence_pricing_revisions / rates
+valuation truth   = intelligence_call_valuations
 
-resilience to demand spikes.
+After pricing activation:
 
-It is not being installed to hide a broken origin.
+revalue existing unpriced_pending attempts;
 
-3. Do Not Depend On Candidate Railway Services
+verify new valuation rows append;
 
-A Codex cleanup pass may remove:
+verify intelligence_calls remain immutable;
 
-rora-tail-gateway-vps
-rora-tail-pg-vps
-rora-vps-probe
-rora-rail-gateway-vps-*
-rora-rail-pg-vps-*
+verify valuation history remains inspectable;
 
-This Cloudflare phase must not require them.
+verify unknown/incomplete usage never becomes $0.
 
-Cloudflare testing happens against:
+If pricing cannot be verified authoritatively:
 
-api.rorasocial.com
+STOP
+PRICING_REVISION_BLOCKED
 
-which is the real public Rora API authority.
+State exactly which model/rate is unresolved.
 
-If a later final cutover replaces the data source behind Railway, the public URL remains unchanged.
+5. Activate routing revision seq 1 first
 
-4. Cloudflare Free-Plan Constraints / Capabilities
+Use the root-gated named-account flow.
 
-Assume current Cloudflare Free plan unless live account state proves otherwise.
+Do not bypass activation with direct SQL.
 
-Current Cloudflare platform facts to respect:
+Seq 1 mirrors current Anthropic behavior and should create no user-visible provider change.
 
-Cache Rules available on Free
-Free Cache Rules count: 10
-only GET / HEAD are cacheable
-default cache key includes full URL + query string
-Free/Pro/Business maximum cacheable file size: 512 MB
-Tiered Cache available on Free
-purge by URL available on all tiers
+Purpose:
 
-Do not enable paid features without operator approval.
+prove activation path
+prove named operator attribution
+prove privileged_ops_runs
+prove root mutation safeguards
+prove policy-backed effective routing
+prove rollback
 
-Specifically do NOT buy/enable automatically:
+After seq 1 activation verify:
 
-Cache Reserve
-Argo Smart Routing
-Advanced Certificate Manager
-paid Workers
-paid image/video products
+active revision = seq 1
+all effective routes still match previous Anthropic behavior
+backend healthy
+Self-Verse works
+Naming works
+Observer works
+ledger writes continue
+valuations continue
+0 accounting gaps
 
-Workers are not required for this design.
+Rehearse rollback if safe, then restore seq 1.
 
-5. Credential Model
+If the agent cannot authenticate as a named root:
 
-Never use the Cloudflare Global API Key.
+STOP
+WAITING_ON_ROOT_ACTIVATION_SEQ1
 
-Prefer scoped API tokens.
+State the exact operator action and resume point.
 
-5A. Configuration token
+6. Activate target routing revision seq 2
 
-If Opus will configure the zone through API, require a short-lived/scoped token restricted as tightly as Cloudflare permits to rorasocial.com.
-
-Likely required capabilities include:
-
-Zone Read
-DNS Read
-Zone Settings Edit            # if SSL/TLS setting needs mutation
-Cache Rules Edit
-Cache Purge
-
-Cloudflare's Cache Rules API currently also documents these permissions:
-
-Zone > Cache Rules > Edit
-Account Rulesets > Edit
-Account Filter Lists > Edit
-
-Use only the permissions actually required by the API route being called.
-
-Do not request DNS Write unless a real DNS correction is necessary.
-
-Do not store this configuration token in:
-
-repository;
-
-Vercel;
-
-frontend;
-
-VPS;
-
-logs.
-
-If no suitable API token exists, stop at:
-
-CREDENTIAL_GATE
-
-and report the exact minimum permissions the operator must create.
-
-5B. Runtime purge token
-
-If this phase implements automatic cache purge on media removal/moderation, use a separate runtime token with only:
-
-Cache Purge
-resource: rorasocial.com only
-
-Store that runtime token only as a Railway server-side secret.
-
-Never expose it to the browser.
-
-Do not reuse the broad setup/configuration token at runtime.
-
-6. DNS Recon — Preserve Existing Hosting
-
-Before changing Cloudflare configuration, read the live DNS zone and compare it to the pre-Cloudflare intent.
-
-Required shape:
-
-rorasocial.com
-    -> Vercel
-    Proxy: DNS only
-
-www.rorasocial.com
-    -> Vercel
-    Proxy: DNS only
-
-api.rorasocial.com
-    -> Railway custom-domain target
-    Proxy: Proxied / orange cloud
-
-MX / SPF / DKIM / DMARC / Resend records
-    Proxy: DNS only
-
-Do not casually alter:
-
-mail records;
-
-Vercel records;
-
-Railway origin target.
-
-Report any discrepancy before mutation.
-
-7. Cloudflare Proxy Baseline Before Cache Rules
-
-Once the zone is active and api is proxied, prove ordinary API traffic survives Cloudflare before caching changes.
-
-Test:
-
-api.rorasocial.com resolves to Cloudflare anycast
-HTTPS handshake succeeds
-Cloudflare response headers exist (for example CF-Ray / server evidence)
-normal safe API GET works
-api.rorasocial.com health works
-CORS behavior remains correct
-Realtime/SSE endpoint remains functional
-large response streaming remains functional
-no redirect loop
-no 52x Cloudflare origin error
-
-Record pre-rule latency.
-
-If proxying breaks the API:
-
-identify the cause;
-
-prefer a reversible Cloudflare fix;
-
-if necessary, temporarily make api DNS-only to restore production;
-
-do not continue into caching while the base proxy path is unhealthy.
-
-8. SSL/TLS — Use Full (Strict) If Origin Supports It
-
-Railway already serves api.rorasocial.com over HTTPS with a normal public certificate.
-
-Verify Cloudflare → Railway origin certificate validity first.
+Once seq 1 is proven, activate seq 2 through the normal root-gated path.
 
 Target:
 
-Visitor -> Cloudflare       HTTPS
-Cloudflare -> Railway       HTTPS with certificate validation
+translation.*       -> OpenAI
+aesthetic_naming.*  -> OpenAI
+observability.*     -> Anthropic
 
-Preferred Cloudflare encryption mode:
+Preserve the DEEP recipe-classification route from the bake-off.
 
-Full (strict)
+Immediately read the effective production route table from the actual authority.
 
-Do NOT use Flexible SSL.
+Do not infer activation success from the requested revision.
 
-Before changing the zone setting, prove the Railway origin:
+7. Full live verification after seq 2
 
-accepts HTTPS on 443;
+7.1 Translation / Self-Verse
 
-presents an unexpired publicly trusted certificate;
-
-certificate matches the relevant hostname/target.
-
-After Full (strict), re-test:
-
-API health;
-
-no redirect loop;
-
-no Cloudflare 525/526;
-
-normal HTTPS behavior.
-
-Because rorasocial.com and www are DNS-only, the main proxied hostname affected here is api.rorasocial.com.
-
-Do not deploy Cloudflare Origin CA to Railway unless there is a concrete need.
-
-9. Understand The Existing Rora Media Contract Before Caching
-
-Read the real Media Gateway implementation and tests.
-
-Frozen public contract:
-
-GET /media/v1/o/<opaque-reference>
-HEAD /media/v1/o/<opaque-reference>
-
-optional query:
-    ?v=...
-    &dl=1
-
-The gateway already supports:
-
-streaming;
-
-Range;
-
-HEAD;
-
-conditional semantics;
-
-opaque signed references;
-
-strict Storage URL parsing;
-
-no SSRF;
-
-provider-origin containment.
-
-Private media/resource routes are separate.
-
-Do not assume path semantics from this brief if code differs.
-
-Map:
-
-PUBLIC CACHEABLE MEDIA ROUTE(S)
-PRIVATE / AUTHENTICATED MEDIA ROUTE(S)
-CHANNEL ATTACHMENT ROUTE(S)
-RESOURCE CORE PRIVATE ROUTE(S)
-
-Only explicitly public media may ever become CDN-cacheable.
-
-10. Safety Principle — Default API Bypass
-
-Cloudflare must behave as:
-
-api.rorasocial.com/*
-    DEFAULT = BYPASS CACHE
-
-Then make one narrow exception:
-
-api.rorasocial.com/media/v1/o/*
-    GET / HEAD only
-    explicitly public media
-    ELIGIBLE FOR CACHE
-
-This protects:
-
-API JSON;
-
-sessions;
-
-authenticated endpoints;
-
-Realtime/SSE;
-
-Admin;
-
-mutations;
-
-private resources;
-
-private channel attachments;
-
-any future API route added under the same hostname.
-
-Do not rely only on Cloudflare's default static-extension behavior.
-
-Create an explicit default-bypass rule for the API hostname.
-
-11. Cache Rule Ordering — CRITICAL
-
-Cloudflare Cache Rules are stackable and the last matching rule wins for conflicting settings.
-
-Use this conceptual order:
-
-RULE 1 — Rora API Default Bypass
-match:
-    host == api.rorasocial.com
-action:
-    Bypass cache
-
-
-RULE 2 — Rora Public Media Cache
-match:
-    host == api.rorasocial.com
-    path starts with /media/v1/o/
-    method in GET, HEAD
-action:
-    Eligible for cache
-
-The media rule must be ordered AFTER the broad API bypass so it overrides bypass only for the narrow public media contract.
-
-Verify final expression syntax using live Cloudflare Rules language/API.
-
-Do not create a broad "cache everything on api.rorasocial.com" rule.
-
-12. Preserve The Default Cache Key Initially
-
-Do not create a custom cache key in the first production rollout.
-
-Cloudflare's default cache key includes:
-
-scheme;
-
-hostname;
-
-URI path;
-
-query string;
-
-selected request headers.
-
-This is desirable initially because Rora's route may use:
-
-?v=...
-&dl=1
-
-Keep query strings distinct.
-
-Do NOT use:
-
-Ignore Query String;
-
-custom cookie key;
-
-custom header key;
-
-device-specific cache key.
-
-This keeps purge semantics straightforward and prevents accidental collision between different media variants/dispositions.
-
-If dl=1 only changes response headers, separate entries are still safer than incorrectly sharing them during initial rollout.
-
-13. Origin-Owned Cache Headers
-
-Prefer having the Rora Media Gateway express the cache contract explicitly.
-
-Do not force caching by telling Cloudflare to ignore all origin cache-control.
-
-For PUBLIC media, inspect the existing response headers and introduce a deliberate policy if needed.
-
-Conceptual target:
-
-Cache-Control:
-    browser-facing conservative public TTL
-
-Cloudflare-CDN-Cache-Control:
-    explicit Cloudflare edge TTL / stale behavior
-
-Do not blindly copy example numbers.
-
-First determine:
-
-whether public media references are immutable/versioned;
-
-how deletion/moderation works;
-
-how quickly removed media must disappear;
-
-whether a purge hook can identify every public URL for an object.
-
-Initial safety preference:
-
-short/moderate browser TTL
-longer edge TTL only when invalidation is proven
-
-Do not add immutable unless URL immutability and removal semantics justify it.
-
-For PRIVATE / AUTHENTICATED media:
-
-Cache-Control: private, no-store
-
-or the existing equivalent must remain authoritative.
-
-Never send public CDN cache headers from a private route.
-
-14. Cacheability Guards
-
-For the public Media Gateway, prove before enabling a long-lived cache:
-
-no Set-Cookie on public media responses
-response does not vary by user identity
-same opaque URL always returns same public bytes while valid
-authorization/session does not change the public representation
-Content-Length is correct where required
-Content-Type is correct
-Content-Disposition behavior for dl=1 is correct
-
-If the public media response varies by authentication or cookie, STOP and redesign the cache contract before caching.
-
-Do not strip Set-Cookie merely to force cacheability unless the gateway is first proven not to need it.
-
-15. Invalidation / Moderation Safety — MUST BE EXPLICIT
-
-A CDN can continue serving a public object after the origin would stop serving it.
-
-This matters for:
-
-deletion;
-
-moderation removal;
-
-owner removal;
-
-replacement;
-
-access-policy change.
-
-Before declaring CDN GREEN, classify Rora public media invalidation.
-
-Preferred case: versioned immutable public references
-
-If:
-
-new media bytes produce a new reference/version;
-
-old public media removal can identify the old public URL;
-
-then:
-
-use versioning for normal updates;
-
-use Cloudflare purge-by-URL for removals/moderation.
-
-If exact purge cannot yet be guaranteed
-
-Use a conservative Cloudflare edge TTL so the maximum stale-removal window is bounded and documented.
-
-Do not use a day/week/month-long edge TTL while deletion semantics are unresolved.
-
-If automatic purge is practical
-
-Implement the smallest server-side hook:
-
-Rora media becomes invalid/publicly unavailable
-    ->
-server computes exact public Media Gateway URL(s)
-    ->
-Cloudflare purge-by-URL
-
-Runtime token:
-
-Cache Purge only;
-
-rorasocial.com only;
-
-Railway secret;
-
-never browser-visible.
-
-Purge failure must:
-
-be logged/observable;
-
-not restore content at origin;
-
-retry safely if current Rora job infrastructure permits.
-
-Do not make Cloudflare availability a prerequisite for the actual DB deletion/moderation transaction.
-
-Cloudflare purge is cache invalidation, not source-of-truth mutation.
-
-16. Purge Runbook Regardless Of Automatic Hook
-
-Even if automatic purge is implemented, create an operator runbook for:
-
-purge one public media URL
-purge a set of URLs
-emergency purge of /media/v1/o/ prefix if plan/API supports and needed
-emergency purge of api hostname / full zone only as last resort
-
-Prefer single-file/URL purge.
-
-Do not routinely use Purge Everything.
-
-Record Cloudflare Free purge limits, but do not optimize prematurely; current Rora media volume is small.
-
-17. Tiered Cache
-
-After basic cache correctness is GREEN, evaluate enabling Cloudflare Tiered Cache.
-
-Current Cloudflare Free plan supports Tiered Cache / Smart Tiered Cache.
-
-Goal:
-
-edge MISS
-    ->
-upper tier
-    ->
-Railway origin only when required
-
-Benefits:
-
-fewer requests to Railway;
-
-higher global hit ratio;
-
-less repeated origin media transfer.
-
-Enable only if:
-
-available on the current zone;
-
-no paid add-on is required;
-
-basic MISS/HIT behavior is already correct.
-
-Do not enable Cache Reserve.
-
-Do not provide a cloud-region hint unless the real Railway origin/provider mapping is known and justified.
-
-18. No CDN Caching For These Surfaces
-
-Explicitly verify repeated requests NEVER become shared-cache HITs for:
-
-normal JSON API
-sessions
-login/auth
-Admin routes
-write/mutation endpoints
-private Resource Core media
-Channel Hub private attachments
-private member/owner media
-Realtime / SSE
-WebSocket upgrades if any
-error responses containing user-specific data
-
-Use repeated requests and inspect:
-
-CF-Cache-Status
-Age
-Cache-Control
-Set-Cookie
-Vary
-
-The correct result may be:
-
-DYNAMIC
-BYPASS
-
-depending on Cloudflare's response-time/request-time decision.
-
-The unacceptable result is a shared HIT for user-specific/private content.
-
-19. Browser / Provider Containment
-
-Cloudflare does not change Rora's trust model.
-
-Re-prove that normal browser-facing media URLs remain:
-
-https://api.rorasocial.com/media/v1/o/...
-
-and never reveal:
-
-managed Supabase origin;
-
-VPS IP;
-
-Tailscale;
-
-Railway-private hostname;
-
-Storage origin;
-
-Supavisor;
-
-PostgreSQL.
-
-Cloudflare response headers such as CF-Ray are expected.
-
-Do not leak internal origin values in:
-
-redirects;
-
-Location headers;
-
-error bodies;
-
-CORS;
-
-Content-Disposition;
-
-cache diagnostics.
-
-The operator separately plans to remove unused:
-
-VITE_SUPABASE_URL
-VITE_SUPABASE_ANON_KEY
-
-from the Vercel build.
-
-If they are still present when this brief executes, report them but do not let that unrelated cleanup block public-media cache certification unless the user has specifically delegated the removal to this session.
-
-20. CDN Benchmark Harness — ISOLATED FROM PRIVATE-DATA-PLANE CERTIFICATION
-
-Do not recreate the old Railway candidate benchmark services.
-
-The private origin is already certified.
-
-Create/reuse a lightweight test harness from an ordinary public client that exercises:
-
-https://api.rorasocial.com/media/v1/o/<test-public-reference>
-
-Use a real public Rora media object or safe public fixture.
-
-Benchmark sizes where available:
-
-~1 MiB
-~5 MiB
-~40 MiB
-
-If current public media inventory does not naturally contain all sizes, create only safe temporary public fixtures through existing Rora test tooling and remove them afterward.
-
-Do not expose private fixtures.
-
-21. CDN Cache Lifecycle Benchmark
-
-For each representative public object:
-
-A. Purge / cold state
-
-Purge the exact URL.
-
-Verify the next request is not a HIT.
-
-Record:
-
-CF-Cache-Status
-Age
-CF-Ray / colo
-TTFB
-total duration
-Mbit/s
-response size
-hash
-
-Expected cold behavior is typically:
-
-MISS
-
-or another documented cold/revalidation status.
-
-B. Warm same-edge state
-
-Immediately request the exact same URL repeatedly.
-
-Require:
-
-CF-Cache-Status: HIT
-Age increasing where applicable
-identical bytes/hash
-correct Content-Type
-correct Content-Length
-
-Measure:
-
-TTFB;
-
-total time;
-
-throughput.
-
-Run enough repetitions to show stable behavior.
-
-C. Purge again
-
-Purge exact URL.
-
-Next request must cease being a HIT and repopulate.
-
-This proves invalidation works, not just caching.
-
-22. Benchmark Query Semantics
-
-Test separately:
-
-/media/v1/o/<ref>
-/media/v1/o/<ref>?v=<existing-version>
-/media/v1/o/<ref>?dl=1
-
-where the current Rora contract supports them.
-
-Because the default Cloudflare cache key includes the query string, these should not accidentally collide.
+Run a bounded real Self-Verse generation using a safe operator/test account.
 
 Verify:
 
-correct disposition for dl=1;
+request succeeds
+recipe classification valid
+structure valid
+framing valid
+overrides valid
+Verse creation succeeds
+planner semantics unchanged
+public response unchanged
 
-version query semantics;
+Then verify ledger truth:
 
-no stale variant crossing.
+run exists
+every physical attempt exists
+provider = OpenAI
+exact models correct
+call roles correct
+attempt lineage correct
+usage populated
+valuation populated
+billing state coherent
+no prompt/content persisted
 
-Do not optimize query keys during this phase.
+Specifically prove translation.recipe uses the intended deep policy.
 
-23. HEAD Certification
+7.2 Aesthetic Naming
 
-Cloudflare can serve cacheable HEAD requests from the same cached representation as GET and may internally fetch GET on a cold HEAD.
-
-Test:
-
-cold HEAD
-warm HEAD
-GET after HEAD
-HEAD after GET
-
-Verify:
-
-no body returned to caller for HEAD;
-
-correct Content-Length;
-
-correct Content-Type;
-
-cache state behaves consistently;
-
-no private header leakage.
-
-24. Range / 206 Certification
-
-Rora Media Gateway already supports byte ranges.
-
-Cloudflare edge caching must preserve useful range behavior.
-
-Test on a representative media object:
-
-Range: bytes=0-99
-Range: middle slice
-Range: final slice
-invalid/out-of-range request
+Run a bounded real Naming call.
 
 Verify:
 
-206 where appropriate
-Content-Range correct
-Content-Length correct
-bytes/hash slice correct
-416 where appropriate
+provider = OpenAI
+image URL fetch succeeds
+schema succeeds
+ledger attempt present
+usage present
+valuation present
+fallback behavior unchanged
 
-Test both:
+Do not use the base64 contingency unless URL reachability actually fails.
 
-cold cache;
+7.3 Observer
 
-warm cache/HIT.
+Run or wait for one controlled Observer analysis.
 
-Determine whether Cloudflare serves the warm range entirely from edge cache.
+Verify:
 
-Do not mark CDN GREEN if range behavior regresses.
+provider = Anthropic
+call role correct
+nullable strict schema succeeds
+non-executable contract intact
+dedupe occurs before paid invocation
+ledger row present
+usage/valuation present
 
-25. Conditional / Revalidation Behavior
+Do not change Observer cadence or call budgets.
 
-Where the gateway emits validators:
+7.4 Health truth
 
-ETag
-Last-Modified
+Verify:
 
-test:
+configured
+routed
+reachable
+recently_healthy
+capability_healthy
 
-normal GET;
+Expected:
 
-If-None-Match;
+OpenAI:
+  configured=true
+  routed=Translation + Naming
+  reachable=true
+  capability healthy for strict JSON + vision
 
-If-Modified-Since.
+Anthropic:
+  configured=true
+  routed=Observer
+  reachable=true
+  capability healthy for Observer schema
 
-Ensure Cloudflare behavior does not break existing conditional semantics.
+No stale Anthropic-only "current provider" truth may remain.
 
-If validators are intentionally absent, document that rather than inventing them.
+7.5 Accounting
 
-26. Error Caching Safety
+Verify:
 
-Test safe errors on the media route:
+new attempts > baseline
+valuations present
+unpriced count behaves correctly
+accounting_gap count = 0
+buffer depth = 0
+oldest undrained = none
 
-invalid opaque reference
-nonexistent reference
-expired/invalid reference if supported
-removed object fixture if safe
+If accounting gaps appear, investigate before closure.
 
-Do not accidentally long-cache authorization or not-found states in a way that would survive a newly valid object/reference.
+8. Rollback proof
 
-Inspect cache status and TTL.
+Before declaring the target routing stable, prove provider rollback does not require a deploy.
 
-Prefer conservative/no caching for:
+At minimum verify the emergency override path remains valid:
 
-401;
+RORA_INTELLIGENCE_ROUTE_OVERRIDE=anthropic
 
-403;
+Prefer a bounded route-revision rollback rehearsal if safe.
 
-dynamic authorization failures;
+Do not leave the emergency override enabled.
 
-sensitive 404s.
+9. Complete the Admin economics UI
 
-Do not set broad status-code TTL overrides unless required and proven safe.
+Once real production data exists under seq 2, complete the missing Admin visual/read layer.
 
-27. Real API Regression Suite Through Cloudflare
+Backend endpoints already exist.
 
-After cache rules are active, exercise the real public API through Cloudflare.
+Required surfaces:
 
-At minimum:
+Economics overview
 
+total AI spend
+today / 7d / 30d spend
+spend by workload
+spend by provider
+spend by model
+
+Self-Verse economics
+
+mean / median / p95 cost
+cost per accepted Verse
+calls per accepted Verse
+retry rate
+failed paid attempts
+reroll rate
+reroll cost
+cost by recipe
+latency by recipe
+p50 / p95 latency
+
+Provider/model health
+
+configured
+routed
+reachable
+recently healthy
+capability healthy
+effective routes
+effective models
+
+Accounting truth
+
+unpriced calls
+usage-incomplete calls
+indeterminate attempts
+accounting gaps
+buffer depth
+last ledger failure
+oldest undrained age
+
+Pricing state
+
+Admin/root read:
+
+active pricing revision
+effective date
+models covered
+unpriced model count
+
+Root-only mutation controls may expose:
+
+routing revision activation/rollback
+provider enable/disable
+model policy
+pricing revision management
+revaluation
+
+using existing high-blast privilege flow.
+
+10. Admin UI constraints
+
+Reuse the existing Admin design language.
+
+Reuse:
+
+AccessGate
+PortalContext
+API client
+StatusBadge
+JsonBlock
+Paginator
+InlineConfirmPanel
+InlineStepUpPanel
+ReasonCodeField
+existing loading/error/empty/Refresh patterns
+
+Add only:
+
+time-range control
+currency formatter
+cost/latency series view
+unpriced/gap indicators
+
+Prefer a simple inline SVG/series view before adding a chart dependency.
+
+Manual refresh is acceptable for MVP.
+
+Do not redesign the Admin portal.
+
+11. Admin visual verification
+
+After UI implementation, verify with a browser-capable path if available.
+
+Check:
+
+root sees intended mutation controls
+admin sees economics/health but not root mutation controls
+non-admin denied backend-side
+time ranges work
+currency formatting correct
+unpriced/gap states explicit
+no per-user identity in normal economics views
+responsive layout acceptable
+no console errors
+loading/empty/error states correct
+
+If visual browser verification is unavailable:
+
+UI_VISUAL_VERIFY_REQUIRED
+
+Do not claim visual certification from source inspection alone.
+
+12. Park unrelated defects
+
+Do not absorb these into the Intelligence Core rollout unless they block closure:
+
+recipeHint validated after destructive reroll discard
+per-process rate-limit fallback
+dead Observer knobs
+observerContract.js stale phase2Status
+
+The recipeHint defect remains recommended urgent and should be fixed separately after closure.
+
+13. Final production certification
+
+Run the complete safe contract/certification suite:
+
+baseline tests
+intelligence isolation
+Anthropic adapter
+OpenAI adapter
+routing
+ledger
+durability/gaps
+pricing/revaluation
 health
-representative public GET
-representative authenticated GET if test credentials exist
-safe write fixture
-session lifecycle
-Realtime/SSE connect + event
-Media Gateway
-Range
-HEAD
+Observer portability
+Admin route/privilege tests
+Admin frontend tests
 
-All writes/fixtures must clean up.
+Then bounded live proofs:
 
-Cloudflare proxying must not change:
+Translation -> OpenAI
+Naming -> OpenAI
+Observer -> Anthropic
+ledger + valuation
+health truth
+routing rollback
 
-API status codes;
+No unnecessary paid corpus.
 
-cookies;
+14. Final closure report
 
-auth headers;
+Update the existing Intelligence Core implementation/closure report or add a final rollout addendum.
 
-SSE delivery;
+Required final sections:
 
-request bodies;
+Production Deployment State
 
-CORS.
+Pricing Revision
 
-28. Cache Security Regression Tests
+Seq 1 Activation Proof
 
-Attempt to prove the dangerous failure modes do NOT occur.
+Seq 2 Activation Proof
 
-Test:
+Effective Routes
 
-request private route as unauthenticated
-request same route authenticated
-repeat from separate cookie/session context
-inspect CF-Cache-Status
+Translation Live Proof
 
-Ensure one user's response can never be served to another.
+Naming Live Proof
 
-If practical, test different:
+Observer Live Proof
 
-Cookie;
+Ledger / Valuation Proof
 
-Authorization;
+Accounting Gap State
 
-Origin.
+Health State
 
-No private/user-specific response may produce a shared cache HIT.
+Admin UI Completion
 
-29. Performance Comparison To Record
+Root/Admin Authorization Proof
 
-Report at least:
+Rollback Proof
 
-ORIGIN / COLD MISS
-    Cloudflare edge -> Railway -> current production data source
+Final Test Totals
 
-WARM HIT
-    Cloudflare edge only
+Remaining Parked Issues
 
-For each:
+Stable Checkpoint Commit / Deployment SHA
 
-TTFB
-total duration
-Mbit/s
-CF-Cache-Status
-edge colo
+The final route table must be explicit.
 
-Do not compare Cloudflare HIT throughput to the previous private Railway→VPS benchmark as if they are the same layer.
+15. Final verdict
 
-They answer different questions.
+End with exactly one:
 
-Current private-origin baseline remains recorded separately:
+INTELLIGENCE_CORE_PRODUCTION_GREEN
+STABLE_CHECKPOINT_READY_FOR_PLATFORM_RECON
 
-OVH certified origin ~700+ Mbit/s on large single streams
+or:
 
-CDN success is:
+INTELLIGENCE_CORE_ROLLOUT_BLOCKED
 
-repeat public reads terminate at Cloudflare edge
-origin receives fewer bytes/requests
-user-facing delivery remains correct and fast
+with the exact blocker.
 
-30. Optional Cross-Colo Observation
+16. Handoff to the full-platform recon
 
-A cache entry normally lives in the Cloudflare location serving a request.
+Only when the verdict is:
 
-If safe/easy, use a second geographically distinct public vantage to observe:
+STABLE_CHECKPOINT_READY_FOR_PLATFORM_RECON
 
-first request at second colo
-subsequent HIT
-Tiered Cache behavior if enabled
+may the separate product-recon agent begin using:
 
-Do not provision paid infrastructure solely for this.
+rora-claude-full-platform-product-recon-brief.md
 
-A same-colo MISS→HIT proof is sufficient for GREEN.
+That recon must record the final deployed SHA and effective provider routes as its checkpoint.
 
-31. Observability
+17. Operator-intervention rule
 
-Add/document enough visibility to answer:
+Continue automatically until a genuinely operator-only action is required.
 
-Is media being cached?
-What is HIT ratio?
-What is origin offload?
-Are requests BYPASS/DYNAMIC unexpectedly?
-Are purges succeeding?
-Are private routes ever HIT?
+Likely operator-held actions:
 
-Use available Cloudflare analytics/Cache Analytics on the Free plan where present.
+root login / routing activation
+pricing approval
+environment mutation if needed
 
-Do not ship Cloudflare API secrets into analytics.
+When blocked:
 
-If runtime purge is implemented, add narrow server-side logging:
+STOP destructive progress
+state exactly one operator action
+state expected result
+state exact resume point
 
-media reference/id, not secret token;
+Do not substitute direct SQL for a root-gated product control.
 
-purge outcome;
-
-timestamp;
-
-retry/failure classification.
-
-32. Rollback
-
-Before changing rules/settings, save:
-
-current DNS record state;
-
-current Cloudflare rulesets;
-
-current SSL/TLS mode;
-
-current cache settings;
-
-backend header behavior/diff.
-
-Fast rollback must be documented.
-
-For a cache-rule defect:
-
-disable/remove public-media cache rule
-keep broad API bypass
-purge affected URLs or hostname
-
-For a broader Cloudflare proxy defect:
-
-set api.rorasocial.com to DNS-only
-
-only as an emergency rollback.
-
-Do not change nameservers back to Namecheap merely to undo a cache-rule mistake.
-
-Cloudflare can remain authoritative DNS while api is DNS-only.
-
-33. Repository Authority
-
-Any backend cache-header/purge changes must live in the normal Rora repository.
-
-Do not put Cloudflare secrets in Git.
-
-Add infrastructure docs/config under an appropriate existing location, for example:
-
-infra/cloudflare/
-docs/reports/infrastructure/
-
-Record:
-
-rule names;
-
-rule expressions;
-
-rule order;
-
-TTL rationale;
-
-purge strategy;
-
-rollback;
-
-DNS/proxy contract;
-
-SSL mode.
-
-If Cloudflare configuration is API-created but not represented declaratively, at minimum export/document the live rules precisely so future automation can reproduce them.
-
-34. Suggested Rule Names
-
-Use clear names, e.g.:
-
-Rora API — Default Bypass
-Rora Public Media — CDN Cache
-
-Avoid generic names like:
-
-cache-rule-1
-media
-prod
-
-Human beings eventually have to read these things after everyone has forgotten why they exist.
-
-35. Cloudflare Final Architecture
-
-Target:
-
-                         PUBLIC INTERNET
-
-                              User
-                               |
-                +--------------+--------------+
-                |                             |
-                v                             v
-        rorasocial.com                api.rorasocial.com
-          DNS-only                       PROXIED
-             |                              |
-             v                              v
-           Vercel                      Cloudflare
-                                          |
-                         +----------------+----------------+
-                         |                                 |
-                         | normal/private API              | public media
-                         | BYPASS                          | HIT when warm
-                         v                                 |
-                      Railway <----------------------------+
-                         |
-                    on MISS only
-                         |
-                 normal backend logic
-                         |
-                  private data plane
-
-After the later VPS cutover, only the data source behind Railway changes:
-
-Cloudflare -> Railway -> private bridge -> OVH
-
-Cloudflare rules and public URLs should not need redesign.
-
-36. GREEN Criteria
-
-Return GREEN only if all applicable items pass:
-
-Cloudflare zone is ACTIVE.
-
-authoritative nameservers are Cloudflare.
-
-apex and www remain DNS-only to Vercel.
-
-api.rorasocial.com is proxied.
-
-normal API works through Cloudflare.
-
-TLS mode is Full (strict) or an explicitly justified secure equivalent.
-
-no redirect/525/526 issue exists.
-
-broad api.rorasocial.com cache policy is BYPASS.
-
-only the public Media Gateway route is explicitly cache-eligible.
-
-media rule order correctly overrides the broad bypass only for public GET/HEAD.
-
-private API/resource/channel/session routes never produce shared cache HITs.
-
-default query-string-sensitive cache key is preserved.
-
-public media cache headers are explicit and safe.
-
-private routes retain private/no-store semantics.
-
-invalidation/moderation stale-content behavior is explicitly solved or safely bounded.
-
-purge-by-URL is proven.
-
-cold request proves MISS/non-HIT and correct origin bytes.
-
-repeat request proves HIT.
-
-cache HIT bytes/hash equal origin bytes.
-
-HEAD behavior passes.
-
-Range/206 behavior passes on cold and warm cache.
-
-dl=1 / version query behavior does not collide.
-
-error caching is safe.
-
-API/session/SSE regression tests pass.
-
-browser/provider containment remains intact.
-
-no Cloudflare credential leaks.
-
-no paid Cloudflare product was enabled without approval.
-
-rollback procedure is documented and tested where safe.
-
-production managed Supabase remains primary.
-
-no final VPS production cutover occurred.
-
-37. Required Report
-
-Write:
-
-docs/reports/infrastructure/cloudflare-public-media-cdn-certification.md
-
-Required sections:
-
-Executive Summary
-Activation / Nameserver Proof
-DNS / Proxy State
-Credential Model
-SSL/TLS
-Pre-Rule API Baseline
-Media Gateway Recon
-Public vs Private Route Classification
-Cache Rules / Ordering
-Cache Key
-Origin Cache Headers
-Invalidation / Purge Strategy
-Tiered Cache
-API Bypass Proof
-Private Cache Safety
-MISS / HIT Benchmark
-Query Variant Tests
-HEAD
-Range / 206
-Conditional Requests
-Error Caching
-Real API Regression
-Browser Containment
-Observability
-Rollback
-Repository Authority
-Remaining Pre-Cutover Items
-Verdict
-Evidence Index
-
-38. STOP
-
-When the CDN is GREEN:
-
-STOP BEFORE FINAL DATA CUTOVER.
-
-Do not:
-
-migrate the final managed database;
-
-switch Railway production data-plane variables to OVH;
-
-rename rora-data-vps;
-
-promote its Tailnet tag;
-
-retire managed Supabase;
-
-retire the old WSL data node.
-
-The next major infrastructure phase after Cloudflare is the final production cutover:
-
-fresh managed production state
-    ->
-certified OVH data plane
-    ->
-atomic production runtime switch
-    ->
-live verification
-    ->
-rollback window
-    ->
-backup / DR establishment
-
-At CDN GREEN, report that the public delivery layer is ready and stop.
+18. Safety constraints
+
+Never:
+
+delete historical usage/valuation rows
+mutate intelligence_calls
+bypass root-gated routing activation
+store prompts/content/raw provider payloads
+expose provider credentials
+set unknown cost to zero
+turn accounting failure into generation failure
+re-enable broad hidden provider retries
+move Observer to OpenAI in this rollout
+change landing/login during this program
+
+The goal is to switch on the architecture that is already built, prove it under real production conditions, expose its economics cleanly to Admin/root, and freeze the checkpoint for the landing-page product recon.
