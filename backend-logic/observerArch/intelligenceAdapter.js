@@ -16,10 +16,27 @@ import {
 // routing policy resolves it. The old literal `provider !== "anthropic"`
 // refusal is gone, because refusing a vendor was never the Observer's decision
 // to make.
+// The budget has to cover the THINKING AND the answer, because reasoning
+// tokens are drawn from `maxOutputTokens` — they are a subset of output, not a
+// separate allowance. The first numbers here raised effort low -> high -> max
+// while the budget grew only 1.5k -> 3k -> 5k, and effort multiplies reasoning
+// far faster than 3.3x. Measured in production:
+//
+//   fast      out   414/1500   reasoning     0   completed
+//   reasoning out  2354/3000   reasoning 1415   completed
+//   reasoning out  3000/3000   reasoning 2382   TRUNCATED
+//   critical  out  5000/5000   reasoning 3050   TRUNCATED
+//   critical  out  5000/5000   reasoning 4373   TRUNCATED   (87% of the budget)
+//
+// Both critical calls ever made were truncated, and they cost $0.198 — 49% of
+// all Observer spend — for output the parser then discarded as `incomplete`.
+// The model was not wrong for the tier; the tier could not afford to finish a
+// sentence. A completed analysis writes roughly 900-1,700 tokens of answer, so
+// each budget now leaves that much clear above the observed reasoning draw.
 const TIER_CALL = Object.freeze({
   fast: { reasoning: "low", maxTokens: 1_500 },
-  reasoning: { reasoning: "high", maxTokens: 3_000 },
-  critical: { reasoning: "max", maxTokens: 5_000 },
+  reasoning: { reasoning: "high", maxTokens: 6_000 },
+  critical: { reasoning: "max", maxTokens: 12_000 },
 });
 
 export async function analyzeInfrastructure({ tier, context, providerCall = invoke, env = process.env }) {
