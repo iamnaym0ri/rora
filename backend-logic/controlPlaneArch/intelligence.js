@@ -45,6 +45,8 @@
 import { hasOperation } from "./operationRegistry.js";
 
 /** Logical tiers. Never a model name, anywhere in the control plane. */
+import { resolveRoute } from "../intelligenceArch/index.mjs";
+
 export const INTELLIGENCE_TIER = Object.freeze({
   /** Cheap, fast, high-volume. Summaries and routine classification. */
   FAST: "fast",
@@ -68,9 +70,18 @@ export const TIER_ENV_VAR = Object.freeze({
   [INTELLIGENCE_TIER.CRITICAL]: "RORA_INTELLIGENCE_MODEL_CRITICAL",
 });
 
-/** The provider seam. One name, resolved from configuration. */
-export const PROVIDER_ENV_VAR = "RORA_INTELLIGENCE_PROVIDER";
-export const DEFAULT_PROVIDER = "anthropic";
+// PROVIDER SELECTION LEFT THIS MODULE.
+//
+// It used to live here as PROVIDER_ENV_VAR + DEFAULT_PROVIDER = "anthropic",
+// and that was the second routing authority the Intelligence Core work found:
+// a module titled "the intelligence routing contract" naming a vendor, beside a
+// separate translation seam naming a different one, with no way to reconcile
+// them. There is now exactly one authority, and it is intelligenceArch.
+//
+// What stays here is the Observer's DOMAIN contract — the tiers, the analysis
+// schema, the parser, the escalation gates, the non-execution guarantee. Those
+// are judgements about infrastructure severity and safety, and they belong next
+// to the code that makes them. Which vendor answers is not one of them.
 
 /** Questions that must never reach a model. §19.1 names each of these. */
 export const DETERMINISTIC_QUESTIONS = Object.freeze(new Set([
@@ -104,18 +115,41 @@ export function resolveIntelligenceTier(tier, { env = process.env } = {}) {
   if (!Object.values(INTELLIGENCE_TIER).includes(tier)) {
     throw new IntelligenceError("intelligence_tier_unknown", `Unknown intelligence tier: ${tier}`);
   }
-  const provider = (env?.[PROVIDER_ENV_VAR] || DEFAULT_PROVIDER).trim();
+  // The tier is CONFIGURED when an operator has declared it should run at all.
+  // That is still an Observer-domain decision — an unconfigured critical tier
+  // must report that critical interpretation is unavailable rather than quietly
+  // analysing an outage on the cheap model — so the gate stays here.
+  //
+  // The provider and the exact model are NOT decided here. They are resolved by
+  // intelligenceArch from the routing policy, per call role, at invocation
+  // time. The route is reported so callers can log what was chosen, and it is
+  // read through the Core rather than from a vendor name in this file.
   const model = (env?.[TIER_ENV_VAR[tier]] || "").trim();
+  const route = describeRouteForTier(tier, env);
   if (!model) {
     return Object.freeze({
       tier,
-      provider,
+      provider: route.provider,
       model: null,
       configured: false,
       reason: `${TIER_ENV_VAR[tier]} is not set on this deployment.`,
     });
   }
-  return Object.freeze({ tier, provider, model, configured: true, reason: null });
+  // `model` is retained for reporting continuity only. The model actually used
+  // is whatever the routing policy resolves, and every ledger row records it.
+  return Object.freeze({ tier, provider: route.provider, model, configured: true, reason: null });
+}
+
+/**
+ * The provider currently routed to this tier, asked of the one authority.
+ *
+ * A statically imported call, not a lazy one wrapped in a swallow: a silent
+ * fallback to "unknown provider" would reintroduce exactly the kind of quiet
+ * degradation this programme has been removing. There is no import cycle —
+ * routingPolicy depends on the contract and registries, never on this module.
+ */
+function describeRouteForTier(tier, env) {
+  return resolveRoute({ workload: "observability", callRole: tier, env });
 }
 
 export function intelligenceConfiguration({ env = process.env } = {}) {
@@ -315,18 +349,24 @@ export function parseIntelligenceOutput(raw, { tier }) {
  * collectors, and a router with no collectors has nothing to route. What it
  * ships is the SIGNATURE, so Phase 3 writes an adapter rather than a design.
  *
- * The repository already has a working example of exactly this shape in
- * `verseArch/translation/core/modelProvider.mjs`: typed provider errors, a
- * configured-or-not predicate, per-call model selection from environment, and a
- * JSON-schema-constrained structured call. Phase 3's adapter should wrap that
- * module rather than open a second SDK client.
+ * Provider dispatch is NOT described here. It belongs to intelligenceArch,
+ * which owns the normalized invocation contract, the provider adapters and the
+ * routing policy. This module describes what the Observer needs answered and
+ * the guarantees its output must satisfy; it does not describe how a vendor is
+ * reached, and no longer points at the translation seam as a template.
  */
 export function describeIntelligenceContract({ env = process.env } = {}) {
   return {
     tiers: Object.values(INTELLIGENCE_TIER),
     configuration: intelligenceConfiguration({ env }),
-    providerEnvVar: PROVIDER_ENV_VAR,
-    tierEnvVars: { ...TIER_ENV_VAR },
+    // Provider selection is not described here any more, because it is not
+    // decided here. One authority owns it, and this names that authority rather
+    // than an environment variable that no longer selects anything.
+    routingAuthority: "intelligenceArch",
+    routingContract: "GET /control-plane/intelligence/routing",
+    // These still GATE whether a tier runs at all — an Observer-domain
+    // judgement — but they no longer choose the model.
+    tierEnablementEnvVars: { ...TIER_ENV_VAR },
     schema: ANALYSIS_SCHEMA,
     escalationRule: {
       [ANALYSIS_SEVERITY.ORDINARY]: "no intelligence",
@@ -338,6 +378,10 @@ export function describeIntelligenceContract({ env = process.env } = {}) {
     forbiddenOutputFields: [...FORBIDDEN_OUTPUT_FIELDS],
     canExecuteOperations: false,
     suggestedAdapter: "verseArch/translation/core/modelProvider.mjs — generateStructured({ systemPrompt, userPrompt, schema, model })",
-    phase2Status: "contract only — no intelligence call is made anywhere in this phase",
+    // Was: "contract only — no intelligence call is made anywhere in this
+    // phase". That stopped being true when the Phase 3 adapter shipped, and it
+    // stayed on the Admin contract surface for two phases afterwards.
+    routingAuthority: "intelligenceArch",
+    status: "active — provider and model are resolved per workload/call role by intelligenceArch; this module owns the Observer domain contract only",
   };
 }

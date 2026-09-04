@@ -127,7 +127,6 @@ export {
   DETERMINISTIC_QUESTIONS,
   INTELLIGENCE_TIER,
   IntelligenceError,
-  PROVIDER_ENV_VAR,
   TIER_ENV_VAR,
   assertNoExecutableDirective,
   describeIntelligenceContract,

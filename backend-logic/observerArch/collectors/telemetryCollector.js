@@ -80,7 +80,20 @@ export const readinessCollector = Object.freeze({
       basic({ systemId: "identity.main_auth", sourceId: "readiness.login_counters", kind: OBSERVATION_KIND.SATURATION, now, value: snapshot.auth, healthImplication: [snapshot.observations?.loginFailedLast24h, snapshot.observations?.loginSuccessLast24h].every((entry) => entry?.status === "available") ? HEALTH_STATE.HEALTHY : HEALTH_STATE.UNKNOWN }),
       basic({ systemId: "moderation.platform", sourceId: "readiness.moderation_queues", kind: OBSERVATION_KIND.SATURATION, now, value: snapshot.workQueues, healthImplication: [snapshot.observations?.reportsOpen, snapshot.observations?.appealsOpen].every((entry) => entry?.status === "available") ? HEALTH_STATE.HEALTHY : HEALTH_STATE.UNKNOWN }),
       basic({ systemId: "provider.email", sourceId: "mail.health", kind: OBSERVATION_KIND.CONFIGURATION, now, value: snapshot.mail, healthImplication: snapshot.mail?.hasResendKey && snapshot.mail?.hasFromAddress ? HEALTH_STATE.HEALTHY : HEALTH_STATE.UNAVAILABLE, detail: { configurationOnly: true } }),
-      basic({ systemId: "provider.intelligence", sourceId: "intelligence.configured", kind: OBSERVATION_KIND.CONFIGURATION, now, value: { providerConfigured, tiers: tierConfig.map(({ tier, provider, model, configured, reason }) => ({ tier, provider, model, configured, reason })) }, healthImplication: intelligenceHealth, detail: { reachability: "updated_by_actual_analysis_calls" } }),
+      basic({ systemId: "provider.intelligence", sourceId: "intelligence.configured", kind: OBSERVATION_KIND.CONFIGURATION, now, value: { providerConfigured, tiers: tierConfig.map(({ tier, provider, model, configured, reason }) => ({ tier, provider, model, configured, reason })) }, healthImplication: intelligenceHealth, detail: {
+        // Was: reachability: "updated_by_actual_analysis_calls". Nothing folded
+        // analysis outcomes into this observation — a repo-wide grep for that
+        // string returned exactly one hit, the string itself. It claimed a
+        // measurement the code never took, on an observation this very call
+        // types as CONFIGURATION.
+        //
+        // Real reachability now lives where real evidence exists:
+        // GET /control-plane/intelligence/health folds recent call outcomes
+        // into configured / routed / reachable / recently-healthy /
+        // capability-healthy, per workload route.
+        reachability: "not_measured_here_see_intelligence_health",
+        scope: "configuration_only",
+      } }),
       basic({ systemId: "deploy.environment", sourceId: "deploy.version", kind: OBSERVATION_KIND.CONFIGURATION, now, value: snapshot.liveSignals?.deployment, healthImplication: snapshot.liveSignals?.deployment?.state === "known" || snapshot.liveSignals?.deployment?.short ? HEALTH_STATE.HEALTHY : HEALTH_STATE.UNKNOWN }),
     ];
   },

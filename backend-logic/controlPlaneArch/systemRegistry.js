@@ -674,13 +674,18 @@ const SYSTEM_LIST = [
   },
   {
     systemId: "provider.intelligence",
-    displayName: "Anthropic (model provider)",
+    // Was "Anthropic (model provider)". One vendor name cannot truthfully
+    // describe three workloads once routing is per workload — translation,
+    // naming and observability can each sit on a different provider. The live
+    // per-workload truth is served by
+    // GET /control-plane/intelligence/routing and /intelligence/health.
+    displayName: "Intelligence providers (per-workload routing)",
     domain: SYSTEM_DOMAIN.PROVIDER,
     kind: SYSTEM_KIND.PROVIDER,
     authorityBoundary: AUTHORITY_BOUNDARY.EXTERNAL_OPERATOR,
     stateLocation: STATE_LOCATION.EXTERNAL,
     controllability: CONTROLLABILITY.OBSERVABLE_ONLY,
-    description: "The configured model provider behind Verse translation and aesthetic naming. Phase 3's intelligence router resolves logical tiers onto it — by configuration, never by hardcoded model name.",
+    description: "The intelligence provider plane behind Verse translation, aesthetic naming AND observability analysis. Routing is resolved per workload and call role by intelligenceArch, from a versioned policy with an environment bootstrap; no consumer names a vendor or a model.",
     dependsOn: [],
     observationSources: [
       source("intelligence.configured", OBSERVATION_MECHANISM.POLL, SOURCE_STATUS.IMPLEMENTED,
