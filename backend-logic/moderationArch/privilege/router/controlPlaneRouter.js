@@ -63,6 +63,7 @@ import {
   projectSystem,
 } from "../../../controlPlaneArch/systemRegistry.js";
 import { observerModel } from "../../../observerArch/model.js";
+import { createIntelligenceReadModel } from "../../../intelligenceArch/adminReadModel.mjs";
 import { incidentService } from "../../../incidentArch/incidentService.js";
 import { policyModel } from "../../../automationArch/policyModel.js";
 import { policyService } from "../../../automationArch/policyService.js";
@@ -176,6 +177,90 @@ router.get("/systems/:systemId", async (req, res) => {
       recentAnomalies: anomalies,
       recentRecommendations: recommendations,
     });
+  } catch (err) {
+    return respondError(res, err);
+  }
+});
+
+// ─── Intelligence Core economics ───────────────────────────────────
+//
+// Reads only. The canonical truth is the raw ledger; these shape bounded
+// responses and preserve the three-state discipline — `ok`, `unavailable` and
+// `not_applicable` are different answers and none of them is zero.
+//
+// Gated by `view_intelligence_economics` (admin tier, root inherits) rather
+// than by `view_control_plane`, so the audit record distinguishes "read the
+// control plane" from "read what Rora spends".
+//
+// Mutations are NOT here. Routing, model policy, pricing and provider
+// enablement are root-only and ride the executeOperation / typed-approval
+// ladder, as the file's own rule at the foot of this section requires: reads
+// are served directly, writes always go through a durable run.
+
+const intelligenceReadModel = createIntelligenceReadModel();
+
+function assertIntelligenceRead(req) {
+  assertCan(req.privilegedActor, "view_intelligence_economics", {
+    ipAddress: req.ip,
+    sessionId: req.privilegedSession?.id,
+  });
+  return actorFromPrivilegedRequest(req);
+}
+
+function boundedHours(value, fallback, max) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(1, Math.round(parsed)));
+}
+
+router.get("/intelligence/economics", async (req, res) => {
+  try {
+    assertIntelligenceRead(req);
+    return res.json(await intelligenceReadModel.economics({
+      hours: boundedHours(req.query.hours, 24, 720),
+    }));
+  } catch (err) {
+    return respondError(res, err);
+  }
+});
+
+router.get("/intelligence/reliability", async (req, res) => {
+  try {
+    assertIntelligenceRead(req);
+    return res.json(await intelligenceReadModel.reliability({
+      hours: boundedHours(req.query.hours, 24, 720),
+    }));
+  } catch (err) {
+    return respondError(res, err);
+  }
+});
+
+router.get("/intelligence/routing", async (req, res) => {
+  try {
+    assertIntelligenceRead(req);
+    return res.json(await intelligenceReadModel.routing());
+  } catch (err) {
+    return respondError(res, err);
+  }
+});
+
+router.get("/intelligence/health", async (req, res) => {
+  try {
+    assertIntelligenceRead(req);
+    return res.json(await intelligenceReadModel.health({
+      hours: boundedHours(req.query.hours, 24, 720),
+    }));
+  } catch (err) {
+    return respondError(res, err);
+  }
+});
+
+router.get("/intelligence/accounting-gaps", async (req, res) => {
+  try {
+    assertIntelligenceRead(req);
+    return res.json(await intelligenceReadModel.accountingGaps({
+      hours: boundedHours(req.query.hours, 168, 8760),
+    }));
   } catch (err) {
     return respondError(res, err);
   }

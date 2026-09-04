@@ -149,6 +149,24 @@ const ACTION_TIERS = {
   // dispatches, it does not grant.
   view_control_plane: "admin",
 
+  // PHASE 6 — Intelligence Core economics and provider operations.
+  //
+  // The tiering follows the same rule stated above for automation: THE SAFE
+  // DIRECTION IS CHEAP AND THE DANGEROUS DIRECTION IS EXPENSIVE. Halting a
+  // route back to the known-good bootstrap is `mod`, because during an incident
+  // the cheap direction must be the safe one. Arming a route is `root`, because
+  // arming decides which vendor Rora pays and what its users receive.
+  //
+  // Reads are admin (root inherits): spend and provider health are operational
+  // facts an admin needs. They are aggregate-only and never expose user_id.
+  view_intelligence_economics: "admin",
+  manage_intelligence_providers: "root",
+  manage_intelligence_routing: "root",
+  manage_intelligence_model_policy: "root",
+  manage_intelligence_pricing: "root",
+  revalue_intelligence_calls: "root",
+  halt_intelligence_routing: "mod",
+
   // PHASE 4 — bounded platform operations and the Verse support drawbridge.
   //
   // Every one of these is ALSO gated by a control-plane capability; the two run
