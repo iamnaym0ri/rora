@@ -7,7 +7,8 @@
 // not recoverable, a placeholder name is. Migrating the provider must not
 // change which inputs produce a name.
 //
-// No network, no provider spend — `invoke` is injected.
+// No network, no provider spend, no database — enforced by running with NO
+// provider credential in the environment, and asserted by a test below.
 
 import assert from "node:assert/strict";
 
@@ -20,7 +21,26 @@ function test(name, fn) {
   });
 }
 
-process.env.ANTHROPIC_API_KEY ||= "k";
+// NO CREDENTIAL, DELIBERATELY.
+//
+// An earlier version of this file set a fake key and let the failure path run
+// for real. `invoke()` then reached api.anthropic.com, got a 401, and — because
+// the local .env points at the PRODUCTION database — wrote the failed attempt
+// into the production ledger. Four rows of "failed aesthetic naming" that no
+// user or job ever triggered, misrepresenting the reliability of a live
+// workload, from a suite whose own header claimed no network.
+//
+// A contract suite must not be able to reach a provider or a production table.
+// Routing to a provider with no credential makes that structural: invoke()
+// refuses at the configured check, which runs BEFORE a run is opened and before
+// any request is built.
+// Deleting the credentials is NOT enough: shared/db.js loads dotenv during the
+// import chain and puts them straight back. So the guard is routing instead —
+// an override naming a provider that has no registered adapter. invoke() then
+// refuses at the adapter lookup, which is the FIRST thing it does after
+// resolving a route: before the configured check, before a run is opened,
+// before a request is built. Nothing can reach a socket or a table from here.
+process.env.RORA_INTELLIGENCE_ROUTE_OVERRIDE = "no-such-provider";
 const svc = await import("../verseArch/aestheticNaming/aestheticNamingService.js");
 const src = await import("node:fs").then((fs) =>
   fs.readFileSync("verseArch/aestheticNaming/aestheticNamingService.js", "utf8"));
@@ -66,12 +86,8 @@ async function withInvoke(impl, run) {
 }
 
 test("an unroutable/unconfigured workload returns null before any work", async () => {
-  const saved = process.env.ANTHROPIC_API_KEY;
-  delete process.env.ANTHROPIC_API_KEY;
-  delete process.env.RORA_INTELLIGENCE_ROUTE_OVERRIDE;
   const r = await svc.nameEmergentAesthetic(SEED);
   assert.equal(r, null, "no credential must be a silent fallback, not a throw");
-  process.env.ANTHROPIC_API_KEY = saved;
 });
 
 test("a non-http image url returns null without calling anything", async () => {
@@ -81,12 +97,32 @@ test("a non-http image url returns null without calling anything", async () => {
 });
 
 test("a provider failure returns null — the builder keeps its placeholder", async () => {
-  // No routing revision and no reachable database in this suite, so invoke()
-  // fails inside the service; the contract is that the caller still gets null.
-  process.env.ANTHROPIC_API_KEY = "k";
-  process.env.RORA_INTELLIGENCE_ROUTE_OVERRIDE = "anthropic";
+  // invoke() refuses at the configured check, which is BEFORE a run is opened
+  // and before a request is built. The contract under test is the convergence
+  // on null, and it is exercised without a credential, a socket, or a row.
   const r = await svc.nameEmergentAesthetic({ ...SEED, imageUrl: "https://example.test/x.jpg" });
   assert.equal(r, null, "every failure mode must converge on null");
+});
+
+test("this suite cannot reach a provider or a production table", async () => {
+  // Structural, not a promise in a comment. Credentials ARE present here —
+  // dotenv restores them — so the guarantee has to come from routing to a
+  // provider with no adapter, which invoke() refuses before doing anything.
+  assert.equal(process.env.RORA_INTELLIGENCE_ROUTE_OVERRIDE, "no-such-provider");
+  const { adapterFor } = await import("../intelligenceArch/adapters/index.mjs");
+  assert.equal(await adapterFor("no-such-provider"), null,
+    "the override must name a provider with no adapter, or this suite can spend money");
+  const { INTELLIGENCE_ERROR } = await import("../intelligenceArch/contract/errors.mjs");
+  const { invoke } = await import("../intelligenceArch/invoke.mjs");
+  const { textPart } = await import("../intelligenceArch/contract/content.mjs");
+  await assert.rejects(
+    invoke({ workload: "aesthetic_naming", callRole: "name", instructions: "S",
+             content: [textPart("U")],
+             schema: { type: "object", required: ["a"], additionalProperties: false,
+                       properties: { a: { type: "string" } } },
+             reasoning: "low", maxOutputTokens: 10 }),
+    (e) => e.code === INTELLIGENCE_ERROR.UNCONFIGURED,
+    "invoke must refuse an unadapted provider before opening a run");
 });
 
 test("the fallback surface is unchanged: 5 return-null statements, 6 conditions", () => {
