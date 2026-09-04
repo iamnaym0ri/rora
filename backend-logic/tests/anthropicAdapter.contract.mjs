@@ -279,11 +279,15 @@ test("usage capture is ADDITIVE: the fields the old seam discarded are present",
   assert.equal(r.billingState, BILLING_STATE.KNOWN_USAGE);
 });
 
-test("retry policy is declared, and Phase 2 preserves the SDK default", async () => {
+test("PHASE 3: the SDK retries nothing and the Core owns retry", async () => {
+  // Phase 2 asserted sdkManagedRetries === 2, preserving the inherited default
+  // explicitly. Phase 3 changes it to 0 on purpose, and this assertion flipping
+  // IS the certification of that change: the number is now written down in one
+  // place and proven from the outside.
   const policy = adapter.describeRetryPolicy();
-  assert.equal(policy.sdkManagedRetries, 2,
-    "Phase 2 must preserve the inherited SDK default exactly — explicitly");
-  assert.equal(policy.coreManagedRetries, 0);
+  assert.equal(policy.sdkManagedRetries, 0,
+    "the SDK must not retry: it retried possibly-billed timeouts, invisibly");
+  assert.equal(policy.coreManagedRetries, 2);
 });
 
 for (const run of queue) await run();

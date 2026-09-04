@@ -37,6 +37,8 @@
 // to the Core directly in its own phase, and this file is deleted when the last
 // one does.
 import anthropicAdapter from "../../../intelligenceArch/adapters/anthropicAdapter.mjs";
+import { executeInvocation } from "../../../intelligenceArch/execute.mjs";
+import { WORKLOAD, CALL_ROLE } from "../../../intelligenceArch/contract/workloads.mjs";
 import { IntelligenceError, INTELLIGENCE_ERROR } from "../../../intelligenceArch/contract/errors.mjs";
 import { textPart, imageUrlPart } from "../../../intelligenceArch/contract/content.mjs";
 
@@ -175,6 +177,18 @@ function textFrom(message) {
  *
  * @returns {Promise<{ raw: string, parsed: unknown, model: string, usage: object }>}
  */
+// Old `callKind` -> the Core's route, used ONLY to resolve a deadline. A call
+// arriving without a callKind (the Observer adapter, and the bake-off scripts,
+// both of which pass an explicit model) gets the Core's default budget rather
+// than a fabricated route: inventing one would put a false coordinate into the
+// ledger the moment Phase 4 lands.
+const ROUTE_BY_CALL_KIND = Object.freeze({
+  [CALL_KIND.RECIPE]: { workload: WORKLOAD.TRANSLATION, callRole: CALL_ROLE.RECIPE },
+  [CALL_KIND.STRUCTURE]: { workload: WORKLOAD.TRANSLATION, callRole: CALL_ROLE.STRUCTURE },
+  [CALL_KIND.FRAMING]: { workload: WORKLOAD.TRANSLATION, callRole: CALL_ROLE.FRAMING },
+  [CALL_KIND.NAMING]: { workload: WORKLOAD.AESTHETIC_NAMING, callRole: CALL_ROLE.NAME },
+});
+
 export async function generateStructured({
   systemPrompt,
   userPrompt,
@@ -221,9 +235,19 @@ export async function generateStructured({
     privacy: Object.freeze({ store: false }),
   });
 
+  // PHASE 3: the call goes through the Core's bounded executor, so it inherits
+  // a per-route deadline and Core-owned retry instead of the SDK's inherited
+  // 10-minute timeout and invisible double-retry.
+  const route = ROUTE_BY_CALL_KIND[callKind] || null;
   let result;
   try {
-    result = await anthropicAdapter.invoke({ invocation, model });
+    ({ result } = await executeInvocation({
+      adapter: anthropicAdapter,
+      invocation,
+      model,
+      workload: route?.workload ?? null,
+      callRole: route?.callRole ?? null,
+    }));
   } catch (error) {
     throw toModelProviderError(error);
   }

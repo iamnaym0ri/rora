@@ -46,7 +46,8 @@ const RETRYABLE = Object.freeze({
 
 export class IntelligenceError extends Error {
   constructor(code, message, { retryable = null, cause = null, providerStatus = null,
-                               retryAfterMs = null, finishReason = null } = {}) {
+                               retryAfterMs = null, finishReason = null,
+                               billingState = null } = {}) {
     super(message);
     this.name = "IntelligenceError";
     this.code = code;
@@ -58,6 +59,11 @@ export class IntelligenceError extends Error {
     this.providerStatus = providerStatus;
     this.retryAfterMs = retryAfterMs;
     this.finishReason = finishReason;
+    // Whether this failure may have cost money. Carried on the ERROR because
+    // the retry decision depends on it and the ledger row is written from it:
+    // dropping it here is how a provably-unbilled 5xx stops being retried and a
+    // possibly-billed timeout starts being retried. Both were live bugs.
+    this.billingState = billingState;
   }
 }
 

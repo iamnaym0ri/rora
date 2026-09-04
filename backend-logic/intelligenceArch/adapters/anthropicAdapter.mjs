@@ -32,10 +32,19 @@ import { OUTCOME, FINISH, BILLING_STATE } from "../contract/result.mjs";
 import { normalizeUsage } from "../contract/usage.mjs";
 import { capabilitiesForModel } from "../registry/models.mjs";
 import { supportsReasoning } from "../registry/capabilities.mjs";
+import { MAX_CORE_RETRIES } from "../policy/executionPolicy.mjs";
 
-// PHASE 2: the SDK's own default, made explicit. PHASE 3 sets this to 0 and
-// moves retry into policy/executionPolicy.mjs.
-const SDK_MANAGED_RETRIES = 2;
+// PHASE 3: ZERO. The SDK no longer retries anything.
+//
+// It previously retried 408/409/429/5xx AND connection timeouts, which meant a
+// request that reached Anthropic and was billed, but whose response Rora never
+// read, was silently repeated twice. The Core now owns retry (see
+// policy/executionPolicy.mjs) and repeats only what it can prove was unbilled.
+//
+// This constant is asserted by tests/intelligenceIsolation.mjs: an adapter that
+// constructs a client without writing a retry count down is an adapter hiding
+// spend.
+const SDK_MANAGED_RETRIES = 0;
 
 let cachedClient = null;
 let cachedKey = null;
@@ -271,8 +280,8 @@ const adapter = Object.freeze({
   invoke,
   describeRetryPolicy: () => Object.freeze({
     sdkManagedRetries: SDK_MANAGED_RETRIES,
-    coreManagedRetries: 0,
-    note: "Phase 2 preserves the SDK default explicitly; Phase 3 moves retry into the Core.",
+    coreManagedRetries: MAX_CORE_RETRIES,
+    note: "Phase 3: the SDK retries nothing; the Core retries only provably-unbilled attempts.",
   }),
 });
 
