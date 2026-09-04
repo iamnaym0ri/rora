@@ -5,6 +5,7 @@ import { INBOX_FILTER_TABS } from "../inbox/inboxEventRegistry.js";
 import { getInboxDateGroupLabel } from "../inbox/inboxTime.js";
 
 const ROW_EXIT_MS = 220;
+const MOBILE_INBOX_MAX_HEIGHT_RATIO = 0.64;
 
 function waitForRowExit() {
   return new Promise((resolve) => window.setTimeout(resolve, ROW_EXIT_MS));
@@ -93,15 +94,27 @@ export default function MainInboxOverlay({
 }) {
   const panelRef = useRef(null);
   const contentRef = useRef(null);
-  const [position, setPosition] = useState({
-    top: 84,
-    left: 20,
-    width: 608,
-    maxHeight: 620,
-  });
+  const mobileDragRef = useRef(null);
+  const [position, setPosition] = useState(() => (
+    mobileMode && typeof window !== "undefined"
+      ? {
+          top: 0,
+          left: 0,
+          width: window.innerWidth,
+          maxHeight: Math.floor(window.innerHeight * MOBILE_INBOX_MAX_HEIGHT_RATIO),
+        }
+      : {
+          top: 84,
+          left: 20,
+          width: 608,
+          maxHeight: 620,
+        }
+  ));
   const [rendered, setRendered] = useState(open);
   const [visible, setVisible] = useState(false);
   const [panelHeight, setPanelHeight] = useState(null);
+  const [mobileDragY, setMobileDragY] = useState(0);
+  const [mobileDragging, setMobileDragging] = useState(false);
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -126,6 +139,9 @@ export default function MainInboxOverlay({
 
     if (open) {
       setRendered(true);
+      setMobileDragY(0);
+      setMobileDragging(false);
+      mobileDragRef.current = null;
       firstFrame = window.requestAnimationFrame(() => {
         secondFrame = window.requestAnimationFrame(() => setVisible(true));
       });
@@ -209,6 +225,16 @@ export default function MainInboxOverlay({
     if (!open) return undefined;
 
     const recalc = () => {
+      if (mobileMode) {
+        setPosition({
+          top: 0,
+          left: 0,
+          width: window.innerWidth,
+          maxHeight: Math.floor(window.innerHeight * MOBILE_INBOX_MAX_HEIGHT_RATIO),
+        });
+        return;
+      }
+
       const anchor = anchorRef?.current;
       const rect = anchor?.getBoundingClientRect?.();
       const desiredWidth = Math.min(608, Math.max(360, window.innerWidth - 24));
@@ -227,7 +253,7 @@ export default function MainInboxOverlay({
       window.removeEventListener("resize", recalc);
       window.removeEventListener("scroll", recalc, true);
     };
-  }, [anchorRef, open]);
+  }, [anchorRef, mobileMode, open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -290,25 +316,77 @@ export default function MainInboxOverlay({
   const emptyCopy = EMPTY_COPY[filter] || EMPTY_COPY.all;
   const timelineRows = buildTimelineRows(events);
   const allSelected = events.length > 0 && selectedIds.size === events.length;
+  const mobileSwipeHandlers = mobileMode ? {
+    onTouchStart: (event) => {
+      const clientY = event.touches[0]?.clientY ?? 0;
+      mobileDragRef.current = {
+        startY: clientY,
+        lastY: clientY,
+        startedAt: performance.now(),
+        lastAt: performance.now(),
+      };
+      setMobileDragging(true);
+    },
+    onTouchMove: (event) => {
+      if (!mobileDragRef.current) return;
+      const clientY = event.touches[0]?.clientY ?? mobileDragRef.current.lastY;
+      mobileDragRef.current.lastY = clientY;
+      mobileDragRef.current.lastAt = performance.now();
+      const delta = clientY - mobileDragRef.current.startY;
+      setMobileDragY(delta < 0 ? delta : delta * 0.16);
+    },
+    onTouchEnd: () => {
+      if (!mobileDragRef.current) return;
+      const delta = mobileDragRef.current.lastY - mobileDragRef.current.startY;
+      const elapsed = Math.max(1, mobileDragRef.current.lastAt - mobileDragRef.current.startedAt);
+      const dismissDistance = -delta;
+      mobileDragRef.current = null;
+      setMobileDragging(false);
+      setMobileDragY(0);
+      if (dismissDistance > 82 || (dismissDistance > 26 && dismissDistance / elapsed > 0.58)) {
+        onClose?.();
+      }
+    },
+    onTouchCancel: () => {
+      mobileDragRef.current = null;
+      setMobileDragging(false);
+      setMobileDragY(0);
+    },
+  } : {};
 
   return (
-    <aside
-      id="main-inbox-overlay"
-      className={`main-inbox-overlay${mobileMode ? " is-mobile-sheet" : ""}${visible ? " is-visible" : ""}`}
-      style={{
-        "--main-inbox-max-height": `${position.maxHeight}px`,
-        ...(panelHeight != null ? { height: `${panelHeight}px` } : {}),
-        ...(mobileMode ? {} : {
-          top: `${position.top}px`,
-          left: `${position.left}px`,
-          width: `${position.width}px`,
-          maxHeight: `${position.maxHeight}px`,
-        }),
-      }}
-      ref={panelRef}
-      aria-label="Main inbox"
-      aria-hidden={!open}
-    >
+    <>
+      {mobileMode ? (
+        <button
+          type="button"
+          className={`main-inbox-mobile-scrim${visible ? " is-visible" : ""}`}
+          aria-label="Close inbox"
+          tabIndex={-1}
+          onMouseDown={(event) => event.stopPropagation()}
+          onClick={onClose}
+        />
+      ) : null}
+      <aside
+        id="main-inbox-overlay"
+        className={`main-inbox-overlay${mobileMode ? " is-mobile-sheet" : ""}${visible ? " is-visible" : ""}`}
+        style={{
+          "--main-inbox-max-height": `${position.maxHeight}px`,
+          ...(panelHeight != null ? { height: `${panelHeight}px` } : {}),
+          ...(mobileMode && mobileDragY ? {
+            transform: `translate3d(0, ${mobileDragY}px, 0)`,
+            transition: mobileDragging ? "none" : undefined,
+          } : {}),
+          ...(mobileMode ? {} : {
+            top: `${position.top}px`,
+            left: `${position.left}px`,
+            width: `${position.width}px`,
+            maxHeight: `${position.maxHeight}px`,
+          }),
+        }}
+        ref={panelRef}
+        aria-label="Main inbox"
+        aria-hidden={!open}
+      >
       <div className="main-inbox-surface" ref={contentRef}>
         <header className="main-inbox-header">
           <div className="main-inbox-title">
@@ -461,6 +539,14 @@ export default function MainInboxOverlay({
           </footer>
         ) : null}
       </div>
-    </aside>
+        {mobileMode ? (
+          <span
+            className="main-inbox-mobile-swipe-handle"
+            aria-hidden="true"
+            {...mobileSwipeHandlers}
+          />
+        ) : null}
+      </aside>
+    </>
   );
 }

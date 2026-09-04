@@ -1190,7 +1190,10 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
               </div>
             ) : null}
 
-            <section className="av-phone-postFocus__related" data-role="post-focus-related">
+            <section
+              className={`av-phone-postFocus__related${relatedItems.length ? " has-results" : " is-empty"}`}
+              data-role="post-focus-related"
+            >
               <header>
                 <span>More like this</span>
               </header>

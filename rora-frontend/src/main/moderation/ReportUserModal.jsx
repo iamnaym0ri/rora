@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, ShieldCheck, X } from "lucide-react";
 import axios from "../../axios.jsx";
 import { REPORT_REASONS, REPORT_SUBJECT_TYPES, describeReportSubject, findReportReason } from "./reportCatalog.js";
+import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+import useMobileViewport from "../mobile/useMobileViewport.js";
 
 const DETAIL_MAX = 2000;
+const MOBILE_SHEET_EXIT_MS = 270;
 
 /**
  * Report — one modal for every reportable thing on the platform.
@@ -23,6 +26,26 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(true);
+  const closeTimerRef = useRef(null);
+  const { isPhone } = useMobileViewport();
+
+  const requestClose = useCallback(() => {
+    if (!isPhone) {
+      onClose?.();
+      return;
+    }
+    setMobileSheetOpen(false);
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => onClose?.(), MOBILE_SHEET_EXIT_MS);
+  }, [isPhone, onClose]);
+
+  useEffect(() => {
+    setMobileSheetOpen(true);
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, [subject?.subjectId, subject?.subjectType]);
 
   const reason = findReportReason(reasonCode);
   // "Something else" carries no meaning on its own, so it is the one reason
@@ -67,21 +90,14 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
     }
   };
 
-  return (
-    <div
-      className="rora-mod-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Report ${subjectLabel}`}
-      onMouseDown={busy ? undefined : onClose}
-    >
+  const card = (
       <div className="rora-mod-card is-report" onMouseDown={(event) => event.stopPropagation()}>
         <header className="rora-mod-head">
           <div className="rora-mod-head-copy">
             <h3>{done ? "Report received" : "Report"}</h3>
             <p>{subjectLabel}</p>
           </div>
-          <button type="button" className="rora-mod-close" onClick={onClose} aria-label="Close" disabled={busy}>
+          <button type="button" className="rora-mod-close" onClick={requestClose} aria-label="Close" disabled={busy}>
             <X size={16} />
           </button>
         </header>
@@ -104,7 +120,7 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
               ) : null}
             </div>
             <footer className="rora-mod-foot">
-              <button type="button" className="rora-mod-btn is-primary" onClick={onClose}>Done</button>
+              <button type="button" className="rora-mod-btn is-primary" onClick={requestClose}>Done</button>
             </footer>
           </>
         ) : (
@@ -160,7 +176,7 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
             </div>
 
             <footer className="rora-mod-foot">
-              <button type="button" className="rora-mod-btn" onClick={onClose} disabled={busy}>Cancel</button>
+              <button type="button" className="rora-mod-btn" onClick={requestClose} disabled={busy}>Cancel</button>
               <button
                 type="button"
                 className="rora-mod-btn is-primary is-danger"
@@ -173,6 +189,32 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
           </>
         )}
       </div>
+  );
+
+  if (isPhone) {
+    return (
+      <MobileBottomSheet
+        open={mobileSheetOpen}
+        className="main-messages-action-sheet main-moderation-action-sheet is-report"
+        title={done ? "Report received" : "Report"}
+        kicker="Conversation"
+        onClose={onClose}
+        labelledBy="main-report-mobile-sheet-title"
+      >
+        {card}
+      </MobileBottomSheet>
+    );
+  }
+
+  return (
+    <div
+      className="rora-mod-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Report ${subjectLabel}`}
+      onMouseDown={busy ? undefined : requestClose}
+    >
+      {card}
     </div>
   );
 }

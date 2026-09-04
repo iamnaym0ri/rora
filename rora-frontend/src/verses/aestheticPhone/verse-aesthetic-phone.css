@@ -2182,7 +2182,23 @@
   gap: 8px;
 }
 
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__related.has-results {
+  position: sticky;
+  top: max(8px, env(safe-area-inset-top));
+  height: calc(100dvh - var(--av-tab-clear) - env(safe-area-inset-top) - 12px);
+  min-height: min(28rem, calc(100dvh - var(--av-tab-clear) - env(safe-area-inset-top) - 12px));
+  overflow: hidden;
+  padding: 10px;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 12px;
+  background: rgba(8, 8, 10, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  isolation: isolate;
+}
+
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__related header {
+  flex: 0 0 auto;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -2196,8 +2212,20 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__relatedStrip {
+  flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: none;
   padding: 4px 0 12px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__relatedStrip::-webkit-scrollbar {
+  display: none;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__relatedMasonry {

@@ -933,19 +933,44 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-feed-post-overlay-backdrop {
     z-index: calc(var(--mobile-overlay-z) + 1);
-    padding: calc(var(--mobile-safe-top) + 8px) 8px calc(var(--mobile-safe-bottom) + var(--mobile-dock-height) + 10px);
+    align-items: center;
+    justify-content: center;
+    padding:
+      calc(var(--mobile-safe-top) + 18px)
+      12px
+      calc(var(--mobile-safe-bottom) + 18px);
+    background: rgba(0, 0, 0, .8);
   }
 
   .main-shell-root.is-phone .main-feed-post-overlay-shell {
     width: 100%;
     max-width: 100%;
-    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - var(--mobile-dock-height) - 20px);
-    padding: 0;
-    border: 0;
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 36px);
+    margin: auto;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 16px;
+    background: rgba(2, 2, 3, .96);
+    box-shadow: 0 24px 72px rgba(0, 0, 0, .72);
+  }
+
+  .main-shell-root.is-phone .main-feed-post-overlay-frame {
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 112px);
+  }
+
+  .main-shell-root.is-phone .main-feed-post-overlay-frame.is-reader-work {
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 112px);
+  }
+
+  .main-shell-root.is-phone .main-feed-reader-overlay-footer button,
+  .main-shell-root.is-phone .main-feed-showcase-overlay-meta button {
+    width: fit-content !important;
+    max-width: 100%;
+    align-self: flex-end;
   }
 
   .main-shell-root.is-phone .main-feed-post-overlay-media {
-    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - var(--mobile-dock-height) - 92px);
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 128px);
   }
 
   .main-shell-root.is-phone .main-feed-moderation-notice {
@@ -1307,20 +1332,31 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-mobile-sheet-layer.is-top {
     align-items: flex-start;
-    padding: 0 max(8px, var(--mobile-safe-right)) 0 max(8px, var(--mobile-safe-left));
+    padding: 0;
   }
 
   .main-shell-root.is-phone .main-mobile-sheet.is-top {
+    width: 100%;
     max-height: calc(100dvh - var(--mobile-safe-bottom) - var(--mobile-keyboard-inset) - 10px);
     padding: calc(var(--mobile-safe-top) + 8px) 12px calc(12px + var(--mobile-safe-bottom));
     border-radius: 0 0 24px 24px;
     border: 1px solid var(--mobile-border-strong);
     border-top: 0;
     box-shadow: 0 20px 60px rgba(0, 0, 0, .58);
+    transform: translateY(0);
+    transition:
+      transform .26s cubic-bezier(.32, .72, 0, 1),
+      height .36s cubic-bezier(.32, .72, 0, 1);
+    animation: main-mobile-sheet-drop .3s cubic-bezier(.32, .72, 0, 1);
   }
 
   .main-shell-root.is-phone .main-mobile-sheet.is-top .main-mobile-sheet-handle {
-    display: none;
+    order: 10;
+    display: block;
+    flex: 0 0 4px;
+    margin: 10px 0 -10px;
+    background: rgba(172, 176, 184, .58);
+    transform: translateY(8px);
   }
 
   .main-shell-root.is-phone .main-mobile-sheet-handle {
@@ -1384,7 +1420,9 @@ body.main-shell-viewport-lock {
      Swipeable sheets still drive transform inline while dragging; this shared
      transition supplies the snap-back/settle animation when the finger lifts. */
   .main-shell-root.is-phone .main-mobile-sheet.is-bottom {
-    transition: transform .28s cubic-bezier(.32, .72, 0, 1);
+    transition:
+      transform .28s cubic-bezier(.32, .72, 0, 1),
+      max-height .3s cubic-bezier(.32, .72, 0, 1);
     /* Slide up on open. No fill-mode so the finished animation doesn't keep
        overriding the inline drag transform. */
     animation: main-mobile-sheet-rise .32s cubic-bezier(.32, .72, 0, 1);
@@ -1395,7 +1433,12 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-mobile-sheet.is-bottom.is-closing {
-    transition: transform .18s cubic-bezier(.4, 0, 1, 1);
+    animation: none;
+    transition: transform .26s cubic-bezier(.4, 0, 1, 1);
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet.is-top.is-closing {
+    animation: none;
   }
 
   @keyframes main-mobile-sheet-rise {
@@ -1403,13 +1446,20 @@ body.main-shell-viewport-lock {
     to { transform: translateY(0); }
   }
 
-  /* Fade the scrim in alongside a swipeable sheet so the open feels smooth. */
-  .main-shell-root.is-phone .main-mobile-sheet-layer:has(.main-mobile-sheet.is-bottom) .main-mobile-scrim {
+  @keyframes main-mobile-sheet-drop {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(0); }
+  }
+
+  /* Fade the scrim in alongside every sheet so top and bottom overlays share
+     the same polished arrival and dismissal. */
+  .main-shell-root.is-phone .main-mobile-sheet-layer .main-mobile-scrim {
     animation: main-mobile-scrim-fade .32s ease;
   }
 
   .main-shell-root.is-phone .main-mobile-sheet-layer.is-closing .main-mobile-scrim {
     opacity: 0;
+    animation: none;
     transition: opacity .18s ease;
   }
 
@@ -1443,6 +1493,60 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-mobile-sheet,
   .main-shell-root.is-phone .main-mobile-sheet:has(.main-mobile-search-form) {
     background: rgba(3, 3, 5, .98);
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet {
+    --mobile-search-results-cap: 24px;
+    width: 100%;
+    height: auto;
+    max-height: min(
+      462px,
+      calc(100dvh - var(--mobile-safe-bottom) - var(--mobile-keyboard-inset) - 10px)
+    );
+    interpolate-size: allow-keywords;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet.is-users-search.has-1-options {
+    --mobile-search-results-cap: 64px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet.is-users-search.has-2-options {
+    --mobile-search-results-cap: 134px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet.is-users-search.has-3-options {
+    --mobile-search-results-cap: 204px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet.is-verses-search.has-1-options {
+    --mobile-search-results-cap: 110px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet.is-verses-search.has-2-options {
+    --mobile-search-results-cap: 210px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet.is-verses-search.has-3-options {
+    --mobile-search-results-cap: 310px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet.has-1-history {
+    --mobile-search-results-cap: 69px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet.has-2-history {
+    --mobile-search-results-cap: 126px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet.has-3-history {
+    --mobile-search-results-cap: 188px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-sheet > .main-mobile-sheet-body {
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 
   .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-mobile-sheet {
@@ -1541,6 +1645,7 @@ body.main-shell-viewport-lock {
     position: sticky;
     top: 0;
     z-index: 3;
+    flex: 0 0 auto;
     min-height: 48px;
     display: flex;
     align-items: center;
@@ -1584,9 +1689,17 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-mobile-search-results {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: var(--mobile-search-results-cap);
     display: grid;
+    align-content: start;
     gap: 12px;
     padding-bottom: 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    transition: max-height .36s cubic-bezier(.32, .72, 0, 1);
   }
 
   .main-shell-root.is-phone .main-mobile-muted,
@@ -1620,6 +1733,38 @@ body.main-shell-viewport-lock {
     font-weight: 800;
     letter-spacing: .08em;
     text-transform: uppercase;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-group.is-recent {
+    gap: 7px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-recent-search-row {
+    width: 100%;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .04);
+    color: rgba(255, 255, 255, .9);
+    text-align: left;
+  }
+
+  .main-shell-root.is-phone .main-mobile-recent-search-row svg {
+    flex: 0 0 auto;
+    color: rgba(255, 255, 255, .46);
+  }
+
+  .main-shell-root.is-phone .main-mobile-recent-search-row span {
+    min-width: 0;
+    overflow: hidden;
+    font-size: .86rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .main-shell-root.is-phone .main-mobile-search-user-row,
@@ -1734,34 +1879,142 @@ body.main-shell-viewport-lock {
   }
 
   /* Phase 1 mobile inbox and composer shell handling. */
+  .main-shell-root.is-phone .main-inbox-mobile-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--mobile-overlay-z) - 1);
+    border: 0;
+    padding: 0;
+    background: rgba(0, 0, 0, .74);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity .26s ease,
+      visibility 0s linear .3s;
+  }
+
+  .main-shell-root.is-phone .main-inbox-mobile-scrim.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity .26s ease,
+      visibility 0s;
+  }
+
   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet {
     position: fixed !important;
-    left: max(8px, var(--mobile-safe-left)) !important;
-    right: max(8px, var(--mobile-safe-right)) !important;
-    top: calc(var(--mobile-safe-top) + var(--mobile-topbar-height) + 12px) !important;
-    width: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
     max-width: none !important;
-    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-topbar-height) - var(--mobile-safe-bottom) - var(--mobile-dock-height) - 28px) !important;
+    max-height: 64dvh !important;
     z-index: var(--mobile-overlay-z) !important;
-    border-radius: 20px;
+    border-width: 0 1px 1px;
+    border-radius: 0 0 24px 24px;
     border-color: var(--mobile-border-strong);
-    background: rgba(5, 5, 7, .94);
+    background: rgba(5, 5, 7, .98);
     backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(22px);
+    transform: translate3d(0, calc(-100% - 16px), 0);
+    transform-origin: top center;
+    transition:
+      height .34s cubic-bezier(.22, 1, .36, 1),
+      opacity .22s ease,
+      transform .34s cubic-bezier(.32, .72, 0, 1),
+      visibility 0s linear .34s;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet.is-visible {
+    transform: translate3d(0, 0, 0);
+    transition:
+      height .34s cubic-bezier(.22, 1, .36, 1),
+      opacity .22s ease,
+      transform .34s cubic-bezier(.32, .72, 0, 1),
+      visibility 0s;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-header {
+    padding-top: calc(var(--mobile-safe-top) + 10px);
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-surface {
+    padding-bottom: 18px;
+  }
+
+  .main-shell-root.is-phone .main-inbox-mobile-swipe-handle {
+    position: absolute;
+    left: 50%;
+    bottom: 7px;
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(172, 176, 184, .58);
+    transform: translateX(-50%);
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .main-shell-root.is-phone .main-inbox-mobile-swipe-handle:active {
+    cursor: grabbing;
   }
 
   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-toolbar {
     align-items: center;
-    flex-wrap: wrap;
-    border-radius: 22px;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin: 7px 8px;
+    overflow: hidden;
   }
 
   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tabs {
-    width: 100%;
-    height: auto;
-    overflow: visible;
-    flex: 1 1 100%;
-    flex-wrap: wrap;
+    width: auto;
+    height: 32px;
+    min-height: 32px;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 3px;
+    padding: 3px;
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tab {
+    min-width: 0;
+    height: 26px;
+    min-height: 26px;
+    gap: 3px;
+    padding: 0 5px;
+    font-size: .58rem;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tab span {
+    min-width: 14px;
+    min-height: 14px;
+    font-size: .52rem;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-toolbar .main-inline-btn {
+    height: 26px;
+    min-height: 26px;
+    padding: 0 6px;
+    font-size: .58rem;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-actions,
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-select-actions {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-actions .main-inline-btn,
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-select-actions .main-inline-btn {
+    padding: 3px 6px;
+    font-size: .58rem;
+    white-space: nowrap;
   }
 
   .main-shell-root.is-phone .main-composer-overlay.is-mobile-sheet {
@@ -5755,13 +6008,18 @@ body.main-shell-viewport-lock {
   .main-feed-bundle-head > button {
     min-width: 34px;
     width: 34px;
+    height: 34px;
+    gap: 0;
     padding: 0;
     font-size: 0;
+    line-height: 0;
   }
 
   .main-feed-bundle-head > button svg {
+    display: block;
     width: 14px;
     height: 14px;
+    margin: auto;
   }
 
   .main-feed-bundle-grid,
@@ -6006,9 +6264,9 @@ body.main-shell-viewport-lock {
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgba(2, 4, 7, 0.46);
-  backdrop-filter: blur(8.5px);
-  -webkit-backdrop-filter: blur(8.5px);
+  background: rgba(0, 0, 0, .76);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
   animation: main-feed-overlay-fade-in .2s ease;
   opacity: 1;
   transition: opacity .2s ease;
@@ -6026,7 +6284,9 @@ body.main-shell-viewport-lock {
   background: transparent;
   padding: 14px;
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 8px;
+  overflow: hidden;
   animation: main-feed-overlay-pop-in .24s cubic-bezier(.22,.61,.36,1);
   opacity: 1;
   transform: translateY(0) scale(1);
@@ -6040,6 +6300,7 @@ body.main-shell-viewport-lock {
 
 .main-feed-post-overlay-frame {
   position: relative;
+  min-height: 0;
   border-radius: 12px;
   border: 1px solid rgba(255,255,255,.26);
   background: transparent;
@@ -6148,8 +6409,10 @@ body.main-shell-viewport-lock {
 }
 
 .main-feed-post-overlay-frame.is-reader-work {
-  max-height: min(72vh, 900px);
+  max-height: min(72dvh, 900px);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: #0b0a09;
 }
 
@@ -6194,6 +6457,8 @@ body.main-shell-viewport-lock {
 
 .main-feed-reader-overlay-footer button,
 .main-feed-showcase-overlay-meta button {
+  width: fit-content;
+  max-width: 100%;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -6203,6 +6468,10 @@ body.main-shell-viewport-lock {
   background: rgba(255,255,255,.06);
   color: #fff;
   padding: 9px 13px;
+}
+
+.main-feed-showcase-overlay-meta button {
+  align-self: flex-end;
 }
 
 .main-feed-showcase-overlay-meta > div { min-width: 0; display: grid; gap: 4px; }
@@ -9711,7 +9980,7 @@ body.main-shell-viewport-lock {
 }
 
 .main-look-into-target-strip {
-  margin-top: 8px;
+  min-height: 0;
   border: 1px solid rgba(255,255,255,.14);
   border-radius: 10px;
   background: rgba(10,10,10,.66);
@@ -9719,6 +9988,30 @@ body.main-shell-viewport-lock {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.main-look-into-target-strip-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-5px);
+  pointer-events: none;
+  transition:
+    grid-template-rows .28s cubic-bezier(.32,.72,0,1),
+    margin-top .28s cubic-bezier(.32,.72,0,1),
+    opacity .2s ease,
+    transform .28s cubic-bezier(.32,.72,0,1);
+}
+
+.main-look-into-target-strip-shell.is-open {
+  grid-template-rows: 1fr;
+  margin-top: 8px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 
 .main-look-into-target-strip > span {
@@ -9871,27 +10164,54 @@ body.main-shell-viewport-lock {
 }
 
 .main-message-rail-tabs {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 12px 14px 0;
+  gap: 0;
+  width: min(84%, 362px);
+  margin: 12px auto 0;
+  padding: 4px;
+  border: 1px solid var(--main-border-soft);
+  border-radius: 14px;
+  background: rgba(255,255,255,.025);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.main-message-rail-tabs::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 2);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 10px;
+  background: rgba(255,255,255,.09);
+  transform: translateX(0);
+  transition: transform .3s cubic-bezier(.32,.72,0,1), background-color .2s ease;
+}
+
+.main-message-rail-tabs[data-active-tab="lookInto"]::before {
+  transform: translateX(100%);
 }
 
 .main-message-rail-tabs button {
-  min-height: 34px;
+  position: relative;
+  z-index: 1;
+  min-height: 30px;
   border-radius: 10px;
-  border: 1px solid var(--main-border-soft);
-  background: rgba(255,255,255,.02);
+  border: 0;
+  background: transparent;
   color: var(--main-muted);
   font-size: .76rem;
   letter-spacing: .03em;
   text-transform: uppercase;
+  transition: color .24s ease;
 }
 
 .main-message-rail-tabs button.is-active {
   color: var(--main-text);
-  border-color: rgba(255,255,255,.34);
-  background: rgba(255,255,255,.08);
+  background: transparent;
 }
 
 .main-look-into-list.is-left-rail {
@@ -26650,8 +26970,16 @@ body.main-shell-viewport-lock {
    meta panel surfaced as a bottom sheet. Desktop/tablet are untouched.
    ===================================================================== */
 @media (max-width: 599.98px) {
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-messages-section.is-phone-messages) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
   .main-shell-root.is-phone .main-messages-section.is-phone-messages {
+    width: 100%;
+    max-width: none;
     padding: 0;
+    border-radius: 0;
     overflow: hidden;
   }
 
@@ -26659,6 +26987,7 @@ body.main-shell-viewport-lock {
     display: block;
     grid-template-columns: none;
     gap: 0;
+    width: 100%;
     height: 100%;
     overflow: hidden;
   }
@@ -26671,10 +27000,12 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-messaging-core {
     display: block;
     grid-template-columns: none;
+    width: 100%;
+    max-width: none;
     height: 100%;
     min-height: 0;
     border: none;
-    border-radius: 16px;
+    border-radius: 0;
     background: #030405;
     overflow: hidden;
   }
@@ -26685,7 +27016,8 @@ body.main-shell-viewport-lock {
     width: 100%;
     height: 100%;
     border-right: none;
-    border-radius: 16px;
+    border-radius: 0;
+    animation: main-messages-phone-list-in .3s cubic-bezier(.32,.72,0,1) both;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="list"] .main-messages-center {
@@ -26704,6 +27036,7 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-look-into-list {
     padding: 10px 10px 16px;
     gap: 8px;
+    animation: main-messages-phone-rail-in .25s cubic-bezier(.32,.72,0,1) both;
   }
 
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list .main-thread-row,
@@ -26725,8 +27058,8 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-avatar {
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
   }
 
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-row-body {
@@ -26756,8 +27089,9 @@ body.main-shell-viewport-lock {
     height: 100%;
     min-height: 0;
     background: #030405;
-    border-radius: 16px;
+    border-radius: 0;
     overflow: hidden;
+    animation: main-messages-phone-thread-in .3s cubic-bezier(.32,.72,0,1) both;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head {
@@ -26903,9 +27237,17 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-avatar {
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    margin-top: 2px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-avatar-link {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    flex: 0 0 38px;
     margin-top: 2px;
   }
 
@@ -26940,8 +27282,54 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-reply {
-    opacity: .72;
+    color: rgba(255,255,255,.94);
+    opacity: 1;
     text-decoration: none;
+    font-size: .7rem;
+    font-weight: 650;
+  }
+
+  /* A phone row exposes its secondary menu only after that row is selected.
+     The inline Reply remains available without entering that secondary menu. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row .rora-msg-actions > summary.rora-msg-actions-trigger,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-native-message .rora-msg-actions > summary.rora-msg-actions-trigger {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(.9);
+    background: rgba(0,0,0,.08);
+    backdrop-filter: blur(12px) saturate(1.15);
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
+    box-shadow: none;
+    transition: opacity .1s ease, transform .1s ease, background-color .1s ease, border-color .1s ease;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-selected .rora-msg-actions > summary.rora-msg-actions-trigger,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-native-message.is-selected .rora-msg-actions > summary.rora-msg-actions-trigger,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .rora-msg-actions[open] > summary.rora-msg-actions-trigger {
+    opacity: .9;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] :is(.main-chat-row, .main-native-message).is-selected {
+    background: rgba(255,255,255,.055);
+  }
+
+  @keyframes main-messages-phone-list-in {
+    from { opacity: 0; transform: translate3d(-10px, 0, 0); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes main-messages-phone-thread-in {
+    from { opacity: 0; transform: translate3d(12px, 0, 0); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes main-messages-phone-rail-in {
+    from { opacity: 0; transform: translate3d(0, 6px, 0); }
+    to { opacity: 1; transform: none; }
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-text,
@@ -27043,6 +27431,11 @@ body.main-shell-viewport-lock {
   }
 
   /* ---------------- Details bottom sheet ---------------- */
+  .main-shell-root.is-phone .main-messages-conversation-sheet {
+    max-height: min(68dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
+    background: rgba(5,5,7,.985);
+  }
+
   .main-shell-root.is-phone .main-messages-mobile-detail-sheet {
     display: flex;
     flex-direction: column;
@@ -27055,6 +27448,102 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-messages-mobile-detail-enter {
     justify-content: center;
+  }
+
+  .main-shell-root.is-phone .main-messages-mobile-detail-actions .main-group-action {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 11px;
+    background: rgba(255,255,255,.075);
+    color: rgba(255,255,255,.94);
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 520;
+    text-align: left;
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+  }
+
+  .main-shell-root.is-phone .main-messages-mobile-detail-actions .main-group-action:active {
+    transform: scale(.99);
+    background: rgba(255,255,255,.11);
+  }
+
+  .main-shell-root.is-phone .main-messages-mobile-detail-actions .main-group-action.is-danger {
+    border-color: rgba(255,255,255,.1);
+    background: rgba(86,18,24,.62);
+    color: #fff;
+  }
+
+  /* Group management, close-DM, block and report all reuse the same sheet
+     shell. Their desktop card becomes a chrome-free, internally scrollable
+     sheet body on phone; the shared header owns the title, X and swipe grip. */
+  .main-shell-root.is-phone .main-messages-action-sheet {
+    width: 100%;
+    max-height: min(78dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
+    background: rgba(5,5,7,.99);
+  }
+
+  .main-shell-root.is-phone .main-messages-action-sheet.main-close-dm-sheet {
+    max-height: min(62dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
+  }
+
+  .main-shell-root.is-phone .main-group-action-sheet:is(.is-view-edit, .is-view-invite, .is-view-transfer, .is-view-leave) {
+    max-height: min(70dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
+  }
+
+  .main-shell-root.is-phone .main-messages-action-sheet > .main-mobile-sheet-body {
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+    padding-top: 0;
+  }
+
+  .main-shell-root.is-phone .main-messages-action-sheet .rora-mod-card,
+  .main-shell-root.is-phone .main-messages-action-sheet .rora-mod-card.is-report {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .main-shell-root.is-phone .main-messages-action-sheet .rora-mod-card > .rora-mod-head {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-messages-action-sheet .rora-mod-body {
+    padding: 12px 2px 14px;
+    animation: main-message-sheet-content-in .24s cubic-bezier(.32,.72,0,1) both;
+  }
+
+  .main-shell-root.is-phone .main-messages-action-sheet .rora-mod-foot {
+    padding: 10px 2px 2px;
+  }
+
+  .main-shell-root.is-phone .main-messages-action-sheet .main-group-action {
+    border-color: rgba(255,255,255,.1);
+    background: rgba(255,255,255,.075);
+    color: rgba(255,255,255,.94);
+  }
+
+  .main-shell-root.is-phone .main-messages-action-sheet .main-group-action.is-danger {
+    border-color: rgba(255,255,255,.1);
+    color: #fff;
+    background: rgba(86,18,24,.62);
+  }
+
+  @keyframes main-message-sheet-content-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
   }
 
   /* The details sheet must paint above the fixed conversation surface. */
@@ -27096,6 +27585,21 @@ body.main-shell-viewport-lock {
   /* Shared post overlay safe-area padding. */
   .main-shell-root.is-phone .shared-post-overlay {
     padding: calc(var(--mobile-safe-top) + 10px) 10px calc(var(--mobile-safe-bottom) + 10px);
+  }
+}
+
+@media (max-width: 599.98px) and (prefers-reduced-motion: reduce) {
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="list"] .main-messages-left,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-messages-center,
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list,
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-look-into-list {
+    animation: none !important;
+  }
+
+  .main-look-into-target-strip-shell,
+  .main-look-into-target-menu-wrap,
+  .main-look-into-target-toggle > [aria-hidden] {
+    transition-duration: .01ms !important;
   }
 }
 

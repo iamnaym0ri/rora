@@ -33,9 +33,12 @@ export default function useMessageGestures({
   canReply = true,
   onReply,
   onLongPress,
+  onTap,
 } = {}) {
   const state = useRef(null);
   const timerRef = useRef(null);
+  const clickResetTimerRef = useRef(null);
+  const suppressClickRef = useRef(false);
   const [offset, setOffset] = useState(0);
 
   const clearTimer = useCallback(() => {
@@ -45,7 +48,29 @@ export default function useMessageGestures({
     }
   }, []);
 
-  useEffect(() => clearTimer, [clearTimer]);
+  const suppressNextClick = useCallback(() => {
+    suppressClickRef.current = true;
+    if (clickResetTimerRef.current) window.clearTimeout(clickResetTimerRef.current);
+    clickResetTimerRef.current = window.setTimeout(() => {
+      suppressClickRef.current = false;
+      clickResetTimerRef.current = null;
+    }, 500);
+  }, []);
+
+  const consumeSyntheticClick = useCallback(() => {
+    if (!suppressClickRef.current) return false;
+    suppressClickRef.current = false;
+    if (clickResetTimerRef.current) {
+      window.clearTimeout(clickResetTimerRef.current);
+      clickResetTimerRef.current = null;
+    }
+    return true;
+  }, []);
+
+  useEffect(() => () => {
+    clearTimer();
+    if (clickResetTimerRef.current) window.clearTimeout(clickResetTimerRef.current);
+  }, [clearTimer]);
 
   const finish = useCallback(() => {
     clearTimer();
@@ -59,6 +84,11 @@ export default function useMessageGestures({
     if (event.target?.closest?.("button, a, input, textarea, select, [contenteditable='true']")) return;
 
     const touch = event.touches[0];
+    suppressClickRef.current = false;
+    if (clickResetTimerRef.current) {
+      window.clearTimeout(clickResetTimerRef.current);
+      clickResetTimerRef.current = null;
+    }
     state.current = {
       startX: touch.clientX,
       startY: touch.clientY,
@@ -123,9 +153,14 @@ export default function useMessageGestures({
     if (!current.handled && current.axis === "x" && offset >= SWIPE_TRIGGER_PX && canReply) {
       navigator.vibrate?.(6);
       onReply?.();
+    } else if (!current.handled && current.axis === null && typeof onTap === "function") {
+      // Select on touchend instead of waiting for the browser's later
+      // synthetic click. This removes the perceptible phone-only tap lag.
+      onTap();
     }
+    if (current.handled || current.axis !== null || typeof onTap === "function") suppressNextClick();
     finish();
-  }, [canReply, clearTimer, finish, offset, onReply]);
+  }, [canReply, clearTimer, finish, offset, onReply, onTap, suppressNextClick]);
 
   const onTouchCancel = useCallback(() => finish(), [finish]);
 
@@ -138,5 +173,7 @@ export default function useMessageGestures({
     offset,
     /** True once the swipe has passed the point where releasing replies. */
     armed: offset >= SWIPE_TRIGGER_PX,
+    /** Consume the delayed browser click after a touch gesture or fast tap. */
+    consumeSyntheticClick,
   };
 }

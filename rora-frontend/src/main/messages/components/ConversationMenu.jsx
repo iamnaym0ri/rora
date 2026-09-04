@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Ban, EllipsisVertical, Flag, Info, LogOut, MessageSquareOff, Users } from "lucide-react";
+import { MobileBottomSheet } from "../../mobile/MobileOverlayPrimitives.jsx";
 
 /**
  * The conversation-level menu in the chat header, immediately left of the
@@ -132,11 +133,12 @@ export default function ConversationMenu({
 }
 
 /** The confirmation a close has to pass. Closing is reversible; erasure is not. */
-export function CloseDmConfirm({ displayName, busy, onCancel, onConfirm }) {
+export function CloseDmConfirm({ displayName, busy, onCancel, onConfirm, open = true, mobileMode = false }) {
   const shortName = String(displayName || "this person").trim();
-  return (
-    <div className="rora-mod-overlay" role="dialog" aria-modal="true" aria-label="Close conversation" onMouseDown={busy ? undefined : onCancel}>
-      <div className="rora-mod-card" onMouseDown={(event) => event.stopPropagation()}>
+  if (!open && !mobileMode) return null;
+
+  const card = (
+      <div className="rora-mod-card main-close-dm-card" onMouseDown={(event) => event.stopPropagation()}>
         <header className="rora-mod-head">
           <div className="rora-mod-head-copy">
             <h3>Close this DM?</h3>
@@ -158,6 +160,26 @@ export function CloseDmConfirm({ displayName, busy, onCancel, onConfirm }) {
           </button>
         </footer>
       </div>
+  );
+
+  if (mobileMode) {
+    return (
+      <MobileBottomSheet
+        open={open}
+        className="main-messages-action-sheet main-close-dm-sheet"
+        title="Close this DM?"
+        kicker="Conversation"
+        onClose={onCancel}
+        labelledBy="main-close-dm-mobile-sheet-title"
+      >
+        {card}
+      </MobileBottomSheet>
+    );
+  }
+
+  return (
+    <div className="rora-mod-overlay" role="dialog" aria-modal="true" aria-label="Close conversation" onMouseDown={busy ? undefined : onCancel}>
+      {card}
     </div>
   );
 }

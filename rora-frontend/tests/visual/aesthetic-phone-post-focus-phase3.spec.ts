@@ -384,6 +384,11 @@ test.describe("aesthetic-phone-post-focus-phase3", () => {
     const relatedCards = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="related-strip"] .av-phone-postFocus__relatedCard`);
     await expect(relatedCards).toHaveCount(3);
     await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="related-masonry"] .av-phone-postFocus__relatedCard`)).toHaveCount(3);
+    const relatedShell = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="post-focus-related"]`);
+    const relatedStrip = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="related-strip"]`);
+    await expect.poll(() => relatedShell.evaluate((node) => getComputedStyle(node).position)).toBe("sticky");
+    await expect.poll(() => relatedStrip.evaluate((node) => getComputedStyle(node).overflowY)).toBe("auto");
+    await expect.poll(() => relatedStrip.evaluate((node) => getComputedStyle(node).touchAction)).toContain("pan-y");
   });
 
   test("related post navigation stacks and back unwinds to the previous post before returning", async ({ page }) => {

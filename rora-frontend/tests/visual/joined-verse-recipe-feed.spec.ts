@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
 
+const LONG_READER_EXCERPT = Array.from(
+  { length: 14 },
+  (_, index) => `Section ${index + 1}. Durable systems are built by tracing the details that disappear first: context, ownership, and the reasons behind each decision.`
+).join("\n\n");
+
 function art(label: string, a = "#17131d", b = "#b24f75") {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900"><defs><linearGradient id="g"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="900" fill="url(#g)"/><text x="400" y="470" text-anchor="middle" fill="white" font-size="64" font-family="Arial">${label}</text></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
@@ -83,7 +88,7 @@ function fixture() {
     packet({
       id: "reader-1", verseId: 20, verseName: "Field Notes", recipeKey: "reader",
       contentKind: "reader_work", bundleLabel: "Reader works", itemLabel: "work", layout: "column",
-      recipeContent: { title: "How quiet archives remember", excerpt: "A study of durable notes, source trails, and patient reading.", topic: "Research", resourceIds: ["r1"] },
+      recipeContent: { title: "How quiet archives remember", excerpt: LONG_READER_EXCERPT, topic: "Research", resourceIds: ["r1"] },
       createdAt: "2026-08-24T11:20:00.000Z",
     }),
     packet({
@@ -161,6 +166,76 @@ test("joined feed bundles self-Verse recipe content without flattening its nativ
   });
   expect(phoneGeometry.columns).toBe(1);
   expect(phoneGeometry.overflow).toBeLessThanOrEqual(1);
+
+  const showcaseCard = page.locator(".main-recipe-card.is-showcase");
+  await showcaseCard.scrollIntoViewIfNeeded();
+  await showcaseCard.locator(".main-recipe-media").click();
+  const focusShell = page.locator(".main-feed-post-overlay-shell");
+  await expect(focusShell).toBeVisible();
+  const focusGeometry = await focusShell.evaluate((node) => {
+    const style = window.getComputedStyle(node);
+    const enterButton = node.querySelector(".main-feed-showcase-overlay-meta button")?.getBoundingClientRect();
+    const meta = node.querySelector(".main-feed-showcase-overlay-meta")?.getBoundingClientRect();
+    return {
+      borderRadius: Number.parseFloat(style.borderTopLeftRadius || "0"),
+      borderWidth: Number.parseFloat(style.borderTopWidth || "0"),
+      buttonWidth: enterButton?.width || 0,
+      metaWidth: meta?.width || 0,
+    };
+  });
+  expect(focusGeometry.borderRadius).toBeGreaterThanOrEqual(14);
+  expect(focusGeometry.borderWidth).toBe(1);
+  expect(focusGeometry.buttonWidth).toBeGreaterThan(0);
+  expect(focusGeometry.buttonWidth).toBeLessThan(focusGeometry.metaWidth * 0.7);
+
+  await page.locator(".main-feed-post-overlay-backdrop").dispatchEvent("mousedown");
+  await expect(page.locator(".main-feed-post-overlay-backdrop")).toHaveCount(0);
+
+  const readerCard = page.locator(".main-recipe-card.is-reader").first();
+  await readerCard.scrollIntoViewIfNeeded();
+  await readerCard.locator(".main-reader-work-trigger").click();
+  const readerBackdrop = page.locator(".main-feed-post-overlay-backdrop");
+  const readerShell = page.locator(".main-feed-post-overlay-shell");
+  await expect(readerShell).toBeVisible();
+
+  const readOverlayGeometry = () => readerBackdrop.evaluate((node) => {
+    const shell = node.querySelector(".main-feed-post-overlay-shell");
+    const frame = node.querySelector(".main-feed-post-overlay-frame.is-reader-work");
+    const footer = node.querySelector(".main-feed-reader-overlay-footer");
+    const shellBox = shell?.getBoundingClientRect();
+    const frameBox = frame?.getBoundingClientRect();
+    const footerBox = footer?.getBoundingClientRect();
+    return {
+      centerDelta: shellBox
+        ? Math.abs((shellBox.top + shellBox.height / 2) - window.innerHeight / 2)
+        : 999,
+      shellTop: shellBox?.top || 0,
+      shellBottom: shellBox?.bottom || 0,
+      frameBottom: frameBox?.bottom || 0,
+      footerBottom: footerBox?.bottom || 0,
+      frameHeight: frame?.clientHeight || 0,
+      frameScrollHeight: frame?.scrollHeight || 0,
+      viewportHeight: window.innerHeight,
+      backdropColor: window.getComputedStyle(node).backgroundColor,
+    };
+  });
+
+  const phoneReaderGeometry = await readOverlayGeometry();
+  expect(phoneReaderGeometry.centerDelta).toBeLessThanOrEqual(2);
+  expect(phoneReaderGeometry.shellTop).toBeGreaterThanOrEqual(17);
+  expect(phoneReaderGeometry.shellBottom).toBeLessThanOrEqual(phoneReaderGeometry.viewportHeight - 17);
+  expect(phoneReaderGeometry.frameBottom).toBeLessThanOrEqual(phoneReaderGeometry.shellBottom);
+  expect(phoneReaderGeometry.footerBottom).toBeLessThanOrEqual(phoneReaderGeometry.shellBottom);
+  expect(phoneReaderGeometry.frameScrollHeight).toBeGreaterThan(phoneReaderGeometry.frameHeight);
+  expect(phoneReaderGeometry.backdropColor).toBe("rgba(0, 0, 0, 0.8)");
+
+  await page.setViewportSize({ width: 820, height: 1180 });
+  const tabletReaderGeometry = await readOverlayGeometry();
+  expect(tabletReaderGeometry.centerDelta).toBeLessThanOrEqual(2);
+  expect(tabletReaderGeometry.shellTop).toBeGreaterThanOrEqual(47);
+  expect(tabletReaderGeometry.shellBottom).toBeLessThanOrEqual(tabletReaderGeometry.viewportHeight - 47);
+  expect(tabletReaderGeometry.frameScrollHeight).toBeGreaterThan(tabletReaderGeometry.frameHeight);
+  expect(tabletReaderGeometry.backdropColor).toBe("rgba(0, 0, 0, 0.76)");
 });
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 820, height: 1180 }]) {

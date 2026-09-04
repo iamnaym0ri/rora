@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Ban, Check, EyeOff, ShieldAlert, X } from "lucide-react";
 import axios from "../../axios.jsx";
+import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+import useMobileViewport from "../mobile/useMobileViewport.js";
+
+const MOBILE_SHEET_EXIT_MS = 270;
 
 const CONSEQUENCES = {
   block: [
@@ -38,6 +42,26 @@ export default function BlockUserModal({ target, onClose, onResolved }) {
   const [loadingRelation, setLoadingRelation] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(true);
+  const closeTimerRef = useRef(null);
+  const { isPhone } = useMobileViewport();
+
+  const requestClose = useCallback(() => {
+    if (!isPhone) {
+      onClose?.();
+      return;
+    }
+    setMobileSheetOpen(false);
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => onClose?.(), MOBILE_SHEET_EXIT_MS);
+  }, [isPhone, onClose]);
+
+  useEffect(() => {
+    setMobileSheetOpen(true);
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, [target?.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,7 +102,7 @@ export default function BlockUserModal({ target, onClose, onResolved }) {
         await axios.post("/rora/main/settings/blocks", { targetUserId, kind: mode });
         onResolved?.({ action: mode, kind: mode, targetUserId });
       }
-      onClose?.();
+      requestClose();
     } catch (err) {
       setError(err?.response?.data?.message || "That didn't go through. Try again.");
     } finally {
@@ -90,21 +114,14 @@ export default function BlockUserModal({ target, onClose, onResolved }) {
     ? (mode === "block" ? `Unblock ${displayName}` : `Remove restriction`)
     : (mode === "block" ? `Block ${displayName}` : `Restrict ${displayName}`);
 
-  return (
-    <div
-      className="rora-mod-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Block or restrict ${displayName}`}
-      onMouseDown={busy ? undefined : onClose}
-    >
+  const card = (
       <div className="rora-mod-card" onMouseDown={(event) => event.stopPropagation()}>
         <header className="rora-mod-head">
           <div className="rora-mod-head-copy">
             <h3>Block or restrict</h3>
             <p>{handle ? `@${handle}` : displayName}</p>
           </div>
-          <button type="button" className="rora-mod-close" onClick={onClose} aria-label="Close" disabled={busy}>
+          <button type="button" className="rora-mod-close" onClick={requestClose} aria-label="Close" disabled={busy}>
             <X size={16} />
           </button>
         </header>
@@ -164,7 +181,7 @@ export default function BlockUserModal({ target, onClose, onResolved }) {
         </div>
 
         <footer className="rora-mod-foot">
-          <button type="button" className="rora-mod-btn" onClick={onClose} disabled={busy}>Cancel</button>
+          <button type="button" className="rora-mod-btn" onClick={requestClose} disabled={busy}>Cancel</button>
           <button
             type="button"
             className={`rora-mod-btn is-primary${active ? "" : " is-danger"}`}
@@ -175,6 +192,32 @@ export default function BlockUserModal({ target, onClose, onResolved }) {
           </button>
         </footer>
       </div>
+  );
+
+  if (isPhone) {
+    return (
+      <MobileBottomSheet
+        open={mobileSheetOpen}
+        className="main-messages-action-sheet main-moderation-action-sheet"
+        title="Block or restrict"
+        kicker="Conversation"
+        onClose={onClose}
+        labelledBy="main-block-mobile-sheet-title"
+      >
+        {card}
+      </MobileBottomSheet>
+    );
+  }
+
+  return (
+    <div
+      className="rora-mod-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Block or restrict ${displayName}`}
+      onMouseDown={busy ? undefined : requestClose}
+    >
+      {card}
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { BookOpen, FileText, GalleryHorizontal, Hash, Image as ImageIcon, MessageCircle } from "lucide-react";
-import { formatShortDate } from "../../utils/verseVisuals.js";
-import { dateKeyFromIso, formatDateHeading } from "../lib/cursorUtils.js";
+import { dateKeyFromIso, formatDateHeading, formatMessageTime } from "../lib/cursorUtils.js";
 import { isImageMime, isImageUrl, messageMedia } from "../lib/messageNormalize.js";
 import { useAttachmentAccess } from "../../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
 import MessageRow from "../../../components/threadActions/MessageRow.jsx";
@@ -152,6 +151,9 @@ function NativeMedia({ message, onOpenImage, attachmentAccess }) {
 export default function LookIntoNativeConversation({
   target,
   messages = [],
+  isPhone = false,
+  selectedActionMessageId = null,
+  onSelectedActionMessageChange,
   selfSubaccountId,
   selfAvatar = "",
   onReply,
@@ -211,7 +213,11 @@ export default function LookIntoNativeConversation({
               <MessageRow
                 as="article"
                 className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}`}
+                selectable={isPhone}
+                selected={isPhone && String(selectedActionMessageId || "") === String(id)}
+                onSelectedChange={(next) => onSelectedActionMessageChange?.(next ? String(id) : null)}
                 canReply={target?.capabilities?.canReply !== false}
+                hideReply={isPhone}
                 canEdit={Boolean(canEdit && !isEditing)}
                 canDelete={canManage && !message.pending}
                 messageText={hideBody ? "" : message.text}
@@ -241,7 +247,10 @@ export default function LookIntoNativeConversation({
                 <div className="main-chat-row-body">
                   <div className="main-chat-row-meta">
                     <span className="main-chat-row-name">{name}</span>
-                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</span>
+                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatMessageTime(message.createdAt)}</span>
+                    {isPhone && !message.pending && target?.capabilities?.canReply !== false ? (
+                      <button type="button" className="main-chat-row-reply" onClick={() => onReply?.(message)}>Reply</button>
+                    ) : null}
                     {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                   </div>
                   {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}

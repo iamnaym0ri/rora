@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Reply } from "lucide-react";
 import ThreadMessageActions from "./ThreadMessageActions.jsx";
 import useMessageGestures from "./useMessageGestures.js";
@@ -23,6 +23,9 @@ export default function MessageRow({
   touchEnabled = true,
   showActions = true,
   onRowClick,
+  selectable = false,
+  selected = false,
+  onSelectedChange,
   rowRef,
   // Extra DOM attributes for the row element — `role`, `tabIndex`, `title`,
   // `onKeyDown`. Passed as one object rather than spread from the rest, so a
@@ -32,23 +35,48 @@ export default function MessageRow({
   ...actionProps
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const openMenu = useCallback(() => setMenuOpen(true), []);
+  const openMenu = useCallback(() => {
+    if (selectable) onSelectedChange?.(true);
+    setMenuOpen(true);
+  }, [onSelectedChange, selectable]);
+
+  useEffect(() => {
+    if (!selected) setMenuOpen(false);
+  }, [selected]);
 
   const canSwipeReply = !!actionProps.canReply && typeof actionProps.onReply === "function";
-  const { handlers, offset, armed } = useMessageGestures({
+  const { handlers, offset, armed, consumeSyntheticClick } = useMessageGestures({
     enabled: touchEnabled && showActions,
     canReply: canSwipeReply,
     onReply: actionProps.onReply,
     onLongPress: showActions ? openMenu : undefined,
+    onTap: selectable ? () => onSelectedChange?.(!selected) : undefined,
   });
+
+  const handleRowClick = (event) => {
+    const interactive = event.target instanceof Element
+      ? event.target.closest("button, a, input, textarea, select, summary, details, [role='button']")
+      : null;
+    // Suppression belongs only to the delayed click produced by the row tap.
+    // Let real controls through even if they are tapped inside that short
+    // suppression window; otherwise the newly revealed ellipsis is inert.
+    if (!interactive && consumeSyntheticClick()) {
+      event.preventDefault();
+      return;
+    }
+    onRowClick?.(event);
+    if (!selectable || event.defaultPrevented) return;
+    if (!interactive) onSelectedChange?.(!selected);
+  };
 
   return (
     <Tag
       ref={rowRef}
       {...(rowAttrs || {})}
       {...handlers}
-      onClick={onRowClick}
-      className={`rora-msg-swipe${className ? ` ${className}` : ""}`}
+      onClick={handleRowClick}
+      className={`rora-msg-swipe${className ? ` ${className}` : ""}${selectable && selected ? " is-selected" : ""}`}
+      aria-selected={selectable ? selected : undefined}
       data-offset={offset > 0 ? "true" : undefined}
       style={offset > 0 ? { ...(style || {}), transform: `translate3d(${offset}px, 0, 0)` } : style}
     >

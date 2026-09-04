@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "./useBodyScrollLock.js";
 
+const SHEET_EXIT_MS = 260;
+
 function cx(...parts) {
   return parts.filter(Boolean).join(" ");
 }
@@ -33,6 +35,7 @@ export function MobileOverlayStack({ active = false, children }) {
 
 export function MobileBottomSheet({
   open = false,
+  className = "",
   title = "",
   titleClassName = "",
   titleStyle,
@@ -42,50 +45,101 @@ export function MobileBottomSheet({
   footer = null,
   labelledBy = "main-mobile-sheet-title",
   placement = "bottom",
-  swipeToClose = false,
+  swipeToClose = true,
   hideClose = false,
 }) {
-  // Opt-in swipe-down-to-close. Drag is captured on the handle + header (never
-  // the scrollable body), so dragging only happens from the grab zone like a
-  // native sheet. Existing sheets that don't pass `swipeToClose` are untouched.
+  // Every bottom sheet shares the same native-feeling dismissal contract.
+  // Drag is captured on the handle + header (never the scrollable body), so
+  // content remains independently scrollable.
   const dragRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const phaseRef = useRef(open ? "open" : "closed");
+  const [phase, setPhase] = useState(open ? "open" : "closed");
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [swipingClosed, setSwipingClosed] = useState(false);
-  const canSwipe = swipeToClose && placement === "bottom";
+  const canSwipe = swipeToClose;
 
   // Guarantee the modal contract for every sheet: while open, the page behind
   // is scroll-locked so you can't scroll/interact out of the overlay. Called
   // unconditionally (before the early return) to satisfy the rules of hooks.
   useBodyScrollLock(open);
 
+  useEffect(() => {
+    if (open) {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+      phaseRef.current = "open";
+      setPhase("open");
+      setDragY(0);
+      setDragging(false);
+      return;
+    }
+
+    // Preserve the mounted sheet briefly when its controlled state is closed
+    // externally (route changes, action selection, Escape) so it still gets the
+    // same directional exit animation as the X, scrim, and swipe paths.
+    if (phaseRef.current !== "open") return;
+    phaseRef.current = "closing";
+    setPhase("closing");
+    closeTimerRef.current = window.setTimeout(() => {
+      phaseRef.current = "closed";
+      setPhase("closed");
+      closeTimerRef.current = null;
+    }, SHEET_EXIT_MS);
+  }, [open]);
+
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
   }, []);
 
-  if (!open) return null;
+  if (phase === "closed") return null;
+
+  const requestClose = () => {
+    if (phaseRef.current !== "open") return;
+    dragRef.current = null;
+    setDragging(false);
+    setDragY(0);
+    phaseRef.current = "closing";
+    setPhase("closing");
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      phaseRef.current = "closed";
+      setPhase("closed");
+      closeTimerRef.current = null;
+      onClose?.();
+    }, SHEET_EXIT_MS);
+  };
 
   const startDrag = (clientY) => {
-    if (!canSwipe || swipingClosed) return;
-    dragRef.current = { startY: clientY, lastY: clientY };
+    if (!canSwipe || phaseRef.current !== "open") return;
+    dragRef.current = {
+      startY: clientY,
+      lastY: clientY,
+      startedAt: performance.now(),
+      lastAt: performance.now(),
+    };
     setDragging(true);
   };
   const moveDrag = (clientY) => {
-    if (!canSwipe || swipingClosed || !dragRef.current) return;
+    if (!canSwipe || phaseRef.current !== "open" || !dragRef.current) return;
     dragRef.current.lastY = clientY;
+    dragRef.current.lastAt = performance.now();
     const delta = clientY - dragRef.current.startY;
-    // Downward drag follows the finger; upward drag resists (rubber-band).
-    setDragY(delta > 0 ? delta : delta * 0.16);
+    const dismissDistance = placement === "top" ? -delta : delta;
+    // Follow the dismissal direction; movement toward the anchored edge gets
+    // a restrained rubber-band response instead.
+    setDragY(dismissDistance > 0 ? delta : delta * 0.16);
   };
   const endDrag = () => {
-    if (!canSwipe || swipingClosed || !dragRef.current) return;
+    if (!canSwipe || phaseRef.current !== "open" || !dragRef.current) return;
     const delta = dragRef.current.lastY - dragRef.current.startY;
+    const elapsed = Math.max(1, dragRef.current.lastAt - dragRef.current.startedAt);
+    const dismissDistance = placement === "top" ? -delta : delta;
+    const velocity = dismissDistance / elapsed;
     dragRef.current = null;
     setDragging(false);
-    if (delta > 96) {
-      setSwipingClosed(true);
-      closeTimerRef.current = window.setTimeout(() => onClose?.(), 180);
+    if (dismissDistance > 92 || (dismissDistance > 28 && velocity > 0.58)) {
+      requestClose();
       return;
     }
     setDragY(0);
@@ -100,22 +154,26 @@ export function MobileBottomSheet({
       }
     : {};
 
-  const sheetStyle = canSwipe && swipingClosed
-    ? { transform: "translateY(calc(100% + 32px))" }
+  const sheetStyle = phase === "closing"
+    ? {
+        transform: placement === "top"
+          ? "translateY(calc(-100% - 32px))"
+          : "translateY(calc(100% + 32px))",
+      }
     : canSwipe && (dragY || dragging)
       ? { transform: `translateY(${dragY}px)`, transition: dragging ? "none" : undefined }
     : undefined;
 
   return renderInMobileOverlayRoot(
-    <div className={cx("main-mobile-sheet-layer", placement && `is-${placement}`, swipingClosed && "is-closing")} role="presentation">
+    <div className={cx("main-mobile-sheet-layer", placement && `is-${placement}`, phase === "closing" && "is-closing")} role="presentation">
       <button
         type="button"
         className="main-mobile-scrim"
         aria-label="Close overlay"
-        onClick={onClose}
+        onClick={requestClose}
       />
       <section
-        className={cx("main-mobile-sheet", placement && `is-${placement}`, canSwipe && "is-swipeable", swipingClosed && "is-closing")}
+        className={cx("main-mobile-sheet", className, placement && `is-${placement}`, canSwipe && "is-swipeable", phase === "closing" && "is-closing")}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? labelledBy : undefined}
@@ -132,7 +190,7 @@ export function MobileBottomSheet({
               type="button"
               className="main-mobile-icon-btn"
               aria-label="Close"
-              onClick={onClose}
+              onClick={requestClose}
             >
               <X size={17} />
             </button>
@@ -196,11 +254,9 @@ export function MobileActionSheet({
   titleStyle,
   actions = [],
   onClose,
-  swipeToClose = false,
+  swipeToClose = true,
   hideClose = false,
 }) {
-  if (!open) return null;
-
   return (
     <MobileBottomSheet
       open={open}

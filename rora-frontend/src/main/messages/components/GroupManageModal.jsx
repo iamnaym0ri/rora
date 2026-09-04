@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import axios from "../../../axios.jsx";
+import { MobileBottomSheet } from "../../mobile/MobileOverlayPrimitives.jsx";
 
 const TITLE_MAX = 80;
 const DESCRIPTION_MAX = 300;
@@ -33,7 +34,7 @@ const ROLE_LABEL = { owner: "Owner", admin: "Admin", member: "Member" };
  * same read that renders the list, so a demoted admin loses the controls on
  * the next open rather than keeping a stale client-side capability.
  */
-export default function GroupManageModal({ open, threadId, viewerId, onClose, onLeft, onChanged }) {
+export default function GroupManageModal({ open, threadId, viewerId, onClose, onLeft, onChanged, mobileMode = false }) {
   const fileRef = useRef(null);
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -190,7 +191,7 @@ export default function GroupManageModal({ open, threadId, viewerId, onClose, on
     });
   };
 
-  if (!open) return null;
+  if (!open && !mobileMode) return null;
 
   const heading = {
     overview: detail?.title || "Group",
@@ -200,9 +201,8 @@ export default function GroupManageModal({ open, threadId, viewerId, onClose, on
     leave: "Leave group",
   }[view];
 
-  return (
-    <div className="rora-mod-overlay" role="dialog" aria-modal="true" aria-label="Group details" onMouseDown={busy ? undefined : onClose}>
-      <div className="rora-mod-card main-group-modal" onMouseDown={(event) => event.stopPropagation()}>
+  const card = (
+      <div className={`rora-mod-card main-group-modal is-view-${view}`} onMouseDown={(event) => event.stopPropagation()}>
         <header className="rora-mod-head">
           <div className="rora-mod-head-copy">
             <h3>{heading}</h3>
@@ -213,7 +213,7 @@ export default function GroupManageModal({ open, threadId, viewerId, onClose, on
           </button>
         </header>
 
-        <div className="rora-mod-body">
+        <div className="rora-mod-body" key={view}>
           {loading ? (
             <p className="main-group-picker-empty">Loading…</p>
           ) : !detail ? (
@@ -465,6 +465,26 @@ export default function GroupManageModal({ open, threadId, viewerId, onClose, on
           )}
         </footer>
       </div>
+  );
+
+  if (mobileMode) {
+    return (
+      <MobileBottomSheet
+        open={open}
+        className={`main-messages-action-sheet main-group-action-sheet is-view-${view}`}
+        title={heading}
+        kicker="Group"
+        onClose={onClose}
+        labelledBy="main-group-mobile-sheet-title"
+      >
+        {card}
+      </MobileBottomSheet>
+    );
+  }
+
+  return (
+    <div className="rora-mod-overlay" role="dialog" aria-modal="true" aria-label="Group details" onMouseDown={busy ? undefined : onClose}>
+      {card}
     </div>
   );
 }

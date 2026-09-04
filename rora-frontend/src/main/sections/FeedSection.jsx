@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Bookmark,
   ChevronLeft,
@@ -54,6 +55,14 @@ const RECIPE_NATIVE_RENDERERS = new Set([
   "CollectionAtlasEntryCard",
   "DiscoveryLoopSignalCard",
 ]);
+
+function renderFeedFocusOverlay(content) {
+  if (typeof document === "undefined") return content;
+  return createPortal(
+    content,
+    document.querySelector(".main-shell-root") || document.body
+  );
+}
 
 function logFriendsCornerDebug(method, ...args) {
   if (!import.meta.env.DEV) return;
@@ -2266,7 +2275,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         <div className="main-feed-stream">
           <div className="main-section-head main-feed-head">
             <div>
-              <h2>Joined-Verse Feed</h2>
+              <h2>Joined Verse Feed</h2>
             </div>
             {isPhoneFeedLayout ? (
               <button
@@ -2432,7 +2441,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         target={shareModalState.target}
         onClose={closeShareModal}
       />
-      {postOverlayState ? (
+      {postOverlayState ? renderFeedFocusOverlay(
         <div
           className={`main-feed-post-overlay-backdrop${postOverlayClosing ? " is-closing" : ""}`}
           role="dialog"

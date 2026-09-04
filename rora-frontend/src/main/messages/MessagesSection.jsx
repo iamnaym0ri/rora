@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Ban, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
-import { formatShortDate, getVerseMeta, mergeVerseMetadata, resolveHeroAsset } from "../utils/verseVisuals.js";
+import { getVerseMeta, mergeVerseMetadata, resolveHeroAsset } from "../utils/verseVisuals.js";
 import { isComingSoonVerse } from "../utils/verseAvailability.js";
 import { useAuth } from "../../useAuth.js";
 import { useMain } from "../useMain.js";
@@ -11,7 +11,7 @@ import { emitVerseEnter } from "../verses/verseEvents.js";
 import usePollingLoop from "./hooks/usePollingLoop.js";
 import useMessageScroll from "./hooks/useMessageScroll.js";
 import { subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
-import { dateKeyFromIso, dedupeById, formatDateHeading } from "./lib/cursorUtils.js";
+import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
   buildLookIntoRows,
@@ -336,6 +336,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     pushInboxFocusIntent,
   } = useMain();
   const navigate = useNavigate();
+  const location = useLocation();
   const { isPhone } = useMobileViewport();
   const { openBlock, openReport } = useUserModeration();
   const fileInputRef = useRef(null);
@@ -350,6 +351,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const lookIntoThreadRef = useRef(null);
   const tabletActionPillRef = useRef(null);
   const tabletCollapsedRailSwipeRef = useRef(null);
+  const restoredThreadIntentRef = useRef("");
+  const phoneNestedSheetTimerRef = useRef(null);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [threads, setThreads] = useState([]);
@@ -366,6 +369,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [messageEditDraft, setMessageEditDraft] = useState("");
   const [deleteConfirmMessageId, setDeleteConfirmMessageId] = useState(null);
   const [mutatingMessageId, setMutatingMessageId] = useState(null);
+  const [selectedActionMessageId, setSelectedActionMessageId] = useState(null);
 
   const [contactQuery, setContactQuery] = useState("");
   const [startingDmId, setStartingDmId] = useState(null);
@@ -493,6 +497,40 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setPhoneThreadOpen(false);
     setPhoneDetailsOpen(false);
   }, []);
+
+  const openPhoneNestedSheet = useCallback((openNext) => {
+    setPhoneDetailsOpen(false);
+    if (phoneNestedSheetTimerRef.current) window.clearTimeout(phoneNestedSheetTimerRef.current);
+    phoneNestedSheetTimerRef.current = window.setTimeout(() => {
+      phoneNestedSheetTimerRef.current = null;
+      openNext?.();
+    }, 210);
+  }, []);
+
+  useEffect(() => () => {
+    if (phoneNestedSheetTimerRef.current) window.clearTimeout(phoneNestedSheetTimerRef.current);
+  }, []);
+
+  const openProfileFromConversation = useCallback((userId) => {
+    const returnToken = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const previousState = location.state && typeof location.state === "object" ? location.state : {};
+    return openProfileForUser(userId, {
+      returnTo: {
+        section: "messages",
+        path: `${location.pathname || "/main/messages"}${location.search || ""}${location.hash || ""}`,
+        state: {
+          ...previousState,
+          messageThreadReturn: {
+            token: returnToken,
+            mode: activeMode,
+            threadId: activeMode === "main" ? selectedThreadId : (lookIntoThread?.threadId || null),
+            instanceKey: activeMode === "lookInto" ? (lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "") : "",
+            phoneThreadOpen: isPhone ? phoneThreadOpen : false,
+          },
+        },
+      },
+    });
+  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, openProfileForUser, phoneThreadOpen, selectedThreadId]);
   const {
     roomStatus,
     participants: roomParticipants,
@@ -1697,14 +1735,49 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return openLookIntoThread(row, options);
   }, [openLookIntoThread]);
 
+  // A profile is a detour from a conversation, not a reset of Messages. The
+  // return snapshot lives in router state so a real route transition restores
+  // the exact DM/Verse thread and the phone's list/thread layer.
   useEffect(() => {
+    const intent = location.state?.messageThreadReturn;
+    const token = String(intent?.token || "");
+    if (!token || restoredThreadIntentRef.current === token) return;
+
+    if (intent.mode === "lookInto") {
+      const matchingRow = lookIntoRows.find((row) => (
+        String(row?.threadId || "") === String(intent.threadId || "")
+        && (!intent.instanceKey || String(row?.instanceKey || row?.verseKey || "") === String(intent.instanceKey))
+      ));
+      if (!matchingRow) return;
+      restoredThreadIntentRef.current = token;
+      setPhoneThreadOpen(intent.phoneThreadOpen === true);
+      void openLookIntoThread(matchingRow, { preserveReplyTarget: true });
+      return;
+    }
+
+    if (!intent.threadId) return;
+    restoredThreadIntentRef.current = token;
+    setActiveMode("main");
+    setLeftRailTab("dms");
+    setSelectedThreadId(intent.threadId);
+    setPhoneThreadOpen(intent.phoneThreadOpen === true);
+    setLookIntoThread(null);
+    setLookIntoMessages([]);
+  }, [location.state?.messageThreadReturn, lookIntoRows, openLookIntoThread]);
+
+  useEffect(() => {
+    setSelectedActionMessageId(null);
+  }, [activeMode, lookIntoThread?.threadId, selectedThreadId]);
+
+  useEffect(() => {
+    if (isPhone) return;
     if (leftRailTab !== "lookInto" || activeMode !== "lookInto") return;
     if (loadingLookInto) return;
     if (lookIntoThread?.threadId) return;
     const firstPreviewable = lookIntoRows.find((row) => row?.threadId && row?.capabilities?.canPreview !== false);
     if (!firstPreviewable) return;
     void openLookIntoThread(firstPreviewable);
-  }, [activeMode, leftRailTab, loadingLookInto, lookIntoRows, lookIntoThread?.threadId, openLookIntoThread]);
+  }, [activeMode, isPhone, leftRailTab, loadingLookInto, lookIntoRows, lookIntoThread?.threadId, openLookIntoThread]);
 
   const findFirstLookIntoRow = useCallback(() => (
     (lookIntoRows || []).find((row) => row?.threadId && row?.capabilities?.canPreview !== false) || null
@@ -1756,6 +1829,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setActiveMode("lookInto");
     setSelectedThreadId(null);
     setMainUnreadMarkerMessageId(null);
+    if (isPhone) {
+      setLookIntoThread(null);
+      setLookIntoMessages([]);
+      lookIntoSinceCursorRef.current = null;
+      setComposerReply(null);
+      setLookIntoReplyTargetSubaccountId("");
+      return;
+    }
     const firstPreviewable = findFirstLookIntoRow();
     if (firstPreviewable) {
       void openLookIntoThread(firstPreviewable, { preserveReplyTarget: false });
@@ -1766,7 +1847,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     lookIntoSinceCursorRef.current = null;
     setComposerReply(null);
     setLookIntoReplyTargetSubaccountId("");
-  }, [findFirstLookIntoRow, openLookIntoThread]);
+  }, [findFirstLookIntoRow, isPhone, openLookIntoThread]);
 
   const enterVerseMessaging = useCallback(async (target) => {
     const row = target || lookIntoThread;
@@ -3142,7 +3223,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     <ChevronLeft size={16} />
                   </button>
                 ) : null}
-                <div className="main-message-rail-tabs">
+                <div className="main-message-rail-tabs" data-active-tab={leftRailTab}>
                   <button
                     type="button"
                     className={leftRailTab === "dms" ? "is-active" : ""}
@@ -3190,6 +3271,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     activeSelectedTarget={activeMode === "lookInto" ? activeLookIntoSelectedTarget : null}
                     replyTargetSubaccountId={lookIntoReplyTargetSubaccountId}
                     onChangeReplyTarget={handleLookIntoReplyTargetChange}
+                    requireTargetSelection={isPhone}
                   />
                 )}
               </>
@@ -3226,7 +3308,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           <button
                             type="button"
                             className="main-chat-head-profile-link"
-                            onClick={() => void openProfileForUser(selectedMainThreadUserId)}
+                            onClick={() => void openProfileFromConversation(selectedMainThreadUserId)}
                           >
                             {selectedMainThreadName}
                           </button>
@@ -3291,16 +3373,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           <p>{roomParticipants.length > 0 ? `${roomParticipants.length} in call` : `${activeCall.participantCount} in call`}</p>
                         ) : null}
                         <div className="main-vc-actions">
-                          <ConversationMenu
-                            kind={selectedThread?.kind === "group" ? "group" : "dm"}
-                            displayName={selectedMainThreadName}
-                            disabled={conversationActionBusy}
-                            onCloseDm={() => setCloseDmConfirmOpen(true)}
-                            onOpenGroup={() => setGroupManageOpen(true)}
-                            onLeaveGroup={() => setGroupManageOpen(true)}
-                            onBlock={() => void handleBlockCounterpart()}
-                            onReport={() => void handleReportCounterpart()}
-                          />
+                          {!isPhone ? (
+                            <ConversationMenu
+                              kind={selectedThread?.kind === "group" ? "group" : "dm"}
+                              displayName={selectedMainThreadName}
+                              disabled={conversationActionBusy}
+                              onCloseDm={() => setCloseDmConfirmOpen(true)}
+                              onOpenGroup={() => setGroupManageOpen(true)}
+                              onLeaveGroup={() => setGroupManageOpen(true)}
+                              onBlock={() => void handleBlockCounterpart()}
+                              onReport={() => void handleReportCounterpart()}
+                            />
+                          ) : null}
                           <button
                             type="button"
                             className="main-vc-icon-btn"
@@ -3348,7 +3432,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   showDevRealtimeLabel={showDevRealtimeLabel}
                 />
 
-                <div className={`main-chat-body${activeMode === "lookInto" && activeLookIntoNative ? " is-native-look-into" : ""}`}>
+                <div
+                  className={`main-chat-body${activeMode === "lookInto" && activeLookIntoNative ? " is-native-look-into" : ""}`}
+                  onClick={(event) => {
+                    if (!isPhone) return;
+                    const target = event.target instanceof Element ? event.target : null;
+                    if (target?.closest(".main-chat-row, .main-native-message")) return;
+                    setSelectedActionMessageId(null);
+                  }}
+                >
                   {activeMode === "main" && pagination?.hasMore ? (
                     <button type="button" className="main-inline-btn" onClick={loadOlderMessages} disabled={loadingOlder}>
                       {loadingOlder ? "Loading..." : "Load older messages"}
@@ -3366,6 +3458,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     <LookIntoNativeConversation
                       target={lookIntoThread}
                       messages={lookIntoMessages}
+                      isPhone={isPhone}
+                      selectedActionMessageId={selectedActionMessageId}
+                      onSelectedActionMessageChange={setSelectedActionMessageId}
                       selfSubaccountId={lookIntoSelfSubaccountId}
                       selfAvatar={user?.pfp || user?.profilePicture || user?.avatar || ""}
                       onReply={startReplyToLookIntoMessage}
@@ -3446,7 +3541,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                               <MessageRow
                                 as="article"
                                 className={`main-chat-row${mine ? " is-self" : ""}`}
+                                selectable={isPhone}
+                                selected={isPhone && String(selectedActionMessageId || "") === String(message.id)}
+                                onSelectedChange={(next) => setSelectedActionMessageId(next ? String(message.id) : null)}
                                 canReply={!message.pending}
+                                hideReply={isPhone}
                                 canForward={!message.pending}
                                 canEdit={Boolean(editableText && !isEditing)}
                                 canDelete={mine && !message.pending}
@@ -3486,7 +3585,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   <button
                                     type="button"
                                     className="main-chat-row-avatar-link"
-                                    onClick={() => void openProfileForUser(message.senderId)}
+                                    onClick={() => void openProfileFromConversation(message.senderId)}
                                     aria-label={`Open ${displayName}'s profile`}
                                   >
                                     {displayAvatar ? (
@@ -3509,13 +3608,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       <button
                                         type="button"
                                         className="main-chat-row-profile-link"
-                                        onClick={() => void openProfileForUser(message.senderId)}
+                                        onClick={() => void openProfileFromConversation(message.senderId)}
                                       >
                                         <span className="main-chat-row-name">{displayName}</span>
                                         {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
                                       </button>
                                     )}
-                                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</span>
+                                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatMessageTime(message.createdAt)}</span>
+                                    {isPhone && !message.pending ? (
+                                      <button type="button" className="main-chat-row-reply" onClick={() => startReplyToMainMessage(message)}>Reply</button>
+                                    ) : null}
                                     {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                                     {messageMeta.forwarded ? <span className="main-chat-row-edited">Forwarded</span> : null}
                                   </div>
@@ -3682,7 +3784,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                               <MessageRow
                                 as="article"
                                 className={`main-chat-row${mine ? " is-self" : ""}`}
+                                selectable={isPhone}
+                                selected={isPhone && String(selectedActionMessageId || "") === String(messageId)}
+                                onSelectedChange={(next) => setSelectedActionMessageId(next ? String(messageId) : null)}
                                 canReply={!message.pending}
+                                hideReply={isPhone}
                                 canEdit={Boolean(canEdit && !isEditing)}
                                 canDelete={mine && !message.pending}
                                 messageText={hideBody ? "" : message.text}
@@ -3724,7 +3830,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   <div className="main-chat-row-meta">
                                     <span className="main-chat-row-name">{displayName}</span>
                                     {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
-                                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</span>
+                                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatMessageTime(message.createdAt)}</span>
+                                    {isPhone && !message.pending ? (
+                                      <button type="button" className="main-chat-row-reply" onClick={() => startReplyToLookIntoMessage(message)}>Reply</button>
+                                    ) : null}
                                     {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                                   </div>
                                 {replyId ? (
@@ -4042,6 +4151,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
       <GroupManageModal
         open={groupManageOpen && selectedThread?.kind === "group"}
+        mobileMode={isPhone}
         threadId={selectedThreadId}
         viewerId={user?.id}
         onClose={() => setGroupManageOpen(false)}
@@ -4049,18 +4159,19 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         onChanged={() => void refreshThreads({ silent: true })}
       />
 
-      {closeDmConfirmOpen ? (
-        <CloseDmConfirm
-          displayName={selectedMainThreadName}
-          busy={conversationActionBusy}
-          onCancel={() => setCloseDmConfirmOpen(false)}
-          onConfirm={() => void closeSelectedDm()}
-        />
-      ) : null}
+      <CloseDmConfirm
+        open={closeDmConfirmOpen}
+        mobileMode={isPhone}
+        displayName={selectedMainThreadName}
+        busy={conversationActionBusy}
+        onCancel={() => setCloseDmConfirmOpen(false)}
+        onConfirm={() => void closeSelectedDm()}
+      />
 
       {isPhone ? (
         <MobileBottomSheet
           open={phoneDetailsOpen && showComposer}
+          className="main-messages-conversation-sheet"
           title="Conversation"
           kicker="Details"
           onClose={() => setPhoneDetailsOpen(false)}
@@ -4139,7 +4250,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   <button
                     type="button"
                     className="main-group-action"
-                    onClick={() => { setPhoneDetailsOpen(false); setGroupManageOpen(true); }}
+                    onClick={() => openPhoneNestedSheet(() => setGroupManageOpen(true))}
                   >
                     <Users size={14} aria-hidden="true" /> Group details
                   </button>
@@ -4149,21 +4260,21 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       type="button"
                       className="main-group-action"
                       disabled={conversationActionBusy}
-                      onClick={() => { setPhoneDetailsOpen(false); setCloseDmConfirmOpen(true); }}
+                      onClick={() => openPhoneNestedSheet(() => setCloseDmConfirmOpen(true))}
                     >
                       <MessageSquareOff size={14} aria-hidden="true" /> Close DM with {selectedMainThreadName}
                     </button>
                     <button
                       type="button"
                       className="main-group-action"
-                      onClick={() => { setPhoneDetailsOpen(false); void handleBlockCounterpart(); }}
+                      onClick={() => openPhoneNestedSheet(() => void handleBlockCounterpart())}
                     >
                       <Ban size={14} aria-hidden="true" /> Block {selectedMainThreadName}
                     </button>
                     <button
                       type="button"
                       className="main-group-action is-danger"
-                      onClick={() => { setPhoneDetailsOpen(false); void handleReportCounterpart(); }}
+                      onClick={() => openPhoneNestedSheet(() => void handleReportCounterpart())}
                     >
                       <Flag size={14} aria-hidden="true" /> Report this user
                     </button>

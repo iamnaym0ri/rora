@@ -36,6 +36,16 @@ const POST_FOCUS_FIXTURE = {
   subAccId: 12001,
 };
 
+const POST_FOCUS_RELATED_FIXTURE = Array.from({ length: 12 }, (_, index) => ({
+  id: 8300 + index,
+  image: svgDataUri(
+    index % 2 === 0 ? "#160f13" : "#10161a",
+    index % 3 === 0 ? "#d96f68" : "#7fbfad",
+    `Related ${index + 1}`
+  ),
+  caption: `Related aesthetic ${index + 1}`,
+}));
+
 function CarouselHarness({ count = 5 }) {
   const {
     viewportRef,
@@ -144,7 +154,7 @@ function AestheticPostFocusHarness({ tablet = false }) {
     VerseContext.Provider,
     { value: context },
     createElement(PostFocusBlock, {
-      data: { post: POST_FOCUS_FIXTURE, postId: POST_FOCUS_FIXTURE.id, related: [] },
+      data: { post: POST_FOCUS_FIXTURE, postId: POST_FOCUS_FIXTURE.id, related: POST_FOCUS_RELATED_FIXTURE },
       behavior: { autoFetch: false, verseType: "aesthetics" },
     })
   );

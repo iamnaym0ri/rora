@@ -41,7 +41,7 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
   const [composerOpen, setComposerOpen] = useState(false);
   const [verseSettingsOpen, setVerseSettingsOpen] = useState(false);
   const [profileTargetUserId, setProfileTargetUserId] = useState(null);
-  const [profileReturn, setProfileReturn] = useState(null);
+  const [profileReturn, setProfileReturn] = useState(() => location.state?.mainProfileReturn || null);
   const [profileShellBackground, setProfileShellBackground] = useState(null);
   const [verseShellBackground, setVerseShellBackground] = useState(null);
   const [verseHubIntent, setVerseHubIntent] = useState(null);
@@ -69,30 +69,44 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     }
   }, [user?.id, profileTargetUserId]);
 
-  const rememberProfileReturn = useCallback(() => {
-    if (effectiveSection === "profile") return;
-    setProfileReturn({
+  const rememberProfileReturn = useCallback((override = null) => {
+    if (effectiveSection === "profile") return null;
+    if (override?.path) {
+      const next = {
+        section: override.section || effectiveSection,
+        path: String(override.path),
+        state: override.state || null,
+        at: Date.now(),
+      };
+      setProfileReturn(next);
+      return next;
+    }
+    const next = {
       section: effectiveSection,
       path: `${location.pathname || ""}${location.search || ""}${location.hash || ""}`,
       state: location.state || null,
       at: Date.now(),
-    });
+    };
+    setProfileReturn(next);
+    return next;
   }, [effectiveSection, location.hash, location.pathname, location.search, location.state]);
 
   const openProfileByUsername = useCallback((rawUsername) => {
     const username = normalizeUsername(rawUsername);
     if (!username) return false;
 
-    rememberProfileReturn();
+    const returnTarget = rememberProfileReturn() || profileReturn;
 
     const ownUsername = normalizeUsername(user?.username || "");
     if (ownUsername && ownUsername.toLowerCase() === username.toLowerCase() && Number.isFinite(Number(user?.id))) {
       setProfileTargetUserId(Number(user.id));
     }
 
-    navigate(`/profile/${encodeURIComponent(username)}`);
+    navigate(`/profile/${encodeURIComponent(username)}`, {
+      state: returnTarget ? { mainProfileReturn: returnTarget } : undefined,
+    });
     return true;
-  }, [navigate, rememberProfileReturn, user?.id, user?.username]);
+  }, [navigate, profileReturn, rememberProfileReturn, user?.id, user?.username]);
 
   const openProfileForUser = useCallback(async (userId, options = {}) => {
     const nextUserId = Number(userId);
@@ -117,19 +131,21 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
         return false;
       }
 
-      rememberProfileReturn();
+      const returnTarget = rememberProfileReturn(options?.returnTo || null) || profileReturn;
       setProfileTargetUserId(nextUserId);
       const nextSearch = typeof options?.search === "string" ? options.search.trim() : "";
       const normalizedSearch = nextSearch
         ? (nextSearch.startsWith("?") ? nextSearch : `?${nextSearch}`)
         : "";
-      navigate(`/profile/${encodeURIComponent(username)}${normalizedSearch}`);
+      navigate(`/profile/${encodeURIComponent(username)}${normalizedSearch}`, {
+        state: returnTarget ? { mainProfileReturn: returnTarget } : undefined,
+      });
       return true;
     } catch {
       toast.error("Could not open this profile.");
       return false;
     }
-  }, [effectiveSection, navigate, rememberProfileReturn]);
+  }, [effectiveSection, navigate, profileReturn, rememberProfileReturn]);
 
   const openOwnProfile = useCallback(async () => {
     if (Number.isFinite(Number(user?.id))) {

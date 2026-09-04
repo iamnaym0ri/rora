@@ -43,6 +43,70 @@ async function preparePhoneMessages(page, viewport, { withMessages = true } = {}
   await expect(page.locator(".main-mobile-dock")).toBeVisible();
 }
 
+async function preparePhoneGroupMessages(page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockAuthenticatedApi(page, {
+    useDefaultTabletMessages: true,
+    usePinnedWorkbenchFixture: true,
+  });
+  await page.route("**/rora/main/messages/threads**", async (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname;
+    if (path.endsWith("/rora/main/messages/threads")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          threads: [{
+            id: "phone-group-1",
+            kind: "group",
+            title: "Main Group",
+            participantProfiles: [
+              { id: 1001, username: "visual_user", name: "Visual User" },
+              { id: 2002, username: "leahspikes", name: "leah spikes" },
+            ],
+            unreadCount: 0,
+            lastMessage: { id: "phone-group-msg-1", senderId: 2002, body: "group check", createdAt: "2026-09-03T18:00:00.000Z" },
+            updatedAt: "2026-09-03T18:00:00.000Z",
+          }],
+        }),
+      });
+    }
+    if (path.endsWith("/rora/main/messages/threads/phone-group-1/group")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          thread: {
+            id: "phone-group-1",
+            title: "Main Group",
+            description: "No description yet.",
+            viewerRole: "owner",
+            members: [
+              { userId: 1001, username: "visual_user", name: "Visual User", role: "owner" },
+              { userId: 2002, username: "leahspikes", name: "leah spikes", role: "member" },
+            ],
+          },
+        }),
+      });
+    }
+    if (path.endsWith("/rora/main/messages/threads/phone-group-1")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          messages: [{ id: "phone-group-msg-1", threadId: "phone-group-1", senderId: 2002, body: "group check", attachments: [], createdAt: "2026-09-03T18:00:00.000Z" }],
+          pagination: { hasMore: false, nextBefore: null, nextSince: null, limit: 40 },
+        }),
+      });
+    }
+    return route.fallback();
+  });
+
+  await page.goto("/main/messages");
+  await waitForAppReady(page, ".main-messages-section.is-phone-messages");
+}
+
 test.describe("mobile-messages-phase3", () => {
   for (const viewport of PHONE_VIEWPORTS) {
     test(`messages-list-phone-${viewport.width}x${viewport.height}`, async ({ page }) => {
@@ -58,6 +122,33 @@ test.describe("mobile-messages-phase3", () => {
       await expect(firstRow).toBeVisible();
       await expect(page.getByText("2 new messages")).toBeVisible();
       await expectNoHorizontalOverflow(page);
+
+      const surfaceGeometry = await page.locator(".main-messages-section").evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        const core = node.querySelector(".main-messaging-core");
+        const rail = node.querySelector(".main-message-rail-tabs");
+        const railButton = rail?.querySelector("button");
+        const avatar = node.querySelector(".main-thread-list .main-thread-avatar");
+        return {
+          left: box.left,
+          right: box.right,
+          viewportWidth: window.innerWidth,
+          sectionRadius: getComputedStyle(node).borderRadius,
+          coreRadius: core ? getComputedStyle(core).borderRadius : "",
+          railWidth: rail?.getBoundingClientRect().width || 0,
+          railRadius: rail ? getComputedStyle(rail).borderRadius : "",
+          railButtonRadius: railButton ? getComputedStyle(railButton).borderRadius : "",
+          avatarWidth: avatar?.getBoundingClientRect().width || 0,
+        };
+      });
+      expect(surfaceGeometry.left).toBeLessThanOrEqual(1);
+      expect(surfaceGeometry.right).toBeGreaterThanOrEqual(surfaceGeometry.viewportWidth - 1);
+      expect(surfaceGeometry.sectionRadius).toBe("0px");
+      expect(surfaceGeometry.coreRadius).toBe("0px");
+      expect(surfaceGeometry.railWidth).toBeGreaterThan(viewport.width * 0.8);
+      expect(surfaceGeometry.railRadius).toBe("14px");
+      expect(surfaceGeometry.railButtonRadius).toBe("10px");
+      expect(surfaceGeometry.avatarWidth).toBe(46);
 
       // The thread list is the internal vertical scroll surface.
       const listMetrics = await page.locator(".main-thread-list").evaluate((node) => {
@@ -121,6 +212,60 @@ test.describe("mobile-messages-phase3", () => {
     await page.locator(".main-thread-list .main-thread-row").first().click();
     await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
 
+    // Phone conversation actions live in the info sheet, not a duplicate
+    // header ellipsis. Per-message ellipses are revealed only by selection.
+    await expect(page.locator(".main-conversation-menu-trigger")).toHaveCount(0);
+    const firstMessage = page.locator(".main-chat-row").first();
+    const firstMessageMenu = firstMessage.locator(".rora-msg-actions-trigger");
+    await expect(firstMessageMenu).toBeHidden();
+    const firstMessageText = firstMessage.locator(".main-chat-text");
+    await firstMessageText.dispatchEvent("touchstart", {
+      touches: [{ identifier: 1, clientX: 180, clientY: 260 }],
+    });
+    await firstMessageText.dispatchEvent("touchend", {
+      changedTouches: [{ identifier: 1, clientX: 180, clientY: 260 }],
+      touches: [],
+    });
+    // A tap selects on touchend; it does not wait for the delayed browser
+    // click, and that following click must not immediately undo selection.
+    await expect(firstMessage).toHaveClass(/is-selected/);
+    await expect(firstMessageMenu).toBeVisible();
+    await firstMessageText.dispatchEvent("click");
+    await expect(firstMessage).toHaveClass(/is-selected/);
+    const selectedUi = await firstMessage.evaluate((node) => {
+      const avatar = node.querySelector(".main-chat-row-avatar");
+      const trigger = node.querySelector(".rora-msg-actions-trigger");
+      const triggerStyle = trigger ? getComputedStyle(trigger) : null;
+      return {
+        avatarWidth: avatar?.getBoundingClientRect().width || 0,
+        triggerBackground: triggerStyle?.backgroundColor || "",
+        triggerBackdrop: triggerStyle?.backdropFilter || triggerStyle?.webkitBackdropFilter || "",
+        paneAnimation: getComputedStyle(node.closest(".main-messages-center")).animationName,
+      };
+    });
+    expect(selectedUi.avatarWidth).toBe(38);
+    expect(selectedUi.triggerBackground).toBe("rgba(0, 0, 0, 0.08)");
+    expect(selectedUi.triggerBackdrop).toContain("blur(12px)");
+    expect(selectedUi.paneAnimation).toBe("main-messages-phone-thread-in");
+
+    await firstMessageText.dispatchEvent("touchstart", {
+      touches: [{ identifier: 2, clientX: 180, clientY: 260 }],
+    });
+    await firstMessageText.dispatchEvent("touchend", {
+      changedTouches: [{ identifier: 2, clientX: 180, clientY: 260 }],
+      touches: [],
+    });
+    await expect(firstMessage).not.toHaveClass(/is-selected/);
+    await expect(firstMessageMenu).toBeHidden();
+
+    // The receiver avatar button must reserve the same width as the sender
+    // avatar so both message bodies share one left edge.
+    const bodyLefts = await page.locator(".main-chat-row .main-chat-row-body").evaluateAll((nodes) => (
+      nodes.slice(0, 2).map((node) => node.getBoundingClientRect().left)
+    ));
+    expect(Math.abs(bodyLefts[0] - bodyLefts[1])).toBeLessThanOrEqual(1);
+    await expect(page.locator(".main-chat-date-separator")).toHaveCount(2);
+
     // Reply preview appears above the composer and can be cancelled.
     await page.locator(".main-chat-row .main-chat-row-reply").first().click();
     const replybar = page.locator(".main-chat-replybar");
@@ -147,26 +292,157 @@ test.describe("mobile-messages-phase3", () => {
 
     // Details sheet opens and closes.
     await page.locator(".main-messages-mobile-detail-btn").click();
-    await expect(page.locator(".main-mobile-sheet")).toBeVisible();
+    const detailSheet = page.locator(".main-messages-conversation-sheet");
+    await expect(detailSheet).toBeVisible();
     await expect(page.locator(".main-messages-mobile-detail-sheet")).toBeVisible();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
-    await expect(page.locator(".main-messages-mobile-detail-sheet")).toHaveCount(0);
+    await expect(detailSheet.locator(".main-mobile-sheet-handle")).toBeVisible();
+    const detailWidth = await detailSheet.evaluate((node) => node.getBoundingClientRect().width);
+    expect(detailWidth).toBeGreaterThanOrEqual(389);
+    const closeDmAction = detailSheet.getByRole("button", { name: /Close DM with/i });
+    const closeDmStyle = await closeDmAction.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { border: style.borderTopColor, background: style.backgroundColor };
+    });
+    expect(closeDmStyle.border).not.toBe("rgba(0, 0, 0, 0)");
+    expect(closeDmStyle.background).not.toBe("rgba(0, 0, 0, 0)");
+    await closeDmAction.click();
+    const closeDmSheet = page.locator(".main-close-dm-sheet");
+    await expect(closeDmSheet).toBeVisible();
+    await expect(closeDmSheet.locator(".main-mobile-sheet-handle")).toBeVisible();
+    await closeDmSheet.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(closeDmSheet).toHaveCount(0);
+
+    await page.locator(".main-messages-mobile-detail-btn").click();
+    await page.locator(".main-messages-conversation-sheet").getByRole("button", { name: /^Block / }).click();
+    const blockSheet = page.locator(".main-moderation-action-sheet").first();
+    await expect(blockSheet).toBeVisible();
+    await expect(blockSheet.locator(".main-mobile-sheet-handle")).toBeVisible();
+    await blockSheet.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(blockSheet).toHaveCount(0);
+
+    await page.locator(".main-messages-mobile-detail-btn").click();
+    await page.locator(".main-messages-conversation-sheet").getByRole("button", { name: "Report this user" }).click();
+    const reportSheet = page.locator(".main-moderation-action-sheet.is-report");
+    await expect(reportSheet).toBeVisible();
+    await expect(reportSheet.locator(".main-mobile-sheet-handle")).toBeVisible();
+    await reportSheet.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(reportSheet).toHaveCount(0);
   });
 
-  test("look into thread opens as the active-thread screen", async ({ page }) => {
+  test("look into waits for a reply target before opening the thread", async ({ page }) => {
     await preparePhoneMessages(page, { width: 390, height: 844 });
 
+    const tabs = page.locator(".main-message-rail-tabs");
+    const beforeTransform = await tabs.evaluate((node) => getComputedStyle(node, "::before").transform);
     await page.getByRole("button", { name: "Look Into", exact: true }).click();
+    await expect(tabs).toHaveAttribute("data-active-tab", "lookInto");
+    await page.waitForTimeout(350);
+    const afterTransform = await tabs.evaluate((node) => getComputedStyle(node, "::before").transform);
+    expect(afterTransform).not.toBe(beforeTransform);
     const lookRow = page.locator(".main-look-into-list .main-look-into-row").first();
     await expect(lookRow).toBeVisible();
     // Switching the rail keeps the list screen.
     await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "list");
 
     await lookRow.click();
+    await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "list");
+    const targetShell = lookRow.locator(".main-look-into-target-strip-shell");
+    const targetMenu = lookRow.locator(".main-look-into-target-menu");
+    await expect(targetShell).toHaveClass(/is-open/);
+    await expect(targetMenu).toBeVisible();
+    const targetMotion = await targetShell.evaluate((node) => ({
+      shellTransition: getComputedStyle(node).transitionProperty,
+      menuTransition: getComputedStyle(node.querySelector(".main-look-into-target-menu-wrap")).transitionProperty,
+    }));
+    expect(targetMotion.shellTransition).toContain("grid-template-rows");
+    expect(targetMotion.menuTransition).toContain("grid-template-rows");
+
+    await lookRow.locator(".main-look-into-target-toggle").click();
+    await expect(targetShell).not.toHaveClass(/is-open/);
+    await expect(targetShell).toHaveCount(1);
+    await expect(targetShell).toHaveCount(0, { timeout: 800 });
+
+    await lookRow.click();
+    await expect(targetMenu).toBeVisible();
+    await lookRow.locator(".main-look-into-target-menu button").first().click();
     await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
     await expect(page.locator(".main-messages-center")).toBeVisible();
     await expect(page.locator(".main-messages-mobile-back")).toBeVisible();
     await expectNoHorizontalOverflow(page);
+  });
+
+  test("group details and its actions use full-width swipeable sheets", async ({ page }) => {
+    await preparePhoneGroupMessages(page);
+    await page.locator(".main-thread-list .main-thread-row").first().click();
+    await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+    await expect(page.locator(".main-conversation-menu-trigger")).toHaveCount(0);
+
+    await page.locator(".main-messages-mobile-detail-btn").click();
+    const detailSheet = page.locator(".main-messages-conversation-sheet");
+    await expect(detailSheet).toBeVisible();
+    const groupButton = detailSheet.getByRole("button", { name: "Group details" });
+    await expect(groupButton).toBeVisible();
+    const groupButtonBackground = await groupButton.evaluate((node) => getComputedStyle(node).backgroundColor);
+    expect(groupButtonBackground).not.toBe("rgba(0, 0, 0, 0)");
+    await groupButton.click();
+
+    const groupSheet = page.locator(".main-group-action-sheet");
+    await expect(groupSheet).toBeVisible();
+    await expect(groupSheet.locator(".main-mobile-sheet-handle")).toBeVisible();
+    const width = await groupSheet.evaluate((node) => node.getBoundingClientRect().width);
+    expect(width).toBeGreaterThanOrEqual(389);
+
+    await groupSheet.getByRole("button", { name: "Edit group details" }).click();
+    await expect(groupSheet).toHaveClass(/is-view-edit/);
+    await expect(groupSheet.getByRole("heading", { name: "Edit group" })).toBeVisible();
+
+    const handle = groupSheet.locator(".main-mobile-sheet-handle");
+    await handle.dispatchEvent("touchstart", { touches: [{ identifier: 1, clientX: 195, clientY: 260 }] });
+    await handle.dispatchEvent("touchmove", { touches: [{ identifier: 1, clientX: 195, clientY: 410 }] });
+    await handle.dispatchEvent("touchend", { changedTouches: [{ identifier: 1, clientX: 195, clientY: 410 }] });
+    await expect(groupSheet).toHaveCount(0);
+  });
+
+  test("profile detours restore the exact open message thread", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockAuthenticatedApi(page, {
+      useDefaultTabletMessages: true,
+      usePinnedWorkbenchFixture: true,
+    });
+    await page.route("**/rora/main/pullUser", async (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ fUser: { id: 2002, username: "leahspikes", name: "leah spikes", canOpenProfile: true } }),
+    }));
+    await page.route("**/rora/main/profile/resolve/leahspikes", async (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ userId: 2002, canonicalUsername: "leahspikes", isPrivate: false }),
+    }));
+    await page.route("**/rora/main/profile/2002**", async (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        core: { userId: 2002, id: 2002, username: "leahspikes", name: "leah spikes", profileVisibility: "public" },
+        banner: {},
+        content: { items: [], hasMore: false, nextCursor: null },
+        savedContent: { items: [], hasMore: false, nextCursor: null },
+        verses: [],
+        socialCounts: { followers: 0, following: 0, friends: 0 },
+      }),
+    }));
+
+    await page.goto("/main/messages");
+    await waitForAppReady(page, ".main-messages-section.is-phone-messages");
+    await page.locator(".main-thread-list .main-thread-row").first().click();
+    await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+    await page.locator(".main-chat-row-profile-link").first().click();
+    await expect(page).toHaveURL(/\/profile\/leahspikes/);
+    await page.getByRole("button", { name: "Back from profile" }).click();
+
+    await expect(page).toHaveURL(/\/main\/messages/);
+    await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+    await expect(page.locator(".main-chat-head-profile-link")).toHaveText("leah spikes");
   });
 
   test("empty thread list is dock-safe on phone", async ({ page }) => {

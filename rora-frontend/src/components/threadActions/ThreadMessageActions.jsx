@@ -39,6 +39,7 @@ export default function ThreadMessageActions({
   canForward = false,
   canEdit = false,
   canDelete = false,
+  hideReply = false,
   canCopy = true,
   messageText = "",
   attachments = [],
@@ -122,7 +123,7 @@ export default function ThreadMessageActions({
     }
   };
 
-  const hasAnything = canReply || canForward || canEdit || canDelete
+  const hasAnything = (canReply && !hideReply) || canForward || canEdit || canDelete
     || showCopy || showReport || saveable.length > 0;
   if (!hasAnything) return null;
 
@@ -143,7 +144,7 @@ export default function ThreadMessageActions({
       </summary>
 
       <div className="rora-msg-actions-popover" id={menuId} role="menu">
-        {canReply ? (
+        {canReply && !hideReply ? (
           <button type="button" role="menuitem" onClick={() => runAndClose(onReply)}>
             <Reply size={14} aria-hidden="true" /> Reply
           </button>

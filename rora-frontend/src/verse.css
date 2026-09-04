@@ -6386,7 +6386,9 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
 }
 
 .v-postFocus-scroll{
-  height: 100%;
+  flex:1 1 auto;
+  min-height:0;
+  height:auto;
   overflow:auto;
   padding: 10px;
 }
@@ -6743,23 +6745,58 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
 
 /* Related (masonry-ish, like the feed) */
 .v-postFocus-related{
+  position:sticky;
+  top:0;
   display:flex;
   flex-direction:column;
   border:1px solid rgba(255,255,255,0.10);
   margin-top:12px;
   border-radius:12px;
-  height:100%;
+  height:calc(100% - 1px);
+  max-height:calc(100% - 1px);
+  min-height:0;
   overflow:hidden;
-  overflow-y:auto;
+  background:rgba(4,4,6,0.94);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
   text-align: center;
+  isolation:isolate;
 }
 
 .v-postFocus-relatedHead{
+  flex:0 0 auto;
   font-weight:600;
   font-size:x-large;
   font-family:"Delius Swash Caps", cursive;
-  margin-bottom:8px;
-  padding:5px 8px;
+  margin:0;
+  padding:8px 10px 10px;
+  background:linear-gradient(180deg, rgba(4,4,6,0.98), rgba(4,4,6,0.9));
+  border-bottom:1px solid rgba(255,255,255,0.07);
+}
+
+.v-postFocus-relatedViewport{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:auto;
+  scrollbar-gutter:stable;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,255,255,0.18) transparent;
+}
+
+.v-postFocus-relatedViewport::-webkit-scrollbar{
+  width:4px;
+}
+
+.v-postFocus-relatedViewport::-webkit-scrollbar-thumb{
+  border-radius:999px;
+  background:rgba(255,255,255,0.18);
+}
+
+.v-postFocus-relatedViewport::-webkit-scrollbar-track{
+  background:transparent;
 }
 
 /* Masonry: columns instead of grid */
@@ -6837,6 +6874,7 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
 /* Empty state stays centered */
 .v-postFocus-relatedEmpty{
   display:flex;
+  min-height:100%;
   height:100%;
   width:100%;
   align-items:center;
@@ -14180,12 +14218,12 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   }
 
   body.is-aesthetic-tablet-ui .v-postFocus-related {
-    height: auto;
-    max-height: none;
-    overflow: visible;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    border-bottom: 0;
+    position:sticky;
+    top:0;
+    height:calc(100% - 1px);
+    max-height:calc(100% - 1px);
+    min-height:0;
+    overflow:hidden;
   }
 
   body.is-aesthetic-tablet-ui .v-postFocus-tabletGrid {

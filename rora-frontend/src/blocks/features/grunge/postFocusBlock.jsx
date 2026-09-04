@@ -2007,37 +2007,39 @@ export default function PostFocusBlock({ data, ui, behavior }) {
             </aside>
           </div>
         )}
-        <div className="v-postFocus-related" ref={relatedScrollRef}>
+        <div className="v-postFocus-related">
           <div className="v-postFocus-relatedHead">More Aesthetics like this</div>
 
-          {Array.isArray(related) && related.length > 0 ? (
-            <div className="v-postFocus-relatedGrid">
-              {related.slice(0, 12).map((it) => {
-                const thumb = it.image || it.media?.[0]?.url || it.media?.url || null;
+          <div className="v-postFocus-relatedViewport" ref={relatedScrollRef}>
+            {Array.isArray(related) && related.length > 0 ? (
+              <div className="v-postFocus-relatedGrid">
+                {related.slice(0, 12).map((it) => {
+                  const thumb = it.image || it.media?.[0]?.url || it.media?.url || null;
 
-                return (
-                  <button
-                    key={it.id}
-                    type="button"
-                    className="v-postFocus-relatedCard"
-                    onClick={() => focusRelated(it.id)}
-                    title="Open"
-                  >
-                    {thumb ? <img src={resolveMediaUrl(thumb, BASE_URL)} alt="" loading="lazy" /> : <div className="v-postFocus-relatedFallback" />}
-                    <div className="v-postFocus-relatedCap">
-                      {it.caption || it.text_content || it.text || ""}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="v-postFocus-relatedEmpty">
-              <p className="v-postFocus-related-E-text">
-                No related posts are available yet. Check back as the Verse grows.
-              </p>
-            </div>
-          )}
+                  return (
+                    <button
+                      key={it.id}
+                      type="button"
+                      className="v-postFocus-relatedCard"
+                      onClick={() => focusRelated(it.id)}
+                      title="Open"
+                    >
+                      {thumb ? <img src={resolveMediaUrl(thumb, BASE_URL)} alt="" loading="lazy" /> : <div className="v-postFocus-relatedFallback" />}
+                      <div className="v-postFocus-relatedCap">
+                        {it.caption || it.text_content || it.text || ""}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="v-postFocus-relatedEmpty">
+                <p className="v-postFocus-related-E-text">
+                  No related posts are available yet. Check back as the Verse grows.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

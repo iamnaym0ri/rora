@@ -7,12 +7,22 @@ import VerseActivityCard from "./cards/VerseActivityCard.jsx";
 import useConnectorActivity from "./hooks/useConnectorActivity.js";
 import useFriendsActivity from "./hooks/useFriendsActivity.js";
 import useProfileActivityRealtime from "./hooks/useProfileActivityRealtime.js";
+import { realtimeStatus } from "../lib/roraRealtimeAdapter.js";
 import { SELF_VERSE_TEMPLATE_KEY } from "../utils/verseInstanceRef.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 
 const EMPTY_ACTIVITY = Object.freeze({});
 
 const PRESENCE_LIVE_WINDOW_MS = 5 * 60 * 1000;
+
+// The sweep that keeps the activity deck honest when nothing is pushing to it,
+// and the far slower floor it drops to once the realtime doorbell is proven to
+// be delivering. The floor is never zero — see the effect that uses it.
+const ACTIVITY_POLL_MS = 30_000;
+const REALTIME_FLOOR_POLL_MS = 5 * 60_000;
+// The timer only decides whether a sweep is due; the decision itself is free,
+// so it ticks at the fast rate regardless of which period is in force.
+const ACTIVITY_TICK_MS = ACTIVITY_POLL_MS;
 
 function resolveProfileUserId(profile = null) {
   const raw = profile?.core?.userId ?? profile?.core?.id ?? profile?.userId ?? null;
@@ -89,6 +99,8 @@ export default function ProfileActivityBar({
   const baseActivity = profile?.activity || EMPTY_ACTIVITY;
   const [activityOverrides, setActivityOverrides] = useState({});
   const verseRefreshTimerRef = useRef(null);
+  const lastSweepAtRef = useRef(0);
+  const realtimeStatusRef = useRef("");
 
   useEffect(() => {
     setActivityOverrides({});
@@ -143,17 +155,6 @@ export default function ProfileActivityBar({
     }
   }, [profileUserId]);
 
-  useEffect(() => {
-    if (!profileUserId) return undefined;
-    const timer = window.setInterval(() => {
-      void Promise.allSettled([
-        refreshProfileActivity(),
-        refreshConnectorActivity(),
-      ]);
-    }, 30_000);
-    return () => window.clearInterval(timer);
-  }, [profileUserId, refreshConnectorActivity, refreshProfileActivity]);
-
   const onActivityChanged = useCallback(() => {
     if (!isSelf || !profileUserId) return;
     if (verseRefreshTimerRef.current) {
@@ -168,10 +169,63 @@ export default function ProfileActivityBar({
     }, 400);
   }, [isSelf, profileUserId, refreshConnectorActivity, refreshProfileActivity]);
 
-  useProfileActivityRealtime({
+  const realtime = useProfileActivityRealtime({
     isSelf,
     onChanged: onActivityChanged,
   });
+  // Mirrored into a ref so the sweep can read it without the effect depending
+  // on it — re-creating the interval on every status change would reset the
+  // countdown and could starve the sweep entirely.
+  useEffect(() => {
+    realtimeStatusRef.current = realtime.statusMap?.connector || "";
+  }, [realtime.statusMap]);
+
+  // Realtime first, poll as the floor — the same rule the inbox badge follows.
+  //
+  // Once the stream is up this card learns about a track change the moment the
+  // Spotify poller rings the connector bridge, so the sweep stops being how it
+  // finds out and becomes insurance against a silently dropped stream. It is
+  // slowed rather than removed on purpose: a realtime failure is invisible, so
+  // the worst case has to stay "a few minutes stale", never "never updates
+  // again".
+  //
+  // The liveness signal is the TRANSPORT, not the subscription. `subscribeRealtime`
+  // returns ok synchronously — it means "asked", not "connected" — and the
+  // per-topic SUBSCRIBED status only arrives on a resync, which the gateway
+  // sends on connect. A topic that subscribes after the stream is already open
+  // (this one does; the shell's inbox opens it first) may therefore never see
+  // SUBSCRIBED on a perfectly healthy connection, and gating on it would mean
+  // the sweep never stands down at all.
+  //
+  // Deciding per tick rather than by swapping the interval is what makes this
+  // self-healing: the moment the stream drops, `status` stops being "open" and
+  // the full cadence resumes on the very next tick, with no reconnect plumbing
+  // here to get wrong.
+  useEffect(() => {
+    if (!profileUserId) return undefined;
+    if (!lastSweepAtRef.current) lastSweepAtRef.current = Date.now();
+
+    const timer = window.setInterval(() => {
+      // Someone else's profile never stands down: `profile.activity` is scoped
+      // to the signed-in account by `audienceUserId`, so no topic exists that
+      // could carry another person's connector changes. The sweep is their only
+      // path to a fresh card.
+      const refused = ["CHANNEL_ERROR", "CLOSED"].includes(
+        String(realtimeStatusRef.current || "").toUpperCase()
+      );
+      const live = isSelf && !refused && realtimeStatus().status === "open";
+      const period = live ? REALTIME_FLOOR_POLL_MS : ACTIVITY_POLL_MS;
+      if (Date.now() - lastSweepAtRef.current < period) return;
+
+      lastSweepAtRef.current = Date.now();
+      void Promise.allSettled([
+        refreshProfileActivity(),
+        refreshConnectorActivity(),
+      ]);
+    }, ACTIVITY_TICK_MS);
+
+    return () => window.clearInterval(timer);
+  }, [isSelf, profileUserId, refreshConnectorActivity, refreshProfileActivity]);
 
   const navigateToVerse = useCallback((verseKey, instance = null) => {
     const key = String(verseKey || "").trim().toLowerCase();
