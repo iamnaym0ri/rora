@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+// Phase 7 gate (PARTIAL) — OpenAI request mapping and response normalization.
+//
+// This is the half of the gate that can be certified without a credential. The
+// other half — that a chosen model accepts each exact schema, that image URLs
+// are fetchable, that store:false is honoured — is LIVE PROOF REQUIRED and is
+// NOT satisfied here. The adapter is therefore code-complete and unroutable:
+// registry/models.mjs registers no OpenAI model, so routing validation refuses
+// any revision naming it.
+//
+// No network, no SDK, no provider spend.
+
+import assert from "node:assert/strict";
+
+let passed = 0, failed = 0;
+const queue = [];
+function test(name, fn) {
+  queue.push(async () => {
+    try { await fn(); passed += 1; }
+    catch (e) { failed += 1; console.error(`FAIL ${name}\n  ${e.message}`); }
+  });
+}
+
+const { buildRequest, toOpenAIContent, assertStrictSchema, normalizeOpenAIUsage, readOutput }
+  = await import("../intelligenceArch/adapters/openaiAdapter.mjs");
+const adapter = (await import("../intelligenceArch/adapters/openaiAdapter.mjs")).default;
+const { textPart, imageUrlPart } = await import("../intelligenceArch/contract/content.mjs");
+
+const STRICT = { type: "object", additionalProperties: false,
+  required: ["title"], properties: { title: { type: "string" } } };
+
+// ------------------------------------------------------ request mapping ----
+
+test("neutral parts map to input_text / input_image, in order", () => {
+  const mapped = toOpenAIContent([imageUrlPart("https://x.test/a.jpg"), textPart("hello")]);
+  assert.deepEqual(mapped, [
+    { type: "input_image", image_url: "https://x.test/a.jpg" },
+    { type: "input_text", text: "hello" },
+  ]);
+});
+
+test("store:false is ALWAYS sent", () => {
+  const r = buildRequest({ model: "m", instructions: "S", content: [textPart("U")],
+    schema: STRICT, reasoning: "low", maxOutputTokens: 400 });
+  assert.equal(r.store, false,
+    "the Responses API stores by default and the account has no retention agreement");
+});
+
+test("the schema rides text.format as a strict json_schema", () => {
+  const r = buildRequest({ model: "m", instructions: "S", content: [textPart("U")],
+    schema: STRICT, reasoning: "high", maxOutputTokens: 100 });
+  assert.equal(r.text.format.type, "json_schema");
+  assert.equal(r.text.format.strict, true);
+  assert.equal(r.reasoning.effort, "high");
+  assert.equal(r.max_output_tokens, 100);
+});
+
+test("no safety identifier is sent unless one is supplied", () => {
+  const r = buildRequest({ model: "m", instructions: "S", content: [textPart("U")],
+    schema: STRICT, reasoning: "low", maxOutputTokens: 10 });
+  assert.equal("safety_identifier" in r, false);
+  const withId = buildRequest({ model: "m", instructions: "S", content: [textPart("U")],
+    schema: STRICT, reasoning: "low", maxOutputTokens: 10, safetyIdentifier: "sha256:abc" });
+  assert.equal(withId.safety_identifier, "sha256:abc");
+});
+
+// ------------------------------------------------------- strict schema -----
+
+test("a schema with an optional property is refused BEFORE spend", () => {
+  // The exact Observer shape before Phase 11: ten properties, four required.
+  const loose = { type: "object", additionalProperties: false,
+    required: ["summary"], properties: { summary: { type: "string" }, hypothesis: { type: "string" } } };
+  const problems = assertStrictSchema(loose);
+  assert.ok(problems && /not required: hypothesis/.test(problems[0]));
+});
+
+test("a schema without additionalProperties:false is refused", () => {
+  const open = { type: "object", required: ["a"], properties: { a: { type: "string" } } };
+  assert.ok(assertStrictSchema(open).some((p) => /additionalProperties/.test(p)));
+});
+
+test("the required-nullable canonical form passes strict validation", () => {
+  // Proven acceptable to Anthropic by live call; this asserts the other half.
+  const canonical = { type: "object", additionalProperties: false,
+    required: ["summary", "hypothesis"],
+    properties: { summary: { type: "string" }, hypothesis: { type: ["string", "null"] } } };
+  assert.equal(assertStrictSchema(canonical), null);
+});
+
+test("nested objects are validated too, not just the root", () => {
+  const nested = { type: "object", additionalProperties: false, required: ["inner"],
+    properties: { inner: { type: "object", properties: { x: { type: "string" } } } } };
+  const problems = assertStrictSchema(nested);
+  assert.ok(problems.some((p) => p.includes("/inner")), "a loose nested object must be caught");
+});
+
+// --------------------------------------------------- response handling -----
+
+test("usage maps to the six dimensions, and reasoning stays a subset", () => {
+  const u = normalizeOpenAIUsage({
+    input_tokens: 100, output_tokens: 50,
+    input_tokens_details: { cached_tokens: 20, cache_write_tokens: 5 },
+    output_tokens_details: { reasoning_tokens: 30 },
+  });
+  assert.equal(u.input, 100);
+  assert.equal(u.cachedInput, 20);
+  assert.equal(u.cacheWrite5m, 5);
+  assert.equal(u.cacheWrite1h, null, "OpenAI reports one cache-write figure; the other is not invented");
+  assert.equal(u.reasoning, 30);
+  assert.equal(u.completeness, "complete");
+});
+
+test("a refusal is recognised — and it arrives BILLED", () => {
+  const { refusal, text } = readOutput({ status: "completed",
+    output: [{ content: [{ type: "refusal", refusal: "I can't help with that." }] }] });
+  assert.equal(text, null);
+  assert.match(refusal, /can't help/);
+  // The response carries usage, so the ledger records it as known_usage.
+  const u = normalizeOpenAIUsage({ input_tokens: 81, output_tokens: 11 });
+  assert.equal(u.completeness, "complete");
+});
+
+test("output_text is read from the structured output block", () => {
+  const { text } = readOutput({ status: "completed",
+    output: [{ content: [{ type: "output_text", text: '{"title":"ok"}' }] }] });
+  assert.equal(text, '{"title":"ok"}');
+});
+
+// -------------------------------------------------------- adapter shape ----
+
+test("the adapter declares zero SDK retries, like every adapter must", () => {
+  assert.equal(adapter.describeRetryPolicy().sdkManagedRetries, 0);
+});
+
+test("the adapter is UNROUTABLE until a model is proven and registered", async () => {
+  const { resolveModel } = await import("../intelligenceArch/policy/modelPolicy.mjs");
+  const { validateRevision } = await import("../intelligenceArch/policy/routingPolicy.mjs");
+  assert.equal(resolveModel({ provider: "openai", workload: "translation", callRole: "framing" }).model,
+    null, "no OpenAI model may be registered from memory");
+  const problems = validateRevision({ rules: [{ workload: "translation", call_role: null,
+    provider_id: "openai", model_policy_key: "deep", enabled: true }],
+    env: { OPENAI_API_KEY: "k" } });
+  assert.ok(problems.length > 0, "a revision routing to OpenAI must not be activatable yet");
+});
+
+for (const run of queue) await run();
+console.log(`\nopenaiAdapter.contract: ${passed} passed, ${failed} failed`);
+console.log("NOTE: live proof (schema/vision/store) NOT satisfied — no credential in this environment.");
+process.exit(failed === 0 ? 0 : 1);
