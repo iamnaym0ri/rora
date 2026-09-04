@@ -21,9 +21,9 @@ Two things were found that the cutover itself did not surface:
    switching to a generic plan on the sixth execution of the candidate function.
    Fixed and measured (§6). This was *not* an OVH fault — it would have appeared
    on managed too, and the first cross-plane comparison mis-read it as one.
-2. **The local `backend-logic/.env` still points at managed Supabase** while
-   production is on OVH (§7). Nothing is broken, but local development now reads
-   and writes a different database from production.
+2. **The local `backend-logic/.env` pointed at managed Supabase** while
+   production ran on OVH. Now switched, which also required granting the
+   workstation the data ports it had never had (§7).
 
 Tailscale refused to untag the retired node over the API; the operator
 re-authenticated it interactively, so `tag:rora-data-host` now has exactly one
@@ -288,12 +288,49 @@ that check had never run. The real surfaces are `rora_posts.visibility` and
 
 Self-Verse queue: 2 jobs, both `done`. Tracker: 1 snapshot.
 
-### Dev/prod divergence — worth knowing
+### Local development moved to OVH
 
-`backend-logic/.env` still has `SUPABASE_URL` and `DATABASE_URL` pointing at
-**managed**. Production is on OVH. Nothing is broken, but anything run locally
-now reads and writes the frozen rollback database. Left as-is: changing a
-developer's environment is the operator's call, not a closeout action.
+`backend-logic/.env` pointed at **managed** while production ran on OVH, so
+anything run locally read and wrote the frozen rollback database. Switched at
+the operator's request.
+
+It was not only an edit. The workstation had `tcp:22` to the data host and
+nothing else, so the data ports had to be granted first:
+
+```
+rora-wsl  ->  tag:rora-data-host  :  tcp:8000, tcp:6543
+```
+
+Measured before and after — `:8000`/`:6543` blocked, then open; `:5432` and
+`:4367` still denied, which is the point of asserting them in the policy tests
+rather than trusting that no rule was written.
+
+| | |
+|---|---|
+| `SUPABASE_URL` | `http://rora-data-vps.tail3e8e6b.ts.net:8000` |
+| `DATABASE_URL` | `postgres.rora-selfhost@rora-data-vps.tail3e8e6b.ts.net:6543` |
+| keys | production's own OVH values; only the network address differs |
+| `SUPABASE_ACCESS_KEY`, `SUPABASE_SECRET_A_KEY` | **disabled** |
+
+The last row matters. Those are managed-only key formats with no self-hosted
+equivalent, and at least one script resolves
+`SUPABASE_SERVICE_ROLE_KEY || SUPABASE_SECRET_A_KEY`. Left in place they would
+be a silent path back to the frozen database, so they are commented out rather
+than deleted.
+
+Verified by fingerprint, not by reading the file back: `pgvector 0.8.2` (managed
+is 0.8.0), `verse_feed_impressions` 16,885 (managed 16,738), `session` 62
+(managed 59). PostgREST 200 through `:8000`, PostgreSQL 17.6 through `:6543`.
+
+Prior values are preserved in `backend-logic/.env.managed-backup-20260904T002435Z`.
+Both it and `.env` are covered by the `.env.*` ignore rule — checked, because the
+backup holds managed credentials.
+
+**This removes the isolation local development used to have.** A local run now
+writes what production writes. `rora-data-vps` MagicDNS resolves on that box
+despite `--accept-dns=false`, because WSL forwards DNS to the Windows host, which
+runs its own Tailscale client — so the name works, but it depends on the Windows
+side being up.
 
 ---
 
@@ -341,7 +378,7 @@ SSH to OVH OK, pipeline probe 14 PASS, production `/health` 200 ×4.
 |---|---|
 | Rotate `TS_AUTHKEY` and `ANTHROPIC_API_KEY` | operator-held; explicitly out of scope for this pass |
 | Provider-level OVH snapshot | needs OVH console credentials this session does not hold |
-| `backend-logic/.env` still points at managed | see §7 — changing a developer environment is the operator's call |
+| — | `backend-logic/.env` now points at OVH; see §7 |
 
 ---
 

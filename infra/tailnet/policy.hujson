@@ -118,6 +118,30 @@
 			"ip":  ["tcp:22"],
 		},
 
+		// ── Local development against the production data plane ──────────────
+		//
+		// Added 2026-09-03 at the operator's request: backend-logic/.env on the
+		// rora-wsl workstation now points at OVH instead of managed Supabase, so
+		// a local run reads and writes what production reads and writes.
+		//
+		// This is deliberately a WIDENING and is worth stating plainly. Before it,
+		// only tag:rora-backend-egress could reach the data ports and a developer
+		// machine could not. The trade accepted here is that local development
+		// sees real data instead of a frozen copy that silently drifts — at the
+		// cost of a local mistake now being a production mistake.
+		//
+		// josh-laptop is NOT included. Only the workstation that actually runs the
+		// backend gets this; widen deliberately if that ever changes.
+		//
+		// Still absent, still on purpose:
+		//   :5432  the session pool — no runtime uses it
+		//   :4367  SSH — the tcp:22 grant above is the shell path
+		{
+			"src": ["rora-wsl"],
+			"dst": ["tag:rora-data-host"],
+			"ip":  ["tcp:8000", "tcp:6543"],
+		},
+
 		// ── Railway egress → Rora data services ──────────────────────────────
 		//
 		// The two ports the tested service topology actually requires, and
@@ -200,14 +224,18 @@
 			],
 		},
 		{
-			// The closeout SSH path. If this stops passing, the OVH host is
+			// The developer workstation: the shell path plus the two data ports,
+			// and nothing beyond them. If :22 stops passing, the OVH host is
 			// unreachable except through the provider console.
-			"src":    "rora-wsl",
-			"accept": ["tag:rora-data-host:22"],
-			"deny": [
+			"src": "rora-wsl",
+			"accept": [
+				"tag:rora-data-host:22",
 				"tag:rora-data-host:8000",
 				"tag:rora-data-host:6543",
+			],
+			"deny": [
 				"tag:rora-data-host:5432",
+				"tag:rora-data-host:4367",
 			],
 		},
 		{
