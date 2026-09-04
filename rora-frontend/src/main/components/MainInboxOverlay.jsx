@@ -5,7 +5,7 @@ import { INBOX_FILTER_TABS } from "../inbox/inboxEventRegistry.js";
 import { getInboxDateGroupLabel } from "../inbox/inboxTime.js";
 
 const ROW_EXIT_MS = 220;
-const MOBILE_INBOX_MAX_HEIGHT_RATIO = 0.64;
+const MOBILE_INBOX_MAX_HEIGHT_RATIO = 0.72;
 
 function waitForRowExit() {
   return new Promise((resolve) => window.setTimeout(resolve, ROW_EXIT_MS));
@@ -394,6 +394,16 @@ export default function MainInboxOverlay({
             <p className="main-inbox-kicker">Rora Main</p>
           </div>
           <div className="main-inbox-head-actions">
+            {mobileMode ? (
+              <button
+                type="button"
+                className="main-inline-btn main-inbox-mark-read"
+                onClick={onMarkAllRead}
+                disabled={unreadCount <= 0}
+              >
+                Mark all read
+              </button>
+            ) : null}
             {events.length > 0 ? (
               <button
                 type="button"
@@ -473,14 +483,16 @@ export default function MainInboxOverlay({
               })}
             </div>
 
-            <button
-              type="button"
-              className="main-inline-btn main-inbox-mark-read"
-              onClick={onMarkAllRead}
-              disabled={unreadCount <= 0}
-            >
-              Mark all read
-            </button>
+            {!mobileMode ? (
+              <button
+                type="button"
+                className="main-inline-btn main-inbox-mark-read"
+                onClick={onMarkAllRead}
+                disabled={unreadCount <= 0}
+              >
+                Mark all read
+              </button>
+            ) : null}
           </div>
         )}
 

@@ -59,6 +59,14 @@ test.describe("mobile feed UI refinement", () => {
     const sheet = page.locator(".main-mobile-search-sheet");
     const input = sheet.getByRole("textbox", { name: "Search users" });
     await expect(sheet).toBeVisible();
+    const initialHint = sheet.getByText("Search for users in Rora Main.", { exact: true });
+    await expect(initialHint).toBeVisible();
+    const hintStyle = await initialHint.evaluate((node) => ({
+      paddingLeft: getComputedStyle(node).paddingLeft,
+      textAlign: getComputedStyle(node).textAlign,
+    }));
+    expect(hintStyle.paddingLeft).toBe("0px");
+    expect(hintStyle.textAlign).toBe("left");
 
     const compactGeometry = await sheet.evaluate((node) => {
       const box = node.getBoundingClientRect();
@@ -170,6 +178,9 @@ test.describe("mobile feed UI refinement", () => {
       const toolbar = node.querySelector(".main-inbox-toolbar");
       const tabs = node.querySelector(".main-inbox-tabs");
       const rowActions = node.querySelector(".main-inbox-row-actions");
+      const list = node.querySelector(".main-inbox-list");
+      const thirdRow = node.querySelectorAll(".main-inbox-row")[2];
+      const markAll = node.querySelector(".main-inbox-mark-read");
       return {
         top: box.top,
         height: box.height,
@@ -177,14 +188,22 @@ test.describe("mobile feed UI refinement", () => {
         toolbarWrap: toolbar ? window.getComputedStyle(toolbar).flexWrap : "",
         tabsWrap: tabs ? window.getComputedStyle(tabs).flexWrap : "",
         actionsWrap: rowActions ? window.getComputedStyle(rowActions).flexWrap : "",
+        tabsWidth: tabs?.getBoundingClientRect().width || 0,
+        toolbarWidth: toolbar?.getBoundingClientRect().width || 0,
+        thirdRowBottom: thirdRow?.getBoundingClientRect().bottom || 0,
+        listBottom: list?.getBoundingClientRect().bottom || 0,
+        markAllInHeader: markAll?.parentElement?.classList.contains("main-inbox-head-actions") || false,
       };
     });
     expect(geometry.top).toBeLessThanOrEqual(1);
-    expect(geometry.height).toBeLessThanOrEqual(geometry.viewportHeight * 0.64 + 1);
-    expect(geometry.height).toBeGreaterThan(geometry.viewportHeight * 0.52);
+    expect(geometry.height).toBeLessThanOrEqual(geometry.viewportHeight * 0.72 + 1);
+    expect(geometry.height).toBeGreaterThan(geometry.viewportHeight * 0.6);
     expect(geometry.toolbarWrap).toBe("nowrap");
     expect(geometry.tabsWrap).toBe("nowrap");
     expect(geometry.actionsWrap).toBe("nowrap");
+    expect(geometry.tabsWidth).toBeGreaterThanOrEqual(geometry.toolbarWidth - 1);
+    expect(geometry.thirdRowBottom).toBeLessThanOrEqual(geometry.listBottom + 1);
+    expect(geometry.markAllInHeader).toBe(true);
     await expect(scrim).toHaveCSS("background-color", "rgba(0, 0, 0, 0.74)");
     const inboxHandle = panel.locator(".main-inbox-mobile-swipe-handle");
     await expect(inboxHandle).toBeVisible();

@@ -122,6 +122,10 @@ test.describe("mobile-messages-phase3", () => {
       await expect(firstRow).toBeVisible();
       await expect(page.getByText("2 new messages")).toBeVisible();
       await expectNoHorizontalOverflow(page);
+      const threadCount = await page.locator(".main-thread-list .main-thread-row").count();
+      const directMessagesTab = page.getByRole("button", { name: `Direct messages, ${threadCount} open` });
+      await expect(directMessagesTab).toBeVisible();
+      await expect(directMessagesTab.locator(".main-message-rail-count")).toHaveText(String(threadCount));
 
       const surfaceGeometry = await page.locator(".main-messages-section").evaluate((node) => {
         const box = node.getBoundingClientRect();
@@ -145,9 +149,9 @@ test.describe("mobile-messages-phase3", () => {
       expect(surfaceGeometry.right).toBeGreaterThanOrEqual(surfaceGeometry.viewportWidth - 1);
       expect(surfaceGeometry.sectionRadius).toBe("0px");
       expect(surfaceGeometry.coreRadius).toBe("0px");
-      expect(surfaceGeometry.railWidth).toBeGreaterThan(viewport.width * 0.8);
-      expect(surfaceGeometry.railRadius).toBe("14px");
-      expect(surfaceGeometry.railButtonRadius).toBe("10px");
+      expect(surfaceGeometry.railWidth).toBeGreaterThan(viewport.width * 0.9);
+      expect(surfaceGeometry.railRadius).toBe("999px");
+      expect(surfaceGeometry.railButtonRadius).toBe("999px");
       expect(surfaceGeometry.avatarWidth).toBe(46);
 
       // The thread list is the internal vertical scroll surface.
@@ -227,9 +231,16 @@ test.describe("mobile-messages-phase3", () => {
       touches: [],
     });
     // A tap selects on touchend; it does not wait for the delayed browser
-    // click, and that following click must not immediately undo selection.
+    // click. The newly revealed control must remain interactive even during
+    // that synthetic-click suppression window.
     await expect(firstMessage).toHaveClass(/is-selected/);
     await expect(firstMessageMenu).toBeVisible();
+    await firstMessageMenu.dispatchEvent("click");
+    await expect(firstMessage.locator(".rora-msg-actions-popover")).toBeVisible();
+    await firstMessageMenu.dispatchEvent("click");
+    await expect(firstMessage.locator(".rora-msg-actions-popover")).toBeHidden();
+
+    // The delayed row click is still consumed and cannot undo selection.
     await firstMessageText.dispatchEvent("click");
     await expect(firstMessage).toHaveClass(/is-selected/);
     const selectedUi = await firstMessage.evaluate((node) => {
@@ -257,6 +268,49 @@ test.describe("mobile-messages-phase3", () => {
     });
     await expect(firstMessage).not.toHaveClass(/is-selected/);
     await expect(firstMessageMenu).toBeHidden();
+
+    // Media-bearing rows use the same action path. Their tall attachment must
+    // not cover or clip the menu after the row is selected.
+    const mediaMessage = page.locator(".main-chat-row").nth(1);
+    const mediaMessageMenu = mediaMessage.locator(".rora-msg-actions-trigger");
+    const mediaAttachment = mediaMessage.locator(".main-chat-attachment-link");
+    await mediaAttachment.dispatchEvent("touchstart", {
+      touches: [{ identifier: 3, clientX: 200, clientY: 420 }],
+    });
+    await mediaAttachment.dispatchEvent("touchend", {
+      changedTouches: [{ identifier: 3, clientX: 200, clientY: 420 }],
+      touches: [],
+    });
+    await expect(mediaMessage).toHaveClass(/is-selected/);
+    await expect(mediaMessageMenu).toBeVisible();
+    await mediaMessageMenu.dispatchEvent("touchstart", {
+      touches: [{ identifier: 4, clientX: 370, clientY: 340 }],
+    });
+    await mediaMessageMenu.dispatchEvent("touchend", {
+      changedTouches: [{ identifier: 4, clientX: 370, clientY: 340 }],
+      touches: [],
+    });
+    await expect(mediaMessage).toHaveClass(/is-selected/);
+    await mediaMessageMenu.dispatchEvent("click");
+    const mediaMessageActions = mediaMessage.locator(".rora-msg-actions");
+    const mediaMessagePopover = mediaMessage.locator(".rora-msg-actions-popover");
+    await expect(mediaMessageActions).toHaveAttribute("open", "");
+    await expect(mediaMessagePopover).toBeVisible();
+    const mediaMenuGeometry = await mediaMessagePopover.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      const center = document.elementFromPoint(rect.left + rect.width / 2, rect.top + 8);
+      return {
+        top: rect.top,
+        bottom: rect.bottom,
+        viewportHeight: window.innerHeight,
+        isTopmost: center === node || node.contains(center),
+      };
+    });
+    expect(mediaMenuGeometry.top).toBeGreaterThanOrEqual(0);
+    expect(mediaMenuGeometry.bottom).toBeLessThanOrEqual(mediaMenuGeometry.viewportHeight);
+    expect(mediaMenuGeometry.isTopmost).toBe(true);
+    await mediaMessageMenu.click();
+    await expect(mediaMessagePopover).toBeHidden();
 
     // The receiver avatar button must reserve the same width as the sender
     // avatar so both message bodies share one left edge.

@@ -3228,8 +3228,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     type="button"
                     className={leftRailTab === "dms" ? "is-active" : ""}
                     onClick={switchToDmRail}
+                    aria-label={`Direct messages, ${threads.length} open`}
                   >
-                    DMs
+                    <span>Direct messages</span>
+                    <span className="main-message-rail-count" aria-hidden="true">{threads.length}</span>
                   </button>
                   <button
                     type="button"

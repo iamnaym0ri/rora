@@ -2741,7 +2741,11 @@ function MainShellInner({ customStageContent = null }) {
                 <p className="main-mobile-muted">No results found.</p>
               ) : null}
               {!searching && !searchOpen && visibleRecentSearches.length === 0 ? (
-                <p className="main-mobile-muted">Search from the current Main section.</p>
+                <p className="main-mobile-muted">
+                  {shellMeta.searchMode === "users"
+                    ? "Search for users in Rora Main."
+                    : "Search for verses in Rora Main."}
+                </p>
               ) : null}
             </div>
           </MobileBottomSheet>

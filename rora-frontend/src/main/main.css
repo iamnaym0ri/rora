@@ -1709,10 +1709,11 @@ body.main-shell-viewport-lock {
     line-height: 1.45;
   }
 
-  /* Align the standalone search hints with the search field's text (form pad
-     12 + icon 18 + gap 10), not the sheet edge, so they read as part of it. */
+  /* Standalone guidance starts at the content edge instead of appearing
+     indented under the input's icon. */
   .main-shell-root.is-phone .main-mobile-search-results > .main-mobile-muted {
-    padding-left: 40px;
+    padding-left: 0;
+    text-align: left;
   }
 
   .main-shell-root.is-phone .main-mobile-search-errors {
@@ -1912,7 +1913,7 @@ body.main-shell-viewport-lock {
     top: 0 !important;
     width: 100% !important;
     max-width: none !important;
-    max-height: 64dvh !important;
+    max-height: 72dvh !important;
     z-index: var(--mobile-overlay-z) !important;
     border-width: 0 1px 1px;
     border-radius: 0 0 24px 24px;
@@ -1966,19 +1967,20 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-toolbar {
     align-items: center;
     flex-wrap: nowrap;
-    gap: 4px;
-    margin: 7px 8px;
+    gap: 0;
+    margin: 8px 10px;
     overflow: hidden;
   }
 
   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tabs {
-    width: auto;
+    width: 100%;
     height: 32px;
     min-height: 32px;
-    flex: 1 1 auto;
+    flex: 1 1 100%;
     flex-wrap: nowrap;
-    gap: 3px;
-    padding: 3px;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 3px 5px;
     overflow: hidden;
   }
 
@@ -1987,7 +1989,7 @@ body.main-shell-viewport-lock {
     height: 26px;
     min-height: 26px;
     gap: 3px;
-    padding: 0 5px;
+    padding: 0 7px;
     font-size: .58rem;
   }
 
@@ -2002,6 +2004,26 @@ body.main-shell-viewport-lock {
     min-height: 26px;
     padding: 0 6px;
     font-size: .58rem;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-head-actions {
+    gap: 4px;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-head-actions .main-inbox-mark-read {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 7px;
+    border-radius: 999px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255,255,255,.04);
+    color: rgba(255,255,255,.86);
+    font-size: .58rem;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-list {
+    max-height: min(420px, max(150px, calc(var(--main-inbox-max-height, 680px) - 112px)));
   }
 
   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-actions,
@@ -10168,11 +10190,11 @@ body.main-shell-viewport-lock {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0;
-  width: min(84%, 362px);
+  width: min(92%, 400px);
   margin: 12px auto 0;
   padding: 4px;
   border: 1px solid var(--main-border-soft);
-  border-radius: 14px;
+  border-radius: 999px;
   background: rgba(255,255,255,.025);
   isolation: isolate;
   overflow: hidden;
@@ -10185,7 +10207,7 @@ body.main-shell-viewport-lock {
   inset: 4px auto 4px 4px;
   width: calc((100% - 8px) / 2);
   border: 1px solid rgba(255,255,255,.16);
-  border-radius: 10px;
+  border-radius: 999px;
   background: rgba(255,255,255,.09);
   transform: translateX(0);
   transition: transform .3s cubic-bezier(.32,.72,0,1), background-color .2s ease;
@@ -10198,20 +10220,41 @@ body.main-shell-viewport-lock {
 .main-message-rail-tabs button {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   min-height: 30px;
-  border-radius: 10px;
+  border-radius: 999px;
   border: 0;
   background: transparent;
   color: var(--main-muted);
   font-size: .76rem;
   letter-spacing: .03em;
-  text-transform: uppercase;
+  text-transform: none;
   transition: color .24s ease;
 }
 
 .main-message-rail-tabs button.is-active {
   color: var(--main-text);
   background: transparent;
+}
+
+.main-message-rail-count {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px;
+  background: rgba(255,255,255,.07);
+  color: rgba(255,255,255,.82);
+  font-size: .63rem;
+  font-weight: 750;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
 }
 
 .main-look-into-list.is-left-rail {

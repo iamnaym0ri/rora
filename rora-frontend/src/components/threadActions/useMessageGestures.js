@@ -80,8 +80,10 @@ export default function useMessageGestures({
 
   const onTouchStart = useCallback((event) => {
     if (!enabled || event.touches?.length !== 1) return;
-    // Anything already interactive owns its own tap.
-    if (event.target?.closest?.("button, a, input, textarea, select, [contenteditable='true']")) return;
+    // Anything already interactive owns its own tap. In particular, the
+    // action trigger is a native <summary>, not a <button>; treating that tap
+    // as a row tap deselects the message just before <details> can open.
+    if (event.target?.closest?.("button, a, input, textarea, select, summary, details, [role='button'], [contenteditable='true']")) return;
 
     const touch = event.touches[0];
     suppressClickRef.current = false;
