@@ -29,6 +29,7 @@ const NAV_GROUPS = [
     { label: "Operations", to: "/operations", actions: ["view_control_plane"] },
     { label: "Verses", to: "/verses", actions: ["view_verse_envelope"] },
     { label: "Platform Observability", to: "/control-plane/health", actions: ["view_control_plane"] },
+      { label: "Intelligence", to: "/control-plane/intelligence/economics", actions: ["view_intelligence_economics"] },
     { label: "Incidents", to: "/incidents", actions: ["view_platform_incidents"] },
     { label: "Automation", to: "/automation", actions: ["view_automation_policies"] },
   ],
@@ -206,7 +207,11 @@ export default function PortalShell() {
           </div>
         ) : null}
 
-        <Outlet />
+        {/* The single content scroller. The shell around it is fixed to the
+            viewport, so this is the only thing that moves. */}
+        <div className="portal-main__scroll">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

@@ -17,6 +17,7 @@ import IncidentsScreen from "./screens/IncidentsScreen.jsx";
 import AutomationScreen from "./screens/AutomationScreen.jsx";
 import VersesScreen from "./screens/VersesScreen.jsx";
 import ObservabilityScreen from "./screens/ObservabilityScreen.jsx";
+import IntelligenceScreen from "./screens/IntelligenceScreen.jsx";
 import DashboardScreen from "./screens/DashboardScreen.jsx";
 import EmergencyScreen from "./screens/EmergencyScreen.jsx";
 import FeedbackDetailScreen from "./screens/FeedbackDetailScreen.jsx";
@@ -94,6 +95,11 @@ export default function App() {
         <Route path="/verses" element={<AccessGate anyOf={["view_verse_envelope"]}><VersesScreen /></AccessGate>} />
         <Route path="/incidents" element={<AccessGate anyOf={["view_platform_incidents"]}><IncidentsScreen /></AccessGate>} />
         <Route path="/automation" element={<AccessGate anyOf={["view_automation_policies"]}><AutomationScreen /></AccessGate>} />
+        <Route path="/control-plane/intelligence/economics" element={<AccessGate anyOf={["view_intelligence_economics"]}><IntelligenceScreen view="economics" /></AccessGate>} />
+        <Route path="/control-plane/intelligence/reliability" element={<AccessGate anyOf={["view_intelligence_economics"]}><IntelligenceScreen view="reliability" /></AccessGate>} />
+        <Route path="/control-plane/intelligence/routing" element={<AccessGate anyOf={["view_intelligence_economics"]}><IntelligenceScreen view="routing" /></AccessGate>} />
+        <Route path="/control-plane/intelligence/health" element={<AccessGate anyOf={["view_intelligence_economics"]}><IntelligenceScreen view="health" /></AccessGate>} />
+        <Route path="/control-plane/intelligence/accounting" element={<AccessGate anyOf={["view_intelligence_economics"]}><IntelligenceScreen view="accounting" /></AccessGate>} />
         <Route path="/control-plane/health" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="health" /></AccessGate>} />
         <Route path="/control-plane/systems" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="systems" /></AccessGate>} />
         <Route path="/control-plane/systems/:systemId" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="system" /></AccessGate>} />

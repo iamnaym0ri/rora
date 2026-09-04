@@ -1,0 +1,463 @@
+// Intelligence economics, health and routing truth.
+//
+// One screen, five views, driven by a `view` prop — the same shape
+// ObservabilityScreen uses for ten routes, so the portal keeps one pattern
+// rather than gaining a second.
+//
+// The discipline this screen exists to preserve: `ok`, `unavailable` and
+// `not_applicable` are DIFFERENT answers and none of them is zero. An empty
+// window is not free, and a total that excludes unpriced calls says so on the
+// tile rather than quietly under-reporting.
+
+import { Component, useEffect, useMemo, useState } from "react";
+import { NavLink } from "react-router-dom";
+import StatusBadge from "../components/StatusBadge.jsx";
+import JsonBlock from "../components/JsonBlock.jsx";
+import TimeRangeControl from "../components/TimeRangeControl.jsx";
+import CostSeries from "../components/CostSeries.jsx";
+import AccountingBadge from "../components/AccountingBadge.jsx";
+import { api } from "../lib/api.js";
+import { formatDateTime } from "../lib/format.js";
+import { formatMoney, formatUnitCost, formatTokens, formatMs } from "../lib/money.js";
+
+const VIEWS = [
+  ["economics", "Economics"],
+  ["reliability", "Reliability"],
+  ["routing", "Routing"],
+  ["health", "Provider Health"],
+  ["accounting", "Accounting"],
+];
+
+const HEALTH_TONE = {
+  healthy: "accent",
+  degraded: "warning",
+  unavailable: "danger",
+  idle: "neutral",
+  unknown: "warning",
+};
+
+// Keyed in camelCase because that is what the service returns. The first
+// version used snake_case, so every lookup missed and `possiblyProcessed` —
+// the one state that means "this may already have cost money and we cannot
+// value it" — rendered in neutral grey like a routine counter.
+const BILLING_TONE = {
+  knownUsage: "accent",
+  knownUnbilled: "neutral",
+  usageUnavailable: "warning",
+  possiblyProcessed: "danger",
+  indeterminate: "danger",
+};
+
+// Labels arrive in two shapes: snake_case from the database (billing_state,
+// known_unbilled) and camelCase from the service layer (possiblyProcessed).
+// Handling only the first rendered "possiblyProcessed" verbatim in the UI.
+function words(v) {
+  return String(v ?? "")
+    .replace(/_/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase();
+}
+
+function Subnav() {
+  return (
+    <nav className="subnav" aria-label="Intelligence views">
+      {VIEWS.map(([slug, label]) => (
+        <NavLink key={slug} to={`/control-plane/intelligence/${slug}`}
+          className={({ isActive }) => `subnav__link${isActive ? " subnav__link--active" : ""}`}>
+          {label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function Empty({ children }) {
+  return <div className="empty-state empty-state--compact">{children}</div>;
+}
+
+/** The three-state renderer. Every view goes through it so none can forget. */
+// A malformed or partial payload must degrade to a message, not unmount the
+// portal. The routing view crashed the entire shell on `payload.models.map`
+// when the endpoint answered `{}` — one missing array took the page to blank.
+class ViewBoundary extends Component {
+  constructor(props) { super(props); this.state = { failed: null }; }
+  static getDerivedStateFromError(error) { return { failed: String(error?.message || error) }; }
+  render() {
+    if (this.state.failed) {
+      return <div className="inline-error">This view could not render: {this.state.failed}</div>;
+    }
+    return this.props.children;
+  }
+}
+
+function StateGate({ payload, children }) {
+  if (!payload) return null;
+  if (payload.state === "unavailable") {
+    return <div className="inline-error">Evidence unavailable: {payload.reason || "unknown reason"}</div>;
+  }
+  if (payload.state === "not_applicable") {
+    return <Empty>{payload.reason || "No intelligence activity in this range."}</Empty>;
+  }
+  return children;
+}
+
+function Stat({ label, value, hint, tone }) {
+  return (
+    <div className="stat-tile">
+      <span className="stat-tile__label">{label}</span>
+      <strong className="stat-tile__value">{value}</strong>
+      {hint ? <span className={`stat-tile__hint${tone ? ` is-${tone}` : ""}`}>{hint}</span> : null}
+    </div>
+  );
+}
+
+function EconomicsView({ payload, gaps }) {
+  return (
+    <StateGate payload={payload}>
+      {payload?.state === "ok" ? (
+        <>
+          <div className="stat-grid stat-grid--quad">
+            <Stat label="Total spend" value={formatMoney(payload.spend?.amount)}
+              hint={payload.spend?.isComplete ? "all attempts priced" : "excludes unpriced attempts"}
+              tone={payload.spend?.isComplete ? null : "warn"} />
+            <Stat label="Attempts" value={payload.totalAttempts} hint={`${payload.windowHours}h window`} />
+            <Stat label="Priced" value={payload.spend?.pricedAttempts ?? 0} />
+            <Stat label="Unpriced" value={payload.spend?.unpricedAttempts ?? 0}
+              hint={payload.spend?.indeterminateAttempts ?? 0
+                ? `${payload.spend?.indeterminateAttempts ?? 0} possibly billed` : null}
+              tone={payload.spend?.unpricedAttempts ?? 0 ? "warn" : null} />
+          </div>
+          <div className="panel-note">
+            <AccountingBadge isComplete={payload.spend?.isComplete}
+              unpriced={payload.spend?.unpricedAttempts ?? 0}
+              indeterminate={payload.spend?.indeterminateAttempts ?? 0}
+              gaps={gaps?.totalLostAttempts || 0} />
+            <span className="muted">
+              {payload.spend?.isComplete
+                ? "Every attempt in this window has a price."
+                : "This is a FLOOR, not a total — unpriced attempts are excluded from it."}
+            </span>
+          </div>
+
+          <CostSeries
+            label="spend by model"
+            format={(v) => formatMoney(v)}
+            points={(payload.byWorkloadProviderModel || []).map((b) => ({ label: b.model, value: b.amount }))} />
+
+          <div className="control-plane-table control-plane-table--cols5" role="table">
+            <div className="control-plane-table__head" role="row">
+              <span role="columnheader">Workload</span>
+              <span role="columnheader">Provider</span>
+              <span role="columnheader">Model</span>
+              <span role="columnheader">Attempts</span>
+              <span role="columnheader">Spend</span>
+            </div>
+            {(payload.byWorkloadProviderModel || []).map((b) => (
+              <div className="control-plane-table__row" role="row" key={`${b.workload}|${b.provider}|${b.model}`}>
+                <span role="cell">{words(b.workload)}</span>
+                <span role="cell">{b.provider}</span>
+                <span role="cell" className="mono">{b.model}</span>
+                <span role="cell">
+                  {b.attempts}
+                  {b.unpricedAttempts ? <em className="muted"> ({b.unpricedAttempts} unpriced)</em> : null}
+                </span>
+                <span role="cell">{formatUnitCost(b.amount)}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      ) : null}
+    </StateGate>
+  );
+}
+
+function ReliabilityView({ payload }) {
+  return (
+    <StateGate payload={payload}>
+      {payload?.state === "ok" ? (
+        <>
+          <div className="stat-grid stat-grid--quad">
+            <Stat label="Attempts" value={payload.attempts} hint={`${payload.windowHours}h window`} />
+            <Stat label="p50 latency" value={formatMs(payload.latencyMs?.p50)} />
+            <Stat label="p95 latency" value={formatMs(payload.latencyMs?.p95)} />
+            <Stat label="Failed" value={payload.outcomes?.failed ?? 0}
+              tone={payload.outcomes?.failed ?? 0 ? "warn" : null} />
+          </div>
+
+          <div className="list-card">
+            <div className="list-card__header"><h2>Outcomes</h2></div>
+            <div className="detail-meta-grid">
+              {Object.entries(payload.outcomes || {}).map(([k, v]) => (
+                <div key={k}>
+                  <span className="detail-meta-grid__label">{words(k)}</span>
+                  <strong>{v}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="list-card">
+            <div className="list-card__header">
+              <h2>Billing state</h2>
+              <span className="muted">an HTTP attempt is not a billable attempt</span>
+            </div>
+            <div className="detail-meta-grid">
+              {Object.entries(payload.billing || {}).map(([k, v]) => (
+                <div key={k}>
+                  <span className="detail-meta-grid__label">{words(k)}</span>
+                  <strong>
+                    <StatusBadge tone={v ? (BILLING_TONE[k] || "neutral") : "neutral"}>{v}</StatusBadge>
+                  </strong>
+                </div>
+              ))}
+            </div>
+            {payload.billing?.possiblyProcessed ? (
+              <p className="panel-note muted">
+                {payload.billing?.possiblyProcessed} attempt(s) were submitted and never answered.
+                They may already have been billed and are never valued at zero.
+              </p>
+            ) : null}
+          </div>
+        </>
+      ) : null}
+    </StateGate>
+  );
+}
+
+function RoutingView({ payload }) {
+  if (!payload) return null;
+  const rev = payload.activeRevision;
+  return (
+    <>
+      <div className="list-card">
+        <div className="list-card__header">
+          <h2>Effective routing</h2>
+          <StatusBadge tone={payload.effectiveSource === "policy" ? "accent" : "warning"}>
+            {payload.effectiveSource === "policy" ? `revision ${rev.seq}` : "environment bootstrap"}
+          </StatusBadge>
+        </div>
+        {rev ? (
+          <>
+            <p className="muted">Activated {formatDateTime(rev.activatedAt)}</p>
+            <div className="control-plane-table control-plane-table--cols4" role="table">
+              <div className="control-plane-table__head" role="row">
+                <span role="columnheader">Workload</span>
+                <span role="columnheader">Call role</span>
+                <span role="columnheader">Provider</span>
+                <span role="columnheader">Model policy</span>
+              </div>
+              {(rev.rules || []).map((r, i) => (
+                <div className="control-plane-table__row" role="row" key={i}>
+                  <span role="cell">{words(r.workload)}</span>
+                  <span role="cell">{r.call_role ?? <em className="muted">all roles</em>}</span>
+                  <span role="cell">{r.provider_id}</span>
+                  <span role="cell" className="mono">{r.model_policy_key}</span>
+                </div>
+              ))}
+            </div>
+            <p className="panel-note muted">{rev.note}</p>
+          </>
+        ) : (
+          <Empty>No active revision — routing falls back to the environment bootstrap.</Empty>
+        )}
+      </div>
+
+      <div className="list-card">
+        <div className="list-card__header">
+          <h2>Registered models</h2>
+          <span className="muted">capability revision {payload.capabilityRevision}</span>
+        </div>
+        <div className="control-plane-table control-plane-table--cols3" role="table">
+          <div className="control-plane-table__head" role="row">
+            <span role="columnheader">Provider</span>
+            <span role="columnheader">Model</span>
+            <span role="columnheader">Provenance</span>
+          </div>
+          {(payload.models || []).map((m) => (
+            <div className="control-plane-table__row" role="row" key={`${m.provider}:${m.id}`}>
+              <span role="cell">{m.provider}</span>
+              <span role="cell" className="mono">{m.id}</span>
+              <span role="cell" className="muted">{m.provenance}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="list-card">
+        <div className="list-card__header"><h2>Model &amp; execution policy</h2></div>
+        <JsonBlock value={{ modelPolicy: payload.modelPolicy, executionPolicy: payload.executionPolicy }} />
+      </div>
+    </>
+  );
+}
+
+function HealthView({ payload }) {
+  return (
+    <StateGate payload={payload}>
+      {payload?.state === "ok" ? (
+        <>
+          <div className="list-card">
+            <div className="list-card__header">
+              <h2>Providers</h2>
+              <span className="muted">{payload.evidenceWindowCalls} recent attempts as evidence</span>
+            </div>
+            <div className="control-plane-table control-plane-table--cols5" role="table">
+              <div className="control-plane-table__head" role="row">
+                <span role="columnheader">Provider</span>
+                <span role="columnheader">Configured</span>
+                <span role="columnheader">Routed</span>
+                <span role="columnheader">Reachable</span>
+                <span role="columnheader">State</span>
+              </div>
+              {(payload.providers || []).map((p) => (
+                <div className="control-plane-table__row" role="row" key={p.providerId}>
+                  <span role="cell">{p.label}</span>
+                  <span role="cell">{p.configured ? "yes" : "no"}</span>
+                  <span role="cell">{p.routed ? "yes" : "no"}</span>
+                  <span role="cell">{p.reachable ? "yes" : "—"}</span>
+                  <span role="cell">
+                    <StatusBadge tone={HEALTH_TONE[p.state] || "neutral"}>{words(p.state)}</StatusBadge>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="panel-note muted">
+              A configured provider with no route is <strong>idle</strong>, not unhealthy. A routed
+              provider with no recent evidence is <strong>unknown</strong>, not healthy.
+            </p>
+          </div>
+
+          <div className="list-card">
+            <div className="list-card__header"><h2>Workload routes</h2></div>
+            <div className="control-plane-table control-plane-table--cols5" role="table">
+              <div className="control-plane-table__head" role="row">
+                <span role="columnheader">Route</span>
+                <span role="columnheader">Provider</span>
+                <span role="columnheader">Model</span>
+                <span role="columnheader">Source</span>
+                <span role="columnheader">State</span>
+              </div>
+              {(payload.routes || []).map((r) => (
+                <div className="control-plane-table__row" role="row" key={r.route}>
+                  <span role="cell" className="mono">{r.route}</span>
+                  <span role="cell">{r.provider}</span>
+                  <span role="cell" className="mono">{r.model}</span>
+                  <span role="cell">{r.source}</span>
+                  <span role="cell">
+                    <StatusBadge tone={HEALTH_TONE[r.state] || "neutral"}>{words(r.state)}</StatusBadge>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : null}
+    </StateGate>
+  );
+}
+
+function AccountingView({ payload }) {
+  if (!payload) return null;
+  const clean = payload.state === "not_applicable";
+  return (
+    <>
+      <div className="stat-grid stat-grid--quad">
+        <Stat label="Accounting gaps" value={payload.totalLostAttempts ?? 0}
+          hint={clean ? "no evidence lost" : "attempts not recorded"}
+          tone={clean ? null : "warn"} />
+        <Stat label="Guarantee" value={clean ? "holding" : "breached"}
+          hint={words(payload.guarantee)} />
+        <Stat label="Oldest loss" value={payload.oldestLossAt ? formatDateTime(payload.oldestLossAt) : "—"} />
+      </div>
+      <p className="panel-note muted">
+        Rora records an attempt durably if PostgreSQL is reachable at call time, or becomes reachable
+        before the process exits without the buffer overflowing. It does <strong>not</strong> claim
+        at-least-once delivery. This view is what makes the gaps observable.
+      </p>
+      {clean ? <Empty>No accounting gaps recorded in this range.</Empty> : (
+        <div className="control-plane-table control-plane-table--cols5" role="table">
+          <div className="control-plane-table__head" role="row">
+            <span role="columnheader">Detected</span>
+            <span role="columnheader">Reason</span>
+            <span role="columnheader">Workload</span>
+            <span role="columnheader">Provider / model</span>
+            <span role="columnheader">Attempts</span>
+          </div>
+          {(payload.gaps || []).map((g) => (
+            <div className="control-plane-table__row" role="row" key={g.id}>
+              <span role="cell">{formatDateTime(g.detected_at)}</span>
+              <span role="cell"><StatusBadge tone="danger">{words(g.reason)}</StatusBadge></span>
+              <span role="cell">{words(g.workload) || "—"}</span>
+              <span role="cell" className="mono">{g.provider ? `${g.provider} / ${g.model}` : "—"}</span>
+              <span role="cell">{g.attempt_count}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function IntelligenceScreen({ view }) {
+  const [payload, setPayload] = useState(null);
+  const [gaps, setGaps] = useState(null);
+  const [hours, setHours] = useState(24);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const endpoint = useMemo(() => {
+    const q = `?hours=${hours}`;
+    if (view === "accounting") return `/control-plane/intelligence/accounting-gaps?hours=${Math.max(hours, 168)}`;
+    if (view === "routing") return "/control-plane/intelligence/routing";
+    return `/control-plane/intelligence/${view}${q}`;
+  }, [view, hours]);
+
+  async function load() {
+    setLoading(true); setError("");
+    try {
+      const next = await api.get(endpoint);
+      setPayload(next);
+      // Economics needs the gap count to label its own completeness honestly.
+      if (view === "economics") {
+        setGaps(await api.get("/control-plane/intelligence/accounting-gaps?hours=720").catch(() => null));
+      }
+    } catch (loadError) {
+      setError(loadError?.message || "Intelligence evidence load failed.");
+    } finally { setLoading(false); }
+  }
+
+  useEffect(() => { load(); }, [endpoint]);
+
+  let content = null;
+  if (view === "economics") content = <EconomicsView payload={payload} gaps={gaps} />;
+  if (view === "reliability") content = <ReliabilityView payload={payload} />;
+  if (view === "routing") content = <RoutingView payload={payload} />;
+  if (view === "health") content = <HealthView payload={payload} />;
+  if (view === "accounting") content = <AccountingView payload={payload} />;
+
+  const showRange = view !== "routing";
+
+  return (
+    <section className="screen-panel screen-panel--system">
+      <div className="panel-header">
+        <div>
+          <p className="eyebrow">Control plane</p>
+          <h1>Intelligence</h1>
+        </div>
+        <div className="toolbar__action">
+          {showRange ? <TimeRangeControl hours={hours} onChange={setHours} disabled={loading} /> : null}
+          <button type="button" className="button button--ghost" onClick={load} disabled={loading}>
+            {loading ? "Refreshing…" : "Refresh"}
+          </button>
+        </div>
+      </div>
+
+      <Subnav />
+
+      {error ? <div className="inline-error">{error}</div> : null}
+      {loading && !payload
+        ? <div className="empty-state">Loading durable evidence…</div>
+        : <ViewBoundary key={view}>{content}</ViewBoundary>}
+    </section>
+  );
+}

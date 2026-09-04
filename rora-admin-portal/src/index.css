@@ -24,18 +24,26 @@
   box-sizing: border-box;
 }
 
+/* STATIC SHELL.
+   The document itself never scrolls. Height is fixed to the viewport and
+   overflow is hidden, so the only things that scroll are the two regions that
+   should: the option rail and the content body. `dvh` rather than `vh` so a
+   mobile browser's collapsing address bar cannot make the shell taller than the
+   space actually available. */
 html,
 body,
 #root {
-  min-height: 100vh;
+  height: 100%;
+  max-height: 100%;
   margin: 0;
   max-width: 100%;
+  overflow: hidden;
 }
 
 body {
   background: #000;
   color: rgba(255, 255, 255, 0.94);
-  overflow-x: hidden;
+  overscroll-behavior: none;
 }
 
 button,
@@ -501,9 +509,17 @@ a {
 
 .portal-shell {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
+  /* `minmax(0, 1fr)` on the ROW matters as much as on the column: a grid track
+     defaults to `auto`, which is min-content, and a min-content row refuses to
+     shrink below its children — which is how a "fixed" shell silently regains a
+     page scrollbar the moment one panel gets tall. */
+  grid-template-rows: minmax(0, 1fr);
   background: #000;
 }
 
@@ -533,10 +549,19 @@ a {
 .portal-sidebar {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   padding: 1.25rem 0;
   border-right: 1px solid var(--portal-line);
   background: rgba(0, 0, 0, 0.88);
+}
+
+/* The rail's identity and the account block stay put; only the list of
+   destinations moves. */
+.portal-sidebar__head,
+.portal-sidebar__footer {
+  flex: 0 0 auto;
 }
 
 .portal-sidebar__head,
@@ -555,6 +580,14 @@ a {
   flex-direction: column;
   gap: 1.25rem;
   padding: 1.5rem 0;
+  /* The one scrolling region in the rail. `min-height: 0` is required: a flex
+     item's default `min-height: auto` refuses to shrink below its content, so
+     without it the nav pushes the footer off-screen instead of scrolling. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .portal-nav__group {
@@ -676,11 +709,50 @@ a {
 }
 
 .portal-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* The content scroller. Padding lives here rather than on .portal-main so the
+   scrollbar sits at the frame edge instead of inside the padding. */
+.portal-main__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 1.6rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  min-width: 0;
+  scrollbar-width: thin;
+}
+
+/* TITLES STAY VISIBLE.
+   Each panel's header sticks to the top of the scroller while its body moves
+   underneath, so you always know which panel you are reading. The background is
+   opaque because content scrolls behind it. */
+.portal-main__scroll .panel-header {
+  position: sticky;
+  top: -1.6rem;
+  z-index: 3;
+  margin: -1.6rem -1.6rem 0;
+  padding: 1.6rem 1.6rem 0.85rem;
+  background: #000;
+}
+
+.portal-main__scroll .screen-panel > .panel-header {
+  top: 0;
+  margin: 0;
+  padding: 0 0 0.85rem;
+  background: var(--portal-panel, #000);
+}
+
+.maintenance-banner {
+  flex: 0 0 auto;
 }
 
 .screen-panel,
@@ -1537,9 +1609,17 @@ a {
 }
 
 @media (max-width: 720px) {
-  .portal-main,
+  .portal-main__scroll,
   .portal-sidebar {
     padding: 1rem;
+  }
+
+  /* The sticky header's negative margins must match the scroller's padding at
+     every breakpoint, or the title sits inset while the panel bleeds full width. */
+  .portal-main__scroll .panel-header {
+    top: -1rem;
+    margin: -1rem -1rem 0;
+    padding: 1rem 1rem 0.75rem;
   }
 
   .portal-sidebar {
@@ -1654,6 +1734,14 @@ a {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+  }
+
+  /* As an overlay the rail scrolls as one piece, so the nav gives up its own
+     scroller — two nested scrollers on a touch device fight each other. */
+  .portal-sidebar .portal-nav {
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow-y: visible;
   }
 
   .portal-shell.is-drawer-open .portal-sidebar {
@@ -1926,4 +2014,168 @@ a {
   .verse-moat {
     grid-template-columns: 1fr;
   }
+}
+
+/* ─── Intelligence economics ─────────────────────────────────────────────── */
+
+.time-range {
+  display: inline-flex;
+  border: 1px solid var(--portal-line);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+
+.time-range__option {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--portal-text-dim);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.time-range__option + .time-range__option {
+  border-left: 1px solid var(--portal-line);
+}
+
+.time-range__option.is-active {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.time-range__option:disabled { opacity: 0.5; cursor: default; }
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--portal-line);
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.02);
+  min-width: 0;
+}
+
+.stat-tile__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--portal-text-dim);
+}
+
+.stat-tile__value {
+  font-size: 1.35rem;
+  line-height: 1.1;
+  /* Tabular figures so a column of costs lines up on the decimal point. */
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.stat-tile__hint { font-size: 0.74rem; color: var(--portal-text-dim); }
+.stat-tile__hint.is-warn { color: #f0b354; }
+
+.cost-series {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--portal-line);
+  border-radius: 0.5rem;
+}
+
+.cost-series svg { width: 100%; height: 4.5rem; display: block; }
+.cost-series__area { fill: rgba(120, 180, 255, 0.14); stroke: none; }
+.cost-series__line { fill: none; stroke: rgba(140, 195, 255, 0.9); stroke-width: 1.5; }
+
+.cost-series__scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  color: var(--portal-text-dim);
+  overflow-wrap: anywhere;
+}
+
+.cost-series__peak { font-variant-numeric: tabular-nums; }
+
+.panel-note {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.subnav__link {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--portal-line);
+  border-radius: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--portal-text-dim);
+  text-decoration: none;
+}
+
+.subnav__link--active {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+
+/* The shared control-plane table hardcodes FOUR columns. The intelligence views
+   need three, four and five, and a five-column table in a four-column grid
+   wraps its last cell onto a second row — which is what the first screenshot
+   showed. These variants set the track list explicitly and change nothing for
+   the existing screens. */
+.control-plane-table--cols3 .control-plane-table__head,
+.control-plane-table--cols3 .control-plane-table__row {
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(14rem, 1.2fr) minmax(16rem, 2fr);
+}
+
+.control-plane-table--cols4 .control-plane-table__head,
+.control-plane-table--cols4 .control-plane-table__row {
+  grid-template-columns: minmax(9rem, 1fr) minmax(8rem, 0.9fr) minmax(8rem, 0.9fr) minmax(9rem, 1fr);
+}
+
+.control-plane-table--cols5 .control-plane-table__head,
+.control-plane-table--cols5 .control-plane-table__row {
+  grid-template-columns:
+    minmax(8rem, 1.1fr) minmax(6rem, 0.7fr) minmax(12rem, 1.5fr)
+    minmax(6rem, 0.7fr) minmax(6rem, 0.8fr);
+}
+
+/* Four stat tiles in a three-column grid orphan the fourth on its own row. */
+.stat-grid--quad {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1180px) {
+  .stat-grid--quad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .control-plane-table--cols3 .control-plane-table__head,
+  .control-plane-table--cols3 .control-plane-table__row,
+  .control-plane-table--cols4 .control-plane-table__head,
+  .control-plane-table--cols4 .control-plane-table__row,
+  .control-plane-table--cols5 .control-plane-table__head,
+  .control-plane-table--cols5 .control-plane-table__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* A badge should be the width of its label, not of its column. The shared row
+   makes every cell a flex container, which stretches a lone child to fill. */
+.control-plane-table--cols3 .control-plane-table__row > span > .status-badge,
+.control-plane-table--cols4 .control-plane-table__row > span > .status-badge,
+.control-plane-table--cols5 .control-plane-table__row > span > .status-badge {
+  flex: 0 0 auto;
+  align-self: flex-start;
 }
