@@ -1,577 +1,698 @@
-Claude Opus Continuation Brief — Finish Rora Intelligence Core Rollout
+Claude Opus Analysis Brief — Rora Intelligence Cost/Model Right-Sizing + End-to-End Product Proof
 
-Post-deploy verification → pricing → routing activation → live proof → Admin economics UI → final closure
+Re-evaluate Translation, Observer escalation, Naming, and real Verse creation from actual production behavior
 
 Executor: Claude Opus
-Mode: Active rollout + verification + UI completion
-Current operator state: backend has been pushed and deployed; OPENAI_API_KEY has been provisioned in the backend service
-Primary implementation report: latest docs/reports/intelligence-core/implementation-and-closure-report.md
-Primary plan: docs/reports/intelligence-core/opus-implementation-plan.md
-Deep recon: docs/reports/intelligence-core/deep-recon-truth-packet.md
+Mode: Read + measured analysis + bounded live verification
+Primary goal: Determine whether Rora is using more model intelligence and spend than the actual workloads require, then prove the full Self-Verse creation path works end to end.
+
+This is not a redesign of Intelligence Core.
+
+The Intelligence Core architecture is now production-green. This task is about right-sizing the models and escalation policy running through it.
+
+Do not assume the currently active model choices are optimal merely because they passed compatibility tests.
 
 0. Mission
 
-The Intelligence Core implementation is complete in source and all 13 phases closed green in the implementation report.
+Rora is still early-stage. The priority is:
 
-What remains is the production rollout and final operational closure:
+correctness
+→ speed
+→ low cost
+→ escalation only when needed
 
-deployed-build verification
-↓
-pricing revision
-↓
-safe routing activation rehearsal
-↓
-target routing activation
-↓
-full live production verification
-↓
-Admin economics UI completion
-↓
-final certification / closure
+The operator's concern is that the current production routes may be overpowered for the actual work.
 
-Do not reopen architecture design unless live evidence proves a real defect.
-Do not skip the production verification gates.
+Current effective shape to verify from production, not assume:
 
-The goal is to reach a stable checkpoint where the full-platform product recon can begin immediately afterward.
+Translation       → currently OpenAI deep tier
+Aesthetic Naming  → OpenAI fast/vision tier
+Observer          → Anthropic fast → balanced → deep tiers
 
-1. Intended final routing
+The questions are:
 
-The desired production route split is:
+What does Translation actually ask the model to do?
 
-translation.recipe       -> OpenAI DEEP model policy
-translation.structure    -> OpenAI selected model policy
-translation.framing      -> OpenAI selected model policy
-translation.overrides    -> OpenAI selected model policy
+How much reasoning does it genuinely require?
 
-aesthetic_naming.name    -> OpenAI vision-capable model policy
+Which cheaper/faster model preserves the same accepted Verse result quality?
 
-observability.fast       -> Anthropic
-observability.reasoning  -> Anthropic
-observability.critical   -> Anthropic
+Does Observer merely sweep every five minutes, or does it actually spend money every five minutes?
 
-Important: translation.recipe must retain the deeper tier unless new evidence overturns the bake-off result.
+Does Observer escalate only when the cheap tier cannot confidently resolve the problem?
 
-Do not retier recipe classification merely for cost.
+Can a real user create a Verse end to end right now through the production system?
 
-2. Verify the deployed build first
+Are Translation and Aesthetic Naming both genuinely working in the user-facing creation path?
 
-Before touching pricing or routing, prove production is actually running the Intelligence Core build.
+Produce evidence, not intuition.
 
-Verify:
+1. Do not begin with model names
 
-deployed SHA / release
-backend health
-Intelligence Core runtime present
-OpenAI credential recognized as configured
-Anthropic credential still configured
-routing state readable
-ledger writer active
-Admin intelligence backend endpoints reachable
+First inspect the actual workload.
 
-Expected routing at this moment should still be:
+For Translation, reconstruct the exact information flow from the user request to provider invocation.
 
-bootstrap effective
-all routes -> Anthropic
+Document, in plain language:
 
-unless the operator already activated a revision.
+what the user gives Rora
+what deterministic code has already derived before the model call
+what choices/options the model is shown
+what schema it must return
+what freedom the model has
+what decisions are genuinely ambiguous
+what downstream validation catches
+what happens if it chooses badly
 
-If production is not running the intended build:
+The operator's hypothesis is:
 
-STOP
-DEPLOYMENT_STATE_MISMATCH
+Rora already does most of the hard work. Translation may primarily be selecting/matching from constrained choices and filling a tightly bounded structured object rather than performing open-ended deep reasoning.
 
-Do not proceed.
+Test that hypothesis against the code.
 
-3. Post-deploy baseline
+Do not call the workload "simple" or "complex" before inspecting the actual prompts, schemas, candidate sets, validators and retry behavior.
 
-Before changing effective provider routes, run a bounded baseline through the deployed system.
+2. Translation workload decomposition
 
-Verify:
+Break Translation into its actual call roles:
 
-Self-Verse generation works under current route
-Aesthetic Naming works
-Observer path works
-retry/deadline ownership behaves as certified
-ledger records attempts
-no accounting gaps
-health states are coherent
+translation.recipe
+translation.structure
+translation.framing
+translation.overrides
 
-Do not run a large paid corpus. This is only to establish a pre-activation production baseline.
+For each role determine:
 
-Record baseline attempt counts, gap state, and effective routes.
+input size
+number of candidate choices
+schema complexity
+semantic ambiguity
+amount of free-form generation
+amount of deterministic validation afterward
+whether reasoning is actually needed
+cost of a wrong answer
+whether a retry can recover
+typical latency
+current production model
 
-4. Create the first authoritative pricing revision
+Then assign each one a measured complexity class:
 
-The current ledger contains real attempts but they may still be unpriced_pending.
+LOOKUP / MATCH
+CLASSIFICATION
+BOUNDED STRUCTURED SELECTION
+LIGHT SYNTHESIS
+MODERATE REASONING
+DEEP REASONING
 
-Create a pricing revision using current authoritative provider/account pricing for the exact registered models.
+Do not force all Translation calls onto one model if the work clearly differs by role.
 
-Requirements:
+3. Translation model-right-sizing experiment
 
-provider
-exact model ID
-currency
-effective_from
-billable dimension
-unit rate
-service tier where rate-selecting
-cache dimensions where applicable
+The current deep model is the baseline, not the winner by default.
 
-Do not guess prices.
+Build a bounded evaluation using real planner inputs and real schemas.
 
-Preserve the architecture:
-
-usage truth       = intelligence_calls
-pricing truth     = intelligence_pricing_revisions / rates
-valuation truth   = intelligence_call_valuations
-
-After pricing activation:
-
-revalue existing unpriced_pending attempts;
-
-verify new valuation rows append;
-
-verify intelligence_calls remain immutable;
-
-verify valuation history remains inspectable;
-
-verify unknown/incomplete usage never becomes $0.
-
-If pricing cannot be verified authoritatively:
-
-STOP
-PRICING_REVISION_BLOCKED
-
-State exactly which model/rate is unresolved.
-
-5. Activate routing revision seq 1 first
-
-Use the root-gated named-account flow.
-
-Do not bypass activation with direct SQL.
-
-Seq 1 mirrors current Anthropic behavior and should create no user-visible provider change.
-
-Purpose:
-
-prove activation path
-prove named operator attribution
-prove privileged_ops_runs
-prove root mutation safeguards
-prove policy-backed effective routing
-prove rollback
-
-After seq 1 activation verify:
-
-active revision = seq 1
-all effective routes still match previous Anthropic behavior
-backend healthy
-Self-Verse works
-Naming works
-Observer works
-ledger writes continue
-valuations continue
-0 accounting gaps
-
-Rehearse rollback if safe, then restore seq 1.
-
-If the agent cannot authenticate as a named root:
-
-STOP
-WAITING_ON_ROOT_ACTIVATION_SEQ1
-
-State the exact operator action and resume point.
-
-6. Activate target routing revision seq 2
-
-Once seq 1 is proven, activate seq 2 through the normal root-gated path.
-
-Target:
-
-translation.*       -> OpenAI
-aesthetic_naming.*  -> OpenAI
-observability.*     -> Anthropic
-
-Preserve the DEEP recipe-classification route from the bake-off.
-
-Immediately read the effective production route table from the actual authority.
-
-Do not infer activation success from the requested revision.
-
-7. Full live verification after seq 2
-
-7.1 Translation / Self-Verse
-
-Run a bounded real Self-Verse generation using a safe operator/test account.
-
-Verify:
-
-request succeeds
-recipe classification valid
-structure valid
-framing valid
-overrides valid
-Verse creation succeeds
-planner semantics unchanged
-public response unchanged
-
-Then verify ledger truth:
-
-run exists
-every physical attempt exists
-provider = OpenAI
-exact models correct
-call roles correct
-attempt lineage correct
-usage populated
-valuation populated
-billing state coherent
-no prompt/content persisted
-
-Specifically prove translation.recipe uses the intended deep policy.
-
-7.2 Aesthetic Naming
-
-Run a bounded real Naming call.
-
-Verify:
-
-provider = OpenAI
-image URL fetch succeeds
-schema succeeds
-ledger attempt present
-usage present
-valuation present
-fallback behavior unchanged
-
-Do not use the base64 contingency unless URL reachability actually fails.
-
-7.3 Observer
-
-Run or wait for one controlled Observer analysis.
-
-Verify:
-
-provider = Anthropic
-call role correct
-nullable strict schema succeeds
-non-executable contract intact
-dedupe occurs before paid invocation
-ledger row present
-usage/valuation present
-
-Do not change Observer cadence or call budgets.
-
-7.4 Health truth
-
-Verify:
-
-configured
-routed
-reachable
-recently_healthy
-capability_healthy
-
-Expected:
+At minimum compare the registered models that can actually serve the Translation contract:
 
 OpenAI:
-  configured=true
-  routed=Translation + Naming
-  reachable=true
-  capability healthy for strict JSON + vision
+- gpt-5.4-nano-2026-03-17
+- gpt-5.4-mini-2026-03-17
+- gpt-5.5-2026-04-23
 
-Anthropic:
-  configured=true
-  routed=Observer
-  reachable=true
-  capability healthy for Observer schema
+Anthropic controls where useful:
+- claude-haiku-4-5-20251001
+- claude-sonnet-5
 
-No stale Anthropic-only "current provider" truth may remain.
+Do not use models that have not passed the required schema/capability proof.
 
-7.5 Accounting
+Evaluation corpus
 
-Verify:
+Use a representative corpus, not six handpicked easy prompts.
 
-new attempts > baseline
-valuations present
-unpriced count behaves correctly
-accounting_gap count = 0
-buffer depth = 0
-oldest undrained = none
+Include:
 
-If accounting gaps appear, investigate before closure.
+obvious recipe mappings
+near-boundary recipe cases
+ambiguous descriptions
+short descriptions
+long descriptions
+messy natural language
+multi-intent requests
+edge cases that previously caused retries
+all active recipe families
 
-8. Rollback proof
+Prefer an existing test/evaluation corpus if available.
 
-Before declaring the target routing stable, prove provider rollback does not require a deploy.
+If the repo lacks one, construct a bounded review set and label it clearly as a temporary evaluation corpus.
 
-At minimum verify the emergency override path remains valid:
+Do not write production Verses during the model bakeoff itself.
 
-RORA_INTELLIGENCE_ROUTE_OVERRIDE=anthropic
+4. Translation success criteria
 
-Prefer a bounded route-revision rollback rehearsal if safe.
+Measure accepted final plan quality, not whether the API returned JSON.
 
-Do not leave the emergency override enabled.
+For every configuration record:
 
-9. Complete the Admin economics UI
-
-Once real production data exists under seq 2, complete the missing Admin visual/read layer.
-
-Backend endpoints already exist.
-
-Required surfaces:
-
-Economics overview
-
-total AI spend
-today / 7d / 30d spend
-spend by workload
-spend by provider
-spend by model
-
-Self-Verse economics
-
-mean / median / p95 cost
-cost per accepted Verse
+correct recipe
+valid structure
+valid framing
+valid overrides
+validation retry rate
+failed run rate
 calls per accepted Verse
-retry rate
-failed paid attempts
-reroll rate
-reroll cost
-cost by recipe
-latency by recipe
-p50 / p95 latency
+latency per call role
+total run latency
+input/output tokens
+cost per physical attempt
+cost per accepted Verse
 
-Provider/model health
+Where quality cannot be mechanically determined, perform blinded side-by-side judgement against the current production baseline.
 
-configured
-routed
-reachable
-recently healthy
-capability healthy
-effective routes
-effective models
+The key metric is:
 
-Accounting truth
+cheapest/fastest model that preserves acceptable final Verse quality
 
-unpriced calls
-usage-incomplete calls
-indeterminate attempts
-accounting gaps
-buffer depth
-last ledger failure
-oldest undrained age
+Not:
 
-Pricing state
+cheapest API call
 
-Admin/root read:
+A cheap model that causes retries or worse plans is not cheap.
 
-active pricing revision
-effective date
-models covered
-unpriced model count
+5. Challenge the current "deep recipe" conclusion
 
-Root-only mutation controls may expose:
+The previous small bakeoff found weaker recipe classification agreement:
 
-routing revision activation/rollback
-provider enable/disable
-model policy
-pricing revision management
-revaluation
+Anthropic fast: 5/6
+OpenAI fast:    4/6
 
-using existing high-blast privilege flow.
+That was enough to reject immediate retiering, but six examples are not enough to permanently justify GPT-5.5 for the highest-volume production path.
 
-10. Admin UI constraints
+Re-test translation.recipe on a materially larger and more representative corpus.
 
-Reuse the existing Admin design language.
+Specifically determine whether:
 
-Reuse:
+GPT-5.4 Mini
 
-AccessGate
-PortalContext
-API client
-StatusBadge
-JsonBlock
-Paginator
-InlineConfirmPanel
-InlineStepUpPanel
-ReasonCodeField
-existing loading/error/empty/Refresh patterns
+is a better middle ground than both Nano and GPT-5.5.
 
-Add only:
+The operator does not require maximal intelligence.
 
-time-range control
-currency formatter
-cost/latency series view
-unpriced/gap indicators
+The requirement is:
 
-Prefer a simple inline SVG/series view before adding a chart dependency.
+reliable constrained selection
+moderate intelligence
+fast response
+low cost
 
-Manual refresh is acceptable for MVP.
+If Mini matches GPT-5.5 closely enough on real recipe decisions, prefer the cheaper/faster route.
 
-Do not redesign the Admin portal.
+If GPT-5.5 remains materially better, keep it and show the evidence.
 
-11. Admin visual verification
+6. Per-role routing is allowed
 
-After UI implementation, verify with a browser-capable path if available.
+Do not assume all four Translation roles should share one tier.
+
+Possible outcome to test, not assume:
+
+recipe      → Mini
+structure   → Mini or Nano
+overrides   → Nano or Mini
+framing     → Mini
+
+or another measured mix.
+
+framing may require more synthesis than recipe selection.
+overrides may be nearly pure constrained selection.
+structure may sit somewhere between.
+
+Use evidence.
+
+The Intelligence Core exists specifically so routing can differ by workload.callRole without rewriting the planner.
+
+7. Speed matters
+
+For user-facing Verse creation, latency is a first-class requirement.
+
+Measure:
+
+p50
+p95
+full Verse-generation wall time
+slowest call role
+retry contribution
+
+The operator does not want a "smartest possible model" if users are staring at a loading state while it overthinks a constrained choice.
+
+Produce a final recommendation balancing:
+
+quality
+latency
+cost
+
+with quality as a hard floor rather than the only optimization target.
+
+8. Observer economics — distinguish sweep cadence from paid-call cadence
+
+The Observer scheduler may wake every five minutes.
+
+That does not mean it should spend provider tokens every five minutes.
+
+Prove the actual behavior.
+
+Over a bounded observation window inspect:
+
+number of scheduler sweeps
+number of anomalies inspected
+number of anomalies newly confirmed
+number of provider calls
+number of fast-tier calls
+number of balanced-tier calls
+number of critical-tier calls
+total Observer spend
+
+Answer plainly:
+
+If nothing meaningful is wrong, can Observer run for hours while making zero paid intelligence calls?
+
+If not, explain why.
+
+9. Observer cheapest-first policy
+
+The desired policy is:
+
+deterministic checks first
+↓
+weakest useful model
+↓
+only escalate if evidence justifies it
+↓
+medium model
+↓
+only genuinely difficult/high-risk cases
+↓
+deep model
+
+The expensive tier must be exceptional, not routine.
+
+Inspect the actual escalation conditions.
+
+Determine:
+
+What causes FAST?
+What causes REASONING?
+What causes CRITICAL?
+Can a fast result terminate analysis?
+Does low confidence alone escalate?
+Can one anomaly cascade through all tiers unnecessarily?
+Are severity and uncertainty being conflated?
+Are deterministic rules capable of resolving cases before LLM spend?
+
+10. Observer spend concern
+
+The previous system report found that a very small number of critical Observer calls consumed disproportionate cost.
+
+Treat that as a real optimization target.
+
+Quantify:
+
+cost per fast analysis
+cost per reasoning analysis
+cost per critical analysis
+percentage of analyses reaching each tier
+percentage of Observer spend by tier
+
+Then answer:
+
+Is the current Observer using the right models for an early-stage Rora with modest traffic?
+
+For this stage, prefer the weakest model that can reliably perform each tier.
+
+A possible structure to test:
+
+FAST       → cheapest reliable model
+REASONING  → moderate model
+CRITICAL   → strong model only when genuinely necessary
+
+Do not remove the critical tier merely to save money. Make it rare.
+
+11. Consider cross-provider Observer efficiency if justified
+
+Observer currently stays Anthropic by design.
+
+Do not change that automatically.
+
+But if the architecture already supports both providers and a registered cheaper model has proven the Observer schema, quantify whether an alternative fast tier would materially reduce cost without harming detection quality.
+
+This is analysis first.
+
+Do not activate a provider change without a separate explicit recommendation and operator approval.
+
+12. Aesthetic Naming
+
+Naming currently uses a cheap vision-capable OpenAI model.
+
+Verify rather than redesign unless evidence shows a problem.
 
 Check:
 
-root sees intended mutation controls
-admin sees economics/health but not root mutation controls
-non-admin denied backend-side
-time ranges work
-currency formatting correct
-unpriced/gap states explicit
-no per-user identity in normal economics views
-responsive layout acceptable
-no console errors
-loading/empty/error states correct
+real image reaches provider
+valid title/subtitle/tags returned
+fallback remains intact
+latency acceptable
+per-call cost small
 
-If visual browser verification is unavailable:
+If the current Naming model is already cheap, fast and reliable, say:
 
-UI_VISUAL_VERIFY_REQUIRED
+KEEP CURRENT NAMING ROUTE
 
-Do not claim visual certification from source inspection alone.
+Do not optimize something that is already appropriately sized merely to make the report look busy.
 
-12. Park unrelated defects
+13. Real end-to-end Verse creation proof
 
-Do not absorb these into the Intelligence Core rollout unless they block closure:
+After model analysis, test the actual production creation path with a safe test/operator account.
 
-recipeHint validated after destructive reroll discard
-per-process rate-limit fallback
-dead Observer knobs
-observerContract.js stale phase2Status
+This is not a provider contract test.
 
-The recipeHint defect remains recommended urgent and should be fixed separately after closure.
+Perform what a real user does:
 
-13. Final production certification
+submit Verse description
+↓
+Translation runs through Intelligence Core
+↓
+recipe selected
+↓
+structure generated
+↓
+framing generated
+↓
+overrides generated if applicable
+↓
+validation passes
+↓
+Verse persists
+↓
+creation API returns success
+↓
+Verse can be fetched/opened
 
-Run the complete safe contract/certification suite:
+Verify:
 
-baseline tests
-intelligence isolation
-Anthropic adapter
-OpenAI adapter
-routing
-ledger
-durability/gaps
-pricing/revaluation
-health
-Observer portability
-Admin route/privilege tests
-Admin frontend tests
+created Verse exists in production
+recipe is correct
+builder_config/config persisted correctly
+runtime can render/open it
+no silent fallback changed semantics
+ledger contains all paid attempts
+pricing exists for each attempt
+routing revision is correct
+no accounting gap
 
-Then bounded live proofs:
+Use an explicitly disposable test Verse.
 
-Translation -> OpenAI
-Naming -> OpenAI
-Observer -> Anthropic
-ledger + valuation
-health truth
-routing rollback
+Clean up only through an existing safe product/admin deletion flow if one exists and auditability permits it.
 
-No unnecessary paid corpus.
+Do not manually delete immutable intelligence evidence.
 
-14. Final closure report
+14. Test more than one Verse
 
-Update the existing Intelligence Core implementation/closure report or add a final rollout addendum.
+One happy path is not enough.
 
-Required final sections:
+Create a small bounded set covering materially different recipes.
 
-Production Deployment State
+At minimum:
 
-Pricing Revision
+one obvious/simple Verse
+one visually/content-heavy Verse
+one community/interaction-oriented Verse
+one ambiguous description that tests classification
 
-Seq 1 Activation Proof
+The purpose is not mass load.
 
-Seq 2 Activation Proof
+The purpose is to prove:
 
-Effective Routes
+different recipe paths
+→ Intelligence Core
+→ actual persisted Verse
+→ actual runtime
 
-Translation Live Proof
+all still work.
 
-Naming Live Proof
+15. End-to-end Aesthetic Naming proof
 
-Observer Live Proof
+Where the real product flow naturally invokes Aesthetic Naming, test it end to end as well.
 
-Ledger / Valuation Proof
+If it is not naturally triggered by Verse creation, call the actual production Naming endpoint through its normal authenticated service path.
 
-Accounting Gap State
+Prove:
 
-Health State
+security token accepted
+image accessible
+OpenAI called
+result valid
+product consumer accepts result
+ledger/pricing correct
 
-Admin UI Completion
+16. Do not destroy current production routing during analysis
 
-Root/Admin Authorization Proof
+Use the paid-evaluation/route-override harness where possible.
 
-Rollback Proof
+Do not casually change active revision 2 while benchmarking.
 
-Final Test Totals
+If a temporary routing revision is necessary:
 
-Remaining Parked Issues
+preview
+activate explicitly
+run bounded test
+rollback immediately
+verify effective route restored
 
-Stable Checkpoint Commit / Deployment SHA
+Root-gated flow only.
 
-The final route table must be explicit.
+No direct SQL routing changes.
 
-15. Final verdict
+17. Required final recommendation
 
-End with exactly one:
+Produce a simple proposed routing table:
 
-INTELLIGENCE_CORE_PRODUCTION_GREEN
-STABLE_CHECKPOINT_READY_FOR_PLATFORM_RECON
+Workload / Role
+
+Current
+
+Recommended
+
+Why
+
+translation.recipe
+
+...
+
+...
+
+quality/cost/latency
+
+translation.structure
+
+...
+
+...
+
+...
+
+translation.framing
+
+...
+
+...
+
+...
+
+translation.overrides
+
+...
+
+...
+
+...
+
+aesthetic_naming.name
+
+...
+
+...
+
+...
+
+observability.fast
+
+...
+
+...
+
+...
+
+observability.reasoning
+
+...
+
+...
+
+...
+
+observability.critical
+
+...
+
+...
+
+...
+
+For each recommendation show only:
+
+quality result
+p50/p95 latency
+cost per accepted unit
+relative saving versus current
+
+Do not bury the operator in token-field trivia.
+
+18. Decision categories
+
+Every route must end in one:
+
+KEEP
+DOWN-TIER
+UP-TIER
+SPLIT BY CALL ROLE
+NEEDS MORE EVIDENCE
+
+The default should be the smallest model that clears the quality floor.
+
+19. Implementation rule
+
+This task is primarily analysis and proof.
+
+After the report:
+
+You MAY prepare a draft routing revision with the recommended model changes.
+
+Do not activate it without operator approval.
+
+Do not alter pricing architecture.
+
+Do not redesign Intelligence Core.
+
+Do not change schemas simply to accommodate a weaker model.
+
+Do not weaken validation to make a cheaper model "pass."
+
+If the cheapest model fails the existing contract, the model loses.
+
+20. Report artifact
+
+Write:
+
+docs/reports/intelligence-core/model-rightsizing-and-e2e-verification.md
+
+Required sections:
+
+Executive Verdict
+
+What Translation Actually Does
+
+Complexity by Translation Call Role
+
+Translation Evaluation Corpus
+
+Translation Model Comparison
+
+Cost per Accepted Verse
+
+Latency Comparison
+
+Recommended Translation Routing
+
+Observer Sweep vs Paid-Call Behavior
+
+Observer Escalation Analysis
+
+Observer Cost by Tier
+
+Recommended Observer Policy
+
+Naming Verification
+
+Real End-to-End Verse Creation Proof
+
+Multi-Recipe Creation Proof
+
+Ledger / Pricing / Routing Verification
+
+Final Recommended Routing Table
+
+Expected Monthly Cost Direction at Early-Stage Traffic
+
+Remaining Unknowns
+
+Exact Operator Action, if any
+
+21. Keep the final explanation simple
+
+The operator explicitly does not want a giant code-level dump.
+
+The final executive summary should answer in plain English:
+
+Is GPT-5.5 overkill for Translation?
+What should replace it, if anything?
+How much faster?
+How much cheaper?
+What quality is lost, if any?
+
+Does Observer spend money every five minutes?
+What actually triggers paid calls?
+Is escalation appropriately rare?
+Which tier is too expensive, if any?
+
+Can a user create a Verse successfully right now?
+Did different recipe types work?
+Is Naming working?
+Did every provider call get accounted and priced?
+
+22. Stop conditions
+
+If production Verse creation fails:
+
+STOP OPTIMIZATION
+E2E_CREATION_REGRESSION
+
+Fix/identify the user-facing regression before model-right-sizing continues.
+
+If the cheaper model cannot preserve quality:
+
+KEEP CURRENT ROUTE
+
+Do not force a downgrade.
+
+If Observer is making provider calls on every scheduler sweep with no meaningful anomaly:
+
+OBSERVER_SPEND_POLICY_REGRESSION
+
+Treat as an important defect.
+
+23. Final verdict
+
+End with one of:
+
+MODEL_RIGHTSIZING_GREEN
+E2E_VERSE_CREATION_GREEN
+
+plus the recommended routing revision,
 
 or:
 
-INTELLIGENCE_CORE_ROLLOUT_BLOCKED
+MODEL_RIGHTSIZING_BLOCKED
 
-with the exact blocker.
+with the exact reason.
 
-16. Handoff to the full-platform recon
+The goal is not to make Rora use weak models.
 
-Only when the verdict is:
-
-STABLE_CHECKPOINT_READY_FOR_PLATFORM_RECON
-
-may the separate product-recon agent begin using:
-
-rora-claude-full-platform-product-recon-brief.md
-
-That recon must record the final deployed SHA and effective provider routes as its checkpoint.
-
-17. Operator-intervention rule
-
-Continue automatically until a genuinely operator-only action is required.
-
-Likely operator-held actions:
-
-root login / routing activation
-pricing approval
-environment mutation if needed
-
-When blocked:
-
-STOP destructive progress
-state exactly one operator action
-state expected result
-state exact resume point
-
-Do not substitute direct SQL for a root-gated product control.
-
-18. Safety constraints
-
-Never:
-
-delete historical usage/valuation rows
-mutate intelligence_calls
-bypass root-gated routing activation
-store prompts/content/raw provider payloads
-expose provider credentials
-set unknown cost to zero
-turn accounting failure into generation failure
-re-enable broad hidden provider retries
-move Observer to OpenAI in this rollout
-change landing/login during this program
-
-The goal is to switch on the architecture that is already built, prove it under real production conditions, expose its economics cleanly to Admin/root, and freeze the checkpoint for the landing-page product recon.
+The goal is to make Rora use exactly as much intelligence as each task actually requires, and not one expensive token more.
