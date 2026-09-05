@@ -86,7 +86,7 @@ test.describe("Describe-it Verse assembly overlay", () => {
     expect(panelBox?.height).toBeGreaterThanOrEqual(860);
     expect(panelBox?.height).toBeLessThanOrEqual(870);
     expect(panelBox?.height).toBeLessThan(900);
-    await expect(panel).toHaveCSS("background-color", "rgb(8, 9, 11)");
+    await expect(panel).toHaveCSS("background-color", "rgb(5, 6, 8)");
 
     await expect(page.getByRole("heading", { name: "Create your new Verse!" })).toBeVisible();
     await expect(panel.getByText("New Verse", { exact: true })).toHaveCount(0);
@@ -140,11 +140,62 @@ test.describe("Describe-it Verse assembly overlay", () => {
 
     const panel = page.locator("[data-testid='verse-generate']");
     await expect(panel).toBeVisible();
-    await expect(panel).toHaveCSS("background-color", "rgb(8, 9, 11)");
+    await expect(panel).toHaveCSS("background-color", "rgb(5, 6, 8)");
     await expect(page.getByRole("heading", { name: "Create your new Verse!" })).toBeVisible();
     await expect(panel.getByText("Appears on browser", { exact: true })).toBeHidden();
     await expect(panel.locator(".vg-row")).toHaveCSS("grid-template-columns", "322px");
     await expect(panel.locator(".vg-toggle")).toHaveCSS("grid-template-columns", "322px");
+    await expect(panel.locator(".vg-section-index")).toHaveText(["1", "2", "3"]);
+    const sectionIndexStyles = await panel.locator(".vg-section-index").first().evaluate((node) => ({
+      color: getComputedStyle(node).color,
+      fontSize: getComputedStyle(node).fontSize,
+    }));
+    expect(sectionIndexStyles.color).toBe("rgb(255, 255, 255)");
+    expect(Number.parseFloat(sectionIndexStyles.fontSize)).toBeGreaterThanOrEqual(16);
+    const pickerLabels = await panel.locator(".vg-visual-picker > span").allTextContents();
+    expect(pickerLabels).toEqual(["Hero", "Background", "Verse banner"]);
+    const pickerGeometry = await panel.locator(".vg-visual-picker").evaluateAll((nodes) => nodes.map((node) => {
+      const rect = node.getBoundingClientRect();
+      return { top: rect.top, height: rect.height };
+    }));
+    expect(new Set(pickerGeometry.map((entry) => Math.round(entry.top))).size).toBe(1);
+
+    const preview = panel.locator(".vg-visual-preview");
+    const previewGeometry = await preview.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    });
+    const heroGeometry = await preview.locator(".vg-visual-preview-hero").evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    });
+    expect(previewGeometry.height).toBeGreaterThan(previewGeometry.width * 1.45);
+    expect(heroGeometry.width).toBeLessThan(previewGeometry.width * 0.86);
+    expect(heroGeometry.height).toBeLessThan(previewGeometry.height * 0.84);
+    await expect(preview.locator(".vg-visual-preview-mobile-title")).toBeVisible();
+    await expect(preview.getByText("Enter Verse", { exact: true })).toBeVisible();
+
+    const headerAlignment = await panel.locator(".vs-topbar").evaluate((node) => {
+      const title = node.querySelector(".vg-title")?.getBoundingClientRect();
+      const close = node.querySelector(".vs-close")?.getBoundingClientRect();
+      return title && close
+        ? Math.abs((title.top + title.height / 2) - (close.top + close.height / 2))
+        : 999;
+    });
+    expect(headerAlignment).toBeLessThanOrEqual(1);
+
+    const description = panel.locator(".vg-descriptionField textarea");
+    await expect(description).toHaveCSS("font-size", "16px");
+    await expect(description).toHaveCSS("min-height", "250px");
+    await expect(panel.getByRole("button", { name: "Assemble my Verse" })).toHaveCSS("background-color", "rgb(255, 79, 115)");
+    await expect(panel.getByRole("button", { name: "Assemble my Verse" })).toHaveCSS("border-color", "rgb(255, 79, 115)");
+    const placeholderStyle = await description.evaluate((node) => ({
+      fontSize: getComputedStyle(node, "::placeholder").fontSize,
+      lineHeight: getComputedStyle(node, "::placeholder").lineHeight,
+      fitsWithoutScroll: node.scrollHeight <= node.clientHeight + 1,
+    }));
+    expect(placeholderStyle.fontSize).toBe("12px");
+    expect(placeholderStyle.fitsWithoutScroll).toBe(true);
     await page.screenshot({ path: testInfo.outputPath("phone-assembly-form.png") });
   });
 });

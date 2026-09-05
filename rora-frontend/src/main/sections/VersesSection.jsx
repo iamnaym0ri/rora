@@ -5,7 +5,7 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Compass, LibraryBig, MoreHorizontal, Plus, Settings, Settings2, SquarePen, Star, Users } from "lucide-react";
+import { BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Crown, Heart, LibraryBig, MoreHorizontal, Plus, Settings, Settings2, SquarePen, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
@@ -74,6 +74,103 @@ function dedupeByVerse(rows = []) {
     map.set(key, { ...row });
   }
   return [...map.values()];
+}
+
+function positiveVerseId(row = {}) {
+  const value = Number(row?.verseId ?? row?.verse_id);
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function versePriorityState(row = {}, options = {}) {
+  const key = normalizeVerseKey(options.keyOf?.(row));
+  const verseId = positiveVerseId(row);
+  const explicitlyPredefined = row?.isPredefined === true || row?.is_predefined === true;
+  const instanceScoped = verseId != null && !explicitlyPredefined;
+  const defaultVerseId = Number(options.defaultVerseId);
+  const favouriteVerseIds = new Set(
+    (Array.isArray(options.favouriteVerseIds) ? options.favouriteVerseIds : [])
+      .map(Number)
+      .filter((value) => Number.isFinite(value) && value > 0)
+  );
+  const favouriteVerses = new Set(
+    (Array.isArray(options.favouriteVerses) ? options.favouriteVerses : [])
+      .map(normalizeVerseKey)
+      .filter(Boolean)
+  );
+  const explicitDefault = row?.isDefault === true || row?.is_default === true;
+  const explicitFavourite = row?.isFavourite === true
+    || row?.isFavorite === true
+    || row?.is_favourite === true
+    || row?.is_favorite === true;
+
+  return {
+    verseId,
+    preferenceKey: instanceScoped ? `verse:${verseId}` : key,
+    isDefault: explicitDefault || (instanceScoped && Number.isFinite(defaultVerseId) && defaultVerseId > 0
+      ? verseId === defaultVerseId
+      : !!key && key === normalizeVerseKey(options.defaultVerse)),
+    favourited: explicitFavourite || (instanceScoped
+      ? favouriteVerseIds.has(verseId)
+      : favouriteVerses.has(key)),
+  };
+}
+
+function sortDefaultFavouriteAlphabetically(rows = [], options = {}) {
+  const favouriteOrderMap = new Map(
+    (Array.isArray(options.favouriteOrder) ? options.favouriteOrder : [])
+      .map(normalizeFavouriteOrderKey)
+      .filter(Boolean)
+      .map((key, index) => [key, index])
+  );
+
+  return [...(Array.isArray(rows) ? rows : [])].sort((left, right) => {
+    const leftState = versePriorityState(left, options);
+    const rightState = versePriorityState(right, options);
+    const leftRank = leftState.isDefault ? 0 : leftState.favourited ? 1 : 2;
+    const rightRank = rightState.isDefault ? 0 : rightState.favourited ? 1 : 2;
+    if (leftRank !== rightRank) return leftRank - rightRank;
+    if (leftState.favourited && rightState.favourited) {
+      const leftOrder = favouriteOrderMap.get(leftState.preferenceKey) ?? Number.MAX_SAFE_INTEGER;
+      const rightOrder = favouriteOrderMap.get(rightState.preferenceKey) ?? Number.MAX_SAFE_INTEGER;
+      if (leftOrder !== rightOrder) return leftOrder - rightOrder;
+    }
+    return String(options.titleOf?.(left) || "").localeCompare(
+      String(options.titleOf?.(right) || ""),
+      undefined,
+      { sensitivity: "base" }
+    );
+  });
+}
+
+function normalizeFavouriteOrderKey(value) {
+  const raw = String(value || "").trim().toLowerCase();
+  const verseId = raw.match(/^(?:verse|self):(\d+)$/)?.[1];
+  if (verseId) return `verse:${Number(verseId)}`;
+  return normalizeVerseKey(raw.replace(/^predefined:/, ""));
+}
+
+function mergeFavouriteOrder(...groups) {
+  const seen = new Set();
+  const order = [];
+  for (const group of groups) {
+    for (const value of Array.isArray(group) ? group : []) {
+      const key = normalizeFavouriteOrderKey(value);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      order.push(key);
+    }
+  }
+  return order;
+}
+
+function legacyFavouriteOrder(favouriteVerses = [], favouriteVerseIds = []) {
+  return [
+    ...(Array.isArray(favouriteVerses) ? favouriteVerses : []).map(normalizeVerseKey).filter(Boolean),
+    ...(Array.isArray(favouriteVerseIds) ? favouriteVerseIds : [])
+      .map(Number)
+      .filter((value) => Number.isFinite(value) && value > 0)
+      .map((value) => `verse:${value}`),
+  ].reverse();
 }
 
 function verseInstanceIdentity(row = {}) {
@@ -261,6 +358,110 @@ function buildDiscoverShelves(rows = []) {
   return shelves.filter((section) => section.rows.length > 0);
 }
 
+function MobileVerseShelf({ shelf, renderCard }) {
+  const stripRef = useRef(null);
+  const scrollFrameRef = useRef(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const slideCount = shelf.rows.length;
+
+  const syncActiveSlide = useCallback(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const stripBox = strip.getBoundingClientRect();
+    const scrollPadding = Number.parseFloat(getComputedStyle(strip).scrollPaddingLeft || "0") || 0;
+    const targetLeft = stripBox.left + scrollPadding;
+    let nearestIndex = 0;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+    [...strip.children].forEach((card, index) => {
+      const distance = Math.abs(card.getBoundingClientRect().left - targetLeft);
+      if (distance < nearestDistance) {
+        nearestIndex = index;
+        nearestDistance = distance;
+      }
+    });
+    setActiveIndex((current) => current === nearestIndex ? current : nearestIndex);
+  }, []);
+
+  const handleScroll = useCallback(() => {
+    if (scrollFrameRef.current != null) cancelAnimationFrame(scrollFrameRef.current);
+    scrollFrameRef.current = requestAnimationFrame(() => {
+      scrollFrameRef.current = null;
+      syncActiveSlide();
+    });
+  }, [syncActiveSlide]);
+
+  const moveToSlide = useCallback((nextIndex) => {
+    const strip = stripRef.current;
+    if (!strip || slideCount === 0) return;
+    const index = Math.max(0, Math.min(slideCount - 1, nextIndex));
+    const card = strip.children[index];
+    if (!card) return;
+    const stripBox = strip.getBoundingClientRect();
+    const cardBox = card.getBoundingClientRect();
+    const scrollPadding = Number.parseFloat(getComputedStyle(strip).scrollPaddingLeft || "0") || 0;
+    strip.scrollTo({
+      left: strip.scrollLeft + cardBox.left - stripBox.left - scrollPadding,
+      behavior: "smooth",
+    });
+    setActiveIndex(index);
+  }, [slideCount]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+    const strip = stripRef.current;
+    strip?.scrollTo({ left: 0, behavior: "auto" });
+    return () => {
+      if (scrollFrameRef.current != null) cancelAnimationFrame(scrollFrameRef.current);
+    };
+  }, [shelf.key, slideCount]);
+
+  return (
+    <div className="main-verses-mobile-shelf">
+      <div className="main-verses-mobile-shelf-head">
+        <div className="main-verses-mobile-shelf-title-row">
+          <h4>{shelf.label}</h4>
+          <span>{slideCount}</span>
+        </div>
+        {slideCount > 1 ? (
+          <div className="main-verses-mobile-shelf-controls" aria-label={`${shelf.label} slides`}>
+            <button
+              type="button"
+              className="main-verses-mobile-shelf-arrow"
+              onClick={() => moveToSlide(activeIndex - 1)}
+              disabled={activeIndex === 0}
+              aria-label={`Previous ${shelf.label} verse`}
+            >
+              <ChevronLeft size={13} aria-hidden="true" />
+            </button>
+            <div className="main-verses-mobile-shelf-dots" aria-hidden="true">
+              {shelf.rows.map((row, index) => (
+                <span
+                  key={`${shelf.key}-dot-${recommendationCandidateId(row) || resolveBrowseLibraryVerseKey(row) || index}`}
+                  className={index === activeIndex ? "is-active" : ""}
+                  data-distance={Math.min(3, Math.abs(index - activeIndex))}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="main-verses-mobile-shelf-arrow"
+              onClick={() => moveToSlide(activeIndex + 1)}
+              disabled={activeIndex === slideCount - 1}
+              aria-label={`Next ${shelf.label} verse`}
+            >
+              <ChevronRight size={13} aria-hidden="true" />
+            </button>
+            <span className="main-verses-mobile-shelf-status" aria-live="polite">Slide {activeIndex + 1} of {slideCount}</span>
+          </div>
+        ) : null}
+      </div>
+      <div ref={stripRef} className="main-verses-mobile-list" onScroll={handleScroll}>
+        {shelf.rows.map((row) => renderCard(row))}
+      </div>
+    </div>
+  );
+}
+
 function normalizeOwnedShowcaseStats(rows = []) {
   return (Array.isArray(rows) ? rows : [])
     .map((row, index) => {
@@ -316,15 +517,23 @@ function resolveOwnedShowcase(verseRow) {
 export default function VersesSection({ versePriorityContext = null }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const openVersePreview = useCallback((rawSlug) => {
+  const openVersePreview = useCallback((rawSlug, returnView = "library") => {
     const slug = String(rawSlug || "").trim();
     if (!slug) return;
+    const normalizedReturnView = ["joined", "library", "owned"].includes(returnView)
+      ? returnView
+      : "library";
+    const returnState = normalizedReturnView === "library"
+      ? { openVerseLibrary: true }
+      : normalizedReturnView === "owned"
+        ? { openVerseHub: true, openOwnedVerses: true }
+        : { openVerseHub: true };
     navigate(buildVersePreviewPath(slug), {
       state: {
         versePreviewOrigin: {
           kind: "verses",
           path: `${location.pathname || "/main/verses"}${location.search || ""}${location.hash || ""}`,
-          state: { openVerseHub: true },
+          state: returnState,
         },
       },
     });
@@ -336,6 +545,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     clearVerseHubIntent,
     verseBrowseMode,
     setVerseBrowseMode,
+    setVerseSearchScope,
     setVerseShellBackground,
     setVerseSettingsOpen,
     toggleVerseBrowseMode,
@@ -351,7 +561,10 @@ export default function VersesSection({ versePriorityContext = null }) {
     settingsContext: {},
   });
   const [likesSet, setLikesSet] = useState(new Set());
+  const [pendingLikesSet, setPendingLikesSet] = useState(new Set());
+  const pendingLikeKeysRef = useRef(new Set());
   const [favouritesSet, setFavouritesSet] = useState(new Set());
+  const [favouriteOrder, setFavouriteOrder] = useState([]);
   const [loadingHub, setLoadingHub] = useState(true);
   const [hubError, setHubError] = useState("");
   const [focusVerseKey, setFocusVerseKey] = useState("");
@@ -408,6 +621,12 @@ export default function VersesSection({ versePriorityContext = null }) {
     if (hubTab === "myVerses") fetchMyVerses();
   }, [hubTab, fetchMyVerses]);
 
+  useEffect(() => {
+    if (location.state?.openOwnedVerses === true) {
+      setHubTab("myVerses");
+    }
+  }, [location.state?.openOwnedVerses]);
+
   const loadMetadata = useCallback(async () => {
     try {
       const res = await axios.get("/rora/main/verses/metadata");
@@ -420,15 +639,12 @@ export default function VersesSection({ versePriorityContext = null }) {
   const loadLikes = useCallback(async () => {
     try {
       const res = await axios.get("/rora/main/verses/likes");
-      const likes = (res.data?.likes || []).map((row) => normalizeVerseKey(row.verse_key)).filter(Boolean);
-      setLikesSet((current) => {
-        const next = new Set([...current].filter((key) => key.startsWith("verse:")));
-        for (const key of likes) next.add(key);
-        return next;
-      });
-    } catch {
-      setLikesSet((current) => new Set([...current].filter((key) => key.startsWith("verse:"))));
-    }
+      const likes = (res.data?.likes || []).map((row) => {
+        const verseId = positiveVerseId(row);
+        return verseId != null ? `verse:${verseId}` : normalizeVerseKey(row.verse_key);
+      }).filter(Boolean);
+      setLikesSet(new Set(likes));
+    } catch { /* recommendation rows can still hydrate viewerLiked */ }
   }, []);
 
   const pickFocus = useCallback((nextHub) => {
@@ -482,18 +698,32 @@ export default function VersesSection({ versePriorityContext = null }) {
         ...(Array.isArray(res.data?.settingsContext?.favouriteVerses) ? res.data.settingsContext.favouriteVerses : []),
         ...(Array.isArray(res.data?.settingsContext?.favoriteVerses) ? res.data.settingsContext.favoriteVerses : []),
       ];
+      const settingsFavIds = [
+        ...(Array.isArray(res.data?.settingsContext?.favouriteVerseIds) ? res.data.settingsContext.favouriteVerseIds : []),
+        ...(Array.isArray(res.data?.settingsContext?.favoriteVerseIds) ? res.data.settingsContext.favoriteVerseIds : []),
+      ]
+        .map(Number)
+        .filter((value) => Number.isFinite(value) && value > 0)
+        .map((value) => `verse:${value}`);
       const rowFavs = [
         ...(nextHub.joined || []),
         ...(nextHub.directory || []),
       ]
         .filter((row) => row?.isFavourite === true || row?.isFavorite === true)
-        .map((row) => row?.verseType || row?.verseKey);
+        .map((row) => {
+          const key = normalizeVerseKey(row?.verseType || row?.verseKey);
+          return versePriorityState(row, { keyOf: () => key }).preferenceKey;
+        });
       const favs = new Set(
-        [...settingsFavs, ...rowFavs]
-          .map((v) => normalizeVerseKey(v))
+        [...settingsFavs.map((v) => normalizeVerseKey(v)), ...settingsFavIds, ...rowFavs]
           .filter(Boolean)
       );
       setFavouritesSet(favs);
+      setFavouriteOrder(mergeFavouriteOrder(
+        res.data?.settingsContext?.favouriteVerseOrder,
+        legacyFavouriteOrder(settingsFavs, settingsFavIds.map((value) => Number(String(value).slice(6)))),
+        rowFavs,
+      ));
       const hasRequestedFocus = !!(
         verseHubIntent?.verseId || verseHubIntent?.slug || verseHubIntent?.verseKey
       );
@@ -648,12 +878,47 @@ export default function VersesSection({ versePriorityContext = null }) {
     const contextFavourites = (Array.isArray(versePriorityContext?.favouriteVerses) ? versePriorityContext.favouriteVerses : [])
       .map((value) => normalizeVerseKey(value))
       .filter(Boolean);
+    const localFavouriteKeys = [...favouritesSet]
+      .filter((value) => !String(value).startsWith("verse:"))
+      .map((value) => normalizeVerseKey(value))
+      .filter(Boolean);
+    const localFavouriteIds = [...favouritesSet]
+      .filter((value) => String(value).startsWith("verse:"))
+      .map((value) => Number(String(value).slice(6)))
+      .filter((value) => Number.isFinite(value) && value > 0);
     return {
       defaultVerse: normalizeVerseKey(versePriorityContext?.defaultVerse || hub.settingsContext?.defaultVerse),
+      defaultVerseId: Number(versePriorityContext?.defaultVerseId || hub.settingsContext?.defaultVerseId) || null,
       pinnedVerses: mergeOrderedVerseKeys(contextPinned, hubPinned),
-      favouriteVerses: mergeOrderedVerseKeys(contextFavourites, hubFavourites),
+      // This local set is hydrated from every read surface, then updated
+      // optimistically. Treating it as authoritative prevents stale context
+      // arrays from keeping an unfavourited card in the favourite group.
+      favouriteVerses: localFavouriteKeys,
+      favouriteVerseIds: localFavouriteIds,
+      favouriteOrder: mergeFavouriteOrder(
+        favouriteOrder,
+        versePriorityContext?.favouriteOrder,
+        hub.settingsContext?.favouriteVerseOrder,
+        legacyFavouriteOrder(
+          mergeOrderedVerseKeys(contextFavourites, hubFavourites),
+          [
+            ...(Array.isArray(versePriorityContext?.favouriteVerseIds) ? versePriorityContext.favouriteVerseIds : []),
+            ...(Array.isArray(hub.settingsContext?.favouriteVerseIds) ? hub.settingsContext.favouriteVerseIds : []),
+          ],
+        ),
+      ),
     };
-  }, [hub.settingsContext, versePriorityContext?.defaultVerse, versePriorityContext?.favouriteVerses, versePriorityContext?.pinnedVerses]);
+  }, [
+    favouriteOrder,
+    favouritesSet,
+    hub.settingsContext,
+    versePriorityContext?.defaultVerse,
+    versePriorityContext?.defaultVerseId,
+    versePriorityContext?.favouriteVerseIds,
+    versePriorityContext?.favouriteOrder,
+    versePriorityContext?.favouriteVerses,
+    versePriorityContext?.pinnedVerses,
+  ]);
 
   const previewCarousel = useMemo(() => {
     const source = dedupeByVerse([
@@ -663,8 +928,11 @@ export default function VersesSection({ versePriorityContext = null }) {
     ]);
     return sortRowsByMainPriority(source, {
       defaultVerse: priorityConfig.defaultVerse,
+      defaultVerseId: priorityConfig.defaultVerseId,
       pinnedVerses: priorityConfig.pinnedVerses,
       favouriteVerses: priorityConfig.favouriteVerses,
+      favouriteVerseIds: priorityConfig.favouriteVerseIds,
+      favouriteOrder: priorityConfig.favouriteOrder,
       keyOf: (row) => normalizeVerseKey(row?.verseType),
       // Within each priority bucket, surface verses with hero artwork first
       // so the carousel/feed reads like a curated streaming wall.
@@ -683,7 +951,10 @@ export default function VersesSection({ versePriorityContext = null }) {
     metaMap,
     recommendationEntries,
     priorityConfig.defaultVerse,
+    priorityConfig.defaultVerseId,
+    priorityConfig.favouriteVerseIds,
     priorityConfig.favouriteVerses,
+    priorityConfig.favouriteOrder,
     priorityConfig.pinnedVerses,
   ]);
 
@@ -709,7 +980,14 @@ export default function VersesSection({ versePriorityContext = null }) {
     [hub.joined]
   );
   const activeJoined = activeVerseKey ? joinedVerseSet.has(activeVerseKey) : false;
-  const activeFavourited = !!(activeVerseKey && favouritesSet.has(activeVerseKey));
+  const activeFavouritePriorityState = activeVerse
+    ? versePriorityState(activeVerse, { keyOf: () => activeVerseKey })
+    : null;
+  const activeFavouriteStateKey = activeFavouritePriorityState?.preferenceKey || "";
+  const activeFavouriteVerseId = activeFavouriteStateKey.startsWith("verse:")
+    ? activeFavouritePriorityState?.verseId
+    : null;
+  const activeFavourited = !!(activeFavouriteStateKey && favouritesSet.has(activeFavouriteStateKey));
   const activeIsDefault = !!(activeVerseKey && priorityConfig.defaultVerse === activeVerseKey);
   const activeIsAesthetic = isAestheticVerseKey(activeVerseKey);
   const aestheticNativeTitle = "✨ Aesthetics Verse ✨";
@@ -717,16 +995,32 @@ export default function VersesSection({ versePriorityContext = null }) {
   const ownedCarousel = useMemo(() => {
     const ownedRows = Array.isArray(myVerses?.owned) ? [...myVerses.owned] : [];
     const showcases = ownedRows.map((row) => resolveOwnedShowcase(row));
-    showcases.sort((left, right) => {
-      const leftHasHero = !!(left?.showcaseHeroImageUrl || left?.showcaseBackgroundImageUrl);
-      const rightHasHero = !!(right?.showcaseHeroImageUrl || right?.showcaseBackgroundImageUrl);
-      if (leftHasHero !== rightHasHero) return Number(rightHasHero) - Number(leftHasHero);
-      const leftTime = new Date(left?.created_at || 0).getTime();
-      const rightTime = new Date(right?.created_at || 0).getTime();
-      return rightTime - leftTime;
+    return sortDefaultFavouriteAlphabetically(showcases, {
+      defaultVerse: priorityConfig.defaultVerse,
+      defaultVerseId: priorityConfig.defaultVerseId,
+      favouriteVerses: [
+        ...priorityConfig.favouriteVerses,
+        ...[...favouritesSet].filter((value) => !String(value).startsWith("verse:")),
+      ],
+      favouriteVerseIds: [
+        ...priorityConfig.favouriteVerseIds,
+        ...[...favouritesSet]
+          .filter((value) => String(value).startsWith("verse:"))
+          .map((value) => Number(String(value).slice(6))),
+      ],
+      favouriteOrder: priorityConfig.favouriteOrder,
+      keyOf: (row) => row?.template_key || row?.slug,
+      titleOf: (row) => row?.showcaseTitle || row?.name || row?.slug,
     });
-    return showcases;
-  }, [myVerses?.owned]);
+  }, [
+    favouritesSet,
+    myVerses?.owned,
+    priorityConfig.defaultVerse,
+    priorityConfig.defaultVerseId,
+    priorityConfig.favouriteVerseIds,
+    priorityConfig.favouriteOrder,
+    priorityConfig.favouriteVerses,
+  ]);
   const activeOwnedVerse = useMemo(
     () => ownedCarousel[ownedIndex] || ownedCarousel[0] || null,
     [ownedCarousel, ownedIndex]
@@ -744,16 +1038,16 @@ export default function VersesSection({ versePriorityContext = null }) {
     });
   }, [ownedCarousel.length]);
 
-  // Phone owned view renders a flat vertical card list (not the desktop
-  // hero showcase), so painting the active verse's showcase image behind
-  // the shell reads as visual noise — the cards already carry their own
-  // hero art. Force the shell background to null on phone for the owned
-  // tab so the section's own black surface shows through. Tablet/desktop
-  // owned still get the showcase image as before.
-  const sectionBackground = verseBrowseMode
+  // Phone Verse Hub cards already carry their own artwork. Publishing one
+  // card's hero into the small shell backdrop competes with every view, so
+  // all phone Hub views stay on the neutral section surface. The preview
+  // route remains the only phone surface allowed to show a Verse backdrop.
+  const sectionBackground = isPhone
+    ? null
+    : verseBrowseMode
     ? null
     : hubTab === "myVerses"
-      ? (isPhone ? null : (activeOwnedVerse?.showcaseBackgroundImageUrl || activeOwnedVerse?.showcaseHeroImageUrl || null))
+      ? (activeOwnedVerse?.showcaseBackgroundImageUrl || activeOwnedVerse?.showcaseHeroImageUrl || null)
       : resolveHeroAsset(activeMeta);
   const heroImage = verseBrowseMode
     ? null
@@ -1080,7 +1374,13 @@ export default function VersesSection({ versePriorityContext = null }) {
     const key = recommendationVerseKey(verse);
     const stateKey = recommendationLikeStateKey(verse);
     const request = recommendationLikeRequest(verse);
-    if (!key || !stateKey || !request.url) return;
+    if (!key || !stateKey || !request.url || pendingLikeKeysRef.current.has(stateKey)) return;
+
+    const previousLiked = likesSet.has(stateKey);
+    pendingLikeKeysRef.current.add(stateKey);
+    setPendingLikesSet((current) => new Set(current).add(stateKey));
+    setLikesSet((current) => updateRecommendationLikeSet(current, verse, !previousLiked));
+
     try {
       const res = request.payload == null
         ? await axios.post(request.url)
@@ -1088,9 +1388,17 @@ export default function VersesSection({ versePriorityContext = null }) {
       const liked = !!res.data?.liked;
       setLikesSet((prev) => updateRecommendationLikeSet(prev, verse, liked));
     } catch {
+      setLikesSet((current) => updateRecommendationLikeSet(current, verse, previousLiked));
       toast.error("Could not update verse like.");
+    } finally {
+      pendingLikeKeysRef.current.delete(stateKey);
+      setPendingLikesSet((current) => {
+        const next = new Set(current);
+        next.delete(stateKey);
+        return next;
+      });
     }
-  }, []);
+  }, [likesSet]);
 
   const toggleDismiss = useCallback(async (verse) => {
     const key = recommendationVerseKey(verse);
@@ -1133,23 +1441,77 @@ export default function VersesSection({ versePriorityContext = null }) {
     navigate(previewPath);
   }, [navigate]);
 
-  const toggleFavourite = useCallback(async (verseKey) => {
+  const toggleFavourite = useCallback(async (verseKey, verseId = null) => {
     const key = normalizeVerseKey(verseKey);
     if (!key) return;
-    try {
-      const res = await axios.post("/rora/main/verses/favourite", { verseType: key });
-      const isFav = !!res.data?.favourited;
-      setFavouritesSet((prev) => {
-        const next = new Set(prev);
-        if (isFav) next.add(key);
-        else next.delete(key);
+    const numericVerseId = Number(verseId);
+    const hasVerseId = Number.isFinite(numericVerseId) && numericVerseId > 0;
+    const preferenceKey = hasVerseId ? `verse:${numericVerseId}` : key;
+    const pendingKey = `favourite:${preferenceKey}`;
+    if (updatingVerse === pendingKey) return;
+
+    const wasFavourite = favouritesSet.has(preferenceKey);
+    const optimisticFavourite = !wasFavourite;
+    const previousOrder = [...favouriteOrder];
+    const optimisticOrder = optimisticFavourite
+      ? [preferenceKey, ...previousOrder.filter((value) => value !== preferenceKey)]
+      : previousOrder.filter((value) => value !== preferenceKey);
+    const updateRow = (row, favourited) => {
+      const rowId = positiveVerseId(row);
+      const rowKey = normalizeVerseKey(row?.verseType || row?.verseKey || row?.template_key || row?.slug);
+      const matches = hasVerseId ? rowId === numericVerseId : rowKey === key;
+      return matches ? {
+        ...row,
+        isFavourite: favourited,
+        isFavorite: favourited,
+        is_favourite: favourited,
+        is_favorite: favourited,
+      } : row;
+    };
+    const applyLocalFavourite = (favourited, order) => {
+      setFavouritesSet((current) => {
+        const next = new Set(current);
+        if (favourited) next.add(preferenceKey);
+        else next.delete(preferenceKey);
         return next;
       });
+      setFavouriteOrder(order);
+      setHub((current) => ({
+        ...current,
+        joined: (current.joined || []).map((row) => updateRow(row, favourited)),
+        directory: (current.directory || []).map((row) => updateRow(row, favourited)),
+      }));
+      setBrowseVerses((current) => (current || []).map((row) => updateRow(row, favourited)));
+      setMyVerses((current) => ({
+        ...current,
+        owned: (current.owned || []).map((row) => updateRow(row, favourited)),
+      }));
+      setPhoneDetail((current) => current ? updateRow(current, favourited) : current);
+      setPhoneActions((current) => current ? updateRow(current, favourited) : current);
+    };
+
+    setUpdatingVerse(pendingKey);
+    applyLocalFavourite(optimisticFavourite, optimisticOrder);
+    try {
+      const res = await axios.post("/rora/main/verses/favourite", {
+        verseType: key,
+        ...(hasVerseId ? { verseId: numericVerseId } : {}),
+      });
+      const isFav = !!res.data?.favourited;
+      const serverOrder = Array.isArray(res.data?.favouriteVerseOrder)
+        ? mergeFavouriteOrder(res.data.favouriteVerseOrder)
+        : (isFav
+          ? [preferenceKey, ...previousOrder.filter((value) => value !== preferenceKey)]
+          : previousOrder.filter((value) => value !== preferenceKey));
+      applyLocalFavourite(isFav, serverOrder);
       toast.success(isFav ? "Verse favourited" : "Verse unfavourited");
     } catch {
+      applyLocalFavourite(wasFavourite, previousOrder);
       toast.error("Could not update favourite.");
+    } finally {
+      setUpdatingVerse("");
     }
-  }, []);
+  }, [favouriteOrder, favouritesSet, updatingVerse]);
 
   const stepCarousel = useCallback((direction) => {
     if (verseBrowseMode) {
@@ -1282,12 +1644,16 @@ export default function VersesSection({ versePriorityContext = null }) {
 
   // Phone Verse Hub maps its 4 segments onto the existing browse/tab state so
   // no Verse Hub data or MainContext state is duplicated. "discover" reuses
-  // the global verseBrowseMode (Browse Library), "joined"/"owned" reuse hubTab.
+  // the global verseBrowseMode (Verse Library), "joined"/"owned" reuse hubTab.
   const phoneVerseView = verseBrowseMode
     ? "discover"
     : hubTab === "myVerses"
       ? "owned"
       : "joined";
+
+  useEffect(() => {
+    setVerseSearchScope(phoneVerseView === "discover" ? "library" : phoneVerseView);
+  }, [phoneVerseView, setVerseSearchScope]);
 
   // Set the browse-mode + hubTab pair explicitly per segment (no toggle/guard).
   // Toggling off a captured `verseBrowseMode` was racy — switching owned→discover
@@ -1300,6 +1666,10 @@ export default function VersesSection({ versePriorityContext = null }) {
       setCreatorFlowOpen(true);
       return;
     }
+    // Keep the shell search contract in lockstep with the selected segment.
+    // The effect below remains the route/state synchronizer, while this eager
+    // update prevents a same-frame search tap from using the previous scope.
+    setVerseSearchScope(view === "discover" ? "library" : view);
     if (view === "discover") {
       setHubTab("discover");
       setVerseBrowseMode(true);
@@ -1313,7 +1683,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     // "joined": browse off, and hubTab anything other than myVerses.
     setVerseBrowseMode(false);
     setHubTab("discover");
-  }, [setVerseBrowseMode]);
+  }, [setVerseBrowseMode, setVerseSearchScope]);
 
   const recommendationPanelContent = isTabletVersesLayout || !verseBrowseMode ? (
     <>
@@ -1503,8 +1873,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       }
       return String(row?.template_key || "").toLowerCase() === selectedFilter;
     });
-    if (!query) return buildDiscoverShelves(selectedRows);
-    const filtered = selectedRows.filter((row) => {
+    const filtered = !query ? selectedRows : selectedRows.filter((row) => {
       const meta = getVerseMeta(resolveBrowseLibraryVerseKey(row), metaMap);
       const haystack = [
         row?.name,
@@ -1519,8 +1888,38 @@ export default function VersesSection({ versePriorityContext = null }) {
         .join(" ");
       return haystack.includes(query);
     });
-    return buildDiscoverShelves(filtered);
-  }, [browseTemplateFilter, browseVerses, metaMap, verseBrowseSearch]);
+    return buildDiscoverShelves(filtered).map((shelf) => ({
+      ...shelf,
+      rows: sortDefaultFavouriteAlphabetically(shelf.rows, {
+        defaultVerse: priorityConfig.defaultVerse,
+        defaultVerseId: priorityConfig.defaultVerseId,
+        favouriteVerses: [
+          ...priorityConfig.favouriteVerses,
+          ...[...favouritesSet].filter((value) => !String(value).startsWith("verse:")),
+        ],
+        favouriteVerseIds: [
+          ...priorityConfig.favouriteVerseIds,
+          ...[...favouritesSet]
+            .filter((value) => String(value).startsWith("verse:"))
+            .map((value) => Number(String(value).slice(6))),
+        ],
+        favouriteOrder: priorityConfig.favouriteOrder,
+        keyOf: resolveBrowseLibraryVerseKey,
+        titleOf: (row) => row?.name || row?.slug,
+      }),
+    }));
+  }, [
+    browseTemplateFilter,
+    browseVerses,
+    favouritesSet,
+    metaMap,
+    priorityConfig.defaultVerse,
+    priorityConfig.defaultVerseId,
+    priorityConfig.favouriteOrder,
+    priorityConfig.favouriteVerseIds,
+    priorityConfig.favouriteVerses,
+    verseBrowseSearch,
+  ]);
   const emptyOwnedShowcase = hubTab === "myVerses" && !verseBrowseMode && !loadingMyVerses && ownedCarousel.length === 0;
 
   const browseTemplateOptions = useMemo(() => {
@@ -1541,22 +1940,23 @@ export default function VersesSection({ versePriorityContext = null }) {
 
   if (isPhone) {
     const phoneNavItems = [
-      { key: "joined", label: "Joined", icon: <Users size={15} /> },
-      { key: "discover", label: "Discover", icon: <Compass size={15} /> },
-      { key: "owned", label: "Owned", icon: <LibraryBig size={15} /> },
+      { key: "joined", label: "Joined", icon: <BadgeCheck size={15} /> },
+      { key: "discover", label: "Library", icon: <LibraryBig size={15} /> },
+      { key: "owned", label: "Owned", icon: <Crown size={15} /> },
       { key: "create", label: "Create", icon: <Plus size={15} /> },
     ];
 
     const phoneHeaderTitle = phoneVerseView === "discover"
-      ? "Discover"
+      ? "The Verse Library"
       : phoneVerseView === "owned"
         ? nonBrowseHeaderTitle
         : "Verse Hub";
     const phoneHeaderSub = phoneVerseView === "discover"
-      ? "Browse and join new verses"
+      ? "Browse every verse on Rora"
       : phoneVerseView === "owned"
         ? "Verses you own and run"
         : "Your joined verses";
+    const activePhoneRailView = creatorFlowOpen ? "create" : phoneVerseView;
 
     const phoneHeroStyle = (image) => (
       image
@@ -1569,9 +1969,25 @@ export default function VersesSection({ versePriorityContext = null }) {
     const buildVerseActions = (descriptor) => {
       if (!descriptor) return [];
       const key = descriptor.verseKey;
+      const favouritePreferenceKey = descriptor.favouriteVerseId
+        ? `verse:${descriptor.favouriteVerseId}`
+        : key;
+      const liked = likesSet.has(recommendationLikeStateKey(descriptor.raw));
       const out = [];
       if (descriptor.kind === "owned") {
         out.push({ key: "open", label: "Enter verse", variant: "primary", onClick: () => navigateToOwnedVerse(navigate, descriptor.raw) });
+        out.push({
+          key: "preview",
+          label: "Preview verse",
+          onClick: () => openVersePreview(descriptor.raw?.slug || key, "owned"),
+        });
+        out.push({
+          key: "fav",
+          label: descriptor.favourited ? "Remove favourite" : "Favourite",
+          disabled: updatingVerse === `favourite:${favouritePreferenceKey}`,
+          onClick: () => toggleFavourite(key, descriptor.favouriteVerseId),
+        });
+        out.push({ key: "like", label: liked ? "Unlike" : "Like", onClick: () => toggleLike(descriptor.raw) });
         return out;
       }
       if (descriptor.kind === "browse") {
@@ -1580,8 +1996,17 @@ export default function VersesSection({ versePriorityContext = null }) {
           label: descriptor.comingSoon ? "Coming soon" : "Preview verse",
           variant: "primary",
           disabled: descriptor.comingSoon,
-          onClick: () => { if (!descriptor.comingSoon && descriptor.raw?.slug) openVersePreview(descriptor.raw.slug); },
+          onClick: () => { if (!descriptor.comingSoon && descriptor.raw?.slug) openVersePreview(descriptor.raw.slug, "library"); },
         });
+        if (descriptor.canFavourite) {
+          out.push({
+            key: "fav",
+            label: descriptor.favourited ? "Remove favourite" : "Favourite",
+            disabled: updatingVerse === `favourite:${favouritePreferenceKey}`,
+            onClick: () => toggleFavourite(key, descriptor.favouriteVerseId),
+          });
+        }
+        out.push({ key: "like", label: liked ? "Unlike" : "Like", onClick: () => toggleLike(descriptor.raw) });
         return out;
       }
       if (descriptor.joined) {
@@ -1592,7 +2017,17 @@ export default function VersesSection({ versePriorityContext = null }) {
           disabled: descriptor.comingSoon,
           onClick: () => enterVerse(descriptor.raw, { ui: "sheet" }),
         });
-        out.push({ key: "fav", label: descriptor.favourited ? "Remove favourite" : "Favourite", onClick: () => toggleFavourite(key) });
+        out.push({
+          key: "preview",
+          label: "Preview verse",
+          onClick: () => openVersePreview(descriptor.raw?.slug || key, "joined"),
+        });
+        out.push({
+          key: "fav",
+          label: descriptor.favourited ? "Remove favourite" : "Favourite",
+          disabled: updatingVerse === `favourite:${favouritePreferenceKey}`,
+          onClick: () => toggleFavourite(key, descriptor.favouriteVerseId),
+        });
       } else {
         const joining = updatingVerse === `join:${key}`;
         out.push({
@@ -1602,8 +2037,13 @@ export default function VersesSection({ versePriorityContext = null }) {
           disabled: descriptor.comingSoon || joining,
           onClick: () => joinVerse(descriptor.raw),
         });
+        out.push({
+          key: "preview",
+          label: "Preview verse",
+          onClick: () => openVersePreview(descriptor.raw?.slug || key, "joined"),
+        });
       }
-      out.push({ key: "like", label: descriptor.liked ? "Unlike" : "Like", onClick: () => toggleLike(descriptor.raw) });
+      out.push({ key: "like", label: liked ? "Unlike" : "Like", onClick: () => toggleLike(descriptor.raw) });
       if (descriptor.kind === "rec") {
         out.push({
           key: "dismiss",
@@ -1615,32 +2055,62 @@ export default function VersesSection({ versePriorityContext = null }) {
       return out;
     };
 
+    const renderPhoneHeroOverlays = (descriptor) => {
+      const stateKey = recommendationLikeStateKey(descriptor.raw);
+      const liked = likesSet.has(stateKey);
+
+      return (
+        <>
+          {descriptor.isDefault ? <span className="main-verses-mobile-chip is-default">Default</span> : null}
+          <div className="main-verses-mobile-card-overlay-actions">
+            {descriptor.statusLabel ? <span className="main-verses-mobile-chip is-status">{descriptor.statusLabel}</span> : null}
+            {liked ? (
+              <span className="main-verses-mobile-chip is-like" aria-label="Liked verse">
+                <Heart size={19} fill="currentColor" />
+              </span>
+            ) : null}
+            {descriptor.favourited ? (
+              <span className="main-verses-mobile-chip is-fav" aria-label="Favourite verse">
+                <Star size={19} fill="currentColor" />
+              </span>
+            ) : null}
+          </div>
+        </>
+      );
+    };
+
     const renderPhoneCard = (descriptor, {
       primaryLabel,
       onPrimary,
       primaryDisabled = false,
       onMediaActivate = null,
       mediaAriaLabel = null,
-    } = {}) => (
-      <article key={`${descriptor.kind}-${descriptor.identityKey || descriptor.verseKey}`} className="main-verses-mobile-card" data-coming-soon={descriptor.comingSoon ? "true" : "false"}>
-        <button
-          type="button"
+    } = {}) => {
+      const likeStateKey = recommendationLikeStateKey(descriptor.raw);
+      const liked = likesSet.has(likeStateKey);
+      const likePending = pendingLikesSet.has(likeStateKey);
+
+      return (
+        <article key={`${descriptor.kind}-${descriptor.identityKey || descriptor.verseKey}`} className="main-verses-mobile-card" data-coming-soon={descriptor.comingSoon ? "true" : "false"}>
+        <div
           className="main-verses-mobile-card-media"
           style={phoneHeroStyle(descriptor.heroImage)}
-          onClick={() => {
-            setPhoneActions(null);
-            if (onMediaActivate) {
-              onMediaActivate();
-              return;
-            }
-            setPhoneDetail(descriptor);
-          }}
-          aria-label={mediaAriaLabel || `Open details for ${descriptor.title}`}
         >
-          {descriptor.isDefault ? <span className="main-verses-mobile-chip is-default">Default</span> : null}
-          {descriptor.favourited ? <span className="main-verses-mobile-chip is-fav"><Star size={11} fill="currentColor" /></span> : null}
-          {descriptor.statusLabel ? <span className="main-verses-mobile-chip is-status">{descriptor.statusLabel}</span> : null}
-        </button>
+          <button
+            type="button"
+            className="main-verses-mobile-card-media-open"
+            onClick={() => {
+              setPhoneActions(null);
+              if (onMediaActivate) {
+                onMediaActivate();
+                return;
+              }
+              setPhoneDetail(descriptor);
+            }}
+            aria-label={mediaAriaLabel || `Open details for ${descriptor.title}`}
+          />
+          {renderPhoneHeroOverlays(descriptor)}
+        </div>
         <div className="main-verses-mobile-card-body">
           <div className="main-verses-mobile-card-copy">
             <strong className={descriptor.titleClass}>{descriptor.title}</strong>
@@ -1662,11 +2132,23 @@ export default function VersesSection({ versePriorityContext = null }) {
             >
               {primaryLabel}
             </button>
-            {descriptor.kind === "joined" || (descriptor.kind === "rec" && descriptor.joined) ? (
+            <button
+              type="button"
+              className={`main-verses-mobile-icon is-like${liked ? " is-liked" : ""}`}
+              onClick={() => void toggleLike(descriptor.raw)}
+              aria-label={`${liked ? "Unlike" : "Like"} ${descriptor.title}`}
+              aria-pressed={liked}
+              disabled={likePending}
+              data-like-pending={likePending ? "true" : "false"}
+            >
+              <Heart size={16} fill={liked ? "currentColor" : "none"} />
+            </button>
+            {descriptor.canFavourite ? (
               <button
                 type="button"
                 className={`main-verses-mobile-icon${descriptor.favourited ? " is-on" : ""}`}
-                onClick={() => toggleFavourite(descriptor.verseKey)}
+                onClick={() => toggleFavourite(descriptor.verseKey, descriptor.favouriteVerseId)}
+                disabled={updatingVerse === `favourite:${descriptor.favouriteVerseId ? `verse:${descriptor.favouriteVerseId}` : descriptor.verseKey}`}
                 aria-label={descriptor.favourited ? "Unfavourite verse" : "Favourite verse"}
               >
                 <Star size={16} fill={descriptor.favourited ? "currentColor" : "none"} />
@@ -1685,8 +2167,9 @@ export default function VersesSection({ versePriorityContext = null }) {
             </button>
           </div>
         </div>
-      </article>
-    );
+        </article>
+      );
+    };
 
     const renderJoinedCard = (row) => {
       const key = normalizeVerseKey(row.verseType || row.verseKey);
@@ -1696,9 +2179,26 @@ export default function VersesSection({ versePriorityContext = null }) {
       const title = isAesthetic ? aestheticNativeTitle : baseTitle;
       const titleClass = `${meta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
       const comingSoon = isComingSoonVerse(key);
+      const priorityState = versePriorityState(row, {
+        defaultVerse: priorityConfig.defaultVerse,
+        defaultVerseId: priorityConfig.defaultVerseId,
+        favouriteVerses: [
+          ...priorityConfig.favouriteVerses,
+          ...[...favouritesSet].filter((value) => !String(value).startsWith("verse:")),
+        ],
+        favouriteVerseIds: [
+          ...priorityConfig.favouriteVerseIds,
+          ...[...favouritesSet]
+            .filter((value) => String(value).startsWith("verse:"))
+            .map((value) => Number(String(value).slice(6))),
+        ],
+        keyOf: () => key,
+      });
       const descriptor = {
         kind: "joined",
         verseKey: key,
+        verseId: priorityState.verseId,
+        favouriteVerseId: priorityState.preferenceKey.startsWith("verse:") ? priorityState.verseId : null,
         title,
         titleClass,
         heroImage: meta?.heroImageUrl || row.image || null,
@@ -1707,9 +2207,10 @@ export default function VersesSection({ versePriorityContext = null }) {
           || (row?.is_predefined ? meta?.description : "")
           || NO_VERSE_DESCRIPTION,
         joined: true,
-        favourited: favouritesSet.has(key),
+        canFavourite: true,
+        favourited: priorityState.favourited,
         liked: likesSet.has(recommendationLikeStateKey(row)),
-        isDefault: priorityConfig.defaultVerse === key,
+        isDefault: priorityState.isDefault,
         comingSoon,
         raw: row,
       };
@@ -1730,9 +2231,26 @@ export default function VersesSection({ versePriorityContext = null }) {
       const joined = joinedVerseIdentitySet.has(identityKey) || joinedVerseSet.has(key);
       const comingSoon = isComingSoonVerse(key);
       const reasons = recommendationReasons(verse);
+      const priorityState = versePriorityState(verse, {
+        defaultVerse: priorityConfig.defaultVerse,
+        defaultVerseId: priorityConfig.defaultVerseId,
+        favouriteVerses: [
+          ...priorityConfig.favouriteVerses,
+          ...[...favouritesSet].filter((value) => !String(value).startsWith("verse:")),
+        ],
+        favouriteVerseIds: [
+          ...priorityConfig.favouriteVerseIds,
+          ...[...favouritesSet]
+            .filter((value) => String(value).startsWith("verse:"))
+            .map((value) => Number(String(value).slice(6))),
+        ],
+        keyOf: () => key,
+      });
       const descriptor = {
         kind: "rec",
         verseKey: key,
+        verseId: priorityState.verseId,
+        favouriteVerseId: priorityState.preferenceKey.startsWith("verse:") ? priorityState.verseId : null,
         identityKey,
         title,
         titleClass,
@@ -1742,7 +2260,9 @@ export default function VersesSection({ versePriorityContext = null }) {
           || NO_VERSE_DESCRIPTION,
         reasons,
         joined,
-        favourited: favouritesSet.has(key),
+        canFavourite: joined,
+        favourited: priorityState.favourited,
+        isDefault: priorityState.isDefault,
         liked: likesSet.has(recommendationLikeStateKey(verse)),
         comingSoon,
         raw: verse,
@@ -1771,10 +2291,31 @@ export default function VersesSection({ versePriorityContext = null }) {
           ? "Invite only"
           : row?.is_predefined
             ? "Core verse"
-            : "Public";
+          : "Public";
+      const verseId = positiveVerseId(row);
+      const identityKey = recommendationCandidateId(row);
+      const joined = joinedVerseIdentitySet.has(identityKey) || joinedVerseSet.has(key);
+      const priorityState = versePriorityState(row, {
+        defaultVerse: priorityConfig.defaultVerse,
+        defaultVerseId: priorityConfig.defaultVerseId,
+        favouriteVerses: [
+          ...priorityConfig.favouriteVerses,
+          ...[...favouritesSet].filter((value) => !String(value).startsWith("verse:")),
+        ],
+        favouriteVerseIds: [
+          ...priorityConfig.favouriteVerseIds,
+          ...[...favouritesSet]
+            .filter((value) => String(value).startsWith("verse:"))
+            .map((value) => Number(String(value).slice(6))),
+        ],
+        keyOf: () => key,
+      });
       const descriptor = {
         kind: "browse",
         verseKey: key,
+        verseId,
+        favouriteVerseId: priorityState.preferenceKey.startsWith("verse:") ? priorityState.verseId : null,
+        identityKey,
         title,
         titleClass,
         heroImage: String(verseBrowseSearch || "").trim()
@@ -1782,13 +2323,18 @@ export default function VersesSection({ versePriorityContext = null }) {
           : resolveBrowseHeroAsset(meta, row),
         description: row.tagline || row.description || NO_VERSE_DESCRIPTION,
         statusLabel,
+        joined,
+        canFavourite: joined,
+        favourited: priorityState.favourited,
+        isDefault: priorityState.isDefault,
+        liked: likesSet.has(recommendationLikeStateKey(row)),
         comingSoon,
         raw: row,
       };
       return renderPhoneCard(descriptor, {
         primaryLabel: comingSoon ? "Coming soon" : "Preview",
         primaryDisabled: comingSoon,
-        onPrimary: () => { if (!comingSoon && row.slug) openVersePreview(row.slug); },
+        onPrimary: () => { if (!comingSoon && row.slug) openVersePreview(row.slug, "library"); },
       });
     };
 
@@ -1802,11 +2348,32 @@ export default function VersesSection({ versePriorityContext = null }) {
       const descriptor = {
         kind: "owned",
         verseKey: key,
+        verseId: positiveVerseId(showcase),
+        favouriteVerseId: showcase?.is_predefined === true || showcase?.isPredefined === true
+          ? null
+          : positiveVerseId(showcase),
         title,
         titleClass,
         heroImage: showcase.showcaseHeroImageUrl || showcase.showcaseBackgroundImageUrl || meta?.heroImageUrl || null,
         description: showcase.showcaseDescription || "",
         stats: showcase.showcaseStats || [],
+        canFavourite: true,
+        liked: likesSet.has(recommendationLikeStateKey(showcase)),
+        ...versePriorityState(showcase, {
+          defaultVerse: priorityConfig.defaultVerse,
+          defaultVerseId: priorityConfig.defaultVerseId,
+          favouriteVerses: [
+            ...priorityConfig.favouriteVerses,
+            ...[...favouritesSet].filter((value) => !String(value).startsWith("verse:")),
+          ],
+          favouriteVerseIds: [
+            ...priorityConfig.favouriteVerseIds,
+            ...[...favouritesSet]
+              .filter((value) => String(value).startsWith("verse:"))
+              .map((value) => Number(String(value).slice(6))),
+          ],
+          keyOf: () => key,
+        }),
         raw: showcase,
       };
       return renderPhoneCard(descriptor, {
@@ -1815,13 +2382,22 @@ export default function VersesSection({ versePriorityContext = null }) {
       });
     };
 
-    const joinedPhoneRows = dedupeByVerse(hub.joined || []).slice().sort((left, right) => {
-      const leftMeta = getVerseMeta(normalizeVerseKey(left?.verseType), metaMap);
-      const rightMeta = getVerseMeta(normalizeVerseKey(right?.verseType), metaMap);
-      const leftHasHero = !!(leftMeta?.heroImageUrl || left?.image);
-      const rightHasHero = !!(rightMeta?.heroImageUrl || right?.image);
-      if (leftHasHero !== rightHasHero) return Number(rightHasHero) - Number(leftHasHero);
-      return 0;
+    const joinedPhoneRows = sortDefaultFavouriteAlphabetically(dedupeByVerse(hub.joined || []), {
+      defaultVerse: priorityConfig.defaultVerse,
+      defaultVerseId: priorityConfig.defaultVerseId,
+      favouriteVerses: [
+        ...priorityConfig.favouriteVerses,
+        ...[...favouritesSet].filter((value) => !String(value).startsWith("verse:")),
+      ],
+      favouriteVerseIds: [
+        ...priorityConfig.favouriteVerseIds,
+        ...[...favouritesSet]
+          .filter((value) => String(value).startsWith("verse:"))
+          .map((value) => Number(String(value).slice(6))),
+      ],
+      favouriteOrder: priorityConfig.favouriteOrder,
+      keyOf: (row) => row?.verseType || row?.verseKey,
+      titleOf: (row) => row?.title || getVerseMeta(normalizeVerseKey(row?.verseType || row?.verseKey), metaMap)?.displayName,
     });
     const phoneRecEntries = recommendationsEnabled ? recommendationEntries : [];
     const detailActions = buildVerseActions(phoneDetail);
@@ -1829,19 +2405,37 @@ export default function VersesSection({ versePriorityContext = null }) {
     return (
       <section className="main-section main-verses-section is-phone-verses" data-phone-verse-view={phoneVerseView}>
         <div className="main-verses-mobile">
-          <header className="main-verses-mobile-head">
-            <h2 className={`main-verses-mobile-title${phoneVerseView === "owned" ? " is-personalized" : ""}`}>{phoneHeaderTitle}</h2>
-            <p className="main-verses-mobile-subtitle">{phoneHeaderSub}</p>
+          <header className={`main-verses-mobile-head${phoneVerseView === "discover" ? " is-library" : ""}`}>
+            <div className="main-verses-mobile-head-copy">
+              <div className="main-verses-mobile-title-line">
+                <h2 className={`main-verses-mobile-title${phoneVerseView === "owned" ? " is-personalized" : ""}${phoneVerseView === "discover" ? " is-library" : ""}`}>{phoneHeaderTitle}</h2>
+                {phoneVerseView === "owned" ? (
+                  <span className="main-verses-mobile-owned-count">Owned Verses: {ownedCarousel.length}</span>
+                ) : null}
+              </div>
+              <p className="main-verses-mobile-subtitle">{phoneHeaderSub}</p>
+            </div>
+            {phoneVerseView === "discover" ? (
+              <label className="main-verses-mobile-filter" aria-label="Filter the Verse Library">
+                <select value={browseTemplateFilter} onChange={(event) => setBrowseTemplateFilter(event.target.value)}>
+                  <option value="">All templates</option>
+                  {browseTemplateOptions.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+                <ChevronDown className="main-verse-library-filter-icon" size={14} aria-hidden="true" />
+              </label>
+            ) : null}
           </header>
 
-          <nav className="main-verses-mobile-tabs" role="tablist" aria-label="Verse hub sections">
+          <nav className="main-verses-mobile-tabs" role="tablist" aria-label="Verse hub sections" data-active-tab={activePhoneRailView}>
             {phoneNavItems.map((item) => (
               <button
                 key={item.key}
                 type="button"
                 role="tab"
-                aria-selected={phoneVerseView === item.key}
-                className={`main-verses-mobile-tab${phoneVerseView === item.key ? " is-active" : ""}${item.key === "create" ? " is-create" : ""}`}
+                aria-selected={activePhoneRailView === item.key}
+                className={`main-verses-mobile-tab${activePhoneRailView === item.key ? " is-active" : ""}${item.key === "create" ? " is-create" : ""}`}
                 onClick={() => selectPhoneVerseView(item.key)}
               >
                 {item.icon}
@@ -1890,18 +2484,6 @@ export default function VersesSection({ versePriorityContext = null }) {
                 ) : null}
 
                 <section className="main-verses-mobile-block">
-                  <div className="main-verses-mobile-block-head">
-                    <h3>Browse library</h3>
-                    <label className="main-verses-mobile-filter">
-                      <span>Template or recipe</span>
-                      <select value={browseTemplateFilter} onChange={(event) => setBrowseTemplateFilter(event.target.value)}>
-                        <option value="">All templates</option>
-                        {browseTemplateOptions.map((option) => (
-                          <option key={option.value} value={option.value}>{option.label}</option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
                   {loadingBrowse && browseVerses.length === 0 ? (
                     <div className="main-inline-loader is-verse-center"><LoadingState compact label="loading verse library" /></div>
                   ) : browseLibraryShelves.length === 0 ? (
@@ -1915,15 +2497,11 @@ export default function VersesSection({ versePriorityContext = null }) {
                     )
                   ) : (
                     browseLibraryShelves.map((shelf) => (
-                      <div key={shelf.key} className="main-verses-mobile-shelf">
-                        <div className="main-verses-mobile-shelf-head">
-                          <h4>{shelf.label}</h4>
-                          <span>{shelf.rows.length}</span>
-                        </div>
-                        <div className="main-verses-mobile-list">
-                          {shelf.rows.map((row) => renderBrowseCard(shelf.key, row))}
-                        </div>
-                      </div>
+                      <MobileVerseShelf
+                        key={shelf.key}
+                        shelf={shelf}
+                        renderCard={(row) => renderBrowseCard(shelf.key, row)}
+                      />
                     ))
                   )}
                 </section>
@@ -1956,9 +2534,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           {phoneDetail ? (
             <div className="main-verses-mobile-detail-sheet main-verses-mobile-card" data-coming-soon={phoneDetail.comingSoon ? "true" : "false"}>
               <div className="main-verses-mobile-card-media main-verses-mobile-detail-hero" style={phoneHeroStyle(phoneDetail.heroImage)}>
-                {phoneDetail.isDefault ? <span className="main-verses-mobile-chip is-default">Default</span> : null}
-                {phoneDetail.favourited ? <span className="main-verses-mobile-chip is-fav"><Star size={11} fill="currentColor" /></span> : null}
-                {phoneDetail.statusLabel ? <span className="main-verses-mobile-chip is-status">{phoneDetail.statusLabel}</span> : null}
+                {renderPhoneHeroOverlays(phoneDetail)}
               </div>
               <div className="main-verses-mobile-card-body">
                 <div className="main-verses-mobile-card-copy">
@@ -2037,9 +2613,11 @@ export default function VersesSection({ versePriorityContext = null }) {
     return (
       <section className={`main-section main-verses-section is-browse is-library-mode${browseModeTransitioning ? " is-browse-transitioning" : ""}${isTabletVersesLayout ? " is-tablet-layout" : ""}`}>
         <div className="main-section-head main-verse-hub-head is-library-mode">
+          <div className="main-verse-library-headcopy">
+            <h2 className="main-verse-library-title">The Verse Library</h2>
+          </div>
           <div className="main-verse-library-controls">
-            <label className="main-verse-library-filter">
-              <span>Template or recipe</span>
+            <label className="main-verse-library-filter" aria-label="Filter the Verse Library">
               <select
                 value={browseTemplateFilter}
                 onChange={(event) => setBrowseTemplateFilter(event.target.value)}
@@ -2049,6 +2627,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </select>
+              <ChevronDown className="main-verse-library-filter-icon" size={14} aria-hidden="true" />
             </label>
             <button
               type="button"
@@ -2507,7 +3086,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                 <button
                   type="button"
                   className={`main-hero-fav-btn${activeFavourited ? " is-active" : ""}`}
-                  onClick={() => toggleFavourite(activeVerseKey)}
+                  onClick={() => toggleFavourite(activeVerseKey, activeFavouriteVerseId)}
                   aria-label={activeFavourited ? "Unfavourite verse" : "Favourite verse"}
                   title={activeFavourited ? "Unfavourite verse" : "Favourite verse"}
                 >

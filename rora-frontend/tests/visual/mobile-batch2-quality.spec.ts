@@ -239,6 +239,8 @@ test.describe("mobile-batch2-quality", () => {
     await page.goto("/settings");
     await waitForAppReady(page, ".main-settings-shell.is-phone-settings");
 
+    await page.locator(".main-settings-rail-btn").first().click();
+
     const card = page.locator(".main-settings-card").first();
     await expect(card).toBeVisible();
     await expect(card.locator(".main-settings-card-head")).toHaveCount(1);
@@ -250,8 +252,20 @@ test.describe("mobile-batch2-quality", () => {
     });
     expect(titleWeight).toBeGreaterThanOrEqual(600);
 
-    // Card should have its dark Discord-style surface (rgba(20,21,27,..)).
-    const cardBg = await card.evaluate((node) => window.getComputedStyle(node).backgroundColor);
-    expect(cardBg).toMatch(/rgba?\(20,\s*21,\s*27/);
+    // The selected section wrapper is intentionally transparent and square;
+    // its grouped body carries the dark settings surface.
+    const surface = await card.evaluate((node) => {
+      const cardStyle = window.getComputedStyle(node);
+      const body = node.querySelector(".main-settings-card-body");
+      const bodyStyle = body ? window.getComputedStyle(body) : null;
+      return {
+        cardBg: cardStyle.backgroundColor,
+        cardRadius: cardStyle.borderRadius,
+        bodyBg: bodyStyle?.backgroundColor || "",
+      };
+    });
+    expect(surface.cardBg).toBe("rgba(0, 0, 0, 0)");
+    expect(surface.cardRadius).toBe("0px");
+    expect(surface.bodyBg).toMatch(/rgb\(11,\s*11,\s*15\)/);
   });
 });

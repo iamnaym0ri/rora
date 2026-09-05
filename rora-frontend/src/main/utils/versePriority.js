@@ -2,12 +2,32 @@ export function normalizeVersePriorityKey(value) {
   return String(value || "").trim().toLowerCase();
 }
 
+function normalizeFavouriteOrderIdentity(value) {
+  const raw = normalizeVersePriorityKey(value);
+  const verseId = raw.match(/^(?:verse|self):(\d+)$/)?.[1];
+  if (verseId) return `verse:${Number(verseId)}`;
+  return raw.replace(/^predefined:/, "");
+}
+
 function toVerseKeySet(values = []) {
   return new Set(
     (Array.isArray(values) ? values : [])
       .map((value) => normalizeVersePriorityKey(value))
       .filter(Boolean)
   );
+}
+
+function toPositiveIdSet(values = []) {
+  return new Set(
+    (Array.isArray(values) ? values : [])
+      .map(Number)
+      .filter((value) => Number.isFinite(value) && value > 0)
+  );
+}
+
+function positiveVerseId(row = {}) {
+  const value = Number(row?.verseId ?? row?.verse_id);
+  return Number.isFinite(value) && value > 0 ? value : null;
 }
 
 function getFlag(row, ...keys) {
@@ -31,8 +51,17 @@ export function getMainPriorityRank(state = {}, hasDefault = false) {
 
 export function buildMainPriorityComparator(options = {}) {
   const defaultVerse = normalizeVersePriorityKey(options.defaultVerse);
-  const hasDefault = !!defaultVerse;
+  const defaultVerseId = Number(options.defaultVerseId);
+  const hasDefaultVerseId = Number.isFinite(defaultVerseId) && defaultVerseId > 0;
+  const hasDefault = !!defaultVerse || hasDefaultVerseId;
   const favouriteSet = toVerseKeySet(options.favouriteVerses);
+  const favouriteIdSet = toPositiveIdSet(options.favouriteVerseIds);
+  const favouriteOrderMap = new Map(
+    (Array.isArray(options.favouriteOrder) ? options.favouriteOrder : [])
+      .map(normalizeFavouriteOrderIdentity)
+      .filter(Boolean)
+      .map((identity, index) => [identity, index])
+  );
   const pinnedVerses = (Array.isArray(options.pinnedVerses) ? options.pinnedVerses : [])
     .map((value) => normalizeVersePriorityKey(value))
     .filter(Boolean);
@@ -46,19 +75,35 @@ export function buildMainPriorityComparator(options = {}) {
   return (left, right) => {
     const leftKey = normalizeVersePriorityKey(keyOf(left));
     const rightKey = normalizeVersePriorityKey(keyOf(right));
+    const leftVerseId = positiveVerseId(left);
+    const rightVerseId = positiveVerseId(right);
+    const leftIsInstance = leftVerseId != null && left?.isPredefined !== true && left?.is_predefined !== true;
+    const rightIsInstance = rightVerseId != null && right?.isPredefined !== true && right?.is_predefined !== true;
+    const leftIdentity = leftIsInstance ? `verse:${leftVerseId}` : normalizeFavouriteOrderIdentity(leftKey);
+    const rightIdentity = rightIsInstance ? `verse:${rightVerseId}` : normalizeFavouriteOrderIdentity(rightKey);
     const leftState = {
-      isDefault: getFlag(left, "isDefault", "is_default") || (hasDefault && leftKey === defaultVerse),
-      isFavourite: getFlag(left, "isFavourite", "isFavorite", "is_favourite", "is_favorite") || favouriteSet.has(leftKey),
+      isDefault: getFlag(left, "isDefault", "is_default")
+        || (leftIsInstance ? hasDefaultVerseId && leftVerseId === defaultVerseId : !!defaultVerse && leftKey === defaultVerse),
+      isFavourite: getFlag(left, "isFavourite", "isFavorite", "is_favourite", "is_favorite")
+        || (leftIsInstance ? favouriteIdSet.has(leftVerseId) : favouriteSet.has(leftKey)),
       isPinned: getFlag(left, "isPinned", "is_pinned") || pinnedSet.has(leftKey),
     };
     const rightState = {
-      isDefault: getFlag(right, "isDefault", "is_default") || (hasDefault && rightKey === defaultVerse),
-      isFavourite: getFlag(right, "isFavourite", "isFavorite", "is_favourite", "is_favorite") || favouriteSet.has(rightKey),
+      isDefault: getFlag(right, "isDefault", "is_default")
+        || (rightIsInstance ? hasDefaultVerseId && rightVerseId === defaultVerseId : !!defaultVerse && rightKey === defaultVerse),
+      isFavourite: getFlag(right, "isFavourite", "isFavorite", "is_favourite", "is_favorite")
+        || (rightIsInstance ? favouriteIdSet.has(rightVerseId) : favouriteSet.has(rightKey)),
       isPinned: getFlag(right, "isPinned", "is_pinned") || pinnedSet.has(rightKey),
     };
 
     const rankDelta = getMainPriorityRank(leftState, hasDefault) - getMainPriorityRank(rightState, hasDefault);
     if (rankDelta !== 0) return rankDelta;
+
+    if (leftState.isFavourite && rightState.isFavourite) {
+      const leftOrder = favouriteOrderMap.get(leftIdentity) ?? Number.MAX_SAFE_INTEGER;
+      const rightOrder = favouriteOrderMap.get(rightIdentity) ?? Number.MAX_SAFE_INTEGER;
+      if (leftOrder !== rightOrder) return leftOrder - rightOrder;
+    }
 
     if (leftState.isPinned && rightState.isPinned) {
       const leftPinOrder = Number.isFinite(Number(pinOrderMap.get(leftKey)))

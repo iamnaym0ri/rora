@@ -20,6 +20,7 @@ import useJoinedVerseList from "./hooks/useJoinedVerseList.js";
 import useOwnedVerseLifecycle from "./hooks/useOwnedVerseLifecycle.js";
 import useVerseRootSettings from "./hooks/useVerseRootSettings.js";
 import LoadingState from "../../components/LoadingState.jsx";
+import useMobileViewport from "../mobile/useMobileViewport.js";
 import {
   buildVerseSystemDefaults,
   VERSE_SYSTEM_GROUPS,
@@ -122,6 +123,7 @@ function normalizeBackerBadgeRows(payload) {
 export default function VerseSettingsPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isPhone } = useMobileViewport();
   const {
     loading,
     saving,
@@ -184,6 +186,7 @@ export default function VerseSettingsPage() {
   );
 
   const [activeSection, setActiveSection] = useState(sections[0]?.key || "data");
+  const [phoneSectionKey, setPhoneSectionKey] = useState("");
   const sectionRefs = useRef(new Map());
   const [leaveTarget, setLeaveTarget] = useState(null);
   const [archiveConfirmId, setArchiveConfirmId] = useState(null);
@@ -217,14 +220,32 @@ export default function VerseSettingsPage() {
     sectionRefs.current.delete(sectionKey);
   }, []);
 
-  const scrollToSection = useCallback((sectionKey) => {
+  const selectVerseSettingsSection = useCallback((sectionKey) => {
+    setActiveSection(sectionKey);
+    if (isPhone) {
+      setPhoneSectionKey(sectionKey);
+      return;
+    }
+
     const node = sectionRefs.current.get(sectionKey);
     if (!node) return;
-    setActiveSection(sectionKey);
     node.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
+  }, [isPhone]);
 
   useEffect(() => {
+    if (!isPhone && phoneSectionKey) setPhoneSectionKey("");
+  }, [isPhone, phoneSectionKey]);
+
+  useEffect(() => {
+    if (!isPhone) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      contentScrollerRef.current?.scrollTo?.({ top: 0, behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isPhone, phoneSectionKey]);
+
+  useEffect(() => {
+    if (isPhone) return undefined;
     if (typeof window === "undefined" || typeof window.IntersectionObserver !== "function") {
       return undefined;
     }
@@ -250,7 +271,7 @@ export default function VerseSettingsPage() {
     }
 
     return () => observer.disconnect();
-  }, [loading, loadError, unavailable]);
+  }, [isPhone, loading, loadError, unavailable]);
 
   const resetRecommendations = useCallback(() => {
     const defaults = buildVerseSystemDefaults().recommendations;
@@ -392,6 +413,11 @@ export default function VerseSettingsPage() {
   }, [savingBackerBadge]);
 
   const handleBackToPrevious = useCallback(() => {
+    if (isPhone && phoneSectionKey) {
+      setPhoneSectionKey("");
+      return;
+    }
+
     if (window.history.length > 1) {
       navigate(-1);
       return;
@@ -404,7 +430,15 @@ export default function VerseSettingsPage() {
     }
 
     navigate("/app", { replace: true });
-  }, [location.state?.settingsReturnTo, navigate]);
+  }, [isPhone, location.state?.settingsReturnTo, navigate, phoneSectionKey]);
+
+  const phoneSectionTitle = useMemo(() => (
+    sections.find((section) => section.key === phoneSectionKey)?.label || "Verse Settings"
+  ), [phoneSectionKey, sections]);
+
+  const shouldRenderSection = useCallback((sectionKey) => (
+    !isPhone || phoneSectionKey === sectionKey
+  ), [isPhone, phoneSectionKey]);
 
   const header = (
     <div className="main-verse-root-head">
@@ -412,13 +446,13 @@ export default function VerseSettingsPage() {
         <button
           type="button"
           className="main-circle-btn main-settings-back-btn"
-          aria-label="Back to Main"
+          aria-label={isPhone && phoneSectionKey ? "Back to Verse settings" : "Back to Main"}
           onClick={handleBackToPrevious}
         >
           <ArrowLeft size={18} />
         </button>
         <div>
-          <h1 className="main-settings-page-title">Verse Settings</h1>
+          <h1 className="main-settings-page-title">{isPhone && phoneSectionKey ? phoneSectionTitle : "Verse Settings"}</h1>
           <p className="main-settings-page-subtitle">
             System-level controls for learning, recommendations, joined verse management, and blocks.
           </p>
@@ -493,7 +527,9 @@ export default function VerseSettingsPage() {
         <SettingsErrorBanner errors={errors} />
 
         <VerseSystemSection
-          groups={VERSE_SYSTEM_GROUPS}
+          groups={isPhone && phoneSectionKey
+            ? VERSE_SYSTEM_GROUPS.filter((group) => group.key === phoneSectionKey)
+            : VERSE_SYSTEM_GROUPS}
           draftVerseSystem={draftVerseSystem}
           errorByKeyPath={errorByKeyPath}
           saving={saving}
@@ -503,70 +539,78 @@ export default function VerseSettingsPage() {
         />
 
 
-        <OwnedVerseLifecycleSection
-          sectionKey={LIFECYCLE_SECTION.key}
-          title={LIFECYCLE_SECTION.label}
-          innerRef={(node) => registerSectionRef(LIFECYCLE_SECTION.key, node)}
-          loading={lifecycleLoading}
-          error={lifecycleError}
-          ownedRows={ownedRows}
-          archivedRows={archivedRows}
-          busyVerseId={busyVerseId}
-          confirmingVerseId={archiveConfirmId}
-          onRequestArchive={(row) => setArchiveConfirmId(row.verseId)}
-          onCancelArchive={() => setArchiveConfirmId(null)}
-          onConfirmArchive={(row) => { void handleArchiveVerse(row); }}
-          onRestore={(row) => { void handleRestoreVerse(row); }}
-          onSaveAuthorDescription={(row, description) => { void handleAuthorDescription(row, description); }}
-          onRetry={reloadLifecycle}
-        />
+        {shouldRenderSection(LIFECYCLE_SECTION.key) ? (
+          <OwnedVerseLifecycleSection
+            sectionKey={LIFECYCLE_SECTION.key}
+            title={LIFECYCLE_SECTION.label}
+            innerRef={(node) => registerSectionRef(LIFECYCLE_SECTION.key, node)}
+            loading={lifecycleLoading}
+            error={lifecycleError}
+            ownedRows={ownedRows}
+            archivedRows={archivedRows}
+            busyVerseId={busyVerseId}
+            confirmingVerseId={archiveConfirmId}
+            onRequestArchive={(row) => setArchiveConfirmId(row.verseId)}
+            onCancelArchive={() => setArchiveConfirmId(null)}
+            onConfirmArchive={(row) => { void handleArchiveVerse(row); }}
+            onRestore={(row) => { void handleRestoreVerse(row); }}
+            onSaveAuthorDescription={(row, description) => { void handleAuthorDescription(row, description); }}
+            onRetry={reloadLifecycle}
+          />
+        ) : null}
 
-        <VerseSupportAccessSection
-          sectionKey={SUPPORT_SECTION.key}
-          title={SUPPORT_SECTION.label}
-          innerRef={(node) => registerSectionRef(SUPPORT_SECTION.key, node)}
-          ownedRows={ownedRows}
-        />
+        {shouldRenderSection(SUPPORT_SECTION.key) ? (
+          <VerseSupportAccessSection
+            sectionKey={SUPPORT_SECTION.key}
+            title={SUPPORT_SECTION.label}
+            innerRef={(node) => registerSectionRef(SUPPORT_SECTION.key, node)}
+            ownedRows={ownedRows}
+          />
+        ) : null}
 
-        <VerseJoinedManager
-          sectionKey={JOINED_SECTION.key}
-          title={JOINED_SECTION.label}
-          innerRef={(node) => registerSectionRef(JOINED_SECTION.key, node)}
-          loading={joinedLoading}
-          error={joinedError}
-          joinedRows={joinedRows}
-          leavingKey={leavingKey}
-          onRetry={reloadJoined}
-          onLeave={(row) => setLeaveTarget(row)}
-          showBackerBadgeManager={showBackerBadgeManager}
-          backerBadgeLoading={backerBadgeLoading}
-          backerBadgeError={backerBadgeError}
-          backerBadgeRows={backerBadgeRows}
-          savingBackerBadge={savingBackerBadge}
-          onToggleBackerBadge={(row) => {
-            void handleToggleBackerBadge(row);
-          }}
-        />
+        {shouldRenderSection(JOINED_SECTION.key) ? (
+          <VerseJoinedManager
+            sectionKey={JOINED_SECTION.key}
+            title={JOINED_SECTION.label}
+            innerRef={(node) => registerSectionRef(JOINED_SECTION.key, node)}
+            loading={joinedLoading}
+            error={joinedError}
+            joinedRows={joinedRows}
+            leavingKey={leavingKey}
+            onRetry={reloadJoined}
+            onLeave={(row) => setLeaveTarget(row)}
+            showBackerBadgeManager={showBackerBadgeManager}
+            backerBadgeLoading={backerBadgeLoading}
+            backerBadgeError={backerBadgeError}
+            backerBadgeRows={backerBadgeRows}
+            savingBackerBadge={savingBackerBadge}
+            onToggleBackerBadge={(row) => {
+              void handleToggleBackerBadge(row);
+            }}
+          />
+        ) : null}
 
-        <BlocksSection
-          sectionKey={BLOCKS_SECTION.key}
-          title={BLOCKS_SECTION.label}
-          innerRef={(node) => registerSectionRef(BLOCKS_SECTION.key, node)}
-          loading={blocksLoading}
-          loadError={blocksLoadError}
-          blocks={blocks}
-          restricted={restrictedUsers}
-          pendingUserId={pendingUserId}
-          query={query}
-          searching={searching}
-          searchError={searchError}
-          candidate={candidate}
-          onQueryChange={setQuery}
-          onRetry={reloadBlocks}
-          onBlock={handleAddBlock}
-          onUnblock={handleRemoveBlock}
-          onUnrestrict={handleRemoveRestriction}
-        />
+        {shouldRenderSection(BLOCKS_SECTION.key) ? (
+          <BlocksSection
+            sectionKey={BLOCKS_SECTION.key}
+            title={BLOCKS_SECTION.label}
+            innerRef={(node) => registerSectionRef(BLOCKS_SECTION.key, node)}
+            loading={blocksLoading}
+            loadError={blocksLoadError}
+            blocks={blocks}
+            restricted={restrictedUsers}
+            pendingUserId={pendingUserId}
+            query={query}
+            searching={searching}
+            searchError={searchError}
+            candidate={candidate}
+            onQueryChange={setQuery}
+            onRetry={reloadBlocks}
+            onBlock={handleAddBlock}
+            onUnblock={handleRemoveBlock}
+            onUnrestrict={handleRemoveRestriction}
+          />
+        ) : null}
       </>
     );
   }
@@ -574,13 +618,14 @@ export default function VerseSettingsPage() {
   return (
     <>
       <VerseSettingsLayout
+        rootClassName={isPhone ? `is-phone-verse-settings${phoneSectionKey ? " is-phone-verse-settings-detail" : ""}` : ""}
         contentScrollerRef={contentScrollerRef}
         header={header}
-        rail={(
+        rail={isPhone && phoneSectionKey ? null : (
           <VerseSettingsRail
             sections={sections}
-            activeSection={activeSection}
-            onSelect={scrollToSection}
+            activeSection={isPhone ? "" : activeSection}
+            onSelect={selectVerseSettingsSection}
           />
         )}
         status={statusCard}

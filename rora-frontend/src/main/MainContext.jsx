@@ -47,6 +47,7 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
   const [verseHubIntent, setVerseHubIntent] = useState(null);
   const [verseBrowseMode, setVerseBrowseMode] = useState(false);
   const [verseBrowseSearch, setVerseBrowseSearch] = useState("");
+  const [verseSearchScope, setVerseSearchScope] = useState("joined");
   const [inboxFocusIntent, setInboxFocusIntent] = useState(null);
 
   useEffect(() => {
@@ -254,8 +255,10 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     verseHubIntent,
     verseBrowseMode,
     verseBrowseSearch,
+    verseSearchScope,
     setVerseBrowseMode,
     setVerseBrowseSearch,
+    setVerseSearchScope,
     toggleVerseBrowseMode,
     openVerseHubFor,
     clearVerseHubIntent,
@@ -281,8 +284,10 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     verseHubIntent,
     verseBrowseMode,
     verseBrowseSearch,
+    verseSearchScope,
     setVerseBrowseMode,
     setVerseBrowseSearch,
+    setVerseSearchScope,
     toggleVerseBrowseMode,
     openVerseHubFor,
     clearVerseHubIntent,

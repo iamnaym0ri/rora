@@ -1157,7 +1157,10 @@ export async function mockAuthenticatedApi(page: Page, options: AuthMockOptions 
     const method = route.request().method().toUpperCase();
 
     if (!path.startsWith("/verses/")) {
-      return route.continue();
+      // Let the earlier /rora/main/** fixture answer Main API paths that also
+      // contain the word "verses". `continue()` skipped the fixture chain and
+      // leaked joined-list requests to the real API during visual tests.
+      return route.fallback();
     }
 
     if (path.includes("/verses/resolve/")) {

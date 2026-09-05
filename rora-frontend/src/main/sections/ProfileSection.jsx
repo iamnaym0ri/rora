@@ -5403,59 +5403,58 @@ export default function ProfileSection() {
               </h3>
               {profileBio ? <p>{profileBio}</p> : null}
               {friendActionError ? <p className="main-profile-action-error">{friendActionError}</p> : null}
-            </div>
-          </header>
-
-          {isPhone ? (
-            <div
-              className="main-profile-mobile-actions"
-              data-relation={isSelf ? "self" : isFriend ? "friend" : "outsider"}
-            >
-              {isSelf ? (
-                <>
-                  <button type="button" className="main-profile-mobile-action is-primary" onClick={openProfileEditOverlay}>
-                    <SquarePen size={15} />
-                    <span>Edit profile</span>
-                  </button>
-                  <button type="button" className="main-profile-mobile-action" onClick={shareProfilePage}>
-                    <Share2 size={15} />
-                    <span>Share</span>
-                  </button>
-                </>
-              ) : isFriend ? (
-                <>
-                  <button
-                    type="button"
-                    className="main-profile-mobile-action is-primary"
-                    onClick={openDmWithProfileUser}
-                    disabled={dmActionBusy}
-                  >
-                    <MessageCircle size={15} />
-                    <span>{dmActionBusy ? "Opening…" : "Message"}</span>
-                  </button>
-                  <button type="button" className="main-profile-mobile-action" onClick={shareProfilePage}>
-                    <Share2 size={15} />
-                    <span>Share</span>
-                  </button>
-                </>
-              ) : (
-                <button type="button" className="main-profile-mobile-action is-primary" onClick={shareProfilePage}>
-                  <Share2 size={15} />
-                  <span>Share profile</span>
-                </button>
-              )}
-              {(isSelf || isFriend || showFriendsPanel) ? (
-                <button
-                  type="button"
-                  className="main-profile-mobile-action is-more"
-                  onClick={() => setPhoneActionsOpen(true)}
-                  aria-label="More profile actions"
+              {isPhone ? (
+                <div
+                  className="main-profile-mobile-actions"
+                  data-relation={isSelf ? "self" : isFriend ? "friend" : "outsider"}
                 >
-                  <EllipsisVertical size={16} />
-                </button>
+                  {isSelf ? (
+                    <>
+                      <button type="button" className="main-profile-mobile-action is-primary" onClick={openProfileEditOverlay}>
+                        <SquarePen size={15} />
+                        <span>Edit profile</span>
+                      </button>
+                      <button type="button" className="main-profile-mobile-action" onClick={shareProfilePage}>
+                        <Share2 size={15} />
+                        <span>Share</span>
+                      </button>
+                    </>
+                  ) : isFriend ? (
+                    <>
+                      <button
+                        type="button"
+                        className="main-profile-mobile-action is-primary"
+                        onClick={openDmWithProfileUser}
+                        disabled={dmActionBusy}
+                      >
+                        <MessageCircle size={15} />
+                        <span>{dmActionBusy ? "Opening…" : "Message"}</span>
+                      </button>
+                      <button type="button" className="main-profile-mobile-action" onClick={shareProfilePage}>
+                        <Share2 size={15} />
+                        <span>Share</span>
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="main-profile-mobile-action is-primary" onClick={shareProfilePage}>
+                      <Share2 size={15} />
+                      <span>Share profile</span>
+                    </button>
+                  )}
+                  {(isSelf || isFriend || showFriendsPanel) ? (
+                    <button
+                      type="button"
+                      className="main-profile-mobile-action is-more"
+                      onClick={() => setPhoneActionsOpen(true)}
+                      aria-label="More profile actions"
+                    >
+                      <EllipsisVertical size={16} />
+                    </button>
+                  ) : null}
+                </div>
               ) : null}
             </div>
-          ) : null}
+          </header>
 
           <div className="main-profile-count-row">
             <div><span>{friendsPanelCountLabel} <strong>{profile.friends?.totalCount ?? 0}</strong></span></div>
@@ -5524,7 +5523,7 @@ export default function ProfileSection() {
                 className={`main-profile-tabs${profileStreamPinned ? " is-scroll-active" : ""}`}
               >
                 <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => selectProfileMode("content")}>
-                  {profile.core?.username}’s Verse library
+                  {profile.core?.username}’s verses
                 </button>
                 <button
                   type="button"
@@ -6906,7 +6905,6 @@ export default function ProfileSection() {
                     <div className="main-profile-edit-preview-pill">Connector activity</div>
                     <div className="main-profile-edit-preview-pill">Friends activity</div>
                   </div>
-                  <div className="main-profile-edit-preview-content">content</div>
                 </div>
               </div>
 

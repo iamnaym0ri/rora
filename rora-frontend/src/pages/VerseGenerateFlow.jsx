@@ -357,7 +357,7 @@ function Form({
 
       <section className="vg-form-section vg-identity-section" aria-labelledby="vg-identity-title">
         <div className="vg-section-heading">
-          <span className="vg-section-index" aria-hidden="true">01</span>
+          <span className="vg-section-index" aria-hidden="true">1</span>
           <span>
             <h2 id="vg-identity-title">Name and address</h2>
             <p>How your Verse identifies itself across Rora.</p>
@@ -403,7 +403,7 @@ function Form({
 
       <section className="vg-form-section vg-permissions-section" aria-labelledby="vg-permissions-title">
         <div className="vg-section-heading">
-          <span className="vg-section-index" aria-hidden="true">02</span>
+          <span className="vg-section-index" aria-hidden="true">2</span>
           <span>
             <h2 id="vg-permissions-title">Permissions</h2>
             <p>Choose who can discover and enter this Verse.</p>
@@ -554,16 +554,16 @@ function VerseVisualPreview({
     <section className="vg-visuals vg-form-section" aria-labelledby="vg-visuals-title">
       <div className="vg-visuals-head">
         <div className="vg-section-heading">
-          <span className="vg-section-index" aria-hidden="true">03</span>
+          <span className="vg-section-index" aria-hidden="true">3</span>
           <span>
             <h2 id="vg-visuals-title">Set the scene</h2>
             <p>Choose the images people see inside your Verse and while finding it, or add them later.</p>
           </span>
         </div>
         <div className="vg-visual-pickers">
-          <VisualUploadButton label="Hero image" visual={heroVisual} onSelect={onSelectHero} />
-          <VisualUploadButton label="Background image" visual={backgroundVisual} onSelect={onSelectBackground} />
-          <VisualUploadButton label="Verse search image" visual={searchVisual} onSelect={onSelectSearch} />
+          <VisualUploadButton label="Hero" visual={heroVisual} onSelect={onSelectHero} />
+          <VisualUploadButton label="Background" visual={backgroundVisual} onSelect={onSelectBackground} />
+          <VisualUploadButton label="Verse banner" visual={searchVisual} onSelect={onSelectSearch} />
         </div>
       </div>
 
@@ -574,6 +574,9 @@ function VerseVisualPreview({
         onPosition={onBackgroundPosition}
       >
         <div className="vg-visual-preview-shade" aria-hidden="true" />
+        <div className="vg-visual-preview-mobile-title" aria-hidden="true">
+          <strong>{name.trim() || "Your Verse"}</strong>
+        </div>
         <DraggableVisual
           visual={heroVisual}
           className="vg-visual-preview-hero"
@@ -584,12 +587,13 @@ function VerseVisualPreview({
           <div className="vg-visual-preview-copy">
             <strong>{name.trim() || "Your Verse"}</strong>
           </div>
+          <span className="vg-visual-preview-enter" aria-hidden="true">Enter Verse</span>
         </DraggableVisual>
       </DraggableVisual>
 
       <div className="vg-search-preview-block">
         <div className="vg-search-preview-heading">
-          <span>Verse search preview</span>
+          <span>Verse banner preview</span>
           <small>Shown in navbar and Verse Library results</small>
         </div>
         <div
@@ -599,7 +603,7 @@ function VerseVisualPreview({
           aria-label={searchVisual ? "Verse search image preview" : "Verse search image not selected"}
         >
           <span className="vg-search-preview-shade" aria-hidden="true" />
-          {!searchVisual ? <span className="vg-search-preview-empty">Search image or GIF</span> : null}
+          {!searchVisual ? <span className="vg-search-preview-empty">Verse banner image or GIF</span> : null}
           <strong>{name.trim() || "Your Verse"}</strong>
         </div>
       </div>

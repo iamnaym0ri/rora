@@ -199,14 +199,16 @@ test.describe("mobile-logic-parity-main", () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test("overview: slot drill-in exposes the pin/default/deactivate action sheet", async ({ page }) => {
+  test("overview: Verse-origin selection stays in place and exposes subaccount actions", async ({ page }) => {
     await prepareMain(page, "/main/overview");
     await waitForAppReady(page, ".main-overview-section.is-phone-overview");
 
-    // Drill into a slot panel, then open its actions from the panel footer.
+    // Selecting a Verse-origin card updates the compact subaccount summary;
+    // only its explicit Open panel control opens the canonical membership widget.
     await page.locator(".main-overview-mobile-slot-chip").first().click();
-    await expect(page.locator(".main-overview-mobile-panel")).toBeVisible();
-    await page.getByRole("button", { name: "Actions", exact: true }).click();
+    await expect(page.locator('[data-role="verse-membership-preview"]')).toBeVisible();
+    await expect(page.locator(".main-overview-mobile-panel")).toHaveCount(0);
+    await page.getByRole("button", { name: "Subaccount actions" }).click();
 
     await expect(page.getByText("Pin subaccount", { exact: false })).toBeVisible();
     await expect(page.getByText("Deactivate", { exact: false })).toBeVisible();

@@ -47,6 +47,9 @@ export function MobileBottomSheet({
   placement = "bottom",
   swipeToClose = true,
   hideClose = false,
+  expandable = false,
+  expanded = false,
+  onExpandedChange,
 }) {
   // Every bottom sheet shares the same native-feeling dismissal contract.
   // Drag is captured on the handle + header (never the scrollable body), so
@@ -57,7 +60,8 @@ export function MobileBottomSheet({
   const [phase, setPhase] = useState(open ? "open" : "closed");
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const canSwipe = swipeToClose;
+  const canExpand = expandable && placement === "bottom";
+  const canSwipe = swipeToClose || canExpand;
 
   // Guarantee the modal contract for every sheet: while open, the page behind
   // is scroll-locked so you can't scroll/interact out of the overlay. Called
@@ -136,9 +140,16 @@ export function MobileBottomSheet({
     const elapsed = Math.max(1, dragRef.current.lastAt - dragRef.current.startedAt);
     const dismissDistance = placement === "top" ? -delta : delta;
     const velocity = dismissDistance / elapsed;
+    const expandDistance = placement === "bottom" ? -delta : 0;
+    const expandVelocity = expandDistance / elapsed;
     dragRef.current = null;
     setDragging(false);
-    if (dismissDistance > 92 || (dismissDistance > 28 && velocity > 0.58)) {
+    if (canExpand && !expanded && (expandDistance > 72 || (expandDistance > 24 && expandVelocity > 0.5))) {
+      setDragY(0);
+      onExpandedChange?.(true);
+      return;
+    }
+    if (swipeToClose && (dismissDistance > 92 || (dismissDistance > 28 && velocity > 0.58))) {
       requestClose();
       return;
     }
@@ -173,7 +184,16 @@ export function MobileBottomSheet({
         onClick={requestClose}
       />
       <section
-        className={cx("main-mobile-sheet", className, placement && `is-${placement}`, canSwipe && "is-swipeable", phase === "closing" && "is-closing")}
+        className={cx(
+          "main-mobile-sheet",
+          className,
+          placement && `is-${placement}`,
+          canSwipe && "is-swipeable",
+          canExpand && "is-expandable",
+          canExpand && expanded && "is-expanded",
+          phase === "closing" && "is-closing",
+        )}
+        data-sheet-expanded={canExpand ? (expanded ? "true" : "false") : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? labelledBy : undefined}

@@ -106,7 +106,7 @@ function readRecentSearches(userId) {
 function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit, placeholder }) {
   return (
     <form
-      className={`main-top-search${placeholder === "Search the library" ? " is-centered-placeholder" : ""}`}
+      className={`main-top-search${placeholder === "Search the Verse Library" ? " is-centered-placeholder" : ""}`}
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
@@ -433,6 +433,7 @@ function MainShellInner({ customStageContent = null }) {
     verseShellBackground,
     verseBrowseMode,
     verseBrowseSearch,
+    verseSearchScope,
     setVerseBrowseMode,
     setVerseBrowseSearch,
     toggleVerseBrowseMode,
@@ -581,8 +582,9 @@ function MainShellInner({ customStageContent = null }) {
     setMobileSearchSheetOpen(false);
     setSearching(false);
     setSearchQuery("");
+    setVerseBrowseSearch("");
     setSearchResults({ users: [], verses: [], errors: [] });
-  }, []);
+  }, [setVerseBrowseSearch]);
 
   const openMobileSearchSheet = useCallback((event) => {
     if (isGuestProfileShareRoute) {
@@ -607,7 +609,7 @@ function MainShellInner({ customStageContent = null }) {
     setQuickAccessDropdownOpen(false);
     setVerseSettingsOpen(false);
     if (location.state?.versePreviewOrigin?.kind === "verses") {
-      setVerseBrowseMode(false);
+      setVerseBrowseMode(location.state?.versePreviewOrigin?.state?.openVerseLibrary === true);
       setVerseBrowseSearch("");
     }
     const destination = resolveVersePreviewReturn(location.state);
@@ -678,12 +680,19 @@ function MainShellInner({ customStageContent = null }) {
     && location.state?.versePreviewOrigin?.kind === "profile";
   const previewReturnsToVerseHub = isVersePreviewChrome
     && location.state?.versePreviewOrigin?.kind === "verses";
+  const previewReturnState = previewReturnsToVerseHub
+    ? location.state?.versePreviewOrigin?.state
+    : null;
   const previewBackLabel = previewReturnsToProfile
     ? "Back to Profile"
     : previewReturnsToVerseHub
-      ? "Back to Verse Hub"
+      ? previewReturnState?.openOwnedVerses === true
+        ? "Back to Owned Verses"
+        : previewReturnState?.openVerseLibrary === true
+          ? "Back to Verse Library"
+          : "Back to Verse Hub"
       : "Back to Verse Library";
-  const topChromeSearchValue = isVerseBrowseChrome ? verseBrowseSearch : searchQuery;
+  const topChromeSearchValue = shellMeta.searchMode === "verses" ? verseBrowseSearch : searchQuery;
   const setLiveUserSearchQuery = useCallback((value) => {
     const nextQuery = String(value || "");
     const hasQuery = nextQuery.trim().length > 0;
@@ -695,8 +704,28 @@ function MainShellInner({ customStageContent = null }) {
       setSearchResults({ users: [], verses: [], errors: [] });
     }
   }, []);
-  const topChromeSetSearchValue = isVerseBrowseChrome ? setVerseBrowseSearch : setLiveUserSearchQuery;
-  const topChromePlaceholder = isVerseBrowseChrome ? "Search the library" : shellMeta.placeholder;
+  const topChromeSetSearchValue = shellMeta.searchMode === "verses" ? setVerseBrowseSearch : setLiveUserSearchQuery;
+  const verseSearchCopy = useMemo(() => {
+    if (verseSearchScope === "library") {
+      return {
+        placeholder: "Search the Verse Library",
+        metadata: "Search every verse on Rora.",
+      };
+    }
+    if (verseSearchScope === "owned") {
+      return {
+        placeholder: "Search your owned verses",
+        metadata: "Search the verses you own.",
+      };
+    }
+    return {
+      placeholder: "Search your joined verses",
+      metadata: "Search your joined verses.",
+    };
+  }, [verseSearchScope]);
+  const topChromePlaceholder = shellMeta.searchMode === "verses"
+    ? verseSearchCopy.placeholder
+    : shellMeta.placeholder;
   const topChromeTrimmedSearch = String(topChromeSearchValue || "").trim();
   const visibleUserSearchResults = useMemo(() => {
     const query = String(searchQuery || "").trim().replace(/^@+/, "").toLowerCase();
@@ -1182,19 +1211,38 @@ function MainShellInner({ customStageContent = null }) {
       setSearching(true);
       const query = normalizeSearchText(q);
       try {
-        const res = await axios.get("/verses/discover", {
-          params: {
-            q,
-            limit: 24,
-          },
-        });
-        const verseRows = (Array.isArray(res.data?.verses) ? res.data.verses : [])
+        const scope = ["joined", "library", "owned"].includes(verseSearchScope)
+          ? verseSearchScope
+          : "joined";
+        const res = scope === "joined"
+          ? await axios.get("/rora/main/verses/hub")
+          : scope === "owned"
+            ? await axios.get("/verses/mine", { params: { scope: "owned" } })
+            : await axios.get("/verses/discover", { params: { q, limit: 24 } });
+        const sourceRows = scope === "joined"
+          ? res.data?.joined
+          : scope === "owned"
+            ? res.data?.owned
+            : res.data?.verses;
+        const verseRows = (Array.isArray(sourceRows) ? sourceRows : [])
           .map((row) => {
             const slug = String(row?.slug || "").trim();
-            const templateKey = normalizeVerseKey(row?.template_key || row?.verseType || row?.verseKey || slug);
+            const templateKey = normalizeVerseKey(
+              row?.template_key
+              || row?.templateKey
+              || row?.verseType
+              || row?.verseKey
+              || slug
+            );
             if (!slug && !templateKey) return null;
             const meta = getVerseMeta(templateKey || slug, verseSearchMetadata);
-            const displayName = String(row?.name || meta?.displayName || titleCaseVerse(templateKey || slug)).trim();
+            const displayName = String(
+              row?.name
+              || row?.title
+              || row?.displayName
+              || meta?.displayName
+              || titleCaseVerse(templateKey || slug)
+            ).trim();
             const tagline = String(
               row?.tagline
               || row?.description
@@ -1203,12 +1251,12 @@ function MainShellInner({ customStageContent = null }) {
             const score = scoreVerseMatch(query, slug || templateKey, displayName, tagline);
             if (!Number.isFinite(score)) return null;
             return {
-              verseId: Number(row?.verse_id) || null,
+              verseId: Number(row?.verse_id ?? row?.verseId) || null,
               verseKey: templateKey || slug,
               verseType: templateKey || slug,
               templateKey: templateKey || null,
-              recipeKey: String(row?.recipe_key || "").trim().toLowerCase() || null,
-              isPredefined: row?.is_predefined === true,
+              recipeKey: String(row?.recipe_key || row?.recipeKey || "").trim().toLowerCase() || null,
+              isPredefined: row?.is_predefined === true || row?.isPredefined === true,
               defaultSurface: row?.default_surface || row?.defaultSurface || null,
               slug: slug || templateKey,
               title: displayName,
@@ -1229,6 +1277,15 @@ function MainShellInner({ customStageContent = null }) {
         setSearchResults({ users: [], verses: verseRows, errors: [] });
         return;
       } catch {
+        if (verseSearchScope !== "library") {
+          if (searchRunIdRef.current !== runId) return;
+          setSearchResults({
+            users: [],
+            verses: [],
+            errors: [`${verseSearchScope === "owned" ? "Owned" : "Joined"} verse search unavailable`],
+          });
+          return;
+        }
         const fallbackRows = Object.values(verseSearchMetadata || {})
           .map((meta) => {
             const verseKey = normalizeVerseKey(meta?.verseKey || meta?.verseType || "");
@@ -1288,10 +1345,17 @@ function MainShellInner({ customStageContent = null }) {
         setSearching(false);
       }
     }
-  }, [clearSearchUi, guestProfileLoginHref, isGuestProfileShareRoute, navigate, searchQuery, shellMeta.searchMode, topChromeTrimmedSearch, verseSearchMetadata]);
+  }, [clearSearchUi, guestProfileLoginHref, isGuestProfileShareRoute, navigate, searchQuery, shellMeta.searchMode, topChromeTrimmedSearch, verseSearchMetadata, verseSearchScope]);
 
   useEffect(() => {
     if (shellMeta.searchMode !== "verses") return;
+    if (!topChromeTrimmedSearch) {
+      searchRunIdRef.current += 1;
+      setSearchOpen(false);
+      setSearching(false);
+      setSearchResults({ users: [], verses: [], errors: [] });
+      return;
+    }
     const timer = setTimeout(() => {
       void runSearch({ modeOverride: "verses", queryOverride: topChromeTrimmedSearch });
     }, 110);
@@ -1354,6 +1418,11 @@ function MainShellInner({ customStageContent = null }) {
     const slug = String(rawSlug || "").trim();
     if (!slug) return false;
     const returnsToVerseHub = activeSection === "verses";
+    const verseReturnState = verseSearchScope === "library"
+      ? { openVerseLibrary: true }
+      : verseSearchScope === "owned"
+        ? { openVerseHub: true, openOwnedVerses: true }
+        : { openVerseHub: true };
     navigate(buildVersePreviewPath(slug), {
       state: {
         versePreviewOrigin: {
@@ -1361,12 +1430,12 @@ function MainShellInner({ customStageContent = null }) {
           path: returnsToVerseHub
             ? "/main/verses"
             : `${location.pathname || "/main/feed"}${location.search || ""}${location.hash || ""}`,
-          state: returnsToVerseHub ? { openVerseHub: true } : null,
+          state: returnsToVerseHub ? verseReturnState : null,
         },
       },
     });
     return true;
-  }, [activeSection, location.hash, location.pathname, location.search, navigate]);
+  }, [activeSection, location.hash, location.pathname, location.search, navigate, verseSearchScope]);
 
   const getUserSearchUiState = useCallback((row = {}) => {
     const userId = Number(row?.id);
@@ -1488,7 +1557,14 @@ function MainShellInner({ customStageContent = null }) {
       const favouriteIds = toIdList(directContext?.favouriteVerseIds
         ?? settingsContext?.favouriteVerseIds
         ?? settingsContext?.favoriteVerseIds);
-      return { defaultVerse, pinned, favourites, defaultVerseId, pinnedIds, favouriteIds };
+      const favouriteOrder = Array.from(new Set((
+        Array.isArray(directContext?.favouriteVerseOrder)
+          ? directContext.favouriteVerseOrder
+          : (Array.isArray(settingsContext?.favouriteVerseOrder) ? settingsContext.favouriteVerseOrder : [])
+      )
+        .map((value) => String(value || "").trim().toLowerCase())
+        .filter(Boolean)));
+      return { defaultVerse, pinned, favourites, defaultVerseId, pinnedIds, favouriteIds, favouriteOrder };
     };
 
     const mapJoinedRows = (rows, context) => {
@@ -1537,9 +1613,12 @@ function MainShellInner({ customStageContent = null }) {
           .filter(Boolean),
         {
           defaultVerse: context.defaultVerse,
+          defaultVerseId: context.defaultVerseId,
           pinnedVerses: context.pinned,
           favouriteVerses: context.favourites,
-          keyOf: (row) => (row.verseId ? `self:${row.verseId}` : row.verseType),
+          favouriteVerseIds: context.favouriteIds,
+          favouriteOrder: context.favouriteOrder,
+          keyOf: (row) => (row.isPredefined !== true && row.verseId ? `self:${row.verseId}` : row.verseType),
           fallback: (left, right) => left.title.localeCompare(right.title),
         }
       );
@@ -1577,6 +1656,7 @@ function MainShellInner({ customStageContent = null }) {
         defaultVerseId: joinedListRes.data?.defaultVerseId,
         pinnedVerseIds: joinedListRes.data?.pinnedVerseIds,
         favouriteVerseIds: joinedListRes.data?.favouriteVerseIds,
+        favouriteVerseOrder: joinedListRes.data?.favouriteVerseOrder,
       });
       applySuccessState(mapJoinedRows(joinedListRes.data?.joined || [], context), context);
       return;
@@ -1719,6 +1799,9 @@ function MainShellInner({ customStageContent = null }) {
       pinnedVerseIds,
       favouriteVerses,
       favouriteVerseIds,
+      favouriteOrder: Array.isArray(verseSettingsState.context?.favouriteOrder)
+        ? verseSettingsState.context.favouriteOrder
+        : [],
       joinedVerses: joinedRows,
       byVerse,
       byVerseId,
@@ -1981,11 +2064,7 @@ function MainShellInner({ customStageContent = null }) {
         data-section={activeSection}
       >
         <div className={`main-top-left${isVerseBrowseChrome ? " is-verse-browse" : ""}`}>
-          {!isVerseBrowseChrome ? (
-            <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
-          ) : (
-            <p className="main-browse-library-navTitle">The Verse Library</p>
-          )}
+          <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
           <div
             className={`main-top-search-wrap${useTabletQuickAccess && quickAccessDropdownOpen ? " is-tablet-compressed" : ""}${isVerseBrowseChrome ? " is-verse-browse" : ""}`}
             ref={searchSurfaceRef}
@@ -2390,7 +2469,7 @@ function MainShellInner({ customStageContent = null }) {
                 </button>
               ) : null}
               <div className="main-mobile-title-copy">
-                <p>{isVerseBrowseChrome ? "The Verse Library" : `Rora.${shellMeta.titleSuffix}`}</p>
+                <p>{`Rora.${shellMeta.titleSuffix}`}</p>
                 <span>{topChromePlaceholder}</span>
               </div>
             </div>
@@ -2588,7 +2667,7 @@ function MainShellInner({ customStageContent = null }) {
           <MobileBottomSheet
             open={mobileSearchSheetOpen}
             className={`main-mobile-search-sheet is-${shellMeta.searchMode}-search${topChromeTrimmedSearch ? " has-query" : ""}${mobileSearchOptionCount > 0 ? ` has-${mobileSearchOptionCount}-options` : ""}${!topChromeTrimmedSearch && visibleRecentSearches.length > 0 ? ` has-${visibleRecentSearches.length}-history` : ""}`}
-            title={isVerseBrowseChrome ? "The Verse Library" : shellMeta.titleSuffix}
+            title={shellMeta.titleSuffix}
             kicker="Search"
             onClose={closeMobileSearchSheet}
             labelledBy="main-mobile-search-title"
@@ -2744,7 +2823,7 @@ function MainShellInner({ customStageContent = null }) {
                 <p className="main-mobile-muted">
                   {shellMeta.searchMode === "users"
                     ? "Search for users in Rora Main."
-                    : "Search for verses in Rora Main."}
+                    : verseSearchCopy.metadata}
                 </p>
               ) : null}
             </div>

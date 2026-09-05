@@ -17,6 +17,7 @@ export const FALLBACK_VERSE_META = {
     description: "Visual aesthetics, style curation, and creative expression.",
     heroImageUrl: grungeImg,
     heroBackgroundUrl: grungeGif,
+    browseAnimationUrl: grungeGif,
     fallbackConfig: {
       hero_image: grungeImg,
       hero_background: grungeGif,
@@ -32,6 +33,7 @@ export const FALLBACK_VERSE_META = {
     description: "Technology discussions, projects, and knowledge sharing.",
     heroImageUrl: techImg,
     heroBackgroundUrl: techGif,
+    browseAnimationUrl: techGif,
     fallbackConfig: {
       hero_image: techImg,
       hero_background: techGif,
@@ -47,6 +49,7 @@ export const FALLBACK_VERSE_META = {
     description: "Anime community, watchlists, and fan content.",
     heroImageUrl: animeImg,
     heroBackgroundUrl: animeGif,
+    browseAnimationUrl: animeGif,
     fallbackConfig: {
       hero_image: animeImg,
       hero_background: animeGif,
@@ -62,6 +65,7 @@ export const FALLBACK_VERSE_META = {
     description: "Automotive culture, builds, and community.",
     heroImageUrl: carImg,
     heroBackgroundUrl: carGif,
+    browseAnimationUrl: carGif,
     fallbackConfig: {
       hero_image: carImg,
       hero_background: carGif,
@@ -149,11 +153,15 @@ export function resolveBrowseAnimationAsset(meta = null, showcase = null) {
   return (
     cleanAssetUrl(
       browseShowcase.browseAnimationUrl
+      || browseShowcase.searchImageUrl
+      || browseShowcase.search_image_url
       || browseShowcase.animationUrl
       || browseShowcase.previewGifUrl
       || browseShowcase.previewAnimationUrl
       || browseShowcase.gifUrl
       || browseMeta.browseAnimationUrl
+      || browseMeta.visuals?.searchGifUrl
+      || browseMeta.browseMetadata?.browseAnimationUrl
     )
     || null
   );

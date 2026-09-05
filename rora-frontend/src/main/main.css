@@ -11870,6 +11870,16 @@ body.main-shell-viewport-lock {
   gap: 6px;
 }
 
+.main-verse-library-title {
+  margin: 0;
+  font-family: "Sora", "Space Grotesk", "Trebuchet MS", sans-serif;
+  font-size: clamp(1.65rem, 2.3vw, 2.05rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -.025em;
+  color: rgba(255,255,255,.96);
+}
+
 .main-verse-library-headcopy p {
   color: rgba(255,255,255,0.54);
   line-height: 1.5;
@@ -11884,6 +11894,7 @@ body.main-shell-viewport-lock {
 }
 
 .main-verse-library-filter {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -11903,8 +11914,23 @@ body.main-shell-viewport-lock {
   background: rgba(10,10,12,.92);
   color: rgba(255,255,255,.88);
   color-scheme: dark;
-  padding: 0 10px;
+  padding: 0 32px 0 10px;
   border-radius: 10px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.main-verse-library-filter-icon {
+  position: absolute;
+  right: 11px;
+  bottom: 13px;
+  color: rgba(255,255,255,.72);
+  pointer-events: none;
+}
+
+.main-verse-library-filter select option {
+  background: #09090c;
+  color: rgba(255,255,255,.92);
 }
 
 .main-verse-library-shell {
@@ -12064,7 +12090,9 @@ body.main-shell-viewport-lock {
 .main-verse-library-cardBadge {
   padding: 0.28rem 0.5rem;
   border: 1px solid rgba(255,255,255,.12);
-  background: rgba(0,0,0,.42);
+  background: rgba(0,0,0,.2);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
   font-size: .62rem;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -12074,7 +12102,9 @@ body.main-shell-viewport-lock {
 .main-verse-library-cardStatus {
   padding: 0.28rem 0.5rem;
   border: 1px solid rgba(255,255,255,.12);
-  background: rgba(0,0,0,.42);
+  background: rgba(0,0,0,.2);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
   font-size: .62rem;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -14881,19 +14911,6 @@ body.main-shell-viewport-lock {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.main-profile-edit-preview-content {
-  border: 1px solid rgba(255,255,255,.14);
-  border-radius: 10px;
-  background: rgba(4,6,8,.78);
-  min-height: 170px;
-  padding: 10px 12px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  color: rgba(206,216,228,.82);
-  font-size: .76rem;
-  letter-spacing: .02em;
-}
 .main-profile-edit-form {
   border: 1px solid rgba(255,255,255,.12);
   border-radius: 14px;
@@ -17395,6 +17412,29 @@ body.main-shell-viewport-lock {
   color: rgba(255,255,255,.68);
   padding: 9px 10px;
   font-size: .82rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.main-settings-rail-icon,
+.main-verse-root-rail-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,.72);
+  background: rgba(255,255,255,.05);
+}
+
+.main-settings-rail-label,
+.main-verse-root-rail-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .main-settings-rail-btn.is-active {
@@ -20290,6 +20330,9 @@ body.main-shell-viewport-lock {
   color: rgba(255,255,255,.68);
   padding: 9px 10px;
   font-size: .82rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .main-verse-root-rail-btn.is-active {
@@ -24166,7 +24209,7 @@ body.main-shell-viewport-lock {
   transition: transform .18s cubic-bezier(.2,.75,.25,1);
 }
 .main-profile-verse-actions button:active { transform: scale(.94); }
-.main-profile-verse-actions button.is-liked { color: #ff5f80; animation: main-profile-verse-like-pop .3s cubic-bezier(.2,.8,.2,1); }
+.main-profile-verse-actions button.is-liked { color: #ff304f; animation: main-profile-verse-like-pop .3s cubic-bezier(.2,.8,.2,1); }
 .main-profile-verse-actions button.is-active { color: #fff; background: rgba(255,255,255,.07); }
 @keyframes main-profile-verse-like-pop {
   0% { transform: scale(.84); }
@@ -27641,19 +27684,43 @@ body.main-shell-viewport-lock {
 
   .main-look-into-target-strip-shell,
   .main-look-into-target-menu-wrap,
-  .main-look-into-target-toggle > [aria-hidden] {
+  .main-look-into-target-toggle > [aria-hidden],
+  .main-verses-mobile-tabs::before,
+  .main-verses-mobile-tab {
     transition-duration: .01ms !important;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-stage {
+    animation: none !important;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-like,
+  .main-shell-root.is-phone .main-verses-mobile-icon.is-like.is-liked svg {
+    animation: none !important;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-block .main-verses-mobile-list {
+    scroll-behavior: auto;
   }
 }
 
 /* =====================================================================
    Phase 4 mobile Verse Hub. Phone-only, rooted on .main-shell-root.is-phone
    and gated by @media (max-width: 599.98px). Replaces the desktop hero +
-   recommendation-rail layout with a segmented Joined / Discover / Owned /
+   recommendation-rail layout with a segmented Joined / Library / Owned /
    Create stack on top of the Phase 1 shell primitives. The phone tree reuses
    all VersesSection state, data, and actions; desktop/tablet are untouched.
    ===================================================================== */
 @media (max-width: 599.98px) {
+  .main-shell-root.is-phone .main-shell-stage:has(> .main-verses-section.is-phone-verses) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .main-shell-root.is-phone:has(.main-verses-section.is-phone-verses) .main-shell-bg-stack {
+    display: none;
+  }
+
   .main-shell-root.is-phone .main-verses-section.is-phone-verses {
     display: flex;
     flex-direction: column;
@@ -27662,6 +27729,7 @@ body.main-shell-viewport-lock {
     padding: 0;
     overflow: hidden;
     background: #000;
+    border-radius: 0;
   }
 
   /* Owned tab on phone is a flat list — the showcase image bleed reads as
@@ -27685,7 +27753,16 @@ body.main-shell-viewport-lock {
   /* ---------------- Header + segmented nav (pinned above scroll) ---------------- */
   .main-shell-root.is-phone .main-verses-mobile-head {
     flex: 0 0 auto;
-    padding: 12px 12px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 12px 8px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-head-copy {
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-title {
@@ -27700,10 +27777,36 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-verses-mobile-title.is-personalized {
-    background: linear-gradient(96deg, #fff, #ffb9cb 70%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    font-family: "Edu AU VIC WA NT Pre", "Brush Script MT", "Segoe Script", cursive;
+    font-size: 1.24rem;
+    font-weight: 400;
+    letter-spacing: .01em;
+    color: #fff;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-title.is-library {
+    font-family: "Sora", "Space Grotesk", "Trebuchet MS", sans-serif;
+    font-size: 1.32rem;
+    font-weight: 650;
+    letter-spacing: -.025em;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-title-line {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-owned-count {
+    flex: 0 0 auto;
+    color: rgba(255, 255, 255, .48);
+    font-size: .62rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    white-space: nowrap;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-subtitle {
@@ -27724,26 +27827,61 @@ body.main-shell-viewport-lock {
     flex: 0 0 auto;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    padding: 6px 10px 10px;
-    border-bottom: 1px solid var(--mobile-border);
+    gap: 0;
+    width: calc(100% - 20px);
+    margin: 4px auto 10px;
+    padding: 4px;
+    border: 1px solid var(--mobile-border);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .025);
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tabs::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / 4);
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .09);
+    transform: translateX(0);
+    transition: transform .3s cubic-bezier(.32, .72, 0, 1), background-color .2s ease;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tabs[data-active-tab="discover"]::before {
+    transform: translateX(100%);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tabs[data-active-tab="owned"]::before {
+    transform: translateX(200%);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tabs[data-active-tab="create"]::before {
+    transform: translateX(300%);
   }
 
   .main-shell-root.is-phone .main-verses-mobile-tab {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 5px;
     min-width: 0;
-    padding: 8px 4px;
-    border-radius: 13px;
-    border: 1px solid var(--mobile-border);
-    background: rgba(255, 255, 255, .04);
+    min-height: 34px;
+    padding: 6px 4px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
     color: rgba(255, 255, 255, .62);
     font-size: .68rem;
     font-weight: 650;
-    letter-spacing: 0;
+    letter-spacing: .01em;
+    transition: color .24s ease, transform .16s ease;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-tab span {
@@ -27755,14 +27893,16 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-verses-mobile-tab.is-active {
     color: #fff;
-    border-color: rgba(255, 79, 115, .4);
-    background: rgba(255, 79, 115, .15);
+    background: transparent;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-tab.is-create {
-    color: rgba(255, 255, 255, .82);
-    border-color: rgba(255, 255, 255, .14);
-    background: rgba(255, 255, 255, .06);
+    color: rgba(255, 255, 255, .72);
+    background: transparent;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tab.is-create.is-active {
+    color: #fff;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-tab:active {
@@ -27777,7 +27917,13 @@ body.main-shell-viewport-lock {
     overflow-x: hidden;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 12px 10px calc(var(--mobile-safe-bottom) + 22px);
+    padding: 12px 0 calc(var(--mobile-safe-bottom) + 22px);
+    animation: main-verses-mobile-stage-in .28s cubic-bezier(.32, .72, 0, 1) both;
+  }
+
+  @keyframes main-verses-mobile-stage-in {
+    from { opacity: 0; transform: translate3d(0, 5px, 0); }
+    to { opacity: 1; transform: none; }
   }
 
   .main-shell-root.is-phone .main-verses-mobile-list {
@@ -27786,6 +27932,14 @@ body.main-shell-viewport-lock {
     gap: 12px;
     width: 100%;
     max-width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-stage > .main-verses-mobile-list,
+  .main-shell-root.is-phone .main-verses-mobile-stage > .main-verses-mobile-empty,
+  .main-shell-root.is-phone .main-verses-mobile-stage > .main-empty-state {
+    width: calc(100% - 20px);
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-discover {
@@ -27802,8 +27956,16 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-verses-mobile-block-head,
   .main-shell-root.is-phone .main-verses-mobile-shelf-head {
+    align-items: stretch;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 7px;
+    padding-inline: 10px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-title-row {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: 10px;
   }
@@ -27824,9 +27986,10 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-verses-mobile-shelf-head h4 {
     margin: 0;
-    font-size: .8rem;
-    font-weight: 650;
-    color: rgba(255, 255, 255, .7);
+    font-size: 1rem;
+    font-weight: 720;
+    letter-spacing: -.01em;
+    color: rgba(255, 255, 255, .93);
   }
 
   .main-shell-root.is-phone .main-verses-mobile-shelf-head span {
@@ -27835,25 +27998,122 @@ body.main-shell-viewport-lock {
     color: rgba(255, 255, 255, .4);
   }
 
-  .main-shell-root.is-phone .main-verses-mobile-filter {
+  .main-shell-root.is-phone .main-verses-mobile-shelf-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 24px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-arrow {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    max-width: 58%;
-    font-size: .66rem;
-    font-weight: 650;
-    color: rgba(255, 255, 255, .5);
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .18);
+    color: rgba(255, 255, 255, .82);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+    transition: opacity .18s ease, border-color .18s ease, transform .16s ease;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-arrow:active:not(:disabled) {
+    transform: scale(.9);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-arrow:disabled {
+    opacity: .22;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 32px;
+    max-width: min(210px, calc(100vw - 108px));
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-dots span {
+    flex: 0 0 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .8);
+    opacity: .14;
+    transition: width .22s ease, flex-basis .22s ease, opacity .22s ease, transform .22s ease;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-dots span[data-distance="1"] {
+    opacity: .48;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-dots span[data-distance="2"] {
+    opacity: .27;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-dots span.is-active {
+    flex-basis: 13px;
+    width: 13px;
+    opacity: .94;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-filter {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 1 142px;
+    min-width: 0;
+    max-width: 42%;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-filter select {
+    width: 100%;
     min-width: 0;
     max-width: 100%;
-    padding: 6px 8px;
-    border-radius: 9px;
+    min-height: 38px;
+    padding: 6px 28px 6px 10px;
+    border-radius: 999px;
     border: 1px solid var(--mobile-border);
-    background: rgba(255, 255, 255, .05);
+    background: rgba(8, 8, 11, .96);
     color: rgba(255, 255, 255, .88);
+    color-scheme: dark;
     font-size: .72rem;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-filter .main-verse-library-filter-icon {
+    right: 9px;
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-filter select option {
+    background: #08080b;
+    color: rgba(255, 255, 255, .94);
   }
 
   /* ---------------- Verse card ---------------- */
@@ -27884,6 +28144,17 @@ body.main-shell-viewport-lock {
     background-repeat: no-repeat;
   }
 
+  .main-shell-root.is-phone .main-verses-mobile-card-media-open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
   .main-shell-root.is-phone .main-verses-mobile-chip {
     position: absolute;
     top: 9px;
@@ -27897,25 +28168,58 @@ body.main-shell-viewport-lock {
     letter-spacing: .04em;
     text-transform: uppercase;
     color: #fff;
-    background: rgba(0, 0, 0, .55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(0, 0, 0, .2);
+    backdrop-filter: blur(12px) saturate(1.1);
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+    z-index: 2;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-chip.is-default {
     left: 9px;
-    color: #08110b;
-    background: #6bf0a8;
+    color: #7af0aa;
+    background: rgba(0, 0, 0, .2);
   }
 
-  .main-shell-root.is-phone .main-verses-mobile-chip.is-fav {
+  .main-shell-root.is-phone .main-verses-mobile-card-overlay-actions {
+    position: absolute;
+    z-index: 2;
+    top: 9px;
     right: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    pointer-events: none;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-card-overlay-actions .main-verses-mobile-chip {
+    position: static;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-fav,
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-like {
     color: #f5c542;
-    background: rgba(0, 0, 0, .58);
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-like {
+    color: #ff304f;
+    animation: main-verse-card-like-pop .34s cubic-bezier(.2, .82, .2, 1);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-fav svg,
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-like svg {
+    width: 20px;
+    height: 20px;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .72));
   }
 
   .main-shell-root.is-phone .main-verses-mobile-chip.is-status {
-    right: 9px;
+    position: static;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-card-body {
@@ -27978,15 +28282,17 @@ body.main-shell-viewport-lock {
      wrapper) stays vertical — only shelf/block-nested lists go horizontal. */
   .main-shell-root.is-phone .main-verses-mobile-block .main-verses-mobile-list {
     flex-direction: row;
-    gap: 12px;
+    gap: 8px;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
-    padding: 2px 2px 8px;
-    margin: 0 -2px;
+    padding: 2px 0 8px 10px;
+    margin: 0;
+    scroll-padding-left: 10px;
     scrollbar-width: none;
+    scroll-behavior: smooth;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-block .main-verses-mobile-list::-webkit-scrollbar {
@@ -27995,8 +28301,8 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-verses-mobile-block .main-verses-mobile-list > .main-verses-mobile-card {
     flex: 0 0 auto;
-    width: clamp(256px, 80vw, 320px);
-    max-width: 320px;
+    width: 95vw;
+    max-width: 95vw;
     scroll-snap-align: start;
     border-radius: 16px;
   }
@@ -28081,6 +28387,31 @@ body.main-shell-viewport-lock {
     border-color: rgba(245, 197, 66, .42);
   }
 
+  .main-shell-root.is-phone .main-verses-mobile-icon.is-like {
+    transition: color .2s ease, border-color .2s ease, background-color .2s ease, transform .16s ease;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-icon.is-like.is-liked {
+    color: #ff304f;
+    border-color: rgba(255, 48, 79, .44);
+    background: rgba(255, 48, 79, .08);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-icon.is-like.is-liked svg {
+    animation: main-verse-card-like-pop .34s cubic-bezier(.2, .82, .2, 1);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-icon.is-like:disabled {
+    opacity: .72;
+  }
+
+  @keyframes main-verse-card-like-pop {
+    0% { transform: scale(.78); }
+    52% { transform: scale(1.28); }
+    76% { transform: scale(.94); }
+    100% { transform: scale(1); }
+  }
+
   .main-shell-root.is-phone .main-verses-mobile-enter:active,
   .main-shell-root.is-phone .main-verses-mobile-icon:active {
     transform: translateY(1px) scale(.98);
@@ -28153,6 +28484,55 @@ body.main-shell-viewport-lock {
     flex-direction: column;
     overflow: hidden;
   }
+
+  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) {
+    --main-verse-panel-blur: 11px;
+  }
+
+  /* The generic phone section capture uses paint containment for section
+     transitions. That containment turns the preview into its own backdrop
+     root, so glass inside it cannot sample the Verse artwork rendered by the
+     shell behind the section. Preview owns its own route transition and must
+     remain uncontained for the desktop-equivalent glass to render. */
+  .main-shell-root.is-phone .main-shell-stage > .main-verse-preview-page.is-phone-preview {
+    contain: none;
+    view-transition-name: none;
+  }
+
+  /* Named view-transition capture likewise flattens persistent chrome before
+     backdrop-filter is composited. Keep preview chrome live while on this
+     route so the bottom dock samples the artwork beneath it. */
+  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-topbar,
+  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-dock {
+    view-transition-name: none;
+  }
+
+  /* The desktop Verse preview uses one 11px glass strength. Keep every visible
+     transparent phone-preview surface on that same value so the title rail,
+     hero frame, cards, top chrome, and persistent navigation read as one
+     material rather than several unrelated blur layers. */
+  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-topbar {
+    background: rgba(0, 0, 0, .34);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+  }
+  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-bottom-dock-inner {
+    background: rgba(0, 0, 0, .22);
+    backdrop-filter: blur(var(--main-verse-panel-blur));
+    -webkit-backdrop-filter: blur(var(--main-verse-panel-blur));
+  }
+  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-icon-btn,
+  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .main-mobile-sheet,
+  .main-verse-preview-page.is-phone-preview .main-verse-hero-column.is-owned-showcase,
+  .main-verse-preview-page.is-phone-preview .main-hero-box.is-owned-showcase,
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-productCard,
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-details-toggle {
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+  }
+  .main-verse-preview-page.is-phone-preview .main-verse-hero-column.is-owned-showcase {
+    background: rgba(0, 0, 0, .22);
+  }
   .main-verse-preview-page.is-phone-preview .main-section-head {
     flex: 0 0 auto;
   }
@@ -28195,8 +28575,8 @@ body.main-shell-viewport-lock {
     z-index: calc(var(--mobile-overlay-z, 240) + 7);
     border: 0;
     background: rgba(0, 0, 0, .6);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(var(--main-verse-panel-blur));
+    -webkit-backdrop-filter: blur(var(--main-verse-panel-blur));
     animation: main-mobile-scrim-in .24s ease both;
   }
 
@@ -28218,8 +28598,8 @@ body.main-shell-viewport-lock {
     border: 1px solid var(--mobile-border-strong, rgba(255, 255, 255, .14));
     border-bottom: 0;
     background: var(--mobile-glass-strong, rgba(12, 12, 16, .92));
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(var(--main-verse-panel-blur));
+    -webkit-backdrop-filter: blur(var(--main-verse-panel-blur));
     color: rgba(255, 255, 255, .94);
     padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
     display: flex;
@@ -28243,13 +28623,19 @@ body.main-shell-viewport-lock {
     transform: translate(-50%, calc(100% + 24px));
   }
 
-  /* Circle book button in the header, opposite the verse title — blurred so the
-     background hero image shows through (matches the hero outer-div blur). */
+  /* The title row is layout only. It must not introduce another pane around
+     the native title and the independently blurred details control. */
   .main-verse-preview-page.is-phone-preview .main-section-head.is-preview-mode {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   .main-verse-preview-details-toggle {
     flex: 0 0 auto;
@@ -28260,7 +28646,7 @@ body.main-shell-viewport-lock {
     justify-content: center;
     border-radius: 999px;
     border: 1px solid var(--main-border-soft, rgba(255, 255, 255, .14));
-    background: rgba(0, 0, 0, .35);
+    background: rgba(0, 0, 0, .22);
     backdrop-filter: blur(var(--main-verse-panel-blur));
     -webkit-backdrop-filter: blur(var(--main-verse-panel-blur));
     color: rgba(255, 255, 255, .92);
@@ -28285,6 +28671,45 @@ body.main-shell-viewport-lock {
     box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+  /* Give the Verse author a deliberate identity row between two separators.
+     The avatar is twice the desktop size on phone, while the display name uses
+     the same light script face as profile display names. */
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-author,
+  .main-shell-root.is-phone .main-mobile-sheet-body .main-verse-preview-author {
+    margin-top: 18px;
+    padding: 16px 0;
+    align-items: center;
+    gap: 16px;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+  }
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-author > img,
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-authorAvatar,
+  .main-shell-root.is-phone .main-mobile-sheet-body .main-verse-preview-author > img,
+  .main-shell-root.is-phone .main-mobile-sheet-body .main-verse-preview-authorAvatar {
+    width: 76px;
+    height: 76px;
+    flex-basis: 76px;
+  }
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-author > div,
+  .main-shell-root.is-phone .main-mobile-sheet-body .main-verse-preview-author > div {
+    align-content: center;
+    gap: 4px;
+  }
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-author button,
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-author strong,
+  .main-shell-root.is-phone .main-mobile-sheet-body .main-verse-preview-author button,
+  .main-shell-root.is-phone .main-mobile-sheet-body .main-verse-preview-author strong {
+    font-family: "Edu AU VIC WA NT Pre", "Brush Script MT", "Segoe Script", cursive;
+    font-size: 1.08rem;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-author + .main-myverses-showcaseStatsBlock,
+  .main-shell-root.is-phone .main-mobile-sheet-body .main-verse-preview-author + .main-myverses-showcaseStatsBlock {
+    margin-top: 0;
+    border-top: 0;
   }
   /* Drag handle button at the top of the drawer — mirrors the unified
      .main-mobile-sheet-handle (42x4 grip) so it reads identically. */
@@ -28689,7 +29114,8 @@ body.main-shell-viewport-lock {
   /* PROFILE (inside .main-shell-root.is-phone)                             */
   /* ---------------------------------------------------------------------- */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile {
-    --main-profile-light-blur: 2.5px;
+    /* Match the desktop Profile glass and the Verse preview glass exactly. */
+    --main-profile-light-blur: 11px;
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
@@ -28806,50 +29232,58 @@ body.main-shell-viewport-lock {
 
   /* Identity header */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-header {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 11px;
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    gap: 13px;
+    padding: 8px 8px 2px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-main-avatar-wrap {
-    width: 92px;
-    height: 92px;
+    width: 90px;
+    height: 90px;
     flex: 0 0 auto;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-pfp,
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-pfp-fallback {
-    width: 92px;
-    height: 92px;
-    font-size: 34px;
+    width: 90px;
+    height: 90px;
+    font-size: 32px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-heading {
-    width: 100%;
-    align-items: center;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    align-items: flex-start;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-heading-top {
     flex-direction: column;
-    align-items: center;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 5px;
     width: 100%;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-display-name {
-    font-size: 21px;
-    line-height: 1.18;
+    margin: 0;
+    padding-bottom: 3px;
+    font-size: clamp(24px, 7vw, 30px);
+    line-height: 1.08;
     word-break: break-word;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-username {
-    justify-content: center;
+    justify-content: flex-start;
+    padding-bottom: 1px;
+    font-size: .92rem;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-heading p {
+    margin: 4px 0 0;
     font-size: 13px;
-    line-height: 1.45;
+    line-height: 1.35;
     word-break: break-word;
     max-width: 100%;
   }
   /* Friend-request / message stack readable + full width in header */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-friend-request-stack {
     width: 100%;
-    justify-content: center;
+    justify-content: flex-start;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-friend-request-btn,
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-message-btn {
@@ -28864,8 +29298,9 @@ body.main-shell-viewport-lock {
   /* Phone action row */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-actions {
     display: flex;
-    gap: 8px;
-    margin: 14px 0 4px;
+    align-items: center;
+    gap: 6px;
+    margin: 9px 0 0;
     width: 100%;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action {
@@ -28875,15 +29310,19 @@ body.main-shell-viewport-lock {
     align-items: center;
     justify-content: center;
     gap: 7px;
-    min-height: 42px;
-    padding: 0 12px;
-    border-radius: 12px;
-    border: 1px solid var(--mobile-border-strong);
+    height: 36px;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .2);
     background: var(--mobile-glass);
     color: var(--main-text);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
+    backdrop-filter: blur(var(--main-profile-light-blur));
+    -webkit-backdrop-filter: blur(var(--main-profile-light-blur));
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span {
     overflow: hidden;
@@ -28895,18 +29334,28 @@ body.main-shell-viewport-lock {
     color: #0a0204;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action.is-more {
-    flex: 0 0 46px;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
     padding: 0;
+    border-radius: 50%;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:disabled {
     opacity: .55;
   }
 
-  /* Stats / relationship row — 4 stat tiles in one line, stacked label+value. */
+  /* One shared stats rail; dividers preserve scanability without four boxes. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    margin-top: 12px;
+    gap: 0;
+    margin: 14px 8px 0;
+    padding: 2px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 17px;
+    background: rgba(8, 10, 14, .38);
+    backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+    -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row div {
     display: flex;
@@ -28914,15 +29363,17 @@ body.main-shell-viewport-lock {
     align-items: center;
     justify-content: center;
     gap: 2px;
-    padding: 9px 4px;
-    border-radius: 12px;
-    border: 1px solid var(--mobile-border);
-    /* Near-transparent tiles get a subtle frost so they read as glassy panels
-       over the banner instead of looking like floating text. */
-    background: rgba(255, 255, 255, .04);
-    backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
-    -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+    padding: 8px 3px;
+    border: 0;
+    border-right: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     text-align: center;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row div:last-child {
+    border-right: 0;
   }
   /* Each tile contains <span>Label: <strong>value</strong></span>. Make the
      span a flex column so the label text and the nested strong stack. */
@@ -28978,15 +29429,16 @@ body.main-shell-viewport-lock {
      panels. The profile banner sits behind a frosted slide, and each tab carries
      a Rora presence dot so activity on the hidden panels is visible at a glance. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck {
+    --profile-activity-modal-blur: 7px;
     position: relative;
     border-radius: 16px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .2);
     /* Transparent so the banner shows through; the slide cards carry the
        legibility blur themselves. */
     background: transparent;
-    backdrop-filter: blur(var(--main-profile-light-blur));
-    -webkit-backdrop-filter: blur(var(--main-profile-light-blur));
+    backdrop-filter: blur(var(--profile-activity-modal-blur));
+    -webkit-backdrop-filter: blur(var(--profile-activity-modal-blur));
     isolation: isolate;
   }
 
@@ -29023,10 +29475,10 @@ body.main-shell-viewport-lock {
     gap: 7px;
     padding: 8px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .15);
     background: rgba(255, 255, 255, .045);
-    backdrop-filter: blur(var(--main-profile-light-blur));
-    -webkit-backdrop-filter: blur(var(--main-profile-light-blur));
+    backdrop-filter: blur(var(--profile-activity-modal-blur));
+    -webkit-backdrop-filter: blur(var(--profile-activity-modal-blur));
     color: rgba(255, 255, 255, .6);
     font-size: .72rem;
     font-weight: 700;
@@ -29036,7 +29488,7 @@ body.main-shell-viewport-lock {
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab.is-active {
     background: rgba(255, 255, 255, .13);
-    border-color: rgba(255, 255, 255, .2);
+    border-color: rgba(255, 255, 255, .15);
     color: #fff;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab-label {
@@ -29118,11 +29570,11 @@ body.main-shell-viewport-lock {
      banner-forward look, framed by a thin white hairline. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-slide .profile-activity-card {
     min-height: calc(100% - 4px);
-    border: 1px solid rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .15);
     border-radius: 14px;
     background: rgba(8, 10, 14, .22);
-    backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
-    -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+    backdrop-filter: blur(var(--profile-activity-modal-blur)) saturate(120%);
+    -webkit-backdrop-filter: blur(var(--profile-activity-modal-blur)) saturate(120%);
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-activity-row {
@@ -29170,7 +29622,7 @@ body.main-shell-viewport-lock {
     height: 28px;
     min-width: 28px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .15);
     background: rgba(255, 255, 255, .04);
     color: rgba(255, 255, 255, .7);
     display: inline-flex;
@@ -29187,7 +29639,7 @@ body.main-shell-viewport-lock {
     padding: 10px;
     border-radius: 11px;
     background: rgba(255, 255, 255, .03);
-    border: 1px solid rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .15);
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-thumb,
@@ -29253,7 +29705,7 @@ body.main-shell-viewport-lock {
     text-transform: uppercase;
     color: rgba(255, 255, 255, .7);
     background: rgba(255, 255, 255, .05);
-    border: 1px solid rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .15);
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-state-pill.is-live {
@@ -29269,7 +29721,7 @@ body.main-shell-viewport-lock {
     gap: 0;
     border-radius: 11px;
     background: rgba(255, 255, 255, .025);
-    border: 1px solid rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .15);
     overflow: hidden;
   }
 
@@ -29279,7 +29731,8 @@ body.main-shell-viewport-lock {
     justify-content: space-between;
     gap: 10px;
     padding: 9px 11px;
-    border-bottom: 1px solid rgba(255, 255, 255, .04);
+    border-color: rgba(255, 255, 255, .15);
+    border-bottom-color: rgba(255, 255, 255, .15);
   }
 
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-recent-row:last-child {
@@ -29315,7 +29768,7 @@ body.main-shell-viewport-lock {
     padding: 10px 11px;
     border-radius: 11px;
     background: rgba(255, 255, 255, .03);
-    border: 1px solid rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .15);
     color: rgba(255, 255, 255, .82);
   }
 
@@ -29375,6 +29828,28 @@ body.main-shell-viewport-lock {
     gap: 6px;
   }
 
+  /* Every existing interior hairline uses .15 opacity. Borderless children
+     stay borderless because this changes colour only, never width/style. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck * {
+    border-color: rgba(255, 255, 255, .15);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck .profile-activity-error {
+    border-color: rgba(255, 124, 124, .15);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck .profile-connector-state-pill.is-live,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck .connector-tile.is-unlocked {
+    border-color: rgba(126, 214, 168, .15);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck .profile-connector-connect-btn {
+    border-color: rgba(148, 156, 204, .15);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck .profile-connector-disconnect-btn {
+    border-color: rgba(255, 95, 95, .15);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck .profile-activity-presence.is-live::after {
+    border-color: rgba(45, 212, 191, .15);
+  }
+
   /* Tabs / segmented control.
      Frosted, opaque-enough sticky bar with a single hairline divider — replaces
      the old transparent gradient fade that let scrolled content bleed under the
@@ -29384,12 +29859,13 @@ body.main-shell-viewport-lock {
     z-index: 4;
     width: 100%;
     display: flex;
-    gap: 6px;
+    gap: 3px;
     box-sizing: border-box;
-    padding: 10px 12px;
+    padding: 3px;
     margin-top: 12px;
     background: rgb(6, 7, 10);
-    border-bottom: 1px solid rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 999px;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell.is-scroll-active {
     padding-bottom: calc(var(--mobile-safe-bottom) + 8px);
@@ -29397,7 +29873,9 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs button {
     flex: 1 1 0;
     min-width: 0;
-    min-height: 42px;
+    min-height: 30px;
+    padding: 4px 9px;
+    font-size: .72rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -29408,6 +29886,9 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream {
     width: 100%;
     min-width: 0;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell {
+    border-color: rgba(255, 255, 255, .2);
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell.is-focused-posts {
     display: flex;
@@ -29430,6 +29911,7 @@ body.main-shell-viewport-lock {
     border-radius: 17px;
     border: 1px solid var(--mobile-border);
     backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+    -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
     background: rgba(8, 10, 14, .6);
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tablet-post-focus-head h3 {
@@ -29446,6 +29928,7 @@ body.main-shell-viewport-lock {
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-focused-post-card {
     backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+    -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
     background: rgba(8, 10, 14, .3);
     width: 100%;
     max-width: 100%;
@@ -29500,6 +29983,104 @@ body.main-shell-viewport-lock {
     height: auto;
   }
 
+  /* Profile Verse cards: owner identity at the top, content anchored to the
+     hero floor, and every action on one compact line. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-card {
+    border-color: rgba(255, 255, 255, .2);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner {
+    grid-template-columns: 64px minmax(0, 1fr) 38px;
+    min-height: 86px;
+    padding: 11px 12px;
+    gap: 10px;
+    align-items: center;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > img,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > span {
+    width: 64px;
+    height: 64px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner > div:not(.main-profile-verse-owner-meta) {
+    align-self: center;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner strong {
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-owner-meta {
+    display: none;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-manage-btn {
+    grid-column: 3;
+    grid-row: 1;
+    width: 36px;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 0;
+    backdrop-filter: blur(var(--main-profile-light-blur));
+    -webkit-backdrop-filter: blur(var(--main-profile-light-blur));
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-title-overlay {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions {
+    min-height: 54px;
+    padding: 8px 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    gap: 2px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions > div button {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 7px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-actions .main-profile-verse-preview-btn {
+    flex: 0 0 auto;
+    width: fit-content;
+    min-height: 36px;
+    padding: 6px 9px;
+    white-space: nowrap;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comments-head {
+    display: none;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comment-composer > div:last-child {
+    grid-template-columns: minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 8px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comment-composer > div:last-child button {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comment-composer > div:last-child button:disabled {
+    opacity: 1;
+    color: rgba(255, 255, 255, .52);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-verse-comment-composer > div:last-child button svg {
+    display: block;
+    flex: 0 0 18px;
+    width: 18px !important;
+    min-width: 18px;
+    height: 18px !important;
+    min-height: 18px;
+    opacity: 1;
+    stroke: currentColor;
+  }
+
   .main-shell-root.is-phone .main-profile-phone-post-viewer {
     position: fixed;
     inset: 0;
@@ -29529,8 +30110,8 @@ body.main-shell-viewport-lock {
     color: #fff;
     font-size: .78rem;
     font-weight: 700;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
   }
 
   .main-shell-root.is-phone .main-profile-phone-post-stage {
@@ -29601,8 +30182,8 @@ body.main-shell-viewport-lock {
     align-items: center;
     justify-content: center;
     transform: translateY(-50%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
   }
 
   /* Chromium collapses a lucide svg to 0 width when it is the sole child of
@@ -29657,6 +30238,25 @@ body.main-shell-viewport-lock {
     text-align: center;
   }
 
+  /* An empty Verse library does not need the full card viewport. Halve the
+     stream's measured active height and let the empty state fill that shorter
+     shell so its message remains centered both vertically and horizontally. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-verse-library-empty) {
+    height: calc(var(--profile-stream-active-height, 420px) * .5);
+    min-height: 137px;
+    padding: 0;
+    scrollbar-gutter: auto;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-verse-library-empty) .main-profile-stream,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-verse-library-empty) .main-profile-stream-pane,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-verse-library-empty) .main-profile-verse-library-empty {
+    height: 100%;
+    min-height: 0;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-verse-library-empty) .main-profile-verse-library-empty {
+    margin: 0;
+  }
+
   /* Friends bottom-sheet list */
   .main-shell-root.is-phone .main-profile-mobile-friends-sheet .main-profile-friends-list {
     display: flex;
@@ -29675,6 +30275,8 @@ body.main-shell-viewport-lock {
     padding: 0;
     z-index: 250;
     align-items: flex-end;
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
   }
   .main-shell-root.is-phone .main-profile-edit-modal {
     /* Portaled out of the contained/scrolling profile section (see
@@ -29766,9 +30368,7 @@ body.main-shell-viewport-lock {
     scroll-padding-bottom: 96px;
     padding-bottom: calc(var(--mobile-keyboard-inset) + 16px);
   }
-  /* The live preview is the focal point: let it GROW to fill the space left
-     above the pickers (rather than capping it and leaving dead space below).
-     Internal banner/content min-heights shrink so it stays balanced on phone. */
+  /* The live preview is the focal point: let it grow above the pickers. */
   .main-shell-root.is-phone .main-profile-edit-preview-shell {
     flex: 1 1 auto;
     min-height: 230px;
@@ -29781,9 +30381,6 @@ body.main-shell-viewport-lock {
   }
   .main-shell-root.is-phone .main-profile-edit-preview-banner {
     min-height: 92px;
-  }
-  .main-shell-root.is-phone .main-profile-edit-preview-content {
-    min-height: 72px;
   }
   .main-shell-root.is-phone .main-profile-edit-form {
     width: 100%;
@@ -30218,8 +30815,7 @@ body.main-shell-viewport-lock {
     text-align: left;
     white-space: nowrap;
   }
-  .main-settings-shell.is-phone-settings .main-settings-rail-btn::before {
-    content: "";
+  .main-settings-shell.is-phone-settings .main-settings-rail-icon {
     position: absolute;
     left: 14px;
     top: 50%;
@@ -30227,6 +30823,7 @@ body.main-shell-viewport-lock {
     height: 24px;
     border-radius: 999px;
     transform: translateY(-50%);
+    color: rgba(255, 166, 193, .9);
     background: rgba(255, 79, 154, .18);
     box-shadow: inset 0 0 0 1px rgba(255, 79, 154, .08);
   }
@@ -30248,7 +30845,7 @@ body.main-shell-viewport-lock {
     color: #fff;
     font-weight: 800;
   }
-  .main-settings-shell.is-phone-settings .main-settings-rail-btn.is-active::before {
+  .main-settings-shell.is-phone-settings .main-settings-rail-btn.is-active .main-settings-rail-icon {
     background: rgba(255, 79, 154, .32);
     box-shadow: 0 0 16px rgba(255, 79, 154, .18), inset 0 0 0 1px rgba(255, 79, 154, .18);
   }
@@ -30285,6 +30882,41 @@ body.main-shell-viewport-lock {
     flex-direction: column;
     gap: 18px;
     padding: 0;
+  }
+
+  /* A selected phone section owns the full body viewport. The inherited
+     tablet scroller supplied the large inset rounded frame seen previously. */
+  .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-body {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+  }
+  .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-content-shell,
+  .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-content-scroller,
+  .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-content {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+  }
+  .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-content-scroller {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    scroll-padding-top: 0;
+  }
+  .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-content {
+    min-height: 100%;
+    gap: 0;
+  }
+  .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-card {
+    flex: 1 0 auto;
+    min-height: 100%;
+    box-sizing: border-box;
+    padding: 18px;
+    border-radius: 0;
   }
   /* Schema-version / control-count diagnostics are developer info — hidden on
      the native phone settings screen. */
@@ -30616,8 +31248,7 @@ body.main-shell-viewport-lock {
     font-weight: 760;
     text-align: left;
   }
-  .main-verse-root-rail-btn::before {
-    content: "";
+  .main-verse-root-rail-icon {
     position: absolute;
     left: 14px;
     top: 50%;
@@ -30625,6 +31256,7 @@ body.main-shell-viewport-lock {
     height: 24px;
     border-radius: 999px;
     transform: translateY(-50%);
+    color: rgba(255, 166, 193, .9);
     background: rgba(255, 79, 154, .18);
     box-shadow: inset 0 0 0 1px rgba(255, 79, 154, .08);
   }
@@ -30646,7 +31278,7 @@ body.main-shell-viewport-lock {
     color: #fff;
     font-weight: 800;
   }
-  .main-verse-root-rail-btn.is-active::before {
+  .main-verse-root-rail-btn.is-active .main-verse-root-rail-icon {
     background: rgba(255, 79, 154, .32);
     box-shadow: 0 0 16px rgba(255, 79, 154, .18), inset 0 0 0 1px rgba(255, 79, 154, .18);
   }
@@ -30663,6 +31295,48 @@ body.main-shell-viewport-lock {
     flex-direction: column;
     gap: 18px;
     padding: 0;
+  }
+
+  /* Verse Settings uses the same phone index → full-page detail contract as
+     Main Settings instead of keeping its rail above one long scrolling page. */
+  .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-rail-wrap,
+  .main-verse-root-shell.is-phone-verse-settings:not(.is-phone-verse-settings-detail) .main-verse-root-content-shell {
+    display: none;
+  }
+  .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-body {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+  .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-content-shell,
+  .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-content-scroller,
+  .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-content {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+  }
+  .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-content-scroller {
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    scroll-padding-top: 0;
+  }
+  .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-content {
+    min-height: 100%;
+    gap: 0;
+  }
+  .main-verse-root-shell.is-phone-verse-settings.is-phone-verse-settings-detail .main-verse-root-card {
+    flex: 1 0 auto;
+    min-height: 100%;
+    box-sizing: border-box;
+    padding: 18px;
+    border-radius: 0;
   }
 
   /* Native grouped sections — match the main settings treatment: title sits
@@ -30898,28 +31572,27 @@ body.main-shell-viewport-lock {
     text-align: center;
   }
 
-  /* ---------------- Header (pinned above the scroll) ---------------- */
+  /* ---------------- Header ---------------- */
   .main-shell-root.is-phone .main-overview-mobile-head {
     flex: 0 0 auto;
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 12px 8px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 10px 12px 7px;
     border-bottom: 1px solid var(--mobile-border);
   }
 
   .main-shell-root.is-phone .main-overview-mobile-kicker {
-    margin: 0;
-    font-size: .62rem;
-    font-weight: 800;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, .42);
+    margin: 2px 0 0;
+    font-size: .72rem;
+    font-weight: 520;
+    letter-spacing: 0;
+    text-transform: none;
+    color: rgba(255, 255, 255, .5);
   }
 
   .main-shell-root.is-phone .main-overview-mobile-title {
-    margin: 2px 0 0;
+    margin: 0;
     font-size: 1.22rem;
     font-weight: 740;
     letter-spacing: -0.01em;
@@ -30950,20 +31623,17 @@ body.main-shell-viewport-lock {
     transform: translateY(1px) scale(.99);
   }
 
-  /* ---------------- Internal scroll surface (dock-safe) ---------------- */
+  /* ---------------- Fixed, dock-safe content surface ---------------- */
   .main-shell-root.is-phone .main-overview-mobile-stage {
     flex: 1 1 auto;
     min-height: 0;
-    overflow-y: auto;
+    overflow-y: hidden;
     overflow-x: hidden;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    scroll-behavior: smooth;
-    scroll-padding-top: 8px;
+    overscroll-behavior: none;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 12px 10px calc(var(--mobile-safe-bottom) + 24px);
+    gap: 8px;
+    padding: 8px 10px 6px;
   }
 
   /* ---------------- Unread / badge summary chips ---------------- */
@@ -30971,9 +31641,14 @@ body.main-shell-viewport-lock {
     flex: 0 0 auto;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
+    gap: 0;
     width: 100%;
     max-width: 100%;
+    padding: 3px;
+    border: 1px solid var(--mobile-border-strong);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .035);
+    overflow: hidden;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-chip {
@@ -30983,11 +31658,17 @@ body.main-shell-viewport-lock {
     justify-content: center;
     gap: 2px;
     min-width: 0;
-    padding: 8px 4px;
-    border-radius: 13px;
-    border: 1px solid var(--mobile-border);
-    background: rgba(255, 255, 255, .04);
+    min-height: 47px;
+    padding: 5px 4px;
+    border: 0;
+    border-right: 1px solid rgba(255, 255, 255, .075);
+    border-radius: 0;
+    background: transparent;
     color: rgba(255, 255, 255, .56);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-chip:last-child {
+    border-right: 0;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-chip svg {
@@ -31008,8 +31689,7 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-overview-mobile-chip.is-unread {
-    border-color: rgba(255, 79, 115, .42);
-    background: rgba(255, 79, 115, .14);
+    background: rgba(255, 79, 115, .1);
     color: #ffd7e0;
   }
 
@@ -31018,16 +31698,16 @@ body.main-shell-viewport-lock {
   }
 
   /* ---------------- Subaccount switcher (search + slot rail) ----------------
-     Wraps the x-axis rail with a sticky search input that filters subaccounts
-     by name/handle. Sort rules (default → pinned → has-unread → rest) live
-     in the JSX so the dataset stays consistent. */
+     Wraps the x-axis rail with a search input that filters subaccounts by
+     Verse-of-origin title. Sort rules (default → pinned → has-unread → rest)
+     live in the JSX so the dataset stays consistent. */
   .main-shell-root.is-phone .main-overview-mobile-switcher {
     flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px;
-    border-radius: 20px;
+    gap: 7px;
+    padding: 9px;
+    border-radius: 17px;
     border: 1px solid var(--mobile-border-strong);
     background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .02));
     box-shadow: 0 10px 26px rgba(0, 0, 0, .22);
@@ -31062,7 +31742,7 @@ body.main-shell-viewport-lock {
     align-items: center;
     gap: 8px;
     padding: 0 12px;
-    min-height: 38px;
+    min-height: 35px;
     border-radius: 12px;
     border: 1px solid var(--mobile-border);
     background: rgba(255, 255, 255, .045);
@@ -31105,13 +31785,13 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-overview-mobile-slot-rail {
     flex: 0 0 auto;
     display: flex;
-    gap: 10px;
+    gap: 8px;
     /* Bleed to the switcher panel's inner edges (panel has 12px padding) so the
        chip rail scrolls edge-to-edge inside the card without odd gutters. */
-    width: calc(100% + 24px);
+    width: calc(100% + 18px);
     max-width: none;
-    margin: 0 -12px;
-    padding: 0 12px 2px;
+    margin: 0 -9px;
+    padding: 0 9px 1px;
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
@@ -31119,7 +31799,7 @@ body.main-shell-viewport-lock {
     scrollbar-width: none;
     /* One subaccount at a time: x-axis scroll snaps chip-by-chip. */
     scroll-snap-type: x mandatory;
-    scroll-padding: 0 12px;
+    scroll-padding: 0 9px;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-rail::-webkit-scrollbar {
@@ -31131,27 +31811,31 @@ body.main-shell-viewport-lock {
     scroll-snap-align: center;
     scroll-snap-stop: always;
     min-width: 0;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "avatar copy"
-      "avatar flags";
-    align-items: center;
-    column-gap: 10px;
-    row-gap: 3px;
-    min-height: 64px;
-    padding: 9px 10px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 92px;
+    padding: 9px 10px 10px;
     border-radius: 15px;
     border: 1px solid var(--mobile-border);
-    background: rgba(255, 255, 255, .04);
+    background-color: #0b0c0f;
+    background-image:
+      radial-gradient(circle at 82% 18%, rgba(132, 138, 153, .18), transparent 38%),
+      linear-gradient(135deg, #17191e 0%, #08090c 54%, #1a1c21 100%);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     color: rgba(255, 255, 255, .9);
     text-align: left;
     transition: transform .18s ease, border-color .18s ease, background .18s ease;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-chip.is-selected {
-    border-color: rgba(255, 79, 115, .46);
-    background: rgba(255, 79, 115, .12);
+    border-color: rgba(255, 255, 255, .72);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 8px 20px rgba(0, 0, 0, .26);
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-chip:active {
@@ -31180,54 +31864,72 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy {
-    grid-area: copy;
+    position: relative;
+    z-index: 1;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong,
-  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy small {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    width: 100%;
+    margin-top: auto;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong {
-    font-size: .84rem;
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1rem;
     font-weight: 720;
-  }
-
-  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy small {
-    color: rgba(255, 255, 255, .5);
-    font-size: .68rem;
+    line-height: 1.15;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .9);
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-chip-flags {
-    grid-area: flags;
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 4px;
     min-width: 0;
+    max-width: calc(100% - 20px);
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-chip-flag {
     display: inline-flex;
     align-items: center;
-    padding: 2px 7px;
+    gap: 3px;
+    padding: 2px 6px;
     border-radius: 999px;
-    border: 1px solid rgba(120, 200, 255, .45);
-    background: rgba(45, 124, 255, .18);
-    color: #cfe6ff;
-    font-size: .58rem;
+    border: 1px solid rgba(255, 255, 255, .34);
+    background: rgba(0, 0, 0, .3);
+    color: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+    font-size: .55rem;
     font-weight: 720;
   }
 
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-flag.is-default {
+    color: #d9eeff;
+  }
+
   .main-shell-root.is-phone .main-overview-mobile-slot-chip-flag.is-pin {
-    border-color: rgba(255, 211, 106, .5);
-    background: rgba(255, 196, 64, .16);
     color: #ffe6ab;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-flag.is-favourite {
+    color: #ffd85f;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-flag.is-liked {
+    color: #ff536c;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-flag.is-signal {
+    color: #ffc5d1;
   }
 
   /* ---------------- Default / active verse primary card ---------------- */
@@ -31447,6 +32149,290 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-overview-mobile-action:active {
     transform: translateY(1px) scale(.99);
+  }
+
+  /* The selected subaccount is a compact projection of the canonical Verse
+     membership widget. It owns all space left beneath the selector so the
+     Overview reads as one fitted surface instead of two cards separated by a
+     dead vertical band. */
+  .main-shell-root.is-phone .main-overview-mobile-primary.is-membership-preview {
+    flex: 1 1 0;
+    min-height: 0;
+    margin: 0;
+    gap: 0;
+    padding: 0;
+    border-radius: 18px;
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(71, 79, 98, .12), transparent 55%),
+      #07080a;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-hero {
+    position: relative;
+    isolation: isolate;
+    flex: 1 1 auto;
+    min-height: 104px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(12px, 1fr) auto auto;
+    align-items: end;
+    gap: 5px;
+    box-sizing: border-box;
+    padding: 11px 12px 10px;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, .105);
+    background-color: #0b0c0f;
+    background-position: center;
+    background-size: cover;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-hero-scrim {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, .14) 0%, rgba(0, 0, 0, .18) 32%, rgba(0, 0, 0, .91) 100%),
+      linear-gradient(90deg, rgba(0, 0, 0, .3), transparent 72%);
+    pointer-events: none;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-hero.is-neutral .main-vmw-preview-hero-scrim {
+    background:
+      radial-gradient(circle at 82% 20%, rgba(255, 255, 255, .075), transparent 34%),
+      linear-gradient(135deg, rgba(255, 255, 255, .025), transparent 55%),
+      linear-gradient(180deg, rgba(0, 0, 0, .05), rgba(0, 0, 0, .5));
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-hero-mark {
+    position: absolute;
+    z-index: -1;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255, 255, 255, .07);
+    font-family: "Edu AU VIC WA NT Pre", "Brush Script MT", cursive;
+    font-size: 3.4rem;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-topline {
+    position: relative;
+    z-index: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: rgba(255, 255, 255, .58);
+    font-size: .54rem;
+    font-weight: 650;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-visibility {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .36);
+    color: rgba(255, 255, 255, .78);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-copy {
+    position: relative;
+    z-index: 1;
+    grid-row: 3;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-kicker {
+    display: block;
+    margin-bottom: 3px;
+    color: rgba(255, 255, 255, .62);
+    font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: .52rem;
+    font-weight: 550;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-copy h3 {
+    margin: 0;
+    overflow: hidden;
+    color: #fff;
+    font-size: 1.14rem;
+    font-weight: 550;
+    line-height: 1.08;
+    text-overflow: ellipsis;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, .84);
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-chips {
+    position: relative;
+    z-index: 1;
+    grid-row: 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-chips :is(.main-vmw-role, .main-vmw-chip, .main-vmw-dormant) {
+    min-height: 21px;
+    padding: 3px 7px;
+    font-size: .56rem;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-glance {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    background: rgba(255, 255, 255, .018);
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-heading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-heading-icon {
+    width: 27px;
+    height: 27px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .11);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .045);
+    color: rgba(236, 241, 250, .75);
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-heading > span:last-child {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-heading strong {
+    color: rgba(249, 250, 253, .94);
+    font-size: .69rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-heading small {
+    overflow: hidden;
+    color: rgba(225, 231, 241, .52);
+    font-size: .55rem;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-facts {
+    min-width: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-fact {
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 8px;
+    border: 1px solid rgba(255, 255, 255, .075);
+    border-radius: 10px;
+    background: rgba(2, 3, 5, .48);
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-fact dd {
+    margin: 0;
+    color: rgba(250, 251, 253, .96);
+    font-family: "Space Grotesk", "Sora", sans-serif;
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-fact dt {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: rgba(225, 231, 241, .52);
+    font-size: .56rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-unmeasured {
+    grid-column: 2;
+    margin: 0;
+    color: rgba(225, 231, 241, .48);
+    font-size: .61rem;
+    line-height: 1.35;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-actions {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 7px;
+    padding: 8px 9px 9px;
+    border-top: 1px solid rgba(255, 255, 255, .075);
+    background: rgba(4, 5, 7, .92);
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-actions .main-overview-mobile-action {
+    min-height: 36px;
+    padding: 7px 9px;
+  }
+
+  /* Overview opens the canonical desktop/tablet membership widget in a
+     two-snap sheet: a compact half-height summary first, then full height when
+     the handle/header is swiped upward. The sheet is portaled to the phone
+     shell, so this class (rather than a section-descendant selector) owns its
+     geometry. */
+  .main-shell-root.is-phone .main-overview-subaccount-sheet {
+    height: min(56dvh, 470px);
+    max-height: min(56dvh, 470px);
+    transition:
+      transform .28s cubic-bezier(.32, .72, 0, 1),
+      height .34s cubic-bezier(.32, .72, 0, 1),
+      max-height .34s cubic-bezier(.32, .72, 0, 1);
+  }
+
+  .main-shell-root.is-phone .main-overview-subaccount-sheet.is-expanded {
+    height: calc(100dvh - var(--mobile-safe-top) - 8px);
+    max-height: calc(100dvh - var(--mobile-safe-top) - 8px);
+  }
+
+  .main-shell-root.is-phone .main-overview-subaccount-sheet > .main-mobile-sheet-body {
+    padding-top: 8px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel.is-membership-widget {
+    display: block;
+    min-height: 0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel.is-membership-widget .main-vmw {
+    width: 100%;
+    max-width: none;
   }
 
   /* ---------------- Slot / subaccount list ---------------- */
@@ -31996,68 +32982,66 @@ body.main-shell-viewport-lock {
 
 @media (max-width: 599.98px) and (max-height: 760px) {
   .main-shell-root.is-phone .main-overview-mobile-head {
-    padding: 8px 10px 6px;
+    padding: 7px 10px 5px;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-stage {
-    gap: 10px;
-    padding: 10px 10px calc(var(--mobile-safe-bottom) + 18px);
+    gap: 6px;
+    padding: 6px 10px 4px;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-chip {
-    padding: 6px 4px;
+    min-height: 42px;
+    padding: 3px;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-switcher {
-    gap: 8px;
-    padding: 10px;
-    border-radius: 18px;
+    gap: 5px;
+    padding: 7px;
+    border-radius: 15px;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-switcher-search {
-    min-height: 34px;
+    min-height: 32px;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-rail {
-    width: calc(100% + 20px);
-    margin: 0 -10px;
-    padding: 0 10px 1px;
-    scroll-padding: 0 10px;
+    width: calc(100% + 14px);
+    margin: 0 -7px;
+    padding: 0 7px 1px;
+    scroll-padding: 0 7px;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-chip {
-    min-height: 56px;
-    padding: 7px 9px;
+    min-height: 82px;
+    padding: 7px 9px 8px;
   }
 
-  .main-shell-root.is-phone .main-overview-mobile-primary {
-    min-height: 268px;
-    gap: 8px;
-    padding-bottom: 10px;
+  .main-shell-root.is-phone .main-overview-mobile-primary.is-membership-preview {
+    min-height: 0;
   }
 
-  .main-shell-root.is-phone .main-overview-mobile-primary-hero {
-    min-height: 132px;
-    padding: 12px;
-  }
-
-  .main-shell-root.is-phone .main-overview-mobile-primary-id > img,
-  .main-shell-root.is-phone .main-overview-mobile-avatar-fallback {
-    width: 46px;
-    height: 46px;
-  }
-
-  .main-shell-root.is-phone .main-overview-mobile-primary-bio {
-    -webkit-line-clamp: 1;
-  }
-
-  .main-shell-root.is-phone .main-overview-mobile-metrics div {
-    padding: 6px 4px;
-  }
-
-  .main-shell-root.is-phone .main-overview-mobile-action {
-    min-height: 40px;
+  .main-shell-root.is-phone .main-vmw-preview-hero {
+    min-height: 88px;
     padding: 8px 10px;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-glance {
+    padding: 7px 8px;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-fact {
+    min-height: 42px;
+    padding: 5px 7px;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-actions {
+    padding: 6px 7px 7px;
+  }
+
+  .main-shell-root.is-phone .main-vmw-preview-actions .main-overview-mobile-action {
+    min-height: 34px;
+    padding: 6px 8px;
   }
 }
 

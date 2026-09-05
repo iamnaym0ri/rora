@@ -6,6 +6,7 @@ import {
   CircleUserRound,
   Code,
   Compass,
+  Heart,
   FolderGit2,
   Grid,
   Image,
@@ -16,6 +17,7 @@ import {
   MessagesSquare,
   MoreHorizontal,
   Palette,
+  Pin,
   Search,
   Settings,
   Settings2,
@@ -47,12 +49,18 @@ import {
   isPanelUnavailable,
 } from "../contracts/overviewPolling.js";
 import { resolveCockpitDetailRenderer } from "../contracts/rendererRegistry.js";
-import VerseMembershipWidget from "../components/renderers/VerseMembershipWidget.jsx";
+import VerseMembershipWidget, { VerseMembershipPreview } from "../components/renderers/VerseMembershipWidget.jsx";
 import VerseOrbitCard from "../components/renderers/VerseOrbitCard.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { verseNameOf, verseTitlePresentation } from "../utils/verseCardData.js";
 import { MAIN_TABLET_MEDIA_QUERY, buildTabletLikeMediaQuery } from "../utils/tabletMedia.js";
-import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
+import {
+  formatShortDate,
+  getVerseMeta,
+  mergeVerseMetadata,
+  normalizeVerseKey,
+  resolveBrowseAnimationAsset,
+} from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 import { useMain } from "../useMain.js";
@@ -69,6 +77,21 @@ function encodeRouteSegment(value) {
 function normalizeVerseId(value) {
   const numeric = Number(value);
   return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
+}
+
+function overviewVerseStateIdentity(row = {}) {
+  const verseId = normalizeVerseId(row?.verseId ?? row?.verse_id);
+  const kind = String(row?.kind || "").trim().toLowerCase();
+  const isPredefined = row?.isPredefined === true || row?.is_predefined === true || kind === "predefined";
+  if (verseId && !isPredefined) return `verse:${verseId}`;
+  return normalizeVerseKey(
+    row?.verseKey
+    || row?.verse_key
+    || row?.verseType
+    || row?.versetype
+    || row?.templateKey
+    || row?.template_key
+  );
 }
 
 function buildOverviewVerseEntryPath(prompt, { tablet = false } = {}) {
@@ -286,7 +309,6 @@ const DEFAULT_PROFILE_CONTENT_OPTIONS = [
   { key: "activity", label: "Activity" },
 ];
 
-const PHONE_PANEL_SWITCH_MS = 220;
 const PHONE_PANEL_LOAD_DELAY_MS = 120;
 
 const AESTHETIC_PROFILE_TABS = [
@@ -297,7 +319,7 @@ const AESTHETIC_PROFILE_TABS = [
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
 
-function panelIcon(panelName) {
+function _panelIcon(panelName) {
   const Icon = PANEL_ICON_MAP[panelName] || Circle;
   return Icon;
 }
@@ -482,11 +504,85 @@ function countFromSources(sources = [], keys = []) {
     if (!source || typeof source !== "object") continue;
     for (const key of keys) {
       const value = source?.[key];
+      if (value == null || value === "") continue;
       if (Array.isArray(value)) return value.length;
       if (Number.isFinite(Number(value))) return Math.max(0, Number(value));
     }
   }
   return null;
+}
+
+const OVERVIEW_RECIPE_CONTENT = Object.freeze({
+  channel_hub: Object.freeze({ key: "channels", label: "Channels", keys: ["channels", "channelCount", "channel_count"] }),
+  hearth: Object.freeze({ key: "drops", label: "Drops", keys: ["drops", "dropCount", "drop_count", "posts", "postCount", "post_count"] }),
+  open_hours: Object.freeze({ key: "posts", label: "Posts", keys: ["posts", "postCount", "post_count"] }),
+  reader: Object.freeze({ key: "works", label: "Works", keys: ["works", "workCount", "work_count", "posts", "postCount", "post_count"] }),
+  showcase_wall: Object.freeze({ key: "works", label: "Works", keys: ["works", "workCount", "work_count", "posts", "postCount", "post_count"] }),
+  collection_atlas: Object.freeze({ key: "entries", label: "Entries", keys: ["entries", "entryCount", "entry_count", "posts", "postCount", "post_count"] }),
+  discovery_loop: Object.freeze({ key: "posts", label: "Posts", keys: ["posts", "postCount", "post_count"] }),
+});
+
+/**
+ * Compatibility-only Verse facts for a sparse/rolling poll response.
+ *
+ * These sources are deliberately Verse-wide fields. Profile social counts are
+ * excluded so an unknown self Verse cannot inherit Followers/Following/Posts
+ * from the selected member and present them as facts about the Verse.
+ */
+function membershipSummaryFromRow(row = {}, meta = {}) {
+  const declaredHeadline = row?.headline && typeof row.headline === "object"
+    ? row.headline
+    : row?.membershipHeadline && typeof row.membershipHeadline === "object"
+      ? row.membershipHeadline
+      : {};
+  const recipeKey = String(
+    row?.recipeKey
+    || row?.recipe_key
+    || row?.recipe?.key
+    || meta?.recipeKey
+    || meta?.recipe_key
+    || ""
+  ).trim().toLowerCase();
+  const profile = OVERVIEW_RECIPE_CONTENT[recipeKey] || {
+    key: "posts",
+    label: "Posts",
+    keys: ["content", "contentCount", "content_count", "posts", "postCount", "post_count"],
+  };
+  const countSources = [
+    row?.verseCounts,
+    row?.verse_counts,
+    row?.counts,
+    row?.stats,
+    meta?.verseCounts,
+    meta?.verse_counts,
+    row,
+  ];
+  const members = declaredHeadline.members != null
+    ? countFromSources([declaredHeadline], ["members"])
+    : countFromSources(countSources, ["members", "memberCount", "member_count"]);
+  const declaredContent = declaredHeadline.content && typeof declaredHeadline.content === "object"
+    ? declaredHeadline.content
+    : null;
+  const declaredContentValue = declaredContent?.value != null
+    ? countFromSources([declaredContent], ["value"])
+    : null;
+  const contentValue = declaredContentValue != null
+    ? declaredContentValue
+    : countFromSources(countSources, profile.keys);
+  const content = contentValue == null ? null : {
+    key: String(declaredContent?.key || profile.key || "content"),
+    label: String(declaredContent?.label || profile.label || "Content"),
+    value: contentValue,
+  };
+
+  return {
+    recipeKey,
+    headline: { members, content },
+    facts: [
+      ...(members == null ? [] : [{ key: "members", label: "Members", value: members }]),
+      ...(content ? [content] : []),
+    ],
+  };
 }
 
 function slotBadgeConfig(slot) {
@@ -1737,12 +1833,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const [tabletDetailOpen, setTabletDetailOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
 
-  // Phone cockpit action sheet. The expanded cockpit panel is a swipe-down
-  // bottom sheet opened from "Open panel" (no longer always-open inline).
+  // Phone cockpit action sheet. The canonical membership widget opens at a
+  // half-height snap and can expand upward; it is never always-open inline.
   const [phoneActionsOpen, setPhoneActionsOpen] = useState(false);
   const [phonePanelOpen, setPhonePanelOpen] = useState(false);
-  const [phonePanelSwitching, setPhonePanelSwitching] = useState(false);
+  const [phonePanelExpanded, setPhonePanelExpanded] = useState(false);
   const [overviewPhoneSearch, setOverviewPhoneSearch] = useState("");
+  const [overviewLikedVerses, setOverviewLikedVerses] = useState(new Set());
 
   const pollingRef = useRef({ timer: null });
   // Overlapping polls, and which of their answers is still current.
@@ -1752,73 +1849,39 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const selectedPanelKeyRef = useRef(selectedPanelKey);
   const phonePanelOpenRef = useRef(phonePanelOpen);
   const overviewTabletActionsRef = useRef(null);
-  const phonePanelSwitchTimerRef = useRef(null);
 
   useEffect(() => { selectedSubIdRef.current = selectedSubId; }, [selectedSubId]);
   useEffect(() => { selectedPanelKeyRef.current = selectedPanelKey; }, [selectedPanelKey]);
   useEffect(() => { phonePanelOpenRef.current = phonePanelOpen; }, [phonePanelOpen]);
 
-  const clearPhonePanelSwitchTimer = useCallback(() => {
-    if (phonePanelSwitchTimerRef.current) {
-      clearTimeout(phonePanelSwitchTimerRef.current);
-      phonePanelSwitchTimerRef.current = null;
-    }
-  }, []);
-
-  const beginPhonePanelSwitch = useCallback((duration = PHONE_PANEL_SWITCH_MS) => {
-    clearPhonePanelSwitchTimer();
-    setPhonePanelSwitching(true);
-    phonePanelSwitchTimerRef.current = setTimeout(() => {
-      setPhonePanelSwitching(false);
-      phonePanelSwitchTimerRef.current = null;
-    }, duration);
-  }, [clearPhonePanelSwitchTimer]);
-
-  useEffect(() => () => {
-    clearPhonePanelSwitchTimer();
-  }, [clearPhonePanelSwitchTimer]);
-
   const closePhonePanel = useCallback(() => {
-    clearPhonePanelSwitchTimer();
-    setPhonePanelSwitching(false);
+    setPhonePanelExpanded(false);
     setPhonePanelOpen(false);
-  }, [clearPhonePanelSwitchTimer]);
-
-  const switchSelectedPanel = useCallback((nextPanelKey, { phone = false } = {}) => {
-    const panelKey = String(nextPanelKey || "").trim();
-    if (!panelKey || panelKey === selectedPanelKey) return;
-    if (phone) beginPhonePanelSwitch();
-    startTransition(() => {
-      setSelectedPanelKey(panelKey);
-    });
-  }, [beginPhonePanelSwitch, selectedPanelKey]);
+  }, []);
 
   const switchAestheticFeedTab = useCallback((nextTab) => {
     const tab = String(nextTab || "").trim();
     if (!tab || tab === aestheticFeedTab) return;
-    if (isPhone && phonePanelOpen) beginPhonePanelSwitch(180);
     startTransition(() => {
       setAestheticFeedTab(tab);
     });
-  }, [aestheticFeedTab, beginPhonePanelSwitch, isPhone, phonePanelOpen]);
+  }, [aestheticFeedTab]);
 
   const switchAestheticActivityTab = useCallback((nextTab) => {
     const tab = String(nextTab || "").trim();
     if (!tab || tab === aestheticActivityTab) return;
-    if (isPhone && phonePanelOpen) beginPhonePanelSwitch();
     startTransition(() => {
       setAestheticActivityTab(tab);
     });
-  }, [aestheticActivityTab, beginPhonePanelSwitch, isPhone, phonePanelOpen]);
+  }, [aestheticActivityTab]);
 
   const switchProfileContentType = useCallback((nextContentType) => {
     const panelType = String(nextContentType || "").trim();
     if (!panelType || panelType === contentType) return;
-    if (isPhone && phonePanelOpen) beginPhonePanelSwitch();
     startTransition(() => {
       setContentType(panelType);
     });
-  }, [beginPhonePanelSwitch, contentType, isPhone, phonePanelOpen]);
+  }, [contentType]);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -1826,6 +1889,18 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       setMetaMap(mergeVerseMetadata(res.data?.metadata || {}));
     } catch {
       setMetaMap(mergeVerseMetadata());
+    }
+  }, []);
+
+  const loadOverviewLikes = useCallback(async () => {
+    try {
+      const res = await axios.get("/rora/main/verses/likes");
+      const identities = (Array.isArray(res.data?.likes) ? res.data.likes : [])
+        .map(overviewVerseStateIdentity)
+        .filter(Boolean);
+      setOverviewLikedVerses(new Set(identities));
+    } catch {
+      // The cockpit can still use any viewer-liked flag embedded in its rows.
     }
   }, []);
 
@@ -1953,8 +2028,9 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     if (bootedRef.current) return;
     bootedRef.current = true;
     loadMetadata();
+    loadOverviewLikes();
     loadCockpit();
-  }, [loadCockpit, loadMetadata]);
+  }, [loadCockpit, loadMetadata, loadOverviewLikes]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -2026,12 +2102,16 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   useEffect(() => {
     if (isPhone) return;
     setPhoneActionsOpen(false);
+    setPhonePanelExpanded(false);
     setPhonePanelOpen(false);
   }, [isPhone]);
 
   // Close the cockpit panel sheet whenever the selected subaccount clears.
   useEffect(() => {
-    if (!selectedSubId) setPhonePanelOpen(false);
+    if (!selectedSubId) {
+      setPhonePanelExpanded(false);
+      setPhonePanelOpen(false);
+    }
   }, [selectedSubId]);
 
   // Lock body scroll while any phone cockpit overlay is open (matches Phase 2–5).
@@ -2766,23 +2846,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const showProfilePanel = selectedPanelKey === "profile" && !isAesthetic;
   const showAestheticActivity = isAesthetic && selectedPanelKey === "activity";
   const phoneOverviewView = phonePanelOpen && selectedSubaccount ? "panel" : "cockpit";
-  const phonePanelSurfaceLoading = phonePanelOpen && (
-    showAestheticNativeProfile
-      ? (loadingProfile || loadingContent)
-      : showAestheticActivity
-      ? loadingAestheticActivity
-      : showProfilePanel
-      ? (loadingProfile || loadingContent)
-      : loadingPanelData
-  );
-  const phonePanelBusy = !!(phonePanelOpen && (phonePanelSwitching || phonePanelSurfaceLoading));
-  const phonePanelSurfaceKey = [
-    selectedSubaccount?.id || "none",
-    selectedPanelKey || "none",
-    "surface",
-    showAestheticActivity ? aestheticActivityTab : "",
-    showAestheticNativeProfile ? aestheticFeedTab : "",
-  ].join(":");
 
   const selectedProfileData = normalizeProfileData(profilePayload?.profileData || selectedSubaccount?.profileData || {});
   const selectedSocialCounts = profilePayload?.socialCounts || selectedSubaccount?.socialCounts || {};
@@ -2813,28 +2876,16 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     user,
     { allowMetaFallback: !isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) }
   );
-  // The subaccount's OWN banner if it set one.
-  const subaccountBanner = useMemo(() => normalizeImageSource(resolveAssetUrl(
-    selectedProfileData?.banner ||
-    selectedProfileData?.bannerUrl ||
-    selectedProfileData?.cover ||
-    selectedProfileData?.coverImage ||
-    selectedProfileData?.banner_picture ||
-    ""
-  )), [selectedProfileData]);
   // The verse's hero artwork (NOT the main user's banner).
   const verseHeroImage = useMemo(() => normalizeImageSource(resolveAssetUrl(
+    selectedPayload?.identity?.heroImageUrl ||
+    selectedSubaccount?.heroImageUrl ||
+    selectedSubaccount?.hero_image_url ||
+    selectedSubaccount?.showcase?.heroImageUrl ||
     selectedMeta?.heroImageUrl ||
     selectedMeta?.fallbackConfig?.hero_image ||
     ""
-  )), [selectedMeta]);
-  // Cockpit panel banner showcases the VERSE so the panel identifies which verse
-  // you're managing; fall back to the subaccount banner only if the verse has no
-  // hero art.
-  const panelHeroImage = verseHeroImage || subaccountBanner;
-  // The subaccount card shows the subaccount's actual banner; a subaccount with
-  // no banner yet falls back to the verse hero image.
-  const phonePrimaryBanner = subaccountBanner || verseHeroImage;
+  )), [selectedMeta, selectedPayload?.identity?.heroImageUrl, selectedSubaccount]);
   const selectedDisplayName = profileDisplayName(selectedProfileData, selectedSubaccount, user);
   const selectedUsername = profileUsername(selectedProfileData, selectedSubaccount, user);
   const selectedBackerBadge = useMemo(
@@ -2934,6 +2985,49 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     selectedSupplementalMetric,
   ]);
 
+  // The production poll supplies the same membership payload rendered by the
+  // desktop/tablet widget. Keep a read-only compatibility payload for a rolling
+  // backend or sparse fixture so the phone sheet still presents the selected
+  // subaccount instead of falling back to the retired profile-panel design.
+  const fallbackMembershipSummary = membershipSummaryFromRow(selectedSubaccount, selectedMeta);
+  const phoneMembershipPayload = selectedPayload || (selectedSubaccount ? {
+    available: true,
+    verseId: normalizeVerseId(selectedSubaccount?.verseId) || selectedSubaccount.id,
+    slug: selectedSubaccount?.slug || "",
+    isPredefined: selectedSubaccount?.isPredefined !== false,
+    recipeKey: fallbackMembershipSummary.recipeKey,
+    recipeLabel: selectedSubaccount?.recipeLabel || selectedMeta?.recipeLabel || "Verse membership",
+    identityMetricKeys: [],
+    identity: {
+      name: selectedVerseTitle,
+      tagline: selectedMeta?.description || "",
+      accentColor: selectedMeta?.accentColor || "#ffffff",
+      heroImageUrl: verseHeroImage || "",
+      visibility: selectedSubaccount?.visibility || "public",
+      defaultSurface: selectedSubaccount?.defaultSurface || "",
+    },
+    viewer: {
+      role: selectedSubaccount?.role || "member",
+      standing: selectedSubaccount?.state === "deactivated" ? "dormant" : "active",
+      isDefault: selectedIsDefault,
+      isPinned: selectedSubaccount?.isPinned === true,
+      subaccount: {
+        hasIdentity: true,
+        isPublicFace: true,
+        avatarUrl: profileAvatar || "",
+        displayName: selectedDisplayName,
+        username: selectedUsername,
+        bio: selectedBio,
+      },
+    },
+    headline: fallbackMembershipSummary.headline,
+    facts: fallbackMembershipSummary.facts,
+    details: [],
+    attention: [],
+    controls: [],
+    surfaces: { profile: true },
+  } : null);
+
   const toggleEditMode = useCallback(() => {
     setEditMode((prev) => {
       // Re-seeded from the live layout every time the editor opens, so it can
@@ -2989,7 +3083,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
   // Selected subaccount/panel surface. Shared by the desktop/tablet cockpit
   // detail and the phone drill-in so both render identical real panel data.
-  const renderCockpitSurface = () => (
+  const _renderCockpitSurface = () => (
     showAestheticNativeProfile ? (
       showAestheticPostFocus ? (
         <AestheticPostFocusSurface
@@ -3757,14 +3851,62 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
     const isRowDefault = (row) => !!row && (row.isDefault === true || row.is_default === true);
     const rowMetaFor = (row) => getVerseMeta(row?.verseKey, metaMap);
-    const rowAvatarFor = (row) => avatarFromProfile(normalizeProfileData(row?.profileData), rowMetaFor(row), user);
     const rowTitleFor = (row) => verseNameOf(row, payloadFor(row));
     const rowTitlePresentationFor = (row) => verseTitlePresentation({
       slot: row,
       payload: payloadFor(row),
       meta: rowMetaFor(row),
     });
-    const rowUsernameFor = (row) => profileUsername(normalizeProfileData(row?.profileData), row, user);
+    const favouriteKeySet = new Set(selectionPriority.favouriteVerses.map(normalizeVerseKey).filter(Boolean));
+    const favouriteIdSet = new Set(selectionPriority.favouriteVerseIds.map(normalizeVerseId).filter(Boolean));
+    const favouriteJoinedRows = (Array.isArray(versePriorityContext?.joinedVerses)
+      ? versePriorityContext.joinedVerses
+      : []).filter((row) => row?.isFavourite === true || row?.isFavorite === true);
+    const rowIsFavourite = (row) => {
+      if (row?.isFavourite === true || row?.isFavorite === true || row?.is_favourite === true) return true;
+      const verseId = normalizeVerseId(row?.verseId ?? row?.verse_id);
+      const isInstance = verseId && row?.isPredefined !== true && row?.is_predefined !== true;
+      if (isInstance) {
+        return favouriteIdSet.has(verseId) || favouriteJoinedRows.some((candidate) => (
+          normalizeVerseId(candidate?.verseId ?? candidate?.verse_id) === verseId
+        ));
+      }
+      const verseKey = normalizeVerseKey(row?.verseKey);
+      return favouriteKeySet.has(verseKey) || favouriteJoinedRows.some((candidate) => (
+        normalizeVerseKey(candidate?.verseType ?? candidate?.verseKey ?? candidate?.verse_key) === verseKey
+      ));
+    };
+    const rowIsLiked = (row) => (
+      row?.viewerLiked === true
+      || row?.isLiked === true
+      || row?.is_liked === true
+      || overviewLikedVerses.has(overviewVerseStateIdentity(row))
+    );
+    const rowVerseBannerFor = (row) => {
+      const rowPayload = payloadFor(row) || {};
+      const payloadIdentity = rowPayload.identity || {};
+      const payloadShowcase = rowPayload.showcase && typeof rowPayload.showcase === "object"
+        ? rowPayload.showcase
+        : {};
+      const rowShowcase = row?.showcase && typeof row.showcase === "object"
+        ? row.showcase
+        : {};
+      const meta = rowMetaFor(row);
+      const searchBanner = resolveBrowseAnimationAsset(meta, {
+        ...payloadShowcase,
+        ...rowShowcase,
+        browseAnimationUrl:
+          payloadIdentity.browseAnimationUrl
+          || payloadShowcase.browseAnimationUrl
+          || rowShowcase.browseAnimationUrl
+          || row?.browseAnimationUrl
+          || row?.browse_animation_url
+          || row?.searchImageUrl
+          || row?.search_image_url
+          || "",
+      });
+      return normalizeImageSource(resolveAssetUrl(searchBanner || ""));
+    };
 
     // Sort the rail: default first, then pinned, then anything with an unread
     // signal, then everything else. Within a bucket sort alphabetically so the
@@ -3783,17 +3925,24 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     });
 
     const overviewPhoneSearchTrimmed = overviewPhoneSearch.trim().toLowerCase();
+    const searchRank = (row) => {
+      const title = rowTitleFor(row).toLowerCase();
+      if (!overviewPhoneSearchTrimmed) return 0;
+      if (title === overviewPhoneSearchTrimmed) return 0;
+      if (title.startsWith(overviewPhoneSearchTrimmed)) return 1;
+      if (title.split(/\s+/).some((word) => word.startsWith(overviewPhoneSearchTrimmed))) return 2;
+      return title.includes(overviewPhoneSearchTrimmed) ? 3 : Number.POSITIVE_INFINITY;
+    };
     const phoneSwitcherRows = overviewPhoneSearchTrimmed
-      ? phoneActiveRows.filter((row) => {
-        const title = rowTitleFor(row).toLowerCase();
-        const username = String(rowUsernameFor(row) || "").toLowerCase();
-        return title.includes(overviewPhoneSearchTrimmed) || username.includes(overviewPhoneSearchTrimmed);
-      })
+      ? phoneActiveRows
+        .map((row) => ({ row, rank: searchRank(row) }))
+        .filter((entry) => Number.isFinite(entry.rank))
+        .sort((left, right) => left.rank - right.rank || rowTitleFor(left.row).localeCompare(rowTitleFor(right.row)))
+        .map((entry) => entry.row)
       : phoneActiveRows;
 
-    // Tapping a slot chip just selects the subaccount (updates the showcase
-    // card); it no longer auto-expands the panel. The expanded cockpit panel
-    // opens only via "Open panel" / the showcase hero, as a swipe-down sheet.
+    // Tapping a Verse-origin card only selects its subaccount and updates the
+    // compact membership summary. The canonical widget opens via Open panel.
     const selectSlot = (row) => {
       if (!row?.id) return;
       setSelectedSubId(row.id);
@@ -3802,6 +3951,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     const openPhonePanel = (row) => {
       if (!row?.id) return;
       setSelectedSubId(row.id);
+      setPhonePanelExpanded(false);
       setPhonePanelOpen(true);
     };
 
@@ -3813,13 +3963,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       { key: "deactivate", label: "Deactivate", variant: "destructive", onClick: () => setDeactivatePrompt(true) },
     ] : [];
 
-    const renderSlotAvatar = (row) => {
-      const avatar = rowAvatarFor(row);
-      return avatar
-        ? <img src={avatar} alt={rowTitleFor(row)} />
-        : <span>{String(rowTitleFor(row) || "U").charAt(0).toUpperCase()}</span>;
-    };
-
     return (
       <section
         className="main-section main-overview-section is-phone-overview"
@@ -3828,17 +3971,9 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         <div className="main-overview-mobile">
           <header className="main-overview-mobile-head">
             <div className="main-overview-mobile-head-copy">
-              <p className="main-overview-mobile-kicker">Cockpit</p>
               <h2 className="main-overview-mobile-title">Overview</h2>
+              <p className="main-overview-mobile-kicker">View all your subaccounts</p>
             </div>
-            <button
-              type="button"
-              className={`main-overview-mobile-edit${editMode ? " is-on" : ""}`}
-              onClick={toggleEditMode}
-            >
-              <SlidersHorizontal size={14} />
-              <span>Edit Slots</span>
-            </button>
           </header>
 
           <div className="main-overview-mobile-stage">
@@ -3876,8 +4011,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                       type="search"
                       value={overviewPhoneSearch}
                       onChange={(event) => setOverviewPhoneSearch(event.target.value)}
-                      placeholder="Search subaccounts"
-                      aria-label="Filter subaccounts by name or handle"
+                      placeholder="Search subaccounts by Verse"
+                      aria-label="Search subaccounts by Verse of origin"
                     />
                     {overviewPhoneSearch ? (
                       <button
@@ -3900,32 +4035,36 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                       const selected = String(selectedSubId) === String(row.id);
                       const rowTitle = rowTitleFor(row);
                       const rowTitlePresentation = rowTitlePresentationFor(row);
-                      const rowUsername = rowUsernameFor(row) || "subaccount";
+                      const rowBanner = rowVerseBannerFor(row);
+                      const isDefault = isRowDefault(row);
+                      const isFavourite = rowIsFavourite(row);
+                      const isLiked = rowIsLiked(row);
                       return (
                         <button
                           key={`phone-slot-rail-${row.id}`}
                           type="button"
                           className={`main-overview-mobile-slot-chip${selected ? " is-selected" : ""}`}
                           onClick={() => selectSlot(row)}
-                          aria-label={`Select ${rowTitle}`}
+                          aria-label={`Select ${rowTitle} subaccount`}
+                          style={rowBanner ? {
+                            backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.84)), url(${rowBanner})`,
+                          } : undefined}
                         >
-                          <span className="main-overview-mobile-slot-chip-avatar">
-                            {renderSlotAvatar(row)}
+                          <span className="main-overview-mobile-slot-chip-flags">
+                            {isDefault ? <span className="main-overview-mobile-slot-chip-flag is-default"><CircleUserRound size={10} />Default</span> : null}
+                            {row.isPinned ? <span className="main-overview-mobile-slot-chip-flag is-pin"><Pin size={10} />Pinned</span> : null}
+                            {isFavourite ? <span className="main-overview-mobile-slot-chip-flag is-favourite"><Star size={10} fill="currentColor" />Favourite</span> : null}
+                            {isLiked ? <span className="main-overview-mobile-slot-chip-flag is-liked"><Heart size={10} fill="currentColor" />Liked</span> : null}
                             {badge ? (
                               badge.type === "dot"
-                                ? <span className="main-overview-mobile-slot-dot" aria-label={badge.label} />
-                                : <span className="main-overview-mobile-slot-count" aria-label={badge.label}>{badge.value > 99 ? "99+" : badge.value}</span>
+                                ? <span className="main-overview-mobile-slot-chip-flag is-signal" aria-label={badge.label}><Bell size={10} />New</span>
+                                : <span className="main-overview-mobile-slot-chip-flag is-signal" aria-label={badge.label}><Bell size={10} />{badge.value > 99 ? "99+" : badge.value}</span>
                             ) : null}
                           </span>
                           <span className="main-overview-mobile-slot-chip-copy">
                             <strong className={rowTitlePresentation.className} style={rowTitlePresentation.style}>
                               {rowTitle}
                             </strong>
-                            <small>@{rowUsername}</small>
-                          </span>
-                          <span className="main-overview-mobile-slot-chip-flags" aria-hidden="true">
-                            {isRowDefault(row) ? <span className="main-overview-mobile-slot-chip-flag">Default</span> : null}
-                            {row.isPinned ? <span className="main-overview-mobile-slot-chip-flag is-pin">Pin</span> : null}
                           </span>
                         </button>
                       );
@@ -3934,68 +4073,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 </div>
 
                 {selectedSubaccount ? (
-                  <article className="main-overview-mobile-primary">
-                    <button
-                      type="button"
-                      className="main-overview-mobile-primary-hero"
-                      style={phonePrimaryBanner
-                        ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.32), rgba(0,0,0,.84)), url(${phonePrimaryBanner})` }
-                        : undefined}
-                      onClick={() => openPhonePanel(selectedSubaccount)}
-                      aria-label={`Open ${selectedVerseTitle} panel`}
-                    >
-                      <div className="main-overview-mobile-primary-id">
-                        {profileAvatar
-                          ? <img src={profileAvatar} alt={selectedDisplayName} />
-                          : <span className="main-overview-mobile-avatar-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</span>}
-                        <div className="main-overview-mobile-primary-name">
-                          <strong
-                            className={selectedVerseTitlePresentation.className}
-                            style={selectedVerseTitlePresentation.style}
-                          >
-                            {selectedVerseTitle}
-                          </strong>
-                          <span>
-                            <UsernameWithBadge username={selectedUsername || "subaccount"} badgeState={selectedBackerBadge} badgeSize={18} />
-                          </span>
-                        </div>
-                      </div>
-                      <div className="main-overview-mobile-primary-chips">
-                        {selectedIsDefault ? <span className="main-overview-mobile-tag is-default">Default</span> : null}
-                        {selectedSubaccount.isPinned ? <span className="main-overview-mobile-tag is-pin">Pinned</span> : null}
-                        {selectedSubaccount.state === "deactivated" ? <span className="main-overview-mobile-tag is-off">Deactivated</span> : null}
-                        {selectedBadge ? (
-                          selectedBadge.type === "dot"
-                            ? <span className="main-overview-mobile-tag is-signal">Signal</span>
-                            : <span className="main-overview-mobile-tag is-signal">{selectedBadgeCount > 99 ? "99+" : selectedBadgeCount} unread</span>
-                        ) : null}
-                      </div>
-                    </button>
-                    <p className="main-overview-mobile-primary-bio">{selectedBio || "No bio set for this subaccount."}</p>
-                    <div className="main-overview-mobile-metrics">
-                      {resolvedFollowersCount != null ? (
-                        <div><strong>{compactCount(resolvedFollowersCount)}</strong><span>Followers</span></div>
-                      ) : null}
-                      {resolvedFollowingCount != null ? (
-                        <div><strong>{compactCount(resolvedFollowingCount)}</strong><span>Following</span></div>
-                      ) : null}
-                      <div><strong>{compactCount(selectedPostsCount)}</strong><span>Posts</span></div>
-                      <div><strong>{compactCount(selectedSupplementalMetric.value)}</strong><span>{selectedSupplementalMetric.label}</span></div>
-                    </div>
-                    <div className="main-overview-mobile-primary-actions">
-                      <button type="button" className="main-overview-mobile-action is-primary" onClick={() => openPhonePanel(selectedSubaccount)}>Open panel</button>
-                      <button type="button" className="main-overview-mobile-action" onClick={() => promptEnterVerse(selectedSubaccount)}>Enter verse</button>
-                      <button type="button" className="main-overview-mobile-action is-more" onClick={() => setPhoneActionsOpen(true)} aria-label="Subaccount actions">
-                        <MoreHorizontal size={18} />
-                      </button>
-                    </div>
-                  </article>
+                  <VerseMembershipPreview
+                    payload={phoneMembershipPayload}
+                    onOpenPanel={() => openPhonePanel(selectedSubaccount)}
+                    onEnterVerse={() => promptEnterVerse(selectedSubaccount)}
+                    onMore={() => setPhoneActionsOpen(true)}
+                  />
                 ) : null}
-
-                {/* Expanded cockpit panel moved to a swipe-down bottom sheet
-                    (opened via "Open panel"/showcase hero) so the cockpit no
-                    longer renders a giant always-open panel inline. The x-axis
-                    switcher + showcase card cover the at-a-glance surface. */}
               </>
             )}
           </div>
@@ -4003,81 +4087,27 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
         <MobileBottomSheet
           open={phonePanelOpen && !!selectedSubaccount}
+          className="main-overview-subaccount-sheet"
           title={selectedVerseTitle}
           titleClassName={selectedVerseTitlePresentation.className}
           titleStyle={selectedVerseTitlePresentation.style}
-          kicker="Cockpit panel"
+          kicker="Subaccount"
           swipeToClose
+          expandable
+          expanded={phonePanelExpanded}
+          onExpandedChange={setPhonePanelExpanded}
           onClose={closePhonePanel}
           labelledBy="main-overview-mobile-panel-title"
-          footer={selectedSubaccount ? (
-            <div className="main-overview-mobile-panel-footer">
-              <button type="button" className="main-overview-mobile-action" onClick={() => promptEnterVerse(selectedSubaccount)}>Enter verse</button>
-              <button type="button" className="main-overview-mobile-action is-primary" onClick={() => setPhoneActionsOpen(true)}>Actions</button>
-            </div>
-          ) : null}
         >
           {selectedSubaccount ? (
-            <div className="main-overview-mobile-panel">
-              {panelHeroImage ? (
-                <div
-                  className="main-overview-mobile-panel-hero"
-                  style={{ backgroundImage: `url(${panelHeroImage})` }}
-                  aria-hidden="true"
-                />
-              ) : null}
-              <div className={`main-overview-mobile-panel-id${panelHeroImage ? " has-hero" : ""}`}>
-                {profileAvatar
-                  ? <img src={profileAvatar} alt={selectedDisplayName} />
-                  : <span className="main-overview-mobile-avatar-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</span>}
-                <div className="main-overview-mobile-panel-id-copy">
-                  <strong>{selectedDisplayName}</strong>
-                  <span><UsernameWithBadge username={selectedUsername || "subaccount"} badgeState={selectedBackerBadge} badgeSize={18} /></span>
-                </div>
-                {selectedIsDefault ? <span className="main-overview-mobile-tag is-default">Default</span> : null}
-              </div>
-
-              {selectedSubaccount.state === "deactivated" ? (
-                <p className="main-deactivated-note">Red status active: this subaccount is deactivated.</p>
-              ) : null}
-
-              {selectedPanels.length > 0 ? (
-                <div className="main-overview-mobile-panel-rail" role="tablist" aria-label="Subaccount panels">
-                  {selectedPanels.map((panel) => {
-                    const Icon = panelIcon(panel.icon);
-                    const active = panel.panelKey === selectedPanelKey;
-                    return (
-                      <button
-                        key={`phone-panel-${panel.panelKey}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        className={`main-overview-mobile-panel-tab${active ? " is-active" : ""}`}
-                        onClick={() => switchSelectedPanel(panel.panelKey, { phone: true })}
-                      >
-                        <Icon size={14} />
-                        <span>{panel.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-
-              <div
-                className={`main-overview-mobile-panel-surface${phonePanelBusy ? " is-loading" : ""}${phonePanelSwitching ? " is-switching" : ""}`}
-                data-panel-key={selectedPanelKey || undefined}
-                data-loading={phonePanelBusy ? "true" : "false"}
-                aria-busy={phonePanelBusy ? "true" : "false"}
-              >
-                <div key={phonePanelSurfaceKey} className="main-overview-mobile-panel-surface-frame">
-                  {renderCockpitSurface()}
-                </div>
-                {phonePanelBusy ? (
-                  <div className="main-overview-mobile-panel-loading" aria-hidden={phonePanelSurfaceLoading ? "false" : "true"}>
-                    <LoadingState compact label="Loading panel" />
-                  </div>
-                ) : null}
-              </div>
+            <div className="main-overview-mobile-panel is-membership-widget">
+              <VerseMembershipWidget
+                payload={phoneMembershipPayload}
+                identityExtras={selectedIdentityExtras}
+                busyControl={busyControl}
+                onControl={runMembershipControl}
+                onOpenAttention={openAttention}
+              />
             </div>
           ) : null}
         </MobileBottomSheet>
@@ -4091,7 +4121,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
           onClose={() => setPhoneActionsOpen(false)}
         />
 
-        {renderEditOverlay()}
         {renderDeactivatePrompt()}
         {renderEnterVersePrompt()}
         <ShareSheetModal

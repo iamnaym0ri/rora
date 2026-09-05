@@ -141,6 +141,76 @@ test.describe("visual-verses", () => {
     await expect(page.getByText("Verse details", { exact: true })).toBeVisible();
   });
 
+  test("phone Verse details gives the author a centered display-name row", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockAuthenticatedApi(page);
+    await page.route("**/verses/preview/publisher", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          verse: {
+            verse_id: 777,
+            slug: "publisher",
+            name: "Publisher",
+            template_key: "reader",
+            is_predefined: false,
+          },
+          showcase: {
+            title: "Publisher",
+            tagline: "A quiet room for papers, kept plain and clean.",
+            description: "An archive for papers and written work, built to be shared with friends.",
+            stats: [{ id: "works", label: "Works", value: "12" }],
+          },
+          author: {
+            userId: 42,
+            username: "visual_user",
+            displayName: "missMakim4",
+            avatarUrl: "",
+          },
+          viewer: { authenticated: true, cta: "enter" },
+          product: {
+            archetype: "editorial_journal",
+            styleProfile: "editorial",
+            defaultSurface: "feed",
+          },
+        }),
+      });
+    });
+
+    await page.goto("/main/publisher/preview");
+    await waitForAppReady(page, ".main-verse-preview-page.is-shell-embedded.is-phone-preview");
+
+    const author = page.locator(".main-mobile-sheet-body .main-verse-preview-author");
+    await expect(author).toBeVisible();
+    await expect(author.getByRole("button", { name: "missMakim4" })).toBeVisible();
+    const treatment = await author.evaluate((node) => {
+      const rowStyle = window.getComputedStyle(node);
+      const avatar = node.querySelector(".main-verse-preview-authorAvatar")?.getBoundingClientRect();
+      const name = node.querySelector("button, strong");
+      const nameStyle = name ? window.getComputedStyle(name) : null;
+      const row = node.getBoundingClientRect();
+      return {
+        avatarWidth: avatar?.width || 0,
+        avatarHeight: avatar?.height || 0,
+        avatarTopGap: avatar ? avatar.top - row.top : 0,
+        avatarBottomGap: avatar ? row.bottom - avatar.bottom : 0,
+        borderTop: rowStyle.borderTopWidth,
+        borderBottom: rowStyle.borderBottomWidth,
+        fontFamily: nameStyle?.fontFamily || "",
+        fontWeight: Number(nameStyle?.fontWeight || 0),
+      };
+    });
+    expect(treatment.avatarWidth).toBe(76);
+    expect(treatment.avatarHeight).toBe(76);
+    expect(treatment.avatarTopGap).toBeGreaterThanOrEqual(15);
+    expect(treatment.avatarBottomGap).toBeGreaterThanOrEqual(15);
+    expect(treatment.borderTop).toBe("1px");
+    expect(treatment.borderBottom).toBe("1px");
+    expect(treatment.fontFamily).toContain("Edu AU VIC WA NT Pre");
+    expect(treatment.fontWeight).toBeLessThanOrEqual(400);
+  });
+
   test("Joined and My Verses carousels commit each direction on the first click", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockAuthenticatedApi(page);
@@ -227,11 +297,13 @@ test.describe("visual-verses", () => {
 
     await page.getByRole("button", { name: "Browse Library" }).click();
     await expect(page.getByText("The Verse Library", { exact: true })).toBeVisible();
+    await expect(page.locator(".main-brand-title")).toHaveText("Rora.Verses");
+    await expect(page.locator(".main-browse-library-navTitle")).toHaveCount(0);
     await expect(page.locator(".main-verse-library-cardBadge").filter({ hasText: "Channel Hub" }).first()).toBeVisible();
     await expect(page.locator(".main-verse-library-cardBadge").filter({ hasText: "Reader" }).first()).toBeVisible();
     await expect(page.locator(".main-verse-library-cardBadge").filter({ hasText: "Aesthetic Club" })).toHaveCount(0);
 
-    await page.getByPlaceholder("Search the library").fill("quiet");
+    await page.getByPlaceholder("Search the Verse Library").fill("quiet");
     const quietSearchResult = page.locator(".main-search-verse-card").filter({ hasText: "Quiet Reader" });
     await expect(quietSearchResult).toBeVisible();
     await expect(quietSearchResult.locator("strong")).toHaveClass(/verse-font-reader/);
@@ -270,7 +342,7 @@ test.describe("visual-verses", () => {
     await expect(page).toHaveURL(/\/main\/quiet-reader\/preview$/);
     await page.getByRole("button", { name: "Exit Preview" }).click();
     await expect(page).toHaveURL(/\/main\/verses$/);
-    await expect(page.locator(".main-verse-hub-grid")).toBeVisible();
+    await expect(page.locator(".main-verses-section.is-library-mode")).toBeVisible();
   });
 
   test("mobile Verse search keeps native titles and exposes Preview as its own touch target", async ({ page }) => {
@@ -293,8 +365,8 @@ test.describe("visual-verses", () => {
 
     await page.goto("/main/verses");
     await waitForAppReady(page, ".main-verses-section.is-phone-verses");
-    await page.getByRole("tab", { name: "Discover" }).click();
-    await page.getByRole("button", { name: "Open Search the library" }).click();
+    await page.getByRole("tab", { name: "Library" }).click();
+    await page.getByRole("button", { name: "Open Search the Verse Library" }).click();
     await page.locator(".main-mobile-search-form input").fill("quiet");
 
     const result = page.locator(".main-mobile-search-verse-card").filter({ hasText: "Quiet Reader" });
@@ -310,8 +382,39 @@ test.describe("visual-verses", () => {
     await preview.click();
     await expect(page).toHaveURL(/\/main\/quiet-reader\/preview$/);
     await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
-    await page.getByRole("button", { name: "Back to Verse Hub" }).click();
+    const previewGlass = await page.evaluate(() => {
+      const styles = (selector: string) => {
+        const node = document.querySelector(selector);
+        if (!node) return { blur: "", background: "", borderWidth: "" };
+        const style = getComputedStyle(node);
+        return {
+          blur: style.backdropFilter || style.webkitBackdropFilter || "",
+          background: style.backgroundColor,
+          borderWidth: style.borderTopWidth,
+        };
+      };
+      return {
+        topbar: styles(".main-mobile-topbar"),
+        heroFrame: styles(".main-verse-hero-column.is-preview-page"),
+        dock: styles(".main-bottom-dock-inner"),
+        detailsButton: styles(".main-verse-preview-details-toggle"),
+        header: styles(".main-section-head.is-preview-mode"),
+        containment: getComputedStyle(document.querySelector(".main-verse-preview-page.is-phone-preview")!).contain,
+        dockTransitionName: getComputedStyle(document.querySelector(".main-mobile-dock")!).viewTransitionName,
+      };
+    });
+    expect(previewGlass.topbar.blur).toContain("blur(11px)");
+    expect(previewGlass.heroFrame.blur).toContain("blur(11px)");
+    expect(previewGlass.dock.blur).toContain("blur(11px)");
+    expect(previewGlass.detailsButton.blur).toContain("blur(11px)");
+    expect(previewGlass.header.blur).toBe("none");
+    expect(previewGlass.header.background).toBe("rgba(0, 0, 0, 0)");
+    expect(previewGlass.header.borderWidth).toBe("0px");
+    expect(previewGlass.dock.background).toBe("rgba(0, 0, 0, 0.22)");
+    expect(previewGlass.containment).toBe("none");
+    expect(previewGlass.dockTransitionName).toBe("none");
+    await page.getByRole("button", { name: "Back to Verse Library" }).click();
     await expect(page).toHaveURL(/\/main\/verses$/);
-    await expect(page.locator(".main-verses-section.is-phone-verses")).toBeVisible();
+    await expect(page.locator(".main-verses-section.is-phone-verses")).toHaveAttribute("data-phone-verse-view", "discover");
   });
 });

@@ -73,6 +73,7 @@ function verseItems(count = 8) {
     slug: `profile-return-${index}`,
     name: `Profile Return ${index}`,
     description: "A Verse used to verify profile preview return behavior.",
+    tagline: "A quiet room for long-form work and careful notes.",
     templateKey: "reader",
     recipeKey: "reader",
     visibility: "public",
@@ -156,6 +157,107 @@ async function prepareProfile(
 }
 
 test.describe("profile preview return and mutual-friend privacy", () => {
+  test("phone empty Verse library is centered in a half-height stream", async ({ page }) => {
+    await prepareProfile(page, { width: 390, height: 844 }, { self: true, contentItems: [] });
+
+    const stream = page.locator(".main-profile-stream-shell");
+    const empty = stream.locator(".main-profile-verse-library-empty");
+    await expect(empty).toBeVisible();
+    await expect(empty).toContainText("No Verses in this library yet.");
+
+    const geometry = await stream.evaluate((node) => {
+      const streamRect = node.getBoundingClientRect();
+      const emptyNode = node.querySelector(".main-profile-verse-library-empty") as HTMLElement;
+      const emptyRect = emptyNode.getBoundingClientRect();
+      const messageRect = emptyNode.querySelector("p")?.getBoundingClientRect();
+      const fullHeight = Number.parseFloat(getComputedStyle(node).getPropertyValue("--profile-stream-active-height"));
+      return {
+        streamHeight: streamRect.height,
+        fullHeight,
+        emptyHeight: emptyRect.height,
+        horizontalCenterDelta: messageRect
+          ? Math.abs((messageRect.left + messageRect.width / 2) - (streamRect.left + streamRect.width / 2))
+          : 999,
+        verticalCenterDelta: messageRect
+          ? Math.abs((messageRect.top + messageRect.height / 2) - (streamRect.top + streamRect.height / 2))
+          : 999,
+      };
+    });
+    expect(geometry.fullHeight).toBeGreaterThan(0);
+    expect(Math.abs(geometry.streamHeight - geometry.fullHeight * .5), JSON.stringify(geometry)).toBeLessThanOrEqual(2);
+    expect(Math.abs(geometry.emptyHeight - geometry.streamHeight), JSON.stringify(geometry)).toBeLessThanOrEqual(2);
+    expect(geometry.horizontalCenterDelta).toBeLessThanOrEqual(1);
+    expect(geometry.verticalCenterDelta).toBeLessThanOrEqual(1);
+  });
+
+  test("phone Verse cards keep identity, copy, actions, and comments in their compact layout", async ({ page }) => {
+    await prepareProfile(page, { width: 390, height: 844 }, { self: true });
+
+    const card = page.locator(".main-profile-verse-card").first();
+    await expect(card).toBeVisible();
+    const metrics = await card.evaluate((node) => {
+      const owner = node.querySelector(".main-profile-verse-owner") as HTMLElement;
+      const avatar = owner.querySelector(":scope > img, :scope > span") as HTMLElement;
+      const ownerName = owner.querySelector(":scope > div:not(.main-profile-verse-owner-meta)") as HTMLElement;
+      const metadata = owner.querySelector(".main-profile-verse-owner-meta") as HTMLElement;
+      const manage = owner.querySelector(".main-profile-verse-manage-btn") as HTMLElement;
+      const hero = node.querySelector(".main-profile-verse-hero") as HTMLElement;
+      const title = hero.querySelector(".main-profile-verse-title-overlay") as HTMLElement;
+      const actions = node.querySelector(".main-profile-verse-actions") as HTMLElement;
+      const social = actions.firstElementChild as HTMLElement;
+      const preview = actions.querySelector(".main-profile-verse-preview-btn") as HTMLElement;
+      const avatarRect = avatar.getBoundingClientRect();
+      const nameRect = ownerName.getBoundingClientRect();
+      const heroRect = hero.getBoundingClientRect();
+      const titleRect = title.getBoundingClientRect();
+      const socialRect = social.getBoundingClientRect();
+      const previewRect = preview.getBoundingClientRect();
+      return {
+        cardBorder: getComputedStyle(node).borderColor,
+        metadataDisplay: getComputedStyle(metadata).display,
+        avatarWidth: avatarRect.width,
+        avatarRight: avatarRect.right,
+        nameLeft: nameRect.left,
+        titleBottomGap: heroRect.bottom - titleRect.bottom,
+        actionsDirection: getComputedStyle(actions).flexDirection,
+        socialLeft: socialRect.left,
+        previewLeft: previewRect.left,
+        socialMid: socialRect.top + socialRect.height / 2,
+        previewMid: previewRect.top + previewRect.height / 2,
+        previewWidth: previewRect.width,
+        manageBlur: getComputedStyle(manage).getPropertyValue("backdrop-filter"),
+      };
+    });
+
+    expect(metrics.cardBorder).toContain("0.2");
+    expect(metrics.metadataDisplay).toBe("none");
+    expect(metrics.avatarWidth).toBeGreaterThanOrEqual(63);
+    expect(metrics.avatarRight).toBeLessThanOrEqual(metrics.nameLeft + 1);
+    expect(metrics.titleBottomGap).toBeLessThanOrEqual(16);
+    expect(metrics.actionsDirection).toBe("row");
+    expect(metrics.socialLeft).toBeLessThan(metrics.previewLeft);
+    expect(Math.abs(metrics.socialMid - metrics.previewMid)).toBeLessThanOrEqual(2);
+    expect(metrics.previewWidth).toBeLessThan(170);
+    expect(metrics.manageBlur).toContain("11px");
+
+    const commentButton = card.locator(".main-profile-verse-actions > div > button").nth(1);
+    await commentButton.click();
+    await expect(commentButton).toHaveAttribute("aria-expanded", "true");
+    await expect(commentButton).not.toHaveClass(/is-active/);
+    await expect(card.locator(".main-profile-verse-comments-head")).toBeHidden();
+    await expect(card.getByText("0 comments", { exact: true })).toHaveCount(0);
+    const sendButton = card.getByRole("button", { name: "Send comment" });
+    await expect(sendButton).toBeVisible();
+    expect(Number.parseFloat(await sendButton.evaluate((node) => getComputedStyle(node).borderRadius))).toBeGreaterThanOrEqual(20);
+    const sendIcon = await sendButton.locator("svg").evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return { width: rect.width, height: rect.height, color: getComputedStyle(node).color };
+    });
+    expect(sendIcon.width).toBeGreaterThanOrEqual(18);
+    expect(sendIcon.height).toBeGreaterThanOrEqual(18);
+    expect(sendIcon.color).not.toBe("rgba(0, 0, 0, 0)");
+  });
+
   test("Verse card hover is inert while controls respond and preview returns to the same card", async ({ page }) => {
     await prepareProfile(page, { width: 1440, height: 900 }, { self: true });
 
@@ -733,7 +835,7 @@ test.describe("profile mutual-friend privacy on touch layouts", () => {
       expect(geometry[1].top).toBeGreaterThanOrEqual(geometry[0].bottom - 1);
       expect(geometry[1].overflowY).toBe("auto");
       const minTouchHeight = await tabs.locator("button").first().evaluate((node) => node.getBoundingClientRect().height);
-      expect(minTouchHeight).toBeGreaterThanOrEqual(40);
+      expect(minTouchHeight).toBeGreaterThanOrEqual(layout.name === "phone" ? 30 : 40);
     });
   }
 

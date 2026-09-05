@@ -208,6 +208,70 @@ test.describe("mobile-profile-phase5", () => {
     });
   }
 
+  test("identity, stats, activity, and sticky selector share the phone Profile contract", async ({ page }) => {
+    await preparePhoneProfile(page, { width: 390, height: 844 }, "self");
+
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector(".main-profile-header") as HTMLElement;
+      const avatar = header.querySelector(".main-profile-main-avatar-wrap") as HTMLElement;
+      const heading = header.querySelector(".main-profile-heading") as HTMLElement;
+      const displayName = header.querySelector(".main-profile-display-name") as HTMLElement;
+      const actions = header.querySelector(".main-profile-mobile-actions") as HTMLElement;
+      const edit = actions.querySelector(".main-profile-mobile-action.is-primary") as HTMLElement;
+      const share = actions.querySelector(".main-profile-mobile-action:not(.is-primary):not(.is-more)") as HTMLElement;
+      const more = actions.querySelector(".main-profile-mobile-action.is-more") as HTMLElement;
+      const stats = document.querySelector(".main-profile-count-row") as HTMLElement;
+      const firstStat = stats.firstElementChild as HTMLElement;
+      const deck = document.querySelector(".profile-activity-deck") as HTMLElement;
+      const activityCard = deck.querySelector(".profile-activity-card") as HTMLElement;
+      const tabs = document.querySelector(".main-profile-tabs") as HTMLElement;
+      const stream = document.querySelector(".main-profile-stream-shell") as HTMLElement;
+      const avatarRect = avatar.getBoundingClientRect();
+      const headingRect = heading.getBoundingClientRect();
+      return {
+        avatarRight: avatarRect.right,
+        headingLeft: headingRect.left,
+        actionParentClass: actions.parentElement?.className || "",
+        displayNameSize: Number.parseFloat(getComputedStyle(displayName).fontSize),
+        editHeight: edit.getBoundingClientRect().height,
+        shareHeight: share.getBoundingClientRect().height,
+        shareBorder: getComputedStyle(share).borderColor,
+        moreBorder: getComputedStyle(more).borderColor,
+        moreRadius: getComputedStyle(more).borderRadius,
+        statsBorder: getComputedStyle(stats).borderColor,
+        statsBlur: getComputedStyle(stats).getPropertyValue("backdrop-filter"),
+        statDivider: getComputedStyle(firstStat).borderRightColor,
+        deckBorder: getComputedStyle(deck).borderColor,
+        deckBlur: getComputedStyle(deck).getPropertyValue("backdrop-filter"),
+        activityCardBorder: getComputedStyle(activityCard).borderColor,
+        activityCardBlur: getComputedStyle(activityCard).getPropertyValue("backdrop-filter"),
+        tabsBorder: getComputedStyle(tabs).borderColor,
+        tabsHeight: tabs.getBoundingClientRect().height,
+        streamBorder: getComputedStyle(stream).borderColor,
+      };
+    });
+
+    expect(metrics.avatarRight).toBeLessThanOrEqual(metrics.headingLeft + 1);
+    expect(metrics.actionParentClass).toContain("main-profile-heading");
+    expect(metrics.displayNameSize).toBeGreaterThanOrEqual(24);
+    expect(metrics.editHeight).toBe(36);
+    expect(metrics.shareHeight).toBe(36);
+    expect(metrics.shareBorder).toContain("0.2");
+    expect(metrics.moreBorder).toContain("0.2");
+    expect(Number.parseFloat(metrics.moreRadius)).toBeGreaterThanOrEqual(19);
+    expect(metrics.statsBorder).toContain("0.2");
+    expect(metrics.statsBlur).toContain("11px");
+    expect(metrics.statDivider).toContain("0.15");
+    expect(metrics.deckBorder).toContain("0.2");
+    expect(metrics.deckBlur).toContain("7px");
+    expect(metrics.activityCardBorder).toContain("0.15");
+    expect(metrics.activityCardBlur).toContain("7px");
+    expect(metrics.tabsBorder).toContain("0.2");
+    expect(metrics.tabsHeight).toBeLessThanOrEqual(40);
+    expect(metrics.streamBorder).toContain("0.2");
+    await expect(page.locator(".main-profile-tabs").getByRole("button", { name: "visual_user’s verses" })).toBeVisible();
+  });
+
   test("tabs render and switch", async ({ page }) => {
     await preparePhoneProfile(page, { width: 390, height: 844 }, "self");
 
@@ -285,8 +349,9 @@ test.describe("mobile-profile-phase5", () => {
       viewportWidth: document.documentElement.clientWidth,
     }));
     expect(widths.width).toBeLessThanOrEqual(widths.viewportWidth + 1);
+    await expect(page.locator(".main-profile-edit-preview-content")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Close profile editor" }).click();
+    await page.locator(".main-profile-edit-mobile-footer").getByRole("button", { name: "Cancel" }).click();
     await expect(overlay).toHaveCount(0);
   });
 

@@ -562,7 +562,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
           <button type="button" className={liked ? "is-liked" : ""} onClick={toggleLike} disabled={likePending} aria-label={liked ? "Unlike Verse" : "Like Verse"}>
             <Heart size={23} fill={liked ? "currentColor" : "none"} /><span>{countLabel(likeCount)}</span>
           </button>
-          <button type="button" className={commentsOpen ? "is-active" : ""} onClick={toggleComments} aria-expanded={commentsOpen}>
+          <button type="button" onClick={toggleComments} aria-expanded={commentsOpen}>
             <MessageCircle size={23} /><span>{countLabel(commentCount)}</span>
           </button>
           <button type="button" onClick={openShare}>
@@ -582,7 +582,6 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
         <div className="main-profile-verse-comments-inner">
           <div className="main-profile-verse-comments-head">
             <div><strong>About this Verse</strong>{verse.description ? <p>{verse.description}</p> : null}</div>
-            <span>{commentCount} comment{commentCount === 1 ? "" : "s"}</span>
           </div>
           {commentsLoading ? <p className="main-profile-verse-comments-status">Loading comments…</p> : null}
           {!commentsLoading && parentComments.length === 0 ? <p className="main-profile-verse-comments-status">Start the conversation about this Verse.</p> : null}
@@ -933,7 +932,7 @@ export default function ProfileVerseLibrary({
               </Fragment>
             ))}
           </div>
-        ) : <div className="main-empty-state"><p>No Verses in this library yet.</p></div>
+        ) : <div className="main-empty-state main-profile-verse-library-empty"><p>No Verses in this library yet.</p></div>
       ) : !savedVisible ? (
         <div className="main-empty-state"><p>Saved content is private for this profile.</p></div>
       ) : visibleSavedItems.length > 0 ? (

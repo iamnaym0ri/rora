@@ -29,6 +29,7 @@ import {
   LockKeyhole,
   LogOut,
   MessageSquare,
+  MoreHorizontal,
   Pin,
   PinOff,
   RefreshCcw,
@@ -216,6 +217,116 @@ function LoadingWidget({ onBack, backLabel }) {
         </div>
       </div>
       <footer className="main-vmw-controls"><span className="main-vmw-skeleton main-vmw-skeleton-action" /></footer>
+    </article>
+  );
+}
+
+/**
+ * Phone Overview's at-a-glance rendering of the selected membership.
+ *
+ * This intentionally reads the same `headline` / `facts` contract as the full
+ * widget below. It must never manufacture a social-profile scoreboard: a
+ * Reader contains Works, a Channel Hub contains Channels, and neither gains
+ * Followers just because its selected member happens to have a profile.
+ */
+export function VerseMembershipPreview({
+  payload,
+  onOpenPanel,
+  onEnterVerse,
+  onMore,
+}) {
+  if (!payload) return null;
+
+  const { identity = {}, viewer = {} } = payload;
+  const roleKey = String(viewer.role || "member").toLowerCase();
+  const role = ROLE_BADGE[roleKey] || ROLE_BADGE.member;
+  const dormant = viewer.standing === "dormant";
+  const pictured = hasHeroImage(identity);
+  const facts = verseFactRows(payload).slice(0, 2);
+  const visibility = VISIBILITY_LABEL[identity.visibility] || identity.visibility || "Verse access";
+  const VisibilityIcon = identity.visibility === "public"
+    ? Globe2
+    : identity.visibility === "unlisted"
+      ? EyeOff
+      : LockKeyhole;
+  const titlePresentation = verseTitlePresentation({ payload });
+
+  return (
+    <article
+      className={`main-overview-mobile-primary is-membership-preview main-vmw-preview${pictured ? " has-hero" : " has-neutral-hero"}`}
+      data-role="verse-membership-preview"
+      data-verse-id={payload.verseId}
+    >
+      <header
+        className={`main-vmw-preview-hero${pictured ? " has-art" : " is-neutral"}`}
+        style={verseHeroStyle(identity, { scrim: 0.74 })}
+      >
+        <span className="main-vmw-preview-hero-scrim" aria-hidden="true" />
+        {!pictured ? (
+          <span className="main-vmw-preview-hero-mark" aria-hidden="true">
+            {String(identity.name || "V").charAt(0).toUpperCase()}
+          </span>
+        ) : null}
+
+        <div className="main-vmw-preview-topline">
+          <span>Selected membership</span>
+          <span className="main-vmw-preview-visibility">
+            <VisibilityIcon size={11} aria-hidden="true" />{visibility}
+          </span>
+        </div>
+
+        <div className="main-vmw-preview-copy">
+          <span className="main-vmw-preview-kicker">
+            {payload.recipeLabel || "Verse"}{payload.isPredefined ? " · Rora Verse" : ""}
+          </span>
+          <h3 className={titlePresentation.className} style={titlePresentation.style}>
+            {identity.name || "Untitled Verse"}
+          </h3>
+        </div>
+
+        <div className="main-vmw-preview-chips">
+          <span className="main-vmw-role" data-role-key={roleKey}>
+            <role.Icon size={12} aria-hidden="true" />
+            {viewer.customRole || role.label}
+          </span>
+          {viewer.isDefault ? <span className="main-vmw-chip"><Star size={11} />Default</span> : null}
+          {viewer.isPinned ? <span className="main-vmw-chip"><Pin size={11} />Pinned</span> : null}
+          {dormant ? <span className="main-vmw-dormant">Dormant</span> : null}
+        </div>
+      </header>
+
+      <section className="main-vmw-preview-glance" aria-label="Inside this Verse">
+        <div className="main-vmw-preview-heading">
+          <span className="main-vmw-preview-heading-icon" aria-hidden="true"><Activity size={15} /></span>
+          <span>
+            <strong>Inside this Verse</strong>
+            <small>Live structure and content</small>
+          </span>
+        </div>
+        {facts.length > 0 ? (
+          <dl className="main-vmw-preview-facts">
+            {facts.map((fact) => {
+              const FactIcon = FACT_ICON[fact.key] || Activity;
+              return (
+                <div key={fact.key} className="main-vmw-preview-fact" data-fact-key={fact.key}>
+                  <dd>{compactCount(fact.value) ?? fact.value}</dd>
+                  <dt><FactIcon size={13} aria-hidden="true" />{fact.label}</dt>
+                </div>
+              );
+            })}
+          </dl>
+        ) : (
+          <p className="main-vmw-preview-unmeasured">Verse counts will appear when this Verse reports them.</p>
+        )}
+      </section>
+
+      <footer className="main-vmw-preview-actions">
+        <button type="button" className="main-overview-mobile-action is-primary" onClick={onOpenPanel}>Open panel</button>
+        <button type="button" className="main-overview-mobile-action" onClick={onEnterVerse}>Enter verse</button>
+        <button type="button" className="main-overview-mobile-action is-more" onClick={onMore} aria-label="Subaccount actions">
+          <MoreHorizontal size={18} aria-hidden="true" />
+        </button>
+      </footer>
     </article>
   );
 }

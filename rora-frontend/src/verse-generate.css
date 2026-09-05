@@ -11,7 +11,8 @@
 .vg-root {
   --vg-focus-border: rgba(216, 58, 123, 0.1);
   --vg-focus-fill: rgba(216, 58, 123, 0.08);
-  --vg-panel-surface: #08090b;
+  --vg-panel-surface: #050608;
+  --vg-primary-accent: #ff4f73;
 }
 
 .vg-root > .vc-backdrop.vs-backdrop {
@@ -104,7 +105,7 @@
   padding: 20px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 15px;
-  background: #090b0e;
+  background: #07090b;
   box-shadow:
     0 16px 42px rgba(0, 0, 0, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.018);
@@ -138,13 +139,15 @@
 }
 
 .vg-section-index {
-  flex: 0 0 auto;
-  padding-top: 1px;
-  color: rgba(238, 242, 249, 0.36);
-  font-size: 9.5px;
+  flex: 0 0 1.25rem;
+  min-width: 1.25rem;
+  padding-top: 0;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-  line-height: 1.45;
+  letter-spacing: 0;
+  line-height: 1;
 }
 
 .vg-sr-only {
@@ -575,6 +578,11 @@
   white-space: nowrap;
 }
 
+.vg-visual-preview-mobile-title,
+.vg-visual-preview-enter {
+  display: none;
+}
+
 .vg-visual-dragHint {
   position: absolute;
   z-index: 3;
@@ -696,9 +704,9 @@
   justify-content: center;
   min-height: 46px;
   padding: 12px 24px;
-  background: var(--vs-accent);
-  color: var(--vs-accent-ink);
-  border: 1px solid var(--vs-accent);
+  background: var(--vg-primary-accent);
+  color: #0a0204;
+  border: 1px solid var(--vg-primary-accent);
   border-radius: 10px;
   font-family: inherit;
   font-size: 14px;
@@ -1135,15 +1143,33 @@
 
   .vg-visual-pickers {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .18);
   }
 
   .vg-visual-picker {
     justify-content: center;
+    min-width: 0;
+    min-height: 34px;
+    padding: 7px 5px;
+    border-radius: 999px;
+    gap: 4px;
   }
 
-  .vg-visual-picker:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .vg-visual-picker span {
+    overflow: hidden;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vg-visual-picker small {
+    display: none;
   }
 
   .vg-resultActions > .vg-primary {
@@ -1173,8 +1199,10 @@
   }
 
   .vg-panel .vs-topbar {
-    min-height: 70px;
-    padding: 21px 56px 7px;
+    min-height: 64px;
+    padding: 12px 56px;
+    display: flex;
+    align-items: center;
   }
 
   .vg-title {
@@ -1182,8 +1210,9 @@
   }
 
   .vg-panel .vs-close {
-    top: 15px;
+    top: 50%;
     right: 14px;
+    transform: translateY(-50%);
   }
 
   .vg-body {
@@ -1201,15 +1230,65 @@
   }
 
   .vg-visual-preview {
-    aspect-ratio: 16 / 10;
-    min-height: 235px;
+    aspect-ratio: 9 / 15;
+    min-height: 500px;
+    padding: 48px 14px 16px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
   }
 
   .vg-visual-preview-hero {
-    width: 62%;
-    height: 72%;
-    min-height: 145px;
-    transform: translateY(9px);
+    width: 84%;
+    height: 82%;
+    min-height: 0;
+    align-self: center;
+    border-radius: 18px;
+    transform: none;
+  }
+
+  .vg-visual-preview-mobile-title {
+    position: absolute;
+    z-index: 3;
+    top: 15px;
+    left: 16px;
+    right: 58px;
+    display: block;
+    overflow: hidden;
+    color: #fff;
+    font-family: "Edu AU VIC WA NT Pre", Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    text-shadow: 0 3px 18px rgba(0, 0, 0, .86);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .vg-visual-preview-copy {
+    display: none;
+  }
+
+  .vg-visual-preview-enter {
+    position: absolute;
+    z-index: 3;
+    left: 16px;
+    bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, .32);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .22);
+    color: #fff;
+    font-size: .76rem;
+    font-weight: 650;
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+    pointer-events: none;
   }
 
   .vg-search-preview {
@@ -1231,6 +1310,11 @@
   .vg-descriptionField textarea {
     min-height: 250px;
     padding: 16px;
+  }
+
+  .vg-descriptionField textarea::placeholder {
+    font-size: 12px;
+    line-height: 1.45;
   }
 
   .vg-actions {
