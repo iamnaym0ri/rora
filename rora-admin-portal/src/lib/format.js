@@ -1,10 +1,11 @@
-const DATETIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+import { formatAge, formatInstant } from "./time.js";
+
+// R1 / F-25 — this used to build its own `Intl.DateTimeFormat` with no
+// `timeZone`, so every timestamp it produced was browser-local and unlabelled,
+// and it disagreed with the bare `toLocaleString()` calls elsewhere. There is
+// one authority now: `lib/time.js`. This wrapper stays so the ~30 existing
+// call sites keep working, and it forwards to that authority rather than
+// keeping a second format alive.
 
 const DATE_INPUT_FORMATTER = new Intl.DateTimeFormat("en-CA", {
   year: "numeric",
@@ -21,11 +22,7 @@ export function titleCase(value = "") {
 }
 
 export function formatDateTime(value) {
-  if (!value) return "Never";
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown";
-  return DATETIME_FORMATTER.format(date);
+  return formatInstant(value, { absentLabel: "Never", invalidLabel: "Unreadable timestamp" });
 }
 
 export function formatDateInput(value) {
@@ -37,16 +34,7 @@ export function formatDateInput(value) {
 }
 
 export function formatRelativeTime(value) {
-  if (!value) return "Unknown";
-
-  const timestamp = new Date(value).getTime();
-  if (Number.isNaN(timestamp)) return "Unknown";
-
-  const seconds = Math.max(0, Math.round((Date.now() - timestamp) / 1000));
-  if (seconds < 60) return `${seconds}s`;
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
-  return `${Math.floor(seconds / 86400)}d`;
+  return formatAge(value);
 }
 
 export function formatCountdown(value) {

@@ -30,7 +30,7 @@ export default function SettingsScreen() {
         </div>
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="detail-layout">
         <div className="detail-panel">

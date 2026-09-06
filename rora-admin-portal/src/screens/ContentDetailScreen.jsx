@@ -222,7 +222,7 @@ export default function ContentDetailScreen() {
   if (error || !payload) {
     return (
       <section className="screen-panel">
-        <div className="inline-error">{error || "Subject not found."}</div>
+        <div className="inline-error" role="alert">{error || "Subject not found."}</div>
       </section>
     );
   }
@@ -241,8 +241,8 @@ export default function ContentDetailScreen() {
         </div>
       </div>
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="detail-layout">
         <div className="detail-panel">

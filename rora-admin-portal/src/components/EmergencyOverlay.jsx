@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Modal from "./Modal.jsx";
 import PasswordInput from "./PasswordInput.jsx";
 
 export default function EmergencyOverlay({
@@ -20,6 +21,7 @@ export default function EmergencyOverlay({
   });
 
   useEffect(() => {
+    if (!action) return;
     setForm({
       acknowledge: false,
       password: "",
@@ -40,17 +42,22 @@ export default function EmergencyOverlay({
     await onExecute(form);
   }
 
+  // R1 / F-12 — this declared `role="dialog" aria-modal="true"` and then behaved
+  // like a div: Escape did nothing, focus was never moved in, and Tab reached
+  // the sidebar behind it. `Modal` supplies the actual pattern — initial focus,
+  // containment, Escape, focus return — and refuses to close while the request
+  // is in flight, because dismissing the panel must never imply the emergency
+  // action was cancelled when it was not.
   return (
-    <div className="overlay-shell">
-      <div className="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="emergency-action-title">
+    <Modal
+      open={Boolean(action)}
+      onClose={onCancel}
+      eyebrow="Emergency control"
+      title={action?.title || ""}
+      description={action?.effect || ""}
+      busy={submitting}
+    >
         <form onSubmit={handleSubmit} className="overlay-panel__body">
-          <div className="overlay-panel__header">
-            <div>
-              <p className="eyebrow">Emergency control</p>
-              <h2 id="emergency-action-title">{action.title}</h2>
-              <p>{action.effect}</p>
-            </div>
-          </div>
 
           {action.allowMessage ? (
             <label className="field">
@@ -119,18 +126,19 @@ export default function EmergencyOverlay({
           </div>
 
           {locked ? (
-            <div className="inline-error">Too many failed attempts. This action is locked for this session.</div>
+            <div className="inline-error" role="alert">Paused after three failed attempts in this view. Reload to try again — this is a local pause, not a lockout.</div>
           ) : null}
           {!locked && error ? <div className="inline-error">{error}</div> : null}
 
           <div className="overlay-panel__meta">
-            <span>Failed attempts this session: {attempts}</span>
+            <span>Failed attempts in this view: {attempts} of {3}. Counted locally; the server applies its own step-up limits.</span>
           </div>
 
           <div className="inline-actions">
             <button
               type="submit"
               className="button button--danger"
+              aria-busy={submitting}
               disabled={
                 submitting ||
                 locked ||
@@ -146,7 +154,6 @@ export default function EmergencyOverlay({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }

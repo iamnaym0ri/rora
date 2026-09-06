@@ -3,6 +3,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import { api } from "../lib/api.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 
 const SIGNUP_MODE_LABELS = {
   waitlist_only: "Waitlist only",
@@ -92,8 +93,8 @@ function SignupModePanel() {
         </StatusBadge>
       </div>
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="detail-meta-grid">
         <div><span className="detail-meta-grid__label">Effective</span><span>{loading ? "—" : SIGNUP_MODE_LABELS[mode] || "—"}</span></div>
@@ -187,8 +188,8 @@ function WaitlistUrlPanel() {
         <StatusBadge tone="neutral">{loading ? "Loading…" : "LIVE"}</StatusBadge>
       </div>
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="detail-meta-grid">
         <div><span className="detail-meta-grid__label">Effective URL</span><span className="mono">{loading ? "—" : state?.url || "—"}</span></div>
@@ -287,8 +288,8 @@ function BackerClaimModePanel() {
         </StatusBadge>
       </div>
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="detail-meta-grid">
         <div><span className="detail-meta-grid__label">Effective</span><span>{loading ? "—" : BACKER_CLAIM_MODE_LABELS[active] || "—"}</span></div>
@@ -332,6 +333,13 @@ function EmailSenderModePanel() {
   const [testTo, setTestTo] = useState("");
   const [testResult, setTestResult] = useState(null);
   const [testing, setTesting] = useState(false);
+  // C-2 — this sends REAL outbound mail in `resend` mode and had no
+  // confirmation at all, on a page where every other action requires a typed
+  // acknowledgement, a password and a TOTP code. The recon's judgement stands:
+  // it is Root-only and deliberately not in STEP_UP_REQUIRED, so this does not
+  // add a step-up the tiering withheld. It adds what was actually missing —
+  // the recipient and the mode, stated before anything leaves the building.
+  const [confirmingTest, setConfirmingTest] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -375,6 +383,7 @@ function EmailSenderModePanel() {
   }
 
   async function sendTest() {
+    setConfirmingTest(false);
     setTesting(true);
     setTestResult(null);
     setError("");
@@ -404,8 +413,8 @@ function EmailSenderModePanel() {
         </StatusBadge>
       </div>
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="detail-meta-grid">
         <div><span className="detail-meta-grid__label">Effective</span><span>{loading ? "—" : EMAIL_SENDER_MODE_LABELS[active] || "—"}</span></div>
@@ -425,7 +434,7 @@ function EmailSenderModePanel() {
       ) : (
         <>
           {pendingMode === "resend" && (!health.hasResendKey || !health.hasFromAddress) ? (
-            <div className="inline-error">Warning: Resend key or from-address is missing. Delivery will fail.</div>
+            <div className="inline-error" role="alert">Warning: Resend key or from-address is missing. Delivery will fail.</div>
           ) : null}
           <InlineStepUpPanel
             title={`Switch email sender mode to ${EMAIL_SENDER_MODE_LABELS[pendingMode]}`}
@@ -446,13 +455,39 @@ function EmailSenderModePanel() {
       <hr />
       <h3>Test send</h3>
       <p className="screen-note">Sends a throwaway test email using the current mode. "Log" mode will only log to the server.</p>
-      <div className="inline-actions inline-actions--wrap">
-        <input type="email" placeholder="recipient@example.com" value={testTo} onChange={(e) => setTestTo(e.target.value)} disabled={testing} />
-        <button type="button" className="button button--accent" onClick={sendTest} disabled={testing || !testTo.trim()}>{testing ? "Sending…" : "Send test email"}</button>
+      <div className="control-row">
+        <label className="field control-row__grow">
+          <span>Recipient</span>
+          <input type="email" placeholder="recipient@example.com" value={testTo} onChange={(e) => setTestTo(e.target.value)} disabled={testing} />
+        </label>
+        <button
+          type="button"
+          className={`button ${active === "resend" ? "button--warning" : "button--secondary"}`}
+          onClick={() => setConfirmingTest(true)}
+          disabled={testing || !testTo.trim()}
+          aria-busy={testing}
+        >
+          {testing ? "Sending…" : active === "resend" ? "Send real email" : "Send test (log only)"}
+        </button>
       </div>
       {testResult ? (
-        <div className={testResult.ok ? "inline-success" : "inline-error"}>{testResult.msg}</div>
+        <div className={testResult.ok ? "inline-success" : "inline-error"} role={testResult.ok ? "status" : "alert"}>{testResult.msg}</div>
       ) : null}
+
+      <ConfirmDialog
+        open={confirmingTest}
+        eyebrow="Outbound mail"
+        title={active === "resend" ? "Send a real email now?" : "Send a test through the log sender?"}
+        description={
+          active === "resend"
+            ? `Sender mode is RESEND, so this delivers a real message to ${testTo.trim()} from ${health.fromAddress || "the configured address"}. Email cannot be recalled once sent.`
+            : `Sender mode is LOG, so nothing is delivered — the message is written to the server log and ${testTo.trim()} receives nothing.`
+        }
+        confirmLabel={active === "resend" ? "Send it" : "Write to the log"}
+        tone={active === "resend" ? "warning" : "accent"}
+        onConfirm={sendTest}
+        onCancel={() => setConfirmingTest(false)}
+      />
     </div>
   );
 }

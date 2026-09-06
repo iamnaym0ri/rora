@@ -228,7 +228,7 @@ function OperationRunner({ operation, riskPolicy, onDone }) {
           {busy ? "Working…" : operation.risk === "read_only" ? "Run" : "Execute"}
         </button>
       </div>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {conflictWithoutRun ? (
         <div className="inline-hint">
           The server refused this as a conflict and recorded <strong>no run</strong>. Nothing was started, so there is
@@ -279,7 +279,7 @@ function ReconcilePanel({ run, onDone }) {
 
   return (
     <div className="ops-runner">
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {conflictWithoutRun ? (
         <div className="inline-hint">
           Conflict with <strong>no run recorded</strong>. This reconciliation was refused rather than partially
@@ -378,7 +378,7 @@ export default function OperationsScreen() {
         </button>
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !operations.length ? <div className="empty-state">Loading operations…</div> : null}
 
       {operations.length ? (

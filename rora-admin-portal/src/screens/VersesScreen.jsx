@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
+import PortalTime from "../components/PortalTime.jsx";
 
 // PHASE 4, §50 — THE MOAT, RENDERED.
 //
@@ -87,7 +88,7 @@ function ContainmentPanel({ verseId }) {
     finally { setBusy(false); }
   }
 
-  if (error && !state) return <div className="inline-error">{error}</div>;
+  if (error && !state) return <div className="inline-error" role="alert">{error}</div>;
   if (!state) return <div className="empty-state">Loading containment…</div>;
 
   const history = state.history || [];
@@ -112,7 +113,7 @@ function ContainmentPanel({ verseId }) {
         ) : null}
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {notice ? <div className="screen-note">{notice}</div> : null}
 
       <h4>What containment reaches</h4>
@@ -190,7 +191,7 @@ function ContainmentPanel({ verseId }) {
                 <StatusBadge tone="neutral" outlined>{entry.action}</StatusBadge>{" "}
                 {entry.from_state} → {entry.to_state}
                 <code className="control-plane-reason">
-                  {new Date(entry.occurred_at).toLocaleString()} · {entry.actor_tier} · {entry.reason}
+                  <PortalTime value={entry.occurred_at} seconds /> · {entry.actor_tier} · {entry.reason}
                 </code>
               </li>
             ))}
@@ -233,7 +234,7 @@ function EnvelopeDetail({ verseId, onClose }) {
     finally { setRequesting(false); }
   }
 
-  if (error && !envelope) return <div className="inline-error">{error}</div>;
+  if (error && !envelope) return <div className="inline-error" role="alert">{error}</div>;
   if (!envelope) return <div className="empty-state">Loading Verse…</div>;
 
   const locks = envelope.ownerInternals?.locked || [];
@@ -248,7 +249,7 @@ function EnvelopeDetail({ verseId, onClose }) {
         </div>
         <button type="button" className="button button--ghost" onClick={onClose}>Close</button>
       </div>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {notice ? <div className="screen-note">{notice}</div> : null}
 
       <div className="verse-moat">
@@ -393,7 +394,7 @@ export default function VersesScreen() {
         </button>
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !inventory ? <div className="empty-state">Loading inventory…</div> : null}
 
       {inventory ? (

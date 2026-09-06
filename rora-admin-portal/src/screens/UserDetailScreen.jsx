@@ -4,6 +4,8 @@ import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import ReasonCodeField from "../components/ReasonCodeField.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
+import PortalTime from "../components/PortalTime.jsx";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import { formatCount, formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
@@ -161,7 +163,7 @@ export default function UserDetailScreen() {
   }
 
   if (!user) {
-    return <section className="screen-panel">{error ? <div className="inline-error">{error}</div> : <div className="empty-state">User not found.</div>}</section>;
+    return <section className="screen-panel">{error ? <div className="inline-error" role="alert">{error}</div> : <div className="empty-state">User not found.</div>}</section>;
   }
 
   return (
@@ -173,8 +175,8 @@ export default function UserDetailScreen() {
         </div>
       </div>
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="detail-layout">
         <div className="detail-panel">
@@ -193,7 +195,7 @@ export default function UserDetailScreen() {
                 <StatusBadge tone={banTone(user.is_banned)}>
                   {user.is_banned
                     ? user.ban_type === "suspension"
-                      ? `Suspended until ${new Date(user.suspended_until).toLocaleDateString()}`
+                      ? <>Suspended until <PortalTime value={user.suspended_until} /></>
                       : "Permanently banned"
                     : "Active"}
                 </StatusBadge>
@@ -622,14 +624,23 @@ function CaseNotes({ userId }) {
     }
   }
 
-  async function deleteNote(note) {
-    if (!window.confirm("Delete this case note? This cannot be undone.")) return;
+  // F-45 — this used `window.confirm`, which is unstyled, unlabelled and
+  // blocked in some contexts, in a portal that has its own confirmation
+  // pattern. A case note is an operator's continuity record for a person; its
+  // deletion is admin-only and now records a reason like every other
+  // consequential action here.
+  const [pendingDelete, setPendingDelete] = useState(null);
+
+  async function deleteNote(note, { reason }) {
     setBusy(true);
+    setError("");
     try {
-      await api.delete(`/users/${userId}/case-notes/${note.id}`);
+      await api.delete(`/users/${userId}/case-notes/${note.id}`, { reason });
+      setPendingDelete(null);
       await load();
     } catch (err) {
       setError(err?.message || "Delete failed.");
+      throw err;
     } finally {
       setBusy(false);
     }
@@ -639,7 +650,7 @@ function CaseNotes({ userId }) {
     <div className="detail-panel__section">
       <h2>Case notes</h2>
       <p className="screen-note">Operator-only continuity notes. Never shown to end users. Pinned notes appear at the top.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       {canAdd ? (
         <form className="form-panel form-panel--compact" onSubmit={submit}>
@@ -662,6 +673,23 @@ function CaseNotes({ userId }) {
       {loading ? <div className="empty-state empty-state--compact">Loading notes…</div> : null}
       {!loading && !notes.length ? <div className="empty-state empty-state--compact">No notes yet.</div> : null}
 
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        eyebrow="Case note"
+        title="Delete this case note?"
+        description={
+          "The note is removed for every operator. The moderation record it refers to is untouched, and this "
+          + "deletion is itself recorded in the audit log."
+        }
+        confirmLabel="Delete note"
+        tone="danger"
+        reasonLabel="Reason"
+        reasonPlaceholder="e.g. duplicate of the note above"
+        reasonRequired
+        onConfirm={({ reason }) => deleteNote(pendingDelete, { reason })}
+        onCancel={() => setPendingDelete(null)}
+      />
+
       <div className="list-column">
         {notes.map((note) => (
           <div key={note.id} className="list-card">
@@ -683,7 +711,7 @@ function CaseNotes({ userId }) {
                 </button>
               ) : null}
               {canDelete ? (
-                <button type="button" className="button button--danger" onClick={() => deleteNote(note)} disabled={busy}>
+                <button type="button" className="button button--danger" onClick={() => setPendingDelete(note)} disabled={busy}>
                   Delete
                 </button>
               ) : null}

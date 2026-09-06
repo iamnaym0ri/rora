@@ -151,7 +151,7 @@ export default function PortalShell() {
         </nav>
 
         <div className="portal-sidebar__footer">
-          {uploadError ? <div className="inline-error inline-error--compact">{uploadError}</div> : null}
+          {uploadError ? <div className="inline-error inline-error--compact" role="alert">{uploadError}</div> : null}
 
           <div className="portal-account-block">
             {account?.tier === "root" ? (

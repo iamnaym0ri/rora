@@ -9,12 +9,12 @@ import { MODERATION_SORT_OPTIONS, SUBJECT_TYPES } from "../lib/constants.js";
 import {
   formatOrigin,
   formatReasonCode,
-  formatRelativeTime,
   formatScore,
   formatSubjectType,
   getTopConfidence,
   sortModerationItems,
 } from "../lib/format.js";
+import PortalTime from "../components/PortalTime.jsx";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 const ACTION_ENDPOINTS = {
@@ -395,8 +395,8 @@ export default function QueueScreen() {
         )
       ) : null}
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="table-shell">
         <div className="table-meta">
@@ -481,7 +481,7 @@ export default function QueueScreen() {
                         <span className="muted">{topConfidence.code ? formatReasonCode(topConfidence.code) : "No score"}</span>
                       </div>
                     </td>
-                    <td className="mono">{formatRelativeTime(item.updated_at || item.created_at)}</td>
+                    <td><PortalTime value={item.updated_at || item.created_at} relative /></td>
                     <td>
                       <div className="list-column">
                         {can("assign_queue_items") ? (

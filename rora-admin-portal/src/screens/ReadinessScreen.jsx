@@ -89,7 +89,7 @@ export default function ReadinessScreen() {
         </button>
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !snapshot ? <div className="empty-state">Loading snapshot…</div> : null}
 
       {snapshot ? (
@@ -249,14 +249,14 @@ function ReapEmbedJobsPanel({ onAfterRun }) {
     <div className="emergency-panel">
       <h2>Reap stale embed jobs</h2>
       <p className="screen-note">Resets verse_embedding_jobs that have been stuck in <code>locked</code> past the threshold back to <code>pending</code>. Recovers crashed worker leases.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       <div className="inline-actions inline-actions--wrap">
         <label className="stacked-cell"><span>Stale threshold (minutes)</span><input type="number" value={staleMinutes} onChange={(e) => setStaleMinutes(e.target.value)} min={5} max={720} disabled={busy} /></label>
         <button type="button" className="button button--ghost" onClick={() => run(true)} disabled={busy}>Dry run</button>
         <button type="button" className="button button--accent" onClick={() => run(false)} disabled={busy}>Execute</button>
       </div>
       {result ? (
-        <div className="inline-success">
+        <div className="inline-success" role="status">
           {result.dryRun
             ? `Dry run — ${result.candidates} candidate jobs older than ${result.staleMinutes}m`
             : `Executed — reset ${result.reset} jobs`}
@@ -294,14 +294,14 @@ function CleanupAuthOnboardingPanel({ onAfterRun }) {
     <div className="emergency-panel">
       <h2>Clean up auth onboarding</h2>
       <p className="screen-note">Deletes expired <code>pending_signups</code> and stale/consumed <code>email_verification_codes</code> older than the threshold.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       <div className="inline-actions inline-actions--wrap">
         <label className="stacked-cell"><span>Codes older than (days)</span><input type="number" value={daysCodes} onChange={(e) => setDaysCodes(e.target.value)} min={1} max={365} disabled={busy} /></label>
         <button type="button" className="button button--ghost" onClick={() => run(true)} disabled={busy}>Dry run</button>
         <button type="button" className="button button--accent" onClick={() => run(false)} disabled={busy}>Execute</button>
       </div>
       {result ? (
-        <div className="inline-success">
+        <div className="inline-success" role="status">
           {result.dryRun
             ? `Dry run — pending_signups: ${result.candidates.pending_signups}, codes: ${result.candidates.email_verification_codes}`
             : `Executed — deleted ${result.deleted.pending_signups} pending signups, ${result.deleted.email_verification_codes} codes`}

@@ -161,7 +161,7 @@ export default function ModerationActionBar({
         ))}
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       {confirmMeta ? (
         <div className="inline-confirm">

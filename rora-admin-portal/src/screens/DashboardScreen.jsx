@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api.js";
+import PortalTime from "../components/PortalTime.jsx";
 import { formatTierLabel } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
@@ -88,11 +89,11 @@ export default function DashboardScreen() {
 
       {refreshedAt ? (
         <div className="screen-note" style={{ marginTop: "-0.25rem" }}>
-          Last refreshed {refreshedAt.toLocaleTimeString()}
+          Last refreshed <PortalTime value={refreshedAt} seconds />
         </div>
       ) : null}
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="stat-grid">
         {cards.map((card) => (

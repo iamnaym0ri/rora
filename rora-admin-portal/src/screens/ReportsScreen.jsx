@@ -135,7 +135,7 @@ export default function ReportsScreen() {
         </label>
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {actionError ? <div className="inline-error" role="alert">{actionError}</div> : null}
       {actionNotice ? <div className="inline-success" role="status">{actionNotice}</div> : null}
 

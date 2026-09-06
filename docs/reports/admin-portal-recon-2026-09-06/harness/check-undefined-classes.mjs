@@ -23,9 +23,15 @@ for (const f of walk(SRC)) {
     }
   }
 }
-const MODIFIER_ONLY = new Set(["screen-panel--queue", "screen-panel--system"]); // base class carries the styling
+// Intentional, harmless BEM modifiers: the base class carries the styling and
+// the modifier exists only as a hook for future scoping. Documented rather than
+// given an empty rule, because an empty rule would silence this probe without
+// telling anyone anything.
+const MODIFIER_ONLY = new Set(["screen-panel--queue", "screen-panel--system"]);
 if (!used.size) { console.log("OK — every literal class used in JSX has a rule in index.css."); process.exit(0); }
 console.log(`${used.size} class name(s) used in JSX with no rule in ${CSS}:\n`);
 for (const [c, files] of [...used].sort()) console.log(`  ${MODIFIER_ONLY.has(c) ? "(modifier only)" : "LOAD-BEARING   "} ${c.padEnd(32)} ${[...files].join(", ")}`);
-console.log(`\nNote: this scan reads literal class strings only. \`emergency-panel--armed\` (AutomationScreen, inside a ternary) is also undefined and is not caught here.`);
-process.exit(1);
+const loadBearing = [...used].filter(([c]) => !MODIFIER_ONLY.has(c));
+console.log(`\n${loadBearing.length} load-bearing, ${used.size - loadBearing.length} intentional modifier(s).`);
+console.log("Note: this scan reads literal class strings only; a class built inside a ternary is not caught.");
+process.exit(loadBearing.length ? 1 : 0);

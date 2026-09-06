@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
+import PortalTime from "../components/PortalTime.jsx";
 
 // PHASE 5, §75 + §76 — the incident surface.
 //
@@ -41,26 +42,33 @@ const ACTOR_LABEL = {
   system: "System",
 };
 
+// F-10 — this row had FIVE cells in the shared table's FOUR-column track list,
+// so the timestamp wrapped onto a phantom second row and the routed-tier column
+// had no header to explain what "root" / "unrouted" meant. index.css already
+// carries `--cols5` for exactly this; the cells are `<span>` rather than `<div>`
+// so the row's own layout rule (a flex column with a gap and word-break)
+// applies — that rule is `> span` only, which is why the title used to run
+// straight into the system id: "EMBED WORKER LEASE NOT RELEASEDmoderation.queue".
 function IncidentRow({ incident, onOpen }) {
   return (
     <div className="control-plane-table__row" role="row">
-      <div>
-        <button type="button" className="button button--ghost" onClick={() => onOpen(incident.id)}>
+      <span role="cell">
+        <button type="button" className="button button--link control-plane-table__title" onClick={() => onOpen(incident.id)}>
           {incident.title}
         </button>
         <code className="control-plane-reason">{incident.primary_system_id} · {incident.origin.replaceAll("_", " ")}</code>
-      </div>
-      <div><StatusBadge tone={SEVERITY_TONE[incident.severity] || "neutral"}>{incident.severity}</StatusBadge></div>
-      <div>
+      </span>
+      <span role="cell"><StatusBadge tone={SEVERITY_TONE[incident.severity] || "neutral"}>{incident.severity}</StatusBadge></span>
+      <span role="cell">
         <StatusBadge tone={STATE_TONE[incident.state] || "neutral"}>{incident.state}</StatusBadge>
         {incident.severity_basis === "human_override"
           ? <code className="control-plane-reason">severity set by a person</code>
           : null}
-      </div>
-      <div>
+      </span>
+      <span role="cell">
         <code className="control-plane-reason">{incident.assigned_tier || "unrouted"}</code>
-      </div>
-      <div><code className="control-plane-reason">{new Date(incident.declared_at).toLocaleString()}</code></div>
+      </span>
+      <span role="cell"><PortalTime value={incident.declared_at} /></span>
     </div>
   );
 }
@@ -76,7 +84,7 @@ function Timeline({ events }) {
               {ACTOR_LABEL[event.actor_kind] || event.actor_kind}
             </StatusBadge>
             <code className="control-plane-reason">{event.event_type.replaceAll("_", " ")}</code>
-            <span className="control-plane-timeline__at">{new Date(event.occurred_at).toLocaleString()}</span>
+            <span className="control-plane-timeline__at"><PortalTime value={event.occurred_at} /></span>
           </div>
           <p>{event.summary}</p>
           {event.evidence_refs?.length
@@ -103,7 +111,7 @@ function IncidentDetail({ incidentId, onClose }) {
 
   useEffect(() => { load(); }, [load]);
 
-  if (error && !detail) return <div className="inline-error">{error}</div>;
+  if (error && !detail) return <div className="inline-error" role="alert">{error}</div>;
   if (!detail) return <div className="empty-state">Loading incident…</div>;
 
   const { incident, timeline, runs, openRuns, answers } = detail;
@@ -132,7 +140,7 @@ function IncidentDetail({ incidentId, onClose }) {
       <div className="detail-meta-grid">
         <div><span className="detail-meta-grid__label">What is broken</span><span>{answers.whatIsBroken}</span></div>
         <div><span className="detail-meta-grid__label">When it began</span>
-          <span>{new Date(answers.whenDidItBegin).toLocaleString()}</span></div>
+          <span><PortalTime value={answers.whenDidItBegin} /></span></div>
         <div><span className="detail-meta-grid__label">Who detected it</span>
           <span>{answers.whoDetectedIt.replaceAll("_", " ")}</span></div>
         <div><span className="detail-meta-grid__label">Automation acted</span>
@@ -144,7 +152,7 @@ function IncidentDetail({ incidentId, onClose }) {
       </div>
 
       {openRuns.length ? (
-        <div className="screen-note screen-note--warning">
+        <div className="inline-hint inline-hint--warning">
           {openRuns.length} operation run{openRuns.length === 1 ? "" : "s"} attached to this incident
           {openRuns.length === 1 ? " has" : " have"} an unresolved effect. This incident cannot be resolved
           until they are reconciled, or until a person explicitly accepts the remaining uncertainty.
@@ -153,20 +161,26 @@ function IncidentDetail({ incidentId, onClose }) {
 
       <h3>Runs performed under this incident</h3>
       {runs.length ? (
-        <div className="control-plane-table" role="table">
+        <div className="control-plane-table control-plane-table--cols4" role="table">
+          <div className="control-plane-table__head" role="row">
+            <span role="columnheader">Operation</span>
+            <span role="columnheader">Performed by</span>
+            <span role="columnheader">Lifecycle × effect</span>
+            <span role="columnheader">Started</span>
+          </div>
           {runs.map((run) => (
             <div className="control-plane-table__row" role="row" key={run.id}>
-              <div><code className="control-plane-reason">{run.operation_id || run.command_key}</code></div>
-              <div>
+              <span role="cell"><code className="control-plane-reason">{run.operation_id || run.command_key}</code></span>
+              <span role="cell">
                 <StatusBadge tone={run.actor_kind === "automation" ? "accent" : "neutral"} outlined>
                   {ACTOR_LABEL[run.actor_kind] || run.actor_kind}
                 </StatusBadge>
                 {run.automation_policy_id
                   ? <code className="control-plane-reason">policy #{run.automation_policy_id}</code>
                   : null}
-              </div>
-              <div><code className="control-plane-reason">{run.lifecycle_state} · {run.effect_state}</code></div>
-              <div><code className="control-plane-reason">{new Date(run.started_at).toLocaleString()}</code></div>
+              </span>
+              <span role="cell"><code className="control-plane-reason">{run.lifecycle_state} · {run.effect_state}</code></span>
+              <span role="cell"><PortalTime value={run.started_at} /></span>
             </div>
           ))}
         </div>
@@ -199,21 +213,21 @@ export default function IncidentsScreen() {
   const incidents = useMemo(() => payload?.incidents || [], [payload]);
 
   return (
-    <section className="screen">
-      <header className="screen-header">
+    <section className="screen-panel screen-panel--system">
+      <div className="panel-header">
         <div>
           <p className="eyebrow">Control plane</p>
           <h1>Incidents</h1>
         </div>
-        <button type="button" className="button button--ghost" onClick={load}>Refresh</button>
-      </header>
+        <button type="button" className="button button--secondary" onClick={load}>Refresh</button>
+      </div>
 
       <p className="screen-note">
         An incident is a platform failure with a lifecycle, an owner and a timeline. An anomaly is an observation.
         Confirmed anomalies that persist become incidents; most anomalies never do.
       </p>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       {counts ? (
         <div className="detail-meta-grid">
@@ -225,8 +239,8 @@ export default function IncidentsScreen() {
         </div>
       ) : null}
 
-      <div className="screen-toolbar">
-        <label className="toggle">
+      <div className="toolbar toolbar--compact">
+        <label className="checkbox-field checkbox-field--inline">
           <input type="checkbox" checked={openOnly} onChange={(event) => setOpenOnly(event.target.checked)} />
           <span>Open incidents only</span>
         </label>
@@ -235,7 +249,14 @@ export default function IncidentsScreen() {
       {selected
         ? <IncidentDetail incidentId={selected} onClose={() => { setSelected(null); load(); }} />
         : (
-          <div className="control-plane-table" role="table">
+          <div className="control-plane-table control-plane-table--cols5" role="table">
+            <div className="control-plane-table__head" role="row">
+              <span role="columnheader">Incident</span>
+              <span role="columnheader">Severity</span>
+              <span role="columnheader">State</span>
+              <span role="columnheader">Routed to</span>
+              <span role="columnheader">Declared</span>
+            </div>
             {incidents.length
               ? incidents.map((incident) => (
                 <IncidentRow key={incident.id} incident={incident} onOpen={setSelected} />

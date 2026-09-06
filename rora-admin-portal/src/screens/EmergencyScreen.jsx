@@ -160,7 +160,12 @@ export default function EmergencyScreen() {
         }));
 
         if (nextFailures >= FAILURE_LIMIT) {
-          setOverlayError("Too many failed attempts. This action is locked for this session.");
+          // C-3 — this counter lives in this component's state and is cleared
+          // by a page reload. It is a deliberate pause on repeated mistyping,
+          // not a durable security lock, and it must not be described as one:
+          // the real limits are the server's step-up attempt limiter and the
+          // single-use execution intent.
+          setOverlayError("Paused after three failed attempts. Reload the page to try again — this is a local pause, not a lockout; the server's own step-up limits still apply.");
         } else {
           setOverlayError("Step-up verification failed");
         }
@@ -184,8 +189,8 @@ export default function EmergencyScreen() {
         </div>
       </div>
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       {/* PHASE 5, §81 + §82 — the four levels of response, named, so an operator
           reaching for a kill switch can see the three cheaper things first.

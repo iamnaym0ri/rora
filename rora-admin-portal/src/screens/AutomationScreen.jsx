@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
+import PortalTime from "../components/PortalTime.jsx";
 
 // PHASE 5, §77–§80 — the automation surface.
 //
@@ -71,7 +72,7 @@ function PolicyCard({ policy, onSimulate, onHalt, simulation, busy }) {
       {policy.description ? <p className="screen-note">{policy.description}</p> : null}
 
       {policy.breaker_state === "open" ? (
-        <div className="screen-note screen-note--warning">
+        <div className="inline-hint inline-hint--warning">
           This policy stopped itself: {policy.breaker_reason}. It will not act again until a person enables it,
           which is the human decision the breaker is waiting for.
         </div>
@@ -109,18 +110,20 @@ function PolicyCard({ policy, onSimulate, onHalt, simulation, busy }) {
         <div><span className="detail-meta-grid__label">Per incident</span><span>{policy.max_attempts_per_incident}</span></div>
         <div><span className="detail-meta-grid__label">Version</span><span>{policy.version}</span></div>
         <div><span className="detail-meta-grid__label">Last fired</span>
-          <span>{policy.last_fired_at ? new Date(policy.last_fired_at).toLocaleString() : "never"}</span></div>
+          <span><PortalTime value={policy.last_fired_at} absentLabel="Never" /></span></div>
       </div>
 
-      <div className="screen-toolbar">
-        <button type="button" className="button button--ghost" disabled={busy}
+      <div className="control-row">
+        {/* C-4 — the non-mutating inspection is the discoverable one; Disable
+            is a halt and stays cheap to reach. */}
+        <button type="button" className="button button--secondary" disabled={busy}
           onClick={() => onSimulate(policy.id)}>
           Simulate against live evidence
         </button>
         {policy.enabled ? (
-          <button type="button" className="button button--ghost" disabled={busy}
+          <button type="button" className="button button--warning" disabled={busy}
             onClick={() => onHalt(policy.id)}>
-            Disable
+            Disable this policy
           </button>
         ) : null}
       </div>
@@ -133,7 +136,7 @@ function PolicyCard({ policy, onSimulate, onHalt, simulation, busy }) {
           </StatusBadge>{" "}
           <code className="control-plane-reason">{simulation.decision?.reason}</code>
           <br />
-          Evidence generated {new Date(simulation.evidenceGeneratedAt).toLocaleString()}
+          Evidence generated <PortalTime value={simulation.evidenceGeneratedAt} seconds />
           {simulation.evidenceUnavailable?.length
             ? ` — could not read: ${simulation.evidenceUnavailable.join(", ")}`
             : ""}
@@ -211,20 +214,20 @@ export default function AutomationScreen() {
   const paused = runtime && runtime.posture !== "enabled";
 
   return (
-    <section className="screen">
-      <header className="screen-header">
+    <section className="screen-panel screen-panel--system">
+      <div className="panel-header">
         <div>
           <p className="eyebrow">Control plane</p>
           <h1>Automation</h1>
         </div>
-        <button type="button" className="button button--ghost" onClick={load}>Refresh</button>
-      </header>
+        <button type="button" className="button button--secondary" onClick={load}>Refresh</button>
+      </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {notice ? <div className="screen-note">{notice}</div> : null}
 
       {runtime ? (
-        <div className={paused ? "emergency-panel" : "emergency-panel emergency-panel--armed"}>
+        <div className={`emergency-panel${paused ? "" : " emergency-panel--armed"}`}>
           <div className="panel-header">
             <div>
               <p className="eyebrow">Platform posture</p>
@@ -239,16 +242,22 @@ export default function AutomationScreen() {
               : "Enabled auto-execute policies may perform their operation whenever every condition holds. "
                 + "Resuming is Root's; pausing is not."}
           </p>
+          {/* §65 — the stop must be reachable when things are bad. It is a halt,
+              not a destructive action: the gate deliberately makes stopping
+              cheaper than arming, so it reads as `warning` rather than carrying
+              the destructive marker (C-4). */}
           {!paused ? (
-            <div className="screen-toolbar">
-              <input
-                type="text"
-                className="text-input"
-                placeholder="Why are you pausing automation?"
-                value={pauseReason}
-                onChange={(event) => setPauseReason(event.target.value)}
-              />
-              <button type="button" className="button button--danger" disabled={busy} onClick={pause}>
+            <div className="control-row">
+              <label className="field control-row__grow">
+                <span>Why are you pausing automation?</span>
+                <input
+                  type="text"
+                  value={pauseReason}
+                  onChange={(event) => setPauseReason(event.target.value)}
+                  placeholder="Recorded with the pause and shown to whoever reviews it"
+                />
+              </label>
+              <button type="button" className="button button--warning" disabled={busy} onClick={pause}>
                 Pause all automation
               </button>
             </div>
@@ -302,22 +311,29 @@ export default function AutomationScreen() {
         Every evaluation that could have caused an action, including the ones that decided not to. The refusals are
         the majority and they are the useful record: each names the condition that did not hold.
       </p>
-      <div className="control-plane-table" role="table">
+      <div className="control-plane-table control-plane-table--cols5" role="table">
+        <div className="control-plane-table__head" role="row">
+          <span role="columnheader">Decision</span>
+          <span role="columnheader">Policy</span>
+          <span role="columnheader">Why</span>
+          <span role="columnheader">Run</span>
+          <span role="columnheader">Evaluated</span>
+        </div>
         {payload?.decisions?.length
           ? payload.decisions.map((decision) => (
             <div className="control-plane-table__row" role="row" key={decision.id}>
-              <div>
+              <span role="cell">
                 <StatusBadge tone={DECISION_TONE[decision.decision] || "neutral"}>{decision.decision}</StatusBadge>
                 {decision.simulated ? <StatusBadge tone="neutral" outlined>simulated</StatusBadge> : null}
-              </div>
-              <div><code className="control-plane-reason">{decision.policy_key} v{decision.policy_version}</code></div>
-              <div><code className="control-plane-reason">{decision.reason}</code></div>
-              <div>
+              </span>
+              <span role="cell"><code className="control-plane-reason">{decision.policy_key} v{decision.policy_version}</code></span>
+              <span role="cell"><code className="control-plane-reason">{decision.reason}</code></span>
+              <span role="cell">
                 {decision.run_id
                   ? <code className="control-plane-reason">run #{decision.run_id}</code>
                   : <code className="control-plane-reason">no run</code>}
-              </div>
-              <div><code className="control-plane-reason">{new Date(decision.evaluated_at).toLocaleString()}</code></div>
+              </span>
+              <span role="cell"><PortalTime value={decision.evaluated_at} /></span>
             </div>
           ))
           : <div className="empty-state">No decision has been recorded.</div>}

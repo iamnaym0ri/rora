@@ -29,8 +29,35 @@ function sortByTier(accounts = []) {
  * There is now one directory shape and one label helper (`describeOperator`),
  * and the ambiguous second helper is gone, so the mistake has nowhere to live.
  */
-export async function loadAccountDirectory(tiers = DEFAULT_TIERS) {
+// R1 / F-26 — a SESSION-SCOPED cache.
+//
+// Four screens each fetched the directory independently, and the Audit log
+// fetched all three tiers on every page change. The cache is keyed by the
+// viewing account so a different operator never reads the previous one's
+// resolutions, and `clearAccountDirectoryCache()` is called on logout, on an
+// identity change and on a 401 — an account list is not something to leave
+// lying around after the session that was allowed to see it has ended.
+let cacheOwner = "";
+const cache = new Map();
+
+export function clearAccountDirectoryCache() {
+  cacheOwner = "";
+  cache.clear();
+}
+
+/** Scope the cache to the viewing account; a change empties it. */
+export function setAccountDirectoryOwner(accountId) {
+  const owner = String(accountId || "");
+  if (owner !== cacheOwner) {
+    cacheOwner = owner;
+    cache.clear();
+  }
+}
+
+export async function loadAccountDirectory(tiers = DEFAULT_TIERS, { fresh = false } = {}) {
   const uniqueTiers = Array.from(new Set((tiers || []).filter(Boolean)));
+  const key = [...uniqueTiers].sort().join(",");
+  if (!fresh && cache.has(key)) return cache.get(key);
   const payloads = await Promise.all(
     uniqueTiers.map((tier) => api.get("/accounts", { query: { tier } }).catch(() => ({ accounts: [] }))),
   );
@@ -44,7 +71,9 @@ export async function loadAccountDirectory(tiers = DEFAULT_TIERS) {
     byId.set(account.id, account);
   });
 
-  return { accounts, byId };
+  const directory = { accounts, byId };
+  cache.set(key, directory);
+  return directory;
 }
 
 /**

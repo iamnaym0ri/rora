@@ -126,7 +126,7 @@ export default function InlineStepUpPanel({
         ) : null}
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="inline-actions">
         <button type="submit" className="button button--accent" disabled={submitting}>

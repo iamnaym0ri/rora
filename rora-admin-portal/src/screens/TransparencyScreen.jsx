@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, apiDownload } from "../lib/api.js";
+import PortalTime from "../components/PortalTime.jsx";
 import { DEFAULT_TRANSPARENCY_RANGE_DAYS, TRANSPARENCY_FORMATS } from "../lib/constants.js";
 import { formatDateInput, formatPercentage } from "../lib/format.js";
 
@@ -127,7 +128,7 @@ export default function TransparencyScreen() {
         <div className="detail-panel">
           <div className="inline-actions inline-actions--between">
             <p className="screen-note">
-              Period {report?.period?.from ? new Date(report.period.from).toLocaleDateString() : "—"} to {report?.period?.to ? new Date(report.period.to).toLocaleDateString() : "—"}
+              Period <PortalTime value={report?.period?.from} absentLabel="—" /> to <PortalTime value={report?.period?.to} absentLabel="—" />
             </p>
             <button type="button" className="button button--secondary" onClick={handleExport} disabled={exporting}>
               {exporting ? "Exporting…" : `Export ${exportFormat.toUpperCase()}`}

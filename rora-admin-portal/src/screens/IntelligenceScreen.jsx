@@ -86,7 +86,7 @@ function Empty({ children }) {
 function StateGate({ payload, children }) {
   if (!payload) return null;
   if (payload.state === "unavailable") {
-    return <div className="inline-error">Evidence unavailable: {payload.reason || "unknown reason"}</div>;
+    return <div className="inline-error" role="alert">Evidence unavailable: {payload.reason || "unknown reason"}</div>;
   }
   if (payload.state === "not_applicable") {
     return <Empty>{payload.reason || "No intelligence activity in this range."}</Empty>;
@@ -301,7 +301,7 @@ function RoutingControls({ activeSeq, onDone }) {
         <h2>Routing controls</h2>
         <StatusBadge tone="danger">root</StatusBadge>
       </div>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {notice ? <div className="inline-notice">{notice}</div> : null}
 
       {!pending ? (
@@ -344,7 +344,7 @@ function RoutingControls({ activeSeq, onDone }) {
             ))}
           </div>
           {preview.problems?.length ? (
-            <div className="inline-error">This revision does not validate: {preview.problems.join("; ")}</div>
+            <div className="inline-error" role="alert">This revision does not validate: {preview.problems.join("; ")}</div>
           ) : null}
           <InlineConfirmPanel
             title={`Arm routing revision ${pending.seq}`}
@@ -619,7 +619,7 @@ export default function IntelligenceScreen({ view }) {
 
       <Subnav />
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !payload
         ? <div className="empty-state">Loading durable evidence…</div>
         : <ErrorBoundary key={view} compact title="This view could not render">{content}</ErrorBoundary>}

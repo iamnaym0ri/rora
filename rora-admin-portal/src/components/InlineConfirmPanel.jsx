@@ -54,7 +54,7 @@ export default function InlineConfirmPanel({
         </label>
       ) : null}
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="inline-actions">
         <button type="button" className={confirmClass} onClick={handleConfirm} disabled={busy}>

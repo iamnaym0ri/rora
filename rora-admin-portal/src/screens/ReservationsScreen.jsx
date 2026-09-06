@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import { api } from "../lib/api.js";
+import PortalTime from "../components/PortalTime.jsx";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
@@ -73,7 +74,7 @@ function SearchPanel({ refreshVersion = 0, onChanged }) {
       <h2>Reservation search</h2>
       <p className="screen-note">Search reserved usernames by email, username, status, or reward tier.</p>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="inline-actions inline-actions--wrap">
         <input placeholder="Email" value={filters.email} onChange={(e) => setFilters((s) => ({ ...s, email: e.target.value }))} />
@@ -116,7 +117,7 @@ function SearchPanel({ refreshVersion = 0, onChanged }) {
                   <td className="mono">{r.reserved_for_email}</td>
                   <td><StatusBadge tone={STATUS_TONE[r.status] || "neutral"}>{r.status}</StatusBadge></td>
                   <td className="mono">{r.reward_tier}</td>
-                  <td>{r.reserved_at ? new Date(r.reserved_at).toLocaleDateString() : "—"}</td>
+                  <td><PortalTime value={r.reserved_at} absentLabel="—" /></td>
                   <td><button type="button" className="button button--ghost" onClick={() => openDetail(r.id)}>View</button></td>
                 </tr>
               ))}
@@ -198,7 +199,7 @@ function ReservationDetail({ reservation, canReissue, onClose, onUpdated, onChan
           <label className="stacked-cell">
             <span><input type="checkbox" checked={noEmail} onChange={(e) => setNoEmail(e.target.checked)} disabled={busy} /> Suppress email (raw code returned in response)</span>
           </label>
-          {error ? <div className="inline-error">{error}</div> : null}
+          {error ? <div className="inline-error" role="alert">{error}</div> : null}
           {result ? (
             <div className={result.email?.sent === false && result.email?.attempted ? "inline-error" : "inline-success"}>
               {result.dryRun
@@ -282,8 +283,8 @@ function ImportPanel({ onChanged }) {
     <div className="emergency-panel">
       <h2>Reservation CSV import</h2>
       <p className="screen-note">Paste Kickstarter CSV with columns: backer_number, backer_name, email, reward_tier, preferred_username, backup_1..backup_5.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
-      {notice ? <div className="inline-success">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
 
       <label className="stacked-cell">
         <span className="detail-meta-grid__label">Source tag</span>
@@ -341,7 +342,7 @@ function ProcessPanel({ onChanged }) {
     <div className="emergency-panel">
       <h2>Process pending reservation requests</h2>
       <p className="screen-note">Assigns preferred/backup username to each pending request, in tier-priority order. Dry-run first.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="inline-actions inline-actions--wrap">
         <select value={tier} onChange={(e) => setTier(e.target.value)} disabled={busy}>
@@ -458,7 +459,7 @@ function ConfirmationBlastPanel({ onChanged }) {
     <div className="emergency-panel">
       <h2>Confirmation blast (root)</h2>
       <p className="screen-note">Sends the "reserved" confirmation email to backers who have not yet received one.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="inline-actions inline-actions--wrap">
         <input type="number" value={limit} onChange={(e) => setLimit(e.target.value)} min={1} max={1000} disabled={busy} />
@@ -625,7 +626,7 @@ function ReopenBlastPanel({ onChanged }) {
     <div className="emergency-panel">
       <h2>Reopen invite blast (root)</h2>
       <p className="screen-note">Issues fresh claim codes + sends the reopen invite email. Use only when the platform re-opens.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="inline-actions inline-actions--wrap">
         {/* Changing either input invalidates the approval basis: the preview
@@ -715,7 +716,7 @@ function ReleaseSweepPanel({ onChanged }) {
     <div className="emergency-panel">
       <h2>Release expired reservations</h2>
       <p className="screen-note">Sweeps reservations whose claim deadline has passed and marks them released.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <label className="stacked-cell">
         <span className="detail-meta-grid__label">Release reason (for audit)</span>
@@ -728,7 +729,7 @@ function ReleaseSweepPanel({ onChanged }) {
       </div>
 
       {result ? (
-        <div className="inline-success">
+        <div className="inline-success" role="status">
           {result.dryRun ? "Dry run — " : ""}found {result.found} · released {result.released} · failed {result.failed}
         </div>
       ) : null}

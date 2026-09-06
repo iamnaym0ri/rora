@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { clearPortalAppearance, imageFileToSquareDataUrl, readPortalAppearance, writePortalAppearance } from "../lib/appearance.js";
 import { ApiError, api, bootstrapCsrf, clearCsrfToken, setApiHandlers } from "../lib/api.js";
+import { clearAccountDirectoryCache, setAccountDirectoryOwner } from "../lib/accountDirectory.js";
 import { DEFAULT_SESSION_DURATION_MS } from "../lib/constants.js";
 
 const PortalContext = createContext(null);
@@ -30,10 +31,15 @@ export function PortalProvider({ children }) {
     setBootState("unauthenticated");
     setSessionExpiresAt(0);
     clearCsrfToken();
+    // F-26 — the account directory is session-scoped. Logout, a revoked
+    // session and an identity change all empty it, so a cached list of
+    // privileged accounts never outlives the session allowed to see it.
+    clearAccountDirectoryCache();
   }, []);
 
   const hydrateSession = useCallback(async () => {
     const payload = await api.get("/auth/me", { suppressUnauthorized: true });
+    setAccountDirectoryOwner(payload?.account?.id || "");
     setAccount(payload?.account || null);
     setAvailableActions(Array.isArray(payload?.availableActions) ? payload.availableActions : []);
     setBootState("authenticated");

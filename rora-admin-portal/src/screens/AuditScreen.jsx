@@ -3,7 +3,8 @@ import JsonBlock from "../components/JsonBlock.jsx";
 import Paginator from "../components/Paginator.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
-import { formatDateTime, formatTierLabel } from "../lib/format.js";
+import { formatTierLabel } from "../lib/format.js";
+import PortalTime from "../components/PortalTime.jsx";
 import { loadAccountDirectory } from "../lib/accountDirectory.js";
 import OperatorLabel from "../components/OperatorLabel.jsx";
 import { usePortal } from "../portal/PortalContext.jsx";
@@ -161,7 +162,7 @@ export default function AuditScreen() {
         </label>
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="table-shell">
         <div className="table-meta">
@@ -204,7 +205,7 @@ export default function AuditScreen() {
                       className="data-table__interactive-row"
                       onClick={() => setExpandedId(expanded ? 0 : event.id)}
                     >
-                      <td className="mono">{formatDateTime(event.created_at)}</td>
+                      <td><PortalTime value={event.created_at} seconds /></td>
                       <td>
                         <div className="stacked-cell">
                           <span><OperatorLabel accountId={event.actor_account_id} directory={accountMap} absentLabel="System" /></span>

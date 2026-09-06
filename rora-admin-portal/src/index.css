@@ -18,6 +18,34 @@
   --portal-white: #fff;
   --portal-amber: #f59e0b;
   --portal-red: #ef4444;
+
+  /* R1 / F-23 — `--portal-text` was USED twice and DEFINED nowhere, so
+     `.paginator__info strong` and `.observer-nav__link--active` resolved to
+     `inherit`: the paginator's record numbers rendered at the same 42% as the
+     dim text around them and the emphasis was a no-op. */
+  --portal-text: rgba(255, 255, 255, 0.94);
+
+  /* R1 / F-34 — the control palette, as tokens rather than as four
+     near-identical alphas.
+     Measured before this change: `--warning` and `--danger` were BYTE
+     IDENTICAL at rest and `--neutral` differed from both by 0.04 of border
+     alpha, so Clear, Soft-hide, Quarantine and Remove were four
+     indistinguishable outlined buttons in the review queue. Hue alone was
+     never carrying it, and hue alone is not what fixes it: the destructive
+     variant gets a heavier border, a tinted ground and a leading marker, so it
+     is recognisable at rest, in monochrome, and before any hover. */
+  --portal-danger-line: rgba(239, 68, 68, 0.65);
+  --portal-danger-fill: rgba(239, 68, 68, 0.1);
+  --portal-danger-text: #ffb4b4;
+  --portal-warning-line: rgba(245, 158, 11, 0.6);
+  --portal-warning-fill: rgba(245, 158, 11, 0.09);
+  --portal-warning-text: #f5c471;
+  --portal-focus: #7cc4ff;
+
+  /* One monospace stack (F-47). `.mono` was declared twice with two different
+     families at two different sizes, so `.mono` cells and `.data-table th`
+     rendered in different typefaces. */
+  --portal-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, "Cascadia Code", monospace;
 }
 
 * {
@@ -106,7 +134,7 @@ a {
 .portal-account-block__meta,
 .data-table th,
 .status-badge--mono {
-  font-family: "JetBrains Mono", "IBM Plex Mono", "Cascadia Code", monospace;
+  font-family: var(--portal-mono);
 }
 
 .muted {
@@ -132,7 +160,24 @@ a {
   border: 0;
 }
 
+/* ── R1 / F-34 — THE CONTROL SYSTEM ─────────────────────────────────────────
+ *
+ * Five weights, each distinguishable AT REST. The rules that produced the old
+ * ambiguity, and what replaces them:
+ *
+ *   · `.button--warning` was declared twice and the second declaration
+ *     overwrote the amber treatment of the first, leaving it identical to
+ *     `.button--danger`. There is now one declaration for each.
+ *   · A bare `.button` had no border and no background, so a control with no
+ *     variant — the "Preview & arm" control for live provider routing among
+ *     them — rendered as plain uppercase text. The base is now a usable
+ *     secondary control.
+ *   · Destructive is not signalled by hue alone: a heavier border, a tinted
+ *     ground and a leading marker carry it too, which is what makes it legible
+ *     in monochrome and to a colour-blind operator.
+ */
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -142,76 +187,128 @@ a {
   font-size: 0.76rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  border: 1px solid var(--portal-line-strong);
   border-radius: 2px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, opacity 120ms ease;
 }
 
+.button:hover:not(:disabled) {
+  background: var(--portal-hover-strong);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* PRIMARY — the one obvious next step on a screen. At most one per group. */
 .button--accent {
+  border-color: #fff;
   background: #fff;
   color: #000;
+  font-weight: 600;
 }
 
 .button--accent:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(255, 255, 255, 0.86);
 }
 
-.button--neutral,
-.button--secondary {
-  border: 1px solid var(--portal-line-strong);
+/* SECONDARY — a real, visible control. `--neutral` is kept as an alias
+   because the moderation action bar names its tones from data. */
+.button--secondary,
+.button--neutral {
+  border-color: var(--portal-line-strong);
   color: rgba(255, 255, 255, 0.92);
   background: transparent;
 }
 
-.button--neutral:hover:not(:disabled),
-.button--secondary:hover:not(:disabled) {
-  background: var(--portal-hover);
+.button--secondary:hover:not(:disabled),
+.button--neutral:hover:not(:disabled) {
+  background: var(--portal-hover-strong);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
+/* WARNING — reversible, but it changes something people will notice. */
 .button--warning {
-  border: 1px solid rgba(245, 158, 11, 0.6);
-  color: var(--portal-amber);
-  background: transparent;
+  border-color: var(--portal-warning-line);
+  background: var(--portal-warning-fill);
+  color: var(--portal-warning-text);
 }
 
 .button--warning:hover:not(:disabled) {
-  background: rgba(245, 158, 11, 0.08);
+  background: rgba(245, 158, 11, 0.2);
+  border-color: var(--portal-amber);
+  color: #ffd9a0;
 }
 
+/* DESTRUCTIVE — hard or impossible to walk back. Three signals, not one. */
 .button--danger {
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.94);
-  background: transparent;
+  border-color: var(--portal-danger-line);
+  border-width: 1px;
+  background: var(--portal-danger-fill);
+  color: var(--portal-danger-text);
+  padding-left: 1.35rem;
+}
+
+/* The marker. Present in monochrome and at any hue setting. */
+.button--danger::before {
+  content: "";
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 999px;
+  background: currentColor;
 }
 
 .button--danger:hover:not(:disabled) {
-  border-color: var(--portal-red);
   background: var(--portal-red);
+  border-color: var(--portal-red);
   color: #fff;
 }
 
-.button--warning {
-  border: 1px solid rgba(255, 255, 255, 0.18);
+/* GHOST — a tertiary action, still a control: it keeps a hairline so it does
+   not read as a caption. `--link` stays borderless for genuine inline links. */
+.button--ghost {
+  border-color: transparent;
+  color: var(--portal-text-muted);
+  background: transparent;
+}
+
+.button--ghost:hover:not(:disabled) {
+  border-color: var(--portal-line-strong);
+  color: rgba(255, 255, 255, 0.94);
+  background: var(--portal-hover);
+}
+
+.button--link {
+  border-color: transparent;
+  padding-left: 0;
+  padding-right: 0;
+  min-height: 0;
+  color: var(--portal-text-dim);
+  background: transparent;
+}
+
+.button--link:hover:not(:disabled) {
   color: rgba(255, 255, 255, 0.94);
   background: transparent;
 }
 
-.button--warning:hover:not(:disabled) {
-  border-color: #f59e0b;
-  background: #f59e0b;
-  color: #000;
+/* PENDING — a busy control must not read as merely disabled. */
+.button[aria-busy="true"],
+.button.is-busy {
+  cursor: progress;
+  opacity: 0.85;
 }
 
-.button--ghost,
-.button--link {
-  padding-left: 0;
-  padding-right: 0;
-  color: var(--portal-text-dim);
-  min-height: 0;
-}
-
-.button--ghost:hover:not(:disabled),
-.button--link:hover:not(:disabled) {
-  color: rgba(255, 255, 255, 0.94);
+/* UNAVAILABLE — dimmed AND de-emphasised, so "you may not" is distinguishable
+   from "not yet". The reason belongs beside it, never in the opacity. */
+.button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  border-style: dashed;
 }
 
 .field {
@@ -241,6 +338,19 @@ a {
   background: transparent;
   color: rgba(255, 255, 255, 0.94);
   padding: 0.65rem 0;
+}
+
+/* R1 / F-13 — the reset used to drop the outline unconditionally, which
+   outranked the focus ring by specificity and left every text input without a
+   keyboard indicator. Its actual intent was "no ring on a pointer click", so
+   that is what it now says. */
+.screen-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus:not(:focus-visible),
+.form-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus:not(:focus-visible),
+.secret-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus:not(:focus-visible),
+.step-up-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus:not(:focus-visible),
+.overlay-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus:not(:focus-visible),
+.emergency-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus:not(:focus-visible),
+.inline-select:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -495,11 +605,13 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-.portal-password-toggle:focus,
 .portal-password-toggle:hover,
 .portal-password-toggle:focus-visible {
   box-shadow: none;
   color: rgba(255, 255, 255, 0.96);
+}
+
+.portal-password-toggle:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -1117,6 +1229,9 @@ a {
   border-radius: 0;
   padding: 0.3rem 0;
   font-size: 0.78rem;
+}
+
+.paginator__size select:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -1808,17 +1923,22 @@ a {
   gap: 0.3rem;
   font-size: 0.82rem;
   min-width: 0;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 /* The reason token, rendered as data rather than prose. It is the field that
  * keeps "unavailable", "not built" and "not permitted" distinguishable, so it
  * is always visible rather than hidden behind a tooltip. */
 .control-plane-reason {
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  font-family: var(--portal-mono);
   font-size: 0.7rem;
   color: var(--portal-text-dim);
-  word-break: break-all;
+  /* R1 — `word-break: break-all` split ordinary words wherever the line ended:
+     "observer promoti/on", "automation escalati/on". These cells hold prose as
+     often as they hold identifiers, so break only when a single token genuinely
+     cannot fit, which is what `anywhere` does. */
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .control-plane-availability {
@@ -2127,7 +2247,9 @@ a {
   color: rgba(255, 255, 255, 0.95);
 }
 
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+/* F-47 — the second `.mono` declaration used to redefine the family here.
+   One stack now lives on the token; only the size is set. */
+.mono { font-size: 0.8rem; }
 
 /* The shared control-plane table hardcodes FOUR columns. The intelligence views
    need three, four and five, and a five-column table in a four-column grid
@@ -2218,7 +2340,7 @@ a {
 }
 
 .operator-label--unresolved .operator-label__name {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--portal-mono);
   color: var(--portal-text-muted);
 }
 
@@ -2313,7 +2435,7 @@ a {
 
 .policy-diff__values {
   margin-top: 0.25rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--portal-mono);
   font-size: 0.76rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -2326,4 +2448,316 @@ a {
 
 .policy-diff__after {
   color: rgba(255, 255, 255, 0.92);
+}
+
+/* ── R1 / F-13 — KEYBOARD FOCUS, EVERYWHERE ─────────────────────────────────
+ *
+ * The portal defined no focus treatment of its own and relied on the UA ring,
+ * except where it actively removed one: `.portal-password-toggle` set
+ * `outline: none` on `:focus-visible`, so the control on the path of every
+ * destructive action had no keyboard indication at all.
+ *
+ * One ring, on a token, drawn OUTSIDE the element so it survives a tinted or
+ * filled control and never shifts layout. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--portal-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* The password toggle removed its own ring. It gets the shared one back. */
+.portal-password-toggle:focus-visible {
+  outline: 2px solid var(--portal-focus);
+  outline-offset: 1px;
+}
+
+/* Inputs keep their underline treatment AND gain the ring, because a
+   border-colour change alone is a colour-only distinction. */
+.screen-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus-visible,
+.form-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus-visible,
+.secret-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus-visible,
+.step-up-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus-visible,
+.overlay-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus-visible,
+.emergency-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus-visible,
+.gate-screen__form .field input:focus-visible,
+.field :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--portal-focus);
+  outline-offset: 2px;
+}
+
+/* A row you can activate must say so to the keyboard as well as the mouse. */
+.data-table__interactive-row:focus-visible {
+  outline: 2px solid var(--portal-focus);
+  outline-offset: -2px;
+}
+
+/* ── R1 / F-33 — A BADGE IS THE WIDTH OF ITS LABEL ──────────────────────────
+ *
+ * `.stacked-cell` is a flex column, and a lone `.status-badge` child stretched
+ * to fill it: a three-character MOD badge measured 137px in a 137px cell and
+ * read as a filled bar. index.css already fixed exactly this — but only inside
+ * `.control-plane-table--cols3/4/5`. This is the same fix, unscoped. */
+.status-badge {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* ── R1 / F-44 — REDUCED MOTION ─────────────────────────────────────────────
+ *
+ * The boot screen animates an infinite pulse and the drawer, overlay and
+ * avatar transitions ran unconditionally. Honour the preference without
+ * removing the states themselves. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* The loading pulse carries meaning, so it becomes a steady mark rather
+     than disappearing. */
+  .loading-panel__pulse {
+    opacity: 0.7;
+  }
+}
+
+/* ── R1 / F-09 + F-10 — INCIDENTS AND AUTOMATION, ACTUALLY STYLED ───────────
+ *
+ * Both screens used fifteen class names that had no rule in this file, so
+ * their root container measured `padding: 0; border: none; background:
+ * transparent` while every other screen had a panel. Their rows ran words
+ * together — "EMBED WORKER LEASE NOT RELEASEDmoderation.queue", "ob server
+ * promotion" — because the layout rule that supplies the gap and the word
+ * break is `.control-plane-table__row > span`, and those rows used `<div>`.
+ *
+ * The fix was mostly to USE the primitives that already existed rather than
+ * define parallel ones: `.screen` → `.screen-panel`, `.screen-header` →
+ * `.panel-header`, `.screen-toolbar` → `.toolbar`/`.control-row`, `.toggle` →
+ * `.checkbox-field`, `.text-input` → a labelled `.field`. What remains below
+ * is only what genuinely did not exist. */
+
+/* A policy is a card: it has a name, a claim, conditions and controls, and it
+   needs to read as one object rather than as loose paragraphs. */
+.control-plane-card {
+  padding: 1.1rem;
+  border: 1px solid var(--portal-line);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.52);
+  margin-top: 0.9rem;
+}
+
+.control-plane-card + .control-plane-card {
+  margin-top: 0.75rem;
+}
+
+.control-plane-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+/* Conditions are `kind` + parameters. They used to render as adjacent inline
+   elements with no separator: `evidence_freshthreshold=30`. */
+.control-plane-conditions {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.control-plane-conditions > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.4rem 0.6rem;
+  border-left: 2px solid var(--portal-line-strong);
+  background: rgba(255, 255, 255, 0.015);
+  font-size: 0.8rem;
+}
+
+.control-plane-details {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--portal-line);
+  border-radius: 2px;
+}
+
+.control-plane-details > summary {
+  cursor: pointer;
+  color: var(--portal-text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.control-plane-details > summary:hover {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* The incident timeline. Ordered by `(occurred_at, id)` on the server and
+   never re-sorted here, so the rail reads strictly top-to-bottom. */
+.control-plane-timeline {
+  margin: 0.6rem 0 0;
+  padding: 0 0 0 1.1rem;
+  list-style: none;
+  border-left: 1px solid var(--portal-line-strong);
+  display: grid;
+  gap: 1rem;
+}
+
+.control-plane-timeline__entry {
+  position: relative;
+}
+
+.control-plane-timeline__entry::before {
+  content: "";
+  position: absolute;
+  left: -1.45rem;
+  top: 0.5rem;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--portal-line-strong);
+  border: 1px solid var(--portal-bg);
+}
+
+.control-plane-timeline__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.control-plane-timeline__at {
+  margin-left: auto;
+  color: var(--portal-text-dim);
+  font-size: 0.74rem;
+}
+
+.control-plane-timeline__entry p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Automation armed to act is a state worth seeing from across the room. */
+.emergency-panel--armed {
+  border-color: var(--portal-warning-line);
+  background: linear-gradient(rgba(245, 158, 11, 0.05), rgba(245, 158, 11, 0.02));
+}
+
+/* A title inside a grid cell is a link, not a paragraph. */
+.control-plane-table__title {
+  text-align: left;
+  font-size: 0.86rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.control-plane-table__title:hover {
+  text-decoration: underline;
+}
+
+/* A label + its control on one line, wrapping cleanly. Replaces the
+   `.screen-toolbar` that was never defined. */
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.control-row__grow {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+/* A hint that carries a warning, distinct from the neutral one. */
+.inline-hint--warning {
+  border-color: var(--portal-warning-line);
+  background: var(--portal-warning-fill);
+  color: #f6d5a4;
+}
+
+/* ── R1 / F-25 — one timestamp, always with its zone ────────────────────────*/
+.portal-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.portal-time--unset {
+  color: var(--portal-text-dim);
+}
+
+/* Relative freshness never appears without its absolute reference. */
+.portal-time__age {
+  font-weight: 600;
+}
+
+.portal-time__absolute {
+  display: block;
+  color: var(--portal-text-dim);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+/* ── R1 / F-22 — an explained badge is a control ────────────────────────────
+ *
+ * `StatusBadge` accepted a `title` and dropped it: 44 availability badges on
+ * the Control Plane, zero with a tooltip, and the server's sentence for every
+ * "unavailable" answer discarded. A native title would not have been enough
+ * either — unreachable by keyboard, absent on touch — so an explained badge
+ * toggles its explanation inline and keeps the tooltip for a pointer. */
+.status-badge-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.status-badge--explained {
+  cursor: help;
+  border: 1px solid transparent;
+}
+
+.status-badge--explained:hover,
+.status-badge--explained[aria-expanded="true"] {
+  border-color: var(--portal-line-strong);
+}
+
+.status-badge__marker {
+  margin-left: 0.3rem;
+  opacity: 0.6;
+  font-size: 0.9em;
+}
+
+.status-badge__explanation {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 0.35rem 0.55rem;
+  border-left: 2px solid var(--portal-line-strong);
+  color: var(--portal-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* ── R1 / F-14 — the refusal explains itself ────────────────────────────────*/
+.empty-state p + p {
+  margin-top: 0.5rem;
+}
+
+.empty-state p:first-child {
+  margin-top: 0;
 }

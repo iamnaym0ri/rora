@@ -128,7 +128,7 @@ export default function ControlPlaneScreen() {
         </button>
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !overview ? <div className="empty-state">Loading registry…</div> : null}
 
       {overview ? (

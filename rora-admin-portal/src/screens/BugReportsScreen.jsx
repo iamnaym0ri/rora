@@ -127,7 +127,7 @@ export default function BugReportsScreen() {
         </label>
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="table-shell">
         <div className="table-meta">

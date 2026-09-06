@@ -47,7 +47,7 @@ function StatsPanel({ version, onRefresh }) {
         <div><h2>Backer code inventory</h2><p className="screen-note">Counts by status plus the permanent 1000-code lifetime cap.</p></div>
         <button type="button" className="button button--ghost" onClick={onRefresh} disabled={loading}>Refresh</button>
       </div>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {stats ? (
         <div className="detail-meta-grid">
           {Object.entries(stats).map(([status, count]) => (
@@ -149,7 +149,7 @@ function GeneratePanel({ onGenerated }) {
     <div className="emergency-panel">
       <h2>Generate backer code batch (root)</h2>
       <p className="screen-note">Generates RORA-XXXX-XXXX-XXXX codes. Raw codes are shown ONCE — export the CSV immediately. Rora has a permanent lifetime hard cap of 1000 total backer codes.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="inline-actions inline-actions--wrap">
         <label className="stacked-cell"><span>Count (1–1000)</span><input type="number" value={count} onChange={(e) => setCount(e.target.value)} min={1} max={1000} disabled={busy} /></label>
@@ -180,10 +180,10 @@ function GeneratePanel({ onGenerated }) {
       {result ? (
         <div className="stacked-cell">
           {result.dryRun ? (
-            <div className="inline-success">Dry run — {result.generated} codes would be inserted.</div>
+            <div className="inline-success" role="status">Dry run — {result.generated} codes would be inserted.</div>
           ) : (
             <>
-              <div className="inline-success">Generated {result.inserted} codes. Export now — they are not retrievable later.</div>
+              <div className="inline-success" role="status">Generated {result.inserted} codes. Export now — they are not retrievable later.</div>
               <button type="button" className="button button--accent" onClick={downloadCsv}>Download CSV</button>
               <details>
                 <summary>Preview (first 5)</summary>
@@ -244,7 +244,7 @@ function InspectPanel({ onChanged }) {
     <div className="emergency-panel">
       <h2>Inspect / revoke a backer code</h2>
       <p className="screen-note">Look up a code by raw value or numeric id. Revocation takes effect immediately.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="inline-actions inline-actions--wrap">
         <input placeholder="Raw code (RORA-XXXX-XXXX-XXXX)" value={rawCode} onChange={(e) => setRawCode(e.target.value)} disabled={busy} />
@@ -317,11 +317,11 @@ function CleanupPanel({ onDone }) {
     <div className="emergency-panel">
       <h2>Release expired code reservations</h2>
       <p className="screen-note">Releases codes whose signup-token reservation has timed out back to active status.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       <div className="inline-actions inline-actions--wrap">
         <button type="button" className="button button--accent" onClick={run} disabled={busy}>{busy ? "Cleaning…" : "Run cleanup"}</button>
       </div>
-      {result ? <div className="inline-success">{result.cleaned} reservation(s) released.</div> : null}
+      {result ? <div className="inline-success" role="status">{result.cleaned} reservation(s) released.</div> : null}
     </div>
   );
 }
@@ -351,7 +351,7 @@ function ManualGrantPanel({ onDone }) {
     <div className="emergency-panel">
       <h2>Manual backer badge grant</h2>
       <p className="screen-note">Grants the backer badge to an existing account by id, username, or email. Use only for backers who cannot use a code.</p>
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <label className="stacked-cell">
         <span className="detail-meta-grid__label">Identifier (id / username / email)</span>
@@ -364,7 +364,7 @@ function ManualGrantPanel({ onDone }) {
       </div>
 
       {result ? (
-        <div className="inline-success">
+        <div className="inline-success" role="status">
           {result.dryRun
             ? `Dry run — would grant ${result.grantValues?.backer_badge_tier || "badge"} to @${result.username} (${result.email}). Already backer: ${result.alreadyBacker}.`
             : `Granted ${result.backerBadgeTier} to @${result.username}.`}

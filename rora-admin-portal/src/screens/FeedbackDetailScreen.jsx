@@ -71,7 +71,7 @@ export default function FeedbackDetailScreen() {
   }
 
   if (!feedback) {
-    return <section className="screen-panel">{error ? <div className="inline-error">{error}</div> : <div className="empty-state">Feedback not found.</div>}</section>;
+    return <section className="screen-panel">{error ? <div className="inline-error" role="alert">{error}</div> : <div className="empty-state">Feedback not found.</div>}</section>;
   }
 
   return (
@@ -83,8 +83,8 @@ export default function FeedbackDetailScreen() {
         </div>
       </div>
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="detail-layout">
         <div className="detail-panel">

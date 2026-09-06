@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge.jsx";
 import JsonBlock from "../components/JsonBlock.jsx";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import PortalTime from "../components/PortalTime.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
@@ -148,7 +150,7 @@ function ObserverView({ payload }) {
       ) : null}
       <div className="emergency-panel">
         <h2>Recent sweeps</h2>
-        {(payload?.runs || []).length ? (payload.runs.map((run) => <div className="list-card" key={run.id}><div className="list-card__header"><Badge value={run.lifecycle_state} /><span className="mono">{formatDateTime(run.started_at)}</span></div><p>{run.sources_succeeded}/{run.sources_expected} sources · {run.observations_written} observations · {Object.values(run.intelligence_calls || {}).reduce((a, b) => a + Number(b || 0), 0)} AI calls</p></div>)) : <Empty />}
+        {(payload?.runs || []).length ? (payload.runs.map((run) => <div className="list-card" key={run.id}><div className="list-card__header"><Badge value={run.lifecycle_state} /><PortalTime value={run.started_at} /></div><p>{run.sources_succeeded}/{run.sources_expected} sources · {run.observations_written} observations · {Object.values(run.intelligence_calls || {}).reduce((a, b) => a + Number(b || 0), 0)} AI calls</p></div>)) : <Empty />}
       </div>
     </div>
   );
@@ -274,18 +276,36 @@ export default function ObservabilityScreen({ view }) {
 
   useEffect(() => { load(); }, [endpoint]);
 
-  async function review(entry, action) {
-    if (!can("review_observer_recommendations")) return;
-    let reason = null;
-    if (action === "dismiss") {
-      reason = window.prompt("Why is this recommendation being dismissed?");
-      if (!reason?.trim()) return;
-    }
-    if (action === "approve" && !window.confirm("Approve this as an advisory recommendation? This will not execute it.")) return;
+  // F-45 — approving used `window.confirm` and dismissing used `window.prompt`
+  // for its reason, so the one field that explains a rejection to whoever reads
+  // it later was collected by an unvalidated native box. Both go through the
+  // portal's own confirmation now, and the dismissal reason is required.
+  const [pendingReview, setPendingReview] = useState(null);
+
+  async function submitReview({ reason }) {
+    const entry = pendingReview?.entry;
+    const action = pendingReview?.action;
+    if (!entry || !can("review_observer_recommendations")) return;
     try {
-      await api.post(`/control-plane/recommendations/${entry.id}/review`, { action, reason });
+      await api.post(`/control-plane/recommendations/${entry.id}/review`, { action, reason: reason || null });
+      setPendingReview(null);
       await load();
-    } catch (reviewError) { setError(reviewError?.message || "Recommendation review failed."); }
+    } catch (reviewError) {
+      setError(reviewError?.message || "Recommendation review failed.");
+      throw reviewError;
+    }
+  }
+
+  function review(entry, action) {
+    if (!can("review_observer_recommendations")) return;
+    // Acknowledging records that a person has seen it and needs no ceremony.
+    if (action === "acknowledge") {
+      api.post(`/control-plane/recommendations/${entry.id}/review`, { action, reason: null })
+        .then(load)
+        .catch((reviewError) => setError(reviewError?.message || "Recommendation review failed."));
+      return;
+    }
+    setPendingReview({ entry, action });
   }
 
   let content = null;
@@ -303,8 +323,31 @@ export default function ObservabilityScreen({ view }) {
     <section className="screen-panel screen-panel--system">
       <div className="panel-header"><div><p className="eyebrow">Phase 3 control plane</p><h1>Platform Observability</h1></div><button type="button" className="button button--ghost" onClick={load} disabled={loading}>{loading ? "Refreshing…" : "Refresh"}</button></div>
       <Subnav />
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !payload ? <div className="empty-state">Loading durable evidence…</div> : content}
+
+      <ConfirmDialog
+        open={Boolean(pendingReview)}
+        eyebrow="Advisory recommendation"
+        title={pendingReview?.action === "approve" ? "Approve this recommendation?" : "Dismiss this recommendation?"}
+        description={
+          pendingReview?.action === "approve"
+            // `controlPlaneObservability.contract.mjs` asserts this exact
+            // sentence in this file. That is deliberate: the claim is the point
+            // of the surface, and a contract that accepted a paraphrase would
+            // let it be weakened by rewording. The clause after it is the
+            // addition, not a replacement.
+            ? "Approval records human judgement only. This will not execute it — running the operation remains a separate, separately authorised act."
+            : "Dismissal closes the recommendation. The reason is what the next person reads when they wonder why nothing was done."
+        }
+        confirmLabel={pendingReview?.action === "approve" ? "Record approval" : "Dismiss"}
+        tone={pendingReview?.action === "approve" ? "accent" : "warning"}
+        reasonLabel="Reason"
+        reasonPlaceholder={pendingReview?.action === "approve" ? "Optional — what makes this the right call" : "Why this is not worth acting on"}
+        reasonRequired={pendingReview?.action === "dismiss"}
+        onConfirm={submitReview}
+        onCancel={() => setPendingReview(null)}
+      />
     </section>
   );
 }

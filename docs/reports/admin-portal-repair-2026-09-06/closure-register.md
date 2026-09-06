@@ -53,11 +53,56 @@ that change. 73 of 74 tests in that file pass.
 
 ---
 
-## R1–R7 — not yet reached
+## R1 — the shared visual and interaction system
+
+| ID | State | Source | Verification |
+|---|---|---|---|
+| **F-09** | closed | Incidents and Automation now USE the primitives that already existed rather than gaining parallel ones: `.screen` → `.screen-panel`, `.screen-header` → `.panel-header`, `.screen-toolbar` → `.toolbar`/`.control-row`, `.toggle` → `.checkbox-field`, `.text-input` → a labelled `.field`. Only what genuinely did not exist was added: `.control-plane-card(__badges)`, `.control-plane-conditions`, `.control-plane-details`, `.control-plane-timeline(__entry/__head/__at)`, `.emergency-panel--armed`, `.inline-hint--warning`, `.control-row` | fixture-browser: both roots measure `padding 20px`, `border solid`, opaque background — the same as every other screen, against `0px / none / transparent` before. `harness/check-undefined-classes.mjs` exits 0; the two remaining entries are documented intentional modifiers, not empty rules added to silence it |
+| **F-10** | closed | Both five-cell rows moved onto the existing `--cols5` track list and gained column headers; cells changed from `<div>` to `<span>` so the row's own layout rule applies. `.control-plane-reason` moved from `word-break: break-all` to `overflow-wrap: anywhere` | fixture-browser: `trackCount 5, cellCount 5, rowsOccupiedByOneRecord 1, hasColumnHeaders true` on both screens (was 4 tracks / 5 cells / 2 rows / no headers). The visible symptom — `EMBED WORKER LEASE NOT RELEASEDmoderation.queue`, `observer promoti/on` — is gone |
+| **F-12** | closed | New `components/Modal.jsx` implements the WAI-ARIA modal pattern; `EmergencyOverlay` uses it. It refuses to close while a request is in flight, because dismissing the panel must never imply the action was cancelled | fixture-browser: focus moves inside on open, body scroll locks, **26 consecutive Tab presses never leave the dialog**, Escape closes, focus returns to the opening button |
+| **F-13** | closed | One focus ring on a token, drawn outside the element. The input reset's unconditional `outline: none` — which outranked any ring by specificity — is now scoped to `:focus:not(:focus-visible)`, its actual intent. Same for the paginator select and the password toggle | fixture-browser: all 7 probed controls report `solid 2px` — including `.portal-password-toggle`, which previously reported `outlineStyle: none`, and `.field input`, which had no ring at all |
+| **F-14** | closed | `AccessGate` names the lowest tier that would grant the screen and states the operator's own, while explicitly saying that holding a tier is not authority over a particular record. It never describes the resource behind the gate | fixture-browser as a mod on `/control-plane`: "This screen needs **Admin** access or higher. You are signed in as **Mod**." plus the target-authority caveat |
+| **F-22** | closed | `StatusBadge` accepted `title` and dropped it. An explained badge is now a real button that toggles the explanation inline, keeps the native tooltip for a pointer, and wires `aria-describedby` — a `title` alone is unreachable by keyboard and absent on touch | fixture-browser on `/control-plane`: 44 availability badges, **44 explained** (was 0), all buttons, all with a title; clicking one reveals the server's sentence inline |
+| **F-23** | closed | `--portal-text` defined | the paginator's record numbers render at `rgba(255,255,255,.94)` against the surrounding `.42` |
+| **F-25** | closed | New `lib/time.js` is the one authority: one format, the zone always named, the exact ISO instant on inspection, and `absent` / `invalid` kept distinct. New `components/PortalTime.jsx` renders `<time dateTime>`. `formatDateTime` and `formatRelativeTime` now delegate to it instead of keeping a second format alive. Every bare `toLocaleString`/`toLocaleDateString` call site migrated | fixture-browser on `/audit`: **100 `<time>` elements, all with an ISO `datetime`, all with an explanatory title**, sample `06 Sept 2026, 15:24:21 GMT-7`. Both legacy formats absent from the rendered page |
+| **F-26** | closed | The account directory is session-scoped and cached, keyed by the viewing account; `clearAccountDirectoryCache()` runs on logout, on a 401 and on an identity change. Audit stopped hand-rolling its own three-tier fetch | source-traced + the F-01 browser evidence for the label itself. The remaining raw-id columns (Queue "Assigned", Accounts "Promoted by") are R3, where the surrounding data work lives |
+| **F-33** | closed | The `align-self`/`width: fit-content` fix that existed only inside `.control-plane-table--cols3/4/5` is now on `.status-badge` itself | fixture-browser on `/audit`: badges measure 43–55px in 141–177px cells; **none fills its cell** (a 3-character MOD badge measured 137px in a 137px cell before) |
+| **F-34** | closed | One control system replacing the duplicated and conflicting variants. `.button--warning` was declared **twice** and the second declaration overwrote the amber treatment; a bare `.button` had no border or background at all. Destructive carries three signals — a heavier border, a tinted ground and a leading marker — so it is not hue alone | fixture-browser, **contrast measured as a ratio against the composited background**, not inferred from alpha: text 21 / 17.6 / 11.9 / 11.6 / 7.4:1 for accent / neutral / warning / danger / ghost; border-vs-page 21 / 4.3 / 3.0:1 for accent / warning / danger. **All five weights distinct at rest** by computed signature |
+| **F-43** | closed | `role="alert"` on every inline error and `role="status"` on every inline success, across 34 files. Deliberately not on timestamps, heartbeats or busy labels | source-traced; exercised by the F-19 and F-20 browser probes, which locate the message by its role |
+| **F-44** | closed | A `prefers-reduced-motion` block; the loading pulse becomes a steady mark rather than disappearing | fixture-browser with `reducedMotion: "reduce"`: transition duration collapses to ~0 |
+| **F-45** | closed | New `components/ConfirmDialog.jsx` on `Modal`. Replaces `window.confirm` for case-note deletion and recommendation approval, and `window.prompt` for the dismissal reason — which had collected the sentence explaining a rejection through an unvalidated native box | fixture-browser: dismissing a recommendation opens the portal dialog with a **required** reason and a disabled confirm; **0 native dialogs triggered** |
+| **F-47** | closed | One monospace stack on `--portal-mono`; the second `.mono` declaration no longer redefines the family | source-traced: 4 call sites now reference the token, 0 ad-hoc stacks |
+| **C-2** | closed | The test send states its mode and recipient before anything leaves: in `resend` the control reads "Send real email" and the confirmation names the recipient and the from-address; in `log` it reads "Send test (log only)" and says nobody receives anything. **No step-up added** — the recon was right that the tiering withheld one deliberately | source-traced |
+| **C-3** | closed | The emergency attempt counter is described as what it is: "a local pause, not a lockout", with the server's own step-up limits named as the real control | source-traced |
+| **C-4** | closed | The preview/execute hierarchy: `Dry run`, `Simulate` and `Preview` are secondary controls; the destructive execution carries the danger weight and its marker. Halts stay cheap — pausing automation and disabling a policy read as `warning`, not destructive, because the gate deliberately makes stopping cheaper than arming | source-traced + the F-34 measurements |
+| **C-6** | preserved | Support Services keeps its Admin save flow with no new step-up and keeps its verified-runtime-consumer explanation. Recorded so a later pass does not "helpfully" add ceremony the tiering withheld | source-traced |
+
+### A contract that correctly refused a paraphrase
+
+`controlPlaneObservability.contract.mjs` asserts that `ObservabilityScreen.jsx`
+contains the literal sentence **"This will not execute it"**. Replacing the
+`window.confirm` broke it, because the replacement said the same thing in
+different words. The test is right and the rewording was wrong: the claim is the
+point of that surface, and a contract that accepted a paraphrase would let it be
+weakened by rewording. The exact sentence is restored, with the clarifying
+clause added after it rather than instead of it.
+
+### A second pre-existing failure, attributed
+
+`controlPlaneObservability.contract.mjs > bounded context excludes secret
+material and private Verse content` fails with `TypeError: Cannot read
+properties of undefined (reading 'versePrivateContentIncluded')`. Cause: the
+**uncommitted** rewrite of `observerArch/contextBuilder.js`, which replaces
+`redactOperationalData` with a new `numericOperationalSummary` whose return
+shape the contract does not yet know. Outside this pass's scope. The other 30
+assertions in that file pass.
+
+---
+
+## R2–R7 — not yet reached
 
 | Phase | Findings |
 |---|---|
-| R1 | F-09, F-10, F-12, F-13, F-14, F-22, F-23, F-25, F-26, F-33, F-34, F-43, F-44, F-45, F-47; C-2, C-3, C-4, C-6 |
 | R2 | F-03, F-04, F-05, F-06, F-07, F-08, F-28, F-35, F-36, F-42 |
 | R3 | F-15, F-16, F-17, F-18, F-21, F-27, F-29, F-30, F-31, F-32 |
 | R4 | F-37, F-38, F-39, F-40, F-41 |
@@ -66,6 +111,6 @@ that change. 73 of 74 tests in that file pass.
 | R7 | whole-portal verification and the completion report |
 
 Partial credit already banked outside its phase, recorded so it is not done
-twice: **F-26** (one account directory and one label helper, done as part of
-F-01 — the remaining Queue/Accounts column work stays in R1) and **F-32** (the
-duplicated policy JSON block removed as part of F-24).
+twice: **F-32** (the duplicated policy JSON block removed as part of F-24) and
+the label half of **F-26** (one directory, one helper, one cache — the raw-id
+columns on Queue and Accounts move with R3's data work).

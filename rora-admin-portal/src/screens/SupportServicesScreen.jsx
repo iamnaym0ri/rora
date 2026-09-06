@@ -185,8 +185,8 @@ export default function SupportServicesScreen() {
         {policyStore?.available === false && policyStore.reason ? ` — ${policyStore.reason}` : "."}
       </div>
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !snapshot ? <div className="empty-state">Loading support services…</div> : null}
 
       {snapshot ? (
@@ -287,7 +287,7 @@ export default function SupportServicesScreen() {
                 {detailLoading ? <StatusBadge tone="neutral">Loading</StatusBadge> : null}
               </div>
 
-              {detailError ? <div className="inline-error">{detailError}</div> : null}
+              {detailError ? <div className="inline-error" role="alert">{detailError}</div> : null}
 
               {detailService ? (
                 <>

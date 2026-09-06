@@ -6,7 +6,8 @@ import QrSecretPanel from "../components/QrSecretPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
-import { formatDateTime, normalizeAccountResetResult, parseDelimitedList, shortId } from "../lib/format.js";
+import { normalizeAccountResetResult, parseDelimitedList, shortId } from "../lib/format.js";
+import PortalTime from "../components/PortalTime.jsx";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 const ROOT_TABS = ["mod", "admin", "root"];
@@ -476,8 +477,8 @@ export default function AccountsScreen() {
         <div className="empty-state">Root accounts are read-only in this UI. Creation is intentionally disabled.</div>
       )}
 
-      {notice ? <div className="inline-success">{notice}</div> : null}
-      {error ? <div className="inline-error">{error}</div> : null}
+      {notice ? <div className="inline-success" role="status">{notice}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="table-shell">
         <div className="table-meta">
@@ -542,8 +543,8 @@ export default function AccountsScreen() {
                         </StatusBadge>
                       </td>
                       <td className="mono">{accountMap.get(entry.promoted_by) || shortId(entry.promoted_by)}</td>
-                      <td className="mono">{formatDateTime(entry.created_at)}</td>
-                      <td className="mono">{formatDateTime(entry.last_login_at)}</td>
+                      <td><PortalTime value={entry.created_at} /></td>
+                      <td><PortalTime value={entry.last_login_at} absentLabel="Never" /></td>
                       <td>
                         <div className="inline-actions inline-actions--wrap">
                           {entry.status === "suspended" ? (
@@ -833,8 +834,8 @@ export default function AccountsScreen() {
                                         <td className="mono">{shortId(s.id)}</td>
                                         <td className="mono">{s.tier_at_creation}</td>
                                         <td className="mono">{s.ip_address || "—"}</td>
-                                        <td className="mono">{formatDateTime(s.last_activity_at)}</td>
-                                        <td className="mono">{formatDateTime(s.expires_at)}</td>
+                                        <td><PortalTime value={s.last_activity_at} /></td>
+                                        <td><PortalTime value={s.expires_at} /></td>
                                         <td>
                                           <button
                                             type="button"

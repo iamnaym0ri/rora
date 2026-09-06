@@ -1,0 +1,207 @@
+{
+  "F34_variants": {
+    "button--ghost": {
+      "example": "Select",
+      "textContrast": 7.37,
+      "borderVsPage": 1,
+      "hasMarker": false,
+      "borderStyle": "solid"
+    },
+    "button--accent": {
+      "example": "View Detail",
+      "textContrast": 21,
+      "borderVsPage": 21,
+      "hasMarker": false,
+      "borderStyle": "solid"
+    },
+    "button--neutral": {
+      "example": "Clear",
+      "textContrast": 17.55,
+      "borderVsPage": 1.35,
+      "hasMarker": false,
+      "borderStyle": "solid"
+    },
+    "button--warning": {
+      "example": "Quarantine",
+      "textContrast": 11.85,
+      "borderVsPage": 4.25,
+      "hasMarker": false,
+      "borderStyle": "solid"
+    },
+    "button--danger": {
+      "example": "Remove",
+      "textContrast": 11.61,
+      "borderVsPage": 3.01,
+      "hasMarker": true,
+      "borderStyle": "solid"
+    }
+  },
+  "F34_distinct": {
+    "variants": [
+      "button--ghost",
+      "button--accent",
+      "button--neutral",
+      "button--warning",
+      "button--danger"
+    ],
+    "allDistinct": true
+  },
+  "F33_badgeWidth": {
+    "rows": [
+      {
+        "label": "Root",
+        "badgeWidth": 49,
+        "cellWidth": 141
+      },
+      {
+        "label": "Mod",
+        "badgeWidth": 43,
+        "cellWidth": 167
+      },
+      {
+        "label": "Root",
+        "badgeWidth": 49,
+        "cellWidth": 167
+      },
+      {
+        "label": "Admin",
+        "badgeWidth": 55,
+        "cellWidth": 167
+      },
+      {
+        "label": "Mod",
+        "badgeWidth": 43,
+        "cellWidth": 167
+      }
+    ],
+    "anyFillsItsCell": false
+  },
+  "F25_timestamps": {
+    "timeElements": 100,
+    "allHaveIso": true,
+    "allHaveTitle": true,
+    "sample": "06 Sept 2026, 15:24:21 GMT-7",
+    "legacyUsFormat": false,
+    "bareToLocaleFormat": false
+  },
+  "F09_incidents": {
+    "rootClass": "screen-panel screen-panel--system",
+    "rootPadding": "20px",
+    "rootBorder": "solid",
+    "rootBackgroundOpaque": true,
+    "hasColumnHeaders": true,
+    "trackCount": 5,
+    "cellCount": 5,
+    "rowsOccupiedByOneRecord": 1,
+    "firstCellIsFlexColumn": true,
+    "firstCellGap": "4.8px"
+  },
+  "F09_automation": {
+    "rootClass": "screen-panel screen-panel--system",
+    "rootPadding": "20px",
+    "rootBorder": "solid",
+    "rootBackgroundOpaque": true,
+    "hasColumnHeaders": true,
+    "trackCount": 5,
+    "cellCount": 5,
+    "rowsOccupiedByOneRecord": 1,
+    "firstCellIsFlexColumn": true,
+    "firstCellGap": "4.8px"
+  },
+  "F12_modal": {
+    "open": true,
+    "focusMovedInside": true,
+    "initialFocus": "BUTTON.button button--ghost",
+    "bodyScrollLocked": true,
+    "labelled": true,
+    "focusEscapedTo": [],
+    "focusContained": true,
+    "escapeCloses": true,
+    "focusReturned": "BUTTON.button button--danger"
+  },
+  "F13_focus": [
+    {
+      "sel": ".button--accent",
+      "present": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(124, 196, 255)",
+      "hasVisibleRing": true
+    },
+    {
+      "sel": ".button--danger",
+      "present": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(124, 196, 255)",
+      "hasVisibleRing": true
+    },
+    {
+      "sel": ".button--ghost",
+      "present": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(124, 196, 255)",
+      "hasVisibleRing": true
+    },
+    {
+      "sel": ".portal-nav__link",
+      "present": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(124, 196, 255)",
+      "hasVisibleRing": true
+    },
+    {
+      "sel": ".portal-password-toggle",
+      "present": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(124, 196, 255)",
+      "hasVisibleRing": true
+    },
+    {
+      "sel": ".tab",
+      "present": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(124, 196, 255)",
+      "hasVisibleRing": true
+    },
+    {
+      "sel": ".field input",
+      "present": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(124, 196, 255)",
+      "hasVisibleRing": true
+    }
+  ],
+  "F22_badges": {
+    "availabilityBadges": 44,
+    "explainedCount": 44,
+    "allHaveTitle": true,
+    "allAreButtons": true,
+    "explanationOpensInline": {
+      "shown": true,
+      "text": "Computed on the server for this session."
+    }
+  },
+  "F14_denial": {
+    "text": "RESTRICTED Not authorized This screen needs Admin access or higher. You are signed in as Mod. Holding the tier is what makes the screen reachable. It is not, on its own, authority over any particular record — the server checks the action and the target on ever",
+    "namesRequiredTier": true,
+    "namesCurrentTier": true,
+    "saysTierIsNotTargetAuthority": true
+  },
+  "F45": {
+    "portalDialogShown": true,
+    "title": "Dismiss this recommendation?",
+    "reasonRequired": true,
+    "confirmDisabledUntilReason": true,
+    "nativeDialogsTriggered": 0
+  },
+  "F44_reducedMotion": {
+    "prefersReduced": true,
+    "transitionDuration": "1e-06s"
+  }
+}
