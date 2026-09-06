@@ -534,7 +534,13 @@ function ReopenBlastPanel({ onChanged }) {
     setBusy(true);
     setError("");
     try {
-      const payload = await api.post("/fulfillment/reservations/reopen-blast/preview", { limit: Number(limit) || 500 });
+      // `days` travels with the preview because it is a material send input:
+      // it decides how long every minted claim code lives, and it is bound into
+      // the approval alongside the recipient cohort (C-1).
+      const payload = await api.post("/fulfillment/reservations/reopen-blast/preview", {
+        limit: Number(limit) || 500,
+        days: Number(days) || 30,
+      });
       setPreview(payload);
     } catch (err) {
       setError(err?.message || "Preview failed.");
@@ -562,26 +568,45 @@ function ReopenBlastPanel({ onChanged }) {
     }
   }
 
+  // C-1 — THE APPROVAL IS NOW BOUND TO THE RECIPIENTS.
+  //
+  // This used to issue an intent over `{limit, days}` alone and let the server
+  // re-query "everyone eligible right now", so the approval said "up to 500,
+  // 30-day window" while the send decided who. The preview object the operator
+  // reviewed is now hashed into the intent and is the dispatch list itself.
+  //
+  // It must be the object the server returned, unmodified. Rebuilding it here,
+  // or sending a subset, changes its hash and the intent is refused — which is
+  // the mechanism working, not a bug to route around.
   async function executeLive({ password, totpCode, reason, typedAck }) {
     setBusy(true);
     setError("");
     setResult(null);
     try {
+      if (!preview) {
+        setError("Load the preview first. A blast cannot be approved without one.");
+        setBusy(false);
+        return;
+      }
       const approval = { typedAck, reason };
-      const normalizedLimit = Number(limit) || 500;
-      const normalizedDays = Number(days) || 30;
+      const normalizedLimit = Number(preview.limit) || Number(limit) || 500;
+      const normalizedDays = Number(preview.days) || Number(days) || 30;
+      const intentScope = { limit: normalizedLimit, days: normalizedDays, approval };
       const intentToken = await obtainExecutionIntent({
         password, totpCode,
         action: "execute_username_reopen_blast",
         targetType: "platform",
         targetId: "username_reservations",
-        scope: { limit: normalizedLimit, days: normalizedDays, approval },
+        scope: intentScope,
+        previewPayload: preview,
       });
       const payload = await api.post("/fulfillment/reservations/reopen-blast/execute", {
         limit: normalizedLimit,
         days: normalizedDays,
         dryRun: false,
         intentToken,
+        intentScope,
+        previewPayload: preview,
         reason,
         typedAck,
       });
@@ -603,13 +628,25 @@ function ReopenBlastPanel({ onChanged }) {
       {error ? <div className="inline-error">{error}</div> : null}
 
       <div className="inline-actions inline-actions--wrap">
-        <label className="stacked-cell"><span>Claim window (days)</span><input type="number" value={days} onChange={(e) => setDays(e.target.value)} min={1} max={365} disabled={busy} /></label>
-        <label className="stacked-cell"><span>Limit</span><input type="number" value={limit} onChange={(e) => setLimit(e.target.value)} min={1} max={1000} disabled={busy} /></label>
+        {/* Changing either input invalidates the approval basis: the preview
+            an operator reviewed was built for a specific window and cap. */}
+        <label className="stacked-cell"><span>Claim window (days)</span><input type="number" value={days} onChange={(e) => { setDays(e.target.value); setPreview(null); setArmed(false); }} min={1} max={365} disabled={busy} /></label>
+        <label className="stacked-cell"><span>Limit</span><input type="number" value={limit} onChange={(e) => { setLimit(e.target.value); setPreview(null); setArmed(false); }} min={1} max={1000} disabled={busy} /></label>
         <button type="button" className="button button--ghost" onClick={loadPreview} disabled={busy}>Preview pending</button>
       </div>
 
       {preview ? (
-        <p>Pending: <strong>{preview.pending}</strong>.</p>
+        <>
+          <p>Pending: <strong>{preview.pending}</strong>. Sample: {preview.sample?.map((s) => s.email).join(", ") || "—"}</p>
+          <p className="screen-note">
+            This approval binds a cohort of <strong>{preview.cohortSize}</strong> recipient
+            {preview.cohortSize === 1 ? "" : "s"}
+            {preview.cohortFingerprint ? <> (<code className="mono">{String(preview.cohortFingerprint).slice(0, 12)}</code>)</> : null}
+            {" "}and a <strong>{preview.days}-day</strong> claim window. Only these recipients are mailed — anyone who
+            becomes eligible after this preview is recorded and deliberately not sent a claim code, so re-preview to
+            include them.
+          </p>
+        </>
       ) : null}
 
       {!armed ? (
@@ -633,8 +670,20 @@ function ReopenBlastPanel({ onChanged }) {
       )}
 
       {result ? (
-        <div className="inline-success">
+        <div className={result._controlPlane && !result._controlPlane.verification?.outcome?.startsWith("verified") && !result.dryRun
+          ? "inline-error" : "inline-success"}>
           {result.dryRun ? "Dry run — " : ""}sent {result.stats.sent} · failed {result.stats.failed} · skipped {result.stats.skipped}
+          {result._controlPlane?.verification ? (
+            <>
+              <br />
+              {result._controlPlane.verification.outcome === "verified"
+                ? result._controlPlane.verification.evidence?.note
+                  || "Verified: everyone approved was mailed or accountably skipped."
+                : result._controlPlane.verification.evidence?.note
+                  || `Verification: ${result._controlPlane.verification.outcome}.`}
+              {result._controlPlane.runId ? <> Run #{result._controlPlane.runId}.</> : null}
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>

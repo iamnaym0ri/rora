@@ -569,9 +569,17 @@ describe("privileged execution route contracts", () => {
     {
       name: "policy create",
       path: "/policy/create",
+      // R0 / F-24: the route now validates the draft against
+      // `policyContract.js` BEFORE consuming the approval, so that a rejected
+      // draft does not burn a single-use intent. `version: "contract-test"`
+      // and an `autoFlagThresholds.harassment` field are both refused by that
+      // contract, which would make this test pass on a 400 while proving
+      // nothing about intents. Same treatment the confirmation blast got: the
+      // body satisfies every OTHER precondition so the assertion below is
+      // still the real guarantee.
       body: {
-        version: "contract-test",
-        policyConfig: { autoFlagThresholds: { harassment: 0.7 } },
+        version: "9.9.9",
+        policyConfig: { autoFlagThresholds: { reportCount: 2, confidenceScore: 0.7 } },
         typedAck: "CREATE POLICY",
         reason: "operator reviewed policy config",
       },
@@ -580,7 +588,10 @@ describe("privileged execution route contracts", () => {
     {
       name: "policy activate",
       path: "/policy/42/activate",
-      body: { typedAck: "ACTIVATE POLICY", reason: "operator reviewed active policy" },
+      // R0 / F-24: an activation must state which active version it was
+      // compared against, checked before the approval is consumed. `1` is the
+      // id the mocked `getActivePolicy` returns.
+      body: { typedAck: "ACTIVATE POLICY", reason: "operator reviewed active policy", expectedActivePolicyId: 1 },
     },
     {
       name: "writes-disabled emergency control",
@@ -648,7 +659,17 @@ describe("privileged execution route contracts", () => {
     {
       name: "reopen blast",
       path: "/fulfillment/reservations/reopen-blast/execute",
-      body: { limit: 2, days: 30, typedAck: "SEND REOPEN BLAST", reason: "operator verified reopen window" },
+      // R0 / C-1: this moved onto the operation engine and its `high_blast`
+      // policy now requires a bound preview, exactly as the confirmation blast
+      // does. `cohortIds` is the dispatch list — the adapter refuses an
+      // unbound send outright rather than degrading to "inconclusive".
+      body: {
+        limit: 2,
+        days: 30,
+        typedAck: "SEND REOPEN BLAST",
+        reason: "operator verified reopen window",
+        previewPayload: { limit: 2, days: 30, pending: 2, cohortIds: ["1", "2"], cohortFingerprint: "test-cohort", cohortSize: 2 },
+      },
     },
     {
       name: "backer code batch",
@@ -685,7 +706,8 @@ describe("privileged execution route contracts", () => {
 
   // CLOSURE PHASE — a note on what changed and what did not.
   //
-  // `confirmation blast` moved onto the operation engine, whose `high_blast`
+  // `confirmation blast` and, as of R0, `reopen blast` moved onto the
+  // operation engine, whose `high_blast`
   // policy checks the typed acknowledgement, the reason and the preview binding
   // BEFORE the execution intent. A body missing all four now fails on the first
   // one with a 400 rather than reaching the 403.
@@ -1189,5 +1211,197 @@ describe("privileged execution route contracts", () => {
     expect(response.status).toBe(503);
     expect(mocks.state.runs[0]?.status).toBe("failed");
     expect(mocks.state.runs[0]?.error?.message).toBe("batch failed");
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// R0 — the repairs, exercised over the real routes with safe dependencies
+// ═══════════════════════════════════════════════════════════════════════════
+
+describe("R0 / F-24 — a policy draft is validated before anything is created", () => {
+  beforeEach(resetState);
+
+  test("an untouched editor's empty config is refused, and no run is started", async () => {
+    const app = buildApp();
+    const response = await post(app, "/policy/create", {
+      version: "9.9.9",
+      policyConfig: {},
+      typedAck: "CREATE POLICY",
+      reason: "operator reviewed policy config",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("policy_invalid");
+    expect(response.body.errors[0].message).toMatch(/discards every tuned value/);
+    // Rejected BEFORE the approval is consumed, so no intent is burned and no
+    // durable run is opened for a draft that was never valid.
+    expect(mocks.state.runs).toHaveLength(0);
+    expect(mocks.repository.createPolicyVersion).not.toHaveBeenCalled();
+  });
+
+  test("an unrecognised section and an out-of-range value are both reported", async () => {
+    const response = await post(buildApp(), "/policy/create", {
+      version: "9.9.9",
+      policyConfig: { autoFlagThresholds: { confidenceScore: 4 }, madeUpSection: {} },
+      typedAck: "CREATE POLICY",
+      reason: "operator reviewed policy config",
+    });
+
+    expect(response.status).toBe(400);
+    const paths = response.body.errors.map((entry) => entry.path);
+    expect(paths).toContain("autoFlagThresholds.confidenceScore");
+    expect(paths).toContain("madeUpSection");
+  });
+
+  test("a non-semver version label is refused", async () => {
+    const response = await post(buildApp(), "/policy/create", {
+      version: "next",
+      policyConfig: { autoFlagThresholds: { reportCount: 2 } },
+      typedAck: "CREATE POLICY",
+      reason: "operator reviewed policy config",
+    });
+    expect(response.status).toBe(400);
+    expect(response.body.errors.some((entry) => entry.path === "version")).toBe(true);
+  });
+
+  test("a valid draft still requires an execution intent, and then creates an INACTIVE version", async () => {
+    const app = buildApp();
+    const body = {
+      version: "9.9.9",
+      policyConfig: { autoFlagThresholds: { reportCount: 2, confidenceScore: 0.7 } },
+      typedAck: "CREATE POLICY",
+      reason: "operator reviewed policy config",
+    };
+
+    const withoutIntent = await post(app, "/policy/create", body);
+    expect(withoutIntent.status).toBe(403);
+    expect(withoutIntent.body.code).toBe("execution_intent_required");
+
+    // The scope must be EXACTLY what the route computes — `{version,
+    // policyConfig, approval}`. An extra key changes the canonical hash and
+    // `consumeIntent` refuses, which is the binding working.
+    const intentToken = await issueIntent(app, {
+      action: "create_policy_version",
+      targetType: "policy",
+      targetId: body.version,
+      scope: {
+        version: body.version,
+        policyConfig: body.policyConfig,
+        approval: { typedAck: body.typedAck, reason: body.reason },
+      },
+    });
+    const created = await post(app, "/policy/create", { ...body, intentToken });
+    expect(created.status).toBe(201);
+    // Drafting is separate from activation: the repository mock records what
+    // was written, and `is_active` is never part of it.
+    expect(mocks.repository.createPolicyVersion).toHaveBeenCalledWith(
+      expect.objectContaining({ version: "9.9.9" }),
+    );
+    expect(mocks.repository.activatePolicyVersion).not.toHaveBeenCalled();
+  });
+});
+
+describe("R0 / F-24 — activation requires a current comparison basis", () => {
+  beforeEach(resetState);
+
+  test("an activation that states no basis is refused", async () => {
+    const response = await post(buildApp(), "/policy/42/activate", {
+      typedAck: "ACTIVATE POLICY",
+      reason: "operator reviewed active policy",
+    });
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("comparison_basis_required");
+    expect(mocks.state.runs).toHaveLength(0);
+  });
+
+  test("a basis that no longer matches the active policy is refused, with the current difference", async () => {
+    const response = await post(buildApp(), "/policy/42/activate", {
+      typedAck: "ACTIVATE POLICY",
+      reason: "operator reviewed active policy",
+      // The mocked active policy is id 1; this operator diffed against 999.
+      expectedActivePolicyId: 999,
+    });
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe("comparison_basis_stale");
+    expect(response.body.activePolicyId).toBe(1);
+    expect(mocks.repository.activatePolicyVersion).not.toHaveBeenCalled();
+    expect(mocks.state.runs).toHaveLength(0);
+  });
+
+  test("a current basis proceeds through the normal intent gate", async () => {
+    const app = buildApp();
+    const body = { typedAck: "ACTIVATE POLICY", reason: "operator reviewed active policy", expectedActivePolicyId: 1 };
+    const intentToken = await issueIntent(app, {
+      action: "activate_policy",
+      targetType: "policy",
+      targetId: "42",
+      scope: { policyId: "42", approval: { typedAck: body.typedAck, reason: body.reason }, expectedActivePolicyId: "1" },
+    });
+    const response = await post(app, "/policy/42/activate", { ...body, intentToken });
+    expect(response.status).toBe(200);
+    expect(mocks.repository.activatePolicyVersion).toHaveBeenCalledWith("42");
+    expect(response.body.appliedDiff).toBeTruthy();
+  });
+});
+
+describe("R0 / C-1 — the reopen blast will not send without an approved cohort", () => {
+  beforeEach(resetState);
+
+  test("an execute with no bound preview is refused before any effect", async () => {
+    const app = buildApp();
+    const body = {
+      limit: 2,
+      days: 30,
+      typedAck: "SEND REOPEN BLAST",
+      reason: "operator verified reopen window",
+    };
+    const intentToken = await issueIntent(app, {
+      action: "execute_username_reopen_blast",
+      targetType: "platform",
+      targetId: "username_reservations",
+      scope: { limit: 2, days: 30, approval: { typedAck: body.typedAck, reason: body.reason } },
+    });
+
+    const response = await post(app, "/fulfillment/reservations/reopen-blast/execute", { ...body, intentToken });
+
+    // The engine refuses a `high_blast` with no preview binding. Whichever
+    // refusal lands first, the guarantee is the same and it is the one that
+    // matters: no mail was dispatched.
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    expect(mocks.adminOpsService.executeReservationReopenBlast).not.toHaveBeenCalledWith(
+      expect.objectContaining({ dryRun: false }),
+    );
+  });
+
+  test("the dry run still needs no intent and sends nothing", async () => {
+    const response = await post(buildApp(), "/fulfillment/reservations/reopen-blast/execute", {
+      limit: 2, days: 30, dryRun: true,
+    });
+    expect(response.status).toBe(200);
+    const calls = mocks.adminOpsService.executeReservationReopenBlast.mock.calls;
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.every(([args]) => args.dryRun === true)).toBe(true);
+  });
+});
+
+describe("R0 / C-7 — the restore tier gate applies to both subject branches", () => {
+  beforeEach(resetState);
+
+  test("a restore is refused for an actor without restore_content_own, and nothing is written", async () => {
+    // `restore_content_own` is `mod`, so drop the actor below every tier.
+    mocks.state.actor = { ...mocks.state.actor, tier: "none" };
+    const app = buildApp();
+
+    for (const subjectType of ["post", "seed_asset"]) {
+      const response = await post(app, "/actions/restore", { subjectType, subjectId: "s-1" });
+      expect(response.status, `${subjectType} was not refused`).toBe(403);
+    }
+
+    // The seed-asset branch used to skip the gate entirely; the denial now
+    // happens on both paths BEFORE either helper runs, so no moderation state
+    // was written on either.
+    expect(mocks.repository.updateSubjectState).not.toHaveBeenCalled();
+    expect(mocks.state.moderationRows).toHaveLength(0);
+    mocks.state.actor = { ...mocks.state.defaultActor };
   });
 });

@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { shortId } from "./format.js";
 
 const DEFAULT_TIERS = ["mod", "admin", "root"];
 
@@ -16,6 +17,18 @@ function sortByTier(accounts = []) {
   });
 }
 
+/**
+ * Load the privileged account directory for the tiers the viewer may list.
+ *
+ * `byId` maps an account id to the WHOLE ACCOUNT OBJECT, not to a username.
+ * That distinction is the entire content of finding F-01: `format.js` used to
+ * export a second `getAccountLabel(id, map)` that expected `Map<id, username>`,
+ * two screens handed it this map instead, and React was asked to render an
+ * object as a child — which unmounts the tree and leaves a blank page.
+ *
+ * There is now one directory shape and one label helper (`describeOperator`),
+ * and the ambiguous second helper is gone, so the mistake has nowhere to live.
+ */
 export async function loadAccountDirectory(tiers = DEFAULT_TIERS) {
   const uniqueTiers = Array.from(new Set((tiers || []).filter(Boolean)));
   const payloads = await Promise.all(
@@ -31,13 +44,68 @@ export async function loadAccountDirectory(tiers = DEFAULT_TIERS) {
     byId.set(account.id, account);
   });
 
+  return { accounts, byId };
+}
+
+/**
+ * The one way to render an actor id in this portal.
+ *
+ * Always returns strings, never an object, and distinguishes the four cases an
+ * operator actually needs to tell apart:
+ *
+ *   resolved   a privileged account this viewer may list        → its username
+ *   system     an automated actor with no account id            → its own name
+ *   absent     no actor recorded (an unassigned row, say)       → the caller's word
+ *   unresolved an id the viewer cannot resolve to a name        → a short id,
+ *              with the full id kept for inspection and copying
+ *
+ * "unresolved" is deliberately not "unknown": a mod cannot list admin accounts,
+ * so an admin's id is unresolvable FOR THEM while being perfectly well known to
+ * the platform. Saying "Unknown" there would be false.
+ */
+export function describeOperator(accountId, byId, { absentLabel = "Unassigned", systemLabel = "System" } = {}) {
+  const id = accountId == null ? "" : String(accountId).trim();
+
+  if (!id) {
+    return { kind: "absent", label: absentLabel, fullId: "", title: "", resolved: false };
+  }
+
+  if (SYSTEM_ACTOR_IDS.has(id)) {
+    return { kind: "system", label: SYSTEM_ACTOR_IDS.get(id) || systemLabel, fullId: id, title: id, resolved: true };
+  }
+
+  const account = byId instanceof Map ? byId.get(id) : byId?.[id];
+  if (account?.username) {
+    return {
+      kind: "resolved",
+      label: account.username,
+      fullId: id,
+      title: `${account.username} · ${account.tier || "unknown tier"} · ${id}`,
+      resolved: true,
+      tier: account.tier || null,
+      status: account.status || null,
+    };
+  }
+
   return {
-    accounts,
-    byId,
+    kind: "unresolved",
+    label: shortId(id, 8),
+    fullId: id,
+    title: `Account id ${id} — not resolvable with your current access`,
+    resolved: false,
   };
 }
 
-export function getAccountName(accountId, accountMap, fallback = "Unknown") {
-  if (!accountId) return fallback;
-  return accountMap?.get(accountId)?.username || fallback;
+// Non-human actors that appear in run and audit records. They carry no
+// privileged account row, so the directory can never resolve them and rendering
+// a truncated id for them would be actively misleading.
+const SYSTEM_ACTOR_IDS = new Map([
+  ["rora.observer.resident", "Observer"],
+  ["rora.automation.cycle", "Automation"],
+  ["system", "System"],
+]);
+
+/** Convenience for the common case: just the display string. */
+export function getAccountName(accountId, byId, fallback = "Unassigned") {
+  return describeOperator(accountId, byId, { absentLabel: fallback }).label;
 }

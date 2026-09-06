@@ -2199,3 +2199,131 @@ a {
   background: rgba(80, 180, 110, 0.08);
   font-size: 0.82rem;
 }
+
+/* ── R0 / F-01 + F-26 — one way to render an operator identity ───────────────
+ *
+ * A resolved account shows its username. An id this viewer's access cannot
+ * resolve shows a short id plus a copy affordance, because "Unknown" would be
+ * false: a mod cannot list admin accounts, which does not make an admin
+ * unknown to the platform. */
+.operator-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.operator-label--absent {
+  color: var(--portal-text-dim);
+}
+
+.operator-label--unresolved .operator-label__name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--portal-text-muted);
+}
+
+.operator-label__copy {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--portal-line);
+  border-radius: 2px;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--portal-text-dim);
+}
+
+.operator-label__copy:hover,
+.operator-label__copy:focus-visible {
+  border-color: var(--portal-line-strong);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ── R0 / F-24 + F-32 — the policy draft surface ─────────────────────────────
+ *
+ * The screen used to print the active configuration twice (a curated subset
+ * immediately above the full object) and offered no way to see what a draft
+ * would change. The complete source is now one disclosure and the diff carries
+ * the interpretation. */
+.policy-source > summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  color: var(--portal-text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.policy-source > summary:hover {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.policy-error-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+  line-height: 1.5;
+}
+
+.policy-diff {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.policy-diff h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--portal-text-muted);
+}
+
+.policy-diff__list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.policy-diff__entry {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--portal-line);
+}
+
+.policy-diff__entry:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* A section the active policy sets and the draft omits is the dangerous kind:
+   it reverts to the compile-time default on activation. */
+.policy-diff__entry--removed {
+  border-left: 2px solid var(--portal-amber);
+  padding-left: 0.75rem;
+  margin-left: -0.75rem;
+}
+
+.policy-diff__values {
+  margin-top: 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.policy-diff__before {
+  color: var(--portal-text-dim);
+  text-decoration: line-through;
+}
+
+.policy-diff__after {
+  color: rgba(255, 255, 255, 0.92);
+}

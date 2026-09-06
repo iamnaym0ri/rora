@@ -3,7 +3,9 @@ import JsonBlock from "../components/JsonBlock.jsx";
 import Paginator from "../components/Paginator.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
-import { formatDateTime, formatTierLabel, getAccountLabel } from "../lib/format.js";
+import { formatDateTime, formatTierLabel } from "../lib/format.js";
+import { loadAccountDirectory } from "../lib/accountDirectory.js";
+import OperatorLabel from "../components/OperatorLabel.jsx";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 const ROOT_VISIBLE_TIERS = ["mod", "admin", "root"];
@@ -31,34 +33,22 @@ export default function AuditScreen() {
   useEffect(() => {
     let cancelled = false;
 
+    // One directory shape for the whole portal (F-01/F-26). Only the tiers this
+    // viewer may list are requested; anything it cannot resolve renders as a
+    // short id with the full id kept for inspection, not as "Unknown".
     async function loadAccountMap() {
-      const nextMap = new Map();
-
-      try {
-        if (can("manage_admins")) {
-          const responses = await Promise.all([
-            api.get("/accounts", { query: { tier: "mod" } }),
-            api.get("/accounts", { query: { tier: "admin" } }),
-            api.get("/accounts", { query: { tier: "root" } }),
-          ]);
-
-          responses.forEach((payload) => {
-            (payload?.accounts || []).forEach((entry) => {
-              nextMap.set(entry.id, entry.username);
-            });
-          });
-        } else if (can("manage_mods")) {
-          const payload = await api.get("/accounts", { query: { tier: "mod" } });
-          (payload?.accounts || []).forEach((entry) => {
-            nextMap.set(entry.id, entry.username);
-          });
-        }
-      } catch {
-        // Best-effort label enrichment only.
+      const tiers = can("manage_admins") ? ["mod", "admin", "root"] : can("manage_mods") ? ["mod"] : [];
+      if (!tiers.length) {
+        if (!cancelled) setAccountMap(new Map());
+        return;
       }
 
-      if (!cancelled) {
-        setAccountMap(nextMap);
+      try {
+        const directory = await loadAccountDirectory(tiers);
+        if (!cancelled) setAccountMap(directory.byId);
+      } catch {
+        // Best-effort label enrichment only; ids still render.
+        if (!cancelled) setAccountMap(new Map());
       }
     }
 
@@ -217,7 +207,7 @@ export default function AuditScreen() {
                       <td className="mono">{formatDateTime(event.created_at)}</td>
                       <td>
                         <div className="stacked-cell">
-                          <span>{getAccountLabel(event.actor_account_id, accountMap)}</span>
+                          <span><OperatorLabel accountId={event.actor_account_id} directory={accountMap} absentLabel="System" /></span>
                           <StatusBadge tone={event.actor_tier === "root" ? "danger" : event.actor_tier === "admin" ? "warning" : "neutral"}>
                             {formatTierLabel(event.actor_tier)}
                           </StatusBadge>

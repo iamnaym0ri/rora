@@ -1,0 +1,82 @@
+{
+  "F01_bug-report": {
+    "rootChildCount": 1,
+    "visibleTextLength": 924,
+    "pageHeading": "Verse chat scroll jumps when a new message arrives",
+    "assignedRendersAs": "admin_operator_0",
+    "assignedKind": "operator-label--resolved",
+    "pageErrors": []
+  },
+  "F01_feedback": {
+    "rootChildCount": 1,
+    "visibleTextLength": 570,
+    "pageHeading": "Please add a way to pin a channel",
+    "assignedRendersAs": "admin_operator_0",
+    "assignedKind": "operator-label--resolved",
+    "pageErrors": []
+  },
+  "F01_unresolvable": {
+    "text": "00000000…copy id",
+    "kind": "operator-label--unresolved",
+    "hasCopyControl": true,
+    "title": "Account id 00000000-dead-4bee-9999-000000000000 — not resolvable with your current access"
+  },
+  "F19": {
+    "errorShown": true,
+    "errorText": "Resolving report 4000 failed: moderation_subject_state is unreachable (SQLSTATE 08006)",
+    "rowStillPresent": true,
+    "actionsReEnabled": true
+  },
+  "F20_failure": {
+    "errorShown": true,
+    "errorText": "Export failed, nothing was saved: Forbidden",
+    "downloadsTriggered": 0
+  },
+  "F11_conflictWithRun": {
+    "showsLifecycle": true,
+    "showsEffect": true,
+    "showsExplanation": true,
+    "showsCorrelation": true
+  },
+  "F11_conflictWithoutRun": {
+    "showsNoRunNotice": true,
+    "runnerClaimsNoOutcome": true
+  },
+  "F24_emptyEditor": {
+    "createDisabled": true,
+    "editorValue": "",
+    "placeholderSaysItIsAPlaceholder": true,
+    "cloneButtonPresent": true,
+    "duplicateJsonBlocks": 1
+  },
+  "F24_afterClone": {
+    "editorHasRealValue": true,
+    "parsesAsObject": true,
+    "sectionCount": 6,
+    "diffShown": false,
+    "identicalNotice": true
+  },
+  "F24_diff": {
+    "diffShown": true,
+    "entries": [
+      {
+        "kind": "changed",
+        "text": "CHANGED Auto-flag thresholds {\"reportCount\":3,\"confidenceScore\":0.8} → {\"reportCount\":4,\"confidenceScore\":0.8}"
+      },
+      {
+        "kind": "removed",
+        "text": "REMOVED Rate limits {\"postsPerHour\":12,\"commentsPerHour\":24,\"messagesPerMinute\":8} → not set (inherits the def"
+      }
+    ],
+    "warnsAboutReversion": true,
+    "createEnabled": true
+  },
+  "F24_invalid": {
+    "errorShown": true,
+    "messages": [
+      "autoFlagThresholds.confidenceScore — autoFlagThresholds.confidenceScore must be at most 1.",
+      "nonsense — nonsense is not a recognised policy section. Nothing reads it."
+    ],
+    "createDisabled": true
+  }
+}

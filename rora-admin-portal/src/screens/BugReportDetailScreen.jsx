@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { loadAccountDirectory } from "../lib/accountDirectory.js";
+import OperatorLabel from "../components/OperatorLabel.jsx";
 import { api } from "../lib/api.js";
 import { BUG_SEVERITIES, BUG_STATUSES } from "../lib/constants.js";
 import {
@@ -10,7 +11,6 @@ import {
   formatDateTime,
   formatStatusLabel,
   formatTierLabel,
-  getAccountLabel,
 } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
@@ -284,7 +284,7 @@ export default function BugReportDetailScreen() {
                   <div key={comment.id} className="list-card">
                     <div className="list-card__header">
                       <div className="stacked-cell">
-                        <strong>{author?.username || getAccountLabel(comment.author_account_id, accountMap)}</strong>
+                        <strong><OperatorLabel accountId={comment.author_account_id} directory={accountMap} absentLabel="System" /></strong>
                         <span className="mono">{formatDateTime(comment.created_at)}</span>
                       </div>
                       {author?.tier ? <StatusBadge tone={author.tier === "root" ? "danger" : author.tier === "admin" ? "warning" : "neutral"}>{formatTierLabel(author.tier)}</StatusBadge> : null}
@@ -347,7 +347,7 @@ export default function BugReportDetailScreen() {
             <div className="detail-meta-grid">
               <div>
                 <span className="detail-meta-grid__label">Assigned to</span>
-                <span>{getAccountLabel(report.assigned_to, accountMap, "Unassigned")}</span>
+                <span><OperatorLabel accountId={report.assigned_to} directory={accountMap} /></span>
               </div>
               <div>
                 <span className="detail-meta-grid__label">Resolved at</span>

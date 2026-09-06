@@ -1,5 +1,3 @@
-import express from "express";
-import fs from "fs";
 import path from "path";
 import shellController from "./roraShell/shellController.js";
 import mainController from "./roraArch/mainController.js";
@@ -11,40 +9,11 @@ import waitlistRoute from "./waitlistRoute.js";
 import { publicEntryRouter as shareEntryRouter, apiRouter as shareApiRouter } from "./shareArch/shareController.js";
 import { fileURLToPath } from "url";
 import { logger } from "./shared/logger.js";
-import { isPrivPortalApiPath } from "./moderationArch/privilege/privPortalRouteAllowlist.js";
+import { attachPrivPortal } from "./moderationArch/privilege/privPortalMount.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PRIV_PORTAL_DIST_DIR = path.join(__dirname, "priv-portal-dist");
-
-function escapeRegex(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function isPortalDocumentRequest(req) {
-  if (req.method !== "GET") return false;
-  if (path.extname(req.path)) return false;
-
-  const accept = String(req.get("accept") || "").toLowerCase();
-  const secFetchDest = String(req.get("sec-fetch-dest") || "").toLowerCase();
-  const secFetchMode = String(req.get("sec-fetch-mode") || "").toLowerCase();
-
-  return accept.includes("text/html") || secFetchDest === "document" || secFetchMode === "navigate";
-}
-
-function sendPortalIndex(res, portalBasePath) {
-  const indexPath = path.join(PRIV_PORTAL_DIST_DIR, "index.html");
-  if (!fs.existsSync(indexPath)) {
-    return res.status(404).send("Privilege portal bundle not found.");
-  }
-
-  const baseHref = `${portalBasePath.replace(/\/+$/, "")}/`;
-  const indexHtml = fs
-    .readFileSync(indexPath, "utf8")
-    .replace('<base data-portal-base="true" href="/" />', `<base data-portal-base="true" href="${baseHref}" />`);
-
-  return res.type("html").send(indexHtml);
-}
 
 export default function attachRoutes(app) {
   const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
@@ -81,22 +50,16 @@ export default function attachRoutes(app) {
   // Any request to /p/:token where token doesn't match returns 404.
   const portalToken = process.env.PRIV_PORTAL_TOKEN;
   if (portalToken) {
-    const portalBasePath = `/p/${portalToken}`;
-    const portalFallbackPattern = new RegExp(`^${escapeRegex(portalBasePath)}(?:/.*)?$`);
-
-    app.use(portalBasePath, (req, res, next) => {
-      if (isPortalDocumentRequest(req) || path.extname(req.path) || !isPrivPortalApiPath(req.path)) {
-        return next();
-      }
-
-      return privilegeRouter(req, res, next);
-    });
-    app.use(portalBasePath, express.static(PRIV_PORTAL_DIST_DIR, { index: false }));
-    app.get(portalFallbackPattern, (req, res, next) => {
-      if (!isPortalDocumentRequest(req)) {
-        return next();
-      }
-      return sendPortalIndex(res, portalBasePath);
+    // R0 / F-02 — the static / document / API classification and the mount
+    // order live in privPortalMount.js so a test can exercise the exact same
+    // sequence without importing every controller in this file. The previous
+    // inline version asked `path.extname(req.path)` whether a request was a
+    // file, which was true for every dotted control-plane system id and made
+    // that whole surface unreachable.
+    attachPrivPortal(app, {
+      portalBasePath: `/p/${portalToken}`,
+      distDir: PRIV_PORTAL_DIST_DIR,
+      router: privilegeRouter,
     });
     logger.info("Privilege portal route mounted");
   } else {

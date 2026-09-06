@@ -597,7 +597,23 @@ export async function previewReservationReopenBlast({ limit = 500 } = {}) {
   };
 }
 
-export async function executeReservationReopenBlast({ days = 30, limit = 500, dryRun = false } = {}) {
+/**
+ * @param {object}   options
+ * @param {number}   options.days        claim window, 1-365
+ * @param {number}   options.limit       cap on how many are mailed
+ * @param {boolean}  options.dryRun
+ * @param {string[]} [options.explicitIds]
+ *   C-1 — the APPROVED COHORT. When present, the send is restricted to exactly
+ *   these reservation ids, still filtered by the same eligibility predicates.
+ *
+ *   Without it this function re-ran an unrestricted "everyone eligible right
+ *   now" query after the approval, so a reservation created between preview and
+ *   execute received a claim code nobody had reviewed. With it, the recipient
+ *   set is the one the operator approved: newly eligible rows are never added
+ *   silently, and an approved row that stopped being eligible is reported as
+ *   skipped rather than quietly dropped.
+ */
+export async function executeReservationReopenBlast({ days = 30, limit = 500, dryRun = false, explicitIds = null } = {}) {
   const dayNum = Number.parseInt(days, 10);
   if (!Number.isFinite(dayNum) || dayNum <= 0 || dayNum > 365) {
     const err = new Error("Invalid claim window (1-365 days)");
@@ -607,8 +623,18 @@ export async function executeReservationReopenBlast({ days = 30, limit = 500, dr
   }
 
   const capped = Math.max(1, Math.min(1000, Number.parseInt(limit, 10) || 500));
+  const cohort = Array.isArray(explicitIds) ? explicitIds.map(String) : null;
 
-  const { data: reservations, error } = await supabase
+  if (cohort && cohort.length > capped) {
+    const err = new Error("Approved cohort is larger than the approved limit");
+    err.status = 400;
+    err.code = "cohort_exceeds_limit";
+    throw err;
+  }
+
+  // The eligibility predicates are IDENTICAL on both paths. Restricting to the
+  // approved ids narrows the set; it never widens it and never relaxes a check.
+  let query = supabase
     .from("username_reservations")
     .select("id, username, reserved_for_email, reserved_for_name")
     .eq("status", "reserved")
@@ -616,10 +642,23 @@ export async function executeReservationReopenBlast({ days = 30, limit = 500, dr
     .order("id", { ascending: true })
     .limit(capped);
 
+  if (cohort) query = query.in("id", cohort);
+
+  const { data: reservations, error } = await query;
+
   if (error) throw error;
 
   const stats = { sent: 0, failed: 0, skipped: 0 };
   const failures = [];
+
+  // An approved recipient that is no longer eligible must be reported, not
+  // silently absent: the operator approved mail to them and they did not get it.
+  const eligibleIds = new Set((reservations || []).map((row) => String(row.id)));
+  const noLongerEligible = cohort ? cohort.filter((id) => !eligibleIds.has(id)) : [];
+  stats.skipped += noLongerEligible.length;
+  for (const id of noLongerEligible.slice(0, 25)) {
+    failures.push({ id, reason: "no_longer_eligible" });
+  }
 
   for (const reservation of reservations || []) {
     if (!reservation.reserved_for_email) {
@@ -715,7 +754,18 @@ export async function executeReservationReopenBlast({ days = 30, limit = 500, dr
     }
   }
 
-  return { dryRun, days: dayNum, stats, failures: failures.slice(0, 25), limit: capped };
+  return {
+    dryRun,
+    days: dayNum,
+    stats,
+    failures: failures.slice(0, 25),
+    limit: capped,
+    // What the send was actually restricted to, so the caller can verify the
+    // dispatch matched the approval rather than inferring it from counts.
+    approvedCohortSize: cohort ? cohort.length : null,
+    dispatchedCohortSize: cohort ? eligibleIds.size : null,
+    noLongerEligibleCount: noLongerEligible.length,
+  };
 }
 
 // ─── Username reservation: expired release sweep ────────────────────

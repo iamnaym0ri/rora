@@ -9,8 +9,9 @@
 // window is not free, and a total that excludes unpriced calls says so on the
 // tile rather than quietly under-reporting.
 
-import { Component, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NavLink } from "react-router-dom";
+import ErrorBoundary from "../components/ErrorBoundary.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import JsonBlock from "../components/JsonBlock.jsx";
 import TimeRangeControl from "../components/TimeRangeControl.jsx";
@@ -79,20 +80,8 @@ function Empty({ children }) {
   return <div className="empty-state empty-state--compact">{children}</div>;
 }
 
-/** The three-state renderer. Every view goes through it so none can forget. */
-// A malformed or partial payload must degrade to a message, not unmount the
-// portal. The routing view crashed the entire shell on `payload.models.map`
-// when the endpoint answered `{}` — one missing array took the page to blank.
-class ViewBoundary extends Component {
-  constructor(props) { super(props); this.state = { failed: null }; }
-  static getDerivedStateFromError(error) { return { failed: String(error?.message || error) }; }
-  render() {
-    if (this.state.failed) {
-      return <div className="inline-error">This view could not render: {this.state.failed}</div>;
-    }
-    return this.props.children;
-  }
-}
+// This screen used to carry a private `ViewBoundary`. It is now the shared
+// ErrorBoundary in compact mode — same behaviour, one implementation (F-01).
 
 function StateGate({ payload, children }) {
   if (!payload) return null;
@@ -281,7 +270,7 @@ function RoutingControls({ activeSeq, onDone }) {
     setPending({ ...pending, reason });
   }
 
-  async function submitStepUp({ password, totpCode }) {
+  async function submitStepUp({ password, totpCode, typedAck }) {
     setBusy(true);
     try {
       const scope = { revisionSeq: pending.seq };
@@ -292,8 +281,13 @@ function RoutingControls({ activeSeq, onDone }) {
         targetId: `intelligence_routing:${pending.seq}`,
         scope,
       });
+      // The acknowledgement the OPERATOR typed, not a literal supplied on their
+      // behalf. `requireStrongApproval` on the server has always demanded this
+      // string; until now the client filled it in itself, so the typed
+      // acknowledgement existed in the protocol and never in anyone's hands.
+      // Arming is the expensive direction; halting deliberately stays cheap.
       const r = await api.post(`/intelligence/routing/${pending.seq}/activate`, {
-        typedAck: "ACTIVATE ROUTING", reason: pending.reason, intentToken,
+        typedAck, reason: pending.reason, intentToken,
       });
       setNotice(`Revision ${pending.seq} armed. ${r.activated.changedRoutes} route(s) changed. Run ${r.runId}.`);
       setPending(null); setPreview(null); setSeqDraft(""); await onDone();
@@ -363,7 +357,22 @@ function RoutingControls({ activeSeq, onDone }) {
       ) : null}
 
       {pending?.kind === "activate" && pending.reason ? (
-        <InlineStepUpPanel busy={busy} onSubmit={submitStepUp}
+        // F-46 — this was rendered with only `busy` (a prop the component does
+        // not accept) and no title, so the final confirmation for changing
+        // which vendor serves live traffic showed an empty heading. It now
+        // names the revision, the number of routes that change, and the reason
+        // already approved, so the step-up restates what is being authorised.
+        <InlineStepUpPanel
+          title={`Arm intelligence routing revision ${pending.seq}`}
+          description={
+            `${preview?.changedCount ?? 0} of ${preview?.diff?.length ?? 0} route(s) change. `
+            + "This decides which provider serves live traffic and which model answers it. "
+            + `Reason recorded: "${pending.reason}".`
+          }
+          confirmLabel={busy ? "Arming…" : "Verify and arm routing"}
+          typedAckLabel="Type ACTIVATE ROUTING"
+          typedAckExpected="ACTIVATE ROUTING"
+          onSubmit={submitStepUp}
           onCancel={() => setPending(null)} />
       ) : null}
 
@@ -613,7 +622,7 @@ export default function IntelligenceScreen({ view }) {
       {error ? <div className="inline-error">{error}</div> : null}
       {loading && !payload
         ? <div className="empty-state">Loading durable evidence…</div>
-        : <ViewBoundary key={view}>{content}</ViewBoundary>}
+        : <ErrorBoundary key={view} compact title="This view could not render">{content}</ErrorBoundary>}
     </section>
   );
 }

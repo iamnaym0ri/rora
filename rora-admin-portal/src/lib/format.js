@@ -158,10 +158,12 @@ export function formatDurationMinutes(value) {
   return `${Math.round(minutes)}m`;
 }
 
-export function getAccountLabel(accountId, accountMap = new Map(), fallback = "Unknown") {
-  if (!accountId) return fallback;
-  return accountMap.get(accountId) || shortId(accountId);
-}
+// getAccountLabel() lived here and expected `Map<id, username>`, while
+// accountDirectory.loadAccountDirectory() returns `Map<id, account>`. Two
+// screens passed the second to the first, React was handed an object as a
+// child, and the page went blank (F-01). There is now exactly one helper —
+// accountDirectory.describeOperator — and it is not reachable from here, so the
+// two shapes can no longer be confused.
 
 export function parseDelimitedList(value = "") {
   return String(value || "")

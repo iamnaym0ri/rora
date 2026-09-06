@@ -67,7 +67,13 @@ import controlPlaneRouter from "./router/controlPlaneRouter.js";
 // route is unchanged Phase 1 code.
 import { actorFromPrivilegedRequest } from "../../controlPlaneArch/actor.js";
 import { executeOperation, previewOperation } from "../../controlPlaneArch/operationEngine.js";
-import { inspectConfirmationBlast } from "../../controlPlaneArch/adapters/fulfillmentAdapter.js";
+import { inspectConfirmationBlast, inspectReopenBlast } from "../../controlPlaneArch/adapters/fulfillmentAdapter.js";
+import {
+  POLICY_FIELD_SPEC,
+  diffPolicyConfig,
+  validatePolicyConfig,
+  validatePolicyVersionLabel,
+} from "../moderation/policyContract.js";
 import {
   PRIV_AUDIT_ACTIONS,
   PRIV_AUDIT_TARGETS,
@@ -493,10 +499,13 @@ async function assertAppealActionAuthority(actor, appealId) {
 }
 
 async function restoreContentWithScope({ actor, subjectType, subjectId }) {
-  // Base permission check — at minimum the actor needs restore_content_own
-  assertCan(actor, "restore_content_own");
-
-  // Delegate ownership enforcement to the repository layer
+  // The tier gate is applied once, by the route, for BOTH subject branches
+  // (C-7). This helper keeps the ownership delegation only.
+  //
+  // Ownership and cross-tier restrictions are the repository's: root restores
+  // anything, admin cannot restore an admin or root decision, a mod restores
+  // only its own. That is the rule that decides the outcome, and it has always
+  // applied to the seed-asset path too.
   return repository.restoreSubject(subjectType, subjectId, {
     actorAccountId: actor.id,
     actorTier: actor.tier,
@@ -956,6 +965,22 @@ router.post("/actions/restore", async (req, res) => {
     let restoredOwnDecision = false;
     let previousState;
     let newState;
+
+    // C-7 — the tier gate, applied to BOTH branches before either takes effect.
+    //
+    // `restoreContentWithScope` has always called this; the seed-asset branch
+    // never did, so a denial on that path could not be produced and could not
+    // be audited. The recon was explicit that this was a consistency gap and
+    // NOT a demonstrated bypass: `repository.restoreSubject` enforces the
+    // ownership and tier rules that actually matter on both paths, and
+    // `restore_content_own` is `mod`, which every tier admitted by the session
+    // middleware already satisfies. What was missing is the denial record
+    // `assertCan` writes, and the defence in depth if this action's tier is
+    // ever raised. Hoisting it here makes the branch irrelevant to authority.
+    assertCan(actor, "restore_content_own", {
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession?.id,
+    });
 
     if (isSeedAssetSubjectType(subjectType)) {
       const seedResult = await restoreSeedAssetModerationAction({ subjectId, actor });
@@ -1923,7 +1948,11 @@ router.get("/policy/active", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "adjust_policy_thresholds");
     const policy = await policyService.getActivePolicy();
-    return res.json({ policy });
+    // F-24 — the field spec travels with the active policy so the editor
+    // validates against THIS contract rather than a second copy maintained in
+    // the frontend. Same reason the dev proxy is derived from the route
+    // allowlist: a duplicated catalog drifts, a derived one cannot.
+    return res.json({ policy, contract: POLICY_FIELD_SPEC });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -1934,6 +1963,24 @@ router.post("/policy/create", async (req, res) => {
     const action = "create_policy_version";
     assertCan(req.privilegedActor, action);
     const { version, policyConfig } = req.body;
+
+    // F-24 — the schema check the route never had. Until now anything that
+    // parsed as JSON became a policy version, including `{}`, which is not
+    // "no change": every accessor in policyService falls back to the
+    // compile-time default, so an empty config silently discards the tuned
+    // values and nothing on screen said so. Validated BEFORE the approval is
+    // consumed, so a rejected draft does not burn a single-use intent.
+    const existing = await repository.listPolicyVersions().catch(() => []);
+    const labelCheck = validatePolicyVersionLabel(version, (existing || []).map((entry) => entry.version));
+    const configCheck = validatePolicyConfig(policyConfig);
+    if (!labelCheck.ok || !configCheck.ok) {
+      return res.status(400).json({
+        error: "The policy draft was rejected. Nothing was created.",
+        code: "policy_invalid",
+        errors: [...labelCheck.errors, ...configCheck.errors],
+      });
+    }
+
     const approval = requireStrongApproval(req, res, {
       typedAck: "CREATE POLICY",
       reasonRequired: true,
@@ -2192,13 +2239,47 @@ router.post("/policy/:policyId/activate", async (req, res) => {
     const action = "activate_policy";
     assertCan(req.privilegedActor, action);
     const policyId = String(req.params.policyId || "").trim();
+
+    // F-24 — THE COMPARISON BASIS MUST STILL BE CURRENT.
+    //
+    // The operator reviewed a difference between some draft and whatever was
+    // active when they opened the screen. If another Root activated something
+    // in between, that difference no longer describes what this activation
+    // would do. `expectedActivePolicyId` is the version they diffed against;
+    // when it no longer matches, the activation is refused BEFORE the intent is
+    // consumed and the current diff is returned for review.
+    //
+    // It is required rather than optional: making it optional would leave the
+    // unchecked path reachable by omitting a field.
+    const activeNow = await policyService.getActivePolicy();
+    const expectedActivePolicyId = req.body?.expectedActivePolicyId;
+    if (expectedActivePolicyId === undefined || expectedActivePolicyId === null) {
+      return res.status(400).json({
+        error: "This activation must state which active version it was compared against. Reload the policy screen and review the difference.",
+        code: "comparison_basis_required",
+      });
+    }
+    if (String(expectedActivePolicyId) !== String(activeNow?.id ?? "")) {
+      const target = (await repository.listPolicyVersions({ limit: 100 }).catch(() => []))
+        .find((entry) => String(entry.id) === policyId) || null;
+      return res.status(409).json({
+        error:
+          "The active policy changed while this draft was being reviewed. Nothing was activated. "
+          + "Review the difference against the version that is active now.",
+        code: "comparison_basis_stale",
+        activePolicyId: activeNow?.id ?? null,
+        activeVersion: activeNow?.version ?? null,
+        diff: target ? diffPolicyConfig(activeNow?.policy_config, target.policy_config) : null,
+      });
+    }
+
     const approval = requireStrongApproval(req, res, {
       typedAck: "ACTIVATE POLICY",
       reasonRequired: true,
     });
     if (!approval) return;
 
-    const scope = { policyId, approval };
+    const scope = { policyId, approval, expectedActivePolicyId: String(expectedActivePolicyId) };
     const gate = await requireExecutionIntentOrStepUp(req, res, {
       action,
       targetType: "policy",
@@ -2233,8 +2314,9 @@ router.post("/policy/:policyId/activate", async (req, res) => {
         stepUpVerified: ctx.stepUpVerified,
       }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
-      await opsRunLedger.completeRun(run.id, { policyId });
-      return res.json({ activated, runId: run.id });
+      const appliedDiff = diffPolicyConfig(activeNow?.policy_config, activated?.policy_config);
+      await opsRunLedger.completeRun(run.id, { policyId, changedSections: appliedDiff.entries.length });
+      return res.json({ activated, runId: run.id, appliedDiff });
     } catch (err) {
       await opsRunLedger.failRun(run.id, err);
       throw err;
@@ -4087,87 +4169,85 @@ router.post("/fulfillment/reservations/confirmation-blast/execute", confirmation
   }
 });
 
+// C-1 — the reopen blast now previews through the engine, exactly as the
+// confirmation blast does, so the payload the operator reviews is the payload
+// that gets hashed into their execution intent. It used to answer with a bare
+// service summary that nothing could bind to.
 router.post("/fulfillment/reservations/reopen-blast/preview", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "execute_username_reopen_blast");
-    const { limit } = req.body || {};
-    const preview = await adminOpsService.previewReservationReopenBlast({
-      limit: limit ? Number.parseInt(limit, 10) : 500,
+    const preview = await previewOperation({
+      operationId: "platform.fulfillment.reopen_blast",
+      actor: actorFromPrivilegedRequest(req),
+      legacyActor: req.privilegedActor,
+      params: { limit: req.body?.limit, days: req.body?.days },
+      ipAddress: req.ip,
     });
-    return res.json(preview);
+    return res.json({
+      ...preview.preview,
+      previewFingerprint: preview.previewFingerprint,
+      requiresTypedAck: preview.typedAck,
+      _controlPlane: { operationId: preview.operationId, risk: preview.risk },
+    });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
 router.post("/fulfillment/reservations/reopen-blast/execute", reopenBlastLimiter, async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "execute_username_reopen_blast");
-    const { limit, days, dryRun } = req.body || {};
-    const isDryRun = dryRun === true;
-    const action = "execute_username_reopen_blast";
-    const approval = isDryRun ? null : requireStrongApproval(req, res, {
-      typedAck: "SEND REOPEN BLAST",
-      reasonRequired: true,
-    });
-    if (!isDryRun && !approval) return;
-    const scope = {
-      limit: limit ? Number.parseInt(limit, 10) : 500,
-      days: days ? Number.parseInt(days, 10) : 30,
-      ...(approval ? { approval } : {}),
-    };
+    // The dry run stays exactly where it was, gated by the same action, and
+    // reaches no engine lifecycle because it has no effect to record.
+    if (req.body?.dryRun === true) {
+      assertCan(req.privilegedActor, "execute_username_reopen_blast", {
+        ipAddress: req.ip, sessionId: req.privilegedSession?.id,
+      });
+      const result = await inspectReopenBlast({ params: { limit: req.body?.limit, days: req.body?.days } });
+      return res.json(result);
+    }
 
-    let intentId = null;
-    let runId = null;
-    if (!isDryRun) {
-      const gate = await requireExecutionIntentOrStepUp(req, res, {
-        action,
+    // C-1 — the live send now runs through the same engine path as the
+    // confirmation blast: bound intent, durable run, two-axis outcome, verifier.
+    //
+    // The old shape issued an intent over `{limit, days}` only and then let the
+    // service re-run its own "everyone eligible right now" query, so a
+    // reservation created after the approval could be mailed a claim code
+    // nobody had reviewed. The adapter refuses an execute that carries no
+    // approved cohort — deliberately, because accepting one "for compatibility"
+    // would leave the unbound path reachable by omitting a field.
+    const outcome = await executeOperation({
+      operationId: "platform.fulfillment.reopen_blast",
+      actor: actorFromPrivilegedRequest(req),
+      legacyActor: req.privilegedActor,
+      session: req.privilegedSession,
+      params: { limit: req.body?.limit, days: req.body?.days },
+      reason: req.body?.reason ?? null,
+      typedAck: req.body?.typedAck ?? null,
+      intentToken: req.body?.intentToken || req.get("x-execution-intent") || null,
+      intent: {
+        action: "execute_username_reopen_blast",
         targetType: "platform",
         targetId: "username_reservations",
-        scope,
-      });
-      if (!gate) return;
-      intentId = gate.intentId;
-      const run = await opsRunLedger.startRun({
-        commandKey: action,
-        actor: req.privilegedActor,
-        session: req.privilegedSession,
-        scope,
-        dryRun: false,
-        intentId,
-        ipAddress: req.ip,
-      });
-      runId = run.id;
-    }
-
-    try {
-      const result = await adminOpsService.executeReservationReopenBlast({
-        limit: scope.limit,
-        days: scope.days,
-        dryRun: isDryRun,
-      });
-
-      if (!result.dryRun) {
-        auditService.recordAuditEvent({
-          actorAccountId: req.privilegedActor.id,
-          actorTier: req.privilegedActor.tier,
-          actionType: PRIV_AUDIT_ACTIONS.USERNAME_REOPEN_BLAST_EXECUTED,
-          targetType: PRIV_AUDIT_TARGETS.PLATFORM,
-          targetId: "username_reservations",
-          payload: { stats: result.stats, limit: result.limit, days: result.days, reason: approval?.reason || null, runId, intentId },
-          ipAddress: req.ip,
-          sessionId: req.privilegedSession.id,
-        }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
-        if (runId) await opsRunLedger.completeRun(runId, { stats: result.stats, limit: result.limit, days: result.days });
-      }
-
-      return res.json({ ...result, runId });
-    } catch (err) {
-      if (runId) await opsRunLedger.failRun(runId, err);
-      throw err;
-    }
+        scope: req.body?.intentScope ?? {},
+        // THE BINDING. Hashed on issuance, re-hashed here on consumption; a
+        // mismatch is refused by `consumeIntent`, not by this route.
+        previewPayload: req.body?.previewPayload,
+      },
+      // The same object again — the adapter dispatches from its cohort ids.
+      previewPayload: req.body?.previewPayload,
+      ipAddress: req.ip,
+    });
+    return res.status(outcome.ok ? 200 : 409).json({
+      ...outcome.result,
+      _controlPlane: {
+        operationId: outcome.operationId,
+        correlationId: outcome.evidence.correlationId,
+        runId: outcome.run?.id ?? null,
+        state: outcome.state,
+        verification: outcome.verification,
+      },
+    });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, detail: err.detail || null });
   }
 });
 

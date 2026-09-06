@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { api } from "../lib/api.js";
+import { api, apiDownload } from "../lib/api.js";
 import { DEFAULT_TRANSPARENCY_RANGE_DAYS, TRANSPARENCY_FORMATS } from "../lib/constants.js";
-import { buildPortalUrl } from "../lib/runtime.js";
 import { formatDateInput, formatPercentage } from "../lib/format.js";
 
 function defaultRange() {
@@ -35,6 +34,8 @@ export default function TransparencyScreen() {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [exportNotice, setExportNotice] = useState("");
 
   async function loadReport() {
     setLoading(true);
@@ -55,25 +56,32 @@ export default function TransparencyScreen() {
     }
   }
 
+  /**
+   * F-20 — this called `fetch` directly, never checked `response.ok`, and
+   * blobbed whatever came back. A 403 or a 500 body was written to disk as
+   * `rora-transparency.json`: a failure that looked exactly like a successful
+   * report. `apiDownload` validates status and content type first and throws
+   * with the server's own message otherwise.
+   */
   async function handleExport() {
+    setError("");
+    setExportNotice("");
+    setExporting(true);
     try {
-      const response = await fetch(buildPortalUrl("/reports/transparency", {
-        from: range.from ? new Date(`${range.from}T00:00:00`).toISOString() : undefined,
-        to: range.to ? new Date(`${range.to}T23:59:59`).toISOString() : undefined,
-        format: exportFormat,
-      }), {
-        credentials: "include",
+      const result = await apiDownload("/reports/transparency", {
+        query: {
+          from: range.from ? new Date(`${range.from}T00:00:00`).toISOString() : undefined,
+          to: range.to ? new Date(`${range.to}T23:59:59`).toISOString() : undefined,
+          format: exportFormat,
+        },
+        filename: `rora-transparency-${range.from || "start"}-to-${range.to || "now"}.${exportFormat === "csv" ? "csv" : "json"}`,
+        expectContentType: exportFormat === "csv" ? "csv" : "json",
       });
-
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `rora-transparency.${exportFormat === "csv" ? "csv" : "json"}`;
-      anchor.click();
-      URL.revokeObjectURL(url);
-    } catch {
-      setError("Unable to export the current transparency report.");
+      setExportNotice(`Exported ${(result.bytes / 1024).toFixed(1)} KB as ${exportFormat.toUpperCase()}.`);
+    } catch (exportFailure) {
+      setError(`Export failed, nothing was saved: ${exportFailure?.message || "the server rejected the request."}`);
+    } finally {
+      setExporting(false);
     }
   }
 
@@ -110,7 +118,8 @@ export default function TransparencyScreen() {
         </div>
       </div>
 
-      {error ? <div className="inline-error">{error}</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
+      {exportNotice ? <div className="inline-success" role="status">{exportNotice}</div> : null}
 
       {!report ? (
         <div className="empty-state">Generate a report to review aggregate moderation numbers for the selected period.</div>
@@ -120,8 +129,8 @@ export default function TransparencyScreen() {
             <p className="screen-note">
               Period {report?.period?.from ? new Date(report.period.from).toLocaleDateString() : "—"} to {report?.period?.to ? new Date(report.period.to).toLocaleDateString() : "—"}
             </p>
-            <button type="button" className="button button--ghost" onClick={handleExport}>
-              Export {exportFormat.toUpperCase()}
+            <button type="button" className="button button--secondary" onClick={handleExport} disabled={exporting}>
+              {exporting ? "Exporting…" : `Export ${exportFormat.toUpperCase()}`}
             </button>
           </div>
 

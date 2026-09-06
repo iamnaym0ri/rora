@@ -18,6 +18,8 @@ export default function ReportsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyReportId, setBusyReportId] = useState(0);
+  const [actionError, setActionError] = useState("");
+  const [actionNotice, setActionNotice] = useState("");
   const [page, setPage] = useState({ offset: 0, limit: 50 });
 
   async function loadReports() {
@@ -58,12 +60,32 @@ export default function ReportsScreen() {
     [reasonFilter, reports, subjectTypeFilter],
   );
 
+  /**
+   * F-19 — this had no catch and was invoked without `await` from onClick, so a
+   * rejection became an unhandled promise: the busy flag cleared, the row did
+   * not change, and the operator was told nothing at all.
+   *
+   * It now reports the failure, refuses a second submission while one is in
+   * flight, and refetches the authoritative list rather than assuming the write
+   * landed.
+   */
   async function handleReportAction(reportId, endpoint, body = {}) {
+    if (busyReportId) return;
     setBusyReportId(reportId);
+    setActionError("");
+    setActionNotice("");
 
     try {
       await api.post(`/reports/${reportId}/${endpoint}`, body);
+      // Refetch rather than mutating the row optimistically: the server decides
+      // the resulting status, and a resolve can change more than this row.
       await loadReports();
+      setActionNotice(endpoint === "escalate" ? `Report ${reportId} escalated.` : `Report ${reportId} resolved.`);
+    } catch (actionFailure) {
+      setActionError(
+        `${endpoint === "escalate" ? "Escalating" : "Resolving"} report ${reportId} failed: `
+        + (actionFailure?.message || "the server rejected the request."),
+      );
     } finally {
       setBusyReportId(0);
     }
@@ -114,6 +136,8 @@ export default function ReportsScreen() {
       </div>
 
       {error ? <div className="inline-error">{error}</div> : null}
+      {actionError ? <div className="inline-error" role="alert">{actionError}</div> : null}
+      {actionNotice ? <div className="inline-success" role="status">{actionNotice}</div> : null}
 
       <div className="table-shell">
         <div className="table-meta">
@@ -186,7 +210,7 @@ export default function ReportsScreen() {
                               event.stopPropagation();
                               handleReportAction(report.id, "resolve", { action: "action" });
                             }}
-                            disabled={busyReportId === report.id}
+                            disabled={Boolean(busyReportId)}
                           >
                             Action Taken
                           </button>
@@ -197,7 +221,7 @@ export default function ReportsScreen() {
                               event.stopPropagation();
                               handleReportAction(report.id, "resolve", { action: "no_action" });
                             }}
-                            disabled={busyReportId === report.id}
+                            disabled={Boolean(busyReportId)}
                           >
                             No Action
                           </button>
@@ -212,7 +236,7 @@ export default function ReportsScreen() {
                             event.stopPropagation();
                             handleReportAction(report.id, "escalate");
                           }}
-                          disabled={busyReportId === report.id}
+                          disabled={Boolean(busyReportId)}
                         >
                           Escalate
                         </button>

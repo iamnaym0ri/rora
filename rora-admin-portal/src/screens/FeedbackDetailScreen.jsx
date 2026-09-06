@@ -3,8 +3,9 @@ import { useParams } from "react-router-dom";
 import InlineConfirmPanel from "../components/InlineConfirmPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { loadAccountDirectory } from "../lib/accountDirectory.js";
+import OperatorLabel from "../components/OperatorLabel.jsx";
 import { api } from "../lib/api.js";
-import { formatDateTime, formatFeedbackCategory, formatStatusLabel, formatTierLabel, getAccountLabel } from "../lib/format.js";
+import { formatDateTime, formatFeedbackCategory, formatStatusLabel, formatTierLabel } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 export default function FeedbackDetailScreen() {
@@ -123,7 +124,7 @@ export default function FeedbackDetailScreen() {
                   <div key={response.id} className={`list-card${response.is_internal ? " list-card--internal" : ""}`}>
                     <div className="list-card__header">
                       <div className="stacked-cell">
-                        <strong>{author?.username || getAccountLabel(response.responder_account_id, accountMap)}</strong>
+                        <strong><OperatorLabel accountId={response.responder_account_id} directory={accountMap} absentLabel="System" /></strong>
                         <span className="mono">{formatDateTime(response.created_at)}</span>
                       </div>
                       <div className="tag-list">
@@ -173,7 +174,7 @@ export default function FeedbackDetailScreen() {
             <div className="detail-meta-grid">
               <div>
                 <span className="detail-meta-grid__label">Assigned to</span>
-                <span>{getAccountLabel(feedback.assigned_to, accountMap, "Unassigned")}</span>
+                <span><OperatorLabel accountId={feedback.assigned_to} directory={accountMap} /></span>
               </div>
               <div>
                 <span className="detail-meta-grid__label">Updated</span>

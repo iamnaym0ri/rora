@@ -1,6 +1,7 @@
 import { LogOut, Menu, PencilLine, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import ErrorBoundary from "./ErrorBoundary.jsx";
 import StatusBadge from "./StatusBadge.jsx";
 import { formatCountdown, formatDateTime, formatTierLabel } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
@@ -210,7 +211,11 @@ export default function PortalShell() {
         {/* The single content scroller. The shell around it is fixed to the
             viewport, so this is the only thing that moves. */}
         <div className="portal-main__scroll">
-          <Outlet />
+          {/* A screen that fails to render must not take the shell with it
+              (F-01). Keyed on the path so navigating away and back retries. */}
+          <ErrorBoundary resetKey={location.pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </div>
       </main>
     </div>

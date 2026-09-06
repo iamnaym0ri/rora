@@ -90,10 +90,13 @@ import {
 } from "./adapters/usersAdapter.js";
 import {
   CONFIRMATION_BLAST_TYPED_ACK,
+  REOPEN_BLAST_TYPED_ACK,
   executeConfirmationBlast,
-  inspectConfirmationBlast,
+  executeReopenBlast,
   previewConfirmationBlast,
+  previewReopenBlast,
   verifyConfirmationBlast,
+  verifyReopenBlast,
 } from "./adapters/fulfillmentAdapter.js";
 import {
   inspectMySupportAccess,
@@ -822,6 +825,49 @@ const OPERATION_LIST = [
       revertible: false,
       note: "Sent email cannot be recalled. Each row is marked under a guard, so re-running mails nobody twice; a partially failed "
         + "blast is re-run safely and picks up only what was not sent.",
+    },
+  },
+
+  // C-1 — the second fulfilment blast, brought up to the first one's standard.
+  //
+  // `platform.fulfillment.blast` already declared BOTH actions, so the
+  // capability was designed for this from the start; only the registration and
+  // the adapter were missing, which is how the two ended up with the same UI
+  // and different guarantees.
+  {
+    operationId: "platform.fulfillment.reopen_blast",
+    system: "provider.email",
+    capability: "platform.fulfillment.blast",
+    action: "execute_username_reopen_blast",
+    displayName: "Send the username reopen-invite blast",
+    description:
+      "Mint a fresh one-time claim code for every approved reservation and mail the reopen invite. External side effects that "
+      + "cannot be recalled, and the mail carries a credential. The approved cohort IS the dispatch list: a reservation that "
+      + "becomes eligible after the approval is recorded and deliberately not mailed.",
+    risk: RISK_LEVEL.HIGH_BLAST,
+    scopeType: SCOPE_TYPE.PLATFORM,
+    buildScope: () => scopes.platform(),
+    reversible: false,
+    // Per ROW it is guarded (`opening_invite_sent_at IS NULL`, written before
+    // the send and reverted on failure), so nobody is invited twice. The
+    // OPERATION is not idempotent because each run mints new codes.
+    idempotent: false,
+    preview: { supported: true, build: (params) => previewReopenBlast(params) },
+    adapter: ({ params, previewPayload }) => executeReopenBlast({ params, previewPayload }),
+    verify: ({ result }) => verifyReopenBlast({ result }),
+    typedAck: REOPEN_BLAST_TYPED_ACK,
+    migrationStatus: MIGRATION_STATUS.ENGINE,
+    genericInvocation: GENERIC_INVOCATION.DENIED,
+    httpPath: "/fulfillment/reservations/reopen-blast/execute",
+    auditAction: "control_plane_operation",
+    auditTargetType: PRIV_AUDIT_TARGETS.PLATFORM,
+    recovery: {
+      restoredBy: null,
+      rerunnable: true,
+      revertible: false,
+      note: "Sent email cannot be recalled and each invite carries a live claim code. Each row is marked under a guard and the "
+        + "mark is reverted if the send fails, so a re-run picks up only what was not sent. Recipients who became eligible "
+        + "after the approval need a fresh preview.",
     },
   },
   // ══ PHASE 5 — INCIDENTS ═════════════════════════════════════════════════

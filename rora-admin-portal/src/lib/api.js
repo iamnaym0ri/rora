@@ -49,6 +49,18 @@ function getErrorMessage(payload, status) {
   return `Request failed with status ${status}`;
 }
 
+/**
+ * The parsed body of a failed request.
+ *
+ * F-11: two call sites read `error.body`, which this class has never had, so a
+ * 409 carrying a real run outcome rendered as a bare message and the operator
+ * was never told the run might be open. A named accessor removes the guess —
+ * and unlike a property, a typo here fails loudly at import time.
+ */
+export function errorPayload(error) {
+  return error instanceof ApiError ? error.payload : null;
+}
+
 export function setApiHandlers(nextHandlers = {}) {
   apiHandlers = {
     ...apiHandlers,
@@ -156,6 +168,74 @@ export async function apiRequest(
   }
 
   return raw ? response : payload;
+}
+
+/**
+ * Fetch a file through the same authenticated path as every other request, and
+ * only save it once the response has been checked.
+ *
+ * F-20: the transparency export called `fetch` directly, never looked at
+ * `response.ok`, and blobbed whatever came back into `rora-transparency.json`.
+ * A 403 or a 500 was written to disk under a filename claiming to be the
+ * report. This validates status and content type first, and throws an ApiError
+ * carrying the server's message otherwise — so a failure surfaces as an error
+ * in the UI rather than as a successful-looking download.
+ */
+export async function apiDownload(pathname, { query = {}, filename, expectContentType = "" } = {}) {
+  const response = await fetch(buildPortalUrl(pathname, query), {
+    method: "GET",
+    credentials: "include",
+    headers: { "X-Requested-With": "XMLHttpRequest" },
+  });
+
+  const contentType = getResponseType(response);
+
+  if (!response.ok) {
+    // Read the body for the server's own message before deciding what to say.
+    const payload = contentType.includes("application/json")
+      ? await response.json().catch(() => null)
+      : await response.text().catch(() => "");
+    const error = new ApiError(getErrorMessage(payload, response.status), {
+      status: response.status,
+      code: String(payload?.code || ""),
+      payload,
+    });
+    if (response.status === 401 && typeof apiHandlers.onUnauthorized === "function") {
+      apiHandlers.onUnauthorized(error);
+    }
+    throw error;
+  }
+
+  if (expectContentType && !contentType.includes(expectContentType)) {
+    throw new ApiError(
+      `Expected ${expectContentType} but the server returned ${contentType || "no content type"}. Nothing was saved.`,
+      { status: response.status, code: "unexpected_content_type", payload: null },
+    );
+  }
+
+  const blob = await response.blob();
+  if (!blob.size) {
+    throw new ApiError("The server returned an empty file. Nothing was saved.", {
+      status: response.status, code: "empty_download", payload: null,
+    });
+  }
+
+  const url = URL.createObjectURL(blob);
+  try {
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.rel = "noopener";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  } finally {
+    // Revoking synchronously after click() can race the download in some
+    // browsers; one turn of the event loop is enough and still bounded.
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  return { bytes: blob.size, contentType };
 }
 
 export const api = {

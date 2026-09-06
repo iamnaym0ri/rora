@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
-import { api } from "../lib/api.js";
+import { api, errorPayload } from "../lib/api.js";
 
 // PHASE 4, §49 + §35 + §36 + §37 — the human operations surface.
 //
@@ -156,6 +156,10 @@ function OperationRunner({ operation, riskPolicy, onDone }) {
   const [outcome, setOutcome] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // A 409 that carries no run is a different fact from a 409 that does: the
+  // first means the request was refused, the second means something may have
+  // happened. They must not read the same.
+  const [conflictWithoutRun, setConflictWithoutRun] = useState(false);
   const policy = riskPolicy?.[operation.risk] || {};
 
   function parsedParams() {
@@ -163,7 +167,7 @@ function OperationRunner({ operation, riskPolicy, onDone }) {
   }
 
   async function run(action) {
-    setBusy(true); setError(""); if (action === "preview") setOutcome(null);
+    setBusy(true); setError(""); setConflictWithoutRun(false); if (action === "preview") setOutcome(null);
     try {
       const body = { params: parsedParams(), reason: reason || undefined };
       if (action === "preview") {
@@ -176,7 +180,13 @@ function OperationRunner({ operation, riskPolicy, onDone }) {
     } catch (err) {
       // A 409 carries a real outcome, not a failure: the run may have landed
       // open. Render it rather than showing only the message.
-      if (err?.body?.state) setOutcome(err.body);
+      //
+      // F-11 — this read `err.body`, a property ApiError has never had, so the
+      // outcome was silently discarded on every conflict and the operator saw
+      // only a message. `errorPayload()` reads the real contract.
+      const payload = errorPayload(err);
+      if (payload?.state) setOutcome(payload);
+      setConflictWithoutRun(err?.status === 409 && !payload?.state);
       setError(err?.message || "Operation failed.");
     } finally { setBusy(false); }
   }
@@ -219,6 +229,12 @@ function OperationRunner({ operation, riskPolicy, onDone }) {
         </button>
       </div>
       {error ? <div className="inline-error">{error}</div> : null}
+      {conflictWithoutRun ? (
+        <div className="inline-hint">
+          The server refused this as a conflict and recorded <strong>no run</strong>. Nothing was started, so there is
+          nothing to reconcile — re-read the current state and try again.
+        </div>
+      ) : null}
       {preview ? (
         <details open><summary>Preview</summary><pre className="mono">{JSON.stringify(preview, null, 2)}</pre></details>
       ) : null}
@@ -234,6 +250,7 @@ function ReconcilePanel({ run, onDone }) {
   const [finding, setFinding] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [conflictWithoutRun, setConflictWithoutRun] = useState(false);
   const [result, setResult] = useState(null);
 
   useEffect(() => {
@@ -247,12 +264,15 @@ function ReconcilePanel({ run, onDone }) {
   const chosen = detail?.outcomes?.find((entry) => entry.outcome === outcome);
 
   async function submit() {
-    setBusy(true); setError("");
+    setBusy(true); setError(""); setConflictWithoutRun(false);
     try {
       setResult(await api.post(`/control-plane/runs/${run.id}/reconcile`, { outcome, finding }));
       onDone?.();
     } catch (err) {
-      if (err?.body?.state) setResult(err.body);
+      // Same contract as the runner above (F-11).
+      const payload = errorPayload(err);
+      if (payload?.state) setResult(payload);
+      setConflictWithoutRun(err?.status === 409 && !payload?.state);
       setError(err?.message || "Reconciliation failed.");
     } finally { setBusy(false); }
   }
@@ -260,6 +280,12 @@ function ReconcilePanel({ run, onDone }) {
   return (
     <div className="ops-runner">
       {error ? <div className="inline-error">{error}</div> : null}
+      {conflictWithoutRun ? (
+        <div className="inline-hint">
+          Conflict with <strong>no run recorded</strong>. This reconciliation was refused rather than partially
+          applied; the run below is unchanged.
+        </div>
+      ) : null}
       {detail?.run ? (
         <div className="detail-meta-grid">
           <div><span className="detail-meta-grid__label">Operation</span><span>{detail.run.operationId || detail.run.commandKey}</span></div>
