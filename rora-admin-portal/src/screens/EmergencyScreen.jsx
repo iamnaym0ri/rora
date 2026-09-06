@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import EmergencyOverlay from "../components/EmergencyOverlay.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import PortalTime from "../components/PortalTime.jsx";
 import { api } from "../lib/api.js";
-import { formatDateTime } from "../lib/format.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 
 const FAILURE_LIMIT = 3;
@@ -177,8 +177,23 @@ export default function EmergencyScreen() {
     }
   }
 
-  const writesDisabledActive = currentState?.state === "writes_disabled";
-  const fullLockdownActive = currentState?.state === "full_lockdown";
+  // R3 / F-21 — ONE STATE ROW, ATTRIBUTED TO THE SWITCH THAT SET IT.
+  //
+  // `currentState` is a single row describing the ONE emergency state in force.
+  // Its `activated_at` and `message` were rendered inside both panels, so with
+  // `state = full_lockdown` the Writes-Disabled panel showed the lockdown's
+  // activation time beside its own INACTIVE badge — the operator reads that as
+  // "writes disabled was activated at 14:02".
+  //
+  // Those facts now appear only under the switch that actually set them.
+  const activeState = currentState?.state && currentState.state !== "normal" ? currentState.state : null;
+  const writesDisabledActive = activeState === "writes_disabled";
+  const fullLockdownActive = activeState === "full_lockdown";
+
+  // CONFIGURED vs EFFECTIVE. Full lockdown blocks writes as a consequence, so
+  // the Writes-Disabled switch being unset does not mean writes are permitted.
+  // Both facts are stated rather than collapsed into one badge.
+  const writesBlockedByLockdown = fullLockdownActive;
 
   return (
     <section className="screen-panel screen-panel--emergency">
@@ -245,21 +260,38 @@ export default function EmergencyScreen() {
               <h2>Writes Disabled</h2>
               <p>Disables all write operations platform-wide. Reads remain available.</p>
             </div>
-            <StatusBadge tone={writesDisabledActive ? "danger" : "accent"}>
+            <StatusBadge
+              tone={writesDisabledActive ? "danger" : "accent"}
+              explanation={writesDisabledActive
+                ? "This switch is set. Every write is refused platform-wide."
+                : writesBlockedByLockdown
+                  ? "This switch is not set. Writes are refused anyway, as a consequence of Full Lockdown below."
+                  : "This switch is not set."}
+            >
               {writesDisabledActive ? "ACTIVE" : "INACTIVE"}
             </StatusBadge>
           </div>
 
-          <div className="detail-meta-grid">
-            <div>
-              <span className="detail-meta-grid__label">Activated at</span>
-              <span>{formatDateTime(currentState?.activated_at)}</span>
+          {/* Only the switch that set the state carries its facts. */}
+          {writesDisabledActive ? (
+            <div className="detail-meta-grid">
+              <div>
+                <span className="detail-meta-grid__label">Activated at</span>
+                <span><PortalTime value={currentState.activated_at} seconds /></span>
+              </div>
+              <div>
+                <span className="detail-meta-grid__label">Message</span>
+                <span>{currentState.message || "—"}</span>
+              </div>
             </div>
-            <div>
-              <span className="detail-meta-grid__label">Message</span>
-              <span>{currentState?.message || "—"}</span>
-            </div>
-          </div>
+          ) : writesBlockedByLockdown ? (
+            <p className="inline-hint inline-hint--warning emergency-panel__consequence">
+              <strong>Writes are already blocked</strong> by Full Lockdown, which is in force. Turning this
+              switch on would not change what users experience; turning Full Lockdown off is what restores writes.
+            </p>
+          ) : (
+            <p className="emergency-panel__idle">Never activated in the current state.</p>
+          )}
 
           <div className="inline-actions">
             <button
@@ -279,21 +311,30 @@ export default function EmergencyScreen() {
               <h2>Full Lockdown</h2>
               <p>Blocks all product traffic and portal operations except shell access, authentication, step-up/intent issuance, state inspection, and Root-only deactivation.</p>
             </div>
-            <StatusBadge tone={fullLockdownActive ? "danger" : "accent"}>
+            <StatusBadge
+              tone={fullLockdownActive ? "danger" : "accent"}
+              explanation={fullLockdownActive
+                ? "This switch is set. All product traffic and portal operations are blocked except the recovery path."
+                : "This switch is not set."}
+            >
               {fullLockdownActive ? "ACTIVE" : "INACTIVE"}
             </StatusBadge>
           </div>
 
-          <div className="detail-meta-grid">
-            <div>
-              <span className="detail-meta-grid__label">Activated at</span>
-              <span>{formatDateTime(currentState?.activated_at)}</span>
+          {fullLockdownActive ? (
+            <div className="detail-meta-grid">
+              <div>
+                <span className="detail-meta-grid__label">Activated at</span>
+                <span><PortalTime value={currentState.activated_at} seconds /></span>
+              </div>
+              <div>
+                <span className="detail-meta-grid__label">Message</span>
+                <span>{currentState.message || "—"}</span>
+              </div>
             </div>
-            <div>
-              <span className="detail-meta-grid__label">Message</span>
-              <span>{currentState?.message || "—"}</span>
-            </div>
-          </div>
+          ) : (
+            <p className="emergency-panel__idle">Never activated in the current state.</p>
+          )}
 
           <div className="inline-actions">
             <button

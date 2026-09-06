@@ -74,13 +74,100 @@ export async function installMock(page, { tier = "root", username = "root_operat
     if (path === "/auth/execution-intent/issue") return json({ intentToken: "it" });
 
     if (path === "/stats") return json(F.stats);
-    if (path === "/queue/pending") return json({ items: F.queuePending, count: F.queuePending.length });
-    if (path === "/queue/flagged") return json({ items: F.queueFlagged, count: F.queueFlagged.length });
+
+    // R3 — the list endpoints now describe their own answer. The mock applies
+    // the same predicates the server does, so the browser verification actually
+    // exercises the server-side filtering path rather than a fixture that
+    // ignores the query and makes any client-side filter look correct.
+    const pageOf = (rows, { defaultLimit = 50 } = {}) => {
+      const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit"), 10) || defaultLimit, 1), 200);
+      const offset = Math.max(parseInt(url.searchParams.get("offset"), 10) || 0, 0);
+      const slice = rows.slice(offset, offset + limit);
+      return {
+        slice,
+        page: {
+          returned: slice.length,
+          total: rows.length,
+          totalIsKnown: true,
+          offset,
+          limit,
+          hasMore: offset + slice.length < rows.length,
+        },
+      };
+    };
+
+    const queueFacets = {
+      subjectTypes: F.SUBJECT_TYPE_VOCABULARY,
+      origins: ["main", "verse"],
+      reasonCodes: F.REASON_CODE_VOCABULARY,
+      sorts: ["time-desc", "time-asc"],
+    };
+
+    const filterQueue = (rows) => {
+      const subjectType = url.searchParams.get("subjectType");
+      const origin = url.searchParams.get("origin");
+      const reasonCode = url.searchParams.get("reasonCode");
+      const assignedTo = url.searchParams.get("assignedTo");
+      const sort = url.searchParams.get("sort") || "time-desc";
+      let out = rows.filter((row) => (
+        (!subjectType || row.subject_type === subjectType)
+        && (!origin || row.origin_architecture === origin)
+        && (!reasonCode || (row.reason_codes || []).includes(reasonCode))
+        && (!assignedTo || row.assigned_to === assignedTo)
+      ));
+      out = [...out].sort((a, b) => {
+        const at = new Date(a.updated_at || a.created_at || 0).getTime();
+        const bt = new Date(b.updated_at || b.created_at || 0).getTime();
+        return sort === "time-asc" ? at - bt : bt - at;
+      });
+      return out;
+    };
+
+    if (path === "/queue/pending" || path === "/queue/flagged") {
+      const source = path === "/queue/flagged" ? F.queueFlagged : F.queuePending;
+      const matched = filterQueue(source);
+      const { slice, page } = pageOf(matched);
+      return json({
+        items: slice,
+        count: slice.length,
+        page,
+        sortScope: "dataset",
+        facets: queueFacets,
+        appliedFilters: {
+          subjectType: url.searchParams.get("subjectType"),
+          origin: url.searchParams.get("origin"),
+          reasonCode: url.searchParams.get("reasonCode"),
+          assignedTo: url.searchParams.get("assignedTo"),
+          sort: url.searchParams.get("sort") || "time-desc",
+        },
+      });
+    }
     if (is(/^\/queue\/item\//)) return json(F.contentDetail);
     if (path === "/queue/assign") return json({ ok: true });
     if (is(/^\/actions\//)) return json({ updated: F.queuePending[0], processed: 3, failed: 0 });
 
-    if (path === "/reports") return json({ reports: F.reports });
+    if (path === "/reports") {
+      const status = url.searchParams.get("status");
+      const subjectType = url.searchParams.get("subjectType");
+      const reasonCode = url.searchParams.get("reasonCode");
+      const matched = F.reports.filter((row) => (
+        (!status || row.status === status)
+        && (!subjectType || row.subject_type === subjectType)
+        && (!reasonCode || row.reason_code === reasonCode)
+      ));
+      const { slice, page } = pageOf(matched);
+      return json({
+        reports: slice,
+        count: slice.length,
+        page,
+        facets: {
+          statuses: ["open", "under_review", "resolved_action", "resolved_no_action", "escalated"],
+          subjectTypes: F.SUBJECT_TYPE_VOCABULARY,
+          reasonCodes: F.REASON_CODE_VOCABULARY,
+        },
+        appliedFilters: { status, subjectType, reasonCode },
+      });
+    }
     if (path === "/reports/transparency") return json(F.transparencyReport);
     if (is(/^\/reports\/\d+/)) return json({ report: F.reports[0] });
 
@@ -88,7 +175,34 @@ export async function installMock(page, { tier = "root", username = "root_operat
     if (is(/^\/appeals\/[^/]+$/)) return json({ appeal: F.appeals[0], contentDetail: F.contentDetail.rawContent, modState: F.contentDetail.modState, events: F.contentDetail.auditTrail });
     if (is(/^\/appeals\//)) return json({ ok: true });
 
-    if (path === "/audit") return json({ events: F.auditEvents });
+    if (path === "/audit") {
+      const actionType = url.searchParams.get("actionType");
+      const targetType = url.searchParams.get("targetType");
+      const actorTier = url.searchParams.get("actorTier");
+      const targetId = url.searchParams.get("targetId");
+      const correlationId = url.searchParams.get("correlationId");
+      const matched = F.auditEvents.filter((row) => (
+        (!actionType || row.action_type === actionType)
+        && (!targetType || row.target_type === targetType)
+        && (!actorTier || row.actor_tier === actorTier)
+        && (!targetId || String(row.target_id) === targetId)
+        && (!correlationId || row.correlation_id === correlationId)
+      ));
+      const { slice, page } = pageOf(matched, { defaultLimit: 100 });
+      const scope = tier === "root" ? "all" : tier === "admin" ? "moderation" : "own";
+      return json({
+        events: slice,
+        page,
+        scope,
+        facets: {
+          // Every action the platform can emit — deliberately a SUPERSET of
+          // what any one page contains, which is the point of F-16.
+          actionTypes: scope === "moderation" ? F.MODERATION_AUDIT_ACTIONS : F.AUDIT_ACTION_VOCABULARY,
+          targetTypes: F.AUDIT_TARGET_VOCABULARY,
+          actorTiers: ["mod", "admin", "root"],
+        },
+      });
+    }
 
     if (path === "/accounts") return json({ accounts: F.accountsByTier[url.searchParams.get("tier") || "mod"] || [] });
     if (path === "/accounts/performance") return json({ mods: F.performanceMods });
@@ -102,7 +216,28 @@ export async function installMock(page, { tier = "root", username = "root_operat
     if (is(/^\/users\/[^/]+\/case-notes$/)) return json({ notes: F.caseNotes });
     if (is(/^\/users\//)) return json({ ok: true });
 
-    if (path === "/bug-reports") return json({ reports: F.bugReports });
+    if (path === "/bug-reports") {
+      const severity = url.searchParams.get("severity");
+      const status = url.searchParams.get("status") || "active";
+      const ACTIVE = ["open", "in_progress", "needs_info", "escalated"];
+      const readable = tier === "root" ? F.bugReports : F.bugReports.filter((row) => row.severity_level !== "critical");
+      const inWindow = (row) => (status === "all" ? true : status === "active" ? ACTIVE.includes(row.status) : row.status === status);
+      const windowed = readable.filter(inWindow);
+      const matched = windowed.filter((row) => !severity || row.severity_level === severity);
+      const { slice, page } = pageOf(matched);
+      const severities = tier === "root" ? ["critical", "moderate", "minor"] : ["moderate", "minor"];
+      return json({
+        reports: slice,
+        count: slice.length,
+        page,
+        // Counted over the whole window across every severity this tier may
+        // read — NOT over the page, and NOT inside the selected tab.
+        severityCounts: Object.fromEntries(severities.map((level) => [
+          level, windowed.filter((row) => row.severity_level === level).length,
+        ])),
+        severityCountsScope: { status, severity: "all severities you may read" },
+      });
+    }
     if (is(/^\/bug-reports\/[^/]+$/)) return json({ report: { ...F.bugReports[0], description: "The chat pane scrolls to the bottom whenever any message arrives, including one the operator is not reading.", steps_to_reproduce: "1. Open a busy Verse chat. 2. Scroll up to read history. 3. Wait for any new message." }, comments: [{ id: "c1", author_username: "admin_operator_0", body: "Reproduced on Chrome 141 at 1440x900.", created_at: new Date().toISOString() }], events: [] });
     if (is(/^\/bug-reports\//)) return json({ ok: true });
 

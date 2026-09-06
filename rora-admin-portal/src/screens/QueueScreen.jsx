@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import PortalTime from "../components/PortalTime.jsx";
+import Paginator from "../components/Paginator.jsx";
 import QueueActionPanel, { QueueBatchPanel } from "../components/QueueActionPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { loadAccountDirectory } from "../lib/accountDirectory.js";
 import { api } from "../lib/api.js";
-import { MODERATION_SORT_OPTIONS, SUBJECT_TYPES } from "../lib/constants.js";
+import { MODERATION_SORT_OPTIONS, REASON_CODES, SUBJECT_TYPES } from "../lib/constants.js";
 import {
   formatOrigin,
   formatReasonCode,
@@ -39,6 +40,13 @@ const ACTION_ENDPOINTS = {
 
 const PAGE_SIZE = 50;
 
+// Which sorts the SERVER can honour across the whole dataset, and which the
+// browser can only apply to the page it holds. `privQueryContract.js` holds the
+// authoritative list; this mirror exists so the screen can label the difference
+// rather than presenting both as the same promise.
+const SERVER_SORTS = new Set(["time-desc", "time-asc"]);
+const PAGE_SORTS = new Set(["confidence-desc", "confidence-asc"]);
+
 function queueItemKey(item) {
   return `${item.subject_type}:${item.subject_id}`;
 }
@@ -53,9 +61,15 @@ export default function QueueScreen() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [offset, setOffset] = useState(0);
-  const [originFilter, setOriginFilter] = useState("all");
-  const [reasonFilter, setReasonFilter] = useState("");
-  const [sortMode, setSortMode] = useState("time-desc");
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  // R3 / F-15 — the server's description of the answer, not the browser's guess
+  // at it. `page` carries the real matching total; `facets` carry every value
+  // the system can emit, so a filter option exists whether or not it happens to
+  // appear on the loaded page; `sortScope` says whether the sort covered the
+  // dataset or only this page.
+  const [page, setPage] = useState(null);
+  const [facets, setFacets] = useState(null);
+  const [sortScope, setSortScope] = useState("dataset");
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState(new Set());
   const [focusedKey, setFocusedKey] = useState("");
@@ -68,8 +82,16 @@ export default function QueueScreen() {
   const tab = searchParams.get("tab") === "flagged" ? "flagged" : "pending";
   const subjectTypeFilter = searchParams.get("subjectType") || "all";
   const assignedToFilter = searchParams.get("assignedTo") || "";
+  // Origin, reason and sort used to be component state applied to the loaded
+  // page. They are server predicates now, so they belong in the URL with the
+  // others: a filtered queue is a shareable view of the queue. All three are
+  // members of a CLOSED vocabulary — no free text is placed in browser history.
+  const originFilter = searchParams.get("origin") || "all";
+  const reasonFilter = searchParams.get("reasonCode") || "";
+  const sortMode = SERVER_SORTS.has(searchParams.get("sort")) || PAGE_SORTS.has(searchParams.get("sort"))
+    ? searchParams.get("sort")
+    : "time-desc";
   const assignedToMe = assignedToFilter === String(account?.id || "");
-  const hasNextPage = items.length === PAGE_SIZE;
   const canBatchActions = can("batch_action");
   const canBatchClear = canBatchActions && can("clear_content");
 
@@ -80,20 +102,30 @@ export default function QueueScreen() {
     try {
       const payload = await api.get(tab === "flagged" ? "/queue/flagged" : "/queue/pending", {
         query: {
-          limit: PAGE_SIZE,
+          limit,
           offset,
           assignedTo: assignedToFilter || undefined,
-          subjectType: tab === "pending" && subjectTypeFilter !== "all" ? subjectTypeFilter : undefined,
+          subjectType: subjectTypeFilter !== "all" ? subjectTypeFilter : undefined,
+          origin: originFilter !== "all" ? originFilter : undefined,
+          reasonCode: reasonFilter || undefined,
+          // A confidence sort has no server predicate yet, so the server is
+          // asked for the default order and told nothing it cannot honour.
+          sort: SERVER_SORTS.has(sortMode) ? sortMode : undefined,
         },
       });
 
       setItems(Array.isArray(payload?.items) ? payload.items : []);
+      setPage(payload?.page || null);
+      if (payload?.facets) setFacets(payload.facets);
+      setSortScope(SERVER_SORTS.has(sortMode) ? (payload?.sortScope || "dataset") : "page");
     } catch (loadError) {
       setError(loadError?.status === 503 ? "" : loadError?.message || "Unable to load the moderation queue.");
+      setItems([]);
+      setPage(null);
     } finally {
       setLoading(false);
     }
-  }, [assignedToFilter, offset, subjectTypeFilter, tab]);
+  }, [assignedToFilter, limit, offset, originFilter, reasonFilter, sortMode, subjectTypeFilter, tab]);
 
   useEffect(() => { loadQueue(); }, [loadQueue]);
 
@@ -113,16 +145,40 @@ export default function QueueScreen() {
     });
   }, [items]);
 
-  const visibleItems = useMemo(() => {
-    const filtered = items.filter((item) => {
-      if (subjectTypeFilter !== "all" && item.subject_type !== subjectTypeFilter) return false;
-      if (originFilter !== "all" && item.origin_architecture !== originFilter) return false;
-      if (reasonFilter && !item.reason_codes?.includes(reasonFilter)) return false;
-      return true;
-    });
+  // Every filter is now a server predicate applied BEFORE pagination, so the
+  // rows that arrived are the rows to show. Re-filtering them here is what
+  // produced "3 items loaded" on a queue holding hundreds of matches.
+  //
+  // The confidence sorts are the one exception and are marked as such: the
+  // value is the maximum inside a jsonb object, which needs the prepared
+  // `top_confidence` column to sort across the dataset. Until that is applied,
+  // this reorders the loaded page and the scope notice says so.
+  const visibleItems = useMemo(
+    () => (SERVER_SORTS.has(sortMode) ? items : sortModerationItems(items, sortMode)),
+    [items, sortMode],
+  );
 
-    return sortModerationItems(filtered, sortMode);
-  }, [items, originFilter, reasonFilter, sortMode, subjectTypeFilter]);
+  // Facets come from the server's declared vocabulary. The local constants are
+  // the fallback for a server that has not been redeployed — never the page's
+  // own rows, which is the defect being repaired.
+  const subjectTypeOptions = facets?.subjectTypes?.length ? facets.subjectTypes : SUBJECT_TYPES;
+  const originOptions = facets?.origins?.length ? facets.origins : ["main", "verse"];
+  const reasonOptions = facets?.reasonCodes?.length ? facets.reasonCodes : REASON_CODES;
+
+  const activeFilterCount = [
+    subjectTypeFilter !== "all",
+    originFilter !== "all",
+    Boolean(reasonFilter),
+    Boolean(assignedToFilter),
+  ].filter(Boolean).length;
+
+  function clearFilters() {
+    const params = new URLSearchParams();
+    if (tab === "flagged") params.set("tab", "flagged");
+    if (sortMode !== "time-desc") params.set("sort", sortMode);
+    setOffset(0);
+    setSearchParams(params);
+  }
 
   const selectedItems = useMemo(
     () => visibleItems.filter((item) => selectedKeys.has(queueItemKey(item))),
@@ -141,6 +197,13 @@ export default function QueueScreen() {
     });
     setOffset(0);
     setSearchParams(params);
+  }
+
+  // A filter that used to reorder fifty loaded rows now re-queries the queue,
+  // so changing one must return to the first page — otherwise page 4 of the old
+  // result set is requested against a different, possibly shorter, set.
+  function updateFilter(key, value) {
+    updateSearch({ [key]: value });
   }
 
   function toggleSelection(item) {
@@ -285,9 +348,9 @@ export default function QueueScreen() {
       <div className="toolbar">
         <label className="field">
           <span>Subject type</span>
-          <select value={subjectTypeFilter} onChange={(event) => updateSearch({ subjectType: event.target.value })}>
+          <select value={subjectTypeFilter} onChange={(event) => updateFilter("subjectType", event.target.value)}>
             <option value="all">All</option>
-            {SUBJECT_TYPES.map((subjectType) => (
+            {subjectTypeOptions.map((subjectType) => (
               <option key={subjectType} value={subjectType}>{formatSubjectType(subjectType)}</option>
             ))}
           </select>
@@ -295,27 +358,53 @@ export default function QueueScreen() {
 
         <label className="field">
           <span>Origin</span>
-          <select value={originFilter} onChange={(event) => setOriginFilter(event.target.value)}>
+          <select value={originFilter} onChange={(event) => updateFilter("origin", event.target.value)}>
             <option value="all">All origins</option>
-            <option value="main">Main</option>
-            <option value="verse">Verse</option>
+            {originOptions.map((origin) => (
+              <option key={origin} value={origin}>{formatOrigin(origin)}</option>
+            ))}
           </select>
         </label>
 
+        {/* Was a free-text box matched against the loaded page, so a typo and a
+            reason with no rows on this page looked identical. It is the declared
+            vocabulary now: every code the platform can emit, whether or not one
+            is present in the rows currently on screen. */}
         <label className="field">
           <span>Reason code</span>
-          <input type="text" placeholder="Exact reason code" value={reasonFilter} onChange={(event) => setReasonFilter(event.target.value.trim())} />
+          <select value={reasonFilter} onChange={(event) => updateFilter("reasonCode", event.target.value)}>
+            <option value="">Any reason</option>
+            {reasonOptions.map((code) => (
+              <option key={code} value={code}>{formatReasonCode(code)}</option>
+            ))}
+          </select>
         </label>
 
         <label className="field">
           <span>Sort</span>
-          <select value={sortMode} onChange={(event) => setSortMode(event.target.value)}>
+          <select value={sortMode} onChange={(event) => updateFilter("sort", event.target.value)}>
             {MODERATION_SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
+              <option key={option.value} value={option.value}>
+                {option.label}{PAGE_SORTS.has(option.value) ? " (this page)" : ""}
+              </option>
             ))}
           </select>
         </label>
+
+        {activeFilterCount > 0 ? (
+          <button type="button" className="button button--ghost queue-toolbar__clear" onClick={clearFilters}>
+            Clear {activeFilterCount} filter{activeFilterCount === 1 ? "" : "s"}
+          </button>
+        ) : null}
       </div>
+
+      {sortScope === "page" ? (
+        <p className="inline-hint inline-hint--scope" role="note">
+          <strong>This sort covers the {visibleItems.length} loaded {visibleItems.length === 1 ? "item" : "items"}, not the whole queue.</strong>{" "}
+          Confidence is stored inside each item&apos;s score object, which the queue cannot order by
+          across pages yet. Sorting by time covers everything that matches these filters.
+        </p>
+      ) : null}
 
       {tab === "flagged" && canBatchClear && !selectionMode ? (
         <div className="inline-hint inline-hint--action">
@@ -332,18 +421,16 @@ export default function QueueScreen() {
       <div className="queue-layout">
         <div className="table-shell">
           <div className="table-meta">
+            {/* The count and the pager describe the SAME set now: the server
+                applied every filter before paginating and returned the matching
+                total with the rows. */}
             <span>
-              {loading ? "Loading queue…" : `${visibleItems.length} shown`}
-              {!loading && visibleItems.length !== items.length ? ` of ${items.length} loaded` : ""}
+              {loading
+                ? "Loading queue…"
+                : page?.totalIsKnown
+                  ? `${page.total.toLocaleString()} ${page.total === 1 ? "item" : "items"} match these filters`
+                  : `${visibleItems.length} shown`}
             </span>
-            <div className="inline-actions">
-              <button type="button" className="button button--ghost" onClick={() => setOffset((current) => Math.max(0, current - PAGE_SIZE))} disabled={offset === 0 || loading}>
-                ← Previous
-              </button>
-              <button type="button" className="button button--ghost" onClick={() => setOffset((current) => current + PAGE_SIZE)} disabled={loading || !hasNextPage}>
-                Next →
-              </button>
-            </div>
           </div>
 
           <div className="table-scroll" data-rows style={{ "--table-rows": 12, "--table-row-height": "3.1rem" }}>
@@ -444,6 +531,16 @@ export default function QueueScreen() {
               </tbody>
             </table>
           </div>
+
+          <Paginator
+            offset={offset}
+            limit={limit}
+            loadedCount={visibleItems.length}
+            page={page}
+            disabled={loading}
+            label="queue items"
+            onChange={(next) => { setOffset(next.offset); setLimit(next.limit); }}
+          />
         </div>
 
         {selectionMode ? (

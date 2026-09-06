@@ -238,24 +238,74 @@ async function lookupAccountTier(accountId) {
 /**
  * List subjects by decision state (for review queue).
  */
+/**
+ * R3 / F-15 — QUEUE FILTERING AND SORTING, OVER THE WHOLE DATASET.
+ *
+ * `origin` and `reasonCode` used to be applied in the browser to the fifty rows
+ * already loaded, while `subjectType` went to the server: selecting
+ * "Origin: Verse" filtered one page and then reported "3 items loaded", which
+ * an operator reasonably reads as "three verse items in the queue".
+ *
+ * Both are server predicates now, applied BEFORE pagination, and the result
+ * carries a real `total` from the same filtered query so the count and the
+ * pager describe the same set.
+ *
+ * ─── SORTING, AND WHAT IS HONESTLY NOT SUPPORTED ───────────────────────────
+ *
+ * Time sorts are server-side with `id` as a deterministic tie-breaker, so two
+ * rows written in the same millisecond cannot swap places between pages.
+ *
+ * Confidence sorts are NOT: the value an operator sorts by is the highest
+ * score inside the `confidence_scores` jsonb, and ordering by that needs a
+ * computed column PostgREST can index. `scripts/sql/PREPARED_2026-09-06_queue_top_confidence.sql`
+ * prepares one and is deliberately unapplied. Until it is, the caller is told
+ * `sortScope: "page"` so the UI can say the sort covers the loaded page rather
+ * than implying it covers the queue.
+ *
+ * @returns {{ items: object[], total: number|null, hasMore: boolean, sortScope: "dataset"|"page" }}
+ */
+const QUEUE_SORTS = {
+  "time-desc": { column: "updated_at", ascending: false },
+  "time-asc": { column: "updated_at", ascending: true },
+};
+
 export async function listByDecisionState(
   decisionState,
-  { limit = 50, offset = 0, subjectType = null, verseType = null, assignedTo = null } = {}
+  {
+    limit = 50, offset = 0, subjectType = null, verseType = null, assignedTo = null,
+    origin = null, reasonCode = null, sort = "time-desc",
+  } = {}
 ) {
+  const order = QUEUE_SORTS[sort] || QUEUE_SORTS["time-desc"];
+
   let query = supabase
     .from("moderation_subject_state")
-    .select("*")
+    .select("*", { count: "exact" })
     .eq("decision_state", decisionState)
-    .order("updated_at", { ascending: false })
+    .order(order.column, { ascending: order.ascending })
+    // Without a tie-breaker two rows sharing a timestamp can appear on two
+    // pages or on neither, which is exactly the failure pagination hides.
+    .order("id", { ascending: order.ascending })
     .range(offset, offset + limit - 1);
 
   if (subjectType) query = query.eq("subject_type", subjectType);
   if (verseType) query = query.eq("verse_type", verseType);
   if (assignedTo) query = query.eq("assigned_to", assignedTo);
+  if (origin) query = query.eq("origin_architecture", origin);
+  // `reason_codes` is an array column; `contains` matches a row holding the
+  // code among others rather than a row whose codes are exactly [code].
+  if (reasonCode) query = query.contains("reason_codes", [reasonCode]);
 
-  const { data, error } = await query;
+  const { data, error, count } = await query;
   if (error) throw error;
-  return data || [];
+
+  const items = data || [];
+  return {
+    items,
+    total: typeof count === "number" ? count : null,
+    hasMore: typeof count === "number" ? offset + items.length < count : items.length === limit,
+    sortScope: QUEUE_SORTS[sort] ? "dataset" : "page",
+  };
 }
 
 /**
@@ -405,24 +455,41 @@ export async function countOpenReportsForSubject(subjectType, subjectId) {
 /**
  * List reports (for review queue).
  */
+/**
+ * R3 / F-18 — REPORTS, FILTERED AND COUNTED IN ONE PLACE.
+ *
+ * The screen showed two different counts of the same set: `table-meta` printed
+ * the length AFTER a browser-side reason/subject filter, `Paginator` printed
+ * the length BEFORE it. Both were labelled "reports". Reason and subject type
+ * are server predicates now, applied before pagination, and the count comes
+ * from the same query — so there is one number and it describes one set.
+ *
+ * @returns {{ reports: object[], total: number|null }} `total` is `null`, not 0,
+ *   when the store did not supply a count.
+ */
 export async function listReports({
   status = null,
   limit = 50,
   offset = 0,
   subjectType = null,
+  reasonCode = null,
 } = {}) {
   let query = supabase
     .from("content_reports")
-    .select("*")
+    .select("*", { count: "exact" })
     .order("created_at", { ascending: false })
+    // A total order, so a row cannot slip between pages when two reports share
+    // a creation timestamp.
+    .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
 
   if (status) query = query.eq("status", status);
   if (subjectType) query = query.eq("subject_type", subjectType);
+  if (reasonCode) query = query.eq("reason_code", reasonCode);
 
-  const { data, error } = await query;
+  const { data, error, count } = await query;
   if (error) throw error;
-  return data || [];
+  return { reports: data || [], total: typeof count === "number" ? count : null };
 }
 
 /**

@@ -5,6 +5,36 @@
 const REASONS = ["spam", "targeted_harassment", "misinformation", "impersonation", "adult_policy_violation", "copyright", "doxxing"];
 const SUBJECTS = ["post", "comment", "seed_asset", "main_dm_message", "verse_chat_message", "user_profile"];
 
+// R3 — the DECLARED vocabularies the repaired endpoints send as `facets`.
+//
+// Deliberately SUPERSETS of what the fixture rows contain. F-15 and F-16 are
+// both "the filter options were built from the loaded page", and a fixture whose
+// vocabulary equalled its data could not tell a repaired screen from a broken
+// one: both would render the same dropdown. The extra members below appear in
+// no fixture row, so a filter list built from the page is immediately visible
+// as short.
+export const REASON_CODE_VOCABULARY = [
+  ...REASONS, "self_harm", "violent_threat", "csam_suspected", "coordinated_inauthentic", "off_platform_harm",
+].sort();
+export const SUBJECT_TYPE_VOCABULARY = [
+  ...SUBJECTS, "verse_profile", "verse_resource", "showcase_work", "reader_entry",
+].sort();
+export const AUDIT_ACTION_VOCABULARY = [
+  "content_removed", "content_cleared", "content_soft_hidden", "content_quarantined", "content_restored",
+  "user_restricted", "user_banned", "user_ban_lifted", "user_erased",
+  "permission_denied", "policy_activated", "policy_version_created",
+  "account_created", "account_revoked", "credentials_reset",
+  "session_revoked", "mass_session_revoke", "emergency_state_changed",
+  "backer_code_batch_generated", "transparency_report_generated", "audit_exported",
+].sort();
+export const AUDIT_TARGET_VOCABULARY = ["content", "user", "account", "policy", "session", "system", "verse"].sort();
+// The moderation slice — what an admin may read. A strict subset, so the
+// narrower scope's facet list can be checked against the full one.
+export const MODERATION_AUDIT_ACTIONS = [
+  "content_removed", "content_cleared", "content_soft_hidden", "content_quarantined", "content_restored",
+  "user_restricted", "user_banned", "user_ban_lifted",
+].sort();
+
 function iso(minutesAgo) {
   return new Date(Date.now() - minutesAgo * 60000).toISOString();
 }
@@ -36,7 +66,7 @@ export const reports = Array.from({ length: 50 }, (_, i) => ({
   origin_architecture: i % 3 === 0 ? "verse" : "main",
   reason_code: REASONS[i % REASONS.length],
   details: "Reporter states the account has posted the same promotional link across eleven communities in under an hour, and that two follow-up replies contained a phone number belonging to a third party.",
-  status: "open",
+  status: ["open", "open", "open", "under_review", "escalated", "resolved_action"][i % 6],
   created_at: iso(30 + i * 17),
 }));
 
@@ -55,11 +85,15 @@ export const auditEvents = Array.from({ length: 100 }, (_, i) => ({
   actor_account_id: ["b21c9f4e-7a10-4d55-9c2f-3e81a0d47b62", "root-account-id", "admin-account-id"][i % 3],
   actor_tier: ["mod", "root", "admin"][i % 3],
   action_type: ["content_removed", "user_restricted", "permission_denied", "policy_activated", "account_created", "session_revoked", "emergency_state_changed"][i % 7],
-  target_type: ["content", "user", "policy", "privileged_account", "platform"][i % 5],
+  target_type: ["content", "user", "policy", "account", "system"][i % 5],
   target_id: `${7000 + i}`,
   ip_address: `203.0.113.${i % 250}`,
   step_up_verified: i % 6 === 0,
-  payload: { action: "content_removed", reasonCodes: [REASONS[i % REASONS.length]], note: "Removed after two independent reports and a confirmed classifier score above the quarantine threshold.", correlationId: `cor-${i}-8f2a1b` },
+  // Every fourth event shares a correlation id with its neighbours, so the
+  // "show everything in this run" affordance has something to find.
+  correlation_id: `cor-${Math.floor(i / 4)}-8f2a1b`,
+  session_id: `sess-${i % 5}-9c2f-3e81a0d47b62`,
+  payload: { action: "content_removed", reasonCodes: [REASONS[i % REASONS.length]], note: "Removed after two independent reports and a confirmed classifier score above the quarantine threshold.", correlationId: `cor-${Math.floor(i / 4)}-8f2a1b` },
   created_at: iso(i * 9),
 }));
 

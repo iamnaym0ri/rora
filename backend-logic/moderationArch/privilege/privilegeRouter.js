@@ -69,6 +69,18 @@ import { actorFromPrivilegedRequest } from "../../controlPlaneArch/actor.js";
 import { executeOperation, previewOperation } from "../../controlPlaneArch/operationEngine.js";
 import { inspectConfirmationBlast, inspectReopenBlast } from "../../controlPlaneArch/adapters/fulfillmentAdapter.js";
 import {
+  ACTOR_TIER_VOCABULARY,
+  AUDIT_ACTION_VOCABULARY,
+  AUDIT_TARGET_VOCABULARY,
+  QUEUE_ORIGIN_VOCABULARY,
+  QUEUE_SORT_VOCABULARY,
+  describePage,
+  parseEnum,
+  parseIdentifier,
+  parseInstant,
+  parsePage,
+} from "./privQueryContract.js";
+import {
   POLICY_FIELD_SPEC,
   diffPolicyConfig,
   validatePolicyConfig,
@@ -84,8 +96,11 @@ import {
   APPEAL_STATUSES,
   PRIVILEGE_TIERS,
   BUG_SEVERITY_LEVELS,
+  BUG_STATUSES,
   NOTIFICATION_TYPES,
   SUBJECT_TYPES,
+  ALL_SUBJECT_TYPES,
+  ALL_REASON_CODES,
   isTierAtLeast,
 } from "../shared/contracts.js";
 
@@ -599,20 +614,46 @@ function enrichVerdictChain(events) {
 
 // ─── Review Queue ───────────────────────────────────────────────────
 
+// R3 / F-15 + F-18 — origin, reason code and sort are SERVER predicates now,
+// applied before pagination, and the response carries the size of the matching
+// set rather than the size of the page. The two used to be reported as one
+// number by the header and as a different one by the pager.
+// R3 / F-15 — the queue's filter vocabulary comes from the CONTRACT, not from
+// the page. The portal built its Origin and Reason dropdowns with
+// `new Set(items.map(...))` over the fifty rows it had, so a reason code that
+// had not appeared in that page was not merely unfound — it was not offered,
+// and the operator had no way to know the option existed. These are every value
+// the system can emit.
+const QUEUE_FACETS = Object.freeze({
+  subjectTypes: ALL_SUBJECT_TYPES,
+  origins: QUEUE_ORIGIN_VOCABULARY,
+  reasonCodes: ALL_REASON_CODES,
+  sorts: QUEUE_SORT_VOCABULARY,
+});
+
 router.get("/queue/pending", async (req, res) => {
   try {
     applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_queue");
-    const limit = parseInt(req.query.limit) || 50;
-    const offset = parseInt(req.query.offset) || 0;
-    const subjectType = req.query.subjectType || null;
-    const assignedTo = req.query.assignedTo || null;
+    const { limit, offset } = parsePage(req.query);
+    const subjectType = parseEnum(req.query.subjectType, ALL_SUBJECT_TYPES);
+    const assignedTo = parseIdentifier(req.query.assignedTo);
+    const origin = parseEnum(req.query.origin, QUEUE_ORIGIN_VOCABULARY);
+    const reasonCode = parseEnum(req.query.reasonCode, ALL_REASON_CODES);
+    const sort = parseEnum(req.query.sort, QUEUE_SORT_VOCABULARY, "time-desc");
 
-    const items = await repository.listByDecisionState(DECISION_STATES.PENDING_REVIEW, {
-      limit, offset, subjectType, assignedTo,
+    const result = await repository.listByDecisionState(DECISION_STATES.PENDING_REVIEW, {
+      limit, offset, subjectType, assignedTo, origin, reasonCode, sort,
     });
 
-    return res.json({ items, count: items.length });
+    return res.json({
+      items: result.items,
+      count: result.items.length,
+      page: describePage({ items: result.items, total: result.total, limit, offset }),
+      sortScope: result.sortScope,
+      facets: QUEUE_FACETS,
+      appliedFilters: { subjectType, assignedTo, origin, reasonCode, sort },
+    });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -622,12 +663,24 @@ router.get("/queue/flagged", async (req, res) => {
   try {
     applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_queue");
-    const limit = parseInt(req.query.limit) || 50;
-    const offset = parseInt(req.query.offset) || 0;
-    const assignedTo = req.query.assignedTo || null;
+    const { limit, offset } = parsePage(req.query);
+    const assignedTo = parseIdentifier(req.query.assignedTo);
+    const subjectType = parseEnum(req.query.subjectType, ALL_SUBJECT_TYPES);
+    const origin = parseEnum(req.query.origin, QUEUE_ORIGIN_VOCABULARY);
+    const reasonCode = parseEnum(req.query.reasonCode, ALL_REASON_CODES);
+    const sort = parseEnum(req.query.sort, QUEUE_SORT_VOCABULARY, "time-desc");
 
-    const items = await repository.listByDecisionState(DECISION_STATES.FLAGGED, { limit, offset, assignedTo });
-    return res.json({ items, count: items.length });
+    const result = await repository.listByDecisionState(DECISION_STATES.FLAGGED, {
+      limit, offset, assignedTo, subjectType, origin, reasonCode, sort,
+    });
+    return res.json({
+      items: result.items,
+      count: result.items.length,
+      page: describePage({ items: result.items, total: result.total, limit, offset }),
+      sortScope: result.sortScope,
+      facets: QUEUE_FACETS,
+      appliedFilters: { subjectType, assignedTo, origin, reasonCode, sort },
+    });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -1045,15 +1098,35 @@ router.post("/actions/restore", async (req, res) => {
 
 // ─── Reports ────────────────────────────────────────────────────────
 
+// R3 / F-18 — one filtered set, one count.
+//
+// Status went to the server; reason code and subject type were applied in the
+// browser afterwards, and the screen then printed the post-filter length in one
+// place and the pre-filter length in another, both labelled "reports". All
+// three are server predicates now and the count comes from the same query.
+const REPORT_FACETS = Object.freeze({
+  statuses: Object.freeze(Object.values(REPORT_STATUSES)),
+  subjectTypes: ALL_SUBJECT_TYPES,
+  reasonCodes: ALL_REASON_CODES,
+});
+
 router.get("/reports", async (req, res) => {
   try {
+    applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "handle_reports");
-    const status = req.query.status || null;
-    const limit = parseInt(req.query.limit) || 50;
-    const offset = parseInt(req.query.offset) || 0;
+    const status = parseEnum(req.query.status, REPORT_FACETS.statuses);
+    const subjectType = parseEnum(req.query.subjectType, ALL_SUBJECT_TYPES);
+    const reasonCode = parseEnum(req.query.reasonCode, ALL_REASON_CODES);
+    const { limit, offset } = parsePage(req.query);
 
-    const reports = await repository.listReports({ status, limit, offset });
-    return res.json({ reports });
+    const listing = await repository.listReports({ status, subjectType, reasonCode, limit, offset });
+    return res.json({
+      reports: listing.reports,
+      count: listing.reports.length,
+      page: describePage({ items: listing.reports, total: listing.total, limit, offset }),
+      facets: REPORT_FACETS,
+      appliedFilters: { status, subjectType, reasonCode },
+    });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -2561,26 +2634,71 @@ router.post("/emergency/mass-revoke-sessions", async (req, res) => {
 
 // ─── Audit Log ──────────────────────────────────────────────────────
 
+// R3 / F-16 — THE FILTERS THE SERVICE ALREADY SUPPORTED, FINALLY PASSED.
+//
+// This route read `limit`, `offset` and `since` and nothing else, so the portal
+// filtered by action and tier in the browser over one page, and built its own
+// dropdown options from `new Set(events.map(...))` of that page. An action that
+// happened yesterday was not merely unfound — it was not offered.
+//
+// Every filter below matches an index that already exists on
+// `privilege_audit_log`. `facets` are the DECLARED vocabularies, so the
+// dropdowns list every value the system can emit rather than whatever is on
+// screen. Tier scoping is unchanged: a mod still sees only their own events and
+// an admin only the moderation slice; the filters narrow within that scope and
+// can never widen out of it.
 router.get("/audit", async (req, res) => {
   try {
     const actor = req.privilegedActor;
-    const limit = parseInt(req.query.limit) || 100;
-    const offset = parseInt(req.query.offset) || 0;
-    const since = req.query.since || null;
+    const { limit, offset } = parsePage(req.query, { defaultLimit: 100 });
+    const filters = {
+      limit,
+      offset,
+      actionType: parseEnum(req.query.actionType, AUDIT_ACTION_VOCABULARY),
+      targetType: parseEnum(req.query.targetType, AUDIT_TARGET_VOCABULARY),
+      targetId: parseIdentifier(req.query.targetId),
+      correlationId: parseIdentifier(req.query.correlationId),
+      since: parseInstant(req.query.since),
+      until: parseInstant(req.query.until),
+    };
+    const facets = {
+      actionTypes: AUDIT_ACTION_VOCABULARY,
+      targetTypes: AUDIT_TARGET_VOCABULARY,
+      actorTiers: ACTOR_TIER_VOCABULARY,
+    };
 
     if (canDo(actor, "view_full_audit")) {
-      const events = await auditService.getAuditEvents({ limit, offset, since });
-      return res.json({ events });
+      const actorAccountId = parseIdentifier(req.query.actorAccountId);
+      const actorTier = parseEnum(req.query.actorTier, ACTOR_TIER_VOCABULARY);
+      const result = await auditService.getAuditEvents({ ...filters, actorAccountId, actorTier });
+      return res.json({
+        events: result.events,
+        page: describePage({ items: result.events, total: result.total, limit, offset }),
+        facets,
+        scope: "all",
+      });
     }
 
     if (canDo(actor, "view_mod_audit")) {
-      const events = await auditService.getModerationAuditEvents({ limit, offset });
-      return res.json({ events });
+      const result = await auditService.getModerationAuditEvents(filters);
+      return res.json({
+        events: result.events,
+        page: describePage({ items: result.events, total: result.total, limit, offset }),
+        // Only the actions this scope can return are offered, so a filter can
+        // never suggest a record the tier may not read.
+        facets: { ...facets, actionTypes: auditService.MODERATION_AUDIT_ACTIONS },
+        scope: "moderation",
+      });
     }
 
     if (canDo(actor, "view_own_audit")) {
-      const events = await auditService.getAuditByActor(actor.id, { limit, offset });
-      return res.json({ events });
+      const result = await auditService.getAuditByActor(actor.id, filters);
+      return res.json({
+        events: result.events,
+        page: describePage({ items: result.events, total: result.total, limit, offset }),
+        facets,
+        scope: "own",
+      });
     }
 
     return res.status(403).json({ error: "Forbidden" });
@@ -2650,16 +2768,54 @@ async function countAssignedToMe(accountId) {
 // V2 — Bug Reports (Portal)
 // ═══════════════════════════════════════════════════════════════════
 
+// R3 / F-17 — the severity summary counts the WHOLE matching set.
+//
+// The screen used to compute it from the page it had, inside the severity tab
+// it was on, so the Critical tab necessarily read "Critical n, Moderate 0,
+// Minor 0" — which looks exactly like a platform total and is not one. The
+// counts now come from the server, across every severity this tier may read,
+// under the selected NON-severity filters; the tab then only chooses which
+// slice the list shows.
+// R3 / F-17 — the severity summary counts the WHOLE matching set.
+//
+// It was computed in the browser from the page it had, inside the severity tab
+// it was on, so the Critical tab necessarily reported "Critical n, Moderate 0,
+// Minor 0" — three numbers that read as platform totals and were an artefact of
+// the open tab. The counts now come from the server, across every severity this
+// tier may read, under the selected NON-severity filters; the tab then only
+// chooses which slice the list shows.
+//
+// "active" and "all" are STATUS WINDOWS, not statuses. They are parsed here
+// once so the list and the counts cannot drift apart: passing "all" through to
+// a `status = 'all'` equality would silently match nothing.
+const BUG_STATUS_WINDOW = Object.freeze(["active", "all", ...Object.values(BUG_STATUSES)]);
+
 router.get("/bug-reports", async (req, res) => {
   try {
     applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_bug_reports");
-    const { severity, status, limit, offset } = req.query;
-    const reports = await bugReportService.getBugReports(
-      { severity, status, limit: parseInt(limit) || 50, offset: parseInt(offset) || 0 },
-      req.privilegedActor.tier,
-    );
-    return res.json({ reports, count: reports.length });
+    const severity = parseEnum(req.query.severity, Object.values(BUG_SEVERITY_LEVELS));
+    const status = parseEnum(req.query.status, BUG_STATUS_WINDOW, "active");
+    const { limit, offset } = parsePage(req.query);
+
+    const [listing, severityCounts] = await Promise.all([
+      bugReportService.getBugReports(
+        { severity, status: status === "all" ? undefined : status, limit, offset },
+        req.privilegedActor.tier,
+      ),
+      bugReportService.countBugReportsBySeverity({ status }, req.privilegedActor.tier),
+    ]);
+
+    const reports = listing.reports;
+    return res.json({
+      reports,
+      count: reports.length,
+      page: describePage({ items: reports, total: listing.total, limit, offset }),
+      // Named for what it measures, so nothing has to be inferred from where
+      // it appears on screen.
+      severityCounts,
+      severityCountsScope: { status, severity: "all severities you may read" },
+    });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -3143,13 +3299,30 @@ router.get("/users/:userId/detail", async (req, res) => {
     assertCan(req.privilegedActor, "view_user_history");
     const userId = req.params.userId;
 
-    const [profileResult, banState, modEvents, removedCount, appeals] = await Promise.all([
-      supabase.from("rora").select("id, username, created_at").eq("id", parseInt(userId)).maybeSingle(),
-      repository.getSubjectState("user_profile", userId),
-      supabase.from("moderation_events").select("*").eq("actor_id", userId).order("created_at", { ascending: false }).limit(100),
-      supabase.from("moderation_subject_state").select("*", { count: "exact", head: true }).eq("owner_user_id", parseInt(userId)).eq("visibility_state", VISIBILITY_STATES.REMOVED),
-      supabase.from("appeal_submissions").select("*").eq("appellant_user_id", parseInt(userId)).order("created_at", { ascending: false }).limit(50),
-    ]);
+    // R3 / F-27 — `activeReportsAgainst` and the restriction history come from
+    // the authoritative records here, because the screen used to read the count
+    // out of React Router's navigation state: arriving from the search list it
+    // had a number, and a deep link, a refresh or a Back navigation silently
+    // showed nothing. A field that could not be loaded must not look like zero.
+    //
+    // `restrictionEvents` is a real query rather than a client-side filter over
+    // the generic event list, which is why the tab could only say "not
+    // available from the current backend detail payload".
+    const [profileResult, banState, modEvents, removedCount, appeals, openReports, restrictionEvents] =
+      await Promise.all([
+        supabase.from("rora").select("id, username, created_at").eq("id", parseInt(userId)).maybeSingle(),
+        repository.getSubjectState("user_profile", userId),
+        supabase.from("moderation_events").select("*").eq("actor_id", userId).order("created_at", { ascending: false }).limit(100),
+        supabase.from("moderation_subject_state").select("*", { count: "exact", head: true }).eq("owner_user_id", parseInt(userId)).eq("visibility_state", VISIBILITY_STATES.REMOVED),
+        supabase.from("appeal_submissions").select("*").eq("appellant_user_id", parseInt(userId)).order("created_at", { ascending: false }).limit(50),
+        supabase.from("content_reports").select("*", { count: "exact", head: true })
+          .eq("subject_type", SUBJECT_TYPES.USER_PROFILE).eq("subject_id", String(userId))
+          .in("status", [REPORT_STATUSES.OPEN, REPORT_STATUSES.UNDER_REVIEW, REPORT_STATUSES.ESCALATED]),
+        supabase.from("moderation_events").select("*")
+          .eq("subject_type", SUBJECT_TYPES.USER_PROFILE).eq("subject_id", String(userId))
+          .in("event_type", [MOD_EVENT_TYPES.USER_RESTRICTED, MOD_EVENT_TYPES.USER_BANNED, MOD_EVENT_TYPES.USER_BAN_LIFTED])
+          .order("created_at", { ascending: false }).limit(100),
+      ]);
 
     if (!profileResult.data) return res.status(404).json({ error: "User not found" });
 
@@ -3166,8 +3339,14 @@ router.get("/users/:userId/detail", async (req, res) => {
         suspended_until: isBanned && banMeta.ban_type === "suspension" ? banMeta.suspended_until : null,
       },
       moderationHistory: modEvents.data || [],
-      removedContentCount: removedCount.count || 0,
+      removedContentCount: removedCount.count ?? null,
       appealHistory: appeals.data || [],
+      // `null` where the count could not be read, never 0: "no open reports"
+      // and "we could not find out" are different answers.
+      activeReportsAgainst: openReports.error ? null : (openReports.count ?? null),
+      // An explicit availability answer, so the screen can say which of the two
+      // it is looking at instead of rendering an empty list either way.
+      restrictionHistory: restrictionEvents.error ? null : (restrictionEvents.data || []),
     });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });

@@ -1275,9 +1275,36 @@ a {
   color: var(--portal-text-dim);
 }
 
+.paginator__info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
 .paginator__info strong {
   color: var(--portal-text);
   font-weight: 600;
+}
+
+.paginator__range {
+  color: var(--portal-text-muted);
+}
+
+.paginator__page {
+  color: var(--portal-text-dim);
+}
+
+/* R3: an unknown total is stated as unknown. Warning-toned rather than danger —
+   the query worked, the count did not come back with it. */
+.paginator__unknown {
+  color: var(--portal-warning-text);
+  border: 1px solid var(--portal-warning-line);
+  background: var(--portal-warning-fill);
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
 }
 
 .paginator__controls {
@@ -2358,29 +2385,9 @@ a {
 .stat-tile__hint { font-size: 0.74rem; color: var(--portal-text-dim); }
 .stat-tile__hint.is-warn { color: #f0b354; }
 
-.cost-series {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--portal-line);
-  border-radius: 0.5rem;
-}
-
-.cost-series svg { width: 100%; height: 4.5rem; display: block; }
-.cost-series__area { fill: rgba(120, 180, 255, 0.14); stroke: none; }
-.cost-series__line { fill: none; stroke: rgba(140, 195, 255, 0.9); stroke-width: 1.5; }
-
-.cost-series__scale {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 0.7rem;
-  color: var(--portal-text-dim);
-  overflow-wrap: anywhere;
-}
-
-.cost-series__peak { font-variant-numeric: tabular-nums; }
+/* The `.cost-series` sparkline was removed in R3 (F-31): its only caller fed
+   it unordered model names, and a line chart over categories asserts a trend
+   that does not exist. Categorical distributions use `.category-bars`. */
 
 .panel-note {
   display: flex;
@@ -2853,6 +2860,27 @@ a {
   color: #f6d5a4;
 }
 
+/* R3 / F-15 — a SCOPE notice. Not an error and not a warning: the sort worked,
+   it simply covers less than the control implies, and the operator needs to
+   know which before drawing a conclusion from the order. */
+.inline-hint--scope {
+  border-left: 3px solid var(--portal-warning-line);
+  color: rgba(255, 255, 255, 0.78);
+  line-height: 1.5;
+}
+
+.inline-hint--scope strong {
+  color: var(--portal-warning-text);
+  font-weight: 600;
+}
+
+/* Sits at the end of the toolbar row, aligned with the fields rather than with
+   their labels. */
+.queue-toolbar__clear {
+  align-self: end;
+  margin-bottom: 0.1rem;
+}
+
 /* ── R1 / F-25 — one timestamp, always with its zone ────────────────────────*/
 .portal-time {
   font-variant-numeric: tabular-nums;
@@ -3109,4 +3137,586 @@ a {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ── R3 / F-16 — SEARCH AFFORDANCES ────────────────────────────────────────
+   Filters are server predicates now, so what is IN FORCE has to be visible:
+   the recon found operators unable to tell a filtered empty result from an
+   empty dataset. Chips state each active predicate and remove it in one click.
+*/
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.15rem 0 0.6rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.5rem;
+  font-size: 0.76rem;
+  font-family: inherit;
+  color: var(--portal-text-muted);
+  background: var(--portal-hover-strong);
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  width: fit-content;
+  max-width: 22rem;
+}
+
+.filter-chip > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-chip:hover {
+  color: var(--portal-text);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.filter-chip__x {
+  color: var(--portal-text-dim);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.filter-chip:hover .filter-chip__x {
+  color: var(--portal-danger-text);
+}
+
+.button--small {
+  padding: 0.22rem 0.55rem;
+  font-size: 0.74rem;
+}
+
+/* The search submit aligns with the field CONTROLS, not with their labels. */
+.audit-toolbar__apply {
+  align-self: end;
+  margin-bottom: 0.1rem;
+}
+
+.panel-header__lede {
+  margin: 0.35rem 0 0;
+  max-width: 62ch;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--portal-text-dim);
+}
+
+/* A target reads as two facts, not one glued string: the type is the category,
+   the id is the coordinate. The id truncates; the full value stays on `title`. */
+.audit-row__target {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-width: 22ch;
+}
+
+.audit-row__target-type {
+  color: var(--portal-text-dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.audit-row__target-id {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-table__detail-row > td {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.audit-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.35rem 0 0.5rem;
+}
+
+.audit-detail__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.6rem;
+  margin: 0;
+}
+
+.audit-detail__facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.audit-detail__facts dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--portal-text-dim);
+}
+
+.audit-detail__facts dd {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--portal-text-muted);
+}
+
+/* A control that reads as a link because it navigates the VIEW rather than the
+   page. Still a button, so it keeps button semantics and the focus ring. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--portal-focus);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.link-button:hover {
+  color: #a8d8ff;
+}
+
+/* ── R3 / F-17 — SEVERITY AS A COMPARISON, NOT THREE LOOSE NUMBERS ──────────
+   Three counts side by side make the reader do the arithmetic. Bars make the
+   proportion the thing you see first, and each row is the control that filters
+   to it — the number and the way to act on it are the same object.
+
+   Deliberately horizontal bars: severity is a short, named, ordered list, and a
+   horizontal bar leaves room for the label and the exact count on one line. */
+.severity-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 17rem;
+}
+
+.severity-summary__scope {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--portal-text-dim);
+  max-width: 30ch;
+}
+
+.severity-summary__scope strong {
+  color: var(--portal-text-muted);
+  font-weight: 600;
+}
+
+.severity-summary__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.severity-summary__row {
+  display: grid;
+  grid-template-columns: 5rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.2rem 0.35rem;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--portal-text-muted);
+  cursor: pointer;
+  text-align: left;
+}
+
+.severity-summary__row:hover {
+  background: var(--portal-hover);
+  border-color: var(--portal-line);
+}
+
+.severity-summary__row.is-active {
+  background: var(--portal-hover-strong);
+  border-color: var(--portal-line-strong);
+  color: var(--portal-text);
+}
+
+.severity-summary__label {
+  white-space: nowrap;
+}
+
+.severity-summary__track {
+  height: 6px;
+  min-width: 3rem;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.severity-summary__fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  transition: width 180ms ease;
+}
+
+/* Toned to match the badges the same severities carry in the table, so the
+   summary and the rows are recognisably about the same thing. */
+.severity-summary__fill--critical { background: var(--portal-red); }
+.severity-summary__fill--moderate { background: var(--portal-amber); }
+.severity-summary__fill--minor { background: rgba(255, 255, 255, 0.45); }
+
+.severity-summary__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--portal-text);
+  font-weight: 600;
+  min-width: 2.5ch;
+  text-align: right;
+}
+
+/* An unavailable count says so. It is never rendered as 0. */
+.severity-summary__count--unknown {
+  font-weight: 400;
+  font-size: 0.7rem;
+  color: var(--portal-warning-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .severity-summary__fill { transition: none; }
+}
+
+/* ── R3 / F-21 — EMERGENCY STATE, ATTRIBUTED ───────────────────────────────*/
+.emergency-panel__idle {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--portal-text-dim);
+}
+
+/* The consequence of a HIGHER state, stated inside the lower switch's panel so
+   "INACTIVE" is never read as "writes are permitted". */
+.emergency-panel__consequence {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* R3 / F-27 — a fact that could not be read is toned differently from one that
+   was read and is zero. `formatCount(undefined)` used to render "0". */
+.detail-meta-grid__unknown {
+  color: var(--portal-warning-text);
+  font-size: 0.78rem;
+  font-style: italic;
+}
+
+/* ── R3 / F-30 + F-31 — A DISTRIBUTION OVER NAMED CATEGORIES ────────────────
+   Length is the quantity; the gap between rows asserts nothing. This replaces
+   a line chart that drew a slope between two model names and a stat card that
+   reported the number of KEYS in a distribution instead of the distribution. */
+.category-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.6rem;
+}
+
+.category-bars__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.category-bars__item {
+  display: grid;
+  grid-template-columns: minmax(6rem, 14rem) minmax(4rem, 1fr) auto 3.2rem;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--portal-text-muted);
+}
+
+.category-bars__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--portal-mono);
+  font-size: 0.76rem;
+}
+
+.category-bars__track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.category-bars__fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  transition: width 200ms ease;
+}
+
+.category-bars__fill--accent { background: rgba(140, 195, 255, 0.85); }
+.category-bars__fill--warning { background: var(--portal-amber); }
+.category-bars__fill--danger { background: var(--portal-red); }
+.category-bars__fill--neutral { background: rgba(255, 255, 255, 0.45); }
+
+.category-bars__value {
+  font-variant-numeric: tabular-nums;
+  color: var(--portal-text);
+  text-align: right;
+}
+
+.category-bars__value--unknown {
+  color: var(--portal-warning-text);
+  font-size: 0.72rem;
+  font-style: italic;
+}
+
+.category-bars__share {
+  font-variant-numeric: tabular-nums;
+  color: var(--portal-text-dim);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+.category-bars__hint {
+  grid-column: 1 / -1;
+  font-size: 0.72rem;
+  color: var(--portal-text-dim);
+}
+
+.category-bars__more {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--portal-text-dim);
+}
+
+@media (max-width: 900px) {
+  .category-bars__item { grid-template-columns: minmax(5rem, 1fr) minmax(3rem, 1fr) auto; }
+  .category-bars__share { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-bars__fill { transition: none; }
+}
+
+/* R3 / F-30 — two distributions side by side while there is room, stacked when
+   there is not. */
+.distribution-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.1rem 1.6rem;
+  margin-top: 0.7rem;
+}
+
+.distribution-pair__panel {
+  min-width: 0;
+}
+
+.section-subheading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--portal-text-muted);
+}
+
+.section-subheading__count {
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--portal-text-dim);
+}
+
+/* ── R3 / F-29 — READINESS: A VERDICT, THEN THE EVIDENCE ────────────────────*/
+.readiness-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--portal-line-strong);
+  border-left-width: 3px;
+  background: var(--portal-hover);
+  margin-bottom: 0.9rem;
+}
+
+.readiness-verdict--ready { border-left-color: rgba(140, 195, 255, 0.8); }
+.readiness-verdict--incomplete,
+.readiness-verdict--degraded { border-left-color: var(--portal-warning-line); }
+.readiness-verdict--not_ready {
+  border-left-color: var(--portal-danger-line);
+  background: var(--portal-danger-fill);
+}
+
+.readiness-verdict__headline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 18rem;
+  flex: 1 1 24rem;
+}
+
+.readiness-verdict__headline p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--portal-text-muted);
+  max-width: 62ch;
+}
+
+.readiness-verdict__counts {
+  display: flex;
+  gap: 1.4rem;
+  margin: 0;
+}
+
+.readiness-verdict__count {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  text-align: right;
+}
+
+.readiness-verdict__count dt {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--portal-text-dim);
+}
+
+.readiness-verdict__count dd {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--portal-text);
+  line-height: 1;
+}
+
+.readiness-verdict__count--failed dd { color: var(--portal-danger-text); }
+.readiness-verdict__count--degraded dd,
+.readiness-verdict__count--unknown dd { color: var(--portal-warning-text); }
+
+.readiness-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.8rem;
+}
+
+.readiness-controls__time {
+  font-size: 0.76rem;
+  color: var(--portal-text-dim);
+}
+
+/* Two columns while there is room; the groups are short lists, not tables. */
+.readiness-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.readiness-group {
+  border: 1px solid var(--portal-line);
+  border-left-width: 2px;
+  padding: 0.8rem 0.95rem;
+  background: var(--portal-panel);
+  min-width: 0;
+}
+
+.readiness-group--ok,
+.readiness-group--info { border-left-color: var(--portal-line-strong); }
+.readiness-group--degraded,
+.readiness-group--unknown { border-left-color: var(--portal-warning-line); }
+.readiness-group--failed { border-left-color: var(--portal-danger-line); }
+
+.readiness-group__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin-bottom: 0.35rem;
+}
+
+.readiness-group h2 {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--portal-text-muted);
+}
+
+.readiness-group__note {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--portal-text-dim);
+  max-width: 60ch;
+}
+
+.readiness-group__empty {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--portal-text-dim);
+}
+
+.readiness-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.readiness-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 0.8rem;
+}
+
+.readiness-row:last-child { border-bottom: 0; }
+
+.readiness-row__label {
+  color: var(--portal-text-muted);
+  min-width: 0;
+}
+
+/* A row that needs attention is legible as such without reading the badge. */
+.readiness-row--failed .readiness-row__label { color: var(--portal-danger-text); }
+.readiness-row--degraded .readiness-row__label,
+.readiness-row--unknown .readiness-row__label { color: var(--portal-warning-text); }
+
+.readiness-row__value {
+  justify-self: end;
+  text-align: right;
+}
+
+.readiness-maintenance {
+  margin-top: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
 }

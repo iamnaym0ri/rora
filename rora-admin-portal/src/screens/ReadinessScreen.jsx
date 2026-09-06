@@ -1,40 +1,78 @@
-import { isValidElement, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
+import PortalTime from "../components/PortalTime.jsx";
 import { api } from "../lib/api.js";
+import {
+  describeDependency,
+  describeObservation,
+  describeProtection,
+  describeSchemaCheck,
+  describeSecretPresence,
+  rollUp,
+  stateRank,
+  stateTone,
+  READINESS_STATES,
+} from "../lib/readiness.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
-function Row({ label, value, tone = "neutral" }) {
-  const renderedValue = isValidElement(value)
-    ? value
-    : typeof value === "string" || typeof value === "number"
-      ? value
-      : <StatusBadge tone={tone}>{value ? "YES" : "NO"}</StatusBadge>;
+// R3 / F-29 — PLATFORM READINESS, WITH A VERDICT.
+//
+// Measured before: 8 panels, ~45 rows, all the same weight, no roll-up, and no
+// way to see only what was wrong. Internal enums were printed verbatim
+// (`in_memory`, `shared_db`, `redis_unconfigured`, `full`) and the same kind of
+// fact appeared three ways on one page — a green YES badge, a bare grey token,
+// and a latency string — so nothing on screen distinguished "fine" from
+// "running on a single-instance fallback".
+//
+// Every row is now the same shape: a state, a plain-language value, and the
+// reason behind it. `lib/readiness.js` holds the vocabulary and the roll-up
+// rule. The screen answers "is the platform ready" before it answers anything
+// else, and "Needs attention" hides the ~40 rows that are fine.
+
+function CheckRow({ check }) {
+  return (
+    <li className={`readiness-row readiness-row--${check.state}`}>
+      <span className="readiness-row__label">{check.label}</span>
+      <span className="readiness-row__value">
+        <StatusBadge tone={stateTone(check.state)} explanation={check.detail || undefined}>
+          {check.text}
+        </StatusBadge>
+      </span>
+    </li>
+  );
+}
+
+function CheckGroup({ group, filtered }) {
+  const checks = filtered
+    ? group.checks.filter((check) => check.state !== "ok" && check.state !== "info")
+    : group.checks;
+
+  if (!checks.length) {
+    return filtered ? null : (
+      <div className="readiness-group">
+        <h2>{group.title}</h2>
+        <p className="readiness-group__empty">Nothing reported.</p>
+      </div>
+    );
+  }
+
+  const worst = checks.reduce(
+    (lowest, check) => (stateRank(check.state) < stateRank(lowest) ? check.state : lowest),
+    "info",
+  );
 
   return (
-    <div>
-      <span className="detail-meta-grid__label">{label}</span>
-      <span>{renderedValue}</span>
+    <div className={`readiness-group readiness-group--${worst}`}>
+      <div className="readiness-group__header">
+        <h2>{group.title}</h2>
+        <StatusBadge tone={stateTone(worst)} outlined>{READINESS_STATES[worst]?.label || worst}</StatusBadge>
+      </div>
+      {group.note ? <p className="readiness-group__note">{group.note}</p> : null}
+      <ul className="readiness-list">
+        {checks.map((check) => <CheckRow key={check.label} check={check} />)}
+      </ul>
     </div>
   );
-}
-
-function observationValue(observation, fallback = "—", select = (value) => value) {
-  if (!observation) return fallback;
-  if (observation.status === "available") {
-    const value = select(observation.value);
-    return value ?? fallback;
-  }
-  const tone = observation.status === "stale" ? "warning" : "danger";
-  return (
-    <StatusBadge tone={tone} title={observation.reason || ""}>
-      {String(observation.status || "unavailable").replaceAll("_", " ").toUpperCase()}
-    </StatusBadge>
-  );
-}
-
-function observationBoolean(observation) {
-  if (observation?.status !== "available") return observationValue(observation);
-  return <StatusBadge tone={observation.value ? "accent" : "danger"}>{observation.value ? "YES" : "NO"}</StatusBadge>;
 }
 
 export default function ReadinessScreen() {
@@ -44,6 +82,7 @@ export default function ReadinessScreen() {
   const [snapshot, setSnapshot] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [attentionOnly, setAttentionOnly] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -60,22 +99,135 @@ export default function ReadinessScreen() {
 
   useEffect(() => { load(); }, []);
 
-  const reservations = snapshot?.reservations || {};
-  const reservationReadiness = snapshot?.reservationReadiness || {};
-  const backer = snapshot?.backerCodes || {};
-  const mail = snapshot?.mail || {};
-  const dependencies = snapshot?.dependencies || {};
-  const sessions = snapshot?.sessions || {};
-  const auth = snapshot?.auth || {};
-  const workQueues = snapshot?.workQueues || {};
-  const protections = snapshot?.protections || null;
-  const observations = snapshot?.observations || {};
-  const liveSignals = snapshot?.liveSignals || {};
-  const protectionTone = protections?.mode === "full"
-    ? "accent"
-    : protections?.mode === "degraded"
-      ? "warning"
-      : "danger";
+  const groups = useMemo(() => {
+    if (!snapshot) return [];
+
+    const reservations = snapshot.reservations || {};
+    const reservationReadiness = snapshot.reservationReadiness || {};
+    const backer = snapshot.backerCodes || {};
+    const mail = snapshot.mail || {};
+    const dependencies = snapshot.dependencies || {};
+    const workQueues = snapshot.workQueues || {};
+    const protections = snapshot.protections || null;
+    const observations = snapshot.observations || {};
+    const liveSignals = snapshot.liveSignals || {};
+
+    // A helper so every row is built the same way and none can drift back into
+    // a bespoke rendering.
+    const row = (label, described) => ({ label, ...described });
+    const count = (label, observation, options) =>
+      row(label, describeObservation(observation, { format: (value) => Number(value).toLocaleString(), ...options }));
+
+    const built = [];
+
+    if (protections) {
+      built.push({
+        title: "Protection mode",
+        note: "Where each protection stores its state. An in-memory store works on one instance and silently stops being a platform-wide guarantee on two.",
+        checks: [
+          row("Authentication throttling", describeProtection(protections.throttling)),
+          row("Step-up store", describeProtection(protections.stepUpStore)),
+          row("Privileged session store", describeProtection(protections.sessionStore)),
+          row("Execution intents", describeProtection(protections.executionIntents)),
+          row("Operation run ledger", describeProtection(protections.opsLedger)),
+          row("IP allowlist parsing", describeProtection(protections.ipAllowlistParsing)),
+        ],
+      });
+    }
+
+    built.push({
+      title: "Dependencies",
+      checks: [
+        row("Redis (rate limiting)", describeDependency(dependencies.redis, { name: "Redis" })),
+        row("Supabase", describeDependency(dependencies.supabase, { name: "Supabase" })),
+        row("Mail API key", describeSecretPresence(mail.hasResendKey, { name: "RESEND_API_KEY" })),
+        row("Mail from address", describeSecretPresence(mail.hasFromAddress, { name: "EMAIL_FROM_ADDRESS" })),
+      ],
+    });
+
+    built.push({
+      title: "Schema",
+      note: "A missing table is a failed check, not an empty one: the features that depend on it will error rather than return nothing.",
+      checks: [
+        row("system_settings table", describeSchemaCheck(observations.systemSettings)),
+        row("Privileged execution intents", describeSchemaCheck(observations.privilegedExecutionIntents)),
+        row("Privileged operation runs", describeSchemaCheck(observations.privilegedOpsRuns)),
+        row("User case notes", describeSchemaCheck(observations.userCaseNotes)),
+        row("Session step-up columns", describeSchemaCheck(observations.privilegedSessionStepUpColumns)),
+      ],
+    });
+
+    built.push({
+      title: "Live operational signals",
+      note: "A heartbeat attests that at least one writer is alive, not that every replica is. Worker evidence is local to the process answering this request, and session-store configuration is not presented as a successful live round trip.",
+      checks: [
+        row("Deployed backend version", liveSignals.deployment?.short
+          ? { state: "info", text: liveSignals.deployment.short, detail: liveSignals.deployment.full || "" }
+          : { state: "unknown", text: "unknown", detail: "The running build did not report a version." }),
+        row("Platform heartbeat", describeObservation(liveSignals.heartbeat, {
+          format: (value) => `${value.ageSeconds}s old · ${value.writersInWindow} writer(s)`,
+        })),
+        row("Scheduled substrate probes", describeObservation(liveSignals.probes, {
+          format: (value) => `${value.length} current observation(s)`,
+        })),
+        row("Worker evidence", describeObservation(liveSignals.workers, {
+          format: (value) => `${Object.keys(value || {}).length} worker(s) in this process`,
+        })),
+        row("Session-store verification", describeObservation(liveSignals.sessionStore)),
+      ],
+    });
+
+    built.push({
+      title: "Operator queues",
+      note: "Open work waiting on a person. These are counts, not health: a large queue is a workload signal, not a fault.",
+      checks: [
+        count("Reports open", observations.reportsOpen ?? { status: "available", value: workQueues.reportsOpen }),
+        count("Appeals open", observations.appealsOpen ?? { status: "available", value: workQueues.appealsOpen }),
+        count("Bug reports open", observations.bugReportsOpen ?? { status: "available", value: workQueues.bugReportsOpen }),
+      ],
+    });
+
+    built.push({
+      title: "Authentication (last 24h)",
+      checks: [
+        count("Active privileged sessions", observations.activeSessions),
+        count("…mod", observations.sessionsByTier, { select: (value) => value?.mod }),
+        count("…admin", observations.sessionsByTier, { select: (value) => value?.admin }),
+        count("…root", observations.sessionsByTier, { select: (value) => value?.root }),
+        count("Logins succeeded", observations.loginSuccessLast24h),
+        count("Logins failed", observations.loginFailedLast24h),
+        count("Permission denied (last hour)", observations.permissionDeniedLastHour),
+      ],
+    });
+
+    built.push({
+      title: "Reservations",
+      checks: [
+        count("Reserved", observations.reservations ?? { status: "available", value: reservations }, { select: (value) => value?.reserved }),
+        count("Claimed", observations.reservations ?? { status: "available", value: reservations }, { select: (value) => value?.claimed }),
+        count("Released", observations.reservations ?? { status: "available", value: reservations }, { select: (value) => value?.released }),
+        count("Expired", observations.reservations ?? { status: "available", value: reservations }, { select: (value) => value?.expired }),
+        count("Cancelled", observations.reservations ?? { status: "available", value: reservations }, { select: (value) => value?.cancelled }),
+        count("Confirmation emails pending", observations.confirmationEmailsPending ?? { status: "available", value: reservationReadiness.confirmationsPending }),
+        count("Reopen invites pending", observations.reopenInvitesPending ?? { status: "available", value: reservationReadiness.reopenPending }),
+      ],
+    });
+
+    built.push({
+      title: "Backer codes",
+      checks: ["active", "reserved", "redeemed", "revoked", "expired"].map((key) => count(
+        key.charAt(0).toUpperCase() + key.slice(1),
+        observations.backerCodes ?? { status: "available", value: backer },
+        { select: (value) => value?.[key] },
+      )),
+    });
+
+    return built;
+  }, [snapshot]);
+
+  const summary = useMemo(() => (groups.length ? rollUp(groups) : null), [groups]);
+
+  const degradedReasons = snapshot?.protections?.degradedReasons;
 
   return (
     <section className="screen-panel screen-panel--system">
@@ -84,138 +236,85 @@ export default function ReadinessScreen() {
           <p className="eyebrow">Admin + root</p>
           <h1>Platform Readiness</h1>
         </div>
-        <button type="button" className="button button--ghost" onClick={load} disabled={loading}>
-          {loading ? "Refreshing…" : "Refresh"}
-        </button>
+        <div className="inline-actions">
+          <button type="button" className="button button--ghost" onClick={load} disabled={loading}>
+            {loading ? "Refreshing…" : "Refresh"}
+          </button>
+        </div>
       </div>
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !snapshot ? <div className="empty-state">Loading snapshot…</div> : null}
 
-      {snapshot ? (
-        <div className="emergency-stack">
-          {protections ? (
-            <div className="emergency-panel">
-              <h2>Protection mode</h2>
-              <div className="detail-meta-grid">
-                <Row
-                  label="Overall"
-                  value={<StatusBadge tone={protectionTone}>{protections.mode.toUpperCase()}</StatusBadge>}
-                />
-                <Row label="Auth throttling" value={protections.throttling} tone={protections.throttling === "shared_redis" ? "accent" : "warning"} />
-                <Row label="Step-up store" value={protections.stepUpStore} tone={protections.stepUpStore === "shared_db" ? "accent" : "warning"} />
-                <Row label="Privileged session store" value={protections.sessionStore} tone={protections.sessionStore === "shared" ? "accent" : "warning"} />
-                <Row label="Execution intents" value={protections.executionIntents} tone={protections.executionIntents === "shared_db" ? "accent" : "danger"} />
-                <Row label="Ops run ledger" value={protections.opsLedger} tone={protections.opsLedger === "shared_db" ? "accent" : "danger"} />
-                <Row label="IP allowlist parsing" value={protections.ipAllowlistParsing} tone={protections.ipAllowlistParsing === "full" ? "accent" : "warning"} />
-                {Array.isArray(protections.degradedReasons) && protections.degradedReasons.length > 0 ? (
-                  <div style={{ gridColumn: "1 / -1" }}>
-                    <span className="detail-meta-grid__label">Degraded reasons</span>
-                    <span>{protections.degradedReasons.join(", ")}</span>
-                  </div>
-                ) : null}
-              </div>
+      {snapshot && summary ? (
+        <>
+          {/* THE VERDICT. There was none: forty-five equally weighted rows and
+              no answer to the question the screen is named after. */}
+          <div className={`readiness-verdict readiness-verdict--${summary.verdict}`} role="status">
+            <div className="readiness-verdict__headline">
+              <StatusBadge tone={summary.tone}>{summary.headline}</StatusBadge>
+              <p>{summary.detail}</p>
+            </div>
+            <dl className="readiness-verdict__counts">
+              {[["failed", "Failed"], ["degraded", "Degraded"], ["unknown", "Could not run"], ["ok", "Passed"]].map(([key, label]) => (
+                <div key={key} className={`readiness-verdict__count readiness-verdict__count--${key}`}>
+                  <dt>{label}</dt>
+                  <dd>{summary.counts[key] || 0}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="readiness-controls">
+            <button
+              type="button"
+              className={`button ${attentionOnly ? "button--accent" : "button--secondary"}`}
+              onClick={() => setAttentionOnly((current) => !current)}
+              aria-pressed={attentionOnly}
+              disabled={summary.attention === 0 && !attentionOnly}
+            >
+              {attentionOnly ? "Showing what needs attention" : `Show only what needs attention (${summary.attention})`}
+            </button>
+            <PortalTime className="readiness-controls__time" value={snapshot.generatedAt || snapshot.at} relative absentLabel="" />
+          </div>
+
+          {attentionOnly && summary.attention === 0 ? (
+            <div className="empty-state">Every check passed. Nothing needs attention.</div>
+          ) : null}
+
+          {/* The server states these as the same internal enums; they go through
+              the same vocabulary as the rows, so the reason a mode is degraded
+              is readable without knowing the token set. */}
+          {Array.isArray(degradedReasons) && degradedReasons.length ? (
+            <div className="inline-hint inline-hint--warning">
+              <strong>Degraded because:</strong>{" "}
+              {degradedReasons.map((reason, index) => {
+                const described = describeProtection(reason);
+                return (
+                  <span key={reason}>
+                    {index > 0 ? "; " : ""}
+                    <span title={described.detail}>{described.text}</span>
+                    {described.detail ? <span className="muted"> — {described.detail}</span> : null}
+                  </span>
+                );
+              })}
             </div>
           ) : null}
 
-          <div className="emergency-panel">
-            <h2>Dependencies</h2>
-            <div className="detail-meta-grid">
-              <Row
-                label="Redis (rate limit)"
-                value={dependencies.redis ? `${dependencies.redis.backend}${dependencies.redis.latencyMs != null ? ` · ${dependencies.redis.latencyMs}ms` : ""}` : "—"}
-                tone={dependencies.redis?.ready ? "accent" : dependencies.redis?.configured ? "danger" : "warning"}
-              />
-              <Row
-                label="Supabase"
-                value={dependencies.supabase ? (dependencies.supabase.ready ? `ok · ${dependencies.supabase.latencyMs}ms` : `down · ${dependencies.supabase.error || "unknown"}`) : "—"}
-                tone={dependencies.supabase?.ready ? "accent" : "danger"}
-              />
-              <Row label="RESEND_API_KEY" value={mail.hasResendKey} tone={mail.hasResendKey ? "accent" : "danger"} />
-              <Row label="EMAIL_FROM_ADDRESS" value={mail.hasFromAddress} tone={mail.hasFromAddress ? "accent" : "danger"} />
-            </div>
+          <div className="readiness-groups">
+            {groups.map((group) => (
+              <CheckGroup key={group.title} group={group} filtered={attentionOnly} />
+            ))}
           </div>
 
-          <div className="emergency-panel">
-            <h2>Live operational signals</h2>
-            <div className="detail-meta-grid">
-              <Row label="Deployed backend version" value={liveSignals.deployment?.short || "UNKNOWN"} />
-              <Row
-                label="Platform heartbeat"
-                value={observationValue(liveSignals.heartbeat, "—", (value) => `fresh · ${value.ageSeconds}s old · ${value.writersInWindow} writer(s)`)}
-              />
-              <Row
-                label="Scheduled substrate probes"
-                value={observationValue(liveSignals.probes, "—", (value) => `${value.length} current observation(s)`)}
-              />
-              <Row label="Worker evidence" value={observationValue(liveSignals.workers, "—", (value) => `${Object.keys(value || {}).length} worker(s) observed in this process`)} />
-              <Row label="Session-store verification" value={observationValue(liveSignals.sessionStore)} />
+          {canReap || canCleanupAuth ? (
+            <div className="readiness-maintenance">
+              <h2 className="section-subheading">Maintenance operations</h2>
+              {canReap ? <ReapEmbedJobsPanel onAfterRun={load} /> : null}
+              {canCleanupAuth ? <CleanupAuthOnboardingPanel onAfterRun={load} /> : null}
             </div>
-            {liveSignals.heartbeat?.reason ? <p className="screen-note">Heartbeat: {liveSignals.heartbeat.reason}</p> : null}
-            {liveSignals.probes?.reason ? <p className="screen-note">Probes: {liveSignals.probes.reason}</p> : null}
-            <p className="screen-note">Heartbeat attests at least one writer, not every replica. Worker evidence is process-local. Session-store configuration is not presented as a successful live round trip.</p>
-          </div>
-
-          <div className="emergency-panel">
-            <h2>Auth signals (last 24h)</h2>
-            <div className="detail-meta-grid">
-              <Row label="Active privileged sessions" value={observationValue(observations.activeSessions, sessions.active ?? "—")} />
-              <Row label="…of which mod" value={observationValue(observations.sessionsByTier, sessions.byTier?.mod ?? "—", (value) => value?.mod)} />
-              <Row label="…of which admin" value={observationValue(observations.sessionsByTier, sessions.byTier?.admin ?? "—", (value) => value?.admin)} />
-              <Row label="…of which root" value={observationValue(observations.sessionsByTier, sessions.byTier?.root ?? "—", (value) => value?.root)} />
-              <Row label="Logins succeeded" value={observationValue(observations.loginSuccessLast24h, auth.loginSuccessLast24h ?? "—")} />
-              <Row label="Logins failed" value={observationValue(observations.loginFailedLast24h, auth.loginFailedLast24h ?? "—")} />
-              <Row label="Permission denied (last 1h)" value={observationValue(observations.permissionDeniedLastHour, auth.permissionDeniedLastHour ?? "—")} />
-            </div>
-          </div>
-
-          <div className="emergency-panel">
-            <h2>Operator queues</h2>
-            <div className="detail-meta-grid">
-              <Row label="Reports open" value={observationValue(observations.reportsOpen, workQueues.reportsOpen ?? "—")} />
-              <Row label="Appeals open" value={observationValue(observations.appealsOpen, workQueues.appealsOpen ?? "—")} />
-              <Row label="Bug reports open" value={observationValue(observations.bugReportsOpen, workQueues.bugReportsOpen ?? "—")} />
-            </div>
-          </div>
-
-          <div className="emergency-panel">
-            <h2>Reservations</h2>
-            <div className="detail-meta-grid">
-              <Row label="Reserved" value={observationValue(observations.reservations, reservations.reserved ?? "—", (value) => value?.reserved)} />
-              <Row label="Claimed" value={observationValue(observations.reservations, reservations.claimed ?? "—", (value) => value?.claimed)} />
-              <Row label="Released" value={observationValue(observations.reservations, reservations.released ?? "—", (value) => value?.released)} />
-              <Row label="Expired" value={observationValue(observations.reservations, reservations.expired ?? "—", (value) => value?.expired)} />
-              <Row label="Cancelled" value={observationValue(observations.reservations, reservations.cancelled ?? "—", (value) => value?.cancelled)} />
-              <Row label="Confirmation emails pending" value={observationValue(observations.confirmationEmailsPending, reservationReadiness.confirmationsPending ?? "—")} />
-              <Row label="Reopen invites pending" value={observationValue(observations.reopenInvitesPending, reservationReadiness.reopenPending ?? "—")} />
-            </div>
-          </div>
-
-          <div className="emergency-panel">
-            <h2>Backer codes</h2>
-            <div className="detail-meta-grid">
-              <Row label="Active" value={observationValue(observations.backerCodes, backer.active ?? "—", (value) => value?.active)} />
-              <Row label="Reserved" value={observationValue(observations.backerCodes, backer.reserved ?? "—", (value) => value?.reserved)} />
-              <Row label="Redeemed" value={observationValue(observations.backerCodes, backer.redeemed ?? "—", (value) => value?.redeemed)} />
-              <Row label="Revoked" value={observationValue(observations.backerCodes, backer.revoked ?? "—", (value) => value?.revoked)} />
-              <Row label="Expired" value={observationValue(observations.backerCodes, backer.expired ?? "—", (value) => value?.expired)} />
-            </div>
-          </div>
-
-          <div className="emergency-panel">
-            <h2>Schema sanity</h2>
-            <div className="detail-meta-grid">
-              <Row label="system_settings table" value={observationBoolean(observations.systemSettings)} />
-              <Row label="privileged execution intents" value={observationBoolean(observations.privilegedExecutionIntents)} />
-              <Row label="privileged ops runs" value={observationBoolean(observations.privilegedOpsRuns)} />
-              <Row label="user case notes" value={observationBoolean(observations.userCaseNotes)} />
-              <Row label="privileged session step-up columns" value={observationBoolean(observations.privilegedSessionStepUpColumns)} />
-            </div>
-          </div>
-
-          {canReap ? <ReapEmbedJobsPanel onAfterRun={load} /> : null}
-          {canCleanupAuth ? <CleanupAuthOnboardingPanel onAfterRun={load} /> : null}
-        </div>
+          ) : null}
+        </>
       ) : null}
     </section>
   );
@@ -252,8 +351,12 @@ function ReapEmbedJobsPanel({ onAfterRun }) {
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       <div className="inline-actions inline-actions--wrap">
         <label className="stacked-cell"><span>Stale threshold (minutes)</span><input type="number" value={staleMinutes} onChange={(e) => setStaleMinutes(e.target.value)} min={5} max={720} disabled={busy} /></label>
-        <button type="button" className="button button--ghost" onClick={() => run(true)} disabled={busy}>Dry run</button>
-        <button type="button" className="button button--accent" onClick={() => run(false)} disabled={busy}>Execute</button>
+        {/* F-34 — the destructive control was `button--accent`, the loudest weight
+            in the portal, while the safe rehearsal was a dim ghost. Reversed: the
+            rehearsal is the ordinary action and the write carries the danger
+            weight and its marker. */}
+        <button type="button" className="button button--secondary" onClick={() => run(true)} disabled={busy}>Dry run</button>
+        <button type="button" className="button button--danger" onClick={() => run(false)} disabled={busy}>Execute</button>
       </div>
       {result ? (
         <div className="inline-success" role="status">
@@ -297,8 +400,12 @@ function CleanupAuthOnboardingPanel({ onAfterRun }) {
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       <div className="inline-actions inline-actions--wrap">
         <label className="stacked-cell"><span>Codes older than (days)</span><input type="number" value={daysCodes} onChange={(e) => setDaysCodes(e.target.value)} min={1} max={365} disabled={busy} /></label>
-        <button type="button" className="button button--ghost" onClick={() => run(true)} disabled={busy}>Dry run</button>
-        <button type="button" className="button button--accent" onClick={() => run(false)} disabled={busy}>Execute</button>
+        {/* F-34 — the destructive control was `button--accent`, the loudest weight
+            in the portal, while the safe rehearsal was a dim ghost. Reversed: the
+            rehearsal is the ordinary action and the write carries the danger
+            weight and its marker. */}
+        <button type="button" className="button button--secondary" onClick={() => run(true)} disabled={busy}>Dry run</button>
+        <button type="button" className="button button--danger" onClick={() => run(false)} disabled={busy}>Execute</button>
       </div>
       {result ? (
         <div className="inline-success" role="status">

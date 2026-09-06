@@ -2,7 +2,14 @@ import { useState } from "react";
 import { api, apiDownload } from "../lib/api.js";
 import PortalTime from "../components/PortalTime.jsx";
 import { DEFAULT_TRANSPARENCY_RANGE_DAYS, TRANSPARENCY_FORMATS } from "../lib/constants.js";
-import { formatDateInput, formatPercentage } from "../lib/format.js";
+import CategoryBars, { entriesFromCounts } from "../components/CategoryBars.jsx";
+import {
+  formatBugSeverity,
+  formatDateInput,
+  formatPercentage,
+  formatReasonCode,
+  formatSubjectType,
+} from "../lib/format.js";
 
 function defaultRange() {
   const now = new Date();
@@ -135,14 +142,56 @@ export default function TransparencyScreen() {
             </button>
           </div>
 
-          <StatGridSection
-            title="Content Actions"
-            entries={[
-              { label: "Total", value: report.content_actions?.total || 0 },
-              { label: "Reasons tracked", value: Object.keys(report.content_actions?.by_reason_code || {}).length },
-              { label: "Subject types", value: Object.keys(report.content_actions?.by_subject_type || {}).length },
-            ]}
-          />
+          {/* R3 / F-30 — this section used to print "Reasons tracked: 7" and
+              "Subject types: 4": the CARDINALITY of two distributions the
+              server had already sent in full. The distribution is the entire
+              point of a transparency report — which reasons content is removed
+              for, and what kind of content it is — and both were discarded on
+              arrival. They are rendered now. */}
+          <div className="detail-panel__section">
+            <h2>Content Actions</h2>
+            <div className="stats-grid stats-grid--dense">
+              <div className="stat-card stat-card--compact">
+                <span className="stat-card__label">Total actions</span>
+                <strong className="stat-card__value stat-card__value--compact">
+                  {(report.content_actions?.total ?? 0).toLocaleString()}
+                </strong>
+              </div>
+            </div>
+
+            <div className="distribution-pair">
+              <div className="distribution-pair__panel">
+                <h3 className="section-subheading">
+                  By reason code
+                  <span className="section-subheading__count">
+                    {Object.keys(report.content_actions?.by_reason_code || {}).length} reasons
+                  </span>
+                </h3>
+                <CategoryBars
+                  label="Content actions by reason code"
+                  format={(value) => value.toLocaleString()}
+                  emptyLabel="No content actions were recorded in this period."
+                  entries={entriesFromCounts(report.content_actions?.by_reason_code, formatReasonCode)}
+                />
+              </div>
+
+              <div className="distribution-pair__panel">
+                <h3 className="section-subheading">
+                  By subject type
+                  <span className="section-subheading__count">
+                    {Object.keys(report.content_actions?.by_subject_type || {}).length} types
+                  </span>
+                </h3>
+                <CategoryBars
+                  label="Content actions by subject type"
+                  tone="neutral"
+                  format={(value) => value.toLocaleString()}
+                  emptyLabel="No content actions were recorded in this period."
+                  entries={entriesFromCounts(report.content_actions?.by_subject_type, formatSubjectType)}
+                />
+              </div>
+            </div>
+          </div>
 
           <StatGridSection
             title="Reports"
@@ -175,16 +224,39 @@ export default function TransparencyScreen() {
             ]}
           />
 
-          <StatGridSection
-            title="Bug Reports"
-            entries={[
-              { label: "Received", value: report.bug_reports?.total_received || 0 },
-              { label: "Resolved", value: report.bug_reports?.resolved || 0 },
-              { label: "Critical", value: report.bug_reports?.by_severity?.critical || 0 },
-              { label: "Moderate", value: report.bug_reports?.by_severity?.moderate || 0 },
-              { label: "Minor", value: report.bug_reports?.by_severity?.minor || 0 },
-            ]}
-          />
+          <div className="detail-panel__section">
+            <h2>Bug Reports</h2>
+            <div className="stats-grid stats-grid--dense">
+              <div className="stat-card stat-card--compact">
+                <span className="stat-card__label">Received</span>
+                <strong className="stat-card__value stat-card__value--compact">
+                  {(report.bug_reports?.total_received ?? 0).toLocaleString()}
+                </strong>
+              </div>
+              <div className="stat-card stat-card--compact">
+                <span className="stat-card__label">Resolved</span>
+                <strong className="stat-card__value stat-card__value--compact">
+                  {(report.bug_reports?.resolved ?? 0).toLocaleString()}
+                </strong>
+              </div>
+            </div>
+
+            <h3 className="section-subheading">By severity</h3>
+            {/* `sort="none"` — severity is an ORDERED scale, so the rows keep
+                critical → minor rather than being reordered by magnitude. */}
+            <CategoryBars
+              label="Bug reports by severity"
+              sort="none"
+              tone="warning"
+              format={(value) => value.toLocaleString()}
+              emptyLabel="No bug reports were filed in this period."
+              entries={["critical", "moderate", "minor"].map((severity) => ({
+                key: severity,
+                label: formatBugSeverity(severity),
+                value: report.bug_reports?.by_severity?.[severity] ?? 0,
+              }))}
+            />
+          </div>
         </div>
       )}
     </section>

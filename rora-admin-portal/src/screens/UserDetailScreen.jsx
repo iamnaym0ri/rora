@@ -6,7 +6,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import PortalTime from "../components/PortalTime.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
-import { formatCount, formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
+import { describeCount, formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
@@ -70,11 +70,16 @@ export default function UserDetailScreen() {
   const user = detail?.user || location.state?.user || null;
   const moderationHistory = detail?.moderationHistory || [];
   const appealHistory = detail?.appealHistory || [];
+  const removedContent = describeCount(detail?.removedContentCount);
+  const activeReports = describeCount(detail?.activeReportsAgainst);
   const canLongRestrict = can("temp_restrict_user_long");
   const canRestrict = can("temp_restrict_user_short") || canLongRestrict;
-  const restrictionHistory = useMemo(() => {
-    return moderationHistory.filter((entry) => String(entry.event_type || "").toLowerCase().includes("restrict"));
-  }, [moderationHistory]);
+  // R3 / F-27 — the server answers this with a real query over the restriction
+  // event types. `null` means it could not be read; an empty array means there
+  // are none. The old client-side substring filter over the generic event list
+  // could not tell those apart, and matched "unrestricted" as well.
+  const restrictionHistory = detail?.restrictionHistory ?? null;
+  const restrictionHistoryUnavailable = Boolean(detail) && restrictionHistory === null;
   const banHistory = useMemo(() => {
     return moderationHistory.filter((entry) => String(entry.event_type || "").toLowerCase().includes("ban"));
   }, [moderationHistory]);
@@ -202,11 +207,22 @@ export default function UserDetailScreen() {
               </div>
               <div>
                 <span className="detail-meta-grid__label">Removed content</span>
-                <span>{formatCount(detail?.removedContentCount)}</span>
+                <span className={removedContent.known ? "" : "detail-meta-grid__unknown"}>
+                  {removedContent.text}
+                </span>
               </div>
               <div>
+                {/* Was read out of React Router navigation state, so it existed
+                    only when you arrived from the search list and rendered a
+                    confident "0" on any deep link or refresh. It comes from the
+                    detail payload now, and says so when it is missing. */}
                 <span className="detail-meta-grid__label">Active reports</span>
-                <span>{formatCount(location.state?.user?.active_reports_against)}</span>
+                <span
+                  className={activeReports.known ? "" : "detail-meta-grid__unknown"}
+                  title={activeReports.known ? "" : "This count could not be loaded. It is not a statement that there are none."}
+                >
+                  {activeReports.text}
+                </span>
               </div>
             </div>
           </div>
@@ -500,7 +516,11 @@ export default function UserDetailScreen() {
           {activeTab === "restrictions" ? (
             <div className="detail-panel__section">
               <h2>Restrictions</h2>
-              {restrictionHistory.length ? (
+              {restrictionHistoryUnavailable ? (
+                <p className="inline-hint inline-hint--warning">
+                  The restriction history could not be read. This is not a statement that there are none.
+                </p>
+              ) : restrictionHistory?.length ? (
                 <div className="list-column">
                   {restrictionHistory.map((entry) => (
                     <div key={entry.id} className="list-card">
@@ -513,7 +533,7 @@ export default function UserDetailScreen() {
                   ))}
                 </div>
               ) : (
-                <div className="empty-state empty-state--compact">Restriction history is not available from the current backend detail payload.</div>
+                <div className="empty-state empty-state--compact">No restriction has ever been applied to this account.</div>
               )}
             </div>
           ) : null}

@@ -23,6 +23,14 @@ export default function BugReportsScreen() {
   const [error, setError] = useState("");
   const statusFilter = searchParams.get("status") || "active";
   const [page, setPage] = useState({ offset: 0, limit: 50 });
+  const [pageInfo, setPageInfo] = useState(null);
+  // R3 / F-17 — the severity summary comes from the SERVER, counted across every
+  // severity this tier may read under the current status filter. It was computed
+  // from the loaded page inside the current severity tab, so the Critical tab
+  // necessarily reported "Moderate 0, Minor 0" — three numbers that read as
+  // platform totals and were an artefact of which tab was open.
+  const [severityCounts, setSeverityCounts] = useState(null);
+  const [severityScope, setSeverityScope] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   const visibleTabs = account?.tier === "root" ? BUG_TAB_CONFIG.root : BUG_TAB_CONFIG.admin;
@@ -43,17 +51,26 @@ export default function BugReportsScreen() {
         const payload = await api.get("/bug-reports", {
           query: {
             severity: tab === "all" ? undefined : tab,
-            status: statusFilter === "all" ? undefined : statusFilter,
+            // "all" is a status WINDOW, not a status. It is sent verbatim and
+            // the route widens it, so the list and the severity counts describe
+            // the same window instead of drifting apart.
+            status: statusFilter,
             limit: page.limit,
             offset: page.offset,
           },
         });
         if (!cancelled) {
           setReports(Array.isArray(payload?.reports) ? payload.reports : []);
+          setPageInfo(payload?.page || null);
+          setSeverityCounts(payload?.severityCounts || null);
+          setSeverityScope(payload?.severityCountsScope || null);
         }
       } catch (loadError) {
         if (!cancelled) {
           setError(loadError?.message || "Unable to load bug reports.");
+          setReports([]);
+          setPageInfo(null);
+          setSeverityCounts(null);
         }
       } finally {
         if (!cancelled) {
@@ -68,15 +85,22 @@ export default function BugReportsScreen() {
     };
   }, [statusFilter, tab, page.offset, page.limit, reloadKey]);
 
-  const severitySummary = useMemo(() => {
-    const counts = Object.fromEntries(BUG_SEVERITIES.map((value) => [value, 0]));
-    reports.forEach((entry) => {
-      if (counts[entry.severity_level] !== undefined) {
-        counts[entry.severity_level] += 1;
-      }
-    });
-    return counts;
-  }, [reports]);
+  // Only the severities this tier may read are shown. An admin cannot open a
+  // critical report, so showing them a Critical count — even a correct one —
+  // offers a number they cannot act on or verify.
+  const readableSeverities = useMemo(
+    () => BUG_SEVERITIES.filter((severity) => (
+      account?.tier === "root" ? true : severity !== "critical"
+    )),
+    [account?.tier],
+  );
+
+  const summaryTotal = useMemo(() => {
+    if (!severityCounts) return null;
+    const values = readableSeverities.map((severity) => severityCounts[severity]);
+    return values.some((value) => typeof value !== "number") ? null
+      : values.reduce((sum, value) => sum + value, 0);
+  }, [readableSeverities, severityCounts]);
 
   return (
     <section className="screen-panel">
@@ -85,13 +109,45 @@ export default function BugReportsScreen() {
           <p className="eyebrow">V2 intake</p>
           <h1>Bug Reports</h1>
         </div>
-        <div className="panel-summary">
-          {BUG_SEVERITIES.map((severity) => (
-            <div key={severity} className="panel-summary__item">
-              <span>{formatBugSeverity(severity)}</span>
-              <strong>{severitySummary[severity] || 0}</strong>
-            </div>
-          ))}
+        <div className="severity-summary">
+          <p className="severity-summary__scope">
+            {severityScope
+              ? <>Open reports by severity — <strong>{formatStatusLabel(severityScope.status)}</strong>, across every severity you can read</>
+              : <>Open reports by severity</>}
+          </p>
+          <div className="severity-summary__bars">
+            {readableSeverities.map((severity) => {
+              const count = severityCounts ? severityCounts[severity] : undefined;
+              const known = typeof count === "number";
+              // Shares of the readable total, so the bars compare like with
+              // like. A single unavailable count makes the whole comparison
+              // unsafe, so no bar is drawn rather than a misleading one.
+              const share = known && summaryTotal ? (count / summaryTotal) * 100 : 0;
+              const active = tab === severity;
+
+              return (
+                <button
+                  key={severity}
+                  type="button"
+                  className={`severity-summary__row${active ? " is-active" : ""}`}
+                  onClick={() => setTab(active && account?.tier === "root" ? "all" : severity)}
+                  aria-pressed={active}
+                  title={active ? `Showing ${formatBugSeverity(severity)} reports` : `Show only ${formatBugSeverity(severity)} reports`}
+                >
+                  <span className="severity-summary__label">{formatBugSeverity(severity)}</span>
+                  <span className="severity-summary__track" aria-hidden="true">
+                    <span
+                      className={`severity-summary__fill severity-summary__fill--${severity}`}
+                      style={{ width: `${Math.max(share, known && count > 0 ? 2 : 0)}%` }}
+                    />
+                  </span>
+                  <span className={`severity-summary__count${known ? "" : " severity-summary__count--unknown"}`}>
+                    {known ? count.toLocaleString() : "unavailable"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -131,7 +187,13 @@ export default function BugReportsScreen() {
 
       <div className="table-shell">
         <div className="table-meta">
-          <span>{loading ? "Loading bug reports…" : `${reports.length} reports loaded`}</span>
+          <span>
+            {loading
+              ? "Loading bug reports…"
+              : pageInfo?.totalIsKnown
+                ? `${pageInfo.total.toLocaleString()} ${pageInfo.total === 1 ? "report" : "reports"} in this view`
+                : `${reports.length} reports on this page`}
+          </span>
           <div className="table-meta__actions">
             <button type="button" className="button button--ghost" onClick={refresh} disabled={loading}>
               {loading ? "Refreshing…" : "Refresh"}
@@ -190,6 +252,7 @@ export default function BugReportsScreen() {
           offset={page.offset}
           limit={page.limit}
           loadedCount={reports.length}
+          page={pageInfo}
           disabled={loading}
           label="bug reports"
           onChange={setPage}

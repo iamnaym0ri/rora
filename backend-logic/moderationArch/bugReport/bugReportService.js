@@ -104,11 +104,23 @@ export async function submitBugReport({
 
 // ─── List ───────────────────────────────────────────────────────────
 
+/**
+ * A page of bug reports, and the size of the set it was drawn from.
+ *
+ * R3: returns `{ reports, total }`. The portal previously inferred "is there a
+ * next page" from whether the page came back full, so the last page always
+ * offered a Next that led nowhere and no screen could state how many reports
+ * existed. `total` is `null` when PostgREST did not return a count — never 0,
+ * which would read as "no bug reports".
+ */
 export async function getBugReports({ severity, status, limit = 50, offset = 0 } = {}, callerTier) {
   let query = supabase
     .from("bug_reports")
-    .select("*")
+    .select("*", { count: "exact" })
     .order("created_at", { ascending: false })
+    // `created_at` alone is not a total order; two reports filed in the same
+    // second can otherwise appear on two pages or on neither.
+    .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
 
   // Admin cannot see Level 1 bugs
@@ -128,9 +140,55 @@ export async function getBugReports({ severity, status, limit = 50, offset = 0 }
     query = query.eq("status", status);
   }
 
-  const { data, error } = await query;
+  const { data, error, count } = await query;
   if (error) throw error;
-  return data || [];
+  return { reports: data || [], total: typeof count === "number" ? count : null };
+}
+
+/**
+ * R3 / F-17 — the severity summary, over the whole matching set.
+ *
+ * The portal computed this from the page it happened to have, inside the
+ * severity tab it happened to be on, so the Critical tab necessarily reported
+ * "Critical n, Moderate 0, Minor 0". That reads as a platform total and is a
+ * page-local artefact of the current tab.
+ *
+ * Deliberately takes the NON-severity filters only: the tab selects which slice
+ * the list shows, and the counts describe every severity the caller may read
+ * under the same status window. Tier scoping is identical to `getBugReports`,
+ * so an admin's counts never include a Critical report they cannot open.
+ *
+ * A failed count is `null`, never 0 — the recon's rule that an unavailable
+ * number must not masquerade as an empty one.
+ */
+export async function countBugReportsBySeverity({ status } = {}, callerTier) {
+  const severities = callerTier === PRIVILEGE_TIERS.ADMIN
+    ? [BUG_SEVERITY_LEVELS.MODERATE, BUG_SEVERITY_LEVELS.MINOR]
+    : [BUG_SEVERITY_LEVELS.CRITICAL, BUG_SEVERITY_LEVELS.MODERATE, BUG_SEVERITY_LEVELS.MINOR];
+
+  const counts = {};
+  await Promise.all(severities.map(async (severity) => {
+    let query = supabase
+      .from("bug_reports")
+      .select("*", { count: "exact", head: true })
+      .eq("severity_level", severity);
+
+    if (status === "active" || !status) {
+      query = query.in("status", [
+        BUG_STATUSES.OPEN,
+        BUG_STATUSES.IN_PROGRESS,
+        BUG_STATUSES.NEEDS_INFO,
+        BUG_STATUSES.ESCALATED,
+      ]);
+    } else if (status !== "all") {
+      query = query.eq("status", status);
+    }
+
+    const { count, error } = await query;
+    counts[severity] = error ? null : (count ?? null);
+  }));
+
+  return counts;
 }
 
 // ─── Detail ─────────────────────────────────────────────────────────

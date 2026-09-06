@@ -135,6 +135,26 @@ export function formatCount(value) {
   return String(Math.round(count));
 }
 
+/**
+ * A count, or an honest statement that there isn't one.
+ *
+ * R3 / F-27. `formatCount(undefined)` is `"0"`, which is how "Active reports"
+ * on User Detail showed a confident zero whenever the number had not been
+ * loaded — a deep link, a refresh or a Back navigation. A count that could not
+ * be read and a count of nothing are different answers about a user's standing,
+ * and a moderator acts differently on each.
+ *
+ * @returns {{ text: string, known: boolean }}
+ */
+export function describeCount(value, { unavailableLabel = "unavailable" } = {}) {
+  if (value === null || value === undefined || value === "") {
+    return { text: unavailableLabel, known: false };
+  }
+  const count = Number(value);
+  if (!Number.isFinite(count)) return { text: unavailableLabel, known: false };
+  return { text: formatCount(count), known: true };
+}
+
 export function formatDurationMinutes(value) {
   const minutes = Number(value || 0);
   if (!Number.isFinite(minutes) || minutes <= 0) return "—";

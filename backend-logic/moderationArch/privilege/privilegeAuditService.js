@@ -147,20 +147,37 @@ export async function recordAuditEventRequired(params) {
 /**
  * Get audit events for a specific actor.
  */
-export async function getAuditByActor(actorAccountId, { limit = 50, offset = 0 } = {}) {
-  const { data, error } = await supabase
+export async function getAuditByActor(actorAccountId, {
+  limit = 50, offset = 0, actionType = null, targetType = null, targetId = null,
+  correlationId = null, since = null, until = null,
+} = {}) {
+  let query = supabase
     .from("privilege_audit_log")
-    .select("*")
+    .select("*", { count: "exact" })
     .eq("actor_account_id", actorAccountId)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
 
+  if (actionType) query = query.eq("action_type", actionType);
+  if (targetType) query = query.eq("target_type", targetType);
+  if (targetId) query = query.eq("target_id", targetId);
+  if (correlationId) query = query.eq("correlation_id", correlationId);
+  if (since) query = query.gte("created_at", since);
+  if (until) query = query.lte("created_at", until);
+
+  const { data, error, count } = await query;
   if (error) throw error;
-  return data || [];
+  return { events: data || [], total: typeof count === "number" ? count : null };
 }
 
 /**
  * Get audit events by action type.
+ *
+ * R3 — this was written, indexed and never called from anywhere; the route
+ * filtered in the browser instead. `getAuditEvents({ actionType })` is now the
+ * one path and reaches the same index, so this remains only for callers that
+ * want the narrow form.
  */
 export async function getAuditByAction(actionType, { limit = 50, offset = 0 } = {}) {
   const { data, error } = await supabase
@@ -168,6 +185,7 @@ export async function getAuditByAction(actionType, { limit = 50, offset = 0 } = 
     .select("*")
     .eq("action_type", actionType)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
 
   if (error) throw error;
@@ -177,56 +195,109 @@ export async function getAuditByAction(actionType, { limit = 50, offset = 0 } = 
 /**
  * Get all audit events (for Root export and full audit view).
  */
+/**
+ * R3 / F-16 — THE AUDIT LOG, ACTUALLY QUERYABLE.
+ *
+ * This function already accepted `actionType` and `actorTier` and the route
+ * never passed them, so the portal reimplemented both in the browser over the
+ * hundred rows it happened to have. `getAuditByAction` existed and was called
+ * from nowhere. Meanwhile PostgreSQL carries four dedicated indexes on this
+ * table — `(action_type, created_at DESC)`, `(actor_account_id, created_at
+ * DESC)`, `(target_type, target_id) WHERE target_id IS NOT NULL` and
+ * `(correlation_id) WHERE correlation_id IS NOT NULL` — and nothing reached
+ * any of them.
+ *
+ * Every filter below matches one of those indexes. The ordering carries `id`
+ * as a tie-breaker so two events written in the same millisecond cannot swap
+ * pages, and the count is the size of the MATCHING set rather than the page.
+ *
+ * @returns {{ events: object[], total: number|null }}
+ */
 export async function getAuditEvents({
   limit = 100,
   offset = 0,
   actionType = null,
   actorTier = null,
+  actorAccountId = null,
+  targetType = null,
+  targetId = null,
+  correlationId = null,
   since = null,
+  until = null,
 } = {}) {
   let query = supabase
     .from("privilege_audit_log")
-    .select("*")
+    .select("*", { count: "exact" })
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
 
   if (actionType) query = query.eq("action_type", actionType);
   if (actorTier) query = query.eq("actor_tier", actorTier);
+  if (actorAccountId) query = query.eq("actor_account_id", actorAccountId);
+  if (targetType) query = query.eq("target_type", targetType);
+  if (targetId) query = query.eq("target_id", targetId);
+  if (correlationId) query = query.eq("correlation_id", correlationId);
   if (since) query = query.gte("created_at", since);
+  if (until) query = query.lte("created_at", until);
 
-  const { data, error } = await query;
+  const { data, error, count } = await query;
   if (error) throw error;
-  return data || [];
+  return { events: data || [], total: typeof count === "number" ? count : null };
 }
 
 /**
  * Get moderation-related audit events (for Admin visibility).
  * Excludes Root-level management events that Admin shouldn't see.
  */
-export async function getModerationAuditEvents({ limit = 100, offset = 0 } = {}) {
-  const moderationActions = [
-    "content_cleared",
-    "content_soft_hidden",
-    "content_quarantined",
-    "content_removed",
-    "content_restored",
-    "decision_overridden",
-    "user_restricted",
-    "user_banned",
-    "user_ban_lifted",
-    "report_resolved",
-    "report_escalated",
-  ];
+/**
+ * The action slice an admin may read. Exported so the route can offer exactly
+ * these as filter options: a facet list that named actions this scope cannot
+ * return would advertise records the tier may not read.
+ */
+export const MODERATION_AUDIT_ACTIONS = Object.freeze([
+  "content_cleared",
+  "content_soft_hidden",
+  "content_quarantined",
+  "content_removed",
+  "content_restored",
+  "decision_overridden",
+  "user_restricted",
+  "user_banned",
+  "user_ban_lifted",
+  "report_resolved",
+  "report_escalated",
+]);
 
-  const { data, error } = await supabase
+export async function getModerationAuditEvents({
+  limit = 100, offset = 0, actionType = null, targetType = null, targetId = null,
+  correlationId = null, since = null, until = null,
+} = {}) {
+  const moderationActions = MODERATION_AUDIT_ACTIONS;
+
+  // An admin may narrow within the moderation slice, but never widen out of
+  // it: an `actionType` outside the slice yields nothing rather than reaching
+  // an action this tier may not read.
+  const scoped = actionType && moderationActions.includes(actionType) ? [actionType] : moderationActions;
+
+  let query = supabase
     .from("privilege_audit_log")
-    .select("*")
-    .in("action_type", moderationActions)
+    .select("*", { count: "exact" })
+    .in("action_type", actionType && !moderationActions.includes(actionType) ? ["__none__"] : scoped)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
 
+  if (targetType) query = query.eq("target_type", targetType);
+  if (targetId) query = query.eq("target_id", targetId);
+  if (correlationId) query = query.eq("correlation_id", correlationId);
+  if (since) query = query.gte("created_at", since);
+  if (until) query = query.lte("created_at", until);
+
+  const { data, error, count } = await query;
+
   if (error) throw error;
-  return data || [];
+  return { events: data || [], total: typeof count === "number" ? count : null };
 }
 
 /**

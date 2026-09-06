@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Paginator from "../components/Paginator.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
-import { REPORT_STATUSES, SUBJECT_TYPES } from "../lib/constants.js";
-import { formatDateTime, formatReasonCode, formatSubjectType } from "../lib/format.js";
+import { REASON_CODES, REPORT_STATUSES, SUBJECT_TYPES } from "../lib/constants.js";
+import { formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 export default function ReportsScreen() {
@@ -21,22 +21,34 @@ export default function ReportsScreen() {
   const [actionError, setActionError] = useState("");
   const [actionNotice, setActionNotice] = useState("");
   const [page, setPage] = useState({ offset: 0, limit: 50 });
+  const [pageInfo, setPageInfo] = useState(null);
+  const [facets, setFacets] = useState(null);
 
   async function loadReports() {
     setLoading(true);
     setError("");
 
     try {
+      // R3 / F-18 — all three filters are server predicates now. They used to
+      // be applied here, after the fetch, which is why this screen showed two
+      // different counts of the same set: the table header printed the
+      // post-filter length and the pager printed the pre-filter length.
       const payload = await api.get("/reports", {
         query: {
           status: statusFilter,
+          reasonCode: reasonFilter || undefined,
+          subjectType: subjectTypeFilter !== "all" ? subjectTypeFilter : undefined,
           limit: page.limit,
           offset: page.offset,
         },
       });
       setReports(Array.isArray(payload?.reports) ? payload.reports : []);
+      setPageInfo(payload?.page || null);
+      if (payload?.facets) setFacets(payload.facets);
     } catch (loadError) {
       setError(loadError?.message || "Unable to load reports.");
+      setReports([]);
+      setPageInfo(null);
     } finally {
       setLoading(false);
     }
@@ -44,21 +56,18 @@ export default function ReportsScreen() {
 
   useEffect(() => {
     loadReports();
-  }, [statusFilter, page.offset, page.limit]);
+  }, [statusFilter, reasonFilter, subjectTypeFilter, page.offset, page.limit]);
 
   useEffect(() => {
     setPage((current) => (current.offset === 0 ? current : { ...current, offset: 0 }));
-  }, [statusFilter]);
+  }, [statusFilter, reasonFilter, subjectTypeFilter]);
 
-  const visibleReports = useMemo(
-    () =>
-      reports.filter((report) => {
-        if (reasonFilter && report.reason_code !== reasonFilter) return false;
-        if (subjectTypeFilter !== "all" && report.subject_type !== subjectTypeFilter) return false;
-        return true;
-      }),
-    [reasonFilter, reports, subjectTypeFilter],
-  );
+  // The rows that arrived are the rows to show; the server already applied
+  // every predicate before paginating.
+  const visibleReports = reports;
+  const statusOptions = facets?.statuses?.length ? facets.statuses : REPORT_STATUSES;
+  const subjectOptions = facets?.subjectTypes?.length ? facets.subjectTypes : SUBJECT_TYPES;
+  const reasonOptions = facets?.reasonCodes?.length ? facets.reasonCodes : REASON_CODES;
 
   /**
    * F-19 — this had no catch and was invoked without `await` from onClick, so a
@@ -104,29 +113,32 @@ export default function ReportsScreen() {
         <label className="field">
           <span>Status</span>
           <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-            {REPORT_STATUSES.map((status) => (
+            {statusOptions.map((status) => (
               <option key={status} value={status}>
-                {status}
+                {formatStatusLabel(status)}
               </option>
             ))}
           </select>
         </label>
 
+        {/* Was a free-text box matched against the loaded page, so a typo and a
+            reason with no rows on this page produced the same empty table. The
+            options are the declared vocabulary the server accepts. */}
         <label className="field">
           <span>Reason code</span>
-          <input
-            type="text"
-            placeholder="Exact reason code"
-            value={reasonFilter}
-            onChange={(event) => setReasonFilter(event.target.value.trim())}
-          />
+          <select value={reasonFilter} onChange={(event) => setReasonFilter(event.target.value)}>
+            <option value="">Any reason</option>
+            {reasonOptions.map((code) => (
+              <option key={code} value={code}>{formatReasonCode(code)}</option>
+            ))}
+          </select>
         </label>
 
         <label className="field">
           <span>Subject type</span>
           <select value={subjectTypeFilter} onChange={(event) => setSubjectTypeFilter(event.target.value)}>
             <option value="all">All</option>
-            {SUBJECT_TYPES.map((subjectType) => (
+            {subjectOptions.map((subjectType) => (
               <option key={subjectType} value={subjectType}>
                 {formatSubjectType(subjectType)}
               </option>
@@ -141,7 +153,14 @@ export default function ReportsScreen() {
 
       <div className="table-shell">
         <div className="table-meta">
-          <span>{loading ? "Loading reports…" : `${visibleReports.length} reports loaded`}</span>
+          {/* One number, describing the set the pager pages through. */}
+          <span>
+            {loading
+              ? "Loading reports…"
+              : pageInfo?.totalIsKnown
+                ? `${pageInfo.total.toLocaleString()} ${pageInfo.total === 1 ? "report" : "reports"} match these filters`
+                : `${visibleReports.length} reports on this page`}
+          </span>
           <div className="table-meta__actions">
             <button type="button" className="button button--ghost" onClick={loadReports} disabled={loading}>
               {loading ? "Refreshing…" : "Refresh"}
@@ -252,6 +271,7 @@ export default function ReportsScreen() {
           offset={page.offset}
           limit={page.limit}
           loadedCount={reports.length}
+          page={pageInfo}
           disabled={loading}
           label="reports"
           onChange={setPage}

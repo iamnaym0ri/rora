@@ -15,7 +15,7 @@ import ErrorBoundary from "../components/ErrorBoundary.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import JsonBlock from "../components/JsonBlock.jsx";
 import TimeRangeControl from "../components/TimeRangeControl.jsx";
-import CostSeries from "../components/CostSeries.jsx";
+import CategoryBars from "../components/CategoryBars.jsx";
 import AccountingBadge from "../components/AccountingBadge.jsx";
 import InlineConfirmPanel from "../components/InlineConfirmPanel.jsx";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
@@ -132,10 +132,28 @@ function EconomicsView({ payload, gaps }) {
             </span>
           </div>
 
-          <CostSeries
-            label="spend by model"
-            format={(v) => formatMoney(v)}
-            points={(payload.byWorkloadProviderModel || []).map((b) => ({ label: b.model, value: b.amount }))} />
+          {/* R3 / F-31 — was a line-and-area sparkline. Model names are
+              unordered categories: a line between `claude-sonnet-5` and
+              `gpt-5.5-mini` draws a slope, and a slope is a claim about a trend
+              that cannot exist between two names. Bars compare magnitudes and
+              assert nothing about the space between them.
+
+              Keyed on workload|provider|model, matching the table below, so a
+              model that serves two workloads is two bars rather than one bar
+              silently summing two different things. */}
+          <h3 className="section-subheading">Spend by workload and model</h3>
+          <CategoryBars
+            label="Spend by workload, provider and model"
+            format={(value) => formatMoney(value)}
+            entries={(payload.byWorkloadProviderModel || []).map((bucket) => ({
+              key: `${bucket.workload}|${bucket.provider}|${bucket.model}`,
+              label: `${bucket.model} · ${words(bucket.workload)}`,
+              value: bucket.amount,
+              hint: bucket.unpricedAttempts
+                ? `${bucket.unpricedAttempts} of ${bucket.attempts} attempts unpriced — this bar is a floor`
+                : null,
+            }))}
+          />
 
           <div className="control-plane-table control-plane-table--cols5" role="table">
             <div className="control-plane-table__head" role="row">
