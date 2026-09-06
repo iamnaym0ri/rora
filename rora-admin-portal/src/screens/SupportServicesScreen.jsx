@@ -223,7 +223,12 @@ export default function SupportServicesScreen() {
                 <DetailRow label="Predefined" value={formatCount(countsSummary.totalPredefined)} />
               </div>
 
-              <div className="table-scroll">
+              {/* R2 / F-35 — Mode and Authority moved OUT of the master and
+                  into the rail, which already shows both. They are not what an
+                  operator scans to choose a row, and keeping them here forced a
+                  1,088px table into a 642px column with three columns
+                  permanently off screen. */}
+              <div className="table-scroll" data-rows style={{ "--table-rows": 10 }}>
                 <table className="data-table support-services-table">
                   <thead>
                     <tr>
@@ -231,13 +236,11 @@ export default function SupportServicesScreen() {
                       <th>State</th>
                       <th>Implementation</th>
                       <th>Attached</th>
-                      <th>Mode</th>
-                      <th>Authority</th>
                     </tr>
                   </thead>
                   <tbody>
                     {!services.length ? (
-                      <tr><td colSpan={6}><div className="empty-state empty-state--compact">No support services returned.</div></td></tr>
+                      <tr><td colSpan={4}><div className="empty-state empty-state--compact">No support services returned.</div></td></tr>
                     ) : null}
                     {services.map((service) => {
                       const countsUnavailable = service.verseCounts?.available === false;
@@ -266,8 +269,6 @@ export default function SupportServicesScreen() {
                               <span className="muted">self {formatCount(service.verseCounts?.attachedSelfVerse)} · pre {formatCount(service.verseCounts?.attachedPredefined)}</span>
                             </div>
                           </td>
-                          <td>{formatLabel(service.mode)}</td>
-                          <td>{formatLabel(service.roraAuthority)}</td>
                         </tr>
                       );
                     })}

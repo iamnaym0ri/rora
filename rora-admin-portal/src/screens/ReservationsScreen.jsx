@@ -105,6 +105,11 @@ function SearchPanel({ refreshVersion = 0, onChanged }) {
       {results ? (
         <div className="stacked-cell">
           <p className="screen-note">{results.total} match{results.total === 1 ? "" : "es"} — showing {results.items.length}</p>
+          {/* R2 / F-36 — the only `data-table` in the portal with no
+              `.table-scroll` wrapper, so its 58rem minimum overflowed the panel
+              and pushed a horizontal scrollbar onto the main content scroller,
+              taking the sticky panel header sideways with it. */}
+          <div className="table-scroll" data-rows style={{ "--table-rows": 10 }}>
           <table className="data-table">
             <thead>
               <tr><th>ID</th><th>Username</th><th>Email</th><th>Status</th><th>Tier</th><th>Reserved</th><th /></tr>
@@ -123,6 +128,7 @@ function SearchPanel({ refreshVersion = 0, onChanged }) {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       ) : null}
 

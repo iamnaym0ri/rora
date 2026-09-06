@@ -1,0 +1,291 @@
+{
+  "1440x900": {
+    "/queue": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 1.06,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 1.84,
+      "documentScrolls": false
+    },
+    "/reservations": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 2.87,
+      "documentScrolls": false
+    },
+    "/users/5101": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 5.02,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 3.74,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 9.2,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 3.47,
+      "documentScrolls": false
+    }
+  },
+  "1280x800": {
+    "/queue": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 1.2,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 2.12,
+      "documentScrolls": false
+    },
+    "/reservations": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 3.32,
+      "documentScrolls": false
+    },
+    "/users/5101": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 5.82,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 4.24,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 12.21,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 3.93,
+      "documentScrolls": false
+    }
+  },
+  "1024x768-coarse": {
+    "/queue": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 1.46,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 2.45,
+      "documentScrolls": false
+    },
+    "/reservations": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 3.75,
+      "documentScrolls": false
+    },
+    "/users/5101": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 6.59,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 4.79,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 13.91,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 4.44,
+      "documentScrolls": false
+    }
+  },
+  "1280x460-short": {
+    "/queue": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 2.08,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 3.68,
+      "documentScrolls": false
+    },
+    "/reservations": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 5.77,
+      "documentScrolls": false
+    },
+    "/users/5101": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 10.12,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 7.37,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 21.23,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 6.84,
+      "documentScrolls": false
+    }
+  },
+  "860x900-compact": {
+    "/queue": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 1.33,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 2.74,
+      "documentScrolls": false
+    },
+    "/reservations": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 2.99,
+      "documentScrolls": false
+    },
+    "/users/5101": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 5.3,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 3.76,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 11.12,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "mainScrollerScreens": 3.52,
+      "documentScrolls": false
+    }
+  },
+  "gate_520": {
+    "viewportHeight": 520,
+    "scrollPathExists": true,
+    "submitReachableAfterScroll": true,
+    "submitBottom": 417
+  },
+  "gate_460": {
+    "viewportHeight": 460,
+    "scrollPathExists": true,
+    "submitReachableAfterScroll": true,
+    "submitBottom": 357
+  },
+  "gate_400": {
+    "viewportHeight": 400,
+    "scrollPathExists": true,
+    "submitReachableAfterScroll": true,
+    "submitBottom": 297
+  },
+  "zoom150_queue": {
+    "unreachableControls": [
+      "button.portal-pfp \"\"",
+      "button.portal-logout \"Logout\""
+    ],
+    "unscrollableHorizontalOverflow": [],
+    "stickyTallerThanViewportWithNoScroller": [],
+    "mainScrollerScreens": 1.06,
+    "documentScrolls": false
+  },
+  "F06_tablet": {
+    "legacyFixedBarStillUsed": false,
+    "panelInFlow": "sticky",
+    "railWidthToken": "0px",
+    "drawerActive": true
+  }
+}

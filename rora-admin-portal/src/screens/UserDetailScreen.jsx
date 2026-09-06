@@ -211,8 +211,12 @@ export default function UserDetailScreen() {
             </div>
           </div>
 
+          {/* R2 / F-08 — the actions stay in reach while the history rail scrolls
+              past. Sticky used to be on the rail instead, so the action bar
+              scrolled off at y=-1670 and the operator had to scroll back up to
+              act on what they had just read. */}
           {(canRestrict || can("suspend_user") || can("ban_user") || can("lift_own_ban") || can("lift_any_ban") || can("erase_user")) ? (
-            <div className="detail-panel__section">
+            <div className="detail-panel__section detail-panel__section--sticky">
               <h2>Action bar</h2>
               <div className="inline-actions">
                 {canRestrict ? (

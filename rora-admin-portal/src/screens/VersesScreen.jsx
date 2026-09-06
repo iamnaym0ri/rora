@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import PortalTime from "../components/PortalTime.jsx";
+import Modal from "../components/Modal.jsx";
 
 // PHASE 4, §50 — THE MOAT, RENDERED.
 //
@@ -241,13 +242,12 @@ function EnvelopeDetail({ verseId, onClose }) {
   const yourGrant = envelope.ownerInternals?.yourGrant || null;
 
   return (
-    <div className="emergency-panel">
-      <div className="panel-header">
+    <div className="overlay-panel__body">
+      <div className="panel-header panel-header--compact">
         <div>
           <p className="eyebrow">Verse {envelope.verseId}</p>
           <h2>{envelope.slug}</h2>
         </div>
-        <button type="button" className="button button--ghost" onClick={onClose}>Close</button>
       </div>
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {notice ? <div className="screen-note">{notice}</div> : null}
@@ -426,11 +426,11 @@ export default function VersesScreen() {
             </div>
           </div>
 
-          {selected ? <EnvelopeDetail verseId={selected} onClose={() => setSelected(null)} /> : null}
-
           <div className="emergency-panel">
             <h2>Verses ({inventory.verses?.length || 0})</h2>
-            <div className="ops-filters">
+            {/* Enter used to do nothing here: the effect hook has an empty
+                dependency array, so only the Apply button reloaded. */}
+            <form className="ops-filters" onSubmit={(event) => { event.preventDefault(); load(); }}>
               <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="slug contains…" aria-label="Search by slug" />
               <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
                 <option value="">Any status</option>
@@ -438,8 +438,8 @@ export default function VersesScreen() {
                 <option value="archived">Archived</option>
                 <option value="discarded">Discarded</option>
               </select>
-              <button type="button" className="button button--ghost" onClick={load}>Apply</button>
-            </div>
+              <button type="submit" className="button button--secondary">Apply</button>
+            </form>
             <div className="control-plane-table" role="table">
               <div className="control-plane-table__head" role="row">
                 <span role="columnheader">Verse</span>
@@ -454,6 +454,22 @@ export default function VersesScreen() {
           </div>
         </div>
       ) : null}
+
+      {/* R2 / F-42 — selecting a Verse used to INSERT the envelope above the
+          list, so the list jumped down by the height of the detail and the
+          operator lost their place. The moat needs width, not a slot in the
+          list: a wide dialog keeps both columns side by side and the full
+          containment contract inspectable, and closing it returns focus to the
+          row that opened it. */}
+      <Modal
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        eyebrow="Platform envelope"
+        title={`Verse ${selected ?? ""}`}
+        size="wide"
+      >
+        {selected ? <EnvelopeDetail verseId={selected} onClose={() => setSelected(null)} /> : null}
+      </Modal>
     </section>
   );
 }

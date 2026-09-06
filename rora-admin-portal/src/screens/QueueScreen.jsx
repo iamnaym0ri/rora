@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import ModerationActionBar from "../components/ModerationActionBar.jsx";
-import ReasonCodeField from "../components/ReasonCodeField.jsx";
+import PortalTime from "../components/PortalTime.jsx";
+import QueueActionPanel, { QueueBatchPanel } from "../components/QueueActionPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { loadAccountDirectory } from "../lib/accountDirectory.js";
 import { api } from "../lib/api.js";
@@ -14,8 +14,20 @@ import {
   getTopConfidence,
   sortModerationItems,
 } from "../lib/format.js";
-import PortalTime from "../components/PortalTime.jsx";
 import { usePortal } from "../portal/PortalContext.jsx";
+
+// R2 / F-05 + F-28 — THE QUEUE, MADE SCANNABLE.
+//
+// Measured before: 11.2 viewport-heights of content, 332 interactive controls
+// and 151 badges on one page, three records visible at 1440x900, and a
+// confirmation that expanded a 202px row into a 940px form with thirteen
+// reason-code checkboxes injected into a `<td>`.
+//
+// The row now carries what a decision needs — subject, reason, confidence, age,
+// assignment — with ONE prominent Review entry. Everything that needs space
+// happens in the right-hand panel, which has its own bounded scroller and never
+// moves the list underneath it. Long evidence stays one click away on the
+// detail screen, with a return path back to this queue.
 
 const ACTION_ENDPOINTS = {
   clear: "/actions/clear",
@@ -46,14 +58,12 @@ export default function QueueScreen() {
   const [sortMode, setSortMode] = useState("time-desc");
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState(new Set());
-  const [assigneeOptions, setAssigneeOptions] = useState([]);
-  const [assigningKey, setAssigningKey] = useState("");
-  const [assignDraft, setAssignDraft] = useState("");
+  const [focusedKey, setFocusedKey] = useState("");
+  const [directory, setDirectory] = useState({ accounts: [], byId: new Map() });
   const [busyAction, setBusyAction] = useState("");
-  const [batchAction, setBatchAction] = useState("");
-  const [batchReasonCodes, setBatchReasonCodes] = useState([]);
-  const [batchNote, setBatchNote] = useState("");
-  const [batchResult, setBatchResult] = useState(null);
+  // The armed batch captures its own target list, so a later filter or
+  // selection change cannot silently redirect a reviewed confirmation.
+  const [armedBatch, setArmedBatch] = useState(null);
 
   const tab = searchParams.get("tab") === "flagged" ? "flagged" : "pending";
   const subjectTypeFilter = searchParams.get("subjectType") || "all";
@@ -85,29 +95,15 @@ export default function QueueScreen() {
     }
   }, [assignedToFilter, offset, subjectTypeFilter, tab]);
 
-  useEffect(() => {
-    loadQueue();
-  }, [loadQueue]);
+  useEffect(() => { loadQueue(); }, [loadQueue]);
 
   useEffect(() => {
-    if (!can("assign_queue_items")) return;
-
+    if (!can("assign_queue_items")) return undefined;
     let cancelled = false;
     loadAccountDirectory(["mod"])
-      .then((directory) => {
-        if (!cancelled) {
-          setAssigneeOptions(directory.accounts.filter((entry) => entry.tier === "mod"));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setAssigneeOptions([]);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
+      .then((next) => { if (!cancelled) setDirectory(next); })
+      .catch(() => { if (!cancelled) setDirectory({ accounts: [], byId: new Map() }); });
+    return () => { cancelled = true; };
   }, [can]);
 
   useEffect(() => {
@@ -132,57 +128,16 @@ export default function QueueScreen() {
     () => visibleItems.filter((item) => selectedKeys.has(queueItemKey(item))),
     [selectedKeys, visibleItems],
   );
-  const selectionIncludesSeedAssets = useMemo(
-    () => selectedItems.some((item) => item.subject_type === "seed_asset"),
-    [selectedItems],
+  const focusedItem = useMemo(
+    () => visibleItems.find((item) => queueItemKey(item) === focusedKey) || null,
+    [focusedKey, visibleItems],
   );
-
-  useEffect(() => {
-    if (selectionIncludesSeedAssets && batchAction === "soft-hide") {
-      setBatchAction("");
-      setBatchReasonCodes([]);
-      setBatchNote("");
-    }
-  }, [batchAction, selectionIncludesSeedAssets]);
-
-  function resetBatchState() {
-    setBatchAction("");
-    setBatchReasonCodes([]);
-    setBatchNote("");
-    setBatchResult(null);
-  }
-
-  function enableSelectionMode() {
-    setSelectionMode(true);
-    setSelectedKeys(new Set());
-    setAssigningKey("");
-    setAssignDraft("");
-    resetBatchState();
-  }
-
-  function disableSelectionMode() {
-    setSelectionMode(false);
-    setSelectedKeys(new Set());
-    setAssigningKey("");
-    setAssignDraft("");
-    resetBatchState();
-  }
-
-  function beginBatchAction(actionKey) {
-    setBatchAction(actionKey);
-    setBatchNote("");
-    setBatchReasonCodes([]);
-    setBatchResult(null);
-  }
 
   function updateSearch(next) {
     const params = new URLSearchParams(searchParams);
     Object.entries(next).forEach(([key, value]) => {
-      if (!value || value === "all") {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
+      if (!value || value === "all") params.delete(key);
+      else params.set(key, value);
     });
     setOffset(0);
     setSearchParams(params);
@@ -192,11 +147,7 @@ export default function QueueScreen() {
     const key = queueItemKey(item);
     setSelectedKeys((current) => {
       const next = new Set(current);
-      if (next.has(key)) {
-        next.delete(key);
-      } else {
-        next.add(key);
-      }
+      if (next.has(key)) next.delete(key); else next.add(key);
       return next;
     });
   }
@@ -205,13 +156,8 @@ export default function QueueScreen() {
     setSelectedKeys((current) => {
       const visibleKeys = visibleItems.map(queueItemKey);
       const allSelected = visibleKeys.length > 0 && visibleKeys.every((key) => current.has(key));
-      if (allSelected) {
-        const next = new Set(current);
-        for (const key of visibleKeys) next.delete(key);
-        return next;
-      }
       const next = new Set(current);
-      for (const key of visibleKeys) next.add(key);
+      for (const key of visibleKeys) { if (allSelected) next.delete(key); else next.add(key); }
       return next;
     });
   }
@@ -219,89 +165,111 @@ export default function QueueScreen() {
   const allVisibleSelected = visibleItems.length > 0 && visibleItems.every((item) => selectedKeys.has(queueItemKey(item)));
   const someVisibleSelected = !allVisibleSelected && visibleItems.some((item) => selectedKeys.has(queueItemKey(item)));
 
-  async function handleAction(item, actionKey, { reasonCodes, note } = {}) {
+  function openDetail(item) {
+    navigate(`/queue/item/${item.subject_type}/${item.subject_id}`, {
+      state: {
+        from: { pathname: location.pathname, search: location.search },
+        fromLabel: tab === "flagged" ? "Back to flagged queue" : "Back to pending queue",
+      },
+    });
+  }
+
+  async function handleAction(item, actionKey, payload = {}) {
     setBusyAction(queueItemKey(item));
     setError("");
     setNotice("");
-
     try {
       await api.post(ACTION_ENDPOINTS[actionKey], {
         subjectType: item.subject_type,
         subjectId: item.subject_id,
-        reasonCodes,
-        note,
+        ...payload,
       });
-      setNotice("Queue item updated.");
+      setNotice(`${formatSubjectType(item.subject_type)} updated.`);
+      setFocusedKey("");
       await loadQueue();
-    } catch (actionError) {
-      setError(actionError?.message || "Unable to update the queue item.");
     } finally {
       setBusyAction("");
     }
   }
 
-  async function handleAssign(itemsToAssign, assigneeAccountId) {
+  async function handleAssign(item, assigneeAccountId) {
     if (!assigneeAccountId) return;
     setBusyAction("assign");
     setError("");
     setNotice("");
-
     try {
       await api.post("/queue/assign", {
         assigneeAccountId,
-        items: itemsToAssign.map((item) => ({
-          subjectType: item.subject_type,
-          subjectId: item.subject_id,
-        })),
+        items: [{ subjectType: item.subject_type, subjectId: item.subject_id }],
       });
-      setAssigningKey("");
-      setAssignDraft("");
-      setNotice(itemsToAssign.length > 1 ? `Assigned ${itemsToAssign.length} queue items.` : "Queue item assigned.");
+      setNotice("Queue item assigned.");
       await loadQueue();
     } catch (actionError) {
-      setError(actionError?.message || "Unable to assign queue items.");
+      setError(actionError?.message || "Unable to assign the queue item.");
     } finally {
       setBusyAction("");
     }
   }
 
-  async function handleBatchConfirm() {
-    if (!batchAction || !selectedItems.length) return;
-
+  async function handleBatchConfirm({ reasonCodes, note }) {
+    if (!armedBatch) return;
     setBusyAction("batch");
     setError("");
     setNotice("");
-
     try {
+      // The ARMED set, not the current selection. The operator reviewed a
+      // specific list; a filter change since then must not redirect it.
       const payload = await api.post("/actions/batch", {
-        action: batchAction,
-        reasonCodes: batchReasonCodes,
-        note: batchNote.trim() || undefined,
-        items: selectedItems.map((item) => ({
-          subjectType: item.subject_type,
-          subjectId: item.subject_id,
-        })),
+        action: armedBatch.action,
+        reasonCodes: reasonCodes || [],
+        note,
+        items: armedBatch.items.map((item) => ({ subjectType: item.subject_type, subjectId: item.subject_id })),
       });
-      setBatchResult(payload);
-      setNotice(`Batch action complete. ${payload?.processed || 0} processed, ${payload?.failed || 0} failed.`);
+      setNotice(`Batch complete. ${payload?.processed || 0} processed, ${payload?.failed || 0} failed.`);
       setSelectedKeys(new Set());
-      setBatchAction("");
-      setBatchReasonCodes([]);
-      setBatchNote("");
+      setArmedBatch(null);
       await loadQueue();
-    } catch (actionError) {
-      setError(actionError?.message || "Unable to run the batch action.");
     } finally {
       setBusyAction("");
     }
   }
 
+  const panelOpen = selectionMode || Boolean(focusedItem);
+
   return (
-    <section className="screen-panel screen-panel--queue">
+    <section className={`screen-panel screen-panel--queue${panelOpen ? " has-panel" : ""}`}>
       <div className="panel-header">
         <div>
           <p className="eyebrow">Moderation</p>
           <h1>Review Queue</h1>
+        </div>
+        <div className="inline-actions">
+          {canBatchActions ? (
+            <button
+              type="button"
+              className={`button ${selectionMode ? "button--accent" : "button--secondary"}`}
+              onClick={() => {
+                setSelectionMode((current) => !current);
+                setSelectedKeys(new Set());
+                setArmedBatch(null);
+                setFocusedKey("");
+              }}
+              aria-pressed={selectionMode}
+            >
+              {selectionMode ? "Exit select" : "Select"}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className={`button ${assignedToMe ? "button--accent" : "button--secondary"}`}
+            onClick={() => updateSearch({ assignedTo: assignedToMe ? "" : String(account?.id || "") })}
+            aria-pressed={assignedToMe}
+          >
+            Assigned to me
+          </button>
+          <button type="button" className="button button--ghost" onClick={loadQueue} disabled={loading}>
+            {loading ? "Refreshing…" : "Refresh"}
+          </button>
         </div>
       </div>
 
@@ -349,253 +317,163 @@ export default function QueueScreen() {
         </label>
       </div>
 
-      <div className="toolbar toolbar--compact">
-        <div className="inline-actions">
-          {canBatchActions ? (
-            <button
-              type="button"
-              className={`button ${selectionMode ? "button--accent" : "button--ghost"}`}
-              onClick={() => {
-                if (selectionMode) {
-                  disableSelectionMode();
-                } else {
-                  enableSelectionMode();
-                }
-              }}
-            >
-              {selectionMode ? "Exit select" : "Select"}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className={`button ${assignedToMe ? "button--accent" : "button--ghost"}`}
-            onClick={() => updateSearch({ assignedTo: assignedToMe ? "" : String(account?.id || "") })}
-          >
-            Assigned to me
+      {tab === "flagged" && canBatchClear && !selectionMode ? (
+        <div className="inline-hint inline-hint--action">
+          <span>False positives can be cleared in bulk from the flagged queue.</span>
+          <button type="button" className="button button--secondary" onClick={() => { setSelectionMode(true); setFocusedKey(""); }}>
+            Bulk clear flagged
           </button>
         </div>
-      </div>
-
-      {tab === "flagged" && canBatchClear ? (
-        !selectionMode ? (
-          <div className="inline-hint inline-hint--action">
-            <span>False positives can be cleared in bulk from the flagged queue.</span>
-            <button type="button" className="button button--secondary" onClick={enableSelectionMode}>
-              Bulk clear flagged
-            </button>
-          </div>
-        ) : selectedItems.length ? (
-          <div className="inline-hint">
-            Use <strong>Clear</strong> in the batch bar to clear the selected flagged items together.
-          </div>
-        ) : (
-          <div className="inline-hint">
-            Select one or more flagged items to enable bulk clear.
-          </div>
-        )
       ) : null}
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
-      <div className="table-shell">
-        <div className="table-meta">
-          <span>{loading ? "Loading queue…" : `${visibleItems.length} items loaded`}</span>
-          <div className="inline-actions">
-            <button type="button" className="button button--ghost" onClick={loadQueue} disabled={loading}>
-              {loading ? "Refreshing…" : "Refresh"}
-            </button>
-            <button type="button" className="button button--ghost" onClick={() => setOffset((current) => Math.max(0, current - PAGE_SIZE))} disabled={offset === 0 || loading}>
-              Previous
-            </button>
-            <button type="button" className="button button--ghost" onClick={() => setOffset((current) => current + PAGE_SIZE)} disabled={loading || !hasNextPage}>
-              Next
-            </button>
+      <div className="queue-layout">
+        <div className="table-shell">
+          <div className="table-meta">
+            <span>
+              {loading ? "Loading queue…" : `${visibleItems.length} shown`}
+              {!loading && visibleItems.length !== items.length ? ` of ${items.length} loaded` : ""}
+            </span>
+            <div className="inline-actions">
+              <button type="button" className="button button--ghost" onClick={() => setOffset((current) => Math.max(0, current - PAGE_SIZE))} disabled={offset === 0 || loading}>
+                ← Previous
+              </button>
+              <button type="button" className="button button--ghost" onClick={() => setOffset((current) => current + PAGE_SIZE)} disabled={loading || !hasNextPage}>
+                Next →
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                {selectionMode ? (
-                  <th>
-                    <input
-                      type="checkbox"
-                      aria-label={allVisibleSelected ? "Deselect all visible" : "Select all visible"}
-                      checked={allVisibleSelected}
-                      ref={(node) => {
-                        if (node) node.indeterminate = someVisibleSelected;
-                      }}
-                      onChange={toggleSelectAllVisible}
-                      disabled={!visibleItems.length}
-                    />
-                  </th>
-                ) : null}
-                <th>Type</th>
-                <th>Origin</th>
-                <th>Assigned</th>
-                <th>Reason codes</th>
-                <th>Confidence</th>
-                <th>Time in queue</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {!loading && !visibleItems.length ? (
+          <div className="table-scroll" data-rows style={{ "--table-rows": 12, "--table-row-height": "3.1rem" }}>
+            <table className="data-table data-table--compact">
+              <thead>
                 <tr>
-                  <td colSpan={selectionMode ? 8 : 7}><div className="empty-state">No queue items match the current filters.</div></td>
+                  {selectionMode ? (
+                    <th className="data-table__select">
+                      <input
+                        type="checkbox"
+                        aria-label={allVisibleSelected ? "Deselect all shown" : "Select all shown"}
+                        checked={allVisibleSelected}
+                        ref={(node) => { if (node) node.indeterminate = someVisibleSelected; }}
+                        onChange={toggleSelectAllVisible}
+                        disabled={!visibleItems.length}
+                      />
+                    </th>
+                  ) : null}
+                  <th>Subject</th>
+                  <th>Reason</th>
+                  <th>Confidence</th>
+                  <th>In queue</th>
+                  <th>Assigned</th>
+                  <th className="data-table__actions">Review</th>
                 </tr>
-              ) : null}
-
-              {visibleItems.map((item) => {
-                const topConfidence = getTopConfidence(item.confidence_scores);
-                const rowKey = queueItemKey(item);
-                const assignOpen = assigningKey === rowKey;
-
-                return (
-                  <tr key={rowKey}>
-                    {selectionMode ? (
-                      <td>
-                        <input type="checkbox" checked={selectedKeys.has(rowKey)} onChange={() => toggleSelection(item)} aria-label={`Select ${rowKey}`} />
-                      </td>
-                    ) : null}
-                    <td>
-                      <div className="stacked-cell">
-                        <StatusBadge tone="neutral">{formatSubjectType(item.subject_type)}</StatusBadge>
-                        <span className="mono">{item.subject_id}</span>
-                      </div>
-                    </td>
-                    <td>{formatOrigin(item.origin_architecture, item.verse_type)}</td>
-                    <td className="mono">{item.assigned_to || "Unassigned"}</td>
-                    <td>
-                      <div className="tag-list">
-                        {(item.reason_codes || []).map((reasonCode) => (
-                          <StatusBadge key={reasonCode} tone="neutral">{formatReasonCode(reasonCode)}</StatusBadge>
-                        ))}
-                      </div>
-                    </td>
-                    <td>
-                      <div className="stacked-cell">
-                        <span>{formatScore(topConfidence.value)}</span>
-                        <span className="muted">{topConfidence.code ? formatReasonCode(topConfidence.code) : "No score"}</span>
-                      </div>
-                    </td>
-                    <td><PortalTime value={item.updated_at || item.created_at} relative /></td>
-                    <td>
-                      <div className="list-column">
-                        {can("assign_queue_items") ? (
-                          <div className="inline-actions inline-actions--wrap">
-                            {!assignOpen ? (
-                              <button type="button" className="button button--ghost" onClick={() => {
-                                setAssigningKey(rowKey);
-                                setAssignDraft("");
-                              }}>
-                                Assign
-                              </button>
-                            ) : (
-                              <>
-                                <select className="inline-select" value={assignDraft} onChange={(event) => setAssignDraft(event.target.value)}>
-                                  <option value="">Select mod</option>
-                                  {assigneeOptions.map((entry) => (
-                                    <option key={entry.id} value={entry.id}>{entry.username}</option>
-                                  ))}
-                                </select>
-                                <button
-                                  type="button"
-                                  className="button button--ghost"
-                                  onClick={() => handleAssign([item], assignDraft)}
-                                  disabled={busyAction === "assign" || !assignDraft}
-                                >
-                                  Save
-                                </button>
-                                <button type="button" className="button button--link" onClick={() => setAssigningKey("")} disabled={busyAction === "assign"}>
-                                  Cancel
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        ) : null}
-
-                        <ModerationActionBar
-                          item={item}
-                          can={can}
-                          onViewDetail={() => navigate(`/queue/item/${item.subject_type}/${item.subject_id}`, {
-                            state: {
-                              from: {
-                                pathname: location.pathname,
-                                search: location.search,
-                              },
-                              fromLabel: tab === "flagged" ? "Back to flagged queue" : "Back to pending queue",
-                            },
-                          })}
-                          onAction={(actionKey, payload) => handleAction(item, actionKey, payload)}
-                        />
-                      </div>
-                    </td>
+              </thead>
+              <tbody>
+                {!loading && !visibleItems.length ? (
+                  <tr>
+                    <td colSpan={selectionMode ? 7 : 6}><div className="empty-state">No queue items match the current filters.</div></td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                ) : null}
 
-      {canBatchActions && selectionMode && selectedItems.length ? (
-        <div className="batch-bar">
-          <div className="batch-bar__summary">
-            <strong>{selectedItems.length} selected</strong>
-            <span>{tab === "flagged" ? "Flagged queue" : "Pending queue"}</span>
+                {visibleItems.map((item) => {
+                  const key = queueItemKey(item);
+                  const top = getTopConfidence(item.confidence_scores);
+                  const isFocused = focusedKey === key;
+
+                  return (
+                    <tr
+                      key={key}
+                      className={`data-table__interactive-row${isFocused ? " is-selected" : ""}`}
+                      onClick={() => { if (!selectionMode) setFocusedKey(isFocused ? "" : key); }}
+                      tabIndex={selectionMode ? -1 : 0}
+                      onKeyDown={(event) => {
+                        if (selectionMode) return;
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setFocusedKey(isFocused ? "" : key);
+                        }
+                      }}
+                      aria-selected={isFocused}
+                    >
+                      {selectionMode ? (
+                        <td className="data-table__select">
+                          <input
+                            type="checkbox"
+                            checked={selectedKeys.has(key)}
+                            onChange={() => toggleSelection(item)}
+                            onClick={(event) => event.stopPropagation()}
+                            aria-label={`Select ${item.subject_type} ${item.subject_id}`}
+                          />
+                        </td>
+                      ) : null}
+                      <td>
+                        <div className="queue-row__subject">
+                          <StatusBadge tone="neutral">{formatSubjectType(item.subject_type)}</StatusBadge>
+                          <span className="mono queue-row__id">{item.subject_id}</span>
+                          <span className="muted">{formatOrigin(item.origin_architecture, item.verse_type)}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <span>{(item.reason_codes || []).slice(0, 2).map(formatReasonCode).join(", ") || "—"}</span>
+                        {(item.reason_codes || []).length > 2 ? (
+                          <span className="muted"> +{item.reason_codes.length - 2}</span>
+                        ) : null}
+                      </td>
+                      <td className="mono">{formatScore(top.value)}</td>
+                      <td><PortalTime value={item.updated_at || item.created_at} relative /></td>
+                      <td>
+                        {item.assigned_to
+                          ? <span className="mono">{directory.byId.get(item.assigned_to)?.username || "assigned"}</span>
+                          : <span className="muted">Unassigned</span>}
+                      </td>
+                      <td className="data-table__actions">
+                        <button
+                          type="button"
+                          className={`button ${isFocused ? "button--accent" : "button--secondary"}`}
+                          onClick={(event) => { event.stopPropagation(); setFocusedKey(isFocused ? "" : key); }}
+                          disabled={selectionMode}
+                        >
+                          {isFocused ? "Open" : "Review"}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-
-          {!batchAction ? (
-            <div className="inline-actions inline-actions--wrap">
-              {canBatchClear ? <button type="button" className="button button--accent" onClick={() => beginBatchAction("clear")}>Clear</button> : null}
-              {!selectionIncludesSeedAssets && can("soft_hide_content") ? <button type="button" className="button button--ghost" onClick={() => beginBatchAction("soft-hide")}>Soft-hide</button> : null}
-              {can("quarantine_content") ? <button type="button" className="button button--ghost" onClick={() => beginBatchAction("quarantine")}>Quarantine</button> : null}
-              {can("remove_content") ? <button type="button" className="button button--ghost" onClick={() => beginBatchAction("remove")}>Remove</button> : null}
-            </div>
-          ) : (
-            <div className="batch-bar__confirm">
-              <p>This will {batchAction} {selectedItems.length} {selectedItems.length === 1 ? "item" : "items"} platform-wide.</p>
-              <label className="field">
-                <span>Operator note</span>
-                <textarea
-                  rows={4}
-                  maxLength={1000}
-                  value={batchNote}
-                  onChange={(event) => setBatchNote(event.target.value)}
-                  placeholder="Optional. Applied to each moderation action in this batch."
-                />
-              </label>
-              <p className="screen-note">Optional. Stored in the moderation audit trail. {batchNote.length}/1000</p>
-              {["quarantine", "remove"].includes(batchAction) ? (
-                <ReasonCodeField value={batchReasonCodes} onChange={setBatchReasonCodes} required />
-              ) : null}
-              <div className="inline-actions inline-actions--wrap">
-                <button
-                  type="button"
-                  className="button button--accent"
-                  onClick={handleBatchConfirm}
-                  disabled={busyAction === "batch" || (["quarantine", "remove"].includes(batchAction) && !batchReasonCodes.length)}
-                >
-                  {busyAction === "batch" ? "Processing…" : "Confirm"}
-                </button>
-                <button
-                  type="button"
-                  className="button button--ghost"
-                  onClick={resetBatchState}
-                  disabled={busyAction === "batch"}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-
-          {batchResult ? <div className="batch-bar__result">{batchResult.processed || 0} processed, {batchResult.failed || 0} failed</div> : null}
         </div>
-      ) : null}
+
+        {selectionMode ? (
+          <QueueBatchPanel
+            selected={selectedItems}
+            armed={armedBatch}
+            can={can}
+            busy={busyAction === "batch"}
+            onArm={(action) => setArmedBatch({
+              action,
+              items: selectedItems,
+              keys: selectedItems.map(queueItemKey),
+            })}
+            onDisarm={() => setArmedBatch(null)}
+            onConfirm={handleBatchConfirm}
+            onExit={() => { setSelectionMode(false); setSelectedKeys(new Set()); setArmedBatch(null); }}
+          />
+        ) : focusedItem ? (
+          <QueueActionPanel
+            item={focusedItem}
+            can={can}
+            assigneeOptions={directory}
+            busy={Boolean(busyAction)}
+            onAction={(actionKey, payload) => handleAction(focusedItem, actionKey, payload)}
+            onAssign={(assigneeAccountId) => handleAssign(focusedItem, assigneeAccountId)}
+            onOpenDetail={() => openDetail(focusedItem)}
+            onClose={() => setFocusedKey("")}
+          />
+        ) : null}
+      </div>
     </section>
   );
 }

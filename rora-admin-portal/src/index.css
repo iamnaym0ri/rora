@@ -46,6 +46,10 @@
      families at two different sizes, so `.mono` cells and `.data-table th`
      rendered in different typefaces. */
   --portal-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, "Cascadia Code", monospace;
+
+  /* The width a fixed element must clear to sit beside the navigation rail.
+     Reset to 0 wherever the rail stops being an in-flow column (R2 / F-06). */
+  --portal-rail-width: 220px;
 }
 
 * {
@@ -66,6 +70,21 @@ body,
   margin: 0;
   max-width: 100%;
   overflow: hidden;
+}
+
+/* R2 / F-07 — THE GATE IS NOT THE SHELL.
+ *
+ * `#root { overflow: hidden }` is right for the authenticated console: the
+ * shell is fixed to the viewport and only its two scrollers move. It was wrong
+ * for the login screen, which is a single centred form: measured at 1280x460,
+ * the Enter button sat at y=476 with `documentScrollable: false`, so it could
+ * not be reached at all — roughly 150% zoom on a 720p laptop.
+ *
+ * The gate opts back into scrolling for itself, without the console inheriting
+ * a page scrollbar. */
+#root:has(> .gate-screen),
+#root:has(> .loading-screen) {
+  overflow: auto;
 }
 
 body {
@@ -423,11 +442,16 @@ a {
 
 .loading-screen,
 .gate-screen {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 2rem;
+  /* `start` rather than `center` once the form is taller than the viewport:
+     centring a too-tall box crops it at BOTH ends and puts the submit control
+     out of reach even with scrolling available. */
+  align-content: safe center;
+  padding: 2rem 2rem 3rem;
   background: #000;
+  overflow-y: auto;
 }
 
 .loading-panel {
@@ -1147,8 +1171,58 @@ a {
   font-size: 0.85rem;
 }
 
+/* ── R2 / F-03 — HEADERS THAT ACTUALLY STICK ────────────────────────────────
+ *
+ * `.data-table th` has always set `position: sticky; top: 0`. Its scrollport is
+ * `.table-scroll`, which had no height constraint and therefore never scrolled
+ * vertically — measured `false` on all ten table screens. After 2,500px of
+ * page scroll the `<th>` sat at y=-2204 and three data rows were on screen with
+ * no column headers at all.
+ *
+ * The fix is not to make every table a scrollbox. A short table should stay its
+ * natural height and scroll with the page; a LONG operational table gets a
+ * deliberate scrollport so its headers have something to stick to. `--rows`
+ * opts a table in, and the height is expressed in rows so it holds a stated
+ * number of records rather than an arbitrary pixel count.
+ *
+ * Horizontal overflow stays inside this container, and the scrollbar sits at
+ * the bottom of the SCROLLPORT rather than at the bottom of a 10,000px page —
+ * which is why it used to be unreachable without scrolling to the end first. */
 .table-scroll {
   overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.table-scroll[data-rows] {
+  max-height: calc(var(--table-rows, 12) * var(--table-row-height, 3.4rem) + 3rem);
+}
+
+/* The shadow is the affordance: it says there is more in that direction. */
+.table-scroll[data-rows] {
+  background:
+    linear-gradient(var(--portal-panel) 30%, rgba(0, 0, 0, 0)) top / 100% 2.5rem no-repeat,
+    linear-gradient(rgba(0, 0, 0, 0), var(--portal-panel) 70%) bottom / 100% 2.5rem no-repeat,
+    radial-gradient(farthest-side at 50% 0, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0)) top / 100% 0.7rem no-repeat,
+    radial-gradient(farthest-side at 50% 100%, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0)) bottom / 100% 0.7rem no-repeat;
+  background-attachment: local, local, scroll, scroll;
+}
+
+/* A wide table announces its horizontal overflow where the operator is, not
+   1,000px below them. */
+.table-scroll__hint {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  color: var(--portal-text-dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.table-shell[data-overflows="true"] .table-scroll__hint {
+  display: inline-flex;
 }
 
 .data-table {
@@ -1250,6 +1324,20 @@ a {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  /* R2 — a stacked cell must never be wider than its column. The operator
+     label and its copy control pushed the Audit actor cell 16px past its
+     boundary; `min-width: 0` lets the flex item shrink and the children wrap
+     rather than forcing the table wider. */
+  min-width: 0;
+}
+
+.stacked-cell > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.operator-label {
+  flex-wrap: wrap;
 }
 
 .tag-list,
@@ -1280,9 +1368,38 @@ a {
   min-width: 0;
 }
 
+/* ── R2 / F-08 — STICKY WAS ON THE WRONG COLUMN ─────────────────────────────
+ *
+ * The HISTORY rail was sticky and the action column was not. Measured on User
+ * Detail: rail 4,318px, action column 311px; after 2,000px of scroll the
+ * Action bar sat at y=-1670 and was gone, while the history — which does not
+ * need to stay put — remained. The operator read the record, decided, and had
+ * to scroll back up to act.
+ *
+ * The rail now flows naturally rather than becoming a second nested scroller
+ * beside the page one, and the ACTIONS are what stays in reach. */
 .detail-panel--rail {
+  position: static;
+}
+
+/* The action context, kept available while a long history scrolls past it. */
+.detail-panel__section--sticky {
   position: sticky;
-  top: 1.6rem;
+  top: 0;
+  z-index: 2;
+  max-height: calc(100dvh - 10rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--portal-panel);
+  border: 1px solid var(--portal-line-strong);
+}
+
+@media (max-width: 980px) {
+  .detail-panel__section--sticky {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 .detail-panel__section,
@@ -1393,8 +1510,15 @@ a {
   padding: 0.8rem 0.95rem;
 }
 
+/* R2 / F-35 — the master table was `min-width: 68rem` (1,088px) inside the
+ * 1.4fr column of a `detail-layout`, measured at a 642px scrollport: three of
+ * six columns permanently off screen behind a scrollbar below the fold.
+ *
+ * The secondary columns move into the detail rail, which already exists and
+ * already shows every one of them. What stays in the master is what an
+ * operator scans to CHOOSE a row. */
 .support-services-table {
-  min-width: 68rem;
+  min-width: 32rem;
 }
 
 .support-count-summary {
@@ -1641,11 +1765,27 @@ a {
   color: var(--portal-amber);
 }
 
+/* R2 / F-06 — the offset is derived, not hardcoded.
+ *
+ * `left: 220px` assumed the sidebar was always a 220px column. The
+ * `max-width: 980px` rule reset it to 0, but the coarse-pointer drawer
+ * breakpoint (600–1399px) did not: measured at 1024x768 with touch, the
+ * sidebar was `position: fixed` and translated 300px off-canvas while the bar
+ * still started at x=220, leaving a 220px empty gutter.
+ *
+ * `--portal-rail-width` is set once per layout mode, so every fixed element
+ * that has to clear the rail reads the same number. */
 .batch-bar {
   position: fixed;
-  left: 220px;
+  left: var(--portal-rail-width, 220px);
   right: 0;
   bottom: 0;
+  /* The bar can grow: it holds a reason fieldset and a note. It gets its own
+     scrollport rather than growing until the confirm button leaves the screen
+     (F-04), which is what happened at 701px tall in a 900px viewport. */
+  max-height: min(60vh, 32rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 40;
   display: flex;
   flex-wrap: wrap;
@@ -1693,9 +1833,8 @@ a {
     padding: 1rem 0;
   }
 
-  .batch-bar {
-    left: 0;
-  }
+  /* Single-column shell: nothing to clear. */
+  :root { --portal-rail-width: 0px; }
 
   .detail-layout,
   .toolbar,
@@ -1718,9 +1857,6 @@ a {
     max-height: min(54vh, 30rem);
   }
 
-  .detail-panel--rail {
-    position: static;
-  }
 }
 
 @media (max-width: 720px) {
@@ -1778,6 +1914,30 @@ a {
   }
 }
 
+/* R2 — AT INCREASED ZOOM THE RAIL'S OWN FOOTER LEFT THE SCREEN.
+ *
+ * The sidebar is `overflow: hidden` with only `.portal-nav` scrolling, which is
+ * right while the head and footer fit. At 150% zoom on a 900px viewport they do
+ * not: the nav collapses toward zero and the account block and Logout are
+ * pushed out with no scroll path to them — measured as unreachable controls.
+ *
+ * When the viewport is too short for the fixed parts, the rail scrolls as ONE
+ * piece and the nav gives up its own scroller. That is exactly what the
+ * touch-drawer block below already does, and for the same reason: two nested
+ * scrollers in a narrow rail fight each other. */
+@media (max-height: 700px) {
+  .portal-sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .portal-nav {
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow-y: visible;
+  }
+}
+
 .portal-drawer-toggle {
   display: none;
 }
@@ -1790,6 +1950,9 @@ a {
        (min-width: 600px) and (max-width: 1399px) and (hover: none),
        (min-width: 600px) and (max-width: 1399px) and (any-pointer: coarse),
        (min-width: 600px) and (max-width: 1399px) and (any-hover: none) {
+  /* The rail is an off-canvas drawer here, so nothing needs to clear it. */
+  :root { --portal-rail-width: 0px; }
+
   .portal-shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2760,4 +2923,190 @@ a {
 
 .empty-state p:first-child {
   margin-top: 0;
+}
+
+/* ── R2 / F-05 + F-28 — THE QUEUE LAYOUT ────────────────────────────────────
+ *
+ * A list that stays a list, and a panel that holds everything needing space.
+ * Before: five action buttons plus an assign control on every one of fifty
+ * rows — 332 controls, three records visible at 1440x900 — and a confirmation
+ * that grew one row from 202px to 940px. */
+.queue-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  min-width: 0;
+}
+
+.screen-panel--queue.has-panel .queue-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem);
+}
+
+@media (max-width: 1180px) {
+  .screen-panel--queue.has-panel .queue-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Compact rows: the target is at least six ordinary records on a 900px
+   viewport WITHOUT shrinking the type. Achieved by removing the per-row action
+   stack, not by making the text smaller. */
+.data-table--compact th,
+.data-table--compact td {
+  padding: 0.55rem 0.65rem;
+  vertical-align: middle;
+}
+
+.data-table--compact {
+  min-width: 46rem;
+}
+
+.data-table__select {
+  width: 2.5rem;
+}
+
+.data-table__actions {
+  width: 7rem;
+  text-align: right;
+}
+
+.queue-row__subject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+/* The full id stays available on inspection and on selection; the row shows
+   enough of it to tell two records apart without wrapping to three lines. */
+.queue-row__id {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── The action panel ───────────────────────────────────────────────────────
+ * Sticky within the content scroller, with its OWN bounded scrollport, so a
+ * long confirmation never pushes the list or leaves its confirm button
+ * off screen (F-04). */
+.queue-panel {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 12rem);
+  min-height: 0;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.queue-panel--empty {
+  padding: 1.1rem;
+  border-style: dashed;
+  border-color: var(--portal-line);
+}
+
+.queue-panel__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--portal-line);
+}
+
+.queue-panel__head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.queue-panel__id {
+  overflow-wrap: anywhere;
+}
+
+.queue-panel__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.queue-panel__section {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--portal-line);
+}
+
+.queue-panel__section h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--portal-text-dim);
+}
+
+.queue-panel__review {
+  width: 100%;
+}
+
+.queue-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.queue-panel__actions .button.is-armed {
+  outline: 2px solid var(--portal-focus);
+  outline-offset: 2px;
+}
+
+.queue-panel__confirm {
+  margin-top: 0.9rem;
+  padding: 0.9rem;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* The batch target list: what the confirmation would act on, spelled out. */
+.queue-panel__targets > summary {
+  cursor: pointer;
+  color: var(--portal-text-muted);
+  font-size: 0.78rem;
+}
+
+.queue-panel__target-list {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 12rem;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+}
+
+.queue-panel__target-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.queue-panel__target-list code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

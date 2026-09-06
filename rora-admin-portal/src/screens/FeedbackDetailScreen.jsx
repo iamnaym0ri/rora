@@ -174,7 +174,7 @@ export default function FeedbackDetailScreen() {
             <div className="detail-meta-grid">
               <div>
                 <span className="detail-meta-grid__label">Assigned to</span>
-                <span><OperatorLabel accountId={feedback.assigned_to} directory={accountMap} /></span>
+                <span><OperatorLabel accountId={feedback.assigned_to} directory={accountMap} showCopy /></span>
               </div>
               <div>
                 <span className="detail-meta-grid__label">Updated</span>

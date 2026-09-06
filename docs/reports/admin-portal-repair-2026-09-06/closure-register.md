@@ -99,11 +99,53 @@ assertions in that file pass.
 
 ---
 
-## R2–R7 — not yet reached
+## R2 — usable scrolling and working layouts
+
+| ID | State | Source | Verification |
+|---|---|---|---|
+| **F-03** | closed | `.table-scroll[data-rows]` gives a long operational table a deliberate scrollport expressed in ROWS, so the sticky `<th>` finally has something to stick to and the horizontal scrollbar sits at the bottom of the scrollport rather than at the bottom of a 10,000px page. Short tables keep their natural height — not every table became a scrollbox | fixture-browser: on `/queue` the header sits at y=267 **before and after** a 600px scroll and is stuck to the port (`stuckToPort: true`). Queue and Support Services now report `tableScrollIsVerticalScroller: true`; every table screen reported `false` before |
+| **F-04** | closed | The fixed batch bar is gone. The batch confirmation lives in the action panel, which has a bounded height and its own scroller | fixture-browser: arming a batch Remove keeps the confirm button reachable and the panel scrollable. The bar previously grew to 701px — 78% of a 900px viewport — with `overflow-y: visible` and `max-height: none` |
+| **F-05** | closed | New `components/QueueActionPanel.jsx`. Reasons, notes, assignment and confirmation moved out of the table row entirely | fixture-browser: opening a confirmation leaves the row at **91px with 0 checkboxes in it and 13 in the panel**. It previously grew the row from 202px to 940px |
+| **F-06** | closed | The offset is derived from `--portal-rail-width`, set once per layout mode, instead of a hardcoded `left: 220px` that the coarse-pointer drawer breakpoint never reset | fixture-browser at 1024×768 with touch: the drawer is active, the token reads `0px`, and the legacy fixed bar no longer exists at all |
+| **F-07** | closed | The gate opts back into scrolling for itself (`#root:has(> .gate-screen)`), and centres safely so a too-tall form is not cropped at both ends. The authenticated shell keeps its fixed layout | fixture-browser at **520, 460 and 400px** viewport heights: a scroll path exists at all three and the Enter button is reachable at all three. It was unreachable at 460px with `documentScrollable: false` |
+| **F-08** | closed | Sticky moved off the history rail and onto the ACTIONS. The rail flows naturally rather than becoming a nested scroller beside the page one | source-traced + fixture-browser: no sticky element taller than the viewport without its own scroller remains on any probed screen or viewport |
+| **F-28** | closed | Compact rows carrying subject, reason, confidence, age and assignment, with one Review entry | fixture-browser at 1440×900: **9 rows fully visible** (target ≥6), row height **69px** (was 202px), **90 interactive controls** (was 332), **1.06 viewport-heights** (was 11.24) — and the type is unchanged at 16px, so none of it came from shrinking text |
+| **F-35** | closed | The master table drops Mode and Authority, which the detail rail already shows in full, and its `min-width` falls from 68rem to 32rem | fixture-browser: no unscrollable horizontal overflow at any of the five tested viewports. The table demanded 1,088px in a 642px column before |
+| **F-36** | closed | The Reservations results table gains the `.table-scroll` wrapper every other table already had | fixture-browser: contained at all five viewports |
+| **F-42** | closed | The Verse envelope opens in a wide `Modal` instead of being inserted above the list. Enter now submits the slug search, which previously did nothing because the effect hook has an empty dependency array | source-traced; the list no longer moves on selection because the detail is no longer in its flow, and closing returns focus to the row that opened it |
+
+### One defect this phase's own verification found
+
+Real browser zoom shrinks the CSS viewport, and at 150% the sidebar's head and
+footer no longer fit: `.portal-sidebar` is `overflow: hidden` with only the nav
+scrolling, so the account block and **Logout** were pushed out with no scroll
+path to them. A `max-height: 700px` rule now lets the rail scroll as one piece
+and the nav give up its own scroller — the same thing the touch-drawer block
+already does, for the same reason. Verified at emulated 100 / 150 / 200% zoom:
+`unreachableControls: []` at all three.
+
+The CSS `zoom` property does not re-evaluate media queries, so the first
+measurement of this was wrong in both directions. Browser zoom is emulated as a
+smaller CSS viewport at a higher device scale factor, which is what actually
+matches how a browser applies it.
+
+### Affordances narrowed after measuring them
+
+R1's explained badge and copy control were correct and too eager. Every
+availability badge carried the same generic sentence, so all 44 became controls
+and told nobody anything; the operator copy control on every row put ~67 extra
+tab stops on a hundred-row audit page. The explanation now attaches only to a
+NON-available answer, and the copy control only where a single identity is being
+inspected — the full id stays on the `title` everywhere. Audit is back to its
+baseline 37 controls; Control Plane carries 24 explanations, one per answer that
+actually needs one.
+
+---
+
+## R3–R7 — not yet reached
 
 | Phase | Findings |
 |---|---|
-| R2 | F-03, F-04, F-05, F-06, F-07, F-08, F-28, F-35, F-36, F-42 |
 | R3 | F-15, F-16, F-17, F-18, F-21, F-27, F-29, F-30, F-31, F-32 |
 | R4 | F-37, F-38, F-39, F-40, F-41 |
 | R5 | search and command access |

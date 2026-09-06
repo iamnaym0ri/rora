@@ -23,8 +23,8 @@ Started 6 September 2026.
 |---|---|---|---|
 | R0 | **closed** | (this commit) | F-01, F-02, F-11, F-19, F-20, F-24, F-46, C-1, C-5, C-7. 156/157 vitest + 10/10 node:test + 181 contract assertions. One pre-existing failure attributed to uncommitted `requireAuth.js` work. |
 | R1 | **closed** | (this commit) | F-09, F-10, F-12, F-13, F-14, F-22, F-23, F-25, F-26, F-33, F-34, F-43, F-44, F-45, F-47; C-2, C-3, C-4, C-6. Contrast measured as ratios; 189/190 vitest. |
-| R2 | in progress | — | usable scrolling and working layouts |
-| R3 | not started | — | |
+| R2 | **closed** | (this commit) | F-03…F-08, F-28, F-35, F-36, F-42. Queue 11.24→1.06 screens, 332→90 controls, 9 rows visible. Five viewports + three zoom levels clean. |
+| R3 | in progress | — | truthful data and interpretation |
 | R4 | not started | — | |
 | R5 | not started | — | |
 | R6 | not started | — | |

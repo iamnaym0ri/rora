@@ -18,7 +18,11 @@ export default function OperatorLabel({
   accountId,
   directory,
   absentLabel = "Unassigned",
-  showCopy = true,
+  // Off by default. The full id is always on the element's `title`, so it is
+  // inspectable everywhere; a copy CONTROL is only worth a tab stop where a
+  // single identity is being examined. Enabling it per row put ~67 extra
+  // controls and ~67 extra tab stops on a hundred-row audit page.
+  showCopy = false,
   className = "",
 }) {
   const [copied, setCopied] = useState(false);

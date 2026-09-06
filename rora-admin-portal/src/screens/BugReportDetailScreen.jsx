@@ -347,7 +347,7 @@ export default function BugReportDetailScreen() {
             <div className="detail-meta-grid">
               <div>
                 <span className="detail-meta-grid__label">Assigned to</span>
-                <span><OperatorLabel accountId={report.assigned_to} directory={accountMap} /></span>
+                <span><OperatorLabel accountId={report.assigned_to} directory={accountMap} showCopy /></span>
               </div>
               <div>
                 <span className="detail-meta-grid__label">Resolved at</span>

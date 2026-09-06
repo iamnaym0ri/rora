@@ -51,7 +51,15 @@ function Availability({ availability }) {
   if (!availability) return <StatusBadge tone="neutral">UNKNOWN</StatusBadge>;
   return (
     <span className="control-plane-availability">
-      <StatusBadge tone={AVAILABILITY_TONE[availability.state] || "neutral"} title={availability.text || ""}>
+      {/* R1 / F-22 + R2 — the explanation is attached only where it explains
+          something. `available` carries the same generic sentence for every
+          operation, so surfacing it as a control on all 44 rows added 44 tab
+          stops and told nobody anything. A non-available answer is exactly
+          where the server's sentence matters. */}
+      <StatusBadge
+        tone={AVAILABILITY_TONE[availability.state] || "neutral"}
+        explanation={availability.state === "available" ? "" : availability.text || ""}
+      >
         {label(availability.state).toUpperCase()}
       </StatusBadge>
       <code className="control-plane-reason">{availability.reason}</code>
