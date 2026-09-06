@@ -1,0 +1,179 @@
+// RECON MOCK — intercepts the portal's API surface at the browser boundary.
+// Nothing here reaches a network. The session it serves is a synthetic operator.
+import * as F from "./fixtures.mjs";
+
+export const TOKEN = "recon-token";
+
+const ACTION_TIERS = {
+  review_queue: "mod", clear_content: "mod", soft_hide_content: "mod", quarantine_content: "mod", remove_content: "mod",
+  restore_content_own: "mod", restore_content_any: "admin", override_decision: "admin",
+  handle_reports: "mod", escalate_report: "mod", resolve_report: "mod",
+  temp_restrict_user_short: "mod", temp_restrict_user_long: "mod", ban_user: "mod", suspend_user: "mod",
+  lift_own_ban: "mod", lift_any_ban: "admin", erase_user: "root", view_user_history: "mod",
+  view_user_case_notes: "mod", add_user_case_note: "mod", pin_user_case_note: "mod", delete_user_case_note: "admin",
+  assign_queue_items: "admin", batch_action: "mod",
+  review_appeals: "mod", action_appeal_own: "mod", action_appeal: "admin",
+  review_bug_reports: "admin", escalate_bug_to_root: "admin", comment_on_bug: "admin", mark_bug_resolved: "admin",
+  review_feedback: "admin", respond_to_feedback: "admin", close_feedback: "admin",
+  generate_transparency_report: "admin", view_mod_performance: "admin",
+  reverse_mod_decision: "admin", reverse_admin_decision: "root",
+  promote_mod: "admin", revoke_mod: "admin", promote_admin: "root", revoke_admin: "root",
+  manage_mods: "admin", manage_admins: "root", reset_privileged_credentials: "admin",
+  view_own_audit: "mod", view_mod_audit: "admin", view_full_audit: "root", view_admin_root_audit: "root",
+  adjust_policy_thresholds: "admin", create_policy_version: "root", activate_policy: "root",
+  platform_kill_switch: "root", configure_portal_path: "root", configure_signup_mode: "root",
+  configure_waitlist_url: "root", configure_backer_claim_mode: "root", configure_email_sender_mode: "root",
+  send_test_email: "root", set_ip_allowlist: "admin", mass_session_revoke: "root",
+  force_account_suspend: "admin", revoke_sessions: "admin", export_audit: "root", backfill_moderation: "root",
+  execute_username_confirmation_blast: "root", execute_username_reopen_blast: "root", generate_backer_code_batch: "root",
+  execute_username_import: "admin", execute_username_processing: "admin", view_username_reservations: "admin",
+  reissue_username_claim_code: "admin", execute_username_release_sweep: "admin", view_backer_fulfillment: "admin",
+  revoke_backer_code: "admin", cleanup_backer_code_reservations: "admin", grant_backer_badge_manual: "admin",
+  view_platform_health: "admin", run_ops_reap_embed_jobs: "admin", run_ops_cleanup_auth_onboarding: "admin",
+  view_control_plane: "admin",
+  view_intelligence_economics: "admin", manage_intelligence_providers: "root", manage_intelligence_routing: "root",
+  manage_intelligence_model_policy: "root", manage_intelligence_pricing: "root", revalue_intelligence_calls: "root",
+  halt_intelligence_routing: "mod",
+  view_verse_envelope: "mod", view_platform_jobs: "admin", run_ops_retry_embed_jobs: "admin",
+  run_ops_scheduler_pause: "admin", reconcile_ops_run: "admin", request_verse_support: "admin",
+  view_verse_support: "admin", support_verse_under_grant: "mod", review_observer_recommendations: "admin",
+  view_support_services: "admin", patch_support_service_policy: "admin",
+  view_platform_incidents: "mod", manage_platform_incident: "mod", close_platform_incident: "admin",
+  view_automation_policies: "admin", author_automation_policy: "admin", arm_automation: "root", halt_automation: "mod",
+  restrict_verse_platform: "admin", release_verse_platform: "admin", quarantine_verse_platform: "root",
+  view_moderation_stats: "mod", view_user_mod_record: "admin", view_platform_config: "root",
+};
+
+const RANK = { mod: 1, admin: 2, root: 3 };
+
+export function actionsFor(tier) {
+  return Object.entries(ACTION_TIERS).filter(([, need]) => RANK[tier] >= RANK[need]).map(([a]) => a);
+}
+
+export async function installMock(page, { tier = "root", username = "root_operator" } = {}) {
+  const unhandled = [];
+
+  await page.route(`**/p/${TOKEN}/**`, async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const path = url.pathname.replace(`/p/${TOKEN}`, "");
+    const method = req.method();
+
+    if (req.resourceType() === "document" || path.startsWith("/assets/") || path.startsWith("/src/") || path.startsWith("/@")) {
+      return route.continue();
+    }
+
+    const json = (body, status = 200) => route.fulfill({ status, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const is = (re) => re.test(path);
+
+    if (path === "/csrf") return json({ ok: true, token: "csrf" });
+    if (path === "/auth/me") return json({ account: { id: `${tier}-account-id`, username, tier, status: "active", last_login_at: new Date(Date.now() - 240000).toISOString() }, availableActions: actionsFor(tier) });
+    if (path === "/auth/login") return json({ account: { id: `${tier}-account-id`, username, tier } });
+    if (path === "/auth/logout") return json({ ok: true });
+    if (path === "/auth/step-up") return json({ stepUpToken: "st", expiresIn: 300 });
+    if (path === "/auth/execution-intent/issue") return json({ intentToken: "it" });
+
+    if (path === "/stats") return json(F.stats);
+    if (path === "/queue/pending") return json({ items: F.queuePending, count: F.queuePending.length });
+    if (path === "/queue/flagged") return json({ items: F.queueFlagged, count: F.queueFlagged.length });
+    if (is(/^\/queue\/item\//)) return json(F.contentDetail);
+    if (path === "/queue/assign") return json({ ok: true });
+    if (is(/^\/actions\//)) return json({ updated: F.queuePending[0], processed: 3, failed: 0 });
+
+    if (path === "/reports") return json({ reports: F.reports });
+    if (path === "/reports/transparency") return json(F.transparencyReport);
+    if (is(/^\/reports\/\d+/)) return json({ report: F.reports[0] });
+
+    if (path === "/appeals") return json({ appeals: F.appeals });
+    if (is(/^\/appeals\/[^/]+$/)) return json({ appeal: F.appeals[0], contentDetail: F.contentDetail.rawContent, modState: F.contentDetail.modState, events: F.contentDetail.auditTrail });
+    if (is(/^\/appeals\//)) return json({ ok: true });
+
+    if (path === "/audit") return json({ events: F.auditEvents });
+
+    if (path === "/accounts") return json({ accounts: F.accountsByTier[url.searchParams.get("tier") || "mod"] || [] });
+    if (path === "/accounts/performance") return json({ mods: F.performanceMods });
+    if (path === "/accounts/create") return json({ account: { id: "new", username: "new_operator", tier: "mod" }, totpSecret: "FIXTURESECRET123" }, 201);
+    if (is(/^\/accounts\/[^/]+\/sessions$/)) return json({ sessions: Array.from({ length: 3 }, (_, i) => ({ id: `sess-${i}-9c2f-3e81a0d47b62`, tier_at_creation: "mod", ip_address: `198.51.100.${i}`, last_activity_at: new Date(Date.now() - i * 60000).toISOString(), expires_at: new Date(Date.now() + 3600000).toISOString() })) });
+    if (is(/^\/accounts\//)) return json({ ok: true });
+    if (is(/^\/sessions\//)) return json({ ok: true });
+
+    if (path === "/users/search") return json({ users: F.userSearch });
+    if (is(/^\/users\/[^/]+\/detail$/)) return json(F.userDetail);
+    if (is(/^\/users\/[^/]+\/case-notes$/)) return json({ notes: F.caseNotes });
+    if (is(/^\/users\//)) return json({ ok: true });
+
+    if (path === "/bug-reports") return json({ reports: F.bugReports });
+    if (is(/^\/bug-reports\/[^/]+$/)) return json({ report: { ...F.bugReports[0], description: "The chat pane scrolls to the bottom whenever any message arrives, including one the operator is not reading.", steps_to_reproduce: "1. Open a busy Verse chat. 2. Scroll up to read history. 3. Wait for any new message." }, comments: [{ id: "c1", author_username: "admin_operator_0", body: "Reproduced on Chrome 141 at 1440x900.", created_at: new Date().toISOString() }], events: [] });
+    if (is(/^\/bug-reports\//)) return json({ ok: true });
+
+    if (path === "/feedback") return json({ items: F.feedbackItems });
+    if (is(/^\/feedback\/[^/]+$/)) return json({ feedback: { ...F.feedbackItems[0], body: "Please add a way to pin a channel so the one I actually use is not buried under the ones I never open." }, responses: [] });
+    if (is(/^\/feedback\//)) return json({ ok: true });
+
+    if (path === "/policy/active") return json({ policy: F.activePolicy });
+    if (path === "/policy/versions") return json({ versions: F.policyVersions });
+    if (is(/^\/policy\//)) return json({ ok: true });
+
+    if (path === "/emergency/state") return json({ state: { id: 1, state: "normal", activated_at: null, message: null } });
+    if (is(/^\/emergency\//)) return json({ state: { id: 1, state: "writes_disabled", activated_at: new Date().toISOString(), message: "Fixture" } });
+
+    if (is(/^\/system-settings\/signup-mode$/)) return json({ mode: "waitlist_only", override: "waitlist_only", envFallback: "public" });
+    if (is(/^\/system-settings\/waitlist-url$/)) return json({ url: "https://join.rorasocial.com", override: "", envFallback: "https://join.rorasocial.com" });
+    if (is(/^\/system-settings\/backer-claim-mode$/)) return json({ mode: "codes_only", allowedModes: ["codes_only", "hybrid", "shared_key"], override: "codes_only", envFallback: null });
+    if (is(/^\/system-settings\/email-sender-mode$/)) return json({ mode: "resend", allowedModes: ["log", "resend"], override: "resend", envFallback: "log", mailHealth: { hasResendKey: true, hasFromAddress: true, fromAddress: "no-reply@rorasocial.com" } });
+    if (is(/^\/mail\//)) return json({ ok: true });
+
+    if (path === "/platform/readiness") return json(F.readiness);
+    if (is(/^\/ops\//)) return json({ dryRun: true, candidates: 14, staleMinutes: 30, reset: 0, deleted: { pending_signups: 0, email_verification_codes: 0 } });
+
+    if (path === "/support-services") return json(F.supportServices);
+    if (is(/^\/support-services\/[^/]+$/)) return json({ service: F.supportServices.services[0], policy: F.supportServices.services[0].policy, policyStore: F.supportServices.policyStore, verseCounts: F.supportServices.services[0].verseCounts });
+    if (is(/^\/support-services\//)) return json({ ok: true });
+
+    if (path === "/control-plane/overview") return json(F.controlPlaneOverview);
+    if (path === "/control-plane/systems") return json({ systems: F.systems });
+    if (is(/^\/control-plane\/systems\/[^/]+$/)) return json({ system: F.systems[0], health: F.health.systems[0].health, recentObservations: F.observations.slice(0, 6), recentAnomalies: F.anomalies.slice(0, 4), recentRecommendations: F.recommendations.slice(0, 3) });
+    if (path === "/control-plane/operations") return json({ operations: F.operations, riskPolicy: F.riskPolicy });
+    if (path === "/control-plane/contracts") return json(F.contracts);
+    if (path === "/control-plane/runs") return json(F.runs);
+    if (is(/^\/control-plane\/runs\/\d+$/)) return json({ run: { id: 8800, operationId: F.operations[0].operationId, scopeRef: "system:moderation.queue", actorTier: "admin", startedAt: new Date().toISOString(), error: { code: "timeout" } }, outcomes: [{ outcome: "still_unknown", terminal: false, text: "Leaves the run open.", findingMinimumLength: 20 }, { outcome: "effect_confirmed", terminal: true, text: "The effect landed.", findingMinimumLength: 20 }] });
+    if (path === "/control-plane/coverage") return json({ systems: F.coverage });
+    if (path === "/control-plane/health") return json(F.health);
+    if (path === "/control-plane/observations") return json({ observations: F.observations });
+    if (path === "/control-plane/observer") return json(F.observerPayload);
+    if (path === "/control-plane/anomalies") return json({ anomalies: F.anomalies });
+    if (is(/^\/control-plane\/anomalies\/[^/]+$/)) return json({ anomaly: F.anomalies[0], analyses: F.analyses.slice(0, 3), recommendations: F.recommendations.slice(0, 2), observations: F.observations.slice(0, 5) });
+    if (path === "/control-plane/analyses") return json({ analyses: F.analyses });
+    if (path === "/control-plane/reports") return json({ reports: F.reportsList });
+    if (path === "/control-plane/recommendations") return json({ recommendations: F.recommendations });
+    if (is(/^\/control-plane\/recommendations\//)) return json({ ok: true });
+    if (path === "/control-plane/incidents") return json(F.incidents);
+    if (is(/^\/control-plane\/incidents\/[^/]+$/)) return json(F.incidentDetail);
+    if (path === "/control-plane/automation") return json(F.automation);
+    if (is(/^\/control-plane\/automation\//)) return json({ ok: true, decision: { decision: "condition_not_met", reason: "metric_above did not hold", conditions: [] }, evidenceGeneratedAt: new Date().toISOString() });
+    if (path === "/control-plane/verses") return json(F.versesInventory);
+    if (is(/^\/control-plane\/verses\/\d+\/containment$/)) return json(F.containment);
+    if (is(/^\/control-plane\/verses\/\d+\/containment\//)) return json({ ok: true, verification: { evidence: {} } });
+    if (is(/^\/control-plane\/verses\/\d+$/)) return json(F.verseEnvelope);
+    if (is(/^\/control-plane\/verse-support\//)) return json({ note: "Request sent." });
+    if (is(/^\/control-plane\/operations\/[^/]+\/(preview|execute)$/)) return json({ state: { lifecycleState: "completed", effectState: "effect_applied", lifecycleText: "Completed.", effectText: "The effect landed." }, evidence: { correlationId: "cor-1" }, result: {} });
+
+    if (is(/^\/control-plane\/intelligence\/economics/)) return json(F.intelligenceEconomics);
+    if (is(/^\/control-plane\/intelligence\/reliability/)) return json(F.intelligenceReliability);
+    if (is(/^\/control-plane\/intelligence\/routing/)) return json(F.intelligenceRouting);
+    if (is(/^\/control-plane\/intelligence\/health/)) return json(F.intelligenceHealth);
+    if (is(/^\/control-plane\/intelligence\/accounting-gaps/)) return json(F.intelligenceGaps);
+    if (is(/^\/intelligence\//)) return json({ diff: [], changedCount: 0, problems: [] });
+
+    if (path === "/fulfillment/reservations") return json(F.reservationSearch);
+    if (is(/^\/fulfillment\/reservations\/\d+$/)) return json({ ...F.reservationSearch.items[0], claim_code_prefix: "RORA", claim_code_last4: "8F2A", metadata: { backer_number: 412, source: "kickstarter", backups: ["alt_one", "alt_two"] } });
+    if (is(/^\/fulfillment\/reservations\//)) return json({ pending: 318, cohortSize: 318, cohortFingerprint: "b7d19f2a4c81e", sample: F.reservationSearch.items.slice(0, 3), stats: { sent: 0, failed: 0, skipped: 0 }, total: 0, accepted: 0, errors: [], found: 0, released: 0 });
+    if (path === "/fulfillment/backer-codes/stats") return json(F.backerStats);
+    if (is(/^\/fulfillment\//)) return json({ ...F.backerStats, codes: [], granted: false });
+
+    unhandled.push(`${method} ${path}`);
+    return json({ error: `unmocked: ${path}` }, 404);
+  });
+
+  return unhandled;
+}

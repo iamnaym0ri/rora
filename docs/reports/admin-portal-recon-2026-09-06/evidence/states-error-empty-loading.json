@@ -1,0 +1,47 @@
+{
+  "error_readiness": {
+    "visibleText": "ADMIN + ROOT Platform Readiness REFRESH Upstream database is unreachable (SQLSTATE 08006).",
+    "hasErrorBlock": true,
+    "hasRetryControl": true,
+    "contentHeight": 900
+  },
+  "error_queue": {
+    "visibleText": "MODERATION Review Queue PENDING FLAGGED SUBJECT TYPE All Post Comment Seed Asset Main DM Verse DM Verse Chat User Profile Verse Profile ORIGIN All origins Main Verse REASON CODE SO",
+    "hasErrorBlock": true,
+    "hasRetryControl": true,
+    "contentHeight": 900
+  },
+  "error_control-plane": {
+    "visibleText": "ADMIN + ROOT Control Plane REFRESH Upstream database is unreachable (SQLSTATE 08006).",
+    "hasErrorBlock": true,
+    "hasRetryControl": true,
+    "contentHeight": 900
+  },
+  "error_incidents": {
+    "visibleText": "CONTROL PLANE Incidents REFRESH An incident is a platform failure with a lifecycle, an owner and a timeline. An anomaly is an observation. Confirmed anomalies that persist become i",
+    "hasErrorBlock": true,
+    "hasRetryControl": true,
+    "contentHeight": 900
+  },
+  "empty_queue": {
+    "visibleText": "MODERATION Review Queue PENDING FLAGGED SUBJECT TYPE All Post Comment Seed Asset Main DM Verse DM Verse Chat User Profile Verse Profile ORIGIN All origins Main Verse REASON CODE SORT Newest in queue O",
+    "emptyStateBlocks": 1
+  },
+  "empty_audit": {
+    "visibleText": "OPERATOR HISTORY Audit Log ACTION TYPE All actions TARGET TYPE All targets ACTOR TIER All tiers Mod Admin Root SINCE 0 events Viewer: root_operator REFRESH TIMESTAMP ACTOR ACTION TARGET IP ADDRESS STE",
+    "emptyStateBlocks": 1
+  },
+  "empty_incidents": {
+    "visibleText": "CONTROL PLANE Incidents REFRESH An incident is a platform failure with a lifecycle, an owner and a timeline. An anomaly is an observation. Confirmed anomalies that persist become incidents; most anoma",
+    "emptyStateBlocks": 1
+  },
+  "empty_obs-anomalies": {
+    "visibleText": "PHASE 3 CONTROL PLANE Platform Observability REFRESH Platform Health Systems Observer Observations Anomalies Analyses Reports Recommendations Anomaly episodes No anomaly episodes.",
+    "emptyStateBlocks": 1
+  },
+  "loading_readiness": {
+    "visibleText": "ADMIN + ROOT Platform Readiness REFRESHING… Loading snapshot…",
+    "hasSkeleton": false,
+    "hasSpinner": false
+  }
+}

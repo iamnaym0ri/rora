@@ -1,0 +1,186 @@
+{
+  "Q1_batchConfirm": {
+    "barHeight": 701,
+    "barTop": 199,
+    "viewportHeight": 900,
+    "overflowsAboveViewport": false,
+    "percentOfViewportCovered": 78,
+    "barOverflowY": "visible",
+    "barMaxHeight": "none",
+    "confirmBtnTop": 846,
+    "confirmBtnFullyVisible": true,
+    "checkboxesInBar": 13,
+    "scrollerBottomPadding": "25.6px",
+    "rowsHiddenBehindBar": 5
+  },
+  "Q2_variants": {
+    "button--ghost": {
+      "example": "Select",
+      "border": "rgba(255, 255, 255, 0.42)",
+      "borderWidth": "0px",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgba(255, 255, 255, 0.42)"
+    },
+    "button--accent": {
+      "example": "View Detail",
+      "border": "rgb(0, 0, 0)",
+      "borderWidth": "0px",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(0, 0, 0)"
+    },
+    "button--neutral": {
+      "example": "Clear",
+      "border": "rgba(255, 255, 255, 0.14)",
+      "borderWidth": "1px",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgba(255, 255, 255, 0.92)"
+    },
+    "button--warning": {
+      "example": "Quarantine",
+      "border": "rgba(255, 255, 255, 0.18)",
+      "borderWidth": "1px",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgba(255, 255, 255, 0.94)"
+    },
+    "button--danger": {
+      "example": "Remove",
+      "border": "rgba(255, 255, 255, 0.18)",
+      "borderWidth": "1px",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgba(255, 255, 255, 0.94)"
+    }
+  },
+  "Q3_focused": "A.portal-nav__link",
+  "Q4_userDetail": {
+    "leftColumnHeight": 311,
+    "railHeight": 4318,
+    "actionBarTopBefore": 330,
+    "actionBarTopAfter2000pxScroll": -1670,
+    "actionBarStillVisible": false,
+    "railIsSticky": "sticky",
+    "whichColumnIsSticky": "rail (the history), not the action bar"
+  },
+  "Q5_gate_520": {
+    "viewportHeight": 520,
+    "documentScrollable": false,
+    "rootOverflow": "hidden",
+    "submitBottom": 476,
+    "submitReachable": true,
+    "legalReachable": true
+  },
+  "Q5_gate_460": {
+    "viewportHeight": 460,
+    "documentScrollable": false,
+    "rootOverflow": "hidden",
+    "submitBottom": 476,
+    "submitReachable": false,
+    "legalReachable": false
+  },
+  "Q5_gate_400": {
+    "viewportHeight": 400,
+    "documentScrollable": false,
+    "rootOverflow": "hidden",
+    "submitBottom": 476,
+    "submitReachable": false,
+    "legalReachable": false
+  },
+  "Q6_1280x800": {
+    "gridTemplateColumns": "220px 1060px",
+    "sidebarVisible": true,
+    "sidebarPosition": "relative",
+    "drawerToggleVisible": false,
+    "toolbarColumns": "229.703px 229.703px 229.703px 229.703px",
+    "tableMinWidthPx": 967,
+    "tableScrollClientWidth": 967,
+    "batchBarLeft": "(not rendered)"
+  },
+  "Q6_1920x1080": {
+    "gridTemplateColumns": "220px 1700px",
+    "sidebarVisible": true,
+    "sidebarPosition": "relative",
+    "drawerToggleVisible": false,
+    "toolbarColumns": "389.703px 389.703px 389.703px 389.703px",
+    "tableMinWidthPx": 1607,
+    "tableScrollClientWidth": 1607,
+    "batchBarLeft": "(not rendered)"
+  },
+  "Q6_1024x768": {
+    "gridTemplateColumns": "220px 804px",
+    "sidebarVisible": true,
+    "sidebarPosition": "relative",
+    "drawerToggleVisible": false,
+    "toolbarColumns": "347.406px 347.406px",
+    "tableMinWidthPx": 928,
+    "tableScrollClientWidth": 711,
+    "batchBarLeft": "(not rendered)"
+  },
+  "Q6_860x900": {
+    "gridTemplateColumns": "860px",
+    "sidebarVisible": true,
+    "sidebarPosition": "relative",
+    "drawerToggleVisible": false,
+    "toolbarColumns": "766.812px",
+    "tableMinWidthPx": 928,
+    "tableScrollClientWidth": 767,
+    "batchBarLeft": "(not rendered)"
+  },
+  "Q7_coarsePointer": {
+    "matchesCoarseQuery": true,
+    "shellColumns": "1024px",
+    "sidebarPosition": "fixed",
+    "sidebarTransform": "matrix(1, 0, 0, 1, -300, 0)",
+    "drawerToggleDisplay": "flex"
+  },
+  "Q7_batchBarOnTablet": {
+    "cssLeft": "220px",
+    "measuredLeft": 220,
+    "viewportWidth": 1024,
+    "sidebarRendered": false,
+    "deadSpacePx": 220
+  },
+  "Q8_nav": {
+    "linkCount": 26,
+    "groups": 4,
+    "navClientHeight": 670,
+    "navScrollHeight": 1086,
+    "navScrolls": true,
+    "hiddenLinks": [
+      "Platform Observability",
+      "Intelligence",
+      "Incidents",
+      "Automation",
+      "Accounts",
+      "Platform Policy",
+      "Emergency Controls",
+      "System Controls",
+      "Settings"
+    ]
+  },
+  "Q9_timestamps": {
+    "audit": {
+      "intlShortFormat": "Sep 06, 2026, 01:02 PM",
+      "toLocaleStringFormat": null,
+      "mentionsTimezone": false
+    },
+    "incidents": {
+      "intlShortFormat": "Sep 06, 2026, 01:02 PM",
+      "toLocaleStringFormat": "9/6/2026, 1:05:59 PM",
+      "mentionsTimezone": false
+    },
+    "verses": {
+      "intlShortFormat": "Sep 06, 2026, 01:02 PM",
+      "toLocaleStringFormat": null,
+      "mentionsTimezone": true
+    },
+    "accounts": {
+      "intlShortFormat": "Sep 06, 2026, 01:02 PM",
+      "toLocaleStringFormat": null,
+      "mentionsTimezone": false
+    },
+    "automation": {
+      "intlShortFormat": "Sep 06, 2026, 01:02 PM",
+      "toLocaleStringFormat": "9/6/2026, 1:05:59 PM",
+      "mentionsTimezone": false
+    }
+  }
+}

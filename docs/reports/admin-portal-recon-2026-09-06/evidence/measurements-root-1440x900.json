@@ -1,0 +1,3186 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "tier": "root",
+  "results": {
+    "dashboard": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 900,
+        "clientHeight": 900,
+        "screens": 1,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 37,
+        "badges": 1,
+        "monoRuns": 1,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "queue-pending": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 10119,
+        "clientHeight": 900,
+        "screens": 11.24,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": false,
+      "stickyTableHeaderCanStick": false,
+      "tableScrollbarBelowFold": true,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 10119,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 332,
+        "badges": 151,
+        "monoRuns": 151,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "queue-flagged": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 3958,
+        "clientHeight": 900,
+        "screens": 4.4,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": false,
+      "stickyTableHeaderCanStick": false,
+      "tableScrollbarBelowFold": true,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 3958,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 146,
+        "badges": 55,
+        "monoRuns": 55,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "content-detail": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 3975,
+        "clientHeight": 900,
+        "screens": 4.42,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 3975,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        },
+        {
+          "el": "div.detail-panel",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 685,
+          "clientWidth": 676
+        },
+        {
+          "el": "div.detail-panel__section",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 684,
+          "clientWidth": 674
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "div.panel-header.panel-header--compact",
+          "height": 127,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        },
+        {
+          "el": "div.detail-panel.detail-panel--rail",
+          "height": 3810,
+          "viewport": 900,
+          "tallerThanViewport": true,
+          "hasOwnScroller": false,
+          "top": "25.6px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 41,
+        "monoRuns": 22,
+        "jsonBlocks": 1
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "reports": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 3867,
+        "clientHeight": 900,
+        "screens": 4.3,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": false,
+      "stickyTableHeaderCanStick": false,
+      "tableScrollbarBelowFold": true,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 3867,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 186,
+        "badges": 101,
+        "monoRuns": 101,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "appeals": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 2038,
+        "clientHeight": 900,
+        "screens": 2.26,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": false,
+      "stickyTableHeaderCanStick": false,
+      "tableScrollbarBelowFold": true,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 2038,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 55,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 34,
+        "badges": 73,
+        "monoRuns": 49,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "appeal-detail": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 2363,
+        "clientHeight": 900,
+        "screens": 2.63,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 2363,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "div.detail-panel.detail-panel--rail",
+          "height": 357,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "25.6px"
+        }
+      ],
+      "counts": {
+        "interactive": 31,
+        "badges": 16,
+        "monoRuns": 19,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "users": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 900,
+        "clientHeight": 900,
+        "screens": 1,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 31,
+        "badges": 1,
+        "monoRuns": 1,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "user-detail": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 4483,
+        "clientHeight": 900,
+        "screens": 4.98,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 4483,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "div.detail-panel.detail-panel--rail",
+          "height": 4318,
+          "viewport": 900,
+          "tallerThanViewport": true,
+          "hasOwnScroller": false,
+          "top": "25.6px"
+        }
+      ],
+      "counts": {
+        "interactive": 39,
+        "badges": 92,
+        "monoRuns": 33,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "bug-reports": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 2967,
+        "clientHeight": 900,
+        "screens": 3.3,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": false,
+      "stickyTableHeaderCanStick": false,
+      "tableScrollbarBelowFold": true,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 2967,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 91,
+        "monoRuns": 91,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "bug-report-detail": {
+      "documentScrolls": false,
+      "mainScroller": null,
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [],
+      "horizontalOverflow": [],
+      "stickyElements": [],
+      "counts": {
+        "interactive": 0,
+        "badges": 0,
+        "monoRuns": 0,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": null,
+      "consoleErrors": [
+        "PAGEERROR Objects are not valid as a React child (found: object with keys {id, username, tier, status, promoted_by, ip_allowlist, created_at, last_login_at}). If you meant to render a collection of children, use an array instead."
+      ]
+    },
+    "feedback": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 2202,
+        "clientHeight": 900,
+        "screens": 2.45,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": false,
+      "stickyTableHeaderCanStick": false,
+      "tableScrollbarBelowFold": true,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 2202,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 35,
+        "badges": 53,
+        "monoRuns": 79,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "feedback-detail": {
+      "documentScrolls": false,
+      "mainScroller": null,
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [],
+      "horizontalOverflow": [],
+      "stickyElements": [],
+      "counts": {
+        "interactive": 0,
+        "badges": 0,
+        "monoRuns": 0,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": null,
+      "consoleErrors": [
+        "PAGEERROR Objects are not valid as a React child (found: object with keys {id, username, tier, status, promoted_by, ip_allowlist, created_at, last_login_at}). If you meant to render a collection of children, use an array instead."
+      ]
+    },
+    "performance": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 900,
+        "clientHeight": 900,
+        "screens": 1,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": false,
+      "stickyTableHeaderCanStick": false,
+      "tableScrollbarBelowFold": false,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 32,
+        "badges": 1,
+        "monoRuns": 22,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "transparency": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 900,
+        "clientHeight": 900,
+        "screens": 1,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 33,
+        "badges": 1,
+        "monoRuns": 1,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "audit": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 8235,
+        "clientHeight": 900,
+        "screens": 9.15,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": false,
+      "stickyTableHeaderCanStick": false,
+      "tableScrollbarBelowFold": true,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 8235,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 37,
+        "badges": 201,
+        "monoRuns": 301,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "accounts": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 963,
+        "clientHeight": 900,
+        "screens": 1.07,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": false,
+      "stickyTableHeaderCanStick": false,
+      "tableScrollbarBelowFold": true,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 963,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        },
+        {
+          "el": "form.form-panel",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1130,
+          "clientWidth": 1125
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "div.panel-header.panel-header--compact",
+          "height": 108,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 55,
+        "badges": 4,
+        "monoRuns": 13,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "policy": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1173,
+        "clientHeight": 900,
+        "screens": 1.3,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1173,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        },
+        {
+          "el": "div.detail-panel",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 685,
+          "clientWidth": 676
+        },
+        {
+          "el": "div.detail-panel__section",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 684,
+          "clientWidth": 674
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "div.panel-header.panel-header--compact",
+          "height": 127,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        },
+        {
+          "el": "div.detail-panel.detail-panel--rail",
+          "height": 1008,
+          "viewport": 900,
+          "tallerThanViewport": true,
+          "hasOwnScroller": false,
+          "top": "25.6px"
+        }
+      ],
+      "counts": {
+        "interactive": 45,
+        "badges": 9,
+        "monoRuns": 11,
+        "jsonBlocks": 2
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "emergency": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1229,
+        "clientHeight": 900,
+        "screens": 1.37,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1229,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 32,
+        "badges": 7,
+        "monoRuns": 5,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "system": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1470,
+        "clientHeight": 900,
+        "screens": 1.63,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1470,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 40,
+        "badges": 5,
+        "monoRuns": 3,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "reservations": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1954,
+        "clientHeight": 900,
+        "screens": 2.17,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1954,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 55,
+        "badges": 1,
+        "monoRuns": 1,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "backer-codes": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1533,
+        "clientHeight": 900,
+        "screens": 1.7,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1533,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 42,
+        "badges": 1,
+        "monoRuns": 1,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "readiness": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 3127,
+        "clientHeight": 900,
+        "screens": 3.47,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 3127,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 36,
+        "badges": 11,
+        "monoRuns": 5,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "support-services": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1639,
+        "clientHeight": 900,
+        "screens": 1.82,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": false,
+      "stickyTableHeaderCanStick": false,
+      "tableScrollbarBelowFold": true,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1639,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        },
+        {
+          "el": "div.detail-layout",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1135,
+          "clientWidth": 1127
+        },
+        {
+          "el": "div.detail-panel",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 685,
+          "clientWidth": 676
+        },
+        {
+          "el": "div.detail-panel__section",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 684,
+          "clientWidth": 674
+        },
+        {
+          "el": "div.table-scroll",
+          "scrollable": true,
+          "overflowX": "auto",
+          "scrollWidth": 1088,
+          "clientWidth": 642
+        },
+        {
+          "el": "aside.detail-panel.detail-panel--rail",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 443,
+          "clientWidth": 435
+        },
+        {
+          "el": "div.detail-panel__section",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 442,
+          "clientWidth": 433
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "div.panel-header.panel-header--compact",
+          "height": 122,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "th",
+          "height": 42,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "aside.detail-panel.detail-panel--rail",
+          "height": 1428,
+          "viewport": 900,
+          "tallerThanViewport": true,
+          "hasOwnScroller": false,
+          "top": "25.6px"
+        },
+        {
+          "el": "div.panel-header.panel-header--compact",
+          "height": 130,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        }
+      ],
+      "counts": {
+        "interactive": 34,
+        "badges": 40,
+        "monoRuns": 17,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "control-plane": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 5256,
+        "clientHeight": 900,
+        "screens": 5.84,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 5256,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 30,
+        "badges": 102,
+        "monoRuns": 104,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "operations": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 8061,
+        "clientHeight": 900,
+        "screens": 8.96,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 8061,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 49,
+        "badges": 132,
+        "monoRuns": 178,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "verses": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 3213,
+        "clientHeight": 900,
+        "screens": 3.57,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 3213,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 67,
+        "badges": 72,
+        "monoRuns": 100,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "incidents": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1782,
+        "clientHeight": 900,
+        "screens": 1.98,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1782,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [],
+      "counts": {
+        "interactive": 45,
+        "badges": 29,
+        "monoRuns": 47,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "automation": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 6405,
+        "clientHeight": 900,
+        "screens": 7.12,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 6405,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        },
+        {
+          "el": "section.screen",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1194,
+          "clientWidth": 1169
+        },
+        {
+          "el": "div.emergency-panel",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1172,
+          "clientWidth": 1167
+        },
+        {
+          "el": "div.control-plane-card",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1194,
+          "clientWidth": 1169
+        },
+        {
+          "el": "div.control-plane-card",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1194,
+          "clientWidth": 1169
+        },
+        {
+          "el": "div.control-plane-card",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1194,
+          "clientWidth": 1169
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 87,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        },
+        {
+          "el": "div.panel-header",
+          "height": 117,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        },
+        {
+          "el": "div.panel-header",
+          "height": 117,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        },
+        {
+          "el": "div.panel-header",
+          "height": 117,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        }
+      ],
+      "counts": {
+        "interactive": 34,
+        "badges": 57,
+        "monoRuns": 177,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "obs-health": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1498,
+        "clientHeight": 900,
+        "screens": 1.66,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1498,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 46,
+        "badges": 24,
+        "monoRuns": 25,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "obs-systems": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1498,
+        "clientHeight": 900,
+        "screens": 1.66,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1498,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 46,
+        "badges": 24,
+        "monoRuns": 25,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "obs-system-detail": {
+      "documentScrolls": false,
+      "mainScroller": null,
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [],
+      "horizontalOverflow": [],
+      "stickyElements": [],
+      "counts": {
+        "interactive": 0,
+        "badges": 0,
+        "monoRuns": 0,
+        "jsonBlocks": 0
+      },
+      "title": "",
+      "h1": null,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ]
+    },
+    "obs-observer": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 2253,
+        "clientHeight": 900,
+        "screens": 2.5,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 2253,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        },
+        {
+          "el": "div.emergency-stack",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1131,
+          "clientWidth": 1127
+        },
+        {
+          "el": "div.emergency-panel",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1130,
+          "clientWidth": 1125
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "div.panel-header.panel-header--compact",
+          "height": 87,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 16,
+        "monoRuns": 14,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "obs-observations": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 10109,
+        "clientHeight": 900,
+        "screens": 11.23,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 10109,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 101,
+        "monoRuns": 51,
+        "jsonBlocks": 25
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "obs-anomalies": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 2290,
+        "clientHeight": 900,
+        "screens": 2.54,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 2290,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 50,
+        "badges": 25,
+        "monoRuns": 25,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "obs-anomaly-detail": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 3767,
+        "clientHeight": 900,
+        "screens": 4.19,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 3767,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        },
+        {
+          "el": "div.emergency-stack",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1131,
+          "clientWidth": 1127
+        },
+        {
+          "el": "div.emergency-panel",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1130,
+          "clientWidth": 1125
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "div.panel-header.panel-header--compact",
+          "height": 87,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "-25.6px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 36,
+        "monoRuns": 16,
+        "jsonBlocks": 5
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "obs-analyses": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1958,
+        "clientHeight": 900,
+        "screens": 2.18,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1958,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 25,
+        "monoRuns": 9,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "obs-reports": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1475,
+        "clientHeight": 900,
+        "screens": 1.64,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1475,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 8,
+        "monoRuns": 8,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "obs-recommendations": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 2079,
+        "clientHeight": 900,
+        "screens": 2.31,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 2079,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 51,
+        "badges": 19,
+        "monoRuns": 10,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "intel-economics": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 900,
+        "clientHeight": 900,
+        "screens": 1,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 2,
+        "monoRuns": 10,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "intel-reliability": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 900,
+        "clientHeight": 900,
+        "screens": 1,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 6,
+        "monoRuns": 1,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "intel-routing": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 1676,
+        "clientHeight": 900,
+        "screens": 1.86,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        },
+        {
+          "el": "div.portal-main__scroll",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1676,
+          "clientHeight": 900
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 3,
+        "monoRuns": 17,
+        "jsonBlocks": 1
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": [
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. anthropic:claude-sonnet-5",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. openai:claude-haiku-4-5",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. anthropic:claude-opus-5",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. openai:gpt-5.5-mini"
+      ]
+    },
+    "intel-health": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 902,
+        "clientHeight": 900,
+        "screens": 1,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 10,
+        "monoRuns": 13,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "intel-accounting": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 900,
+        "clientHeight": 900,
+        "screens": 1,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        }
+      ],
+      "counts": {
+        "interactive": 38,
+        "badges": 4,
+        "monoRuns": 4,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    },
+    "settings": {
+      "documentScrolls": false,
+      "mainScroller": {
+        "scrollHeight": 900,
+        "clientHeight": 900,
+        "screens": 1,
+        "overflowX": "auto",
+        "hasHorizontalOverflow": false
+      },
+      "tableScrollIsVerticalScroller": null,
+      "stickyTableHeaderCanStick": null,
+      "tableScrollbarBelowFold": null,
+      "scrollers": [
+        {
+          "el": "nav.portal-nav",
+          "axis": "y",
+          "overflow": "auto",
+          "scrollHeight": 1086,
+          "clientHeight": 670
+        }
+      ],
+      "horizontalOverflow": [
+        {
+          "el": "input.sr-only",
+          "scrollable": false,
+          "overflowX": "clip",
+          "scrollWidth": 223,
+          "clientWidth": 1
+        },
+        {
+          "el": "div.detail-layout",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 1143,
+          "clientWidth": 1127
+        },
+        {
+          "el": "div.detail-panel.detail-panel--rail",
+          "scrollable": false,
+          "overflowX": "visible",
+          "scrollWidth": 451,
+          "clientWidth": 435
+        }
+      ],
+      "stickyElements": [
+        {
+          "el": "div.panel-header",
+          "height": 72,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "0px"
+        },
+        {
+          "el": "div.detail-panel.detail-panel--rail",
+          "height": 341,
+          "viewport": 900,
+          "tallerThanViewport": false,
+          "hasOwnScroller": false,
+          "top": "25.6px"
+        }
+      ],
+      "counts": {
+        "interactive": 35,
+        "badges": 1,
+        "monoRuns": 4,
+        "jsonBlocks": 0
+      },
+      "title": "Privileged Access",
+      "h1": "Rora",
+      "consoleErrors": []
+    }
+  },
+  "unhandledMockPaths": []
+}

@@ -1,0 +1,203 @@
+{
+  "P1_stickyRail_user-detail": {
+    "railHeight": 4318,
+    "viewportHeight": 900,
+    "railTopAfterMaxScroll": -3465,
+    "railBottomAfterMaxScroll": 854,
+    "lastChildTop": -3377,
+    "lastChildBottom": 854,
+    "lastChildVisible": true,
+    "pixelsOfRailBelowViewport": 0,
+    "scrolledToBottom": true
+  },
+  "P1_stickyRail_content-detail": {
+    "railHeight": 3810,
+    "viewportHeight": 900,
+    "railTopAfterMaxScroll": -2957,
+    "railBottomAfterMaxScroll": 853,
+    "lastChildTop": -1611,
+    "lastChildBottom": 853,
+    "lastChildVisible": true,
+    "pixelsOfRailBelowViewport": 0,
+    "scrolledToBottom": true
+  },
+  "P2_tableHeader": {
+    "wrapperIsVerticalScroller": false,
+    "thTopBeforeScroll": 296,
+    "thTopAfterScroll": -2204,
+    "thStillOnScreen": false,
+    "rowsVisibleWithNoHeader": 3
+  },
+  "P3_batchBar": {
+    "barLeftPx": 220,
+    "barHeight": 71,
+    "barTop": 829,
+    "viewportHeight": 900,
+    "scrollerBottomPadding": "25.6px",
+    "rowsCoveredAtMaxScroll": 1
+  },
+  "P3_batchConfirm": {
+    "barHeight": 71,
+    "barTop": 829,
+    "viewportHeight": 900,
+    "barOverflowsViewportTop": false,
+    "barOverflowY": "visible",
+    "barMaxHeight": "none",
+    "confirmButtonVisible": null,
+    "percentOfViewportCovered": 8
+  },
+  "P4_reservations": {
+    "tableWrappedInTableScroll": false,
+    "tableWidth": 1085,
+    "panelClientWidth": 1125,
+    "panelScrollWidth": 1125,
+    "mainScrollerHorizontalOverflowPx": 0,
+    "mainScrollerOverflowX": "auto"
+  },
+  "P5_rowBefore": 202,
+  "P5_rowAfter": {
+    "rowHeight": 940,
+    "checkboxesInRow": 13
+  },
+  "P6_bugDetail": {
+    "rootChildCount": 0,
+    "bodyTextLength": 0,
+    "visibleText": ""
+  },
+  "P6_pageErrors": [
+    "Objects are not valid as a React child (found: object with keys {id, username, tier, status, promoted_by, ip_allowlist, created_at, last_login_at}). If you meant to render a collection of children, us"
+  ],
+  "P7_buttonVariants": {
+    "button--ghost": {
+      "label": "Temp restrict",
+      "border": "rgba(255, 255, 255, 0.42)",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgba(255, 255, 255, 0.42)"
+    },
+    "button--warning": {
+      "label": "Suspend",
+      "border": "rgba(255, 255, 255, 0.18)",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgba(255, 255, 255, 0.94)"
+    },
+    "button--danger": {
+      "label": "Permanent ban",
+      "border": "rgba(255, 255, 255, 0.18)",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgba(255, 255, 255, 0.94)"
+    },
+    "button--accent": {
+      "label": "Lift ban",
+      "border": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(0, 0, 0)"
+    }
+  },
+  "P8_focus": [
+    {
+      "sel": ".button--accent",
+      "present": true,
+      "outlineStyle": "auto",
+      "outlineWidth": "1px",
+      "outlineColor": "rgb(16, 16, 16)",
+      "boxShadow": "none"
+    },
+    {
+      "sel": ".button--danger",
+      "present": true,
+      "outlineStyle": "auto",
+      "outlineWidth": "1px",
+      "outlineColor": "rgb(16, 16, 16)",
+      "boxShadow": "none"
+    },
+    {
+      "sel": ".portal-nav__link",
+      "present": true,
+      "outlineStyle": "auto",
+      "outlineWidth": "1px",
+      "outlineColor": "rgb(16, 16, 16)",
+      "boxShadow": "none"
+    },
+    {
+      "sel": ".portal-password-toggle",
+      "present": false
+    },
+    {
+      "sel": ".tab",
+      "present": true,
+      "outlineStyle": "auto",
+      "outlineWidth": "1px",
+      "outlineColor": "rgb(16, 16, 16)",
+      "boxShadow": "none"
+    },
+    {
+      "sel": ".stat-card",
+      "present": false
+    }
+  ],
+  "P8_focus_pwToggle": {
+    "present": true,
+    "outlineStyle": "none",
+    "outlineWidth": "0px",
+    "boxShadow": "none"
+  },
+  "P9_paginator": {
+    "strongColor": "rgba(255, 255, 255, 0.42)",
+    "surroundingColor": "rgba(255, 255, 255, 0.42)",
+    "identical": true
+  },
+  "P10_badgeTitle": {
+    "badgeCount": 44,
+    "withTitleAttribute": 0
+  },
+  "P11_incidents": {
+    "rootClass": "screen",
+    "rootPadding": "0px",
+    "rootBorder": "none",
+    "rootBackground": "rgba(0, 0, 0, 0)",
+    "panelClass": null,
+    "panelPadding": null,
+    "panelBorder": null,
+    "panelBackground": null
+  },
+  "P11_automation": {
+    "rootClass": "screen",
+    "rootPadding": "0px",
+    "rootBorder": "none",
+    "rootBackground": "rgba(0, 0, 0, 0)",
+    "panelClass": "control-plane-card",
+    "panelPadding": "0px",
+    "panelBorder": "none",
+    "panelBackground": "rgba(0, 0, 0, 0)"
+  },
+  "P11_control-plane": {
+    "rootClass": "screen-panel screen-panel--system",
+    "rootPadding": "20px",
+    "rootBorder": "solid",
+    "rootBackground": "rgba(0, 0, 0, 0.84)",
+    "panelClass": "emergency-panel",
+    "panelPadding": "20px",
+    "panelBorder": "solid",
+    "panelBackground": "rgba(0, 0, 0, 0.84)"
+  },
+  "P12_incidentGrid": {
+    "gridTemplateColumns": "418.609px 190.281px 228.328px 266.406px",
+    "trackCount": 4,
+    "cellCount": 5,
+    "distinctRowsOccupied": 2,
+    "hasColumnHeaders": false
+  },
+  "P13_gate": {
+    "documentOverflow": "hidden",
+    "documentScrollable": false,
+    "formHeight": 499,
+    "viewportHeight": 560,
+    "submitBottom": 476,
+    "submitFullyVisible": true
+  },
+  "P14_overlay": {
+    "activeElementOnOpen": "BUTTON.button button--danger",
+    "stillOpenAfterEscape": true,
+    "canTabOutOfDialog": "yes — focus reached A.portal-nav__link"
+  }
+}

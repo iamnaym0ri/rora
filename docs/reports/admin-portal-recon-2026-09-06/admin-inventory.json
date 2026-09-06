@@ -1,0 +1,1794 @@
+{
+  "generatedAt": "2026-09-06T20:17:04.616Z",
+  "sourceRevision": "4fc7df4341654c78a2b336ce7a2770b28d92acd3",
+  "environment": "vite dev server on 127.0.0.1:4185, Chromium 1440x900, recon fixture mock. No production data.",
+  "fieldDefinitions": {
+    "id": "Stable surface id. Findings in rora-admin-recon-handoff.md reference these.",
+    "route": "React Router path declared in rora-admin-portal/src/App.jsx.",
+    "navLabel": "Sidebar label from PortalShell NAV_GROUPS, or how the surface is actually reached.",
+    "inNavigation": "Whether a sidebar link points at this exact route.",
+    "gateActions": "The anyOf action list on the route's AccessGate. Empty means no client-side gate.",
+    "minimumTier": "Lowest tier satisfying any gate action, per ACTION_TIERS in privilegePolicyGate.js. Presentation is not authorization; the server re-checks every call.",
+    "endpoints": "Portal-relative API calls the screen component makes; path params normalised to :param.",
+    "evidence": "browser (fixture) = rendered in Chromium against the recon mock. source only = read but not rendered.",
+    "measured": "Recorded at 1440x900 as root. viewportScreens = content height / viewport height."
+  },
+  "counts": {
+    "routes": 45,
+    "sidebarEntries": 26,
+    "routesWithNoSidebarEntry": 19,
+    "distinctScreenComponents": 32,
+    "renderedInBrowser": 44
+  },
+  "capabilityMatrix": {
+    "note": "Every action key in ACTION_TIERS with its minimum tier and whether a fresh step-up is required. getAvailableActions(tier) is a pure function of tier, so the portal's availableActions list carries no per-object scope — the UI can say what an operator may do in general, never what they may do to a specific object.",
+    "actions": [
+      {
+        "action": "action_appeal",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "action_appeal_own",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "activate_policy",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "add_user_case_note",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "adjust_policy_thresholds",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "arm_automation",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "assign_queue_items",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "author_automation_policy",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "backfill_moderation",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "ban_user",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "batch_action",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "cleanup_backer_code_reservations",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "clear_content",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "close_feedback",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "close_platform_incident",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "comment_on_bug",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "configure_backer_claim_mode",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "configure_email_sender_mode",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "configure_portal_path",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "configure_signup_mode",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "configure_waitlist_url",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "create_policy_version",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "delete_user_case_note",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "erase_user",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "escalate_bug_to_root",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "escalate_report",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "execute_username_confirmation_blast",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "execute_username_import",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "execute_username_processing",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "execute_username_release_sweep",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "execute_username_reopen_blast",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "export_audit",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "force_account_suspend",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "generate_backer_code_batch",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "generate_transparency_report",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "grant_backer_badge_manual",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "halt_automation",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "halt_intelligence_routing",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "handle_reports",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "lift_any_ban",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "lift_own_ban",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "manage_admins",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "manage_intelligence_model_policy",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "manage_intelligence_pricing",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "manage_intelligence_providers",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "manage_intelligence_routing",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "manage_mods",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "manage_platform_incident",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "mark_bug_resolved",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "mass_session_revoke",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "override_decision",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "patch_support_service_policy",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "pin_user_case_note",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "platform_kill_switch",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "promote_admin",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "promote_mod",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "quarantine_content",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "quarantine_verse_platform",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "reconcile_ops_run",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "reissue_username_claim_code",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "release_verse_platform",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "remove_content",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "request_verse_support",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "reset_privileged_credentials",
+        "minimumTier": "admin",
+        "requiresStepUp": true
+      },
+      {
+        "action": "resolve_report",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "respond_to_feedback",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "restore_content_any",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "restore_content_own",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "restrict_verse_platform",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "revalue_intelligence_calls",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "reverse_admin_decision",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "reverse_mod_decision",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "review_appeals",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "review_bug_reports",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "review_feedback",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "review_observer_recommendations",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "review_queue",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "revoke_admin",
+        "minimumTier": "root",
+        "requiresStepUp": true
+      },
+      {
+        "action": "revoke_backer_code",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "revoke_mod",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "revoke_sessions",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "run_ops_cleanup_auth_onboarding",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "run_ops_reap_embed_jobs",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "run_ops_retry_embed_jobs",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "run_ops_scheduler_pause",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "send_test_email",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "set_ip_allowlist",
+        "minimumTier": "admin",
+        "requiresStepUp": true
+      },
+      {
+        "action": "soft_hide_content",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "support_verse_under_grant",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "suspend_user",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "temp_restrict_user_long",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "temp_restrict_user_short",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_admin_root_audit",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_automation_policies",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_backer_fulfillment",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_control_plane",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_full_audit",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_intelligence_economics",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_mod_audit",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_mod_performance",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_moderation_stats",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_own_audit",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_platform_config",
+        "minimumTier": "root",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_platform_health",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_platform_incidents",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_platform_jobs",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_support_services",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_user_case_notes",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_user_history",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_user_mod_record",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_username_reservations",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_verse_envelope",
+        "minimumTier": "mod",
+        "requiresStepUp": false
+      },
+      {
+        "action": "view_verse_support",
+        "minimumTier": "admin",
+        "requiresStepUp": false
+      }
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "S-01",
+      "route": "/dashboard",
+      "navLabel": "Dashboard",
+      "inNavigation": true,
+      "component": "DashboardScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_moderation_stats"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "GET /stats"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--dashboard.png",
+      "measured": {
+        "contentHeightPx": 900,
+        "viewportScreens": 1,
+        "interactiveControls": 37,
+        "statusBadges": 1,
+        "monospaceRuns": 1,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-02",
+      "route": "/queue",
+      "navLabel": "Review Queue",
+      "inNavigation": true,
+      "component": "QueueScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "review_queue"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "POST /actions/batch",
+        "POST /queue/assign"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--queue-pending.png",
+      "measured": {
+        "contentHeightPx": 10119,
+        "viewportScreens": 11.24,
+        "interactiveControls": 332,
+        "statusBadges": 151,
+        "monospaceRuns": 151,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-03",
+      "route": "/queue/item/:subjectType/:subjectId",
+      "navLabel": "(detail — reached from a list)",
+      "inNavigation": false,
+      "component": "ContentDetailScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "review_queue"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "GET /queue/item/:param/:param",
+        "POST /actions/notify-owner"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--content-detail.png",
+      "measured": {
+        "contentHeightPx": 3975,
+        "viewportScreens": 4.42,
+        "interactiveControls": 38,
+        "statusBadges": 41,
+        "monospaceRuns": 22,
+        "rawJsonBlocks": 1
+      }
+    },
+    {
+      "id": "S-04",
+      "route": "/reports",
+      "navLabel": "Reports",
+      "inNavigation": true,
+      "component": "ReportsScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "handle_reports"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "GET /reports",
+        "POST /reports/:param/:param"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--reports.png",
+      "measured": {
+        "contentHeightPx": 3867,
+        "viewportScreens": 4.3,
+        "interactiveControls": 186,
+        "statusBadges": 101,
+        "monospaceRuns": 101,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-05",
+      "route": "/appeals",
+      "navLabel": "Appeals",
+      "inNavigation": true,
+      "component": "AppealsScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "review_appeals"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "GET /appeals"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--appeals.png",
+      "measured": {
+        "contentHeightPx": 2038,
+        "viewportScreens": 2.26,
+        "interactiveControls": 34,
+        "statusBadges": 73,
+        "monospaceRuns": 49,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-06",
+      "route": "/appeals/:appealId",
+      "navLabel": "(detail — reached from a list)",
+      "inNavigation": false,
+      "component": "AppealDetailScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "review_appeals"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "GET /appeals/:param",
+        "POST /appeals/:param/:param",
+        "POST /appeals/:param/escalate"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--appeal-detail.png",
+      "measured": {
+        "contentHeightPx": 2363,
+        "viewportScreens": 2.63,
+        "interactiveControls": 31,
+        "statusBadges": 16,
+        "monospaceRuns": 19,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-07",
+      "route": "/users",
+      "navLabel": "Users",
+      "inNavigation": true,
+      "component": "UsersScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_user_history"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "GET /users/search"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--users.png",
+      "measured": {
+        "contentHeightPx": 900,
+        "viewportScreens": 1,
+        "interactiveControls": 31,
+        "statusBadges": 1,
+        "monospaceRuns": 1,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-08",
+      "route": "/users/:userId",
+      "navLabel": "(detail — reached from a list)",
+      "inNavigation": false,
+      "component": "UserDetailScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_user_history"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "DELETE /users/:param/case-notes/:param",
+        "GET /users/:param/case-notes",
+        "GET /users/:param/detail",
+        "POST /users/:param/ban",
+        "POST /users/:param/case-notes",
+        "POST /users/:param/case-notes/:param/pin",
+        "POST /users/:param/erase",
+        "POST /users/:param/lift-ban",
+        "POST /users/:param/purge-records",
+        "POST /users/:param/restrict",
+        "POST /users/:param/suspend"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--user-detail.png",
+      "measured": {
+        "contentHeightPx": 4483,
+        "viewportScreens": 4.98,
+        "interactiveControls": 39,
+        "statusBadges": 92,
+        "monospaceRuns": 33,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-09",
+      "route": "/bug-reports",
+      "navLabel": "Bug Reports",
+      "inNavigation": true,
+      "component": "BugReportsScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "review_bug_reports"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /bug-reports"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--bug-reports.png",
+      "measured": {
+        "contentHeightPx": 2967,
+        "viewportScreens": 3.3,
+        "interactiveControls": 38,
+        "statusBadges": 91,
+        "monospaceRuns": 91,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-10",
+      "route": "/bug-reports/:reportId",
+      "navLabel": "(detail — reached from a list)",
+      "inNavigation": false,
+      "component": "BugReportDetailScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "review_bug_reports"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /bug-reports/:param",
+        "POST /bug-reports/:param/assign",
+        "POST /bug-reports/:param/comment",
+        "POST /bug-reports/:param/override-severity",
+        "POST /bug-reports/:param/resolve",
+        "POST /bug-reports/:param/status"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--bug-report-detail.png",
+      "measured": {
+        "renderFailed": "PAGEERROR Objects are not valid as a React child (found: object with keys {id, username, tier, status, promoted_by, ip_allowlist, created_at, last_login_at}). If you meant to render a collection of children, use an array instead."
+      }
+    },
+    {
+      "id": "S-11",
+      "route": "/feedback",
+      "navLabel": "Feedback",
+      "inNavigation": true,
+      "component": "FeedbackScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "review_feedback"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /feedback"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--feedback.png",
+      "measured": {
+        "contentHeightPx": 2202,
+        "viewportScreens": 2.45,
+        "interactiveControls": 35,
+        "statusBadges": 53,
+        "monospaceRuns": 79,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-12",
+      "route": "/feedback/:feedbackId",
+      "navLabel": "(detail — reached from a list)",
+      "inNavigation": false,
+      "component": "FeedbackDetailScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "review_feedback"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /feedback/:param",
+        "POST /feedback/:param/assign",
+        "POST /feedback/:param/close",
+        "POST /feedback/:param/respond"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--feedback-detail.png",
+      "measured": {
+        "renderFailed": "PAGEERROR Objects are not valid as a React child (found: object with keys {id, username, tier, status, promoted_by, ip_allowlist, created_at, last_login_at}). If you meant to render a collection of children, use an array instead."
+      }
+    },
+    {
+      "id": "S-13",
+      "route": "/performance",
+      "navLabel": "Performance",
+      "inNavigation": true,
+      "component": "PerformanceScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_mod_performance"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /accounts/performance"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--performance.png",
+      "measured": {
+        "contentHeightPx": 900,
+        "viewportScreens": 1,
+        "interactiveControls": 32,
+        "statusBadges": 1,
+        "monospaceRuns": 22,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-14",
+      "route": "/transparency",
+      "navLabel": "Transparency",
+      "inNavigation": true,
+      "component": "TransparencyScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "generate_transparency_report"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /reports/transparency"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--transparency.png",
+      "measured": {
+        "contentHeightPx": 900,
+        "viewportScreens": 1,
+        "interactiveControls": 33,
+        "statusBadges": 1,
+        "monospaceRuns": 1,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-15",
+      "route": "/audit",
+      "navLabel": "Audit Log",
+      "inNavigation": true,
+      "component": "AuditScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_own_audit",
+        "view_mod_audit",
+        "view_full_audit"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "GET /accounts",
+        "GET /audit"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--audit.png",
+      "measured": {
+        "contentHeightPx": 8235,
+        "viewportScreens": 9.15,
+        "interactiveControls": 37,
+        "statusBadges": 201,
+        "monospaceRuns": 301,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-16",
+      "route": "/accounts",
+      "navLabel": "Accounts",
+      "inNavigation": true,
+      "component": "AccountsScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "manage_mods",
+        "manage_admins"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/:param/sessions",
+        "POST /accounts/:param/ip-allowlist",
+        "POST /accounts/:param/reactivate",
+        "POST /accounts/:param/reset-credentials",
+        "POST /accounts/:param/revoke",
+        "POST /accounts/:param/suspend",
+        "POST /accounts/create",
+        "POST /sessions/:param/revoke"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--accounts.png",
+      "measured": {
+        "contentHeightPx": 963,
+        "viewportScreens": 1.07,
+        "interactiveControls": 55,
+        "statusBadges": 4,
+        "monospaceRuns": 13,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-17",
+      "route": "/policy",
+      "navLabel": "Platform Policy",
+      "inNavigation": true,
+      "component": "PolicyScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "adjust_policy_thresholds",
+        "create_policy_version",
+        "activate_policy"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /policy/active",
+        "GET /policy/versions",
+        "POST /policy/:param/activate",
+        "POST /policy/create"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--policy.png",
+      "measured": {
+        "contentHeightPx": 1173,
+        "viewportScreens": 1.3,
+        "interactiveControls": 45,
+        "statusBadges": 9,
+        "monospaceRuns": 11,
+        "rawJsonBlocks": 2
+      }
+    },
+    {
+      "id": "S-18",
+      "route": "/emergency",
+      "navLabel": "Emergency Controls",
+      "inNavigation": true,
+      "component": "EmergencyScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "platform_kill_switch"
+      ],
+      "minimumTier": "root",
+      "endpoints": [
+        "GET /emergency/state"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--emergency.png",
+      "measured": {
+        "contentHeightPx": 1229,
+        "viewportScreens": 1.37,
+        "interactiveControls": 32,
+        "statusBadges": 7,
+        "monospaceRuns": 5,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-19",
+      "route": "/system",
+      "navLabel": "System Controls",
+      "inNavigation": true,
+      "component": "SystemScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "configure_signup_mode",
+        "configure_waitlist_url",
+        "configure_backer_claim_mode",
+        "configure_email_sender_mode"
+      ],
+      "minimumTier": "root",
+      "endpoints": [
+        "GET /system-settings/backer-claim-mode",
+        "GET /system-settings/email-sender-mode",
+        "GET /system-settings/signup-mode",
+        "GET /system-settings/waitlist-url",
+        "POST /mail/test-send",
+        "POST /system-settings/backer-claim-mode",
+        "POST /system-settings/email-sender-mode",
+        "POST /system-settings/signup-mode",
+        "POST /system-settings/waitlist-url"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--system.png",
+      "measured": {
+        "contentHeightPx": 1470,
+        "viewportScreens": 1.63,
+        "interactiveControls": 40,
+        "statusBadges": 5,
+        "monospaceRuns": 3,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-20",
+      "route": "/reservations",
+      "navLabel": "Reservations",
+      "inNavigation": true,
+      "component": "ReservationsScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_username_reservations",
+        "execute_username_confirmation_blast",
+        "execute_username_reopen_blast"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /fulfillment/reservations",
+        "GET /fulfillment/reservations/:param",
+        "POST /fulfillment/reservations/:param/reissue-claim-code",
+        "POST /fulfillment/reservations/confirmation-blast/execute",
+        "POST /fulfillment/reservations/confirmation-blast/preview",
+        "POST /fulfillment/reservations/import",
+        "POST /fulfillment/reservations/process",
+        "POST /fulfillment/reservations/release-expired",
+        "POST /fulfillment/reservations/reopen-blast/execute",
+        "POST /fulfillment/reservations/reopen-blast/preview"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--reservations.png",
+      "measured": {
+        "contentHeightPx": 1954,
+        "viewportScreens": 2.17,
+        "interactiveControls": 55,
+        "statusBadges": 1,
+        "monospaceRuns": 1,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-21",
+      "route": "/backer-codes",
+      "navLabel": "Backer Codes",
+      "inNavigation": true,
+      "component": "BackerCodesScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_backer_fulfillment",
+        "generate_backer_code_batch",
+        "grant_backer_badge_manual"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /fulfillment/backer-badge/grant",
+        "POST /fulfillment/backer-codes/:param/revoke",
+        "POST /fulfillment/backer-codes/cleanup-reservations",
+        "POST /fulfillment/backer-codes/generate",
+        "POST /fulfillment/backer-codes/inspect"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--backer-codes.png",
+      "measured": {
+        "contentHeightPx": 1533,
+        "viewportScreens": 1.7,
+        "interactiveControls": 42,
+        "statusBadges": 1,
+        "monospaceRuns": 1,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-22",
+      "route": "/readiness",
+      "navLabel": "Platform Readiness",
+      "inNavigation": true,
+      "component": "ReadinessScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_platform_health"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /platform/readiness",
+        "POST /ops/cleanup-auth-onboarding",
+        "POST /ops/reap-embed-jobs"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--readiness.png",
+      "measured": {
+        "contentHeightPx": 3127,
+        "viewportScreens": 3.47,
+        "interactiveControls": 36,
+        "statusBadges": 11,
+        "monospaceRuns": 5,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-23",
+      "route": "/support-services",
+      "navLabel": "Support Services",
+      "inNavigation": true,
+      "component": "SupportServicesScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_support_services"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /support-services",
+        "GET /support-services/:param",
+        "PATCH /support-services/:param/policy"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--support-services.png",
+      "measured": {
+        "contentHeightPx": 1639,
+        "viewportScreens": 1.82,
+        "interactiveControls": 34,
+        "statusBadges": 40,
+        "monospaceRuns": 17,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-24",
+      "route": "/control-plane",
+      "navLabel": "Control Plane",
+      "inNavigation": true,
+      "component": "ControlPlaneScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /control-plane/contracts",
+        "GET /control-plane/operations",
+        "GET /control-plane/overview",
+        "GET /control-plane/systems"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--control-plane.png",
+      "measured": {
+        "contentHeightPx": 5256,
+        "viewportScreens": 5.84,
+        "interactiveControls": 30,
+        "statusBadges": 102,
+        "monospaceRuns": 104,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-25",
+      "route": "/operations",
+      "navLabel": "Operations",
+      "inNavigation": true,
+      "component": "OperationsScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /control-plane/coverage",
+        "GET /control-plane/operations",
+        "GET /control-plane/runs",
+        "GET /control-plane/runs/:param",
+        "POST /control-plane/operations/:param/execute",
+        "POST /control-plane/operations/:param/preview",
+        "POST /control-plane/runs/:param/reconcile"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--operations.png",
+      "measured": {
+        "contentHeightPx": 8061,
+        "viewportScreens": 8.96,
+        "interactiveControls": 49,
+        "statusBadges": 132,
+        "monospaceRuns": 178,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-26",
+      "route": "/verses",
+      "navLabel": "Verses",
+      "inNavigation": true,
+      "component": "VersesScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_verse_envelope"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "GET /control-plane/verses${params.toString() ",
+        "GET /control-plane/verses/:param",
+        "GET /control-plane/verses/:param/containment",
+        "POST /control-plane/verse-support/requests",
+        "POST /control-plane/verses/:param/containment/:param"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--verses.png",
+      "measured": {
+        "contentHeightPx": 3213,
+        "viewportScreens": 3.57,
+        "interactiveControls": 67,
+        "statusBadges": 72,
+        "monospaceRuns": 100,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-27",
+      "route": "/incidents",
+      "navLabel": "Incidents",
+      "inNavigation": true,
+      "component": "IncidentsScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_platform_incidents"
+      ],
+      "minimumTier": "mod",
+      "endpoints": [
+        "GET /control-plane/incidents",
+        "GET /control-plane/incidents/:param"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--incidents.png",
+      "measured": {
+        "contentHeightPx": 1782,
+        "viewportScreens": 1.98,
+        "interactiveControls": 45,
+        "statusBadges": 29,
+        "monospaceRuns": 47,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-28",
+      "route": "/automation",
+      "navLabel": "Automation",
+      "inNavigation": true,
+      "component": "AutomationScreen.jsx",
+      "viewProp": null,
+      "gateActions": [
+        "view_automation_policies"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /control-plane/automation",
+        "POST /control-plane/automation/pause",
+        "POST /control-plane/automation/policies/:param/halt",
+        "POST /control-plane/automation/policies/:param/simulate"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--automation.png",
+      "measured": {
+        "contentHeightPx": 6405,
+        "viewportScreens": 7.12,
+        "interactiveControls": 34,
+        "statusBadges": 57,
+        "monospaceRuns": 177,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-29",
+      "route": "/control-plane/intelligence/economics",
+      "navLabel": "Intelligence",
+      "inNavigation": true,
+      "component": "IntelligenceScreen.jsx",
+      "viewProp": "economics",
+      "gateActions": [
+        "view_intelligence_economics"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /control-plane/intelligence/accounting-gaps",
+        "GET /intelligence/routing/:param/preview",
+        "POST /intelligence/routing/:param/activate",
+        "POST /intelligence/routing/rollback"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--intel-economics.png",
+      "measured": {
+        "contentHeightPx": 900,
+        "viewportScreens": 1,
+        "interactiveControls": 38,
+        "statusBadges": 2,
+        "monospaceRuns": 10,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-30",
+      "route": "/control-plane/intelligence/reliability",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "IntelligenceScreen.jsx",
+      "viewProp": "reliability",
+      "gateActions": [
+        "view_intelligence_economics"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /control-plane/intelligence/accounting-gaps",
+        "GET /intelligence/routing/:param/preview",
+        "POST /intelligence/routing/:param/activate",
+        "POST /intelligence/routing/rollback"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--intel-reliability.png",
+      "measured": {
+        "contentHeightPx": 900,
+        "viewportScreens": 1,
+        "interactiveControls": 38,
+        "statusBadges": 6,
+        "monospaceRuns": 1,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-31",
+      "route": "/control-plane/intelligence/routing",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "IntelligenceScreen.jsx",
+      "viewProp": "routing",
+      "gateActions": [
+        "view_intelligence_economics"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /control-plane/intelligence/accounting-gaps",
+        "GET /intelligence/routing/:param/preview",
+        "POST /intelligence/routing/:param/activate",
+        "POST /intelligence/routing/rollback"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--intel-routing.png",
+      "measured": {
+        "contentHeightPx": 1676,
+        "viewportScreens": 1.86,
+        "interactiveControls": 38,
+        "statusBadges": 3,
+        "monospaceRuns": 17,
+        "rawJsonBlocks": 1
+      }
+    },
+    {
+      "id": "S-32",
+      "route": "/control-plane/intelligence/health",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "IntelligenceScreen.jsx",
+      "viewProp": "health",
+      "gateActions": [
+        "view_intelligence_economics"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /control-plane/intelligence/accounting-gaps",
+        "GET /intelligence/routing/:param/preview",
+        "POST /intelligence/routing/:param/activate",
+        "POST /intelligence/routing/rollback"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--intel-health.png",
+      "measured": {
+        "contentHeightPx": 902,
+        "viewportScreens": 1,
+        "interactiveControls": 38,
+        "statusBadges": 10,
+        "monospaceRuns": 13,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-33",
+      "route": "/control-plane/intelligence/accounting",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "IntelligenceScreen.jsx",
+      "viewProp": "accounting",
+      "gateActions": [
+        "view_intelligence_economics"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "GET /control-plane/intelligence/accounting-gaps",
+        "GET /intelligence/routing/:param/preview",
+        "POST /intelligence/routing/:param/activate",
+        "POST /intelligence/routing/rollback"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--intel-accounting.png",
+      "measured": {
+        "contentHeightPx": 900,
+        "viewportScreens": 1,
+        "interactiveControls": 38,
+        "statusBadges": 4,
+        "monospaceRuns": 4,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-34",
+      "route": "/control-plane/health",
+      "navLabel": "Platform Observability",
+      "inNavigation": true,
+      "component": "ObservabilityScreen.jsx",
+      "viewProp": "health",
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /control-plane/recommendations/:param/review"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--obs-health.png",
+      "measured": {
+        "contentHeightPx": 1498,
+        "viewportScreens": 1.66,
+        "interactiveControls": 46,
+        "statusBadges": 24,
+        "monospaceRuns": 25,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-35",
+      "route": "/control-plane/systems",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "ObservabilityScreen.jsx",
+      "viewProp": "systems",
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /control-plane/recommendations/:param/review"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--obs-systems.png",
+      "measured": {
+        "contentHeightPx": 1498,
+        "viewportScreens": 1.66,
+        "interactiveControls": 46,
+        "statusBadges": 24,
+        "monospaceRuns": 25,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-36",
+      "route": "/control-plane/systems/:systemId",
+      "navLabel": "(detail — reached from a list)",
+      "inNavigation": false,
+      "component": "ObservabilityScreen.jsx",
+      "viewProp": "system",
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /control-plane/recommendations/:param/review"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--obs-system-detail.png",
+      "measured": {
+        "renderFailed": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      }
+    },
+    {
+      "id": "S-37",
+      "route": "/control-plane/observer",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "ObservabilityScreen.jsx",
+      "viewProp": "observer",
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /control-plane/recommendations/:param/review"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--obs-observer.png",
+      "measured": {
+        "contentHeightPx": 2253,
+        "viewportScreens": 2.5,
+        "interactiveControls": 38,
+        "statusBadges": 16,
+        "monospaceRuns": 14,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-38",
+      "route": "/control-plane/observations",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "ObservabilityScreen.jsx",
+      "viewProp": "observations",
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /control-plane/recommendations/:param/review"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--obs-observations.png",
+      "measured": {
+        "contentHeightPx": 10109,
+        "viewportScreens": 11.23,
+        "interactiveControls": 38,
+        "statusBadges": 101,
+        "monospaceRuns": 51,
+        "rawJsonBlocks": 25
+      }
+    },
+    {
+      "id": "S-39",
+      "route": "/control-plane/anomalies",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "ObservabilityScreen.jsx",
+      "viewProp": "anomalies",
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /control-plane/recommendations/:param/review"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--obs-anomalies.png",
+      "measured": {
+        "contentHeightPx": 2290,
+        "viewportScreens": 2.54,
+        "interactiveControls": 50,
+        "statusBadges": 25,
+        "monospaceRuns": 25,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-40",
+      "route": "/control-plane/anomalies/:anomalyId",
+      "navLabel": "(detail — reached from a list)",
+      "inNavigation": false,
+      "component": "ObservabilityScreen.jsx",
+      "viewProp": "anomaly",
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /control-plane/recommendations/:param/review"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--obs-anomaly-detail.png",
+      "measured": {
+        "contentHeightPx": 3767,
+        "viewportScreens": 4.19,
+        "interactiveControls": 38,
+        "statusBadges": 36,
+        "monospaceRuns": 16,
+        "rawJsonBlocks": 5
+      }
+    },
+    {
+      "id": "S-41",
+      "route": "/control-plane/analyses",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "ObservabilityScreen.jsx",
+      "viewProp": "analyses",
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /control-plane/recommendations/:param/review"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--obs-analyses.png",
+      "measured": {
+        "contentHeightPx": 1958,
+        "viewportScreens": 2.18,
+        "interactiveControls": 38,
+        "statusBadges": 25,
+        "monospaceRuns": 9,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-42",
+      "route": "/control-plane/reports",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "ObservabilityScreen.jsx",
+      "viewProp": "reports",
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /control-plane/recommendations/:param/review"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--obs-reports.png",
+      "measured": {
+        "contentHeightPx": 1475,
+        "viewportScreens": 1.64,
+        "interactiveControls": 38,
+        "statusBadges": 8,
+        "monospaceRuns": 8,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-43",
+      "route": "/control-plane/recommendations",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "ObservabilityScreen.jsx",
+      "viewProp": "recommendations",
+      "gateActions": [
+        "view_control_plane"
+      ],
+      "minimumTier": "admin",
+      "endpoints": [
+        "POST /control-plane/recommendations/:param/review"
+      ],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--obs-recommendations.png",
+      "measured": {
+        "contentHeightPx": 2079,
+        "viewportScreens": 2.31,
+        "interactiveControls": 51,
+        "statusBadges": 19,
+        "monospaceRuns": 10,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-44",
+      "route": "/settings",
+      "navLabel": "Settings",
+      "inNavigation": true,
+      "component": "SettingsScreen.jsx",
+      "viewProp": null,
+      "gateActions": [],
+      "minimumTier": "any authenticated operator",
+      "endpoints": [],
+      "evidence": "browser (fixture)",
+      "screenshot": "screenshots/root-1440x900--settings.png",
+      "measured": {
+        "contentHeightPx": 900,
+        "viewportScreens": 1,
+        "interactiveControls": 35,
+        "statusBadges": 1,
+        "monospaceRuns": 4,
+        "rawJsonBlocks": 0
+      }
+    },
+    {
+      "id": "S-45",
+      "route": "*",
+      "navLabel": "(no sidebar entry)",
+      "inNavigation": false,
+      "component": "Navigate.jsx",
+      "viewProp": null,
+      "gateActions": [],
+      "minimumTier": "any authenticated operator",
+      "endpoints": [],
+      "evidence": "source only",
+      "screenshot": null,
+      "measured": null
+    }
+  ]
+}
