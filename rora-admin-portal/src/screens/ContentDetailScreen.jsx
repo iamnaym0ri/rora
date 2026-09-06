@@ -1,3 +1,4 @@
+import PageHeading from "../components/PageHeading.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import JsonBlock from "../components/JsonBlock.jsx";
@@ -229,17 +230,11 @@ export default function ContentDetailScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Subject detail</p>
-          <h1>{formatSubjectType(subjectType)}</h1>
-        </div>
-        <div className="inline-actions inline-actions--wrap">
-          <button type="button" className="button button--ghost" onClick={handleBack}>
-            {backLabel}
-          </button>
-        </div>
-      </div>
+      <PageHeading title={`${formatSubjectType(subjectType)} ${subjectId}`}>
+        <button type="button" className="button button--ghost" onClick={handleBack}>
+          {backLabel}
+        </button>
+      </PageHeading>
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}

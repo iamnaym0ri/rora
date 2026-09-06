@@ -6,6 +6,7 @@ import { api } from "../lib/api.js";
 import { BUG_SEVERITIES, BUG_TAB_CONFIG } from "../lib/constants.js";
 import { formatBugCategory, formatBugSeverity, formatDateTime, formatStatusLabel, shortId } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 function severityTone(value) {
   if (value === "critical") return "danger";
@@ -104,11 +105,7 @@ export default function BugReportsScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">V2 intake</p>
-          <h1>Bug Reports</h1>
-        </div>
+      <PageHeading>
         <div className="severity-summary">
           <p className="severity-summary__scope">
             {severityScope
@@ -149,7 +146,7 @@ export default function BugReportsScreen() {
             })}
           </div>
         </div>
-      </div>
+      </PageHeading>
 
       <div className="tabs">
         {visibleTabs.map((entry) => (

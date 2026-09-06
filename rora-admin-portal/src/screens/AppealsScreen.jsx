@@ -5,6 +5,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { APPEAL_STATUSES } from "../lib/constants.js";
 import { formatDateTime, formatStatusLabel, formatSubjectType, shortId } from "../lib/format.js";
+import PageHeading from "../components/PageHeading.jsx";
 
 function appealTone(status) {
   if (status === "overturned") return "accent";
@@ -63,12 +64,7 @@ export default function AppealsScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Appeals</p>
-          <h1>Appeals</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       <div className="toolbar toolbar--compact">
         <label className="field">

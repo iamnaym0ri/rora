@@ -6,6 +6,7 @@ import { api } from "../lib/api.js";
 import { REASON_CODES, REPORT_STATUSES, SUBJECT_TYPES } from "../lib/constants.js";
 import { formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 export default function ReportsScreen() {
   const navigate = useNavigate();
@@ -102,12 +103,7 @@ export default function ReportsScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Casework</p>
-          <h1>Reports</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       <div className="toolbar">
         <label className="field">

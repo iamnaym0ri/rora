@@ -4,6 +4,7 @@ import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import { api } from "../lib/api.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 const SIGNUP_MODE_LABELS = {
   waitlist_only: "Waitlist only",
@@ -495,12 +496,7 @@ function EmailSenderModePanel() {
 export default function SystemScreen() {
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Root only</p>
-          <h1>System Controls</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       <div className="emergency-stack">
         <SignupModePanel />

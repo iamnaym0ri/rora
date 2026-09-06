@@ -4,6 +4,7 @@ import { api } from "../lib/api.js";
 import PortalTime from "../components/PortalTime.jsx";
 import { formatTierLabel } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 export default function DashboardScreen() {
   const navigate = useNavigate();
@@ -75,17 +76,11 @@ export default function DashboardScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Overview</p>
-          <h1>Dashboard</h1>
-        </div>
-        <div className="inline-actions">
+      <PageHeading>
           <button type="button" className="button button--ghost" onClick={refresh} disabled={loading}>
             {loading ? "Refreshing…" : "Refresh"}
           </button>
-        </div>
-      </div>
+      </PageHeading>
 
       {refreshedAt ? (
         <div className="screen-note" style={{ marginTop: "-0.25rem" }}>

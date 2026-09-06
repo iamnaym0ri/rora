@@ -6,6 +6,7 @@ import { api } from "../lib/api.js";
 import { extractContentMedia, extractContentText } from "../lib/contentPreview.js";
 import { formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 function toneForStatus(status) {
   if (status === "overturned") return "accent";
@@ -81,12 +82,7 @@ export default function AppealDetailScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Appeal review</p>
-          <h1>{formatSubjectType(appeal.subject_type)} appeal</h1>
-        </div>
-      </div>
+      <PageHeading title={appeal?.subject_type ? `Appeal · ${appeal.subject_type} ${appeal.subject_id}` : `Appeal ${appealId}`} />
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}

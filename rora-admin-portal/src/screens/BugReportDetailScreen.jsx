@@ -1,3 +1,4 @@
+import PageHeading from "../components/PageHeading.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -111,12 +112,7 @@ export default function BugReportDetailScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Bug intake</p>
-          <h1>{report.title}</h1>
-        </div>
-      </div>
+      <PageHeading title={report?.title || `Bug report ${reportId}`} />
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}

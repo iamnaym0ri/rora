@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../lib/api.js";
 import { DEFAULT_PERFORMANCE_RANGE_DAYS } from "../lib/constants.js";
 import { formatDateInput, formatPercentage } from "../lib/format.js";
+import PageHeading from "../components/PageHeading.jsx";
 
 function defaultDateRange() {
   const now = new Date();
@@ -42,12 +43,7 @@ export default function PerformanceScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Moderator metrics</p>
-          <h1>Performance</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       <div className="toolbar toolbar--compact">
         <label className="field">

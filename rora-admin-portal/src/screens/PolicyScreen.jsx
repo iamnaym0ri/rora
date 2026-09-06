@@ -7,6 +7,7 @@ import { formatDateTime } from "../lib/format.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 import { checkDraftAgainstContract, diffAgainstActive, parseDraftConfig } from "../lib/policyDraft.js";
+import PageHeading from "../components/PageHeading.jsx";
 
 export default function PolicyScreen() {
   const { can } = usePortal();
@@ -183,12 +184,7 @@ export default function PolicyScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Moderation policy</p>
-          <h1>Platform Policy</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}

@@ -5,6 +5,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 const STATUS_TONE = {
   active: "accent",
@@ -384,12 +385,7 @@ export default function BackerCodesScreen() {
 
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Admin + root</p>
-          <h1>Backer Codes</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       <div className="emergency-stack">
         <StatsPanel version={statsVersion} onRefresh={() => setStatsVersion((v) => v + 1)} />

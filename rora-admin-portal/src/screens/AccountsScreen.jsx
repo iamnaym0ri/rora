@@ -9,6 +9,7 @@ import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { normalizeAccountResetResult, parseDelimitedList, shortId } from "../lib/format.js";
 import PortalTime from "../components/PortalTime.jsx";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 const ROOT_TABS = ["mod", "admin", "root"];
 const ADMIN_TABS = ["mod"];
@@ -347,12 +348,7 @@ export default function AccountsScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Privileged accounts</p>
-          <h1>Account Management</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       <div className="tabs">
         {visibleTabs.map((tab) => (

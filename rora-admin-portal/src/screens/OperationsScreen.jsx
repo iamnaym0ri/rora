@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import PageHeading from "../components/PageHeading.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import { Availability, LIFECYCLE_TONE, Requirements, RISK_TONE, label } from "../components/OperationMeta.jsx";
 import { api, errorPayload } from "../lib/api.js";
 
 // PHASE 4, §49 + §35 + §36 + §37 — the human operations surface.
@@ -26,42 +28,6 @@ import { api, errorPayload } from "../lib/api.js";
 //        offers six outcomes, three of which leave the run open, and the
 //        default is "still unknown".
 
-const RISK_TONE = {
-  read_only: "neutral",
-  sensitive_read: "accent",
-  routine_mutation: "accent",
-  moderated_subject_mutation: "warning",
-  sensitive_mutation: "warning",
-  high_blast: "warning",
-  security_critical: "danger",
-};
-
-const AVAILABILITY_TONE = {
-  available: "accent",
-  degraded: "warning",
-  stale: "warning",
-  unavailable: "danger",
-  dependency_unavailable: "danger",
-  unauthorized: "warning",
-  not_implemented: "neutral",
-  unsupported: "neutral",
-  unknown: "danger",
-};
-
-const LIFECYCLE_TONE = {
-  completed: "accent",
-  reconciled: "accent",
-  executed: "accent",
-  started: "neutral",
-  cancelled: "neutral",
-  failed_before_effect: "warning",
-  failed_after_effect: "danger",
-  verification_failed: "danger",
-  reconciliation_required: "danger",
-};
-
-const label = (token) => String(token || "—").replaceAll("_", " ");
-
 /**
  * Which operations this screen will actually run.
  *
@@ -73,42 +39,6 @@ function runnableHere(operation) {
   return operation.genericInvocation === "allowed"
     && operation.migrationStatus === "engine"
     && operation.availability?.state === "available";
-}
-
-function Availability({ availability }) {
-  if (!availability) return <StatusBadge tone="neutral">UNKNOWN</StatusBadge>;
-  return (
-    <span className="control-plane-availability">
-      {/* R1 / F-22 + R2 — the explanation is attached only where it explains
-          something. `available` carries the same generic sentence for every
-          operation, so surfacing it as a control on all 44 rows added 44 tab
-          stops and told nobody anything. A non-available answer is exactly
-          where the server's sentence matters. */}
-      <StatusBadge
-        tone={AVAILABILITY_TONE[availability.state] || "neutral"}
-        explanation={availability.state === "available" ? "" : availability.text || ""}
-      >
-        {label(availability.state).toUpperCase()}
-      </StatusBadge>
-      <code className="control-plane-reason">{availability.reason}</code>
-      {availability.detail?.servedBy ? (
-        <code className="control-plane-reason">served by {availability.detail.servedBy}</code>
-      ) : null}
-    </span>
-  );
-}
-
-function Requirements({ risk, riskPolicy }) {
-  const policy = riskPolicy?.[risk];
-  if (!policy) return <span>—</span>;
-  const parts = [];
-  if (policy.requiresExecutionIntent) parts.push("bound intent");
-  if (policy.requiresTypedAck) parts.push("typed ack");
-  if (policy.requiresReason) parts.push("reason");
-  if (policy.requiresDurableRun) parts.push("durable run");
-  if (policy.verification === "required") parts.push("verification");
-  if (policy.previewBinding === "required") parts.push("preview");
-  return <span>{parts.length ? parts.join(" · ") : "none"}</span>;
 }
 
 /** §37 — the two-axis outcome, never reduced to success/error. */
@@ -335,7 +265,16 @@ function ReconcilePanel({ run, onDone }) {
   );
 }
 
-export default function OperationsScreen() {
+/**
+ * R4 / F-39 — Operations & Runs, one destination with two views.
+ *
+ * `view="runs"` is the run-history view: open runs needing reconciliation, then
+ * the full recent history. The default view is the working console — open runs
+ * plus the catalog filtered to what this operator can actually run. Both read
+ * the same load, so switching between them costs nothing and neither can drift
+ * from the other's numbers.
+ */
+export default function OperationsScreen({ view = "console" }) {
   const [operations, setOperations] = useState([]);
   const [riskPolicy, setRiskPolicy] = useState(null);
   const [runs, setRuns] = useState({ recent: [], open: [] });
@@ -374,17 +313,15 @@ export default function OperationsScreen() {
     (op) => (!riskFilter || op.risk === riskFilter) && (!systemFilter || op.system === systemFilter),
   ), [operations, riskFilter, systemFilter]);
 
+  const isRunHistory = view === "runs";
+
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Admin + root</p>
-          <h1>Operations</h1>
-        </div>
+      <PageHeading>
         <button type="button" className="button button--ghost" onClick={load} disabled={loading}>
           {loading ? "Refreshing…" : "Refresh"}
         </button>
-      </div>
+      </PageHeading>
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !operations.length ? <div className="empty-state">Loading operations…</div> : null}
@@ -425,7 +362,7 @@ export default function OperationsScreen() {
           </div>
 
           {/* ── §47 — can Admin operate each system? ─────────────────────── */}
-          <div className="emergency-panel">
+          <div className="emergency-panel" hidden={isRunHistory}>
             <h2>Operational coverage</h2>
             <div className="control-plane-table" role="table">
               <div className="control-plane-table__head" role="row">
@@ -457,7 +394,7 @@ export default function OperationsScreen() {
           </div>
 
           {/* ── The catalog ──────────────────────────────────────────────── */}
-          <div className="emergency-panel">
+          <div className="emergency-panel" hidden={isRunHistory}>
             <h2>Operations ({visible.length} of {operations.length})</h2>
             <div className="ops-filters">
               <select value={systemFilter} onChange={(e) => setSystemFilter(e.target.value)} aria-label="Filter by system">
@@ -522,9 +459,9 @@ export default function OperationsScreen() {
 
           {/* ── Recent history ───────────────────────────────────────────── */}
           <div className="emergency-panel">
-            <h2>Recent runs</h2>
+            <h2>{isRunHistory ? "Run history" : "Recent runs"}</h2>
             <div className="control-plane-list">
-              {runs.recent.slice(0, 20).map((run) => (
+              {(isRunHistory ? runs.recent : runs.recent.slice(0, 20)).map((run) => (
                 <div key={run.id}>
                   <StatusBadge tone={LIFECYCLE_TONE[run.lifecycle_state] || "neutral"}>
                     {label(run.lifecycle_state).toUpperCase()}

@@ -4,10 +4,18 @@
 // from an alpha value: the recon recorded alphas and said so, and W3C's
 // non-text requirement is about the visual information needed to identify a
 // control or its state, not about decorative hairlines.
-import { chromium } from "playwright";
+import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { installMock, TOKEN } from "./mock.mjs";
+
+// Playwright lives in the portal's own node_modules. Node resolves a bare
+// specifier from the IMPORTING FILE's directory, not the cwd, so this harness —
+// which sits in the report packet rather than inside the app — resolves it
+// explicitly instead of relying on where it was invoked from.
+const require = createRequire(new URL("../../../../rora-admin-portal/package.json", import.meta.url));
+const { chromium } = require("playwright");
+
 
 const BASE = "http://127.0.0.1:4185";
 const OUT = path.resolve("shots-r1-verify");

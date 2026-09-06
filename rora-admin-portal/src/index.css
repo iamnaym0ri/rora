@@ -705,10 +705,98 @@ a {
   padding: 0 1rem;
 }
 
-.portal-sidebar__head h1 {
+/* R4 / F-40 — the brand was an `<h1>` and, being first in DOM order, was every
+   page's heading in the outline. Same look, correct semantics. */
+.portal-brand {
   margin: 0;
   font-size: 1.35rem;
+  font-weight: 600;
   letter-spacing: -0.04em;
+  color: var(--portal-text);
+}
+
+/* ── R4 / F-37 — WORKSPACE SELECTORS ────────────────────────────────────────
+   Always visible, never inside the scrolling region. Five short labels wrap to
+   two rows at the narrowest rail width and still sit above the fold at 900px,
+   which the 26-link rail they replace did not. */
+.portal-workspaces {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.9rem 0.85rem 0.6rem;
+  border-bottom: 1px solid var(--portal-line);
+}
+
+.portal-workspace {
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--portal-text-dim);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.portal-workspace:hover {
+  color: var(--portal-text-muted);
+  background: var(--portal-hover);
+}
+
+.portal-workspace.is-active {
+  color: var(--portal-text);
+  background: var(--portal-hover-strong);
+  border-color: var(--portal-line-strong);
+}
+
+.portal-nav__entry {
+  display: flex;
+  flex-direction: column;
+}
+
+/* How many sub-views a destination holds. Seven of Observability's eight and
+   four of Intelligence's five used to be invisible from the rail entirely. */
+.portal-nav__count {
+  margin-left: auto;
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--portal-text-dim);
+  border: 1px solid var(--portal-line);
+  border-radius: 2px;
+  padding: 0 0.28rem;
+}
+
+.portal-nav__children {
+  display: flex;
+  flex-direction: column;
+  padding: 0.15rem 0 0.35rem;
+  border-left: 1px solid var(--portal-line);
+  margin-left: 1.5rem;
+}
+
+.portal-nav__child {
+  min-height: 1.85rem;
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  color: var(--portal-text-dim);
+  text-decoration: none;
+}
+
+.portal-nav__child:hover {
+  color: var(--portal-text-muted);
+  background: var(--portal-hover);
+}
+
+.portal-nav__child--active {
+  color: var(--portal-text);
+  background: var(--portal-hover-strong);
 }
 
 .portal-nav {
@@ -3719,4 +3807,57 @@ a {
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
+}
+
+/* ── R4 / F-40 + F-41 — PAGE IDENTITY ───────────────────────────────────────*/
+.panel-header__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--portal-text-dim);
+}
+
+.breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.breadcrumb__sep {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.breadcrumb__link {
+  color: var(--portal-text-dim);
+  text-decoration: none;
+}
+
+.breadcrumb__link:hover {
+  color: var(--portal-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.panel-header__back {
+  font-size: 0.78rem;
+  color: var(--portal-focus);
+  text-decoration: none;
+  width: fit-content;
+  margin-top: 0.2rem;
+}
+
+.panel-header__back:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

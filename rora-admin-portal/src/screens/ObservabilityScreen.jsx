@@ -1,23 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
+import PageHeading from "../components/PageHeading.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import JsonBlock from "../components/JsonBlock.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import PortalTime from "../components/PortalTime.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
+import { DESTINATIONS } from "../portal/destinations.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
-const VIEWS = [
-  ["health", "Platform Health"],
-  ["systems", "Systems"],
-  ["observer", "Observer"],
-  ["observations", "Observations"],
-  ["anomalies", "Anomalies"],
-  ["analyses", "Analyses"],
-  ["reports", "Reports"],
-  ["recommendations", "Recommendations"],
-];
+// R4 / F-38 + F-41 — the sub-nav reads the destination index, so a view cannot
+// exist here and be missing from the sidebar. `health` is gone: it and
+// `systems` were two chips onto the same endpoint rendering the same component
+// with the same props, and `/control-plane/health` now redirects.
+const OBSERVABILITY = DESTINATIONS.find((destination) => destination.id === "observability");
+const VIEWS = OBSERVABILITY.children;
 
 const HEALTH_TONE = {
   healthy: "accent",
@@ -42,9 +40,9 @@ function Badge({ value, tone }) {
 function Subnav() {
   return (
     <nav className="observer-nav" aria-label="Observability sections">
-      {VIEWS.map(([key, label]) => (
-        <NavLink key={key} to={`/control-plane/${key}`} className={({ isActive }) => `observer-nav__link${isActive ? " observer-nav__link--active" : ""}`}>
-          {label}
+      {VIEWS.map((child) => (
+        <NavLink key={child.id} to={child.path} end className={({ isActive }) => `observer-nav__link${isActive ? " observer-nav__link--active" : ""}`}>
+          {child.label}
         </NavLink>
       ))}
     </nav>
@@ -263,6 +261,9 @@ export default function ObservabilityScreen({ view }) {
   const endpoint = useMemo(() => {
     if (view === "system") return `/control-plane/systems/${systemId}`;
     if (view === "anomaly") return `/control-plane/anomalies/${anomalyId}`;
+    // The API path, not the route. `/control-plane/health` as a ROUTE now
+    // redirects to `/control-plane/systems`; this is the endpoint that answers
+    // per-system health, and it keeps its own name.
     if (view === "systems") return "/control-plane/health";
     return `/control-plane/${view}`;
   }, [view, systemId, anomalyId]);
@@ -308,6 +309,14 @@ export default function ObservabilityScreen({ view }) {
     setPendingReview({ entry, action });
   }
 
+  // A record page is headed by the record. `payload` may not have arrived yet,
+  // in which case the index's own title stands in rather than a blank heading.
+  const recordTitle = view === "system"
+    ? (payload?.system?.displayName || payload?.system?.systemId || (systemId ? `System ${systemId}` : null))
+    : view === "anomaly"
+      ? (payload?.anomaly?.title || (anomalyId ? `Anomaly ${anomalyId}` : null))
+      : null;
+
   let content = null;
   if (view === "health" || view === "systems") content = <HealthView payload={payload} />;
   if (view === "system") content = <SystemView payload={payload} />;
@@ -321,7 +330,15 @@ export default function ObservabilityScreen({ view }) {
 
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header"><div><p className="eyebrow">Phase 3 control plane</p><h1>Platform Observability</h1></div><button type="button" className="button button--ghost" onClick={load} disabled={loading}>{loading ? "Refreshing…" : "Refresh"}</button></div>
+      {/* F-41 — this said "Platform Observability" for all eight sub-views, so
+          a single anomaly's page was headed with the name of the section
+          containing it. The heading names the object on screen; a record page
+          names the record and keeps its list in the breadcrumb. */}
+      <PageHeading title={recordTitle || undefined}>
+        <button type="button" className="button button--ghost" onClick={load} disabled={loading}>
+          {loading ? "Refreshing…" : "Refresh"}
+        </button>
+      </PageHeading>
       <Subnav />
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !payload ? <div className="empty-state">Loading durable evidence…</div> : content}

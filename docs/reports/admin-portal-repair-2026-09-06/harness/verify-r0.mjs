@@ -1,9 +1,17 @@
 // R0 browser verification — the frontend repairs, exercised in a real browser
 // against the fixture harness. Every capture is FIXTURE.
-import { chromium } from "playwright";
+import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { installMock, TOKEN } from "./mock.mjs";
+
+// Playwright lives in the portal's own node_modules. Node resolves a bare
+// specifier from the IMPORTING FILE's directory, not the cwd, so this harness —
+// which sits in the report packet rather than inside the app — resolves it
+// explicitly instead of relying on where it was invoked from.
+const require = createRequire(new URL("../../../../rora-admin-portal/package.json", import.meta.url));
+const { chromium } = require("playwright");
+
 
 const BASE = "http://127.0.0.1:4185";
 const OUT = path.resolve("shots-r0-verify");

@@ -5,6 +5,7 @@ import { api } from "../lib/api.js";
 import PortalTime from "../components/PortalTime.jsx";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 const STATUS_TONE = {
   reserved: "accent",
@@ -755,12 +756,7 @@ export default function ReservationsScreen() {
 
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Admin + root</p>
-          <h1>Username Reservations</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       <div className="emergency-stack">
         <SearchPanel refreshVersion={refreshVersion} onChanged={markChanged} />

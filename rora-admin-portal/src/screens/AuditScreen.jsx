@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import JsonBlock from "../components/JsonBlock.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 import Paginator from "../components/Paginator.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
@@ -209,21 +210,15 @@ export default function AuditScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Operator history</p>
-          <h1>Audit Log</h1>
-          {scopeCopy ? (
-            <p className="panel-header__lede">{scopeCopy.detail}</p>
-          ) : null}
-        </div>
-        <div className="inline-actions">
-          {scopeCopy ? <StatusBadge tone="neutral">{scopeCopy.label}</StatusBadge> : null}
-          <button type="button" className="button button--ghost" onClick={refresh} disabled={loading}>
-            {loading ? "Refreshing…" : "Refresh"}
-          </button>
-        </div>
-      </div>
+      {/* The scope sentence REPLACES the index's generic description: which
+          slice of the log you are reading is the most important thing about
+          this page and changes what an empty result means. */}
+      <PageHeading description={scopeCopy?.detail}>
+        {scopeCopy ? <StatusBadge tone="neutral">{scopeCopy.label}</StatusBadge> : null}
+        <button type="button" className="button button--ghost" onClick={refresh} disabled={loading}>
+          {loading ? "Refreshing…" : "Refresh"}
+        </button>
+      </PageHeading>
 
       <form className="toolbar" onSubmit={applyLookup}>
         <label className="field">

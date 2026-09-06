@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import PageHeading from "../components/PageHeading.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import { Availability, Requirements, RISK_TONE, label } from "../components/OperationMeta.jsx";
 import { api } from "../lib/api.js";
 
 // PHASE 2, §32 — a BOUNDED frontend surface.
@@ -20,65 +22,6 @@ import { api } from "../lib/api.js";
 //
 // Nothing here is an authority source. Every decision shown was computed
 // server-side; the browser is displaying it.
-
-const RISK_TONE = {
-  read_only: "neutral",
-  sensitive_read: "accent",
-  routine_mutation: "accent",
-  moderated_subject_mutation: "warning",
-  sensitive_mutation: "warning",
-  high_blast: "warning",
-  security_critical: "danger",
-};
-
-const AVAILABILITY_TONE = {
-  available: "accent",
-  degraded: "warning",
-  stale: "warning",
-  unavailable: "danger",
-  dependency_unavailable: "danger",
-  unauthorized: "warning",
-  not_implemented: "neutral",
-  unsupported: "neutral",
-  unknown: "danger",
-};
-
-function label(token) {
-  return String(token || "—").replaceAll("_", " ");
-}
-
-function Availability({ availability }) {
-  if (!availability) return <StatusBadge tone="neutral">UNKNOWN</StatusBadge>;
-  return (
-    <span className="control-plane-availability">
-      {/* R1 / F-22 + R2 — the explanation is attached only where it explains
-          something. `available` carries the same generic sentence for every
-          operation, so surfacing it as a control on all 44 rows added 44 tab
-          stops and told nobody anything. A non-available answer is exactly
-          where the server's sentence matters. */}
-      <StatusBadge
-        tone={AVAILABILITY_TONE[availability.state] || "neutral"}
-        explanation={availability.state === "available" ? "" : availability.text || ""}
-      >
-        {label(availability.state).toUpperCase()}
-      </StatusBadge>
-      <code className="control-plane-reason">{availability.reason}</code>
-    </span>
-  );
-}
-
-function Requirements({ risk, riskPolicy }) {
-  const policy = riskPolicy?.[risk];
-  if (!policy) return <span>—</span>;
-  const parts = [];
-  if (policy.requiresExecutionIntent) parts.push("bound intent");
-  if (policy.requiresTypedAck) parts.push("typed ack");
-  if (policy.requiresReason) parts.push("reason");
-  if (policy.requiresDurableRun) parts.push("durable run");
-  if (policy.verification === "required") parts.push("verification");
-  if (policy.previewBinding === "required") parts.push("preview");
-  return <span>{parts.length ? parts.join(" · ") : "none"}</span>;
-}
 
 export default function ControlPlaneScreen() {
   const [overview, setOverview] = useState(null);
@@ -126,15 +69,11 @@ export default function ControlPlaneScreen() {
 
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Admin + root</p>
-          <h1>Control Plane</h1>
-        </div>
+      <PageHeading>
         <button type="button" className="button button--ghost" onClick={load} disabled={loading}>
           {loading ? "Refreshing…" : "Refresh"}
         </button>
-      </div>
+      </PageHeading>
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !overview ? <div className="empty-state">Loading registry…</div> : null}

@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import AccessGate from "./components/AccessGate.jsx";
 import LoadingScreen from "./components/LoadingScreen.jsx";
 import PortalShell from "./components/PortalShell.jsx";
+import { LEGACY_REDIRECTS } from "./portal/destinations.js";
 import { usePortal } from "./portal/PortalContext.jsx";
 import AccountsScreen from "./screens/AccountsScreen.jsx";
 import AppealDetailScreen from "./screens/AppealDetailScreen.jsx";
@@ -90,8 +91,14 @@ export default function App() {
         <Route path="/backer-codes" element={<AccessGate anyOf={["view_backer_fulfillment", "generate_backer_code_batch", "grant_backer_badge_manual"]}><BackerCodesScreen /></AccessGate>} />
         <Route path="/readiness" element={<AccessGate anyOf={["view_platform_health"]}><ReadinessScreen /></AccessGate>} />
         <Route path="/support-services" element={<AccessGate anyOf={["view_support_services"]}><SupportServicesScreen /></AccessGate>} />
-        <Route path="/control-plane" element={<AccessGate anyOf={["view_control_plane"]}><ControlPlaneScreen /></AccessGate>} />
+        {/* R4 / F-39 — Control Plane and Operations were two sidebar entries
+            onto the same 44-operation catalog. One destination now, with three
+            views: the run console, the full registry and contracts, and the run
+            history. The old `/control-plane` URL still resolves — see
+            LEGACY_REDIRECTS below. */}
         <Route path="/operations" element={<AccessGate anyOf={["view_control_plane"]}><OperationsScreen /></AccessGate>} />
+        <Route path="/operations/registry" element={<AccessGate anyOf={["view_control_plane"]}><ControlPlaneScreen /></AccessGate>} />
+        <Route path="/operations/runs" element={<AccessGate anyOf={["view_control_plane"]}><OperationsScreen view="runs" /></AccessGate>} />
         <Route path="/verses" element={<AccessGate anyOf={["view_verse_envelope"]}><VersesScreen /></AccessGate>} />
         <Route path="/incidents" element={<AccessGate anyOf={["view_platform_incidents"]}><IncidentsScreen /></AccessGate>} />
         <Route path="/automation" element={<AccessGate anyOf={["view_automation_policies"]}><AutomationScreen /></AccessGate>} />
@@ -100,7 +107,10 @@ export default function App() {
         <Route path="/control-plane/intelligence/routing" element={<AccessGate anyOf={["view_intelligence_economics"]}><IntelligenceScreen view="routing" /></AccessGate>} />
         <Route path="/control-plane/intelligence/health" element={<AccessGate anyOf={["view_intelligence_economics"]}><IntelligenceScreen view="health" /></AccessGate>} />
         <Route path="/control-plane/intelligence/accounting" element={<AccessGate anyOf={["view_intelligence_economics"]}><IntelligenceScreen view="accounting" /></AccessGate>} />
-        <Route path="/control-plane/health" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="health" /></AccessGate>} />
+        {/* `/control-plane/health` and `/control-plane/systems` were two routes
+            and two sub-nav chips calling the same endpoint and rendering the
+            same component with the same props. One canonical view; the other
+            path redirects. */}
         <Route path="/control-plane/systems" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="systems" /></AccessGate>} />
         <Route path="/control-plane/systems/:systemId" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="system" /></AccessGate>} />
         <Route path="/control-plane/observer" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="observer" /></AccessGate>} />
@@ -111,6 +121,13 @@ export default function App() {
         <Route path="/control-plane/reports" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="reports" /></AccessGate>} />
         <Route path="/control-plane/recommendations" element={<AccessGate anyOf={["view_control_plane"]}><ObservabilityScreen view="recommendations" /></AccessGate>} />
         <Route path="/settings" element={<SettingsScreen />} />
+
+        {/* Every URL that existed before this pass still resolves. Declared
+            once in the destination index so a renamed destination cannot
+            silently break a bookmark, and walked by `verify-r4.mjs`. */}
+        {LEGACY_REDIRECTS.map(({ from, to }) => (
+          <Route key={from} path={from} element={<Navigate to={to} replace />} />
+        ))}
       </Route>
       <Route path="*" element={<Navigate to={isAuthenticated ? "/dashboard" : "/"} replace />} />
     </Routes>

@@ -9,6 +9,7 @@ import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import { describeCount, formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 const USER_TABS = ["moderation", "restrictions", "bans", "appeals", "notes"];
 const ERASE_CONFIRM_TEXT = "ERASE ACCOUNT";
@@ -173,12 +174,7 @@ export default function UserDetailScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">User history</p>
-          <h1>@{user.username}</h1>
-        </div>
-      </div>
+      <PageHeading title={user?.username ? `@${user.username}` : `User ${userId}`} />
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}

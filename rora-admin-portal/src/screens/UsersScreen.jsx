@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { formatCount, formatDateTime } from "../lib/format.js";
+import PageHeading from "../components/PageHeading.jsx";
 
 export default function UsersScreen() {
   const navigate = useNavigate();
@@ -40,12 +41,7 @@ export default function UsersScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">User history</p>
-          <h1>Users</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       <form className="toolbar toolbar--search" onSubmit={handleSearch}>
         <label className="field">

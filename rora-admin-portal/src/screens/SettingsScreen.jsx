@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { formatDateTime, formatTierLabel } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 export default function SettingsScreen() {
   const { account, appearance, sessionExpiresAt, setBackgroundFromFile, setBackgroundOpacity, setProfilePhotoFromFile, resetAppearance } = usePortal();
@@ -23,12 +24,7 @@ export default function SettingsScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Portal</p>
-          <h1>Settings</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
 

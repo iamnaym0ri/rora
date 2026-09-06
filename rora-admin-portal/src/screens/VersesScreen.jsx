@@ -3,6 +3,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import PortalTime from "../components/PortalTime.jsx";
 import Modal from "../components/Modal.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 // PHASE 4, §50 — THE MOAT, RENDERED.
 //
@@ -384,15 +385,11 @@ export default function VersesScreen() {
 
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Mod + admin + root</p>
-          <h1>Verses</h1>
-        </div>
+      <PageHeading>
         <button type="button" className="button button--ghost" onClick={load} disabled={loading}>
           {loading ? "Refreshing…" : "Refresh"}
         </button>
-      </div>
+      </PageHeading>
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !inventory ? <div className="empty-state">Loading inventory…</div> : null}

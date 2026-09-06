@@ -1,7 +1,15 @@
-import { chromium } from "playwright";
+import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { installMock, TOKEN } from "./mock.mjs";
+
+// Playwright lives in the portal's own node_modules. Node resolves a bare
+// specifier from the IMPORTING FILE's directory, not the cwd, so this harness —
+// which sits in the report packet rather than inside the app — resolves it
+// explicitly instead of relying on where it was invoked from.
+const require = createRequire(new URL("../../../../rora-admin-portal/package.json", import.meta.url));
+const { chromium } = require("playwright");
+
 
 const BASE = "http://127.0.0.1:4185";
 const OUT = path.resolve("shots-r2");
@@ -126,13 +134,28 @@ const OVERFLOW_PROBE = () => {
   }
 
   // ── Increased zoom on the authenticated shell ────────────────────────────
+  //
+  // CORRECTED EMULATION. This used `document.documentElement.style.zoom`, which
+  // does NOT re-evaluate media queries: the page renders larger but every
+  // breakpoint still believes it is on a 1440px viewport, so the measurement
+  // was wrong in both directions. Real browser zoom is a SMALLER CSS viewport
+  // at a higher device scale factor — 1440x900 at 150% is 960x600 at dsf 1.5 —
+  // and at that CSS width the shell is correctly in its drawer layout, so the
+  // rail's own controls are behind the drawer toggle by design. The probe opens
+  // it, because "reachable" means reachable, not "already on screen".
   {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "dark", deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({ viewport: { width: 960, height: 600 }, colorScheme: "dark", deviceScaleFactor: 1.5 });
     const page = await ctx.newPage();
     await installMock(page, { tier: "root" });
     await go(page, "/queue");
-    await page.evaluate(() => { document.documentElement.style.zoom = "150%"; });
-    await page.waitForTimeout(400);
+
+    const drawerActive = await page.evaluate(() =>
+      getComputedStyle(document.querySelector(".portal-drawer-toggle")).display !== "none");
+    if (drawerActive) {
+      await page.locator(".portal-drawer-toggle").click();
+      await page.waitForTimeout(350);
+    }
+    out.zoom150_drawerLayout = drawerActive;
     out.zoom150_queue = await page.evaluate(OVERFLOW_PROBE);
     await page.screenshot({ path: path.join(OUT, "R2-zoom150-queue.png") });
     await ctx.close();
@@ -175,7 +198,7 @@ const OVERFLOW_PROBE = () => {
     }
   }
   console.log("\ngate:", JSON.stringify({ g520: out.gate_520, g460: out.gate_460, g400: out.gate_400 }, null, 1));
-  console.log("zoom150 queue:", JSON.stringify(out.zoom150_queue));
+  console.log("zoom150 (960x600 @dsf1.5, drawer layout =", out.zoom150_drawerLayout, "):", JSON.stringify(out.zoom150_queue));
   console.log("tablet:", JSON.stringify(out.F06_tablet));
   await browser.close();
 })();

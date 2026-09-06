@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import PortalTime from "../components/PortalTime.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 // PHASE 5, §75 + §76 — the incident surface.
 //
@@ -214,13 +215,9 @@ export default function IncidentsScreen() {
 
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Control plane</p>
-          <h1>Incidents</h1>
-        </div>
+      <PageHeading>
         <button type="button" className="button button--secondary" onClick={load}>Refresh</button>
-      </div>
+      </PageHeading>
 
       <p className="screen-note">
         An incident is a platform failure with a lifecycle, an owner and a timeline. An anomaly is an observation.

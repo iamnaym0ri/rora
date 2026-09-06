@@ -4,44 +4,8 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 import StatusBadge from "./StatusBadge.jsx";
 import { formatCountdown, formatDateTime, formatTierLabel } from "../lib/format.js";
+import { visibleNavigation, workspaceFor } from "../portal/destinations.js";
 import { usePortal } from "../portal/PortalContext.jsx";
-
-const NAV_GROUPS = [
-  [
-    { label: "Dashboard", to: "/dashboard", actions: ["view_moderation_stats"] },
-    { label: "Review Queue", to: "/queue", actions: ["review_queue"] },
-    { label: "Reports", to: "/reports", actions: ["handle_reports"] },
-    { label: "Appeals", to: "/appeals", actions: ["review_appeals"] },
-    { label: "Users", to: "/users", actions: ["view_user_history"] },
-  ],
-  [
-    { label: "Bug Reports", to: "/bug-reports", actions: ["review_bug_reports"] },
-    { label: "Feedback", to: "/feedback", actions: ["review_feedback"] },
-    { label: "Performance", to: "/performance", actions: ["view_mod_performance"] },
-    { label: "Transparency", to: "/transparency", actions: ["generate_transparency_report"] },
-    { label: "Audit Log", to: "/audit", actions: ["view_own_audit", "view_mod_audit", "view_full_audit"] },
-  ],
-  [
-    { label: "Reservations", to: "/reservations", actions: ["view_username_reservations", "execute_username_confirmation_blast", "execute_username_reopen_blast"] },
-    { label: "Backer Codes", to: "/backer-codes", actions: ["view_backer_fulfillment", "generate_backer_code_batch", "grant_backer_badge_manual"] },
-    { label: "Platform Readiness", to: "/readiness", actions: ["view_platform_health"] },
-    { label: "Support Services", to: "/support-services", actions: ["view_support_services"] },
-    { label: "Control Plane", to: "/control-plane", actions: ["view_control_plane"] },
-    { label: "Operations", to: "/operations", actions: ["view_control_plane"] },
-    { label: "Verses", to: "/verses", actions: ["view_verse_envelope"] },
-    { label: "Platform Observability", to: "/control-plane/health", actions: ["view_control_plane"] },
-      { label: "Intelligence", to: "/control-plane/intelligence/economics", actions: ["view_intelligence_economics"] },
-    { label: "Incidents", to: "/incidents", actions: ["view_platform_incidents"] },
-    { label: "Automation", to: "/automation", actions: ["view_automation_policies"] },
-  ],
-  [
-    { label: "Accounts", to: "/accounts", actions: ["manage_mods", "manage_admins"] },
-    { label: "Platform Policy", to: "/policy", actions: ["adjust_policy_thresholds", "create_policy_version", "activate_policy"] },
-    { label: "Emergency Controls", to: "/emergency", actions: ["platform_kill_switch"], marker: "danger" },
-    { label: "System Controls", to: "/system", actions: ["configure_signup_mode", "configure_waitlist_url", "configure_backer_claim_mode", "configure_email_sender_mode"] },
-    { label: "Settings", to: "/settings", actions: [] },
-  ],
-];
 
 export default function PortalShell() {
   const {
@@ -81,10 +45,32 @@ export default function PortalShell() {
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen]);
 
-  const visibleGroups = useMemo(
-    () => NAV_GROUPS.map((group) => group.filter((item) => !item.actions?.length || hasAnyAction(item.actions))).filter((group) => group.length),
-    [hasAnyAction],
-  );
+  // R4 / F-37 + F-38 — WORKSPACES, NOT A 26-LINK RAIL.
+  //
+  // Measured before: nav `scrollHeight` 1,086 against `clientHeight` 670 at
+  // 900px, so nine destinations sat below the fold inside a nested scroller
+  // that gave no sign it scrolled — and the nine were the entire root-only
+  // group, Emergency Controls among them. Eleven further views had no entry at
+  // all, living behind in-page sub-navs.
+  //
+  // Five workspaces are always visible; one workspace's destinations are shown
+  // at a time, and a destination's children appear beneath it when you are
+  // inside it. That is what fits: the tallest workspace is well under the fold,
+  // and every child is reachable from navigation rather than only from the page
+  // that already contains it.
+  const workspaces = useMemo(() => visibleNavigation(hasAnyAction), [hasAnyAction]);
+
+  // The workspace follows the route, so a deep link or a Back navigation lands
+  // in the right one; an explicit selection overrides until the route moves.
+  const routeWorkspace = workspaceFor(location.pathname);
+  const [pickedWorkspace, setPickedWorkspace] = useState(null);
+  useEffect(() => { setPickedWorkspace(null); }, [routeWorkspace]);
+
+  const activeWorkspaceId = pickedWorkspace
+    || routeWorkspace
+    || workspaces[0]?.id
+    || null;
+  const activeWorkspace = workspaces.find((workspace) => workspace.id === activeWorkspaceId) || workspaces[0] || null;
   const countdown = sessionExpiresAt ? Math.max(0, sessionExpiresAt - now) : 0;
   const countdownWarning = countdown > 0 && countdown <= 30 * 60 * 1000;
 
@@ -128,26 +114,86 @@ export default function PortalShell() {
       />
 
       <aside id="portal-sidebar" className="portal-sidebar">
+        {/* F-40 — this was an `<h1>`, and being first in DOM order it was the
+            page's heading in the outline: every page had two `<h1>`s and its
+            own name was the second one. The brand is a label on the shell, not
+            a heading for the content beside it. */}
         <div className="portal-sidebar__head">
           <p className="eyebrow">Privileged portal</p>
-          <h1>Rora</h1>
+          <p className="portal-brand">Rora</p>
         </div>
 
-        <nav className="portal-nav" aria-label="Portal sections">
-          {visibleGroups.map((group, groupIndex) => (
-            <div key={`group-${groupIndex}`} className="portal-nav__group">
-              {group.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) => `portal-nav__link${isActive ? " portal-nav__link--active" : ""}`}
-                >
-                  {item.marker === "danger" ? <span className="portal-nav__marker" aria-hidden="true" /> : null}
-                  <span>{item.label}</span>
-                </NavLink>
-              ))}
-            </div>
+        <div className="portal-workspaces" role="tablist" aria-label="Workspaces">
+          {workspaces.map((workspace) => (
+            <button
+              key={workspace.id}
+              type="button"
+              role="tab"
+              id={`workspace-tab-${workspace.id}`}
+              aria-selected={workspace.id === activeWorkspaceId}
+              aria-controls="portal-nav"
+              className={`portal-workspace${workspace.id === activeWorkspaceId ? " is-active" : ""}`}
+              onClick={() => setPickedWorkspace(workspace.id)}
+              title={workspace.blurb}
+            >
+              {workspace.label}
+            </button>
           ))}
+        </div>
+
+        <nav
+          className="portal-nav"
+          id="portal-nav"
+          role="tabpanel"
+          aria-labelledby={activeWorkspace ? `workspace-tab-${activeWorkspace.id}` : undefined}
+          aria-label={activeWorkspace ? `${activeWorkspace.label} destinations` : "Portal sections"}
+        >
+          {activeWorkspace ? (
+            <div className="portal-nav__group">
+              {activeWorkspace.destinations.map((destination) => {
+                // Children appear only inside the destination you are in.
+                // Expanding all of them would be the 40-link flat rail again,
+                // one level deeper.
+                const inside = location.pathname === destination.path
+                  || location.pathname.startsWith(`${destination.path}/`)
+                  || (destination.children || []).some((child) => location.pathname === child.path
+                    || location.pathname.startsWith(`${child.path}/`));
+
+                return (
+                  <div key={destination.id} className="portal-nav__entry">
+                    <NavLink
+                      to={destination.path}
+                      end={!destination.children?.length}
+                      className={({ isActive }) => `portal-nav__link${isActive || inside ? " portal-nav__link--active" : ""}`}
+                      title={destination.description}
+                    >
+                      {destination.marker === "danger" ? <span className="portal-nav__marker" aria-hidden="true" /> : null}
+                      <span>{destination.label}</span>
+                      {destination.children?.length ? (
+                        <span className="portal-nav__count" aria-hidden="true">{destination.children.length}</span>
+                      ) : null}
+                    </NavLink>
+
+                    {inside && destination.children?.length ? (
+                      <div className="portal-nav__children">
+                        {destination.children.map((child) => (
+                          <NavLink
+                            key={child.id}
+                            to={child.path}
+                            end
+                            className={({ isActive }) => `portal-nav__child${isActive ? " portal-nav__child--active" : ""}`}
+                            title={child.description}
+                          >
+                            {child.label}
+                          </NavLink>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
         </nav>
 
         <div className="portal-sidebar__footer">

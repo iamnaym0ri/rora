@@ -1,3 +1,4 @@
+import PageHeading from "../components/PageHeading.jsx";
 import { useEffect, useMemo, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import PortalTime from "../components/PortalTime.jsx";
@@ -231,17 +232,11 @@ export default function ReadinessScreen() {
 
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Admin + root</p>
-          <h1>Platform Readiness</h1>
-        </div>
-        <div className="inline-actions">
+      <PageHeading>
           <button type="button" className="button button--ghost" onClick={load} disabled={loading}>
             {loading ? "Refreshing…" : "Refresh"}
           </button>
-        </div>
-      </div>
+      </PageHeading>
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !snapshot ? <div className="empty-state">Loading snapshot…</div> : null}

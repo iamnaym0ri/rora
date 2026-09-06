@@ -1,3 +1,4 @@
+import PageHeading from "../components/PageHeading.jsx";
 import { useState } from "react";
 import { api, apiDownload } from "../lib/api.js";
 import PortalTime from "../components/PortalTime.jsx";
@@ -95,12 +96,7 @@ export default function TransparencyScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Read-only report</p>
-          <h1>Transparency</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       <div className="toolbar">
         <label className="field">

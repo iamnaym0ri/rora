@@ -7,6 +7,7 @@ import OperatorLabel from "../components/OperatorLabel.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime, formatFeedbackCategory, formatStatusLabel, formatTierLabel } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 export default function FeedbackDetailScreen() {
   const { feedbackId } = useParams();
@@ -76,12 +77,7 @@ export default function FeedbackDetailScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Feedback review</p>
-          <h1>{feedback.subject}</h1>
-        </div>
-      </div>
+      <PageHeading title={feedback?.subject || `Feedback ${feedbackId}`} />
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}

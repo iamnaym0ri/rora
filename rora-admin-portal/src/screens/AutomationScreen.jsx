@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import PortalTime from "../components/PortalTime.jsx";
+import PageHeading from "../components/PageHeading.jsx";
 
 // PHASE 5, §77–§80 — the automation surface.
 //
@@ -215,13 +216,9 @@ export default function AutomationScreen() {
 
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Control plane</p>
-          <h1>Automation</h1>
-        </div>
+      <PageHeading>
         <button type="button" className="button button--secondary" onClick={load}>Refresh</button>
-      </div>
+      </PageHeading>
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {notice ? <div className="screen-note">{notice}</div> : null}

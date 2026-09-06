@@ -4,6 +4,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import PortalTime from "../components/PortalTime.jsx";
 import { api } from "../lib/api.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
+import PageHeading from "../components/PageHeading.jsx";
 
 const FAILURE_LIMIT = 3;
 
@@ -197,12 +198,7 @@ export default function EmergencyScreen() {
 
   return (
     <section className="screen-panel screen-panel--emergency">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Root only</p>
-          <h1>Emergency Controls</h1>
-        </div>
-      </div>
+      <PageHeading />
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}

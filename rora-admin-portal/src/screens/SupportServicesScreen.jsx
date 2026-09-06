@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
+import PageHeading from "../components/PageHeading.jsx";
 
 const IMPLEMENTATION_TONES = {
   active: "accent",
@@ -170,15 +171,11 @@ export default function SupportServicesScreen() {
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Rora platform support</p>
-          <h1>Support Services</h1>
-        </div>
+      <PageHeading>
         <button type="button" className="button button--ghost" onClick={() => load({ preserveSelection: true })} disabled={loading}>
           {loading ? "Refreshing…" : "Refresh"}
         </button>
-      </div>
+      </PageHeading>
 
       <div className={policyStore?.available === false ? "inline-error" : "inline-hint"}>
         Support policy overlays are persisted in the production database. Current store: {policyStoreLabel(policyStore)}

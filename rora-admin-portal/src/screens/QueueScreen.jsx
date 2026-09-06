@@ -1,3 +1,4 @@
+import PageHeading from "../components/PageHeading.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import PortalTime from "../components/PortalTime.jsx";
@@ -301,12 +302,7 @@ export default function QueueScreen() {
 
   return (
     <section className={`screen-panel screen-panel--queue${panelOpen ? " has-panel" : ""}`}>
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Moderation</p>
-          <h1>Review Queue</h1>
-        </div>
-        <div className="inline-actions">
+      <PageHeading>
           {canBatchActions ? (
             <button
               type="button"
@@ -333,8 +329,7 @@ export default function QueueScreen() {
           <button type="button" className="button button--ghost" onClick={loadQueue} disabled={loading}>
             {loading ? "Refreshing…" : "Refresh"}
           </button>
-        </div>
-      </div>
+      </PageHeading>
 
       <div className="tabs">
         <button type="button" className={`tab${tab === "pending" ? " tab--active" : ""}`} onClick={() => updateSearch({ tab: "pending" })}>

@@ -24,6 +24,7 @@ import { usePortal } from "../portal/PortalContext.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
 import { formatMoney, formatUnitCost, formatTokens, formatMs } from "../lib/money.js";
+import PageHeading from "../components/PageHeading.jsx";
 
 const VIEWS = [
   ["economics", "Economics"],
@@ -622,18 +623,14 @@ export default function IntelligenceScreen({ view }) {
 
   return (
     <section className="screen-panel screen-panel--system">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Control plane</p>
-          <h1>Intelligence</h1>
-        </div>
+      <PageHeading>
         <div className="toolbar__action">
           {showRange ? <TimeRangeControl hours={hours} onChange={setHours} disabled={loading} /> : null}
           <button type="button" className="button button--ghost" onClick={load} disabled={loading}>
             {loading ? "Refreshing…" : "Refresh"}
           </button>
         </div>
-      </div>
+      </PageHeading>
 
       <Subnav />
 
