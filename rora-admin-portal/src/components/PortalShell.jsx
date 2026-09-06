@@ -1,6 +1,7 @@
 import { LogOut, Menu, PencilLine, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import CommandPalette from "./CommandPalette.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 import StatusBadge from "./StatusBadge.jsx";
 import { formatCountdown, formatDateTime, formatTierLabel } from "../lib/format.js";
@@ -112,6 +113,11 @@ export default function PortalShell() {
         onClick={closeDrawer}
         aria-hidden="true"
       />
+
+      {/* R5 — the palette lives in the shell so Ctrl/Cmd+K works from every
+          screen, and its visible trigger sits where a search box is looked for
+          rather than only behind a shortcut nobody was told about. */}
+      <CommandPalette />
 
       <aside id="portal-sidebar" className="portal-sidebar">
         {/* F-40 — this was an `<h1>`, and being first in DOM order it was the

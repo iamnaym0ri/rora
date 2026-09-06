@@ -79,6 +79,37 @@ export default function AuditScreen() {
 
   const refresh = useCallback(() => setReloadKey((key) => key + 1), []);
 
+  // R5 — SCOPE PREFILL, THEN STRIPPED FROM HISTORY.
+  //
+  // A run row, a user page or an operation links here with the scope already
+  // set, so "what else happened in this act" is one click rather than a
+  // retyped id. But a correlation or target id is exactly the sensitive
+  // free-text lookup this pass refuses to retain: it is lifted into session
+  // state on arrival and REPLACED out of the URL, so the filter is in force
+  // and the identifier is not left sitting in browser history or in a link the
+  // operator might paste somewhere.
+  useEffect(() => {
+    const incomingTarget = searchParams.get("targetId");
+    const incomingCorrelation = searchParams.get("correlationId");
+    if (!incomingTarget && !incomingCorrelation) return;
+
+    if (incomingTarget) setTargetIdFilter(incomingTarget);
+    if (incomingCorrelation) setCorrelationIdFilter(incomingCorrelation);
+    setAppliedLookup({
+      targetId: incomingTarget || "",
+      correlationId: incomingCorrelation || "",
+    });
+    setPage((current) => ({ ...current, offset: 0 }));
+
+    const params = new URLSearchParams(searchParams);
+    params.delete("targetId");
+    params.delete("correlationId");
+    setSearchParams(params, { replace: true });
+    // Runs once per arrival: the effect deletes what it reads, so it cannot
+    // fight the operator's own subsequent edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function updateFilter(key, value) {
     const params = new URLSearchParams(searchParams);
     if (value) params.set(key, value); else params.delete(key);

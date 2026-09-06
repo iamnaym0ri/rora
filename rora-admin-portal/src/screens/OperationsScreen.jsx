@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import PageHeading from "../components/PageHeading.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { Availability, LIFECYCLE_TONE, Requirements, RISK_TONE, label } from "../components/OperationMeta.jsx";
@@ -275,6 +276,7 @@ function ReconcilePanel({ run, onDone }) {
  * from the other's numbers.
  */
 export default function OperationsScreen({ view = "console" }) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [operations, setOperations] = useState([]);
   const [riskPolicy, setRiskPolicy] = useState(null);
   const [runs, setRuns] = useState({ recent: [], open: [] });
@@ -286,22 +288,63 @@ export default function OperationsScreen({ view = "console" }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // R5 — the run ledger's dimensions, in the URL so a filtered history is a
+  // shareable view. All four are closed-vocabulary or system-issued ids; no
+  // free text and nothing sensitive is written to browser history.
+  const runFilters = {
+    operationId: searchParams.get("operationId") || "",
+    actorAccountId: searchParams.get("actorAccountId") || "",
+    scopeRef: searchParams.get("scopeRef") || "",
+    correlationId: searchParams.get("correlationId") || "",
+    lifecycleState: searchParams.get("lifecycleState") || "",
+  };
+  const runFilterKey = JSON.stringify(runFilters);
+  const [runPage, setRunPage] = useState({ offset: 0, limit: 50 });
+  const [runPageInfo, setRunPageInfo] = useState(null);
+  const [runFacets, setRunFacets] = useState(null);
+
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
       const [ops, runPayload, coveragePayload] = await Promise.all([
         api.get("/control-plane/operations"),
-        api.get("/control-plane/runs"),
+        api.get("/control-plane/runs", {
+          query: {
+            ...Object.fromEntries(Object.entries(runFilters).filter(([, value]) => value)),
+            limit: runPage.limit,
+            offset: runPage.offset,
+          },
+        }),
         api.get("/control-plane/coverage"),
       ]);
       setOperations(ops?.operations || []);
       setRiskPolicy(ops?.riskPolicy || null);
+      // `open` arrives on every response regardless of the filters: runs
+      // needing reconciliation are work, not history, and a filtered view must
+      // not be able to hide them.
       setRuns({ recent: runPayload?.recent || [], open: runPayload?.open || [] });
+      setRunPageInfo(runPayload?.page || null);
+      if (runPayload?.facets) setRunFacets(runPayload.facets);
       setCoverage(coveragePayload?.systems || []);
     } catch (err) {
       setError(err?.message || "Operations could not be loaded.");
     } finally { setLoading(false); }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runFilterKey, runPage.limit, runPage.offset]);
+
+  function updateRunFilter(key, value) {
+    const params = new URLSearchParams(searchParams);
+    if (value) params.set(key, value); else params.delete(key);
+    setRunPage((current) => ({ ...current, offset: 0 }));
+    setSearchParams(params);
+  }
+
+  function clearRunFilters() {
+    setRunPage((current) => ({ ...current, offset: 0 }));
+    setSearchParams(new URLSearchParams());
+  }
+
+  const activeRunFilters = Object.entries(runFilters).filter(([, value]) => value);
 
   useEffect(() => { load(); }, [load]);
 
@@ -362,7 +405,8 @@ export default function OperationsScreen({ view = "console" }) {
           </div>
 
           {/* ── §47 — can Admin operate each system? ─────────────────────── */}
-          <div className="emergency-panel" hidden={isRunHistory}>
+          {isRunHistory ? null : (
+          <div className="emergency-panel">
             <h2>Operational coverage</h2>
             <div className="control-plane-table" role="table">
               <div className="control-plane-table__head" role="row">
@@ -392,9 +436,11 @@ export default function OperationsScreen({ view = "console" }) {
               ))}
             </div>
           </div>
+          )}
 
           {/* ── The catalog ──────────────────────────────────────────────── */}
-          <div className="emergency-panel" hidden={isRunHistory}>
+          {isRunHistory ? null : (
+          <div className="emergency-panel">
             <h2>Operations ({visible.length} of {operations.length})</h2>
             <div className="ops-filters">
               <select value={systemFilter} onChange={(e) => setSystemFilter(e.target.value)} aria-label="Filter by system">
@@ -456,10 +502,64 @@ export default function OperationsScreen({ view = "console" }) {
               ))}
             </div>
           </div>
+          )}
 
           {/* ── Recent history ───────────────────────────────────────────── */}
           <div className="emergency-panel">
             <h2>{isRunHistory ? "Run history" : "Recent runs"}</h2>
+
+            {isRunHistory ? (
+              <>
+                <div className="ops-filters">
+                  <select
+                    value={runFilters.operationId}
+                    onChange={(event) => updateRunFilter("operationId", event.target.value)}
+                    aria-label="Filter runs by operation"
+                  >
+                    <option value="">All operations</option>
+                    {(runFacets?.operations || []).map((entry) => (
+                      <option key={entry.operationId} value={entry.operationId}>{entry.displayName}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={runFilters.lifecycleState}
+                    onChange={(event) => updateRunFilter("lifecycleState", event.target.value)}
+                    aria-label="Filter runs by lifecycle state"
+                  >
+                    <option value="">All lifecycle states</option>
+                    {(runFacets?.lifecycleStates || []).map((state) => (
+                      <option key={state} value={state}>{label(state)}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    value={runFilters.scopeRef}
+                    onChange={(event) => updateRunFilter("scopeRef", event.target.value.trim())}
+                    placeholder="scope, e.g. incident:412"
+                    aria-label="Filter runs by scope reference"
+                  />
+                  <input
+                    type="text"
+                    value={runFilters.correlationId}
+                    onChange={(event) => updateRunFilter("correlationId", event.target.value.trim())}
+                    placeholder="correlation id"
+                    aria-label="Filter runs by correlation id"
+                  />
+                  {activeRunFilters.length ? (
+                    <button type="button" className="button button--ghost button--small" onClick={clearRunFilters}>
+                      Clear {activeRunFilters.length} filter{activeRunFilters.length === 1 ? "" : "s"}
+                    </button>
+                  ) : null}
+                </div>
+                <p className="screen-note">
+                  {runPageInfo?.totalIsKnown
+                    ? `${runPageInfo.total.toLocaleString()} ${runPageInfo.total === 1 ? "run matches" : "runs match"} these filters.`
+                    : `${runs.recent.length} runs on this page.`}
+                  {" "}Runs needing an operator are listed above regardless of what is filtered here.
+                </p>
+              </>
+            ) : null}
+
             <div className="control-plane-list">
               {(isRunHistory ? runs.recent : runs.recent.slice(0, 20)).map((run) => (
                 <div key={run.id}>
@@ -468,8 +568,29 @@ export default function OperationsScreen({ view = "console" }) {
                   </StatusBadge>{" "}
                   <code className="control-plane-reason">
                     {run.operation_id || run.command_key} · {run.effect_state} · {run.started_at}
-                    {run.correlation_id ? ` · ${run.correlation_id}` : ""}
                   </code>
+                  {/* R5 — the audit link carries the correct scope with it, so
+                      "what else happened in this act" is one click rather than
+                      a retyped id. */}
+                  {run.correlation_id ? (
+                    <span className="run-row__links">
+                      <button
+                        type="button"
+                        className="link-button"
+                        onClick={() => updateRunFilter("correlationId", run.correlation_id)}
+                        title="Show every run sharing this correlation id"
+                      >
+                        {run.correlation_id}
+                      </button>
+                      <Link
+                        to={`/audit?correlationId=${encodeURIComponent(run.correlation_id)}`}
+                        className="link-button"
+                        title="Open the audit log filtered to this act"
+                      >
+                        audit trail
+                      </Link>
+                    </span>
+                  ) : null}
                 </div>
               ))}
             </div>

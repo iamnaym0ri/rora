@@ -1,0 +1,123 @@
+SET
+=== FOLLOW-UP: is the GIN on reason_codes ever the right plan? ===
+INSERT 0 40
+ANALYZE
+--- rare reason code, WITH the GIN available ---
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=190.15..190.23 rows=32 width=202) (actual rows=40 loops=1)
+   Buffers: shared hit=43
+   ->  Sort  (cost=190.15..190.23 rows=32 width=202) (actual rows=40 loops=1)
+         Sort Key: updated_at DESC, id DESC
+         Sort Method: quicksort  Memory: 30kB
+         Buffers: shared hit=43
+         ->  Bitmap Heap Scan on moderation_subject_state  (cost=37.73..189.35 rows=32 width=202) (actual rows=40 loops=1)
+               Recheck Cond: (reason_codes @> '{csam_suspected}'::text[])
+               Filter: (decision_state = 'pending_review'::text)
+               Heap Blocks: exact=40
+               Buffers: shared hit=43
+               ->  Bitmap Index Scan on mss_reason_codes_gin_idx  (cost=0.00..37.72 rows=40 width=0) (actual rows=40 loops=1)
+                     Index Cond: (reason_codes @> '{csam_suspected}'::text[])
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=106
+(16 rows)
+
+--- rare reason code, GIN DISABLED (what it costs without) ---
+BEGIN
+DROP INDEX
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=10018.51..10021.55 rows=26 width=202) (actual rows=40 loops=1)
+   Buffers: shared hit=2814 read=4695
+   ->  Gather Merge  (cost=10018.51..10021.55 rows=26 width=202) (actual rows=40 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=2814 read=4695
+         ->  Sort  (cost=9018.49..9018.52 rows=13 width=202) (actual rows=13 loops=3)
+               Sort Key: updated_at DESC, id DESC
+               Sort Method: quicksort  Memory: 30kB
+               Buffers: shared hit=2814 read=4695
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Parallel Seq Scan on moderation_subject_state  (cost=0.00..9018.25 rows=13 width=202) (actual rows=13 loops=3)
+                     Filter: ((reason_codes @> '{csam_suspected}'::text[]) AND (decision_state = 'pending_review'::text))
+                     Rows Removed by Filter: 100000
+                     Buffers: shared hit=2726 read=4695
+ Planning:
+   Buffers: shared hit=4
+(18 rows)
+
+ROLLBACK
+
+=== FOLLOW-UP: does the origin composite make the plain one redundant? ===
+--- decision_state only, both composites available ---
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..7.17 rows=50 width=202) (actual rows=50 loops=1)
+   Buffers: shared hit=52
+   ->  Index Scan using mss_state_updated_idx on moderation_subject_state  (cost=0.42..32408.76 rows=239992 width=202) (actual rows=50 loops=1)
+         Index Cond: (decision_state = 'pending_review'::text)
+         Buffers: shared hit=52
+ Planning:
+   Buffers: shared hit=15
+(7 rows)
+
+--- decision_state only, WITHOUT the plain composite ---
+BEGIN
+DROP INDEX
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=13027.56..13033.39 rows=50 width=202) (actual rows=50 loops=1)
+   Buffers: shared hit=2632 read=4599
+   ->  Gather Merge  (cost=13027.56..36361.82 rows=199994 width=202) (actual rows=50 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=2632 read=4599
+         ->  Sort  (cost=12027.54..12277.53 rows=99997 width=202) (actual rows=50 loops=3)
+               Sort Key: updated_at DESC, id DESC
+               Sort Method: top-N heapsort  Memory: 34kB
+               Buffers: shared hit=2632 read=4599
+               Worker 0:  Sort Method: top-N heapsort  Memory: 37kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 37kB
+               ->  Parallel Seq Scan on moderation_subject_state  (cost=0.00..8705.71 rows=99997 width=202) (actual rows=80013 loops=3)
+                     Filter: (decision_state = 'pending_review'::text)
+                     Rows Removed by Filter: 20000
+                     Buffers: shared hit=2544 read=4599
+ Planning:
+   Buffers: shared hit=4
+(18 rows)
+
+ROLLBACK
+
+=== FOLLOW-UP: the numeric-handle case the old search could not reach ===
+                                                      QUERY PLAN                                                       
+-----------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=30.12..105.35 rows=20 width=52) (actual rows=20 loops=1)
+   Buffers: shared hit=22
+   ->  Bitmap Heap Scan on rora  (cost=30.12..105.35 rows=20 width=52) (actual rows=20 loops=1)
+         Recheck Cond: (username ~~* '%1100%'::text)
+         Rows Removed by Index Recheck: 2
+         Heap Blocks: exact=13
+         Buffers: shared hit=22
+         ->  Bitmap Index Scan on rora_username_trgm_idx  (cost=0.00..30.11 rows=20 width=0) (actual rows=259 loops=1)
+               Index Cond: (username ~~* '%1100%'::text)
+               Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=67
+(12 rows)
+
+
+=== FOLLOW-UP: total exact count on a filtered queue page ===
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=4154.02..4154.03 rows=1 width=8) (actual rows=1 loops=1)
+   Buffers: shared hit=44 read=571 written=222
+   ->  Index Only Scan using mss_state_origin_updated_idx on moderation_subject_state  (cost=0.42..3954.37 rows=79861 width=0) (actual rows=80000 loops=1)
+         Index Cond: ((decision_state = 'pending_review'::text) AND (origin_architecture = 'verse'::text))
+         Heap Fetches: 458
+         Buffers: shared hit=44 read=571 written=222
+ Planning:
+   Buffers: shared hit=28
+(8 rows)
+

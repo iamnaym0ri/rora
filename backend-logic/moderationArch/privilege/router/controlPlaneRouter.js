@@ -29,6 +29,7 @@
 import { Router } from "express";
 import { assertCan } from "../privilegePolicyGate.js";
 import * as opsRunLedger from "../opsRunLedgerService.js";
+import { describePage, parseEnum, parseIdentifier, parseInstant, parsePage } from "../privQueryContract.js";
 import { logger } from "../../../shared/logger.js";
 
 import { actorFromPrivilegedRequest, delegateActor } from "../../../controlPlaneArch/actor.js";
@@ -53,6 +54,7 @@ import {
 import * as operationProjection from "../../../controlPlaneArch/operationRegistry.js";
 import { migrationBacklog, operationCoverageBySystem, ownerGrantOperations } from "../../../controlPlaneArch/operationRegistry.js";
 import { RISK_POLICY } from "../../../controlPlaneArch/risk.js";
+import { EFFECT_STATE, LIFECYCLE_STATE } from "../../../controlPlaneArch/runState.js";
 import { scopes } from "../../../controlPlaneArch/scope.js";
 import {
   dependencyClosure,
@@ -467,14 +469,97 @@ router.post("/operations/:operationId/execute", async (req, res) => {
 
 // ─── Runs ───────────────────────────────────────────────────────────
 
+// R5 — RUN HISTORY AS A SEARCHABLE RECORD.
+//
+// This accepted `limit` and nothing else, so "what has this operation done",
+// "what did this operator run" and "what happened during that incident" could
+// not be asked at all, and there was no second page.
+//
+// `open` is returned on every response regardless of the filters: runs needing
+// reconciliation are WORK, not history, and a filtered view must not be able
+// to hide them from the operator who came here to find them.
+const RUN_LIFECYCLE_VOCABULARY = Object.freeze(Object.values(LIFECYCLE_STATE));
+const RUN_EFFECT_VOCABULARY = Object.freeze(Object.values(EFFECT_STATE));
+
 router.get("/runs", async (req, res) => {
   try {
     assertRegistryRead(req);
-    const [recent, open] = await Promise.all([
-      opsRunLedger.recentRuns({ limit: req.query.limit }),
+    const { limit, offset } = parsePage(req.query);
+
+    const filters = {
+      operationId: parseIdentifier(req.query.operationId),
+      commandKey: parseIdentifier(req.query.commandKey),
+      actorAccountId: parseIdentifier(req.query.actorAccountId),
+      // The ledger's own scope key: `incident:412`, `verse-envelope:88`,
+      // `system:moderation.queue`. An equality, not a free-text search.
+      scopeRef: parseIdentifier(req.query.scopeRef, { maxLength: 200 }),
+      correlationId: parseIdentifier(req.query.correlationId),
+      lifecycleState: parseEnum(req.query.lifecycleState, RUN_LIFECYCLE_VOCABULARY),
+      effectState: parseEnum(req.query.effectState, RUN_EFFECT_VOCABULARY),
+      since: parseInstant(req.query.since),
+      until: parseInstant(req.query.until),
+    };
+
+    const [listing, open] = await Promise.all([
+      opsRunLedger.recentRuns({ ...filters, limit, offset }),
       opsRunLedger.openRuns({ limit: 50 }),
     ]);
-    return res.json({ recent, open });
+
+    return res.json({
+      recent: listing.runs,
+      open,
+      page: describePage({ items: listing.runs, total: listing.total, limit, offset }),
+      facets: {
+        lifecycleStates: RUN_LIFECYCLE_VOCABULARY,
+        effectStates: RUN_EFFECT_VOCABULARY,
+        // Only operations this actor may read are offered. Discoverability is
+        // separate from executability: an operation they may inspect but not
+        // run still belongs in the filter, one they may not discover does not.
+        operations: discoverOperations(actorFromPrivilegedRequest(req))
+          .filter((operation) => operation.availability?.state !== "unauthorized")
+          .map((operation) => ({ operationId: operation.operationId, displayName: operation.displayName }))
+          .sort((left, right) => left.operationId.localeCompare(right.operationId)),
+      },
+      appliedFilters: filters,
+    });
+  } catch (err) {
+    return respondError(res, err);
+  }
+});
+
+/** Exact run lookup. "Run 8843" either exists or does not. */
+router.get("/runs/lookup/:runId", async (req, res) => {
+  try {
+    assertRegistryRead(req);
+    const run = await opsRunLedger.getRunById(req.params.runId);
+    if (!run) {
+      return res.status(404).json({
+        error: "No run with that id.",
+        code: "run_not_found",
+        // Said explicitly: an empty list would read as "no runs match", which
+        // is a different claim from "that run does not exist".
+        detail: "This is an exact id lookup, not a filtered search.",
+      });
+    }
+    const chain = run.correlation_id
+      ? await opsRunLedger.runsByCorrelation(run.correlation_id, { limit: 100 })
+      : [run];
+    return res.json({ run, correlationChain: chain });
+  } catch (err) {
+    return respondError(res, err);
+  }
+});
+
+/** Every run produced by one authorised act. */
+router.get("/runs/correlation/:correlationId", async (req, res) => {
+  try {
+    assertRegistryRead(req);
+    const correlationId = parseIdentifier(req.params.correlationId);
+    if (!correlationId) {
+      return res.status(400).json({ error: "Malformed correlation id.", code: "correlation_id_invalid" });
+    }
+    const runs = await opsRunLedger.runsByCorrelation(correlationId, { limit: 100 });
+    return res.json({ correlationId, runs, count: runs.length });
   } catch (err) {
     return respondError(res, err);
   }
@@ -567,7 +652,9 @@ router.get("/operations/:operationId", async (req, res) => {
       operation: { ...projectOperationDetail(operation) },
       availability: operationAvailability(operation, actor),
       riskPolicy: RISK_POLICY[operation.risk],
-      recentRuns: await opsRunLedger.recentRuns({ commandKey: operation.action || operation.operationId, limit: 20 }),
+      recentRuns: (await opsRunLedger.recentRuns({
+        commandKey: operation.action || operation.operationId, limit: 20,
+      })).runs,
     });
   } catch (err) {
     return respondError(res, err);

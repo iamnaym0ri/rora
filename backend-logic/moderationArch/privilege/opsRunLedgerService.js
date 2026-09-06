@@ -432,17 +432,102 @@ export async function failRun(runId, err) {
 
 // ─── Recent / query ──────────────────────────────────────────────────
 
-export async function recentRuns({ commandKey = null, limit = 50 } = {}) {
+const RUN_COLUMNS =
+  "id, command_key, operation_id, scope_ref, actor_account_id, actor_tier, dry_run, status, "
+  + "lifecycle_state, effect_state, started_at, completed_at, summary, error, verification, "
+  + "reconciliation, correlation_id";
+
+/**
+ * R5 — RUN HISTORY WITH REAL DIMENSIONS AND STABLE PAGINATION.
+ *
+ * This accepted only `commandKey` and `limit`, so "what has this operation
+ * done", "what did this operator run" and "what happened during that incident"
+ * were all unanswerable from the ledger — and with no offset, the second page
+ * did not exist.
+ *
+ * Ordering carries `id` as a tie-breaker for the same reason the queue does:
+ * two runs starting in the same millisecond could otherwise appear on two pages
+ * or on neither, which is the failure pagination hides.
+ *
+ * Every filter is an equality on a column the ledger already stores. `scopeRef`
+ * is how an incident, a Verse or a system narrows the history — it is the
+ * ledger's own scope key, not a free-text search.
+ *
+ * @returns {{ runs: object[], total: number|null }} `total` is null, not 0,
+ *   when the store did not supply a count.
+ */
+export async function recentRuns({
+  commandKey = null,
+  operationId = null,
+  actorAccountId = null,
+  scopeRef = null,
+  correlationId = null,
+  lifecycleState = null,
+  effectState = null,
+  since = null,
+  until = null,
+  limit = 50,
+  offset = 0,
+} = {}) {
   const capped = Math.max(1, Math.min(200, Number.parseInt(limit, 10) || 50));
+  const from = Math.max(0, Number.parseInt(offset, 10) || 0);
+
   let query = supabase
     .from("privileged_ops_runs")
-    .select(
-      "id, command_key, operation_id, scope_ref, actor_account_id, actor_tier, dry_run, status, lifecycle_state, effect_state, started_at, completed_at, summary, error, verification, reconciliation, correlation_id",
-    )
+    .select(RUN_COLUMNS, { count: "exact" })
     .order("started_at", { ascending: false })
-    .limit(capped);
+    .order("id", { ascending: false })
+    .range(from, from + capped - 1);
+
   if (commandKey) query = query.eq("command_key", commandKey);
-  const { data, error } = await query;
+  if (operationId) query = query.eq("operation_id", operationId);
+  if (actorAccountId) query = query.eq("actor_account_id", actorAccountId);
+  if (scopeRef) query = query.eq("scope_ref", scopeRef);
+  if (correlationId) query = query.eq("correlation_id", correlationId);
+  if (lifecycleState) query = query.eq("lifecycle_state", lifecycleState);
+  if (effectState) query = query.eq("effect_state", effectState);
+  if (since) query = query.gte("started_at", since);
+  if (until) query = query.lte("started_at", until);
+
+  const { data, error, count } = await query;
+  if (error) throw error;
+  return { runs: data || [], total: typeof count === "number" ? count : null };
+}
+
+/**
+ * One run by its exact id.
+ *
+ * Separate from the filtered list because an exact lookup is a different
+ * question: "run 8843" either exists or does not, and answering it with an
+ * empty list would read as "no runs match", which is a different claim.
+ */
+export async function getRunById(runId) {
+  const id = Number.parseInt(runId, 10);
+  if (!Number.isInteger(id) || id <= 0) return null;
+  const { data, error } = await supabase
+    .from("privileged_ops_runs")
+    .select(RUN_COLUMNS)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+/**
+ * Every run sharing a correlation id — the chain a single authorised act
+ * produced. Bounded, because a correlation id is issued per act and a chain
+ * that long is a defect rather than a page to scroll.
+ */
+export async function runsByCorrelation(correlationId, { limit = 100 } = {}) {
+  if (!correlationId) return [];
+  const capped = Math.max(1, Math.min(200, Number.parseInt(limit, 10) || 100));
+  const { data, error } = await supabase
+    .from("privileged_ops_runs")
+    .select(RUN_COLUMNS)
+    .eq("correlation_id", correlationId)
+    .order("started_at", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(capped);
   if (error) throw error;
   return data || [];
 }

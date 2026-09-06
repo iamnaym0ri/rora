@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import ReasonCodeField from "../components/ReasonCodeField.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -174,7 +174,19 @@ export default function UserDetailScreen() {
 
   return (
     <section className="screen-panel">
-      <PageHeading title={user?.username ? `@${user.username}` : `User ${userId}`} />
+      <PageHeading title={user?.username ? `@${user.username}` : `User ${userId}`}>
+        {/* R5 — the audit link carries this user's scope with it, prefilled on
+            arrival and then stripped from the URL so the identifier is not
+            retained in browser history. */}
+        {can("view_own_audit") || can("view_mod_audit") || can("view_full_audit") ? (
+          <Link
+            className="button button--ghost"
+            to={`/audit?targetType=user&targetId=${encodeURIComponent(userId)}`}
+          >
+            Audit trail
+          </Link>
+        ) : null}
+      </PageHeading>
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}

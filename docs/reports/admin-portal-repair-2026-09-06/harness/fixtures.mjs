@@ -130,15 +130,40 @@ export const accountsByTier = {
   }],
 };
 
-export const userSearch = Array.from({ length: 12 }, (_, i) => ({
-  user_id: 5100 + i,
-  username: `member_${i}_longer_handle`,
-  email: `member${i}@example.test`,
-  is_banned: i % 5 === 0,
-  active_reports_against: (i * 3) % 11,
-  removed_content_count: (i * 7) % 23,
-  created_at: iso(200000 + i * 800),
-}));
+export const userSearch = [
+  ...Array.from({ length: 12 }, (_, i) => ({
+    user_id: 5100 + i,
+    username: `member_${i}_longer_handle`,
+    email: `member${i}@example.test`,
+    is_banned: i % 5 === 0,
+    active_reports_against: (i * 3) % 11,
+    removed_content_count: (i * 7) % 23,
+    created_at: iso(200000 + i * 800),
+  })),
+  // R5 — the case the old search could not reach. A HANDLE of "5100", whose id
+  // is a different account entirely. `5100` is ambiguous and must find both;
+  // `@5100` must find only this one; `user:5100` must find only the other.
+  {
+    user_id: 7742,
+    username: "5100",
+    email: "numeric.handle@example.test",
+    is_banned: false,
+    active_reports_against: 2,
+    removed_content_count: 0,
+    created_at: iso(150000),
+  },
+  // An account whose report count could not be read. Must render as
+  // unavailable, never as 0.
+  {
+    user_id: 7743,
+    username: "unreadable_counts",
+    email: "unknown.counts@example.test",
+    is_banned: false,
+    active_reports_against: null,
+    removed_content_count: null,
+    created_at: iso(140000),
+  },
+];
 
 export const userDetail = {
   user: { user_id: 5101, username: "member_1_longer_handle", is_banned: false, created_at: iso(200800) },

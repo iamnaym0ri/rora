@@ -1,0 +1,301 @@
+SET
+=== BASELINE (no added indexes) ===
+--- Q1  username contains  (the repaired handle lookup) ---
+                                      QUERY PLAN                                       
+---------------------------------------------------------------------------------------
+ Limit  (cost=0.00..5361.51 rows=20 width=83) (actual rows=0 loops=1)
+   Buffers: shared hit=2859
+   ->  Seq Scan on rora  (cost=0.00..5361.51 rows=20 width=83) (actual rows=0 loops=1)
+         Filter: (username ~~* '%name_4242%'::text)
+         Rows Removed by Filter: 200201
+         Buffers: shared hit=2859
+ Planning:
+   Buffers: shared hit=91
+(8 rows)
+
+--- Q2  username prefix  (what a b-tree COULD serve) ---
+                                       QUERY PLAN                                       
+----------------------------------------------------------------------------------------
+ Limit  (cost=0.00..5361.51 rows=20 width=83) (actual rows=11 loops=1)
+   Buffers: shared hit=2859
+   ->  Seq Scan on rora  (cost=0.00..5361.51 rows=20 width=83) (actual rows=11 loops=1)
+         Filter: (username ~~* 'user_4242%'::text)
+         Rows Removed by Filter: 200190
+         Buffers: shared hit=2859
+(6 rows)
+
+--- Q3  exact id ---
+                                          QUERY PLAN                                           
+-----------------------------------------------------------------------------------------------
+ Index Scan using rora_pkey on rora  (cost=0.42..8.44 rows=1 width=83) (actual rows=1 loops=1)
+   Index Cond: (id = 4242)
+   Buffers: shared hit=4 read=3
+ Planning:
+   Buffers: shared hit=9 read=1
+(5 rows)
+
+--- Q4  queue: decision_state + origin, ordered, paged ---
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=11123.99..11129.83 rows=50 width=203) (actual rows=50 loops=1)
+   Buffers: shared hit=5643 read=1588
+   ->  Gather Merge  (cost=11123.99..18892.90 rows=66586 width=203) (actual rows=50 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=5643 read=1588
+         ->  Sort  (cost=10123.97..10207.20 rows=33293 width=203) (actual rows=50 loops=3)
+               Sort Key: updated_at DESC, id DESC
+               Sort Method: top-N heapsort  Memory: 37kB
+               Buffers: shared hit=5643 read=1588
+               Worker 0:  Sort Method: top-N heapsort  Memory: 37kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 37kB
+               ->  Parallel Seq Scan on moderation_subject_state  (cost=0.00..9018.00 rows=33293 width=203) (actual rows=26667 loops=3)
+                     Filter: ((decision_state = 'pending_review'::text) AND (origin_architecture = 'verse'::text))
+                     Rows Removed by Filter: 73333
+                     Buffers: shared hit=5555 read=1588
+ Planning:
+   Buffers: shared hit=83
+(18 rows)
+
+--- Q5  queue: decision_state + reason_codes @> , ordered, paged ---
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=10495.38..10501.22 rows=50 width=203) (actual rows=50 loops=1)
+   Buffers: shared hit=6020 read=1492
+   ->  Gather Merge  (cost=10495.38..13848.62 rows=28740 width=203) (actual rows=50 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=6020 read=1492
+         ->  Sort  (cost=9495.36..9531.29 rows=14370 width=203) (actual rows=50 loops=3)
+               Sort Key: updated_at DESC, id DESC
+               Sort Method: top-N heapsort  Memory: 37kB
+               Buffers: shared hit=6020 read=1492
+               Worker 0:  Sort Method: top-N heapsort  Memory: 37kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 37kB
+               ->  Parallel Seq Scan on moderation_subject_state  (cost=0.00..9018.00 rows=14370 width=203) (actual rows=11428 loops=3)
+                     Filter: ((reason_codes @> '{doxxing}'::text[]) AND (decision_state = 'pending_review'::text))
+                     Rows Removed by Filter: 88572
+                     Buffers: shared hit=5932 read=1492
+ Planning:
+   Buffers: shared hit=51
+(18 rows)
+
+--- Q6  audit: action_type + window, ordered, paged ---
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=12318.02..12329.69 rows=100 width=77) (actual rows=100 loops=1)
+   Buffers: shared hit=6835 read=2
+   ->  Gather Merge  (cost=12318.02..14774.50 rows=21054 width=77) (actual rows=100 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=6835 read=2
+         ->  Sort  (cost=11318.00..11344.32 rows=10527 width=77) (actual rows=100 loops=3)
+               Sort Key: created_at DESC, id DESC
+               Sort Method: top-N heapsort  Memory: 38kB
+               Buffers: shared hit=6835 read=2
+               Worker 0:  Sort Method: top-N heapsort  Memory: 38kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 38kB
+               ->  Parallel Seq Scan on privilege_audit_log  (cost=0.00..10915.67 rows=10527 width=77) (actual rows=8228 loops=3)
+                     Filter: ((action_type = 'content_removed'::text) AND (created_at >= (now() - '2 days'::interval)))
+                     Rows Removed by Filter: 158439
+                     Buffers: shared hit=6747 read=2
+ Planning:
+   Buffers: shared hit=48
+(18 rows)
+
+--- Q7  audit: exact target ---
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=10874.11..10874.11 rows=1 width=77) (actual rows=0 loops=1)
+   Buffers: shared hit=6749
+   ->  Sort  (cost=10874.11..10874.11 rows=1 width=77) (actual rows=0 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=6749
+         ->  Gather  (cost=1000.00..10874.10 rows=1 width=77) (actual rows=0 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=6749
+               ->  Parallel Seq Scan on privilege_audit_log  (cost=0.00..9874.00 rows=1 width=77) (actual rows=0 loops=3)
+                     Filter: ((target_type = 'user'::text) AND (target_id = '400000'::text))
+                     Rows Removed by Filter: 166667
+                     Buffers: shared hit=6749
+(14 rows)
+
+--- Q8  audit: correlation chain ---
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=10353.61..10353.62 rows=4 width=77) (actual rows=4 loops=1)
+   Buffers: shared hit=6749
+   ->  Sort  (cost=10353.61..10353.62 rows=4 width=77) (actual rows=4 loops=1)
+         Sort Key: created_at, id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=6749
+         ->  Gather  (cost=1000.00..10353.57 rows=4 width=77) (actual rows=4 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=6749
+               ->  Parallel Seq Scan on privilege_audit_log  (cost=0.00..9353.17 rows=2 width=77) (actual rows=1 loops=3)
+                     Filter: (correlation_id = 'cor-12345'::text)
+                     Rows Removed by Filter: 166665
+                     Buffers: shared hit=6749
+ Planning:
+   Buffers: shared hit=5
+(16 rows)
+
+
+=== THE RECON SHORTCUT, TESTED ===
+CREATE INDEX
+ANALYZE
+--- Q1 again, WITH an index on lower(username) ---
+                                      QUERY PLAN                                       
+---------------------------------------------------------------------------------------
+ Limit  (cost=0.00..5361.51 rows=20 width=83) (actual rows=0 loops=1)
+   Buffers: shared hit=2859
+   ->  Seq Scan on rora  (cost=0.00..5361.51 rows=20 width=83) (actual rows=0 loops=1)
+         Filter: (username ~~* '%name_4242%'::text)
+         Rows Removed by Filter: 200201
+         Buffers: shared hit=2859
+ Planning:
+   Buffers: shared hit=25 read=1
+(8 rows)
+
+--- Q2 again, WITH an index on lower(username) ---
+                                       QUERY PLAN                                       
+----------------------------------------------------------------------------------------
+ Limit  (cost=0.00..5361.51 rows=20 width=83) (actual rows=11 loops=1)
+   Buffers: shared hit=2859
+   ->  Seq Scan on rora  (cost=0.00..5361.51 rows=20 width=83) (actual rows=11 loops=1)
+         Filter: (username ~~* 'user_4242%'::text)
+         Rows Removed by Filter: 200190
+         Buffers: shared hit=2859
+(6 rows)
+
+
+=== CANDIDATES ===
+CREATE EXTENSION
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+--- Q1 with a trigram index ---
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=60.13..135.36 rows=20 width=83) (actual rows=0 loops=1)
+   Buffers: shared hit=15
+   ->  Bitmap Heap Scan on rora  (cost=60.13..135.36 rows=20 width=83) (actual rows=0 loops=1)
+         Recheck Cond: (username ~~* '%name_4242%'::text)
+         Buffers: shared hit=15
+         ->  Bitmap Index Scan on rora_username_trgm_idx  (cost=0.00..60.12 rows=20 width=0) (actual rows=0 loops=1)
+               Index Cond: (username ~~* '%name_4242%'::text)
+               Buffers: shared hit=15
+ Planning:
+   Buffers: shared hit=66
+(10 rows)
+
+--- Q4 with the composite ---
+                                                                      QUERY PLAN                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..16.52 rows=50 width=204) (actual rows=50 loops=1)
+   Buffers: shared read=8
+   ->  Index Scan using mss_state_origin_updated_idx on moderation_subject_state  (cost=0.42..25521.35 rows=79263 width=204) (actual rows=50 loops=1)
+         Index Cond: ((decision_state = 'pending_review'::text) AND (origin_architecture = 'verse'::text))
+         Buffers: shared read=8
+ Planning:
+   Buffers: shared hit=69 read=2
+(7 rows)
+
+--- Q5 with the GIN on reason_codes ---
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..49.03 rows=50 width=204) (actual rows=50 loops=1)
+   Buffers: shared hit=5 read=11
+   ->  Index Scan using mss_state_updated_idx on moderation_subject_state  (cost=0.42..33050.48 rows=34000 width=204) (actual rows=50 loops=1)
+         Index Cond: (decision_state = 'pending_review'::text)
+         Filter: (reason_codes @> '{doxxing}'::text[])
+         Rows Removed by Filter: 302
+         Buffers: shared hit=5 read=11
+ Planning:
+   Buffers: shared hit=7
+(9 rows)
+
+--- Q6 with the composite ---
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..112.64 rows=100 width=77) (actual rows=100 loops=1)
+   Buffers: shared hit=10 read=3
+   ->  Index Scan using pal_action_created_idx on privilege_audit_log  (cost=0.43..27871.22 rows=24837 width=77) (actual rows=100 loops=1)
+         Index Cond: ((action_type = 'content_removed'::text) AND (created_at >= (now() - '2 days'::interval)))
+         Buffers: shared hit=10 read=3
+ Planning:
+   Buffers: shared hit=34 read=3
+(7 rows)
+
+--- Q7 with the composite ---
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=8.45..8.50 rows=2 width=77) (actual rows=0 loops=1)
+   Buffers: shared read=3
+   ->  Incremental Sort  (cost=8.45..8.50 rows=2 width=77) (actual rows=0 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Presorted Key: created_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+         Buffers: shared read=3
+         ->  Index Scan using pal_target_created_idx on privilege_audit_log  (cost=0.42..8.44 rows=1 width=77) (actual rows=0 loops=1)
+               Index Cond: ((target_type = 'user'::text) AND (target_id = '400000'::text))
+               Buffers: shared read=3
+(10 rows)
+
+--- Q8 with the composite ---
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=20.25..20.26 rows=4 width=77) (actual rows=4 loops=1)
+   Buffers: shared hit=1 read=3
+   ->  Sort  (cost=20.25..20.26 rows=4 width=77) (actual rows=4 loops=1)
+         Sort Key: created_at, id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=1 read=3
+         ->  Bitmap Heap Scan on privilege_audit_log  (cost=4.45..20.21 rows=4 width=77) (actual rows=4 loops=1)
+               Recheck Cond: (correlation_id = 'cor-12345'::text)
+               Heap Blocks: exact=1
+               Buffers: shared hit=1 read=3
+               ->  Bitmap Index Scan on pal_correlation_idx  (cost=0.00..4.45 rows=4 width=0) (actual rows=4 loops=1)
+                     Index Cond: (correlation_id = 'cor-12345'::text)
+                     Buffers: shared read=3
+(13 rows)
+
+
+=== INDEX SIZES ===
+              indexrelname              |    size    | idx_scan 
+----------------------------------------+------------+----------
+ pal_action_created_idx                 | 26 MB      |        0
+ rora_username_trgm_idx                 | 25 MB      |        0
+ pal_target_created_idx                 | 19 MB      |        0
+ pal_correlation_idx                    | 19 MB      |        0
+ mss_state_origin_updated_idx           | 16 MB      |        0
+ mss_state_updated_idx                  | 14 MB      |        0
+ rora_lower_username_idx                | 13 MB      |        0
+ privilege_audit_log_pkey               | 11 MB      |        0
+ moderation_subject_state_pkey          | 6600 kB    |        0
+ rora_pkey                              | 4408 kB    |        1
+ mss_reason_codes_gin_idx               | 464 kB     |        0
+ schema_migrations_pkey                 | 16 kB      |        0
+ users_pkey                             | 8192 bytes |        0
+ secrets_name_idx                       | 8192 bytes |        0
+ users_email_key                        | 8192 bytes |        0
+ users_instance_id_email_idx            | 8192 bytes |        0
+ users_instance_id_idx                  | 8192 bytes |        0
+ refresh_tokens_instance_id_user_id_idx | 8192 bytes |        0
+ audit_logs_instance_id_idx             | 8192 bytes |        0
+ refresh_tokens_pkey                    | 8192 bytes |        0
+ refresh_tokens_instance_id_idx         | 8192 bytes |        0
+ refresh_tokens_token_idx               | 8192 bytes |        0
+ audit_log_entries_pkey                 | 8192 bytes |        0
+ instances_pkey                         | 8192 bytes |        0
+ secrets_pkey                           | 8192 bytes |        0
+(25 rows)
+

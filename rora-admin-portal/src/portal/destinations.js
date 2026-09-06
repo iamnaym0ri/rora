@@ -347,6 +347,23 @@ export const ALL_ENTRIES = DESTINATIONS.flatMap((destination) => [
   })),
 ]);
 
+/**
+ * Ids are the stable handle for an entry; paths are not unique.
+ *
+ * A destination and its first child deliberately share a path — "Health &
+ * Systems" is `/control-plane/systems`, and so is the "Systems & Health"
+ * sub-view inside it. Anything keying on `path` will collide; key on `id`.
+ * This is asserted in development so the collision is caught where it is
+ * introduced rather than as a stale row in a list somewhere.
+ */
+if (import.meta.env?.DEV) {
+  const ids = ALL_ENTRIES.map((entry) => entry.id);
+  const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+  if (duplicates.length) {
+    throw new Error(`destinations.js: duplicate entry ids ${[...new Set(duplicates)].join(", ")}`);
+  }
+}
+
 /** Every legacy path that must keep resolving, mapped to its canonical target. */
 export const LEGACY_REDIRECTS = DESTINATIONS.flatMap((destination) =>
   (destination.legacyPaths || []).map((from) => ({ from, to: destination.path })));

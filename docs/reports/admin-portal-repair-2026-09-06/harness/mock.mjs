@@ -211,7 +211,115 @@ export async function installMock(page, { tier = "root", username = "root_operat
     if (is(/^\/accounts\//)) return json({ ok: true });
     if (is(/^\/sessions\//)) return json({ ok: true });
 
-    if (path === "/users/search") return json({ users: F.userSearch });
+    // R5 — typed user search. The mock parses intent the same way the server
+    // does, so a screen that ignores `matchedOn` or re-reads a numeric query as
+    // an id produces a different answer here and the check catches it.
+    if (path === "/users/search") {
+      const raw = (url.searchParams.get("q") || "").trim();
+      if (raw.length < 2) return json({ users: [], query: { raw, intent: "empty" }, matchMode: null });
+
+      const idPrefix = /^user:(.+)$/i.exec(raw);
+      const handlePrefix = /^@(.+)$/.exec(raw);
+      let intent = "handle", id = null, handle = raw, email = null, explicit = false;
+      if (idPrefix) {
+        explicit = true; intent = "id"; handle = null;
+        id = /^\d+$/.test(idPrefix[1]) ? Number(idPrefix[1]) : null;
+        if (id === null) return json({ error: "A `user:` lookup needs a numeric account id. Use @name to search handles.", code: "user_id_not_numeric" }, 400);
+      } else if (handlePrefix && handlePrefix[1].includes("@")) {
+        explicit = true; intent = "email"; handle = null; email = handlePrefix[1].toLowerCase();
+      } else if (handlePrefix) {
+        explicit = true; intent = "handle"; handle = handlePrefix[1];
+      } else if (raw.includes("@")) {
+        intent = "email"; handle = null; email = raw.toLowerCase();
+      } else if (/^\d+$/.test(raw)) {
+        intent = "ambiguous"; id = Number(raw); handle = raw;
+      }
+
+      const matched = new Map();
+      const add = (user, mode) => {
+        if (!matched.has(user.user_id)) matched.set(user.user_id, { user, modes: [] });
+        matched.get(user.user_id).modes.push(mode);
+      };
+      if (id !== null) {
+        const hit = F.userSearch.find((user) => user.user_id === id);
+        if (hit) add(hit, "exact_id");
+      }
+      if (handle) {
+        for (const user of F.userSearch) {
+          if (String(user.username).toLowerCase().includes(handle.toLowerCase())) add(user, "handle_contains");
+        }
+      }
+      if (email) {
+        for (const user of F.userSearch) {
+          if (String(user.email || "").toLowerCase().includes(email)) add(user, "email_contains");
+        }
+      }
+
+      return json({
+        users: [...matched.values()]
+          .sort((a, b) => (a.modes.includes("exact_id") ? 0 : 1) - (b.modes.includes("exact_id") ? 0 : 1))
+          .map((entry) => ({ ...entry.user, matchedOn: entry.modes })),
+        query: {
+          raw, intent, explicit,
+          interpretations: [
+            id !== null ? { kind: "id", value: id, hint: "account id" } : null,
+            handle ? { kind: "handle", value: handle, hint: "handle contains" } : null,
+            email ? { kind: "email", value: email, hint: "email contains" } : null,
+          ].filter(Boolean),
+        },
+        matchMode: "contains",
+      });
+    }
+
+    // R5 — the palette's bounded server half.
+    if (path === "/search") {
+      const term = (url.searchParams.get("q") || "").trim();
+      if (term.length < 2) return json({ query: term, records: [], operations: [], truncated: false });
+      const needle = term.toLowerCase();
+      const sources = [];
+      const records = [];
+      const operations = [];
+
+      sources.push("users");
+      for (const user of F.userSearch) {
+        if (String(user.username).toLowerCase().includes(needle) || String(user.user_id) === term) {
+          records.push({ kind: "user", id: String(user.user_id), label: `@${user.username}`,
+            detail: `Account ${user.user_id}`, to: `/users/${user.user_id}`, copyable: String(user.user_id) });
+        }
+      }
+
+      if (RANK[tier] >= RANK.admin) {
+        sources.push("registry");
+        for (const operation of F.operations) {
+          const haystack = `${operation.operationId} ${operation.displayName}`.toLowerCase();
+          if (!haystack.includes(needle)) continue;
+          // Anything this tier may not DISCOVER never arrives.
+          if (operation.availability?.state === "unauthorized") continue;
+          operations.push({
+            kind: "operation", id: operation.operationId, label: operation.displayName,
+            detail: operation.operationId, risk: operation.risk, availability: operation.availability,
+            to: `/operations/registry?operation=${encodeURIComponent(operation.operationId)}`,
+            copyable: operation.operationId,
+          });
+        }
+        sources.push("runs");
+        for (const system of F.systems) {
+          const haystack = `${system.systemId} ${system.displayName}`.toLowerCase();
+          if (haystack.includes(needle)) {
+            records.push({ kind: "system", id: system.systemId, label: system.displayName,
+              detail: system.systemId, to: `/control-plane/systems/${system.systemId}`, copyable: system.systemId });
+          }
+        }
+      }
+
+      return json({
+        query: term,
+        records: records.slice(0, 20),
+        operations: operations.slice(0, 12),
+        truncated: false,
+        sourcesConsulted: sources,
+      });
+    }
     if (is(/^\/users\/[^/]+\/detail$/)) return json(F.userDetail);
     if (is(/^\/users\/[^/]+\/case-notes$/)) return json({ notes: F.caseNotes });
     if (is(/^\/users\//)) return json({ ok: true });
@@ -270,7 +378,35 @@ export async function installMock(page, { tier = "root", username = "root_operat
     if (is(/^\/control-plane\/systems\/[^/]+$/)) return json({ system: F.systems[0], health: F.health.systems[0].health, recentObservations: F.observations.slice(0, 6), recentAnomalies: F.anomalies.slice(0, 4), recentRecommendations: F.recommendations.slice(0, 3) });
     if (path === "/control-plane/operations") return json({ operations: F.operations, riskPolicy: F.riskPolicy });
     if (path === "/control-plane/contracts") return json(F.contracts);
-    if (path === "/control-plane/runs") return json(F.runs);
+    if (path === "/control-plane/runs") {
+      const operationId = url.searchParams.get("operationId");
+      const lifecycleState = url.searchParams.get("lifecycleState");
+      const correlationId = url.searchParams.get("correlationId");
+      const scopeRef = url.searchParams.get("scopeRef");
+      const matched = (F.runs.recent || []).filter((run) => (
+        (!operationId || run.operation_id === operationId)
+        && (!lifecycleState || run.lifecycle_state === lifecycleState)
+        && (!correlationId || run.correlation_id === correlationId)
+        && (!scopeRef || run.scope_ref === scopeRef)
+      ));
+      const { slice, page } = pageOf(matched);
+      return json({
+        recent: slice,
+        // `open` is returned whatever is filtered: runs needing an operator are
+        // work, not history, and a filtered view must not hide them.
+        open: F.runs.open || [],
+        page,
+        facets: {
+          lifecycleStates: ["started", "executed", "completed", "cancelled", "failed_before_effect",
+            "failed_after_effect", "verification_failed", "reconciliation_required", "reconciled"],
+          effectStates: ["no_effect", "effect_applied", "effect_possible", "effect_unknown"],
+          operations: F.operations.map((operation) => ({
+            operationId: operation.operationId, displayName: operation.displayName,
+          })),
+        },
+        appliedFilters: { operationId, lifecycleState, correlationId, scopeRef },
+      });
+    }
     if (is(/^\/control-plane\/runs\/\d+$/)) return json({ run: { id: 8800, operationId: F.operations[0].operationId, scopeRef: "system:moderation.queue", actorTier: "admin", startedAt: new Date().toISOString(), error: { code: "timeout" } }, outcomes: [{ outcome: "still_unknown", terminal: false, text: "Leaves the run open.", findingMinimumLength: 20 }, { outcome: "effect_confirmed", terminal: true, text: "The effect landed.", findingMinimumLength: 20 }] });
     if (path === "/control-plane/coverage") return json({ systems: F.coverage });
     if (path === "/control-plane/health") return json(F.health);

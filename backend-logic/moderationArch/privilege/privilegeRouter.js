@@ -66,8 +66,10 @@ import controlPlaneRouter from "./router/controlPlaneRouter.js";
 // their lifecycle through the engine instead of hand-writing it; every other
 // route is unchanged Phase 1 code.
 import { actorFromPrivilegedRequest } from "../../controlPlaneArch/actor.js";
-import { executeOperation, previewOperation } from "../../controlPlaneArch/operationEngine.js";
+import { listSystems } from "../../controlPlaneArch/systemRegistry.js";
+import { discoverOperations, executeOperation, previewOperation } from "../../controlPlaneArch/operationEngine.js";
 import { inspectConfirmationBlast, inspectReopenBlast } from "../../controlPlaneArch/adapters/fulfillmentAdapter.js";
+import { MATCH_MODE, escapeLikePattern, matchesRegistryTerm, parseUserQuery } from "./privSearchContract.js";
 import {
   ACTOR_TIER_VOCABULARY,
   AUDIT_ACTION_VOCABULARY,
@@ -3140,28 +3142,82 @@ router.post("/appeals/:appealId/escalate", async (req, res) => {
 // V2 — User Search & Detail
 // ═══════════════════════════════════════════════════════════════════
 
+// R5 — USER LOOKUP WITH EXPLICIT INTENT.
+//
+// This treated any all-digit query as an account id and returned at most one
+// row, so a username of `1234` was not merely hard to find through the search
+// box — it was unreachable, and the operator was shown an unrelated account
+// with nothing to say a second reading existed.
+//
+//   user:1234  asks for the account with id 1234
+//   @1234      asks for the handle "1234", literally
+//   1234       is genuinely ambiguous, so BOTH are searched and each result
+//              says how it matched
+//
+// Handle and email matching is `contains`, not prefix, and every result carries
+// `matchedOn` so the screen can state that rather than implying more.
+const USER_SEARCH_COLUMNS = "id, username, email, created_at";
+
 router.get("/users/search", async (req, res) => {
   try {
+    applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "view_user_history");
-    const q = req.query.q || "";
-    const limit = parseInt(req.query.limit) || 20;
+    const parsed = parseUserQuery(req.query.q);
+    const { limit } = parsePage(req.query, { defaultLimit: 20, maxLimit: 50 });
 
-    if (!q || q.length < 2) return res.json({ users: [] });
-
-    // Search by username, user_id, or email — username/email live on the `rora` table, not user_profiles
-    const isNumeric = /^\d+$/.test(q);
-    const isEmailLike = q.includes("@");
-    let query;
-    if (isNumeric) {
-      query = supabase.from("rora").select("id, username, email, created_at").eq("id", parseInt(q)).limit(1);
-    } else if (isEmailLike) {
-      query = supabase.from("rora").select("id, username, email, created_at").ilike("email", `%${q.toLowerCase()}%`).limit(limit);
-    } else {
-      query = supabase.from("rora").select("id, username, email, created_at").ilike("username", `%${q}%`).limit(limit);
+    if (parsed.intent === "empty" || parsed.raw.length < 2) {
+      return res.json({ users: [], query: { intent: parsed.intent, raw: parsed.raw }, matchMode: null });
     }
 
-    const { data: users, error } = await query;
-    if (error) throw error;
+    if (parsed.intent === "id" && parsed.id === null) {
+      return res.status(400).json({
+        error: "A `user:` lookup needs a numeric account id. Use @name to search handles.",
+        code: "user_id_not_numeric",
+      });
+    }
+
+    // Each branch is a bounded query. The ambiguous branch runs both and merges
+    // by id, so an account that satisfies both readings appears once.
+    const byId = parsed.id !== null
+      ? supabase.from("rora").select(USER_SEARCH_COLUMNS).eq("id", parsed.id).limit(1)
+      : null;
+    const byHandle = parsed.handle
+      ? supabase.from("rora").select(USER_SEARCH_COLUMNS)
+        .ilike("username", `%${escapeLikePattern(parsed.handle)}%`).limit(limit)
+      : null;
+    const byEmail = parsed.email
+      ? supabase.from("rora").select(USER_SEARCH_COLUMNS)
+        .ilike("email", `%${escapeLikePattern(parsed.email)}%`).limit(limit)
+      : null;
+
+    const [idResult, handleResult, emailResult] = await Promise.all([
+      byId, byHandle, byEmail,
+    ].map((query) => (query ? query : Promise.resolve({ data: [], error: null }))));
+
+    for (const result of [idResult, handleResult, emailResult]) {
+      if (result.error) throw result.error;
+    }
+
+    const matchedBy = new Map();
+    const collect = (rows, mode) => {
+      for (const row of rows || []) {
+        if (!matchedBy.has(row.id)) matchedBy.set(row.id, { row, modes: [] });
+        matchedBy.get(row.id).modes.push(mode);
+      }
+    };
+    collect(idResult.data, MATCH_MODE.EXACT_ID);
+    collect(handleResult.data, MATCH_MODE.HANDLE_CONTAINS);
+    collect(emailResult.data, MATCH_MODE.EMAIL_CONTAINS);
+
+    // An exact id match sorts first: when the reading is ambiguous, the account
+    // literally named is the one an operator most likely meant.
+    const users = [...matchedBy.values()]
+      .sort((left, right) => {
+        const exact = (entry) => (entry.modes.includes(MATCH_MODE.EXACT_ID) ? 0 : 1);
+        return exact(left) - exact(right) || left.row.id - right.row.id;
+      })
+      .slice(0, limit)
+      .map((entry) => ({ ...entry.row, __matchedOn: entry.modes }));
 
     // Enrich with moderation info
     const enriched = await Promise.all((users || []).map(async (u) => {
@@ -3178,12 +3234,32 @@ router.get("/users/search", async (req, res) => {
         email: u.email,
         created_at: u.created_at,
         is_banned: banState?.visibility_state === VISIBILITY_STATES.REMOVED,
-        removed_content_count: removedCount.count || 0,
-        active_reports_against: reportCount.count || 0,
+        // `null`, not 0, when the count could not be read — the same rule the
+        // rest of this pass applies. A moderator acts differently on "none"
+        // than on "we could not find out".
+        removed_content_count: removedCount.error ? null : (removedCount.count ?? null),
+        active_reports_against: reportCount.error ? null : (reportCount.count ?? null),
+        matchedOn: u.__matchedOn,
       };
     }));
 
-    return res.json({ users: enriched });
+    return res.json({
+      users: enriched,
+      // What the server understood, so the screen can show it and the operator
+      // can see when their query was read differently from how they meant it.
+      query: {
+        raw: parsed.raw,
+        intent: parsed.intent,
+        explicit: parsed.explicit,
+        interpretations: [
+          parsed.id !== null ? { kind: "id", value: parsed.id, hint: "account id" } : null,
+          parsed.handle ? { kind: "handle", value: parsed.handle, hint: "handle contains" } : null,
+          parsed.email ? { kind: "email", value: parsed.email, hint: "email contains" } : null,
+        ].filter(Boolean),
+      },
+      // Stated rather than implied: this is substring matching, not prefix.
+      matchMode: "contains",
+    });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -4657,6 +4733,207 @@ router.get("/platform/readiness", async (req, res) => {
     });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// ─── R5 — GLOBAL SEARCH ─────────────────────────────────────────────
+//
+// The bounded server half of the command palette. Pages come from the portal's
+// own destination index and never leave the browser; this answers the two
+// classes that need the server: RECORDS the operator may read, and OPERATIONS
+// in the registries they may discover.
+//
+// Four rules, all of them the brief's:
+//
+//   DISCOVERABILITY IS NOT EXECUTABILITY. A result the viewer may not discover
+//   is absent — not greyed out, not listed with a reason. A result they may
+//   INSPECT but not run is present, carrying the server's availability reason.
+//
+//   FILTER BEFORE RETURNING. Counts, labels and snippets are computed after
+//   the authority filter, never before, so a count cannot leak the existence of
+//   something the viewer cannot see.
+//
+//   NOTHING HERE MUTATES, AND NOTHING HERE PREVIEWS. Every result is a place to
+//   go or an identifier to copy. A preview can be expensive and a palette runs
+//   on every keystroke; the operation flows keep their own review, capability,
+//   scope, step-up, intent and audit chain untouched.
+//
+//   BOUNDED. Each source is capped and only the sources the query could match
+//   are consulted, so typing does not fan out across the administrative
+//   dataset.
+const SEARCH_SOURCE_LIMIT = 6;
+
+router.get("/search", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    const actor = req.privilegedActor;
+    const term = String(req.query.q ?? "").trim();
+    if (term.length < 2) {
+      return res.json({ query: term, records: [], operations: [], truncated: false });
+    }
+
+    const records = [];
+    const sources = [];
+
+    // ── Users ────────────────────────────────────────────────────────
+    if (canDo(actor, "view_user_history")) {
+      const parsed = parseUserQuery(term);
+      sources.push("users");
+      const queries = [];
+      if (parsed.id !== null) {
+        queries.push(supabase.from("rora").select("id, username").eq("id", parsed.id).limit(1));
+      }
+      if (parsed.handle) {
+        queries.push(supabase.from("rora").select("id, username")
+          .ilike("username", `%${escapeLikePattern(parsed.handle)}%`).limit(SEARCH_SOURCE_LIMIT));
+      }
+      if (parsed.email && canDo(actor, "view_user_history")) {
+        queries.push(supabase.from("rora").select("id, username")
+          .ilike("email", `%${escapeLikePattern(parsed.email)}%`).limit(SEARCH_SOURCE_LIMIT));
+      }
+      const results = await Promise.all(queries);
+      const seen = new Set();
+      for (const result of results) {
+        if (result.error) continue;
+        for (const row of result.data || []) {
+          if (seen.has(row.id)) continue;
+          seen.add(row.id);
+          records.push({
+            kind: "user",
+            id: String(row.id),
+            // No email in the label: the palette is a navigation surface, and a
+            // dropdown is a poor place to put an address that only one lookup
+            // asked about.
+            label: row.username ? `@${row.username}` : `User ${row.id}`,
+            detail: `Account ${row.id}`,
+            to: `/users/${row.id}`,
+            copyable: String(row.id),
+          });
+        }
+      }
+    }
+
+    // ── Verses ───────────────────────────────────────────────────────
+    if (canDo(actor, "view_verse_envelope")) {
+      sources.push("verses");
+      const { data, error } = await supabase
+        .from("verses")
+        .select("id, slug, status")
+        .ilike("slug", `%${escapeLikePattern(term)}%`)
+        .limit(SEARCH_SOURCE_LIMIT);
+      if (!error) {
+        for (const row of data || []) {
+          records.push({
+            kind: "verse",
+            id: String(row.id),
+            label: row.slug,
+            detail: `Verse · ${row.status || "unknown status"}`,
+            to: `/verses?q=${encodeURIComponent(row.slug)}`,
+            copyable: String(row.id),
+          });
+        }
+      }
+    }
+
+    // ── Runs, by exact id or correlation ─────────────────────────────
+    // Deliberately EXACT only. A substring search over the run ledger is an
+    // unbounded scan of the platform's whole operational history, and a palette
+    // issues one per keystroke.
+    if (canDo(actor, "view_control_plane")) {
+      sources.push("runs");
+      const runId = /^(?:run:)?(\d+)$/i.exec(term)?.[1];
+      if (runId) {
+        const run = await opsRunLedger.getRunById(runId);
+        if (run) {
+          records.push({
+            kind: "run",
+            id: String(run.id),
+            label: `Run ${run.id}`,
+            detail: `${run.operation_id || run.command_key} · ${run.lifecycle_state} · ${run.effect_state}`,
+            to: `/operations/runs?runId=${run.id}`,
+            copyable: String(run.id),
+          });
+        }
+      }
+      const correlationId = parseIdentifier(term);
+      if (correlationId && correlationId.length >= 6) {
+        const chain = await opsRunLedger.runsByCorrelation(correlationId, { limit: 1 });
+        if (chain.length) {
+          records.push({
+            kind: "correlation",
+            id: correlationId,
+            label: `Correlation ${correlationId}`,
+            detail: "Every run produced by one authorised act",
+            to: `/operations/runs?correlationId=${encodeURIComponent(correlationId)}`,
+            copyable: correlationId,
+          });
+        }
+      }
+    }
+
+    // ── Operations and systems, from the permitted registries ────────
+    const operations = [];
+    if (canDo(actor, "view_control_plane")) {
+      sources.push("registry");
+      const controlActor = actorFromPrivilegedRequest(req);
+      for (const operation of discoverOperations(controlActor)) {
+        // Unauthorized means the viewer may not DISCOVER it: absent, not
+        // listed with a reason, because listing it would answer a question
+        // their tier is not entitled to ask.
+        if (operation.availability?.state === "unauthorized") continue;
+        if (!matchesRegistryTerm(term, {
+          id: operation.operationId,
+          label: operation.displayName,
+          aliases: [operation.system, operation.action].filter(Boolean),
+        })) continue;
+
+        operations.push({
+          kind: "operation",
+          id: operation.operationId,
+          label: operation.displayName,
+          detail: operation.operationId,
+          risk: operation.risk,
+          // Shown only for operations they may inspect — which, by the filter
+          // above, is all of these.
+          availability: operation.availability,
+          // ALWAYS a navigation target. A palette result never executes.
+          to: `/operations/registry?operation=${encodeURIComponent(operation.operationId)}`,
+          copyable: operation.operationId,
+        });
+        if (operations.length >= SEARCH_SOURCE_LIMIT * 2) break;
+      }
+
+      for (const system of listSystems()) {
+        if (!matchesRegistryTerm(term, {
+          id: system.systemId,
+          label: system.displayName,
+          aliases: [system.domain].filter(Boolean),
+        })) continue;
+        records.push({
+          kind: "system",
+          id: system.systemId,
+          label: system.displayName,
+          detail: system.systemId,
+          to: `/control-plane/systems/${encodeURIComponent(system.systemId)}`,
+          copyable: system.systemId,
+        });
+        if (records.length >= SEARCH_SOURCE_LIMIT * 4) break;
+      }
+    }
+
+    return res.json({
+      query: term,
+      records: records.slice(0, 20),
+      operations: operations.slice(0, 12),
+      truncated: records.length > 20 || operations.length > 12,
+      // Which sources were actually consulted, so an empty result can say
+      // "nothing in the four places we looked" rather than an unqualified
+      // "no results" that might mean "we did not look".
+      sourcesConsulted: sources,
+    });
+  } catch (err) {
+    logger.error({ err, context: "privilegeRouter", route: "/search" }, "Global search failed");
+    return res.status(err.status || 500).json({ error: err.message });
   }
 });
 

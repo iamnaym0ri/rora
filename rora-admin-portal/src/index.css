@@ -3861,3 +3861,261 @@ a {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* ── R5 — COMMAND PALETTE ───────────────────────────────────────────────────
+   A visible trigger, not only a shortcut: a keyboard shortcut nobody was told
+   about is not a feature. It sits top-right of the content area, clear of the
+   rail and of every screen's own header row. */
+.command-trigger {
+  position: fixed;
+  top: 0.7rem;
+  right: 1.1rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.55rem;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--portal-text-dim);
+  background: rgba(0, 0, 0, 0.78);
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 4px;
+  cursor: pointer;
+  width: fit-content;
+  backdrop-filter: blur(6px);
+}
+
+.command-trigger:hover {
+  color: var(--portal-text);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.command-trigger__key {
+  font-family: var(--portal-mono);
+  font-size: 0.68rem;
+  color: var(--portal-text-dim);
+  border: 1px solid var(--portal-line);
+  border-radius: 3px;
+  padding: 0 0.25rem;
+}
+
+.command-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8vh 1rem 1rem;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.command-panel {
+  width: min(46rem, 100%);
+  max-height: 74vh;
+  display: flex;
+  flex-direction: column;
+  background: rgba(8, 8, 8, 0.98);
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.command-input {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--portal-line);
+}
+
+.command-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: none;
+  border: 0;
+  color: var(--portal-text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.command-input input:focus {
+  outline: none;
+}
+
+.command-input__state {
+  font-size: 0.72rem;
+  color: var(--portal-text-dim);
+}
+
+.command-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem 0;
+}
+
+.command-group + .command-group {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  margin-top: 0.3rem;
+}
+
+.command-group__label {
+  margin: 0.5rem 0.9rem 0.2rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--portal-text-dim);
+}
+
+.command-result {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.32rem 0.9rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--portal-text-muted);
+}
+
+.command-result.is-active {
+  background: var(--portal-hover-strong);
+  color: var(--portal-text);
+}
+
+.command-result__label {
+  color: var(--portal-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 20rem;
+}
+
+.command-result__badge {
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--portal-text-dim);
+  border: 1px solid var(--portal-line);
+  border-radius: 2px;
+  padding: 0 0.28rem;
+  white-space: nowrap;
+}
+
+.command-result__detail {
+  font-family: var(--portal-mono);
+  font-size: 0.72rem;
+  color: var(--portal-text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* The server's own reason, for an operation this viewer may inspect but not
+   run. Never shown for one they may not discover — those never arrive. */
+.command-result__unavailable {
+  grid-column: 1 / -1;
+  font-size: 0.7rem;
+  color: var(--portal-warning-text);
+}
+
+.command-result__copy {
+  font: inherit;
+  font-size: 0.68rem;
+  padding: 0 0.3rem;
+  color: var(--portal-text-dim);
+  background: none;
+  border: 1px solid var(--portal-line);
+  border-radius: 2px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.command-result__copy:hover {
+  color: var(--portal-text);
+  border-color: var(--portal-line-strong);
+}
+
+.command-empty,
+.command-error {
+  margin: 0.7rem 0.9rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--portal-text-dim);
+}
+
+.command-error {
+  color: var(--portal-warning-text);
+}
+
+.command-empty kbd {
+  font-family: var(--portal-mono);
+  font-size: 0.7rem;
+  border: 1px solid var(--portal-line);
+  border-radius: 2px;
+  padding: 0 0.22rem;
+  margin: 0 0.12rem;
+}
+
+.command-footer {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.9rem;
+  border-top: 1px solid var(--portal-line);
+  font-size: 0.7rem;
+  color: var(--portal-text-dim);
+}
+
+@media (max-width: 700px) {
+  .command-trigger__label { display: none; }
+  .command-result { grid-template-columns: 1fr auto; }
+  .command-result__detail { grid-column: 1 / -1; }
+}
+
+/* R5 — the query grammar, stated where it is typed. The old search silently
+   read every all-digit query as an account id. */
+.search-syntax {
+  margin: -0.2rem 0 0.6rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--portal-text-dim);
+}
+
+.search-syntax code {
+  font-family: var(--portal-mono);
+  font-size: 0.72rem;
+  color: var(--portal-text-muted);
+  background: var(--portal-hover-strong);
+  border-radius: 2px;
+  padding: 0 0.25rem;
+  margin: 0 0.1rem;
+}
+
+.search-interpretation {
+  margin: 0 0 0.7rem;
+  font-size: 0.78rem;
+  color: var(--portal-text-muted);
+  border-left: 2px solid var(--portal-line-strong);
+  padding-left: 0.6rem;
+}
+
+.search-interpretation code {
+  font-family: var(--portal-mono);
+  color: var(--portal-text);
+}
+
+/* R5 — a run row's two ways out: the rest of its correlation chain, and the
+   audit trail for the same act. */
+.run-row__links {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-left: 0.5rem;
+  font-family: var(--portal-mono);
+  font-size: 0.72rem;
+}

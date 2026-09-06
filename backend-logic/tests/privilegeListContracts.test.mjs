@@ -33,9 +33,31 @@ const mocks = vi.hoisted(() => {
   return { state };
 });
 
-vi.mock("../shared/db.js", () => ({
-  supabase: { from: () => { throw new Error("no database in this test"); } },
-}));
+// A chainable no-row stub. Deliberately answers EMPTY rather than throwing:
+// what is under test is the route's own parsing, authority filtering and
+// response shape, and a throwing client would hide all three behind a 500.
+//
+// The builder is thenable at EVERY link, exactly like PostgREST's: a chain that
+// is only awaitable at its end lets a route that forgot to await silently
+// destructure the builder itself, and the first version of this stub did
+// exactly that and threw a bare function.
+vi.mock("../shared/db.js", () => {
+  const EMPTY = { data: [], error: null, count: 0 };
+  const builder = new Proxy(function noop() {}, {
+    apply: () => builder,
+    get(_target, prop) {
+      if (prop === "then") return (resolve) => resolve(EMPTY);
+      if (prop === "maybeSingle" || prop === "single") {
+        return async () => ({ data: null, error: null, count: 0 });
+      }
+      if (prop === "catch") return () => builder;
+      if (prop === "finally") return () => builder;
+      return () => builder;
+    },
+  });
+  return { supabase: { from: () => builder, rpc: () => builder } };
+});
+
 vi.mock("../moderationArch/privilege/privilegeSessionMiddleware.js", () => ({
   default: (req, _res, next) => {
     req.privilegedActor = {
@@ -376,5 +398,69 @@ describe("bug report list contract", () => {
     const response = await request(app).get("/priv/bug-reports");
     expect(response.body.page.total).toBeNull();
     expect(response.body.page.totalIsKnown).toBe(false);
+  });
+});
+
+// ─── R5: search endpoints ───────────────────────────────────────────────────
+
+describe("global search contract", () => {
+  test("a short query returns nothing without consulting any source", async () => {
+    const response = await request(app).get("/priv/search?q=a");
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ records: [], operations: [] });
+    expect(response.body.sourcesConsulted).toBeUndefined();
+  });
+
+  test("operations come from the permitted registry and carry a navigation target", async () => {
+    const response = await request(app).get("/priv/search?q=readiness");
+    expect(response.status).toBe(200);
+    for (const operation of response.body.operations) {
+      // A palette result NEVER executes. Every one is a place to go.
+      expect(operation.to).toMatch(/^\/operations\/registry\?operation=/);
+      expect(operation).toHaveProperty("copyable");
+      // The server already dropped anything this viewer may not discover.
+      expect(operation.availability?.state).not.toBe("unauthorized");
+    }
+  });
+
+  test("a mod is offered no operation registry results at all", async () => {
+    // `view_control_plane` is admin+. Discoverability is not executability, but
+    // it is also not free: a tier that cannot inspect the registry is not told
+    // what is in it.
+    mocks.state.tier = "mod";
+    const response = await request(app).get("/priv/search?q=readiness");
+    expect(response.status).toBe(200);
+    expect(response.body.operations).toEqual([]);
+    expect(response.body.sourcesConsulted).not.toContain("registry");
+  });
+
+  test("the response names which sources were consulted", async () => {
+    mocks.state.tier = "root";
+    const response = await request(app).get("/priv/search?q=platform");
+    expect(response.status).toBe(200);
+    expect(Array.isArray(response.body.sourcesConsulted)).toBe(true);
+    // So an empty result can say "nothing in the places we looked" rather than
+    // an unqualified "no results" that might mean "we did not look".
+    expect(response.body.sourcesConsulted.length).toBeGreaterThan(0);
+  });
+});
+
+describe("run history contract", () => {
+  test("an exact run lookup that finds nothing is a 404, not an empty list", async () => {
+    // An empty list reads as "no runs match"; that is a different claim from
+    // "that run does not exist".
+    const response = await request(app).get("/priv/control-plane/runs/lookup/999999999");
+    expect([404, 403]).toContain(response.status);
+    if (response.status === 404) {
+      expect(response.body.code).toBe("run_not_found");
+    }
+  });
+
+  test("a malformed correlation id is refused rather than queried", async () => {
+    const response = await request(app).get("/priv/control-plane/runs/correlation/" + encodeURIComponent("a,b"));
+    expect([400, 403]).toContain(response.status);
+    if (response.status === 400) {
+      expect(response.body.code).toBe("correlation_id_invalid");
+    }
   });
 });
