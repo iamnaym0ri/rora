@@ -50,7 +50,14 @@ export function actionsFor(tier) {
   return Object.entries(ACTION_TIERS).filter(([, need]) => RANK[tier] >= RANK[need]).map(([a]) => a);
 }
 
-export async function installMock(page, { tier = "root", username = "root_operator" } = {}) {
+export async function installMock(page, {
+  tier = "root",
+  username = "root_operator",
+  // R6 — what the live stream delivers, so a check can drive it.
+  streamFrames = [],
+  crossInstance = true,
+} = {}) {
+  const streamOptions = { frames: streamFrames, crossInstance };
   const unhandled = [];
 
   await page.route(`**/p/${TOKEN}/**`, async (route) => {
@@ -67,6 +74,46 @@ export async function installMock(page, { tier = "root", username = "root_operat
     const is = (re) => re.test(path);
 
     if (path === "/csrf") return json({ ok: true, token: "csrf" });
+
+    // R6 — the privileged live stream. A real SSE body over the mock, so the
+    // client's reader, framing, revision handling and reconnect are exercised
+    // rather than stubbed. `streamScript` lets a check drive what arrives.
+    if (path === "/stream") {
+      const requested = (req.headers()["x-priv-stream-topics"] || "").split(",").filter(Boolean);
+      const permitted = requested.filter((topic) => {
+        if (topic === "automation" || topic === "open_runs" || topic.startsWith("run:")) return RANK[tier] >= RANK.admin;
+        return true;
+      });
+      const frames = [
+        `event: hello\ndata: ${JSON.stringify({
+          protocolVersion: 1,
+          granted: permitted,
+          refused: requested.filter((topic) => !permitted.includes(topic)).map((topic) => ({ topic, reason: "unauthorized" })),
+          permittedTopics: RANK[tier] >= RANK.admin ? ["emergency", "automation", "open_runs", "run"] : ["emergency"],
+          heartbeatMs: 15000,
+          delivery: { crossInstance: streamOptions.crossInstance !== false, externalChangeLatencyFloorMs: 3000, fallbackPollMs: 15000 },
+          snapshotRequired: true,
+          serverTime: new Date().toISOString(),
+        })}\n\n`,
+        ...streamOptions.frames.map((frame) =>
+          `event: ${frame.event}\ndata: ${JSON.stringify(frame.data)}\n\n`),
+      ];
+      return route.fulfill({
+        status: 200,
+        headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store" },
+        body: frames.join(""),
+      });
+    }
+
+    if (path === "/stream/health") {
+      return json({
+        protocolVersion: 1,
+        hub: { connections: 1, actors: 1, topics: {}, counters: {} },
+        bus: { configured: true, ready: true, crossInstance: true, lastError: null, counters: {} },
+        watcher: { running: true, intervalMs: 3000, lastPollAt: new Date().toISOString(), lastPollOk: true },
+        mechanism: "Direct emits fanned out over Redis, plus a shared snapshot watcher.",
+      });
+    }
     if (path === "/auth/me") return json({ account: { id: `${tier}-account-id`, username, tier, status: "active", last_login_at: new Date(Date.now() - 240000).toISOString() }, availableActions: actionsFor(tier) });
     if (path === "/auth/login") return json({ account: { id: `${tier}-account-id`, username, tier } });
     if (path === "/auth/logout") return json({ ok: true });

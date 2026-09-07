@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import PortalTime from "../components/PortalTime.jsx";
+import LiveStatus from "../components/LiveStatus.jsx";
 import PageHeading from "../components/PageHeading.jsx";
+import { useLiveTopic } from "../portal/PortalLiveContext.jsx";
 
 // PHASE 5, §77–§80 — the automation surface.
 //
@@ -212,11 +214,20 @@ export default function AutomationScreen() {
   }, [pauseReason, load]);
 
   const runtime = payload?.runtime;
+  // Refetch on invalidation. This screen has an author form; the refetch
+  // replaces the READ models only and never touches the form's state, so an
+  // operator mid-draft keeps what they typed.
+  useLiveTopic("automation", () => { load(); });
+
   const paused = runtime && runtime.posture !== "enabled";
 
   return (
     <section className="screen-panel screen-panel--system">
       <PageHeading>
+        {/* R6 — automation posture is one of the four things an operator must
+            not learn about late: a halted policy or a global pause changes what
+            the platform will do without anyone here pressing a button. */}
+        <LiveStatus topic="automation" />
         <button type="button" className="button button--secondary" onClick={load}>Refresh</button>
       </PageHeading>
 

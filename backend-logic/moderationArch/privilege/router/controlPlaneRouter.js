@@ -30,6 +30,8 @@ import { Router } from "express";
 import { assertCan } from "../privilegePolicyGate.js";
 import * as opsRunLedger from "../opsRunLedgerService.js";
 import { describePage, parseEnum, parseIdentifier, parseInstant, parsePage } from "../privQueryContract.js";
+import { PRIV_TOPIC, buildRunTopic } from "../privStreamContract.js";
+import { notifyPrivilegedChange } from "../privStreamRouter.js";
 import { logger } from "../../../shared/logger.js";
 
 import { actorFromPrivilegedRequest, delegateActor } from "../../../controlPlaneArch/actor.js";
@@ -461,6 +463,12 @@ router.post("/operations/:operationId/execute", async (req, res) => {
     });
     // A run that landed open is NOT a 200. An operator whose console says "OK"
     // after a reconciliation-required outcome has been told the wrong thing.
+    //
+    // R6 — and it is not only THIS operator's problem: a run that needs
+    // attention must appear for every connected operator, not only the one who
+    // happened to start it.
+    if (outcome.runId) notifyPrivilegedChange(buildRunTopic(outcome.runId) || PRIV_TOPIC.RUN, { change: "executed" });
+    notifyPrivilegedChange(PRIV_TOPIC.OPEN_RUNS, { change: "run_completed" });
     return res.status(outcome.ok ? 200 : 409).json(outcome);
   } catch (err) {
     return respondError(res, err);
@@ -728,6 +736,12 @@ router.post("/runs/:runId/reconcile", async (req, res) => {
       },
       ipAddress: req.ip,
     });
+    // R6 — two topics, because two things changed. The run an operator is
+    // WATCHING has moved, and the count of runs needing an operator may have.
+    // Emitted whatever the outcome: a reconciliation that left the run open is
+    // exactly the case the watcher of that run must see.
+    notifyPrivilegedChange(buildRunTopic(req.params.runId) || PRIV_TOPIC.RUN, { change: "reconciled" });
+    notifyPrivilegedChange(PRIV_TOPIC.OPEN_RUNS, { change: "reconciled" });
     return res.status(outcome.ok ? 200 : 409).json(outcome);
   } catch (err) {
     return respondError(res, err);
@@ -1026,6 +1040,9 @@ router.post("/automation/policies/:policyId/halt", async (req, res) => {
       params: { policyId: req.params.policyId, reason: req.body?.reason ?? null },
       ipAddress: req.ip,
     });
+    // R6 — a halted policy changes the automation posture an operator is
+    // watching. Notification failure never fails the mutation that succeeded.
+    if (outcome.ok) notifyPrivilegedChange(PRIV_TOPIC.AUTOMATION, { change: "policy_halted" });
     return res.status(outcome.ok ? 200 : 409).json(outcome);
   } catch (err) {
     return respondError(res, err);
@@ -1043,6 +1060,7 @@ router.post("/automation/pause", async (req, res) => {
       reason: req.body?.reason ?? null,
       ipAddress: req.ip,
     });
+    if (outcome.ok) notifyPrivilegedChange(PRIV_TOPIC.AUTOMATION, { change: "paused" });
     return res.status(outcome.ok ? 200 : 409).json(outcome);
   } catch (err) {
     return respondError(res, err);
@@ -1063,6 +1081,7 @@ router.post("/automation/resume", async (req, res) => {
       previewPayload: req.body?.previewPayload,
       ipAddress: req.ip,
     });
+    if (outcome.ok) notifyPrivilegedChange(PRIV_TOPIC.AUTOMATION, { change: "resumed" });
     return res.status(outcome.ok ? 200 : 409).json(outcome);
   } catch (err) {
     return respondError(res, err);

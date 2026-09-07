@@ -4,7 +4,9 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import PortalTime from "../components/PortalTime.jsx";
 import { api } from "../lib/api.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
+import LiveStatus from "../components/LiveStatus.jsx";
 import PageHeading from "../components/PageHeading.jsx";
+import { useLiveTopic } from "../portal/PortalLiveContext.jsx";
 
 const FAILURE_LIMIT = 3;
 
@@ -188,6 +190,10 @@ export default function EmergencyScreen() {
   //
   // Those facts now appear only under the switch that actually set them.
   const activeState = currentState?.state && currentState.state !== "normal" ? currentState.state : null;
+  // A live invalidation refetches the authoritative state rather than trusting
+  // the frame: the stream says "this changed", the endpoint says what it is now.
+  useLiveTopic("emergency", () => { loadEmergencyState(); });
+
   const writesDisabledActive = activeState === "writes_disabled";
   const fullLockdownActive = activeState === "full_lockdown";
 
@@ -198,7 +204,11 @@ export default function EmergencyScreen() {
 
   return (
     <section className="screen-panel screen-panel--emergency">
-      <PageHeading />
+      <PageHeading>
+        {/* R6 — an emergency state thrown by another root operator, on another
+            instance, must not wait for this operator to press Refresh. */}
+        <LiveStatus topic="emergency" />
+      </PageHeading>
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}

@@ -3,8 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import CommandPalette from "./CommandPalette.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
+import SessionCountdown from "./SessionCountdown.jsx";
 import StatusBadge from "./StatusBadge.jsx";
-import { formatCountdown, formatDateTime, formatTierLabel } from "../lib/format.js";
+import { formatDateTime, formatTierLabel } from "../lib/format.js";
 import { visibleNavigation, workspaceFor } from "../portal/destinations.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
@@ -16,22 +17,12 @@ export default function PortalShell() {
     hasAnyAction,
     logout,
     maintenanceMessage,
-    sessionExpiresAt,
     setProfilePhotoFromFile,
   } = usePortal();
-  const [now, setNow] = useState(Date.now());
   const [uploadError, setUploadError] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const pfpInputRef = useRef(null);
   const location = useLocation();
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, []);
 
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
@@ -72,8 +63,6 @@ export default function PortalShell() {
     || workspaces[0]?.id
     || null;
   const activeWorkspace = workspaces.find((workspace) => workspace.id === activeWorkspaceId) || workspaces[0] || null;
-  const countdown = sessionExpiresAt ? Math.max(0, sessionExpiresAt - now) : 0;
-  const countdownWarning = countdown > 0 && countdown <= 30 * 60 * 1000;
 
   async function handleProfileImageChange(event) {
     const file = event.target.files?.[0];
@@ -234,9 +223,11 @@ export default function PortalShell() {
                 </StatusBadge>
               </div>
               <span className="portal-account-block__meta">Last login {formatDateTime(account?.last_login_at)}</span>
-              <span className={`portal-account-block__meta${countdownWarning ? " is-warning" : ""}`}>
-                Session expiry {sessionExpiresAt ? formatCountdown(countdown) : "server-managed"}
-              </span>
+              {/* R6 — its own component with its own tick. This used to be a
+                  `setNow` in the shell, so the whole tree — nav, workspace
+                  tabs, account block and the routed screen — re-rendered once
+                  a second to move one clock. */}
+              <SessionCountdown />
             </div>
           </div>
 

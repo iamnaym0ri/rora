@@ -61,6 +61,52 @@ export function errorPayload(error) {
   return error instanceof ApiError ? error.payload : null;
 }
 
+/**
+ * Open the privileged event stream.
+ *
+ * R6 — DELIBERATELY NOT `EventSource`.
+ *
+ * `EventSource` cannot set request headers, so the only ways to authenticate
+ * one are a cookie alone or a token in the query string. A credential in a
+ * query parameter ends up in access logs, in `Referer`, and in every
+ * intermediary that records URLs, and this pass does not put proofs there. A
+ * `fetch` reader carries `credentials: "include"` AND the portal's CSRF header,
+ * exactly like every other privileged request, and the wire format on the other
+ * side is still ordinary SSE.
+ *
+ * Requested topics ride in a header for the same reason: a run id an operator
+ * is watching is a record identifier.
+ *
+ * Returns the raw `Response`; the caller owns the reader and the abort.
+ */
+export async function openPrivilegedStream({ topics = [], signal } = {}) {
+  if (!csrfToken) await bootstrapCsrf();
+
+  const response = await fetch(buildPortalUrl("/stream"), {
+    method: "GET",
+    credentials: "include",
+    signal,
+    headers: {
+      Accept: "text/event-stream",
+      "X-Requested-With": "XMLHttpRequest",
+      "Cache-Control": "no-store",
+      ...(csrfToken ? { "x-priv-csrf-token": csrfToken } : {}),
+      ...(topics.length ? { "x-priv-stream-topics": topics.join(",") } : {}),
+    },
+  });
+
+  if (!response.ok || !response.body) {
+    const payload = await parsePayload(response).catch(() => null);
+    throw new ApiError(getErrorMessage(payload, response.status), {
+      status: response.status,
+      code: String(payload?.code || ""),
+      payload,
+    });
+  }
+
+  return response;
+}
+
 export function setApiHandlers(nextHandlers = {}) {
   apiHandlers = {
     ...apiHandlers,

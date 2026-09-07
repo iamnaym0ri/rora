@@ -4119,3 +4119,77 @@ a {
   font-family: var(--portal-mono);
   font-size: 0.72rem;
 }
+
+/* ── R6 — LIVE STATE, HONESTLY LABELLED ─────────────────────────────────────
+   Two clocks, never one: the transport, and when the data was last confirmed.
+   A heartbeat moves the first and not the second. */
+.live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  color: var(--portal-text-dim);
+  white-space: nowrap;
+  flex-wrap: wrap;
+}
+
+.live-status--compact { font-size: 0.68rem; }
+
+.live-status__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--portal-text-dim);
+  flex: 0 0 auto;
+}
+
+.live-status--live .live-status__dot { background: #6fd08c; }
+.live-status--pending .live-status__dot { background: var(--portal-focus); }
+.live-status--warn .live-status__dot { background: var(--portal-amber); }
+.live-status--danger .live-status__dot { background: var(--portal-red); }
+
+.live-status--live .live-status__label { color: #9fe0b3; }
+.live-status--warn .live-status__label { color: var(--portal-warning-text); }
+.live-status--danger .live-status__label { color: var(--portal-danger-text); }
+
+.live-status__observed { color: var(--portal-text-dim); }
+
+.live-status__unknown { font-style: italic; }
+
+/* The one that matters: connected AND stale. */
+.live-status__warning {
+  color: var(--portal-warning-text);
+  border: 1px solid var(--portal-warning-line);
+  background: var(--portal-warning-fill);
+  border-radius: 3px;
+  padding: 0 0.35rem;
+  white-space: normal;
+}
+
+/* A PROMPT, not a refresh. A list must not reorder or remove a selected row,
+   move the scroll position or overwrite an edit on its own. */
+.new-data-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin: 0.2rem 0 0.6rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+  color: var(--portal-text-muted);
+  border: 1px solid var(--portal-line-strong);
+  border-left: 3px solid var(--portal-focus);
+  background: var(--portal-hover-strong);
+}
+
+/* The delivery guarantee, shown apart from the transport state: it is a
+   property of the deployment, not of this instant's socket. */
+.live-status__delivery {
+  color: var(--portal-warning-text);
+  border: 1px solid var(--portal-warning-line);
+  border-radius: 3px;
+  padding: 0 0.3rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+}

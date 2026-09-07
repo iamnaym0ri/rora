@@ -60,6 +60,8 @@ import * as executionIntentService from "./executionIntentService.js";
 import * as opsRunLedger from "./opsRunLedgerService.js";
 import * as privilegeSafety from "./privilegeSafetyGuard.js";
 import opsRouter from "./router/opsRouter.js";
+import privStreamRouter, { notifyPrivilegedChange } from "./privStreamRouter.js";
+import { PRIV_TOPIC } from "./privStreamContract.js";
 import supportServicesRouter from "./router/supportServicesRouter.js";
 import controlPlaneRouter from "./router/controlPlaneRouter.js";
 // PHASE 2 — the Control-Plane Core. Three representative routes below now run
@@ -295,6 +297,13 @@ router.post("/auth/login", csrfCheck, async (req, res) => {
 
 router.use(csrfCheck);
 router.use(privilegeSessionMiddleware);
+
+// R6 — the privileged live stream, mounted INSIDE the concealed portal base and
+// behind the same session as everything else. It is a separate module with its
+// own connection registry and its own authorization: a privileged session is a
+// different principal from an ordinary user session, and `/rora/realtime` must
+// never be able to deliver a privileged frame.
+router.use(privStreamRouter);
 
 // ─── Session Info ───────────────────────────────────────────────────
 
@@ -2462,6 +2471,10 @@ router.post("/emergency/writes-disabled", async (req, res) => {
         ctx
       );
       invalidateEmergencyCache(result);
+      // R6 — immediate, on every instance. The watcher would find this within
+      // its interval anyway; the direct emit is what meets the acceptance
+      // target for a change made THROUGH the portal.
+      notifyPrivilegedChange(PRIV_TOPIC.EMERGENCY, { state: result?.state || null });
       await opsRunLedger.completeRun(run.id, { state: "writes_disabled" });
       return res.json({ state: result, runId: run.id });
     } catch (err) {
@@ -2528,6 +2541,7 @@ router.post("/emergency/full-lockdown", async (req, res) => {
     });
 
     invalidateEmergencyCache(outcome.result?.state);
+    notifyPrivilegedChange(PRIV_TOPIC.EMERGENCY, { state: outcome.result?.state?.state || null });
 
     if (!outcome.ok) {
       // The effect may have landed. Say so, with the run to look at.
@@ -2584,6 +2598,10 @@ router.post("/emergency/deactivate", async (req, res) => {
     try {
       const result = await emergencyService.deactivateKillSwitch(req.privilegedActor, ctx);
       invalidateEmergencyCache(result);
+      // R6 — immediate, on every instance. The watcher would find this within
+      // its interval anyway; the direct emit is what meets the acceptance
+      // target for a change made THROUGH the portal.
+      notifyPrivilegedChange(PRIV_TOPIC.EMERGENCY, { state: result?.state || null });
       await opsRunLedger.completeRun(run.id, { state: "normal" });
       return res.json({ state: result, runId: run.id });
     } catch (err) {

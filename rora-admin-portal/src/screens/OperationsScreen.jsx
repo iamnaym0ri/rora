@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import LiveStatus, { NewDataBanner } from "../components/LiveStatus.jsx";
 import PageHeading from "../components/PageHeading.jsx";
+import { useLiveTopic } from "../portal/PortalLiveContext.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { Availability, LIFECYCLE_TONE, Requirements, RISK_TONE, label } from "../components/OperationMeta.jsx";
 import { api, errorPayload } from "../lib/api.js";
@@ -300,6 +302,9 @@ export default function OperationsScreen({ view = "console" }) {
   };
   const runFilterKey = JSON.stringify(runFilters);
   const [runPage, setRunPage] = useState({ offset: 0, limit: 50 });
+  // Drafts for the free-text filters, so typing does not query.
+  const [scopeDraft, setScopeDraft] = useState(searchParams.get("scopeRef") || "");
+  const [correlationDraft, setCorrelationDraft] = useState(searchParams.get("correlationId") || "");
   const [runPageInfo, setRunPageInfo] = useState(null);
   const [runFacets, setRunFacets] = useState(null);
 
@@ -333,18 +338,43 @@ export default function OperationsScreen({ view = "console" }) {
   }, [runFilterKey, runPage.limit, runPage.offset]);
 
   function updateRunFilter(key, value) {
+    if ((searchParams.get(key) || "") === (value || "")) return;
     const params = new URLSearchParams(searchParams);
     if (value) params.set(key, value); else params.delete(key);
+    if (key === "scopeRef") setScopeDraft(value || "");
+    if (key === "correlationId") setCorrelationDraft(value || "");
     setRunPage((current) => ({ ...current, offset: 0 }));
     setSearchParams(params);
   }
 
   function clearRunFilters() {
+    setScopeDraft("");
+    setCorrelationDraft("");
     setRunPage((current) => ({ ...current, offset: 0 }));
     setSearchParams(new URLSearchParams());
   }
 
   const activeRunFilters = Object.entries(runFilters).filter(([, value]) => value);
+
+  // ── R6 — LIVE RUN ATTENTION ─────────────────────────────────────────────
+  //
+  // Runs needing an operator change without this operator doing anything: a
+  // scheduled operation on another instance can land `reconciliation_required`
+  // at any moment. But this screen is where a reconciliation is TYPED, and an
+  // automatic reload would discard a half-written finding and move the row the
+  // operator was reading.
+  //
+  // So a change is announced and waited on. The operator decides when the list
+  // moves. The exception is the run they are actively reconciling, which is
+  // refetched immediately — its state is the thing their form is about, and a
+  // stale one is what makes a reconciliation land on a run that already moved.
+  const [pendingChanges, setPendingChanges] = useState(0);
+  useLiveTopic("open_runs", () => { setPendingChanges((current) => current + 1); });
+  useLiveTopic(reconciling ? `run:${reconciling}` : null, () => { load(); });
+
+  // A finished request is not a closed run. Both axes stay visible until the
+  // run reaches a state needing no further attention.
+  useEffect(() => { setPendingChanges(0); }, [runFilterKey, runPage.offset]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -361,6 +391,7 @@ export default function OperationsScreen({ view = "console" }) {
   return (
     <section className="screen-panel screen-panel--system">
       <PageHeading>
+        <LiveStatus topic="open_runs" />
         <button type="button" className="button button--ghost" onClick={load} disabled={loading}>
           {loading ? "Refreshing…" : "Refresh"}
         </button>
@@ -374,6 +405,11 @@ export default function OperationsScreen({ view = "console" }) {
           {/* ── Open runs first: they are work, not history ─────────────── */}
           <div className="emergency-panel">
             <h2>Runs needing an operator ({runs.open.length})</h2>
+            <NewDataBanner
+              count={pendingChanges}
+              label="runs"
+              onRefresh={() => { setPendingChanges(0); load(); }}
+            />
             <p className="screen-note">
               These runs may have changed something and nobody established what. Reconcile one only when evidence
               settles it — <strong>still unknown is a legitimate answer</strong> and leaves the run open.
@@ -531,19 +567,29 @@ export default function OperationsScreen({ view = "console" }) {
                       <option key={state} value={state}>{label(state)}</option>
                     ))}
                   </select>
+                  {/* Submitted on Enter or blur, not per keystroke: filtering
+                      on every character re-queried the ledger nine times for a
+                      nine-character id and changed the list's height under the
+                      operator's scroll position while they were still typing. */}
                   <input
                     type="text"
-                    value={runFilters.scopeRef}
-                    onChange={(event) => updateRunFilter("scopeRef", event.target.value.trim())}
+                    value={scopeDraft}
+                    onChange={(event) => setScopeDraft(event.target.value)}
+                    onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); updateRunFilter("scopeRef", scopeDraft.trim()); } }}
+                    onBlur={() => updateRunFilter("scopeRef", scopeDraft.trim())}
                     placeholder="scope, e.g. incident:412"
                     aria-label="Filter runs by scope reference"
+                    autoComplete="off"
                   />
                   <input
                     type="text"
-                    value={runFilters.correlationId}
-                    onChange={(event) => updateRunFilter("correlationId", event.target.value.trim())}
+                    value={correlationDraft}
+                    onChange={(event) => setCorrelationDraft(event.target.value)}
+                    onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); updateRunFilter("correlationId", correlationDraft.trim()); } }}
+                    onBlur={() => updateRunFilter("correlationId", correlationDraft.trim())}
                     placeholder="correlation id"
                     aria-label="Filter runs by correlation id"
+                    autoComplete="off"
                   />
                   {activeRunFilters.length ? (
                     <button type="button" className="button button--ghost button--small" onClick={clearRunFilters}>

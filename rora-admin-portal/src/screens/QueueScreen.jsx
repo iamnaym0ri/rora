@@ -2,6 +2,7 @@ import PageHeading from "../components/PageHeading.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import PortalTime from "../components/PortalTime.jsx";
+import { NewDataBanner } from "../components/LiveStatus.jsx";
 import Paginator from "../components/Paginator.jsx";
 import QueueActionPanel, { QueueBatchPanel } from "../components/QueueActionPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -129,6 +130,56 @@ export default function QueueScreen() {
   }, [assignedToFilter, limit, offset, originFilter, reasonFilter, sortMode, subjectTypeFilter, tab]);
 
   useEffect(() => { loadQueue(); }, [loadQueue]);
+
+  // ── R6 — QUEUE DEPTH, ON A SHARED 60-SECOND COUNT ────────────────────────
+  //
+  // The queue is NOT on the live stream. It is a review list an operator works
+  // through row by row, and the rule for one of those is that nothing may
+  // reorder it, remove the row under the cursor, move the scroll position or
+  // discard a selection. A live feed into this list would do all four.
+  //
+  // What it gets instead is the cheap thing that is actually useful: a periodic
+  // count of the SAME filtered set, which announces that the queue has moved
+  // and leaves the decision to reload with the operator. `limit: 1` makes it a
+  // count query, and the exact count is served by the same index the list uses.
+  //
+  // It stops entirely while the tab is hidden, while a batch is armed, and
+  // while a row is open — background work for a surface nobody is looking at,
+  // or a prompt interrupting a decision, are both defects of their own.
+  const [depthDrift, setDepthDrift] = useState(0);
+  const knownTotal = page?.totalIsKnown ? page.total : null;
+
+  useEffect(() => { setDepthDrift(0); }, [knownTotal, tab, subjectTypeFilter, originFilter, reasonFilter, assignedToFilter]);
+
+  useEffect(() => {
+    if (knownTotal === null || armedBatch || focusedKey) return undefined;
+    let cancelled = false;
+
+    async function pollDepth() {
+      if (document.hidden) return;
+      try {
+        const payload = await api.get(tab === "flagged" ? "/queue/flagged" : "/queue/pending", {
+          query: {
+            limit: 1,
+            offset: 0,
+            assignedTo: assignedToFilter || undefined,
+            subjectType: subjectTypeFilter !== "all" ? subjectTypeFilter : undefined,
+            origin: originFilter !== "all" ? originFilter : undefined,
+            reasonCode: reasonFilter || undefined,
+          },
+        });
+        if (cancelled) return;
+        const current = payload?.page?.totalIsKnown ? payload.page.total : null;
+        if (current !== null && current !== knownTotal) setDepthDrift(Math.abs(current - knownTotal));
+      } catch {
+        // A failed depth check is not an error worth interrupting a review for.
+        // The list itself is unaffected and the next tick tries again.
+      }
+    }
+
+    const timer = window.setInterval(pollDepth, 60_000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [assignedToFilter, armedBatch, focusedKey, knownTotal, originFilter, reasonFilter, subjectTypeFilter, tab]);
 
   useEffect(() => {
     if (!can("assign_queue_items")) return undefined;
@@ -412,6 +463,15 @@ export default function QueueScreen() {
 
       {notice ? <div className="inline-success" role="status">{notice}</div> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
+
+      {/* A PROMPT, never an automatic reload: this list must not reorder, drop
+          the row being read, or move the scroll position on its own. */}
+      <NewDataBanner
+        count={depthDrift}
+        label="queue"
+        message={`The number of items matching these filters has changed by ${depthDrift} since this page was loaded.`}
+        onRefresh={() => { setDepthDrift(0); loadQueue(); }}
+      />
 
       <div className="queue-layout">
         <div className="table-shell">

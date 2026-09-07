@@ -75,6 +75,26 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/intelligence\/routing\/rollback$/,
   /^\/intelligence\/pricing\/[0-9]+\/activate$/,
   /^\/intelligence\/revalue$/,
+
+  // R5 — the global search behind the command palette. One path, GET only,
+  // bounded server-side.
+  /^\/search$/,
+
+  // R5 — run history lookups. Enumerated rather than `[^/]+` for the same
+  // reason the operation verbs are: a third lookup shape must require a
+  // deliberate edit here.
+  /^\/control-plane\/runs\/lookup\/[0-9]+$/,
+  /^\/control-plane\/runs\/correlation\/[A-Za-z0-9._:@+-]+$/,
+
+  // R6 — the privileged live stream and its health.
+  //
+  // It is in the allowlist for the same reason everything else is: a handler
+  // alone does not make a path reachable through the portal mount, and the
+  // recon named drift between the allowlist, the dev proxy and the router a
+  // critical risk class. The dev proxy is computed from this list, so adding
+  // the route here is what makes it work under `vite dev` too.
+  /^\/stream$/,
+  /^\/stream\/health$/,
 ];
 
 export function isPrivPortalApiPath(pathname) {
