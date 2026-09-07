@@ -1,0 +1,317 @@
+{
+  "before": {
+    "queueScreens": 11.2,
+    "queueContentPx": 10119,
+    "queueControls": 332,
+    "queueBadges": 151,
+    "queueRowsVisible": 3,
+    "observationsScreens": 11.2,
+    "observationsRawJson": 25,
+    "auditScreens": 9.2,
+    "auditMonoRuns": 301,
+    "operationsScreens": 9,
+    "controlPlaneScreens": 5.8,
+    "userDetailScreens": 5,
+    "readinessScreens": 3.5,
+    "navScrollHeight": 1086,
+    "navClientHeight": 670,
+    "navBelowFold": 9,
+    "viewsWithNoNavEntry": 11,
+    "sidebarEntries": 26,
+    "supportServicesMinWidthPx": 1088,
+    "supportServicesScrollportPx": 642,
+    "distinctBrowserTitles": 1,
+    "h1PerPage": 2,
+    "auditServerFilters": 3,
+    "readinessVerdicts": 0,
+    "transparencyDistributionsRendered": 0,
+    "categoricalLineCharts": 1
+  },
+  "after": {
+    "queue": {
+      "screens": 1.15,
+      "contentPx": 1037,
+      "controls": 77,
+      "badges": 51,
+      "monoRuns": 114,
+      "rawJson": 0,
+      "rowHeightPx": 69,
+      "rowsVisible": 9,
+      "tableFontSize": "16px"
+    },
+    "observations": {
+      "screens": 6.15,
+      "contentPx": 5531,
+      "controls": 59,
+      "badges": 51,
+      "monoRuns": 26,
+      "rawJson": 0,
+      "rowHeightPx": null,
+      "rowsVisible": 0,
+      "tableFontSize": null
+    },
+    "audit": {
+      "screens": 1.27,
+      "contentPx": 1139,
+      "controls": 30,
+      "badges": 219,
+      "monoRuns": 201,
+      "rawJson": 0,
+      "rowHeightPx": 67,
+      "rowsVisible": 8,
+      "tableFontSize": "16px"
+    },
+    "operations": {
+      "screens": 9.43,
+      "contentPx": 8483,
+      "controls": 105,
+      "badges": 132,
+      "monoRuns": 178,
+      "rawJson": 0,
+      "rowHeightPx": null,
+      "rowsVisible": 0,
+      "tableFontSize": null
+    },
+    "registry": {
+      "screens": 5.99,
+      "contentPx": 5387,
+      "controls": 47,
+      "badges": 102,
+      "monoRuns": 110,
+      "rawJson": 0,
+      "rowHeightPx": null,
+      "rowsVisible": 0,
+      "tableFontSize": null
+    },
+    "userDetail": {
+      "screens": 5.05,
+      "contentPx": 4544,
+      "controls": 24,
+      "badges": 92,
+      "monoRuns": 33,
+      "rawJson": 0,
+      "rowHeightPx": null,
+      "rowsVisible": 0,
+      "tableFontSize": null
+    },
+    "readiness": {
+      "screens": 2.44,
+      "contentPx": 2198,
+      "controls": 36,
+      "badges": 52,
+      "monoRuns": 5,
+      "rawJson": 0,
+      "rowHeightPx": null,
+      "rowsVisible": 0,
+      "tableFontSize": null
+    },
+    "readinessVerdicts": 1,
+    "readinessAttentionControl": 1,
+    "transparencyDistributions": 3,
+    "categoricalLineCharts": 0,
+    "categoricalBars": 9,
+    "supportServices": {
+      "minWidthPx": 642,
+      "scrollportPx": 642,
+      "columns": 4,
+      "contained": true
+    },
+    "incidents": {
+      "screens": 1.9,
+      "contentPx": 1709,
+      "controls": 34,
+      "badges": 29,
+      "monoRuns": 33,
+      "rawJson": 0,
+      "rowHeightPx": null,
+      "rowsVisible": 0,
+      "tableFontSize": null
+    },
+    "automation": {
+      "screens": 5.07,
+      "contentPx": 4559,
+      "controls": 23,
+      "badges": 57,
+      "monoRuns": 137,
+      "rawJson": 0,
+      "rowHeightPx": null,
+      "rowsVisible": 0,
+      "tableFontSize": null
+    },
+    "verses": {
+      "detailInFlow": false,
+      "usesModal": false
+    },
+    "nav": {
+      "scrollHeight": 565,
+      "clientHeight": 565,
+      "workspaceSelectors": 5,
+      "visibleDestinations": 5
+    },
+    "indexedEntries": 40,
+    "distinctBrowserTitles": 7,
+    "h1PerPage": 1,
+    "runAxes": {
+      "lifecycleStatesShown": true,
+      "effectStatesShown": true,
+      "openRunsPanel": true
+    }
+  },
+  "rows": [
+    [
+      "Review Queue — viewport-heights of content",
+      11.2,
+      1.15
+    ],
+    [
+      "Review Queue — content height (px)",
+      10119,
+      1037
+    ],
+    [
+      "Review Queue — interactive controls",
+      332,
+      77
+    ],
+    [
+      "Review Queue — status badges",
+      151,
+      51
+    ],
+    [
+      "Review Queue — rows fully visible",
+      3,
+      9
+    ],
+    [
+      "Review Queue — table font size",
+      "16px",
+      "16px"
+    ],
+    [
+      "Observations — viewport-heights",
+      11.2,
+      6.15
+    ],
+    [
+      "Observations — raw JSON blocks",
+      25,
+      0
+    ],
+    [
+      "Audit — viewport-heights",
+      9.2,
+      1.27
+    ],
+    [
+      "Audit — server-side filters accepted",
+      3,
+      7
+    ],
+    [
+      "Operations — viewport-heights",
+      9,
+      9.43
+    ],
+    [
+      "Registry (was Control Plane) — viewport-heights",
+      5.8,
+      5.99
+    ],
+    [
+      "User Detail — viewport-heights",
+      5,
+      5.05
+    ],
+    [
+      "Readiness — viewport-heights",
+      3.5,
+      2.44
+    ],
+    [
+      "Readiness — roll-up verdicts",
+      0,
+      1
+    ],
+    [
+      "Readiness — 'show only what needs attention'",
+      0,
+      1
+    ],
+    [
+      "Transparency — distributions rendered",
+      0,
+      3
+    ],
+    [
+      "Economics — categorical line charts",
+      1,
+      0
+    ],
+    [
+      "Economics — categorical bars",
+      0,
+      9
+    ],
+    [
+      "Support Services — table width demanded (px)",
+      1088,
+      642
+    ],
+    [
+      "Support Services — scrollport (px)",
+      642,
+      642
+    ],
+    [
+      "Support Services — horizontally contained",
+      "no",
+      "yes"
+    ],
+    [
+      "Sidebar — nav scrollHeight vs clientHeight",
+      "1086 / 670",
+      "565 / 565"
+    ],
+    [
+      "Sidebar — destinations below the fold",
+      9,
+      0
+    ],
+    [
+      "Navigation — workspace selectors",
+      0,
+      5
+    ],
+    [
+      "Navigation — views with NO nav entry",
+      11,
+      0
+    ],
+    [
+      "Navigation — addressable entries in the index",
+      0,
+      40
+    ],
+    [
+      "Browser titles — distinct across 7 pages",
+      1,
+      7
+    ],
+    [
+      "Page headings — <h1> per page",
+      2,
+      1
+    ],
+    [
+      "Run history — lifecycle AND effect both shown",
+      "collapsed",
+      "both"
+    ],
+    [
+      "Run history — open-run attention panel",
+      "absent",
+      "present"
+    ]
+  ]
+}

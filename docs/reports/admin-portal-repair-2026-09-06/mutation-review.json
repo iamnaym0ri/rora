@@ -1,0 +1,143 @@
+{
+  "mutations": [
+    "/accounts/:id/ip-allowlist",
+    "/accounts/:id/reactivate",
+    "/accounts/:id/reset-credentials",
+    "/accounts/:id/revoke",
+    "/accounts/:id/suspend",
+    "/accounts/create",
+    "/actions/batch",
+    "/actions/clear",
+    "/actions/notify-owner",
+    "/actions/quarantine",
+    "/actions/remove",
+    "/actions/restore",
+    "/actions/soft-hide",
+    "/appeals/:id/:id",
+    "/appeals/:id/escalate",
+    "/bug-reports/:id/assign",
+    "/bug-reports/:id/comment",
+    "/bug-reports/:id/override-severity",
+    "/bug-reports/:id/resolve",
+    "/bug-reports/:id/status",
+    "/control-plane/automation/pause",
+    "/control-plane/automation/policies/:id/halt",
+    "/control-plane/operations/:id/execute",
+    "/control-plane/recommendations/:id/review",
+    "/control-plane/runs/:id/reconcile",
+    "/control-plane/verse-support/requests",
+    "/control-plane/verses/:id/containment/:id",
+    "/feedback/:id/assign",
+    "/feedback/:id/close",
+    "/feedback/:id/respond",
+    "/fulfillment/backer-badge/grant",
+    "/fulfillment/backer-codes/:id/revoke",
+    "/fulfillment/backer-codes/cleanup-reservations",
+    "/fulfillment/backer-codes/generate",
+    "/fulfillment/reservations/:id/reissue-claim-code",
+    "/fulfillment/reservations/confirmation-blast/execute",
+    "/fulfillment/reservations/import",
+    "/fulfillment/reservations/process",
+    "/fulfillment/reservations/release-expired",
+    "/fulfillment/reservations/reopen-blast/execute",
+    "/intelligence/routing/:id/activate",
+    "/intelligence/routing/rollback",
+    "/mail/test-send",
+    "/ops/cleanup-auth-onboarding",
+    "/ops/reap-embed-jobs",
+    "/policy/:id/activate",
+    "/policy/create",
+    "/queue/assign",
+    "/reports/:id/:id",
+    "/sessions/:id/revoke",
+    "/support-services/:id/policy",
+    "/system-settings/backer-claim-mode",
+    "/system-settings/email-sender-mode",
+    "/system-settings/signup-mode",
+    "/system-settings/waitlist-url",
+    "/users/:id/ban",
+    "/users/:id/case-notes",
+    "/users/:id/case-notes/:id",
+    "/users/:id/case-notes/:id/pin",
+    "/users/:id/erase",
+    "/users/:id/lift-ban",
+    "/users/:id/purge-records",
+    "/users/:id/restrict",
+    "/users/:id/suspend",
+    "soft-hide"
+  ],
+  "counts": {
+    "assertCan": 89,
+    "intentGates": 23,
+    "executeOperation": 18
+  },
+  "results": [
+    {
+      "id": "R7-M1",
+      "name": "The mutation-control set is in the range the recon inventoried",
+      "pass": true,
+      "detail": "65 mutation paths, 5 previews, 4 auth plumbing (recon: 64 / 5 / 3)"
+    },
+    {
+      "id": "R7-M2",
+      "name": "The authority gates are still present in the numbers the recon recorded",
+      "pass": true,
+      "detail": "89 assertCan (recon: 90), 23 intent gates (recon: 23), 18 executeOperation dispatches"
+    },
+    {
+      "id": "R7-M3",
+      "name": "The erase/purge typed acknowledgements are unchanged",
+      "pass": true,
+      "detail": "both typed acks present with their exact wording"
+    },
+    {
+      "id": "R7-M4",
+      "name": "The intentional tier asymmetry is preserved",
+      "pass": true,
+      "detail": "halt_* remain mod; arm_automation and manage_intelligence_routing remain root"
+    },
+    {
+      "id": "R7-M5",
+      "name": "The reopen blast still refuses an unbound cohort",
+      "pass": true,
+      "detail": "the pre-effect refusal is in place"
+    },
+    {
+      "id": "R7-M6",
+      "name": "C-3's attempt limit is labelled as a speed bump, not described as a lock",
+      "pass": true,
+      "detail": "the client-side limit is described honestly in the source it lives in"
+    },
+    {
+      "id": "R7-M7",
+      "name": "C-4: Execute is no longer styled louder than Dry run on Readiness",
+      "pass": true,
+      "detail": "Dry run is secondary, Execute carries the danger weight"
+    },
+    {
+      "id": "R7-M8",
+      "name": "Destructive and routine controls are visually distinct at rest",
+      "pass": true,
+      "detail": "7 controls, 1 danger-weighted, 5 distinct treatments — the recon measured 1"
+    },
+    {
+      "id": "R7-M8b",
+      "name": "Every emergency control carries the danger weight",
+      "pass": true,
+      "detail": "Activate:danger, Activate:danger, Revoke all session:danger"
+    },
+    {
+      "id": "R7-M9",
+      "name": "A kill switch opens the portal's own confirmation and no native dialog",
+      "pass": true,
+      "detail": "1 overlays, 0 native dialogs"
+    },
+    {
+      "id": "R7-M10",
+      "name": "…and it names the target and requires the ceremony",
+      "pass": true,
+      "detail": "\"EMERGENCY CONTROL Activate Writes Disabled This will disable all write operations platform-wide while keeping …\""
+    }
+  ],
+  "failed": 0
+}

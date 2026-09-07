@@ -1,0 +1,113 @@
+{
+  "results": [
+    {
+      "id": "R7-V:1440x900",
+      "name": "25 screens clean at 1440x900",
+      "pass": true,
+      "detail": "no unreachable controls, no unscrollable overflow, no shrunken text"
+    },
+    {
+      "id": "R7-VE:1440x900",
+      "name": "No page error at 1440x900",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "R7-V:1280x800",
+      "name": "25 screens clean at 1280x800",
+      "pass": true,
+      "detail": "no unreachable controls, no unscrollable overflow, no shrunken text"
+    },
+    {
+      "id": "R7-VE:1280x800",
+      "name": "No page error at 1280x800",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "R7-V:1024x768-coarse",
+      "name": "25 screens clean at 1024x768-coarse",
+      "pass": true,
+      "detail": "no unreachable controls, no unscrollable overflow, no shrunken text"
+    },
+    {
+      "id": "R7-VE:1024x768-coarse",
+      "name": "No page error at 1024x768-coarse",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "R7-V:1280x460",
+      "name": "25 screens clean at 1280x460",
+      "pass": true,
+      "detail": "no unreachable controls, no unscrollable overflow, no shrunken text"
+    },
+    {
+      "id": "R7-VE:1280x460",
+      "name": "No page error at 1280x460",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "R7-V:zoom150",
+      "name": "25 screens clean at zoom150",
+      "pass": true,
+      "detail": "no unreachable controls, no unscrollable overflow, no shrunken text"
+    },
+    {
+      "id": "R7-VE:zoom150",
+      "name": "No page error at zoom150",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "R7-V:zoom200",
+      "name": "25 screens clean at zoom200",
+      "pass": true,
+      "detail": "no unreachable controls, no unscrollable overflow, no shrunken text"
+    },
+    {
+      "id": "R7-VE:zoom200",
+      "name": "No page error at zoom200",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "R7-V:compact-820",
+      "name": "25 screens clean at compact-820",
+      "pass": true,
+      "detail": "no unreachable controls, no unscrollable overflow, no shrunken text"
+    },
+    {
+      "id": "R7-VE:compact-820",
+      "name": "No page error at compact-820",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "R7-K1",
+      "name": "Every keyboard stop in the first 25 is on screen",
+      "pass": true,
+      "detail": "25 stops"
+    },
+    {
+      "id": "R7-K2",
+      "name": "Every keyboard stop shows a focus ring",
+      "pass": true,
+      "detail": "25 stops"
+    },
+    {
+      "id": "R7-K3",
+      "name": "An opened dialog contains focus",
+      "pass": true,
+      "detail": "contained=true"
+    },
+    {
+      "id": "R7-K4",
+      "name": "Escape closes it and returns focus to what opened it",
+      "pass": true,
+      "detail": "returned=true"
+    }
+  ],
+  "failed": 0
+}

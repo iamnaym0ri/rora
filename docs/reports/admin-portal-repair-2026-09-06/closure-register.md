@@ -142,17 +142,115 @@ actually needs one.
 
 ---
 
-## R3–R7 — not yet reached
+## R3 — the portal stops claiming more than its data supports
 
-| Phase | Findings |
-|---|---|
-| R3 | F-15, F-16, F-17, F-18, F-21, F-27, F-29, F-30, F-31, F-32 |
-| R4 | F-37, F-38, F-39, F-40, F-41 |
-| R5 | search and command access |
-| R6 | privileged realtime |
-| R7 | whole-portal verification and the completion report |
+| ID | State | Source | Verification |
+|---|---|---|---|
+| **F-15** | closed | New `privQueryContract.js` validates every parameter a browser can now send (enums against closed lists, pages clamped, identifiers **refused** rather than sanitised). `repository.listByDecisionState` gains `origin`, `reasonCode` and a validated `sort`, applies them **before** pagination, and returns a real `total` plus a `sortScope`. `/queue/pending` and `/queue/flagged` return `page`, `facets` and `appliedFilters`. `QueueScreen` sends all filters to the server, builds its option lists from the declared vocabulary, and drops its client-side re-filter entirely | isolated-integration (11 route tests: every filter reaches the store, a value outside the vocabulary is dropped, an unknown sort falls back rather than being passed on, the limit is clamped, facets are the declared vocabulary, `total` is the matching set, an unknown total is `null` not `0`); fixture-browser (the reason list offers all 12 declared codes including 5 present in **no** loaded row; `origin=verse` reaches the server; the count reads "16 items match these filters" against 16 real matches; rows equal the server's page) |
+| **F-16** | closed | `/audit` accepts `actionType`, `targetType`, `actorTier`, `targetId`, `correlationId`, `since` and `until`; `privilegeAuditService` gains the same filters, an `id` tie-breaker and `count: "exact"`. Facets come from `PRIV_AUDIT_ACTIONS` / `PRIV_AUDIT_TARGETS`, and the moderation scope is offered only the actions it can return. `AuditScreen` rewritten: server-side filters, active-filter chips, a scope sentence per tier, a correlation link, and free-text lookups deliberately kept out of the URL | isolated-integration (9 tests, including that an `actorAccountId` parameter cannot widen a narrower scope and that a malformed target id is refused rather than sanitised); fixture-browser (21 of 21 declared actions offered, 14 of which appear in no loaded row; the filter reaches the server; the count is the matching total; only closed-vocabulary filters enter the URL) |
+| **F-17** | closed | New `bugReportService.countBugReportsBySeverity` counts across every severity the tier may read under the selected **non-severity** filters; `getBugReports` returns a real total. The route parses "active"/"all" as a status **window** once, so the list and the counts cannot drift. `BugReportsScreen` renders the server counts as proportional bars that double as the severity filter, and shows only the severities the tier can open | isolated-integration (8 tests: the tab is not sent to the count, "all" widens rather than matching a status literally, counts are tier-scoped by the same rule as the list); fixture-browser (all three counts non-zero and unchanged when the Critical tab is selected — it read "n, 0, 0" before; an admin sees no Critical count at all) |
+| **F-18** | closed | `repository.listReports` gains `reasonCode` and `subjectType` predicates, an `id` tie-breaker and an exact count; the route returns one `page`. `ReportsScreen` sends all three filters and its client-side filter is gone, so the header and the pager read the same number from the same query | fixture-browser: the table header and the paginator both report 26 against 26 real matches, and the rendered rows equal the server's page. They were the post-filter and pre-filter lengths of the same set, both labelled "reports" |
+| **F-21** | closed | The activation time and message render only inside the switch that actually set them. The Writes-Disabled panel additionally states the **configured-versus-effective** distinction: the switch is unset **and** writes are blocked anyway by the lockdown | fixture-browser with `state = full_lockdown`: the activation grid appears under Full Lockdown and **not** under Writes Disabled, and the inactive switch explains that writes are already blocked |
+| **F-27** | closed | `/users/:userId/detail` computes `activeReportsAgainst` and a real `restrictionHistory` from the authoritative records, returning `null` — never `0` — where a count could not be read. New `describeCount` in `lib/format.js`; `UserDetailScreen` reads the payload instead of `location.state` and renders an unread count as *unavailable* | fixture-browser: with `activeReportsAgainst: null` the cell renders "unavailable" with an explanatory title, not "0". `formatCount(undefined)` returned `"0"` |
+| **F-29** | closed | New `lib/readiness.js` gives every row one state model and one vocabulary, translating `in_memory`, `shared_db`, `redis_unconfigured`, `full` and the rest into plain language with the state each implies. `ReadinessScreen` rewritten around a roll-up verdict, grouped checks and a "show only what needs attention" filter. A check that could not run makes the verdict **Incomplete**, never Ready | fixture-browser: a verdict block is present; **no** raw internal enum appears anywhere in the rendered text; the attention filter takes 42 rows to 5 |
+| **F-30** | closed | New `components/CategoryBars.jsx`; `TransparencyScreen` renders `by_reason_code` and `by_subject_type` as proportional bars instead of reporting the **cardinality** of the objects | fixture-browser: 3 bar groups; all 7 reason codes in the payload get a bar; the string "Reasons tracked" appears nowhere |
+| **F-31** | closed | Economics uses `CategoryBars`; `CostSeries.jsx` and its CSS are **removed**, since its only caller was the misuse and leaving it invites the next one | fixture-browser: 0 sparklines, 9 bars, and **0 SVG paths** inside the screen panel — a line was being drawn between `claude-sonnet-5` and `gpt-5.5-mini`, asserting a trend that cannot exist between two names |
+| **F-32** | closed (banked in R0) | The curated `activeConfigPreview` block was removed with the F-24 editor rebuild; the complete configuration lives behind a disclosure | fixture-browser: one JSON block in the active-policy section, one disclosure |
+| **F-11 / C-5** | closed (R0) | See the R0 table | — |
 
-Partial credit already banked outside its phase, recorded so it is not done
-twice: **F-32** (the duplicated policy JSON block removed as part of F-24) and
-the label half of **F-26** (one directory, one helper, one cache — the raw-id
-columns on Queue and Accounts move with R3's data work).
+A `PREPARED_2026-09-06_queue_top_confidence.sql` accompanies F-15: sorting by
+the maximum inside a `confidence_scores` jsonb needs a generated column, so
+until it is applied the queue reports `sortScope: "page"` and the screen says
+the sort covers the loaded items rather than the queue. It is deliberately
+unapplied — production migrations are outside this pass.
+
+---
+
+## R4 — findable and clearly labelled
+
+| ID | State | Source | Verification |
+|---|---|---|---|
+| **F-37** | closed | New `portal/destinations.js` — one declaration of 25 destinations and 40 addressable entries with the actions that gate each. `PortalShell` rewritten around five always-visible workspace selectors with one workspace's destinations shown at a time | fixture-browser: all five selectors inside the viewport at 1440×900 **and** 1280×720 with the footer still visible; nav overflow **0px** (it was `scrollHeight` 1,086 against `clientHeight` 670); Emergency Controls reachable in two clicks at y=370 |
+| **F-38** | closed | Children are declared in the index and appear beneath the destination you are inside — not everywhere, which would be the flat rail one level down | static parity (every navigable route is indexed; every index entry resolves to a declared route; no child advertises a capability its parent does not gate on); fixture-browser (7 Observability sub-views and 5 Intelligence sub-views appear in the sidebar when inside them, and 0 appear when elsewhere) |
+| **F-39** | closed | Control Plane and Operations merged into one **Operations & Runs** destination with three views; `Availability`, `Requirements`, `RISK_TONE` and `AVAILABILITY_TONE` extracted to one `OperationMeta.jsx` (they existed byte-for-byte in both files). `/control-plane` and `/control-plane/health` are declared redirects | fixture-browser: exactly one navigation entry onto the catalog; both legacy paths resolve to their canonical targets; a 35-URL walk confirms every pre-existing link still resolves to itself |
+| **F-40** | closed | New `usePageTitle` + `PageHeading`, both reading the index; the sidebar brand demoted from `<h1>` to `<p>`; 29 screens converted | fixture-browser: 10 distinct browser titles for 10 pages (every tab read "Privileged Access"); exactly one `<h1>` per page and it is never "Rora" |
+| **F-41** | closed | A record page names the record and keeps its list in the breadcrumb | fixture-browser: an anomaly list heads "Anomalies" while a user record heads "@member_1_longer_handle", with a breadcrumb back to Users. Observability headed all eight sub-views "Platform Observability" |
+
+---
+
+## R5 — scoped search and command access
+
+| ID | State | Source | Verification |
+|---|---|---|---|
+| **F-16 (search half)** | closed | See R4/R3 above plus the audit prefill: a link from a run or a user sets the scope and the identifier is then **stripped from the URL**, so the filter is in force and the id is not retained in history | fixture-browser: a linked `correlationId` reaches the server, shows as an active chip, and is absent from `location.search` afterwards; nothing is written to browser storage |
+| **user lookup** | closed | New `privSearchContract.js` — `user:1234` is an id, `@1234` is a handle, a bare `1234` is ambiguous and both are searched with each result labelled by how it matched. `%` and `_` are escaped. `/users/search` returns `matchedOn`, the interpretation and `matchMode: "contains"` | unit (21); fixture-browser (`@5100` finds the handle, `user:5100` finds the id, a bare `5100` finds **both**, an explicit `user:alice` is refused rather than reinterpreted, and an unreadable count renders as unavailable) |
+| **run history** | closed | `recentRuns` gains seven dimensions, offset paging and an `id` tie-breaker; new `getRunById` and `runsByCorrelation`; `/runs` returns `page` + authority-filtered facets and always returns `open`; `/runs/lookup/:id` 404s rather than returning an empty list | isolated-integration (an exact lookup that finds nothing is a 404 with `run_not_found`; a malformed correlation id is refused rather than queried); fixture-browser (the operation filter reaches the server, the count is the matching total, open runs remain visible under a filter, and the filter is shareable via the URL) |
+| **command palette** | closed | New `/search` (bounded, authority-filtered, sources named) and `components/CommandPalette.jsx`: Ctrl/Cmd+K, full keyboard operation, Pages/Records/Operations kept distinct, debounced and cancelled, and **no result executes anything** | isolated-integration (a mod is offered no registry results and `registry` is not even consulted); fixture-browser (a visible trigger, focus on open, arrow keys move `aria-activedescendant`, Enter navigates, Escape closes, 1 request for 9 keystrokes, nothing in the URL or in browser storage, and a mod sees no Operations group and no page they cannot open) |
+| **index plans** | recorded | `PREPARED_2026-09-06_privileged_search_indexes.sql`, seven indexes each annotated with its measurement. Deliberately unapplied | measured against an isolated PostgreSQL 17.6 container at 200,201 / 300,040 / 500,000 rows. See `index-plan-report.md` |
+
+**The recon's index claim is corrected with evidence.** An index on
+`lower(username)` does **not** accelerate `username ILIKE '%x%'` or `'x%'`:
+measured, both stayed sequential scans at an identical cost of 5361.51 and 2,859
+buffers. Wrong expression, wrong operator class, and a leading wildcard no
+b-tree can seek on.
+
+### A defect this phase's own verification found
+
+The palette keyed page results on `path`, and a destination and its first child
+deliberately share one. The duplicate React key let a stale row survive a
+narrowing query — the list could show a page that no longer matched what was
+typed — and produced duplicate element ids, breaking `aria-activedescendant`.
+Keyed on `id` now, deduplicated by path, with an id-uniqueness assertion in the
+index itself.
+
+---
+
+## R6 — privileged live state
+
+| Concern | State | Source | Verification |
+|---|---|---|---|
+| The stream | closed | `privStreamContract.js`, `privStreamHub.js`, `privStreamBus.js`, `privStreamWatcher.js`, `privStreamRouter.js`, mounted under `/p/:token` behind the privileged session and added to the route allowlist the dev proxy is computed from | isolated node:test (11) with real sockets and real SSE framing |
+| Delivery is real | closed | Three producers: direct emits from the mutation paths, a bounded shared snapshot watcher for changes made outside the portal, and a reconnect snapshot. A durable row emits nothing on its own | measured **1 ms** to a second authorized session against a 5-second target; the watcher's 3-second interval is the honest floor for an external change and is reported to the client |
+| Authorization | closed | Separate registry, channel and authorization from `/rora/realtime`; closed topic set; tier re-checked **before every send**; a sweep drops revoked sessions and changed tiers; a failed session lookup closes the stream | isolated node:test: a refused topic receives no data, an unauthorized run id receives nothing, a demoted connection is revoked on the next send, a revoked session is disconnected by the sweep, and an unverifiable session is not treated as authorized |
+| Freshness is honest | closed | Transport, last-checked and the delivery guarantee are three separate facts on screen; a failed watcher poll says "connected, but the last state check failed" | fixture-browser: the transport state and the last-checked clock are both shown; single-instance delivery is stated as its own marker rather than folded into the transport state |
+| Work is not disturbed | closed | A changed list announces itself and waits; the queue is not on the stream and gets a shared 60-second count that stops while hidden, while a batch is armed and while a row is open | fixture-browser: no discarded edit, no moved scroll position, no reordered or dropped queue row, and the queue opens no stream |
+| Shell re-renders | closed | The session-expiry countdown owns its own tick instead of re-rendering the whole shell once a second | fixture-browser: a marked navigation node survives three countdown ticks |
+---
+
+## R7 — whole-portal verification
+
+| Concern | State | Verification |
+|---|---|---|
+| Route and tier reconciliation | closed | 44 routes × 3 tiers in a real browser: **0** mismatches and **0** page errors at every tier. The oracle is each route's own `AccessGate`, read from source — not the recon's minimum-tier counts, which describe the policy gate and are not interchangeable with it. The index is asserted to state the same gate the route enforces |
+| Legacy links | closed | a 35-URL walk: every pre-existing URL still resolves to itself; the two merged destinations redirect |
+| Whole-portal visual | closed | 25 screens × 7 viewports (1440×900, 1280×800, 1024×768 coarse, 1280×460, 150% and 200% zoom, compact 820): no unreachable control, no unscrollable overflow, no over-tall sticky, no shrunken text, no page error |
+| Keyboard and focus | closed | real probes: the first 25 tab stops are on screen and ringed; a dialog contains focus and returns it |
+| Production boundary | closed | the built artifact served through the real `attachPrivPortal`: document, dotted id, API, stream, present and missing assets, raw traversal over a socket, and a bundle scan finding no credential, harness reference or fixture backdoor |
+| Mutation controls | closed | the set is unchanged (65/5/4 against 64/5/3); 89 `assertCan`, 23 intent gates; typed acks verbatim; the halt/arm asymmetry preserved; C-1's cohort binding and C-4's control weights hold; the queue shows 5 distinct control treatments where the recon measured 1 |
+| Before/after | closed | measured live and recorded without conversion into a score, including the three surfaces that did NOT get shorter |
+
+### The defect this phase's own verification found
+
+`.sr-only` was a single-class rule sitting above `.field input, .field select,
+.field textarea { width: 100% }` — equal specificity, later in the file. The two
+visually-hidden file inputs on Settings were therefore **1,220px wide and
+absolutely positioned**, pushing the main scroller's `scrollWidth` to 1,975 at
+every viewport: a horizontal scrollbar on Settings with nothing visible to
+scroll to. The utility now carries `!important` on its geometry, which is the
+one case that warrants it — the whole contract of `.sr-only` is that no later
+rule may make the element visible.
+
+### Density work done outside its phase
+
+**Observations** measured 11.26 viewport-heights with 25 raw JSON payloads after
+R3 — unchanged from the recon, and the second densest screen in the portal. It
+was not a numbered finding, but it is squarely the original request ("too
+information dense to parse"), and the recon's own §10 table prescribed the
+treatment: *measured value vs threshold on one line, raw payload behind a
+disclosure*. Rebuilt on that basis: **11.26 → 6.15 viewport-heights, 25 → 0 raw
+JSON blocks on arrival**, with 75 measured-against-threshold lines rendering the
+comparison the reader was previously making by hand. The payload is still there,
+one click away, because it is the evidence.
+
+A value with no declared threshold renders as a value, never as a passing one —
+the absence of a bound is not evidence of health.

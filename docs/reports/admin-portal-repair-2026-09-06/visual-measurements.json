@@ -1,0 +1,2522 @@
+{
+  "1440x900": {
+    "/dashboard": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/queue": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.15,
+      "documentScrolls": false
+    },
+    "/reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.81,
+      "documentScrolls": false
+    },
+    "/appeals": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.3,
+      "documentScrolls": false
+    },
+    "/users": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.79,
+      "documentScrolls": false
+    },
+    "/bug-reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.9,
+      "documentScrolls": false
+    },
+    "/feedback": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.48,
+      "documentScrolls": false
+    },
+    "/transparency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.27,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.44,
+      "documentScrolls": false
+    },
+    "/operations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 9.43,
+      "documentScrolls": false
+    },
+    "/operations/registry": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 5.99,
+      "documentScrolls": false
+    },
+    "/operations/runs": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.4,
+      "documentScrolls": false
+    },
+    "/control-plane/systems": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.71,
+      "documentScrolls": false
+    },
+    "/control-plane/observations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 6.15,
+      "documentScrolls": false
+    },
+    "/control-plane/intelligence/economics": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.13,
+      "documentScrolls": false
+    },
+    "/incidents": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.9,
+      "documentScrolls": false
+    },
+    "/automation": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 5.07,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.87,
+      "documentScrolls": false
+    },
+    "/accounts": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.27,
+      "documentScrolls": false
+    },
+    "/policy": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.36,
+      "documentScrolls": false
+    },
+    "/system": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.7,
+      "documentScrolls": false
+    },
+    "/emergency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.35,
+      "documentScrolls": false
+    },
+    "/settings": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    }
+  },
+  "1280x800": {
+    "/dashboard": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/queue": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.3,
+      "documentScrolls": false
+    },
+    "/reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.28,
+      "documentScrolls": false
+    },
+    "/appeals": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.15,
+      "documentScrolls": false
+    },
+    "/users": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.29,
+      "documentScrolls": false
+    },
+    "/bug-reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.27,
+      "documentScrolls": false
+    },
+    "/feedback": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.41,
+      "documentScrolls": false
+    },
+    "/transparency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.42,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.81,
+      "documentScrolls": false
+    },
+    "/operations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 10.69,
+      "documentScrolls": false
+    },
+    "/operations/registry": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 6.76,
+      "documentScrolls": false
+    },
+    "/operations/runs": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.7,
+      "documentScrolls": false
+    },
+    "/control-plane/systems": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.23,
+      "documentScrolls": false
+    },
+    "/control-plane/observations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 6.91,
+      "documentScrolls": false
+    },
+    "/control-plane/intelligence/economics": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.27,
+      "documentScrolls": false
+    },
+    "/incidents": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.31,
+      "documentScrolls": false
+    },
+    "/automation": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 6.22,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.15,
+      "documentScrolls": false
+    },
+    "/accounts": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.82,
+      "documentScrolls": false
+    },
+    "/policy": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.53,
+      "documentScrolls": false
+    },
+    "/system": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.97,
+      "documentScrolls": false
+    },
+    "/emergency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.51,
+      "documentScrolls": false
+    },
+    "/settings": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    }
+  },
+  "1024x768-coarse": {
+    "/dashboard": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/queue": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.58,
+      "documentScrolls": false
+    },
+    "/reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.95,
+      "documentScrolls": false
+    },
+    "/appeals": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.56,
+      "documentScrolls": false
+    },
+    "/users": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.85,
+      "documentScrolls": false
+    },
+    "/bug-reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.85,
+      "documentScrolls": false
+    },
+    "/feedback": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.85,
+      "documentScrolls": false
+    },
+    "/transparency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.83,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.2,
+      "documentScrolls": false
+    },
+    "/operations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 12.88,
+      "documentScrolls": false
+    },
+    "/operations/registry": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 7.64,
+      "documentScrolls": false
+    },
+    "/operations/runs": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.05,
+      "documentScrolls": false
+    },
+    "/control-plane/systems": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.52,
+      "documentScrolls": false
+    },
+    "/control-plane/observations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 7.81,
+      "documentScrolls": false
+    },
+    "/control-plane/intelligence/economics": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.58,
+      "documentScrolls": false
+    },
+    "/incidents": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.62,
+      "documentScrolls": false
+    },
+    "/automation": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 7.03,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.49,
+      "documentScrolls": false
+    },
+    "/accounts": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.17,
+      "documentScrolls": false
+    },
+    "/policy": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.73,
+      "documentScrolls": false
+    },
+    "/system": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.22,
+      "documentScrolls": false
+    },
+    "/emergency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.71,
+      "documentScrolls": false
+    },
+    "/settings": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "13.12px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    }
+  },
+  "1280x460": {
+    "/dashboard": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.21,
+      "documentScrolls": false
+    },
+    "/queue": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.25,
+      "documentScrolls": false
+    },
+    "/reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 7.45,
+      "documentScrolls": false
+    },
+    "/appeals": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 5.48,
+      "documentScrolls": false
+    },
+    "/users": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 7.46,
+      "documentScrolls": false
+    },
+    "/bug-reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 5.68,
+      "documentScrolls": false
+    },
+    "/feedback": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 5.92,
+      "documentScrolls": false
+    },
+    "/transparency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.48,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.89,
+      "documentScrolls": false
+    },
+    "/operations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 18.58,
+      "documentScrolls": false
+    },
+    "/operations/registry": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 11.75,
+      "documentScrolls": false
+    },
+    "/operations/runs": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.7,
+      "documentScrolls": false
+    },
+    "/control-plane/systems": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.88,
+      "documentScrolls": false
+    },
+    "/control-plane/observations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 12.02,
+      "documentScrolls": false
+    },
+    "/control-plane/intelligence/economics": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.21,
+      "documentScrolls": false
+    },
+    "/incidents": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.01,
+      "documentScrolls": false
+    },
+    "/automation": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 10.82,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.73,
+      "documentScrolls": false
+    },
+    "/accounts": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.17,
+      "documentScrolls": false
+    },
+    "/policy": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.66,
+      "documentScrolls": false
+    },
+    "/system": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.42,
+      "documentScrolls": false
+    },
+    "/emergency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.63,
+      "documentScrolls": false
+    },
+    "/settings": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.16,
+      "documentScrolls": false
+    }
+  },
+  "zoom150": {
+    "/dashboard": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.58,
+      "documentScrolls": false
+    },
+    "/queue": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.13,
+      "documentScrolls": false
+    },
+    "/reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 5.98,
+      "documentScrolls": false
+    },
+    "/appeals": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.21,
+      "documentScrolls": false
+    },
+    "/users": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 5.72,
+      "documentScrolls": false
+    },
+    "/bug-reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.54,
+      "documentScrolls": false
+    },
+    "/feedback": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.67,
+      "documentScrolls": false
+    },
+    "/transparency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.65,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.8,
+      "documentScrolls": false
+    },
+    "/operations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 15.2,
+      "documentScrolls": false
+    },
+    "/operations/registry": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 9.03,
+      "documentScrolls": false
+    },
+    "/operations/runs": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.71,
+      "documentScrolls": false
+    },
+    "/control-plane/systems": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.98,
+      "documentScrolls": false
+    },
+    "/control-plane/observations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 9.22,
+      "documentScrolls": false
+    },
+    "/control-plane/intelligence/economics": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.86,
+      "documentScrolls": false
+    },
+    "/incidents": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.1,
+      "documentScrolls": false
+    },
+    "/automation": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 8.3,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.12,
+      "documentScrolls": false
+    },
+    "/accounts": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.69,
+      "documentScrolls": false
+    },
+    "/policy": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.63,
+      "documentScrolls": false
+    },
+    "/system": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.63,
+      "documentScrolls": false
+    },
+    "/emergency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.02,
+      "documentScrolls": false
+    },
+    "/settings": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.43,
+      "documentScrolls": false
+    }
+  },
+  "zoom200": {
+    "/dashboard": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.15,
+      "documentScrolls": false
+    },
+    "/queue": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.9,
+      "documentScrolls": false
+    },
+    "/reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 10.71,
+      "documentScrolls": false
+    },
+    "/appeals": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 7.64,
+      "documentScrolls": false
+    },
+    "/users": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 7.65,
+      "documentScrolls": false
+    },
+    "/bug-reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 7.3,
+      "documentScrolls": false
+    },
+    "/feedback": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 6.45,
+      "documentScrolls": false
+    },
+    "/transparency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.14,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.66,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 7.27,
+      "documentScrolls": false
+    },
+    "/operations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 20.3,
+      "documentScrolls": false
+    },
+    "/operations/registry": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 12.17,
+      "documentScrolls": false
+    },
+    "/operations/runs": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 5.02,
+      "documentScrolls": false
+    },
+    "/control-plane/systems": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.22,
+      "documentScrolls": false
+    },
+    "/control-plane/observations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 14.36,
+      "documentScrolls": false
+    },
+    "/control-plane/intelligence/economics": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.74,
+      "documentScrolls": false
+    },
+    "/incidents": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 5.56,
+      "documentScrolls": false
+    },
+    "/automation": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 16.35,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 5.69,
+      "documentScrolls": false
+    },
+    "/accounts": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.58,
+      "documentScrolls": false
+    },
+    "/policy": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.28,
+      "documentScrolls": false
+    },
+    "/system": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 4.02,
+      "documentScrolls": false
+    },
+    "/emergency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.09,
+      "documentScrolls": false
+    },
+    "/settings": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.88,
+      "documentScrolls": false
+    }
+  },
+  "compact-820": {
+    "/dashboard": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.04,
+      "documentScrolls": false
+    },
+    "/queue": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.42,
+      "documentScrolls": false
+    },
+    "/reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.98,
+      "documentScrolls": false
+    },
+    "/appeals": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.8,
+      "documentScrolls": false
+    },
+    "/users": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/verses": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.81,
+      "documentScrolls": false
+    },
+    "/bug-reports": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.03,
+      "documentScrolls": false
+    },
+    "/feedback": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.12,
+      "documentScrolls": false
+    },
+    "/transparency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    },
+    "/audit": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.77,
+      "documentScrolls": false
+    },
+    "/readiness": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 3.62,
+      "documentScrolls": false
+    },
+    "/operations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 10.15,
+      "documentScrolls": false
+    },
+    "/operations/registry": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 6.04,
+      "documentScrolls": false
+    },
+    "/operations/runs": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.52,
+      "documentScrolls": false
+    },
+    "/control-plane/systems": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.07,
+      "documentScrolls": false
+    },
+    "/control-plane/observations": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 6.15,
+      "documentScrolls": false
+    },
+    "/control-plane/intelligence/economics": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.84,
+      "documentScrolls": false
+    },
+    "/incidents": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.75,
+      "documentScrolls": false
+    },
+    "/automation": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 8,
+      "documentScrolls": false
+    },
+    "/support-services": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 2.77,
+      "documentScrolls": false
+    },
+    "/accounts": {
+      "fontSizes": {
+        ".data-table td": "16px",
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.79,
+      "documentScrolls": false
+    },
+    "/policy": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.78,
+      "documentScrolls": false
+    },
+    "/system": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.84,
+      "documentScrolls": false
+    },
+    "/emergency": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1.4,
+      "documentScrolls": false
+    },
+    "/settings": {
+      "fontSizes": {
+        ".status-badge": "10.24px",
+        "body": "16px",
+        "h1": "32px",
+        ".portal-nav__link": "12.48px"
+      },
+      "unreachableControls": [],
+      "unscrollableHorizontalOverflow": [],
+      "stickyTallerThanViewportWithNoScroller": [],
+      "tinyText": [],
+      "screens": 1,
+      "documentScrolls": false
+    }
+  }
+}

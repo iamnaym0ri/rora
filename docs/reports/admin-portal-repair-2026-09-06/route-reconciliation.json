@@ -1,0 +1,355 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "actions": [
+        "view_moderation_stats"
+      ]
+    },
+    {
+      "path": "/queue",
+      "actions": [
+        "review_queue"
+      ]
+    },
+    {
+      "path": "/queue/item/:subjectType/:subjectId",
+      "actions": [
+        "review_queue"
+      ]
+    },
+    {
+      "path": "/reports",
+      "actions": [
+        "handle_reports"
+      ]
+    },
+    {
+      "path": "/appeals",
+      "actions": [
+        "review_appeals"
+      ]
+    },
+    {
+      "path": "/appeals/:appealId",
+      "actions": [
+        "review_appeals"
+      ]
+    },
+    {
+      "path": "/users",
+      "actions": [
+        "view_user_history"
+      ]
+    },
+    {
+      "path": "/users/:userId",
+      "actions": [
+        "view_user_history"
+      ]
+    },
+    {
+      "path": "/bug-reports",
+      "actions": [
+        "review_bug_reports"
+      ]
+    },
+    {
+      "path": "/bug-reports/:reportId",
+      "actions": [
+        "review_bug_reports"
+      ]
+    },
+    {
+      "path": "/feedback",
+      "actions": [
+        "review_feedback"
+      ]
+    },
+    {
+      "path": "/feedback/:feedbackId",
+      "actions": [
+        "review_feedback"
+      ]
+    },
+    {
+      "path": "/performance",
+      "actions": [
+        "view_mod_performance"
+      ]
+    },
+    {
+      "path": "/transparency",
+      "actions": [
+        "generate_transparency_report"
+      ]
+    },
+    {
+      "path": "/audit",
+      "actions": [
+        "view_own_audit",
+        "view_mod_audit",
+        "view_full_audit"
+      ]
+    },
+    {
+      "path": "/accounts",
+      "actions": [
+        "manage_mods",
+        "manage_admins"
+      ]
+    },
+    {
+      "path": "/policy",
+      "actions": [
+        "adjust_policy_thresholds",
+        "create_policy_version",
+        "activate_policy"
+      ]
+    },
+    {
+      "path": "/emergency",
+      "actions": [
+        "platform_kill_switch"
+      ]
+    },
+    {
+      "path": "/system",
+      "actions": [
+        "configure_signup_mode",
+        "configure_waitlist_url",
+        "configure_backer_claim_mode",
+        "configure_email_sender_mode"
+      ]
+    },
+    {
+      "path": "/reservations",
+      "actions": [
+        "view_username_reservations",
+        "execute_username_confirmation_blast",
+        "execute_username_reopen_blast"
+      ]
+    },
+    {
+      "path": "/backer-codes",
+      "actions": [
+        "view_backer_fulfillment",
+        "generate_backer_code_batch",
+        "grant_backer_badge_manual"
+      ]
+    },
+    {
+      "path": "/readiness",
+      "actions": [
+        "view_platform_health"
+      ]
+    },
+    {
+      "path": "/support-services",
+      "actions": [
+        "view_support_services"
+      ]
+    },
+    {
+      "path": "/operations",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/operations/registry",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/operations/runs",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/verses",
+      "actions": [
+        "view_verse_envelope"
+      ]
+    },
+    {
+      "path": "/incidents",
+      "actions": [
+        "view_platform_incidents"
+      ]
+    },
+    {
+      "path": "/automation",
+      "actions": [
+        "view_automation_policies"
+      ]
+    },
+    {
+      "path": "/control-plane/intelligence/economics",
+      "actions": [
+        "view_intelligence_economics"
+      ]
+    },
+    {
+      "path": "/control-plane/intelligence/reliability",
+      "actions": [
+        "view_intelligence_economics"
+      ]
+    },
+    {
+      "path": "/control-plane/intelligence/routing",
+      "actions": [
+        "view_intelligence_economics"
+      ]
+    },
+    {
+      "path": "/control-plane/intelligence/health",
+      "actions": [
+        "view_intelligence_economics"
+      ]
+    },
+    {
+      "path": "/control-plane/intelligence/accounting",
+      "actions": [
+        "view_intelligence_economics"
+      ]
+    },
+    {
+      "path": "/control-plane/systems",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/control-plane/systems/:systemId",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/control-plane/observer",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/control-plane/observations",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/control-plane/anomalies",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/control-plane/anomalies/:anomalyId",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/control-plane/analyses",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/control-plane/reports",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/control-plane/recommendations",
+      "actions": [
+        "view_control_plane"
+      ]
+    },
+    {
+      "path": "/settings",
+      "actions": []
+    }
+  ],
+  "summary": {
+    "mod": {
+      "permitted": 12,
+      "denied": 32,
+      "wrong": 0,
+      "pageErrors": 0
+    },
+    "admin": {
+      "permitted": 42,
+      "denied": 2,
+      "wrong": 0,
+      "pageErrors": 0
+    },
+    "root": {
+      "permitted": 44,
+      "denied": 0,
+      "wrong": 0,
+      "pageErrors": 0
+    }
+  },
+  "results": [
+    {
+      "id": "R7-A1",
+      "name": "The destination index states the SAME gate the route enforces",
+      "pass": true,
+      "detail": "40 entries checked"
+    },
+    {
+      "id": "R7-T:mod",
+      "name": "Every route answers correctly at mod (12 permitted, 32 denied)",
+      "pass": true,
+      "detail": "no mismatches"
+    },
+    {
+      "id": "R7-E:mod",
+      "name": "No page error at mod across 44 routes",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "R7-T:admin",
+      "name": "Every route answers correctly at admin (42 permitted, 2 denied)",
+      "pass": true,
+      "detail": "no mismatches"
+    },
+    {
+      "id": "R7-E:admin",
+      "name": "No page error at admin across 44 routes",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "R7-T:root",
+      "name": "Every route answers correctly at root (44 permitted, 0 denied)",
+      "pass": true,
+      "detail": "no mismatches"
+    },
+    {
+      "id": "R7-E:root",
+      "name": "No page error at root across 44 routes",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "R7-W1",
+      "name": "An unknown path lands on the dashboard rather than a blank shell",
+      "pass": true,
+      "detail": "landed on /dashboard"
+    },
+    {
+      "id": "R7-W2",
+      "name": "A dotted system id still reaches the SPA (F-02, through the real server)",
+      "pass": true,
+      "detail": "status 200"
+    }
+  ],
+  "failed": 0
+}

@@ -154,18 +154,129 @@ function ObserverView({ payload }) {
   );
 }
 
+/**
+ * The measured value against its threshold, on one line.
+ *
+ * An observation's `detail` is uniform enough to read: `measured` holds the
+ * numbers, `thresholds` holds what they are compared against, `source` says
+ * where they came from. Rendering the whole object as JSON made the reader do
+ * that comparison themselves, 25 times, down an eleven-screen page — which is
+ * the "too dense to parse" complaint in its purest form.
+ *
+ * A value with no threshold is shown as a value, not as a passing one. A
+ * threshold with no value is shown as unavailable, not as zero.
+ */
+function MeasuredAgainstThreshold({ detail }) {
+  const measured = detail?.measured;
+  const thresholds = detail?.thresholds;
+  if (!measured || typeof measured !== "object") return null;
+
+  const rows = Object.entries(measured)
+    .filter(([, value]) => typeof value === "number" || typeof value === "string")
+    .slice(0, 6);
+  if (!rows.length) return null;
+
+  return (
+    <dl className="observation-measures">
+      {rows.map(([key, value]) => {
+        // A threshold may be named for the metric or shared across the object
+        // (`warn`/`fail`). Both shapes appear in real payloads.
+        const scoped = thresholds && typeof thresholds === "object" ? thresholds[key] : null;
+        const warn = scoped?.warn ?? (typeof thresholds?.warn === "number" ? thresholds.warn : null);
+        const fail = scoped?.fail ?? (typeof thresholds?.fail === "number" ? thresholds.fail : null);
+        const numeric = typeof value === "number" ? value : null;
+        const breached = numeric !== null && fail !== null && numeric >= fail;
+        const warned = !breached && numeric !== null && warn !== null && numeric >= warn;
+
+        return (
+          <div key={key} className={`observation-measure${breached ? " is-fail" : warned ? " is-warn" : ""}`}>
+            <dt>{words(key)}</dt>
+            <dd>
+              <span className="observation-measure__value">{String(value)}</span>
+              {warn !== null || fail !== null ? (
+                <span className="observation-measure__threshold">
+                  {warn !== null ? `warn ${warn}` : ""}{warn !== null && fail !== null ? " · " : ""}
+                  {fail !== null ? `fail ${fail}` : ""}
+                </span>
+              ) : (
+                <span className="observation-measure__threshold observation-measure__threshold--none">
+                  no declared threshold
+                </span>
+              )}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
 function ObservationList({ observations }) {
+  // R7 — SUMMARY FIRST, RAW PAYLOAD BEHIND A DISCLOSURE.
+  //
+  // Measured before: 11.2 viewport-heights and 25 raw JSON blocks, the second
+  // densest screen in the portal. The recon's own prescription for this shape
+  // was "measured value vs threshold on one line, raw payload behind a
+  // disclosure" — the payload is not removed, because it is the evidence; it
+  // stops being the first thing between the reader and the answer.
+  const [expanded, setExpanded] = useState(null);
+  const unhealthy = observations.filter((entry) =>
+    entry.healthImplication && entry.healthImplication !== "healthy").length;
+
   return (
     <div className="emergency-panel">
-      <h2>Observations</h2>
-      {!observations.length ? <Empty /> : observations.map((entry) => (
-        <div className="list-card" key={entry.id || `${entry.systemId}-${entry.sourceId}`}>
-          <div className="list-card__header"><div><strong>{entry.systemId}</strong><code className="control-plane-reason">{entry.sourceId}</code></div><Badge value={entry.healthImplication || "unknown"} /></div>
-          <div className="tag-list"><Badge value="measured" tone="neutral" /><Badge value={entry.mechanism} tone="neutral" /><Badge value={entry.kind} tone="neutral" /></div>
-          <p className="screen-note">Observed {formatDateTime(entry.observedAt)} · fresh for {entry.freshnessSeconds || "unspecified"}s</p>
-          {entry.detail ? <JsonBlock value={entry.detail} /> : null}
+      <div className="panel-header panel-header--compact">
+        <div>
+          <h2>Observations</h2>
+          <p className="screen-note">
+            {observations.length} recorded
+            {unhealthy
+              ? ` · ${unhealthy} with a health implication other than healthy`
+              : observations.length ? " · all healthy" : ""}
+          </p>
         </div>
-      ))}
+      </div>
+
+      {!observations.length ? <Empty /> : observations.map((entry) => {
+        const key = entry.id || `${entry.systemId}-${entry.sourceId}`;
+        const open = expanded === key;
+        return (
+          <div className="list-card observation-card" key={key}>
+            <div className="list-card__header">
+              <div>
+                <strong>{entry.systemId}</strong>
+                <code className="control-plane-reason">{entry.sourceId}</code>
+              </div>
+              <div className="tag-list">
+                <Badge value={entry.mechanism} tone="neutral" />
+                <Badge value={entry.healthImplication || "unknown"} />
+              </div>
+            </div>
+
+            <MeasuredAgainstThreshold detail={entry.detail} />
+
+            <p className="screen-note observation-card__provenance">
+              {entry.kind} · observed <PortalTime value={entry.observedAt} relative /> · fresh for{" "}
+              {entry.freshnessSeconds ? `${entry.freshnessSeconds}s` : "an unspecified period"}
+              {entry.detail?.source?.table ? ` · from ${entry.detail.source.table}` : ""}
+            </p>
+
+            {entry.detail ? (
+              <>
+                <button
+                  type="button"
+                  className="button button--ghost button--small"
+                  onClick={() => setExpanded(open ? null : key)}
+                  aria-expanded={open}
+                >
+                  {open ? "Hide the raw observation" : "Raw observation"}
+                </button>
+                {open ? <JsonBlock value={entry.detail} /> : null}
+              </>
+            ) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }
