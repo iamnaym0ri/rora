@@ -52,6 +52,42 @@ export async function readDailyRange(fromDay, toDay) {
   return { rows: data || [], tableAvailable: true, error: null };
 }
 
+/**
+ * Write a day, WITHOUT destroying activity that was already measured.
+ *
+ * This is the guard that makes re-running safe, and it is not optional. A
+ * backfill recomputes signups, totals and ages — it cannot recompute activity,
+ * because the sessions are gone — so its row carries `active_users: null` and
+ * `activity_recorded: false`. Writing that over a day whose activity WAS
+ * measured would destroy the one figure in this feature that cannot be
+ * recovered.
+ *
+ * It matters because both callers hit it: the nightly job re-runs recent days,
+ * and the in-process recorder closes the previous day every midnight.
+ */
+export async function upsertDailyPreservingActivity(row, {
+  // Injected so the rule can be tested without a database. A module's internal
+  // calls do not go through its own exports, so spying on them is not an
+  // option — and this rule is too consequential to leave untested.
+  read = readDailyRange,
+  write = upsertDaily,
+} = {}) {
+  if (row.activity_recorded) return write(row);
+
+  const existing = await read(row.day, row.day);
+  const measured = existing?.rows?.[0];
+  if (!measured?.activity_recorded) return write(row);
+
+  return write({
+    ...row,
+    active_users: measured.active_users,
+    returning_users: measured.returning_users,
+    inactive_users: measured.inactive_users,
+    inactive_window_days: measured.inactive_window_days,
+    activity_recorded: true,
+  });
+}
+
 export async function upsertDaily(row) {
   const { data, error } = await supabase
     .from(AUDIENCE_TABLE)

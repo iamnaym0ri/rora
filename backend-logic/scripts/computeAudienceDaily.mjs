@@ -7,15 +7,20 @@
  *   node scripts/computeAudienceDaily.mjs --backfill --days=365
  *   node scripts/computeAudienceDaily.mjs --dry-run        compute, write nothing
  *
- * THE RECURRING RUN IS NOT THIS SCRIPT'S JOB.
+ * THIS IS THE SCHEDULED JOB. It runs in production as the Railway cron service
+ * "audience daily" (`55 23 * * *` UTC), alongside "verse rec worker" and
+ * "scrapper", from `/backend-logic` on `main`.
  *
- * `roraArch/services/audienceScheduler.js` keeps the record up to date
- * in-process, hourly, which is the pattern this codebase actually uses —
- * `server.js` states plainly that it "has no cron config at all", and a job
- * that needs infrastructure nobody has is a job that never runs.
+ * WHY 23:55 AND NOT MIDNIGHT. Activity for a day means "sessions whose last
+ * activity fell on that day", read from a store that only holds live sessions.
+ * A midnight run would compute a day that had just started and record it as
+ * measured — a real number for four seconds of a day, presented as the day.
+ * At 23:55 the day is essentially complete and the sessions are still there.
  *
- * This script is for the two things a timer should not do: BACKFILLING history
- * on first setup, and re-running one specific day by hand.
+ * A missed run cannot be made up: the session store forgets after 30 days, and
+ * `--backfill` recomputes only what account records can answer. It never
+ * overwrites activity that WAS measured — `upsertDailyPreservingActivity`
+ * owns that rule.
  *
  * ─── WHY --backfill IS A DIFFERENT MODE, NOT A LONGER RANGE ────────────────
  *
@@ -112,7 +117,10 @@ async function main() {
       }
 
       if (!args.dryRun) {
-        await model.upsertDaily(row);
+        // Preserving, not plain: re-running a day whose activity was already
+        // measured must refine the recomputable figures and leave the
+        // unrecoverable ones alone.
+        await model.upsertDailyPreservingActivity(row);
         written += 1;
       }
       if (row.activity_recorded) withActivity += 1;

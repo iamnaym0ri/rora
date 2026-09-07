@@ -5,7 +5,7 @@
 // number nobody measured. Most of what follows asserts that a missing figure
 // stays missing.
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   AGE_BANDS,
   DEFAULT_INACTIVE_AFTER_DAYS,
@@ -250,5 +250,71 @@ describe("declared limits", () => {
   test("a range is bounded", () => {
     expect(MAX_RANGE_DAYS).toBe(365);
     expect(dayRange("2020-01-01", "2026-09-07").length).toBeLessThanOrEqual(MAX_RANGE_DAYS + 2);
+  });
+});
+
+// ─── The preserving write ───────────────────────────────────────────────────
+//
+// The single most destructive thing this feature could do is overwrite a day's
+// measured activity with a backfill's nulls. Sessions are gone after 30 days,
+// so that figure cannot be recomputed — unlike signups, totals and ages, which
+// can be rebuilt at any time.
+
+describe("upsertDailyPreservingActivity", () => {
+  const load = async () => (await import("../roraArch/models/audienceDailyModel.js")).upsertDailyPreservingActivity;
+  const capture = () => { const writes = []; return { writes, write: async (row) => { writes.push(row); return row; } }; };
+
+  test("a row that measured activity is written as-is", async () => {
+    const preserve = await load();
+    const { writes, write } = capture();
+    await preserve(
+      { day: "2026-09-07", new_users: 3, active_users: 44, activity_recorded: true },
+      { write, read: async () => { throw new Error("must not read when activity was measured"); } },
+    );
+    expect(writes[0].active_users).toBe(44);
+    expect(writes[0].activity_recorded).toBe(true);
+  });
+
+  test("a backfill over a day with NO measured activity writes its nulls", async () => {
+    const preserve = await load();
+    const { writes, write } = capture();
+    await preserve(
+      { day: "2026-09-07", new_users: 9, total_users: 110, active_users: null, activity_recorded: false },
+      { write, read: async () => ({ rows: [{ day: "2026-09-07", activity_recorded: false, active_users: null }] }) },
+    );
+    expect(writes[0].activity_recorded).toBe(false);
+    expect(writes[0].active_users).toBeNull();
+  });
+
+  test("a backfill over MEASURED activity keeps the activity and refreshes the rest", async () => {
+    const preserve = await load();
+    const { writes, write } = capture();
+    await preserve(
+      { day: "2026-09-07", new_users: 9, total_users: 110, active_users: null, returning_users: null, inactive_users: null, activity_recorded: false },
+      { write, read: async () => ({ rows: [{
+        day: "2026-09-07", activity_recorded: true,
+        active_users: 77, returning_users: 55, inactive_users: 900, inactive_window_days: 30,
+      }] }) },
+    );
+    const written = writes[0];
+    // The unrecoverable figures survive…
+    expect(written.active_users).toBe(77);
+    expect(written.returning_users).toBe(55);
+    expect(written.inactive_users).toBe(900);
+    expect(written.inactive_window_days).toBe(30);
+    expect(written.activity_recorded).toBe(true);
+    // …and the recomputable ones are refreshed.
+    expect(written.new_users).toBe(9);
+    expect(written.total_users).toBe(110);
+  });
+
+  test("an unreadable existing row does not silently claim activity", async () => {
+    const preserve = await load();
+    const { writes, write } = capture();
+    await preserve(
+      { day: "2026-09-07", new_users: 9, activity_recorded: false },
+      { write, read: async () => ({ rows: [] }) },
+    );
+    expect(writes[0].activity_recorded).toBe(false);
   });
 });

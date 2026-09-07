@@ -47,8 +47,8 @@ Everything that follows is a consequence of that split.
 | `privilegeRouter.js` → `GET /platform/audience` | Read-only, `assertCan(actor, "view_platform_audience")`. |
 | `privilegePolicyGate.js` | `view_platform_audience: "admin"` — root inherits. |
 | `privPortalRouteAllowlist.js` | The path, from which the dev proxy is computed. |
-| `roraArch/services/audienceScheduler.js` | The in-process hourly recorder — this codebase has no cron. |
-| `scripts/computeAudienceDaily.mjs` | Backfill and manual single-day runs, with `--dry-run` and `--days=N`. |
+| `scripts/computeAudienceDaily.mjs` | The scheduled job. Also does backfill and single-day re-runs. |
+| `package.json` → `compute:audienceDaily` | What the Railway cron service runs, matching `compute:verseStats`. |
 | `scripts/sql/PREPARED_2026-09-07_platform_audience_daily.sql` | The table. **Prepared, deliberately unapplied.** |
 
 **Frontend**
@@ -132,9 +132,102 @@ series be drawn to look correlated.
 
 | Suite | Result |
 |---|---|
-| `tests/audienceMetrics.test.mjs` | **29 / 29** — definitions, gaps, coverage, epoch trap, band completeness |
+| `tests/audienceMetrics.test.mjs` | **33 / 33** — definitions, gaps, coverage, epoch trap, band completeness, and the preserving write |
 | `tests/privilegeListContracts.test.mjs` | **42 / 42** — includes 8 audience route tests (tier gating, day-key parsing, window clamping, live/recorded separation) |
-| `tests/audienceScheduler.test.mjs` | **10 / 10** — immediate run, same-day upsert, day close, activity preservation, missing-table stop, retry after an ordinary failure, no overlap |
+| `harness/verify-audience.mjs` | **29 / 29** in a real browser |
+| `verify-r7-routes.mjs` | **9 / 9** — now 45 routes × 3 tiers, 0 mismatches, 0 page errors |
+| `verify-r7-visual.mjs` | **18 / 18** — 25 screens × 7 viewports, after the header fix |
+| `verify-r2/r3/r4/r5` | unchanged and green |
+| `privPortalProductionBoundary` | **9 / 9** against the rebuilt artifact |
+
+The browser checks cover the states that are easy to get wrong, not a tidy
+month of numbers: a mod refused *and* not offered the destination, three
+unrecorded days, ten recorded days with no measurable activity, 38% age
+coverage, and the pre-migration state.
+
+The one remaining backend failure is the known third-party one in
+`middlewares/requireAuth.js` — re-proved by stashing that file (74/74 without
+it) and restored.
+
+---
+
+## Status in production
+
+| Step | State |
+|---|---|
+| Table applied to the production database | **done** — 7 Sept 2026, verified: 13 columns, 5 constraints, 2 indexes, `service_role` granted SELECT/INSERT/UPDATE |
+| History backfilled | **done** — 365 rows, `2025-09-08` → `2026-09-07` |
+| Railway cron created | **done** — `audience daily`, `55 23 * * *` |
+| Code deployed | **NOT DONE** — the cron runs from `iamnaym0ri/rora` on `main`, and this work is unpushed |
+
+The backfill reconciles exactly against the account table: **40 signups across
+12 days**, matching `select count(*) from rora`. The first signup day is
+`2026-03-25` with 23 accounts.
+
+**Until the code is pushed to `main`, the nightly cron will fail** — the branch
+it deploys has no `compute:audienceDaily` script. Everything else is live: the
+table exists, the history is in it, and the panel reads it.
+
+Two things the production data made obvious, both handled correctly:
+
+* **No account has a `birth_date` yet** (0 of 40), so the age chart reports 0%
+  coverage and a `null` average rather than inventing one. It will populate as
+  the birthday backfill lands.
+* **64 live sessions belong to a single account.** The panel reports 1 active,
+  1 returning, 39 inactive — small, and true.
+
+### What the backfill is for
+
+Signups, totals and the age snapshot are recomputed from account records, so
+they can be reconstructed for **any** past day at any time — `rora.created_at`
+and `birth_date` are still there for every account ever created. Without the
+backfill the chart shows one day on its first morning; with it, a year of
+signup and growth history appears immediately.
+
+It cannot backfill activity. Active, returning and inactive come from live
+sessions, and a past day's sessions are gone — so a backfilled day carries
+`activity_recorded: false` and the panel shows those days as *without a value*
+rather than as zero. That is what stops a backfilled year from looking like a
+year in which nobody used the product.
+
+### How it is scheduled
+
+**Railway cron service `audience daily`**, in the `reasonable-integrity`
+project, production environment:
+
+| | |
+|---|---|
+| schedule | `55 23 * * *` (UTC) |
+| start command | `npm run compute:audienceDaily` |
+| root directory | `/backend-logic/` |
+| repo / branch | `iamnaym0ri/rora` · `main` |
+| builder | RAILPACK |
+| restart policy | ON_FAILURE, 3 retries |
+
+It sits beside the two crons that already existed — `verse rec worker`
+(`compute:verseStats`) and `scrapper` (`fetch:licensedAssets`) — and was
+configured to match them.
+
+**Why 23:55 and not midnight.** Activity for a day means "sessions whose last
+activity fell on that day", read from a store that holds only live sessions. A
+midnight run would compute a day that had just started and write it with
+`activity_recorded: true` — a real number for four seconds of a day, presented
+as the day. At 23:55 the day is essentially complete and the sessions are still
+there.
+
+**A missed run cannot be made up.** The session store forgets after 30 days;
+`--backfill` recomputes only what account records can answer. What it will never
+do is overwrite activity that WAS measured — `upsertDailyPreservingActivity`
+owns that rule, and it is what makes re-running any day safe.
+
+---
+
+## Verification
+
+| Suite | Result |
+|---|---|
+| `tests/audienceMetrics.test.mjs` | **33 / 33** — definitions, gaps, coverage, epoch trap, band completeness, and the preserving write |
+| `tests/privilegeListContracts.test.mjs` | **42 / 42** — includes 8 audience route tests (tier gating, day-key parsing, window clamping, live/recorded separation) |
 | `harness/verify-audience.mjs` | **29 / 29** in a real browser |
 | `verify-r7-routes.mjs` | **9 / 9** — now 45 routes × 3 tiers, 0 mismatches, 0 page errors |
 | `verify-r7-visual.mjs` | **18 / 18** — 25 screens × 7 viewports, after the header fix |
