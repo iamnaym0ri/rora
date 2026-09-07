@@ -716,3 +716,43 @@ export const policyFieldSpec = {
   autoRemovePatterns: { kind: "regexArray", maxItems: 500, maxItemLength: 500, label: "Auto-remove patterns" },
   classifiers: { kind: "booleanMap", label: "Classifiers" },
 };
+
+// ─── PLATFORM AUDIENCE ──────────────────────────────────────────────────────
+//
+// Deliberately shaped around the states that are easy to get wrong, not around
+// a tidy month of numbers:
+//
+//   · days 0–9   RECORDED, signups and totals only. Activity was not being
+//                measured yet — the case a chart must not draw as zero.
+//   · days 10–12 NOT RECORDED AT ALL. The job did not run. A gap, not a trough.
+//   · days 13–29 fully recorded, activity included.
+//   · age coverage is 38%, so every average must carry its denominator.
+const AUDIENCE_DAYS = 30;
+
+function audienceDay(index) {
+  const date = new Date(Date.now() - (AUDIENCE_DAYS - 1 - index) * 86400000);
+  return date.toISOString().slice(0, 10);
+}
+
+export const audienceSeries = Array.from({ length: AUDIENCE_DAYS }, (_, i) => {
+  const day = audienceDay(i);
+  if (i >= 10 && i <= 12) return null;              // the job did not run
+
+  const total = 41820 + i * 137;
+  const activityRecorded = i > 12;
+  return {
+    day,
+    new_users: 96 + ((i * 17) % 61),
+    total_users: total,
+    active_users: activityRecorded ? 7100 + ((i * 211) % 900) : null,
+    returning_users: activityRecorded ? 6400 + ((i * 173) % 700) : null,
+    inactive_users: activityRecorded ? total - (7100 + ((i * 211) % 900)) : null,
+    activity_recorded: activityRecorded,
+    inactive_window_days: activityRecorded ? 30 : null,
+    average_age: Number((26.4 + Math.sin(i / 5) * 0.6).toFixed(1)),
+    median_age: 25,
+    age_coverage: 0.38,
+    age_bands: { "16_17": 940, "18_24": 6120, "25_34": 5980, "35_44": 1840, "45_54": 720, "55_plus": 290 },
+    computed_at: new Date().toISOString(),
+  };
+}).filter(Boolean);

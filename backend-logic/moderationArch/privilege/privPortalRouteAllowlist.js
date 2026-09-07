@@ -86,6 +86,10 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/control-plane\/runs\/lookup\/[0-9]+$/,
   /^\/control-plane\/runs\/correlation\/[A-Za-z0-9._:@+-]+$/,
 
+  // Audience — aggregate signup, activity, retention and age figures.
+  // Read-only, admin and above; there is no matching mutation path.
+  /^\/platform\/audience$/,
+
   // R6 — the privileged live stream and its health.
   //
   // It is in the allowlist for the same reason everything else is: a handler

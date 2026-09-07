@@ -139,6 +139,12 @@
       ]
     },
     {
+      "path": "/audience",
+      "actions": [
+        "view_platform_audience"
+      ]
+    },
+    {
       "path": "/readiness",
       "actions": [
         "view_platform_health"
@@ -278,18 +284,18 @@
   "summary": {
     "mod": {
       "permitted": 12,
-      "denied": 32,
+      "denied": 33,
       "wrong": 0,
       "pageErrors": 0
     },
     "admin": {
-      "permitted": 42,
+      "permitted": 43,
       "denied": 2,
       "wrong": 0,
       "pageErrors": 0
     },
     "root": {
-      "permitted": 44,
+      "permitted": 45,
       "denied": 0,
       "wrong": 0,
       "pageErrors": 0
@@ -300,41 +306,41 @@
       "id": "R7-A1",
       "name": "The destination index states the SAME gate the route enforces",
       "pass": true,
-      "detail": "40 entries checked"
+      "detail": "41 entries checked"
     },
     {
       "id": "R7-T:mod",
-      "name": "Every route answers correctly at mod (12 permitted, 32 denied)",
+      "name": "Every route answers correctly at mod (12 permitted, 33 denied)",
       "pass": true,
       "detail": "no mismatches"
     },
     {
       "id": "R7-E:mod",
-      "name": "No page error at mod across 44 routes",
+      "name": "No page error at mod across 45 routes",
       "pass": true,
       "detail": "clean"
     },
     {
       "id": "R7-T:admin",
-      "name": "Every route answers correctly at admin (42 permitted, 2 denied)",
+      "name": "Every route answers correctly at admin (43 permitted, 2 denied)",
       "pass": true,
       "detail": "no mismatches"
     },
     {
       "id": "R7-E:admin",
-      "name": "No page error at admin across 44 routes",
+      "name": "No page error at admin across 45 routes",
       "pass": true,
       "detail": "clean"
     },
     {
       "id": "R7-T:root",
-      "name": "Every route answers correctly at root (44 permitted, 0 denied)",
+      "name": "Every route answers correctly at root (45 permitted, 0 denied)",
       "pass": true,
       "detail": "no mismatches"
     },
     {
       "id": "R7-E:root",
-      "name": "No page error at root across 44 routes",
+      "name": "No page error at root across 45 routes",
       "pass": true,
       "detail": "clean"
     },

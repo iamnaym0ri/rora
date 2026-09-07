@@ -14,6 +14,7 @@ const ACTION_TIERS = {
   manage_mods: "admin", adjust_policy_thresholds: "admin",
   view_username_reservations: "admin", view_backer_fulfillment: "admin",
   grant_backer_badge_manual: "admin", view_platform_health: "admin",
+  view_platform_audience: "admin",
   view_support_services: "admin", view_control_plane: "admin",
   view_intelligence_economics: "admin", view_automation_policies: "admin",
   view_full_audit: "root", manage_admins: "root", create_policy_version: "root",

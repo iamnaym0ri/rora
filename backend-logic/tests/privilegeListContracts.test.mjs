@@ -28,6 +28,16 @@ const mocks = vi.hoisted(() => {
     queueResult: { items: [], total: 0, hasMore: false, sortScope: "dataset" },
     auditResult: { events: [], total: 0 },
     bugListing: { reports: [], total: 0 },
+    audienceCalls: [],
+    audienceRange: {
+      range: { from: "2026-08-09", to: "2026-09-07", days: 30 },
+      series: [],
+      coverage: { days: 30, recordedDays: 0, missingDays: 30, daysWithActivity: 0, activityAvailable: false, complete: false },
+      summary: { totalUsers: null, newUsers: null, activeUsers: null, returningUsers: null, inactiveUsers: null },
+      ageDistribution: null,
+      availability: { recordTableExists: true, recordReadError: null, activityAvailable: false, inactiveAfterDays: 30, sessionWindowDays: 30, note: "…" },
+    },
+    audienceLive: { day: "2026-09-07", newUsers: 3, totalUsers: 120, partialDay: true },
     bugCounts: { critical: 4, moderate: 11, minor: 27 },
   };
   return { state };
@@ -105,6 +115,16 @@ vi.mock("../moderationArch/privilege/privilegeAuditService.js", async () => {
     }),
   };
 });
+vi.mock("../roraArch/services/audienceMetricsService.js", () => ({
+  getAudienceRange: vi.fn(async (options) => {
+    mocks.state.audienceCalls.push({ kind: "range", options });
+    return mocks.state.audienceRange;
+  }),
+  getLiveToday: vi.fn(async (options) => {
+    mocks.state.audienceCalls.push({ kind: "live", options });
+    return mocks.state.audienceLive;
+  }),
+}));
 vi.mock("../moderationArch/bugReport/bugReportService.js", async () => {
   const actual = await vi.importActual("../moderationArch/bugReport/bugReportService.js");
   return {
@@ -143,6 +163,7 @@ beforeEach(() => {
   mocks.state.queueResult = { items: [], total: 0, hasMore: false, sortScope: "dataset" };
   mocks.state.auditResult = { events: [], total: 0 };
   mocks.state.bugListing = { reports: [], total: 0 };
+  mocks.state.audienceCalls = [];
   mocks.state.bugCounts = { critical: 4, moderate: 11, minor: 27 };
 });
 
@@ -462,5 +483,78 @@ describe("run history contract", () => {
     if (response.status === 400) {
       expect(response.body.code).toBe("correlation_id_invalid");
     }
+  });
+});
+
+// ─── Platform audience ──────────────────────────────────────────────────────
+
+describe("audience contract", () => {
+  test("an admin may read it", async () => {
+    mocks.state.tier = "admin";
+    const response = await request(app).get("/priv/platform/audience");
+    expect(response.status).toBe(200);
+    expect(response.body.range).toBeTruthy();
+  });
+
+  test("a MOD may not — growth and demographics are not part of the queue", async () => {
+    mocks.state.tier = "mod";
+    const response = await request(app).get("/priv/platform/audience");
+    expect(response.status).toBe(403);
+    // …and nothing was computed before the refusal.
+    expect(mocks.state.audienceCalls).toEqual([]);
+  });
+
+  test("the range is forwarded as day keys, not raw input", async () => {
+    await request(app).get("/priv/platform/audience?from=2026-08-01&to=2026-08-31");
+    const call = mocks.state.audienceCalls.find((entry) => entry.kind === "range");
+    expect(call.options).toMatchObject({ from: "2026-08-01", to: "2026-08-31" });
+  });
+
+  test("an unparseable date is dropped rather than becoming an epoch bound", async () => {
+    // `new Date(null)` is 1970; a silently wrong window would return everything
+    // and look like it worked.
+    await request(app).get("/priv/platform/audience?from=last%20tuesday");
+    expect(mocks.state.audienceCalls.find((entry) => entry.kind === "range").options.from).toBeNull();
+  });
+
+  test("the inactivity window is clamped to what the session store can vouch for", async () => {
+    await request(app).get("/priv/platform/audience?inactiveAfterDays=365");
+    const call = mocks.state.audienceCalls.find((entry) => entry.kind === "range");
+    expect(call.options.inactiveAfterDays).toBe(30);
+
+    mocks.state.audienceCalls = [];
+    await request(app).get("/priv/platform/audience?inactiveAfterDays=1");
+    expect(mocks.state.audienceCalls.find((entry) => entry.kind === "range").options.inactiveAfterDays).toBe(30);
+
+    mocks.state.audienceCalls = [];
+    await request(app).get("/priv/platform/audience?inactiveAfterDays=14");
+    expect(mocks.state.audienceCalls.find((entry) => entry.kind === "range").options.inactiveAfterDays).toBe(14);
+  });
+
+  test("today's live figure is returned SEPARATELY from the recorded series", async () => {
+    const response = await request(app).get("/priv/platform/audience");
+    expect(response.body.live).toMatchObject({ day: "2026-09-07", partialDay: true });
+    // A partial day must never be inside the series the chart draws as complete.
+    expect(response.body.series).toEqual([]);
+  });
+
+  test("with no record table, nothing live is computed either", async () => {
+    mocks.state.audienceRange = {
+      ...mocks.state.audienceRange,
+      availability: { ...mocks.state.audienceRange.availability, recordTableExists: false },
+    };
+    const response = await request(app).get("/priv/platform/audience");
+    expect(response.body.live).toBeNull();
+    expect(response.body.availability.recordTableExists).toBe(false);
+  });
+
+  test("the response carries its own availability rather than leaving it inferred", async () => {
+    mocks.state.audienceRange = {
+      ...mocks.state.audienceRange,
+      availability: { ...mocks.state.audienceRange.availability, recordTableExists: true },
+    };
+    const response = await request(app).get("/priv/platform/audience");
+    expect(response.body.availability).toMatchObject({ activityAvailable: false, sessionWindowDays: 30 });
+    expect(response.body.coverage).toMatchObject({ missingDays: 30, activityAvailable: false });
   });
 });

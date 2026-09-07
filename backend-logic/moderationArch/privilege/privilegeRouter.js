@@ -56,6 +56,8 @@ import {
   setEmailSenderMode,
 } from "../../roraArch/contracts/systemSettings.js";
 import * as adminOpsService from "../../roraArch/services/adminOpsService.js";
+import * as audienceMetricsService from "../../roraArch/services/audienceMetricsService.js";
+import { DEFAULT_INACTIVE_AFTER_DAYS } from "../../roraArch/contracts/audienceMetrics.js";
 import * as executionIntentService from "./executionIntentService.js";
 import * as opsRunLedger from "./opsRunLedgerService.js";
 import * as privilegeSafety from "./privilegeSafetyGuard.js";
@@ -4732,6 +4734,52 @@ router.use("/control-plane", controlPlaneRouter);
 // capability/scope decision, the availability answer, and a correlated audit
 // event. A read-only operation needs no intent and no durable run, and the
 // risk policy is what decides that — not this route.
+// ─── Platform audience ──────────────────────────────────────────────
+//
+// Aggregate signup, activity, retention and age figures for the panel's
+// Audience view. Read-only and admin-and-above.
+//
+// The range parameters go through the same closed-vocabulary parsing every
+// other list endpoint uses, and the response carries its own AVAILABILITY: a
+// day nobody recorded is a day nobody recorded, and the screen is told which
+// figures the platform can currently answer at all rather than being left to
+// infer it from an empty chart.
+router.get("/platform/audience", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "view_platform_audience");
+
+    const from = parseInstant(req.query.from);
+    const to = parseInstant(req.query.to);
+    const rawWindow = Number.parseInt(req.query.inactiveAfterDays, 10);
+    const inactiveAfterDays = Number.isInteger(rawWindow) && rawWindow >= 7 && rawWindow <= 30
+      ? rawWindow
+      : DEFAULT_INACTIVE_AFTER_DAYS;
+
+    const range = await audienceMetricsService.getAudienceRange({
+      from: from ? from.slice(0, 10) : null,
+      to: to ? to.slice(0, 10) : null,
+      inactiveAfterDays,
+    });
+
+    // Today, computed live from the session store, kept SEPARATE from the
+    // recorded series: it is a partial day taken at a different moment, and a
+    // chart that merged them would draw an incomplete bar beside complete ones.
+    let live = null;
+    if (range.availability.recordTableExists) {
+      live = await audienceMetricsService.getLiveToday({ inactiveAfterDays })
+        .catch((err) => {
+          logger.warn({ err, context: "privilegeRouter" }, "Live audience snapshot failed");
+          return null;
+        });
+    }
+
+    return res.json({ ...range, live });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code || null });
+  }
+});
+
 router.get("/platform/readiness", async (req, res) => {
   try {
     const outcome = await executeOperation({

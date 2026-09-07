@@ -7,6 +7,7 @@ import { usePortal } from "./portal/PortalContext.jsx";
 import AccountsScreen from "./screens/AccountsScreen.jsx";
 import AppealDetailScreen from "./screens/AppealDetailScreen.jsx";
 import AppealsScreen from "./screens/AppealsScreen.jsx";
+import AudienceScreen from "./screens/AudienceScreen.jsx";
 import AuditScreen from "./screens/AuditScreen.jsx";
 import BackerCodesScreen from "./screens/BackerCodesScreen.jsx";
 import BugReportDetailScreen from "./screens/BugReportDetailScreen.jsx";
@@ -89,6 +90,7 @@ export default function App() {
         <Route path="/system" element={<AccessGate anyOf={["configure_signup_mode", "configure_waitlist_url", "configure_backer_claim_mode", "configure_email_sender_mode"]}><SystemScreen /></AccessGate>} />
         <Route path="/reservations" element={<AccessGate anyOf={["view_username_reservations", "execute_username_confirmation_blast", "execute_username_reopen_blast"]}><ReservationsScreen /></AccessGate>} />
         <Route path="/backer-codes" element={<AccessGate anyOf={["view_backer_fulfillment", "generate_backer_code_batch", "grant_backer_badge_manual"]}><BackerCodesScreen /></AccessGate>} />
+        <Route path="/audience" element={<AccessGate anyOf={["view_platform_audience"]}><AudienceScreen /></AccessGate>} />
         <Route path="/readiness" element={<AccessGate anyOf={["view_platform_health"]}><ReadinessScreen /></AccessGate>} />
         <Route path="/support-services" element={<AccessGate anyOf={["view_support_services"]}><SupportServicesScreen /></AccessGate>} />
         {/* R4 / F-39 — Control Plane and Operations were two sidebar entries

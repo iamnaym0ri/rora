@@ -4,6 +4,8 @@
 **Brief:** `docs/parkingLot.md` · **Recon:** `docs/reports/admin-portal-recon-2026-09-06/`
 **Baseline:** `c319b540` (the recon commit) · **Delivered across:** `cd61599c`, `6d3af8dc`, `46c810d7`, `34ccb919`, `7e174503`, `3dd32de8`, `9c742580`, and this commit
 **Scope executed:** R0 through R7, complete. Nothing deferred.
+**Since:** a Platform Audience view was added on 7 September — see
+[`audience-feature.md`](audience-feature.md).
 
 ---
 

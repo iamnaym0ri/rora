@@ -987,7 +987,12 @@ a {
   top: 0;
   margin: 0;
   padding: 0 0 0.85rem;
-  background: var(--portal-panel, #000);
+  /* OPAQUE, which the rule above says and this one did not do: `--portal-panel`
+     is `rgba(0, 0, 0, 0.84)`, so 16% of whatever scrolled underneath bled
+     through the heading on every screen. It only became obvious on a page tall
+     enough to scroll a chart behind it — the axis labels and legend of the
+     first chart were legible through the page title. */
+  background: #000;
 }
 
 .maintenance-banner {
@@ -4273,4 +4278,264 @@ a {
 
 .observation-card__provenance {
   margin: 0.15rem 0 0.35rem;
+}
+
+/* ── PLATFORM AUDIENCE ──────────────────────────────────────────────────────
+   Four figures an operator checks daily, then the charts behind them. The rule
+   throughout: a gap is visible, and an unmeasured figure says so. */
+.audience-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.audience-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--portal-line);
+  border-left: 2px solid var(--portal-line-strong);
+  background: var(--portal-panel);
+  min-width: 0;
+}
+
+/* An unavailable figure is toned apart from a measured one, so a glance can
+   tell "we did not measure this" from "this is low". */
+.audience-figure--unknown {
+  border-left-color: var(--portal-warning-line);
+}
+
+.audience-figure__label {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--portal-text-dim);
+}
+
+.audience-figure__value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--portal-text);
+  line-height: 1.15;
+}
+
+.audience-figure--unknown .audience-figure__value {
+  font-size: 0.95rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--portal-warning-text);
+}
+
+.audience-figure__hint {
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--portal-text-dim);
+}
+
+.audience-figure__asof {
+  font-size: 0.68rem;
+  color: var(--portal-text-dim);
+}
+
+.audience-live {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin: 0 0 0.9rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--portal-text-muted);
+  border: 1px solid var(--portal-line);
+  border-left: 3px solid var(--portal-focus);
+  background: var(--portal-hover);
+}
+
+.audience-range {
+  font-size: 0.74rem;
+}
+
+.audience-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+  gap: 0.6rem 1.6rem;
+}
+
+.audience-chart {
+  min-width: 0;
+  margin-bottom: 0.8rem;
+}
+
+/* A period picker, not four loose buttons. */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 4px;
+  overflow: hidden;
+  width: fit-content;
+}
+
+.segmented__option {
+  padding: 0.28rem 0.7rem;
+  font: inherit;
+  font-size: 0.76rem;
+  color: var(--portal-text-dim);
+  background: none;
+  border: 0;
+  border-right: 1px solid var(--portal-line);
+  cursor: pointer;
+  width: fit-content;
+}
+
+.segmented__option:last-child { border-right: 0; }
+
+.segmented__option:hover {
+  color: var(--portal-text-muted);
+  background: var(--portal-hover);
+}
+
+.segmented__option.is-active {
+  color: var(--portal-text);
+  background: var(--portal-hover-strong);
+}
+
+/* ── TIME SERIES ────────────────────────────────────────────────────────────
+   Days are ordered and continuous, so a line between two of them means what it
+   looks like — unlike the categorical chart R3 removed. A day nobody measured
+   BREAKS the line and is shaded, so an absence of data never reads as a drop
+   to zero. */
+.timeseries {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.timeseries__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.timeseries__gridline {
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 1;
+}
+
+.timeseries__axis {
+  fill: var(--portal-text-dim);
+  font-size: 9px;
+  font-family: var(--portal-mono);
+}
+
+.timeseries__gap {
+  fill: rgba(245, 158, 11, 0.07);
+  stroke: rgba(245, 158, 11, 0.18);
+  stroke-dasharray: 2 3;
+  stroke-width: 1;
+}
+
+.timeseries__line {
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* A lone measured day between two gaps has no line to draw, so it is marked as
+   a point rather than vanishing from the chart entirely. */
+.timeseries__dot {
+  stroke: none;
+}
+
+.timeseries__line--accent,
+.timeseries__dot--accent { stroke: rgba(140, 195, 255, 0.95); fill: rgba(140, 195, 255, 0.95); }
+.timeseries__line--success,
+.timeseries__dot--success { stroke: #6fd08c; fill: #6fd08c; }
+.timeseries__line--warning,
+.timeseries__dot--warning { stroke: var(--portal-amber); fill: var(--portal-amber); }
+.timeseries__line--muted,
+.timeseries__dot--muted { stroke: rgba(255, 255, 255, 0.42); fill: rgba(255, 255, 255, 0.42); }
+
+.timeseries__line--accent { fill: none; }
+.timeseries__line--success { fill: none; }
+.timeseries__line--warning { fill: none; }
+.timeseries__line--muted { fill: none; }
+
+.timeseries__cursor {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.timeseries__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.timeseries__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  font-size: 0.72rem;
+  color: var(--portal-text-dim);
+}
+
+.timeseries__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.timeseries__swatch {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.timeseries__swatch--accent { background: rgba(140, 195, 255, 0.95); }
+.timeseries__swatch--success { background: #6fd08c; }
+.timeseries__swatch--warning { background: var(--portal-amber); }
+.timeseries__swatch--muted { background: rgba(255, 255, 255, 0.42); }
+
+.timeseries__swatch--gap {
+  width: 10px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+}
+
+.timeseries__key--gap { color: var(--portal-warning-text); }
+
+/* The readout is the accessible value view as much as the hover one: a chart
+   nobody can read the numbers out of is a picture. */
+.timeseries__readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.9rem;
+  min-height: 1.2rem;
+  font-size: 0.75rem;
+  color: var(--portal-text-muted);
+}
+
+.timeseries__readout strong { color: var(--portal-text); font-variant-numeric: tabular-nums; }
+
+.timeseries__readout-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.timeseries__unmeasured {
+  color: var(--portal-warning-text);
+  font-style: italic;
 }

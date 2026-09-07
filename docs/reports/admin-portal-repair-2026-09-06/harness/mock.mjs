@@ -29,7 +29,8 @@ const ACTION_TIERS = {
   execute_username_import: "admin", execute_username_processing: "admin", view_username_reservations: "admin",
   reissue_username_claim_code: "admin", execute_username_release_sweep: "admin", view_backer_fulfillment: "admin",
   revoke_backer_code: "admin", cleanup_backer_code_reservations: "admin", grant_backer_badge_manual: "admin",
-  view_platform_health: "admin", run_ops_reap_embed_jobs: "admin", run_ops_cleanup_auth_onboarding: "admin",
+  view_platform_health: "admin", view_platform_audience: "admin",
+  run_ops_reap_embed_jobs: "admin", run_ops_cleanup_auth_onboarding: "admin",
   view_control_plane: "admin",
   view_intelligence_economics: "admin", manage_intelligence_providers: "root", manage_intelligence_routing: "root",
   manage_intelligence_model_policy: "root", manage_intelligence_pricing: "root", revalue_intelligence_calls: "root",
@@ -56,8 +57,12 @@ export async function installMock(page, {
   // R6 — what the live stream delivers, so a check can drive it.
   streamFrames = [],
   crossInstance = true,
+  // The audience record before the migration is applied — a state the panel
+  // must name rather than render as an empty platform.
+  audienceTableMissing = false,
 } = {}) {
   const streamOptions = { frames: streamFrames, crossInstance };
+  const audienceOptions = { tableMissing: audienceTableMissing };
   const unhandled = [];
 
   await page.route(`**/p/${TOKEN}/**`, async (route) => {
@@ -412,6 +417,84 @@ export async function installMock(page, {
     if (is(/^\/system-settings\/backer-claim-mode$/)) return json({ mode: "codes_only", allowedModes: ["codes_only", "hybrid", "shared_key"], override: "codes_only", envFallback: null });
     if (is(/^\/system-settings\/email-sender-mode$/)) return json({ mode: "resend", allowedModes: ["log", "resend"], override: "resend", envFallback: "log", mailHealth: { hasResendKey: true, hasFromAddress: true, fromAddress: "no-reply@rorasocial.com" } });
     if (is(/^\/mail\//)) return json({ ok: true });
+
+    // The audience record, assembled the way the server assembles it: gaps
+    // stay gaps, and days without measured activity carry nulls rather than
+    // zeros.
+    if (path === "/platform/audience") {
+      if (RANK[tier] < RANK.admin) return json({ error: "Forbidden" }, 403);
+      if (audienceOptions.tableMissing) {
+        return json({
+          range: { from: F.audienceSeries[0].day, to: F.audienceSeries.at(-1).day, days: 30 },
+          series: [],
+          coverage: { days: 30, recordedDays: 0, missingDays: 30, daysWithActivity: 0, activityAvailable: false, complete: false },
+          summary: {},
+          ageDistribution: null,
+          availability: {
+            recordTableExists: false, recordReadError: null, activityAvailable: false,
+            inactiveAfterDays: 30, sessionWindowDays: 30,
+            note: "The daily audience record has not been created yet.",
+          },
+          live: null,
+        });
+      }
+
+      const days = [];
+      const first = new Date(`${F.audienceSeries[0].day}T00:00:00.000Z`);
+      for (let i = 0; i < 30; i += 1) {
+        days.push(new Date(first.getTime() + i * 86400000).toISOString().slice(0, 10));
+      }
+      const byDay = new Map(F.audienceSeries.map((row) => [row.day, row]));
+      const series = days.map((day) => {
+        const row = byDay.get(day);
+        if (!row) {
+          return { day, recorded: false, newUsers: null, returningUsers: null, activeUsers: null, totalUsers: null, inactiveUsers: null };
+        }
+        return {
+          day, recorded: true,
+          newUsers: row.new_users, returningUsers: row.returning_users, activeUsers: row.active_users,
+          totalUsers: row.total_users, inactiveUsers: row.inactive_users,
+          averageAge: row.average_age, ageCoverage: row.age_coverage, ageBands: row.age_bands,
+          activityRecorded: row.activity_recorded,
+        };
+      });
+
+      const recorded = series.filter((entry) => entry.recorded);
+      const withActivity = series.filter((entry) => entry.activityRecorded);
+      const latest = [...recorded].reverse()[0] || null;
+      const latestActivity = [...withActivity].reverse()[0] || null;
+      const totals = recorded.filter((entry) => entry.totalUsers !== null);
+
+      return json({
+        range: { from: days[0], to: days.at(-1), days: days.length },
+        series,
+        coverage: {
+          days: days.length, recordedDays: recorded.length, missingDays: days.length - recorded.length,
+          daysWithActivity: withActivity.length, activityAvailable: withActivity.length > 0,
+          complete: recorded.length === days.length,
+        },
+        summary: {
+          totalUsers: latest?.totalUsers ?? null,
+          totalUsersAsOf: latest?.day ?? null,
+          newUsers: recorded.reduce((sum, entry) => sum + (entry.newUsers || 0), 0),
+          newUsersDaysCounted: recorded.length,
+          growth: totals.length >= 2 ? totals.at(-1).totalUsers - totals[0].totalUsers : null,
+          returningUsers: latestActivity?.returningUsers ?? null,
+          activeUsers: latestActivity?.activeUsers ?? null,
+          inactiveUsers: latestActivity?.inactiveUsers ?? null,
+          activityAsOf: latestActivity?.day ?? null,
+          averageAge: latest?.averageAge ?? null,
+          ageCoverage: latest?.ageCoverage ?? null,
+        },
+        ageDistribution: latest ? { day: latest.day, bands: latest.ageBands, averageAge: latest.averageAge, coverage: latest.ageCoverage } : null,
+        availability: {
+          recordTableExists: true, recordReadError: null,
+          activityAvailable: withActivity.length > 0, inactiveAfterDays: 30, sessionWindowDays: 30,
+          note: "Signup and total figures are derived from account records and can be backfilled for any past day.",
+        },
+        live: { day: days.at(-1), newUsers: 41, totalUsers: 45789, activeUsers: 3120, returningUsers: 2905, inactiveUsers: 42669, activityAvailable: true, partialDay: true, takenAt: new Date().toISOString() },
+      });
+    }
 
     if (path === "/platform/readiness") return json(F.readiness);
     if (is(/^\/ops\//)) return json({ dryRun: true, candidates: 14, staleMinutes: 30, reset: 0, deleted: { pending_signups: 0, email_verification_codes: 0 } });

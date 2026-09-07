@@ -133,6 +133,14 @@ const ACTION_TIERS = {
   cleanup_backer_code_reservations: "admin",
   grant_backer_badge_manual: "admin",
   view_platform_health: "admin",
+  // Aggregate audience figures: signups, activity, retention and the age
+  // distribution. Admin and above, and READ ONLY — there is no matching
+  // mutation, because nothing on that surface changes anything.
+  //
+  // Deliberately NOT mod: a moderator's job is the queue in front of them, and
+  // platform-wide growth and demographic figures are not part of deciding
+  // whether a post stays up.
+  view_platform_audience: "admin",
 
   // Curated ops commands
   run_ops_reap_embed_jobs: "admin",
