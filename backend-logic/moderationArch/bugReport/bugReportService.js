@@ -146,6 +146,54 @@ export async function getBugReports({ severity, status, limit = 50, offset = 0 }
 }
 
 /**
+ * How many reports nobody has opened yet.
+ *
+ * NOT the same as "how many are open". A report can sit at `open` after three
+ * operators have read it and decided it needs nothing; a report nobody has
+ * looked at is the one that needs a person. This is the number the navigation
+ * badge shows, and it is what makes the screen answerable at a glance.
+ *
+ * Tier-scoped exactly like the list: an admin's badge never counts a Critical
+ * report they cannot open, because a badge you cannot clear is worse than none.
+ */
+export async function countUnviewedBugReports(callerTier) {
+  let query = supabase
+    .from("bug_reports")
+    .select("id", { count: "exact", head: true })
+    .is("first_viewed_at", null);
+
+  if (callerTier === PRIVILEGE_TIERS.ADMIN) {
+    query = query.neq("severity_level", BUG_SEVERITY_LEVELS.CRITICAL);
+  }
+
+  const { count, error } = await query;
+  // `null`, never 0 — an unreadable count is not an empty inbox.
+  return error ? null : (count ?? null);
+}
+
+/**
+ * Record that an operator has seen a report.
+ *
+ * First view only: the column answers "has anyone looked at this", so a second
+ * reader must not overwrite who got there first. The `.is(null)` guard makes
+ * that a condition of the write rather than a race between two readers.
+ */
+export async function markBugReportViewed(reportId, viewerAccountId) {
+  const { data, error } = await supabase
+    .from("bug_reports")
+    .update({ first_viewed_at: new Date().toISOString(), first_viewed_by: viewerAccountId || null })
+    .eq("id", reportId)
+    .is("first_viewed_at", null)
+    .select("id");
+
+  if (error) {
+    logger.warn({ err: error, reportId, context: "bugReportService" }, "Could not mark bug report viewed");
+    return false;
+  }
+  return (data || []).length > 0;
+}
+
+/**
  * R3 / F-17 — the severity summary, over the whole matching set.
  *
  * The portal computed this from the page it happened to have, inside the

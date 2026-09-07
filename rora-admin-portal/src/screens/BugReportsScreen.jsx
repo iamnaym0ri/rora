@@ -32,6 +32,11 @@ export default function BugReportsScreen() {
   // platform totals and were an artefact of which tab was open.
   const [severityCounts, setSeverityCounts] = useState(null);
   const [severityScope, setSeverityScope] = useState(null);
+  // How many nobody has opened yet — the question an operator actually opens
+  // this screen to ask, and one `status` cannot answer: a report sits at "open"
+  // after three people have read it and decided it needs nothing.
+  const [unviewedCount, setUnviewedCount] = useState(null);
+  const [unviewedOnly, setUnviewedOnly] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   const visibleTabs = account?.tier === "root" ? BUG_TAB_CONFIG.root : BUG_TAB_CONFIG.admin;
@@ -65,6 +70,7 @@ export default function BugReportsScreen() {
           setPageInfo(payload?.page || null);
           setSeverityCounts(payload?.severityCounts || null);
           setSeverityScope(payload?.severityCountsScope || null);
+          setUnviewedCount(payload?.unviewedCount ?? null);
         }
       } catch (loadError) {
         if (!cancelled) {
@@ -72,6 +78,7 @@ export default function BugReportsScreen() {
           setReports([]);
           setPageInfo(null);
           setSeverityCounts(null);
+          setUnviewedCount(null);
         }
       } finally {
         if (!cancelled) {
@@ -94,6 +101,11 @@ export default function BugReportsScreen() {
       account?.tier === "root" ? true : severity !== "critical"
     )),
     [account?.tier],
+  );
+
+  const visibleReports = useMemo(
+    () => (unviewedOnly ? reports.filter((report) => !report.first_viewed_at) : reports),
+    [reports, unviewedOnly],
   );
 
   const summaryTotal = useMemo(() => {
@@ -157,6 +169,20 @@ export default function BugReportsScreen() {
       </div>
 
       <div className="toolbar toolbar--compact">
+        <button
+          type="button"
+          className={`button ${unviewedOnly ? "button--accent" : "button--secondary"} intake-unread-toggle`}
+          onClick={() => setUnviewedOnly((current) => !current)}
+          aria-pressed={unviewedOnly}
+          disabled={!unviewedCount && !unviewedOnly}
+        >
+          {unviewedCount === null
+            ? "New: unavailable"
+            : unviewedCount === 0
+              ? "Nothing new"
+              : `${unviewedCount} new`}
+        </button>
+
         <label className="field">
           <span>Status</span>
           <select
@@ -190,6 +216,7 @@ export default function BugReportsScreen() {
               : pageInfo?.totalIsKnown
                 ? `${pageInfo.total.toLocaleString()} ${pageInfo.total === 1 ? "report" : "reports"} in this view`
                 : `${reports.length} reports on this page`}
+            {unviewedOnly ? ` · showing ${visibleReports.length} unopened on this page` : ""}
           </span>
           <div className="table-meta__actions">
             <button type="button" className="button button--ghost" onClick={refresh} disabled={loading}>
@@ -211,7 +238,7 @@ export default function BugReportsScreen() {
               </tr>
             </thead>
             <tbody>
-              {!loading && !reports.length ? (
+              {!loading && !visibleReports.length ? (
                 <tr>
                   <td colSpan={6}>
                     <div className="empty-state">No bug reports match the current filters.</div>
@@ -219,8 +246,12 @@ export default function BugReportsScreen() {
                 </tr>
               ) : null}
 
-              {reports.map((report) => (
-                <tr key={report.id} className="data-table__interactive-row" onClick={() => navigate(`/bug-reports/${report.id}`)}>
+              {visibleReports.map((report) => (
+                <tr
+                  key={report.id}
+                  className={`data-table__interactive-row${report.first_viewed_at ? "" : " is-unread"}`}
+                  onClick={() => navigate(`/bug-reports/${report.id}`)}
+                >
                   <td>
                     <StatusBadge tone={severityTone(report.severity_level)} outlined>
                       {formatBugSeverity(report.severity_level)}
@@ -228,7 +259,10 @@ export default function BugReportsScreen() {
                   </td>
                   <td>
                     <div className="stacked-cell">
-                      <span>{report.title}</span>
+                      <span className="intake-title">
+                        {report.first_viewed_at ? null : <span className="intake-new" aria-label="Not opened yet">NEW</span>}
+                        {report.title}
+                      </span>
                       <span className="mono">{shortId(report.id, 10)}</span>
                     </div>
                   </td>
@@ -248,7 +282,7 @@ export default function BugReportsScreen() {
         <Paginator
           offset={page.offset}
           limit={page.limit}
-          loadedCount={reports.length}
+          loadedCount={visibleReports.length}
           page={pageInfo}
           disabled={loading}
           label="bug reports"

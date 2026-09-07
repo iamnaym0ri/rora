@@ -4539,3 +4539,48 @@ a {
   color: var(--portal-warning-text);
   font-style: italic;
 }
+
+/* ── SUPPORT INTAKE: WHAT NOBODY HAS LOOKED AT ─────────────────────────────
+   Bug reports and feedback arrive like messages, and `status` could not say
+   whether anyone had read one — a report sits at "open" after three operators
+   have seen it and decided it needs nothing. `first_viewed_at IS NULL` is the
+   real question, and these are how it reads on screen. */
+.intake-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.intake-new {
+  flex: 0 0 auto;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--portal-focus);
+  border: 1px solid var(--portal-focus);
+  border-radius: 2px;
+  padding: 0 0.25rem;
+  line-height: 1.5;
+}
+
+/* An unopened row is weighted, not coloured: colour already carries severity
+   here, and a second colour system on the same row would compete with it. */
+.data-table__interactive-row.is-unread > td:first-child {
+  box-shadow: inset 2px 0 0 var(--portal-focus);
+}
+
+.data-table__interactive-row.is-unread .intake-title {
+  color: var(--portal-text);
+  font-weight: 600;
+}
+
+/* A grid item stretches to its column by default, which turned a short count
+   into a full-width bar the width of the filter beside it. It takes its own row
+   so the filters below stay paired: with an odd number of controls in a
+   two-column toolbar, one of them would otherwise sit alone in a stray column. */
+.intake-unread-toggle {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-bottom: 0.15rem;
+}

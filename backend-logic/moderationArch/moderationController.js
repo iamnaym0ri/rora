@@ -96,6 +96,9 @@ router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5), validate(b
       affected_area: affectedArea,
       verse_type: verseType,
       origin_architecture: originArchitecture,
+      impact,
+      frequency,
+      client_context: clientContext,
     } = req.body;
 
     if (!title || !description || !category) {
@@ -111,6 +114,16 @@ router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5), validate(b
       affectedArea,
       verseType,
       originArchitecture,
+      // Structured triage context, stored beside the report rather than left
+      // only in the prose. `attachments` already existed on the table and was
+      // never populated; this is what it is for.
+      attachments: (impact || frequency || clientContext)
+        ? {
+          impact: impact || null,
+          frequency: frequency || null,
+          client: clientContext || null,
+        }
+        : null,
     });
 
     // Generic response — don't reveal severity classification to user

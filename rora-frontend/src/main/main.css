@@ -18304,9 +18304,9 @@ body.main-shell-viewport-lock {
 .main-support-field select,
 .main-support-field textarea {
   width: 100%;
-  border-radius: 16px;
-  border: 1px solid rgba(255,255,255,.12);
-  background: rgba(255,255,255,.03);
+  border-radius: 12px;
+  border: 1px solid var(--main-support-line, rgba(255,255,255,.16));
+  background: #000;
   color: var(--main-text);
   padding: 12px 14px;
   transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
@@ -18316,9 +18316,9 @@ body.main-shell-viewport-lock {
 .main-support-field select:focus,
 .main-support-field textarea:focus {
   outline: none;
-  border-color: rgba(255, 82, 168, .42);
+  border-color: var(--main-support-accent-line);
   background: rgba(255,255,255,.045);
-  box-shadow: 0 0 0 1px rgba(255, 82, 168, .18);
+  box-shadow: 0 0 0 1px var(--main-support-accent-glow);
 }
 
 .main-support-field textarea {
@@ -18585,13 +18585,36 @@ body.main-shell-viewport-lock {
   -webkit-backdrop-filter: blur(14px);
 }
 
+/* ── SUPPORT SURFACES ──────────────────────────────────────────────────────
+   Black ground, one thin white line, and Rora Main's own accent — which these
+   panels were not using: every highlight here was a hardcoded pink that
+   appears in no token and matches nothing else in the product. */
+.main-support-modal-card,
+.main-support-menu-card,
+.main-support-rail,
+.main-support-success,
+.main-support-sheet {
+  --main-support-line: rgba(255, 255, 255, .16);
+  --main-support-line-soft: rgba(255, 255, 255, .10);
+  --main-support-text: rgba(236, 241, 248, .92);
+  --main-support-text-dim: rgba(214, 223, 235, .62);
+  --main-support-accent: var(--main-accent, #63b8ff);
+  --main-support-accent-line: color-mix(in srgb, var(--main-support-accent) 55%, transparent);
+  --main-support-accent-line-soft: color-mix(in srgb, var(--main-support-accent) 32%, transparent);
+  --main-support-accent-fill: color-mix(in srgb, var(--main-support-accent) 16%, transparent);
+  --main-support-accent-fill-strong: color-mix(in srgb, var(--main-support-accent) 24%, transparent);
+  --main-support-accent-fill-soft: color-mix(in srgb, var(--main-support-accent) 9%, transparent);
+  --main-support-accent-glow: color-mix(in srgb, var(--main-support-accent) 20%, transparent);
+}
+
 .main-support-modal-card {
   width: min(760px, 100%);
   max-height: min(84dvh, 720px);
-  border-radius: 24px;
-  border: 1px solid rgba(255,255,255,.12);
-  background: rgba(5, 5, 7, .98);
-  box-shadow: 0 28px 80px rgba(0,0,0,.48);
+  border-radius: 20px;
+  border: 1px solid var(--main-support-line);
+  background: #000;
+  color: var(--main-support-text);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .6);
 }
 
 .main-support-modal-body {
@@ -18649,9 +18672,9 @@ body.main-shell-viewport-lock {
 }
 
 .main-support-segment__option.is-active {
-  background: rgba(255, 82, 168, .14);
+  background: var(--main-support-accent-fill);
   color: rgba(255,255,255,.96);
-  box-shadow: inset 0 0 0 1px rgba(255, 82, 168, .18);
+  box-shadow: inset 0 0 0 1px var(--main-support-accent-glow);
 }
 
 .main-support-choice-list {
@@ -18691,8 +18714,8 @@ body.main-shell-viewport-lock {
 .main-support-choice:hover,
 .main-support-choice.is-active {
   transform: translateY(-1px);
-  border-color: rgba(255, 82, 168, .24);
-  background: rgba(255, 82, 168, .08);
+  border-color: var(--main-support-accent-line-soft);
+  background: var(--main-support-accent-fill-soft);
   box-shadow: 0 14px 30px rgba(0,0,0,.18);
 }
 
@@ -18766,13 +18789,16 @@ body.main-shell-viewport-lock {
   color: rgba(255,255,255,.2);
 }
 
+/* The filled star was a hardcoded gold that, like the pink this pass removed,
+   matches nothing else in the product. These classes are used only by the
+   feedback panel, so the accent applies here without touching anything else. */
 .main-support-rating__star-fill {
   overflow: hidden;
-  color: #ffcc54;
+  color: var(--main-support-accent, #63b8ff);
 }
 
 .main-support-rating__star-fill svg {
-  color: #ffcc54;
+  color: var(--main-support-accent, #63b8ff);
 }
 
 .main-support-rating__star-trigger {
@@ -18803,14 +18829,14 @@ body.main-shell-viewport-lock {
 }
 
 .main-support-primary-btn {
-  border: 1px solid rgba(255, 82, 168, .32);
-  background: rgba(255, 82, 168, .14);
+  border: 1px solid var(--main-support-accent-line);
+  background: var(--main-support-accent-fill);
   color: rgba(255,255,255,.96);
 }
 
 .main-support-primary-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: rgba(255, 82, 168, .2);
+  background: var(--main-support-accent-fill-strong);
 }
 
 .main-support-secondary-btn {
@@ -18844,9 +18870,9 @@ body.main-shell-viewport-lock {
   border-radius: 999px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 82, 168, .26);
-  background: rgba(255, 82, 168, .12);
-  color: rgba(255, 157, 206, .96);
+  border: 1px solid var(--main-support-accent-line-soft);
+  background: var(--main-support-accent-fill);
+  color: var(--main-support-accent, #63b8ff);
 }
 
 .main-support-success h4 {
@@ -18900,8 +18926,8 @@ body.main-shell-viewport-lock {
 
 .main-support-menu-card__action:hover {
   transform: translateY(-1px);
-  border-color: rgba(255, 82, 168, .22);
-  background: rgba(255, 82, 168, .08);
+  border-color: var(--main-support-accent-line-soft);
+  background: var(--main-support-accent-fill-soft);
 }
 
 .main-support-rail {
@@ -18961,22 +18987,22 @@ body.main-shell-viewport-lock {
 }
 
 .main-support-rail__handle.is-open {
-  border-color: rgba(255, 82, 168, .2);
-  background: rgba(24, 8, 18, .8);
+  border-color: var(--main-support-accent-fill-strong);
+  background: #000;
 }
 
 .main-support-rail__handle:hover,
 .main-support-rail__handle:focus-visible {
-  border-color: rgba(255, 82, 168, .28);
-  background: rgba(24, 8, 18, .84);
-  box-shadow: 0 20px 44px rgba(0,0,0,.34), 0 0 0 1px rgba(255, 82, 168, .18);
+  border-color: var(--main-support-accent-line);
+  background: #000;
+  box-shadow: 0 20px 44px rgba(0,0,0,.34), 0 0 0 1px var(--main-support-accent-glow);
 }
 
 .main-support-rail__pulse {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  border: 1px solid rgba(255, 82, 168, .14);
+  border: 1px solid var(--main-support-accent-fill);
   opacity: .7;
   animation: main-support-pulse 2.1s ease-out infinite;
 }
@@ -35496,4 +35522,150 @@ small.main-thread-restricted {
 
 .verse-support-history small {
   opacity: 0.65;
+}
+
+/* ── SUPPORT: THE REBUILT BUG FORM ─────────────────────────────────────────
+   Black ground, one thin white line, Rora Main's accent for the selected
+   state — the same three rules as the rest of these panels.
+
+   The category list was six full-width cards stacked vertically, each with a
+   description. It is a two-column grid now: nine options in less height than
+   six used to take, which is what let impact and frequency be added without
+   the form getting longer. */
+.main-support-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 8px;
+}
+
+.main-support-choice-grid .main-support-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--main-support-line, rgba(255,255,255,.16));
+  background: #000;
+  color: var(--main-support-text, rgba(236, 241, 248, .92));
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+
+.main-support-choice-grid .main-support-choice:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, .3);
+}
+
+.main-support-choice-grid .main-support-choice.is-active {
+  border-color: var(--main-support-accent-line);
+  background: var(--main-support-accent-fill-soft);
+}
+
+.main-support-choice-grid .main-support-choice strong {
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.main-support-choice-grid .main-support-choice small {
+  font-size: .74rem;
+  line-height: 1.4;
+  color: var(--main-support-text-dim, rgba(214, 223, 235, .62));
+}
+
+/* Impact and frequency: one tap each, so they read as chips rather than as
+   two more fields to fill in. */
+.main-support-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.main-support-chip {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: .8rem;
+  border-radius: 999px;
+  border: 1px solid var(--main-support-line, rgba(255,255,255,.16));
+  background: #000;
+  color: var(--main-support-text, rgba(236, 241, 248, .92));
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+
+.main-support-chip:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, .3);
+}
+
+.main-support-chip.is-active {
+  border-color: var(--main-support-accent-line);
+  background: var(--main-support-accent-fill);
+}
+
+.main-support-chip:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* The optional half of the form, closed by default. It used to be two always-
+   visible textareas that most people scrolled past. */
+.main-support-more {
+  border: 1px solid var(--main-support-line-soft, rgba(255,255,255,.10));
+  border-radius: 12px;
+  background: #000;
+}
+
+.main-support-more > summary {
+  padding: 10px 14px;
+  font-size: .82rem;
+  cursor: pointer;
+  list-style: none;
+  opacity: .78;
+}
+
+.main-support-more > summary::-webkit-details-marker { display: none; }
+
+.main-support-more > summary::before {
+  content: "+ ";
+  color: var(--main-support-accent, #63b8ff);
+}
+
+.main-support-more[open] > summary::before { content: "– "; }
+
+.main-support-more__body {
+  display: grid;
+  gap: 14px;
+  padding: 0 14px 14px;
+}
+
+/* What is attached on the reporter's behalf, shown rather than hidden. */
+.main-support-context {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--main-support-line-soft, rgba(255,255,255,.10));
+  border-radius: 12px;
+  background: #000;
+  font-size: .74rem;
+  line-height: 1.5;
+  opacity: .74;
+}
+
+.main-support-context svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--main-support-accent, #63b8ff);
+}
+
+.main-support-context code {
+  font-size: .72rem;
+  opacity: .9;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .main-support-choice-grid { grid-template-columns: 1fr; }
 }

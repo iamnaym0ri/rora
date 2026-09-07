@@ -27,4 +27,41 @@ export const bugReportSchema = z.object({
   origin_architecture: z
     .enum(["main", "verse"])
     .optional(),
+
+  // How much it got in the way, and how often. Closed vocabularies, so a
+  // triager can filter on them rather than read prose for them.
+  //
+  // These deliberately do NOT feed severity classification. Severity routes a
+  // report to Root or Admin, and self-reported urgency that changed the routing
+  // would be gamed. The CATEGORY carries the routing decision; these describe
+  // the experience.
+  impact: z
+    .enum(["blocked", "workaround", "annoyance"])
+    .optional(),
+  frequency: z
+    .enum(["always", "sometimes", "once"])
+    .optional(),
+
+  // Captured by the client so the reporter does not have to describe their
+  // setup. Bounded and shape-checked here rather than accepted as free jsonb:
+  // this reaches storage, and an unbounded object from a browser is somewhere
+  // to put things.
+  //
+  // The route arrives already reduced to its shape by the client
+  // (`/verse/:slug`, never the real slug) — but a client is not a trust
+  // boundary, so every field is length-capped again here.
+  client_context: z
+    .object({
+      route: z.string().max(160).optional(),
+      viewport: z.string().max(24).optional(),
+      pointer: z.enum(["touch", "mouse"]).optional(),
+      browser: z.string().max(48).optional(),
+      platform: z.string().max(32).optional(),
+      language: z.string().max(12).optional(),
+      timeZone: z.string().max(64).optional(),
+      offline: z.boolean().optional(),
+      capturedAt: z.string().max(40).optional(),
+    })
+    .strict()
+    .optional(),
 });

@@ -6,6 +6,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 import {
   FEEDBACK_CATEGORIES,
   ALL_FEEDBACK_CATEGORIES,
@@ -65,6 +66,43 @@ export async function getFeedbackList({ category, status, limit = 50, offset = 0
   const { data, error } = await query;
   if (error) throw error;
   return data || [];
+}
+
+/**
+ * How many submissions nobody has opened yet.
+ *
+ * Feedback has no severity, so unlike bug reports there is no tier scoping to
+ * apply — every operator who can read feedback can read all of it.
+ *
+ * `null` on failure, never 0: an unreadable count is not an empty inbox.
+ */
+export async function countUnviewedFeedback() {
+  const { count, error } = await supabase
+    .from("feedback_submissions")
+    .select("id", { count: "exact", head: true })
+    .is("first_viewed_at", null);
+  return error ? null : (count ?? null);
+}
+
+/**
+ * Record that an operator has seen a submission.
+ *
+ * First view only — the `.is(null)` guard makes that a condition of the write,
+ * so a second reader cannot overwrite who got there first.
+ */
+export async function markFeedbackViewed(feedbackId, viewerAccountId) {
+  const { data, error } = await supabase
+    .from("feedback_submissions")
+    .update({ first_viewed_at: new Date().toISOString(), first_viewed_by: viewerAccountId || null })
+    .eq("id", feedbackId)
+    .is("first_viewed_at", null)
+    .select("id");
+
+  if (error) {
+    logger.warn({ err: error, feedbackId, context: "feedbackService" }, "Could not mark feedback viewed");
+    return false;
+  }
+  return (data || []).length > 0;
 }
 
 // ─── Detail ─────────────────────────────────────────────────────────

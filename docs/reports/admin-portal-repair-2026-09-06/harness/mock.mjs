@@ -396,12 +396,18 @@ export async function installMock(page, {
           level, windowed.filter((row) => row.severity_level === level).length,
         ])),
         severityCountsScope: { status, severity: "all severities you may read" },
+        // Scoped to what this tier may open, like the server: an admin must not
+        // be shown a NEW count for a critical report only root can read.
+        unviewedCount: readable.filter((row) => !row.first_viewed_at).length,
       });
     }
     if (is(/^\/bug-reports\/[^/]+$/)) return json({ report: { ...F.bugReports[0], description: "The chat pane scrolls to the bottom whenever any message arrives, including one the operator is not reading.", steps_to_reproduce: "1. Open a busy Verse chat. 2. Scroll up to read history. 3. Wait for any new message." }, comments: [{ id: "c1", author_username: "admin_operator_0", body: "Reproduced on Chrome 141 at 1440x900.", created_at: new Date().toISOString() }], events: [] });
     if (is(/^\/bug-reports\//)) return json({ ok: true });
 
-    if (path === "/feedback") return json({ items: F.feedbackItems });
+    if (path === "/feedback") return json({
+      items: F.feedbackItems,
+      unviewedCount: F.feedbackItems.filter((row) => !row.first_viewed_at).length,
+    });
     if (is(/^\/feedback\/[^/]+$/)) return json({ feedback: { ...F.feedbackItems[0], body: "Please add a way to pin a channel so the one I actually use is not buried under the ones I never open." }, responses: [] });
     if (is(/^\/feedback\//)) return json({ ok: true });
 

@@ -2820,12 +2820,16 @@ router.get("/bug-reports", async (req, res) => {
     const status = parseEnum(req.query.status, BUG_STATUS_WINDOW, "active");
     const { limit, offset } = parsePage(req.query);
 
-    const [listing, severityCounts] = await Promise.all([
+    const [listing, severityCounts, unviewedCount] = await Promise.all([
       bugReportService.getBugReports(
         { severity, status: status === "all" ? undefined : status, limit, offset },
         req.privilegedActor.tier,
       ),
       bugReportService.countBugReportsBySeverity({ status }, req.privilegedActor.tier),
+      // How many nobody has opened. Counted across ALL of them, not the current
+      // status window — "what has come in since I last looked" is not a
+      // question about the filter you happen to have selected.
+      bugReportService.countUnviewedBugReports(req.privilegedActor.tier),
     ]);
 
     const reports = listing.reports;
@@ -2837,6 +2841,7 @@ router.get("/bug-reports", async (req, res) => {
       // it appears on screen.
       severityCounts,
       severityCountsScope: { status, severity: "all severities you may read" },
+      unviewedCount,
     });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
@@ -2848,6 +2853,14 @@ router.get("/bug-reports/:reportId", async (req, res) => {
     applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_bug_reports");
     const detail = await bugReportService.getBugReportDetail(req.params.reportId, req.privilegedActor.tier);
+
+    // Opening it IS reading it. Deliberately after the tier check above, so a
+    // report an admin is refused is never marked as seen by them — and
+    // deliberately not awaited, because a failed read-receipt must not fail the
+    // read it is a receipt for.
+    bugReportService.markBugReportViewed(req.params.reportId, req.privilegedActor.id)
+      .catch((err) => logger.warn({ err, context: "privilegeRouter" }, "Bug report view mark failed"));
+
     return res.json(detail);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
@@ -2976,11 +2989,15 @@ router.get("/feedback", async (req, res) => {
   try {
     applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_feedback");
-    const { category, status, limit, offset } = req.query;
-    const items = await feedbackService.getFeedbackList({
-      category, status, limit: parseInt(limit) || 50, offset: parseInt(offset) || 0,
-    });
-    return res.json({ items, count: items.length });
+    const { category, status } = req.query;
+    const { limit, offset } = parsePage(req.query);
+    const [items, unviewedCount] = await Promise.all([
+      feedbackService.getFeedbackList({ category, status, limit, offset }),
+      // Counted across all feedback, not the selected status window: "what has
+      // come in since I last looked" is not a question about the current filter.
+      feedbackService.countUnviewedFeedback(),
+    ]);
+    return res.json({ items, count: items.length, unviewedCount });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -2991,6 +3008,12 @@ router.get("/feedback/:feedbackId", async (req, res) => {
     applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_feedback");
     const detail = await feedbackService.getFeedbackDetail(req.params.feedbackId);
+
+    // Opening it is reading it. After the capability check, and not awaited —
+    // a failed read-receipt must not fail the read.
+    feedbackService.markFeedbackViewed(req.params.feedbackId, req.privilegedActor.id)
+      .catch((err) => logger.warn({ err, context: "privilegeRouter" }, "Feedback view mark failed"));
+
     return res.json(detail);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });

@@ -11,6 +11,10 @@ export default function FeedbackScreen() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState([]);
+  // Same question as on Bug Reports: not "how many are open" but "how many has
+  // nobody looked at". Status cannot answer it.
+  const [unviewedCount, setUnviewedCount] = useState(null);
+  const [unviewedOnly, setUnviewedOnly] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -41,6 +45,7 @@ export default function FeedbackScreen() {
         });
         if (!cancelled) {
           setItems(Array.isArray(payload?.items) ? payload.items : []);
+          setUnviewedCount(payload?.unviewedCount ?? null);
         }
       } catch (loadError) {
         if (!cancelled) {
@@ -59,11 +64,27 @@ export default function FeedbackScreen() {
     };
   }, [categoryFilter, statusFilter, page.offset, page.limit, reloadKey]);
 
+  const visibleItems = unviewedOnly ? items.filter((item) => !item.first_viewed_at) : items;
+
   return (
     <section className="screen-panel">
       <PageHeading />
 
       <div className="toolbar toolbar--compact">
+        <button
+          type="button"
+          className={`button ${unviewedOnly ? "button--accent" : "button--secondary"} intake-unread-toggle`}
+          onClick={() => setUnviewedOnly((current) => !current)}
+          aria-pressed={unviewedOnly}
+          disabled={!unviewedCount && !unviewedOnly}
+        >
+          {unviewedCount === null
+            ? "New: unavailable"
+            : unviewedCount === 0
+              ? "Nothing new"
+              : `${unviewedCount} new`}
+        </button>
+
         <label className="field">
           <span>Category</span>
           <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
@@ -99,7 +120,10 @@ export default function FeedbackScreen() {
 
       <div className="table-shell">
         <div className="table-meta">
-          <span>{loading ? "Loading feedback…" : `${items.length} items loaded`}</span>
+          <span>
+            {loading ? "Loading feedback…" : `${items.length} items loaded`}
+            {unviewedOnly ? ` · showing ${visibleItems.length} unopened on this page` : ""}
+          </span>
           <div className="table-meta__actions">
             <button type="button" className="button button--ghost" onClick={refresh} disabled={loading}>
               {loading ? "Refreshing…" : "Refresh"}
@@ -119,18 +143,25 @@ export default function FeedbackScreen() {
               </tr>
             </thead>
             <tbody>
-              {!loading && !items.length ? (
+              {!loading && !visibleItems.length ? (
                 <tr>
                   <td colSpan={5}><div className="empty-state">No feedback matches the current filters.</div></td>
                 </tr>
               ) : null}
 
-              {items.map((item) => (
-                <tr key={item.id} className="data-table__interactive-row" onClick={() => navigate(`/feedback/${item.id}`)}>
+              {visibleItems.map((item) => (
+                <tr
+                  key={item.id}
+                  className={`data-table__interactive-row${item.first_viewed_at ? "" : " is-unread"}`}
+                  onClick={() => navigate(`/feedback/${item.id}`)}
+                >
                   <td><StatusBadge tone="neutral">{formatFeedbackCategory(item.category)}</StatusBadge></td>
                   <td>
                     <div className="stacked-cell">
-                      <span>{item.subject}</span>
+                      <span className="intake-title">
+                        {item.first_viewed_at ? null : <span className="intake-new" aria-label="Not opened yet">NEW</span>}
+                        {item.subject}
+                      </span>
                       <span className="mono">{shortId(item.id, 10)}</span>
                     </div>
                   </td>
@@ -145,7 +176,7 @@ export default function FeedbackScreen() {
         <Paginator
           offset={page.offset}
           limit={page.limit}
-          loadedCount={items.length}
+          loadedCount={visibleItems.length}
           disabled={loading}
           label="feedback items"
           onChange={setPage}

@@ -633,6 +633,12 @@ export const bugReports = Array.from({ length: 30 }, (_, i) => ({
   status: ["open", "in_progress", "needs_info", "resolved", "escalated"][i % 5],
   assigned_to: i % 3 === 0 ? "admin-0-7a10-4d55-9c2f-3e81a0d47b62" : null,
   created_at: iso(i * 190),
+  // Some reports have never been opened by anyone. The portal must mark exactly
+  // those as new, and keep marking them until somebody opens them. The stride
+  // is 4 rather than 3 deliberately: severity cycles every 3, and a shared
+  // stride would make every unopened report critical, hiding the whole unread
+  // state from an admin and making the tier-scoped count untestable.
+  first_viewed_at: i % 4 === 0 ? null : iso(i * 120),
 }));
 
 export const feedbackItems = Array.from({ length: 26 }, (_, i) => ({
@@ -642,6 +648,7 @@ export const feedbackItems = Array.from({ length: 26 }, (_, i) => ({
   status: ["open", "under_review", "responded", "closed"][i % 4],
   assigned_to: i % 4 === 0 ? "admin-0-7a10-4d55-9c2f-3e81a0d47b62" : null,
   created_at: iso(i * 240),
+  first_viewed_at: i % 4 === 0 ? null : iso(i * 150),
 }));
 
 export const activePolicy = {

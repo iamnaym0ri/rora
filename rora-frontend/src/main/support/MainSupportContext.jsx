@@ -13,7 +13,11 @@ import axios from "../../axios.jsx";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import {
   buildAffectedAreaLabel,
+  FREQUENCY_OPTIONS,
+  IMPACT_OPTIONS,
   buildBugTitle,
+  captureClientContext,
+  describeClientContext,
   buildFeedbackSubject,
   getSupportOriginLabel,
   inferDefaultOriginFromSection,
@@ -35,7 +39,12 @@ function createBugForm(originArchitecture) {
     verseType: "",
     areaKey: "",
     areaDetail: "",
-    category: "feature_broken",
+    // No default. `feature_broken` was pre-selected, so a report where nobody
+    // touched the category still arrived labelled "Something doesn't work" —
+    // indistinguishable from one where somebody chose it.
+    category: "",
+    impact: "",
+    frequency: "",
     description: "",
     stepsToReproduce: "",
   };
@@ -63,10 +72,25 @@ function buildFeedbackBody(form) {
   return `${header.join("\n")}\n\n${form.body.trim()}`;
 }
 
-function buildBugDescription(form) {
+function labelFor(options, value) {
+  return options.find((option) => option.value === value)?.label || "";
+}
+
+function buildBugDescription(form, clientContext) {
+  const impact = labelFor(IMPACT_OPTIONS, form.impact);
+  const frequency = labelFor(FREQUENCY_OPTIONS, form.frequency);
+  const context = describeClientContext(clientContext);
+
   const notes = [
     `Surface: ${getSupportOriginLabel(form.originArchitecture, form.verseType)}`,
     `Area: ${buildAffectedAreaLabel(form)}`,
+    impact || frequency
+      ? `Impact: ${[impact, frequency].filter(Boolean).join(" · ")}`
+      : "",
+    // Repeated in the body as well as the structured field: the admin detail
+    // screen renders the body, and a triager should not have to open a second
+    // panel to learn what browser it was.
+    context ? `Context: ${context}` : "",
     form.stepsToReproduce.trim() ? `Steps to reproduce:\n${form.stepsToReproduce.trim()}` : "",
   ].filter(Boolean);
 
@@ -184,6 +208,9 @@ export function MainSupportProvider({ activeSection, children }) {
   const [modalStage, setModalStage] = useState("form");
   const [submitting, setSubmitting] = useState(false);
   const [bugForm, setBugForm] = useState(() => createBugForm(defaultOrigin));
+  // Captured when the form OPENS. Capturing at submit would record wherever
+  // they had drifted to while typing, which is not where the bug was.
+  const [clientContext, setClientContext] = useState(null);
   const [feedbackForm, setFeedbackForm] = useState(() => createFeedbackForm(defaultOrigin));
 
   useEffect(() => {
@@ -217,6 +244,7 @@ export function MainSupportProvider({ activeSection, children }) {
 
   const openBugReport = useCallback((nextOrigin = defaultOrigin) => {
     setBugForm(createBugForm(nextOrigin));
+    setClientContext(captureClientContext());
     setModalKind("bug");
     setModalStage("form");
     setDesktopMenuOpen(false);
@@ -253,7 +281,11 @@ export function MainSupportProvider({ activeSection, children }) {
 
   const submitBugReport = useCallback(async (event) => {
     event.preventDefault();
-    if (!bugForm.description.trim() || !bugForm.category || !bugForm.areaKey) {
+    if (!bugForm.category) {
+      toast.error("Pick the kind of problem first.");
+      return;
+    }
+    if (!bugForm.areaKey || !bugForm.description.trim()) {
       toast.error("Tell us where it happened and what went wrong.");
       return;
     }
@@ -266,12 +298,17 @@ export function MainSupportProvider({ activeSection, children }) {
     try {
       await axios.post("/rora/main/moderation/bug-report", {
         title: buildBugTitle(bugForm),
-        description: buildBugDescription(bugForm),
+        description: buildBugDescription(bugForm, clientContext),
         category: bugForm.category,
         affected_area: buildAffectedAreaLabel(bugForm),
         steps_to_reproduce: bugForm.stepsToReproduce.trim() || undefined,
         origin_architecture: bugForm.originArchitecture,
         verse_type: bugForm.originArchitecture === "verse" ? bugForm.verseType : undefined,
+        // Structured alongside the prose, so triage can filter on it rather
+        // than read for it.
+        impact: bugForm.impact || undefined,
+        frequency: bugForm.frequency || undefined,
+        client_context: clientContext || undefined,
       }, { withCredentials: true });
 
       setModalStage("success");
@@ -280,7 +317,7 @@ export function MainSupportProvider({ activeSection, children }) {
     } finally {
       setSubmitting(false);
     }
-  }, [bugForm]);
+  }, [bugForm, clientContext]);
 
   const contextValue = useMemo(() => ({
     openFeedback,
@@ -330,6 +367,7 @@ export function MainSupportProvider({ activeSection, children }) {
             setForm={setBugForm}
             submitting={submitting}
             onSubmit={submitBugReport}
+            clientContext={clientContext}
           />
         ) : null}
 
