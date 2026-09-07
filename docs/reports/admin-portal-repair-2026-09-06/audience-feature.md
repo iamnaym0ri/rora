@@ -47,7 +47,8 @@ Everything that follows is a consequence of that split.
 | `privilegeRouter.js` → `GET /platform/audience` | Read-only, `assertCan(actor, "view_platform_audience")`. |
 | `privilegePolicyGate.js` | `view_platform_audience: "admin"` — root inherits. |
 | `privPortalRouteAllowlist.js` | The path, from which the dev proxy is computed. |
-| `scripts/computeAudienceDaily.mjs` | The daily job, with `--backfill`, `--dry-run` and `--days=N`. |
+| `roraArch/services/audienceScheduler.js` | The in-process hourly recorder — this codebase has no cron. |
+| `scripts/computeAudienceDaily.mjs` | Backfill and manual single-day runs, with `--dry-run` and `--days=N`. |
 | `scripts/sql/PREPARED_2026-09-07_platform_audience_daily.sql` | The table. **Prepared, deliberately unapplied.** |
 
 **Frontend**
@@ -133,6 +134,7 @@ series be drawn to look correlated.
 |---|---|
 | `tests/audienceMetrics.test.mjs` | **29 / 29** — definitions, gaps, coverage, epoch trap, band completeness |
 | `tests/privilegeListContracts.test.mjs` | **42 / 42** — includes 8 audience route tests (tier gating, day-key parsing, window clamping, live/recorded separation) |
+| `tests/audienceScheduler.test.mjs` | **10 / 10** — immediate run, same-day upsert, day close, activity preservation, missing-table stop, retry after an ordinary failure, no overlap |
 | `harness/verify-audience.mjs` | **29 / 29** in a real browser |
 | `verify-r7-routes.mjs` | **9 / 9** — now 45 routes × 3 tiers, 0 mismatches, 0 page errors |
 | `verify-r7-visual.mjs` | **18 / 18** — 25 screens × 7 viewports, after the header fix |
@@ -156,20 +158,64 @@ it) and restored.
 # 1. Apply the table (an operator decision — this pass does not touch production)
 psql "$DATABASE_URL" -f backend-logic/scripts/sql/PREPARED_2026-09-07_platform_audience_daily.sql
 
-# 2. Backfill what history allows: signups, totals and ages
+# 2. Backfill the history that CAN be recomputed
 node backend-logic/scripts/computeAudienceDaily.mjs --backfill --days=365
-
-# 3. Schedule daily — cron or a Railway scheduled job
-node backend-logic/scripts/computeAudienceDaily.mjs
 ```
 
-Step 3 must run **at least once a day**. The session store forgets after 30
-days, so a longer gap is activity history that cannot be recovered. Everything
-else can be recomputed at any time with `--backfill`.
-
-The job is a standalone script, not a timer inside the server, on purpose: this
-repo already starts resident schedulers from the listen callback, and a growth
-chart is not a good reason to add another. A job that can be run, re-run and
-backfilled by hand is also a job whose failures are visible.
+That is the whole setup. **No cron is involved.**
 
 Until step 1, the panel is reachable and explains exactly what is missing.
+
+### What the backfill is for
+
+Signups, totals and the age snapshot are recomputed from account records, so
+they can be reconstructed for **any** past day at any time — `rora.created_at`
+and `birth_date` are still there for every account ever created. Without the
+backfill the chart shows one day on its first morning; with it, a year of
+signup and growth history appears immediately.
+
+It cannot backfill activity. Active, returning and inactive come from live
+sessions, and a past day's sessions are gone — so a backfilled day carries
+`activity_recorded: false` and the panel shows those days as *without a value*
+rather than as zero. That is what stops a backfilled year from looking like a
+year in which nobody used the product.
+
+### Why there is no cron
+
+`server.js` states it in its own words: **"this codebase has no cron config at
+all."** There is no `railway.json`, no `Procfile`, no crontab. Every recurring
+job here is either a `setInterval` in the listen callback (seed promotion, three
+retention cleanups) or a `start*Scheduler()` module called from it (account
+lifecycle, moderation review, interpretation, automation, observer).
+
+So the recurring run is `roraArch/services/audienceScheduler.js`, following that
+second shape. It runs **hourly**, not daily, for three reasons — and the third
+is the one that matters:
+
+1. `upsert` on the day key means a re-run refines rather than duplicates.
+2. A restart or a deploy does not skip a day.
+3. A process that only fires at midnight misses the day entirely if it restarts
+   at 23:55 — and that day's activity is then unrecoverable.
+
+It closes the previous day on the first tick after midnight, and **never
+overwrites measured activity with a backfill's nulls**. Closing the previous day
+runs in its own try/catch, so a failure there cannot cost today its record —
+today's activity is the thing that cannot be recovered later.
+
+A missing table stops it once with a log line naming the migration, rather than
+erroring daily forever for a feature nobody turned on. `RORA_AUDIENCE_SCHEDULER=false`
+disables it; `RORA_AUDIENCE_SCHEDULER_INTERVAL_MS` changes the cadence.
+
+**One line of wiring is still outstanding.** `server.js` currently carries
+uncommitted third-party work, so it was left alone. When it is free, the
+scheduler needs the same two lines every other scheduler here has:
+
+```js
+import { startAudienceScheduler } from "./roraArch/services/audienceScheduler.js";
+// …beside startAccountLifecycleScheduler() at server.js:395
+startAudienceScheduler();
+```
+
+Until that line lands, run `node scripts/computeAudienceDaily.mjs` daily by hand
+or from whatever scheduler you prefer — the script and the in-process recorder
+write the same row.

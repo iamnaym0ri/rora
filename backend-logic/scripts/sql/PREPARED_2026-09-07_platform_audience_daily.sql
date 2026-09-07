@@ -122,13 +122,21 @@ commit;
 -- drop table if exists public.platform_audience_daily;
 
 -- ─── AFTER APPLYING ─────────────────────────────────────────────────────────
---   node scripts/computeAudienceDaily.mjs --backfill --days=365   (signups, totals, ages)
---   node scripts/computeAudienceDaily.mjs                          (today, including activity)
 --
--- Then schedule the second form DAILY — cron, or a Railway scheduled job. It
--- is a standalone script on purpose and is NOT started from the server's listen
--- callback: this repo already carries resident schedulers there, and a growth
--- chart is not a reason to add another.
+-- 1. Backfill the history that CAN be recomputed — signups, totals and the age
+--    snapshot — so the panel is not a one-day chart on its first morning:
 --
--- Run it at least once a day. The session store forgets after 30 days, so a
--- gap longer than that is activity history that cannot be recovered.
+--      node scripts/computeAudienceDaily.mjs --backfill --days=365
+--
+-- 2. Nothing else. The recurring run is in-process: `audienceScheduler.js` is
+--    started from the server and refreshes today's row hourly, closing the
+--    previous day on the first tick after midnight. No cron is involved,
+--    because this codebase has no cron configuration at all — `server.js` says
+--    so in those words, and every other recurring job here is a `setInterval`
+--    in the same file.
+--
+--    Set RORA_AUDIENCE_SCHEDULER=false to turn it off.
+--
+-- The recorder must not be down for more than 30 days: the session store
+-- forgets after that, and activity history for a missed day cannot be
+-- recovered. Signups, totals and ages can be backfilled at any time.

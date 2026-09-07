@@ -7,13 +7,15 @@
  *   node scripts/computeAudienceDaily.mjs --backfill --days=365
  *   node scripts/computeAudienceDaily.mjs --dry-run        compute, write nothing
  *
- * SCHEDULE THE FIRST FORM DAILY (cron, or a Railway scheduled job).
+ * THE RECURRING RUN IS NOT THIS SCRIPT'S JOB.
  *
- * It is a standalone script, not a timer inside the server, on purpose. This
- * repo already starts resident schedulers and workers from the listen callback,
- * and a growth chart is not a good reason to add another one — a job that can
- * be run, re-run and backfilled by hand is also a job whose failures are
- * visible.
+ * `roraArch/services/audienceScheduler.js` keeps the record up to date
+ * in-process, hourly, which is the pattern this codebase actually uses —
+ * `server.js` states plainly that it "has no cron config at all", and a job
+ * that needs infrastructure nobody has is a job that never runs.
+ *
+ * This script is for the two things a timer should not do: BACKFILLING history
+ * on first setup, and re-running one specific day by hand.
  *
  * ─── WHY --backfill IS A DIFFERENT MODE, NOT A LONGER RANGE ────────────────
  *
