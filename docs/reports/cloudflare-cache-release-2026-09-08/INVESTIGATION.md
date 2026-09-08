@@ -85,24 +85,61 @@ defect is not in the zone. **The defect is that deletion has no way to talk to i
 
 ---
 
-## 4. Blocker: the Cloudflare token in `.env` is expired
+## 4. Credential state, and a correction
 
-`CLOUDFLARE_TOKEN` is present in `backend-logic/.env`. It does not work:
+Three credentials were tried during this investigation.
 
-```
-GET /user/tokens/verify
-{"id":"b9502293ceb50d2db7650327aa048210","status":"expired",
- "not_before":"2026-09-01T00:00:00Z","expires_on":"2026-09-02T23:59:59Z"}
+1. **The original `CLOUDFLARE_TOKEN`** was genuinely expired — a user-owned token issued as a
+   two-day working credential for the 1 September certification pass:
 
-GET /zones?name=rorasocial.com  ->  HTTP 403  9109: Invalid access token
-```
+   ```
+   {"status":"expired","not_before":"2026-09-01T00:00:00Z","expires_on":"2026-09-02T23:59:59Z"}
+   ```
 
-It was issued as a two-day working credential for the 1 September certification pass and expired
-six days ago. No zone read, no rule inspection and no purge can be performed with it. The token
-value was never printed, logged or placed in a shell argument at any point in this investigation —
+2. **A replacement** returned `1000: Invalid API Token` from `/user/tokens/verify`, and I reported
+   it as not corresponding to any token. **That was my error.** `/user/tokens/verify` only accepts
+   *user-owned* tokens; an **account-owned** token is rejected there with exactly that code even
+   when it is perfectly valid. The verify endpoint is not a validity test for account-owned
+   tokens — a real resource call is.
+
+3. **The current token** (scoped to DNS and Zones) works. Tested against a resource endpoint
+   rather than the verify endpoint:
+
+   ```
+   GET /zones?name=rorasocial.com -> 200  rorasocial.com  d1343ab529fc97ee0f1281eca178a637  Free  active
+   ```
+
+### What this token can and cannot reach
+
+| Endpoint | Result | Permission |
+|---|---|---|
+| `/zones`, `/zones/{id}` | **yes** | Zone: Read |
+| `/zones/{id}/dns_records` | **yes** | DNS: Read |
+| `/zones/{id}/settings` | **no** — 403 `9109` | Zone Settings: **Read** |
+| `/zones/{id}/settings/browser_cache_ttl` | **no** — 403 `10000` | Zone Settings: **Read** |
+| `/zones/{id}/rulesets?phase=http_request_cache_settings` | **no** — 403 `10000` | Cache Rules: **Read** |
+
+So the two things that most need confirming — the **browser cache TTL** (set to 0 on 1 September
+to stop a 4-hour override that purge cannot reach) and the **two cache rules** — remain
+unverifiable through the API. §3 rests on observed response headers instead, which show the rules
+behaving correctly but cannot prove the stored configuration.
+
+### Verified from DNS (new, and it updates the 1 September record)
+
+| Name | Type | Proxied | Target |
+|---|---|---|---|
+| `api.rorasocial.com` | CNAME | **PROXIED** | `necap9ra.up.railway.app` |
+| `rorasocial.com` | A | dns-only | `216.198.79.1` |
+| `www` / `join` / `landing` | CNAME | dns-only | Vercel |
+
+`api` being proxied is the confirmation that **all media traffic transits Cloudflare's cache** —
+this is the cache path, not an assumption. Two drifts from the 1 September record, incidental to
+this task but worth noting: the Railway origin is now `necap9ra.up.railway.app` (was
+`rora-production-94a0`), and an apex **MX now exists** (`smtp.google.com`) where the earlier survey
+found none. There is still no apex SPF record — only `send.rorasocial.com` has one.
+
+The token value was never printed, logged, or placed in a shell argument at any point;
 `infra/tools/cf.py` reads it in-process by design.
-
----
 
 ## 5. The in-flight fix, and why it is not yet a resolution
 
@@ -193,19 +230,27 @@ smaller exposure window, not a closed one.
 
 ## 7. What I need from you
 
-1. **A new Cloudflare API token** — Zone → Cache Purge on `rorasocial.com` only. Everything in
-   Option A is blocked on it, and I cannot verify current zone settings without it either.
-2. **A decision between Option A and Option B**, or approval of the split in §6. This is a product
+1. **Two more read permissions on the current token** — *Zone Settings: Read* and *Cache Rules:
+   Read* — so the browser-cache TTL and the two cache rules can be verified rather than inferred
+   from response headers.
+2. **A Cache Purge permission**, only if Option A is chosen. It should be a **separate,
+   purge-only** token stored as a Railway secret, not added to the inspection token — a runtime
+   credential that can only purge is the one that belongs in the application.
+3. **A decision between Option A and Option B**, or approval of the split in §6. This is a product
    trade-off (image performance against deletion correctness), not a technical unknown.
-3. Whether the **315-object backfill** should be built here or belongs to the legal workstream that
+4. Whether the **315-object backfill** should be built here or belongs to the legal workstream that
    introduced `owned_media_objects`.
-
----
 
 ## 8. Evidence boundary
 
-Verified in production: the deployed revision, the live edge headers, the applied database
-authority objects and every count in §5c. Verified by source reading only: the cache-policy table
-in §2 and the call sites in §6.5. Not verified: current zone settings and cache-rule contents —
-the expired token blocks reading them, so §3 rests on observed response headers rather than on the
-configuration API. No production data was modified and no purge was issued.
+**Verified in production:** the deployed revision, the live edge response headers, the DNS records
+and proxy status, the applied database authority objects, and every count in §5c.
+
+**Verified by source reading only:** the cache-policy table in §2 and the call sites in §6.5.
+
+**Not verified:** the stored zone settings and cache-rule definitions — the current token lacks
+Zone Settings: Read and Cache Rules: Read, so §3 rests on observed response behaviour rather than
+on the configuration API.
+
+No production data was modified, no zone setting was changed, and no purge was issued. Every
+Cloudflare call made in this investigation was a GET.
