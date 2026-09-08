@@ -222,8 +222,16 @@ export function extensionHintForKey(objectKey) {
 // KNOWN-STALE copy for 24h after max-age expired while it revalidated in the
 // background, which silently made the unversioned window a day rather than the
 // five minutes its max-age advertised.
+// The edge number is deliberately conservative for now. An object stops being
+// public through NINE different conditions — deleted, archived, deactivated,
+// moderated, verse gone private, verse deactivated, author hidden, resource
+// unpublished, suppression state — and only ONE of them currently dispatches a
+// purge. Until the rest are wired, this TTL is the only bound on the other
+// eight, so it is set to an hour rather than a day. Raise it once the deletion
+// paths call `cdnPurge` and a purge token exists; the hit rate barely moves,
+// because repeat requests for the same image cluster in time.
 export const CACHE_POLICY = Object.freeze({
-  PUBLIC_VERSIONED: "public, max-age=300, s-maxage=86400",
+  PUBLIC_VERSIONED: "public, max-age=300, s-maxage=3600",
   PUBLIC_REVALIDATE: "public, max-age=60, s-maxage=300",
   PRIVATE: "private, no-store, max-age=0, must-revalidate",
 });

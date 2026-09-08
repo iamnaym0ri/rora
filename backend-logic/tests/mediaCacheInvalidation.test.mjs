@@ -72,8 +72,15 @@ describe("cache headers bound how long a deleted object stays visible", () => {
   test("the edge may hold longer than the browser, because the edge is purgeable", () => {
     const versioned = parse(CACHE_POLICY.PUBLIC_VERSIONED);
     expect(versioned["s-maxage"]).toBeGreaterThan(versioned["max-age"]);
-    // …and still bounded, so a purge that never lands self-heals within a day.
-    expect(versioned["s-maxage"]).toBeLessThanOrEqual(86400);
+  });
+
+  test("the edge window stays inside an hour while most revocations are unwired", () => {
+    // Nine conditions revoke an object's public status and only moderation
+    // currently purges. Until the rest are wired this TTL is the only bound on
+    // the other eight, so it must not drift back up to a day.
+    for (const key of ["PUBLIC_VERSIONED", "PUBLIC_REVALIDATE"]) {
+      expect(parse(CACHE_POLICY[key])["s-maxage"], `${key} edge TTL`).toBeLessThanOrEqual(3600);
+    }
   });
 
   test("versioned content is cached harder at the edge than unversioned", () => {

@@ -24,6 +24,7 @@ import {
   MEDIA_ERROR,
   publicCacheControl,
 } from "./mediaContract.js";
+import { authorizeOwnedMedia } from "./ownedMedia.js";
 import { logMediaGatewayConfiguration, parseObjectReference } from "./mediaReference.js";
 import { StorageStreamError, sendMediaFailure, streamStorageObject } from "./storageObjectStream.js";
 
@@ -50,6 +51,27 @@ async function serveObject(req, res) {
     : null;
 
   try {
+    // Authorize before serving. A signed reference proves Rora minted this URL;
+    // it does not prove the object is still public. Deletion, archival, a verse
+    // going private, moderation and a hidden account all revoke that without
+    // touching the reference, so the reference alone is not a capability.
+    const authorized = await authorizeOwnedMedia({ bucket: parsed.bucket, objectKey: parsed.objectKey });
+    if (!authorized) throw new StorageStreamError(MEDIA_ERROR.NOT_FOUND);
+
+    // …and then let the answer be cached, which is sound BECAUSE the check
+    // above takes no viewer. It asks "is this object public?", not "may this
+    // person see it?" — a global fact, identical for every caller, and
+    // therefore something a shared cache may legitimately hold. The per-viewer
+    // route is a different one (`ownedMedia.js`), and that one stays no-store.
+    //
+    // What makes it correct is that the answer is cached for a BOUNDED time and
+    // can be purged: `mediaContract.js` keeps the browser window short, since no
+    // purge reaches a browser, and the edge window shorter still while most of
+    // the revocation paths remain unwired. See `cdnPurge.js`.
+    //
+    // Serving this `no-store` would also be safe, but it would turn every image
+    // into an origin fetch plus an authorization round trip and give up the CDN
+    // entirely — a real cost to answer a question the TTL already answers.
     await streamStorageObject({
       req,
       res,

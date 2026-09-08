@@ -345,25 +345,78 @@ in-flight legal work and must not be edited here:
 | `verseResourceService.js` | modified — in-flight |
 | `accountDeletionService.js` | modified — in-flight |
 | `decisionService.js` (moderation) | clean — **wired** |
+| `mediaRouter.js` (cache policy) | in-flight — **merged, see below** |
 
 Each needs one line after its Storage removal succeeds:
 `await purgeMediaReferences(references, { context: "<caller>" })`, with the result recorded next to
 the existing `recordStep` entry so a failed purge is visible rather than lost.
 
-### ⚠ A direction conflict that needs resolving
+### The direction conflict is resolved — merged, not reverted
 
-**The in-flight change to `mediaRouter.js` implements Option B — the option this report recommends
-against.** It removes the `publicCacheControl` import entirely and hardcodes `private, no-store`.
+The in-flight route change and this one were pulling opposite ways on the same
+handler: it added a per-request authorizer and set `private, no-store`; this work
+needs the response to stay cacheable. **Both survive.** The authorizer is kept
+exactly as written and the bounded cache policy is restored beside it.
 
-If it lands as written, the new cache policy has **no callers** and becomes dead code, the CDN
-stays off for all media, and every image costs a database round trip. The two efforts are pulling
-in opposite directions on the same route, and only one can win. This needs a decision between the
-two owners before either ships — and if Option A is chosen, `mediaRouter.js` must keep calling
-`publicCacheControl({ versioned })` while still gaining its authorizer. The two are compatible:
-authorize the request *and* cache the answer for a bounded time.
+They are compatible for a specific reason, and it is worth stating because it is
+the whole basis of the merge:
 
-Unchanged prerequisite: the **315-object backfill** of `owned_media_objects` (§5c) is required
-before any per-request authorizer ships, under either option.
+> **The public authorizer takes no viewer.** `authorizeOwnedMedia({ bucket,
+> objectKey })` is called with no `viewerId`, so it answers *"is this object
+> public?"* — a global fact, identical for every caller — and not *"may this
+> person see it?"*. A global answer is exactly what a shared cache may hold.
+
+If it were viewer-dependent, caching it would be a confidentiality bug and
+`no-store` would be the only correct answer. That is why the **per-viewer** route
+in `ownedMedia.js` keeps `private, no-store` and was not touched.
+
+So the final shape of the public route is: **authorize every request, then let
+the answer be cached for a bounded, purgeable time.** Authorization decides
+*whether* bytes may be served; the TTL and the purge decide *how long a stale
+yes survives*. Those are different questions and the previous design conflated
+them — `no-store` answered the second question by giving up the first.
+
+#### The edge TTL is staged deliberately
+
+An object stops being public through **nine** conditions (§6) and only **one** —
+moderation — currently dispatches a purge. Until the deletion paths are wired,
+this TTL is the *only* bound on the other eight, so the versioned edge window is
+set to **one hour, not a day**:
+
+| Class | Browser (`max-age`) | Edge (`s-maxage`) |
+|---|---|---|
+| Versioned (`?v=`) | 300s | **3600s** |
+| Unversioned | 60s | 300s |
+
+Raise the edge number once the deletion call sites call `cdnPurge` and a purge
+token exists. The hit rate barely moves, because repeat requests for one image
+cluster in time.
+
+#### What stops this being quietly reverted
+
+`tests/mediaGatewayCachePolicy.test.mjs` asserts the route authorizes **and**
+emits a public, non-`no-store`, non-`immutable` policy. It was verified to fail:
+flipping the handler back to `private, no-store` breaks three of its seven
+checks. A comment would not have survived the next edit; this will.
+
+### For the other agent
+
+Nothing in the authorization work needs undoing — it is kept and now has route
+level test coverage it did not have. Three things change downstream:
+
+1. **The public route is cacheable again.** Treat `no-store` on `/media/v1/o/`
+   as a regression, not a safety measure; the guard test will report it as one.
+   `ownedMedia.js` is unaffected and should stay `no-store`.
+2. **Deletion needs to purge.** The four call sites in your files each need one
+   line after the Storage removal succeeds:
+   `await purgeMediaReferences(references, { context: "<caller>" })` from
+   `mediaArch/cdnPurge.js`. Record the result next to the existing `recordStep`
+   entry — a purge that fails silently leaves content live, which is the failure
+   mode this whole report is about. The module never throws.
+3. **The backfill is still the gating item.** `owned_media_objects` covers 133 of
+   448 live objects and the `verse_resources` fallback covers none of the rest,
+   so the authorizer would 404 **315 objects** today (§5c). That is now the
+   single largest risk in the media work, and it is independent of caching.
 
 ### Still required
 
