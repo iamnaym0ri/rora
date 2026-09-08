@@ -424,3 +424,95 @@ level test coverage it did not have. Three things change downstream:
 (`d1343ab529fc97ee0f1281eca178a637`) as Railway secrets on the `rora` service. Until they exist the
 purge path is inert by design — it logs once and skips, and the cache TTLs above are the only bound
 on a removed object.
+
+---
+
+## 10. The `owned_media_objects` backfill — applied 8 September
+
+Artifact: `backend-logic/scripts/sql/2026-09-08_owned_media_historical_inventory.sql`.
+**Applied to production.** `owned_media_objects` went from **133 → 441** rows.
+
+### What the 315 actually were
+
+The count was right; the composition changes what the correct action is. Almost none of it was
+user media:
+
+| Class | n | Disposition |
+|---|---|---|
+| `aesthetic-seeds/…` — the CLIP training corpus | 298 | registered `independent` |
+| `verse/<slug>/displayImages/…` — built-in Verse artwork | 9 | registered `independent` |
+| A Verse DM attachment, still referenced by `dm_messages.media_url` | 1 | registered `owner` (sender) |
+| Orphaned uploads with no referencing row anywhere | 5 | **left unregistered, deliberately** |
+| `.emptyFolderPlaceholder` — Supabase artifacts, not media | 2 | skipped |
+
+The bucket is public today, so all 448 objects are currently fetchable. The inventory therefore
+**grants nothing** — it records what each object is so the authorizer can keep serving what should
+be served and refuse what should not.
+
+### Classified from evidence, not from paths
+
+The authorizer's own rule is "do not guess audience from a folder name", so paths like `users/28/`
+and `shell/posts/28/` were treated as hints, not answers. Each user-owned candidate was checked
+against **every text/json column in the public schema — 1,044 of them** — for a row referencing it.
+
+That scan changed the outcome twice. A narrower probe over the obvious columns reported all six
+candidates as orphans; the full scan found one of them live in `dm_messages.media_url`, a column
+the narrow probe had not included. And it confirmed the other five are genuinely unreferenced: a
+former post image, a profile background, a **profile picture** and two board images whose content
+no longer exists anywhere in the schema.
+
+Those five were left unregistered on purpose. Registering them would have preserved public
+reachability for bytes nothing points at — the "historical retained copies" problem in §5 of the
+brief, not a fix for it. They are listed at the foot of the SQL file for the bucket-privatisation
+review, since their bytes remain reachable at the raw Storage URL until that happens.
+
+### Verified against the live authorizer
+
+Six probes through `authorize_owned_media`, with the anonymous viewer the public route actually
+passes:
+
+| Object | Result | Expected |
+|---|---|---|
+| CLIP seed | SERVED | SERVED |
+| Verse display asset | SERVED | SERVED |
+| DM attachment, no viewer | REFUSED | REFUSED |
+| DM attachment, viewer = sender | SERVED | SERVED |
+| Orphaned profile picture | REFUSED | REFUSED |
+| Orphaned board image | REFUSED | REFUSED |
+
+### ⚠ The backfill was necessary but is NOT sufficient
+
+Verifying the result surfaced a second, independent blocker. Of 441 registered objects, only
+**307** are served to an anonymous viewer — the seeds and display assets. The 133 rows classified
+as `owner` on 2026-09-07 are served to **nobody**, and the reason is not the inventory:
+
+```
+-- authorize_owned_media, post branch
+reference := '%' || o.id::text || '%';
+... WHERE p.media::text LIKE reference
+```
+
+It matches the **`owned_media_objects` UUID** inside `rora_posts.media`. Measured against
+production:
+
+| | count |
+|---|---|
+| posts total | 3,275 |
+| posts containing an `owned_media_objects` UUID | **0** |
+| posts containing an object **key** | 52 |
+
+So the post branch cannot succeed for any post that exists. It is waiting on the URL rewrite that
+the media-authority migration deferred ("Do not set the historical bucket private until its
+classified inventory and URL rewrite have been reviewed") — the inventory half is now done, the
+rewrite half is not.
+
+**Net effect if the authorizer shipped today:** 307 objects served, 141 refused — 133 blocked by
+the UUID mismatch, 5 orphans refused on purpose, 2 placeholders and 1 DM attachment correctly
+requiring a viewer. Better than the 133/315 it started at, and no longer an inventory problem.
+
+### For the other agent, updated
+
+The inventory blocker is closed. The remaining one is yours to decide, because it is a design
+choice in your function, not a data gap: either rewrite `rora_posts.media` to carry the
+`owned_media_objects` id, or change the post branch to match `o.object_key` (which 52 posts
+already contain). Until one of those happens, post-attached media is unauthorized for everyone.
