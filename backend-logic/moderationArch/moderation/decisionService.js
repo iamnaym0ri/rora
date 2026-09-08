@@ -15,6 +15,8 @@
 import * as policyService from "./policyService.js";
 import * as repository from "./repository.js";
 import { recordSystemEvent } from "../shared/audit.js";
+import { purgeMediaReferences } from "../../mediaArch/cdnPurge.js";
+import { mintObjectReference, resolveOwnMediaUrl } from "../../mediaArch/mediaReference.js";
 import { logger } from "../../shared/logger.js";
 import {
   VISIBILITY_STATES,
@@ -145,7 +147,57 @@ export async function applyDecision(subject, decision) {
     }).catch((err) => logger.error({ err, context: "moderationAudit" }, "Moderation audit event failed")); // fire-and-forget
   }
 
+  // Hiding a subject in the database does not stop the CDN serving its
+  // pictures. Until this call existed, a removed image stayed retrievable from
+  // the edge at its public URL for as long as its cache lifetime allowed —
+  // moderation could suppress the post and not the bytes.
+  //
+  // Only on a TRANSITION into a non-visible state: re-applying the same
+  // decision (a rescan, a retry) must not spend the zone's purge budget again.
+  const nowHidden = decision.visibility === VISIBILITY_STATES.REMOVED
+    || decision.visibility === VISIBILITY_STATES.QUARANTINED;
+  const wasHidden = previousState?.visibility_state === VISIBILITY_STATES.REMOVED
+    || previousState?.visibility_state === VISIBILITY_STATES.QUARANTINED;
+  if (nowHidden && !wasHidden) {
+    // Fire-and-forget for the same reason the audit event above is: this runs
+    // inside a write-time hook, and a Cloudflare outage must not fail the
+    // moderation decision. purgeMediaReferences never throws and reports every
+    // outcome itself, including "not configured".
+    purgeMediaReferences(subjectMediaReferences(subject), { context: "moderationRemoval" })
+      .catch((err) => logger.error({ err, context: "moderationPurge" }, "CDN purge dispatch failed"));
+  }
+
   return stateRow;
+}
+
+/**
+ * The Rora media references attached to a subject, for invalidation.
+ *
+ * Reads `media_payload` the same way the async media review does, because that
+ * is where verse chat stores images — the normalizer does not lift them into
+ * `attachments`. Anything that is not one of this backend's own media URLs is
+ * dropped rather than guessed at: purging a prefix we do not own would evict a
+ * stranger's cache entry, and a provider URL is not ours to invalidate.
+ */
+function subjectMediaReferences(subject) {
+  const payload = Array.isArray(subject?.media_payload)
+    ? subject.media_payload
+    : subject?.media_payload
+      ? [subject.media_payload]
+      : [];
+
+  const references = [];
+  for (const item of payload) {
+    const url = String(
+      (typeof item === "string" ? item : item?.url || item?.media_url) || "",
+    ).trim();
+    if (!url) continue;
+    const own = resolveOwnMediaUrl(url);
+    if (!own) continue;
+    const reference = mintObjectReference({ bucket: own.bucket, objectKey: own.objectKey });
+    if (reference) references.push(reference);
+  }
+  return references;
 }
 
 /**

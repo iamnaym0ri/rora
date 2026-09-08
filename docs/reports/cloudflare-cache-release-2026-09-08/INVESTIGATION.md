@@ -205,49 +205,71 @@ inaccessible."* Deploying as written would take roughly seven out of ten live im
 
 ## 6. What resolving this requires
 
-### Required regardless of approach
+An earlier draft of this section recommended splitting media into a cached public class and a
+`no-store` user-owned class. That over-weighted the problem. The corrected analysis:
 
-1. **Backfill `owned_media_objects` for the 315 unregistered objects**, or accept that they become
-   unreachable. This is a prerequisite for the in-flight route, not an optimisation.
-2. **Stop emitting `immutable, max-age=31536000` on anything a user can delete.** No invalidation
-   mechanism reaches a browser copy. While that header is in use, "we deleted it" cannot be said
-   accurately about the versioned class for up to a year.
+**Deletion is one of nine conditions** that make bytes public. From the live
+`authorize_public_resource_media`:
 
-### If the CDN is kept (Option A — invalidate on delete)
+```
+r.visibility='public' AND r.status='active' AND r.moderation_status='clean'
+AND r.deleted_at IS NULL AND r.archived_at IS NULL
+AND v.status='active' AND v.visibility='public'
+AND NOT account_is_hidden(r.created_by_user_id)
+AND NOT EXISTS(moderation_subject_state … visibility_state<>'visible')
+```
 
-3. **A new Cloudflare API token.** Scope for a runtime purge credential: **Zone → Cache Purge**,
-   restricted to `rorasocial.com` (zone `d1343ab529fc97ee0f1281eca178a637`), stored as a Railway
-   secret on the `rora` service. If zone configuration is also to be changed, that is a *separate*
-   token with Zone:Read, DNS:Read, Cache Rules:Edit, Zone Settings:Edit — do not merge the two.
-4. **Purge by prefix, never by file.** Certified on 1 September and unchanged:
+Purge-on-delete hooks exactly one of them. The other eight — verse goes private, resource
+archived, moderation flags it, author hides their account — also turn public bytes non-public, and
+none is a deletion event. That asymmetry is what made a `no-store` split look necessary.
 
-   ```
-   {"prefixes": ["api.rorasocial.com/media/v1/o/<ref>.jpg"]}   surgical, works, covers ?v= and ?dl=1
-   {"files":    ["https://api.rorasocial.com/media/v1/o/..."]} returns success:true, evicts nothing
-   ```
+**But a bounded TTL bounds all nine.** If the edge holds an object for minutes rather than a year,
+every one of those transitions is exposed only until the next revalidation, at which point the
+authorizer refuses. The right lever is the cache lifetime, not the storage class.
 
-   `files` fails silently because public media emits `Vary: Origin, Range` and single-file purge
-   cannot resolve the variant. **The API response is not evidence** — verify with `Age` per colo.
-5. **Wire a purge to every point where media stops being reachable**: account cleanup (both removal
-   sites), Resource Core deletion, `purgeThreadAttachments`, post/content deletion, moderation
-   removal, and **audience change** (public → restricted, which today changes no bytes anywhere).
-6. **Make it durable.** A fire-and-forget purge that fails leaves content live with no record. This
-   needs an outbox row with retry and a visible failure state, on the same footing as the existing
-   `recordStep` deletion ledger — otherwise "deleted" is again a claim rather than a fact.
+Which means the headers are doing the real work, and **purge is an optimisation rather than a
+correctness requirement** — it converts "gone within the TTL" into "gone now."
 
-### If the CDN is dropped for media (Option B — the in-flight approach)
+### The two headers that cause the problem
 
-3. No token needed. Accept (a) and (b) in §5, and complete the backfill in §6.1 before deploying.
+| Header | Window | Why |
+|---|---|---|
+| `immutable, max-age=31536000` | **1 year** | the edge never revalidates, and browsers hold it where no purge reaches |
+| `stale-while-revalidate=86400` | **24 hours** | serves stale *after* `max-age` expires — this is what turns the "5 minute" unversioned policy into a day |
 
-### What I would recommend
+The `stale-while-revalidate` window is easy to miss and is the larger surprise: the unversioned
+class is not a five-minute exposure today. Browsers honour SWR for certain; whether Cloudflare Free
+honours it at the edge was not verified, because proving it would mean deleting a live object. Treat
+the browser half as confirmed and the edge half as unconfirmed.
 
-A split rather than a single answer: serve genuinely public, non-deletable content through the
-cache with a **short** TTL and no `immutable`, and serve everything user-owned and deletable as
-`no-store` behind the authorizer. That keeps the edge benefit where it is free of consequence and
-makes deletion truthful where it matters. It still needs the token, because a short TTL is a
-smaller exposure window, not a closed one.
+### The fix, in priority order
 
----
+1. **Drop `immutable`.** Mandatory. Nothing else reaches the browser copy.
+2. **Drop `stale-while-revalidate`.** Mandatory. It is the hidden 24 hours.
+3. **Split the browser and edge lifetimes.** `max-age` governs browsers, which purge cannot reach;
+   `s-maxage` governs the shared cache, which it can. So the browser number should be small and the
+   edge number can stay generous — this keeps most of the CDN benefit while bounding the exposure
+   that matters:
+
+   | Class | Before | After |
+   |---|---|---|
+   | Versioned (`?v=`) | `public, max-age=31536000, immutable` | `public, max-age=300, s-maxage=86400` |
+   | Unversioned | `public, max-age=300, stale-while-revalidate=86400` | `public, max-age=60, s-maxage=300` |
+
+   Worst-case browser exposure falls from a year to five minutes, and a *failed* purge now
+   self-heals within a day instead of persisting for one.
+4. **Purge on deletion and on moderation removal.** Both are discrete, high-stakes events. Purge by
+   **prefix**, never by file — `files` returns `success: true` and evicts nothing, because public
+   media emits `Vary: Origin, Range` and single-file purge cannot resolve the variant. This is also
+   why prefix is the right instrument for another reason: `sort_query_string_for_cache` is **off**,
+   so every `?v=` and `?dl=1` is a separate cache key, and one prefix call covers them all.
+5. **Do not split the storage classes.** With 1–3 in place, `no-store` buys a few minutes of
+   exposure at the cost of the entire CDN and a database round trip per image. Private media
+   (`channel-hub-attachments`, `rora-resource-private` — 12 objects) is already `no-store` and is
+   unaffected; this concerns only the 448 objects in `rora-media`.
+
+Still required regardless of approach: **backfill `owned_media_objects`** for the 315 unregistered
+objects before any per-request authorizer ships (§5c).
 
 ## 7. What I need from you
 
@@ -275,3 +297,77 @@ directly from the configuration API.
 
 No production data was modified, no zone setting was changed, and no purge was issued. Every
 Cloudflare call made in this investigation was a GET.
+
+---
+
+## 9. Implemented, 8 September
+
+### Done
+
+**§6.1–6.3 — the cache headers** (`backend-logic/mediaArch/mediaContract.js`, a clean file):
+
+| Class | Before | Now |
+|---|---|---|
+| Versioned (`?v=`) | `public, max-age=31536000, immutable` | `public, max-age=300, s-maxage=86400` |
+| Unversioned | `public, max-age=300, stale-while-revalidate=86400` | `public, max-age=60, s-maxage=300` |
+
+`PUBLIC_IMMUTABLE` was renamed `PUBLIC_VERSIONED`, because the old name asserted something that was
+never true for deletion. Worst-case browser exposure falls from **a year to five minutes**, and the
+hidden 24-hour stale window is gone. Private policy is untouched.
+
+**§6.4 — the purge call** (`backend-logic/mediaArch/cdnPurge.js`, new). Purges by **prefix**, never
+by file. Never throws — it runs after bytes are already gone, and failing a successful delete would
+be worse than a stale edge copy — but every outcome is returned *and* logged, because a silent
+purge failure is the exact condition the module exists to prevent. Reads
+`CLOUDFLARE_PURGE_TOKEN` + `CLOUDFLARE_ZONE_ID`, deliberately **not** the operator
+`CLOUDFLARE_TOKEN`. Batches at Cloudflare's 30-prefix cap. When unconfigured it skips and says so
+**once per process**, since that is a standing condition rather than an event.
+
+**§6.4 — wired into moderation removal** (`moderationArch/moderation/decisionService.js`, clean).
+`applyDecision` now purges on a **transition** into `removed`/`quarantined` — not on re-evaluation,
+which would spend the zone's purge budget on rescans — and only for URLs Rora owns, since purging a
+prefix we do not own would evict a stranger's cache entry.
+
+**Tests**: 24 across two suites. They cover the properties a "did it call purge" test would miss —
+that no policy is immutable or serves stale, that the edge TTL exceeds the browser TTL and is still
+bounded, that `success: false` on HTTP 200 is a failure, that a network throw cannot escape into
+the delete path, that re-application does not re-purge, and that a foreign URL is never purged.
+
+### Not done, and why
+
+**The deletion call sites could not be wired.** Four of the five live in files that belong to the
+in-flight legal work and must not be edited here:
+
+| Call site | State |
+|---|---|
+| `accountCleanupService.js` (2 removal sites) | untracked — in-flight |
+| `messagingService.js` (`purgeThreadAttachments`) | modified — in-flight |
+| `verseResourceService.js` | modified — in-flight |
+| `accountDeletionService.js` | modified — in-flight |
+| `decisionService.js` (moderation) | clean — **wired** |
+
+Each needs one line after its Storage removal succeeds:
+`await purgeMediaReferences(references, { context: "<caller>" })`, with the result recorded next to
+the existing `recordStep` entry so a failed purge is visible rather than lost.
+
+### ⚠ A direction conflict that needs resolving
+
+**The in-flight change to `mediaRouter.js` implements Option B — the option this report recommends
+against.** It removes the `publicCacheControl` import entirely and hardcodes `private, no-store`.
+
+If it lands as written, the new cache policy has **no callers** and becomes dead code, the CDN
+stays off for all media, and every image costs a database round trip. The two efforts are pulling
+in opposite directions on the same route, and only one can win. This needs a decision between the
+two owners before either ships — and if Option A is chosen, `mediaRouter.js` must keep calling
+`publicCacheControl({ versioned })` while still gaining its authorizer. The two are compatible:
+authorize the request *and* cache the answer for a bounded time.
+
+Unchanged prerequisite: the **315-object backfill** of `owned_media_objects` (§5c) is required
+before any per-request authorizer ships, under either option.
+
+### Still required
+
+`CLOUDFLARE_PURGE_TOKEN` (Cache Purge on `rorasocial.com`, nothing else) and `CLOUDFLARE_ZONE_ID`
+(`d1343ab529fc97ee0f1281eca178a637`) as Railway secrets on the `rora` service. Until they exist the
+purge path is inert by design — it logs once and skips, and the cache TTLs above are the only bound
+on a removed object.

@@ -193,26 +193,43 @@ export function extensionHintForKey(objectKey) {
 }
 
 // ─── Cache policy ────────────────────────────────────────────────────────────
-// Public object keys are minted as `<timestamp>-<uuid><ext>`, so replacing an
-// image produces a NEW key and therefore a new URL — that content is immutable
-// and may be cached hard. But a handful of Rora contracts deliberately reuse a
-// stable key and bump a `?v=` cache-buster instead (verse visuals do this).
+// Public object keys are minted as `<timestamp>-<uuid><ext>`, so REPLACING an
+// image produces a new key and a new URL. That is what the old policy called
+// immutable, and for replacement it was true. It was not true for DELETION,
+// which is the case the policy did not model: the bytes at that URL do change —
+// they stop existing — and `immutable, max-age=31536000` told every cache not
+// to ask again for a year.
 //
-// So versioning, not the bucket, decides the policy:
-//   ?v= present  → the caller has asserted this exact URL identifies exact
-//                  bytes            → immutable, one year
-//   no ?v=       → the URL may be a stable alias → short TTL plus revalidation,
-//                  which is still vastly better than the origin's `no-cache`
+// Two windows have to be reasoned about separately, because only one of them
+// can be invalidated:
+//
+//   `max-age`   governs BROWSERS. A CDN purge cannot reach a browser, so after
+//               a delete this window is the floor on how long a copy can still
+//               be shown. It must stay short.
+//   `s-maxage`  governs SHARED caches (Cloudflare). This one IS purgeable, so
+//               it can stay generous — it keeps the edge hit rate — and a purge
+//               that fails still self-heals when it expires.
+//
+// So versioning decides how long the EDGE may hold bytes, not whether a browser
+// may hold them forever:
+//   ?v= present  → this URL identifies exact bytes → long edge TTL, short
+//                  browser TTL
+//   no ?v=       → the URL may be a stable alias → short on both
 //   private      → no store at all, and Vary: Cookie so no shared cache can
 //                  ever serve one viewer's bytes to another
+//
+// `stale-while-revalidate` is deliberately absent. It let a cache serve a
+// KNOWN-STALE copy for 24h after max-age expired while it revalidated in the
+// background, which silently made the unversioned window a day rather than the
+// five minutes its max-age advertised.
 export const CACHE_POLICY = Object.freeze({
-  PUBLIC_IMMUTABLE: "public, max-age=31536000, immutable",
-  PUBLIC_REVALIDATE: "public, max-age=300, stale-while-revalidate=86400",
+  PUBLIC_VERSIONED: "public, max-age=300, s-maxage=86400",
+  PUBLIC_REVALIDATE: "public, max-age=60, s-maxage=300",
   PRIVATE: "private, no-store, max-age=0, must-revalidate",
 });
 
 export function publicCacheControl({ versioned = false } = {}) {
-  return versioned ? CACHE_POLICY.PUBLIC_IMMUTABLE : CACHE_POLICY.PUBLIC_REVALIDATE;
+  return versioned ? CACHE_POLICY.PUBLIC_VERSIONED : CACHE_POLICY.PUBLIC_REVALIDATE;
 }
 
 // ─── Cross-origin resource policy ────────────────────────────────────────────
