@@ -111,18 +111,39 @@ Three credentials were tried during this investigation.
 
 ### What this token can and cannot reach
 
+After two read permissions were added mid-investigation:
+
 | Endpoint | Result | Permission |
 |---|---|---|
 | `/zones`, `/zones/{id}` | **yes** | Zone: Read |
 | `/zones/{id}/dns_records` | **yes** | DNS: Read |
-| `/zones/{id}/settings` | **no** — 403 `9109` | Zone Settings: **Read** |
-| `/zones/{id}/settings/browser_cache_ttl` | **no** — 403 `10000` | Zone Settings: **Read** |
-| `/zones/{id}/rulesets?phase=http_request_cache_settings` | **no** — 403 `10000` | Cache Rules: **Read** |
+| `/zones/{id}/settings[/*]` | **yes** | Zone Settings: Read *(added)* |
+| `/zones/{id}/rulesets*` | **no** — 403 `10000` | Cache Rules: Read *(still missing)* |
 
-So the two things that most need confirming — the **browser cache TTL** (set to 0 on 1 September
-to stop a 4-hour override that purge cannot reach) and the **two cache rules** — remain
-unverifiable through the API. §3 rests on observed response headers instead, which show the rules
-behaving correctly but cannot prove the stored configuration.
+`/zones/{id}/pagerules` returns `1011: Page Rules endpoint does not exist` — this zone uses the
+modern Rulesets API, so there is no legacy rule surface to inspect either.
+
+The stored **text** of the two cache rules therefore remains unread. Their **effect** is verified
+behaviourally in §3 (Rule 1 holds an extensioned private path at `DYNAMIC`, and a missing media
+object is not negatively cached), so this is now a completeness gap rather than a blocking one.
+Adding Zone → **Cache Rules → Read** would close it.
+
+### Zone settings — verified, and they sharpen the finding
+
+| Setting | Value | Why it matters here |
+|---|---|---|
+| `browser_cache_ttl` | **0** | Respect Existing Headers. The 1 September fix holds (modified `2026-09-01T19:33:24Z`) — **and it means the origin's `immutable, max-age=31536000` reaches browsers verbatim.** The one-year browser exposure in §2 is confirmed end to end, not inferred. |
+| `always_online` | **off** | Correct. Always Online can serve an archived copy when the origin is down — with it on, deleted media could be served *after* the origin bytes were removed. This vector is closed. |
+| `development_mode` | **off** | The cache is genuinely active; the problem is not masked by a bypass. |
+| `cache_level` | **aggressive** | Caches by file extension. Rora media references end in `.jpg`/`.png`, which is exactly why the Rule 1 host bypass is load-bearing rather than belt-and-braces. |
+| `sort_query_string_for_cache` | **off** | Every `?v=` and `?dl=1` variant is a **separate cache key** — a further reason exact-URL purge is inadequate and prefix purge is the right instrument. |
+| `ssl` | **strict** | As certified. |
+| `always_use_https` | **on** | As certified. |
+| `min_tls_version` | **1.2** | As certified. |
+
+Nothing in the zone is misconfigured. Every setting that could have *caused* a release problem is
+already correct — which isolates the defect cleanly: it is the **absence of an invalidation call in
+the application**, plus an `immutable` header that no invalidation could fix anyway.
 
 ### Verified from DNS (new, and it updates the 1 September record)
 
@@ -230,9 +251,9 @@ smaller exposure window, not a closed one.
 
 ## 7. What I need from you
 
-1. **Two more read permissions on the current token** — *Zone Settings: Read* and *Cache Rules:
-   Read* — so the browser-cache TTL and the two cache rules can be verified rather than inferred
-   from response headers.
+1. **Zone → Cache Rules → Read** on the current token, to read the two cache rules' stored text.
+   Optional now — their effect is verified behaviourally and every zone setting checked out — so
+   this closes a completeness gap, not a blocker.
 2. **A Cache Purge permission**, only if Option A is chosen. It should be a **separate,
    purge-only** token stored as a Railway secret, not added to the inspection token — a runtime
    credential that can only purge is the one that belongs in the application.
@@ -248,9 +269,9 @@ and proxy status, the applied database authority objects, and every count in §5
 
 **Verified by source reading only:** the cache-policy table in §2 and the call sites in §6.5.
 
-**Not verified:** the stored zone settings and cache-rule definitions — the current token lacks
-Zone Settings: Read and Cache Rules: Read, so §3 rests on observed response behaviour rather than
-on the configuration API.
+**Not verified:** the stored definitions of the two cache rules — the token lacks Cache Rules:
+Read. Their effect is confirmed from response behaviour instead. All other zone settings were read
+directly from the configuration API.
 
 No production data was modified, no zone setting was changed, and no purge was issued. Every
 Cloudflare call made in this investigation was a GET.
