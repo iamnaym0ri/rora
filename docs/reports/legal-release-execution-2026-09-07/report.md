@@ -17,6 +17,9 @@ removed. `release/public-media-cache-2026-09-08` is kept as a branch ref, with
 Re-check remote ancestry immediately before pushing and use the head at that
 moment rather than a SHA copied from here.
 
+How the two checkouts became one, and what the archive moved, is recorded in
+[consolidation-2026-09-09.md](consolidation-2026-09-09.md).
+
 ## 1. The problem this continuation existed to solve
 
 The prepared release could not be deployed as an application. `legalRelease
