@@ -1,2 +1,4 @@
 # Verifier output. Screenshots worth keeping are copied into ../screenshots/.
-shots-r*/
+# The pattern covers every verifier, not just the numbered phases: shots-audience
+# and shots-intake are produced the same way and are equally disposable.
+shots-*/
