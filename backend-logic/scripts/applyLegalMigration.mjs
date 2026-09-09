@@ -10,7 +10,9 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 const sha=s=>createHash('sha256').update(s).digest('hex');
 export const transitionFiles=['account_lifecycle','content_boundaries','media_authority','purge_authority','learning_controls','assent_authority','catalog_seed','retention'].map(x=>`2026-09-06_legal_${x}.sql`).concat('2026-09-07_legal_eligibility.sql');
 export const controlsFiles=['2026-09-07_legal_audience_controls.sql','2026-09-07_legal_admin_records.sql','2026-09-07_legal_restore_authority.sql','2026-09-07_legal_compatibility_repairs.sql','2026-09-08_legal_essential_retention.sql','2026-09-08_legal_media_integration.sql','2026-09-08_legal_media_legacy_context.sql','2026-09-08_legal_media_historical_alias.sql','2026-09-08_media_cache_preparation.sql'];
-export const transitionPostlude=['2026-09-07_legal_admin_transition.sql','2026-09-08_legal_media_invalidation.sql','2026-09-08_legal_media_transition_postlude.sql','2026-09-08_media_cache_cutover.sql'];
+// The media cutover stays after the older authorizer postlude. The upcoming
+// notice is additive and independent of both, so it runs last.
+export const transitionPostlude=['2026-09-07_legal_admin_transition.sql','2026-09-08_legal_media_invalidation.sql','2026-09-08_legal_media_transition_postlude.sql','2026-09-08_media_cache_cutover.sql','2026-09-09_legal_upcoming_notice.sql'];
 export async function applyMigration(db,{id,source,expectedHash}) {
   const hash=sha(source);
   if(hash!==expectedHash)throw new Error('migration_hash_mismatch');

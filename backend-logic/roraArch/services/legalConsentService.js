@@ -106,8 +106,34 @@ export async function getLegalStatusForUser(userId, user = null) {
     evidence: preexisting ? "legacy_version_stamp_unverified_presentation" : "none", history: events || [] };
 }
 
-export function getPublicLegalCatalog(req, res) {
-  res.set("Cache-Control", "no-store").json(legalCatalog);
+// The catalog itself is a build artifact, but the advance-notice dates are not:
+// publication and delivery are events that happen after this code ships, so
+// they are read from the record written during the controlled window. A
+// database that cannot answer must not take the readers down with it — the
+// documents are still served, without dates that are not yet knowable.
+export async function getPublicLegalCatalog(req, res) {
+  let notice = null;
+  try {
+    const { data, error } = await supabase.from("legal_upcoming_notice")
+      .select("terms_id,privacy_id,notice_path,notice_interval_days,published_at,notified_at,effective_date")
+      .eq("singleton", true).maybeSingle();
+    if (error) throw error;
+    notice = data || null;
+  } catch (error) {
+    logger.warn({ err: error, context: "legal.upcomingNotice" }, "Upcoming legal notice unavailable; serving documents without it");
+  }
+  // A pointer to a document this build does not carry would be a link to
+  // nowhere, and once the pair is selected there is nothing upcoming to show.
+  const upcoming = notice
+    && legalCatalog.documents[notice.terms_id] && legalCatalog.documents[notice.privacy_id]
+    && (notice.terms_id !== legalCatalog.current.terms || notice.privacy_id !== legalCatalog.current.privacy)
+    ? {
+      terms: notice.terms_id, privacy: notice.privacy_id, path: notice.notice_path,
+      noticeIntervalDays: notice.notice_interval_days,
+      publishedAt: notice.published_at, notifiedAt: notice.notified_at, effectiveDate: notice.effective_date,
+    }
+    : null;
+  res.set("Cache-Control", "no-store").json({ ...legalCatalog, upcoming });
 }
 
 export async function getConsentStatus(req, res) {

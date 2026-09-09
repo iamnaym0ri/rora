@@ -16,6 +16,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import Contact from './pages/Contact.jsx';
 import InfoRouteHost from './pages/legal/InfoRouteHost.jsx';
 import LegalHistory from './pages/legal/LegalHistory.jsx';
+import UpcomingPolicy from './pages/legal/UpcomingPolicy.jsx';
 import Appeal from './pages/Appeal.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import Settings from './pages/Settings.jsx';
@@ -53,6 +54,10 @@ createRoot(document.getElementById('root')).render(
             <Route path='/privacy' element={<PrivacyPolicy />} />
             <Route path='/contact' element={<Contact />} />
             <Route path='/legal/history' element={<LegalHistory />} />
+            {/* The service-change notice links straight here, so it has to answer
+                a cold visit from a signed-out reader — never fall through to the
+                protected app. */}
+            <Route path='/legal/upcoming' element={<UpcomingPolicy />} />
             <Route path='/appeal' element={<Appeal />} />
             <Route path='/join/:token' element={<InviteAcceptPage />} />
             <Route path='/s/:type/:id/:slug?' element={<ShareLandingPage />} />

@@ -1,7 +1,7 @@
 import { normalizeNextPath } from "../../main/utils/authNext.js";
 
 export function isInfoPath(path = "") {
-  return /^\/(?:terms|privacy|contact|legal\/history)\/?$/.test(path);
+  return /^\/(?:terms|privacy|contact|legal\/(?:history|upcoming))\/?$/.test(path);
 }
 
 export function infoOrigin(location) {

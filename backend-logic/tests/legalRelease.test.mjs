@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import express from 'express';
 import request from 'supertest';
-import { inspectLegalRelease, readLegalRelease, assertLegalReleaseReady } from '../../shared/legal/releaseGuard.mjs';
+import { inspectLegalRelease, inspectLegalServing, readLegalRelease, assertLegalReleaseReady, assertLegalServingReady } from '../../shared/legal/releaseGuard.mjs';
 import { legalReleaseBoundary, createLegalReleaseBoundary } from '../middlewares/legalReleaseBoundary.js';
 import { appendCaseSnapshot, intakeCase, readCaseSnapshots } from '../shared/legalCaseWorkflow.js';
 const proposed = JSON.parse(fs.readFileSync(new URL('../../docs/reports/legal-completion-2026-09-06/refinement/release/catalog.next.json', import.meta.url)));
@@ -46,20 +46,6 @@ test('notice body drift, stale selection, missing dates and early collection are
   catalog.current.privacy = 'unknown';
   expect(inspectLegalRelease(catalog, release)).toContain('privacy_selection_mismatch');
 });
-test('blocked backend rejects signup data before parsing and preserves exact legal/logout routes', async () => {
-  const app = express(); let collected = 0;
-  app.use(legalReleaseBoundary); app.use(express.json());
-  app.post('/rora/main/auth/signup/eligibility', (_req, res) => { collected++; res.json({ eligible: true }); });
-  app.get('/rora/main/legal/catalog', (_req, res) => res.json({ public: true }));
-  app.post('/rora/main/logout', (_req, res) => res.json({ loggedOut: true }));
-  await request(app).post('/rora/main/auth/signup/eligibility').set('Content-Type', 'application/json').send('{ invalid body').expect(503);
-  await request(app).post('/rora/main/auth/signup/eligibility').send({ birthDate: '2000-01-01' }).expect(503);
-  expect(collected).toBe(0);
-  await request(app).get('/rora/main/legal/catalog').expect(200);
-  await request(app).post('/rora/main/logout').expect(200);
-  await request(app).post('/rora/main/legal/catalog').expect(503);
-  await request(app).get('/rora/main/legal/catalog/anything').expect(503);
-});
 test('private existing-rights intake works before future Terms while account collection remains blocked', async () => {
   expect(() => assertLegalReleaseReady()).toThrow(/not ready/);
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'rora-existing-rights-'));
@@ -73,15 +59,127 @@ test('private existing-rights intake works before future Terms while account col
     expect(() => assertLegalReleaseReady()).toThrow(/not ready/);
   } finally { fs.rmSync(directory,{recursive:true,force:true}); }
 });
-test('stale birthday notice is rejected before body parsing even in an otherwise ready release', async () => {
-  const { release } = simulatedReady();
-  const app = express(); let collected = 0;
-  app.use(createLegalReleaseBoundary(() => release)); app.use(express.json());
+
+// ─── The deployed transition state ───────────────────────────────────────────
+// Serving the documents a user is shown and activating a later pair are
+// different questions. These tests hold the line between them: the application
+// works today under the selection it actually presents, while the intended
+// September pair stays unactivated until its prerequisites and notice period
+// are real.
+
+function boundaryApp(boundary) {
+  const app = express();
+  const reached = [];
+  app.use(boundary);
+  app.use(express.json());
+  const record = (label) => (_req, res) => { reached.push(label); res.json({ ok: true }); };
+  app.get('/health', record('health'));
+  app.get('/rora/main/csrf', record('csrf'));
+  app.get('/rora/main/legal/catalog', record('catalog'));
+  app.get('/rora/main/legal/consent-status', record('consent-status'));
+  app.post('/rora/main/legal/accept', record('accept'));
+  app.post('/rora/main/login', record('login'));
+  app.post('/rora/main/logout', record('logout'));
+  app.post('/rora/main/auth/password/forgot', record('forgot'));
+  app.post('/rora/main/auth/password/reset', record('reset'));
+  app.get('/rora/main/account/deletion', record('deletion-status'));
+  app.post('/rora/main/account/deletion', record('deletion-request'));
+  app.delete('/rora/main/account/deletion', record('deletion-cancel'));
+  app.post('/rora/main/moderation/bug-report', record('bug-report'));
+  app.post('/rora/main/auth/signup/eligibility', record('eligibility'));
+  app.post('/rora/main/auth/complete-birthday', record('birthday'));
+  app.post('/rora/main/auth/signup/complete-profile', record('signup'));
+  app.get('/rora/main/feed', record('feed'));
+  return { app, reached };
+}
+
+test('the shown documents are attestable today while the later pair stays unactivated', () => {
+  const { catalog } = readLegalRelease();
+  expect(inspectLegalServing(catalog)).toEqual([]);
+  expect(assertLegalServingReady().shown).toEqual(catalog.current);
+  // The same repository state must still refuse activation.
+  expect(() => assertLegalReleaseReady()).toThrow(/not ready/);
+});
+
+test('a working account release does not wait for a policy that is not effective yet', async () => {
+  const { app, reached } = boundaryApp(legalReleaseBoundary);
+  for (const path of ['/health', '/rora/main/csrf', '/rora/main/legal/catalog', '/rora/main/legal/consent-status', '/rora/main/account/deletion', '/rora/main/feed']) {
+    await request(app).get(path).expect(200);
+  }
+  for (const path of ['/rora/main/login', '/rora/main/logout', '/rora/main/auth/password/forgot', '/rora/main/auth/password/reset', '/rora/main/legal/accept', '/rora/main/account/deletion', '/rora/main/moderation/bug-report', '/rora/main/auth/signup/complete-profile']) {
+    await request(app).post(path).send({}).expect(200);
+  }
+  await request(app).delete('/rora/main/account/deletion').expect(200);
+  expect(reached).toContain('signup');
+  expect(reached).toContain('login');
+  expect(reached).toContain('reset');
+});
+
+test('birthday collection is pinned to the document actually shown, never to a later one', async () => {
+  const { catalog, release } = readLegalRelease();
+  const { app, reached } = boundaryApp(legalReleaseBoundary);
   for (const path of ['/rora/main/auth/signup/eligibility', '/rora/main/auth/complete-birthday']) {
-    app.post(path, (_req, res) => { collected++; res.json({ ok: true }); });
+    // No notice, a stranger's notice, and the not-yet-effective later notice
+    // are all refused before the body is parsed.
     await request(app).post(path).set('Content-Type', 'application/json').send('{invalid').expect(409);
     await request(app).post(path).set('X-Rora-Privacy-Document', 'old-notice').send({ birthDate: '2000-01-01' }).expect(409);
-    await request(app).post(path).set('X-Rora-Privacy-Document', release.intendedSelection.privacy).send({ birthDate: '2000-01-01' }).expect(200);
+    await request(app).post(path).set('X-Rora-Privacy-Document', release.intendedSelection.privacy).send({ birthDate: '2000-01-01' }).expect(409);
+    await request(app).post(path).set('X-Rora-Privacy-Document', catalog.current.privacy).send({ birthDate: '2000-01-01' }).expect(200);
   }
-  expect(collected).toBe(2);
+  expect(reached.filter((entry) => entry === 'eligibility' || entry === 'birthday')).toHaveLength(2);
+});
+
+test('the privacy document being shown discloses the birthday collection the app performs', () => {
+  const { catalog } = readLegalRelease();
+  const shownPrivacy = catalog.documents[catalog.current.privacy];
+  const prose = shownPrivacy.content.sections.flatMap((section) => section.paragraphs || []).join(' ').toLowerCase();
+  // Collection must be disclosed before it happens, and the boundary above only
+  // pins WHICH document was shown — this is what makes that document adequate.
+  expect(prose).toMatch(/date of birth|birthday/);
+  expect(prose).toMatch(/minimum age/);
+  expect(prose).toContain('rora-contact@rorasocial.com');
+});
+
+test('an unattestable document closes collection but never reading, help, rights or exit', async () => {
+  const closed = createLegalReleaseBoundary(() => { throw Object.assign(new Error('no'), { code: 'legal_documents_unattestable' }); });
+  const { app, reached } = boundaryApp(closed);
+  for (const path of ['/health', '/rora/main/csrf', '/rora/main/legal/catalog', '/rora/main/legal/consent-status', '/rora/main/account/deletion']) {
+    await request(app).get(path).expect(200);
+  }
+  for (const path of ['/rora/main/login', '/rora/main/logout', '/rora/main/auth/password/forgot', '/rora/main/auth/password/reset', '/rora/main/account/deletion', '/rora/main/moderation/bug-report']) {
+    await request(app).post(path).send({}).expect(200);
+  }
+  await request(app).delete('/rora/main/account/deletion').expect(200);
+  // Collection, agreement and ordinary application traffic stop, and the
+  // rejection happens before an unparsed body is read.
+  await request(app).post('/rora/main/auth/signup/eligibility').set('Content-Type', 'application/json').send('{ invalid body').expect(503);
+  await request(app).post('/rora/main/auth/signup/complete-profile').send({}).expect(503);
+  await request(app).post('/rora/main/legal/accept').send({}).expect(503);
+  await request(app).get('/rora/main/feed').expect(503);
+  await request(app).get('/rora/main/legal/catalog/anything').expect(503);
+  expect(reached).not.toContain('signup');
+  expect(reached).not.toContain('accept');
+  expect(reached).not.toContain('eligibility');
+});
+
+test('a document is never presented as current before its own effective date', () => {
+  const { catalog } = readLegalRelease();
+  const dated = structuredClone(catalog);
+  dated.documents[dated.current.privacy].effectiveDate = '2026-10-09';
+  expect(inspectLegalServing(dated, { now: new Date('2026-10-08T23:59:59Z') })).toContain('privacy_not_effective');
+  // A UTC calendar date starts at 00:00 UTC and not a moment earlier.
+  expect(inspectLegalServing(dated, { now: new Date('2026-10-09T00:00:00Z') })).toEqual([]);
+});
+
+test('a swapped body cannot keep its published name', () => {
+  const { catalog } = readLegalRelease();
+  for (const kind of ['terms', 'privacy']) {
+    const tampered = structuredClone(catalog);
+    const doc = tampered.documents[tampered.current[kind]];
+    doc.content.sections[0].paragraphs[0] = 'unhashed change';
+    expect(inspectLegalServing(tampered)).toContain(`${kind}_content_mismatch`);
+    const renamed = structuredClone(catalog);
+    renamed.current[kind] = 'privacy:2026-09-05:0000000000000000';
+    expect(inspectLegalServing(renamed)).toContain(`${kind}_selection_missing`);
+  }
 });

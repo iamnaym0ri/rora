@@ -814,5 +814,9 @@
   "current": {
     "terms": "terms:2026-03-12:0fd2e027afe65b6a",
     "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "upcoming": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
   }
 }

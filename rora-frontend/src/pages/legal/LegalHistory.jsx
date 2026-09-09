@@ -20,7 +20,7 @@ export default function LegalHistory() {
   return <LegalDocument title="Legal history" documentNotice="Historical readers are read-only. Captures and immutable version records have distinct provenance." sections={[{
     id: "version-records", title: "Document versions", body: <>
       <p>These records preserve exact wording and document identifiers. Their presence does not prove what a particular person accepted or when a captured source was published.</p>
-      <ul>{Object.values(catalog.documents).map(doc => <li key={doc.id}><InfoLink to={`/legal/history?document=${encodeURIComponent(doc.id)}`}>{doc.content.title} — {doc.version}{catalog.current[doc.kind] === doc.id ? " (current reader)" : ""}</InfoLink></li>)}</ul>
+      <ul>{Object.values(catalog.documents).map(doc => <li key={doc.id}><InfoLink to={`/legal/history?document=${encodeURIComponent(doc.id)}`}>{doc.content.title} — {doc.version}{catalog.current[doc.kind] === doc.id ? " (current reader)" : catalog.upcoming?.[doc.kind] === doc.id ? " (upcoming, not in effect)" : ""}</InfoLink></li>)}</ul>
     </>,
   }, {
     id: "captured-notices", title: "Captured notices", body: <>

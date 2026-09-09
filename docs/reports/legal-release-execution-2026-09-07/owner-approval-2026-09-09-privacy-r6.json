@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-09-09",
+  "source": "docs/parking2.md",
+  "sourceSections": [
+    "1 (Privacy row)",
+    "11 (the exact approved additions)"
+  ],
+  "statement": "The owner explicitly approved the exact three added Privacy r6 paragraphs reproduced in section 11 of the brief. Prior reports stating that r6 lacked wording approval are superseded.",
+  "documents": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
+  },
+  "documentHashes": {
+    "terms": "d8976c930f73231935639f6e8de8f7cab0c26ba5b557b87603f998fa214e250b",
+    "privacy": "6c07fc4c65bec7d8a1edae9aa8d8b753d9659fb1a7eb2e1441c351d79dc48c13"
+  },
+  "supersedes": {
+    "record": "owner-approval-2026-09-08.json",
+    "privacy": "privacy:2026-09-08.r5:846bdf702679b580"
+  },
+  "unchanged": {
+    "terms": "Terms r5 and its T19 retain the September 8 approval; neither id nor hash changed."
+  },
+  "verification": {
+    "harness": "docs/reports/legal-release-execution-2026-09-07/harness/verify-privacy-r6-approval.mjs",
+    "result": "r6 equals r5 plus exactly three paragraphs, one each in p8, p9 and p10, matching the brief verbatim. No paragraph was removed, no other paragraph was added, and the 14 section ids and titles are identical.",
+    "addedParagraphs": 3,
+    "removedParagraphs": 0,
+    "unapprovedAdditions": 0
+  },
+  "notApproved": [
+    "a publication date",
+    "an effective date",
+    "delivery of any notice",
+    "activation of the upcoming selection"
+  ]
+}

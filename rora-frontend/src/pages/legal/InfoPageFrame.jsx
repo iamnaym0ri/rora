@@ -5,6 +5,7 @@ import { useAuth } from "../../useAuth.js";
 import roraLogo from "../../assets/RoraSM.png";
 import InfoLink from "./InfoLink.jsx";
 import { infoFallback, infoOrigin } from "./infoNavigation.js";
+import { upcomingLegal } from "./upcomingLegal.js";
 import "./legal-document.css";
 
 export default function InfoPageFrame({ title, updated, policyKey, children, documentNotice, className = "" }) {
@@ -35,7 +36,7 @@ export default function InfoPageFrame({ title, updated, policyKey, children, doc
         <img src={roraLogo} alt="Rora" className="info-logo" />
       </div>
       <nav className="info-page-links" aria-label="Policies and support">
-        {[['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy'], ['/legal/history', 'History'], ['/contact', 'Contact us']].map(([to, label]) =>
+        {[['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy'], ...(upcomingLegal ? [['/legal/upcoming', 'Upcoming']] : []), ['/legal/history', 'History'], ['/contact', 'Contact us']].map(([to, label]) =>
           <InfoLink key={to} to={to} aria-current={location.pathname === to ? "page" : undefined}>{label}</InfoLink>)}
       </nav>
     </header>

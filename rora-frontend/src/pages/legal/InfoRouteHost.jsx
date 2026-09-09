@@ -5,6 +5,7 @@ import TermsOfService from "../TermsOfService.jsx";
 import PrivacyPolicy from "../PrivacyPolicy.jsx";
 import Contact from "../Contact.jsx";
 import LegalHistory from "./LegalHistory.jsx";
+import UpcomingPolicy from "./UpcomingPolicy.jsx";
 import { infoOrigin, isInfoPath } from "./infoNavigation.js";
 
 export default function InfoRouteHost({ children }) {
@@ -35,6 +36,7 @@ export default function InfoRouteHost({ children }) {
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/legal/history" element={<LegalHistory />} />
+      <Route path="/legal/upcoming" element={<UpcomingPolicy />} />
     </Routes>}
   </>;
 }

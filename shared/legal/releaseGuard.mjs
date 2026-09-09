@@ -64,3 +64,51 @@ export function assertLegalReleaseReady({ forCollection = true, verifySources = 
   if (issues.length) throw Object.assign(new Error('The coordinated legal release is not ready.'), { code: 'legal_release_not_ready', issues });
   return release;
 }
+
+// ─── Serving a document is not activating one ────────────────────────────────
+// `inspectLegalRelease` above answers: may Rora ACTIVATE the intended Terms and
+// Privacy pair? That needs every recorded prerequisite, an effective date, and
+// a catalog already pointing at the pair. It is the right gate for
+// `activateLegalCatalog.mjs` and for processing only the new documents describe.
+//
+// It is the wrong question to ask of an ordinary request, and asking it there
+// closed the whole application. The intended pair is deliberately not effective
+// while existing account holders are inside their notice period, so every
+// account route answered 503 for a reason that had nothing to do with the
+// request in front of it — a future policy date is not an outage.
+//
+// What an ordinary request depends on is narrower and answerable today: are the
+// documents this deployment actually SHOWS attestable — the exact bytes whose
+// digest is published, parsing to the structure served, under the id derived
+// from them — and is a shown document not one whose own effective date is still
+// in the future? Nothing about a later revision changes those answers.
+export function inspectLegalServing(catalog, { now = new Date() } = {}) {
+  const issues = [];
+  const today = now.toISOString().slice(0, 10);
+  for (const kind of ['terms', 'privacy']) {
+    const id = catalog?.current?.[kind];
+    const doc = id ? catalog?.documents?.[id] : null;
+    if (!doc || doc.kind !== kind || doc.id !== id) { issues.push(`${kind}_selection_missing`); continue; }
+    try {
+      const digest = createHash('sha256').update(doc.contentText || '').digest('hex');
+      // The id carries the digest, so a swapped body cannot keep its name.
+      if (digest !== doc.sha256 || id !== `${doc.kind}:${doc.version}:${digest.slice(0, 16)}`
+        || JSON.stringify(JSON.parse(doc.contentText || '{}')) !== JSON.stringify(doc.content)) {
+        issues.push(`${kind}_content_mismatch`);
+      }
+    } catch { issues.push(`${kind}_content_mismatch`); }
+    // A document may be published before it applies, but it must never be the
+    // one presented as current while its own start date is still ahead.
+    if (doc.effectiveDate && doc.effectiveDate > today) issues.push(`${kind}_not_effective`);
+  }
+  return [...new Set(issues)];
+}
+
+// Returns the ids actually being served, so a caller that must pin what the
+// user was shown reads it from here rather than from the intended selection.
+export function assertLegalServingReady({ now = new Date() } = {}) {
+  const { catalog, release } = readLegalRelease();
+  const issues = inspectLegalServing(catalog, { now });
+  if (issues.length) throw Object.assign(new Error('The served legal documents cannot be attested.'), { code: 'legal_documents_unattestable', issues });
+  return { catalog, release, shown: { terms: catalog.current.terms, privacy: catalog.current.privacy } };
+}

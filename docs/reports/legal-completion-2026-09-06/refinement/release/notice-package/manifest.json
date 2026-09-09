@@ -21,7 +21,7 @@
   "hostingNote": "Apply the included headers in the actual host configuration; _headers is not automatically interpreted by every host. Current Terms/Privacy/app routes remain separate.",
   "files": {
     "_headers": "6d32ce119eb7a365be80e5573d0f014f5ec48e15c3802fe5b0b0bd9a08086dce",
-    "index.html": "490113f0bc14bd740d424da3a44800fca8fd3fe49024077bb0c6216832ae0640",
+    "index.html": "a1f0dc33af5c3ffcc71c0cb8a9ce8bea322cfddeaabe08cc98d966646a710ede",
     "notice.css": "71b0931596400fbfeb637d8b31bfd4c91c557e9e18d637eecd021f173283607b",
     "privacy.html": "d28792cb8fd9e2481abd71f50cac2277c486928ac802ec3f37cb00ab63c6c905",
     "terms.html": "85aae1846a16f363cf533a442a6904122dec055ca4f390561b8e552eeba85014"
