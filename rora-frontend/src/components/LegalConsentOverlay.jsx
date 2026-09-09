@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import InfoLink from "../pages/legal/InfoLink.jsx";
 
 export default function LegalConsentOverlay({
   visible,
@@ -8,8 +8,11 @@ export default function LegalConsentOverlay({
   error,
   onAccept,
   onRetry,
+  onExit,
 }) {
   const [confirmChecked, setConfirmChecked] = useState(false);
+  const [exitError, setExitError] = useState("");
+  const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
     if (!visible) {
@@ -28,7 +31,7 @@ export default function LegalConsentOverlay({
 
   if (!visible) return null;
 
-  const actionDisabled = loading || accepting || !confirmChecked;
+  const actionDisabled = loading || accepting || exiting || !confirmChecked;
 
   return (
     <div className="legal-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="legal-gate-title">
@@ -36,16 +39,18 @@ export default function LegalConsentOverlay({
         <p className="legal-gate-kicker">Rora Legal Update</p>
         <h2 id="legal-gate-title">Acceptance Required</h2>
         <p className="legal-gate-copy">
-          To continue using Rora, you must review and accept the Terms of Service and Privacy Policy.
+          To continue, agree to the Terms of Service and acknowledge the Privacy Policy. This acknowledgment does not give consent to every use of information.
         </p>
 
         <div className="legal-gate-links">
-          <Link className="legal-gate-link-btn" to="/terms" target="_blank" rel="noopener noreferrer">
+          <InfoLink className="legal-gate-link-btn" to="/terms">
             Read Terms of Service
-          </Link>
-          <Link className="legal-gate-link-btn" to="/privacy" target="_blank" rel="noopener noreferrer">
+          </InfoLink>
+          <InfoLink className="legal-gate-link-btn" to="/privacy">
             Read Privacy Policy
-          </Link>
+          </InfoLink>
+          <InfoLink className="legal-gate-link-btn" to="/legal/history">Legal history</InfoLink>
+          <InfoLink className="legal-gate-link-btn" to="/contact">Help, reports and privacy requests</InfoLink>
         </div>
 
         {loading ? <p className="legal-gate-note">Checking acceptance status...</p> : null}
@@ -63,9 +68,9 @@ export default function LegalConsentOverlay({
             type="checkbox"
             checked={confirmChecked}
             onChange={(event) => setConfirmChecked(event.target.checked)}
-            disabled={loading || accepting}
+            disabled={loading || accepting || exiting}
           />
-          <span>I have read and agree to both policies.</span>
+          <span>I agree to the Terms of Service and acknowledge the Privacy Policy.</span>
         </label>
 
         <button
@@ -76,6 +81,14 @@ export default function LegalConsentOverlay({
         >
           {accepting ? "Accepting..." : "Accept and Continue"}
         </button>
+        {onExit && <button type="button" className="legal-gate-inline-btn" disabled={accepting || exiting} onClick={async () => {
+          setExiting(true);
+          setExitError("");
+          try { await onExit(); }
+          catch { setExitError("We couldn’t log you out. Please try again or use Contact for help."); }
+          finally { setExiting(false); }
+        }}>{exiting ? "Logging out…" : "Log out"}</button>}
+        {exitError && <p role="alert" className="legal-gate-error">{exitError}</p>}
       </div>
     </div>
   );

@@ -24,12 +24,13 @@ function isDuplicateSubaccountError(error) {
   return code === "23505" || message.includes("duplicate key") || message.includes("already exists");
 }
 
-export async function saveUser(username, password, name, email) {
+export async function saveUser(username, password, name, email, birthDate) {
   const { data, error } = await supabase.rpc("save_user", {
     p_username: username,
     p_password: password,
     p_name: name,
     p_email: email,
+    ...(birthDate ? { p_birth_date: birthDate } : {}),
   });
 
   if (error) throw error;
