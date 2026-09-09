@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-09-09T19:23:39.087442+00:00",
-  "stage": "Release candidate committed and verified; waiting on the owner push",
+  "updatedAt": "2026-09-09T21:56:46.478472+00:00",
+  "stage": "Deployed; migrations applied and origin closed; two repairs await the owner push",
   "status": "in_progress",
   "changedPaths": [
     "backend-logic/mediaArch/mediaDeliveryProgress.js",
@@ -20,7 +20,9 @@
     "backend-logic/roraArch/services/mainContentService.js",
     "backend-logic/roraArch/services/messagingService.js",
     "backend-logic/scripts/applyLegalMigration.mjs",
+    "backend-logic/scripts/computeDailyStats.js",
     "backend-logic/scripts/exportRestorePrivacy.mjs",
+    "backend-logic/scripts/licensedAssetFetcher.js",
     "backend-logic/scripts/sql/2026-09-08_media_cache_cutover.sql",
     "backend-logic/scripts/sql/2026-09-08_media_cache_preparation.sql",
     "backend-logic/scripts/sql/2026-09-09_legal_upcoming_notice.sql",
@@ -30,6 +32,7 @@
     "backend-logic/tests/combinedMediaAuthority.pgproof.mjs",
     "backend-logic/tests/helpers/mediaAuthorityFixture.mjs",
     "backend-logic/tests/legalRelease.test.mjs",
+    "backend-logic/tests/legalWorkerRelease.test.py",
     "backend-logic/tests/mediaCacheInvalidation.test.mjs",
     "backend-logic/tests/mediaCacheLifecycle.pgproof.mjs",
     "backend-logic/tests/mediaDeliveryProgress.test.mjs",
@@ -97,6 +100,7 @@
     "docs/reports/legal-release-execution-2026-09-07/report.md",
     "docs/reports/legal-update-2026-09-06/completion-overrides.py",
     "docs/reports/legal-update-2026-09-06/verify-package.py",
+    "embed-worker/legal_release.py",
     "infra/legal-release/backend.Dockerfile",
     "infra/legal-release/backend.Dockerfile.dockerignore",
     "rora-admin-portal/vite.config.js",
@@ -132,10 +136,11 @@
     "Final verification passed; committing reviewed package": "Actual final image: nine checks, 942 source files; zero production dependency advisories. 224 source bindings and 17 archive records verified. Ten migrations applied, thirteen pending.",
     "Predeployment closure verified; reserved rollout next": "Final image a6152645: nine checks and 942 source files. 224 release bindings and 1743 staged source/evidence file hashes match. Final secret scan: 879 text files, zero matches/suppressions; source whitespace passes with historical evidence preserved. 17 archive records. Ten applied migrations, thirteen pending; no deployment or policy activation.",
     "Notice/deployment dependency resolved": "Merged main into the release branch (beec67a7); the newer media implementation wins on all nine conflicts and main can fast-forward. Split the release guard: serving readiness (attestable shown documents) now gates ordinary requests, activation readiness still gates the intended pair. Birthday collection is pinned to the shown privacy document instead of a later one that no client can display. Added the additive 2026-09-09_legal_upcoming_notice migration, rehearsed on an isolated 17.6 database: eight cases including UTC round-up, exact-midnight, later-of-two, future-event refusal and double-record refusal. In-app upcoming reader and notice wired to the recorded date. Verified r6 = r5 plus exactly the three owner-approved paragraphs. 121 tests across 21 files pass; frontend build and private-data-plane bundle assertion pass. 228 source bindings match. Four of fourteen release requirements verified; activation still blocked and no date invented.",
-    "Release candidate committed and verified": "Head 3f1dfa25 on release/public-media-cache-2026-09-08; main fast-forwards to it. Backend image rebuilt from the repository-root Dockerfile: sha256:bb7e3ddb…, 913 source files, Node 22.23.2, in-image legal integrity gate passes, serving readiness passes and activation stays blocked inside the image, fatal path exits 1. Admin bundle rebuilds byte-identically. Production layout 4/4. Production ledger read: exactly ten applied entries, all fourteen registered transitions pending with hashes matching disk, historical inventory absent from the legal ledger as documented. Cloudflare, Vercel and Railway effective state captured; extra purge prefixes required: none; Vercel changes required: none. Railway writes apply live, so the cron packaging goes on with the rollout."
+    "Release candidate committed and verified": "Head 3f1dfa25 on release/public-media-cache-2026-09-08; main fast-forwards to it. Backend image rebuilt from the repository-root Dockerfile: sha256:bb7e3ddb…, 913 source files, Node 22.23.2, in-image legal integrity gate passes, serving readiness passes and activation stays blocked inside the image, fatal path exits 1. Admin bundle rebuilds byte-identically. Production layout 4/4. Production ledger read: exactly ten applied entries, all fourteen registered transitions pending with hashes matching disk, historical inventory absent from the legal ledger as documented. Cloudflare, Vercel and Railway effective state captured; extra purge prefixes required: none; Vercel changes required: none. Railway writes apply live, so the cron packaging goes on with the rollout.",
+    "Post-deployment 2026-09-09": "Deployment verified live: Vercel and Railway both serve e1b30567 and /health reports that deployedSha. Fresh 40 MB backup (3,661 restorable objects) and restriction/erasure authority (40 accounts) captured before any schema change. All fourteen registered transitions committed in 25 seconds through applyLegalMigration.mjs; ledger now 24 entries, 0 pending, 0 hash drift, historical inventory still absent from the legal ledger and its 441 owned_media_objects rows intact. media_cache_runtime_ready_v1() true. The blanket 503 is gone: the birthday route refuses no header, a stranger id and the future r6 id, and admits only the document actually shown. The public catalog serves the database-recorded upcoming notice with null dates. Self-managed rora-media raw-public bypass CLOSED — anonymous raw GET 200 to 400, service-role download unaffected. Retired project tsghhaohnxlbdsrawsbc proven to still serve Rora bytes publicly (200, 83,760) and proven NOT to be an active dependency. Three cron services aligned to repository-root packaging with their commands and schedules preserved. Two source repairs committed and awaiting the owner push: the embed worker (CRASHED since deployment) and two enabled cron guards."
   },
   "activeOwnedJob": null,
-  "nextAction": "Joshua pushes release/public-media-cache-2026-09-08 to main and applies Railway patch fb3a0cbe to the main service. The agent then applies the three cron packaging changes, runs the fourteen transitions, closes the raw origins, runs live acceptance, records the publication and delivery events and sends the authorized notice.",
+  "nextAction": "Joshua pushes a94fe34e and 31a35002 so adorable-analysis restarts and the two enabled crons run. The agent then verifies the worker through one real job, completes the live media acceptance matrix, and only then records the publication and delivery events and sends the authorized notice.",
   "lastResourceObservation": {
     "at": "2026-09-09T19:23:39.087481+00:00",
     "job": "after-release-image-build",
