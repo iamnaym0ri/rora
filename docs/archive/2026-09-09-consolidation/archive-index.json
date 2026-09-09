@@ -546,5 +546,12 @@
       "privacy-admin-coverage-2026-09-07/baseline (123 files)"
     ],
     "reason": "Untracked source snapshots. They are evidence, not publishable report bodies, and were never in Git."
+  },
+  "reportAssets": {
+    "movedTo": "docs/archive/2026-09-09-consolidation/reports/assets",
+    "groups": 18,
+    "tracked": false,
+    "reason": "Screenshot evidence for the archived reports. It was never in Git and stays out of it; moving it keeps each report beside the frames it cites instead of leaving them behind in docs/reports/assets.",
+    "retained": "docs/reports/assets/recipes-mobile-refinement-2026-09-08 stays with its report, which is still current."
   }
 }
