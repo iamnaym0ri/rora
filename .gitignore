@@ -81,3 +81,9 @@ backend-logic/uploads/*
 # docs/reports/infrastructure/private-data-plane-embed-worker-runtime-closure-report.md)
 embed-worker/.venv/
 embed-worker/proofs/__pycache__/
+
+# Isolated legal-document preview build. It exists so the upcoming Terms and
+# Privacy can be read locally before publication; it is never the deployed app
+# and must not enter Git (see docs/reports/legal-release-execution-2026-09-07).
+rora-frontend/dist-legal-preview/
+rora-frontend/legal-review.html

@@ -423,3 +423,28 @@
   .rd-broadsheet .rb-alsoe,
   .rd-broadsheet .rd-vtx { min-height: 44px; }
 }
+
+/* ── Compact-band refinement (b4–b6) ──────────────────────────────────────
+ * Same puck geometry as the Reading Room: the fixed Command puck sits BELOW the
+ * 52–56px ribbon at every compact width, so the ribbon's reserve only starved
+ * the Verse name — "The Ink Arc…" at 390, and a single "T…" at 768 while a work
+ * was open — for a slot the puck never used. The reserve moves to the row the
+ * puck actually covers: the work toolbar. */
+.rd-broadsheet[data-b="b4"] .rb-ribbon { padding-right: 20px; }
+.rd-broadsheet[data-b="b5"] .rb-ribbon,
+.rd-broadsheet[data-b="b6"] .rb-ribbon { padding-right: 14px; }
+/* At 768 with a work open the ribbon carries Back, Index, New work and Share
+ * beside the name. The crumb is its one non-control item and was already
+ * ellipsing to a lone glyph; it yields at this band so the identity survives. */
+.rd-broadsheet[data-b="b4"]:has(.rb-read, .rb-compose) .rb-ribbon .rb-crumb { display: none; }
+.rd-broadsheet[data-b="b4"] .rb-read .rd-rv-topline .rd-rv-bar { padding-right: 64px; }
+.rd-broadsheet[data-b="b5"] .rb-read .rd-rv-topline .rd-rv-bar,
+.rd-broadsheet[data-b="b6"] .rb-read .rd-rv-topline .rd-rv-bar { padding-right: 56px; }
+/* Below the discussion, the reader view's 70px foot plus the block's own 34px
+ * margin read as a 130px hole before "Next in the archive" on a phone. */
+.rd-broadsheet[data-b="b5"] .rb-read,
+.rd-broadsheet[data-b="b6"] .rb-read { padding-bottom: 40px; }
+.rd-broadsheet[data-b="b5"] .rb-read .rd-readerview,
+.rd-broadsheet[data-b="b6"] .rb-read .rd-readerview { padding-bottom: 28px; }
+.rd-broadsheet[data-b="b5"] .rb-next,
+.rd-broadsheet[data-b="b6"] .rb-next { margin-top: 20px; }

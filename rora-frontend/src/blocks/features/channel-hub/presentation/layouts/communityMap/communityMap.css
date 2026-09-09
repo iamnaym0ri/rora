@@ -562,3 +562,31 @@
     inset-inline-end: 0;
   }
 }
+
+/* ── Compact-band refinement (b4–b6) ──────────────────────────────────────
+ * Measured against the 390 and 768 harness captures. */
+@container chx (max-width: 979.98px) {
+  /* A very long channel name stretched its room tab across the whole strip and
+     under the profile control. The tab keeps the name, ellipsed, at a bounded
+     width; the card mast it opens still shows the name in full. */
+  .chx-map .chx-node[data-variant="chip"] { max-width: min(46cqi, 320px); }
+  .chx-map .chx-node[data-variant="chip"] .chx-node-name {
+    flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+}
+@container chx (max-width: 619.98px) {
+  /* The card mast seated its meta cluster beside the name, so an ordinary
+     channel name broke mid-word ("fixture-" / "questions"). The identity claims
+     the row first; the cluster wraps beneath it whenever the row cannot hold
+     both. */
+  .chxm-cardmast-identity { flex: 1 1 200px; }
+  .chxm-cardmast-meta { flex: 0 1 auto; }
+  /* The room strip is a scroll window whose last tab was cut flat beside the
+     profile control. A fade says "more"; the trailing inset keeps the LAST tab
+     clear of the fade once the strip is scrolled to its end. */
+  .chxm-rooms {
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  }
+}

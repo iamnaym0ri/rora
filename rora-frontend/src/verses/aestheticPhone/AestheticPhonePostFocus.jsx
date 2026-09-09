@@ -344,7 +344,9 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
     normalizeVerseAvailabilityKey(verseTypeProp || routeState?.postFocus?.verseType || runtime.verseType) || "aesthetics";
   const currentUserSubAccId = userSubAccount?.id || runtime.subaccountId || null;
 
-  const [post, setPost] = useState(() => normalizePost(initialPost, postId));
+  // A direct link has an ID but no post yet. Keep it empty until fetched so
+  // loading and genuine unavailable errors are not hidden by a placeholder.
+  const [post, setPost] = useState(() => initialPost ? normalizePost(initialPost, postId) : null);
   const [related, setRelated] = useState([]);
   const [breakdown, setBreakdown] = useState(null);
   const [loading, setLoading] = useState(!initialPost);

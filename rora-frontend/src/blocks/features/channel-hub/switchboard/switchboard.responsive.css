@@ -525,3 +525,56 @@
     filter: brightness(1.25);
   }
 }
+
+/* ── Compact-band refinement (tablet + phone) ─────────────────────────────
+ * Measured against the 390 and 768 harness captures. Desktop is untouched:
+ * every rule is inside a compact container band. */
+@container sbw (max-width: 999.98px) {
+  /* The ribbon is a scroll window whose last chip was cut flat at the shell's
+     edge. A fade says "more"; the trailing inset keeps the LAST chip clear of
+     the fade once the ribbon is scrolled to its end. */
+  .sbw-ribbon-scroll {
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  }
+}
+@container sbw (max-width: 619.98px) {
+  /* The island is one of four stacked chrome rows on a phone; a tighter rhythm
+     returns ~8px to the conversation without dropping a control. */
+  .sbw-ctxisland { padding: 9px 11px 10px; gap: 5px; }
+
+  /* The phone context sheet is modal (focus is contained inside it) but nothing
+     said so: the conversation stayed at full strength behind it. A scrim now
+     states the layer. It is paint only — it takes no pointer, so the sheet's
+     own dismiss and the island's toggles keep exactly their current roles. */
+  .sbw-shell[data-context-phase="open"] .sbw-body::after,
+  .sbw-shell[data-context-phase="closing"] .sbw-body::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 39;
+    pointer-events: none;
+    background: rgba(6, 7, 10, 0.55);
+    animation: sbw-scrim-in var(--sbw-motion) var(--sbw-ease) both;
+  }
+  .sbw-shell[data-context-phase="closing"] .sbw-body::after { animation-name: sbw-scrim-out; }
+
+  /* Floor ↔ channel on a phone swapped two `display` states with no motion at
+     all, which read as a hard cut. The arriving view now settles in over the
+     same 200ms every other Switchboard surface uses. `both` leaves no transform
+     behind once it lands, so nothing inside gains a stray containing block. */
+  .sbw-shell[data-phone-view="channel"] .sbw-stagewrap .sbw-stage,
+  .sbw-shell[data-phone-view="floor"] .sbw-wall {
+    animation: sbw-view-in var(--sbw-motion) var(--sbw-ease) both;
+  }
+}
+@keyframes sbw-view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes sbw-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sbw-scrim-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sbw-shell[data-context-phase="open"] .sbw-body::after,
+  .sbw-shell[data-context-phase="closing"] .sbw-body::after,
+  .sbw-shell[data-phone-view="channel"] .sbw-stagewrap .sbw-stage,
+  .sbw-shell[data-phone-view="floor"] .sbw-wall { animation: none; }
+}

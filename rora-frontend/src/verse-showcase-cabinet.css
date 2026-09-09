@@ -430,3 +430,29 @@
 @media (prefers-reduced-motion: reduce) {
   .sw .sc-rec { transition: none; }
 }
+
+/* ── Compact-band refinement ──────────────────────────────────────────────── */
+@media (max-width: 999.98px) {
+  /* The setup band's task strip is a horizontal scroller whose last task was cut
+     flat at the edge. A fade says "more"; the trailing inset keeps the LAST task
+     clear of the fade once the strip is scrolled to its end. */
+  .sw .sc-setupslot .sw-tasks {
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  }
+}
+@media (max-width: 699.98px) {
+  /* The destination strip scrolls on a phone; same treatment. Its own trailing
+     launcher gutter already keeps the last tab clear of the fade. */
+  .sw .sc-strip {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+  /* Provenance: the statement wrapped onto its own line behind a dangling
+     separator. It takes that line on purpose now. */
+  .sw .sc-prov .stmt { flex-basis: 100%; }
+  .sw .sc-prov .sep:has(+ .stmt) { display: none; }
+  /* The inspection desk's front matter and its toolbar were 110px apart. */
+  .sw .sc-deskbody { padding-top: 14px; }
+}

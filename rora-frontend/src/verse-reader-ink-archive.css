@@ -324,3 +324,17 @@
   .rd-ink .rd-nav button,
   .rd-ink .rd-iconbtn { min-width: 44px; }
 }
+
+/* ── Compact-band refinement ──────────────────────────────────────────────
+ * The three-row phone mast keeps its R-11 composition; only its rhythm
+ * tightens, which returns ~10px of the first viewport to the archive itself. */
+@media (max-width: 680px) {
+  .rd-ink .rd-chrome { padding-top: 8px; padding-bottom: 8px; gap: 8px; row-gap: 8px; }
+}
+/* At 320 the nav row already sits exactly under the launcher's lower edge, so
+ * the tighter rhythm would lift a scrolled-off nav pill into the puck's
+ * rectangle (`reader-responsive-a11y` asserts this). The 320 band keeps its
+ * accepted rhythm. */
+@media (max-width: 380px) {
+  .rd-ink .rd-chrome { padding-top: 9px; padding-bottom: 9px; gap: 9px; row-gap: 10px; }
+}

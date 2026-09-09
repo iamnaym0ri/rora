@@ -215,22 +215,41 @@ for (const [key, id] of Object.entries(LAYOUT)) {
       });
     }
 
-    test(`${key}: the launcher gutter is reserved on the chrome`, async ({ page }) => {
+    test(`${key}: the launcher gutter is reserved where the puck lands`, async ({ page }) => {
+      // The two alternative roots carry a 52–56px bar, and the global Command
+      // puck is `position: fixed` at top 74px (tablets) / top 64px (phones) —
+      // BELOW that bar on every compact band. A bar reserve there was dead
+      // space, while the puck landed on the work toolbar's trailing action. So:
+      // desktop keeps the chrome reserve; on phones the reserve is asserted on
+      // the row the puck actually covers. The canonical Ink Archive's stacked
+      // mast still carries the puck itself at every width.
+      const chromeReserve = async () => page.evaluate(() => {
+        const chrome = document.querySelector<HTMLElement>(
+          ".rd-chrome, .rb-ribbon, .ra-topbar, .ra-ihead",
+        );
+        if (!chrome) return null;
+        const style = getComputedStyle(chrome);
+        return { padRight: parseFloat(style.paddingRight), cls: chrome.className };
+      });
+      const alternative = /reading_room|broadsheet/.test(id);
       for (const target of [TARGETS[0], TARGETS[4], TARGETS[5]]) {
         await openLayout(page, id, target);
-        const clearance = await page.evaluate(() => {
-          const chrome = document.querySelector<HTMLElement>(
-            ".rd-chrome, .rb-ribbon, .ra-topbar, .ra-ihead",
-          );
-          if (!chrome) return null;
-          const style = getComputedStyle(chrome);
-          return { padRight: parseFloat(style.paddingRight), cls: chrome.className };
-        });
+        const clearance = await chromeReserve();
         record({ kind: "launcher-clearance", layout: id, target: target.name, clearance });
-        if (clearance && !/ra-ihead/.test(clearance.cls)) {
+        if (clearance && !/ra-ihead/.test(clearance.cls) && !(alternative && target.width <= 640)) {
           // The launcher puck is 48px at right:16 (44 at right:12 on phones).
           expect(clearance.padRight, `${id} @${target.name} launcher reserve`).toBeGreaterThanOrEqual(60);
         }
+      }
+      if (!alternative) return;
+      for (const target of [TARGETS[4], TARGETS[5]]) {
+        await openLayout(page, id, target, "owner", {}, "?section=archive&work=9001");
+        const bar = await page.evaluate(() => {
+          const el = document.querySelector<HTMLElement>(".rd-rv-topline .rd-rv-bar");
+          return el ? { padRight: parseFloat(getComputedStyle(el).paddingRight) } : null;
+        });
+        record({ kind: "launcher-clearance", layout: id, target: target.name, clearance: bar });
+        expect(bar?.padRight ?? 0, `${id} @${target.name} toolbar launcher reserve`).toBeGreaterThanOrEqual(56);
       }
     });
   });

@@ -768,3 +768,19 @@
   }
   .chx-rail .chx-node-wrap[data-unread="true"] .chx-node[data-variant="row"] { padding-inline-end: 52px; }
 }
+
+/* ── Compact-band refinement (b6) ─────────────────────────────────────────
+ * Measured against the 390 harness captures. */
+@container chx (max-width: 619.98px) {
+  /* The crumb trail gave all three crumbs the same ellipsis, so the CURRENT
+     channel — the one crumb a reader needs whole — read as "FIXTURE-QUE…". The
+     Verse and Room crumbs now yield first, and the current crumb keeps at least
+     two fifths of the trail. Every name is still in the DOM in full. */
+  .chxr-crumb { font-size: 10px; }
+  .chxr-crumb > span { flex: 0 4 auto; }
+  .chxr-crumb > span[aria-hidden="true"] { flex: none; }
+  .chxr-crumb-current { flex: 1 1 auto; min-width: 40%; }
+  /* Dock-bar labels at 8.5px were the smallest text on the page. */
+  .chxr-bar-label,
+  .chxr-bar-self .sbw-control-label { font-size: 9px; }
+}

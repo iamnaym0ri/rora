@@ -1221,3 +1221,51 @@
   /* the bubble stops dancing */
   .sw-hang-bubble, .sw-hang-rail { animation: none; }
 }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   COMPACT-BAND REFINEMENT — phone and tablet, shared by every Showcase root.
+
+   Measured against the 390×844 and 768×1024 captures of all three layouts.
+   Every rule is gated on a compact width; desktop values do not move.
+   ═════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  /* The global Command puck is `position: fixed` — 48px at top 74 / right 16 on
+     tablets, 44px at top 64 / right 12 on phones. Below the spine breakpoint the
+     work view's toolbar is the first row of the canvas, and its trailing action
+     sat under the puck in every root (measured: "Share" at 768, "Edit" at 390).
+     The toolbar reserves the puck's slot the way the masthead already does. */
+  .sw[data-launcher-reserve="true"] .sw-wv-bar { padding-right: var(--sw-launcher-gutter); }
+  /* The opened setup rail scrolled its tasks off under the puck on a tablet;
+     they wrap instead, so every task is on screen. */
+  .sw-hang-rail { max-width: min(78vw, 980px); }
+  .sw-hang-rail .sw-tasks { flex-wrap: wrap; overflow: visible; padding-bottom: 0; }
+}
+
+@media (max-width: 599.98px) {
+  .sw[data-launcher-reserve="true"] .sw-wv-bar { padding-right: 56px; }
+
+  /* Wall masthead: a 74px reserve on BOTH sides left 210px for a centred
+     title, so an ordinary Verse name broke into two lines and the two compact
+     actions stacked beneath it. The phone puck needs 56px from the edge, which
+     the pad's own 16px already contributes to; the title steps down one notch
+     so a normal name holds one line. */
+  .sw[data-launcher-reserve="true"] .sw-mast.wall { padding-left: 42px; padding-right: 42px; }
+  .sw-mast.wall h1 { font-size: clamp(32px, 10vw, 44px); }
+
+  /* Setup rail: on a phone the opened rail is a stacked list that stays clear
+     of the puck's column, rather than a one-line strip clipped under it. */
+  .sw-hang:has(.sw-hang-rail) { right: 68px; }
+  .sw-hang-rail { width: 100%; max-width: none; padding: 10px 12px 12px; }
+  .sw-hang-rail .sw-tasks { flex-direction: column; gap: 6px; }
+  .sw-hang-rail .sw-task { width: 100%; white-space: normal; }
+  /* The rail's head has 310px here: the tracked label steps down so it and the
+     count share one line instead of each wrapping. */
+  .sw-hang-rail .hd { gap: 8px; }
+  .sw-hang-rail .hd .t { font-size: 10.5px; letter-spacing: .1em; white-space: nowrap; }
+  .sw-hang-rail .hd .pg { white-space: nowrap; }
+
+  /* Composer: a 4:5 drop zone was 450px tall on a 390 phone and pushed the one
+     required field below the fold. A filled zone keeps the image's own frame. */
+  .sw-drop:not(.filled) { max-height: min(44vh, 360px); }
+
+}

@@ -1832,3 +1832,60 @@
  * It reuses the shared empty-state primitive, so it can neither fabricate
  * archive content nor reveal a stored value. */
 .rd-layout-unavailable .rd-page { padding: 46px 24px; width: 100%; max-width: 720px; margin: 0 auto; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   COMPACT-BAND REFINEMENT — phone and tablet, shared by every Reader root.
+
+   Measured against the 390×844 and 768×1024 captures of all three layouts.
+   Every rule below is gated on a compact width, so no desktop value moves; the
+   two alternative roots' Command-puck corrections live in their own sheets.
+   ═════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  /* Identity editor: each note's remove control sat alone on the line UNDER its
+     textarea, because the textarea claimed the row's full width. The row was
+     already a flex row; the textarea now shares it. */
+  .rd-clinkrow > textarea.rd-cinput { flex: 1 1 200px; width: auto; min-width: 0; }
+  .rd-clinkrow > .rd-iconbtn { flex: none; align-self: flex-start; }
+}
+
+@media (max-width: 680px) {
+  /* The topic rail is a scroll window whose last visible chip was cut flat at
+     the pill's edge, which read as a broken chip rather than "more to the
+     right". A fade says so; the trailing inset keeps the LAST chip clear of the
+     fade once the rail is scrolled to its end. */
+  .rd-topics-scroll {
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
+  }
+
+  /* Curator card: three action pills stacked one per row (150px of the first
+     viewport for three controls). One notch denser lets two share a row; the
+     coarse-pointer floor still holds them at 44px. */
+  .rd-curator .rd-cacts { gap: 8px; }
+  .rd-curator .rd-cacts .rd-ghostbtn { font-size: 12.5px; padding: 9px 13px; }
+
+  /* Composer: the accepted-formats line truncated to "PDF, TXT, … o…". */
+  .rd-workfile-pick .d { white-space: normal; }
+
+  /* Dialogs — identity, curator profile, confirmations, note text — become
+     bottom sheets on a phone. The centred 80vh card put its close control
+     directly under the fixed Command puck (they overlapped at 390), and a sheet
+     is what the rest of the phone product uses for the same job. The summoned
+     index (`.rd-sheet`) keeps its side-sheet geometry. */
+  .rd-note-scrim:not(:has(.rd-sheet)) { place-items: end stretch; padding: 0; }
+  .rd-note:not(.rd-sheet) {
+    width: 100%; max-width: none;
+    max-height: min(86dvh, calc(100dvh - 120px));
+    border-radius: 18px 18px 0 0; border-bottom: none;
+    animation: rd-note-up .22s cubic-bezier(.22, .61, .36, 1);
+  }
+  .rd-note:not(.rd-sheet) .rd-note-head { position: relative; padding: 16px 18px 12px; }
+  .rd-note:not(.rd-sheet) .rd-note-head::before {
+    content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px;
+    margin-left: -18px; border-radius: 2px; background: var(--rd-line-s);
+  }
+  .rd-note:not(.rd-sheet) .rd-note-body { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+}
+@keyframes rd-note-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rd-note:not(.rd-sheet) { animation: none; } }

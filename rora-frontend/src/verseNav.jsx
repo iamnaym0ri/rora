@@ -683,7 +683,14 @@ export default function VerseNav() {
     []
   );
 
-  const verseIdFromState = state?.verseId;
+  // History/shared links may still carry a predefined template key here.
+  // Resolve those by the route slug rather than calling /enter/:id with a key.
+  const stateVerseId = typeof state?.verseId === "number" || typeof state?.verseId === "string"
+    ? Number(state.verseId)
+    : NaN;
+  const verseIdFromState = Number.isSafeInteger(stateVerseId) && stateVerseId > 0
+    ? stateVerseId
+    : null;
   const [rawPayload, setRawPayload] = useState(null);
   const [resolvedVerseId, setResolvedVerseId] = useState(null);
   const [entryAttempt, setEntryAttempt] = useState(0);
@@ -4637,17 +4644,25 @@ export default function VerseNav() {
               routeStateRef.current?.verseType ||
               canonicalWriteVerseType;
             const baseState = stripEphemeral(routeStateRef.current || {});
-            const currentUrlPostId = new URLSearchParams(String(location.search || "")).get("postId");
+            const currentQuery = new URLSearchParams(String(location.search || ""));
+            const currentUrlPostId = currentQuery.get("postId");
+            const openingFromFocusQuery = currentQuery.get("focusPostId") === String(postId);
+            const onPostFocusUrl = /\/feed\/item\/?$/i.test(String(location.pathname || ""));
             const currentPostFocusOpen =
               Boolean(baseState?.postFocus?.postId) ||
-              /\/feed\/item\/?$/i.test(String(location.pathname || ""));
+              onPostFocusUrl;
             const existingReturnTo = baseState?.postFocusReturnTo || null;
+	            // A URL handoff is consumed once. Returning to its focus query
+	            // (or to the direct post URL itself) would immediately reopen it.
+	            const returnQuery = new URLSearchParams(currentQuery);
+	            returnQuery.delete("focusPostId");
+	            if (onPostFocusUrl) returnQuery.delete("postId");
 	            const postFocusReturnTo =
 	              currentPostFocusOpen && existingReturnTo
 	                ? existingReturnTo
 	                : {
-	                    pathname: location.pathname || `/verse/${verseName}/feed`,
-	                    search: location.search || "",
+	                    pathname: onPostFocusUrl ? `/verse/${verseName}/feed` : location.pathname || `/verse/${verseName}/feed`,
+	                    search: returnQuery.size ? `?${returnQuery.toString()}` : "",
 	                    hash: location.hash || "",
 	                    phoneTab: baseState?.phoneTab || null,
 	                  };
@@ -4699,7 +4714,9 @@ export default function VerseNav() {
             setRouteState(nextState);
             navigate(
               `/verse/${verseName}/feed/item?postId=${encodeURIComponent(String(postId))}`,
-              { state: nextState }
+              // Replace URL handoffs so browser Back reaches the originating
+              // feed instead of replaying the same focusPostId deep link.
+              { replace: Boolean(openingFromFocusQuery || openingSamePost), state: nextState }
             );
             break;
           }
@@ -5664,6 +5681,10 @@ export default function VerseNav() {
     const postId = String(focusPostIdFromQuery || "").trim();
     if (!postId || !verseName || !resolvedVerseId || !rawPayload) return;
 
+    // Phone OPEN_POST_FOCUS consumes the query by navigating to /feed/item.
+    // A desktop-style cleanup here can overwrite that navigation with /feed.
+    if (isAestheticPhone) return;
+
     const onFeedPath = /\/feed(?:[/?#]|$)/i.test(String(location.pathname || ""));
     const onBoardPath = /\/board(?:[/?#]|$)/i.test(String(location.pathname || ""));
     if (!onFeedPath && !onBoardPath) return;
@@ -5690,6 +5711,7 @@ export default function VerseNav() {
     );
   }, [
     focusPostIdFromQuery,
+    isAestheticPhone,
     location.hash,
     location.pathname,
     location.search,

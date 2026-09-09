@@ -501,3 +501,16 @@
   .sw .sp-panel:hover .sw-alt-art, .sw .sp-big:hover .sw-alt-art { transform: none; }
   .sw .sp-panel .sw-alt-art, .sw .sp-big .sw-alt-art { transition: none; }
 }
+
+/* ── Compact-band refinement ──────────────────────────────────────────────
+ * Phone Works / Series rooms: a panel sized from the track's HEIGHT came out
+ * 658px wide on a 390px phone — wider than the room — and the track's centre
+ * snap then parked its plaque 134px off the left edge. On the phone band the
+ * panel is capped at the room's width and keeps its true ratio by height
+ * instead, so the whole work and its plaque are on screen at once. */
+.sw .sp-root[data-phone="true"] .sp-bigtrack { flex: 0 0 auto; align-items: flex-start; }
+.sw .sp-root[data-phone="true"] .sp-big { max-width: 100%; }
+.sw .sp-root[data-phone="true"] .sp-big .sw-alt-art { flex: none; width: 100%; aspect-ratio: var(--sp-ar, 1.28); }
+/* Promenade captions at 9px were the smallest text on the page. */
+.sw .sp-root[data-phone="true"] .sp-cap { font-size: 10px; }
+.sw .sp-root[data-phone="true"] .sp-promhd { font-size: 9.5px; }

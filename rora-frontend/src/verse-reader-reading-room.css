@@ -336,3 +336,20 @@
   .rd-reading-room .rd-vtx,
   .rd-reading-room .rd-curmini { min-height: 44px; }
 }
+
+/* ── Compact-band refinement (b4–b6) ──────────────────────────────────────
+ * The global Command puck is `position: fixed`: 48px at top 74px on tablets,
+ * 44px at top 64px on phones. That is BELOW this layout's 56px top bar at every
+ * compact width, so the bar reserved a trailing gutter nothing ever occupied,
+ * while the puck landed on the first row of whatever followed — measured at
+ * both 390 and 768, that was the work toolbar's trailing action ("Focus",
+ * then "Archive", clipped under the puck). The reserve moves to that row. */
+.rd-reading-room[data-b="b4"] .ra-topbar,
+.rd-reading-room[data-b="b5"] .ra-topbar,
+.rd-reading-room[data-b="b6"] .ra-topbar { padding-right: 14px; }
+.rd-reading-room[data-b="b4"] .ra-readpad .rd-rv-topline .rd-rv-bar { padding-right: 64px; }
+.rd-reading-room[data-b="b5"] .ra-readpad .rd-rv-topline .rd-rv-bar,
+.rd-reading-room[data-b="b6"] .ra-readpad .rd-rv-topline .rd-rv-bar { padding-right: 56px; }
+/* The shelf note at 9.5px tracked mono was the least legible text in the room. */
+.rd-reading-room[data-b="b5"] .ra-shelfnote,
+.rd-reading-room[data-b="b6"] .ra-shelfnote { font-size: 10px; letter-spacing: .1em; line-height: 1.55; }
