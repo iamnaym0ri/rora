@@ -3,20 +3,26 @@ import {
   DESKTOP_VIEWPORTS,
   mockUnauthenticatedApi,
   snapshotName,
+  stabilizeForScreenshot,
   waitForAppReady,
 } from "./helpers";
+
+test.use({ reducedMotion: "reduce" });
 
 test.describe("visual-auth", () => {
   for (const viewport of DESKTOP_VIEWPORTS) {
     test(`login-${viewport.width}x${viewport.height}`, async ({ page }) => {
       await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await mockUnauthenticatedApi(page);
 
       await page.goto("/login");
       await waitForAppReady(page, ".auth-entry-card");
+      await expect.poll(() => page.locator(".login-carousel-slide.is-active img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
 
       await expect(page).toHaveScreenshot(snapshotName("auth-login", viewport.width, viewport.height), {
         fullPage: true,
+        timeout: 30_000,
         animations: "disabled",
       });
     });
@@ -26,10 +32,14 @@ test.describe("visual-auth", () => {
       await mockUnauthenticatedApi(page);
 
       await page.goto("/register");
-      await waitForAppReady(page, ".auth-entry-card");
+      await expect(page.getByText("Step 1 of 3", { exact: true })).toBeVisible();
+      await expect(page.getByLabel("Birth month", { exact: true })).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await stabilizeForScreenshot(page);
 
       await expect(page).toHaveScreenshot(snapshotName("auth-register", viewport.width, viewport.height), {
         fullPage: true,
+        timeout: 30_000,
         animations: "disabled",
       });
     });
@@ -43,6 +53,7 @@ test.describe("visual-auth", () => {
 
       await expect(page).toHaveScreenshot(snapshotName("auth-register-complete-empty", viewport.width, viewport.height), {
         fullPage: true,
+        timeout: 30_000,
         animations: "disabled",
       });
     });
