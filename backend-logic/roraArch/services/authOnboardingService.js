@@ -1,3 +1,6 @@
+import { assertSignupEligibility, eligibilityKey, sendEligibilityError } from "./signupEligibilityService.js";
+import * as eligibilityModel from "../models/signupEligibilityModel.js";
+import { validateShownLegal } from "../contracts/legalCatalog.js";
 /**
  * Auth Onboarding Service — Handles all new auth flows:
  *   - Email/password 3-step signup (start → verify → complete)
@@ -35,6 +38,7 @@ import { persistLegalAcceptanceForUser } from "./legalConsentService.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
+import { validateBirthDate } from "../contracts/birthdayPolicy.js";
 
 const CONNECTABLE_PROVIDERS = ["google", "discord"];
 
@@ -234,6 +238,7 @@ async function createUserAndSetSession(req, {
   email,
   emailVerified,
   createdVia,
+  birthDate,
   backerBadgeGrant = null,
 }) {
   // Use direct insert when we need to atomically persist backer entitlement.
@@ -248,15 +253,17 @@ async function createUserAndSetSession(req, {
       email,
       emailVerified,
       createdVia,
+      birthDate,
       backerBadgeGrant,
     });
   } else {
     // Try save_user RPC first (matches existing register flow), fall back to direct insert
     try {
-      userRow = await identityModel.saveUser(username, passwordHash, name || null, email);
+      userRow = await identityModel.saveUser(username, passwordHash, name || username, email, birthDate);
     } catch (rpcErr) {
       // If RPC doesn't support the new columns, use direct insert
-      logger.warn({ err: rpcErr, context: "authOnboarding.createUserAndSetSession" }, "save_user RPC failed, using direct insert");
+      // Database error details may include the private birthday from the row.
+      logger.warn({ code: rpcErr?.code, context: "authOnboarding.createUserAndSetSession" }, "save_user RPC failed, using direct insert");
       userRow = await authModel.insertUser({
         username,
         passwordHash,
@@ -264,6 +271,7 @@ async function createUserAndSetSession(req, {
         email,
         emailVerified,
         createdVia,
+        birthDate,
       });
     }
   }
@@ -368,6 +376,8 @@ export async function getConnectStatus(req, res) {
  * Body: { email, password }
  */
 export async function signupStart(req, res) {
+  try { await assertSignupEligibility(req); }
+  catch (error) { return sendEligibilityError(error, res); }
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -431,6 +441,11 @@ export async function signupStart(req, res) {
       passwordHash,
     });
 
+    if (!await eligibilityModel.bindPending(eligibilityKey(req), pending.token)) {
+      await authModel.deletePendingSignup(pending.token);
+      return res.status(403).json({ code: "eligibility_review_required", message: "Contact rora-contact@rorasocial.com about this registration." });
+    }
+
     // Generate and store verification code
     const code = generateCode();
     const codeHash = hashCode(code);
@@ -488,6 +503,8 @@ export async function signupStart(req, res) {
  * Body: { signupToken, code }
  */
 export async function signupVerifyEmail(req, res) {
+  try { await assertSignupEligibility(req, { token: req.body?.signupToken }); }
+  catch (error) { return sendEligibilityError(error, res); }
   const { signupToken, code } = req.body;
 
   if (!signupToken || !code) {
@@ -556,17 +573,23 @@ export async function signupVerifyEmail(req, res) {
 
 /**
  * POST /rora/main/auth/signup/complete-profile
- * Body: { signupToken, username, name?, acceptedTerms, acceptedPrivacy }
+ * Body: { signupToken, username, name?, birthDate, acceptedTerms, acceptedPrivacy }
  */
 export async function signupCompleteProfile(req, res) {
-  const { signupToken, username, name, backerKey, acceptedTerms, acceptedPrivacy } = req.body;
+  try { await assertSignupEligibility(req, { token: req.body?.signupToken }); }
+  catch (error) { return sendEligibilityError(error, res); }
+  const { signupToken, username, name, birthDate, backerKey, acceptedTerms, acceptedPrivacy } = req.body;
+  try { validateShownLegal(req.body); }
+  catch (error) { return res.status(error.status || 400).json({ code: error.code, message: error.message }); }
+  const birthday = validateBirthDate(birthDate);
+  if (!birthday.valid) return res.status(400).json({ code: birthday.code, message: birthday.message });
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
   }
   if (acceptedTerms !== true || acceptedPrivacy !== true) {
     return res.status(400).json({
-      message: "You must accept the Terms of Service and Privacy Policy.",
+      message: "Agree to the Terms of Service and acknowledge the Privacy Policy.",
       code: "legal_not_accepted",
     });
   }
@@ -659,6 +682,7 @@ export async function signupCompleteProfile(req, res) {
         email: pending.email,
         emailVerified: true,
         createdVia: "password",
+        birthDate,
         backerBadgeGrant: backerClaim.grantValues,
       });
     } catch (createErr) {
@@ -687,17 +711,20 @@ export async function signupCompleteProfile(req, res) {
       }
     }
 
+    let legalPending = false;
     try {
-      await persistLegalAcceptanceForUser(sessionUser.id, sessionUser);
+      await persistLegalAcceptanceForUser(sessionUser.id, sessionUser, req.body, "signup_password");
     } catch (err) {
-      logger.error({ err, context: "authOnboarding.signupCompleteProfile" }, "Legal acceptance persistence failed");
+      legalPending = true;
+      logger.error({ err, context: "authOnboarding.signupCompleteProfile" }, "Legal acceptance persistence failed; account stays gated");
     }
 
     // Clean up pending signup
     await authModel.deletePendingSignup(signupToken);
 
     return res.status(201).json({
-      message: "Account created",
+      message: legalPending ? "Account created. Review and confirm the legal documents to finish." : "Account created",
+      legalPending,
       user: sessionUser,
     });
   } catch (err) {
@@ -719,7 +746,7 @@ export async function signupCompleteProfile(req, res) {
       return res.status(409).json({ message: err.message, code: err.code });
     }
 
-    logger.error({ err, context: "authOnboarding.signupCompleteProfile" }, "Signup profile completion failed");
+    logger.error({ code: err?.code, context: "authOnboarding.signupCompleteProfile" }, "Signup profile completion failed");
     return res.status(500).json({ message: "Internal server error." });
   }
 }
@@ -931,6 +958,8 @@ export async function handleOAuthCallback(req, res, profile) {
       }), "waitlist_only_blocked");
     }
 
+    // Never retain new provider-profile records without a completed age screen.
+    await assertSignupEligibility(req);
     const pending = await authModel.createPendingSignup({
       flow: "oauth",
       email: email || `${providerUserId}@${provider}.oauth`,
@@ -941,15 +970,20 @@ export async function handleOAuthCallback(req, res, profile) {
       name: name || null,
     });
 
+    if (!await eligibilityModel.bindPending(eligibilityKey(req), pending.token)) {
+      await authModel.deletePendingSignup(pending.token);
+      return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: "eligibility_review_required" }), "eligibility_review_required");
+    }
+
     setOAuthTripwireSnapshot(req, {
       trace,
       provider,
       intent,
       bucket: "pending_signup_created",
       matchedBy: "none",
-      pendingTokenPrefix: String(pending.token || "").slice(0, 8),
     });
 
+    await persistSession(req);
     return res.redirect(appendQueryParams(completeUrl, {
       token: pending.token,
       via: provider,
@@ -978,17 +1012,23 @@ export async function handleOAuthCallback(req, res, profile) {
 
 /**
  * POST /rora/main/auth/oauth/complete-profile
- * Body: { signupToken, username, name?, acceptedTerms, acceptedPrivacy }
+ * Body: { signupToken, username, name?, birthDate, acceptedTerms, acceptedPrivacy }
  */
 export async function oauthCompleteProfile(req, res) {
-  const { signupToken, username, name, backerKey, acceptedTerms, acceptedPrivacy, next } = req.body;
+  try { await assertSignupEligibility(req, { token: req.body?.signupToken }); }
+  catch (error) { return sendEligibilityError(error, res); }
+  const { signupToken, username, name, birthDate, backerKey, acceptedTerms, acceptedPrivacy, next } = req.body;
+  try { validateShownLegal(req.body); }
+  catch (error) { return res.status(error.status || 400).json({ code: error.code, message: error.message }); }
+  const birthday = validateBirthDate(birthDate);
+  if (!birthday.valid) return res.status(400).json({ code: birthday.code, message: birthday.message });
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
   }
   if (acceptedTerms !== true || acceptedPrivacy !== true) {
     return res.status(400).json({
-      message: "You must accept the Terms of Service and Privacy Policy.",
+      message: "Agree to the Terms of Service and acknowledge the Privacy Policy.",
       code: "legal_not_accepted",
     });
   }
@@ -1075,6 +1115,7 @@ export async function oauthCompleteProfile(req, res) {
         email: pending.email,
         emailVerified: pending.email_verified || pending.provider_email_verified,
         createdVia: pending.provider,
+        birthDate,
         backerBadgeGrant: backerClaim.grantValues,
       });
     } catch (createErr) {
@@ -1100,10 +1141,12 @@ export async function oauthCompleteProfile(req, res) {
       }
     }
 
+    let legalPending = false;
     try {
-      await persistLegalAcceptanceForUser(sessionUser.id, sessionUser);
+      await persistLegalAcceptanceForUser(sessionUser.id, sessionUser, req.body, "signup_oauth");
     } catch (err) {
-      logger.error({ err, context: "authOnboarding.oauthCompleteProfile" }, "Legal acceptance persistence failed");
+      legalPending = true;
+      logger.error({ err, context: "authOnboarding.oauthCompleteProfile" }, "Legal acceptance persistence failed; account stays gated");
     }
 
     // Link OAuth identity
@@ -1124,7 +1167,8 @@ export async function oauthCompleteProfile(req, res) {
       : null;
 
     return res.status(201).json({
-      message: "Account created",
+      message: legalPending ? "Account created. Review and confirm the legal documents to finish." : "Account created",
+      legalPending,
       user: sessionUser,
       ...(safeNext ? { next: safeNext } : {}),
     });
@@ -1145,7 +1189,7 @@ export async function oauthCompleteProfile(req, res) {
       return res.status(409).json({ message: err.message, code: err.code });
     }
 
-    logger.error({ err, context: "authOnboarding.oauthCompleteProfile" }, "OAuth profile completion failed");
+    logger.error({ code: err?.code, context: "authOnboarding.oauthCompleteProfile" }, "OAuth profile completion failed");
     return res.status(500).json({ message: "Internal server error." });
   }
 }

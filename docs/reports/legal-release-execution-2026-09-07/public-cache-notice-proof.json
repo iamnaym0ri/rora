@@ -1,0 +1,79 @@
+{
+  "observedAt": "2026-09-09T02:55:41.255Z",
+  "scope": "local static upcoming readers; no publication, backend or external mail",
+  "results": [
+    {
+      "kind": "index",
+      "width": 320,
+      "exactBody": false,
+      "noHorizontalOverflow": true,
+      "headerSingleLine": true,
+      "axeViolations": 0
+    },
+    {
+      "kind": "terms",
+      "width": 320,
+      "exactBody": true,
+      "noHorizontalOverflow": true,
+      "headerSingleLine": true,
+      "axeViolations": 0
+    },
+    {
+      "kind": "privacy",
+      "width": 320,
+      "exactBody": true,
+      "noHorizontalOverflow": true,
+      "headerSingleLine": true,
+      "axeViolations": 0
+    },
+    {
+      "kind": "index",
+      "width": 834,
+      "exactBody": false,
+      "noHorizontalOverflow": true,
+      "headerSingleLine": true,
+      "axeViolations": 0
+    },
+    {
+      "kind": "terms",
+      "width": 834,
+      "exactBody": true,
+      "noHorizontalOverflow": true,
+      "headerSingleLine": true,
+      "axeViolations": 0
+    },
+    {
+      "kind": "privacy",
+      "width": 834,
+      "exactBody": true,
+      "noHorizontalOverflow": true,
+      "headerSingleLine": true,
+      "axeViolations": 0
+    },
+    {
+      "kind": "index",
+      "width": 1440,
+      "exactBody": false,
+      "noHorizontalOverflow": true,
+      "headerSingleLine": true,
+      "axeViolations": 0
+    },
+    {
+      "kind": "terms",
+      "width": 1440,
+      "exactBody": true,
+      "noHorizontalOverflow": true,
+      "headerSingleLine": true,
+      "axeViolations": 0
+    },
+    {
+      "kind": "privacy",
+      "width": 1440,
+      "exactBody": true,
+      "noHorizontalOverflow": true,
+      "headerSingleLine": true,
+      "axeViolations": 0
+    }
+  ],
+  "noAppOrProviderRequests": true
+}

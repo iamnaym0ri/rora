@@ -1,0 +1,18 @@
+[2m[WebServer] [22m(node:629932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:629953) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:629953) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 375 (18.5s)
+  ✓  2 tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 375 (2.7s)
+  ✓  3 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 834 (19.3s)
+  ✓  4 tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 834 (2.9s)
+  ✓  5 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 1440 (30.1s)
+  ✓  6 tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 1440 (3.0s)
+  ✓  7 tests/visual/legal-final-repair.spec.ts:40:1 › birthday notice is visible before collection and survives privacy navigation (6.4s)
+
+  7 passed (1.4m)

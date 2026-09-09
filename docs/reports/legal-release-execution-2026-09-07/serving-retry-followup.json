@@ -1,0 +1,117 @@
+{
+  "observedAt": "2026-09-08T05:14:17.850209+00:00",
+  "scope": "Targeted retry of three timed-out read-only deployment queries",
+  "services": [
+    {
+      "id": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+      "name": "scrapper",
+      "observedAt": "2026-09-08T05:14:17.831616+00:00",
+      "deployments": [
+        {
+          "id": "df40bb9e-b563-4715-874a-5e198f783ac4",
+          "status": "SUCCESS",
+          "createdAt": "2026-09-05T00:41:49.643Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+        },
+        {
+          "id": "7472d7a0-534f-49ec-9e38-ad42ee2bf19e",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T20:56:02.158Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb"
+        },
+        {
+          "id": "ec992c4b-fe96-4883-8fbc-9d161bf5d5d1",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T19:38:37.004Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950"
+        },
+        {
+          "id": "45c24c6d-9168-4114-8b05-498f8609a1d5",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T18:25:00.331Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1"
+        },
+        {
+          "id": "b8b257bf-4309-4378-8e72-90310d1ffca7",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T17:31:49.062Z",
+          "commitHash": "cdca8671839998d54687c550eab59a9128af110d"
+        }
+      ]
+    },
+    {
+      "id": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+      "name": "verse rec worker",
+      "observedAt": "2026-09-08T05:14:17.849817+00:00",
+      "deployments": [
+        {
+          "id": "e4fd7826-1483-409e-ab89-326db07b25be",
+          "status": "SUCCESS",
+          "createdAt": "2026-09-05T00:41:49.643Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+        },
+        {
+          "id": "f7997b26-c1e1-467d-b391-ee1c4dc19f81",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T20:56:02.157Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb"
+        },
+        {
+          "id": "2b3df757-ee07-406b-8598-35e6cfb02ba5",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T19:38:37.004Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950"
+        },
+        {
+          "id": "ab3a6758-4861-4b43-8059-63bb5b9095ed",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T18:25:00.331Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1"
+        },
+        {
+          "id": "86575e91-f102-4c67-b3f4-f975da29c1b9",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T17:31:49.063Z",
+          "commitHash": "cdca8671839998d54687c550eab59a9128af110d"
+        }
+      ]
+    },
+    {
+      "id": "86116cb2-35ff-4192-a6cc-d988384dd828",
+      "name": "builder",
+      "observedAt": "2026-09-08T05:14:17.832146+00:00",
+      "deployments": [
+        {
+          "id": "51f956c8-1d69-4594-b40b-5409e3def8d7",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-05T00:41:50.182Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+        },
+        {
+          "id": "ea68c64a-13e5-4a05-8894-6a85332ae97b",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T20:56:02.688Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb"
+        },
+        {
+          "id": "0edf1ec8-9306-4cfb-82ad-e801924c26f7",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T19:38:37.645Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950"
+        },
+        {
+          "id": "49831214-4596-492e-abf3-2706d6df11d9",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T18:25:01.106Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1"
+        },
+        {
+          "id": "57b228f4-7ede-4685-907e-23bd039f8166",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T17:31:49.626Z",
+          "commitHash": "cdca8671839998d54687c550eab59a9128af110d"
+        }
+      ]
+    }
+  ]
+}

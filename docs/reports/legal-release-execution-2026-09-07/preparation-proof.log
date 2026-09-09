@@ -1,0 +1,7 @@
+PASS additive preparation commits and same-hash rerun is inert
+PASS every original public function and trigger remains unchanged
+PASS old registration without birthday and old dormancy/recovery work before transition
+PASS unauthorized public roles cannot read private legal tables or invoke new RPCs
+PASS migration failure rolls back DDL and ledger together
+PASS all nine transition migrations commit after preparation; no duplicate-trigger failure
+PASS database birthday authority rejects missing, future, malformed and just-under-16 dates

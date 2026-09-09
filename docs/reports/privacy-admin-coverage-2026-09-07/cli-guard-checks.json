@@ -1,0 +1,22 @@
+[
+  {
+    "args": [],
+    "exitCode": 1,
+    "blockedBeforeComputation": true
+  },
+  {
+    "args": [
+      "--dry-run"
+    ],
+    "exitCode": 1,
+    "blockedBeforeComputation": true
+  },
+  {
+    "args": [
+      "--backfill",
+      "--days=365"
+    ],
+    "exitCode": 1,
+    "blockedBeforeComputation": true
+  }
+]

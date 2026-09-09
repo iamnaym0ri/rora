@@ -48,7 +48,7 @@ export async function sendVerificationEmail({ to, code, purpose }) {
   if (mode === "log") {
     const domain = String(to || "").split("@")[1] || "unknown-domain";
     logger.info({ purpose, domain }, "Verification email prepared in log mode");
-    return { sent: true };
+    throw Object.assign(new Error("Email delivery is not enabled"), { code: "email_sender_not_configured" });
   }
 
   if (mode === "resend") {
@@ -159,8 +159,8 @@ export async function sendTransactionalEmail({ to, subject, text, html, purpose 
 
   if (mode === "log") {
     const domain = String(to || "").split("@")[1] || "unknown-domain";
-    logger.info({ purpose: purpose || "transactional", domain, subject }, "Transactional email prepared in log mode");
-    return { sent: true };
+    logger.info({ purpose: purpose || "transactional", domain }, "Transactional email prepared in log mode");
+    throw Object.assign(new Error("Email delivery is not enabled"), { code: "email_sender_not_configured" });
   }
 
   if (mode === "resend") {
@@ -192,6 +192,7 @@ export async function sendTransactionalEmail({ to, subject, text, html, purpose 
           ...(html ? { html } : {}),
         },
         {
+          timeout: 10000,
           headers: {
             Authorization: `Bearer ${apiKey}`,
             "Content-Type": "application/json",

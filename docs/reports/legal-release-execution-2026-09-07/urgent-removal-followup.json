@@ -1,0 +1,58 @@
+{
+  "observedAt": "2026-09-08T03:27:06.362Z",
+  "scope": "simulated valid NCII notice; actual harmless 1x1 image and known identical copy; no real reporter or user enforcement",
+  "receivedAt": "2026-09-08T03:03:14.817Z",
+  "deadline": "2026-09-10T03:03:14.817Z",
+  "clockHours": 48,
+  "nonuserRoute": "public contact; no account used in drill",
+  "alert": "actual_local_logger_output",
+  "actualMailResult": "mail-drill-followup.json",
+  "knownCopyBytesVerified": true,
+  "actualRemovalChecks": [
+    {
+      "label": "public_origin_after_delete",
+      "origin": "http://rora-data-vps.tail3e8e6b.ts.net:8000",
+      "status": 400,
+      "fixtureBytes": false,
+      "cacheControl": null,
+      "cacheStatus": null,
+      "age": null,
+      "etag": null
+    },
+    {
+      "label": "public_gateway_after_delete",
+      "origin": "https://api.rorasocial.com",
+      "status": 200,
+      "fixtureBytes": true,
+      "cacheControl": "public, max-age=300, stale-while-revalidate=86400",
+      "cacheStatus": "HIT",
+      "age": "2",
+      "etag": "\"9ac006b464edc30433a4c439ba858ad6\""
+    },
+    {
+      "label": "public_gateway_after_delete_repeat",
+      "origin": "https://api.rorasocial.com",
+      "status": 200,
+      "fixtureBytes": true,
+      "cacheControl": "public, max-age=300, stale-while-revalidate=86400",
+      "cacheStatus": "HIT",
+      "age": "2",
+      "etag": "\"9ac006b464edc30433a4c439ba858ad6\""
+    },
+    {
+      "label": "private_authorized_after_delete",
+      "denied": true
+    }
+  ],
+  "caseClosed": false,
+  "disposition": "origin copies removed, edge still serves cached copy; retain open remediation item",
+  "completionFeedback": {
+    "reference": "RORA-2ea5f494-767c-4c57-a7b2-2d3abda7137a",
+    "contactRef": "private",
+    "subject": "Rora request RORA-2ea5f494-767c-4c57-a7b2-2d3abda7137a",
+    "body": "Synthetic drill: origin removal succeeded, but the cached copy remains reachable. The case cannot be marked complete. No real complaint or personal data is involved.",
+    "state": "prepared_not_sent"
+  },
+  "ordinarySupportDeadline": null,
+  "staffingCoverageVerified": false
+}

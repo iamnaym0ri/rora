@@ -1,4 +1,8 @@
-import { useEffect, useState } from "react";
+import { screenBirthday, birthdayScreenMessage } from "./auth/screenBirthday.js";
+import { shownLegalSubmission } from "./legal/currentLegal.js";
+import { createIdempotencyKey } from "../main/utils/createIdempotencyKey.js";
+import InfoLink from "./legal/InfoLink.jsx";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
@@ -6,71 +10,34 @@ import { useAuth } from "../useAuth.js";
 import { validateUsername } from "../main/utils/usernamePolicy.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
-import AuthShell from "./auth/AuthShell.jsx";
+import SignupLayout from "./auth/SignupLayout.jsx";
+import SignupProgress from "./auth/SignupProgress.jsx";
+import BirthdayFields from "./auth/BirthdayFields.jsx";
+import { birthDateError } from "./auth/birthdayPolicy.js";
 
-const LEGAL_REQUIRED_MESSAGE = "You must agree to the Terms of Service and Privacy Policy to create an account.";
+const LEGAL_REQUIRED_MESSAGE = "Agree to the Terms of Service and acknowledge the Privacy Policy to create an account.";
 const REGISTER_COMPLETE_DRAFT_STORAGE_KEY = "rora:signup:register-complete:draft:v1";
 const REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY = "rora:signup:register-complete:draft-local:v1";
-const REGISTER_COMPLETE_DRAFT_TTL_MS = 1000 * 60 * 60 * 6;
-
-function readJsonStorage(storage, key) {
-  if (!storage) return null;
-  try {
-    const raw = storage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : null;
-  } catch {
-    return null;
+// Form state and verification credentials live only in this tab's JavaScript
+// memory. Purge both historical stores without reading or migrating secrets.
+let volatileRegisterCompleteDraft = null;
+function clearLegacyRegisterCompleteDraft() {
+  if (typeof window === "undefined") return;
+  for (const [storeName, key] of [["sessionStorage", REGISTER_COMPLETE_DRAFT_STORAGE_KEY], ["localStorage", REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY]]) {
+    try { window[storeName].removeItem(key); } catch { /* Storage can be disabled. */ }
   }
 }
-
-function writeJsonStorage(storage, key, value) {
-  if (!storage) return;
-  try {
-    storage.setItem(key, JSON.stringify(value || {}));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function removeStorageKey(storage, key) {
-  if (!storage) return;
-  try {
-    storage.removeItem(key);
-  } catch {
-    // ignore storage errors
-  }
-}
-
 function readRegisterCompleteDraft() {
-  if (typeof window === "undefined") return null;
-  const sessionDraft = readJsonStorage(window.sessionStorage, REGISTER_COMPLETE_DRAFT_STORAGE_KEY);
-  if (sessionDraft) return sessionDraft;
-
-  const localDraft = readJsonStorage(window.localStorage, REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY);
-  if (!localDraft) return null;
-
-  const updatedAt = Number(localDraft.updatedAt);
-  if (!Number.isFinite(updatedAt) || (Date.now() - updatedAt) > REGISTER_COMPLETE_DRAFT_TTL_MS) {
-    removeStorageKey(window.localStorage, REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY);
-    return null;
-  }
-
-  writeJsonStorage(window.sessionStorage, REGISTER_COMPLETE_DRAFT_STORAGE_KEY, localDraft);
-  return localDraft;
+  clearLegacyRegisterCompleteDraft();
+  return volatileRegisterCompleteDraft;
 }
-
 function writeRegisterCompleteDraft(draft) {
-  if (typeof window === "undefined") return;
-  writeJsonStorage(window.sessionStorage, REGISTER_COMPLETE_DRAFT_STORAGE_KEY, draft);
-  writeJsonStorage(window.localStorage, REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY, draft);
+  clearLegacyRegisterCompleteDraft();
+  volatileRegisterCompleteDraft = draft;
 }
-
 function clearRegisterCompleteDraft() {
-  if (typeof window === "undefined") return;
-  removeStorageKey(window.sessionStorage, REGISTER_COMPLETE_DRAFT_STORAGE_KEY);
-  removeStorageKey(window.localStorage, REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY);
+  clearLegacyRegisterCompleteDraft();
+  volatileRegisterCompleteDraft = null;
 }
 
 function providerLabel(via) {
@@ -81,12 +48,14 @@ function providerLabel(via) {
 }
 
 export default function RegisterComplete() {
+  const legalSubmissionKey = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
   const { setAuthedUser } = useAuth();
 
+  const [initialDraft] = useState(readRegisterCompleteDraft);
   const [signupParams] = useState(() => {
-    const draft = readRegisterCompleteDraft();
+    const draft = initialDraft;
     const search = new URLSearchParams(location.search);
     const tokenFromSearch = String(search.get("token") || "").trim();
     const viaFromSearch = String(search.get("via") || "").trim().toLowerCase();
@@ -128,11 +97,19 @@ export default function RegisterComplete() {
     );
   }, [location.pathname, location.search, navigate]);
 
+  const [step, setStep] = useState(1);
+  const headingRef = useRef(null);
+  useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, [step]);
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [birthdayError, setBirthdayError] = useState("");
+  const [eligibilityBlocked, setEligibilityBlocked] = useState(false);
   const [backerKey, setBackerKey] = useState("");
+  const [backerExpanded, setBackerExpanded] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [setupExpired, setSetupExpired] = useState(false);
   const [errors, setErrors] = useState({
     username: "",
     backerKey: "",
@@ -140,13 +117,13 @@ export default function RegisterComplete() {
   });
 
   useEffect(() => {
-    const draft = readRegisterCompleteDraft();
+    const draft = initialDraft;
     if (!draft) return;
     if (typeof draft.username === "string") setUsername(draft.username);
     if (typeof draft.displayName === "string") setDisplayName(draft.displayName);
     if (typeof draft.backerKey === "string") setBackerKey(draft.backerKey);
     if (typeof draft.legalAccepted === "boolean") setLegalAccepted(draft.legalAccepted);
-  }, []);
+  }, [initialDraft]);
 
   useEffect(() => {
     if (!token) return;
@@ -162,59 +139,88 @@ export default function RegisterComplete() {
     });
   }, [token, via, nextPath, username, displayName, backerKey, legalAccepted]);
 
+  const handleAccountContinue = async (event) => {
+    event.preventDefault();
+    if (submitting || setupExpired || eligibilityBlocked) return;
+    setSubmitting(true);
+    try { await screenBirthday(birthDate); setBirthdayError(""); setStep(3); }
+    catch (error) {
+      setBirthdayError(birthdayScreenMessage(error));
+      if (error?.response?.data?.code === "eligibility_review_required") setEligibilityBlocked(true);
+    } finally { setSubmitting(false); }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (submitting || !hasToken) return;
+    if (submitting || !hasToken || setupExpired) return;
 
     const usernameCheck = validateUsername(String(username || ""));
     if (!usernameCheck.ok) {
+      setStep(3);
       setErrors({ username: usernameCheck.message, backerKey: "", form: "" });
       return;
     }
-    if (!legalAccepted) {
-      setErrors({ username: "", backerKey: "", form: LEGAL_REQUIRED_MESSAGE });
-      toast.error(LEGAL_REQUIRED_MESSAGE, { id: "signup-legal-required-oauth" });
+    const invalidBirthday = birthDateError(birthDate);
+    setBirthdayError(invalidBirthday);
+    if (!legalAccepted) setErrors(previous => ({ ...previous, form: LEGAL_REQUIRED_MESSAGE }));
+    if (invalidBirthday) {
+      setStep(1);
       return;
     }
+    if (!legalAccepted) return;
 
     setSubmitting(true);
     setErrors({ username: "", backerKey: "", form: "" });
 
     try {
+      legalSubmissionKey.current ??= createIdempotencyKey();
       const response = await axios.post(
         "/rora/main/auth/oauth/complete-profile",
         {
           signupToken: token,
           username: String(username || "").trim(),
           name: String(displayName || "").trim() || undefined,
+          birthDate,
           backerKey: String(backerKey || "").trim() || undefined,
           acceptedTerms: legalAccepted,
           acceptedPrivacy: legalAccepted,
+            shownLegal: shownLegalSubmission(legalSubmissionKey.current),
           next: nextPath || null,
         },
         { withCredentials: true }
       );
 
       const nextUser = response?.data?.user;
-      if (nextUser && typeof nextUser === "object") {
-        setAuthedUser(nextUser, "oauth");
-      }
+      if (!nextUser?.id) throw new Error("Signup did not return a session.");
+      setAuthedUser(nextUser, "oauth");
       clearRegisterCompleteDraft();
       const returnedNext = normalizeNextPath(response?.data?.next, nextPath || "/app");
       navigate(returnedNext || "/app", { replace: true });
     } catch (error) {
       const code = String(error?.response?.data?.code || "").trim();
       const message = String(error?.response?.data?.message || "Unable to finish account setup.");
+      const birthdayIssue = error?.response?.data?.details?.find(detail => detail.path === "birthDate");
+      if (birthdayIssue || code === "invalid_birth_date" || code === "age_requirement_not_met" || code.startsWith("eligibility_")) {
+        setBirthdayError(birthdayIssue?.message || message);
+        if (code === "eligibility_review_required") setEligibilityBlocked(true);
+        setStep(1);
+        return;
+      }
+
 
       if (code === "username_taken" || code.startsWith("invalid_username_")) {
+        setStep(3);
         setErrors({ username: message, backerKey: "", form: "" });
         return;
       }
       if (code === "invalid_backer_key" || code === "backer_key_unavailable") {
+        setStep(3);
         setErrors({ username: "", backerKey: message, form: "" });
         return;
       }
       if (code === "token_expired" || code === "token_not_found") {
+        setSetupExpired(true);
+        clearRegisterCompleteDraft();
         setErrors({ username: "", backerKey: "", form: "This setup link expired. Start again from Register." });
         return;
       }
@@ -228,7 +234,7 @@ export default function RegisterComplete() {
 
   if (!hasToken) {
     return (
-      <AuthShell>
+      <SignupLayout>
         <div className="auth-entry-card">
           <div className="auth-entry-header">
             <p className="auth-entry-kicker">Rora Main</p>
@@ -240,13 +246,13 @@ export default function RegisterComplete() {
             Back to Register
           </button>
         </div>
-      </AuthShell>
+      </SignupLayout>
     );
   }
 
   if (hiddenProviderFlow) {
     return (
-      <AuthShell>
+      <SignupLayout>
         <div className="auth-entry-card">
           <div className="auth-entry-header">
             <p className="auth-entry-kicker">Rora Main</p>
@@ -260,27 +266,37 @@ export default function RegisterComplete() {
             Back to Register
           </button>
         </div>
-      </AuthShell>
+      </SignupLayout>
     );
   }
 
   return (
-    <AuthShell>
+    <SignupLayout>
       <div className="auth-entry-card">
+        <SignupProgress step={step} provider={providerLabel(via)} />
         <div className="auth-entry-header">
           <p className="auth-entry-kicker">{providerLabel(via)} Signup</p>
-          <h1>Finish Account Setup</h1>
-          <p>Choose your username to complete signup.</p>
+          <h1 ref={headingRef} tabIndex={-1}>{step === 1 ? "Your account" : "Make it yours"}</h1>
+          <p className="signup-intro-copy">{step === 1 ? "Your birthday isn’t public." : "Choose how you show up in Rora."}</p>
         </div>
 
-        {errors.form ? <p className="auth-entry-alert is-error">{errors.form}</p> : null}
+        {errors.form && errors.form !== LEGAL_REQUIRED_MESSAGE ? <p className="auth-entry-alert is-error">{errors.form}</p> : null}
+        {setupExpired ? <Link className="auth-entry-secondary-btn" to={withNextQuery("/register", nextPath)}>Start signup again</Link> : null}
 
-        <form className="auth-entry-form" onSubmit={handleSubmit}>
+        {step === 1 ? <form noValidate className="auth-entry-form signup-account-form" onSubmit={handleAccountContinue}>
+          <BirthdayFields compact value={birthDate} onChange={value => { setBirthDate(value); setBirthdayError(""); }} error={birthdayError} disabled={submitting || eligibilityBlocked} idPrefix="oauth-birthday" />
+          <button type="submit" className="auth-entry-submit" disabled={setupExpired}>Continue</button>
+        </form> : <form noValidate className="auth-entry-form signup-profile-form" onSubmit={handleSubmit}>
           <div className="auth-entry-field">
             <label htmlFor="oauth-complete-username">Username</label>
             <input
               id="oauth-complete-username"
+              aria-invalid={Boolean(errors.username)}
+              aria-describedby={errors.username ? "oauth-complete-username-error" : undefined}
               type="text"
+              autoComplete="username"
+              maxLength={64}
+              placeholder="Your unique username"
               className={errors.username ? "is-error" : ""}
               value={username}
               onChange={(event) => {
@@ -292,10 +308,8 @@ export default function RegisterComplete() {
               spellCheck={false}
               required
             />
-            <p className="auth-entry-helper-copy">
-              3-30 chars. Letters, numbers, underscores, periods. Cannot start or end with a period.
-            </p>
-            {errors.username ? <p className="auth-entry-field-error">{errors.username}</p> : null}
+            <p className="auth-entry-helper-copy signup-username-hint">3–30 letters, numbers, underscores or periods.</p>
+            {errors.username ? <p className="auth-entry-field-error" id="oauth-complete-username-error" role="alert">{errors.username}</p> : null}
           </div>
 
           <div className="auth-entry-field">
@@ -303,15 +317,22 @@ export default function RegisterComplete() {
             <input
               id="oauth-complete-name"
               type="text"
+              autoComplete="nickname"
+              maxLength={120}
+              placeholder="What should people call you?"
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
             />
           </div>
 
+          <details className="signup-backer" open={backerExpanded || Boolean(errors.backerKey)} onToggle={event => setBackerExpanded(event.currentTarget.open)}>
+            <summary>Have a backer key?</summary>
           <div className="auth-entry-field">
             <label htmlFor="oauth-complete-backer-key">Backer key (optional)</label>
             <input
               id="oauth-complete-backer-key"
+              aria-invalid={Boolean(errors.backerKey)}
+              aria-describedby={errors.backerKey ? "oauth-complete-backer-key-error" : undefined}
               type="text"
               className={errors.backerKey ? "is-error" : ""}
               value={backerKey}
@@ -325,15 +346,18 @@ export default function RegisterComplete() {
               placeholder="Thank you for your support :)"
             />
             <p className="auth-entry-helper-copy">
-              If you&apos;re an early backer, enter your backer key to claim your supporter badge.
+              Claim your early supporter badge.
             </p>
-            {errors.backerKey ? <p className="auth-entry-field-error">{errors.backerKey}</p> : null}
+            {errors.backerKey ? <p className="auth-entry-field-error" id="oauth-complete-backer-key-error" role="alert">{errors.backerKey}</p> : null}
           </div>
+          </details>
 
           <div className={`auth-entry-legal-check${!legalAccepted && errors.form === LEGAL_REQUIRED_MESSAGE ? " has-error" : ""}`}>
             <label className="auth-entry-legal-label" htmlFor="oauth-legal-check">
               <input
                 id="oauth-legal-check"
+                aria-invalid={!legalAccepted && errors.form === LEGAL_REQUIRED_MESSAGE}
+                aria-describedby={errors.form === LEGAL_REQUIRED_MESSAGE ? "oauth-legal-error" : undefined}
                 type="checkbox"
                 checked={legalAccepted}
                 onChange={(event) => {
@@ -347,36 +371,33 @@ export default function RegisterComplete() {
                 }}
               />
               <span>
-                I agree to the <Link to="/terms?from=register-complete" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and{" "}
-                <Link to="/privacy?from=register-complete" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
+                I agree to the <InfoLink to="/terms">Terms of Service</InfoLink> and acknowledge the{" "}
+                <InfoLink to="/privacy">Privacy Policy</InfoLink>.
               </span>
             </label>
+            {errors.form === LEGAL_REQUIRED_MESSAGE && <p id="oauth-legal-error" className="auth-entry-field-error" role="alert">Agree to the Terms and acknowledge the Privacy Policy.</p>}
           </div>
 
           <button
             type="submit"
             className={`auth-entry-submit${!legalAccepted ? " is-blocked" : ""}`}
-            aria-disabled={submitting || !legalAccepted}
-            onClick={() => {
-              if (!legalAccepted) {
-                toast.error(LEGAL_REQUIRED_MESSAGE, { id: "signup-legal-required-oauth" });
-              }
-            }}
-            disabled={submitting}
+            aria-disabled={submitting || setupExpired}
+            disabled={submitting || setupExpired}
           >
             {submitting ? (
               <>
                 <span className="auth-entry-inline-spinner" aria-hidden="true" />
                 Finishing...
               </>
-            ) : "Finish"}
+            ) : "Create account and join Rora"}
           </button>
-        </form>
+          <button type="button" className="auth-entry-secondary-btn" onClick={() => setStep(1)} disabled={submitting}>Edit birthday</button>
+        </form>}
 
         <p className="auth-entry-footer-copy">
           Changed your mind? <Link to={withNextQuery("/login", nextPath)}>Log in</Link>
         </p>
       </div>
-    </AuthShell>
+    </SignupLayout>
   );
 }

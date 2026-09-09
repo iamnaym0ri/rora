@@ -1,0 +1,51 @@
+[2m[WebServer] [22m(node:712991) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:713012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:713012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 375 (6.0m)
+(node:713577) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:713577) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 375 (5.5s)
+  ✓  3 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 834 (35.0s)
+  ✓  4 tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 834 (2.8s)
+  ✓  5 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 1440 (58.4s)
+  ✓  6 tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 1440 (3.2s)
+  ✓  7 tests/visual/legal-final-repair.spec.ts:40:1 › birthday notice is visible before collection and survives privacy navigation (8.5s)
+
+
+  1) tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 375 
+
+    [31mTest timeout of 120000ms exceeded.[39m
+
+    Error: page.goto: Test timeout of 120000ms exceeded.
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:4193/main/feed", waiting until "load"[22m
+
+
+       9 |     let loggedOut = false;
+      10 |     await page.route('**/rora/main/logout', route => { loggedOut = true; return route.fulfill({ json: {} }); });
+    > 11 |     await page.goto('/main/feed');
+         |                ^
+      12 |     await expect(page.getByRole('heading', { name: 'Let’s review your birthday' })).toBeVisible();
+      13 |     await expect(page.getByRole('button', { name: 'Save and continue' })).toHaveCount(0);
+      14 |     await expect(page.locator('.main-shell-root')).toHaveCount(0);
+        at /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/rora-frontend/tests/visual/legal-final-repair.spec.ts:11:16
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-restric-43607-and-logout-available-at-375/trace.zip
+    Usage:
+
+        npx playwright show-trace ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-restric-43607-and-logout-available-at-375/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 375 
+  6 passed (8.5m)

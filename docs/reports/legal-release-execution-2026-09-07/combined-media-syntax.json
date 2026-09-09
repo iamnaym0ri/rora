@@ -1,0 +1,77 @@
+[
+  {
+    "file": "mediaArch/cdnPurge.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "mediaArch/mediaContract.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "mediaArch/mediaInvalidation.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "mediaArch/mediaRouter.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "mediaArch/ownedMedia.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "mediaArch/storageObjectStream.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "roraArch/services/accountCleanupService.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "roraArch/services/accountDeletionService.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "roraArch/services/accountLifecycleScheduler.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "roraArch/services/messagingService.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "verseArch/resources/verseResourceService.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "moderationArch/moderation/decisionService.js",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "scripts/applyLegalMigration.mjs",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "scripts/runAccountDeletionSweep.mjs",
+    "exit": 0,
+    "error": null
+  },
+  {
+    "file": "scripts/primeSeedEmb.js",
+    "exit": 0,
+    "error": null
+  }
+]

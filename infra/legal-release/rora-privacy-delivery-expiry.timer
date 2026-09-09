@@ -1,0 +1,11 @@
+[Unit]
+Description=Check Rora prepared privacy response expiry every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+Persistent=true
+Unit=rora-privacy-delivery-expiry.service
+
+[Install]
+WantedBy=timers.target

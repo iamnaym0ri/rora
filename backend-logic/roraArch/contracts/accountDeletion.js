@@ -1,53 +1,11 @@
 /**
- * Account deletion — the blocker, the 30-day hold, and the erasure.
- *
- * ─── The shape ─────────────────────────────────────────────────────────────
- *
- *   blocked  → an ACTIVE Verse with other active members cannot be abandoned.
- *              The owner hands it over first, or its members leave. Deletion is
- *              refused until nothing is blocked.
- *   request  → members of Verses that WILL be erased are notified and given the
- *              hold window to leave or take their data out
- *   dormant  → the account is hidden and inert, but the owner can still sign in
- *              and CANCEL. Nothing is destroyed.
- *   purge    → after 30 days the account, its Verses, its subaccounts and its
- *              data are erased.
- *
- * Ownership transfer is a PRECONDITION, not a step of the purge. A Verse with
- * members is not the owner's to take with them, and quietly reassigning it to
- * whoever happened to join first would hand a community to someone who never
- * agreed to run it. Making it a blocker forces the choice to be explicit and
- * made by the person who currently holds it.
- *
- * ARCHIVED Verses do not block. They are already out of use, so they simply go
- * with the account at purge time.
- *
- * ─── The manifest ──────────────────────────────────────────────────────────
- *
- * Sixty tables reference a user. Rather than sixty imperative deletes, each is
- * declared with a disposition, and `assertManifestCoversSchema` fails if the
- * database grows a table the manifest has never heard of. An unclassified
- * table is the dangerous case: it either leaks data that should have gone, or
- * destroys a row that should have stayed, and it does so silently.
- *
- *   purge      the user's own data. Deleted.
- *   anonymise  the row must survive for someone ELSE's sake. The row stays;
- *              the user reference is nulled.
- *   cascade    handled by the Verse erasure step, not by a direct delete.
- *
- * ─── One deliberate deviation from "like the user never existed" ───────────
- *
- * Moderation and audit rows are `anonymise`, not `purge`. Every user-visible
- * trace of the person still disappears — the row keeps no name, no id, nothing
- * that points back. But the record itself survives, because a moderation
- * history that evaporates when its subject deletes their account turns
- * deletion into a way to launder a ban and come back clean.
- *
- * If you want those purged too, change the disposition on the ten tables in the
- * moderation block below; the machinery needs no other change. It is called out
- * here rather than buried so the choice stays yours.
+ * Account cleanup classification. The v2 SQL authority owns one 30-day deadline,
+ * archive/restore transitions and purge ordering. ANONYMISE means detach a
+ * reference, not proof of anonymization: free text and evidence have a separate
+ * restricted retention/erasure review before this manifest can complete.
+ * The legacy eligibility helper below is also used by deactivation; deletion
+ * no longer uses its blockers or erases other members' Verse structure.
  */
-
 export const DELETION_HOLD_DAYS = 30;
 
 export const DISPOSITION = Object.freeze({
@@ -68,12 +26,39 @@ export const VERSE_OUTCOME = Object.freeze({
  * `columns` lists every user-referencing column on that table.
  */
 export const DELETION_MANIFEST = Object.freeze([
+  // Logical references without an account FK, independently classified.
+  { table: "self_verse_interest_profiles", columns: ["viewer_user_id"], disposition: DISPOSITION.PURGE },
+  { table: "self_verse_signal_events", columns: ["viewer_user_id"], disposition: DISPOSITION.PURGE },
+  { table: "moderation_media_jobs", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "verse_config_revisions", columns: ["actor_id"], disposition: DISPOSITION.PURGE },
+  { table: "verse_events", columns: ["actor_id"], disposition: DISPOSITION.PURGE },
+  { table: "backer_claim_codes", columns: ["claimed_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "username_reservations", columns: ["claimed_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "privileged_accounts", columns: ["linked_user_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "verse_moderation_reports", columns: ["reported_user_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "verse_resource_import_runs", columns: ["imported_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "verse_resource_links", columns: ["created_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+
+  { table: "legal_acceptance_events", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "owned_media_objects", columns: ["owner_user_id"], disposition: DISPOSITION.PURGE },
+  // Individually classified references discovered by the recon FK scan.
+  { table: "intelligence_pricing_revisions", columns: ["activated_by_account_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "intelligence_routing_revisions", columns: ["created_by_account_id", "activated_by_account_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "intelligence_runs", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "profile_verse_shares", columns: ["recipient_user_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "verse_join_requests", columns: ["decided_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "verse_support_grants", columns: ["granted_by_user_id", "revoked_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "verse_support_requests", columns: ["resolved_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "account_deletion_requests", columns: ["cleanup_user_id"], disposition: DISPOSITION.CASCADE },
+  { table: "account_lifecycle_notices", columns: ["recipient_id"], disposition: DISPOSITION.PURGE },
+  { table: "account_erasure_ledger", columns: ["user_id"], disposition: DISPOSITION.CASCADE },
+
   // ── The user's own private state ──
   { table: "rora_main_settings",              columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "user_profiles",                   columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "user_presence",                   columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_user_settings",             columns: ["user_id"],        disposition: DISPOSITION.PURGE },
-  { table: "verse_settings",                  columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  { table: "verse_settings",                  columns: ["user_id"],        disposition: DISPOSITION.CASCADE },
   { table: "oauth_identities",                columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "saved_content",                   columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "user_connectors",                 columns: ["user_id"],        disposition: DISPOSITION.PURGE },
@@ -152,7 +137,7 @@ export const DELETION_MANIFEST = Object.freeze([
   // trade is that the other participant loses that side of the conversation.
   { table: "main_messages", columns: ["sender_id"], disposition: DISPOSITION.PURGE },
 
-  // ── Moderation, audit, and safety. NEVER purge. ──
+  // ── Moderation/audit: detach only after a bounded evidence review. ──
   // If these vanished with the account, deleting would be a way out of a
   // moderation record — and an appeal or report filed BY someone else would
   // lose its subject.
@@ -174,18 +159,11 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "verse_owner_audit_events",        columns: ["actor_user_id"],     disposition: DISPOSITION.ANONYMISE },
   { table: "bug_reports",                     columns: ["reporter_user_id"],  disposition: DISPOSITION.ANONYMISE },
 
-  // Lifecycle feedback must survive anonymously so admins can identify
-  // deletion/deactivation trends. The migration makes the reporter nullable.
-  { table: "feedback_submissions",            columns: ["reporter_user_id"],  disposition: DISPOSITION.ANONYMISE },
+  // Free-form feedback is personal content and is erased, not relabeled anonymous.
+  { table: "feedback_submissions",            columns: ["reporter_user_id"],  disposition: DISPOSITION.PURGE },
 
-  // ── The deletion record itself ──
-  // Anonymised, not purged: "an account was deleted on this date" is exactly
-  // the record you want when someone later says their account vanished. With
-  // `user_id` nulled it identifies nobody, so keeping it costs no privacy.
-  //
-  // The manifest scan caught this one the moment the table was created — it
-  // would otherwise have survived every purge still naming the person it erased.
-  { table: "account_deletion_requests",       columns: ["user_id"],        disposition: DISPOSITION.ANONYMISE },
+  // The cleanup identity is cleared only by finish_account_purge_v2.
+  { table: "account_deletion_requests",       columns: ["user_id"],        disposition: DISPOSITION.CASCADE },
   { table: "account_deactivation_requests",   columns: ["user_id"],        disposition: DISPOSITION.ANONYMISE },
   { table: "verse_dormancy_records",          columns: ["owner_user_id"],  disposition: DISPOSITION.ANONYMISE },
 

@@ -1,0 +1,8 @@
+{
+  "observedAt": "2026-09-09T02:35:21.332Z",
+  "scope": "Actual isolated schema; synthetic rows rolled back; no Storage/CDN requests",
+  "checks": [
+    "Main last-seat removal uses its real bigint identity and fences only a closed thread"
+  ],
+  "complete": true
+}

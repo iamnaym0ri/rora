@@ -1,0 +1,13 @@
+{
+  "observedAt": "2026-09-09T02:37:51.087Z",
+  "scope": "Actual PostgreSQL fence and triggers; two actors; synthetic rows; no Storage/CDN network",
+  "checks": [
+    "post deletion durably captures its exact original pointer",
+    "writer commits a valid reference before cleanup obtains the fence; object is retained",
+    "committed cleanup fence rejects reattachment through post and profile writers",
+    "stale cleanup claim cannot checkpoint or complete, while its pointer remains retryable",
+    "Storage metadata must disappear before physical-removal acknowledgment",
+    "all eleven supported reference tables have the shared write fence"
+  ],
+  "complete": true
+}

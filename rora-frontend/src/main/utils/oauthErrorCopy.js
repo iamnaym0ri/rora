@@ -42,6 +42,12 @@ export function providerLabel(provider) {
  *              show the message.
  */
 const CODES = {
+  eligibility_review_required: () => ({ title: "Birthday review needed", message: "We cannot continue this registration. Contact rora-contact@rorasocial.com if the birthday was entered incorrectly.", variant: "is-warning", action: "contact" }),
+  eligibility_required: () => ({ title: "Enter your birthday", message: "Return to Create account and enter your birthday before continuing.", variant: "is-warning", action: "signup" }),
+  eligibility_changed: () => ({ title: "Birthday review needed", message: "Your birthday does not match this registration. Contact us to correct a mistake.", variant: "is-warning", action: "contact" }),
+  eligibility_session_required: () => ({ title: "Return to registration", message: "Use the browser where you began registration, with session cookies enabled.", variant: "is-warning", action: "signup" }),
+  eligibility_unavailable: () => ({ title: "Birthday check unavailable", message: "We cannot check your birthday right now. Please try again later.", variant: "is-error", action: "retry" }),
+  account_deactivated: () => ({ title: "Account unavailable", message: "Your account is deactivated. Sign in to review its status, or contact us for help.", variant: "is-warning", action: "password_login" }),
   // ── Refusals that are the system working correctly ──────────────────
   oauth_email_match_needs_link: (p) => ({
     title: `That email already has a Rora account`,

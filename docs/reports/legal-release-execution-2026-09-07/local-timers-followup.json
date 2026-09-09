@@ -1,0 +1,38 @@
+{
+  "observedAt": "2026-09-08T05:42:43.498579+00:00",
+  "scope": "Actual user-manager state; not unattended responder or production backend scheduling",
+  "units": [
+    {
+      "name": "rora-legal-case-watch",
+      "service": {
+        "Result": "success",
+        "ExecMainStartTimestamp": "Mon 2026-09-07 22:39:35 PDT",
+        "ExecMainStatus": "0",
+        "readExit": 0
+      },
+      "timer": {
+        "NextElapseUSecRealtime": "",
+        "LastTriggerUSec": "Mon 2026-09-07 22:38:24 PDT",
+        "ActiveState": "active",
+        "SubState": "waiting",
+        "readExit": 0
+      }
+    },
+    {
+      "name": "rora-privacy-delivery-expiry",
+      "service": {
+        "Result": "success",
+        "ExecMainStartTimestamp": "Mon 2026-09-07 22:28:23 PDT",
+        "ExecMainStatus": "0",
+        "readExit": 0
+      },
+      "timer": {
+        "NextElapseUSecRealtime": "",
+        "LastTriggerUSec": "Mon 2026-09-07 22:28:22 PDT",
+        "ActiveState": "active",
+        "SubState": "waiting",
+        "readExit": 0
+      }
+    }
+  ]
+}

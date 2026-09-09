@@ -1,0 +1,8 @@
+{
+  "verifiedAt": "2026-09-07T20:21:43.711976+00:00",
+  "originalCheckout": "/home/iamnaym0ri/projects/rora",
+  "scope": "Inherited source paths captured at execution start; unrelated original working-tree paths were not overwritten. The task-start full file list is a release-checkout snapshot, not a claim to snapshot every unrelated original change.",
+  "matchedPaths": 182,
+  "mismatchedPaths": [],
+  "newEditsCheckout": "/home/iamnaym0ri/projects/rora-legal-release-2026-09-07"
+}

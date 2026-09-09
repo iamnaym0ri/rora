@@ -1,0 +1,727 @@
+{
+  "EXEC-DB": {
+    "id": "EXEC-DB",
+    "path": "docs/reports/legal-release-execution-2026-09-07/production-final-state.json",
+    "current_sha256": "7e345de3b47e81dacdddccaa3bae9936138d07d50a5338954a76d365decd3f49",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Actual production read-only final counts/selection/ledger/health; no code deployment or birthday activation.",
+    "sections": [
+      "P2",
+      "P3",
+      "P6",
+      "P10",
+      "P13",
+      "T1",
+      "T2"
+    ]
+  },
+  "EXEC-ACL": {
+    "id": "EXEC-ACL",
+    "path": "docs/reports/legal-release-execution-2026-09-07/production-controls-after.json",
+    "current_sha256": "57abe2c0b09fc5fbf22158fcee3d977e790a6322590df5b3ba3625a8a56e5b4f",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Actual production protected-table denial and disabled authority; notes RLS empty response is distinguished from permission-error denial.",
+    "sections": [
+      "P3",
+      "P6",
+      "P10",
+      "P11"
+    ]
+  },
+  "EXEC-SCHEMA": {
+    "id": "EXEC-SCHEMA",
+    "path": "docs/reports/legal-release-execution-2026-09-07/node22-full-schema-final.log",
+    "current_sha256": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Full captured production schema on Supabase PostgreSQL 17.6; synthetic fixtures, actual Node 22 adapter, not real-user deletion.",
+    "sections": [
+      "P2",
+      "P6",
+      "P10",
+      "P13",
+      "T1",
+      "T2",
+      "T16"
+    ]
+  },
+  "EXEC-ADMIN": {
+    "id": "EXEC-ADMIN",
+    "path": "docs/reports/legal-release-execution-2026-09-07/admin-workflow-proof.json",
+    "current_sha256": "4eafe94963957c84b3e450d7f6fcdca9cfb53741deb4bc67f6548c4c6ce54b83",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Real PostgreSQL full-schema synthetic retrieval, stale hash rejection, assessed encrypted response and expiry; no actual delivery.",
+    "sections": [
+      "P3",
+      "P6",
+      "P10",
+      "P11"
+    ]
+  },
+  "EXEC-AUDIENCE": {
+    "id": "EXEC-AUDIENCE",
+    "path": "docs/reports/legal-release-execution-2026-09-07/audience-population-proof.json",
+    "current_sha256": "b448765549163d98ec8cd9350b983099fd0e7d329cd5300a51272105dadc8cd7",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Controlled population/privacy-budget tests; optional purpose unapproved and disabled, not anonymity certification.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P10",
+      "P13"
+    ]
+  },
+  "EXEC-MEDIA": {
+    "id": "EXEC-MEDIA",
+    "path": "docs/reports/legal-release-execution-2026-09-07/media-authority-proof.json",
+    "current_sha256": "5a3ca2cc258f8d44476463f58f76ed42337428e6d66871248761872a6899ccaf",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Full-schema synthetic current audience, membership, closure and media-reference checks; legacy external cache remains a separate blocker.",
+    "sections": [
+      "P6",
+      "P10",
+      "T6",
+      "T16"
+    ]
+  },
+  "EXEC-CDN": {
+    "id": "EXEC-CDN",
+    "path": "docs/reports/legal-release-execution-2026-09-07/storage-gateway-proof.json",
+    "current_sha256": "58eb98e1987d07db857dde6f95046764bad09abfd23a57fa54f9704c6ce4761a",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Actual harmless controlled gateway fixture stayed 200 HIT after origin deletion; failure evidence, not closure.",
+    "sections": [
+      "P6",
+      "P10",
+      "T16"
+    ]
+  },
+  "EXEC-ORIGIN": {
+    "id": "EXEC-ORIGIN",
+    "path": "docs/reports/legal-release-execution-2026-09-07/retired-origin-proof.json",
+    "current_sha256": "3fd255b3755d88a02a6aa9902b0d1901cdd6cae848f8c8d49760840c738edb78",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Actual HEAD 200 on retired public origin; no user image body retrieved; closure must occur at cutover.",
+    "sections": [
+      "P6",
+      "P10",
+      "T16"
+    ]
+  },
+  "EXEC-RESTORE": {
+    "id": "EXEC-RESTORE",
+    "path": "docs/reports/legal-release-execution-2026-09-07/restore-quarantine-proof.json",
+    "current_sha256": "51124a6f683432d358eeb396ae27bebf5aee45e4ba98b6505716f5a39e488539",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Full-schema synthetic database restore/correction overlay and mocked storage helper; no physical production-data/provider restore.",
+    "sections": [
+      "P10",
+      "P11",
+      "T16"
+    ]
+  },
+  "EXEC-JOBS": {
+    "id": "EXEC-JOBS",
+    "path": "docs/reports/legal-release-execution-2026-09-07/railway-baseline.json",
+    "current_sha256": "c20f99380d1eca4a599e257153fe679bb3d117931d97bb2a1b3216328d3cd70e",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Actual authorized Railway configuration/deployment metadata, audience latest deployment failed, not successful cron history.",
+    "sections": [
+      "P3",
+      "P5",
+      "P8",
+      "P10"
+    ]
+  },
+  "EXEC-MAIL": {
+    "id": "EXEC-MAIL",
+    "path": "docs/reports/legal-release-execution-2026-09-07/resend-resolved-configuration.json",
+    "current_sha256": "a73b90a83579b6e2ed124f475a9bd7305f298e024b8b3ecb9cd53e4663cd7ddc",
+    "environment": "See per-evidence scope; production observations are distinguished from synthetic rehearsals",
+    "evidence_strength": "Actual sending-only credential restriction, no outgoing message/receipt/spam/reply proof.",
+    "sections": [
+      "P8",
+      "P11",
+      "T13"
+    ]
+  },
+  "EXEC-FOLLOWUP-DB": {
+    "id": "EXEC-FOLLOWUP-DB",
+    "path": "docs/reports/legal-release-execution-2026-09-07/production-followup-after.json",
+    "current_sha256": "bc0fb5d1040252aee39438c5f2e18a558418276702c58446bf588d7b1d13bf91",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Actual six-entry production ledger, approved essential rules, unchanged selected pair and optional-authority-off observation. No application transition.",
+    "sections": [
+      "P10",
+      "P13",
+      "T2"
+    ]
+  },
+  "EXEC-FOLLOWUP-RETENTION": {
+    "id": "EXEC-FOLLOWUP-RETENTION",
+    "path": "docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json",
+    "current_sha256": "569b92961b7fcbd7e4c673dcf469d79da37ca07202e73a7004782cefb4486120",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Seven real PostgreSQL controlled-fixture checks of audit/closed-rights clocks, assessed holds, correction, CAS, expiry and transaction failure.",
+    "sections": [
+      "P3",
+      "P10",
+      "P11"
+    ]
+  },
+  "EXEC-FOLLOWUP-RIGHTS": {
+    "id": "EXEC-FOLLOWUP-RIGHTS",
+    "path": "docs/reports/legal-release-execution-2026-09-07/new-processing-review.md",
+    "current_sha256": "a4941ae9dd73d24a578fd17d9a4da7723f020b3b9fa29a4b412e0ee03a02d941",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Scoped changed-processing review and limits; no added external recipient or optional-purpose authority.",
+    "sections": [
+      "P3",
+      "P10",
+      "P11"
+    ]
+  },
+  "EXEC-FOLLOWUP-MAIL": {
+    "id": "EXEC-FOLLOWUP-MAIL",
+    "path": "docs/reports/legal-release-execution-2026-09-07/mail-drill-followup.json",
+    "current_sha256": "592670d56b3d5caed9de83f6d2741614056147ee97fb2c729e8d7a6068e99b69",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Actual provider accepted authorized private drill; inbox/spam/reply/intake/return response not observed.",
+    "sections": [
+      "P8",
+      "P11",
+      "T13"
+    ]
+  },
+  "EXEC-FOLLOWUP-CDN": {
+    "id": "EXEC-FOLLOWUP-CDN",
+    "path": "docs/reports/legal-release-execution-2026-09-07/storage-gateway-followup.json",
+    "current_sha256": "6776b76a937360b50ce3a320c6a291ed5ac55c6b3813a86071289ccccd9aef62",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Actual harmless origin copies removed but same cached bytes remained 200 HIT: failed check.",
+    "sections": [
+      "P6",
+      "P10",
+      "T16"
+    ]
+  },
+  "EXEC-FOLLOWUP-ORIGIN": {
+    "id": "EXEC-FOLLOWUP-ORIGIN",
+    "path": "docs/reports/legal-release-execution-2026-09-07/retired-origin-followup.json",
+    "current_sha256": "f4a338a8ffe94c90f2d518a320db9c9db26e61ac4cfc84a70d1b7b2f3ec93988",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Fresh actual HEAD 200 on corroborated retired-origin path, body not read; still open.",
+    "sections": [
+      "P6",
+      "P10",
+      "T16"
+    ]
+  },
+  "EXEC-FOLLOWUP-COPIES": {
+    "id": "EXEC-FOLLOWUP-COPIES",
+    "path": "docs/reports/legal-release-execution-2026-09-07/media-copy-followup.md",
+    "current_sha256": "ae052f6ecc1bfd9ecaf05776ab256595c85019ff8b4e9608f0e6627ebf20a67c",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Fresh counts/corroboration and physical metadata inventory; source rights and copy-specific disposition are not inferred.",
+    "sections": [
+      "P6",
+      "P10",
+      "P11"
+    ]
+  },
+  "EXEC-FOLLOWUP-SERVING": {
+    "id": "EXEC-FOLLOWUP-SERVING",
+    "path": "docs/reports/legal-release-execution-2026-09-07/serving-followup.json",
+    "current_sha256": "2b348aeb9e75e0821d1399409b21655d9a52b96d8014ec434f0596390635348e",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Current per-service deployment/API observations; timed-out reads succeeded on targeted retry. Audience CRASHED, backend/scraper/stats remain old commit; no authenticated Vercel alias commit.",
+    "sections": [
+      "P3",
+      "P5",
+      "P8",
+      "P10"
+    ]
+  },
+  "EXEC-FOLLOWUP-T19": {
+    "id": "EXEC-FOLLOWUP-T19",
+    "path": "docs/reports/legal-release-execution-2026-09-07/t19-candidate.json",
+    "current_sha256": "ab4353e6a0b3a07fe6c7f9011599591ec03c3509beb01daa8ae254ab1ef6f8af",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Exact unchanged r5 section/document hashes and owner-approved US-scoped cap; publication/effectiveness separate.",
+    "sections": [
+      "T19"
+    ]
+  },
+  "EXEC-FOLLOWUP-IDENTITY": {
+    "id": "EXEC-FOLLOWUP-IDENTITY",
+    "path": "docs/reports/legal-release-execution-2026-09-07/owner-decisions.md",
+    "current_sha256": "65491bd1e89cb218ab3344d230959cfb98bd0e8658568f4b41a21b7923c73ed0",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Owner-confirmed Joshua Nyamori identity and settled factual decisions; no invented entity/address/representative.",
+    "sections": [
+      "P1",
+      "T1"
+    ]
+  },
+  "EXEC-FOLLOWUP-URGENT": {
+    "id": "EXEC-FOLLOWUP-URGENT",
+    "path": "docs/reports/legal-release-execution-2026-09-07/urgent-removal-followup.json",
+    "current_sha256": "ab65acc4e1b7f0ce096e2bed674faad8194214da641266dc227d69ff0c069b25",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Synthetic assessed valid notice and real harmless known-copy/alert checks; open case because CDN removal failed.",
+    "sections": [
+      "P11",
+      "T13",
+      "T16"
+    ]
+  },
+  "EXEC-FOLLOWUP-RESTORE": {
+    "id": "EXEC-FOLLOWUP-RESTORE",
+    "path": "docs/reports/legal-release-execution-2026-09-07/restore-quarantine-proof.json",
+    "current_sha256": "51124a6f683432d358eeb396ae27bebf5aee45e4ba98b6505716f5a39e488539",
+    "environment": "September 8 follow-up; actual and synthetic scopes explicitly distinguished",
+    "evidence_strength": "Five synthetic full-schema restore checks including fresh minimal closed-rights overlay; storage helper mocked.",
+    "sections": [
+      "P10",
+      "P11",
+      "T16"
+    ]
+  },
+  "EXEC-CLOSURE-APPROVAL": {
+    "id": "EXEC-CLOSURE-APPROVAL",
+    "path": "docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-08.json",
+    "current_sha256": "06a568ee5964f633e33d0517e28c3079d67fef43545f22835937f67bd83aa652",
+    "environment": "September 8 closure; per-evidence scope",
+    "evidence_strength": "Actual owner approval, exact unchanged r5 hashes; not publication/effectiveness",
+    "sections": [
+      "T19",
+      "T20",
+      "T21",
+      "P14"
+    ]
+  },
+  "EXEC-CLOSURE-DB": {
+    "id": "EXEC-CLOSURE-DB",
+    "path": "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json",
+    "current_sha256": "96a59c43fc3a917a5c3863f725e605b9f379958dcadc3ba359c5ed1bd8da9e86",
+    "environment": "September 8 closure; per-evidence scope",
+    "evidence_strength": "Read-only production ledger/config/count refresh; six applied, ten not applied",
+    "sections": [
+      "P2",
+      "P8",
+      "P10",
+      "T2"
+    ]
+  },
+  "EXEC-CLOSURE-CONTROLS": {
+    "id": "EXEC-CLOSURE-CONTROLS",
+    "path": "docs/reports/legal-release-execution-2026-09-07/document-behavior-closure.md",
+    "current_sha256": "65472f9baa07da41a9fe16ff88a6f0bbaba52d2e2439d747700895e4b7529326",
+    "environment": "September 8 closure; per-evidence scope",
+    "evidence_strength": "Final-source comparison and scoped verification; explicitly not all deployed",
+    "sections": [
+      "P2",
+      "P3",
+      "P6",
+      "P7",
+      "P8",
+      "P10",
+      "P11",
+      "P13",
+      "T2",
+      "T6",
+      "T16",
+      "T19",
+      "T21"
+    ]
+  },
+  "EXEC-CLOSURE-COPIES": {
+    "id": "EXEC-CLOSURE-COPIES",
+    "path": "docs/reports/legal-release-execution-2026-09-07/closure-copy-provider-dispositions.md",
+    "current_sha256": "ba6ab8d204afe390413a5726cd1a06dfa6410710af5f4cd299ef01171039a007",
+    "environment": "September 8 closure; per-evidence scope",
+    "evidence_strength": "Actual configuration, focused primary contracts and copy-specific remaining disposition",
+    "sections": [
+      "P6",
+      "P8",
+      "P10",
+      "P11"
+    ]
+  },
+  "EXEC-CLOSURE-OPERATIONS": {
+    "id": "EXEC-CLOSURE-OPERATIONS",
+    "path": "docs/reports/legal-release-execution-2026-09-07/closure-operations-proof.json",
+    "current_sha256": "e0a13f06fda297116a40cb5ea53201e3f2994b92ed942df199f1ee2135d457d8",
+    "environment": "September 8 closure; per-evidence scope",
+    "evidence_strength": "Real private synthetic CLI/service checks; no incoming mailbox or removal completion",
+    "sections": [
+      "P11",
+      "P13",
+      "T13"
+    ]
+  },
+  "EXEC-CLOSURE-CACHE": {
+    "id": "EXEC-CLOSURE-CACHE",
+    "path": "docs/reports/legal-release-execution-2026-09-07/cache-repair-consumption.md",
+    "current_sha256": "ffe65d08c5ccfaded3a4d31c6ee50f5abce855019979018149c4b5a17a221449",
+    "environment": "September 8 closure; per-evidence scope",
+    "evidence_strength": "Independent read-only observation; cache investigation not certified repair",
+    "sections": [
+      "P6",
+      "P10",
+      "T16"
+    ]
+  },
+  "EXEC-CLOSURE-NOTICE": {
+    "id": "EXEC-CLOSURE-NOTICE",
+    "path": "docs/reports/legal-release-execution-2026-09-07/notice-package-proof.json",
+    "current_sha256": "88d9a1c05350d9d2afc19502ea2b9bbb3aa861f39b5fb9212ba16ac8474b7f1e",
+    "environment": "September 8 closure; per-evidence scope",
+    "evidence_strength": "Nine local static approved-reader checks, no publication/assent/API requests",
+    "sections": [
+      "P14",
+      "T21"
+    ]
+  },
+  "EXEC-MEDIA-BASELINE": {
+    "id": "EXEC-MEDIA-BASELINE",
+    "path": "docs/reports/legal-release-execution-2026-09-07/production-media-baseline.json",
+    "current_sha256": "14997fbd6ee73a2e7e693a5e8f9cb86638ebb515a5d850d31710091fbb194535",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Read-only exact bucket/key join against private earlier inventory; external production backfill observed, not replayed.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-PRODUCTION": {
+    "id": "EXEC-MEDIA-PRODUCTION",
+    "path": "docs/reports/legal-release-execution-2026-09-07/production-media-after.json",
+    "current_sha256": "e174555e82e5aa585a51af442790b30d5711dc454784b6e9d6786f448827e77e",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Actual nine immutable ledger identities, 441 registrations, zero approved independent reviews, legacy owner/public and sender/recipient/outsider RPC outcomes; old selected pair and no application deployment.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-BINDING": {
+    "id": "EXEC-MEDIA-BINDING",
+    "path": "docs/reports/legal-release-execution-2026-09-07/media-binding-outcome-audit.json",
+    "current_sha256": "608028c0996e8c12fc1b8ef2e05411797c193eb3b0491d14b173f48f00a2536c",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Read-only actual post/profile/persona/board outcomes; unresolved orphan and unavailable context explicitly separated from corrected post binding.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-SCHEMA": {
+    "id": "EXEC-MEDIA-SCHEMA",
+    "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-authority-proof.json",
+    "current_sha256": "3b93ae972bd98ec430707d0479da3dbd9f3fdfb47ee2cea5983025bfa7a10466",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Eleven isolated PostgreSQL proof groups, synthetic accounts/assets/audiences; actual SQL and adapters, not live edge bytes.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-REHEARSAL": {
+    "id": "EXEC-MEDIA-REHEARSAL",
+    "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-migration-rehearsal.json",
+    "current_sha256": "006afb6b1703683e4bca5b8deefaf20bd27b4b91036b3adc216c4897859c9508",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Combined original six + synthetic external inventory + three controls + original ten and two postlude rehearsal.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-HTTP": {
+    "id": "EXEC-MEDIA-HTTP",
+    "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-final-tests.log",
+    "current_sha256": "a230e0434cb7c05fcb80f458835474d26a2fb6c316064011a256c5c129da0cd4",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Fifteen local unit/HTTP tests, GET/HEAD/Range/conditional revocation and failure completion; database/provider mocks where stated.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-CONTRACT": {
+    "id": "EXEC-MEDIA-CONTRACT",
+    "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-contract.log",
+    "current_sha256": "c8c590433be63b4a50333ce6716d526c267f6b58882972d87b88cfafb01aa2db",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Fifty-seven gateway checks; bounded reviewed-public caching and viewer/private no-store.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-RESTART": {
+    "id": "EXEC-MEDIA-RESTART",
+    "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-restart-proof.json",
+    "current_sha256": "a5337793c60ff4880f9e2f8446813d5bb832cbd5ae1afc436d14799c3c6deb2a",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Four actual worker processes with isolated durable PostgreSQL state; mock purge transport and accelerated synthetic drain clock, not a real edge-refill proof.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-FULL-SCHEMA": {
+    "id": "EXEC-MEDIA-FULL-SCHEMA",
+    "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-full-schema.log",
+    "current_sha256": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Fifteen existing lifecycle checks passed against combined full schema with synthetic reviewed asset.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-RUNTIME": {
+    "id": "EXEC-MEDIA-RUNTIME",
+    "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-runtime-access.json",
+    "current_sha256": "e8d8cdac1a48d1adac38271d619f2f0a6ca046dac7492e4ad3f67fdf230d5415",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Actual per-service credential presence and read scopes; no secrets logged or runtime configuration written.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-PURGE-PERMISSION": {
+    "id": "EXEC-MEDIA-PURGE-PERMISSION",
+    "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-purge-permission.json",
+    "current_sha256": "d3b849206608c1347ddb29a16e042336942c5f2c870c102866ab26853d6eaa92",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Actual main-runtime credential accepted unique empty-prefix purge. No real object/configuration mutation or claim of byte denial.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-REVIEW": {
+    "id": "EXEC-MEDIA-REVIEW",
+    "path": "docs/reports/legal-release-execution-2026-09-07/media-amendment-review.md",
+    "current_sha256": "c840f6f7b00a149d17ec379b0ca16c2c0b7f38cbd8dbe94d62c42d234019ab79",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Narrow compatibility and source-rights amendment review, production receipts and pending transition boundary.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-POLICY": {
+    "id": "EXEC-MEDIA-POLICY",
+    "path": "docs/reports/legal-release-execution-2026-09-07/cache-repair-consumption.md",
+    "current_sha256": "ffe65d08c5ccfaded3a4d31c6ee50f5abce855019979018149c4b5a17a221449",
+    "environment": "See stated evidence scope: actual production observations are distinct from isolated synthetic proofs and future cutover.",
+    "evidence_strength": "Selected route/audience policy, primary Cloudflare documentation and explicit live evidence gaps.",
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "T6",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-LAYOUT": {
+    "id": "EXEC-MEDIA-LAYOUT",
+    "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-production-layout.log",
+    "current_sha256": "2902aadafb7b3dfde5fa5d4c76806635c9565b20d10cf18f805e81cce404834d",
+    "environment": "local assembled production tree; no installation/startup repeated in this check",
+    "evidence_strength": "718 local imports resolve, including the new media modules; deterministic missing-module check passed. Earlier ordinary dependency/startup proof remains separate.",
+    "sections": [
+      "P6",
+      "P8",
+      "P9",
+      "P10",
+      "T14",
+      "T16"
+    ]
+  },
+  "EXEC-MEDIA-MIGRATION-ORDER": {
+    "id": "EXEC-MEDIA-MIGRATION-ORDER",
+    "path": "docs/reports/legal-release-execution-2026-09-07/migration-order-verification.json",
+    "current_sha256": "91fbc702a8787c5ce66b70572e1f168bad826c8eec779e082604cf74fd988d9c",
+    "environment": "local plan-to-runner and immutable SQL byte check",
+    "evidence_strength": "Actual imported runner order equals the final plan for eight controls and twelve transition files; all 21 recorded SQL hashes verified. No database operation.",
+    "sections": [
+      "P6",
+      "P9",
+      "P10",
+      "T14",
+      "T16"
+    ]
+  },
+  "EX-PUBLIC-CACHE": {
+    "id": "EX-PUBLIC-CACHE",
+    "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-stage1-routes.json",
+    "current_sha256": "35a22c096222d6a0f2ec28b415c8d341278ec583d630fa3f6301d1a3086b564f",
+    "recon_sha256": null,
+    "environment": "September 9 public-media correction; see strength for scope",
+    "evidence_strength": "Real Express routes/helpers; mocked SQL/Storage boundaries, not live CDN",
+    "sections": [
+      "P8",
+      "P9",
+      "P10"
+    ]
+  },
+  "EX-CACHE-FENCE": {
+    "id": "EX-CACHE-FENCE",
+    "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-object-fence-proof.json",
+    "current_sha256": "59ac5602d52fe237f0632c9921c7c0a9b6a4aa724f98d2d41ec9c4e12c7c807e",
+    "recon_sha256": null,
+    "environment": "September 9 public-media correction; see strength for scope",
+    "evidence_strength": "Actual isolated PostgreSQL two-actor interleaving with synthetic rows",
+    "sections": [
+      "P8",
+      "P9",
+      "P10"
+    ]
+  },
+  "EX-CACHE-PRODUCTION": {
+    "id": "EX-CACHE-PRODUCTION",
+    "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-production-preparation-receipt.json",
+    "current_sha256": "99edebabde176d0919744c8b9383a48797b276a5ee9b960679e19e95545dee9c",
+    "recon_sha256": null,
+    "environment": "September 9 public-media correction; see strength for scope",
+    "evidence_strength": "Production compatible preparation committed; no code deployment or cutover",
+    "sections": [
+      "P8",
+      "P9",
+      "P10"
+    ]
+  },
+  "EX-CACHE-PROGRESS": {
+    "id": "EX-CACHE-PROGRESS",
+    "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-final-runtime-tests.json",
+    "current_sha256": "b8843005d1cc453aa667c4b941f7f1fe66960e83061bec6007f567cf8d0b8930",
+    "recon_sha256": null,
+    "environment": "September 9 public-media correction; see strength for scope",
+    "evidence_strength": "22 initial passing checks plus one outdated storage fixture, repaired in focused account rerun",
+    "sections": [
+      "P8",
+      "P9",
+      "P10"
+    ]
+  },
+  "EX-CACHE-FALLBACK": {
+    "id": "EX-CACHE-FALLBACK",
+    "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-fallback-tests.json",
+    "current_sha256": "b9edfbfdd2af413a1707993fefa303a0edc0451b36b186cbc764bd8e6f2bde39",
+    "recon_sha256": null,
+    "environment": "September 9 public-media correction; see strength for scope",
+    "evidence_strength": "Local presentation fallback contracts, no source permission grant",
+    "sections": [
+      "P8",
+      "P9",
+      "P10"
+    ]
+  }
+}

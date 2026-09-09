@@ -259,7 +259,7 @@ export async function recordEvent(userId, params = {}) {
   let allowPersonalization = true;
   try {
     const settingsRow = await settingsModel.getSettingsRow(userId);
-    if (settingsRow?.settings?.verseSystem?.data?.allowPersonalization === false) {
+    if (settingsRow?.settings?.verseSystem?.data?.allowPersonalization === false || settingsRow?.settings?.verseSystem?.data?.allowTasteLearning === false) {
       allowPersonalization = false;
     }
   } catch (err) {
@@ -277,6 +277,8 @@ export async function recordEvent(userId, params = {}) {
   const candidateId = verseCtx.isPredefined === true
     ? `predefined:${cleanKey}`
     : `verse:${Number(verseCtx.verseId)}`;
+  if (!allowPersonalization) return { ok: true, verseKey: cleanKey, eventType: cleanType, collectionSkipped: true, verseContext: verseCtx };
+
   const enrichedContext = {
     ...(context || {}),
     candidateId,

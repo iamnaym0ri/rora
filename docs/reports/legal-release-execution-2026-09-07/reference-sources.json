@@ -1,0 +1,23 @@
+{
+  "capturedAt": "2026-09-07T19:59:28.163965+00:00",
+  "files": [
+    {
+      "originalPath": "rora-landing/src/lib/experienceContent.js",
+      "path": "docs/reports/legal-release-execution-2026-09-07/reference-sources/rora-landing/src/lib/experienceContent.js",
+      "sha256": "fd2e2b21cc63033a97cee7bdc38c820d7fb5b0a7064ea284f11514b7dde10f5c",
+      "provenance": "Read-only snapshot from preserved original checkout; evidence only, not a release code change."
+    },
+    {
+      "originalPath": "rora-landing/src/hooks/usePageMotion.js",
+      "path": "docs/reports/legal-release-execution-2026-09-07/reference-sources/rora-landing/src/hooks/usePageMotion.js",
+      "sha256": "edd5159c9b12901a92cbae8b981315f9a7dd09b088cff58854a3666eb366a612",
+      "provenance": "Read-only snapshot from preserved original checkout; evidence only, not a release code change."
+    },
+    {
+      "originalPath": "docs/reports/signup-birthday-redesign-2026-09-05.md",
+      "path": "docs/reports/legal-release-execution-2026-09-07/reference-sources/docs/reports/signup-birthday-redesign-2026-09-05.md",
+      "sha256": "905f4f7f0f17ee9c393eb73fa5fd6ce246a796b5d51861d19394bc8f7ad5865f",
+      "provenance": "Read-only snapshot from preserved original checkout; evidence only, not a release code change."
+    }
+  ]
+}

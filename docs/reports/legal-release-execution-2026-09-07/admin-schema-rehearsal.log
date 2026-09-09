@@ -1,0 +1,24 @@
+BEGIN
+NOTICE:  relation "legal_admin_tasks" already exists, skipping
+CREATE TABLE
+NOTICE:  relation "admin_record_controls" already exists, skipping
+CREATE TABLE
+ALTER TABLE
+NOTICE:  relation "admin_retention_rules" already exists, skipping
+CREATE TABLE
+INSERT 0 0
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT

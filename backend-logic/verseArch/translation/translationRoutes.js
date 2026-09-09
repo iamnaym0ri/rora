@@ -146,12 +146,12 @@ async function applyCreationVisuals({ actor, verseId, files, body }) {
           : kind === "background"
             ? "Verse background image"
             : "Verse search image",
-        visibility: "public",
+        visibility: verse.visibility === "public" ? "public" : "members",
         metadata: { authority: "verse_creation_visual", visualSlot: kind },
       },
       file,
     );
-    const publicUrl = created?.resource?.storage?.publicUrl;
+    const publicUrl = created?.resource?.storage?.publicUrl || (created?.resource?.id ? `/verses/${verseId}/resources/${created.resource.id}/content` : null);
     if (!created?.ok || !publicUrl) {
       return { ok: false, error: `The ${kind} image could not be stored.` };
     }

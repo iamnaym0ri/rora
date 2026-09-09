@@ -1,0 +1,2429 @@
+{
+  "observedAt": "2026-09-07T16:27:59.958Z",
+  "databaseTarget": {
+    "hostname": "rora-data-vps.tail3e8e6b.ts.net",
+    "database": "postgres",
+    "connectionFingerprint": "1955b40b554e037058aed7234a098eaae09c57c0ab72a9f9138d3a0eb68132e4"
+  },
+  "queries": {
+    "identity": [
+      {
+        "database": "postgres",
+        "actor": "postgres",
+        "version": "PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+        "server_version_num": "170006"
+      }
+    ],
+    "extensions": [
+      {
+        "extname": "pg_net",
+        "extversion": "0.20.3"
+      },
+      {
+        "extname": "pg_stat_statements",
+        "extversion": "1.11"
+      },
+      {
+        "extname": "pg_trgm",
+        "extversion": "1.6"
+      },
+      {
+        "extname": "pgcrypto",
+        "extversion": "1.3"
+      },
+      {
+        "extname": "plpgsql",
+        "extversion": "1.0"
+      },
+      {
+        "extname": "supabase_vault",
+        "extversion": "0.3.1"
+      },
+      {
+        "extname": "uuid-ossp",
+        "extversion": "1.1"
+      },
+      {
+        "extname": "vector",
+        "extversion": "0.8.2"
+      }
+    ],
+    "tables": [
+      {
+        "schema": "auth",
+        "name": "audit_log_entries",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "custom_oauth_providers",
+        "kind": "r",
+        "rls": false,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "flow_state",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "identities",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "instances",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "mfa_amr_claims",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "mfa_challenges",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "mfa_factors",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "oauth_authorizations",
+        "kind": "r",
+        "rls": false,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "oauth_client_states",
+        "kind": "r",
+        "rls": false,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "oauth_clients",
+        "kind": "r",
+        "rls": false,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "oauth_consents",
+        "kind": "r",
+        "rls": false,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "one_time_tokens",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "refresh_tokens",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "saml_providers",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "saml_relay_states",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "schema_migrations",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=r*/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "sessions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "sso_domains",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "sso_providers",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "users",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin,postgres=ar*wdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "webauthn_challenges",
+        "kind": "r",
+        "rls": false,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "auth",
+        "name": "webauthn_credentials",
+        "kind": "r",
+        "rls": false,
+        "force_rls": false,
+        "acl": "{supabase_auth_admin=arwdDxtm/supabase_auth_admin,postgres=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}"
+      },
+      {
+        "schema": "public",
+        "name": "account_deactivation_requests",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "account_deletion_requests",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "agent_docs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "appeal_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "appeal_submissions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "automation_policies",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "automation_policy_conditions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "automation_policy_decisions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "automation_runtime_state",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "backer_claim_codes",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "bug_report_comments",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "bug_report_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "bug_reports",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "call_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "call_participants",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "call_sessions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "call_webhook_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "channel_hub_attachment_stages",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "channel_hub_message_attachments",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "channel_hub_send_receipts",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "connector_activity",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "content_reports",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "dm_members",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "dm_messages",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "dm_threads",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "email_verification_codes",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "event_consumer_cursors",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "feedback_responses",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "feedback_submissions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "friend_activity_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "friend_content_seen",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "friends",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "inbox_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "intelligence_accounting_gaps",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=ar/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "intelligence_call_valuations",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=ar/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "intelligence_calls",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=ar/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "intelligence_pricing_rates",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arwd/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "intelligence_pricing_revisions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arw/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "intelligence_routing_revisions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arw/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "intelligence_routing_rules",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arwd/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "intelligence_runs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arw/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "main_message_participants",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "main_message_threads",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "main_messages",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "message_unread_signals",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "moderation_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "moderation_media_jobs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "moderation_policy_versions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "moderation_subject_state",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "notifications",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "oauth_identities",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "pending_signups",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_analyses",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_anomalies",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_audience_daily",
+        "kind": "r",
+        "rls": false,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arw/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_client_errors",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_emergency_state",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_heartbeats",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_incident_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_incidents",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_observations",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_observer_reports",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_observer_runs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_observer_state",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_probe_observations",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_process_runs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "platform_recommendations",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "privilege_audit_log",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "privileged_accounts",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "privileged_execution_intents",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "privileged_ops_runs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "privileged_sessions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "profile_verse_comments",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=arwdm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "profile_verse_likes",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=arwdm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "profile_verse_publications",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=rwm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "profile_verse_shares",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=arwdm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "rora",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "rora_comments",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "rora_main_settings",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "rora_post_likes",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "rora_post_shares",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "rora_post_views",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "rora_posts",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "rora_support_service_policies",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "saved_content",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "self_verse_interest_profiles",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "self_verse_media_clusters",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "self_verse_signal_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "self_verse_target_feature_jobs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "self_verse_target_features",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "self_verse_target_signal_stats",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "session",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "system_settings",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "user_blocks",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "user_case_notes",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "user_connectors",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "user_presence",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "user_profiles",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=awdDxtm/postgres,authenticated=awdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "user_verse_activity_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "username_reservation_requests",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "username_reservations",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_activity_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_aesthetic_builder_runs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_aesthetics_seed",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_ambient_state",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_audit_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_board_items",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_boards",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_builder_feature_sources",
+        "kind": "v",
+        "rls": false,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_cadence_runs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_cadences",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_canonical_similarity_snapshots",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_channel_access_requests",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_channel_pins",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_chat_channel_reads",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_chat_channels",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_chat_memberships",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_chat_messages",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_chat_presence",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_chat_room_members",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_chat_rooms",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_classification_tripwire",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_config_revisions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_configs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_dismissed_suggestions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_dormancy_records",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_embedding_jobs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_explore_engagement_tripwire",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_feed_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_feed_impressions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_feed_post_features",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_feed_score_tripwire",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_feed_user_profiles",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_global_stats_daily",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_hearth_drops",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_hearth_pins",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_hub_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_invites",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_join_requests",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=arwm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_likes",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_memberships",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_metadata",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_moderation_actions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_moderation_reports",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_open_hours_featured_responses",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_open_hours_streaks",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_operational_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_operational_rollups",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_owner_audit_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_ownership_transfer_requests",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_pair_stats_daily",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_platform_containment",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_platform_containment_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_presence_traces",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_prompt_response_reactions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_prompt_responses",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_prompts",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_recipe_instances",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_referral_conversions",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_referrals",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_resource_import_runs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_resource_links",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_resources",
+        "kind": "r",
+        "rls": true,
+        "force_rls": true,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_search_history",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_seed_asset_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_seed_asset_features",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_seed_assets",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_seed_embedding_jobs",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_seed_fetch_state",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_service_bindings",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_service_results",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_service_taps",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_settings",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_setup_tasks",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_sub_accounts",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_support_access_events",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_support_grant_capabilities",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_support_grants",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_support_request_capabilities",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_support_requests",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_taste_update_tripwire",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_tracker_snapshots",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_tracker_tripwire",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_user_settings",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_user_tag_weights",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_user_taste_checkpoints",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_user_taste_profiles",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verse_user_verse_stats",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "verses",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "public",
+        "name": "waitlist_signups",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "schema": "storage",
+        "name": "buckets",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_storage_admin=arwdDxtm/supabase_storage_admin,postgres=a*r*w*d*D*x*t*m*/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=arwdDxtm/supabase_storage_admin,anon=arwdDxtm/supabase_storage_admin}"
+      },
+      {
+        "schema": "storage",
+        "name": "buckets_analytics",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=arwdDxtm/supabase_storage_admin,anon=arwdDxtm/supabase_storage_admin}"
+      },
+      {
+        "schema": "storage",
+        "name": "buckets_vectors",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=r/supabase_storage_admin,authenticated=r/supabase_storage_admin,anon=r/supabase_storage_admin}"
+      },
+      {
+        "schema": "storage",
+        "name": "iceberg_namespaces",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=r/supabase_storage_admin,anon=r/supabase_storage_admin}"
+      },
+      {
+        "schema": "storage",
+        "name": "iceberg_tables",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=r/supabase_storage_admin,anon=r/supabase_storage_admin}"
+      },
+      {
+        "schema": "storage",
+        "name": "migrations",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": null
+      },
+      {
+        "schema": "storage",
+        "name": "objects",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_storage_admin=arwdDxtm/supabase_storage_admin,postgres=a*r*w*d*D*x*t*m*/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=arwdDxtm/supabase_storage_admin,anon=arwdDxtm/supabase_storage_admin}"
+      },
+      {
+        "schema": "storage",
+        "name": "s3_multipart_uploads",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=r/supabase_storage_admin,anon=r/supabase_storage_admin}"
+      },
+      {
+        "schema": "storage",
+        "name": "s3_multipart_uploads_parts",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=r/supabase_storage_admin,anon=r/supabase_storage_admin}"
+      },
+      {
+        "schema": "storage",
+        "name": "vector_indexes",
+        "kind": "r",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{supabase_storage_admin=arwdDxtm/supabase_storage_admin,service_role=r/supabase_storage_admin,authenticated=r/supabase_storage_admin,anon=r/supabase_storage_admin}"
+      }
+    ],
+    "legalRoutines": [],
+    "legalColumns": [
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "id",
+        "data_type": "bigint",
+        "is_nullable": "NO",
+        "column_default": "nextval('account_deletion_requests_id_seq'::regclass)"
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "user_id",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": "'pending'::text"
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "requested_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "purge_after",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "cancelled_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "purged_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "plan_snapshot",
+        "data_type": "jsonb",
+        "is_nullable": "NO",
+        "column_default": "'{}'::jsonb"
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "requested_from",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "reason_code",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "additional_info",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_deletion_requests",
+        "column_name": "forced",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "day",
+        "data_type": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "new_users",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "total_users",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "active_users",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "returning_users",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "inactive_users",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "activity_recorded",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "inactive_window_days",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "average_age",
+        "data_type": "numeric",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "median_age",
+        "data_type": "numeric",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "age_coverage",
+        "data_type": "numeric",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "age_bands",
+        "data_type": "jsonb",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "platform_audience_daily",
+        "column_name": "computed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "actor_account_id",
+        "data_type": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "actor_tier",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "action_type",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "target_type",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "target_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "payload",
+        "data_type": "jsonb",
+        "is_nullable": "YES",
+        "column_default": "'{}'::jsonb"
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "ip_address",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "session_id",
+        "data_type": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "step_up_verified",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "actor_kind",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": "'privileged_account'::text"
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "correlation_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "operation_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "scope_ref",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "privilege_audit_log",
+        "column_name": "control_plane_actor",
+        "data_type": "jsonb",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "id",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "column_default": "nextval('rora_id_seq'::regclass)"
+      },
+      {
+        "table_name": "rora",
+        "column_name": "username",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "name",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "email",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "password",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "role",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": "'user'::character varying"
+      },
+      {
+        "table_name": "rora",
+        "column_name": "email_verified",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "rora",
+        "column_name": "created_via",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "last_login_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "username_changed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "rora",
+        "column_name": "is_backer",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "rora",
+        "column_name": "backer_badge_tier",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "backer_badge_granted_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "backer_badge_source",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rora",
+        "column_name": "backer_ads_disabled",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "rora",
+        "column_name": "birth_date",
+        "data_type": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "user_case_notes",
+        "column_name": "id",
+        "data_type": "bigint",
+        "is_nullable": "NO",
+        "column_default": "nextval('user_case_notes_id_seq'::regclass)"
+      },
+      {
+        "table_name": "user_case_notes",
+        "column_name": "user_id",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "user_case_notes",
+        "column_name": "author_account_id",
+        "data_type": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "user_case_notes",
+        "column_name": "author_username",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "user_case_notes",
+        "column_name": "author_tier",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "user_case_notes",
+        "column_name": "body",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "user_case_notes",
+        "column_name": "pinned",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "user_case_notes",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "user_case_notes",
+        "column_name": "edited_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      }
+    ],
+    "audience": [
+      {
+        "rows": 365,
+        "first_day": "2025-09-08T07:00:00.000Z",
+        "last_day": "2026-09-07T07:00:00.000Z",
+        "last_computed": "2026-09-07T04:23:40.905Z",
+        "measured_days": 1,
+        "age_days": 0
+      }
+    ],
+    "accountCounts": [
+      {
+        "accounts": 40,
+        "birthdays": 0
+      }
+    ],
+    "pendingDeletion": [],
+    "audiencePrivileges": [
+      {
+        "rolname": "anon",
+        "relname": "platform_audience_daily",
+        "can_select": false,
+        "can_insert": false,
+        "can_update": false,
+        "can_delete": false
+      },
+      {
+        "rolname": "authenticated",
+        "relname": "platform_audience_daily",
+        "can_select": false,
+        "can_insert": false,
+        "can_update": false,
+        "can_delete": false
+      },
+      {
+        "rolname": "authenticator",
+        "relname": "platform_audience_daily",
+        "can_select": false,
+        "can_insert": false,
+        "can_update": false,
+        "can_delete": false
+      },
+      {
+        "rolname": "service_role",
+        "relname": "platform_audience_daily",
+        "can_select": true,
+        "can_insert": true,
+        "can_update": true,
+        "can_delete": false
+      }
+    ],
+    "audiencePolicies": [],
+    "buckets": [
+      {
+        "id": "channel-hub-attachments",
+        "public": false,
+        "file_size_limit": "52428800",
+        "allowed_mime_types": null
+      },
+      {
+        "id": "rora-media",
+        "public": true,
+        "file_size_limit": "52428800",
+        "allowed_mime_types": [
+          "image/*",
+          "video/mp4",
+          "video/webm"
+        ]
+      },
+      {
+        "id": "rora-resource-private",
+        "public": false,
+        "file_size_limit": "15728640",
+        "allowed_mime_types": null
+      }
+    ],
+    "roleMemberships": [
+      {
+        "role": "anon",
+        "member": "postgres"
+      },
+      {
+        "role": "authenticated",
+        "member": "postgres"
+      },
+      {
+        "role": "authenticator",
+        "member": "postgres"
+      },
+      {
+        "role": "service_role",
+        "member": "postgres"
+      },
+      {
+        "role": "anon",
+        "member": "authenticator"
+      },
+      {
+        "role": "authenticated",
+        "member": "authenticator"
+      },
+      {
+        "role": "service_role",
+        "member": "authenticator"
+      },
+      {
+        "role": "authenticator",
+        "member": "supabase_storage_admin"
+      }
+    ]
+  },
+  "gaps": []
+}

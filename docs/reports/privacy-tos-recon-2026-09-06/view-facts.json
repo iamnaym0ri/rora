@@ -1,0 +1,20 @@
+{
+  "observed_at_utc": "2026-09-06T05:42:35.096Z",
+  "method": "Explicit read-only transaction; view definitions and constraints only",
+  "queries": {
+    "builder_source_view": [
+      {
+        "schemaname": "public",
+        "viewname": "verse_builder_feature_sources",
+        "definition": " SELECT 'post'::text AS entity_type,\n    (f.post_id)::text AS entity_id,\n    f.verse_type,\n    f.post_id,\n    NULL::uuid AS asset_id,\n    f.img_emb,\n    f.txt_emb,\n    f.aesthetic_vec,\n    f.top_aesthetic,\n    f.top_aesthetics,\n    f.emb_model,\n    f.emb_version,\n    f.emb_updated_at,\n    p.created_at AS source_created_at,\n    p.updated_at AS source_updated_at,\n    p.created_at AS source_published_at,\n    COALESCE(( SELECT (elem.value ->> 'url'::text)\n           FROM jsonb_array_elements(COALESCE(p.media, '[]'::jsonb)) elem(value)\n          WHERE (COALESCE(((elem.value ->> 'isCover'::text))::boolean, false) = true)\n         LIMIT 1), ( SELECT COALESCE((elem.value ->> 'url'::text), (elem.value ->> 'image'::text), (elem.value ->> 'src'::text)) AS \"coalesce\"\n           FROM jsonb_array_elements(COALESCE(p.media, '[]'::jsonb)) elem(value)\n          WHERE (COALESCE((elem.value ->> 'kind'::text), 'image'::text) = 'image'::text)\n         LIMIT 1)) AS thumb_url,\n    COALESCE(( SELECT COALESCE((elem.value ->> 'url'::text), (elem.value ->> 'image'::text), (elem.value ->> 'src'::text)) AS \"coalesce\"\n           FROM jsonb_array_elements(COALESCE(p.media, '[]'::jsonb)) elem(value)\n          WHERE (COALESCE(((elem.value ->> 'isCover'::text))::boolean, false) = true)\n         LIMIT 1), ( SELECT COALESCE((elem.value ->> 'url'::text), (elem.value ->> 'image'::text), (elem.value ->> 'src'::text)) AS \"coalesce\"\n           FROM jsonb_array_elements(COALESCE(p.media, '[]'::jsonb)) elem(value)\n          WHERE (COALESCE((elem.value ->> 'kind'::text), 'image'::text) = 'image'::text)\n         LIMIT 1)) AS image_url,\n    NULLIF(p.text_content, ''::text) AS caption_raw,\n    NULL::text AS source_platform,\n    NULL::text AS source_asset_id,\n    NULL::text AS source_page_url,\n    NULL::text AS attribution_text,\n    NULL::text AS creator_name,\n    NULL::text AS creator_url,\n    NULL::text AS license_type,\n    NULL::text AS license_url,\n    false AS feed_eligible,\n    NULL::text AS curated_label,\n    'approved'::text AS moderation_status\n   FROM (verse_feed_post_features f\n     JOIN rora_posts p ON ((p.id = f.post_id)))\nUNION ALL\n SELECT 'seed_asset'::text AS entity_type,\n    (sf.asset_id)::text AS entity_id,\n    sf.verse_type,\n    NULL::bigint AS post_id,\n    sf.asset_id,\n    sf.img_emb,\n    sf.txt_emb,\n    sf.aesthetic_vec,\n    sf.top_aesthetic,\n    sf.top_aesthetics,\n    sf.emb_model,\n    sf.emb_version,\n    sf.emb_updated_at,\n    a.created_at AS source_created_at,\n    a.updated_at AS source_updated_at,\n    COALESCE(a.published_at, a.created_at) AS source_published_at,\n    COALESCE(a.thumb_url, a.image_url) AS thumb_url,\n    a.image_url,\n    a.caption_raw,\n    a.source_platform,\n    a.source_asset_id,\n    a.source_page_url,\n    a.attribution_text,\n    a.creator_name,\n    a.creator_url,\n    a.license_type,\n    a.license_url,\n    a.feed_eligible,\n    a.curated_label,\n    a.moderation_status\n   FROM (verse_seed_asset_features sf\n     JOIN verse_seed_assets a ON ((a.id = sf.asset_id)))\n  WHERE ((a.status = 'processed'::text) AND (a.moderation_status = 'approved'::text));"
+      }
+    ],
+    "birth_constraints": [
+      {
+        "conname": "rora_birth_date_eligible",
+        "definition": "CHECK (((birth_date IS NULL) OR ((birth_date >= '1900-01-01'::date) AND (birth_date <= ((CURRENT_DATE - '16 years'::interval))::date))))"
+      }
+    ]
+  },
+  "gaps": []
+}

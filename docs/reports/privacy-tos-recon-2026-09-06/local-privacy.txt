@@ -1,0 +1,54 @@
+Overview
+This Privacy Policy explains how Rora collects, uses, and shares information when you use the service. We aim to minimize unnecessary data collection and reduce data leakage from embedded third-party media where feasible.
+
+Information We Collect
+Account information: email, username, display name, date of birth, and authentication identifiers. Your date of birth is not displayed on your public profile.
+Profile information: profile photo, banner/background images, and bio if provided.
+Content you create: posts, messages, attachments, and related metadata.
+Usage/device data: logs for security/debugging and basic device/browser data.
+Cookies: session cookies and security cookies (for example CSRF protection).
+
+How We Use Information
+Provide and operate the service (account access, content delivery, messaging).
+Secure the service (fraud prevention, abuse detection, and rate limiting).
+Check that you meet Rora’s minimum age requirement.
+Improve performance and reliability (monitoring and debugging).
+Send transactional emails (verification codes and security notices).
+
+How We Share Information
+We share information only as needed to operate the service, including with service providers that help us run Rora.
+Infrastructure/hosting providers (application, database, and storage).
+Email delivery providers for verification and security emails.
+OAuth providers when you choose those sign-in methods.
+Real-time communications providers for voice/video features.
+GIF providers when you search for GIFs.
+We may also share information if required by law, or to protect the rights, safety, and security of Rora and its users.
+
+Third-Party Content and Embedded Media
+Some user content may include links or embedded media hosted by third parties. When media is loaded directly from third-party domains, that third party may receive your IP address and request metadata.
+Where feasible, we route certain discovery requests through our backend to reduce exposure.
+
+Cookies and Similar Technologies
+We use cookies to keep you signed in and protect your account and the service. Session cookies are typically required for core functionality.
+You can control cookies through browser settings, but disabling cookies may break login and other features.
+
+Data Retention
+We retain information as long as needed to provide the service and comply with legal obligations. We may delete or anonymize data when it is no longer needed.
+Beta note: certain event logs and activity streams may be retained for limited periods based on operational needs.
+
+Security
+We use reasonable security measures including HTTPS, access controls, and monitoring. However, no system is 100% secure.
+
+Your Choices and Rights
+You can update profile information in the app.
+You can request account deletion by contacting us (beta: manual processing).
+Depending on your location, you may have rights to access, correct, or delete personal data.
+
+Children's Privacy
+The service is not intended for children under 16. We do not knowingly collect personal information from children under 16. If you believe a child provided personal information, contact us and we will take steps to delete it.
+
+Changes to this Policy
+We may update this Privacy Policy over time. We will update the "Last updated" date and provide notice in-app if changes are material.
+
+Contact
+Privacy questions? Contact: rora-contact@rorasocial.com.

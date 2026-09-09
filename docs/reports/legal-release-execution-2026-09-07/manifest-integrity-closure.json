@@ -1,0 +1,16 @@
+{
+  "at": "2026-09-09T17:02:31.109071+00:00",
+  "releaseManifestSha256": "350154739cfa3be15f653db89fd7725429f831f226a08dd56f48f2993588c363",
+  "sourceBindingsVerified": 224,
+  "updatedLinksChecked": 9,
+  "productionAppliedMigrations": 10,
+  "pendingTransitionFiles": 13,
+  "ordinaryArtifactsReady": true,
+  "termsAndT19Unchanged": true,
+  "privacyRevisionConsistent": true,
+  "publicationDatesUnset": true,
+  "dockerImageId": "sha256:a6152645a526d078e8cc2814e044c27042c3f9a858c30312a9a49f33b2a3e864",
+  "dockerSourceFilesVerified": 942,
+  "archiveRecords": 17,
+  "scope": "Index integrity, critical current source and exact document/receipt identities. Build artifact bytes freshly hashed by finalizer; unchanged prior snapshot hashes reused. No live CDN or deployment claim."
+}

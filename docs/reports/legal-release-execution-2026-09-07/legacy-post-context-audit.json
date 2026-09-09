@@ -1,0 +1,92 @@
+{
+  "observedAt": "2026-09-08T21:07:04.724Z",
+  "readOnly": true,
+  "rows": [
+    {
+      "context_label": "1",
+      "verse_type": "aesthetics",
+      "persona_missing": false,
+      "persona_author_matches": true,
+      "persona_type": "aesthetics",
+      "persona_context_null": false,
+      "posts": 1,
+      "objects": 2
+    },
+    {
+      "context_label": "195",
+      "verse_type": "self_verse",
+      "persona_missing": false,
+      "persona_author_matches": true,
+      "persona_type": "aesthetic_club",
+      "persona_context_null": false,
+      "posts": 1,
+      "objects": 1
+    },
+    {
+      "context_label": "200",
+      "verse_type": "self_verse",
+      "persona_missing": false,
+      "persona_author_matches": true,
+      "persona_type": "aesthetic_club",
+      "persona_context_null": false,
+      "posts": 1,
+      "objects": 1
+    },
+    {
+      "context_label": "207",
+      "verse_type": "self_verse",
+      "persona_missing": false,
+      "persona_author_matches": true,
+      "persona_type": "aesthetic_club",
+      "persona_context_null": false,
+      "posts": 1,
+      "objects": 1
+    },
+    {
+      "context_label": "grunge",
+      "verse_type": "aesthetics",
+      "persona_missing": false,
+      "persona_author_matches": true,
+      "persona_type": "aesthetics",
+      "persona_context_null": false,
+      "posts": 34,
+      "objects": 82
+    },
+    {
+      "context_label": null,
+      "verse_type": null,
+      "persona_missing": true,
+      "persona_author_matches": null,
+      "persona_type": null,
+      "persona_context_null": true,
+      "posts": 14,
+      "objects": 24
+    }
+  ],
+  "predefined": [
+    {
+      "slug": "aesthetics",
+      "template_key": "aesthetics",
+      "status": "active",
+      "rows": 1
+    },
+    {
+      "slug": "anime",
+      "template_key": "anime",
+      "status": "active",
+      "rows": 1
+    },
+    {
+      "slug": "car",
+      "template_key": "car",
+      "status": "active",
+      "rows": 1
+    },
+    {
+      "slug": "tech",
+      "template_key": "tech",
+      "status": "active",
+      "rows": 1
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "observedAt": "2026-09-08T19:12:15.759Z",
+  "environment": "private synthetic CLI and real installed user services",
+  "intakeBeforeFutureTerms": true,
+  "validNoticeDeadlineHours": 48,
+  "approachingAlertEmitted": true,
+  "restartDeduplicated": true,
+  "lockFailureExit": 1,
+  "lockRecoveryPassed": true,
+  "privateDetailsLogged": false,
+  "responseDraft": "private_synthetic_not_sent",
+  "installedServices": "Result=success\nExecMainStartTimestamp=Tue 2026-09-08 12:12:15 PDT\nExecMainExitTimestamp=Tue 2026-09-08 12:12:15 PDT\nExecMainStatus=0\nId=rora-legal-case-watch.service\n\nResult=success\nExecMainStartTimestamp=Tue 2026-09-08 12:12:15 PDT\nExecMainExitTimestamp=Tue 2026-09-08 12:12:15 PDT\nExecMainStatus=0\nId=rora-privacy-delivery-expiry.service",
+  "timers": [
+    "active",
+    "active"
+  ],
+  "externalEmailSent": 0,
+  "mailboxReplyObserved": false,
+  "productionRemovalProven": false,
+  "alertSink": "local systemd journal only; no owner push receipt",
+  "availability": "workstation user manager; absence coverage not established"
+}

@@ -1,0 +1,15 @@
+{
+  "observedAt": "2026-09-08T20:11:32.924664+00:00",
+  "releaseManifestSha256": "2657dc2988803eadcfe2dc5b4bf65f57c31940562547993d85a5972ad8a8a073",
+  "sourceEntries": 591,
+  "evidenceEntries": 182,
+  "artifacts": 111,
+  "sourceBindings": 189,
+  "allCurrentHashesMatch": true,
+  "exactApprovedBodiesUnchanged": true,
+  "ordinaryBuildGuardBlockedAsExpected": true,
+  "productionAppliedMigrations": 6,
+  "pendingTransitionFiles": 10,
+  "publicationDatesUnset": true,
+  "scope": "Artifact integrity and named checks; not application deployment or completed external prerequisites"
+}

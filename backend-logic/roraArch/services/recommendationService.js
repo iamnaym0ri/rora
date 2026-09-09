@@ -288,9 +288,9 @@ function buildV1Reasons({ joined, tasteScore, simScore, socialScore, momentumSco
 // ─── V1 Snapshot Builder ─────────────────────────────────────────────
 
 export async function buildRecommendationSnapshot(userId) {
-  // Check cache
-  const cached = getCachedSnapshot(userId);
-  if (cached) return cached;
+  // Privacy/eligibility changes can occur on another server. Rebuild using
+  // fresh settings until the cache has a shared settings-generation key.
+  invalidateSnapshotCache(userId);
 
   const { settings } = await loadUserSettings(userId);
 

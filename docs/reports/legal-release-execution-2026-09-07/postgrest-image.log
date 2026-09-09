@@ -1,0 +1,4 @@
+v14.12: Pulling from postgrest/postgrest
+Digest: sha256:54000f24847d01a2c2302e0041cf0618b875c57fb48507d743cfa9aaa50bf43c
+Status: Image is up to date for postgrest/postgrest:v14.12
+docker.io/postgrest/postgrest:v14.12

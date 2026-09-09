@@ -1,0 +1,890 @@
+{
+  "generatedAt": "2026-09-08T19:35:08.504646+00:00",
+  "readyForOwnerDeployment": false,
+  "compatiblePartialRelease": {
+    "prepared": true,
+    "scope": "static upcoming notice/readers and private operator intake only",
+    "publicationAuthorized": false,
+    "noticeManifest": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/manifest.json"
+  },
+  "applicationCodeDeployed": false,
+  "codePushed": false,
+  "checkout": "/home/iamnaym0ri/projects/rora-legal-release-2026-09-07",
+  "baseHead": "cce28d591239eb123e5e678d2aebeaf989692b6d",
+  "existingBaseChangesFromRunningBackend": "baseline-vs-running.json",
+  "existingBaseChangesSha256": "e4e55e836ec9aecd0212f5523b397d1fb2e3a46db28b5bac4d117cdbe1f88798",
+  "currentSelection": {
+    "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "intendedSelection": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-08.r5:846bdf702679b580"
+  },
+  "documentHashes": {
+    "privacy": "846bdf702679b580ff79f139bb09b911b56c30dd67aee10fa5a45549fc730cfb",
+    "terms": "d8976c930f73231935639f6e8de8f7cab0c26ba5b557b87603f998fa214e250b"
+  },
+  "effectiveDate": null,
+  "noticePublished": false,
+  "noticeSent": false,
+  "production": {
+    "observation": "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json",
+    "target": "rora-data-vps.tail3e8e6b.ts.net",
+    "identity": {
+      "database": "postgres",
+      "actor": "postgres",
+      "version": "17.6"
+    },
+    "appliedMigrations": [
+      {
+        "id": "2026-09-07:prepare:2026-09-07_legal_release_prepare.sql",
+        "sha256": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
+        "applied_at": "2026-09-07T16:51:03.314Z"
+      },
+      {
+        "id": "2026-09-07:controls:2026-09-07_legal_audience_controls.sql",
+        "sha256": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
+        "applied_at": "2026-09-07T18:39:21.074Z"
+      },
+      {
+        "id": "2026-09-07:controls:2026-09-07_legal_admin_records.sql",
+        "sha256": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
+        "applied_at": "2026-09-07T18:39:21.919Z"
+      },
+      {
+        "id": "2026-09-07:controls:2026-09-07_legal_restore_authority.sql",
+        "sha256": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
+        "applied_at": "2026-09-07T18:39:22.649Z"
+      },
+      {
+        "id": "2026-09-07:controls:2026-09-07_legal_compatibility_repairs.sql",
+        "sha256": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
+        "applied_at": "2026-09-07T19:25:40.043Z"
+      },
+      {
+        "id": "2026-09-07:controls:2026-09-08_legal_essential_retention.sql",
+        "sha256": "58a9946b33001b742a571d3d73c08c1408e90e636c84453f21aa0a53c8abeb3e",
+        "applied_at": "2026-09-08T03:14:58.854Z"
+      }
+    ],
+    "registeredHistoricalObjects": 133,
+    "essentialRetentionRules": [
+      {
+        "purpose": "rights_compliance",
+        "enabled": true,
+        "retention_days": 90,
+        "review_days": 30,
+        "approved_by": "Joshua Nyamori"
+      },
+      {
+        "purpose": "security_accountability",
+        "enabled": true,
+        "retention_days": 30,
+        "review_days": 14,
+        "approved_by": "Joshua Nyamori"
+      }
+    ],
+    "optionalAuthorityEnabled": false,
+    "applicationTransitionApplied": false
+  },
+  "sourceManifest": "file-manifest.json",
+  "sourceManifestSha256": "b9f0f44ba637b313bf262bfc4cde89c1fe11934b5e18d29f5c1c52da0a46ca7d",
+  "sourceBindingsVerified": 189,
+  "sourceChanges": "source-changes.json",
+  "evidenceIndex": "evidence-index.json",
+  "evidenceIndexSha256": "e3ca477a6a1d723f0f40bf2ad23b39417319b2e080725341e80b90fd177e6980",
+  "transitionOrder": [
+    "2026-09-06_legal_account_lifecycle.sql",
+    "2026-09-06_legal_content_boundaries.sql",
+    "2026-09-06_legal_media_authority.sql",
+    "2026-09-06_legal_purge_authority.sql",
+    "2026-09-06_legal_learning_controls.sql",
+    "2026-09-06_legal_assent_authority.sql",
+    "2026-09-06_legal_catalog_seed.sql",
+    "2026-09-06_legal_retention.sql",
+    "2026-09-07_legal_eligibility.sql",
+    "2026-09-07_legal_admin_transition.sql"
+  ],
+  "transitionHashes": {
+    "2026-09-06_legal_account_lifecycle.sql": "a679579f0d8f454b581412254d60ea94d5a00321ff7aa7c5b8173a31aebd343a",
+    "2026-09-06_legal_content_boundaries.sql": "35f945846b16f0333b76c570f1f4887cb6924ec751b2e9b8d4d96756c8e31c38",
+    "2026-09-06_legal_media_authority.sql": "83475c356641908b54275a3ee881bc19f40c9a793316e3a55d3fc779ad66ed98",
+    "2026-09-06_legal_purge_authority.sql": "62dab401899389e8b16a6c33d4f4a1b7a2c34c3c8400423af30526dc56b3a2c5",
+    "2026-09-06_legal_learning_controls.sql": "3f8f6bba2fa87803d34e546858f529da7c9a79936da376503485f0862c9d9a42",
+    "2026-09-06_legal_assent_authority.sql": "ea3006063b9a56e6277948bcc140dd6722c16c3020886912e895079e33705dc7",
+    "2026-09-06_legal_catalog_seed.sql": "8f391710248d3cccedf5314aa57c30c70faae130a928c85c211dc8f211e0c666",
+    "2026-09-06_legal_retention.sql": "c6b0484619e91062985dc4139d1a4d2f75923fdf8f07eac77353bf2e3f2cb5cd",
+    "2026-09-07_legal_eligibility.sql": "285fb6987f6a716119e9a4320da1bbb3b5269290389b0608b79ca0fd874e762e",
+    "2026-09-07_legal_admin_transition.sql": "925609222da197813ebba722bc6cd0b26239ce28b22126a77656390d09c8b878"
+  },
+  "runtimeServices": [
+    {
+      "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "name": "backend",
+      "observedSource": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/backend-logic",
+        "checkSuites": false
+      },
+      "observedDeploy": {
+        "startCommand": "node server.js",
+        "cronSchedule": null,
+        "restartPolicyType": null
+      }
+    },
+    {
+      "id": "d781f166-00c8-4316-aa08-3db476e1557d",
+      "name": "audience daily",
+      "observedSource": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/backend-logic/",
+        "checkSuites": false
+      },
+      "observedDeploy": {
+        "startCommand": "npm run compute:audienceDaily",
+        "cronSchedule": "55 23 * * *",
+        "restartPolicyType": "NEVER"
+      }
+    },
+    {
+      "id": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+      "name": "scrapper",
+      "observedSource": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/backend-logic/",
+        "checkSuites": false
+      },
+      "observedDeploy": {
+        "startCommand": "npm run fetch:licensedAssets",
+        "cronSchedule": "0 0 * * *",
+        "restartPolicyType": "NEVER"
+      }
+    },
+    {
+      "id": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+      "name": "verse rec worker",
+      "observedSource": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/backend-logic/",
+        "checkSuites": false
+      },
+      "observedDeploy": {
+        "startCommand": "npm run compute:verseStats",
+        "cronSchedule": "0 0 * * *",
+        "restartPolicyType": "NEVER"
+      }
+    },
+    {
+      "id": "86116cb2-35ff-4192-a6cc-d988384dd828",
+      "name": "builder",
+      "observedSource": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/aestheticBuilder",
+        "checkSuites": false
+      },
+      "observedDeploy": {
+        "startCommand": "npm start",
+        "cronSchedule": "0 0 * * 1",
+        "restartPolicyType": "NEVER"
+      }
+    },
+    {
+      "id": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "name": "embed worker",
+      "observedSource": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/embed-worker",
+        "checkSuites": false
+      },
+      "observedDeploy": {
+        "startCommand": "uvicorn rora_embed_worker:app --host 0.0.0.0 --port $PORT",
+        "cronSchedule": null,
+        "restartPolicyType": null
+      }
+    }
+  ],
+  "servingFollowup": {
+    "path": "serving-followup.json",
+    "sha256": "2b348aeb9e75e0821d1399409b21655d9a52b96d8014ec434f0596390635348e",
+    "scope": "Per-service current observation; failed reads are not successful deployment evidence"
+  },
+  "requiredConfiguration": [
+    "infra/legal-release/backend.Dockerfile",
+    "infra/legal-release/embed.Dockerfile",
+    "infra/legal-release/rora-privacy-delivery-expiry.service",
+    "infra/legal-release/rora-privacy-delivery-expiry.timer",
+    "infra/legal-release/rora-legal-case-watch.service",
+    "infra/legal-release/rora-legal-case-watch.timer"
+  ],
+  "artifacts": [
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-CHJoWDFq.js",
+      "sha256": "33341e6078fc626cfdc1563665c35561e1fc2052a913a29da0f3b4cb93870ccb",
+      "scope": "Prior ordinary admin build; owner deployment pending"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-QGGW5EVH.css",
+      "sha256": "91b13ec577479add8f53e3db6e34152c5cdd2b55f1e7b5dbe29abd31bf1b7824",
+      "scope": "Prior ordinary admin build; owner deployment pending"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/index.html",
+      "sha256": "73862210563b7fbf6af597a9e11edb1efaee1a4a3152dddd5700c75095a68a9f",
+      "scope": "Prior ordinary admin build; owner deployment pending"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/bases/base_female.vrm",
+      "sha256": "1995f174f6c8f2211f3c56c9e5fe4f9daf27ee5e648f129479582a259238149b",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/bases/base_female_N.vrm",
+      "sha256": "17a9ca564d35592fdc756b5ab751156ef6314bfd4208c9718df3ef008556a991",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/bases/base_male.vrm",
+      "sha256": "ab9af434a229283c192546486f9e6eb9cd855bf7d8d45b5037ac211938cb903c",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/bases/base_male_N.vrm",
+      "sha256": "a7964a151f556b4cfdd0d55ad5dcf3deef092be34a9fb503a00ef7a11108bbb5",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/catalog.json",
+      "sha256": "355a977318f20d94ce28c31350456c94586b78162702fb4ae7048c2a0e703218",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/hair/hair01.vrm",
+      "sha256": "d9ef39f04e54b3684d31a8db47efe4c2537b80f1bc15dedce3ae3d1d2acebda2",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/hair/hair02.vrm",
+      "sha256": "4af2194f90ba846f3b13c00b50b14262419062d2171d17de922bcce2f89979c7",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/items/hairs/hair01.glb",
+      "sha256": "7b6607a8bd6239cbdc1668996892f46e28db1eda0f526459b19babd31dd87e0f",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/items/hairs/hair01v2.glb",
+      "sha256": "e95d300100c22bee890c2a9e0ad23bf87a6b6b34093b90b9217ae8af1f82f01f",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/items/hairs/hair02.glb",
+      "sha256": "ad10817056c028f13f5c387371345ce7e57522da61b74c7af63c9e6267ddd5c1",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/_postponed_avatars/items/hairs/hair02v2.glb",
+      "sha256": "e95d300100c22bee890c2a9e0ad23bf87a6b6b34093b90b9217ae8af1f82f01f",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/1-C5gXzlRd.png",
+      "sha256": "50e00a1fbfb81bf032f85692d1788bd3e55e633cbc08c1f0710c9b6186937e1f",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/DesignStudioRuntime-DPd2-ihB.js",
+      "sha256": "25c433f11f8a5a0d95b2e4ae20d9e2f5ec650e5bb31fdc99f0931dd7fdc078a4",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/DesignStudioRuntime-s-_s0vOR.css",
+      "sha256": "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/RoraSM-BKTRAio9.png",
+      "sha256": "73101a2fcbf60cbe869a7b47ba3f14ad266358e13bb5e095bae8d518b72be952",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/anime-DMRHfVvd.jpg",
+      "sha256": "3a2733d57d37d4832d6f38b93df1b1194f20bb17d7757ae7eb3e239543c29f58",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/anime2-BSVLngeF.gif",
+      "sha256": "4b9f79dccd96a1e9d19d00d473571568a10988bb28a061a8d259da4a786b29ac",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/artistPreview-CW6AW1dm.js",
+      "sha256": "b45a65e67ea6a57afaa50fcb8c7b6a2216c01b3e24cd9d3cd61d2c0e8a15df17",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/boolean.toggle.v1-CmIzkky9.js",
+      "sha256": "737d5f55aa0307a9382cb2d2c83ef0b9203539cccd53fc07ce060a87ebff7184",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/car-Cg51ve8s.gif",
+      "sha256": "848be77ce111be500b942979344b9f32fea4a2ee839f226124f38bebbba0ce13",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/car-DCNFT12X.jpg",
+      "sha256": "7bba01efb7a96a8439dc59eda4a15cada4be2d0ef20a63ce73eea732d142e6a3",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/channelHubPreviewPrimitives-BN_UMgJh.js",
+      "sha256": "34f3a0ccfea714c9beaae16412b55b445e197207c2f0a93e5423e957fce51c45",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/channelNodePreview-DLssJkzg.js",
+      "sha256": "94f18851b7ac9ade708234924c8f157044cd7e12fb75dc1a80b9586fd3d3260b",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/color.palette.v1-BtrwlrtX.js",
+      "sha256": "1cdf68f460d674357108149935dec52f44917d7de5e0999799dcb3e48f4c33d9",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/color.solid.v1-BPS5SzyD.js",
+      "sha256": "76e71e82949c5e045a15c4d79a6721dbdc1516cac1497e2a99f4caf49e502ad0",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/colorControls-BMIuNKi-.js",
+      "sha256": "58a40d4dda18875bd5a86ae9c6bdc8c218794d97f8f5207db9f437d7791f40d3",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/composerPreview-Bpx48dDJ.js",
+      "sha256": "a6e4d69f86629641f8210337f7f7b09c129abdd0e8efa53131c44e3a3877eb65",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/composerPreview-DoiUzRFj.js",
+      "sha256": "2c16588271e5c598aeee300dd8509b553697dde90b9219ddabe4de81da86087e",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/compositionPreview-Nm4r2cRx.js",
+      "sha256": "32833204fc5f2d437a2ddc266e40329a6a113070de1c37a166367bceac7369f3",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/compositionPreview-sdoMX-gx.js",
+      "sha256": "f8499fae26d567cdc178affbcbd8c0bd258f90b6019faa4a95d55e04caea0e8a",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/compositionSurfacePreview-DCre3FmH.js",
+      "sha256": "46bfed98b41342b7bd720d5581f6e662b23e1e4c806e9cf72d3ce9825223822c",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/contextPanePreview-CSe6KdAI.js",
+      "sha256": "d5dd2ce4da575383a12d25100b00ddab670343bccfe31cd7faafc7f5d0be8408",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/controlPrimitives-CCWaOdH3.js",
+      "sha256": "c3866de91d39d687ae4b4be909c9903f9fff692d07f800bf0859a95abfbe166d",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/domainMastPreview-lwbtPzV7.js",
+      "sha256": "32413e4edbc384c2e382a19d59a8c8a026b0952ecf9be2d49ddfe16c575a4435",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/enum.segmented.v1-DIPwLs2z.js",
+      "sha256": "85cf5aa0fa720be0253d2d553f3f0363494859f16cabf0f2a191597f5d06d934",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/enum.select.v1-BaDu9lRe.js",
+      "sha256": "7d28223fe55ed92d28a0dfeb43b24cf7c39478420330975a864995a07456b4f1",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/enumControls-BdOnxPLy.js",
+      "sha256": "64f35d206aa5a86bfce7384c3bcb7d462d2a1cc2eea65217db226b339112f162",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/featuringHeadingPreview-C5xKlbjM.js",
+      "sha256": "a54c8f53c7870cee38752ad071fd06aa8d2c64b16e43680e6c515cea80a5d9b6",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/feed-msBbOH2-.png",
+      "sha256": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/floorPreview-C59Vtf4T.js",
+      "sha256": "7f74edcdc28afc96a646330b4152be228e3a0f420bcff1b11bf8b9275df7f219",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/grunge-As8XaJ4t.jpg",
+      "sha256": "fea2fa60054d18f8d8ab36a65a3fb1d8462d465b93f0752552f9827bc397a05c",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/grunge2-BOlfyOsP.gif",
+      "sha256": "267e185f04e2e9dae01cd99ca544e660f250e574202363f62c366a763aac7b2a",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/homeRailPreview-BD7AFhg4.js",
+      "sha256": "a2c27beeb688ef5b831e2110de36e01601a7a08dede67acd386fbba6d77acf62",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/index-B_3aftB1.js",
+      "sha256": "cd1a977b601872c3a8690f7dbb7e48799fb0454fdd8f357c1d3fc28e64df4c0e",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/index-By43fJU1.css",
+      "sha256": "1f2d0338f966c402f837c5fe010165c865c5db8c2dc2037d15176393ccf186dc",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/inherit.reset.v1-DsxXADiu.js",
+      "sha256": "5ab7f8b6b648d446946b333c5e53dc25a0e563d8eaaee97a6b2eaa65c20197f1",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/length.range.v1-qOMZJjmS.js",
+      "sha256": "d1c3dc8f235aeb42f192a60496e00f1c1a811a007c8436348de22bb041a40f55",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/messages-pOMm6UA2.png",
+      "sha256": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/number.range.v1-okb4uNGB.js",
+      "sha256": "3cd0b6a3cfaaefefebe25c78f4fdb5184b60475190ad433b39de7adeba07faaf",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/overview-BaVPC4ei.png",
+      "sha256": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/paint.surface.v1-BEwfZwMX.js",
+      "sha256": "a611b06b44fb72998d7ed65175b0b1b95df33387d8601e8e91ab129931160bcf",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/profile-D4f79lfP.png",
+      "sha256": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/profileOverlayPreview-lhltibGF.js",
+      "sha256": "107c34c12cac15defc528ad4816957c70985a95ac86304cdd81e44e0ecf27d1f",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/radius.range.v1-CrZvX1E3.js",
+      "sha256": "2b5b577005b81470f4ca3776278e3345c60ca0215faeb031f0139663d7f84705",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/railSectionsPreview-BqJ0qet9.js",
+      "sha256": "79f898726507f28da50cee0ee43e016e3b009e2341e4d1ad71460f6a1f0ef1a9",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/rangeControls--jsZKb2Q.js",
+      "sha256": "3751d4fdfc1c71b8b6fb20992a14f72c4d6489f996ecd3218c98d67e57e0eb7e",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/readerCompositionPreview-BoY08eI7.js",
+      "sha256": "b6d263868dfcb9bbcc56adf2eaaea89908e8e2d162b0e92984d83cda159ecd55",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/readerCuratorPreview-CzBMjanx.js",
+      "sha256": "ee352e63e835781ef74a7c3eec1ae3fe6516d8c3723ca34c3a0bee89282443de",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/readerDiscussionPreview-BUYSnCpn.js",
+      "sha256": "9ffba1c0b6d70750f04bf9dc45e2963e2cefe239e6cc9faeeb9c8468d695cadd",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/readerFeaturedPreview-BGgUY2et.js",
+      "sha256": "35698467b71208403506f32ef4aec4a61ee5c92e9498da07fa960e017d0c048b",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/readerIdentityPreview-CbwaKj5X.js",
+      "sha256": "d865dcc7a9d641bedeb506341a251fc2f4c989607470e7e0c26f1aea5c247fb1",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/readerMastPreview-Cq8zXfBG.js",
+      "sha256": "1a5c078f1e94fcb5adce8fcdd0d7af955a2449e67d8c189290725c6380c13ad1",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/readerPreviewPrimitives-C9_IbA_P.js",
+      "sha256": "33720e219f2cb9e11be90ae54b74e3d5a0de1d9c6a4004a2d3bf3672c84b1581",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/readerShellPreview-CVsfiXi7.js",
+      "sha256": "3eacf24d58e315fe7826977e56e2c2de7f9e8142afbb403e6894e442edbe714a",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/readerTopicRailPreview-Boxt4ziV.js",
+      "sha256": "e15392fa8b0893bdddaa272700bd3c555b3f63b0d6b9fcdc9f16cd3767c41868",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/readerWorksPreview-Cg531zLq.js",
+      "sha256": "b6b09f241a8a15469471f0ee47b35be79cdee635cf53fa723cfa0a3b707ab3da",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/resource.image.v1-BEIitLho.js",
+      "sha256": "454f8e26b678a8855b329327da109d92db42dd41cc29d0711f5696a76c36deaa",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/seriesPreview-Dr1X_Z6O.js",
+      "sha256": "9312c32e3b845be99336aaf2b102cde2d1adc8bc51093db056f808231afb6099",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/shadow.preset.v1-CKjiPuyr.js",
+      "sha256": "ac715067db478c576f99d3fce3d4e8dfa1664b890408d9d5092864defd2b920c",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/showcasePreviewPrimitives-DQGDVku2.js",
+      "sha256": "8016cb3f8a51ca5e49961afa88cb48f446aae0abacb952f85a1e58c7397f22f5",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/showcaseShellPreview-Bhr7uxN8.js",
+      "sha256": "42b339274c07af59205fcae366abdc543a613b8697417c527711336eb6aa1ee4",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/spacing.range.v1-DaQeCIN8.js",
+      "sha256": "f1a3c70e73d6364d9b4b19bb62b4d0e935342204d7c373068d7fc92b0af67a71",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/stagePreview-BxsRssMP.js",
+      "sha256": "fe2aaa402909c3909ba28c0397ef7b1c8b9b5cad774119bd8e52996442235ca8",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/star-Dh0mySMb.png",
+      "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/studioMaterialsPreview-Dpp-SD8-.js",
+      "sha256": "95e05653c5f3a46bc258f0e466111c5203398c7a7aded84423f0dc4fce75d2f3",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/tech-BLBHJ_L3.jpg",
+      "sha256": "286f85ce2d7ddbf4ed0dcc1f9eceff1fdee38990a3712140718a5f9777b3c473",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/tech-mdw9DoQN.gif",
+      "sha256": "7eb675ea71c1d2e9a935bf6fcd06721041de140561f6443d384214e5f488cab5",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/typography.family.v1-MhIxD0uW.js",
+      "sha256": "33364821006ae2514f2113a382807e773d5a80bc619fa0319a9bd8e8ccb3e9c9",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/typography.weight.v1-Jbu9wQWu.js",
+      "sha256": "8efe6bb11cb7b6c7f3895e9338f2fc31bd6314c6dba79b608ac44c5cb62e802c",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/typographyControls-BndW7x6t.js",
+      "sha256": "2e7b0e1ccc4386406e28864b30cba6e3fc00bde776c29f753121ab86378a1134",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/vendor-BU7R3W9J.js",
+      "sha256": "0d3a3af0f2e2ef2aafd2b8ce10540a504963c7de3fefd6d8c22f16cf59184b7b",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/verseIdentityPreview-BerHRDXn.js",
+      "sha256": "30903d86822cacfca7edf05dffec25730fcd45f536c0a95b18688151ce6013e1",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/verseShellPreview-CnDJ1ajf.js",
+      "sha256": "7f12ded7612e10649c1a4ce522c951731a950a8d49373ac52f120bc0e49da1eb",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/verses-6fkRDvQJ.png",
+      "sha256": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/wallCanvasPreview-EJ6Etxlr.js",
+      "sha256": "179e8da128a9a77520a0a3037709b1b4cd1fb6eaa180a518666480fe397b95b3",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/workDetailStoryPreview-CsiXa8Kg.js",
+      "sha256": "835aa80d8a9fe1e4687a267928cb1635f98830b81dd5f0932c39ca187c071b12",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/workDiscussionPreview-BT3PLxPq.js",
+      "sha256": "29ad9a8297c8da11022cb5b11d8443b21bd1055267207989ba14d2dd97d5e46a",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/workPlatePreview-B9Aah1kc.js",
+      "sha256": "efd99c991d85ab4dbeb39a8c92f0cd9847f346b3a53152fff2e152dd1b3e7afa",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/assets/worksHeadingPreview-BYFWZQgR.js",
+      "sha256": "c4a69fc1fe8a23cf93da8b3b48ddd7c7cb76e1dcc66c0ca8a3d722dd169b0bc6",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/favi1.png",
+      "sha256": "f55aebd4985d6996aa0669ef70ea3100c399f53d3b203e470fa3b3617ce52ed8",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/index.html",
+      "sha256": "43f3ac56a17c6d44a1badfa770d06e25ca0d4bb02d17dd990f6581027125fd19",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/licenses/react-bits.txt",
+      "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/rora-i.png",
+      "sha256": "0af815eeb89a05c1fb019cd2e710a64bec5fa3172314c1261f6da442635e9703",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/rora-iconn.png",
+      "sha256": "7ca3447321ea2e75ffdfd5ff5f69aa078b28fc4d2242a1c8fd234f4b01a88f1e",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "rora-frontend/dist-legal-preview/vite.svg",
+      "sha256": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb",
+      "scope": "REVIEW ONLY; never deploy"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/activate.sql",
+      "sha256": "d97f5f74b810df323ee7805cbd9dd1b5baaa0547be4ac190aec11d6c98887410",
+      "scope": "Prepared r5 catalog/manifest/SQL; activation blocked"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/catalog-activation.patch",
+      "sha256": "113343d8f8401c176c832bcba7908ee62a279c822ee7f148a0a1a2c16d05e784",
+      "scope": "Prepared r5 catalog/manifest/SQL; activation blocked"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/catalog.next.json",
+      "sha256": "b283fcbd452561dc463ed94006f9824ba3efd975ec722c5c93793742f8945286",
+      "scope": "Prepared r5 catalog/manifest/SQL; activation blocked"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/catalog.rollback.json",
+      "sha256": "6e6f86c925d2db4d64d10463558a261e9d7a89aac31d6276603e86c3d4ff43d4",
+      "scope": "Prepared r5 catalog/manifest/SQL; activation blocked"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/manifest.json",
+      "sha256": "a867117006f9b5899e2224a67ca4e1e61526f73025a673250dbcc5874f823b31",
+      "scope": "Prepared r5 catalog/manifest/SQL; activation blocked"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/_headers",
+      "sha256": "6d32ce119eb7a365be80e5573d0f014f5ec48e15c3802fe5b0b0bd9a08086dce",
+      "scope": "Approved upcoming notice only; publication not authorized or performed"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/index.html",
+      "sha256": "414f553056427b576a77aded103df89307f4c108a4a3921a0a913552bdc5ee7e",
+      "scope": "Approved upcoming notice only; publication not authorized or performed"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/manifest.json",
+      "sha256": "4af9be3a1a204bc6b40594ce340d364684120671e3bced641d78fcc64f40121c",
+      "scope": "Approved upcoming notice only; publication not authorized or performed"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/notice.css",
+      "sha256": "71b0931596400fbfeb637d8b31bfd4c91c557e9e18d637eecd021f173283607b",
+      "scope": "Approved upcoming notice only; publication not authorized or performed"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/privacy.html",
+      "sha256": "f3c35ccf5ee1fa2fa73bef59c8ad2d33a34b58e0c1d4a152cf9b9d377486cf77",
+      "scope": "Approved upcoming notice only; publication not authorized or performed"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/terms.html",
+      "sha256": "85aae1846a16f363cf533a442a6904122dec055ca4f390561b8e552eeba85014",
+      "scope": "Approved upcoming notice only; publication not authorized or performed"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/release.next.json",
+      "sha256": "a8471aecf11aea74367951f5d3d362e711d9513cc5623ba3a189f44187f97995",
+      "scope": "Prepared r5 catalog/manifest/SQL; activation blocked"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/rollback.sql",
+      "sha256": "8c9ef537fff0606fb073293deaf4f4168e7e723755b940a737db5551e6adf1ef",
+      "scope": "Prepared r5 catalog/manifest/SQL; activation blocked"
+    }
+  ],
+  "ordinaryFrontendBuild": {
+    "passed": false,
+    "reason": "Unresolved real release prerequisites; intended catalog not installed",
+    "log": "frontend-production-closure.log"
+  },
+  "frontendReviewBuild": {
+    "passed": true,
+    "deployable": false,
+    "log": "frontend-preview-followup.log"
+  },
+  "finalVerificationLogs": [
+    "closure-case-tests.log",
+    "closure-operations-proof.json",
+    "notice-package-proof.json",
+    "production-closure-state.json",
+    "closure-provider-observation.json",
+    "document-generation-closure.log",
+    "frontend-production-closure.log",
+    "readiness-check-closure.log",
+    "activation-unready-closure.log",
+    "followup-ledger-rehearsal.json",
+    "essential-retention-proof.json",
+    "full-schema-followup.log",
+    "age-boundaries-followup.log",
+    "restore-followup.log",
+    "security-followup.log",
+    "node22-production-layout.log",
+    "admin-build-followup.log",
+    "privacy-response-final.log",
+    "python311-release-guard.log",
+    "python311-privacy-boundary.log",
+    "browser-followup.log",
+    "browser-followup-retry.log",
+    "browser-built-followup.log",
+    "canonical-preview-followup.log",
+    "document-generation-followup-final.log",
+    "readiness-check-followup.log",
+    "activation-unready-followup.log",
+    "private-recipient-scan.json"
+  ],
+  "localTimerEvidence": [
+    "case-watch-installation.json",
+    "delivery-expiry-installation.json"
+  ],
+  "t19": {
+    "path": "t19-replacement.txt",
+    "sha256": "d28e16593ad1a4fa4315b7dd8171cdb0dc822081d1d06c333e12c3982ae77df8",
+    "ownerApproved": true,
+    "approvalEvidence": "owner-approval-2026-09-08.json"
+  },
+  "privateHandoffsExcluded": [
+    "docs/parking.md"
+  ],
+  "remainingGates": [
+    {
+      "id": "contact_and_market_scope",
+      "status": "partial",
+      "action": "Use existing aggregate/owner facts to determine actual EU/UK participation, targeting/behavioral monitoring and UK harm link; record size/linked-business facts for specific exemptions. Arrange only required written representative/contact appointments; DMCA safe harbor, incorporation and insurance are not blanket launch gates."
+    },
+    {
+      "id": "origin_and_cdn",
+      "status": "partial",
+      "action": "Claude owns cache repair. Current zone read works, rules read is 403; investigation is not repair. Preserve exact original/known-copy fixture URLs and prove immediate denial; close retired managed and live public bypass at coordinated replacement-media cutover."
+    },
+    {
+      "id": "retained_copies",
+      "status": "partial",
+      "action": "Apply copy-specific recovery/rights/hold review triggers in closure-copy-provider-dispositions.md. Seven unresolved originals stay unavailable; do not guess ownership or mass-delete 308 unreferenced objects. Record purpose end/review and scoped disposal receipts for retained local/VPS/provider copies."
+    },
+    {
+      "id": "deployed_scheduling",
+      "status": "partial",
+      "action": "Both local user timers restarted successfully; no unattended responder established. Stage matched backend scheduler/configuration and monitored failure route for controlled cutover, then verify real lifecycle runs before normal traffic. Optional crashed audience job stays off."
+    },
+    {
+      "id": "provider_configuration",
+      "status": "partial",
+      "action": "Record actual required hosting plan/region/contract/transfer facts, especially Vercel project plan. Resend published DPA is account-wide; audience recipients are not automatically processors. Preserve source-blocked optional AI and optional admin purposes; provider rows/keys are not proof of deployment."
+    },
+    {
+      "id": "mailbox_delivery",
+      "status": "partial",
+      "action": "Original harmless message arrival is owner-confirmed. Finish original reply visible in contact inbox, real private intake and reviewed return response; placement remains separate. Do not repeat recipient or delivery question."
+    },
+    {
+      "id": "absence_and_removal",
+      "status": "partial",
+      "action": "Confirm the concrete inbox/register checking and absence intervention arrangement in closure-operations.md; current alerts reach only local journal. Complete original/copy removal evidence with Claude before reopening affected surfaces."
+    },
+    {
+      "id": "age_and_regions",
+      "status": "partial",
+      "action": "Local minimum-16 boundary/report/correction proofs stand. Determine actual regional scope and specific micro/SBA exemptions; if UK child-design scope applies, assess public/discoverable/tracking defaults and implement justified child safeguards before affected offering."
+    },
+    {
+      "id": "advance_notice",
+      "status": "partial",
+      "action": "Exact wording approved; prepare owner-authorized publication/date and current-app notice plus transactional account announcement. Thirty calendar days is a proposed reasonable interval from actual notice events, not a universal minimum. No bulk authorization or dates invented."
+    },
+    {
+      "id": "admin_data_handling",
+      "status": "partial",
+      "action": "Essential defaults approved/configured; actual private intake works before future Terms. Stage matching audit writer/maintenance and retained-record assessments. At cutover verify executor and scope-specific erasure; keep optional audience/contact/notes off."
+    }
+  ],
+  "handoff": "deployment-handoff.md",
+  "specificOwnerInputs": "owner-decisions.md"
+}

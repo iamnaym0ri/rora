@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-09-07T19:32:11.700Z",
+  "target": "rora-data-vps.tail3e8e6b.ts.net",
+  "state": "read_only_plan",
+  "objects": 460,
+  "corroborated": 133,
+  "registered": 0,
+  "remaining": 327,
+  "inventoryDigest": "4cadf1610701adce3e58033828e691d524ade777610540a25521c87c151c9f51",
+  "completedAt": "2026-09-07T19:32:15.946Z"
+}

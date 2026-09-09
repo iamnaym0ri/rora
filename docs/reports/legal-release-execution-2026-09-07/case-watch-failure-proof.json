@@ -1,0 +1,9 @@
+{
+  "observedAt": "2026-09-08T05:10:12.594573+00:00",
+  "environment": "temporary private synthetic malformed case index",
+  "exit": 1,
+  "privateTextOrPathLogged": false,
+  "stableFailureCode": true,
+  "retrySignal": true,
+  "fixtureRemoved": true
+}

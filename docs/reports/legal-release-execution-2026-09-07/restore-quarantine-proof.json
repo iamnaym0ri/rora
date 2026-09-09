@@ -1,0 +1,10 @@
+{
+  "environment": "two unpublished internal containers, actual full schema with synthetic records; Storage adapter synthetic",
+  "checks": [
+    "real full-schema restore reapplies absent/restricted accounts, corrected text, private buckets and token invalidation",
+    "existing target cannot be overwritten",
+    "fresh minimal rights index prevents an early-removed closed record returning from backup",
+    "synthetic Storage adapter excludes removed/unknown bytes and forces private recovery",
+    "expired authority cannot authorize a restore"
+  ]
+}

@@ -1,0 +1,96 @@
+The files belonging to this database system will be owned by user "iamnaym0ri".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: C
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /tmp/rora-eligibility-proof-VbuD62 ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Los_Angeles
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/iamnaym0ri/projects/rora/backend-logic/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/rora-eligibility-proof-VbuD62 -l logfile start
+
+
+2026-09-06 21:17:37.134 PDT [352434] LOG:  starting PostgreSQL 18.4 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-09-06 21:17:37.135 PDT [352434] LOG:  listening on IPv4 address "127.0.0.1", port 61771
+
+2026-09-06 21:17:37.161 PDT [352434] LOG:  listening on Unix socket "/tmp/.s.PGSQL.61771"
+
+2026-09-06 21:17:37.185 PDT [352440] LOG:  database system was shut down at 2026-09-06 21:17:35 PDT
+
+2026-09-06 21:17:37.201 PDT [352434] LOG:  database system is ready to accept connections
+
+2026-09-06 21:17:37.468 PDT [352445] ERROR:  invalid_birth_date
+2026-09-06 21:17:37.468 PDT [352445] CONTEXT:  PL/pgSQL function require_registration_birthday_v1() line 4 at RAISE
+2026-09-06 21:17:37.468 PDT [352445] STATEMENT:  INSERT INTO rora(id) VALUES(99)
+
+2026-09-06 21:17:37.469 PDT [352445] ERROR:  invalid_birth_date
+2026-09-06 21:17:37.469 PDT [352445] CONTEXT:  PL/pgSQL function require_registration_birthday_v1() line 4 at RAISE
+2026-09-06 21:17:37.469 PDT [352445] STATEMENT:  INSERT INTO rora(id,birth_date) VALUES(99,(clock_timestamp() AT TIME ZONE 'UTC')::date+1)
+
+2026-09-06 21:17:37.470 PDT [352445] ERROR:  age_requirement_not_met
+2026-09-06 21:17:37.470 PDT [352445] CONTEXT:  PL/pgSQL function require_registration_birthday_v1() line 7 at RAISE
+2026-09-06 21:17:37.470 PDT [352445] STATEMENT:  INSERT INTO rora(id,birth_date) VALUES(99,((clock_timestamp() AT TIME ZONE 'UTC')::date-interval '16 years'+interval '1 day')::date)
+
+PASS database registration rejects missing, future and underage dates at the UTC birthday boundary
+2026-09-06 21:17:37.502 PDT [352446] ERROR:  permission denied for table signup_eligibility_decisions
+2026-09-06 21:17:37.502 PDT [352446] STATEMENT:  SELECT * FROM signup_eligibility_decisions
+
+2026-09-06 21:17:37.502 PDT [352446] ERROR:  permission denied for function record_signup_eligibility_v1
+2026-09-06 21:17:37.502 PDT [352446] STATEMENT:  SELECT * FROM record_signup_eligibility_v1($1,$2,$3)
+
+PASS only neutral minimal decisions are stored, and anonymous roles cannot read them
+PASS rejection removes bound pending credentials and verification records
+PASS concurrent eligible retries cannot replace a rejected decision or extend its hold
+PASS expired decisions are unavailable and are actually deleted by maintenance
+2026-09-06 21:17:37.602 PDT [352445] ERROR:  age_requirement_not_met
+2026-09-06 21:17:37.602 PDT [352445] CONTEXT:  PL/pgSQL function review_account_birthday_v1(bigint,date,uuid) line 7 at RAISE
+2026-09-06 21:17:37.602 PDT [352445] STATEMENT:  SELECT review_account_birthday_v1(42,current_date,$1)
+
+PASS existing account holds hide content without starting ordinary deletion
+6 isolated eligibility PostgreSQL proofs passed
+2026-09-06 21:17:37.625 PDT [352434] LOG:  received fast shutdown request
+
+2026-09-06 21:17:37.641 PDT [352434] LOG:  aborting any active transactions
+
+2026-09-06 21:17:37.643 PDT [352434] LOG:  background worker "logical replication launcher" (PID 352443) exited with exit code 1
+
+2026-09-06 21:17:37.643 PDT [352438] LOG:  shutting down
+
+2026-09-06 21:17:37.662 PDT [352438] LOG:  checkpoint starting: shutdown immediate
+
+2026-09-06 21:17:38.175 PDT [352438] LOG:  checkpoint complete: wrote 969 buffers (5.9%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.074 s, sync=0.358 s, total=0.533 s; sync files=329, longest=0.101 s, average=0.002 s; distance=4443 kB, estimate=4443 kB; lsn=0/1BA24A8, redo lsn=0/1BA24A8
+
+2026-09-06 21:17:38.227 PDT [352434] LOG:  database system is shut down
+

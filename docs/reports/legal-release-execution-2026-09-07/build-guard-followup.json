@@ -1,0 +1,8 @@
+{
+  "observedAt": "2026-09-08T05:42:14.699974+00:00",
+  "ordinaryFrontendBuild": "blocked_by_coordinated_legal_release_check",
+  "prebuild": "passed",
+  "activation": "blocked_before_reading_synthetic_nonexistent_env",
+  "readiness": "unready",
+  "assertionHarnessNote": "The first result classifier expected the machine code in Vite output. Vite prints the guard message instead; actual build log proves the intended readiness block. No build success is inferred."
+}

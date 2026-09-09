@@ -1,0 +1,7 @@
+ count 
+-------
+   258
+(1 row)
+
+
+Full schema restored with original roles, constraints, grants and RLS; zero copied user rows.

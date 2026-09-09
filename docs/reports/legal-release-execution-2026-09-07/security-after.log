@@ -1,0 +1,29 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic
+
+ ❯ tests/privilegeRouteContracts.test.mjs (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/privilegeRouteContracts.test.mjs [ tests/privilegeRouteContracts.test.mjs ]
+Error: supabaseUrl is required.
+ ❯ validateSupabaseUrl ../../rora/backend-logic/node_modules/@supabase/supabase-js/src/lib/helpers.ts:86:10
+ ❯ new SupabaseClient ../../rora/backend-logic/node_modules/@supabase/supabase-js/src/SupabaseClient.ts:117:20
+ ❯ createClient ../../rora/backend-logic/node_modules/@supabase/supabase-js/src/index.ts:60:9
+ ❯ shared/supabaseAdmin.js:3:30
+      1| import { createClient } from "@supabase/supabase-js";
+      2|
+      3| export const supabaseAdmin = createClient(
+       |                              ^
+      4|   process.env.SUPABASE_URL,
+      5|   process.env.SUPABASE_SERVICE_ROLE_KEY,
+ ❯ shared/resourceStorage.js:23:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  12 passed (12)
+   Start at  12:04:46
+   Duration  1.49s (transform 1.36s, setup 0ms, import 554ms, tests 36ms, environment 0ms)
+

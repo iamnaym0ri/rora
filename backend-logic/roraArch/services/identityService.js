@@ -12,11 +12,9 @@ import { buildSessionUser } from "../contracts/sessionUser.js";
 import { stampSessionDevice } from "../contracts/sessionDevice.js";
 import { isTwoFactorEnabled } from "../contracts/twoFactor.js";
 import { buildDefaults } from "../contracts/mainSettingsSchema.js";
-import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
-import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
+import { validateUsername, validateEmail } from "../contracts/usernamePolicy.js";
+import { getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { resolveProfilePicture } from "../contracts/profileDefaults.js";
-import { validateBackerClaim } from "../contracts/backerClaimCode.js";
-import { isWaitlistOnly } from "../contracts/usernameReservation.js";
 import * as settingsModel from "../models/settingsModel.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
@@ -111,142 +109,13 @@ async function syncMainSettingsAccountSnapshot(userId, sessionUser) {
  * Legacy register — kept as dev shortcut (bypasses email verification).
  * In production (NODE_ENV=production), returns 410 — use /auth/signup/* instead.
  */
-export async function register(req, res) {
-  if (process.env.NODE_ENV === "production") {
-    return res.status(410).json({
-      message: "Direct registration is disabled. Use /auth/signup/start for email verification flow.",
-      code: "register_disabled",
-    });
-  }
-
-  if (await isWaitlistOnly()) {
-    return res.status(403).json({
-      message: "New signups are paused. Join the waitlist to be notified when Rora reopens.",
-      code: "signup_waitlist_only",
-    });
-  }
-
-  const { username, password, email, name, backerKey } = req.body;
-
-  if (!email || !password || !username) {
-    return res.status(400).json({ message: "Missing required fields." });
-  }
-
-  // ── Input validation ──
-  const usernameCheck = validateUsername(username);
-  if (!usernameCheck.valid) {
-    return res.status(400).json({ message: usernameCheck.message, code: usernameCheck.code });
-  }
-
-  const emailCheck = validateEmail(email);
-  if (!emailCheck.valid) {
-    return res.status(400).json({ message: emailCheck.message, code: emailCheck.code });
-  }
-
-  const passwordCheck = validatePassword(password);
-  if (!passwordCheck.valid) {
-    return res.status(400).json({ message: passwordCheck.message, code: passwordCheck.code });
-  }
-
-  // ── Pre-flight duplicate checks (friendly errors before RPC) ──
-  const normalizedEmail = email.trim().toLowerCase();
-
-  const existByEmail = await identityModel.findUserByEmail(normalizedEmail);
-  if (existByEmail) {
-    return res.status(409).json({
-      message: "An account already exists with this email. Please log in.",
-      code: "email_taken",
-    });
-  }
-
-  const existByUsername = await identityModel.findUserByUsername(username);
-  if (existByUsername) {
-    return res.status(409).json({
-      message: "This username is already taken.",
-      code: "username_taken",
-    });
-  }
-
-  const backerClaim = await validateBackerClaim(backerKey);
-  if (!backerClaim.ok) {
-    const isServiceError = backerClaim.code === "backer_key_unavailable" || backerClaim.code === "claim_code_unavailable";
-    return res.status(isServiceError ? 503 : 400).json({
-      message: backerClaim.message,
-      code: backerClaim.code,
-    });
-  }
-
-  try {
-    const hash = await bcrypt.hash(password, 10);
-    const result = await identityModel.saveUser(username, hash, name, normalizedEmail);
-
-    let userRow = result;
-    if (backerClaim.grantValues) {
-      userRow = await authModel.grantBackerBadge(result.id, backerClaim.grantValues);
-      // Mark claim code as redeemed if this was a code-based claim
-      if (backerClaim.claimRow) {
-        const { finalizeDirectRedeem } = await import("../contracts/backerClaimCode.js");
-        await finalizeDirectRedeem(backerClaim.claimRow.id, result.id);
-      }
-    }
-
-    // ── Ensure profile defaults ──
-    try {
-      await identityModel.ensureProfileDefaults(result.id, getProfileEnsureFields());
-    } catch (profileErr) {
-      logger.error({ err: profileErr, context: 'register' }, 'Profile ensure failed');
-      // Non-fatal — profile row was likely created by save_user RPC
-    }
-
-    // ── Persist settings row with defaults ──
-    try {
-      const settingsDefaults = buildNewAccountSettings({
-        username: userRow.username,
-        email: userRow.email,
-        name: userRow.name || name || null,
-      });
-      await settingsModel.upsertSettingsRow(userRow.id, settingsDefaults);
-    } catch (settingsErr) {
-      logger.error({ err: settingsErr, context: 'register' }, 'Settings bootstrap failed');
-      // Non-fatal — settings will be created on first read
-    }
-
-    await ensureStarterVerseMemberships(userRow);
-
-    // ── Build full session (identical to login) ──
-    const profile = await identityModel.findUserProfile(userRow.id);
-    const sessionUser = buildSessionUser({ userRow, profileRow: profile || {} });
-
-    req.session.user = sessionUser;
-    req.session.lastActivity = Date.now();
-    stampSessionDevice(req);
-
-    return res.status(201).json({
-      message: "Registration successful",
-      user: sessionUser,
-    });
-  } catch (err) {
-    // Catch DB unique constraint violations and return friendly errors
-    const errMsg = String(err?.message || "").toLowerCase();
-    const errCode = String(err?.code || "");
-
-    if (errCode === "23505" || errMsg.includes("unique") || errMsg.includes("duplicate")) {
-      if (errMsg.includes("username") || errMsg.includes("rora_username_lower_uniq")) {
-        return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
-      }
-      if (errMsg.includes("email") || errMsg.includes("rora_email_lower_uniq")) {
-        return res.status(409).json({ message: "An account already exists with this email.", code: "email_taken" });
-      }
-      return res.status(409).json({ message: "Account already exists.", code: "duplicate" });
-    }
-
-    if (Number(err?.status) === 409 && String(err?.code || "") === "backer_badge_cap_reached") {
-      return res.status(409).json({ message: err.message, code: err.code });
-    }
-
-    logger.error({ err, details: err.details, hint: err.hint, context: 'register' }, 'Registration failed');
-    return res.status(500).json({ message: "Internal server error." });
-  }
+export async function register(_req, res) {
+  // Every environment uses the screened, verified onboarding flow. The former
+  // development shortcut collected credentials and skipped DOB/legal records.
+  return res.status(410).json({
+    message: "Direct registration is disabled. Use the account creation form.",
+    code: "register_disabled",
+  });
 }
 
 /**

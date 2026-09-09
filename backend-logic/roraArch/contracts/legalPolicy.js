@@ -3,8 +3,14 @@
  * Canonical document versions and helpers for legal-consent status.
  */
 
-export const LEGAL_TERMS_VERSION = "2026-03-12";
-export const LEGAL_PRIVACY_VERSION = "2026-03-12";
+import { legalCatalog } from "./legalCatalog.js";
+export const LEGAL_TERMS_VERSION = legalCatalog.documents[legalCatalog.current.terms].version;
+export const LEGAL_PRIVACY_VERSION = legalCatalog.documents[legalCatalog.current.privacy].version;
+// Lower-provenance historical settings can never stand in for a later release.
+export function permitsLegacyLegalSettings(current) {
+  return current.terms_id === "terms:2026-03-12:0fd2e027afe65b6a"
+    && current.privacy_id === "privacy:2026-09-05:067c5d437baa43d7";
+}
 
 function asStringOrNull(value) {
   if (value === null || value === undefined) return null;

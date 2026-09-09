@@ -1,0 +1,269 @@
+{
+  "state": "September 9 continuation: ten immutable preparation migrations applied; thirteen code-dependent transitions registered. Public-cache runtime and cleanup proofs pass locally; live edge acceptance and owner-controlled deployment pending. Terms r5 unchanged; Privacy caching clarification is a new draft, not covered by the old wording approval.",
+  "reviewedDocumentHashes": {
+    "privacy": "846bdf702679b580ff79f139bb09b911b56c30dd67aee10fa5a45549fc730cfb",
+    "terms": "d8976c930f73231935639f6e8de8f7cab0c26ba5b557b87603f998fa214e250b"
+  },
+  "gates": [
+    {
+      "id": "operator_identity",
+      "responsible": "Joshua / naym0ri",
+      "action": "Confirmed full legal name implemented: Joshua Nyamori, individual Texas operator, publicly naym0ri. No further name confirmation required.",
+      "releaseConsequence": "Identity fact resolved; separate statutory contact/representation applicability remains in contact_and_market_scope.",
+      "status": "verified",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/owner-decisions.md"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "contact_and_market_scope",
+      "responsible": "Joshua / naym0ri, with focused regional advice",
+      "action": "Use existing aggregate/owner facts to determine actual EU/UK participation, targeting/behavioral monitoring and UK harm link; record size/linked-business facts for specific exemptions. Arrange only required written representative/contact appointments; DMCA safe harbor, incorporation and insurance are not blanket launch gates.",
+      "releaseConsequence": "Specific territorial/contact determination remains; no silent country restriction.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/mail-dns-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/runtime-origins.json",
+        "docs/reports/legal-final-repair-2026-09-07/publication-facts.md",
+        "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "liability_choice",
+      "responsible": "Joshua / naym0ri",
+      "action": "Exact r5 Terms/Privacy and T19 hash approved September 8 by Joshua; timestamp unspecified. No repeat approval required.",
+      "releaseConsequence": "Wording approval complete; publication/effectiveness remains separate.",
+      "status": "verified",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/t19-candidate.json",
+        "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md",
+        "docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-08.json"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "origin_and_cdn",
+      "responsible": "Repository agent; Joshua for deployment and unavailable Cloudflare grants",
+      "action": "Prepared authority/cleanup/fence/progress verified. Both available Cloudflare credentials return 403 for effective cache rules, transforms and Worker routes. Supply zone-scoped read access, then verify controlled public warm hits and private/removal denial during the matching rollout. Close both raw origins before affected traffic reopens.",
+      "releaseConsequence": "Effective repair evidence/access required before cutover; final new-code denial is checked with traffic held, before reopening.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/storage-provider-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/storage-gateway-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/retired-origin-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/historical-registration-receipt.json",
+        "docs/reports/legal-release-execution-2026-09-07/media-authority-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/provider-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/storage-gateway-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-followup-after.json",
+        "docs/reports/legal-release-execution-2026-09-07/media-copy-followup.md",
+        "docs/reports/legal-release-execution-2026-09-07/retired-origin-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/cache-repair-consumption.json",
+        "docs/reports/legal-release-execution-2026-09-07/cache-repair-consumption.md",
+        "docs/reports/legal-release-execution-2026-09-07/closure-provider-observation.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-media-after.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-authority-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-restart-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-final-tests.log",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-runtime-access.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-purge-permission.json",
+        "docs/reports/legal-release-execution-2026-09-07/public-cache-infrastructure-current.json",
+        "docs/reports/legal-release-execution-2026-09-07/public-cache-object-fence-proof.json"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "retained_copies",
+      "responsible": "Joshua / naym0ri",
+      "action": "Both shared images repaired and verified against real parents. Keep 307 unsupported independent assets denied; usable local image fallbacks are implemented. Retain established copy-purpose/hold/expiry decisions; actual copy disposal and controlled-origin closure remain separate rollout outcomes.",
+      "releaseConsequence": "Restricted copies are not certified erased; no cleanup completion with uncontrolled prohibited copies.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/retained-local-copies.json",
+        "docs/reports/legal-release-execution-2026-09-07/retained-vps-copies.json",
+        "docs/reports/legal-release-execution-2026-09-07/retained-copy-permissions.json",
+        "docs/reports/legal-release-execution-2026-09-07/restore-quarantine-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/retired-physical-inventory-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/media-copy-followup.md",
+        "docs/reports/legal-release-execution-2026-09-07/retained-local-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/retained-vps-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/closure-copy-provider-dispositions.md",
+        "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-media-baseline.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-media-after.json",
+        "docs/reports/legal-release-execution-2026-09-07/media-binding-outcome-audit.json",
+        "docs/reports/legal-release-execution-2026-09-07/public-cache-shared-images.json",
+        "docs/reports/legal-release-execution-2026-09-07/public-cache-fallback-tests.json"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "schema_and_workers",
+      "responsible": "Joshua / naym0ri, deployment operator",
+      "action": "Ten compatible migrations applied with matching hashes; thirteen code-dependent transitions registered and rehearsed. Media cleanup has a bounded standalone scheduler, actual SQL fences, retry/drain proofs and API/UI progress. Install matching code/SQL in the controlled window; observe maintenance and alerts before recording live success.",
+      "releaseConsequence": "Engineering rehearsal complete for this schema/runtime. This is synthetic test data on the full captured schema, not real user deletion or proof of deployed replacement workers.",
+      "status": "verified",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/schema-capture.json",
+        "docs/reports/legal-release-execution-2026-09-07/node22-preparation-final.log",
+        "docs/reports/legal-release-execution-2026-09-07/node22-full-schema-final.log",
+        "docs/reports/legal-release-execution-2026-09-07/final-database-proofs.json",
+        "docs/reports/legal-release-execution-2026-09-07/rest-adapter-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/node22-production-layout.log",
+        "docs/reports/legal-release-execution-2026-09-07/production-amendment-migration-receipt.json",
+        "docs/reports/legal-release-execution-2026-09-07/followup-ledger-rehearsal.json",
+        "docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-essential-retention-receipt.json",
+        "docs/reports/legal-release-execution-2026-09-07/full-schema-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/restore-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/browser-built-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/canonical-preview-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-media-after.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-migration-rehearsal.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-full-schema.log",
+        "docs/reports/legal-release-execution-2026-09-07/migration-phases.json",
+        "docs/reports/legal-release-execution-2026-09-07/public-cache-production-preparation-receipt.json",
+        "docs/reports/legal-release-execution-2026-09-07/public-cache-migration-rehearsal.json",
+        "docs/reports/legal-release-execution-2026-09-07/public-cache-decoupling-tests.json"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "deployed_scheduling",
+      "responsible": "Joshua / naym0ri, deployment operator",
+      "action": "No replacement deployment or lifecycle scheduling enabled. At controlled cutover configure and verify the actual purge executor credentials, durable retry/drain behavior, maintenance and alerts; other workers need credentials before they execute removals.",
+      "releaseConsequence": "Preflight requires executable monitored arrangement; actual newly serving executor is a cutover/post-deployment check, not a claim required before it exists.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/railway-baseline.json",
+        "docs/reports/legal-release-execution-2026-09-07/bounded-production-maintenance.json",
+        "docs/reports/legal-release-execution-2026-09-07/concurrency-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/case-watch-installation.json",
+        "docs/reports/legal-release-execution-2026-09-07/delivery-expiry-installation.json",
+        "docs/reports/legal-release-execution-2026-09-07/serving-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/case-watch-failure-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/closure-operations-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-runtime-access.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-restart-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/deployment-handoff.md"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "provider_configuration",
+      "responsible": "Joshua / naym0ri",
+      "action": "Record actual required hosting plan/region/contract/transfer facts, especially Vercel project plan. Resend published DPA is account-wide; audience recipients are not automatically processors. Preserve source-blocked optional AI and optional admin purposes; provider rows/keys are not proof of deployment.",
+      "releaseConsequence": "Only actual enabled required purposes need closure; optional unreviewed features remain unavailable without inventing a universal 25-vendor signature gate.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/runtime-origins.json",
+        "docs/reports/legal-release-execution-2026-09-07/provider-configuration-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/storage-provider-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/resend-resolved-configuration.json",
+        "docs/reports/legal-release-execution-2026-09-07/provider-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/serving-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/closure-copy-provider-dispositions.md",
+        "docs/reports/legal-release-execution-2026-09-07/closure-provider-observation.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-runtime-access.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-purge-permission.json"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "mailbox_delivery",
+      "responsible": "Joshua / naym0ri",
+      "action": "Original harmless message arrival is owner-confirmed. Finish original reply visible in contact inbox, real private intake and reviewed return response; placement remains separate. Do not repeat recipient or delivery question.",
+      "releaseConsequence": "Delivery component verified; real reply/intake/response path still needs observation.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/mail-dns-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/resend-resolved-configuration.json",
+        "docs/reports/legal-release-execution-2026-09-07/mail-drill-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/operator-record-workflow.md",
+        "docs/reports/legal-release-execution-2026-09-07/mail-owner-observation-2026-09-08.json",
+        "docs/reports/legal-release-execution-2026-09-07/closure-operations.md"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "absence_and_removal",
+      "responsible": "Joshua / naym0ri",
+      "action": "Confirm the concrete inbox/register checking and absence intervention arrangement in closure-operations.md; current alerts reach only local journal. Complete original/copy removal evidence with Claude before reopening affected surfaces.",
+      "releaseConsequence": "Actual valid covered NCII 48-hour duty and known-copy efforts require a real responder/removal capability; generic support messages have no invented universal deadline.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/urgent-removal-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/case-watch-installation.json",
+        "docs/reports/legal-release-execution-2026-09-07/closure-operations.md",
+        "docs/reports/legal-release-execution-2026-09-07/closure-operations-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/cache-repair-consumption.md",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-restart-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/combined-media-final-tests.log"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "age_and_regions",
+      "responsible": "Joshua / naym0ri, with focused local advice",
+      "action": "Local minimum-16 boundary/report/correction proofs stand. Determine actual regional scope and specific micro/SBA exemptions; if UK child-design scope applies, assess public/discoverable/tracking defaults and implement justified child safeguards before affected offering.",
+      "releaseConsequence": "No automatic 13+, adulthood proof or universal guardian requirement. Scoped teen safeguards remain unresolved, separately from passing age tests.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/node22-full-schema-final.log",
+        "docs/reports/legal-release-execution-2026-09-07/node22-security-final.log",
+        "docs/reports/legal-release-execution-2026-09-07/concurrency-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/security-followup.log",
+        "docs/reports/legal-completion-2026-09-06/refinement/child-access-review.md",
+        "docs/reports/legal-release-execution-2026-09-07/full-schema-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/browser-built-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/canonical-preview-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/document-behavior-closure.md"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "advance_notice",
+      "responsible": "Joshua / naym0ri",
+      "action": "Exact wording approved; prepare owner-authorized publication/date and current-app notice plus transactional account announcement. Thirty calendar days is a proposed reasonable interval from actual notice events, not a universal minimum. No bulk authorization or dates invented.",
+      "releaseConsequence": "Static upcoming package can be published after specific authorization under current selection. Material activation waits for actual notice interval and prerequisites.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/changes-notice.json",
+        "docs/reports/legal-release-execution-2026-09-07/notice-timing.md"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    },
+    {
+      "id": "admin_data_handling",
+      "responsible": "Joshua / naym0ri, deployment operator and focused privacy review",
+      "action": "Essential defaults approved/configured; actual private intake works before future Terms. Stage matching audit writer/maintenance and retained-record assessments. At cutover verify executor and scope-specific erasure; keep optional audience/contact/notes off.",
+      "releaseConsequence": "No extra essential-retention decision needed. Historical assessed handling and newly serving executor remain separate from configured rules.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/production-controls-after.json",
+        "docs/reports/legal-release-execution-2026-09-07/admin-records-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/admin-workflow-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/audience-population-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/rest-adapter-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/bounded-production-maintenance.json",
+        "docs/reports/legal-release-execution-2026-09-07/railway-baseline.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-essential-retention-receipt.json",
+        "docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/retention-applicability.md",
+        "docs/reports/legal-release-execution-2026-09-07/security-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/case-watch-failure-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/closure-operations-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/document-behavior-closure.md",
+        "docs/reports/legal-release-execution-2026-09-07/production-media-after.json"
+      ],
+      "verificationBoundary": "Status concerns demonstrated prerequisites in the named evidence. Controlled cutover and after-deployment outcomes are separate dispositions in the closure register; do not fabricate those outcomes to pass this gate."
+    }
+  ],
+  "documentReviewScope": "Approved exact unchanged r5 bodies; targeted media/source/cache/removal review in document-behavior-closure.md. Nine compatible controls are applied; external inventory is not a ledger migration; twelve transitions and live cutover outcomes remain pending. No worldwide certification or effective date inferred."
+}

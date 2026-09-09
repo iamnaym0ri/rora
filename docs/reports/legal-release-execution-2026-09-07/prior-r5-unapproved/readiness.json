@@ -1,0 +1,208 @@
+{
+  "state": "September 8 follow-up: six compatible migrations applied; owner identity and essential retention settled; r5 is an unapproved, unselected review candidate. Application deployment and actual external prerequisites remain separate.",
+  "reviewedDocumentHashes": {
+    "privacy": "846bdf702679b580ff79f139bb09b911b56c30dd67aee10fa5a45549fc730cfb",
+    "terms": "d8976c930f73231935639f6e8de8f7cab0c26ba5b557b87603f998fa214e250b"
+  },
+  "gates": [
+    {
+      "id": "operator_identity",
+      "responsible": "Joshua / naym0ri",
+      "action": "Confirmed full legal name implemented: Joshua Nyamori, individual Texas operator, publicly naym0ri. No further name confirmation required.",
+      "releaseConsequence": "Identity fact resolved; separate statutory contact/representation applicability remains in contact_and_market_scope.",
+      "status": "verified",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/owner-decisions.md"
+      ]
+    },
+    {
+      "id": "contact_and_market_scope",
+      "responsible": "Joshua / naym0ri, with focused regional advice",
+      "action": "Worldwide intent, working contact email and no separate postal plan are settled. Resolve the specific GDPR/UK representative, DSA and address/agent applicability and actual required arrangements in publication-facts.md; no regional restriction or purchase has been authorized.",
+      "releaseConsequence": "Do not assert worldwide disclosure compliance until the specific applicable arrangements are established. No availability restriction is imposed by this pass.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/mail-dns-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/runtime-origins.json",
+        "docs/reports/legal-final-repair-2026-09-07/publication-facts.md"
+      ]
+    },
+    {
+      "id": "liability_choice",
+      "responsible": "Joshua / naym0ri",
+      "action": "Approve the exact r5 T19 text and section hash: US-resident ordinary contract/negligence cap greater of US$100/prior-12-month payments per event/related series, with express exceptions and distinct non-US treatment.",
+      "releaseConsequence": "Do not activate the unapproved replacement liability allocation.",
+      "status": "unverified",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/t19-candidate.json",
+        "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md"
+      ]
+    },
+    {
+      "id": "origin_and_cdn",
+      "responsible": "Joshua / naym0ri, deployment operator",
+      "action": "New probe still returns a cached fixture after origin removal; Cloudflare rule access returns 401. Supply scoped zone cache-rule/purge access, coordinate replacement media code with retired-origin closure, and prove denial across old URLs and variants. All seven unclassified referenced objects deny through replacement authority, requiring deployment.",
+      "releaseConsequence": "Keep affected upload/delivery surfaces closed; no coordinated release with a known unauthorized live copy contradicting hiding/removal.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/storage-provider-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/storage-gateway-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/retired-origin-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/historical-registration-receipt.json",
+        "docs/reports/legal-release-execution-2026-09-07/media-authority-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/provider-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/storage-gateway-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-followup-after.json",
+        "docs/reports/legal-release-execution-2026-09-07/media-copy-followup.md",
+        "docs/reports/legal-release-execution-2026-09-07/retired-origin-followup.json"
+      ]
+    },
+    {
+      "id": "retained_copies",
+      "responsible": "Joshua / naym0ri",
+      "action": "Retired physical DB metadata now inventoried using existing Docker authorization and a read-only mount without starting it or relaxing permissions. Resolve copy-specific purpose/expiry/holds for retained archives and unreferenced objects. Fresh restore authority v2 carries the minimal rights index; isolated backup/restore passes, actual provider recovery remains separate.",
+      "releaseConsequence": "Do not enable purge completion or promise covered removal until controlled copies and lawful exceptions are evidenced.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/retained-local-copies.json",
+        "docs/reports/legal-release-execution-2026-09-07/retained-vps-copies.json",
+        "docs/reports/legal-release-execution-2026-09-07/retained-copy-permissions.json",
+        "docs/reports/legal-release-execution-2026-09-07/restore-quarantine-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/retired-physical-inventory-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/media-copy-followup.md",
+        "docs/reports/legal-release-execution-2026-09-07/retained-local-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/retained-vps-followup.json"
+      ]
+    },
+    {
+      "id": "schema_and_workers",
+      "responsible": "Joshua / naym0ri, deployment operator",
+      "action": "Six compatible migrations applied. All sixteen preparation/control/transition files rehearsed in ledger order on captured full PostgreSQL 17.6 schema. The ten transition files remain coupled to matching code. Full ML/provider runtime is not asserted.",
+      "releaseConsequence": "Engineering rehearsal complete for this schema/runtime. This is synthetic test data on the full captured schema, not real user deletion or proof of deployed replacement workers.",
+      "status": "verified",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/schema-capture.json",
+        "docs/reports/legal-release-execution-2026-09-07/node22-preparation-final.log",
+        "docs/reports/legal-release-execution-2026-09-07/node22-full-schema-final.log",
+        "docs/reports/legal-release-execution-2026-09-07/final-database-proofs.json",
+        "docs/reports/legal-release-execution-2026-09-07/rest-adapter-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/node22-production-layout.log",
+        "docs/reports/legal-release-execution-2026-09-07/production-amendment-migration-receipt.json",
+        "docs/reports/legal-release-execution-2026-09-07/followup-ledger-rehearsal.json",
+        "docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-essential-retention-receipt.json",
+        "docs/reports/legal-release-execution-2026-09-07/full-schema-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/restore-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/browser-built-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/canonical-preview-followup.log"
+      ]
+    },
+    {
+      "id": "deployed_scheduling",
+      "responsible": "Joshua / naym0ri, deployment operator",
+      "action": "Two local user timers are installed and have successful runs; deadline journal alerts and private response expiry do not provide an always-on responder. Matching backend lifecycle code and supervised production scheduling still await deployment; audience cron is observed CRASHED.",
+      "releaseConsequence": "Do not open signup/case-dependent release with no functioning expiry/removal executor. A heartbeat alone is insufficient.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/railway-baseline.json",
+        "docs/reports/legal-release-execution-2026-09-07/bounded-production-maintenance.json",
+        "docs/reports/legal-release-execution-2026-09-07/concurrency-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/case-watch-installation.json",
+        "docs/reports/legal-release-execution-2026-09-07/delivery-expiry-installation.json",
+        "docs/reports/legal-release-execution-2026-09-07/serving-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/case-watch-failure-proof.json"
+      ]
+    },
+    {
+      "id": "provider_configuration",
+      "responsible": "Joshua / naym0ri",
+      "action": "Current configured providers remain as scoped previously; Cloudflare denied and Resend has sending-only access. Keep unreviewed optional audience/contact/notes and AI/source paths disabled. Finish actual provider contract/transfer/settings review and authorized-source evidence before any affected activation.",
+      "releaseConsequence": "Keep any unreviewed optional recipient or feature disabled; do not enable a mismatched route via environment override.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/runtime-origins.json",
+        "docs/reports/legal-release-execution-2026-09-07/provider-configuration-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/storage-provider-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/resend-resolved-configuration.json",
+        "docs/reports/legal-release-execution-2026-09-07/provider-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/serving-followup.json"
+      ]
+    },
+    {
+      "id": "mailbox_delivery",
+      "responsible": "Joshua / naym0ri",
+      "action": "Authorized harmless message was accepted by Resend. Its restricted key cannot read delivery events. Owner must reply to the test, identify Inbox/Spam placement, and confirm that reply is visible in the contact inbox; record actual intake and return response. Do not request a recipient again.",
+      "releaseConsequence": "No claim of operational reporting/signup delivery. Captured-transport tests do not close this check.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/mail-dns-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/resend-resolved-configuration.json",
+        "docs/reports/legal-release-execution-2026-09-07/mail-drill-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/operator-record-workflow.md"
+      ]
+    },
+    {
+      "id": "absence_and_removal",
+      "responsible": "Joshua / naym0ri",
+      "action": "Timed synthetic valid-notice/known-copy drill and actual local alert executed; origin removal passes but cached copy remains. The owner personally checks regularly, with no fixed timetable or backup. Resolve the cache and a real intervention/absence arrangement able to meet the applicable 48-hour deadline.",
+      "releaseConsequence": "Covered TAKE IT DOWN duties remain; do not open the release if the real process cannot meet them. No support-hours disclaimer substitutes.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/urgent-removal-followup.json",
+        "docs/reports/legal-release-execution-2026-09-07/case-watch-installation.json"
+      ]
+    },
+    {
+      "id": "age_and_regions",
+      "responsible": "Joshua / naym0ri, with focused local advice",
+      "action": "Preserve self-declared minimum 16, missing/invalid rejection, reviewed underage enforcement and correction, with distinct known-under-13 handling. Existing scoped regional/teen safety readiness remains required; no 13+ or explicit-content rollout and no silent region restriction.",
+      "releaseConsequence": "Preserve minimum 16 and unavailable explicit content; resolve actually applicable local/teen safeguards before the affected offering. No region restriction is inferred.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/node22-full-schema-final.log",
+        "docs/reports/legal-release-execution-2026-09-07/node22-security-final.log",
+        "docs/reports/legal-release-execution-2026-09-07/concurrency-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/security-followup.log",
+        "docs/reports/legal-completion-2026-09-06/refinement/child-access-review.md",
+        "docs/reports/legal-release-execution-2026-09-07/full-schema-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/browser-built-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/canonical-preview-followup.log"
+      ]
+    },
+    {
+      "id": "advance_notice",
+      "responsible": "Joshua / naym0ri",
+      "action": "Prepared r5 notice and timing plan: current Terms require reasonable notice, with no fixed day count. Propose at least 30 calendar days between actual notice and material activation, subject to specific applicable rules; final wording/date and bulk delivery still require authorization.",
+      "releaseConsequence": "Do not collect new birthday/retry/case data under the old explanation or treat later acknowledgment as retroactive permission.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/changes-notice.json",
+        "docs/reports/legal-release-execution-2026-09-07/notice-timing.md"
+      ]
+    },
+    {
+      "id": "admin_data_handling",
+      "responsible": "Joshua / naym0ri, deployment operator and focused privacy review",
+      "action": "Essential 30/14 audit and 90/30 closed-rights defaults approved and configured; new clocks, holds, root review, minimization and expiry verified. No historic bulk purge or optional-purpose enablement. New audit writer and backend executor remain code-dependent; real historical assessments and case handling remain operational tasks.",
+      "releaseConsequence": "Essential defaults are approved. Deploy compatible writers and the backend executor, perform historical record assessments and observe the real rights process. Optional processing stays disabled.",
+      "status": "partial",
+      "evidenceRefs": [
+        "docs/reports/legal-release-execution-2026-09-07/production-controls-after.json",
+        "docs/reports/legal-release-execution-2026-09-07/admin-records-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/admin-workflow-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/audience-population-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/rest-adapter-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/bounded-production-maintenance.json",
+        "docs/reports/legal-release-execution-2026-09-07/railway-baseline.json",
+        "docs/reports/legal-release-execution-2026-09-07/production-essential-retention-receipt.json",
+        "docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json",
+        "docs/reports/legal-release-execution-2026-09-07/retention-applicability.md",
+        "docs/reports/legal-release-execution-2026-09-07/security-followup.log",
+        "docs/reports/legal-release-execution-2026-09-07/case-watch-failure-proof.json"
+      ]
+    }
+  ],
+  "documentReviewScope": "Technical source and focused legal-drafting review; exact T19 remains unapproved, and no publication/effective date or worldwide certification is inferred."
+}

@@ -1,3 +1,5 @@
+import { dispatchMediaInvalidation } from '../mediaArch/mediaInvalidation.js';
+import { filterLifecycleContent } from "../roraArch/models/lifecycleVisibility.js";
 // SELF-VERSE REBUILD — Phase 3 Boundary Banner
 // Owner: mixed (predefined + self-verse + shared)
 // Policy: 12,649-line monolith mixing self-verse authoring/instance/admin, predefined Aesthetics handlers, and shared post/feed/dm/chat/board logic. Per-span ownership recorded in PHASE_1_MIXED_SURFACES_MAP.md. Self-verse content read/write paths now consume the Phase 2 identity coordinate via verseArch/shared/verseContentSubstrate.js (Phase 3). Physical extraction still forbidden until later phases.
@@ -745,7 +747,7 @@ async function uploadChatAttachmentWithFallback({ req, file, folder }) {
   if (!file) return { publicUrl: null, mediaType: null };
 
   try {
-    const uploaded = await uploadToBucket({ file, folder });
+    const uploaded = await uploadToBucket({ file, folder, ownerId: req.user?.id || req.session?.user?.id });
     return {
       publicUrl: uploaded?.publicUrl || null,
       mediaType: file?.mimetype || null,
@@ -754,29 +756,8 @@ async function uploadChatAttachmentWithFallback({ req, file, folder }) {
       storageObjectKey: uploaded?.objectKey || null,
     };
   } catch (bucketErr) {
-    logger.error({ err: bucketErr, context: 'uploadChatAttachmentWithFallback' }, 'Bucket upload failed, using local fallback');
-
-    const folderSafe = safeFolderPath(folder, "chat");
-    const localRoot = path.resolve(__dirname, "..", "uploads", "chat", folderSafe);
-    await fs.mkdir(localRoot, { recursive: true });
-
-    const original = sanitizePathChunk(file.originalname || "attachment", "attachment");
-    const extRaw = path.extname(original) || extFromMime(file?.mimetype);
-    const ext = extRaw ? (extRaw.startsWith(".") ? extRaw : `.${extRaw}`) : "";
-    const base = sanitizePathChunk(path.basename(original, path.extname(original)), "attachment").slice(0, 64);
-
-    const filename = `${Date.now()}-${crypto.randomUUID()}-${base}${ext}`;
-    const absPath = path.join(localRoot, filename);
-    await fs.writeFile(absPath, file.buffer);
-
-    const rel = path.posix.join("uploads", "chat", folderSafe, filename);
-    return {
-      publicUrl: `${publicOriginFromReq(req)}/${rel}`,
-      mediaType: file?.mimetype || null,
-      storageProvider: "local",
-      storageBucket: null,
-      storageObjectKey: rel,
-    };
+    logger.warn({ err: bucketErr, context: "uploadChatAttachment" }, "Protected attachment upload failed");
+    throw bucketErr;
   }
 }
 
@@ -5930,21 +5911,9 @@ function mediaRows(value) {
   try { return mediaRows(JSON.parse(value)); } catch { return []; }
 }
 
-async function cleanupOwnedVersePostMedia(media, { verseType, userId, retainedMedia = [] }) {
-  const prefix = `verse/${String(verseType)}/posts/${String(userId)}/`;
-  const retainedPaths = new Set(mediaRows(retainedMedia).map((item) => String(item?.storagePath || "")).filter(Boolean));
-  const retainedUrls = new Set(mediaRows(retainedMedia).map((item) => String(item?.url || item || "")).filter(Boolean));
-  const bucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
-  const stale = mediaRows(media).filter((item) => {
-    const objectKey = String(item?.storagePath || "").trim();
-    const url = String(item?.url || "").trim();
-    if (!objectKey || !objectKey.startsWith(prefix)) return false;
-    return !retainedPaths.has(objectKey) && (!url || !retainedUrls.has(url));
-  });
-  await Promise.allSettled(stale.map((item) => deleteResourceObject({
-    bucket,
-    objectKey: String(item.storagePath),
-  })));
+// Reference removal/replacement is captured by the database in the mutation.
+async function cleanupOwnedVersePostMedia() {
+  await dispatchMediaInvalidation();
 }
 
 async function cleanupOwnedPublicStorageKey(objectKey, expectedPrefix) {
@@ -6060,6 +6029,7 @@ async function getRuntimeViewerSettings({ subAcc, userId, verseType, verseId }) 
 async function persistRuntimeViewerSettings({ subAcc, userId, verseType, verseId, settings }) {
   const defaults = getVerseSettingsDefaults(verseType);
   const nextSettings = isPlainObj(settings) ? settings : {};
+  invalidateSnapshotCache(userId);
 
   if (isSelfVerseInstance(verseType, verseId)) {
     const nextAcc = {
@@ -6068,7 +6038,7 @@ async function persistRuntimeViewerSettings({ subAcc, userId, verseType, verseId
     };
     const updatedSubAcc = await verseModel.updateAccSettingsForSubAccId(subAcc.id, nextAcc);
     return {
-      settings: deepMerge(defaults, nextSettings),
+      settings: deepMerge(defaults, safeJson(updatedSubAcc?.acc_settings)?.verse_settings || nextSettings),
       subAcc: updatedSubAcc,
       updatedAt: updatedSubAcc?.updated_at ?? null,
     };
@@ -7763,7 +7733,7 @@ async function filterPostsByPrivateAccess({
   viewerSubAcc = null,
   verseType = null,
 }) {
-  const source = Array.isArray(posts) ? posts : [];
+  const source = await filterLifecycleContent(Array.isArray(posts) ? posts : [], "post");
   if (!source.length) return [];
 
   const ownerIds = Array.from(
@@ -13175,6 +13145,13 @@ export async function submitSearch(req, res) {
     // 2) Build keyword vec (cheap)
     const vec = computeAestheticVec({ tweet: q, hashtags: [] });
     const top = topAesthetics(vec, 3); // ["goth","grunge","scene"]
+    if (!allowHistoryWrite) {
+      // The query serves this search only. Do not copy it into an event,
+      // embedding cache or inferred profile behind a disabled history control.
+      return res.json({ ok: true, traceId, historyItem: null,
+        seed: { kind: "search", title: q, seedText: q, seedId: null, seedTags: top, seedTop: top } });
+    }
+
 
     // 3) Upsert history
     let entry;
@@ -17783,6 +17760,7 @@ export async function updateVerseDesignVisual(req, res) {
     const uploaded = await uploadToBucket({
       file: req.file,
       folder: `verse/${verseId}/design/${slotKey}`,
+      ownerId: req.user?.id || req.session?.user?.id,
     });
     const publicUrl = uploaded?.publicUrl || null;
     if (!publicUrl) return sendError(res, traceId, 502, "The design image could not be stored");

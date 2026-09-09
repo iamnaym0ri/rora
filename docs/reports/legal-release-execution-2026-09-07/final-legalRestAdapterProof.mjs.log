@@ -1,0 +1,4 @@
+PASS unauthorized JWT roles cannot read audience raw records or protected tables
+PASS service role cannot bypass the protected snapshot RPC using table access
+PASS session JSON projection returns only required fields through real adapter
+PASS protected snapshot RPC and range return real JSON shapes; repeated refresh is frozen

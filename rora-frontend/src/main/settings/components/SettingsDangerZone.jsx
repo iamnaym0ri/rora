@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowRightLeft, Check, PauseCircle, Trash2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
+import { useAuth } from "../../../useAuth.js";
 import SettingsSectionCard from "./SettingsSectionCard.jsx";
 import SettingsRow from "./SettingsRow.jsx";
 
@@ -209,9 +210,7 @@ function LifecycleModal({ kind, blockers, force, busy, error, onClose, onSubmit 
           <p>
             {isDeactivate
               ? `Your account and owned Verses become unavailable immediately. Members inside are returned to a darkened Verse preview and notified when you return.${force && affectedCount ? ` ${affectedCount} untransferred Verse${affectedCount === 1 ? "" : "s"} will be forced dormant.` : ""}`
-              : force && affectedCount
-                ? `${affectedCount} Verse${affectedCount === 1 ? "" : "s"} you did not hand over will become dormant immediately and retain their data. Your account stays recoverable for 30 days.`
-                : "Your account stays recoverable for 30 days. Permanent erasure begins only after that hold ends."}
+              : "Your content is hidden immediately and still-owned Verses close. Members receive an in-app closure notice. You have 30 days to explicitly restore before the server deadline; then permanent cleanup begins. A completed handover is not reversed, and your personal work still follows deletion."}
           </p>
         </div>
 
@@ -266,7 +265,7 @@ export default function SettingsDangerZone({ innerRef, sectionKey }) {
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [modalKind, setModalKind] = useState("");
-  const [forceDelete, setForceDelete] = useState(false);
+  const { refreshLegalStatus } = useAuth();
   const [forceDeactivate, setForceDeactivate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -290,16 +289,17 @@ export default function SettingsDangerZone({ innerRef, sectionKey }) {
     setBusy(true);
     setError("");
     try {
-      const response = await axios.post("/rora/main/account/deletion", { ...form, force: forceDelete });
+      const response = await axios.post("/rora/main/account/deletion", form);
       toast.success(response?.data?.message || "Deletion scheduled.");
       setModalKind("");
+      await refreshLegalStatus();
       await load();
     } catch (err) {
       setError(err?.response?.data?.message || "Could not schedule deletion.");
     } finally {
       setBusy(false);
     }
-  }, [forceDelete, load]);
+  }, [refreshLegalStatus, load]);
 
   const requestDeactivation = useCallback(async (form) => {
     setBusy(true);
@@ -332,7 +332,8 @@ export default function SettingsDangerZone({ innerRef, sectionKey }) {
 
   const pending = status?.pending;
   const blockers = status?.blockers || [];
-  const willErase = status?.willErase || [];
+  const willArchive = status?.willArchive || [];
+  const willErase = willArchive.filter(verse => !blockers.some(blocker => blocker.verseId === verse.verseId));
 
   return (
     <SettingsSectionCard
@@ -347,22 +348,22 @@ export default function SettingsDangerZone({ innerRef, sectionKey }) {
       ) : pending ? (
         <SettingsRow
           label="Scheduled for deletion"
-          description={`Your account will be removed in ${pending.daysRemaining} day${pending.daysRemaining === 1 ? "" : "s"}. Nothing has been permanently deleted yet.`}
+          description={`Your content is hidden and still-owned Verses are closed. Recovery ends ${new Date(pending.purgeAfter).toLocaleString()}. Purge begins after that deadline.`}
           error={error}
         >
-          <button type="button" className="main-settings-connected-btn" disabled={busy} onClick={cancelDeletion}>{busy ? "Cancelling…" : "Keep my account"}</button>
+          <button type="button" className="main-settings-connected-btn" disabled={busy || pending.status !== "pending" || new Date(pending.purgeAfter).getTime() <= Date.now()} onClick={cancelDeletion}>{busy ? "Cancelling…" : "Keep my account"}</button>
         </SettingsRow>
       ) : (
         <>
-          {blockers.length > 0 ? (
+          {willArchive.length > 0 ? (
             <SettingsRow label="Verse handover" description="Choose the Verse scope and new owner. Nothing changes until the recipient accepts the inbox offer.">
               <TransferActionBox verses={blockers} emptyVerses={willErase} />
             </SettingsRow>
           ) : null}
 
-          {willErase.length > 0 ? (
-            <SettingsRow label="Verses without other members" description={willErase.map((verse) => `${verse.name} (${verse.status})`).join(", ")}>
-              <span className="main-settings-danger-flag"><Trash2 size={14} /><span>{willErase.length}</span></span>
+          {willArchive.length > 0 ? (
+            <SettingsRow label="Still-owned Verses will be archived" description={willArchive.map((verse) => `${verse.name} (${verse.status})`).join(", ")}>
+              <span className="main-settings-danger-flag"><Trash2 size={14} /><span>{willArchive.length}</span></span>
             </SettingsRow>
           ) : null}
 
@@ -387,19 +388,11 @@ export default function SettingsDangerZone({ innerRef, sectionKey }) {
 
           <SettingsRow
             label="Delete my account"
-            description={blockers.length > 0 && !forceDelete
-              ? "Hand over the Verses above, or explicitly enable force deletion."
-              : "Schedules permanent deletion after 30 days. You can still sign in and cancel during the hold."}
+            description="Hides your content and closes still-owned Verses immediately. Recovery lasts 30 days. Signing in does not cancel deletion; choose Restore before the exact deadline. Transferred Verses continue, while your authored content follows deletion."
             error={!modalKind ? error : ""}
           >
             <div className="main-settings-danger-actions">
-              {blockers.length > 0 ? (
-                <label className="main-settings-force-check">
-                  <input type="checkbox" checked={forceDelete} onChange={(event) => setForceDelete(event.target.checked)} />
-                  <span className="main-settings-force-check-box"><Check size={12} /></span><span>Force delete</span>
-                </label>
-              ) : null}
-              <button type="button" className="main-settings-danger-btn" disabled={blockers.length > 0 && !forceDelete} onClick={() => { setError(""); setModalKind("delete"); }}>
+              <button type="button" className="main-settings-danger-btn" disabled={busy} onClick={() => { setError(""); setModalKind("delete"); }}>
                 <Trash2 size={14} /><span>Delete account</span>
               </button>
             </div>
@@ -412,7 +405,7 @@ export default function SettingsDangerZone({ innerRef, sectionKey }) {
           key={modalKind}
           kind={modalKind}
           blockers={blockers}
-          force={modalKind === "delete" ? forceDelete : forceDeactivate}
+          force={modalKind === "deactivate" && forceDeactivate}
           busy={busy}
           error={error}
           onClose={() => { setModalKind(""); setError(""); }}

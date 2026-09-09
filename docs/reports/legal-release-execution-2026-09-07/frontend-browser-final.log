@@ -1,0 +1,52 @@
+
+Running 7 tests using 1 worker
+
+(node:609320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:609320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 375 (11.2s)
+  ✓  2 tests/visual/legal-final-repair.spec.ts:25:3 › queued eligibility closure has reconsideration and no ordinary restore at 375 (3.0s)
+  ✓  3 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 834 (21.3s)
+  ✓  4 tests/visual/legal-final-repair.spec.ts:25:3 › queued eligibility closure has reconsideration and no ordinary restore at 834 (3.2s)
+  ✓  5 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 1440 (41.8s)
+  ✓  6 tests/visual/legal-final-repair.spec.ts:25:3 › queued eligibility closure has reconsideration and no ordinary restore at 1440 (3.7s)
+  ✘  7 tests/visual/legal-final-repair.spec.ts:38:1 › birthday notice is visible before collection and survives privacy navigation (9.9s)
+
+
+  1) tests/visual/legal-final-repair.spec.ts:38:1 › birthday notice is visible before collection and survives privacy navigation 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Used privately for eligibility and signup retry checks.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Used privately for eligibility and signup retry checks.')[22m
+
+
+      40 |   await mockUnauthenticatedApi(page);
+      41 |   await page.goto('/register');
+    > 42 |   await expect(page.getByText('Used privately for eligibility and signup retry checks.')).toBeVisible();
+         |                                                                                           ^
+      43 |   await page.getByRole('link', { name: 'Privacy details' }).click();
+      44 |   await expect(page.getByRole('heading', { name: 'Privacy Policy', exact: true })).toBeVisible();
+      45 |   await page.getByRole('button', { name: 'Back', exact: true }).click();
+        at /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/rora-frontend/tests/visual/legal-final-repair.spec.ts:42:91
+
+    Error Context: test-results/legal-final-repair-birthda-8d102-survives-privacy-navigation/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/legal-final-repair-birthda-8d102-survives-privacy-navigation/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/legal-final-repair-birthda-8d102-survives-privacy-navigation/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/legal-final-repair.spec.ts:38:1 › birthday notice is visible before collection and survives privacy navigation 
+  6 passed (1.6m)

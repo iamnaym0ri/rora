@@ -1,0 +1,4 @@
+PASS skipped upsert does not overwrite a real reference or create a phantom one
+PASS replacement queues original and registered derivative while preserving the new object
+PASS invalid persona parents grant nothing and do not poison a separate valid private/public parent
+PASS Main last-seat removal uses its real bigint identity and fences only a closed thread

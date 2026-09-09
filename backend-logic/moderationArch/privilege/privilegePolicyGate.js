@@ -141,6 +141,7 @@ const ACTION_TIERS = {
   // platform-wide growth and demographic figures are not part of deciding
   // whether a post stays up.
   view_platform_audience: "admin",
+  lookup_user_contact: "admin",
 
   // Curated ops commands
   run_ops_reap_embed_jobs: "admin",

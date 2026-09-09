@@ -1,3 +1,6 @@
+import { executeReviewedErasure } from "./reviewedErasureService.js";
+import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
+import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
 /**
  * Privilege Router — Hidden Portal API
  *
@@ -1433,47 +1436,15 @@ router.post("/users/:userId/erase", async (req, res) => {
     });
 
     try {
-      // Atomic cascade — single DB transaction, all-or-nothing
-      const { data: result, error: rpcErr } = await supabase.rpc("erase_user_cascade", {
-        p_user_id: userId,
+      const result = await executeReviewedErasure(userId);
+      await opsRunLedger.completeRun(run.id, result);
+
+      await auditService.recordAuditEventRequired({
+        actorAccountId: actor.id, actorTier: actor.tier, actionType: PRIV_AUDIT_ACTIONS.USER_ERASED,
+        targetType: "platform", targetId: String(result.requestId),
+        payload: { requestId:result.requestId, runId:run.id, intentId:gate.intentId },
+        ipAddress:req.ip, sessionId:req.privilegedSession.id, stepUpVerified:gate.ctx.stepUpVerified,
       });
-
-      if (rpcErr) {
-        // RPC raised an exception — nothing was deleted
-        logger.error({ err: rpcErr, userId, context: "eraseUser" }, "Atomic erase failed — rolled back");
-        const status = rpcErr.message?.includes("not found") ? 404 : 500;
-        const rpcError = new Error(rpcErr.message);
-        rpcError.status = status;
-        throw rpcError;
-      }
-
-      await opsRunLedger.completeRun(run.id, {
-        username: result?.username || null,
-        subAccountsErased: result?.sub_accounts_erased || 0,
-        postsErased: result?.posts_erased || 0,
-        boardsErased: result?.boards_erased || 0,
-      });
-
-      // ── Audit log (fire-and-forget, after successful erase) ──
-      auditService.recordAuditEvent({
-        actorAccountId: actor.id,
-        actorTier: actor.tier,
-        actionType: PRIV_AUDIT_ACTIONS.USER_ERASED,
-        targetType: PRIV_AUDIT_TARGETS.USER,
-        targetId: String(userId),
-        payload: {
-          username: result?.username,
-          subAccountsErased: result?.sub_accounts_erased || 0,
-          postsErased: result?.posts_erased || 0,
-          boardsErased: result?.boards_erased || 0,
-          reason: approval.reason,
-          runId: run.id,
-          intentId: gate.intentId,
-        },
-        ipAddress: req.ip,
-        sessionId: req.privilegedSession.id,
-        stepUpVerified: gate.ctx.stepUpVerified,
-      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
 
       return res.json({ erased: true, ...result, runId: run.id });
     } catch (err) {
@@ -1487,74 +1458,12 @@ router.post("/users/:userId/erase", async (req, res) => {
 
 // ─── Root-only: Purge moderation records for an already-erased user ──
 
-router.post("/users/:userId/purge-records", async (req, res) => {
+router.post("/users/:userId/purge-records", (req,res) => {
   try {
-    const actor = req.privilegedActor;
-    const userId = parseInt(req.params.userId);
-    if (!userId || isNaN(userId)) return res.status(400).json({ error: "Invalid user ID" });
-
-    assertCan(actor, "erase_user");
-    const approval = requireStrongApproval(req, res, {
-      typedAck: "PURGE USER RECORDS",
-      reasonRequired: true,
-    });
-    if (!approval) return;
-
-    const action = "erase_user";
-    const scope = { userId, mode: "purge_records", approval };
-    const gate = await requireExecutionIntentOrStepUp(req, res, {
-      action,
-      targetType: "user",
-      targetId: String(userId),
-      scope,
-    });
-    if (!gate) return;
-
-    const run = await opsRunLedger.startRun({
-      commandKey: action,
-      actor,
-      session: req.privilegedSession,
-      scope,
-      dryRun: false,
-      intentId: gate.intentId,
-      ipAddress: req.ip,
-    });
-
-    try {
-      const { data: result, error: rpcErr } = await supabase.rpc("purge_user_mod_records", {
-        p_user_id: userId,
-      });
-
-      if (rpcErr) {
-        logger.error({ err: rpcErr, userId, context: "purgeRecords" }, "Record purge failed");
-        const status = rpcErr.message?.includes("still exists") ? 400 : 500;
-        const rpcError = new Error(rpcErr.message);
-        rpcError.status = status;
-        throw rpcError;
-      }
-
-      await opsRunLedger.completeRun(run.id, result);
-
-      auditService.recordAuditEvent({
-        actorAccountId: actor.id,
-        actorTier: actor.tier,
-        actionType: "mod_records_purged",
-        targetType: PRIV_AUDIT_TARGETS.USER,
-        targetId: String(userId),
-        payload: { ...result, reason: approval.reason, runId: run.id, intentId: gate.intentId },
-        ipAddress: req.ip,
-        sessionId: req.privilegedSession.id,
-        stepUpVerified: gate.ctx.stepUpVerified,
-      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
-
-      return res.json({ purged: true, ...result, runId: run.id });
-    } catch (err) {
-      await opsRunLedger.failRun(run.id, err);
-      throw err;
-    }
-  } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
-  }
+    assertCan(req.privilegedActor,"erase_user");
+    return res.status(409).json({code:"individual_record_review_required",
+      error:"Use the restricted legalAdminRecords review task to assess each record, remove or redact it, and respect justified holds. Bulk moderation-record deletion is unavailable."});
+  } catch(error){return res.status(error.status||403).json({error:error.message});}
 });
 
 // ─── Account Management ─────────────────────────────────────────────
@@ -3197,15 +3106,16 @@ router.post("/appeals/:appealId/escalate", async (req, res) => {
 //   1234       is genuinely ambiguous, so BOTH are searched and each result
 //              says how it matched
 //
-// Handle and email matching is `contains`, not prefix, and every result carries
+// Handle matching is `contains`; contact lookup has a separate task authority. Every result carries
 // `matchedOn` so the screen can state that rather than implying more.
-const USER_SEARCH_COLUMNS = "id, username, email, created_at";
+const USER_SEARCH_COLUMNS = "id, username, created_at";
 
 router.get("/users/search", async (req, res) => {
   try {
     applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "view_user_history");
     const parsed = parseUserQuery(req.query.q);
+    if (parsed.email) return res.status(400).json({ error: "Email lookup requires a verified, assigned contact task.", code: "contact_task_required" });
     const { limit } = parsePage(req.query, { defaultLimit: 20, maxLimit: 50 });
 
     if (parsed.intent === "empty" || parsed.raw.length < 2) {
@@ -3228,10 +3138,7 @@ router.get("/users/search", async (req, res) => {
       ? supabase.from("rora").select(USER_SEARCH_COLUMNS)
         .ilike("username", `%${escapeLikePattern(parsed.handle)}%`).limit(limit)
       : null;
-    const byEmail = parsed.email
-      ? supabase.from("rora").select(USER_SEARCH_COLUMNS)
-        .ilike("email", `%${escapeLikePattern(parsed.email)}%`).limit(limit)
-      : null;
+    const byEmail = null;
 
     const [idResult, handleResult, emailResult] = await Promise.all([
       byId, byHandle, byEmail,
@@ -3274,7 +3181,7 @@ router.get("/users/search", async (req, res) => {
       return {
         user_id: u.id,
         username: u.username,
-        email: u.email,
+        email: null,
         created_at: u.created_at,
         is_banned: banState?.visibility_state === VISIBILITY_STATES.REMOVED,
         // `null`, not 0, when the count could not be read — the same rule the
@@ -3308,109 +3215,44 @@ router.get("/users/search", async (req, res) => {
   }
 });
 
-// ─── User case notes ────────────────────────────────────────────────
+router.get("/users/contact-availability", (req,res) => {
+ applyNoStoreHeaders(res);
+ try { assertCan(req.privilegedActor,"lookup_user_contact");return res.json({available:CONTACT_LOOKUP_APPROVED}); }
+ catch(error){return res.status(error.status||403).json({error:error.message});}
+});
+// Contact lookup uses POST so an address does not enter navigation URLs.
+router.post("/users/contact-lookup", async (req, res) => {
+  applyNoStoreHeaders(res);
+  try {
+    assertCan(req.privilegedActor, "lookup_user_contact");
+    const context = await reqContext(req);
+    const contact = await lookupTaskContact({ actor: req.privilegedActor, session: req.privilegedSession,
+      taskId: req.body?.taskId, email: req.body?.email, userId: req.body?.userId, ...context });
+    return res.json({ contact });
+  } catch (error) { return res.status(error.status || 500).json({ error: error.message, code: error.code }); }
+});
 
+// Case-note reads and mutations share one assigned task and atomic SQL audit.
 router.get("/users/:userId/case-notes", async (req, res) => {
-  try {
-    assertCan(req.privilegedActor, "view_user_case_notes");
-    const userId = Number(req.params.userId);
-    if (!Number.isFinite(userId)) return res.status(400).json({ error: "Invalid user id" });
-    const { data, error } = await supabase
-      .from("user_case_notes")
-      .select("id, user_id, author_account_id, author_username, author_tier, body, pinned, created_at, edited_at")
-      .eq("user_id", userId)
-      .order("pinned", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(200);
-    if (error) throw error;
-    return res.json({ notes: data || [] });
-  } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
-  }
+ applyNoStoreHeaders(res);
+ try {
+  assertCan(req.privilegedActor, "view_user_case_notes");
+  if (!CASE_NOTES_APPROVED) return res.json({ notes: [], available: false, notice: CASE_NOTES_NOTICE });
+  const result = await runCaseNoteTask({ actor:req.privilegedActor, userId:req.params.userId, taskId:req.query.taskId, action:"list" });
+  return res.json({ ...result, available: true });
+ } catch (error) { return res.status(error.status || 500).json({ error:error.message, code:error.code }); }
 });
-
-router.post("/users/:userId/case-notes", async (req, res) => {
-  try {
-    assertCan(req.privilegedActor, "add_user_case_note");
-    const userId = Number(req.params.userId);
-    if (!Number.isFinite(userId)) return res.status(400).json({ error: "Invalid user id" });
-    const body = String(req.body?.body || "").trim();
-    if (!body) return res.status(400).json({ error: "Note body is required" });
-    if (body.length > 4000) return res.status(400).json({ error: "Note body exceeds 4000 chars" });
-
-    const { data, error } = await supabase
-      .from("user_case_notes")
-      .insert({
-        user_id: userId,
-        author_account_id: req.privilegedActor.id,
-        author_username: req.privilegedActor.username,
-        author_tier: req.privilegedActor.tier,
-        body,
-        pinned: Boolean(req.body?.pinned),
-      })
-      .select()
-      .single();
-    if (error) throw error;
-
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: "case_note_added",
-      payload: { userId, noteId: data.id, length: body.length, pinned: data.pinned },
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: "caseNotes" }, "Audit event write failed"));
-
-    return res.json({ note: data });
-  } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
-  }
-});
-
-router.post("/users/:userId/case-notes/:noteId/pin", async (req, res) => {
-  try {
-    assertCan(req.privilegedActor, "pin_user_case_note");
-    const noteId = Number(req.params.noteId);
-    const pinned = Boolean(req.body?.pinned);
-    const { data, error } = await supabase
-      .from("user_case_notes")
-      .update({ pinned })
-      .eq("id", noteId)
-      .eq("user_id", Number(req.params.userId))
-      .select()
-      .single();
-    if (error) throw error;
-    return res.json({ note: data });
-  } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
-  }
-});
-
-router.delete("/users/:userId/case-notes/:noteId", async (req, res) => {
-  try {
-    assertCan(req.privilegedActor, "delete_user_case_note");
-    const noteId = Number(req.params.noteId);
-    const userId = Number(req.params.userId);
-    const { error } = await supabase
-      .from("user_case_notes")
-      .delete()
-      .eq("id", noteId)
-      .eq("user_id", userId);
-    if (error) throw error;
-
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: "case_note_deleted",
-      payload: { userId, noteId },
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: "caseNotes" }, "Audit event write failed"));
-
-    return res.json({ deleted: true });
-  } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
-  }
+for (const [method, route, action, capability] of [
+ ["post", "/users/:userId/case-notes", "create", "add_user_case_note"],
+ ["post", "/users/:userId/case-notes/:noteId/pin", "pin", "pin_user_case_note"],
+ ["delete", "/users/:userId/case-notes/:noteId", "remove", "delete_user_case_note"],
+]) router[method](route, async (req,res) => {
+ applyNoStoreHeaders(res);
+ try {
+  assertCan(req.privilegedActor,capability);
+  return res.json(await runCaseNoteTask({actor:req.privilegedActor,taskId:req.body?.taskId,userId:req.params.userId,
+   action,noteId:req.params.noteId,body:req.body?.body,pinned:req.body?.pinned}));
+ } catch (error) { return res.status(error.status || 500).json({error:error.message,code:error.code}); }
 });
 
 router.get("/users/:userId/detail", async (req, res) => {
@@ -4785,9 +4627,7 @@ router.get("/platform/audience", async (req, res) => {
       inactiveAfterDays,
     });
 
-    // Today, computed live from the session store, kept SEPARATE from the
-    // recorded series: it is a partial day taken at a different moment, and a
-    // chart that merged them would draw an incomplete bar beside complete ones.
+    // The protected release deliberately supplies no live recomputation.
     let live = null;
     if (range.availability.recordTableExists) {
       live = await audienceMetricsService.getLiveToday({ inactiveAfterDays })
@@ -4875,10 +4715,6 @@ router.get("/search", async (req, res) => {
       if (parsed.handle) {
         queries.push(supabase.from("rora").select("id, username")
           .ilike("username", `%${escapeLikePattern(parsed.handle)}%`).limit(SEARCH_SOURCE_LIMIT));
-      }
-      if (parsed.email && canDo(actor, "view_user_history")) {
-        queries.push(supabase.from("rora").select("id, username")
-          .ilike("email", `%${escapeLikePattern(parsed.email)}%`).limit(SEARCH_SOURCE_LIMIT));
       }
       const results = await Promise.all(queries);
       const seen = new Set();

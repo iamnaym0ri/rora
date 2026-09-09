@@ -1,0 +1,20 @@
+
+Running 11 tests using 1 worker
+
+(node:352942) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:352942) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/visual/legal-completion.spec.ts:4:1 › legacy signup secrets are removed, not migrated to a new persisted draft (12.9s)
+  ✓   2 tests/visual/legal-completion.spec.ts:16:1 › pending deletion preserves public help and requires an explicit restore (3.4s)
+  ✓   3 tests/visual/legal-completion.spec.ts:38:1 › failed legal status stays gated; submission carries the shown document hashes (2.9s)
+  ✓   4 tests/visual/legal-completion.spec.ts:60:1 › scheduling deletion shows archive consequences and immediately opens recovery (3.5s)
+  ✓   5 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 375 (10.5s)
+  ✓   6 tests/visual/legal-final-repair.spec.ts:25:3 › queued eligibility closure has reconsideration and no ordinary restore at 375 (2.8s)
+  ✓   7 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 834 (19.4s)
+  ✓   8 tests/visual/legal-final-repair.spec.ts:25:3 › queued eligibility closure has reconsideration and no ordinary restore at 834 (2.9s)
+  ✓   9 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 1440 (27.1s)
+  ✓  10 tests/visual/legal-final-repair.spec.ts:25:3 › queued eligibility closure has reconsideration and no ordinary restore at 1440 (2.9s)
+  ✓  11 tests/visual/legal-final-repair.spec.ts:38:1 › birthday notice is visible before collection and survives privacy navigation (6.5s)
+
+  11 passed (1.6m)

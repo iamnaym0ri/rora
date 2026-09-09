@@ -2,11 +2,15 @@
  * Privilege Audit Service
  *
  * Write-only audit event writer for privilege_audit_log.
- * Every privileged action is logged here. Never update, only insert.
+ * Critical paths require durable evidence; legacy callers can be best-effort.
+ * Routine actions append. Reviewed privacy redaction uses separate authority.
  * Separate from moderation_events — this tracks operator actions.
  */
 
+import { minimizeAuditPayload } from '../../shared/minimizeAuditPayload.js';
 import { supabase } from "../../shared/db.js";
+// Routine audit views use metadata only. Payload assessment/delivery is root task-bound.
+const AUDIT_VIEW_FIELDS = "id,actor_kind,actor_account_id,actor_tier,action_type,target_type,target_id,created_at,step_up_verified,correlation_id,operation_id";
 import { logger } from "../../shared/logger.js";
 
 /**
@@ -18,7 +22,7 @@ import { logger } from "../../shared/logger.js";
  * @param {string} params.actionType     - One of PRIV_AUDIT_ACTIONS
  * @param {string|null} params.targetType - Target type enum
  * @param {string|null} params.targetId  - Target identifier
- * @param {Object} params.payload        - Full snapshot of what changed
+ * @param {Object} params.payload        - Necessary action details, not an unrestricted snapshot
  * @param {string|null} params.ipAddress - Actor's IP
  * @param {string|null} params.sessionId - Session UUID
  * @param {boolean} params.stepUpVerified - Whether step-up auth was completed
@@ -114,7 +118,7 @@ async function insertAuditEvent({
     action_type: actionType,
     target_type: targetType,
     target_id: targetId ? String(targetId) : null,
-    payload,
+    payload: minimizeAuditPayload(payload),
     ip_address: ipAddress,
     session_id: sessionId,
     step_up_verified: stepUpVerified,
@@ -125,7 +129,7 @@ async function insertAuditEvent({
     correlation_id: correlationId,
     operation_id: operationId,
     scope_ref: scopeRef,
-    control_plane_actor: controlPlaneActor,
+    control_plane_actor: minimizeAuditPayload(controlPlaneActor),
   });
   if (error) throw new PrivilegedAuditPersistenceError(undefined, { cause: error });
 }
@@ -153,7 +157,7 @@ export async function getAuditByActor(actorAccountId, {
 } = {}) {
   let query = supabase
     .from("privilege_audit_log")
-    .select("*", { count: "exact" })
+    .select(AUDIT_VIEW_FIELDS, { count: "exact" })
     .eq("actor_account_id", actorAccountId)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
@@ -182,7 +186,7 @@ export async function getAuditByActor(actorAccountId, {
 export async function getAuditByAction(actionType, { limit = 50, offset = 0 } = {}) {
   const { data, error } = await supabase
     .from("privilege_audit_log")
-    .select("*")
+    .select(AUDIT_VIEW_FIELDS)
     .eq("action_type", actionType)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
@@ -227,7 +231,7 @@ export async function getAuditEvents({
 } = {}) {
   let query = supabase
     .from("privilege_audit_log")
-    .select("*", { count: "exact" })
+    .select(AUDIT_VIEW_FIELDS, { count: "exact" })
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
@@ -282,7 +286,7 @@ export async function getModerationAuditEvents({
 
   let query = supabase
     .from("privilege_audit_log")
-    .select("*", { count: "exact" })
+    .select(AUDIT_VIEW_FIELDS, { count: "exact" })
     .in("action_type", actionType && !moderationActions.includes(actionType) ? ["__none__"] : scoped)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })

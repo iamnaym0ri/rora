@@ -1,3 +1,4 @@
+import { assertLegalReleaseReady } from "../../shared/legal/releaseGuard.mjs";
 /**
  * Batch Job: Compute Daily Stats
  *
@@ -88,81 +89,12 @@ async function computeGlobalStatsDaily(cutoffDate) {
 }
 
 async function computePairStatsDaily(cutoffDate) {
-  console.log(`[batch] Computing co-occurrence pair stats from ${cutoffDate}...`);
-
-  // Get all events grouped by user and day
-  const { data: events, error } = await supabase
-    .from("verse_hub_events")
-    .select("user_id, verse_key, event_type, created_at")
-    .gte("created_at", cutoffDate)
-    .in("event_type", ["enter", "join", "like"])
-    .order("created_at", { ascending: true })
-    .limit(50000);
-
-  if (error) {
-    console.error("[batch] Failed to fetch events for pairs:", error.message);
-    return;
-  }
-
-  if (events && events.length === 50000) {
-    console.warn(`[computeDailyStats] Hit 50K event cap for pair stats from ${cutoffDate} — stats may be incomplete`);
-  }
-
-  // Group by user+day to find which verses each user touched
-  const userDayVerses = new Map(); // "userId:day" -> { enters: Set, joins: Set, likes: Set }
-
-  for (const event of events || []) {
-    const day = event.created_at?.slice(0, 10);
-    if (!day) continue;
-    const key = `${event.user_id}:${day}`;
-    if (!userDayVerses.has(key)) {
-      userDayVerses.set(key, { day, enters: new Set(), joins: new Set(), likes: new Set() });
-    }
-    const bucket = userDayVerses.get(key);
-    if (event.event_type === "enter") bucket.enters.add(event.verse_key);
-    else if (event.event_type === "join") bucket.joins.add(event.verse_key);
-    else if (event.event_type === "like") bucket.likes.add(event.verse_key);
-  }
-
-  // Compute pairs (canonical order: a < b)
-  const pairBuckets = new Map(); // "day:a:b" -> { co_enter, co_join, co_like }
-
-  for (const { day, enters, joins, likes } of userDayVerses.values()) {
-    const addPairs = (verseSet, field) => {
-      const arr = [...verseSet].sort();
-      for (let i = 0; i < arr.length; i++) {
-        for (let j = i + 1; j < arr.length; j++) {
-          const pk = `${day}:${arr[i]}:${arr[j]}`;
-          if (!pairBuckets.has(pk)) {
-            pairBuckets.set(pk, { day, verse_key_a: arr[i], verse_key_b: arr[j], co_enter: 0, co_join: 0, co_like: 0 });
-          }
-          pairBuckets.get(pk)[field]++;
-        }
-      }
-    };
-    addPairs(enters, "co_enter");
-    addPairs(joins, "co_join");
-    addPairs(likes, "co_like");
-  }
-
-  let upserted = 0;
-  for (const row of pairBuckets.values()) {
-    // Upsert: insert with ON CONFLICT update — safe if script crashes mid-run
-    const { error: upsertError } = await supabase
-      .from("verse_pair_stats_daily")
-      .upsert(row, { onConflict: "day,verse_key_a,verse_key_b" });
-
-    if (upsertError) {
-      console.warn(`[batch] pair stats upsert failed:`, upsertError.message);
-    } else {
-      upserted++;
-    }
-  }
-
-  console.log(`[batch] Pair stats: ${upserted} day/pair rows written.`);
+  void cutoffDate;
+  // Paused with pair serving until opt-out/erasure reconstruction is verified.
 }
 
 async function main() {
+  assertLegalReleaseReady();
   const { days } = parseArgs();
   const cutoffDate = new Date(Date.now() - days * 86400 * 1000).toISOString();
 

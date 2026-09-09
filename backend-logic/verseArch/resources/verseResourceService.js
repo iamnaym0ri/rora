@@ -1,3 +1,4 @@
+import { requireMediaPurgeCheckpoint, runMediaRemovalTask } from '../../mediaArch/mediaInvalidation.js';
 // VERSE RESOURCES — R1 Service (backend, orchestration)
 // Owner: business logic for the verse resource core — load verse context,
 // resolve membership/role, validate through the type registry + schemas,
@@ -318,6 +319,8 @@ async function loadContext({ verseId, userId = null, db = supabase }) {
   const verseRow = await model.getVerseRow(verseId, db);
   if (!verseRow) return { ok: false, ...fail("VERSE_NOT_FOUND", "verse not found", 404) };
 
+  if (["archived", "dormant", "discarded", "deleted", "removed"].includes(verseRow.status)) return { ok: false, ...fail("VERSE_NOT_FOUND", "verse not found", 404) };
+
   const [recipeInstance, membership] = await Promise.all([
     Promise.resolve().then(() => __deps.resolveRecipeInstance(verseId)).catch(() => null),
     userId ? model.getActiveMembership({ verseId, userId }, db).catch(() => null) : Promise.resolve(null),
@@ -594,28 +597,7 @@ export async function getResourceAccess(ctxInput, resourceId, db = supabase) {
     };
   }
 
-  // No public origin is configured, so no Rora URL can be built. Fall back to
-  // the signed URL rather than making private files unopenable.
-  const signed = await __deps.createResourceSignedUrl({
-    bucket,
-    objectKey,
-    expiresInSeconds: RESOURCE_SIGNED_URL_TTL_SECONDS,
-  });
-  if (!signed.ok || !signed.url) {
-    return fail("SIGNED_URL_FAILED", "could not create a signed access link for this file", 502);
-  }
-
-  return {
-    ok: true,
-    access: {
-      mode: "private",
-      url: signed.url,
-      expiresAt: signed.expiresAt,
-      expiresInSeconds: signed.expiresInSeconds,
-      mimeType,
-      originalFilename,
-    },
-  };
+  return fail("FILE_UNAVAILABLE", "File delivery is temporarily unavailable.", 503);
 }
 
 /**
@@ -1444,55 +1426,36 @@ export async function deleteResource(ctxInput, resourceId, db = supabase) {
   const updated = await model.deleteResource({ resourceId, verseId: loaded.verseId }, db);
   if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
 
-  const links = await model.deleteResourceLinks({ resourceId, verseId: loaded.verseId }, db);
-  const hasStoredObject = Boolean(existing.storage_bucket && existing.storage_object_key);
-  const byteRemoval = hasStoredObject
-    ? await __deps.deleteResourceObject({
-        bucket: existing.storage_bucket,
-        objectKey: existing.storage_object_key,
-      })
-    : { ok: true, removed: 0 };
-  const cleanupComplete = byteRemoval?.ok === true;
-  let finalRow = updated;
-  if (cleanupComplete) {
-    finalRow = await model.updateResourceRow({
-      resourceId,
-      verseId: loaded.verseId,
-      patch: {
-        title: "[deleted]",
-        description: null,
-        url: null,
-        storage_bucket: null,
-        storage_object_key: null,
-        storage_public_url: null,
-        storage_access_mode: null,
-        mime_type: null,
-        size_bytes: null,
-        original_filename: null,
-        checksum: null,
-        metadata: { cleanupStatus: "complete" },
-      },
-    }, db) || updated;
-  } else {
-    finalRow = await model.updateResourceRow({
-      resourceId,
-      verseId: loaded.verseId,
-      patch: { metadata: { ...(updated.metadata || {}), cleanupStatus: "retry_required" } },
-    }, db) || updated;
-  }
-
+  const cleanup = await runMediaRemovalTask({ kind: 'resource', id: resourceId, db });
+  const finalRow = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db) || updated;
   await emitResourceEvent({ event: RESOURCE_EVENTS.DELETED, verseId: loaded.verseId, context: loaded.context, resource: finalRow });
   return {
-    ok: true,
-    resource: shapeResource(finalRow, { context: loaded.context }),
-    removal: {
-      state: "removed_from_library",
-      resourceRow: "soft_deleted",
-      storedBytes: cleanupComplete ? "deleted" : "cleanup_retry_required",
-      placementLinks: links.ok ? "deleted" : "cleanup_retry_required",
-      restoreAvailableHere: false,
-    },
+    ok: true, resource: shapeResource(finalRow, { context: loaded.context }),
+    removal: { state: "removed_from_library", resourceRow: "soft_deleted",
+      storedBytes: cleanup.completed ? (finalRow.metadata?.bytesDisposition === 'retained_current_reference' ? 'retained_current_reference' : 'deleted') : "cleanup_retry_required",
+      placementLinks: cleanup.completed ? "deleted" : "cleanup_retry_required", restoreAvailableHere: false },
   };
+}
+// A soft-deleted row is the durable pointer inventory. A failed/unconfigured
+// purge keeps it intact; the worker retries without another library action.
+export async function completeResourceMediaRemoval(resourceId, db = supabase) {
+  const { data: existing, error } = await db.from('verse_resources').select('*').eq('id', resourceId).maybeSingle();
+  if (error || !existing || existing.status !== 'deleted') throw new Error('Resource cleanup state invalid');
+  let bytesDisposition = 'removed';
+  if (existing.storage_bucket && existing.storage_object_key) {
+    const removed = await __deps.deleteResourceObject({ bucket: existing.storage_bucket, objectKey: existing.storage_object_key });
+    if (!removed?.ok) throw new Error('Resource bytes remain');
+    bytesDisposition = removed.disposition || 'removed';
+  }
+  await requireMediaPurgeCheckpoint('resource', resourceId, db);
+  const links = await model.deleteResourceLinks({ resourceId, verseId: existing.verse_id }, db);
+  if (!links.ok) throw new Error('Resource links remain');
+  const updated = await model.updateResourceRow({ resourceId, verseId: existing.verse_id,
+    patch: { title: '[deleted]', description: null, url: null, storage_bucket: null, storage_object_key: null,
+      storage_public_url: null, storage_access_mode: null, mime_type: null, size_bytes: null,
+      original_filename: null, checksum: null, metadata: { cleanupStatus: 'complete', bytesDisposition } },
+  }, db);
+  if (!updated) throw new Error('Resource cleanup incomplete');
 }
 
 // ─── Links / scopes ─────────────────────────────────────────────────────────

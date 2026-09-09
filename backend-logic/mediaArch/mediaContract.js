@@ -192,28 +192,22 @@ export function extensionHintForKey(objectKey) {
   return EXT_RE.test(ext) ? ext.toLowerCase() : "";
 }
 
-// ─── Cache policy ────────────────────────────────────────────────────────────
-// Public object keys are minted as `<timestamp>-<uuid><ext>`, so replacing an
-// image produces a NEW key and therefore a new URL — that content is immutable
-// and may be cached hard. But a handful of Rora contracts deliberately reuse a
-// stable key and bump a `?v=` cache-buster instead (verse visuals do this).
-//
-// So versioning, not the bucket, decides the policy:
-//   ?v= present  → the caller has asserted this exact URL identifies exact
-//                  bytes            → immutable, one year
-//   no ?v=       → the URL may be a stable alias → short TTL plus revalidation,
-//                  which is still vastly better than the origin's `no-cache`
-//   private      → no store at all, and Vary: Cookie so no shared cache can
-//                  ever serve one viewer's bytes to another
+// Shared eligibility comes from current anonymous resource authority, never
+// uploader identity or a guess about sensitivity. Browser reuse revalidates;
+// the edge may reuse genuinely public bytes until invalidated or expired.
+// Viewer-dependent responses remain private. A version never grants access.
 export const CACHE_POLICY = Object.freeze({
-  PUBLIC_IMMUTABLE: "public, max-age=31536000, immutable",
-  PUBLIC_REVALIDATE: "public, max-age=300, stale-while-revalidate=86400",
+  PUBLIC_VERSIONED: "public, max-age=0, s-maxage=3600, must-revalidate",
+  PUBLIC_REVALIDATE: "public, max-age=0, s-maxage=300, must-revalidate",
   PRIVATE: "private, no-store, max-age=0, must-revalidate",
 });
-
-export function publicCacheControl({ versioned = false } = {}) {
-  return versioned ? CACHE_POLICY.PUBLIC_IMMUTABLE : CACHE_POLICY.PUBLIC_REVALIDATE;
+export function publicCacheControl({ versioned = false, cacheUntil = null, now = Date.now() } = {}) {
+  const remaining = cacheUntil === null ? Infinity : Math.floor((Date.parse(cacheUntil) - now) / 1000);
+  if (Number.isNaN(remaining) || remaining < 1) return CACHE_POLICY.PRIVATE;
+  const edge = Math.min(remaining, versioned ? 3600 : 300);
+  return `public, max-age=0, s-maxage=${edge}, must-revalidate`;
 }
+export const SHARED_MEDIA_STREAM_LIMIT_MS = 30_000;
 
 // ─── Cross-origin resource policy ────────────────────────────────────────────
 // helmet's default is `same-origin`, which would block every <img> on

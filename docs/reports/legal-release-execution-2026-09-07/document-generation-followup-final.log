@@ -1,0 +1,70 @@
+Running docs/reports/legal-update-2026-09-06/build-drafts.py
+privacy 14 sections; 77 mapped paragraphs
+terms 21 sections; 76 mapped paragraphs
+Running docs/reports/legal-update-2026-09-06/build-reader-assets.py
+Generated four provenance-labelled archives and two development-only drafts.
+Running docs/reports/legal-completion-2026-09-06/build-candidate.py
+Prepared exact 35-section canonical replacement bodies and source comparison; no activation.
+Running docs/reports/legal-completion-2026-09-06/refinement/prepare-release.py
+{
+  "state": "prepared, blocked from activation",
+  "intendedSelection": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-08.r5:846bdf702679b580"
+  },
+  "effectiveDate": null,
+  "activationAllowed": false
+}
+Running docs/reports/legal-final-repair-2026-09-07/build-package.py
+{
+  "indexedChanges": 113,
+  "terms": "terms:2026-09-08.r5:d8976c930f732319",
+  "privacy": "privacy:2026-09-08.r5:846bdf702679b580",
+  "openPrerequisites": 11
+}
+Running docs/reports/privacy-admin-coverage-2026-09-07/build-review.py
+{
+  "termsUnchanged": false,
+  "privacy": "privacy:2026-09-08.r5:846bdf702679b580",
+  "evidenceFiles": 16,
+  "indexedChanges": 59
+}
+Running docs/reports/legal-completion-2026-09-06/build-completion-register.py
+Prepared 21 individual dispositions and 58 current evidence references.
+Running docs/reports/legal-update-2026-09-06/build-maps.py
+Mapped 32 flows, 127 old claims, 554 sentences, 21 findings and 0 unresolved fields.
+Running docs/reports/legal-update-2026-09-06/verify-package.py
+Completion diff: 218 source/generated-document files; 3821107 text characters. Original patch preserved.
+{
+  "productionBundleProvenance": "No ordinary production build certified. See legal-release-execution-2026-09-07/frontend-production-followup.log for the actual blocked attempt; the legal-preview compile is separate and is not deployable.",
+  "coverage": {
+    "flows": 32,
+    "oldClaims": 127,
+    "paragraphs": 153,
+    "sentences": 554,
+    "findings": 21,
+    "browserFamilies": 22,
+    "retentionRules": 13,
+    "recipients": 25,
+    "unresolvedFields": 0,
+    "inventorySha256": "71d455580ee223e192d4cd952ccf9cb59b1bccaddaa31ca51137f9fe9128f2fe",
+    "statesUsed": [
+      "Completion candidate; local implementation and release dependencies are separately evidenced"
+    ],
+    "conclusion": "Structural coverage complete. This check proves linkage/completeness, not legal correctness, deployment or operational closure."
+  },
+  "sourceFilesChanged": 218,
+  "archiveProvenanceHashesVerified": 4,
+  "currentCatalogHashesVerified": 2,
+  "candidateBodyHashesVerified": 2,
+  "canonicalCandidateActivated": false,
+  "productionTextAssetsChecked": 0,
+  "internalDraftsExcludedFromProductionBundle": null,
+  "currentEvidenceHashesVerified": true,
+  "allOriginalDownstreamIdsPreserved": true,
+  "originalImplementationPatchPreserved": true,
+  "completionPatch": "../legal-completion-2026-09-06/completion-implementation.patch",
+  "limitation": "Local structure, hashes and bundle separation only; not legal sufficiency, complete operational cleanup or deployment."
+}
+Running docs/reports/legal-release-execution-2026-09-07/harness/build-migration-phases.py
+{"state": "recorded_plan_verified_not_regenerated", "migrations": 16}

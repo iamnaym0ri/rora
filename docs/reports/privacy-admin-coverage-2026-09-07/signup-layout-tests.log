@@ -1,0 +1,17 @@
+
+Running 8 tests using 1 worker
+
+(node:371267) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:371267) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual/signup-redesign.spec.ts:69:3 › email signup from start to automatic login at 320px (4.2s)
+  ✓  2 tests/visual/signup-redesign.spec.ts:129:3 › returning users complete birthday before entering at 320px (5.5s)
+  ✓  3 tests/visual/signup-redesign.spec.ts:129:3 › returning users complete birthday before entering at 375px (5.5s)
+  ✓  4 tests/visual/signup-redesign.spec.ts:129:3 › returning users complete birthday before entering at 390px (5.6s)
+  ✓  5 tests/visual/signup-redesign.spec.ts:129:3 › returning users complete birthday before entering at 834px (6.3s)
+  ✓  6 tests/visual/signup-redesign.spec.ts:129:3 › returning users complete birthday before entering at 1024px (6.1s)
+  ✓  7 tests/visual/signup-redesign.spec.ts:129:3 › returning users complete birthday before entering at 1440px (6.8s)
+  ✓  8 tests/visual/signup-redesign.spec.ts:169:1 › signup fits a narrow phone and passes accessibility checks (3.7s)
+
+  8 passed (45.3s)

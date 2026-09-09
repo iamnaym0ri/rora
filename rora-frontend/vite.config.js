@@ -1,10 +1,26 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
+import { assertLegalArtifactIntegrity } from "../shared/legal/releaseGuard.mjs";
 
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), {
+    name: 'coordinated-legal-release-check',
+    apply: 'build',
+    buildStart() { if (mode !== 'legal-preview') assertLegalArtifactIntegrity(); },
+  }, ...(mode === "legal-preview" ? [{
+    name: "isolated-canonical-legal-preview",
+    enforce: "pre",
+    resolveId(source) {
+      if (source.endsWith("shared/legal/catalog.json")) return fileURLToPath(new URL("../docs/reports/legal-completion-2026-09-06/refinement/release/catalog.next.json", import.meta.url));
+    },
+    transformIndexHtml(html) {
+      return html.replace("<body>", '<body><style>.info-page{padding-top:34px;box-sizing:border-box}</style><aside style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#221500;color:#fff;text-align:center;font:12px sans-serif;padding:3px;pointer-events:none">Local legal release preview — not published or in force</aside>');
+    },
+  }] : [])],
   build: {
     rollupOptions: {
+      maxParallelFileOps: 1,
       output: {
         manualChunks(id) {
           if (id.includes("node_modules")) {
@@ -46,4 +62,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

@@ -1,0 +1,125 @@
+{
+  "observed_at_utc": "2026-09-06T04:42:11.436143+00:00",
+  "requests": [
+    {
+      "url": "https://api.rorasocial.com/health",
+      "error_type": "HTTPError",
+      "http_status": 403
+    },
+    {
+      "url": "https://rorasocial.com/terms",
+      "status": 200,
+      "final_url": "https://rorasocial.com/terms",
+      "sha256": "8853f4d53cddcee131af90791e5e17f05a80c5ba501af3d5756478d7c771f6db",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "Content-Type": "text/html; charset=utf-8",
+        "Server": "Vercel",
+        "Strict-Transport-Security": "max-age=63072000",
+        "X-Vercel-Cache": "HIT"
+      },
+      "title": [
+        "Rora"
+      ],
+      "scripts": [
+        "/assets/index-ByuBtq7o.js"
+      ]
+    },
+    {
+      "url": "https://rorasocial.com/privacy",
+      "status": 200,
+      "final_url": "https://rorasocial.com/privacy",
+      "sha256": "8853f4d53cddcee131af90791e5e17f05a80c5ba501af3d5756478d7c771f6db",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "Content-Type": "text/html; charset=utf-8",
+        "Server": "Vercel",
+        "Strict-Transport-Security": "max-age=63072000",
+        "X-Vercel-Cache": "HIT"
+      },
+      "title": [
+        "Rora"
+      ],
+      "scripts": [
+        "/assets/index-ByuBtq7o.js"
+      ]
+    },
+    {
+      "url": "https://rorasocial.com",
+      "status": 200,
+      "final_url": "https://rorasocial.com",
+      "sha256": "8853f4d53cddcee131af90791e5e17f05a80c5ba501af3d5756478d7c771f6db",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "Content-Type": "text/html; charset=utf-8",
+        "Server": "Vercel",
+        "Strict-Transport-Security": "max-age=63072000",
+        "X-Vercel-Cache": "HIT"
+      },
+      "title": [
+        "Rora"
+      ],
+      "scripts": [
+        "/assets/index-ByuBtq7o.js"
+      ]
+    },
+    {
+      "url": "https://landing.rorasocial.com",
+      "status": 200,
+      "final_url": "https://landing.rorasocial.com",
+      "sha256": "4a38bf940e24ffeb70c384be260d98072a77026157c67c9afeb0db1c454e18af",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "Content-Type": "text/html; charset=utf-8",
+        "Server": "Vercel",
+        "Strict-Transport-Security": "max-age=63072000",
+        "X-Vercel-Cache": "HIT"
+      },
+      "title": [
+        "Rora \u2014 Create a social world for your people."
+      ],
+      "scripts": [
+        "/assets/index-yY8v2ode.js"
+      ]
+    },
+    {
+      "url": "https://waitlist.rorasocial.com",
+      "error_type": "URLError",
+      "http_status": null
+    },
+    {
+      "url": "http://localhost:4177/",
+      "status": 200,
+      "final_url": "http://localhost:4177/",
+      "sha256": "51dca1d98357dcfd3eed2be80a2317629d438ef3405dd6a15cdfd462b59d8146",
+      "headers": {
+        "Content-Type": "text/html",
+        "Cache-Control": "no-cache"
+      },
+      "title": [
+        "Rora \u2014 Your people. Your place."
+      ],
+      "scripts": [
+        "/@vite/client",
+        "/src/main.jsx?t=1788669685343"
+      ]
+    },
+    {
+      "url": "http://localhost:5173/",
+      "status": 200,
+      "final_url": "http://localhost:5173/",
+      "sha256": "0e405349a91ce911cf3fe4c68a95f8e31488fcf09d36092e3692fdd344bd683a",
+      "headers": {
+        "Content-Type": "text/html",
+        "Cache-Control": "no-cache"
+      },
+      "title": [
+        "Rora"
+      ],
+      "scripts": [
+        "/@vite/client",
+        "/src/main.jsx?t=1788664275134"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1436 @@
+[
+  {
+    "path": "aestheticBuilder/discoverEmergentSeeds.js",
+    "beforeSha256": "1825871b6f35a731b9e10652e453dd66caab6bac423fd8403167ed0c4d2f12d1",
+    "afterSha256": "9fa59c8c7839db8ccf1eb51c0b6e2993c2b2582269a1306b39d82608ff29221b",
+    "provenance": "HEAD verified clean in captured task-start status; root absent from initial copy set"
+  },
+  {
+    "path": "backend-logic/controlPlaneArch/adapters/fulfillmentAdapter.js",
+    "beforeSha256": "b3b67ef25271bcd1c56605c1678345fc14f65f105e46d5c9db904c610212c8bb",
+    "afterSha256": "600d13688a675c632eedc860aa6c518b274da93e3ba8b1ed3ebf96cf1ca16084",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/controlPlaneArch/adapters/usersAdapter.js",
+    "beforeSha256": "c88a9316605298bcb0f28fd7e686f4e8152d58ca16eaebf42aef607a66a8e320",
+    "afterSha256": "7ae5c2abfff111e424909ae63724c78475fe6e6e321335a128caee30a82f580c",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/controlPlaneArch/operationRegistry.js",
+    "beforeSha256": "08c5d196b8243ea76002a767764ab92f87bb69b79101ac409480fc2c33eb0104",
+    "afterSha256": "0965d1e1551fdc5c0c8e66b4a18a022a51eea565d796b7f3a018a839ed192287",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs",
+    "beforeSha256": null,
+    "afterSha256": "842a0bf2ba36d811291db8355e68a370461a329a7b1e5175dc49fd63a2367042",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/intelligenceArch/execute.mjs",
+    "beforeSha256": "ea53d6bf7dde51034caa88364a65d350de7c9a1d050b907cc93a36818b7bef73",
+    "afterSha256": "08f9b522dba443d515d01f8d5d60bd979ec36bbddef6d74a2948102c5103bc24",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/intelligenceArch/invoke.mjs",
+    "beforeSha256": "96a57412f85ef46d3e1862948b6fe802cf612af9b6d154de9cbc3fc5b32ee969",
+    "afterSha256": "c332f4fdcc722c8e91199736f810c8f0a9550796a17ffe6fcbeb1610a4b99ac3",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/mediaArch/cdnPurge.js",
+    "beforeSha256": null,
+    "afterSha256": "f2d1b384b3e38c45bfdcd4c53a7efddb60d07b23ad5abf41cd75619b663c81af",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaContract.js",
+    "beforeSha256": "409b20a8f81025eb38f18cfb8958e41ee955d79d78e4d19039972867dcdd7c40",
+    "afterSha256": "a8181dfb921ab321ba779939199a8d8af1aa6eb228d1104b431afcf6679a20ef",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaInvalidation.js",
+    "beforeSha256": null,
+    "afterSha256": "b28672a3469f02def79f3edea24a45cb75dfa422715124918d174c76386f3372",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaReference.js",
+    "beforeSha256": "888f219018deada7492c0a8ac08ec2c7cbe1916f0883248308c63ffe2d6c7e8c",
+    "afterSha256": "213ee733a975c443da4048895f442e6a6bed480b1cd2eeb69ec594d05d2bcc9a",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaRouter.js",
+    "beforeSha256": "9d2fbe1516ee7fb9cd3a974951d1c09dae0390678842cdac1cfc776993039832",
+    "afterSha256": "e5ac741305538be3ed8bd358b23ba853deb69113db030f2c899fa5f0c13f63d3",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/mediaArch/ownedMedia.js",
+    "beforeSha256": null,
+    "afterSha256": "95c63d441df3a1a546636990cc6fe31f8524f7968b3ee52b52418e8ff6c87844",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/mediaArch/storageObjectStream.js",
+    "beforeSha256": "35f343d369dd40ea3091bbf2a051524acf63357e822aee03eaaf58798384eeab",
+    "afterSha256": "5e8547ee566433afd84450f5b16c94bd56223e48f0967ef48288e61fdda9a1ba",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/middlewares/legalReleaseBoundary.js",
+    "beforeSha256": null,
+    "afterSha256": "3705272a76d58500ca6198cb3e641531c742c49ef8f3b4ef7d4452b0f5e44c83",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/middlewares/requireAuth.js",
+    "beforeSha256": "7e2d71b2324c038924e26595438430d27043e6e85b15f4487db27c37c6e6f332",
+    "afterSha256": "bf0a06b3a9562258b98ca37594f18fb0f814a25b31734eb27522085727b9be13",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/bugReport/bugReportService.js",
+    "beforeSha256": "99bcfe8a74ddf44126cc0400c5d77f58bd412ac188da95427566feb2bc48c4a8",
+    "afterSha256": "aa0e54ee9ad04d9692244fe5a885fd5485b70308f994fadbdf1d4f09e9ce9058",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/feedback/feedbackService.js",
+    "beforeSha256": "0e5b6f00e72569c9ae9c84d117ba0bf4ce2e450a3a665f375e778e662562d4ba",
+    "afterSha256": "af43230e0218e4a21e97c3a464be734f7748a77dd5ccebb80cd1b6287b6e5658",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/moderation/decisionService.js",
+    "beforeSha256": "dc496a7701ce5171e9ece366ababa421f120df431e4bbaa65a1c091aeca44c08",
+    "afterSha256": "be1a74c75ba675a603c76c875a50509ef57c135ed8314a2730b046f1a292524a",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/moderation/readFilter.js",
+    "beforeSha256": "7a760e0115d3f4aa4723a7918fabf8c6443a7abfc88f93c372a253d6e98311f4",
+    "afterSha256": "c3c244217bc61be018c03fe077962a5daa6172612455c24ecc545f8e07bdf65f",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/moderation/repository.js",
+    "beforeSha256": "3397cc3a3494c51fd1482e6951722a0437c52e9b5e3fa384b70e5a8bb49f7bcb",
+    "afterSha256": "bf58ce27d2362e0e4e0c7aefff55a410f46ddf6e7d8358328b0d65ac245d500c",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/moderationController.js",
+    "beforeSha256": "d8a6e9aec8b93f9b3daba2e139f266cc00299c77a0837d2146d9efc20789ee89",
+    "afterSha256": "01bbcbbbcac22e0c26634836c6508bc2d61dcd8fdbe1ccc6f2c59cd3c61b06a9",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/opsRunLedgerService.js",
+    "beforeSha256": "6de5b83f5a706b0ff21a45a5f5d325669b78dc6ea06b85fe16e4076daba05875",
+    "afterSha256": "5d96eb36e6bbb4a0fd46ab96819594e989b323387a334fca3ef6b05983ebebc5",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/privPortalRouteAllowlist.js",
+    "beforeSha256": "8160a6d5ea0e12bd6d7ca04613ec740ce4f194157e9b026f4dc5daf526374d28",
+    "afterSha256": "4b044671499a1911f05f99e3778322501341207e67b136fcd8450ce5074fb700",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+    "beforeSha256": "a6125e60b9fe0e887d57441b26b71b37df11f980087002e678374a32bf1c8b1e",
+    "afterSha256": "a77130128f7143f085ddc02894d8a66e19c0de64d17bfcbaf3a130687ca9b04b",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+    "beforeSha256": "bfbc8863a63b4221d26e6afa5724f033b988a68a8c51998e095acbcc73780062",
+    "afterSha256": "ee91ece48af2693a30944504b5f86d164d668da5a8a06dd5bacc1005fb6db681",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "beforeSha256": "3db192b7831b82153749342dbd90795f7c3a461b117afd792aab33959148b590",
+    "afterSha256": "4c925ce0db9f7acb5b14be7d603bdd2ac5ad9a685389a569e5ad9557881c9ca9",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/router/controlPlaneRouter.js",
+    "beforeSha256": "332390262cda8c5d2a31b4c51fb507d59255a66c02e2dc5d54026e4aaad5381c",
+    "afterSha256": "b2d1d4af7a126356c8f714b52daf1d0cec768cf6524d6cdaaab7af6854945ef9",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/observerArch/contextBuilder.js",
+    "beforeSha256": "4059cd96034382308cce91bc70bdcd5d21244e1bce1ad5c4dfb1c20465d433f7",
+    "afterSha256": "b38596eb9e5e75ebcc472ff6254022a64b97776992996ddf53c657719687770b",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/package.json",
+    "beforeSha256": "a914d71b81fe3f72fcf0ff917d3a340b08a13ee1747830634c1cfda100b2d3e2",
+    "afterSha256": "edaac80caab303d70619669127a589fdc0aec531bc4454ef7e150eda0d49bf11",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/realtimeArch/realtimeEmit.js",
+    "beforeSha256": "fdd109d6409af387400735d70d4c7b1391f1c0f0f9eb69246c79a4e82789a7e0",
+    "afterSha256": "b81b752632477ba7b2c70487ab10fe11879329a98c3cf1a2b6b8c5014efd9778",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/realtimeArch/realtimeRoutes.js",
+    "beforeSha256": "68bea9db034426b36b099566c24d248e5fd9fc3b2440f78e8a96699591543682",
+    "afterSha256": "3796437951ac22ca0e82d60172cf80c06c332d306c9ed2d264fb2fac1e70df77",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+    "beforeSha256": "5923c452dba752baf5d4ba1437d9448fb03e9b275fbad228af582406efdba25d",
+    "afterSha256": "411c0aab6052591c910b88120f9df28c0056da40b6867c8b39ec838cd773f0c3",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/audienceMetrics.js",
+    "beforeSha256": null,
+    "afterSha256": "1edfd2023d88722c01011d6ec25df8190df821de55e584e3733dee806528e893",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/birthdayPolicy.js",
+    "beforeSha256": "9e1884dc50604f424af58520e6896635d02357e44437103d8389c7f825e33a4e",
+    "afterSha256": "89bcf1239d562499d7b13a20294715f8a19b25385b6d6f11e4335e4917c47935",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/legalCatalog.js",
+    "beforeSha256": null,
+    "afterSha256": "745480c3ca6a35a9c6f239cd08131cc44be0a455474f3e3b8b8c39f15f9310a5",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/legalPolicy.js",
+    "beforeSha256": "4629342f83abe1814c62b1e2840935dcf9e0550ca7e7305fc7b73ad7cddb1b7e",
+    "afterSha256": "17ddc9619d307b9f6e738e35f58cb747f03aa15107025c0f71bf6f24f407d4dd",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/sessionGuard.js",
+    "beforeSha256": "804c2239d065c82e8478ed3c50344664a576b0c36c2c239757832ab7188ad731",
+    "afterSha256": "70b6ae18be7bd49ea9ad63f47b5508a16d0767fcc050ad6cdf7525aacaeead7f",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/sessionUser.js",
+    "beforeSha256": "53e35120b6acc0d2a3808814cb4def0ba82295f0b3c3ae28738f869a5c7e176e",
+    "afterSha256": "2121ff039cbe63989362a48b7f3bd01b4b8f79b482ce3f1ed67f52bc2c88a3e1",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/mainController.js",
+    "beforeSha256": "d505c26ec5236c392b56e9a5ab5303044a5fc350a9cb4fb96db56329253501be",
+    "afterSha256": "28ebb191fd3a941afa333a28136994933197a06c70b528a8ec63d88e4a917ff9",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/models/accountDeletionModel.js",
+    "beforeSha256": "ac4a2a83577c09fd879cbbcd11ca739ca2c8dedac68bb5d37fc10abe5f97f563",
+    "afterSha256": "cd3de2aca95a6aacbe93376e946dbe2627a9f566962723053078e8b0b8b8b96c",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/models/audienceDailyModel.js",
+    "beforeSha256": null,
+    "afterSha256": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/models/authOnboardingModel.js",
+    "beforeSha256": "9427cb9a29afa673689d0933df3ad3207ab62d577c0932e9d1c91bdde902e77c",
+    "afterSha256": "38772888ec7f95fd169bb609b09921b22484e483ed5ae9f4da303ee5bffa9894",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/models/identityModel.js",
+    "beforeSha256": "c79c1452d4654d248f7515f65a09ae32d2dd025b5388f21ca36e3fa7f7262bbb",
+    "afterSha256": "eb4f951d3ec128ea16c00f81b09a5d4b692c5237d5b310ffb1eabefa50adfb66",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/models/lifecycleVisibility.js",
+    "beforeSha256": null,
+    "afterSha256": "dcdf99ab27a8d66f1ba2cd03abef3965ed7ef3e612bbfbf39ad3dc7ef745f996",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/models/signupEligibilityModel.js",
+    "beforeSha256": null,
+    "afterSha256": "32c62eed00f0b7dda64d9f7c856c1042ab347ae384b0fa96b35074676e3ad00f",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/models/verseEventModel.js",
+    "beforeSha256": "ae35c22a1dc5ceac9f7ebafb07e045a12a52d085b0775cb6cfacf5e84ab46f88",
+    "afterSha256": "355e4f69df6e5ce782482907788143db804161de03b7a8e427024e586f8914d6",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/schemas/birthdaySchema.js",
+    "beforeSha256": "0aaf2afd60f30d2c17510f38c8a31127779f51713c9e7ba9deb6fa0db50940de",
+    "afterSha256": "3414783aa4179e7bae4fb76be9654b49a1bce7ab80402b210a0190cb43540dce",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/schemas/bugReportSchema.js",
+    "beforeSha256": "0d54a55e9c98b11979941d4bf6b7970f48bffa94c39d3dabaedf7e3eb9228aa3",
+    "afterSha256": "2549a8d0d2f1e887f4cd3fbd5ee271d6d0f86ec59b539af99c6d8e62e03c59b9",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js",
+    "beforeSha256": "d0731623133a85aff9b50f01ccbcbe38c304db4c8261962317a2e02721af6b08",
+    "afterSha256": "3b9723e1466d67598b87110c23a79f86973cdd87bdfba77dbd7d95229280b58b",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/accountCleanupService.js",
+    "beforeSha256": null,
+    "afterSha256": "d5438403104a3e619b3685ff120ff6c49237c7b54b321f3ec25558bd9452c6b5",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/services/accountDeletionService.js",
+    "beforeSha256": "3cd84ea78d3eb613e4bcd9095cf7e13cb1a21ea3f4cbef81f02ae7d14d73c375",
+    "afterSha256": "26bf24ce20ddabe4a3cb79557911e46ea1296df37c7bd7043f8ef4b3a451ef45",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+    "beforeSha256": null,
+    "afterSha256": "9cad0c4d109e1d61581d2a22d2085b5cd7745a27a9fef6ea30e54bed034f3f1a",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/services/adminOpsService.js",
+    "beforeSha256": "ebc108fc407d80b4bb523e4b858c33648bbbd3d29d028686965a7642fb27de11",
+    "afterSha256": "5ca22f15f269ee8cf85b8644d87c3d35b12d7fdf87f881729872ef25cef6ecb0",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/audienceMetricsService.js",
+    "beforeSha256": null,
+    "afterSha256": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/services/authOnboardingService.js",
+    "beforeSha256": "eafb1f031179d251f0592cd8c12a48759ddbf971c1f29ed2a0bcd8e35b25a416",
+    "afterSha256": "0ab143875c8d980564ab881bc1730654ea7460494c3241afbd040981b853ee9a",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/birthdayService.js",
+    "beforeSha256": "1f5cdd5012ad3f6d313dbb7df831b26aaae8dff6353343585b2476cf3687286f",
+    "afterSha256": "89b3847374a3794967ce33e1b8cc9e4d365a7262c61f3cba77ea4156f699e6c0",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/emailSender.js",
+    "beforeSha256": "b674ac6b5ef823c85f1df6d1daf8f6aac6216949729fc862f74eda9412ef9d0e",
+    "afterSha256": "ba1fa8acddc011b868f30bbdc36de6edcbd023327ba3ab8d79993f67448736da",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/identityService.js",
+    "beforeSha256": "348bd0f6e2fd7850182db8940975d96eb88dfbe9e41481ad5389c3d85b1d25ed",
+    "afterSha256": "1a3a2d878700a833b43325c2139257024fccdddd0e04ff8dc20a8afa06da8b3c",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/legalConsentService.js",
+    "beforeSha256": "da9c6214429ba51c694059ba23bd5edd516b9c5ef4541256b22b0e816c23edb1",
+    "afterSha256": "142c1f50b28f6514066abf1dcbae029f72712892d0f7a1c07eba5468724a5364",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/lookIntoService.js",
+    "beforeSha256": "a1ca179435bd9fc7070cc135d69c7fe08fcd0c839e837bd61df3e23879a20d33",
+    "afterSha256": "939aeab5d5167a93f6c6e268c8bfe3a8123b5aefef88519a41a8b58dc7078eb2",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/messagingService.js",
+    "beforeSha256": "af1f057f30ba920e899e3c0f36aeb5b666a9f75f2e8b4446467a400a3e39c9ef",
+    "afterSha256": "73b1f8da3a4d2076f46f93dadf00a15560b650766ac0b10cc627ba89bc4e8d6b",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/recommendationService.js",
+    "beforeSha256": "9b322b25653ae135275c26ef6dd236a038f728e466fe31c51fe479d9b0402d25",
+    "afterSha256": "23a9520320259f10095ea0aa20838b81c761b09bc8a3ddfca015ba8126231130",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/signupEligibilityService.js",
+    "beforeSha256": null,
+    "afterSha256": "75c02aa04aeb14d136522b0a977f86812e21ea912e797d87f1fd22a40955090d",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/services/verseEventService.js",
+    "beforeSha256": "7dd8a863bceadd8a7f05ca8629294704abcaafeb0441d877c154edc96325f0ba",
+    "afterSha256": "8f2996887d8109fd07e2d67ef8533c086b4b2305e07c1ea46ddd7ee1e1b6dafb",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/roraArch/services/verseOwnershipService.js",
+    "beforeSha256": "ec3d003294d047e13a8330f763434b6bdc389a9991e90b7e936ba6656ce89bb2",
+    "afterSha256": "2ae6c45c5556b9b88eb12734a5d3289032618d7707bd931236714a6d80cceb3e",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/routes.js",
+    "beforeSha256": "6ec4181137ae4367d38f1324d9b3f973941ea5c232befa1259cfa9ea839875b0",
+    "afterSha256": "18bea15e78a629276f1d3ae5a778403472c45f535f38843e453f32a4d3565046",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/scripts/computeAudienceDaily.mjs",
+    "beforeSha256": null,
+    "afterSha256": "01594a4cbe9fa7c2ddf0feaf4cb11519edc7bb5b46b7e9c8acbe0fbba519e536",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/computeDailyStats.js",
+    "beforeSha256": "2bf05da6e3eb924fea5d4cae4e75734dc1043ca47ff4f11bf3367e6dff6204bb",
+    "afterSha256": "1d851544d79edeec7dbac32da13b29348989edf3c3d6e15f9b672479afedc70b",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/scripts/licensedAssetFetcher.js",
+    "beforeSha256": "696b4656a8a3e924880088191bdc6cba539858725faeca0bdb5d08cecd68d5e7",
+    "afterSha256": "2f6068e5d7d5fcb6b1d7eeed933b3edf75e11ed3f8401a42b47856df5eee57b5",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/scripts/primeSeedEmb.js",
+    "beforeSha256": "04604b6b188a1509ccd012b120f44b7f4c1a7d088862294b9dbaa35b0d82de13",
+    "afterSha256": "962a431a215902a28e4035250c7eaa927a5ab71fc790f4084b358ba0b9ff624e",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/scripts/runAccountDeletionSweep.mjs",
+    "beforeSha256": "9424f16e1b4ce499fd1e7228828fb85dbfb05108a8edbf315258d531aba0fdd8",
+    "afterSha256": "cf18de64f572f6171c8501a29e23951f2e10252743869ca744caaf96e3b09828",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_account_lifecycle.sql",
+    "beforeSha256": null,
+    "afterSha256": "a679579f0d8f454b581412254d60ea94d5a00321ff7aa7c5b8173a31aebd343a",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_assent_authority.sql",
+    "beforeSha256": null,
+    "afterSha256": "ea3006063b9a56e6277948bcc140dd6722c16c3020886912e895079e33705dc7",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_catalog_seed.sql",
+    "beforeSha256": null,
+    "afterSha256": "8f391710248d3cccedf5314aa57c30c70faae130a928c85c211dc8f211e0c666",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_content_boundaries.sql",
+    "beforeSha256": null,
+    "afterSha256": "35f945846b16f0333b76c570f1f4887cb6924ec751b2e9b8d4d96756c8e31c38",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_learning_controls.sql",
+    "beforeSha256": null,
+    "afterSha256": "3f8f6bba2fa87803d34e546858f529da7c9a79936da376503485f0862c9d9a42",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_media_authority.sql",
+    "beforeSha256": null,
+    "afterSha256": "83475c356641908b54275a3ee881bc19f40c9a793316e3a55d3fc779ad66ed98",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_purge_authority.sql",
+    "beforeSha256": null,
+    "afterSha256": "62dab401899389e8b16a6c33d4f4a1b7a2c34c3c8400423af30526dc56b3a2c5",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_retention.sql",
+    "beforeSha256": null,
+    "afterSha256": "c6b0484619e91062985dc4139d1a4d2f75923fdf8f07eac77353bf2e3f2cb5cd",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-07_legal_eligibility.sql",
+    "beforeSha256": null,
+    "afterSha256": "285fb6987f6a716119e9a4320da1bbb3b5269290389b0608b79ca0fd874e762e",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_media_historical_alias.sql",
+    "beforeSha256": null,
+    "afterSha256": "3d326117b34144361e7b84ee3f5ff8aaa68db5b6f902b02048e613f26ffff78d",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_media_integration.sql",
+    "beforeSha256": null,
+    "afterSha256": "a424aa94e3c9ca29f7e83e43e9922c9287035d0eb90eb643c993e0d365aa85de",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_media_invalidation.sql",
+    "beforeSha256": null,
+    "afterSha256": "ed3c829f7eb2aa1815e2b264fc508f94beb772ff0c4b04bdf6c0c8e32f6bc371",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_media_legacy_context.sql",
+    "beforeSha256": null,
+    "afterSha256": "488c4cafacc6b22f530ad34f47a6fb9fc37a3fd8d0ef494f5299c8b3daadb5bb",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_media_transition_postlude.sql",
+    "beforeSha256": null,
+    "afterSha256": "3f9ef0f94d3fc377ab219d7877e4dd9dd3ca53a7208b3dbbbf9c3118be8bbf95",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_owned_media_historical_inventory.sql",
+    "beforeSha256": null,
+    "afterSha256": "b6b083b6a01c1bb689821624d149dc212f7a30150f20cfdae8bddb1d67980839",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/scripts/verifyBackendProductionLayout.mjs",
+    "beforeSha256": "9529f838bffb5c4ce3117cf918ec90fe1aa4f1b86f857ecee557556d3de40b8c",
+    "afterSha256": "ad0575f3639186757830bd702922351c2824ebbfe66b8543014195e9b2e012d0",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/server.js",
+    "beforeSha256": "ee8a5cc82f1e2b52e037fc26d6075f809d0cd9e966257f9445579e7ed25d90d2",
+    "afterSha256": "8116a89f9c76620623c335b0f47d8aa660883c50b27120e100f798ca89b46301",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/shared/legalCaseWorkflow.js",
+    "beforeSha256": null,
+    "afterSha256": "36d5feb82bf04058e5ba832cd82ed9047a6becfd751a32c3563ea9696f7885c9",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/shared/logPrivacy.js",
+    "beforeSha256": null,
+    "afterSha256": "07907f6f4b4e9b3ccb6286f4df953af91cf33a35ad344f7b2c6a75e900ca4f58",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/shared/logger.js",
+    "beforeSha256": "177279391b8510ed00e72807612214690600375a5407f340f683d89f620b9057",
+    "afterSha256": "574186958d12d648bb6d6bde6505db0f23f0f51af7671f30d4eb3130a157ae0c",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/shared/mediaUpload.js",
+    "beforeSha256": "13ab1ffb0b0d03fe7fa1bc45c1102739ffa29874937add738bd5d582f9e73fd5",
+    "afterSha256": "22d65b3fcd3897fd859f853036800bd0a69fe9bbaa7a9347ba88ccedbb63792e",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/shared/resourceStorage.js",
+    "beforeSha256": "c042ee386d796f8cdca4bd7728cde34c1f591e632f24622e2155000df9df79f1",
+    "afterSha256": "6f980e79200eeed7052166f9d9f38cccaaf7a7d71b12cea340df6e1d6e2585c7",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/audienceLegalBoundary.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "83a11271de4061350be00ea78c2bccfef052240780d6fb0bc9ecd59078314259",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/audienceMetrics.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "22b2f6322717eed0727e4c266091b51d39e0830adbf3f65e4cd69aba264ca245",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/authOAuthContract.mjs",
+    "beforeSha256": "2bee48d9b9785c56b86abcf382da40d75a0cbc9c40a6c3a84619bbc71c37f8e8",
+    "afterSha256": "42198f2a4b923988678e5d6ab54a396f381ae362b2bee6299e6ac91df8931c43",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/birthdayCompletion.test.mjs",
+    "beforeSha256": "51a3bbf31c2d919be7b60ac5de8afe777b3a4e71688265d187fea02a2fc17bd7",
+    "afterSha256": "44b0c7d4aeaed6c5fcb36052161de11ba49dd41da9b0c09c251d4f8e41cc4b3a",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/birthdayPolicy.test.mjs",
+    "beforeSha256": "9c24adc2cd225d8cea380e32ce5cd6483cca1386ce1ff293c3d54ce7837d9323",
+    "afterSha256": "541b7c4e13174676df6e8cd4fc5a7d49801c24c14a2801e07951228fca1d0b8f",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/combinedMediaAuthority.pgproof.mjs",
+    "beforeSha256": null,
+    "afterSha256": "63dfaf38c85b27ebaaa77db87010167b58aa387216c593a2b1939efa32dc35b2",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "beforeSha256": "30ca31fb10d13c4f703646f26e2ed88e76a6f7fb6facfb25e2d9cedf182d0c72",
+    "afterSha256": "fabf444b7c8b32410b8c2ba5ef0d66459ebeb4fccfde0400bec41817c7f268aa",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/helpers/mediaInvalidationRestartWorker.mjs",
+    "beforeSha256": null,
+    "afterSha256": "97934e31533e9dfbc5510ae4b8aa7ac915d92493f7180e4587f66ea928fb638c",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/legalAuthBoundary.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "e90e0094487f15ba9361a4eaa66862d54ff1d7d682ccbb17102f6747af53d47a",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/legalCaseWorkflow.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "23a5efbfe6c2888418965564935acbbe2e56d30fc76d2ce24082ea5717b6fe55",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/legalCompletion.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "f260e87b4735f194ff3f6a767de2482eda3f0bccfe06a877a9ff817cb02cf09a",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/legalCompletionPgProof.mjs",
+    "beforeSha256": null,
+    "afterSha256": "93a5f86b4ccd4d6fe17e7d31fc02e9b035e7291bdb6fd83da7e87a63c9ce8f9b",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/legalLifecyclePgProof.mjs",
+    "beforeSha256": null,
+    "afterSha256": "f3362a4c1e70b9aaef10ea3ee15833c1301f3423c6075369cbb93457eab4e028",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/legalRelease.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "86587ef0b7b8138a4e69613a5486fdb02aaa8710736385200ebecab948cece72",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/legalWorkerPrivacy.test.py",
+    "beforeSha256": null,
+    "afterSha256": "d0a57c74771d0efe2986b3a1f7cd1c56ba3f954a593633a76701f12064105e14",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/logPrivacy.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "7392e9e1b67c2709007aca27ab3889fd73b7b8caf17c3e87354c19ac8244dd58",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/mediaCacheInvalidation.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "dc597ea27e6d6837c8100ff4687c91dcc5015c65507f4697e3e5fb572d178e93",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/mediaDeliveryRevocation.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "0c412841fb84aa1828a065790ba90e22002204c727771f3d273af07760358dca",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/mediaGateway.contract.mjs",
+    "beforeSha256": "b209d8ca30f9690baf9c224d535e04c89a2beb0656e9f7046e51134cc79709f7",
+    "afterSha256": "605d9f53ca2ab796de9194b6cca41beaa3928fcd16a4cf4e1809dc9d2cc1de12",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/mediaGatewayCachePolicy.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "24199a15d111540bc1f8418f140353bb877804bbfc71f44caf889d42b538a4c1",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/mediaInvalidationRestart.pgproof.mjs",
+    "beforeSha256": null,
+    "afterSha256": "87e363114a72359ab76f9be80701cb7c8d41a3f4839a5f7dac362c469c26fb46",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/mediaRemovalCompletion.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "05df73baf084c26fc8241c29970e97ba5951d1101c3945fa8f6103d77f594caf",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/moderationRemovalPurge.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "30497219c713d3b603ab27e9c3a27c622d389b24f9c5378b3fdf13c9a17e6636",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/noExternalServices.mjs",
+    "beforeSha256": null,
+    "afterSha256": "b8c2fccd75a285a78a729fb19b4ea7605bd8454e5d7c9bb49e3627a5ba600ba2",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/privilegeListContracts.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "6aefd53df64823f7cff08610359b13fc4e24b0eaee1b5cf1c4c0d4d982cb1ce1",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/privilegeRouteContracts.test.mjs",
+    "beforeSha256": "ca5d27567c96e6b35cb77d52274a2133510ed016c24f65cdbe0709630f3176ab",
+    "afterSha256": "19a9736394bec7db486dbe95ae4b535c2468df01646fc986fecd65a4c3112073",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/resourcePackFileBackedContract.mjs",
+    "beforeSha256": "23b1096b4b047e0d44d5f8bd515814982b1c4c6ffdc5bf77c5d096d16a0e97cb",
+    "afterSha256": "b0725ea4a0be61d85a35ef5c06258c5cbd04f566ba20da8ade4fe74626aae3a3",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/resourcePacksContract.mjs",
+    "beforeSha256": "0c54f025ec33569329d764a016afc6356cc4b02a802306db904082ba553ad9d8",
+    "afterSha256": "1577ce218e73df952e1142c96587607aeba8b23aa7a81e669f437454c6319962",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/signupBirthday.test.mjs",
+    "beforeSha256": "0b29f12c616e353918ea8bee4d815736f2f23a2ce3e879c527417d89713d9781",
+    "afterSha256": "3a2e13638895ca3ca6b1ea2bdfd5b4d7f510fc4921d3d17b5a2a8ce349514eed",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/signupEligibility.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "715cb83ce1d1c02b94ad8d107daa7f8693e0292aa8f2198791b5d7dc8d72b45f",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/signupEligibilityModel.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "2ad698d793a6f05e9f0e1132ae195785af290e0c1748046eb644fd9474dd503f",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/signupEligibilityPgProof.mjs",
+    "beforeSha256": null,
+    "afterSha256": "f95a8e8f1a2a79fc96bb87b42b7bf5d63de2069e9bc7c7b3b357990d348d4b5e",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "backend-logic/tests/verseResourcePrivateStorageContract.mjs",
+    "beforeSha256": "12d50a0dc6e0179e697515b66101e17fd9e145458250196f7884a0243e6290d7",
+    "afterSha256": "998b9363a40ee376898e367fad73cad62df5108a70595d42cdfdfe005b1518f3",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/tests/verseResourcesContract.mjs",
+    "beforeSha256": "c8534b46e8b63e7b52db3ab6ecbf86ce05ceee985e9ba52d2a07c38cb9193e08",
+    "afterSha256": "4248edc1fe4262f9bc11f4cd381d6d08cb3b3d7251133f2670221b839363cc72",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/verseArch/aestheticNaming/aestheticNamingService.js",
+    "beforeSha256": "b2e8bab8616770f481ccd6efcc887efb35ee59d41bcb1a194f8f245ee71960a7",
+    "afterSha256": "0e0aff7d1729690a69393f3fbd282197f4cc08d00be91a38ef3a8093ee53a62e",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js",
+    "beforeSha256": "07509ff13f804bdbc9951f457e15d23658f290c14837cefd9ab4042ac52bb44b",
+    "afterSha256": "7423ebd8695de4e4277ed8468a3e94a8ba19ad209360b2846994eaa6ef6685d4",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/verseArch/contracts/verseSettingsDeclaration.js",
+    "beforeSha256": "6eb2b97916e3b5d04f62f85eba323595860dadba0e0d9395bedbdb94be6227e2",
+    "afterSha256": "e7eaad39ba0b8d433b277a89fbe4f4b9b24d84b2c46fac4c3086707fe74c9056",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/verseArch/resources/verseResourceController.js",
+    "beforeSha256": "3b944a7d60960ef1a587d653328d24218bd3c8844939bc777b840cfe1bac8265",
+    "afterSha256": "2065198e7c9ccc5b8d0ece4bf780387691336053e4ff67b2eb4a953a6f87b65c",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/verseArch/resources/verseResourceModel.js",
+    "beforeSha256": "304e27f1f334357ca35d41587143995751cc27f3e72cc466843f84754229c59d",
+    "afterSha256": "9d29d1486c5fd7c8ee499eac019a3a713e113c168e0001668a807a96985758f1",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/verseArch/resources/verseResourceService.js",
+    "beforeSha256": "652e9ab4607b49bb11777a849c10b76909122482cc4d466a26354f0ff375c6c9",
+    "afterSha256": "efe49dbf316ea3aec7c708c268cb45c11fae14ae3c0a9ca245522f44364c66ab",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js",
+    "beforeSha256": "1e42e374aab870bfea16aec773bc17149722310a07cad227f4436f4aa92dea08",
+    "afterSha256": "e31bb23c08d24e2176d59492f94ea47657bbece3756fec5415a5664ad598e591",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/verseArch/translation/translationRoutes.js",
+    "beforeSha256": "32370260894d4edd5f354c0af94239a9d0f53ec8ba696a1c00bc863754ae1827",
+    "afterSha256": "8df93859f382b686692d12c80f5352ce0f6b39417e98800a9339e9524a1f4cba",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/verseArch/verseModel.js",
+    "beforeSha256": "cc17cc552a329bdccb5216c72ac57abcedd8b10dc90b8f19f0459e62905c6fc0",
+    "afterSha256": "5ddfbc6408f7dc3d89e5441dd76fbb3d27c629f09c7254159ae0d772e907eec7",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "backend-logic/verseArch/verseService.js",
+    "beforeSha256": "8a23f48bdf5b7a14616d444cd14ae69d3ca56b56a857285b3539eb8e0219654b",
+    "afterSha256": "f3a8978d029e24aef9377d24f556e7da19ef2fbf8b21f2fc1428767d46c08698",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/README.md",
+    "beforeSha256": "6d39f4b592f53c0873a6cc813380016dd31b460b3a43839e084ccaeedc9f1e94",
+    "afterSha256": "7a0331d75616fdedee6e42354a27c3e63bde18d6124b22b48d923484c9a8abc5",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/assent-and-release-plan.md",
+    "beforeSha256": "d740f441b4b415cb0ad7de8e4f3ca986c77c3b690299a50340280134e3b174ea",
+    "afterSha256": "686a97f305b44883c7cc90cba75045aea23fd98ea8b76c5eca975c9a2e2c44f2",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/browser-storage-review.json",
+    "beforeSha256": "fc583b128e560a3b049751cf2a5c4f716411cbd341a312103f4a43fcf2421223",
+    "afterSha256": "ee38381d561f191086b4b430f00ca77f28a7cb3f4e9a5a7b418c8b1bff6a5b2f",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/build-drafts.py",
+    "beforeSha256": "a9905d581923b22c5ddc217223abd534c402c81b8e596c897e9d749baefffe5f",
+    "afterSha256": "b5c818794ddad6d9e1ef98a5be38e10eb842b9d695c3749cdc085627d1a42817",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/build-maps.py",
+    "beforeSha256": "9994bbb284fa58971fa0c27fe4a60445051fcae5f54df5d886689cc2563686b7",
+    "afterSha256": "9608ff4a0d7cda2f8d0506f06a9ea33cb66a3cf8eb5efd1fdc5c511567153530",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/completion-overrides.py",
+    "beforeSha256": null,
+    "afterSha256": "0a5d16ccd6f5f68e4854a37a5e743ed7c83ba76c18653f3fe27b8bbbbc0e13b1",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/contextual-notices.md",
+    "beforeSha256": "6a73dcad4a30aea7052e89d900e4999c88e766704b10cfc8c1cfb9bd65515b19",
+    "afterSha256": "e66fb8753e8763583ce18a0f10fa22dfca1b0f07bd77b15e64002d71a776522d",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/coverage-verification.json",
+    "beforeSha256": "43a5d7783c0105fad6c2d97c667da889c465d2bc83fed0dfc77ea7aa7ee737a9",
+    "afterSha256": "8c34d5272d4cf68ef0e401d4ac54c8c7dc1d52bd227d4d41470485b5f575c861",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/drafts/privacy.json",
+    "beforeSha256": "7c0e4aaf1e0bc7021d6466fc4ab81e3ab96c4245add1e7f59c6908e6e590f9e6",
+    "afterSha256": "25e1fe10b222feb068ef512bcbab97e5461d269c0989e8dca3ffb893593b2d0d",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/drafts/privacy.md",
+    "beforeSha256": "3609dee7a29dc4b17658b3ccf77d91b240e89609108f9532b67e1f8dae2523d0",
+    "afterSha256": "076c3e06645576abc2c569904f9c9a67682db16ad9697625c6551d91341c1b6f",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/drafts/terms.json",
+    "beforeSha256": "543b096a37593d77b27fe0d5ab72423864c431f3ab738aa4265ea9ac4d574e3c",
+    "afterSha256": "9ac23f8dec77812551e42f8a6e2ad6e12a60c074e16fa29f949cf06bf83bca71",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/drafts/terms.md",
+    "beforeSha256": "2a4e66a49437b5fb3a1e4413dc05ba09332cab93e1e67413138ab6a81b5d248b",
+    "afterSha256": "67628977b8e89c18c1d282c8b6129680c46d1e5d2865b2b1f68e720e88924c96",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/finding-coverage.json",
+    "beforeSha256": "c0fb5b6e8facbcdabc261c477edf7ce5517db2032c87bef7f3760779f132c85a",
+    "afterSha256": "04ca3ca560868a99ec14e4a78dd70693bb7bb349bcf98771e4cc91f7c62c1cb3",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/flow-coverage.json",
+    "beforeSha256": "651850cb9de1dac0964330fbfc236962aecbc53e4de806d1687f482c5908ce3c",
+    "afterSha256": "82468784282a3ac676f318970fecd9ce22d4337be39d67919a7dfc7a316866ce",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/flow-coverage.md",
+    "beforeSha256": "d0278dc7c190ac0f535bb092c25735ceb4795d0bf1c0268c24d7abf62427cc50",
+    "afterSha256": "45f605e4c03f6d7b4c1b4e53d7c96319cf71fe61b5bb3e95b2c087c884a64f03",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/old-to-new-claims.json",
+    "beforeSha256": "21b7e58ea8486fed23f9691cd65c4a66b69646ecfb1bb66affe6fd11c9c91a60",
+    "afterSha256": "7a8886f6c186a249d9eaec94ef0dca6dc1bdf70d719e7e595f3dfbb53579c625",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/old-to-new.md",
+    "beforeSha256": "61b70b545baf181c042032666124f0f299234034dabf80834ecdd468b4212c3e",
+    "afterSha256": "6c03323bd3fd7f4adc94dc06957cb51da9bbacbc66ef44b4044d8cf7477530d8",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/operating-plan.md",
+    "beforeSha256": "839fcc19b10f497863bdf6b5e5bcd7fefd81926ad5e89cfb6c870af30920fd3a",
+    "afterSha256": "553f7c670c5feb8745b063ded69be6138ff403f4b321fe0f4d765deb5c0a1e49",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/owner-decisions.md",
+    "beforeSha256": "8aabe78361bcd33100c607a1907df44ac182b471bcc4912e2a7bbc2b1dd0e15b",
+    "afterSha256": "2b6c652f14729dbacb5c44c06a752fa33f1810dac844c507e0d7bebf54203cc9",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/recipient-review.json",
+    "beforeSha256": "2ea7c353d7020f50669e25c09e446f3f532c0da1c46ef51ccef8ced73810273a",
+    "afterSha256": "689fd54bc292bb335fb56ba9f3037d5837558cc80193d68bd59dd0187fdbb853",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/remediation-register.md",
+    "beforeSha256": "1e946d1fb93f7bfce54a809b757455bf89f69a6c65093bc7160ffa0924d506e7",
+    "afterSha256": "d5b2dcbc3d2ac4120f70740df76243fbb5d5742038d48d15dfb64c0d1f52fe04",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/retention-review.json",
+    "beforeSha256": "632961aab1859d74fe13a38b8dad1b2fc4af57227e6602e701d6b100f1d8fb58",
+    "afterSha256": "d561e94d346b9e8a7ad2d400141d3c2fa9fa328f5b9aecb312d6c9e8a2eda595",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/sentence-evidence-map.json",
+    "beforeSha256": "af9bab51c69a0ac9df8ed1001726e22db8c9802de4b00f728393c34c6bba1bd8",
+    "afterSha256": "1c910164af08fc33ad83cf4678597b286f79a2da2d35e0cdd323876ecabf3c4c",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/unresolved-fields.json",
+    "beforeSha256": "98af2f56628dc3ecccc055c929993e1b63da33b474389bc7a914cb3a897d478b",
+    "afterSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/verification.md",
+    "beforeSha256": "1ef9bbe6bb1bdb75d873cc422b85b6d4aec6b6de0521cd51ac1c938e31fd0474",
+    "afterSha256": "be2204f2e6ad0445c64a16fd0e421c6be413ca006037c1ade53cbc0351c53e0e",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/verify-package.py",
+    "beforeSha256": "0b77e371226a0526e8d14a08d97de779f1384d0316d6bfdc12b0c3a207492b5c",
+    "afterSha256": "83fd96e6f83bd9a66d5d37e1e8274cd6c80cf3699e879e2e8ed6e4a6b2b8127a",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "embed-worker/rora_embed_worker.py",
+    "beforeSha256": "340d3c383bc9fa1dcbd9db2f872122d99ee26f31677443f3829bddd8fc8ddfc7",
+    "afterSha256": "fcfca1a10e85ad48dfffbdeed5225d43e61806c0c40016a8e70f88226a27f9b8",
+    "provenance": "HEAD verified clean in captured task-start status; root absent from initial copy set"
+  },
+  {
+    "path": "rora-frontend/legal-review.html",
+    "beforeSha256": "29a30888b3691e80cfaff02cc738579463e3b43266375e6705325b22f44c60d4",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/scripts/verifyLegalReleasePreview.mjs",
+    "beforeSha256": null,
+    "afterSha256": "fa680c8ee480e0a95ad7dfecdfdb305f406c71f099dc806f0a4f946ada3b2ba9",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "rora-frontend/src/Auth.jsx",
+    "beforeSha256": "b4ec255d43b34542b7201ee5ce6be4b59d816b726dd949fdd42f88d1b44ea6c2",
+    "afterSha256": "c36dc5c2443c080e7b5c761c26e7af7b5cab56f0cda52cc09ee85b5fec5b35ed",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+    "beforeSha256": "13db62e07679a8df938b390dfab714b232cd0199fb0be27acab5ddf3d7f05218",
+    "afterSha256": "197960f367ea73f589ed03ddc03572f938a67c562d33a3f67338921832e3dc32",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/components/DeletionRecovery.jsx",
+    "beforeSha256": null,
+    "afterSha256": "68b8cba716714bac504508ff03f2d36f93b5bd947e8f32dc5947f2b382687c83",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "rora-frontend/src/components/LegalConsentOverlay.jsx",
+    "beforeSha256": "acc60f6a24edfd5dbb422324037d0f02f305dac3f6e302ef315729e02e53e9a6",
+    "afterSha256": "61adb64ad6302546fe68d808a87b71fa88b17a19986aa782ca00f8c88f9e0d4a",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/main/main.css",
+    "beforeSha256": "5f3245e6a81d1ae5e5bbb082d2a5ac4d961a99c964405f9fa9afe0c2e789a663",
+    "afterSha256": "167082313912a0e971711e97fa39f23db6a920d632d9615289678e4d789fb175",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+    "beforeSha256": "78502f635c22205f04f80f62df3a81fc2c62fc349907971f7d7310dd017b11ce",
+    "afterSha256": "5e2512b89ce1378f04946776d525ae99a56b81e06bf653e640883a82c49b9963",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+    "beforeSha256": "51462a0e01c78dbc459b54dd7facf8984e586c26cb1c6db3ac664cb53e247194",
+    "afterSha256": "b55eff6f48341f34aea55b359e41a698e9813c9c489aa255d8e079440345b865",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+    "beforeSha256": "54a393c625b505ec9f11b72a1a63a6c9a2fcbc314e83e55013c745684b391d97",
+    "afterSha256": "7fe3ae5a2043ac53648be0d010eecd195dc584e572ee34d17f29fa2540864b4d",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+    "beforeSha256": "a8fdc1be586679d70873dba13a68cf63a3d1d7bad77fe5a81f86395b04e6237a",
+    "afterSha256": "6e36ca3a50b68060ffdc483ad9d543db56099d200118f6191eb29b6631e6415d",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/main/support/MainSupportContext.jsx",
+    "beforeSha256": "b928926aa8dc2ace8def74d091d6af2806163f5ecae738c387dd0f349a3f0c13",
+    "afterSha256": "71d047bce7a107fab9712295b7e81eaf838df3bbb69c8976ae2eb2c827d14915",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/main/support/SupportPanels.jsx",
+    "beforeSha256": "194c8c7990573cebd7ff918ca2ce53e1531af3e13362d9083ffb2ee4d81d7e9c",
+    "afterSha256": "19f61d5dd43f68055750ec9100cf9ed7f8e73cd3ed1f1c8ea57c4dc8d507bcd3",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/main/support/supportConfig.js",
+    "beforeSha256": "84d5a9e6f6b03d28fd75b7c64606cfeec3776197b64f612b52923192bc014d59",
+    "afterSha256": "415778d32173f8a2da95149cc227d410b450b9f800bb14b3b17c9bf47cab5322",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "beforeSha256": "1f7d8ae3058fc91e10d904376c9d1d61ef3dff65b79533919bb632c4d5a13add",
+    "afterSha256": "ee2adc73e859da783f3f2037e20a54c28f5bcff52843de22453c25c5a7e7e574",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/Contact.jsx",
+    "beforeSha256": "197f768fd8d2d930e437d3f6aaee466a2af5bf1b668a4795f4ca5d59fa53e3d3",
+    "afterSha256": "c5bbfb07b7ad4b06946df27b553159acc29236a8edf29389040a1121992a4d9e",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "beforeSha256": "27f61645fd914f38226e92d1a560e51fc92f55a6f6478d791174c13200436a42",
+    "afterSha256": "99b4b20d4294065a085e39fd6e060f3d3efe4be2239869999888f3e78c0c9333",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/Register.jsx",
+    "beforeSha256": "e2791bfb8e58ed15458bfcfb2e6119e3ca70384b770be34501bbc4bb9ac0aa02",
+    "afterSha256": "a540e6a3d0e8b6b479674752837424e006aff4eed348ee5c21bd21a3099ce111",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/RegisterComplete.jsx",
+    "beforeSha256": "56729d59f71036620e531ec68b6416edee4bb0e75a3e42d3958b185e0a3d50c1",
+    "afterSha256": "604b237723c59f74c617724c7457418d3b43e281b7320794397fc78c63451347",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "beforeSha256": "9b9ff5edbe0ec43483ea9278eb13744fa1e78a2b2e332b648a646770d1286c3e",
+    "afterSha256": "6b24fe534a668c7cfaab6ce7eea727e2f425362d58ab87397aa5eb2296090fe5",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "beforeSha256": "5b502be4976f7f6451d807cebb1c01dd3e70bafa5f2cdf448168b6318eb24e02",
+    "afterSha256": "ff90f84e3470ef3c43f4cf5225ea13d170114685b5d4082766eaf155f99b1529",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+    "beforeSha256": "7e00fe2f7e37ed2492bb834b1d1c02a18db382c22aa1c540b3d62855509e71ca",
+    "afterSha256": "31d117fbbe09a4dd8937748cac2ff2e7941f037fd70a1fd40c3d96584b6b8eb4",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+    "beforeSha256": "6e9348516a158b3e7a8b169ad7ab623b63d6a314d1ee3500f079cb3e4362f0ae",
+    "afterSha256": "191e8bc35f285c5e973ddab734bad1eba8371ae3628da041400686ebbf9df27e",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/Galaxy.jsx",
+    "beforeSha256": "d327eb29e2f73458b386ea11828f4e84904b18f8991d7f091b799830d7d672c1",
+    "afterSha256": "35f97363b76c5f671080e0207373f2f74980ab0f7f36d54e6166e04feecc421a",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/SignupPasswordField.jsx",
+    "beforeSha256": "fc191b9c08cf5d5ef42a7caba5275b676a4dc0788aa737c28d3552684cd3dba3",
+    "afterSha256": "7cc1b398231a26c9a9b3c4191b48024dbe268774f8a7c56f44af41990fd11400",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/birthdayPolicy.js",
+    "beforeSha256": "ecab5c163170f25511c746d4af95cfbb5e7858e8de64ece0279c782c05fc485b",
+    "afterSha256": "29f19372e68ca1e656c61331e2ec06fe4a55b1ac3b2eb322a14345ed9857f238",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/login-layout.css",
+    "beforeSha256": "e5f3da405bb30e7c4b05096e37ca3734244cd085bb414a43850f16a2923f9df6",
+    "afterSha256": "6e73ce0336251f6fc9110c7cb60ef28aa5856f6004fb102a0d7b43fe6db5b534",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/screenBirthday.js",
+    "beforeSha256": null,
+    "afterSha256": "611fd4398aeb5b8e452e5b2357f11aa8e3e0b681e908989308d5f3929ef5c6f3",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/signup-layout.css",
+    "beforeSha256": "5f666d48729b398f295ee2839901266018adf9e0b4b1ca016611e71456572c25",
+    "afterSha256": "06fcd57cdf4cf4166f6320f78fed279f185f384e5f71c341341e4e41d114b83f",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/signupValidation.js",
+    "beforeSha256": "4f50e6c84fe397d60ff1d21913357f8f62583a39735e50052590d00f4a825e2f",
+    "afterSha256": "87d97ba49094d31aa8f442c2ffe7b5b8550c3c2ed0c237713634b00b3706d264",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+    "beforeSha256": null,
+    "afterSha256": "7957933dcdc4983808780f11e9c95e7832e744a76b05f5e0273b299ba3e60f3a",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+    "beforeSha256": "1d49b38d3ea9bf0d7aa85549de14c0b7bce5fe9a9df9d8f316b0725bf75e9ba9",
+    "afterSha256": "8af461d9e40b20d7238b6fe4ef66772c14d8827634218185dc108424c6424542",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+    "beforeSha256": "2935284157dbddd294b6e70ba5a3a30cc6ede863ecd7f961e1fe25248502f8ca",
+    "afterSha256": "7396514b414bbdfaf7cc25c765bdd3adcab52285c8c73a95a5c9335d5d7476fa",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/LegalDocument.jsx",
+    "beforeSha256": "27dd2e7c494cfae5521fe07603e9d19091efac2a0a81a370a8206f1e3c07e371",
+    "afterSha256": "69dd832a0de0ebfb782473dc10cec5d0cfdc6ae1c551d84ec02a28090fc11f47",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/LegalHistory.jsx",
+    "beforeSha256": "5c306fcf98aa7088592756aa9aa6f5a8887cc562e89b85387da74b221b396c43",
+    "afterSha256": "d58cdb2640715e3f64d102e3aa32a412975100e188d5565a5c1488e50aea958b",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/currentLegal.js",
+    "beforeSha256": null,
+    "afterSha256": "2f605178da7969ca1501e6bd4051422f46b5a45f4ddb88eea2f8fd8b858c5bdd",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/legal-document.css",
+    "beforeSha256": "9cd24fed219fd9487db03537ad6202b4f6c555c89ff1261915f6321327f1c882",
+    "afterSha256": "b2198c13b27e0269ada8d2e1a1271f146dd86b12a060af7f56c9b02436acc8f2",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/review/Review.jsx",
+    "beforeSha256": "83b6bd644eb85c551d77b223f971b9f41ad0ab226e51b44f22e3bcdf65151699",
+    "afterSha256": "d79d27c18955e40a0189b6501b286032fc04011134266edd00965190050f37a7",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/review/drafts.json",
+    "beforeSha256": "62eb456aadd0a483ba406622ac50052ac724ed4061529260c9208d61e276e4d6",
+    "afterSha256": "dc9bc86a85efce7f2e50775d09a99f16f0ac49ef44a476e0aea3552c9ee49047",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/verseNav.jsx",
+    "beforeSha256": "220e463291224bbe307ccc1541f29079f05fe1d1b94f28515492d866082823b9",
+    "afterSha256": "03419de5be0d0ebd86d615538e5c5f0cdef883ea0ae58ee9a5cdfacf942e7f5a",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "beforeSha256": "e44df7649416be2f1ac0afb680e259e09502e76db6dd3b5f73ab3ac8786725bf",
+    "afterSha256": "225d415ba4e5456ce1120f2e557f5dad4f0a696dbc38c562ce3b0be0a67474ff",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+    "beforeSha256": "7b2f08ac970cda122adb321e2882713719a67fcdb4db3130bbd09254775f201a",
+    "afterSha256": "0831490ba2a58b39ec1a9a753dedb039c96b976ae4b2fecd046e3c56166d5348",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/tests/unit/passwordStrength.test.mjs",
+    "beforeSha256": "f26c74d0d36ed1cd3989165456786e6c9be489f5ea88c8a1fa19a23aa457c759",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/tests/visual/auth-uuid-compatibility.spec.ts",
+    "beforeSha256": null,
+    "afterSha256": "55109e7408d3908dc282f5fa12bc4e401d309cd18e5da32542cfe5c69b0f04dd",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "rora-frontend/tests/visual/auth.spec.ts",
+    "beforeSha256": "9b456d75e5c3935712409414013922cab739377b9bcf77f655145eb1005f2bf3",
+    "afterSha256": "4042a3e13c24adaf58edf94527e1394514e6f6fd28ac8e5ed5695dad8566e7e6",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/tests/visual/helpers.ts",
+    "beforeSha256": "884d5dd481a2e0cec4df00272bff3f238fe66065e3bf2b9de8a91cbc47745c6f",
+    "afterSha256": "72356409aa8a7b85b1fea946fb8647adbd56fb90c4278083eb425ce58e00ab8c",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/tests/visual/joined-aesthetic-deep-link.spec.ts",
+    "beforeSha256": "830c5f298a8e82a6126d477c26b1a95684333b5b54d2ea85cb7e24bb8e43365f",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-completion.spec.ts",
+    "beforeSha256": null,
+    "afterSha256": "addc6c60de5dd3edb1dbecb0a2c6c8ef592932ba16d5b46377820f489f7ba4c7",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-final-repair.spec.ts",
+    "beforeSha256": null,
+    "afterSha256": "0a27e556ee30ff04297ad14ac336b1f60d565b4cb15921ae4c8e5e9a5371a5a7",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-pages.spec.ts",
+    "beforeSha256": "2ccfaf26acc3f788ec236e42e24c2928cba03f793610ec06fdcf59244bde11f8",
+    "afterSha256": "b575a511257746abdd8a9b88ed4863ae0e55b0216f9d89155702598d83bb2690",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-update.spec.ts",
+    "beforeSha256": "248aa334705a0b275d4462c2ee495e808da5e884d60478c18af4f95ad91808e9",
+    "afterSha256": "6cfc955b4c546a73f5d5ead26c396abcc46348dfc5a6ffbd97585c89a8c0d528",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/tests/visual/login-landing.spec.ts",
+    "beforeSha256": "22dc74928aa231aee87e83f11ae3b60e9f18b50f1af9a441f0a779e0b0d75199",
+    "afterSha256": "b41359678eb0431b9e727a41ab2fb83e2d91361aa8be7998f5f254d0212fd6cf",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/tests/visual/signup-redesign.spec.ts",
+    "beforeSha256": "9711f9b8245e8d58e0642c5e8022f209336961482b20caea4e1b04205ea3cb23",
+    "afterSha256": "43baafa1a373fd381f5f8388a435ed65930fa9b0a64af6080b4c80293fd77f51",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-frontend/vite.config.js",
+    "beforeSha256": "9ccafe38376d2cf3a03bc6e568d18eca435ac417a051544b6570f24b83a1e358",
+    "afterSha256": "2f6828fcf0b923b2ccca339b7122051812e14909fc51200a5b2a6ef0b0fb3622",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/README.md",
+    "beforeSha256": "b471de3170056ba18636600712b78b2ed202c9d7ed191bf8694aa797933c890b",
+    "afterSha256": "7c47cd997fec9d7ee7b84756c757da45c8fe6c15cba704e1dc65c9daeeba9803",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/index.html",
+    "beforeSha256": "2318d6c7e60495ae22ba0c78915b943eca0243803eaa32fcca1b53cd5169599e",
+    "afterSha256": "3606a81256d8bf5bda6f13e495f83072587585b1d489576aedf92b6fd27bdb23",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/App.jsx",
+    "beforeSha256": "999be208198a8282443918366871a38233f4679b4bd03aee2957eb91bbfc8c97",
+    "afterSha256": "0c4a6d184a6cdb3ac1de0527ee06e4e2656458fe940a8d75bdb080ccb2a4c0df",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/components/experience/Aesthetic.jsx",
+    "beforeSha256": "528246b814ebc33964b5e846682643f693e21b5fc6fdb47c30a110c1d0e60b0f",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/components/experience/Closing.jsx",
+    "beforeSha256": "dd285ba3107ce5b615aae684aba843d16e1131412ec34946f2881a63f41887f8",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/components/experience/Connected.jsx",
+    "beforeSha256": "9345dad3840a496cf0ba0426e28e89cc49798afed7054471d52b039d11afd1b0",
+    "afterSha256": "8a7945d44444019e6c2244988af1832dd03fca6340a01ad7306177f6a4e46a0e",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/components/experience/MakeSpace.jsx",
+    "beforeSha256": "b10d80e69a2a6deb65ec0a88c671221a770a4247b8d68c9376cf842c1476c22d",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/components/experience/Opening.jsx",
+    "beforeSha256": "ca1e8d392fcc1bd0a15d582e4efe0a63468423ce55b97ad840facb725aae1611",
+    "afterSha256": "91b41e7ca28732b915e309674ea8ae271c48290f818115b4cf5b9a81e05f6109",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/components/experience/Places.jsx",
+    "beforeSha256": "8b66f9e9bfe70cf36110e1f6b01a90b9ce02aa41cf2bd9ed329505df1bc4cd81",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/components/experience/Primitives.jsx",
+    "beforeSha256": "215b24736a4eee509c05adceb908aa6eef3d694d14ff4c4365230cb89fceace8",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/hooks/usePageMotion.js",
+    "beforeSha256": "edd5159c9b12901a92cbae8b981315f9a7dd09b088cff58854a3666eb366a612",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/index.css",
+    "beforeSha256": "c6d8ccfa6065ae3b003a95cfa4e52ea13acf7922c176650b72ddecd175a0a382",
+    "afterSha256": "febcccf9326fcd4ccf96e58a087ad2457d72cc66f7520d39dc9c56998fbbe07c",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/lib/experienceContent.js",
+    "beforeSha256": "fd2e2b21cc63033a97cee7bdc38c820d7fb5b0a7064ea284f11514b7dde10f5c",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/src/lib/transitionView.js",
+    "beforeSha256": "df2242dc29d35209e1471b0500c5663a34d418e92f05fe24768fbecdfbb2d40a",
+    "afterSha256": null,
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "rora-landing/tests/visual/landing.spec.ts",
+    "beforeSha256": "352c3fbe4fb0e941831c4043f708e1214c14a9fde95a484788a30aa1391e5977",
+    "afterSha256": "14d33ddd76f25793b307feb98b7fc0b3eb3f65567242af17af5bbc5b2919034f",
+    "provenance": "Fresh task-start working-tree snapshot"
+  },
+  {
+    "path": "scripts/checkLegalRelease.mjs",
+    "beforeSha256": null,
+    "afterSha256": "4d55cac4d8cd3b984e7d01316633d8041a067368146baeebcac66f08974f35a9",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "shared/auth/birthdayPolicy.js",
+    "beforeSha256": null,
+    "afterSha256": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "shared/legal/catalog.json",
+    "beforeSha256": null,
+    "afterSha256": "4c964905e7741ee657e55982dd6d4f5cfd72f078bea04ad72816e841e60c8761",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "shared/legal/release.json",
+    "beforeSha256": null,
+    "afterSha256": "b967462770c8387cc570946953d02a74e3a99dcc78df0d9437cb2d56d07257b1",
+    "provenance": "Absent from complete captured root at task start"
+  },
+  {
+    "path": "shared/legal/releaseGuard.mjs",
+    "beforeSha256": null,
+    "afterSha256": "d1184bad56caa2023d75c7fef840412cd125c0ff953fd55401a26bfd3cd4fb29",
+    "provenance": "Absent from complete captured root at task start"
+  }
+]

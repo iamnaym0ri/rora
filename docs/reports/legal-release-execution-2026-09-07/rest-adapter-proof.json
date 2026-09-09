@@ -1,0 +1,24 @@
+{
+  "environment": "network-isolated, synthetic data only",
+  "postgres": "17.6",
+  "postgrest": "14.12",
+  "runtime": "v22.23.2",
+  "checks": [
+    {
+      "name": "unauthorized JWT roles cannot read audience raw records or protected tables",
+      "result": "passed"
+    },
+    {
+      "name": "service role cannot bypass the protected snapshot RPC using table access",
+      "result": "passed"
+    },
+    {
+      "name": "session JSON projection returns only required fields through real adapter",
+      "result": "passed"
+    },
+    {
+      "name": "protected snapshot RPC and range return real JSON shapes; repeated refresh is frozen",
+      "result": "passed"
+    }
+  ]
+}

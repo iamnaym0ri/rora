@@ -1,3 +1,4 @@
+import { filterLifecycleContent } from "../../roraArch/models/lifecycleVisibility.js";
 // VERSE RESOURCES — R1 Model (backend, DB layer)
 // Owner: the single reader/writer for verse_resources and
 // verse_resource_links. Every read/write is scoped by verse_id and fails
@@ -52,7 +53,7 @@ export async function getVerseRow(verseId, db = supabase) {
   if (vid == null) return null;
   const { data, error } = await db
     .from("verses")
-    .select("verse_id, slug, template_key, is_predefined, owner_user_id, visibility, compiled_payload")
+    .select("verse_id, slug, template_key, is_predefined, owner_user_id, visibility, status, compiled_payload")
     .eq("verse_id", vid)
     .maybeSingle();
   if (error) throw error;
@@ -314,7 +315,7 @@ export async function getResourceById({ resourceId, verseId }, db = supabase) {
     if (isMissingTableError(error)) return null;
     throw error;
   }
-  return data || null;
+  return data ? (await filterLifecycleContent([data], "resource", row => row.id, db))[0] || null : null;
 }
 
 export async function listResourcesForVerse(
@@ -364,7 +365,7 @@ export async function listResourcesForVerse(
     if (isMissingTableError(error)) return [];
     throw error;
   }
-  return data || [];
+  return filterLifecycleContent(data || [], "resource", row => row.id, db);
 }
 
 // ─── Links ──────────────────────────────────────────────────────────────────

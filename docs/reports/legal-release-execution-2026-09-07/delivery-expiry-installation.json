@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-09-08T03:27:05.602583+00:00",
+  "scope": "local user manager; existing prepared private-delivery expiry only; no raw evidence deletion",
+  "daemon-reload": {
+    "exit": 0,
+    "error": null
+  },
+  "enable --now rora-privacy-delivery-expiry.timer": {
+    "exit": 0,
+    "error": null
+  },
+  "start rora-privacy-delivery-expiry.service": {
+    "exit": 0,
+    "error": null
+  },
+  "serviceResult": "Result=success\nExecMainStatus=0\n"
+}

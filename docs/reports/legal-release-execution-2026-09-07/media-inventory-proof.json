@@ -1,0 +1,229 @@
+{
+  "observedAt": "2026-09-07T19:06:14.641Z",
+  "columns": [
+    {
+      "table": "rora_posts",
+      "column": "media",
+      "scanned": 3234,
+      "rowsWithUrls": 3201,
+      "classes": {
+        "unresolved_storage_reference": 111,
+        "external_provider": 3149
+      },
+      "storageOrigins": {
+        "https://tsghhaohnxlbdsrawsbc.supabase.co": 111
+      }
+    },
+    {
+      "table": "user_profiles",
+      "column": "profile_picture",
+      "scanned": 15,
+      "rowsWithUrls": 15,
+      "classes": {
+        "unresolved_storage_reference": 6,
+        "external_provider": 9
+      },
+      "storageOrigins": {
+        "https://tsghhaohnxlbdsrawsbc.supabase.co": 6
+      }
+    },
+    {
+      "table": "user_profiles",
+      "column": "banner_picture",
+      "scanned": 5,
+      "rowsWithUrls": 5,
+      "classes": {
+        "unresolved_storage_reference": 5
+      },
+      "storageOrigins": {
+        "https://tsghhaohnxlbdsrawsbc.supabase.co": 5
+      }
+    },
+    {
+      "table": "user_profiles",
+      "column": "background_image",
+      "scanned": 2,
+      "rowsWithUrls": 2,
+      "classes": {
+        "unresolved_storage_reference": 2
+      },
+      "storageOrigins": {
+        "https://tsghhaohnxlbdsrawsbc.supabase.co": 2
+      }
+    },
+    {
+      "table": "verse_sub_accounts",
+      "column": "profiledata",
+      "scanned": 113,
+      "rowsWithUrls": 57,
+      "classes": {
+        "unresolved_storage_reference": 74,
+        "external_provider": 20
+      },
+      "storageOrigins": {
+        "https://tsghhaohnxlbdsrawsbc.supabase.co": 74
+      }
+    },
+    {
+      "table": "verse_sub_accounts",
+      "column": "acc_settings",
+      "scanned": 113,
+      "rowsWithUrls": 9,
+      "classes": {
+        "unresolved_storage_reference": 70,
+        "external_provider": 3
+      },
+      "storageOrigins": {
+        "https://tsghhaohnxlbdsrawsbc.supabase.co": 70
+      }
+    },
+    {
+      "table": "main_messages",
+      "column": "attachments",
+      "scanned": 4,
+      "rowsWithUrls": 4,
+      "classes": {
+        "external_provider": 6,
+        "unresolved_storage_reference": 1
+      },
+      "storageOrigins": {
+        "https://tsghhaohnxlbdsrawsbc.supabase.co": 1
+      }
+    },
+    {
+      "table": "dm_messages",
+      "column": "attachments",
+      "scanned": 0,
+      "rowsWithUrls": 0,
+      "classes": {},
+      "storageOrigins": {}
+    },
+    {
+      "table": "verse_chat_messages",
+      "column": "media_url",
+      "scanned": 2,
+      "rowsWithUrls": 2,
+      "classes": {
+        "external_provider": 2
+      },
+      "storageOrigins": {}
+    },
+    {
+      "table": "verse_boards",
+      "column": "cover_image_url",
+      "scanned": 2,
+      "rowsWithUrls": 2,
+      "classes": {
+        "unresolved_storage_reference": 2
+      },
+      "storageOrigins": {
+        "https://tsghhaohnxlbdsrawsbc.supabase.co": 2
+      }
+    },
+    {
+      "table": "verses",
+      "column": "builder_config",
+      "scanned": 64,
+      "rowsWithUrls": 4,
+      "classes": {
+        "external_provider": 8
+      },
+      "storageOrigins": {}
+    },
+    {
+      "table": "verses",
+      "column": "compiled_payload",
+      "scanned": 68,
+      "rowsWithUrls": 3,
+      "classes": {
+        "external_provider": 3
+      },
+      "storageOrigins": {}
+    },
+    {
+      "table": "saved_content",
+      "column": "media_snapshot",
+      "scanned": 9,
+      "rowsWithUrls": 8,
+      "classes": {
+        "unresolved_storage_reference": 3,
+        "external_provider": 12
+      },
+      "storageOrigins": {
+        "https://tsghhaohnxlbdsrawsbc.supabase.co": 3
+      }
+    },
+    {
+      "table": "verse_aesthetics_seed",
+      "column": "image_url",
+      "scanned": 124,
+      "rowsWithUrls": 124,
+      "classes": {
+        "external_provider": 118,
+        "unresolved_storage_reference": 6
+      },
+      "storageOrigins": {
+        "https://tsghhaohnxlbdsrawsbc.supabase.co": 6
+      }
+    }
+  ],
+  "gaps": [],
+  "storage": [
+    {
+      "bucket_id": "channel-hub-attachments",
+      "objects": 8
+    },
+    {
+      "bucket_id": "rora-media",
+      "objects": 448
+    },
+    {
+      "bucket_id": "rora-resource-private",
+      "objects": 4
+    }
+  ],
+  "ownerMetadata": [
+    {
+      "bucket_id": "rora-resource-private",
+      "objects": 4,
+      "with_owner_id": 0,
+      "with_owner": 0
+    },
+    {
+      "bucket_id": "rora-media",
+      "objects": 448,
+      "with_owner_id": 0,
+      "with_owner": 0
+    },
+    {
+      "bucket_id": "channel-hub-attachments",
+      "objects": 8,
+      "with_owner_id": 0,
+      "with_owner": 0
+    }
+  ],
+  "registered": [],
+  "resources": [
+    {
+      "visibility": "owner_only",
+      "status": "active",
+      "moderation_status": "clean",
+      "resources": 4,
+      "object_keys": 2
+    },
+    {
+      "visibility": "members",
+      "status": "active",
+      "moderation_status": "clean",
+      "resources": 6,
+      "object_keys": 2
+    },
+    {
+      "visibility": "public",
+      "status": "deleted",
+      "moderation_status": "clean",
+      "resources": 1,
+      "object_keys": 0
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "at": "2026-09-07T18:50:08.442Z",
+  "target": "rora-data-vps.tail3e8e6b.ts.net",
+  "results": {
+    "admin": {
+      "removed": 0,
+      "overdueReviews": 0,
+      "holdsRequireReview": 0,
+      "changedRequireReview": 0
+    },
+    "audience": {
+      "removed": 0
+    }
+  },
+  "access": [
+    {
+      "role": "anon",
+      "table": "user_case_notes",
+      "rows": 0
+    },
+    {
+      "role": "anon",
+      "table": "privilege_audit_log",
+      "denial": "42501"
+    },
+    {
+      "role": "anon",
+      "table": "platform_audience_daily",
+      "denial": "42501"
+    },
+    {
+      "role": "anon",
+      "table": "legal_admin_tasks",
+      "denial": "42501"
+    },
+    {
+      "role": "anon",
+      "table": "media_erasure_ledger",
+      "denial": "42501"
+    },
+    {
+      "role": "authenticated",
+      "table": "user_case_notes",
+      "rows": 0
+    },
+    {
+      "role": "authenticated",
+      "table": "privilege_audit_log",
+      "denial": "42501"
+    },
+    {
+      "role": "authenticated",
+      "table": "platform_audience_daily",
+      "denial": "42501"
+    },
+    {
+      "role": "authenticated",
+      "table": "legal_admin_tasks",
+      "denial": "42501"
+    },
+    {
+      "role": "authenticated",
+      "table": "media_erasure_ledger",
+      "denial": "42501"
+    },
+    {
+      "role": "authenticator",
+      "table": "user_case_notes",
+      "denial": "42501"
+    },
+    {
+      "role": "authenticator",
+      "table": "privilege_audit_log",
+      "denial": "42501"
+    },
+    {
+      "role": "authenticator",
+      "table": "platform_audience_daily",
+      "denial": "42501"
+    },
+    {
+      "role": "authenticator",
+      "table": "legal_admin_tasks",
+      "denial": "42501"
+    },
+    {
+      "role": "authenticator",
+      "table": "media_erasure_ledger",
+      "denial": "42501"
+    }
+  ],
+  "preflight": {
+    "reviewed": 0,
+    "snapshots": 0
+  },
+  "apiHealth": 200
+}

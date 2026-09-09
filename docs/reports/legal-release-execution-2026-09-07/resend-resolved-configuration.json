@@ -1,0 +1,12 @@
+{
+  "at": "2026-09-07T18:51:08.261Z",
+  "resend": {
+    "present": true,
+    "sealed": false,
+    "resolvedSameAsConfig": true,
+    "status": 401,
+    "errorName": "restricted_api_key",
+    "scopeRestricted": true,
+    "invalidCredential": false
+  }
+}

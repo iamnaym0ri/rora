@@ -1,0 +1,196 @@
+[2m[WebServer] [22m(node:705225) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:705286) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:705286) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 375 (4.8m)
+(node:705820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:705820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 375 (2.1m)
+(node:706265) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:706265) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 834 (2.3m)
+(node:707080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:707080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 834 (2.0m)
+  ✘  5 tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 1440 (42.3s)
+(node:707997) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:707997) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  6 tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 1440 (2.2m)
+(node:708457) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:708457) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  7 tests/visual/legal-final-repair.spec.ts:40:1 › birthday notice is visible before collection and survives privacy navigation (15.3s)
+
+
+  1) tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 375 
+
+    [31mTest timeout of 120000ms exceeded.[39m
+
+    Error: page.goto: Test timeout of 120000ms exceeded.
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:4193/main/feed", waiting until "load"[22m
+
+
+       9 |     let loggedOut = false;
+      10 |     await page.route('**/rora/main/logout', route => { loggedOut = true; return route.fulfill({ json: {} }); });
+    > 11 |     await page.goto('/main/feed');
+         |                ^
+      12 |     await expect(page.getByRole('heading', { name: 'Let’s review your birthday' })).toBeVisible();
+      13 |     await expect(page.getByRole('button', { name: 'Save and continue' })).toHaveCount(0);
+      14 |     await expect(page.locator('.main-shell-root')).toHaveCount(0);
+        at /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/rora-frontend/tests/visual/legal-final-repair.spec.ts:11:16
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-restric-43607-and-logout-available-at-375/trace.zip
+    Usage:
+
+        npx playwright show-trace ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-restric-43607-and-logout-available-at-375/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 375 
+
+    [31mTest timeout of 120000ms exceeded.[39m
+
+    Error: page.goto: Test timeout of 120000ms exceeded.
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:4193/main/feed", waiting until "load"[22m
+
+
+      28 |     await mockAuthenticatedApi(page);
+      29 |     await page.route('**/rora/main/legal/consent-status', route => route.fulfill({ json: { acceptedAll: true, pendingDeletion: { status: 'pending', forced: true, eligibilityClosure: true, purge_after: '2099-01-01T00:00:00Z' } } }));
+    > 30 |     await page.goto('/main/feed');
+         |                ^
+      31 |     await expect(page.getByRole('heading', { name: 'Your account is restricted for closure' })).toBeVisible();
+      32 |     await expect(page.getByRole('button', { name: 'Restore my account' })).toHaveCount(0);
+      33 |     await expect(page.locator('body')).not.toContainText('The recovery deadline is');
+        at /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/rora-frontend/tests/visual/legal-final-repair.spec.ts:30:16
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-queued--11f7a--no-ordinary-restore-at-375/trace.zip
+    Usage:
+
+        npx playwright show-trace ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-queued--11f7a--no-ordinary-restore-at-375/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 834 
+
+    [31mTest timeout of 120000ms exceeded.[39m
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator:  getByRole('heading', { name: 'Let’s review your birthday' })
+    Expected: visible
+    Received: undefined
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('heading', { name: 'Let’s review your birthday' })[22m
+
+
+      10 |     await page.route('**/rora/main/logout', route => { loggedOut = true; return route.fulfill({ json: {} }); });
+      11 |     await page.goto('/main/feed');
+    > 12 |     await expect(page.getByRole('heading', { name: 'Let’s review your birthday' })).toBeVisible();
+         |                                                                                     ^
+      13 |     await expect(page.getByRole('button', { name: 'Save and continue' })).toHaveCount(0);
+      14 |     await expect(page.locator('.main-shell-root')).toHaveCount(0);
+      15 |     await page.getByRole('link', { name: 'Contact us about your birthday' }).click();
+        at /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/rora-frontend/tests/visual/legal-final-repair.spec.ts:12:85
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-restric-d4d8f-and-logout-available-at-834/trace.zip
+    Usage:
+
+        npx playwright show-trace ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-restric-d4d8f-and-logout-available-at-834/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 1440 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByRole('heading', { name: 'Privacy, account and birthday requests' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('heading', { name: 'Privacy, account and birthday requests' })[22m
+
+
+      14 |     await expect(page.locator('.main-shell-root')).toHaveCount(0);
+      15 |     await page.getByRole('link', { name: 'Contact us about your birthday' }).click();
+    > 16 |     await expect(page.getByRole('heading', { name: 'Privacy, account and birthday requests' })).toBeVisible();
+         |                                                                                                 ^
+      17 |     await expect(page.locator('.main-shell-root')).toHaveCount(0);
+      18 |     await page.getByRole('button', { name: 'Back', exact: true }).click();
+      19 |     await expect(page.getByRole('heading', { name: 'Let’s review your birthday' })).toBeVisible();
+        at /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/rora-frontend/tests/visual/legal-final-repair.spec.ts:16:97
+
+    Error Context: ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-restric-64c45-nd-logout-available-at-1440/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-restric-64c45-nd-logout-available-at-1440/trace.zip
+    Usage:
+
+        npx playwright show-trace ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-restric-64c45-nd-logout-available-at-1440/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 1440 
+
+    [31mTest timeout of 120000ms exceeded.[39m
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).not.[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('body')
+    Expected substring: not [32m"The recovery deadline is"[39m
+    Received string: [31m""[39m
+
+    Call log:
+    [2m  - Expect "not toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('body')[22m
+
+
+      31 |     await expect(page.getByRole('heading', { name: 'Your account is restricted for closure' })).toBeVisible();
+      32 |     await expect(page.getByRole('button', { name: 'Restore my account' })).toHaveCount(0);
+    > 33 |     await expect(page.locator('body')).not.toContainText('The recovery deadline is');
+         |                                            ^
+      34 |     await page.getByRole('link', { name: 'request reconsideration' }).click();
+      35 |     await expect(page.getByRole('heading', { name: 'Privacy, account and birthday requests' })).toBeVisible();
+      36 |     await expect(page.locator('.main-shell-root')).toHaveCount(0);
+        at /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/rora-frontend/tests/visual/legal-final-repair.spec.ts:33:44
+
+    Error Context: ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-queued--f31af-no-ordinary-restore-at-1440/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-queued--f31af-no-ordinary-restore-at-1440/trace.zip
+    Usage:
+
+        npx playwright show-trace ../docs/reports/legal-release-execution-2026-09-07/browser-results/legal-final-repair-queued--f31af-no-ordinary-restore-at-1440/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 375 
+    tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 375 
+    tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 834 
+    tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 1440 
+    tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 1440 
+  2 passed (15.3m)

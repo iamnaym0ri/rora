@@ -1,4 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { screenBirthday, birthdayScreenMessage } from "./auth/screenBirthday.js";
+import { shownLegalSubmission } from "./legal/currentLegal.js";
+import { createIdempotencyKey } from "../main/utils/createIdempotencyKey.js";
+import InfoLink from "./legal/InfoLink.jsx";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
@@ -9,7 +13,12 @@ import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
-import AuthShell from "./auth/AuthShell.jsx";
+import SignupLayout from "./auth/SignupLayout.jsx";
+import SignupProgress from "./auth/SignupProgress.jsx";
+import SignupPasswordField from "./auth/SignupPasswordField.jsx";
+import { accountFieldErrors, passwordConfirmationError } from "./auth/signupValidation.js";
+import BirthdayFields from "./auth/BirthdayFields.jsx";
+import { birthDateError, birthDateInputError } from "./auth/birthdayPolicy.js";
 import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
 import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
 import {
@@ -25,13 +34,33 @@ import {
  * - Backend OAUTH_REDIRECT_* envs should be absolute frontend URLs.
  * - Frontend backend origin (VITE_BACKEND_URL) must match callback backend origin.
  */
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const ENABLE_OAUTH_TRIPWIRE = String(import.meta.env.VITE_OAUTH_TRIPWIRE || "1").trim() === "1";
 const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
-const LEGAL_REQUIRED_MESSAGE = "You must agree to the Terms of Service and Privacy Policy to create an account.";
+const LEGAL_REQUIRED_MESSAGE = "Agree to the Terms of Service and acknowledge the Privacy Policy to create an account.";
 const REGISTER_DRAFT_STORAGE_KEY = "rora:signup:register:draft:v1";
 const REGISTER_DRAFT_LOCAL_STORAGE_KEY = "rora:signup:register:draft-local:v1";
-const REGISTER_DRAFT_TTL_MS = 1000 * 60 * 60 * 6;
+// Form state and verification credentials live only in this tab's JavaScript
+// memory. Purge both historical stores without reading or migrating secrets.
+let volatileRegisterDraft = null;
+function clearLegacyRegisterDraft() {
+  if (typeof window === "undefined") return;
+  for (const [storeName, key] of [["sessionStorage", REGISTER_DRAFT_STORAGE_KEY], ["localStorage", REGISTER_DRAFT_LOCAL_STORAGE_KEY]]) {
+    try { window[storeName].removeItem(key); } catch { /* Storage can be disabled. */ }
+  }
+}
+function readRegisterDraft() {
+  clearLegacyRegisterDraft();
+  return volatileRegisterDraft;
+}
+function writeRegisterDraft(draft) {
+  clearLegacyRegisterDraft();
+  volatileRegisterDraft = draft;
+}
+function clearRegisterDraft() {
+  clearLegacyRegisterDraft();
+  volatileRegisterDraft = null;
+}
 
 function normalizeOAuthProvider(value) {
   const clean = String(value || "").trim().toLowerCase();
@@ -84,66 +113,6 @@ function stripOAuthQuery(search) {
   return next ? `?${next}` : "";
 }
 
-function readJsonStorage(storage, key) {
-  if (!storage) return null;
-  try {
-    const raw = storage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeJsonStorage(storage, key, value) {
-  if (!storage) return;
-  try {
-    storage.setItem(key, JSON.stringify(value || {}));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function removeStorageKey(storage, key) {
-  if (!storage) return;
-  try {
-    storage.removeItem(key);
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function readRegisterDraft() {
-  if (typeof window === "undefined") return null;
-  const sessionDraft = readJsonStorage(window.sessionStorage, REGISTER_DRAFT_STORAGE_KEY);
-  if (sessionDraft) return sessionDraft;
-
-  const localDraft = readJsonStorage(window.localStorage, REGISTER_DRAFT_LOCAL_STORAGE_KEY);
-  if (!localDraft) return null;
-
-  const updatedAt = Number(localDraft.updatedAt);
-  if (!Number.isFinite(updatedAt) || (Date.now() - updatedAt) > REGISTER_DRAFT_TTL_MS) {
-    removeStorageKey(window.localStorage, REGISTER_DRAFT_LOCAL_STORAGE_KEY);
-    return null;
-  }
-
-  writeJsonStorage(window.sessionStorage, REGISTER_DRAFT_STORAGE_KEY, localDraft);
-  return localDraft;
-}
-
-function writeRegisterDraft(draft) {
-  if (typeof window === "undefined") return;
-  writeJsonStorage(window.sessionStorage, REGISTER_DRAFT_STORAGE_KEY, draft);
-  writeJsonStorage(window.localStorage, REGISTER_DRAFT_LOCAL_STORAGE_KEY, draft);
-}
-
-function clearRegisterDraft() {
-  if (typeof window === "undefined") return;
-  removeStorageKey(window.sessionStorage, REGISTER_DRAFT_STORAGE_KEY);
-  removeStorageKey(window.localStorage, REGISTER_DRAFT_LOCAL_STORAGE_KEY);
-}
-
 // Split on the LAST slash so a future policy allowing slashes in the left side
 // still misassigns nothing.
 function parseUsernameInput(rawInput) {
@@ -163,6 +132,7 @@ function parseUsernameInput(rawInput) {
 
 export default function Register() {
   const location = useLocation();
+  const legalSubmissionKey = useRef(null);
   const navigate = useNavigate();
   const { setAuthedUser } = useAuth();
   const nextPath = useMemo(() => {
@@ -170,15 +140,24 @@ export default function Register() {
     return normalizeNextPath(params.get("next"), "");
   }, [location.search]);
 
+  const [initialDraft] = useState(readRegisterDraft);
   const [step, setStep] = useState(1);
+  const [accountResumeStep, setAccountResumeStep] = useState(null);
   const [signupToken, setSignupToken] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmationChecked, setConfirmationChecked] = useState(false);
   const [verificationCode, setVerificationCode] = useState("");
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [birthdayError, setBirthdayError] = useState("");
+  const [eligibilityBlocked, setEligibilityBlocked] = useState(false);
+  const headingRef = useRef(null);
+  useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, [step]);
   const [backerKey, setBackerKey] = useState("");
+  const [backerExpanded, setBackerExpanded] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [tokenExpired, setTokenExpired] = useState(false);
   const [statusText, setStatusText] = useState("");
@@ -224,17 +203,29 @@ export default function Register() {
   }, []);
 
   const resetErrors = () => {
+    setConfirmationChecked(false);
     setStepOneErrors({ email: "", password: "", confirm: "", form: "" });
     setStepTwoErrors({ code: "", form: "" });
     setStepThreeErrors({ username: "", backerKey: "", form: "" });
   };
 
+  const confirmationError = confirmationChecked
+    ? passwordConfirmationError(password, confirmPassword)
+    : stepOneErrors.confirm;
+
+  const checkPasswordConfirmation = () => {
+    if (confirmPassword) setConfirmationChecked(true);
+  };
+
   const startOver = ({ clearCredentials = false } = {}) => {
     setStep(1);
+    setAccountResumeStep(null);
     setSignupToken("");
     setVerificationCode("");
     setUsername("");
     setDisplayName("");
+    setBirthDate("");
+    setBirthdayError("");
     setBackerKey("");
     setLegalAccepted(false);
     setTokenExpired(false);
@@ -249,12 +240,14 @@ export default function Register() {
   };
 
   useEffect(() => {
-    const draft = readRegisterDraft();
+    const draft = initialDraft;
     if (!draft) return;
 
     const nextStep = Number(draft.step);
-    if (Number.isFinite(nextStep) && nextStep >= 1 && nextStep <= 3) {
-      setStep(nextStep);
+    // Birthdays stay in memory. Recollect only that account detail when a
+    // verified/pending draft is restored, then resume its existing token.
+    if (draft.signupToken && Number.isInteger(nextStep) && nextStep >= 2 && nextStep <= 4) {
+      setAccountResumeStep(Math.min(nextStep, 3));
     }
 
     if (typeof draft.signupToken === "string") setSignupToken(draft.signupToken);
@@ -267,7 +260,7 @@ export default function Register() {
     if (typeof draft.tokenExpired === "boolean") setTokenExpired(draft.tokenExpired);
     if (typeof draft.statusText === "string") setStatusText(draft.statusText);
     if (typeof draft.skipStepNotice === "string") setSkipStepNotice(draft.skipStepNotice);
-  }, []);
+  }, [initialDraft]);
 
   // Ask the backend whether signups are currently paused so the register flow
   // can raise the centered signup-closed overlay without relying on submit
@@ -286,7 +279,7 @@ export default function Register() {
 
   useEffect(() => {
     writeRegisterDraft({
-      step,
+      step: accountResumeStep || step,
       signupToken,
       email,
       verificationCode,
@@ -301,6 +294,7 @@ export default function Register() {
     });
   }, [
     step,
+    accountResumeStep,
     signupToken,
     email,
     verificationCode,
@@ -402,9 +396,19 @@ export default function Register() {
     }
   };
 
+  const checkBirthday = async () => {
+    if (eligibilityBlocked) return false;
+    try { await screenBirthday(birthDate); setBirthdayError(""); return true; }
+    catch (error) {
+      setBirthdayError(birthdayScreenMessage(error));
+      if (error?.response?.data?.code === "eligibility_review_required") setEligibilityBlocked(true);
+      return false;
+    }
+  };
+
   const startOAuth = async (provider) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
-    if (!cleanProvider) return;
+    if (!cleanProvider || busy.oauth || busy.start || eligibilityBlocked) return;
 
     const availability = await loadSignupAvailability();
     setSignupMode(availability.mode);
@@ -414,6 +418,7 @@ export default function Register() {
     }
 
     setBusy((prev) => ({ ...prev, oauth: cleanProvider }));
+    if (!await checkBirthday()) { setBusy(previous => ({ ...previous, oauth: "" })); return; }
     const pending = setPendingOAuthIntent({ provider: cleanProvider, intent: "signup", next: nextPath });
     const query = new URLSearchParams({ intent: "signup" });
     if (pending?.trace) {
@@ -435,25 +440,25 @@ export default function Register() {
 
   const handleStepOneSubmit = async (event) => {
     event.preventDefault();
-    if (busy.start) return;
+    if (busy.start || busy.oauth || eligibilityBlocked) return;
 
-    const trimmedEmail = String(email || "").trim().toLowerCase();
-    const nextErrors = { email: "", password: "", confirm: "", form: "" };
-
-    if (!EMAIL_REGEX.test(trimmedEmail)) {
-      nextErrors.email = "Enter a valid email address.";
-    }
-    if (String(password || "").length < 8) {
-      nextErrors.password = "Password must be at least 8 characters.";
-    }
-    if (password !== confirmPassword) {
-      nextErrors.confirm = "Passwords do not match.";
-    }
-
-    if (nextErrors.email || nextErrors.password || nextErrors.confirm) {
-      setStepOneErrors(nextErrors);
+    const invalidBirthday = birthDateInputError(birthDate);
+    setBirthdayError(invalidBirthday);
+    if (accountResumeStep) {
+      if (invalidBirthday || tokenExpired) return;
+      let screened = false;
+      await withBusy("start", async () => { screened = await checkBirthday(); });
+      if (!screened) return;
+      setStep(accountResumeStep);
+      setAccountResumeStep(null);
       return;
     }
+
+    const trimmedEmail = String(email || "").trim().toLowerCase();
+    const nextErrors = accountFieldErrors(trimmedEmail, password, confirmPassword);
+    setConfirmationChecked(true);
+    setStepOneErrors(nextErrors);
+    if (nextErrors.email || nextErrors.password || nextErrors.confirm || invalidBirthday) return;
 
     await withBusy("start", async () => {
       setStepOneErrors({ email: "", password: "", confirm: "", form: "" });
@@ -462,6 +467,7 @@ export default function Register() {
       setSkipStepNotice("");
 
       try {
+        if (!await checkBirthday()) return;
         const response = await axios.post(
           "/rora/main/auth/signup/start",
           { email: trimmedEmail, password },
@@ -545,7 +551,7 @@ export default function Register() {
         );
         setStep(3);
         setTokenExpired(false);
-        setStatusText("Email verified. Finish your profile.");
+        setStatusText("");
       } catch (error) {
         const payload = error?.response?.data || {};
         const codeKey = String(payload?.code || "").trim();
@@ -610,6 +616,12 @@ export default function Register() {
     });
   };
 
+  const editBirthday = () => {
+    setAccountResumeStep(3);
+    setStatusText("");
+    setStep(1);
+  };
+
   const handleStepThreeSubmit = async (event) => {
     event.preventDefault();
     if (busy.complete) return;
@@ -620,20 +632,26 @@ export default function Register() {
     const parsedUsername = parseUsernameInput(username);
     const usernameCheck = validateUsername(String(parsedUsername.username || ""));
     if (!usernameCheck.ok) {
+      setStep(3);
       setStepThreeErrors({ username: usernameCheck.message, backerKey: "", form: "" });
       return;
     }
+
+    const invalidBirthday = birthDateError(birthDate);
+    setBirthdayError(invalidBirthday);
+    if (!legalAccepted) setStepThreeErrors(previous => ({ ...previous, form: LEGAL_REQUIRED_MESSAGE }));
+    if (invalidBirthday) {
+      editBirthday();
+      return;
+    }
+    if (!legalAccepted) return;
 
     if (!signupToken) {
       setSkipStepNotice("Please verify your email code before profile setup.");
       setStepThreeErrors({ username: "", backerKey: "", form: "Signup session missing. Start over." });
       return;
     }
-    if (!legalAccepted) {
-      setStepThreeErrors({ username: "", backerKey: "", form: LEGAL_REQUIRED_MESSAGE });
-      toast.error(LEGAL_REQUIRED_MESSAGE, { id: "signup-legal-required" });
-      return;
-    }
+
 
     await withBusy("complete", async () => {
       setStepThreeErrors({ username: "", backerKey: "", form: "" });
@@ -641,28 +659,38 @@ export default function Register() {
       setSkipStepNotice("");
 
       try {
+        legalSubmissionKey.current ??= createIdempotencyKey();
         const response = await axios.post(
           "/rora/main/auth/signup/complete-profile",
           {
             signupToken,
             username: String(username || "").trim(),
             name: String(displayName || "").trim() || undefined,
+            birthDate,
             backerKey: String(backerKey || "").trim() || undefined,
             acceptedTerms: legalAccepted,
             acceptedPrivacy: legalAccepted,
+            shownLegal: shownLegalSubmission(legalSubmissionKey.current),
           },
           { withCredentials: true }
         );
 
         const nextUser = response?.data?.user;
-        if (nextUser && typeof nextUser === "object") {
-          setAuthedUser(nextUser, "signup");
-        }
+        if (!nextUser?.id) throw new Error("Signup did not return a session.");
+        setAuthedUser(nextUser, "signup");
         clearRegisterDraft();
         navigate(nextPath || "/app", { replace: true });
       } catch (error) {
         const code = String(error?.response?.data?.code || "").trim();
         const message = String(error?.response?.data?.message || "Unable to complete signup.");
+        const birthdayIssue = error?.response?.data?.details?.find(detail => detail.path === "birthDate");
+        if (birthdayIssue || code === "invalid_birth_date" || code === "age_requirement_not_met" || code.startsWith("eligibility_")) {
+          setBirthdayError(birthdayIssue?.message || message);
+          if (code === "eligibility_review_required") setEligibilityBlocked(true);
+          editBirthday();
+          return;
+        }
+
 
         if (
           code === "username_taken" ||
@@ -671,6 +699,7 @@ export default function Register() {
           code === "username_claim_expired" ||
           code === "username_reservation_unavailable"
         ) {
+          setStep(3);
           setStepThreeErrors({ username: message, backerKey: "", form: "" });
           return;
         }
@@ -680,6 +709,7 @@ export default function Register() {
           return;
         }
         if (code === "invalid_backer_key" || code === "backer_key_unavailable") {
+          setStep(3);
           setStepThreeErrors({ username: "", backerKey: message, form: "" });
           return;
         }
@@ -700,29 +730,15 @@ export default function Register() {
   };
 
   return (
-    <AuthShell>
+    <SignupLayout>
       <div className="auth-entry-card">
+        <SignupProgress step={step} />
         <div className="auth-entry-header">
-          <p className="auth-entry-kicker">Rora Main</p>
-          <h1>Create Account</h1>
-          <p>Step {step} of 3</p>
-        </div>
-
-        {import.meta.env.DEV ? (
-          <p className="auth-entry-session-note">
-            OAuth debug: backend <code>{oauthDiagnostics.backendOrigin}</code> | frontend <code>{oauthDiagnostics.frontendOrigin}</code>
-          </p>
-        ) : null}
-        {import.meta.env.DEV && lastOauthDebug ? (
-          <p className="auth-entry-session-note">
-            last oauth params: <code>{JSON.stringify(lastOauthDebug.params)}</code>
-          </p>
-        ) : null}
-
-        <div className="auth-entry-step-dots" aria-hidden="true">
-          <span className={step >= 1 ? "is-on" : ""} />
-          <span className={step >= 2 ? "is-on" : ""} />
-          <span className={step >= 3 ? "is-on" : ""} />
+          <p className="auth-entry-kicker">{step === 1 ? "Join the Roraverse" : step === 2 ? "A quick check" : "Your space starts here"}</p>
+          <h1 ref={headingRef} tabIndex={-1}>{step === 1 ? (accountResumeStep ? "Your account" : "Create your account") : step === 2 ? "Check your inbox" : "Make it yours"}</h1>
+          <p className={step !== 2 ? "signup-intro-copy" : undefined}>{step === 1 ? "Your birthday isn’t public."
+            : step === 2 ? `Enter the six-digit code sent to ${email}.`
+            : "Choose how you show up in Rora."}</p>
         </div>
 
         {suggestedProviders.length > 0 ? (
@@ -771,81 +787,17 @@ export default function Register() {
         {step === 1 ? (
           <>
             {stepOneErrors.form ? <p className="auth-entry-alert is-error">{stepOneErrors.form}</p> : null}
-            <form className="auth-entry-form" onSubmit={handleStepOneSubmit}>
-              <div className="auth-entry-field">
-                <label htmlFor="signup-email">Email</label>
-                <input
-                  id="signup-email"
-                  type="email"
-                  className={stepOneErrors.email ? "is-error" : ""}
-                  value={email}
-                  onChange={(event) => {
-                    setEmail(event.target.value);
-                    setStepOneErrors((prev) => ({ ...prev, email: "" }));
-                  }}
-                  autoComplete="email"
-                  required
-                />
-                {stepOneErrors.email ? <p className="auth-entry-field-error">{stepOneErrors.email}</p> : null}
-              </div>
-
-              <div className="auth-entry-field">
-                <label htmlFor="signup-password">Password</label>
-                <input
-                  id="signup-password"
-                  type="password"
-                  className={stepOneErrors.password ? "is-error" : ""}
-                  value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    setStepOneErrors((prev) => ({ ...prev, password: "" }));
-                  }}
-                  autoComplete="new-password"
-                  required
-                />
-                {stepOneErrors.password ? <p className="auth-entry-field-error">{stepOneErrors.password}</p> : null}
-              </div>
-
-              <div className="auth-entry-field">
-                <label htmlFor="signup-confirm-password">Confirm Password</label>
-                <input
-                  id="signup-confirm-password"
-                  type="password"
-                  className={stepOneErrors.confirm ? "is-error" : ""}
-                  value={confirmPassword}
-                  onChange={(event) => {
-                    setConfirmPassword(event.target.value);
-                    setStepOneErrors((prev) => ({ ...prev, confirm: "" }));
-                  }}
-                  autoComplete="new-password"
-                  required
-                />
-                {stepOneErrors.confirm ? <p className="auth-entry-field-error">{stepOneErrors.confirm}</p> : null}
-              </div>
-
-              <button type="submit" className="auth-entry-submit" disabled={busy.start}>
-                {busy.start ? (
-                  <>
-                    <span className="auth-entry-inline-spinner" aria-hidden="true" />
-                    Continuing...
-                  </>
-                ) : "Continue"}
-              </button>
-            </form>
-
-            {visibleProviders.length > 0 ? (
+            {!accountResumeStep && visibleProviders.length > 0 ? (
               <>
-                <div className="auth-entry-separator" role="separator" aria-label="Or continue with">
-                  <span>or</span>
-                </div>
                 <div className="auth-entry-oauth-grid">
                   {visibleProviders.map((provider) => (
                     <button
                       key={provider}
                       type="button"
                       className={`auth-entry-oauth-btn is-${provider}`}
+                      aria-label={`Sign up with ${providerLabel(provider)}`}
                       onClick={() => startOAuth(provider)}
-                      disabled={busy.oauth === provider}
+                      disabled={Boolean(busy.oauth) || busy.start || eligibilityBlocked}
                     >
                       {busy.oauth === provider ? (
                         <>
@@ -855,29 +807,80 @@ export default function Register() {
                       ) : (
                         <>
                           <OAuthProviderIcon provider={provider} />
-                          Continue with {provider === "discord" ? "Discord" : "Google"}
+                          Sign up with {provider === "discord" ? "Discord" : "Google"}
                         </>
                       )}
                     </button>
                   ))}
                 </div>
+                <div className="auth-entry-separator" role="separator" aria-label="Or use your email"><span>or use email</span></div>
               </>
             ) : null}
+            <form noValidate className="auth-entry-form signup-account-form" onSubmit={handleStepOneSubmit}>
+              {!accountResumeStep && <>
+              <div className="auth-entry-field">
+                <label htmlFor="signup-email">Email</label>
+                <input
+                  id="signup-email"
+                  aria-invalid={Boolean(stepOneErrors.email)}
+                  aria-describedby={stepOneErrors.email ? "signup-email-error" : undefined}
+                  type="email"
+                  className={stepOneErrors.email ? "is-error" : ""}
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setStepOneErrors((prev) => ({ ...prev, email: "" }));
+                  }}
+                  autoComplete="email"
+                  maxLength={254}
+                  required
+                />
+                {stepOneErrors.email ? <p className="auth-entry-field-error" id="signup-email-error" role="alert">{stepOneErrors.email}</p> : null}
+              </div>
+
+              <SignupPasswordField showStrength id="signup-password" label="Password" value={password}
+                onChange={event => { setPassword(event.target.value); setStepOneErrors(previous => ({ ...previous, password: "" })); }}
+                onBlur={checkPasswordConfirmation}
+                error={stepOneErrors.password} hint="At least 8 characters." />
+              <SignupPasswordField id="signup-confirm-password" label="Confirm password" value={confirmPassword}
+                onChange={event => { setConfirmPassword(event.target.value); setStepOneErrors(previous => ({ ...previous, confirm: "" })); }}
+                onBlur={checkPasswordConfirmation}
+                error={confirmationError} />
+              </>}
+
+              <BirthdayFields compact value={birthDate} onChange={value => { setBirthDate(value); setBirthdayError(""); }} error={birthdayError} disabled={eligibilityBlocked || busy.start || Boolean(busy.oauth)} idPrefix="signup-birthday" />
+
+              <button type="submit" className="auth-entry-submit" disabled={busy.start || Boolean(busy.oauth) || eligibilityBlocked}>
+                {busy.start ? (
+                  <>
+                    <span className="auth-entry-inline-spinner" aria-hidden="true" />
+                    Continuing...
+                  </>
+                ) : "Continue"}
+              </button>
+            </form>
+
+
           </>
         ) : null}
 
         {step === 2 ? (
           <>
             {stepTwoErrors.form ? <p className="auth-entry-alert is-error">{stepTwoErrors.form}</p> : null}
-            <form className="auth-entry-form" onSubmit={handleVerifySubmit}>
+            <form noValidate className="auth-entry-form" onSubmit={handleVerifySubmit}>
               <div className="auth-entry-field">
                 <label htmlFor="signup-code">Verification Code</label>
                 <input
                   id="signup-code"
+                  aria-invalid={Boolean(stepTwoErrors.code)}
+                  aria-describedby={stepTwoErrors.code ? "signup-code-error" : undefined}
                   type="text"
                   inputMode="numeric"
                   className={stepTwoErrors.code ? "is-error" : ""}
-                  placeholder="6-digit code"
+                  placeholder="000000"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  pattern="[0-9]{6}"
                   value={verificationCode}
                   onChange={(event) => {
                     setVerificationCode(normalizeCode(event.target.value));
@@ -885,7 +888,7 @@ export default function Register() {
                   }}
                   required
                 />
-                {stepTwoErrors.code ? <p className="auth-entry-field-error">{stepTwoErrors.code}</p> : null}
+                {stepTwoErrors.code ? <p className="auth-entry-field-error" id="signup-code-error" role="alert">{stepTwoErrors.code}</p> : null}
               </div>
 
               <div className="auth-entry-inline-actions">
@@ -924,13 +927,18 @@ export default function Register() {
 
         {step === 3 ? (
           <>
-            {stepThreeErrors.form ? <p className="auth-entry-alert is-error">{stepThreeErrors.form}</p> : null}
-            <form className="auth-entry-form" onSubmit={handleStepThreeSubmit}>
+            {stepThreeErrors.form && stepThreeErrors.form !== LEGAL_REQUIRED_MESSAGE ? <p className="auth-entry-alert is-error">{stepThreeErrors.form}</p> : null}
+            <form noValidate className="auth-entry-form signup-profile-form" onSubmit={handleStepThreeSubmit}>
               <div className="auth-entry-field">
                 <label htmlFor="signup-username">Username</label>
                 <input
                   id="signup-username"
+                  aria-invalid={Boolean(stepThreeErrors.username)}
+                  aria-describedby={stepThreeErrors.username ? "signup-username-error" : undefined}
                   type="text"
+                  autoComplete="username"
+                  maxLength={64}
+                  placeholder="Your unique username"
                   className={stepThreeErrors.username ? "is-error" : ""}
                   value={username}
                   onChange={(event) => {
@@ -942,14 +950,8 @@ export default function Register() {
                   spellCheck={false}
                   required
                 />
-                <p className="auth-entry-helper-copy">
-                  3-30 chars. Letters, numbers, underscores, periods. Cannot start or end with a period.
-                </p>
-                <p className="auth-entry-helper-copy">
-                  Kickstarter backer with a reserved username? Enter it as
-                  {" "}<code>yourusername/YOURCLAIMCODE</code>.
-                </p>
-                {stepThreeErrors.username ? <p className="auth-entry-field-error">{stepThreeErrors.username}</p> : null}
+                <p className="auth-entry-helper-copy signup-username-hint">3–30 letters, numbers, underscores or periods. Reserved? Use username/claim code.</p>
+                {stepThreeErrors.username ? <p className="auth-entry-field-error" id="signup-username-error" role="alert">{stepThreeErrors.username}</p> : null}
               </div>
 
               <div className="auth-entry-field">
@@ -957,15 +959,22 @@ export default function Register() {
                 <input
                   id="signup-display-name"
                   type="text"
+                  autoComplete="nickname"
+                  maxLength={120}
+                  placeholder="What should people call you?"
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
                 />
               </div>
 
+              <details className="signup-backer" open={backerExpanded || Boolean(stepThreeErrors.backerKey)} onToggle={event => setBackerExpanded(event.currentTarget.open)}>
+                <summary>Have a backer key?</summary>
               <div className="auth-entry-field">
                 <label htmlFor="signup-backer-key">Backer key (optional)</label>
                 <input
                   id="signup-backer-key"
+                  aria-invalid={Boolean(stepThreeErrors.backerKey)}
+                  aria-describedby={stepThreeErrors.backerKey ? "signup-backer-key-error" : undefined}
                   type="text"
                   className={stepThreeErrors.backerKey ? "is-error" : ""}
                   value={backerKey}
@@ -979,15 +988,18 @@ export default function Register() {
                   placeholder="Thank you for your support :)"
                 />
                 <p className="auth-entry-helper-copy">
-                  If you&apos;re an early backer, enter your backer key to claim your supporter badge.
+                  Claim your early supporter badge.
                 </p>
-                {stepThreeErrors.backerKey ? <p className="auth-entry-field-error">{stepThreeErrors.backerKey}</p> : null}
+                {stepThreeErrors.backerKey ? <p className="auth-entry-field-error" id="signup-backer-key-error" role="alert">{stepThreeErrors.backerKey}</p> : null}
               </div>
+              </details>
 
               <div className={`auth-entry-legal-check${!legalAccepted && stepThreeErrors.form === LEGAL_REQUIRED_MESSAGE ? " has-error" : ""}`}>
                 <label className="auth-entry-legal-label" htmlFor="signup-legal-check">
                   <input
                     id="signup-legal-check"
+                    aria-invalid={!legalAccepted && stepThreeErrors.form === LEGAL_REQUIRED_MESSAGE}
+                    aria-describedby={stepThreeErrors.form === LEGAL_REQUIRED_MESSAGE ? "signup-legal-error" : undefined}
                     type="checkbox"
                     checked={legalAccepted}
                     onChange={(event) => {
@@ -1001,22 +1013,18 @@ export default function Register() {
                     }}
                   />
                   <span>
-                    I agree to the <Link to="/terms?from=register" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and{" "}
-                    <Link to="/privacy?from=register" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
+                    I agree to the <InfoLink to="/terms">Terms of Service</InfoLink> and acknowledge the{" "}
+                    <InfoLink to="/privacy">Privacy Policy</InfoLink>.
                   </span>
                 </label>
+                {stepThreeErrors.form === LEGAL_REQUIRED_MESSAGE && <p id="signup-legal-error" className="auth-entry-field-error" role="alert">Agree to the Terms and acknowledge the Privacy Policy.</p>}
               </div>
 
               <div className="auth-entry-inline-actions">
                 <button
                   type="submit"
                   className={`auth-entry-submit${!legalAccepted ? " is-blocked" : ""}`}
-                  aria-disabled={busy.complete || tokenExpired || !legalAccepted}
-                  onClick={() => {
-                    if (!legalAccepted) {
-                      toast.error(LEGAL_REQUIRED_MESSAGE, { id: "signup-legal-required" });
-                    }
-                  }}
+                  aria-disabled={busy.complete || tokenExpired}
                   disabled={busy.complete || tokenExpired}
                 >
                   {busy.complete ? (
@@ -1024,14 +1032,15 @@ export default function Register() {
                       <span className="auth-entry-inline-spinner" aria-hidden="true" />
                       Finishing...
                     </>
-                  ) : "Create account"}
+                  ) : "Create account and join Rora"}
                 </button>
                 <button
                   type="button"
                   className="auth-entry-secondary-btn"
-                  onClick={() => startOver({ clearCredentials: false })}
+                  onClick={editBirthday}
+                  disabled={busy.complete}
                 >
-                  Start over
+                  Edit birthday
                 </button>
               </div>
             </form>
@@ -1058,6 +1067,6 @@ export default function Register() {
           secondaryTo={withNextQuery("/login", nextPath)}
         />
       ) : null}
-    </AuthShell>
+    </SignupLayout>
   );
 }

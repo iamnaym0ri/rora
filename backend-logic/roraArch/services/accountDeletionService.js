@@ -1,27 +1,24 @@
+import { dispatchMediaInvalidation } from '../../mediaArch/mediaInvalidation.js';
 /**
  * Account deletion — eligibility, the request, the cancel, and the sweep.
  *
  * The shape and the reasoning live in `contracts/accountDeletion.js`. This is
  * the plumbing.
  *
- * The one rule worth restating here: NOTHING is destroyed at request time. The
- * hold is a real window in which the owner can change their mind and lose
- * nothing, and members of a Verse that is going to be erased get that same
- * window to leave or take their things out.
+ * One server-owned recovery deadline; request/restore/claim transitions are
+ * atomic SQL operations. User-owned Verses close during recovery. Cleanup
+ * retains a stable identity until every required step succeeds.
  */
 import bcrypt from "bcrypt";
 
 import * as deletionModel from "../models/accountDeletionModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as sessionModel from "../models/sessionModel.js";
-import * as lifecycleModel from "../models/accountLifecycleModel.js";
 import { loadOwnedVerseSummaries } from "./verseOwnershipService.js";
-import { notifyLifecycleMembers, recordLifecycleFeedback } from "./accountLifecycleService.js";
 import { supabase } from "../../shared/db.js";
 import {
   DELETION_HOLD_DAYS,
   assessDeletionEligibility,
-  buildPurgeDate,
   daysRemaining,
 } from "../contracts/accountDeletion.js";
 import { coarsenAddress } from "../contracts/sessionDevice.js";
@@ -57,11 +54,13 @@ export async function getDeletionStatus(req, res) {
 
     return res.status(200).json({
       holdDays: DELETION_HOLD_DAYS,
-      canDelete: eligibility.canDelete,
-      blockers: eligibility.blockers,
-      willErase: eligibility.willErase,
+      canDelete: true,
+      blockers: eligibility.blockers, // Retained for the separate deactivation/handover UI.
+      willErase: [],
+      willArchive: eligibility.owned,
       pending: pending
         ? {
+            status: pending.status,
             requestedAt: pending.requested_at,
             purgeAfter: pending.purge_after,
             daysRemaining: daysRemaining(pending.purge_after),
@@ -88,7 +87,6 @@ export async function requestDeletion(req, res) {
   const password = String(req.body?.password || "");
   const reason = String(req.body?.reason || "");
   const additionalInfo = String(req.body?.additionalInfo || "").trim();
-  const force = req.body?.force === true;
   if (!password) {
     return res.status(400).json({ message: "Your password is required.", code: "missing_fields" });
   }
@@ -98,8 +96,6 @@ export async function requestDeletion(req, res) {
     return res.status(429).json({ message: "Too many attempts. Try again later.", code: "rate_limited" });
   }
 
-  let dormancyStarted = false;
-  let requestCreated = false;
   try {
     const existing = await deletionModel.findPendingRequest(userId);
     if (existing) {
@@ -118,45 +114,17 @@ export async function requestDeletion(req, res) {
       return res.status(401).json({ message: "Password is incorrect.", code: "invalid_credentials" });
     }
 
-    const eligibility = await buildEligibility(userId);
-    if (!eligibility.canDelete && !force) {
-      return res.status(409).json({
-        message: "Hand over or close these Verses before deleting your account.",
-        code: "verses_block_deletion",
-        blockers: eligibility.blockers,
-      });
-    }
-
-    const purgeAfter = buildPurgeDate();
-    if (force && eligibility.blockers.length > 0) {
-      await lifecycleModel.beginVerseDormancy({ userId, kind: "deletion" });
-      dormancyStarted = true;
-    }
     const request = await deletionModel.createRequest({
-      userId,
-      purgeAfter,
-      planSnapshot: {
-        willErase: eligibility.willErase,
-        dormantVerses: dormancyStarted ? eligibility.owned : [],
-        holdDays: DELETION_HOLD_DAYS,
-        force: dormancyStarted,
-      },
-      requestedFrom: coarsenAddress(req.ip || req.headers?.["x-forwarded-for"]),
-      reason,
-      additionalInfo,
-      force: dormancyStarted,
+      userId, requestedFrom: coarsenAddress(req.ip || req.headers?.["x-forwarded-for"]),
+      reason, additionalInfo,
     });
-    requestCreated = true;
-
-    // Warn everyone whose Verse is about to disappear, so the hold window is
-    // theirs to use as well. Best-effort: a notice that fails must not undo a
-    // deletion the owner has already authorised.
-    if (dormancyStarted) {
-      await notifyLifecycleMembers({ userId, verses: eligibility.owned, kind: "deletion" });
-    } else {
-      await notifyMembersOfErasure(userId, eligibility.willErase, purgeAfter);
-    }
-    await recordLifecycleFeedback({ userId, kind: "deletion", reason, additionalInfo });
+    // The database outbox committed with the hide/closure transaction. A purge
+    // failure stays pending independently of the later account erasure claim.
+    await dispatchMediaInvalidation();
+    // Notice intents committed with the request; retries use stable keys.
+    await deliverLifecycleNotices().catch((error) => {
+      logger.error({ err: error, context: "requestDeletion.notices" }, "Closure notices will be retried");
+    });
 
     // Sign out everywhere else. A pending deletion should not be sitting live
     // on a device the owner has forgotten about.
@@ -164,22 +132,13 @@ export async function requestDeletion(req, res) {
       logger.warn({ err: sessionError, userId, context: "requestDeletion.sessions" }, "Deletion scheduled but other sessions could not be revoked");
     });
 
-    logger.info(
-      { userId, purgeAfter, erasing: eligibility.willErase.length, dormant: dormancyStarted ? eligibility.owned.length : 0, context: "requestDeletion" },
-      "Account deletion scheduled",
-    );
+    logger.info({ userId, purgeAfter: request.purge_after, context: "requestDeletion" }, "Account deletion scheduled");
     return res.status(200).json({
-      message: `Your account will be deleted in ${DELETION_HOLD_DAYS} days. You can cancel any time before then.`,
-      purgeAfter: request.purge_after,
-      daysRemaining: daysRemaining(request.purge_after),
-      willErase: eligibility.willErase,
+      message: "Your content is hidden and your owned Verses are closed. You can explicitly restore your account before the deletion deadline.",
+      purgeAfter: request.purge_after, daysRemaining: daysRemaining(request.purge_after),
+      willErase: [], willArchive: request.plan_snapshot?.archivedVerseIds || [],
     });
   } catch (error) {
-    if (dormancyStarted && !requestCreated) {
-      await lifecycleModel.restoreVerseDormancy({ userId, kind: "deletion", resolution: "deletion_cancelled" }).catch((restoreError) => {
-        logger.error({ err: restoreError, userId, context: "requestDeletion.rollback" }, "Failed to roll back forced Verse dormancy");
-      });
-    }
     logger.error({ err: error, userId, context: "requestDeletion" }, "Failed to schedule deletion");
     return res.status(500).json({ message: "Could not schedule deletion." });
   }
@@ -199,191 +158,77 @@ export async function cancelDeletion(req, res) {
       return res.status(404).json({ message: "Your account is not scheduled for deletion.", code: "no_pending_request" });
     }
 
-    const dormantVerses = cancelled.plan_snapshot?.dormantVerses || [];
-    if (dormantVerses.length > 0) {
-      await lifecycleModel.restoreVerseDormancy({ userId, kind: "deletion", resolution: "deletion_cancelled" });
-      await notifyLifecycleMembers({ userId, verses: dormantVerses, kind: "deletion", restored: true });
-    } else {
-      const plan = cancelled.plan_snapshot?.willErase || [];
-      await notifyMembersOfCancellation(userId, plan);
-    }
+    await deliverLifecycleNotices().catch((error) => {
+      logger.error({ err: error, context: "cancelDeletion.notices" }, "Reopening notices will be retried");
+    });
 
     logger.info({ userId, context: "cancelDeletion" }, "Account deletion cancelled");
     return res.status(200).json({ message: "Deletion cancelled. Your account is active again." });
   } catch (error) {
+    if (String(error?.message || "").includes("recovery_window_closed")) {
+      return res.status(409).json({ code: "recovery_window_closed", message: "The recovery deadline has passed. Contact rora-contact@rorasocial.com for help." });
+    }
     logger.error({ err: error, userId, context: "cancelDeletion" }, "Failed to cancel deletion");
     return res.status(500).json({ message: "Could not cancel deletion." });
   }
 }
 
-// ─── Member notices ──────────────────────────────────────────────────
-
-async function verseMemberIds(verseIds, excludeUserId) {
-  if (!verseIds.length) return new Map();
-  const { data, error } = await supabase
-    .from("verse_memberships")
-    .select("verse_id, user_id, status")
-    .in("verse_id", verseIds)
-    .neq("status", "inactive");
+// Notices are an outbox, not a best-effort side effect of a request transaction.
+export async function deliverLifecycleNotices() {
+  const { data, error } = await supabase.from("account_lifecycle_notices").select("*")
+    .is("delivered_at", null).order("request_id", { ascending: true }).order("event", { ascending: true }).limit(200);
   if (error) throw error;
-
-  const byVerse = new Map();
-  for (const row of data || []) {
-    if (Number(row.user_id) === Number(excludeUserId)) continue;
-    const key = Number(row.verse_id);
-    if (!byVerse.has(key)) byVerse.set(key, []);
-    byVerse.get(key).push(Number(row.user_id));
-  }
-  return byVerse;
-}
-
-async function notifyMembersOfErasure(userId, willErase, purgeAfter) {
-  try {
-    const verses = (willErase || []).filter((v) => v.otherMemberCount > 0);
-    if (verses.length === 0) return;
-
-    const byVerse = await verseMemberIds(verses.map((v) => v.verseId), userId);
-    const { emitPlatformNotice } = await import("./inboxService.js");
-    const when = new Date(purgeAfter).toLocaleDateString();
-
-    for (const verse of verses) {
-      for (const memberId of byVerse.get(verse.verseId) || []) {
-        await emitPlatformNotice({
-          recipientId: memberId,
-          title: `${verse.name} is closing`,
-          body: `Its owner is deleting their account. This Verse will be removed on ${when} — take anything you need before then.`,
-          targetType: "verse",
-          targetId: verse.verseId,
-          navTarget: { route: "verse", id: verse.verseId },
-          idempotencyKey: `verse_erase_notice_${verse.verseId}_${memberId}`,
-        });
-      }
-    }
-  } catch (error) {
-    logger.error(
-      { err: error, userId, context: "notifyMembersOfErasure" },
-      "Deletion scheduled but members could not be warned",
-    );
+  const { emitPlatformNotice } = await import("./inboxService.js");
+  for (const notice of data || []) {
+    await emitPlatformNotice({ recipientId: notice.recipient_id,
+      title: notice.event === "closed" ? "A Verse you joined has closed" : "A Verse you joined has reopened",
+      body: `Verse ${notice.verse_id} ${notice.event === "closed" ? "is closed to participation" : "is available again"}. For help or requests about your contributions, contact rora-contact@rorasocial.com.`,
+      targetType: "verse", targetId: notice.verse_id, navTarget: { route: "verse", id: notice.verse_id },
+      idempotencyKey: `lifecycle:${notice.request_id}:${notice.verse_id}:${notice.recipient_id}:${notice.event}`,
+    });
+    const { error: markError } = await supabase.from("account_lifecycle_notices").update({ delivered_at: new Date().toISOString() })
+      .eq("request_id", notice.request_id).eq("verse_id", notice.verse_id).eq("recipient_id", notice.recipient_id).eq("event", notice.event);
+    if (markError) throw markError;
   }
 }
 
-async function notifyMembersOfCancellation(userId, willErase) {
-  try {
-    const verses = (willErase || []).filter((v) => v.otherMemberCount > 0);
-    if (verses.length === 0) return;
-
-    const byVerse = await verseMemberIds(verses.map((v) => v.verseId), userId);
-    const { emitPlatformNotice } = await import("./inboxService.js");
-
-    for (const verse of verses) {
-      for (const memberId of byVerse.get(verse.verseId) || []) {
-        await emitPlatformNotice({
-          recipientId: memberId,
-          title: `${verse.name} is staying`,
-          body: "Its owner cancelled their account deletion. Nothing is being removed.",
-          targetType: "verse",
-          targetId: verse.verseId,
-          navTarget: { route: "verse", id: verse.verseId },
-          idempotencyKey: `verse_erase_cancelled_${verse.verseId}_${memberId}_${Date.now()}`,
-        });
-      }
-    }
-  } catch (error) {
-    logger.warn({ err: error, userId, context: "notifyMembersOfCancellation" }, "Cancellation notice failed");
-  }
-}
-
-// ─── The sweep ───────────────────────────────────────────────────────
-
-/**
- * Erase one account whose hold has elapsed.
- *
- * Verses go FIRST. If the account row disappeared before its Verses, those
- * Verses would be left pointing at an owner that no longer exists — orphaned
- * rather than erased.
- */
 export async function purgeAccount(request, { dryRun = false } = {}) {
-  const userId = Number(request.user_id);
-  const forced = request?.forced === true || request?.plan_snapshot?.force === true;
-
-  if (forced) {
-    const dormantVerses = request?.plan_snapshot?.dormantVerses || [];
-    if (dryRun) {
-      return {
-        ok: true,
-        dryRun: true,
-        versesRetainedDormant: dormantVerses.length,
-        manifest: deletionModel.describeManifest(),
-      };
-    }
-
-    const detached = await lifecycleModel.finalizeDeletedOwnerVerses(userId);
-    const result = await deletionModel.purgeUserData(userId);
-    if (result.ok) {
-      await deletionModel.markPurged(request.id);
-      logger.info({ userId, detached, steps: result.steps.length, context: "purgeAccount.force" }, "Forced account deletion purged; Verses retained dormant");
-    }
-    return { ...result, versesRetainedDormant: detached };
+  if (dryRun) return { ok: true, dryRun: true, manifest: deletionModel.describeManifest() };
+  const claim = await deletionModel.claimPurge(request.id);
+  if (!claim) return { ok: false, skipped: true, reason: "not_due_or_claimed" };
+  const userId = Number(claim.cleanup_user_id);
+  const { runCleanupPrerequisites } = await import("./accountCleanupService.js");
+  try {
+    // Every external copy is dealt with before database pointers disappear.
+    await runCleanupPrerequisites(claim);
+    await deletionModel.purgeUserData(userId, { requestId: claim.id, token: claim.claim_token });
+    await deletionModel.recordStep(claim.id, claim.claim_token, "database");
+    await sessionModel.deleteOtherSessionsForUser(userId);
+    await deletionModel.recordStep(claim.id, claim.claim_token, "sessions");
+    await deletionModel.markPurged(claim.id, claim.claim_token);
+    return { ok: true };
+  } catch (error) {
+    logger.error({ err: error, requestId: claim.id, context: "purgeAccount" }, "Cleanup incomplete; content remains hidden and the claim will retry");
+    return { ok: false, reason: error?.code || "cleanup_incomplete" };
   }
-
-  // Recomputed rather than trusted from the snapshot: 30 days is long enough
-  // for a Verse to have been handed over, archived, or filled with members.
-  const eligibility = await buildEligibility(userId);
-  if (!eligibility.canDelete) {
-    // Someone joined a Verse during the hold. Refusing is correct — erasing a
-    // community that now has members would be the worst possible outcome.
-    logger.warn(
-      { userId, blockers: eligibility.blockers.map((b) => b.verseId), context: "purgeAccount" },
-      "Purge skipped: a Verse gained members during the hold",
-    );
-    return { ok: false, skipped: true, reason: "verses_block_deletion", blockers: eligibility.blockers };
-  }
-
-  if (dryRun) {
-    return {
-      ok: true,
-      dryRun: true,
-      verses: eligibility.willErase.length,
-      manifest: deletionModel.describeManifest(),
-    };
-  }
-
-  for (const verse of eligibility.willErase) {
-    const { error } = await supabase
-      .from("verses")
-      .update({ status: "discarded" })
-      .eq("verse_id", verse.verseId)
-      .eq("owner_user_id", userId);
-    if (error) {
-      logger.error({ err: error, userId, verseId: verse.verseId, context: "purgeAccount" }, "Verse erase failed");
-      return { ok: false, reason: "verse_erase_failed", verseId: verse.verseId };
-    }
-  }
-
-  const result = await deletionModel.purgeUserData(userId);
-  if (result.ok) {
-    await deletionModel.markPurged(request.id);
-    logger.info({ userId, steps: result.steps.length, context: "purgeAccount" }, "Account purged");
-  }
-  return { ...result, verses: eligibility.willErase.length };
 }
 
 export async function runDeletionSweep({ dryRun = false } = {}) {
+  if (!dryRun) await deliverLifecycleNotices();
   const due = await deletionModel.listDueRequests();
-  const summary = { due: due.length, purged: 0, skipped: 0, failed: 0, details: [] };
-
+  const summary = { due: due.length, purged: 0, inspected: 0, skipped: 0, failed: 0, details: [] };
   for (const request of due) {
     try {
       const result = await purgeAccount(request, { dryRun });
-      if (result.skipped) summary.skipped += 1;
+      if (result.dryRun) summary.inspected += 1;
+      else if (result.skipped) summary.skipped += 1;
       else if (result.ok) summary.purged += 1;
       else summary.failed += 1;
-      summary.details.push({ userId: request.user_id, ...result });
+      summary.details.push({ requestId: request.id, ...result });
     } catch (error) {
       summary.failed += 1;
-      logger.error({ err: error, userId: request.user_id, context: "runDeletionSweep" }, "Purge threw");
+      logger.error({ err: error, requestId: request.id, context: "runDeletionSweep" }, "Purge failed");
     }
   }
-
   return summary;
 }

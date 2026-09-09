@@ -1,0 +1,53 @@
+legal-update-2026-09-06/build-drafts.py
+privacy 14 sections; 77 mapped paragraphs
+terms 21 sections; 76 mapped paragraphs
+legal-update-2026-09-06/build-reader-assets.py
+Generated four provenance-labelled archives and two development-only drafts.
+legal-completion-2026-09-06/build-candidate.py
+Prepared exact 35-section canonical replacement bodies and source comparison; no activation.
+legal-completion-2026-09-06/refinement/prepare-release.py
+Traceback (most recent call last):
+  File "/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/docs/reports/legal-completion-2026-09-06/refinement/prepare-release.py", line 85, in <module>
+    'sourceBindings':{f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest() for f in bindings}}
+                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1021, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/priv-portal-dist/assets/index-Bw8qu_kV.js'
+legal-completion-2026-09-06/refinement/prepare-release.py
+{
+  "state": "prepared, blocked from activation",
+  "intendedSelection": {
+    "terms": "terms:2026-09-07.r4:0f56fdefd768d4ac",
+    "privacy": "privacy:2026-09-07.r4:1dca760b3d3a9470"
+  },
+  "effectiveDate": null,
+  "activationAllowed": false
+}
+legal-final-repair-2026-09-07/build-package.py
+{
+  "indexedChanges": 110,
+  "terms": "terms:2026-09-07.r4:0f56fdefd768d4ac",
+  "privacy": "privacy:2026-09-07.r4:1dca760b3d3a9470",
+  "openPrerequisites": 12
+}
+privacy-admin-coverage-2026-09-07/build-review.py
+{
+  "termsUnchanged": true,
+  "privacy": "privacy:2026-09-07.r4:1dca760b3d3a9470",
+  "evidenceFiles": 16,
+  "indexedChanges": 49
+}
+legal-completion-2026-09-06/build-completion-register.py
+Prepared 21 individual dispositions and 58 current evidence references.
+legal-update-2026-09-06/build-maps.py
+Mapped 32 flows, 127 old claims, 536 sentences, 21 findings and 0 unresolved fields.
+legal-update-2026-09-06/verify-package.py
+Traceback (most recent call last):
+  File "/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/docs/reports/legal-update-2026-09-06/verify-package.py", line 16, in <module>
+    assert s['evidenceIds'] and all(e in ev and (ROOT/ev[e]['path']).is_file() for e in s['evidenceIds'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

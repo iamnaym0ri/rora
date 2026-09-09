@@ -1,0 +1,730 @@
+{
+  "observed_at_utc": "2026-09-06T05:08:00.889Z",
+  "method": "Pure contracts; synthetic request serializer; saved schema metadata; allowlisted local .env presence booleans. No application or network calls.",
+  "checks": [
+    {
+      "name": "Exact 16th birthday accepted",
+      "pass": true
+    },
+    {
+      "name": "One day below minimum rejected",
+      "pass": true
+    },
+    {
+      "name": "Invalid calendar day rejected",
+      "pass": true
+    },
+    {
+      "name": "Session omits exact date",
+      "pass": true
+    },
+    {
+      "name": "Session exposes completion flag",
+      "pass": true
+    }
+  ],
+  "serializerExposure": {
+    "url_query_preserved": true,
+    "cookie_header_preserved": true,
+    "authorization_header_preserved": true
+  },
+  "manifest": {
+    "entries": [
+      {
+        "table": "rora_main_settings",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "user_profiles",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "user_presence",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_user_settings",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_settings",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "oauth_identities",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "saved_content",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "user_connectors",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "connector_activity",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "inbox_events",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "message_unread_signals",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "friends",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "friends",
+        "column": "friend_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "user_blocks",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "user_blocks",
+        "column": "blocked_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "friend_content_seen",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "friend_content_seen",
+        "column": "friend_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "friend_activity_events",
+        "column": "actor_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_operational_events",
+        "column": "actor_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_hub_events",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_user_taste_profiles",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_user_taste_checkpoints",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "user_verse_activity_events",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_user_tag_weights",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_user_verse_stats",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_dismissed_suggestions",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_feed_impressions",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_explore_engagement_tripwire",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_feed_score_tripwire",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_taste_update_tripwire",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_tracker_tripwire",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "rora_post_views",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_chat_channel_reads",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "channel_hub_send_receipts",
+        "column": "actor_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "channel_hub_attachment_stages",
+        "column": "actor_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "rora_posts",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "rora_comments",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "rora_post_likes",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "rora_post_shares",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_likes",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "profile_verse_likes",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "profile_verse_shares",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "profile_verse_comments",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "profile_verse_publications",
+        "column": "owner_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_sub_accounts",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_memberships",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_chat_room_members",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_setup_tasks",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_join_requests",
+        "column": "requester_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_ownership_transfer_requests",
+        "column": "from_owner_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_ownership_transfer_requests",
+        "column": "recipient_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_referrals",
+        "column": "referrer_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_referral_conversions",
+        "column": "joined_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_channel_access_requests",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "call_participants",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "main_message_participants",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "notifications",
+        "column": "user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "notifications",
+        "column": "sender_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "main_messages",
+        "column": "sender_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "moderation_subject_state",
+        "column": "owner_user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "verse_moderation_actions",
+        "column": "actor_user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "verse_moderation_reports",
+        "column": "reporter_user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "content_reports",
+        "column": "reporter_user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "user_case_notes",
+        "column": "user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "appeal_submissions",
+        "column": "appellant_user_id",
+        "disposition": "purge"
+      },
+      {
+        "table": "verse_audit_events",
+        "column": "actor_user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "verse_owner_audit_events",
+        "column": "actor_user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "bug_reports",
+        "column": "reporter_user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "feedback_submissions",
+        "column": "reporter_user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "account_deletion_requests",
+        "column": "user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "account_deactivation_requests",
+        "column": "user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "verse_dormancy_records",
+        "column": "owner_user_id",
+        "disposition": "anonymise"
+      },
+      {
+        "table": "verses",
+        "column": "owner_user_id",
+        "disposition": "cascade"
+      }
+    ],
+    "direct_user_foreign_keys": [
+      {
+        "schema": "public",
+        "table_name": "connector_activity",
+        "conname": "connector_activity_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id)"
+      },
+      {
+        "schema": "public",
+        "table_name": "friend_content_seen",
+        "conname": "friend_content_seen_friend_id_fkey",
+        "definition": "FOREIGN KEY (friend_id) REFERENCES rora(id)"
+      },
+      {
+        "schema": "public",
+        "table_name": "friend_content_seen",
+        "conname": "friend_content_seen_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id)"
+      },
+      {
+        "schema": "public",
+        "table_name": "friends",
+        "conname": "friends_friend_id_fkey",
+        "definition": "FOREIGN KEY (friend_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "friends",
+        "conname": "friends_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "intelligence_pricing_revisions",
+        "conname": "intelligence_pricing_revisions_activated_by_account_id_fkey",
+        "definition": "FOREIGN KEY (activated_by_account_id) REFERENCES rora(id) ON DELETE SET NULL"
+      },
+      {
+        "schema": "public",
+        "table_name": "intelligence_routing_revisions",
+        "conname": "intelligence_routing_revisions_activated_by_account_id_fkey",
+        "definition": "FOREIGN KEY (activated_by_account_id) REFERENCES rora(id) ON DELETE SET NULL"
+      },
+      {
+        "schema": "public",
+        "table_name": "intelligence_routing_revisions",
+        "conname": "intelligence_routing_revisions_created_by_account_id_fkey",
+        "definition": "FOREIGN KEY (created_by_account_id) REFERENCES rora(id) ON DELETE SET NULL"
+      },
+      {
+        "schema": "public",
+        "table_name": "intelligence_runs",
+        "conname": "intelligence_runs_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE SET NULL"
+      },
+      {
+        "schema": "public",
+        "table_name": "main_message_participants",
+        "conname": "main_message_participants_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "main_messages",
+        "conname": "main_messages_sender_id_fkey",
+        "definition": "FOREIGN KEY (sender_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "message_unread_signals",
+        "conname": "message_unread_signals_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "oauth_identities",
+        "conname": "oauth_identities_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "profile_verse_comments",
+        "conname": "profile_verse_comments_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "profile_verse_likes",
+        "conname": "profile_verse_likes_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "profile_verse_publications",
+        "conname": "profile_verse_publications_owner_user_id_fkey",
+        "definition": "FOREIGN KEY (owner_user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "profile_verse_shares",
+        "conname": "profile_verse_shares_recipient_user_id_fkey",
+        "definition": "FOREIGN KEY (recipient_user_id) REFERENCES rora(id) ON DELETE SET NULL"
+      },
+      {
+        "schema": "public",
+        "table_name": "profile_verse_shares",
+        "conname": "profile_verse_shares_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "rora_comments",
+        "conname": "rora_comments_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "rora_main_settings",
+        "conname": "rora_main_settings_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "rora_post_likes",
+        "conname": "rora_post_likes_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "rora_post_shares",
+        "conname": "rora_post_shares_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "rora_post_views",
+        "conname": "rora_post_views_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "rora_posts",
+        "conname": "rora_posts_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "saved_content",
+        "conname": "saved_content_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id)"
+      },
+      {
+        "schema": "public",
+        "table_name": "user_connectors",
+        "conname": "user_connectors_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id)"
+      },
+      {
+        "schema": "public",
+        "table_name": "user_presence",
+        "conname": "user_presence_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id)"
+      },
+      {
+        "schema": "public",
+        "table_name": "user_profiles",
+        "conname": "user_profiles_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_join_requests",
+        "conname": "verse_join_requests_decided_by_user_id_fkey",
+        "definition": "FOREIGN KEY (decided_by_user_id) REFERENCES rora(id) ON DELETE SET NULL"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_join_requests",
+        "conname": "verse_join_requests_requester_user_id_fkey",
+        "definition": "FOREIGN KEY (requester_user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_likes",
+        "conname": "verse_likes_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id)"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_ownership_transfer_requests",
+        "conname": "verse_ownership_transfer_requests_from_owner_user_id_fkey",
+        "definition": "FOREIGN KEY (from_owner_user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_ownership_transfer_requests",
+        "conname": "verse_ownership_transfer_requests_recipient_user_id_fkey",
+        "definition": "FOREIGN KEY (recipient_user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_referral_conversions",
+        "conname": "verse_referral_conversions_joined_user_id_fkey",
+        "definition": "FOREIGN KEY (joined_user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_referrals",
+        "conname": "verse_referrals_referrer_user_id_fkey",
+        "definition": "FOREIGN KEY (referrer_user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_support_grants",
+        "conname": "verse_support_grants_granted_by_user_id_fkey",
+        "definition": "FOREIGN KEY (granted_by_user_id) REFERENCES rora(id) ON DELETE RESTRICT"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_support_grants",
+        "conname": "verse_support_grants_revoked_by_user_id_fkey",
+        "definition": "FOREIGN KEY (revoked_by_user_id) REFERENCES rora(id) ON DELETE SET NULL"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_support_requests",
+        "conname": "verse_support_requests_resolved_by_user_id_fkey",
+        "definition": "FOREIGN KEY (resolved_by_user_id) REFERENCES rora(id) ON DELETE SET NULL"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_user_settings",
+        "conname": "verse_user_settings_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_user_taste_checkpoints",
+        "conname": "verse_user_taste_checkpoints_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "verse_user_taste_profiles",
+        "conname": "verse_user_taste_profiles_user_id_fkey",
+        "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+      },
+      {
+        "schema": "public",
+        "table_name": "verses",
+        "conname": "verses_owner_user_id_fkey",
+        "definition": "FOREIGN KEY (owner_user_id) REFERENCES rora(id) ON DELETE SET NULL"
+      }
+    ],
+    "coverage": {
+      "ok": false,
+      "unclassified": [
+        "intelligence_pricing_revisions.activated_by_account_id",
+        "intelligence_routing_revisions.activated_by_account_id",
+        "intelligence_routing_revisions.created_by_account_id",
+        "intelligence_runs.user_id",
+        "profile_verse_shares.recipient_user_id",
+        "verse_join_requests.decided_by_user_id",
+        "verse_support_grants.granted_by_user_id",
+        "verse_support_grants.revoked_by_user_id",
+        "verse_support_requests.resolved_by_user_id"
+      ],
+      "stale": [
+        "verse_settings.user_id",
+        "inbox_events.user_id",
+        "user_blocks.user_id",
+        "user_blocks.blocked_user_id",
+        "friend_activity_events.actor_user_id",
+        "verse_operational_events.actor_user_id",
+        "verse_hub_events.user_id",
+        "user_verse_activity_events.user_id",
+        "verse_user_tag_weights.user_id",
+        "verse_user_verse_stats.user_id",
+        "verse_dismissed_suggestions.user_id",
+        "verse_feed_impressions.user_id",
+        "verse_explore_engagement_tripwire.user_id",
+        "verse_feed_score_tripwire.user_id",
+        "verse_taste_update_tripwire.user_id",
+        "verse_tracker_tripwire.user_id",
+        "verse_chat_channel_reads.user_id",
+        "channel_hub_send_receipts.actor_user_id",
+        "channel_hub_attachment_stages.actor_user_id",
+        "verse_sub_accounts.user_id",
+        "verse_memberships.user_id",
+        "verse_chat_room_members.user_id",
+        "verse_setup_tasks.user_id",
+        "verse_channel_access_requests.user_id",
+        "call_participants.user_id",
+        "notifications.user_id",
+        "notifications.sender_id",
+        "moderation_subject_state.owner_user_id",
+        "verse_moderation_actions.actor_user_id",
+        "verse_moderation_reports.reporter_user_id",
+        "content_reports.reporter_user_id",
+        "user_case_notes.user_id",
+        "appeal_submissions.appellant_user_id",
+        "verse_audit_events.actor_user_id",
+        "verse_owner_audit_events.actor_user_id",
+        "bug_reports.reporter_user_id",
+        "feedback_submissions.reporter_user_id",
+        "account_deletion_requests.user_id",
+        "account_deactivation_requests.user_id",
+        "verse_dormancy_records.owner_user_id"
+      ]
+    },
+    "qualification": "Missing classifications are a maintenance/erasure verification gap, not proof every listed row survives. Cascades, triggers and other lifecycle steps must also be considered. Stale means not a direct FK to rora in this subset; it does not mean absent table."
+  },
+  "local_env_presence": {
+    "GOOGLE_CLIENT_ID": false,
+    "GOOGLE_CLIENT_SECRET": false,
+    "DISCORD_CLIENT_ID": false,
+    "DISCORD_CLIENT_SECRET": false,
+    "RESEND_API_KEY": false,
+    "LIVEKIT_URL": false,
+    "LIVEKIT_API_KEY": false,
+    "LIVEKIT_API_SECRET": false,
+    "SPOTIFY_CLIENT_ID": false,
+    "SPOTIFY_CLIENT_SECRET": false,
+    "CONNECTOR_TOKEN_ENC_KEY": false,
+    "GOOGLE_VISION_API_KEY": false,
+    "GIPHY_API_KEY": false,
+    "OPENAI_API_KEY": true,
+    "ANTHROPIC_API_KEY": true,
+    "REDIS_URL": true
+  },
+  "environment_caveat": "Backend local env is not independently verified deployed process/provider account configuration."
+}

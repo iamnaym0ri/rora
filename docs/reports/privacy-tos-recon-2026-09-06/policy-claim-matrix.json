@@ -1,0 +1,2830 @@
+[
+  {
+    "id": "CLAIM-terms-working_tree-1",
+    "section": "acceptance-of-terms",
+    "text": "These Terms of Service govern your access to and use of Rora, including the website, apps, and related features such as posting, messaging, voice/video calling, and verses (sub-experiences).",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 8,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Account completion checkbox and current-version status exist; passive visitor assent is not technically evidenced. Calls are capability-gated. No automatic acceptance of every processing purpose follows.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-oauth",
+      "FL-creation",
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-consent",
+      "E-signup",
+      "E-terms"
+    ],
+    "follow_up": "Assent scope/legal research and durable evidence engineering"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-2",
+    "section": "acceptance-of-terms",
+    "text": "By creating an account, accessing, or using the service, you agree to these Terms. If you do not agree, do not use the service.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 12,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Account completion checkbox and current-version status exist; passive visitor assent is not technically evidenced. Calls are capability-gated. No automatic acceptance of every processing purpose follows.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-oauth",
+      "FL-creation",
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-consent",
+      "E-signup",
+      "E-terms"
+    ],
+    "follow_up": "Assent scope/legal research and durable evidence engineering"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-3",
+    "section": "eligibility",
+    "text": "You must be at least 16 years old to use the service. If you are under 18, you represent that you have permission from a parent or legal guardian where required by law.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 22,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Product/process capability missing; wording alone cannot implement it",
+    "actual_practice": "Terms minimum16; current final schemas validate exact DOB, server pending signup precedes age gate; no guardian permission/age assurance flow. Availability/market exclusions outside repo.",
+    "processing_flow_ids": [
+      "FL-age",
+      "FL-signup",
+      "FL-waitlist"
+    ],
+    "evidence_ids": [
+      "E-birthday",
+      "E-guard",
+      "E-signup",
+      "E-birthdayreport"
+    ],
+    "follow_up": "Audience/guardian decision, release alignment and legal review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-4",
+    "section": "eligibility",
+    "text": "You may not use the service if you are prohibited from doing so under applicable law.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 26,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Terms minimum16; current final schemas validate exact DOB, server pending signup precedes age gate; no guardian permission/age assurance flow. Availability/market exclusions outside repo.",
+    "processing_flow_ids": [
+      "FL-age",
+      "FL-signup",
+      "FL-waitlist"
+    ],
+    "evidence_ids": [
+      "E-birthday",
+      "E-guard",
+      "E-signup",
+      "E-birthdayreport"
+    ],
+    "follow_up": "Audience/guardian decision, release alignment and legal review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-5",
+    "section": "accounts-and-security",
+    "text": "You are responsible for your account and for maintaining the confidentiality of your credentials. You agree to provide accurate information, keep it up to date, and not impersonate others.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 35,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-profile",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ],
+    "follow_up": "Account obligations and support/security procedure review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-6",
+    "section": "accounts-and-security",
+    "text": "Do not share your password.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 40,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-profile",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ],
+    "follow_up": "Account obligations and support/security procedure review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-7",
+    "section": "accounts-and-security",
+    "text": "Notify us promptly if you suspect unauthorized access.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 41,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-profile",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ],
+    "follow_up": "Account obligations and support/security procedure review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-8",
+    "section": "accounts-and-security",
+    "text": "We may suspend accounts that appear compromised or used abusively.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 42,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-profile",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ],
+    "follow_up": "Account obligations and support/security procedure review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-9",
+    "section": "user-content",
+    "text": "The service lets you create and share content, including text, images, videos, audio, GIFs, messages, and profile information.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 50,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "processing_flow_ids": [
+      "FL-maincontent",
+      "FL-publishing",
+      "FL-media",
+      "FL-creation",
+      "FL-ownership",
+      "FL-seed"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ],
+    "follow_up": "Content/AI/third-party asset license and owner-member relationship decisions"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-10",
+    "section": "user-content",
+    "text": "You retain ownership of your user content. However, you grant Rora a worldwide, non-exclusive, royalty-free license to host, store, reproduce, modify (for formatting/technical purposes), and display your content to operate and improve the service.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 54,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "processing_flow_ids": [
+      "FL-maincontent",
+      "FL-publishing",
+      "FL-media",
+      "FL-creation",
+      "FL-ownership",
+      "FL-seed"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ],
+    "follow_up": "Content/AI/third-party asset license and owner-member relationship decisions"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-11",
+    "section": "user-content",
+    "text": "You are responsible for your content and represent that you have all rights needed to post it.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 59,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "processing_flow_ids": [
+      "FL-maincontent",
+      "FL-publishing",
+      "FL-media",
+      "FL-creation",
+      "FL-ownership",
+      "FL-seed"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ],
+    "follow_up": "Content/AI/third-party asset license and owner-member relationship decisions"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-12",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Prohibited conduct includes:",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 68,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-13",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Harassment, hate speech, threats, or incitement of violence.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 70,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-14",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Illegal content, sexual content involving minors, or non-consensual sexual content.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 71,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-15",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Doxxing, stalking, or sharing personal information without consent.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 72,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-16",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Spamming, scraping, or attempts to overload the service.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 73,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-17",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Uploading malware or attempting to exploit security vulnerabilities.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 74,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-18",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Circumventing blocks, privacy settings, or access controls.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 75,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-19",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "We may remove content, restrict features, or suspend/terminate accounts for violations.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 77,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-20",
+    "section": "messaging-calls-and-real-time-features",
+    "text": "Rora may provide real-time features such as direct messages and voice/video calling. Availability may vary and features may be disabled or rate-limited to protect users and system stability.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 84,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Messages/realtime persist/process data; calls require provider configuration. Private content accessible to scoped systems/staff; public Main attachment discrepancy. Technical connection data exists but legal basis cannot be inferred from contractual consent wording.",
+    "processing_flow_ids": [
+      "FL-mainmsg",
+      "FL-versemsg",
+      "FL-calls",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-messages",
+      "E-calls",
+      "E-realtime",
+      "E-subjects"
+    ],
+    "follow_up": "Messaging/media/provider details and lawful-basis/consent research"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-21",
+    "section": "messaging-calls-and-real-time-features",
+    "text": "You consent to collection and processing of technical data required to deliver real-time features (for example, connection metadata and call session identifiers).",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 88,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Messages/realtime persist/process data; calls require provider configuration. Private content accessible to scoped systems/staff; public Main attachment discrepancy. Technical connection data exists but legal basis cannot be inferred from contractual consent wording.",
+    "processing_flow_ids": [
+      "FL-mainmsg",
+      "FL-versemsg",
+      "FL-calls",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-messages",
+      "E-calls",
+      "E-realtime",
+      "E-subjects"
+    ],
+    "follow_up": "Messaging/media/provider details and lawful-basis/consent research"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-22",
+    "section": "third-party-services",
+    "text": "Some features may rely on third-party services (for example OAuth providers, GIF providers, email delivery, or real-time media infrastructure). Your use of those services may be subject to their own terms and privacy policies.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 98,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Providers used or conditionally available include more than OAuth/GIF/email/media: AI, hosted embeddings/CDN and optional connectors. Responsibility disclaimer is a legal choice.",
+    "processing_flow_ids": [
+      "FL-external",
+      "FL-oauth",
+      "FL-aicost",
+      "FL-connectors",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-giphy",
+      "E-passport",
+      "E-runtime",
+      "E-infra"
+    ],
+    "follow_up": "Provider descriptions and third-party limitation review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-23",
+    "section": "third-party-services",
+    "text": "We are not responsible for third-party services, outages, or API changes.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 103,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Providers used or conditionally available include more than OAuth/GIF/email/media: AI, hosted embeddings/CDN and optional connectors. Responsibility disclaimer is a legal choice.",
+    "processing_flow_ids": [
+      "FL-external",
+      "FL-oauth",
+      "FL-aicost",
+      "FL-connectors",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-giphy",
+      "E-passport",
+      "E-runtime",
+      "E-infra"
+    ],
+    "follow_up": "Provider descriptions and third-party limitation review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-24",
+    "section": "privacy",
+    "text": "Our Privacy Policy explains how we collect, use, and share information. By using the service, you agree to the Privacy Policy.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 112,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Policy links and separate acceptedPrivacyVersion timestamp exist, but one combined checkbox; acceptance is not proof every processing operation uses consent.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-oauth"
+    ],
+    "evidence_ids": [
+      "E-consent",
+      "E-versions",
+      "E-privacy"
+    ],
+    "follow_up": "Separate Terms assent/privacy notice/optional consent concepts"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-25",
+    "section": "beta-disclaimer",
+    "text": "The service is in beta. Features may change, break, or be removed at any time. We do not guarantee uninterrupted availability or that data will never be lost.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 122,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Beta availability/failure/deprecation and lifecycle paths exist; local backup exhortation is not an implemented personal-data export or promised platform backup service.",
+    "processing_flow_ids": [
+      "FL-creation",
+      "FL-personadelete",
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-translation",
+      "E-verse"
+    ],
+    "follow_up": "Review beta/data-loss/backup expectations and available exports"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-26",
+    "section": "beta-disclaimer",
+    "text": "Please keep backups of anything important.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 126,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Beta availability/failure/deprecation and lifecycle paths exist; local backup exhortation is not an implemented personal-data export or promised platform backup service.",
+    "processing_flow_ids": [
+      "FL-creation",
+      "FL-personadelete",
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-translation",
+      "E-verse"
+    ],
+    "follow_up": "Review beta/data-loss/backup expectations and available exports"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-27",
+    "section": "termination",
+    "text": "You may stop using the service at any time. We may suspend or terminate access if we reasonably believe you violated these Terms, created risk or legal exposure, or used the service abusively.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 133,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Stop use, suspension/ban and self-service deletion are different.30day hold, owner blockers/force dormancy, retained communities/copies and appeal eligibility matter.",
+    "processing_flow_ids": [
+      "FL-deletion",
+      "FL-ownership",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-delete",
+      "E-guard",
+      "E-appeals"
+    ],
+    "follow_up": "Exit/community continuity/termination detail and procedure review"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-28",
+    "section": "disclaimers",
+    "text": "THE SERVICE IS PROVIDED \"AS IS\" AND \"AS AVAILABLE.\" TO THE MAXIMUM EXTENT PERMITTED BY LAW, RORA DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 143,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "processing_flow_ids": [
+      "FL-commercial"
+    ],
+    "evidence_ids": [
+      "E-terms"
+    ],
+    "follow_up": "Verify entity/markets/commercial model and obtain applicable-law review; no new cap inferred"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-29",
+    "section": "limitation-of-liability",
+    "text": "TO THE MAXIMUM EXTENT PERMITTED BY LAW, RORA WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS, DATA, OR GOODWILL, ARISING FROM OR RELATED TO YOUR USE OF THE SERVICE.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 154,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "processing_flow_ids": [
+      "FL-commercial"
+    ],
+    "evidence_ids": [
+      "E-terms"
+    ],
+    "follow_up": "Verify entity/markets/commercial model and obtain applicable-law review; no new cap inferred"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-30",
+    "section": "limitation-of-liability",
+    "text": "IN NO EVENT WILL RORA'S TOTAL LIABILITY EXCEED THE GREATER OF (A) $100 USD OR (B) THE AMOUNT YOU PAID TO RORA (IF ANY) IN THE 12 MONTHS BEFORE THE EVENT GIVING RISE TO LIABILITY.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 159,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "processing_flow_ids": [
+      "FL-commercial"
+    ],
+    "evidence_ids": [
+      "E-terms"
+    ],
+    "follow_up": "Verify entity/markets/commercial model and obtain applicable-law review; no new cap inferred"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-31",
+    "section": "changes-to-these-terms",
+    "text": "We may update these Terms from time to time. If changes are material, we will provide reasonable notice (for example, in-app notice). Your continued use after changes means you accept the updated Terms.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 169,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Product/process capability missing; wording alone cannot implement it",
+    "actual_practice": "Version comparison and UI reacceptance can require acknowledgment; no append-only policy/acceptance history or comprehensive material-change outbound notice process established.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-oauth"
+    ],
+    "evidence_ids": [
+      "E-versions",
+      "E-consent"
+    ],
+    "follow_up": "Material notice/reacceptance/change archive procedure and engineering"
+  },
+  {
+    "id": "CLAIM-terms-working_tree-32",
+    "section": "contact",
+    "text": "Questions about these Terms? Contact: rora-contact@rorasocial.com.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 179,
+    "document_id": "DOC-terms-working_tree",
+    "material": true,
+    "status": "Outside-repo fact or operator decision required",
+    "actual_practice": "Working business-domain mailbox differs from historical deployed personal-domain contact (redacted in packet). Mailbox owner, monitoring and legal entity unverified.",
+    "processing_flow_ids": [
+      "FL-support",
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-browser",
+      "E-terms"
+    ],
+    "follow_up": "Confirm public legal contact, operator identity and handling process"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-1",
+    "section": "",
+    "text": "Rora Main",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 42,
+    "document_id": "DOC-terms-committed_head",
+    "material": false,
+    "status": "Nonmaterial UI chrome",
+    "actual_practice": "Application title, not policy claim.",
+    "processing_flow_ids": [
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-privacy"
+    ],
+    "follow_up": "Excluded from material clause count"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-2",
+    "section": "acceptance-of-terms",
+    "text": "These Terms of Service govern your access to and use of Rora, including the website, apps, and related features such as posting, messaging, voice/video calling, and verses (sub-experiences).",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 50,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Account completion checkbox and current-version status exist; passive visitor assent is not technically evidenced. Calls are capability-gated. No automatic acceptance of every processing purpose follows.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-oauth",
+      "FL-creation",
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-consent",
+      "E-signup",
+      "E-terms"
+    ],
+    "follow_up": "Assent scope/legal research and durable evidence engineering"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-3",
+    "section": "acceptance-of-terms",
+    "text": "By creating an account, accessing, or using the service, you agree to these Terms. If you do not agree, do not use the service.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 54,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Account completion checkbox and current-version status exist; passive visitor assent is not technically evidenced. Calls are capability-gated. No automatic acceptance of every processing purpose follows.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-oauth",
+      "FL-creation",
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-consent",
+      "E-signup",
+      "E-terms"
+    ],
+    "follow_up": "Assent scope/legal research and durable evidence engineering"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-4",
+    "section": "eligibility",
+    "text": "You must be at least 16 years old to use the service. If you are under 18, you represent that you have permission from a parent or legal guardian where required by law.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 62,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Product/process capability missing; wording alone cannot implement it",
+    "actual_practice": "Terms minimum16; current final schemas validate exact DOB, server pending signup precedes age gate; no guardian permission/age assurance flow. Availability/market exclusions outside repo.",
+    "processing_flow_ids": [
+      "FL-age",
+      "FL-signup",
+      "FL-waitlist"
+    ],
+    "evidence_ids": [
+      "E-birthday",
+      "E-guard",
+      "E-signup",
+      "E-birthdayreport"
+    ],
+    "follow_up": "Audience/guardian decision, release alignment and legal review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-5",
+    "section": "eligibility",
+    "text": "You may not use the service if you are prohibited from doing so under applicable law.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 66,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Terms minimum16; current final schemas validate exact DOB, server pending signup precedes age gate; no guardian permission/age assurance flow. Availability/market exclusions outside repo.",
+    "processing_flow_ids": [
+      "FL-age",
+      "FL-signup",
+      "FL-waitlist"
+    ],
+    "evidence_ids": [
+      "E-birthday",
+      "E-guard",
+      "E-signup",
+      "E-birthdayreport"
+    ],
+    "follow_up": "Audience/guardian decision, release alignment and legal review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-6",
+    "section": "accounts-and-security",
+    "text": "You are responsible for your account and for maintaining the confidentiality of your credentials. You agree to provide accurate information, keep it up to date, and not impersonate others.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 73,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-profile",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ],
+    "follow_up": "Account obligations and support/security procedure review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-7",
+    "section": "accounts-and-security",
+    "text": "Do not share your password.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 78,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-profile",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ],
+    "follow_up": "Account obligations and support/security procedure review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-8",
+    "section": "accounts-and-security",
+    "text": "Notify us promptly if you suspect unauthorized access.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 79,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-profile",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ],
+    "follow_up": "Account obligations and support/security procedure review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-9",
+    "section": "accounts-and-security",
+    "text": "We may suspend accounts that appear compromised or used abusively.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 80,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-profile",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ],
+    "follow_up": "Account obligations and support/security procedure review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-10",
+    "section": "user-content",
+    "text": "The service lets you create and share content, including text, images, videos, audio, GIFs, messages, and profile information.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 86,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "processing_flow_ids": [
+      "FL-maincontent",
+      "FL-publishing",
+      "FL-media",
+      "FL-creation",
+      "FL-ownership",
+      "FL-seed"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ],
+    "follow_up": "Content/AI/third-party asset license and owner-member relationship decisions"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-11",
+    "section": "user-content",
+    "text": "You retain ownership of your user content. However, you grant Rora a worldwide, non-exclusive, royalty-free license to host, store, reproduce, modify (for formatting/technical purposes), and display your content to operate and improve the service.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 90,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "processing_flow_ids": [
+      "FL-maincontent",
+      "FL-publishing",
+      "FL-media",
+      "FL-creation",
+      "FL-ownership",
+      "FL-seed"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ],
+    "follow_up": "Content/AI/third-party asset license and owner-member relationship decisions"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-12",
+    "section": "user-content",
+    "text": "You are responsible for your content and represent that you have all rights needed to post it.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 95,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "processing_flow_ids": [
+      "FL-maincontent",
+      "FL-publishing",
+      "FL-media",
+      "FL-creation",
+      "FL-ownership",
+      "FL-seed"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ],
+    "follow_up": "Content/AI/third-party asset license and owner-member relationship decisions"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-13",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Prohibited conduct includes:",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 102,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-14",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Harassment, hate speech, threats, or incitement of violence.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 104,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-15",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Illegal content, sexual content involving minors, or non-consensual sexual content.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 105,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-16",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Doxxing, stalking, or sharing personal information without consent.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 106,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-17",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Spamming, scraping, or attempts to overload the service.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 107,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-18",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Uploading malware or attempting to exploit security vulnerabilities.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 108,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-19",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "Circumventing blocks, privacy settings, or access controls.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 109,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-20",
+    "section": "community-rules-and-prohibited-conduct",
+    "text": "We may remove content, restrict features, or suspend/terminate accounts for violations.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 111,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-admin",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ],
+    "follow_up": "Conduct/copyright/automation rules, moderation/appeal detail and legal review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-21",
+    "section": "messaging-calls-and-real-time-features",
+    "text": "Rora may provide real-time features such as direct messages and voice/video calling. Availability may vary and features may be disabled or rate-limited to protect users and system stability.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 116,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Messages/realtime persist/process data; calls require provider configuration. Private content accessible to scoped systems/staff; public Main attachment discrepancy. Technical connection data exists but legal basis cannot be inferred from contractual consent wording.",
+    "processing_flow_ids": [
+      "FL-mainmsg",
+      "FL-versemsg",
+      "FL-calls",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-messages",
+      "E-calls",
+      "E-realtime",
+      "E-subjects"
+    ],
+    "follow_up": "Messaging/media/provider details and lawful-basis/consent research"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-22",
+    "section": "messaging-calls-and-real-time-features",
+    "text": "You consent to collection and processing of technical data required to deliver real-time features (for example, connection metadata and call session identifiers).",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 120,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Messages/realtime persist/process data; calls require provider configuration. Private content accessible to scoped systems/staff; public Main attachment discrepancy. Technical connection data exists but legal basis cannot be inferred from contractual consent wording.",
+    "processing_flow_ids": [
+      "FL-mainmsg",
+      "FL-versemsg",
+      "FL-calls",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-messages",
+      "E-calls",
+      "E-realtime",
+      "E-subjects"
+    ],
+    "follow_up": "Messaging/media/provider details and lawful-basis/consent research"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-23",
+    "section": "third-party-services",
+    "text": "Some features may rely on third-party services (for example OAuth providers, GIF providers, email delivery, or real-time media infrastructure). Your use of those services may be subject to their own terms and privacy policies.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 128,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Providers used or conditionally available include more than OAuth/GIF/email/media: AI, hosted embeddings/CDN and optional connectors. Responsibility disclaimer is a legal choice.",
+    "processing_flow_ids": [
+      "FL-external",
+      "FL-oauth",
+      "FL-aicost",
+      "FL-connectors",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-giphy",
+      "E-passport",
+      "E-runtime",
+      "E-infra"
+    ],
+    "follow_up": "Provider descriptions and third-party limitation review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-24",
+    "section": "third-party-services",
+    "text": "We are not responsible for third-party services, outages, or API changes.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 133,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Providers used or conditionally available include more than OAuth/GIF/email/media: AI, hosted embeddings/CDN and optional connectors. Responsibility disclaimer is a legal choice.",
+    "processing_flow_ids": [
+      "FL-external",
+      "FL-oauth",
+      "FL-aicost",
+      "FL-connectors",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-giphy",
+      "E-passport",
+      "E-runtime",
+      "E-infra"
+    ],
+    "follow_up": "Provider descriptions and third-party limitation review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-25",
+    "section": "privacy",
+    "text": "Our Privacy Policy explains how we collect, use, and share information. By using the service, you agree to the Privacy Policy.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 140,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Policy links and separate acceptedPrivacyVersion timestamp exist, but one combined checkbox; acceptance is not proof every processing operation uses consent.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-oauth"
+    ],
+    "evidence_ids": [
+      "E-consent",
+      "E-versions",
+      "E-privacy"
+    ],
+    "follow_up": "Separate Terms assent/privacy notice/optional consent concepts"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-26",
+    "section": "beta-disclaimer",
+    "text": "The service is in beta. Features may change, break, or be removed at any time. We do not guarantee uninterrupted availability or that data will never be lost.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 148,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Beta availability/failure/deprecation and lifecycle paths exist; local backup exhortation is not an implemented personal-data export or promised platform backup service.",
+    "processing_flow_ids": [
+      "FL-creation",
+      "FL-personadelete",
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-translation",
+      "E-verse"
+    ],
+    "follow_up": "Review beta/data-loss/backup expectations and available exports"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-27",
+    "section": "beta-disclaimer",
+    "text": "Please keep backups of anything important.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 152,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "Beta availability/failure/deprecation and lifecycle paths exist; local backup exhortation is not an implemented personal-data export or promised platform backup service.",
+    "processing_flow_ids": [
+      "FL-creation",
+      "FL-personadelete",
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-translation",
+      "E-verse"
+    ],
+    "follow_up": "Review beta/data-loss/backup expectations and available exports"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-28",
+    "section": "termination",
+    "text": "You may stop using the service at any time. We may suspend or terminate access if we reasonably believe you violated these Terms, created risk or legal exposure, or used the service abusively.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 157,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Stop use, suspension/ban and self-service deletion are different.30day hold, owner blockers/force dormancy, retained communities/copies and appeal eligibility matter.",
+    "processing_flow_ids": [
+      "FL-deletion",
+      "FL-ownership",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-delete",
+      "E-guard",
+      "E-appeals"
+    ],
+    "follow_up": "Exit/community continuity/termination detail and procedure review"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-29",
+    "section": "disclaimers",
+    "text": "THE SERVICE IS PROVIDED \"AS IS\" AND \"AS AVAILABLE.\" TO THE MAXIMUM EXTENT PERMITTED BY LAW, RORA DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 165,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "processing_flow_ids": [
+      "FL-commercial"
+    ],
+    "evidence_ids": [
+      "E-terms"
+    ],
+    "follow_up": "Verify entity/markets/commercial model and obtain applicable-law review; no new cap inferred"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-30",
+    "section": "limitation-of-liability",
+    "text": "TO THE MAXIMUM EXTENT PERMITTED BY LAW, RORA WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS, DATA, OR GOODWILL, ARISING FROM OR RELATED TO YOUR USE OF THE SERVICE.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 174,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "processing_flow_ids": [
+      "FL-commercial"
+    ],
+    "evidence_ids": [
+      "E-terms"
+    ],
+    "follow_up": "Verify entity/markets/commercial model and obtain applicable-law review; no new cap inferred"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-31",
+    "section": "limitation-of-liability",
+    "text": "IN NO EVENT WILL RORA'S TOTAL LIABILITY EXCEED THE GREATER OF (A) $100 USD OR (B) THE AMOUNT YOU PAID TO RORA (IF ANY) IN THE 12 MONTHS BEFORE THE EVENT GIVING RISE TO LIABILITY.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 179,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Legal applicability or clause choice requiring research/review",
+    "actual_practice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "processing_flow_ids": [
+      "FL-commercial"
+    ],
+    "evidence_ids": [
+      "E-terms"
+    ],
+    "follow_up": "Verify entity/markets/commercial model and obtain applicable-law review; no new cap inferred"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-32",
+    "section": "changes-to-these-terms",
+    "text": "We may update these Terms from time to time. If changes are material, we will provide reasonable notice (for example, in-app notice). Your continued use after changes means you accept the updated Terms.",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 187,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Product/process capability missing; wording alone cannot implement it",
+    "actual_practice": "Version comparison and UI reacceptance can require acknowledgment; no append-only policy/acceptance history or comprehensive material-change outbound notice process established.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-oauth"
+    ],
+    "evidence_ids": [
+      "E-versions",
+      "E-consent"
+    ],
+    "follow_up": "Material notice/reacceptance/change archive procedure and engineering"
+  },
+  {
+    "id": "CLAIM-terms-committed_head-33",
+    "section": "contact",
+    "text": "Questions about these Terms? Contact: [historical personal-domain public contact redacted].",
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "line": 195,
+    "document_id": "DOC-terms-committed_head",
+    "material": true,
+    "status": "Outside-repo fact or operator decision required",
+    "actual_practice": "Working business-domain mailbox differs from historical deployed personal-domain contact (redacted in packet). Mailbox owner, monitoring and legal entity unverified.",
+    "processing_flow_ids": [
+      "FL-support",
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-browser",
+      "E-terms"
+    ],
+    "follow_up": "Confirm public legal contact, operator identity and handling process"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-1",
+    "section": "overview",
+    "text": "This Privacy Policy explains how Rora collects, uses, and shares information when you use the service. We aim to minimize unnecessary data collection and reduce data leakage from embedded third-party media where feasible.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 8,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Minimization/media-leakage language is qualified intent; server raw originals, public DM bytes and remote browser requests prevent broad assurances. Organizational minimization assessment outside code.",
+    "processing_flow_ids": [
+      "FL-visitor",
+      "FL-media",
+      "FL-mainmsg"
+    ],
+    "evidence_ids": [
+      "E-privacy",
+      "E-upload",
+      "E-browser"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-2",
+    "section": "information-we-collect",
+    "text": "Account information: email, username, display name, date of birth, and authentication identifiers. Your date of birth is not displayed on your public profile.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 20,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Local clause adds exact DOB and nonpublic intent; server keeps pending hashes/codes/OAuth and account identity. Committed/deployed clause omits DOB.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-age",
+      "FL-oauth"
+    ],
+    "evidence_ids": [
+      "E-signup",
+      "E-birthday",
+      "E-db"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-3",
+    "section": "information-we-collect",
+    "text": "Profile information: profile photo, banner/background images, and bio if provided.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 21,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Profiles/personas/linked accounts/relationships/settings and visibility defaults exceed photo/banner/bio examples.",
+    "processing_flow_ids": [
+      "FL-profile",
+      "FL-connectors"
+    ],
+    "evidence_ids": [
+      "E-profiles",
+      "E-identity"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-4",
+    "section": "information-we-collect",
+    "text": "Content you create: posts, messages, attachments, and related metadata.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 22,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Content includes typed works, resources, comments, reports and information about nonusers; bodies/media accessible to automated moderation/staff by scope.",
+    "processing_flow_ids": [
+      "FL-maincontent",
+      "FL-mainmsg",
+      "FL-versemsg",
+      "FL-publishing",
+      "FL-support"
+    ],
+    "evidence_ids": [
+      "E-subjects",
+      "E-verse",
+      "E-messages"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-5",
+    "section": "information-we-collect",
+    "text": "Usage/device data: logs for security/debugging and basic device/browser data.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 23,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Linked impressions/interactions/search queries, taste vectors/labels and operational AI exceed basic logs/device description; logs may retain full headers/query.",
+    "processing_flow_ids": [
+      "FL-aesthetic",
+      "FL-hubsignals",
+      "FL-observer",
+      "FL-session"
+    ],
+    "evidence_ids": [
+      "E-verse",
+      "E-events",
+      "E-observer",
+      "E-server",
+      "E-synthetic"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-6",
+    "section": "information-we-collect",
+    "text": "Cookies: session cookies and security cookies (for example CSRF protection).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 24,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Session/XSRF plus local/session draft tokens, searches, composer and navigation state need a similar-technologies inventory.",
+    "processing_flow_ids": [
+      "FL-visitor",
+      "FL-signup",
+      "FL-session"
+    ],
+    "evidence_ids": [
+      "E-register",
+      "E-server",
+      "E-browser"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-7",
+    "section": "how-we-use-information",
+    "text": "Provide and operate the service (account access, content delivery, messaging).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 33,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Core operation supported; recommendation/semantic profiling, AI creation/naming, moderation and optional connector purposes materially omitted.",
+    "processing_flow_ids": [
+      "FL-creation",
+      "FL-aesthetic",
+      "FL-hubsignals",
+      "FL-embedding"
+    ],
+    "evidence_ids": [
+      "E-planner",
+      "E-events",
+      "E-verse",
+      "E-embed"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-8",
+    "section": "how-we-use-information",
+    "text": "Secure the service (fraud prevention, abuse detection, and rate limiting).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 34,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Anti-abuse/rate/code/auth/moderation exist; automated safety decisions and staff evidence use need explanation.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-session",
+      "FL-admin"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-security",
+      "E-ratelimit"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-9",
+    "section": "how-we-use-information",
+    "text": "Check that you meet Rora’s minimum age requirement.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 35,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Current exact-date validation supports stated use at final completion; deployment/global/pre-account limits remain.",
+    "processing_flow_ids": [
+      "FL-age"
+    ],
+    "evidence_ids": [
+      "E-birthday",
+      "E-guard",
+      "E-birthdayreport"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-10",
+    "section": "how-we-use-information",
+    "text": "Improve performance and reliability (monitoring and debugging).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 36,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Telemetry/probes and routed AI infrastructure diagnosis support purpose; provider transfer and retention omitted.",
+    "processing_flow_ids": [
+      "FL-observer",
+      "FL-aicost"
+    ],
+    "evidence_ids": [
+      "E-observer",
+      "E-observerai",
+      "E-runtime"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-11",
+    "section": "how-we-use-information",
+    "text": "Send transactional emails (verification codes and security notices).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 37,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Verification/security sender exists; live selected mode log; optional opt-in count digest and waitlist contact intentions separate.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-session",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-email",
+      "E-digest",
+      "E-runtime"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-12",
+    "section": "how-we-share-information",
+    "text": "We share information only as needed to operate the service, including with service providers that help us run Rora.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 45,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Outside-repo fact or operator decision required",
+    "actual_practice": "Operational providers include AI and fonts/remote media; necessity for each disclosure is an operator/legal assessment, not established by existence of an integration.",
+    "processing_flow_ids": [
+      "FL-aicost",
+      "FL-seed",
+      "FL-observer",
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-runtime",
+      "E-provider",
+      "E-observer",
+      "E-browser"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-13",
+    "section": "how-we-share-information",
+    "text": "Infrastructure/hosting providers (application, database, and storage).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 50,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "OVH self-hosted data, Railway workers/app, Vercel, Cloudflare/Tailscale roles; old managed/backup copies. Contracted regions unknown.",
+    "processing_flow_ids": [
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-infra",
+      "E-db"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-14",
+    "section": "how-we-share-information",
+    "text": "Email delivery providers for verification and security emails.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 51,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Resend path exists, selected mode log; provider tracking/bounce/retention and live config unresolved.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-email",
+      "E-runtime"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-15",
+    "section": "how-we-share-information",
+    "text": "OAuth providers when you choose those sign-in methods.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 52,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Optional Google/Discord scopes; connector imports and profile privacy require detail.",
+    "processing_flow_ids": [
+      "FL-oauth",
+      "FL-connectors"
+    ],
+    "evidence_ids": [
+      "E-passport",
+      "E-spotify"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-16",
+    "section": "how-we-share-information",
+    "text": "Real-time communications providers for voice/video features.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 53,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "LiveKit capability; current deployed account/host enablement unknown.",
+    "processing_flow_ids": [
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-calls",
+      "E-synthetic"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-17",
+    "section": "how-we-share-information",
+    "text": "GIF providers when you search for GIFs.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 54,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Giphy server search proxy; selected media URLs load remotely; Tenor metadata accepted does not prove active search provider.",
+    "processing_flow_ids": [
+      "FL-external"
+    ],
+    "evidence_ids": [
+      "E-giphy"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-18",
+    "section": "how-we-share-information",
+    "text": "We may also share information if required by law, or to protect the rights, safety, and security of Rora and its users.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 56,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Outside-repo fact or operator decision required",
+    "actual_practice": "No disclosure-to-authority/legal-request workflow or actual disclosures inspected. Safety data/case records exist.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-support",
+      "FL-admin"
+    ],
+    "evidence_ids": [
+      "E-reports",
+      "E-feedback"
+    ],
+    "follow_up": "Owner incident/legal-request practices and applicable-law research"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-19",
+    "section": "third-party-content-and-embedded-media",
+    "text": "Some user content may include links or embedded media hosted by third parties. When media is loaded directly from third-party domains, that third party may receive your IP address and request metadata.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 66,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported and adequately described",
+    "actual_practice": "Direct remote media/fonts expose browser request metadata; some search/backend/media gateway proxy paths exist. Proxy does not cover every image/provider or remove originals metadata.",
+    "processing_flow_ids": [
+      "FL-external",
+      "FL-media",
+      "FL-visitor",
+      "FL-embedding"
+    ],
+    "evidence_ids": [
+      "E-giphy",
+      "E-upload",
+      "E-browser",
+      "E-embed"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-20",
+    "section": "third-party-content-and-embedded-media",
+    "text": "Where feasible, we route certain discovery requests through our backend to reduce exposure.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 70,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Direct remote media/fonts expose browser request metadata; some search/backend/media gateway proxy paths exist. Proxy does not cover every image/provider or remove originals metadata.",
+    "processing_flow_ids": [
+      "FL-external",
+      "FL-media",
+      "FL-visitor",
+      "FL-embedding"
+    ],
+    "evidence_ids": [
+      "E-giphy",
+      "E-upload",
+      "E-browser",
+      "E-embed"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-21",
+    "section": "cookies-and-similar-technologies",
+    "text": "We use cookies to keep you signed in and protect your account and the service. Session cookies are typically required for core functionality.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 79,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Authentication/security cookies supported; complete local/session/history inventory includes sensitive draft data and behavior caches. Browser settings can break login but do not erase server events.",
+    "processing_flow_ids": [
+      "FL-visitor",
+      "FL-signup",
+      "FL-session"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-register",
+      "E-oauthui",
+      "E-browser"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-22",
+    "section": "cookies-and-similar-technologies",
+    "text": "You can control cookies through browser settings, but disabling cookies may break login and other features.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 83,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported and adequately described",
+    "actual_practice": "Authentication/security cookies supported; complete local/session/history inventory includes sensitive draft data and behavior caches. Browser settings can break login but do not erase server events.",
+    "processing_flow_ids": [
+      "FL-visitor",
+      "FL-signup",
+      "FL-session"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-register",
+      "E-oauthui",
+      "E-browser"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-23",
+    "section": "data-retention",
+    "text": "We retain information as long as needed to provide the service and comply with legal obligations. We may delete or anonymize data when it is no longer needed.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 93,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Category-specific configured lifetimes differ; some jobs observed, others schedule unknown; raw histories/buckets/audit/migration/backup copies lack demonstrated universal purge. Nulled references are not proven anonymous.",
+    "processing_flow_ids": [
+      "FL-deletion",
+      "FL-aesthetic",
+      "FL-observer",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-runtime",
+      "E-manifest",
+      "E-infra"
+    ],
+    "follow_up": "Retention schedule, operation proof, erasure engineering and policy specificity"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-24",
+    "section": "data-retention",
+    "text": "Beta note: certain event logs and activity streams may be retained for limited periods based on operational needs.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 97,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Category-specific configured lifetimes differ; some jobs observed, others schedule unknown; raw histories/buckets/audit/migration/backup copies lack demonstrated universal purge. Nulled references are not proven anonymous.",
+    "processing_flow_ids": [
+      "FL-deletion",
+      "FL-aesthetic",
+      "FL-observer",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-runtime",
+      "E-manifest",
+      "E-infra"
+    ],
+    "follow_up": "Retention schedule, operation proof, erasure engineering and policy specificity"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-25",
+    "section": "security",
+    "text": "We use reasonable security measures including HTTPS, access controls, and monitoring. However, no system is 100% secure.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 107,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "HTTPS/access checks/RLS/monitoring implemented; service-role/operator access remains. At-rest encryption and E2EE not proven; public attachment/log risks require action. Reasonableness is not certified.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-admin",
+      "FL-media",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-privsession",
+      "E-infra",
+      "E-synthetic"
+    ],
+    "follow_up": "Remediate confirmed issues and assess security representations"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-26",
+    "section": "your-choices-and-rights",
+    "text": "You can update profile information in the app.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 118,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Supported and adequately described",
+    "actual_practice": "Ordinary profile edits supported; exact-DOB correction absent from null-only completion.",
+    "processing_flow_ids": [
+      "FL-profile",
+      "FL-age"
+    ],
+    "evidence_ids": [
+      "E-identity",
+      "E-profiles",
+      "E-birthdayservice"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-27",
+    "section": "your-choices-and-rights",
+    "text": "You can request account deletion by contacting us (beta: manual processing).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 119,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Contradicted or materially overstated",
+    "actual_practice": "Self-service request/hold/cancel with owner blockers and force dormancy now exists; manual-only beta description is stale and full erasure unproven.",
+    "processing_flow_ids": [
+      "FL-deletion"
+    ],
+    "evidence_ids": [
+      "E-delete",
+      "E-privacy"
+    ],
+    "follow_up": "Update actual workflow and engineering/process limits"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-28",
+    "section": "your-choices-and-rights",
+    "text": "Depending on your location, you may have rights to access, correct, or delete personal data.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 120,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Product/process capability missing; wording alone cannot implement it",
+    "actual_practice": "Location-dependent rights are a legal question; comprehensive access/export/correction/objection case process not found. Contact route alone does not implement statutory handling.",
+    "processing_flow_ids": [
+      "FL-support",
+      "FL-deletion"
+    ],
+    "evidence_ids": [
+      "E-feedback",
+      "E-delete"
+    ],
+    "follow_up": "Rights applicability research plus owner process/tooling"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-29",
+    "section": "children-s-privacy",
+    "text": "The service is not intended for children under 16. We do not knowingly collect personal information from children under 16. If you believe a child provided personal information, contact us and we will take steps to delete it.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 128,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Outside-repo fact or operator decision required",
+    "actual_practice": "Audience intent under16 excluded in Terms; self-declared final DOB checks current tree only. Pre-age pending collection and waitlist lack hard age check; no automatic underage report/erasure procedure proved.",
+    "processing_flow_ids": [
+      "FL-age",
+      "FL-signup",
+      "FL-waitlist"
+    ],
+    "evidence_ids": [
+      "E-signup",
+      "E-guard",
+      "E-birthday",
+      "E-birthdayreport"
+    ],
+    "follow_up": "Audience/knowledge/manual response facts, age release and legal review"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-30",
+    "section": "changes-to-this-policy",
+    "text": "We may update this Privacy Policy over time. We will update the \"Last updated\" date and provide notice in-app if changes are material.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 139,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Product/process capability missing; wording alone cannot implement it",
+    "actual_practice": "Date/version and in-app comparison exist; rendered production remains old; material notification/reacceptance/history is not complete universal evidence.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-oauth",
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-versions",
+      "E-consent",
+      "E-browser"
+    ],
+    "follow_up": "Release/notice/acceptance procedure and testing"
+  },
+  {
+    "id": "CLAIM-privacy-working_tree-31",
+    "section": "contact",
+    "text": "Privacy questions? Contact: rora-contact@rorasocial.com.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 149,
+    "document_id": "DOC-privacy-working_tree",
+    "material": true,
+    "status": "Outside-repo fact or operator decision required",
+    "actual_practice": "Working business contact differs from deployed historical personal contact. Mailbox monitoring/legal operator facts unresolved.",
+    "processing_flow_ids": [
+      "FL-support",
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-privacy",
+      "E-browser"
+    ],
+    "follow_up": "Owner contact/process confirmation"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-1",
+    "section": "",
+    "text": "Rora Main",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 42,
+    "document_id": "DOC-privacy-committed_head",
+    "material": false,
+    "status": "Nonmaterial UI chrome",
+    "actual_practice": "Application title, not policy claim.",
+    "processing_flow_ids": [
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-terms",
+      "E-privacy"
+    ],
+    "follow_up": "Excluded from material clause count"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-2",
+    "section": "overview",
+    "text": "This Privacy Policy explains how Rora collects, uses, and shares information when you use the service. We aim to minimize unnecessary data collection and reduce data leakage from embedded third-party media where feasible.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 50,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Minimization/media-leakage language is qualified intent; server raw originals, public DM bytes and remote browser requests prevent broad assurances. Organizational minimization assessment outside code.",
+    "processing_flow_ids": [
+      "FL-visitor",
+      "FL-media",
+      "FL-mainmsg"
+    ],
+    "evidence_ids": [
+      "E-privacy",
+      "E-upload",
+      "E-browser"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-3",
+    "section": "information-we-collect",
+    "text": "Account information: email, username, display name, and authentication identifiers.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 60,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Local clause adds exact DOB and nonpublic intent; server keeps pending hashes/codes/OAuth and account identity. Committed/deployed clause omits DOB.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-age",
+      "FL-oauth"
+    ],
+    "evidence_ids": [
+      "E-signup",
+      "E-birthday",
+      "E-db"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-4",
+    "section": "information-we-collect",
+    "text": "Profile information: profile photo, banner/background images, and bio if provided.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 61,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Profiles/personas/linked accounts/relationships/settings and visibility defaults exceed photo/banner/bio examples.",
+    "processing_flow_ids": [
+      "FL-profile",
+      "FL-connectors"
+    ],
+    "evidence_ids": [
+      "E-profiles",
+      "E-identity"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-5",
+    "section": "information-we-collect",
+    "text": "Content you create: posts, messages, attachments, and related metadata.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 62,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Content includes typed works, resources, comments, reports and information about nonusers; bodies/media accessible to automated moderation/staff by scope.",
+    "processing_flow_ids": [
+      "FL-maincontent",
+      "FL-mainmsg",
+      "FL-versemsg",
+      "FL-publishing",
+      "FL-support"
+    ],
+    "evidence_ids": [
+      "E-subjects",
+      "E-verse",
+      "E-messages"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-6",
+    "section": "information-we-collect",
+    "text": "Usage/device data: logs for security/debugging and basic device/browser data.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 63,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Linked impressions/interactions/search queries, taste vectors/labels and operational AI exceed basic logs/device description; logs may retain full headers/query.",
+    "processing_flow_ids": [
+      "FL-aesthetic",
+      "FL-hubsignals",
+      "FL-observer",
+      "FL-session"
+    ],
+    "evidence_ids": [
+      "E-verse",
+      "E-events",
+      "E-observer",
+      "E-server",
+      "E-synthetic"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-7",
+    "section": "information-we-collect",
+    "text": "Cookies: session cookies and security cookies (for example CSRF protection).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 64,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Session/XSRF plus local/session draft tokens, searches, composer and navigation state need a similar-technologies inventory.",
+    "processing_flow_ids": [
+      "FL-visitor",
+      "FL-signup",
+      "FL-session"
+    ],
+    "evidence_ids": [
+      "E-register",
+      "E-server",
+      "E-browser"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-8",
+    "section": "how-we-use-information",
+    "text": "Provide and operate the service (account access, content delivery, messaging).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 71,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Core operation supported; recommendation/semantic profiling, AI creation/naming, moderation and optional connector purposes materially omitted.",
+    "processing_flow_ids": [
+      "FL-creation",
+      "FL-aesthetic",
+      "FL-hubsignals",
+      "FL-embedding"
+    ],
+    "evidence_ids": [
+      "E-planner",
+      "E-events",
+      "E-verse",
+      "E-embed"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-9",
+    "section": "how-we-use-information",
+    "text": "Secure the service (fraud prevention, abuse detection, and rate limiting).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 72,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Anti-abuse/rate/code/auth/moderation exist; automated safety decisions and staff evidence use need explanation.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-session",
+      "FL-admin"
+    ],
+    "evidence_ids": [
+      "E-moderation",
+      "E-security",
+      "E-ratelimit"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-10",
+    "section": "how-we-use-information",
+    "text": "Improve performance and reliability (monitoring and debugging).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 73,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Telemetry/probes and routed AI infrastructure diagnosis support purpose; provider transfer and retention omitted.",
+    "processing_flow_ids": [
+      "FL-observer",
+      "FL-aicost"
+    ],
+    "evidence_ids": [
+      "E-observer",
+      "E-observerai",
+      "E-runtime"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-11",
+    "section": "how-we-use-information",
+    "text": "Send transactional emails (verification codes and security notices).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 74,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Verification/security sender exists; live selected mode log; optional opt-in count digest and waitlist contact intentions separate.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-session",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-email",
+      "E-digest",
+      "E-runtime"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-12",
+    "section": "how-we-share-information",
+    "text": "We share information only as needed to operate the service, including with service providers that help us run Rora.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 80,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Outside-repo fact or operator decision required",
+    "actual_practice": "Operational providers include AI and fonts/remote media; necessity for each disclosure is an operator/legal assessment, not established by existence of an integration.",
+    "processing_flow_ids": [
+      "FL-aicost",
+      "FL-seed",
+      "FL-observer",
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-runtime",
+      "E-provider",
+      "E-observer",
+      "E-browser"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-13",
+    "section": "how-we-share-information",
+    "text": "Infrastructure/hosting providers (application, database, and storage).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 85,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "OVH self-hosted data, Railway workers/app, Vercel, Cloudflare/Tailscale roles; old managed/backup copies. Contracted regions unknown.",
+    "processing_flow_ids": [
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-infra",
+      "E-db"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-14",
+    "section": "how-we-share-information",
+    "text": "Email delivery providers for verification and security emails.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 86,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Resend path exists, selected mode log; provider tracking/bounce/retention and live config unresolved.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-email",
+      "E-runtime"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-15",
+    "section": "how-we-share-information",
+    "text": "OAuth providers when you choose those sign-in methods.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 87,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Optional Google/Discord scopes; connector imports and profile privacy require detail.",
+    "processing_flow_ids": [
+      "FL-oauth",
+      "FL-connectors"
+    ],
+    "evidence_ids": [
+      "E-passport",
+      "E-spotify"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-16",
+    "section": "how-we-share-information",
+    "text": "Real-time communications providers for voice/video features.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 88,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "LiveKit capability; current deployed account/host enablement unknown.",
+    "processing_flow_ids": [
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-calls",
+      "E-synthetic"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-17",
+    "section": "how-we-share-information",
+    "text": "GIF providers when you search for GIFs.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 89,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Giphy server search proxy; selected media URLs load remotely; Tenor metadata accepted does not prove active search provider.",
+    "processing_flow_ids": [
+      "FL-external"
+    ],
+    "evidence_ids": [
+      "E-giphy"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-18",
+    "section": "how-we-share-information",
+    "text": "We may also share information if required by law, or to protect the rights, safety, and security of Rora and its users.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 91,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Outside-repo fact or operator decision required",
+    "actual_practice": "No disclosure-to-authority/legal-request workflow or actual disclosures inspected. Safety data/case records exist.",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-support",
+      "FL-admin"
+    ],
+    "evidence_ids": [
+      "E-reports",
+      "E-feedback"
+    ],
+    "follow_up": "Owner incident/legal-request practices and applicable-law research"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-19",
+    "section": "third-party-content-and-embedded-media",
+    "text": "Some user content may include links or embedded media hosted by third parties. When media is loaded directly from third-party domains, that third party may receive your IP address and request metadata.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 99,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported and adequately described",
+    "actual_practice": "Direct remote media/fonts expose browser request metadata; some search/backend/media gateway proxy paths exist. Proxy does not cover every image/provider or remove originals metadata.",
+    "processing_flow_ids": [
+      "FL-external",
+      "FL-media",
+      "FL-visitor",
+      "FL-embedding"
+    ],
+    "evidence_ids": [
+      "E-giphy",
+      "E-upload",
+      "E-browser",
+      "E-embed"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-20",
+    "section": "third-party-content-and-embedded-media",
+    "text": "Where feasible, we route certain discovery requests through our backend to reduce exposure.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 103,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Direct remote media/fonts expose browser request metadata; some search/backend/media gateway proxy paths exist. Proxy does not cover every image/provider or remove originals metadata.",
+    "processing_flow_ids": [
+      "FL-external",
+      "FL-media",
+      "FL-visitor",
+      "FL-embedding"
+    ],
+    "evidence_ids": [
+      "E-giphy",
+      "E-upload",
+      "E-browser",
+      "E-embed"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-21",
+    "section": "cookies-and-similar-technologies",
+    "text": "We use cookies to keep you signed in and protect your account and the service. Session cookies are typically required for core functionality.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 110,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Authentication/security cookies supported; complete local/session/history inventory includes sensitive draft data and behavior caches. Browser settings can break login but do not erase server events.",
+    "processing_flow_ids": [
+      "FL-visitor",
+      "FL-signup",
+      "FL-session"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-register",
+      "E-oauthui",
+      "E-browser"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-22",
+    "section": "cookies-and-similar-technologies",
+    "text": "You can control cookies through browser settings, but disabling cookies may break login and other features.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 114,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported and adequately described",
+    "actual_practice": "Authentication/security cookies supported; complete local/session/history inventory includes sensitive draft data and behavior caches. Browser settings can break login but do not erase server events.",
+    "processing_flow_ids": [
+      "FL-visitor",
+      "FL-signup",
+      "FL-session"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-register",
+      "E-oauthui",
+      "E-browser"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-23",
+    "section": "data-retention",
+    "text": "We retain information as long as needed to provide the service and comply with legal obligations. We may delete or anonymize data when it is no longer needed.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 122,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Category-specific configured lifetimes differ; some jobs observed, others schedule unknown; raw histories/buckets/audit/migration/backup copies lack demonstrated universal purge. Nulled references are not proven anonymous.",
+    "processing_flow_ids": [
+      "FL-deletion",
+      "FL-aesthetic",
+      "FL-observer",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-runtime",
+      "E-manifest",
+      "E-infra"
+    ],
+    "follow_up": "Retention schedule, operation proof, erasure engineering and policy specificity"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-24",
+    "section": "data-retention",
+    "text": "Beta note: certain event logs and activity streams may be retained for limited periods based on operational needs.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 126,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "Category-specific configured lifetimes differ; some jobs observed, others schedule unknown; raw histories/buckets/audit/migration/backup copies lack demonstrated universal purge. Nulled references are not proven anonymous.",
+    "processing_flow_ids": [
+      "FL-deletion",
+      "FL-aesthetic",
+      "FL-observer",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-runtime",
+      "E-manifest",
+      "E-infra"
+    ],
+    "follow_up": "Retention schedule, operation proof, erasure engineering and policy specificity"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-25",
+    "section": "security",
+    "text": "We use reasonable security measures including HTTPS, access controls, and monitoring. However, no system is 100% secure.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 134,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported but incompletely described",
+    "actual_practice": "HTTPS/access checks/RLS/monitoring implemented; service-role/operator access remains. At-rest encryption and E2EE not proven; public attachment/log risks require action. Reasonableness is not certified.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-admin",
+      "FL-media",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-privsession",
+      "E-infra",
+      "E-synthetic"
+    ],
+    "follow_up": "Remediate confirmed issues and assess security representations"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-26",
+    "section": "your-choices-and-rights",
+    "text": "You can update profile information in the app.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 143,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Supported and adequately described",
+    "actual_practice": "Ordinary profile edits supported; exact-DOB correction absent from null-only completion.",
+    "processing_flow_ids": [
+      "FL-profile",
+      "FL-age"
+    ],
+    "evidence_ids": [
+      "E-identity",
+      "E-profiles",
+      "E-birthdayservice"
+    ],
+    "follow_up": "Privacy detail and factual verification"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-27",
+    "section": "your-choices-and-rights",
+    "text": "You can request account deletion by contacting us (beta: manual processing).",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 144,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Contradicted or materially overstated",
+    "actual_practice": "Self-service request/hold/cancel with owner blockers and force dormancy now exists; manual-only beta description is stale and full erasure unproven.",
+    "processing_flow_ids": [
+      "FL-deletion"
+    ],
+    "evidence_ids": [
+      "E-delete",
+      "E-privacy"
+    ],
+    "follow_up": "Update actual workflow and engineering/process limits"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-28",
+    "section": "your-choices-and-rights",
+    "text": "Depending on your location, you may have rights to access, correct, or delete personal data.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 145,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Product/process capability missing; wording alone cannot implement it",
+    "actual_practice": "Location-dependent rights are a legal question; comprehensive access/export/correction/objection case process not found. Contact route alone does not implement statutory handling.",
+    "processing_flow_ids": [
+      "FL-support",
+      "FL-deletion"
+    ],
+    "evidence_ids": [
+      "E-feedback",
+      "E-delete"
+    ],
+    "follow_up": "Rights applicability research plus owner process/tooling"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-29",
+    "section": "children-s-privacy",
+    "text": "The service is not intended for children under 16. We do not knowingly collect personal information from children under 16. If you believe a child provided personal information, contact us and we will take steps to delete it.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 151,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Outside-repo fact or operator decision required",
+    "actual_practice": "Audience intent under16 excluded in Terms; self-declared final DOB checks current tree only. Pre-age pending collection and waitlist lack hard age check; no automatic underage report/erasure procedure proved.",
+    "processing_flow_ids": [
+      "FL-age",
+      "FL-signup",
+      "FL-waitlist"
+    ],
+    "evidence_ids": [
+      "E-signup",
+      "E-guard",
+      "E-birthday",
+      "E-birthdayreport"
+    ],
+    "follow_up": "Audience/knowledge/manual response facts, age release and legal review"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-30",
+    "section": "changes-to-this-policy",
+    "text": "We may update this Privacy Policy over time. We will update the \"Last updated\" date and provide notice in-app if changes are material.",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 160,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Product/process capability missing; wording alone cannot implement it",
+    "actual_practice": "Date/version and in-app comparison exist; rendered production remains old; material notification/reacceptance/history is not complete universal evidence.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-oauth",
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-versions",
+      "E-consent",
+      "E-browser"
+    ],
+    "follow_up": "Release/notice/acceptance procedure and testing"
+  },
+  {
+    "id": "CLAIM-privacy-committed_head-31",
+    "section": "contact",
+    "text": "Privacy questions? Contact: [historical personal-domain public contact redacted].",
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "line": 168,
+    "document_id": "DOC-privacy-committed_head",
+    "material": true,
+    "status": "Outside-repo fact or operator decision required",
+    "actual_practice": "Working business contact differs from deployed historical personal contact. Mailbox monitoring/legal operator facts unresolved.",
+    "processing_flow_ids": [
+      "FL-support",
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-privacy",
+      "E-browser"
+    ],
+    "follow_up": "Owner contact/process confirmation"
+  }
+]

@@ -1,153 +1,24 @@
-# Cloudflare purge runbook — rorasocial.com
+# Media purge and verification
 
-**Certified invalidation primitive: purge by PREFIX, using the media object's own path.**
+This is the September 8 integrated procedure. Historical measurements remain in `docs/reports/legal-release-execution-2026-09-07/claude-media-handoff-source.md`; they do not establish today's effective rules.
 
-Cloudflare purge is **cache invalidation, not source-of-truth mutation**. A purge failure must
-never block or roll back the database deletion or moderation transaction it follows.
+The origin authorizer runs on an origin request. A fresh Cloudflare cache hit can reuse an earlier response without invoking it. Only explicitly reviewed, nonpersonal independent assets use shared caching. User content, resources and viewer-dependent delivery use `private, no-store`. Caps stay at browser 300 / edge 3,600 seconds for versioned reviewed assets, and browser 60 / edge 300 seconds otherwise. Review expiry can shorten them. There is no automatic TTL increase after deletion hooks are installed.
 
-All commands need a token with **Cache Purge** scoped to `rorasocial.com`. Never the Global API
-Key. A runtime purge token has deliberately **not** been created yet — no automatic hook exists.
+The main backend and every separately deployed removal executor need their own configured `CLOUDFLARE_PURGE_TOKEN` and `CLOUDFLARE_ZONE_ID=d1343ab529fc97ee0f1281eca178a637`. Keep the inspection credential separate. The main service's actual purge permission was tested on an empty synthetic prefix; that is not a byte-denial proof. Do not log tokens, media references, object keys or provider error bodies.
 
----
+The durable database outbox records a namespace obligation in the transaction changing authority. It covers privacy changes, moderation, account closure/deactivation, membership, room/channel restrictions and source deletion. Namespace purging covers old signing keys, cosmetic suffixes and query variants even after a source pointer disappears. Review effective transforms/aliases and supply additional affected prefixes with `RORA_MEDIA_PURGE_EXTRA_PREFIXES`; do not guess them. Keep old direct Storage origins in the separate cutover closure inventory.
 
-## The one thing to remember
+The worker claims a generation with a lease, requests a prefix purge, waits at least 60 seconds and requests a second purge. Shared origin streams are limited to 30 seconds, so a late fill from the first request is covered by the second pass. Failed, timed-out and unconfigured requests remain pending across process restarts. The API result is named `accepted`; durable processing is not an assertion that a live byte-denial test passed. Removal handlers retain their source pointers/checkpoints until required work succeeds.
 
-**`"success": true` from the purge API does not mean anything was evicted.** Every purge method
-below returns success. Only some of them actually clear the edge. Verify with `CF-Cache-Status`
-and `Age`, never with the API response.
+Cloudflare documents up to 100 prefixes per request; the helper's batches of 30 are conservative. Prefix values contain host/path without scheme, query or fragment. Account for the post-transform path. Single-file purging is also supported; earlier observed failures do not prove it universally fails or that arbitrary `Vary: Origin, Range` automatically creates custom cache keys. See [prefix purge](https://developers.cloudflare.com/cache/how-to/purge-cache/purge_by_prefix/), [single-file purge](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-single-file/), and [origin cache control](https://developers.cloudflare.com/cache/concepts/cache-control/).
 
-## Purge one media object (preferred, certified)
+During the owner-controlled cutover:
 
-```
-POST https://api.cloudflare.com/client/v4/zones/{zone_id}/purge_cache
-{"prefixes": ["api.rorasocial.com/media/v1/o/<reference>.jpg"]}
-```
+1. Inspect effective cache rules, Workers, transforms and aliases. Confirm `private/no-store` and failures cannot be overridden with forced caching; preserve the reviewed public class. Deploy the matching code and outbox transition while affected traffic is held.
+2. Purge the old media namespaces/actual transformed prefixes and verify old responses cannot survive with their previous long TTLs. Never infer this from new headers alone.
+3. Warm permitted fixtures and identical copies. Record the actual issued URLs privately, their body digests, version/download/query-order variants and observed edge locations. Exercise the real post/privacy/moderation, resource, thread and account actions with synthetic users.
+4. Test GET, supported HEAD/Range, If-None-Match and If-Modified-Since for those exact URLs after each action. A denial must not validate an old body with 304. Verify authorized DM recipients and members still receive their permitted bytes. A MISS, purge receipt or no longer visible post is insufficient.
+5. Test a purge failure, restart and retry; record the initial and second-pass results. Verify the actual executors are running and alert on pending/error state.
+6. Only with legitimate legacy/private delivery working, close both current raw public Storage and the retired managed Supabase route. Verify original and known-identical copies. Historical signed URLs that were not retained cannot be represented as exact replay tests.
 
-No scheme — a prefix is `host/path`.
-
-This is **surgical and complete**, which single-file purge is not:
-
-- *surgical* — a bystander media object in the same bucket was left untouched while the target was
-  evicted at every colo (measured below);
-- *complete* — because it is a prefix, one call also evicts every query variant of that object
-  (`?v=…`, `?dl=1`), which is exactly what removal needs. Exact-URL purge would have required one
-  call per variant even if it worked.
-
-## Purge a set
-
-Multiple prefixes per call. Batch rather than looping.
-
-## Purge all public media
-
-```
-{"prefixes": ["api.rorasocial.com/media/v1/o/"]}
-```
-
-Live-proven. Use when the affected set is unknown.
-
-## Emergency: hostname
-
-```
-{"hosts": ["api.rorasocial.com"]}
-```
-
-Live-proven. Blast radius is public media only — the `Rora API — Default Bypass` rule makes
-everything else on the hostname uncacheable, so there is nothing else in the edge cache to lose.
-
-## Last resort: purge everything
-
-```
-{"purge_everything": true}
-```
-
-Never needed for a media-removal problem. Both narrower methods above are proven.
-
-## What does NOT work: exact-URL purge
-
-```
-{"files": ["https://api.rorasocial.com/media/v1/o/<reference>.jpg"]}     <- returns success, evicts NOTHING
-```
-
-Measured 2026-09-01, twice, on two different objects, both `https://` and `http://` forms, with a
-working control in the same run.
-
-| Method | API response | Actually evicted? |
-|---|---|---|
-| `files` (exact URL) | `success: true` | **NO** |
-| `files` with `{"url":…,"headers":{"Origin":…}}` | `success: true` | **NO** |
-| **`prefixes` (object path)** | `success: true` | **YES — surgical** |
-| `prefixes` (`/media/v1/o/`) | `success: true` | **YES** |
-| `hosts` | `success: true` | **YES** |
-| `purge_everything` | `success: true` | **YES** |
-
-**Cause.** Public media responses carry `Vary: Origin, Range`. Cloudflare's single-file purge
-cannot resolve which cached variant to evict when a response varies on anything beyond the
-`Accept-Encoding` it handles internally. `Vary: Origin` is emitted for CORS correctness and was
-deliberately **not** removed — that would be an application change requiring a deployment and a
-full CORS/Range regression, to fix something prefix purge already solves better.
-
-A configuration-only repair was attempted and is **not possible on this plan**: overriding the
-cache key to exclude `Origin` returns `not entitled to use the custom cache key override` on Free.
-
-### Proof method (reuse this — naive MISS/HIT sequencing lies)
-
-A client's requests scatter across many Cloudflare colos, so "I saw a MISS" proves nothing on its
-own — it may simply be a colo you had not warmed. What works:
-
-1. Warm the object with ~10 requests.
-2. Survey N requests, recording the **maximum `Age` per colo**.
-3. Purge, wait 45–60 s for global propagation.
-4. Survey again.
-5. An entry that was *not* evicted reaches roughly `before_age + elapsed`. An evicted one comes
-   back near zero.
-
-Measured example — per-object prefix purge, 45 s elapsed:
-
-```
-target    ATL before= 50  expected~95 if untouched  actual=  6   PURGED
-target    BOS before= 48  expected~93                actual=  6   PURGED
-target    DFW before= 47  expected~92                actual=  3   PURGED
-target    MIA before= 47  expected~92                actual=  5   PURGED
-bystander ATL before= 27  expected~72                actual= 90   untouched  <- surgical
-bystander MIA before= 26  expected~71                actual= 95   untouched
-```
-
-## Deletion semantics — what a purge can and cannot do
-
-**Can:** evict Cloudflare's edge copies. Once the source object or its access is removed *and* a
-prefix purge completes, a new network request cannot recover the deleted bytes from Cloudflare.
-
-**Cannot:** revoke bytes already in a visitor's browser cache, already downloaded, or otherwise
-copied. No CDN purge reaches those.
-
-This matters most for **versioned `?v=` media**, which the gateway marks
-`public, max-age=31536000, immutable` — a browser that already fetched it may hold it for a year.
-That limitation is a property of the browser cache and exists regardless of which edge-purge
-method is used. Unversioned media is bounded by the origin's own `max-age=300`, which now
-survives end to end since Browser Cache TTL was set to *Respect Existing Headers*.
-
-**Never claim a CDN purge erases client-side copies.** If bytes must be unrecoverable, the object
-key itself has to change (which Rora already does on replacement) or access must be revoked at the
-origin.
-
-## Invalidation strategy
-
-Rora mints public object keys as `<timestamp>-<uuid><ext>`, so **replacement** produces a new key
-and a new URL — no purge needed; the old URL simply stops being referenced.
-
-**Removal** (delete / moderation / owner takedown / visibility change) is the case that needs a
-purge, because the old URL stays valid at the edge after the origin stops serving it:
-
-| URL shape | `Cache-Control` | Edge exposure without purge |
-|---|---|---|
-| `?v=` present | `public, max-age=31536000, immutable` | one year — **purge required** |
-| no `?v=` | `public, max-age=300, stale-while-revalidate=86400` | 5 min fresh, up to 24 h stale-while-revalidate |
-
-## If an automatic hook is built later (not in scope now)
-
-1. Fires **after** the DB transaction commits, never inside it.
-2. Uses **`prefixes`** with the object path — not `files`, which silently does nothing.
-3. Uses a dedicated runtime token: `Cache Purge` only, `rorasocial.com` only, Railway secret,
-   never browser-visible, never the configuration token reused.
-4. Logs the media reference, outcome and timestamp — **never the token**.
-5. Retries safely; a purge failure is observable and never blocks the moderation action.
+A browser or recipient may already possess a copy. Changing headers or purging Cloudflare cannot recall it. Separate that limit from Rora-controlled delivery and physical backup/copy disposition. Keep affected traffic held if the actual byte-denial or origin-closure checks fail.

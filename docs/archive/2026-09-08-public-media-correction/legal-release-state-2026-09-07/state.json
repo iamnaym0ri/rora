@@ -1,0 +1,190 @@
+{
+  "checkedAt": "2026-09-07T10:35:57.065025+00:00",
+  "scope": "Read-only local legal-release status consolidation; not a production audit or deployment",
+  "head": "ee903657c1c10d67c97155d652f91310795716a9",
+  "dirtyTree": true,
+  "statusEntryCounts": {
+    "trackedChanges": 132,
+    "untrackedEntries": 163
+  },
+  "selectedByNormalSource": {
+    "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "preparedSelection": {
+    "terms": "terms:2026-09-07.r3:0f56fdefd768d4ac",
+    "privacy": "privacy:2026-09-07.r3:0a5185b5ce2304d9"
+  },
+  "runtimeIntendedSelection": {
+    "terms": "terms:2026-09-07.r3:0f56fdefd768d4ac",
+    "privacy": "privacy:2026-09-07.r3:0a5185b5ce2304d9"
+  },
+  "activationAllowed": false,
+  "effectiveDate": null,
+  "publicationDate": null,
+  "documentHashes": {
+    "privacy": "0a5185b5ce2304d9ab0e3a1bcd0a182ff7a91e8bf32cf229bb6ed1d64e916a89",
+    "terms": "0f56fdefd768d4ac7eeead63bf711c39fd1fe96589cb4077a459116f82606c0e"
+  },
+  "readinessGates": [
+    {
+      "id": "operator_identity",
+      "responsible": "Joshua / naym0ri",
+      "action": "Supply the complete publishable legal name of the individual operating Rora; confirm whether Joshua alone is the complete legal name.",
+      "releaseConsequence": "No public release until the controller/contracting party is adequately identified.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "contact_and_market_scope",
+      "responsible": "Joshua / naym0ri, with focused regional advice",
+      "action": "Confirm intended initial markets and the applicable geographic/service and representative contact arrangement. Use a lawful non-home arrangement where suitable; a PO box is not automatically an establishment address. Record applicability or exclusion for UK/EU duties.",
+      "releaseConsequence": "No worldwide release assertion; hold affected markets or release until required identification/representation is available.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "liability_choice",
+      "responsible": "Joshua / naym0ri",
+      "action": "Approve the exact final T19 hash after reading liability-recommendation.md; obtain focused advice on the narrow business-use cap if relying on it.",
+      "releaseConsequence": "Do not activate a clause increasing the individual operator’s exposure without this specific decision.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "origin_and_cdn",
+      "responsible": "Joshua / naym0ri, deployment operator",
+      "action": "Using the existing historical-media inventory and synthetic owned objects, test old public origin, CDN and signed URLs before/after hiding; cut off unauthorized origins and invalidate known caches. Retest outsider, member, removed member and restricted owner.",
+      "releaseConsequence": "Keep affected upload/delivery surfaces closed; no coordinated release with a known unauthorized live copy contradicting hiding/removal.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "retained_copies",
+      "responsible": "Joshua / naym0ri",
+      "action": "Finish the scoped original/derivative/local-disk/migration/backup/provider inventory; record erased bytes or each lawful restricted hold and expiry. Test restore applies erasure ledger before serving.",
+      "releaseConsequence": "Do not enable purge completion or promise covered removal until controlled copies and lawful exceptions are evidenced.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "schema_and_workers",
+      "responsible": "Joshua / naym0ri, deployment operator",
+      "action": "Apply all prepared migrations on a full-schema staging clone; run synthetic recovery, expiry, forced age closure, correction-vs-claim, byte removal, full export scope and retry drills through actual adapters. Validate Node 22.",
+      "releaseConsequence": "No new backend traffic or destructive scheduler until full-schema/adapters pass. Disposable local PostgreSQL is not this evidence.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "deployed_scheduling",
+      "responsible": "Joshua / naym0ri, deployment operator",
+      "action": "Record actual scheduler configuration and supervised test execution: prune counts, oldest overdue requests, failed claims and retries, closure notice delivery, alerts; separately verify other retention workers.",
+      "releaseConsequence": "Do not open signup/case-dependent release with no functioning expiry/removal executor. A heartbeat alone is insufficient.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "provider_configuration",
+      "responsible": "Joshua / naym0ri",
+      "action": "Recheck actual routing and recipients against the 25-recipient register. Keep OpenAI as the sole text-setup recipient; image naming/trend discovery/operational AI remain paused. Review enabled embeddings, safety, external media/calls/Spotify, contracts, transfers, retention and source rights.",
+      "releaseConsequence": "Keep any unreviewed optional recipient or feature disabled; do not enable a mismatched route via environment override.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "mailbox_delivery",
+      "responsible": "Joshua / naym0ri",
+      "action": "Send owner-controlled harmless external test messages to rora-contact@rorasocial.com and record receipt headers/time, spam routing, alerts, reply receipt and routing failure recovery. Verify signup sender separately.",
+      "releaseConsequence": "No claim of operational reporting/signup delivery. Captured-transport tests do not close this check.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "absence_and_removal",
+      "responsible": "Joshua / naym0ri",
+      "action": "Name and test an actual absence coverage arrangement with scoped access, or a concrete owner availability arrangement with alerts/intervention. Run a weekend valid-notice-to-removal/known-identical-copy drill within 48 hours of receipt.",
+      "releaseConsequence": "Covered TAKE IT DOWN duties remain; do not open the release if the real process cannot meet them. No support-hours disclaimer substitutes.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "age_and_regions",
+      "responsible": "Joshua / naym0ri, with focused local advice",
+      "action": "Complete the existing child-access/local readiness review for the actual 16–17 audience and initial markets; verify prompt known-under-13 handling, reporting/preservation arrangements and operator correction access.",
+      "releaseConsequence": "Keep minimum 16 and explicit content unavailable; constrain affected markets until their required safeguards exist. No automatic 13+ rollout.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "advance_notice",
+      "responsible": "Joshua / naym0ri",
+      "action": "Publish/deliver the finalized changes notice to existing users with actual dates and an appropriate advance review period for new processing; retain publication and delivery evidence plus the final document hashes. Provide help, rights and exit without new assent.",
+      "releaseConsequence": "Do not collect new birthday/retry/case data under the old explanation or treat later acknowledgment as retroactive permission.",
+      "status": "unverified",
+      "evidenceRefs": []
+    },
+    {
+      "id": "admin_data_handling",
+      "responsible": "Joshua / naym0ri, deployment operator and focused privacy review",
+      "action": "Complete the admin coverage review in privacy-admin-coverage-2026-09-07/report.md: document birthday/session analytics necessity, lawful basis and compatible reuse, with teen safeguards and advance notice; verify private table grants; assess small groups and longitudinal inference before retaining or releasing statistics as anonymous; set and exercise notes/audit/aggregate retention and rights handling, including free text and audit payloads after account erasure; review moderator email access. Pause or contain the actual standalone audience job until the same notice, source and review evidence are ready.",
+      "releaseConsequence": "No audience processing or coordinated release until this review has concrete evidence. Existing rows and any already deployed job need an actual environment assessment; a policy edit and identifier-free columns do not prove anonymity or erasure.",
+      "status": "unverified",
+      "evidenceRefs": []
+    }
+  ],
+  "reviewedDocumentHashes": null,
+  "freshChecks": {
+    "releaseCheck": {
+      "ready": false,
+      "code": "legal_release_not_ready",
+      "issues": [
+        "release_prerequisites_unresolved",
+        "terms_selection_mismatch",
+        "privacy_selection_mismatch",
+        "release_evidence_incomplete"
+      ]
+    },
+    "sourceBindingsVerified": 34,
+    "releaseArtifactHashesVerified": 6,
+    "previousReviewArtifactHashesVerified": 28
+  },
+  "previousTestEvidence": {
+    "path": "../privacy-admin-coverage-2026-09-07/verification.json",
+    "checkedAt": "2026-09-07T07:25:40.077625+00:00",
+    "results": {
+      "backendTests": 46,
+      "backendFiles": 3,
+      "cliModesBlocked": 3,
+      "canonicalPreviewChecks": 9,
+      "birthdayBrowserTests": 9,
+      "frontendLint": "passed",
+      "previewBuild": "passed",
+      "productionBuild": "expected blocked",
+      "oldFlowCoverage": 32,
+      "oldClaims": 127,
+      "mappedSentences": 524,
+      "adminSupplementViews": 5
+    },
+    "rerunForThisReport": false
+  },
+  "productionState": "Not inspected in this report. Other-agent report asserts audience table/backfill/cron applied; local guard does not establish deployed containment.",
+  "sourceEvidence": {
+    "shared/legal/catalog.json": "4c964905e7741ee657e55982dd6d4f5cfd72f078bea04ad72816e841e60c8761",
+    "shared/legal/release.json": "85d1fb1e75623fbc33c2f5a4dfde59a54372ec89e71f3a28f2564ca939211c72",
+    "shared/legal/releaseGuard.mjs": "d1184bad56caa2023d75c7fef840412cd125c0ff953fd55401a26bfd3cd4fb29",
+    "scripts/checkLegalRelease.mjs": "4d55cac4d8cd3b984e7d01316633d8041a067368146baeebcac66f08974f35a9",
+    "rora-frontend/src/pages/legal/currentLegal.js": "2f605178da7969ca1501e6bd4051422f46b5a45f4ddb88eea2f8fd8b858c5bdd",
+    "rora-frontend/vite.config.js": "2f6828fcf0b923b2ccca339b7122051812e14909fc51200a5b2a6ef0b0fb3622",
+    "rora-frontend/src/pages/Contact.jsx": "c6bf75a69ff6aa482496325273c9dab7ee606c1b431fa876ba4c24ba0647c474",
+    "rora-frontend/src/pages/auth/BirthdayFields.jsx": "09785a3ea7d40d4eda685f632a5ab2d79fd20fc5d8cf19c7f17f9538b4165b3b",
+    "backend-logic/middlewares/legalReleaseBoundary.js": "3705272a76d58500ca6198cb3e641531c742c49ef8f3b4ef7d4452b0f5e44c83",
+    "backend-logic/roraArch/services/audienceMetricsService.js": "017a80c5794877d2f25d2ca1de6c03dcce2bff4baa68428599049b8ff96d9ff6",
+    "backend-logic/roraArch/models/audienceDailyModel.js": "cceff50a64e8dbdde71721a37ecedc9f2996b28138052a262193a595a165caa1",
+    "backend-logic/scripts/computeAudienceDaily.mjs": "e4953f05333eb4b8fb61a19edfd10402fe3797d54bed5a0e659340c8ff453290",
+    "docs/reports/legal-final-repair-2026-09-07/readiness.json": "8d04a985796116f9d0b889880525755a3e3f35443a1b7344bc13645105711d4a",
+    "docs/reports/legal-final-repair-2026-09-07/release-sequence.md": "8298e0d0dca8427f61ccdad6856c002b3238be736a726ecff635393d16850b13",
+    "docs/reports/privacy-admin-coverage-2026-09-07/report.md": "4a7a66b749da42209f139f8e027bd83c04c46be4aaee589dc738075c30c42731",
+    "docs/reports/privacy-admin-coverage-2026-09-07/verification.json": "1f4c3bc0eb102a0145d7c62b50531dcfd55ee0b74cd8e7648c60a105dc585e4f",
+    "docs/reports/admin-portal-data-handling-2026-09-07/DATA-HANDLING-REVIEW.md": "5ae9dbb203d4962307343fe96c2cabea3a880c1359f6a9b6df6a496fcdc4790f"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "observedAt": "2026-09-08T04:25:52.015Z",
+  "projectId": "694d97d3-76cc-4fac-a1e0-1c376221b722",
+  "environment": "production",
+  "services": [
+    {
+      "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "name": "backend",
+      "deployments": [
+        {
+          "id": "48cf3de5-4449-4eae-a211-ab0f0902ba9c",
+          "status": "SUCCESS",
+          "createdAt": "2026-09-05T00:41:49.644Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+        },
+        {
+          "id": "e8691f47-74c1-4d52-afac-2797aea95732",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T20:56:02.158Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb"
+        },
+        {
+          "id": "c6ae3efa-6fa9-43ab-89aa-36361a95c8bf",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T19:38:37.005Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950"
+        },
+        {
+          "id": "7a135eda-33b8-4ba6-9096-58937ac92722",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T18:25:00.331Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1"
+        },
+        {
+          "id": "a8c70448-b122-4e83-a238-0f5448dea209",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T17:31:49.062Z",
+          "commitHash": "cdca8671839998d54687c550eab59a9128af110d"
+        }
+      ]
+    },
+    {
+      "id": "d781f166-00c8-4316-aa08-3db476e1557d",
+      "name": "audience daily",
+      "deployments": [
+        {
+          "id": "7504b2fb-9655-40d0-a733-f3cfcbea0c55",
+          "status": "CRASHED",
+          "createdAt": "2026-09-07T23:55:16.815Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+        },
+        {
+          "id": "ccb26812-e72f-4c45-8269-bfaa411ffb54",
+          "status": "FAILED",
+          "createdAt": "2026-09-07T04:27:48.052Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+        }
+      ]
+    },
+    {
+      "id": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+      "name": "scrapper",
+      "observedAt": "2026-09-08T05:14:17.831616+00:00",
+      "deployments": [
+        {
+          "id": "df40bb9e-b563-4715-874a-5e198f783ac4",
+          "status": "SUCCESS",
+          "createdAt": "2026-09-05T00:41:49.643Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+        },
+        {
+          "id": "7472d7a0-534f-49ec-9e38-ad42ee2bf19e",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T20:56:02.158Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb"
+        },
+        {
+          "id": "ec992c4b-fe96-4883-8fbc-9d161bf5d5d1",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T19:38:37.004Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950"
+        },
+        {
+          "id": "45c24c6d-9168-4114-8b05-498f8609a1d5",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T18:25:00.331Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1"
+        },
+        {
+          "id": "b8b257bf-4309-4378-8e72-90310d1ffca7",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T17:31:49.062Z",
+          "commitHash": "cdca8671839998d54687c550eab59a9128af110d"
+        }
+      ]
+    },
+    {
+      "id": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+      "name": "verse rec worker",
+      "observedAt": "2026-09-08T05:14:17.849817+00:00",
+      "deployments": [
+        {
+          "id": "e4fd7826-1483-409e-ab89-326db07b25be",
+          "status": "SUCCESS",
+          "createdAt": "2026-09-05T00:41:49.643Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+        },
+        {
+          "id": "f7997b26-c1e1-467d-b391-ee1c4dc19f81",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T20:56:02.157Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb"
+        },
+        {
+          "id": "2b3df757-ee07-406b-8598-35e6cfb02ba5",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T19:38:37.004Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950"
+        },
+        {
+          "id": "ab3a6758-4861-4b43-8059-63bb5b9095ed",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T18:25:00.331Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1"
+        },
+        {
+          "id": "86575e91-f102-4c67-b3f4-f975da29c1b9",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T17:31:49.063Z",
+          "commitHash": "cdca8671839998d54687c550eab59a9128af110d"
+        }
+      ]
+    },
+    {
+      "id": "86116cb2-35ff-4192-a6cc-d988384dd828",
+      "name": "builder",
+      "observedAt": "2026-09-08T05:14:17.832146+00:00",
+      "deployments": [
+        {
+          "id": "51f956c8-1d69-4594-b40b-5409e3def8d7",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-05T00:41:50.182Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+        },
+        {
+          "id": "ea68c64a-13e5-4a05-8894-6a85332ae97b",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T20:56:02.688Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb"
+        },
+        {
+          "id": "0edf1ec8-9306-4cfb-82ad-e801924c26f7",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T19:38:37.645Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950"
+        },
+        {
+          "id": "49831214-4596-492e-abf3-2706d6df11d9",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T18:25:01.106Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1"
+        },
+        {
+          "id": "57b228f4-7ede-4685-907e-23bd039f8166",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T17:31:49.626Z",
+          "commitHash": "cdca8671839998d54687c550eab59a9128af110d"
+        }
+      ]
+    },
+    {
+      "id": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "name": "embed worker",
+      "deployments": [
+        {
+          "id": "b7aa1ba4-b0be-4b6e-aea8-9a9a61976770",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-05T00:41:50.250Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+        },
+        {
+          "id": "be8addec-6c24-4245-9063-de8eb2da7b1a",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T20:56:02.926Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb"
+        },
+        {
+          "id": "d5726b10-d1b3-4da7-8c42-a2a43da8aff9",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T19:38:37.642Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950"
+        },
+        {
+          "id": "9a09f49b-2468-44c9-a130-2cfffabfa9b3",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T18:25:01.102Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1"
+        },
+        {
+          "id": "6d963fa3-609a-452b-acd2-0cb20dbe60e0",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T17:31:49.585Z",
+          "commitHash": "cdca8671839998d54687c550eab59a9128af110d"
+        }
+      ]
+    }
+  ],
+  "publicOrigins": [
+    {
+      "origin": "https://rorasocial.com",
+      "status": 200,
+      "server": "Vercel",
+      "vercelId": "cle1::t7v7n-1788841878016-f5a7a6c1041a"
+    },
+    {
+      "origin": "https://join.rorasocial.com",
+      "status": 200,
+      "server": "Vercel",
+      "vercelId": "cle1::wkdsc-1788841878342-8fa44fad0523"
+    },
+    {
+      "origin": "https://api.rorasocial.com/health",
+      "status": 200,
+      "server": "cloudflare",
+      "vercelId": null
+    }
+  ],
+  "vercelAliasCommit": "not independently available from authenticated Vercel alias metadata",
+  "initialFailedReadServices": [
+    "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+    "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+    "86116cb2-35ff-4192-a6cc-d988384dd828"
+  ],
+  "targetedRetryEvidence": "serving-retry-followup.json"
+}

@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-09-08T22:51:51.303165+00:00",
+  "archivedFilesVerified": 11,
+  "originalContentReconstructionVerified": true,
+  "allOriginalMtimesPreserved": true,
+  "localMarkdownLinksVerified": 82,
+  "activeGeneratorSyntaxVerified": 14,
+  "activeGenerators": [
+    "docs/reports/legal-update-2026-09-06/build-reader-assets.py",
+    "docs/reports/legal-update-2026-09-06/build-maps.py",
+    "docs/reports/legal-update-2026-09-06/completion-overrides.py",
+    "docs/reports/legal-update-2026-09-06/verify-package.py",
+    "docs/reports/legal-update-2026-09-06/build-drafts.py",
+    "docs/reports/legal-completion-2026-09-06/build-completion-register.py",
+    "docs/reports/legal-completion-2026-09-06/build-completion-diff.py",
+    "docs/reports/legal-completion-2026-09-06/build-candidate.py",
+    "docs/reports/legal-completion-2026-09-06/build-legal-catalog.py",
+    "docs/reports/legal-completion-2026-09-06/refinement/build-report.py",
+    "docs/reports/legal-completion-2026-09-06/refinement/prepare-release.py",
+    "docs/reports/legal-completion-2026-09-06/refinement/notice_package.py",
+    "docs/reports/legal-final-repair-2026-09-07/build-package.py",
+    "docs/reports/privacy-admin-coverage-2026-09-07/build-review.py"
+  ],
+  "removedObsoleteArtifactReaderReferences": [],
+  "historicalReportCheckMatchesPreArchiveReport": true,
+  "verificationScope": "Archive contents, path references and active generator syntax only; runtime and complete package generation are handled by the main integration pass."
+}

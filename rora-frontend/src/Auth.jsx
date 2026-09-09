@@ -1,3 +1,6 @@
+import DeletionRecovery from "./components/DeletionRecovery.jsx";
+import { shownLegalSubmission } from "./pages/legal/currentLegal.js";
+import { createIdempotencyKey } from "./main/utils/createIdempotencyKey.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "./axios.jsx";
 import { useLocation, useNavigate } from "react-router";
@@ -6,6 +9,7 @@ import { getCurrentClientPath, withNextQuery } from "./main/utils/authNext.js";
 import { clearPendingOAuthIntent, getPendingOAuthIntent } from "./main/utils/oauthIntent.js";
 import { closeRealtime } from "./main/lib/roraRealtimeAdapter.js";
 import LegalConsentOverlay from "./components/LegalConsentOverlay.jsx";
+import BirthdayCompletion from "./pages/auth/BirthdayCompletion.jsx";
 
 function wait(ms) {
   return new Promise((resolve) => {
@@ -20,6 +24,9 @@ function normalizeLegalStatusPayload(payload) {
   const acceptedPrivacyCurrent = privacy?.isCurrent === true;
 
   return {
+    pendingDeletion: payload.pendingDeletion || null,
+    history: payload.history || [],
+    evidence: payload.evidence || null,
     requiredVersions: {
       terms: String(payload?.requiredVersions?.terms || "").trim() || null,
       privacy: String(payload?.requiredVersions?.privacy || "").trim() || null,
@@ -62,6 +69,7 @@ export default function AuthProvider({ children }) {
     const navigate = useNavigate();
     const location = useLocation();
     const realtimeAccountIdRef = useRef(null);
+    const legalSubmissionKey = useRef(null);
 
     // Stash navigate in a ref so effects that should run only once don't have
     // to depend on it. In react-router v6/v7, useNavigate() returns a NEW
@@ -271,7 +279,8 @@ export default function AuthProvider({ children }) {
         setLegalAccepting(true);
         setLegalError("");
         try {
-            const response = await axios.post("/rora/main/legal/accept", {}, { withCredentials: true });
+            legalSubmissionKey.current ??= createIdempotencyKey();
+            const response = await axios.post("/rora/main/legal/accept", { acceptedTerms: true, acceptedPrivacy: true, shownLegal: shownLegalSubmission(legalSubmissionKey.current) }, { withCredentials: true });
             const normalized = normalizeLegalStatusPayload(response?.data || {});
             setLegalStatus(normalized);
             return normalized;
@@ -299,15 +308,20 @@ export default function AuthProvider({ children }) {
         void refreshLegalStatus();
     }, [user?.id, refreshLegalStatus]);
 
-    const onLegalDocRoute = /^\/(?:terms|privacy)(?:\/|$)/i.test(String(location.pathname || ""));
+    const onLegalDocRoute = /^\/(?:terms|privacy|contact)(?:\/|$)/i.test(String(location.pathname || ""))
+        || /^\/legal\/history\/?$/i.test(String(location.pathname || ""));
     const legalStatusKnown = Boolean(legalStatus && typeof legalStatus === "object");
+    const shouldShowBirthdayGate = Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading && !onLegalDocRoute;
+    const shouldShowRecovery = Boolean(user && legalStatus?.pendingDeletion) && !loading && !onLegalDocRoute;
     const shouldShowLegalGate =
         Boolean(user)
         && !loading
         && !onLegalDocRoute
-        && legalStatusKnown
-        && legalStatus?.acceptedAll !== true;
-    const shouldSuspendChildren = shouldShowLegalGate;
+        && !shouldShowBirthdayGate
+        && !shouldShowRecovery
+        && (!legalStatusKnown || legalStatus?.acceptedAll !== true);
+    useEffect(() => { if (legalStatus?.pendingDeletion) closeRealtime(); }, [legalStatus?.pendingDeletion]);
+    const shouldSuspendChildren = shouldShowLegalGate || shouldShowBirthdayGate || shouldShowRecovery;
 
 
     return(
@@ -327,6 +341,8 @@ export default function AuthProvider({ children }) {
             acceptLegalPolicies,
         }}>
             {shouldSuspendChildren ? null : children}
+            {Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading ? <div hidden={onLegalDocRoute} inert={onLegalDocRoute}><BirthdayCompletion /></div> : null}
+            {shouldShowRecovery && <DeletionRecovery pending={legalStatus.pendingDeletion} onRestored={refreshLegalStatus} onExit={logout} />}
             <LegalConsentOverlay
                 visible={shouldShowLegalGate}
                 loading={legalLoading}
@@ -338,6 +354,7 @@ export default function AuthProvider({ children }) {
                 onRetry={() => {
                     void refreshLegalStatus();
                 }}
+                onExit={logout}
             />
         </AuthContext.Provider>
     );

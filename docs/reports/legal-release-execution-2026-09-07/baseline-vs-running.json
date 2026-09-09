@@ -1,0 +1,1650 @@
+{
+  "runningBackendCommit": "4fc7df4341654c78a2b336ce7a2770b28d92acd3",
+  "releaseBase": "cce28d591239eb123e5e678d2aebeaf989692b6d",
+  "scope": "Existing committed admin/support work already in the task-start base, not authored by this execution pass. Combine this index with file-manifest.json to understand the complete change from the observed running backend. Vercel aliases are not verified by this source comparison.",
+  "commits": [
+    {
+      "sha": "cce28d591239eb123e5e678d2aebeaf989692b6d",
+      "subject": "feat(support): rebuild bug reporting and feedback, and make an unread report stay unread"
+    },
+    {
+      "sha": "ee903657c1c10d67c97155d652f91310795716a9",
+      "subject": "docs: data-handling review of the admin portal work, for privacy-policy evaluation"
+    },
+    {
+      "sha": "fd9412fba3d3ee7e7d3f0eff0f60b681359f9b0c",
+      "subject": "feat(admin-portal): schedule the audience record as a Railway cron"
+    },
+    {
+      "sha": "4deb56424b7b07342c629b68e7e35ea8b8899099",
+      "subject": "fix(admin-portal): the audience record keeps itself up to date in-process"
+    },
+    {
+      "sha": "df2c4392b3809b83ee41a3e635852572b59d4bed",
+      "subject": "feat(admin-portal): Platform Audience \u2014 daily signups, retention and age"
+    },
+    {
+      "sha": "c3ebf05c5ea65d1c6eec1b3f83cb06800ec6e7cb",
+      "subject": "build(admin-portal): regenerate priv-portal-dist from the repaired source"
+    },
+    {
+      "sha": "f7fcc1b12ff8d7d8096d50917e44c774c2cf821e",
+      "subject": "docs(admin-portal): R7 \u2014 verify the whole portal and deliver the finished work"
+    },
+    {
+      "sha": "9c742580b03c96c7fe10c7541b3d35605556bb83",
+      "subject": "feat(admin-portal): R6 \u2014 privileged live state, with honest freshness"
+    },
+    {
+      "sha": "3dd32de844f82dac5c40fcb97c3b6fbaf83a6b20",
+      "subject": "feat(admin-portal): R5 \u2014 scoped search, run history, and a command palette"
+    },
+    {
+      "sha": "7e1745035220fd4d454cb257d20cbd36508b8e19",
+      "subject": "feat(admin-portal): R4 \u2014 five workspaces, one index, and pages that name themselves"
+    },
+    {
+      "sha": "34ccb919f0d216df250677a607ae7daae3ff95a2",
+      "subject": "fix(admin-portal): R3 \u2014 the portal stops claiming more than its data supports"
+    },
+    {
+      "sha": "46c810d71190c871eedb1266b65886ede9d81b9f",
+      "subject": "fix(admin): R2 \u2014 scrolling that works and a queue you can actually scan"
+    },
+    {
+      "sha": "6d3af8dce6a6701d73b63d7319cbc0e3dd380117",
+      "subject": "fix(admin): R1 \u2014 one control system, one timestamp, real modals"
+    },
+    {
+      "sha": "cd61599caa943fef639aec0f10ae8951a07846a5",
+      "subject": "fix(admin): R0 \u2014 repair the broken views and the misleading control outcomes"
+    },
+    {
+      "sha": "c319b540e0457b867a5be26514930123dcb0a642",
+      "subject": "docs(admin): reconnaissance packet for the admin portal refinement"
+    }
+  ],
+  "files": [
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/fulfillmentAdapter.js",
+      "baseBlobSha256": "600d13688a675c632eedc860aa6c518b274da93e3ba8b1ed3ebf96cf1ca16084",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/operationRegistry.js",
+      "baseBlobSha256": "0965d1e1551fdc5c0c8e66b4a18a022a51eea565d796b7f3a018a839ed192287",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/bugReport/bugReportService.js",
+      "baseBlobSha256": "aa0e54ee9ad04d9692244fe5a885fd5485b70308f994fadbdf1d4f09e9ce9058",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/feedback/feedbackService.js",
+      "baseBlobSha256": "af43230e0218e4a21e97c3a464be734f7748a77dd5ccebb80cd1b6287b6e5658",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/policyContract.js",
+      "baseBlobSha256": "54e11834193767e8081758265f2119c3d3b90d944ddd73c3f1f796154376c714",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/repository.js",
+      "baseBlobSha256": "bf58ce27d2362e0e4e0c7aefff55a410f46ddf6e7d8358328b0d65ac245d500c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/moderationController.js",
+      "baseBlobSha256": "01bbcbbbcac22e0c26634836c6508bc2d61dcd8fdbe1ccc6f2c59cd3c61b06a9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/opsRunLedgerService.js",
+      "baseBlobSha256": "5d96eb36e6bbb4a0fd46ab96819594e989b323387a334fca3ef6b05983ebebc5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privPortalMount.js",
+      "baseBlobSha256": "94f63c81644bcca9cd74ef00a260d266e9407b7126c871a3354e65f0d7db1f9d",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privPortalRequestClass.js",
+      "baseBlobSha256": "b0a871710690e668fa4a09859e95d64cf1bb3e35fed66249d44edb5e04d0d403",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privPortalRouteAllowlist.js",
+      "baseBlobSha256": "4b044671499a1911f05f99e3778322501341207e67b136fcd8450ce5074fb700",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privQueryContract.js",
+      "baseBlobSha256": "bdd4af8012534ccdb4661bc0a5f6a9cb7f57290f4730160fc4e977a21be6e6d9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privSearchContract.js",
+      "baseBlobSha256": "b462608ca4de74aac80ae7f9233111734c384ddd9cf71082b91af8c8e7bf907a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privStreamBus.js",
+      "baseBlobSha256": "9879a518454a15ceb325a6d9e3b5a18c6bcf3c304820f58a5f48380fc67ccb7e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privStreamContract.js",
+      "baseBlobSha256": "292a3f854cf87d20079f13839cd8bbcaf0a4d94b84730ede77af5321933ac6cc",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privStreamHub.js",
+      "baseBlobSha256": "ec19594bd43c80c413f671c0f73866649c582706505f15c26f36af0d0e61238b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privStreamRouter.js",
+      "baseBlobSha256": "0e9d71936c2c2ad625ece65f6a5a9d720b211153c1927ca022767f2f0e36898a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privStreamWatcher.js",
+      "baseBlobSha256": "e3c5a28e434a96ce003bd1b45b8f1e8144505628bd413f2ac6327b647e959c15",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+      "baseBlobSha256": "dd823177115394084aa945219edf0bb085fbd1ca6c760a196113e05029ce16c4",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+      "baseBlobSha256": "bf81b763f7d6432fe21d47d073e64e70c9a5ef83c81ba4268fd84af1f2a479cb",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "baseBlobSha256": "34d6ac6022fc3f98c0f4afdf9e28919ebc825ddd230cf5c11fbb05d92601149f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/router/controlPlaneRouter.js",
+      "baseBlobSha256": "b2d1d4af7a126356c8f714b52daf1d0cec768cf6524d6cdaaab7af6854945ef9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/package.json",
+      "baseBlobSha256": "edaac80caab303d70619669127a589fdc0aec531bc4454ef7e150eda0d49bf11",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-Bfi8NstN.js",
+      "baseBlobSha256": null,
+      "state": "deleted_in_base"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-Bw8qu_kV.js",
+      "baseBlobSha256": "8a552ab85e21ce7d167e9cac4b3fa2d5052ecec298bc49e58857d33d3e8c62a1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-CplfdzHq.css",
+      "baseBlobSha256": "327689587a9926a657ffb4fd491f954c45081988a3034d6e14d174ec5d73a04b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-DpUsfJfn.css",
+      "baseBlobSha256": null,
+      "state": "deleted_in_base"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/index.html",
+      "baseBlobSha256": "f7fc5de1bf8b4e4374b843c80e08ef0064f83d35798a181638f51232d0ddf579",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/audienceMetrics.js",
+      "baseBlobSha256": "3ee066275227eb5a3cff788639e4b0c80b9c318db0d5f05a8f4eea5f1f9ade32",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/roraArch/models/audienceDailyModel.js",
+      "baseBlobSha256": "802dd3522dd1a02e56bf2576dbbb78b62fd94c4c4330deac1104faee18fc9a1c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/bugReportSchema.js",
+      "baseBlobSha256": "2549a8d0d2f1e887f4cd3fbd5ee271d6d0f86ec59b539af99c6d8e62e03c59b9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/roraArch/services/adminOpsService.js",
+      "baseBlobSha256": "5ca22f15f269ee8cf85b8644d87c3d35b12d7fdf87f881729872ef25cef6ecb0",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/roraArch/services/audienceMetricsService.js",
+      "baseBlobSha256": "2a65f07de32fa389d2cff8802bc947426266a327fb4d2e7b63138b0e3a2a6d66",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/routes.js",
+      "baseBlobSha256": "18bea15e78a629276f1d3ae5a778403472c45f535f38843e453f32a4d3565046",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/scripts/computeAudienceDaily.mjs",
+      "baseBlobSha256": "302690ed84b05c77bedc658c52fafa3c365f06a6826620c532c84ebb7a71c638",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_support_intake_read_state.sql",
+      "baseBlobSha256": "83c4c5c25c80d595a9df2eca84417ce24d215d34e2084d9a2324b5da1fe8f560",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PREPARED_2026-09-06_privileged_search_indexes.sql",
+      "baseBlobSha256": "03acee0fb7ee6f0ea6556096ccf754143562d8d8474ff8eb6f4adcf79ae78418",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PREPARED_2026-09-06_queue_top_confidence.sql",
+      "baseBlobSha256": "43c05ac4945eb422a13df7d260edd36b27371aa6bf10e428ab34f076890a68ba",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PREPARED_2026-09-07_platform_audience_daily.sql",
+      "baseBlobSha256": "21594631caede36990032783f65c6398f15e5c18e90090639ac3d9d63a9629f1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/audienceMetrics.test.mjs",
+      "baseBlobSha256": "22b2f6322717eed0727e4c266091b51d39e0830adbf3f65e4cd69aba264ca245",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/bugReportIntake.test.mjs",
+      "baseBlobSha256": "de434013d0cbdafa9b1555cf8562e9cedc578f6fbe0b292032aba0cc5d956a74",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/policyContract.test.mjs",
+      "baseBlobSha256": "560e7bcf0e6b27c762941ecfea3583a8e683399543233f1fe0bcd95b99030ab1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/privPortalMount.test.mjs",
+      "baseBlobSha256": "a1114000a7dcf0cbbbc653ada79dd79f9fd578663c81a7a92c00fade1c4341e9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/privPortalProductionBoundary.test.mjs",
+      "baseBlobSha256": "aef804c54b5ba180e8668abeabc144e30bab47f1a4b881ed2f87b4a84b75cd1e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/privPortalRequestClass.test.mjs",
+      "baseBlobSha256": "a48339a80db715f0d20db393416a0f1f30a76abae66a2c5bab81f6d8b49c1bbe",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/privQueryContract.test.mjs",
+      "baseBlobSha256": "f03ad19f4c47de5c24885bd402bccea71ff068a0687a0e007b4a0faf8a94037b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/privSearchContract.test.mjs",
+      "baseBlobSha256": "4c46b244c97b7a839b5200758207e4de68ad2c7c94740f49ce03be7bcec5beec",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/privStreamIsolated.test.mjs",
+      "baseBlobSha256": "1916a299c5d8c2b4b18f3770af8720bfa4546297859f479289660412e461e999",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/privilegeListContracts.test.mjs",
+      "baseBlobSha256": "6aefd53df64823f7cff08610359b13fc4e24b0eaee1b5cf1c4c0d4d982cb1ce1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/privilegeRouteContracts.test.mjs",
+      "baseBlobSha256": "9554c643bfbd249547352f941052955dcae8307b6165a179c7f3545d5f336963",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/reopenBlastCohortBinding.test.mjs",
+      "baseBlobSha256": "967d3379b1188b97095cf5702b8d947e0e59731b742841d92571e72d81c331bd",
+      "state": "present_in_base"
+    },
+    {
+      "path": "backend-logic/tests/supportIntakeReadState.test.mjs",
+      "baseBlobSha256": "81d404246f5a0cca32d7dece83292790b5be898e055ba4efea7846333bef843b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-data-handling-2026-09-07/DATA-HANDLING-REVIEW.md",
+      "baseBlobSha256": "5ae9dbb203d4962307343fe96c2cabea3a880c1359f6a9b6df6a496fcdc4790f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/admin-inventory.json",
+      "baseBlobSha256": "6deb2ebf323d0e9636b122b3464e5b74c6257c3b75664ca015c1e665b510c279",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/evidence/measurements-admin-1440x900.json",
+      "baseBlobSha256": "59f5b307400e11d426f44d30c0bfe1710a901a0e20eabb23f51d064be6169099",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/evidence/measurements-mod-1440x900.json",
+      "baseBlobSha256": "6e594b5b7225207868e55c127859500d15fb69689e77a464f4de77f70de91438",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/evidence/measurements-root-1440x900.json",
+      "baseBlobSha256": "366fc2465abc9879ae1700e6d7067b928d163cbfd6d5d7bcb8648d4c04986715",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/evidence/probes-behavioural.json",
+      "baseBlobSha256": "6f10c4cd359cd7dd539e4c0f234382949035fb126e24213ae4e32f30cb88bfd0",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/evidence/probes-layout-responsive.json",
+      "baseBlobSha256": "20dc1451aef1175acb629043ebda8e6e009461bbe2cc8fa10d70c02f6aea2e08",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/evidence/probes-tier-reachability.json",
+      "baseBlobSha256": "54dbcd9ffc4193183be59bebfab911e59fecd0c91936e90c9d0658d5d3f595e5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/evidence/states-error-empty-loading.json",
+      "baseBlobSha256": "0defdf2c41bfd1fca9f460907ad74d61e6cab63dbf97e103e3c957da65f9eabb",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/build-inventory.mjs",
+      "baseBlobSha256": "524258bc30f4e54118e7c9ca68d140df0dcb273e2b4f12281ad8b073a1874a96",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/build-shot-index.mjs",
+      "baseBlobSha256": "8faabe6049e263134a28fca0947f59b60c50b6287eca6610df8f4d7d427e151e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/capture.mjs",
+      "baseBlobSha256": "2411b117fb9ad0c8a06f639a9444652247c3c8fec69236a8f88715e23715d124",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/check-undefined-classes.mjs",
+      "baseBlobSha256": "a1aaddcb170d53a0ed8afb3537b1677ecec6cb72d108589dde34169d447a2101",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/fixtures.mjs",
+      "baseBlobSha256": "830ac9ac4d814331d77495512d743a0aa8d0c98c3f1372f2be5bb3b0c65adf33",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/mock.mjs",
+      "baseBlobSha256": "1e53c335180d4fb8365200a63590e5fbe4ccb60a371a102565e7b802e3974579",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/probe.mjs",
+      "baseBlobSha256": "d93682081e2e8f25f17d40caa22025580739243b955c96fb52fc59047fc2478b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/probe2.mjs",
+      "baseBlobSha256": "685ee6dacafeb2aac6e43f2363cdfcd13c817345179808ae1d8f91725d908053",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/probe3.mjs",
+      "baseBlobSha256": "ad7f675632c59050ff5c47967291665a2408e76afadcb3a5749443986cc6ef16",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/probe4.mjs",
+      "baseBlobSha256": "3647470638ad314d4c28a9d51817891f4befafbe2ec339f7c2c90bedf590b8cd",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/probe5.mjs",
+      "baseBlobSha256": "1c7a2b55aacb74d95d61f7ac1d55ee465bc02f04453b14976739d1023dd668f5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/harness/probe6.mjs",
+      "baseBlobSha256": "6a081fe0b4052f7579a06f8048cc7ed291375023f85177be69e6c8da355eb022",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/rora-admin-recon-handoff.md",
+      "baseBlobSha256": "adbf476123fd146e14ba42cc3fa1806594a73a824e31f1b7487f2c718b007382",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/INDEX.md",
+      "baseBlobSha256": "bf1bc0196a2c0117d1950dec417ffa4bcdaba7fe48f231c5d360bc2717b32eee",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/admin-1440x900--emergency-denied.png",
+      "baseBlobSha256": "38e32381b56a6c451442be81f719e1c122b3ae9e073d9d2306f0a34637c1a47f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/mod-1440x900--control-plane-denied.png",
+      "baseBlobSha256": "bf9f5393e13944b7e4a166b5cc434dbd9dcfc7d21e06ce2b56ebae7d0883cc06",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/mod-1440x900--dashboard-nav.png",
+      "baseBlobSha256": "6a4bcdf0564071f47279a080fb2915afd01fa8b7e2c03b366ffb2598ba8aefe7",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--batch-bar-confirm-covers-78pct.png",
+      "baseBlobSha256": "5b8a32df50968debc59fe841ae55d16614e8f24d2620f1a8c388ba98244c56b7",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--bug-report-detail-blank-crash.png",
+      "baseBlobSha256": "ed2403796b57dec413e2c61ce46a7437e969e412e7cf5244ce88fa6ae35c6e37",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--economics-categorical-data-as-line-chart.png",
+      "baseBlobSha256": "56338e532518fbcd145d543f99a4a4142b01c64a20b4a78f66461ac9b2925177",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--emergency-overlay-no-escape-no-trap.png",
+      "baseBlobSha256": "9283fcba9f4347e25c960422980342e76baa6438eddeca9638810777ff261fd9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--gate-460px-submit-unreachable.png",
+      "baseBlobSha256": "4d4c648ca82f022f124820eb64fba6b587f6b638b3b41e4493784d94fd75f7b1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--gate-520px-baseline.png",
+      "baseBlobSha256": "ce72d1e8eb5b7a302e0d33e9cf51de56980015d4f8a39a439f2e1b858905f9cd",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--intel-arm-button-renders-as-bare-text.png",
+      "baseBlobSha256": "2811f2b4f5d22fc0a85e9438958c33b2d0c95df800893585d8d959a7823b8d63",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--keyboard-focus-ring.png",
+      "baseBlobSha256": "77037d6dbf0d84b32fa5f6da25ffb026a966578591964c239a9916f390c9faf5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--queue-1024x768.png",
+      "baseBlobSha256": "cbc52b27aabf1f1b94bd9fd5b45970b7d27c491f63f1ab045346d16ef805bea3",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--queue-1920x1080.png",
+      "baseBlobSha256": "a5ae2de72169eb306cec96628dacb1e5a5fb217e86b0d3a7c1fb2651d87e58e8",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--queue-row-confirm-inflation.png",
+      "baseBlobSha256": "9425a3ce6d6ba208aeb4d212fb2d09cbbe31f1bae15a052bd626a8985bf5bd31",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--queue-scrolled-column-headers-lost.png",
+      "baseBlobSha256": "e25e77a40a190b31b4e1e532218cc9eef315158b3ff3de2bccd00ee08fc0841d",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--tablet-1024-batch-bar-offset.png",
+      "baseBlobSha256": "1d4899a5b3b36a4acd18cc769af37ebeef22225b1726d32138fb225dcd587141",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--transparency-distribution-as-cardinality.png",
+      "baseBlobSha256": "4151fe5b0980849e18b26b5e0a4c2af935ee926aa35f4675ea77431fac3f58c6",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/probe--user-detail-action-bar-scrolled-away.png",
+      "baseBlobSha256": "dc8932e32825b7fc6f429dc4a4a3d7ce4d8db39a1c47987a8343af899f8273f0",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--accounts.png",
+      "baseBlobSha256": "729d31278d67387e205c9809d9ae35a60a980ae05037a1ee9af639a738786c21",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--appeal-detail.png",
+      "baseBlobSha256": "03c705b1852b8373cca1e7084b778bdd05d5a94e2604eb4a36e1a2ee4e9c75a9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--appeals.png",
+      "baseBlobSha256": "3ee0668b49694866acaad42c888fb9f897fc7438c01b01bda6b9525835d8adb2",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--audit.png",
+      "baseBlobSha256": "0dcb2574a653443c35bf4f2d916b55f68e446952f51ee6a8e687b7befb342832",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--automation.png",
+      "baseBlobSha256": "9a3860c0de23b950376e9cd18d4ef97ce920e94359e79d18b85418b11d0a635c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--backer-codes.png",
+      "baseBlobSha256": "cede8d4c88af5caadfcbd72fab0e320c65716d840a1a740d61642af54f4e31a5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--bug-reports.png",
+      "baseBlobSha256": "c2642140ada366c6d6a037594047d3393e62b6f0199a3a0c6f32cee02e14233b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--content-detail.png",
+      "baseBlobSha256": "8cda7aefc2d78f116eefd022396936f78e9bc969524d68c09590ea3ddfb7520e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--control-plane.png",
+      "baseBlobSha256": "4e8decbdcdf0a2ac0dbd0704f28cd5a00627a4f612c5b232ad765781e054eeba",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--dashboard.png",
+      "baseBlobSha256": "c7a2390c06d4fae17e937d16284be8451a9f91601773eef18ea38e052fc021a1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--emergency.png",
+      "baseBlobSha256": "579ff3b912de418333719dacde6a6e6a69040d371ad2e24d4234b67db4386adb",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--feedback.png",
+      "baseBlobSha256": "10379644103640f2bd51e8e353f32f35d89c4adeaefaabe5f8553ec38b6f1663",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--incidents.png",
+      "baseBlobSha256": "99f6914512195d1b649464f48a2a8c95d52c32fce3eff803f0363cd219b3edb1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--intel-accounting.png",
+      "baseBlobSha256": "3daa9cb4b60f6f08d954727b4b21521473c0e8958fe1b534ef6e61e862801222",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--intel-economics.png",
+      "baseBlobSha256": "c64250d4d4a81445fa5e744442651a658fb43938bac5e06ab592e9167cd5c0c8",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--intel-health.png",
+      "baseBlobSha256": "7561c65465614a561af8212dd416b13150f1c0e4b580d1c22bc9884109661248",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--intel-reliability.png",
+      "baseBlobSha256": "a6c1fab9976d60de7b10163488d364259963fd41f8794dcc3dc3e6e50da2c029",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--intel-routing.png",
+      "baseBlobSha256": "397293bb0fdaaea662fe2795ba80569e06d383d8692357ab33f80606cf84d2df",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--obs-analyses.png",
+      "baseBlobSha256": "2e884d09685cdb13023860cf1d94d6a640e9a43794b3143d576b1edba97a435b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--obs-anomalies.png",
+      "baseBlobSha256": "3d3c16a21f2b10ba6c9229d0ef2e308b650d62b1273947ecfffcfe93149d2a39",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--obs-health.png",
+      "baseBlobSha256": "904b8d36f57f29548d5307af718055a1ab9b19bddb2a9e8511903af1e7c97519",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--obs-observations.png",
+      "baseBlobSha256": "040bd6e659fbcccd60c1b4cf6f8b33b1c212528e7eb2322f14979ad234ab10b0",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--obs-observer.png",
+      "baseBlobSha256": "9480d0414e55c9f0c440c1ac6387d80085e746745f0788d5320e9af154c238f5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--obs-recommendations.png",
+      "baseBlobSha256": "54bca5f264c0f2a8620418c856d05d02bb9f2543206db38df936c54f25ab75f0",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--obs-reports.png",
+      "baseBlobSha256": "f81cb7d51157c86c0e3d17afff531d0b8081e3e99df1d63b6778f715bfe5392d",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--operations.png",
+      "baseBlobSha256": "60beb4c703f382322ca475f3c45555ab18615b03f9d2f964c25c026163a8a927",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--performance.png",
+      "baseBlobSha256": "f1fb1d3c857a55f6ca1346b5a9db3d0e0b97afa5e8f4bc26f62677769015df36",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--policy.png",
+      "baseBlobSha256": "fa68e030f9865094cc7358082218c2c164828610c331a8c4039e19199212e7ec",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--queue-flagged.png",
+      "baseBlobSha256": "c4b034d81501837e03baee94f1fa81878e650725e86642ba9fc0a418b88ac65e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--queue-pending.png",
+      "baseBlobSha256": "e0e2853e26a031517be60a9679885949f59ce80220ed4e057670965be7cb2e4c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--readiness.png",
+      "baseBlobSha256": "8a6849c3fe91ce0c06d08a1ac65c23edd68c7f2ca7ef6fc0f0bac4b012c2417a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--reports.png",
+      "baseBlobSha256": "fda12f4f026a3b7d7ae86fe6694440985356dce205f8382715ca485fe39cd0b8",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--reservations.png",
+      "baseBlobSha256": "0aef8387c3fd06c756b52d1bdba0c7e17e9b9e3a8db1480f0118eb05fcc0cda3",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--settings.png",
+      "baseBlobSha256": "4099cb6edd186a01e97f4fae1b85b210c14edc89929c2fef36033022299e3246",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--support-services.png",
+      "baseBlobSha256": "2a91ec2608d02b6fe3d8218017bd2f8149b7621bbae857d51f648fe0143242b7",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--system.png",
+      "baseBlobSha256": "9653e5d6e282fac51c5f12dc28c9e3cc9f1ec9ed03fc0029020a45a81616efec",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--transparency.png",
+      "baseBlobSha256": "90a908ab7356d4affe586c19d43a185bde9fee0641a506793389b500e7978282",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--user-detail.png",
+      "baseBlobSha256": "2f4e4b9c576b8d94e6e6f4c15ae6ed2fb431614fcdaeacaef7b7ab3bd0086175",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--users.png",
+      "baseBlobSha256": "9862843035171b98b62b33ac7e7f0f3275aee6f5921c326ee6a2961ff8fa32f1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/root-1440x900--verses.png",
+      "baseBlobSha256": "5533c46561bb6cffb30133a7ad9189b1e65c8749cdded3cde9a4014c976d0d6c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/state--empty-queue.png",
+      "baseBlobSha256": "d8407bd3c976d146630bbedca6ee24a53b33ffb2cd5f993f27f781ccda972e0c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/state--error-readiness.png",
+      "baseBlobSha256": "8e52a77ab3920b484a541ef5b5ccf5c3cb801962fc1f7e0aabcb15c96b074406",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-recon-2026-09-06/screenshots/state--loading-readiness.png",
+      "baseBlobSha256": "1c87b7655afd791c2071791a82e902c9e3c291ad7cb8da6b9fde0afb8250f6eb",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/COMPLETION-REPORT.md",
+      "baseBlobSha256": "92bc8830d3aae417c89de1459c0938ea1032b2739a7d1c06e2dc2be1c27eb631",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/PROGRESS.md",
+      "baseBlobSha256": "b17a79623162f7e0c5d2f52a52d06e59b1daef1df58a1601aea587ee75ded151",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/audience-feature.md",
+      "baseBlobSha256": "937dbf1ac04fd093ab7b4e8f23009a810c065916a3c236c32e7a2fd4e85fc6ab",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/before-after.json",
+      "baseBlobSha256": "f04fabbcebf7ef682c2a5ffea28d98e738f972923e7c4f721f8e448431b268fe",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/closure-register.md",
+      "baseBlobSha256": "2c68351c227677bac673841caa4edb6fbd878872fc478fdfa1b8421282ea7c1c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/evidence/measurements-after-r0-root-1440x900.json",
+      "baseBlobSha256": "c12cda9749b33964281af8c9f2fca0d6920e34685575c11e98c16bc1053540f3",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/evidence/measurements-after-r1-root-1440x900.json",
+      "baseBlobSha256": "8046360ded70fb5e82f3d8432cb03c0d067e6ec5833044581dda25d13a506229",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/evidence/measurements-after-r2-root-1440x900.json",
+      "baseBlobSha256": "44a6b9553276cce405da3c1b6b76d2aee21e43c81f220323af3281031a57c850",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/evidence/r0-verification.json",
+      "baseBlobSha256": "407fc24525db473cca07a50aa4f2f48cb1e12b4449b7b165f4d5e76b59e8ef18",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/evidence/r1-verification.json",
+      "baseBlobSha256": "a18ab9a6a3755c80559113901378d2944e431c21a2ebcd55b7643aaa7c5ee9f2",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/evidence/r2-verification.json",
+      "baseBlobSha256": "49ac52072fdd697ee1e980df0ccd69089bc64a91ab8d3c31a494515869080a8e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/.gitignore",
+      "baseBlobSha256": "8c2297ded95b4b9d227c577b01731d0e9131c2862197a7224ffb8243f937eba1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/before-after.mjs",
+      "baseBlobSha256": "cdd5010c384f34bea8afa398be24bbe0fa2743e06983792d2b0317df611bb8b5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/capture.mjs",
+      "baseBlobSha256": "2411b117fb9ad0c8a06f639a9444652247c3c8fec69236a8f88715e23715d124",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/fixtures.mjs",
+      "baseBlobSha256": "45e9050e5224deb6061d2cb79868bbfb18a3b8c693d838d5162e132c44d2f6bb",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/index-plans-followup-output.txt",
+      "baseBlobSha256": "f03d8fb0097206f28645bdb8b50ebbad6ac7a78d0efd204b193b4794192498b7",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/index-plans-followup.sql",
+      "baseBlobSha256": "46d99f1e2ec48534abc14332420291952a250c14ce18ab2f49f859cf332370da",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/index-plans-measure.sql",
+      "baseBlobSha256": "85721ffd51905f2292089622500708ba3942b20359051843d54484e19ae30da9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/index-plans-output.txt",
+      "baseBlobSha256": "27a97d5becea66d2ed4f434e6a4aa7976595f77a65827a3431e960f62e68850b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/index-plans.sql",
+      "baseBlobSha256": "38a8c8e965504b70ee20aae33fbdd53d62beab5f5334440d475971b3e48bc594",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/mock.mjs",
+      "baseBlobSha256": "4f0281de55267b9ad40b612e3dbd64cfcba4549a0cbc15d52e8171d3d8557738",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/probe-queue.mjs",
+      "baseBlobSha256": "75e62cf0b75099d4599032ae286bd9454d21750fabd59867de37fb65929e7a11",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-audience.mjs",
+      "baseBlobSha256": "2ceac9afd712fe7c4c95e09c140bd6821380dc7b8092b731da74df8933aec93c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-intake-readstate.mjs",
+      "baseBlobSha256": "2f1d7eba0c1f0efc0f5f021ac6a629d0b09b2b1951bd6941caf3d2d2b6e64a08",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-r0.mjs",
+      "baseBlobSha256": "d8c42a21f327eb08dde9238a01f0b8fbe6a20599e6d8865aedf0d8cd917ba230",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-r1.mjs",
+      "baseBlobSha256": "36bdf560a6bb11d4f5cb1764ae2773e6141f539d4459ef484ead81ae1fffdce5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-r2.mjs",
+      "baseBlobSha256": "4dc41f40ad986d76b50e0ceb080ed789a11a83041b11ee716fedc58c7168fa8b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-r3.mjs",
+      "baseBlobSha256": "db8380eacee82c07c3847a25f734755ec6de327160a9e7e33c06b3dfe674a013",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-r4.mjs",
+      "baseBlobSha256": "0f8ea7044a1f1a7883af9229c9488cf0ffabb2e130ac6e6f8c30efc5581cd0e9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-r5.mjs",
+      "baseBlobSha256": "6d0177e8ca485dbb452d63755b43999675145a70fb9385f432839209fde41f68",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-r6.mjs",
+      "baseBlobSha256": "d43b753613922a35ddd5f24705819ec9f6577acea4ff4f661505ed3546372eb0",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-r7-mutations.mjs",
+      "baseBlobSha256": "4eb17d2a891a38d2b8f80339c848281c3fe23d435ca5f15615a76508ba92280a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-r7-routes.mjs",
+      "baseBlobSha256": "bc97317c52c5acad8160b10d86b93ade332f6e70ef1033062f236fc8f843f82f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/harness/verify-r7-visual.mjs",
+      "baseBlobSha256": "22e62a5794e2627e108a55a286aa0e4afc84106cd8ff11f5d5cb3c14d54b83f0",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/index-plan-report.md",
+      "baseBlobSha256": "32ef4f48833c8ad8bf554ce48fa7d2e2cb833e01acb4872f0b8684e16e070981",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/live-state-mechanism.md",
+      "baseBlobSha256": "68a6c4f566086a0c1eddcb83e6f27c5387af04a2f54c7391df434f18309fec13",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/mutation-paths.json",
+      "baseBlobSha256": "981cc9c70e15e40da8acd80d5c2afd7ac63b46687ccfb219d6caf8d6872487bf",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/mutation-review.json",
+      "baseBlobSha256": "20d39c39bb673f01340253315403dc7d2d03231c75154171aef154bf52890476",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/route-reconciliation.json",
+      "baseBlobSha256": "5eebe0599eddaae892b86c389d858c94ca33457ba256442db5b77e736d3a159e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F01-bug-report-detail-renders.png",
+      "baseBlobSha256": "de79d631465665a0f8d5a598322b3b33ac6b6fe8d927b0f4d292ebab5674a04d",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F01-feedback-detail-renders.png",
+      "baseBlobSha256": "2e2adb3d87ccb6800fd3f090b2068348731ba050ad6f520e686636fad88d33b5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F01-unresolvable-operator.png",
+      "baseBlobSha256": "fab102dab696f62afcf4c09037a8433b250bb98a34363235f515d22decc96f3a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F09-automation-structured.png",
+      "baseBlobSha256": "7d9576fccc7933a4c7d5ee11492472a0d28f0bf9b165b1d5689244afc73fd624",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F09-incidents-structured.png",
+      "baseBlobSha256": "aa7ae0e1ba3f9532a1e15517c7dd482fc88f2b181fdfdd516c375de963b93817",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F11-409-no-run-distinct.png",
+      "baseBlobSha256": "26e7ef53cb48057239276db325a5dda79fa1afb409545f594f55376b1a5871bd",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F11-409-shows-real-outcome.png",
+      "baseBlobSha256": "6f727df2994795e028e37a1a26db3a46d6fd48c67bf018127ccc038cc50c846f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F12-modal-closed-focus-returned.png",
+      "baseBlobSha256": "f19ac06ad56e536b63d7af3c973bede9abf6f71b4193f314c5e0974c31d3d089",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F13-password-toggle-focus.png",
+      "baseBlobSha256": "4a1de16e0d3e07fd12a9a936c102eec1ceac4506607837fb50c177a5889fdbb8",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F14-denial-names-tier.png",
+      "baseBlobSha256": "fd2596fac3617aef6afd634e281649e9bbc8aba1a65e5f1e94fbdf24cc0616af",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F19-report-action-failure-visible.png",
+      "baseBlobSha256": "59d0dd81c1ff459d4655941a408b70f39c1e768ea8138b9fced287ceefcb9496",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F20-export-failure-no-download.png",
+      "baseBlobSha256": "d1d8dbbf0dd0eb972db049bfaae9a5b87b7df36125d5890f8fe82d4524978d10",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F22-availability-explained.png",
+      "baseBlobSha256": "9c2b578ed27f00ba725e8340626e5041c58d9eacd0e642d6b26c253604390acc",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F24-cloned-editor.png",
+      "baseBlobSha256": "d7b546025df7b9ac5707800200ef208ac7d870f5807edbc5f6f3a9c0d61bdb4b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F24-diff-shows-reversion.png",
+      "baseBlobSha256": "c921cea22a8a2361a6dea92ac90003787f3648b2773630d263e081e38e443f5d",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F24-empty-editor-refuses.png",
+      "baseBlobSha256": "738d4b16b4c843d2483809155315f0934e391dbf88c48cacc767f04ed97549a0",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F24-invalid-draft-refused.png",
+      "baseBlobSha256": "aa1f7d6a32d2e03d2ade91916dfeeaf20dddcea60ac82a25f9466eb348dbc3ff",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F25-F33-audit-badges-and-times.png",
+      "baseBlobSha256": "b01c95d021ce6c5441e6402f4c1bf492f4e8ffd0f2f958ca739d53b28720e0b2",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F34-button-weights.png",
+      "baseBlobSha256": "07f3b81972c0abb77943c621ff5becfd3203cbaed88e05f3a62e4e70e39e6998",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/F45-portal-confirm-replaces-prompt.png",
+      "baseBlobSha256": "ef1e978dc06d2596bbdd05e5db1cfe90f3f897fda6220c00367f8fa92886c63c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-1024x768-coarse-queue.png",
+      "baseBlobSha256": "74d37396e3030c34bcadf483386e0b6ffa2e4e2b3f91b8ce9096d6723bf429bf",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-1280x460-short-queue.png",
+      "baseBlobSha256": "0a6e7547a5670b45efbc917b6527b48e63807eae90b758f9db41599b5ba6d3a9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-1280x800-queue.png",
+      "baseBlobSha256": "951e4559bba6d827c6e5d9c3793db4d0a9843cce695891bea032d20bc326bb7a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-1440x900-queue.png",
+      "baseBlobSha256": "8a0810fe2fe549c42a21dc2f8bc2014f4e0a1a78b246d15913dba724efc4cc98",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-860x900-compact-queue.png",
+      "baseBlobSha256": "3de427916edf277462da8b1a3e4ddabff28feefab17199e37020c7003e8e3194",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-gate-400px.png",
+      "baseBlobSha256": "dc882b02bcec4bcdeb9e96a3be31e3923c211f9f3a1f02418d8b4df8f620c99f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-gate-460px.png",
+      "baseBlobSha256": "95d401f88c7e3c7bc03caaccfb8f9cb7262914dfd740eef630a4a0203567cc93",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-gate-520px.png",
+      "baseBlobSha256": "66fd3cf57ca6ea1fac05d3ddd4700f35147076d437d909588540b3b42bb2cad8",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-tablet-batch.png",
+      "baseBlobSha256": "89baad9ebb809268f85c99990c4c5b4926f1446a63e7a78196f65d061dac7fd5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-zoom-100-queue.png",
+      "baseBlobSha256": "d602022b512dca4df4571b590cdee7c79feeede2718c45e5174190a05ba95982",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-zoom-150-queue.png",
+      "baseBlobSha256": "6e05637f5e1e103ba16e081e6b793dbb42811c311af5fcfc5dfb9cbf01a56007",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-zoom-200-queue.png",
+      "baseBlobSha256": "b1b558401b2bc753a92e91d1e559c17eb3a1df5727e9c1faf810c4e0f784d989",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/R2-zoom150-queue.png",
+      "baseBlobSha256": "4dfbaaabb141f0d05cc2e43a865bedfbd71f59b7d3bc44a024b2f983484daf6e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/audience/audience-1024x768.png",
+      "baseBlobSha256": "a42de139a4c64300ff364b8d067fe3de4ba614c8500527a983a833b1e0c31092",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/audience/audience-1280x800.png",
+      "baseBlobSha256": "5e6d42694fea560f60c362446418cbf1c895c1daf6c433b62a0bbc7c513ee2d6",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/audience/audience-1440x900.png",
+      "baseBlobSha256": "d557864216250190c05bac3fc3735d69ce14f6a15c02bb7e64b41392b68a164f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/audience/audience-bottom.png",
+      "baseBlobSha256": "0ad84d70cae71bdef159e676b5f30b5e956b4d7dc155855d60891d7838931fc2",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/audience/audience-no-record.png",
+      "baseBlobSha256": "0e9aeae729519c1a45bccf79eb3ad189ccdbadd6bbdda91a302218e5b6ba4b7d",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/audience/audience-zoom150.png",
+      "baseBlobSha256": "1f376124d0c2ef4f31a6fa34e9d190ca3584ce2c4b16df4e177e483799f12645",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/queue-action-panel.png",
+      "baseBlobSha256": "a8ba09e65af9065b171bd2df419b6f9c792ddc25d1d9bf57109948feeb92e417",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/queue-batch-binding.png",
+      "baseBlobSha256": "a4735cf08f9f1d95f7dd090084c67cf13e13fdf1714d7d1937529dbeb6ad4812",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r3/f15-queue-filtered.png",
+      "baseBlobSha256": "edc20a7c0969197fac83f6b668eb224ffaa1865c86a8f6a2c13365c1ff10ad4a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r3/f16-audit-filtered.png",
+      "baseBlobSha256": "0d0ff72f4fd9ea53c30c34a2df48fc8731492b1ac990d90da6cdafe09713663f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r3/f17-bug-severity.png",
+      "baseBlobSha256": "21197d417d8b44f45b206ae61315903b9d3a39bf77f37c9bf15357cdd0997e5a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r3/f21-emergency-lockdown.png",
+      "baseBlobSha256": "2d506b7fc8f58192077b2b0e9f51c5ef0acf6b879fc23f290e24c4244a3adbfe",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r3/f29-readiness-verdict.png",
+      "baseBlobSha256": "964511f4bca47840a2c202f48f62fc109534e5abdda239dcfcb42babf054da07",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r3/f30-transparency-bars.png",
+      "baseBlobSha256": "41cb81b389fb3e3ba9063440b8b7ee9a4a1f2766f2383b0356373f30954dfc94",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r3/f31-economics-bars.png",
+      "baseBlobSha256": "d733f29e496a4837f5501f02823dc5b76d0031722c99ae7cf3afda41bc104541",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r4/f37-workspaces.png",
+      "baseBlobSha256": "d4a6ef02ca3268520fdfd495d46fd4cfd1d9ef2a33597d4064ceeb158c24ab83",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r5/r5-palette.png",
+      "baseBlobSha256": "cf22b240125dca456229342af4d1e0f7aaea3c0b14f7f56033806c08ab91361d",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r5/r5-run-history.png",
+      "baseBlobSha256": "c8a5c52562f756a22916d00aa503ab181abf53dfca71c16177ff783cf41289c3",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r5/r5-user-search.png",
+      "baseBlobSha256": "f501f8f957105de0523a587c06e396c1c716db1ae2c13e0e4ddedf430111ff6f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r6/r6-live-status.png",
+      "baseBlobSha256": "2900e393555a5a981005846861b42075c0c8bc9fc69eb0fd5a5af5c1709c0bfe",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r6/r6-new-data-banner.png",
+      "baseBlobSha256": "08f9ae7cfd2ac4627d694b24a6074dc8d4d9788c03e6006efe83f0c91f4ffe6e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/after-queue-1440x900.png",
+      "baseBlobSha256": "0128d91ddcad31a26a0f854c52f09df799fbcf0e42fd9f2b164d27d8dcb50dc4",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/after-readiness-1440x900.png",
+      "baseBlobSha256": "aae0bd296c5ade88a13224cb7af7beae73c1082df2466d82a36a1087d8c74c49",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/after-transparency-1440x900.png",
+      "baseBlobSha256": "d08a95f6ea2674d3292c298de2d80fcedc1f6dd613454cef1b02c6bc88de37f8",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/mutation-emergency-confirm.png",
+      "baseBlobSha256": "48b84191c96cf0535fc576d3b74ec3bc3e29ea3611c921c07603a63bf625b771",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/queue-1024x768-coarse.png",
+      "baseBlobSha256": "a44f0870ddacb012d8917b18241568cfa1e71f890073606b9c85ac069979b662",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/queue-1280x460.png",
+      "baseBlobSha256": "148268908027436d25db7d02d7a6b153f3cfe3adac68f6db4cf4164bcc059f37",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/queue-1280x800.png",
+      "baseBlobSha256": "4241380ba30d1a6428cd99f46ff92aacc96dc6c0db417ebd1ff624506362e481",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/queue-1440x900.png",
+      "baseBlobSha256": "07b036a07881b21648fae4f460def75486e08f130bf07823f642733efbfa1657",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/queue-compact-820.png",
+      "baseBlobSha256": "b6b55976d838847b37b6de00b220b113c26f876124b01305bf94bb7990bf27bc",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/queue-zoom150.png",
+      "baseBlobSha256": "76e0740d31ec280d4b853b77689e2e913b880948fb3839bbef9d3730d268e8a6",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/screenshots/r7/queue-zoom200.png",
+      "baseBlobSha256": "4d08b500da4f8316b778c1d3d8260fb3d8910aa26d60fcbd78d1cf0da1d12d2e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/visual-measurements.json",
+      "baseBlobSha256": "0d8bb4703a3643b980ef112c78222b8f5b45b7d86b4b71f1f3d4ab09ff1f1505",
+      "state": "present_in_base"
+    },
+    {
+      "path": "docs/reports/admin-portal-repair-2026-09-06/visual-results.json",
+      "baseBlobSha256": "bb48861ae81755e586c7b31f0647459f6c5fe5dc0e3db0a784340e236d9e2ae1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/package.json",
+      "baseBlobSha256": "6f37f3fd1abb3bfe338d5b2124aca0816176dfdbc8f0910821c6ca56deffa49f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/playwright.config.ts",
+      "baseBlobSha256": "f20ce401ca5aa82da0d084a5550e18127e5e842f8dff13591af0032ff0932530",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/App.jsx",
+      "baseBlobSha256": "7c7ee1a75136dd0bca1d11767b4cb45bbb5aa760b94e66b2e945d4d5ebb4cfa4",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/AccessGate.jsx",
+      "baseBlobSha256": "24931c8324310a0a095a0cf6cb869b90ce3b4668b527a36e194d247767f023ef",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/CategoryBars.jsx",
+      "baseBlobSha256": "0a51768a6e9ce6d73c391dca1c5ef87e9291cb9d98c38b69eb944bfae5bb57f7",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/CommandPalette.jsx",
+      "baseBlobSha256": "d8ea4107232e62798b2428192a78fe21f128ee256ce24e3da4f3bcdbe79c57a6",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/ConfirmDialog.jsx",
+      "baseBlobSha256": "32315ec78ea3b9e2bc3bd4a0c84a34d8bdaae5788feb6d69812b5a14120e432b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/CostSeries.jsx",
+      "baseBlobSha256": null,
+      "state": "deleted_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/EmergencyOverlay.jsx",
+      "baseBlobSha256": "76c940828926751e6973c6e2db962e57598d5d4e896013dcd994b692e54fe2ce",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/ErrorBoundary.jsx",
+      "baseBlobSha256": "16502cf8cb35d0855369255a3db49aebf130da2be23809684fce746d6147a192",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/InlineConfirmPanel.jsx",
+      "baseBlobSha256": "5902c0e88a631bb19200a9ce567f56ad49c3920981c135e2dc1a202ddcb18ada",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/InlineStepUpPanel.jsx",
+      "baseBlobSha256": "59d6cf3cc01cf556bb0c83ac379e89ce6ae45c860e5d02705d256aa1ee8de466",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/LiveStatus.jsx",
+      "baseBlobSha256": "e0aa3f9c15d31e22dd220c72e021a2a294d644a3ca3949ea616aea6d1734ff4a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/Modal.jsx",
+      "baseBlobSha256": "b2f9d33be594a07f0348dca092131b446f0da4b3c7dcc8936351fd37037ae9fe",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/ModerationActionBar.jsx",
+      "baseBlobSha256": "da9afb7b00e50322bdfc27abaa54fd9c1e848a1782261d80efee7b49b3cb66d3",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/OperationMeta.jsx",
+      "baseBlobSha256": "3e8a2901a75595d33b311c1d19c935b59f7a38e9b6becaae7d0efc9a05079ba8",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/OperatorLabel.jsx",
+      "baseBlobSha256": "2496c85c6bb14e1bb43fd5e8dc527d7ccedfc781bffe0f34dd29c500808e3a24",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/PageHeading.jsx",
+      "baseBlobSha256": "2012fed3a500a97b44257e45f8a46e58afce34bcfcee4aa2cbec77e3862e4239",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/Paginator.jsx",
+      "baseBlobSha256": "1ad9c431b7a19bfc2119c2dff7ea0862e681b445f5b0c43da6b1340eabac5557",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/PortalShell.jsx",
+      "baseBlobSha256": "cd9fa5a2e7a7fad60ded8ecc2a757717599227fc73e521382af725271951e5d5",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/PortalTime.jsx",
+      "baseBlobSha256": "5ed26b683b12dd576fd6f77b02fbddd42b03df113f89b21b0be7d9039ec443b4",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/QueueActionPanel.jsx",
+      "baseBlobSha256": "6f151db45845193fbbe64bd23f2e6c35ca1f3186cbaee4374211b9c7f7076bd8",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/SessionCountdown.jsx",
+      "baseBlobSha256": "79fe1b6d739682afb22fd4590072a6a5e589364a1b33d47918b8f6dc301c5ed6",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/StatusBadge.jsx",
+      "baseBlobSha256": "787cefe9d1842abd5e39c65fe3605ccb073f82ec7c43289dadb9c23ba1215c4c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/components/TimeSeriesChart.jsx",
+      "baseBlobSha256": "7f55f52cc607af0a38089203039f636e209ce243d328e64a23c75b110e512b63",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/index.css",
+      "baseBlobSha256": "746cc3c2d8c36346ef3431a5a431b4bb40ebc567350d7517aeb5b73df79c923d",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/accountDirectory.js",
+      "baseBlobSha256": "3b225f3647db0340108bbca63465fa3ac23adc68e3c83812108f9b24011b1bc9",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/api.js",
+      "baseBlobSha256": "e98a2e1b982cedc4d7e0ecfb944e8c9acd843dbee1c488bb536fb8faf101e9ca",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/format.js",
+      "baseBlobSha256": "f3c569a1413bdda95dcf96525f807653d0c276547dfb91534bca744f36f3a9f6",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/policyDraft.js",
+      "baseBlobSha256": "0ce9e1cdb9297cb7e797af091f6c2651705db12bfa152e32b742ef6aca9a3707",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/readiness.js",
+      "baseBlobSha256": "5a182634ba5c8cbc7775f7173545355b8f3781bc561b9227bf9a4aa23dd997d6",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/time.js",
+      "baseBlobSha256": "e7e34253d42c15a911321a60f762064dff9a9621bb1788c82cd6f31c150b9c13",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/main.jsx",
+      "baseBlobSha256": "d72b2ef2e2b56c682d161e3e42787189dcb531b4047e32ec0e289b3439eef0de",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/portal/PortalContext.jsx",
+      "baseBlobSha256": "eba733532267e91d31d587e87b6d464a81874dab4c1f618f97e6cedca7f2dc79",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/portal/PortalLiveContext.jsx",
+      "baseBlobSha256": "6be1ae0f4c501e50c7541282e82172a4f725b4f2df423b306ff62244c097c348",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/portal/destinations.js",
+      "baseBlobSha256": "d1e7ac7dd6160931b2ce33f32ae5b59e63d67627982ce0f030eb367b021dc729",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/portal/usePageTitle.js",
+      "baseBlobSha256": "b641040cf3d6282b9daceafe312b1df243deadc653b587a4dd7f945498109704",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AccountsScreen.jsx",
+      "baseBlobSha256": "c15ab36f2ea50b8c04cc4d6951cfe521f3e30714d1a9cd7c938caec97b1b703b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AppealDetailScreen.jsx",
+      "baseBlobSha256": "b11d05f87db4f4f2de52781acc3934259c17628fcaed4fd0d09733a8d4a97f7e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AppealsScreen.jsx",
+      "baseBlobSha256": "48445681eacea9feee8136cb639e59fc0045de237bbbabd26f83bdc3cf46906e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AudienceScreen.jsx",
+      "baseBlobSha256": "e1526a064273014f253c48e2d18f84897dd069dad5d3c7420dd39bb3ea48027c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AuditScreen.jsx",
+      "baseBlobSha256": "e00700313c63eaba1655eba3dd6b48d25b7b930fb4257135401e0fb03e7b7289",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AutomationScreen.jsx",
+      "baseBlobSha256": "7df1ad2a82c04951c97362c7db81482f68b3f3efd004f633bed2d06416db3bfd",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/BackerCodesScreen.jsx",
+      "baseBlobSha256": "0271f4ae789befa426837fa61815c9b3b13107d8e3ff40fb4ef81adfec23bb1f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/BugReportDetailScreen.jsx",
+      "baseBlobSha256": "1440d4dcae6f142439ed018beeb37e5f3e8e712e56e68338b1f1811cc431f619",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/BugReportsScreen.jsx",
+      "baseBlobSha256": "da15e72bf9ea5161ca9005cf71b451ba5fdc9f065822b28c23508853ae5d3ad8",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ContentDetailScreen.jsx",
+      "baseBlobSha256": "fdca10900f7a6c0ba6e069e77fcac375b78eb24f0a7133eda26402edff76404f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ControlPlaneScreen.jsx",
+      "baseBlobSha256": "f459d0af30b737982bc438aaa1e29089c393d9c5c724925ac29280f4c9002562",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/DashboardScreen.jsx",
+      "baseBlobSha256": "a52edc26214825bb23dc6b7de1c1e4c1af71fa8eeacd2e17316432ccc0e785e6",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/EmergencyScreen.jsx",
+      "baseBlobSha256": "ce2b5499bde69fdb4c4432095f311788eea1225d6dd0970577ad3eddb1131d99",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/FeedbackDetailScreen.jsx",
+      "baseBlobSha256": "d06ee1e53a92c715c3c54782cfa72987db6bf44ededb15d73e3ce512c5bf749b",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/FeedbackScreen.jsx",
+      "baseBlobSha256": "09683ab3d862878f9180d52e403023d8f40272982fbc2de3613a8de33a6d32bf",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/IncidentsScreen.jsx",
+      "baseBlobSha256": "b1c8c40354493cb6405478ecb3bf4894ab9e2fafb9b9528a5111193b0177422a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/IntelligenceScreen.jsx",
+      "baseBlobSha256": "6c1f314dd7e7e846942878afd80d57b4fdfb419142d4058780e4dd178783f806",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ObservabilityScreen.jsx",
+      "baseBlobSha256": "d99a100542bc972de97360fc1adcf89f57a6106ee43c80b17956659b4b3d370c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/OperationsScreen.jsx",
+      "baseBlobSha256": "1115a678f1de0105d8327d42dd1b3552380330f4b78492b788e94dd480547885",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/PerformanceScreen.jsx",
+      "baseBlobSha256": "7c214dd5c36559ff9021de1438940be5629a7864c4f10a9c08df786ab18b448c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/PolicyScreen.jsx",
+      "baseBlobSha256": "8387da44396631797b35c4379f0215d6fb37db3285fbcf21b2a442584d63ad4f",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/QueueScreen.jsx",
+      "baseBlobSha256": "b751782edd650b498eefd6cbd61e1e7618b02057666d867fe6825b85f7ba4693",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ReadinessScreen.jsx",
+      "baseBlobSha256": "572479849fa9582f151fc65c0cfc18d4112a1959642dd39190abe9155c83b9d6",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ReportsScreen.jsx",
+      "baseBlobSha256": "9803beb494592a4fc4aeaf9733f537c5192a4315693474f5dfe8d04b692cca8e",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ReservationsScreen.jsx",
+      "baseBlobSha256": "b5bbd51af47c0c317d005d8e65540c5ad8483c577227d5e7d87afa4aae932244",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SettingsScreen.jsx",
+      "baseBlobSha256": "d050f8ceef55e79a0c23d5d093bafc205fc53261edcbf24c8aa8da9c393ebe05",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SupportServicesScreen.jsx",
+      "baseBlobSha256": "f4cd34a1a0d42a0638434a0a3da9f37cf316efc88e93e4fc3e59d8601b6344d1",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SystemScreen.jsx",
+      "baseBlobSha256": "45d8e16cee95d4b380fe1b3fb33bed5b2b370cbaf511318d86ef8d6504dfb480",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/TransparencyScreen.jsx",
+      "baseBlobSha256": "d5bf6793a86ed3b73555143670ba3d05e2dd3ee0d126590e134b00f139fed48c",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UserDetailScreen.jsx",
+      "baseBlobSha256": "3e1f39dea1cd96e5699fe52b4ae6ba648b7a5d911b68cb845c770710d431ceb7",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UsersScreen.jsx",
+      "baseBlobSha256": "7eeb66ba05a902a8537a7ff4c75a2cab6833245984f6dec8dcabae248df1d14a",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/VersesScreen.jsx",
+      "baseBlobSha256": "0496520a645e206936355b3989b045f5aa29e334c1cf944a205a2ba7a115c861",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-admin-portal/vite.config.js",
+      "baseBlobSha256": "0ae573340ecffe0434662c6d19f445671bb89b709d12ad63bbfb678ac87aa848",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "baseBlobSha256": "167082313912a0e971711e97fa39f23db6a920d632d9615289678e4d789fb175",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-frontend/src/main/support/MainSupportContext.jsx",
+      "baseBlobSha256": "71d047bce7a107fab9712295b7e81eaf838df3bbb69c8976ae2eb2c827d14915",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-frontend/src/main/support/SupportPanels.jsx",
+      "baseBlobSha256": "19f61d5dd43f68055750ec9100cf9ed7f8e73cd3ed1f1c8ea57c4dc8d507bcd3",
+      "state": "present_in_base"
+    },
+    {
+      "path": "rora-frontend/src/main/support/supportConfig.js",
+      "baseBlobSha256": "415778d32173f8a2da95149cc227d410b450b9f800bb14b3b17c9bf47cab5322",
+      "state": "present_in_base"
+    }
+  ],
+  "supportSchemaCompatibility": "Captured production schema already includes bug_reports/feedback_submissions first_viewed_at and first_viewed_by plus both unviewed indexes; no support migration re-applied here."
+}

@@ -820,6 +820,10 @@ const DEFAULT_LOOK_INTO_THREADS: Record<string, Record<string, unknown>> = {
 };
 
 export async function mockUnauthenticatedApi(page: Page) {
+  // Catch unhandled auth requests locally; tests never fall through to a live API.
+  await page.route("**/rora/main/**", route => route.fulfill({ json: {} }));
+  await page.route("**/rora/main/csrf", route => route.fulfill({ json: { token: "synthetic-csrf" } }));
+  await page.route("**/rora/main/auth/signup/eligibility", route => route.fulfill({ json: { eligible: true } }));
   await page.route("**/rora/main/auth/signup/mode**", async (route) => {
     await route.fulfill({
       status: 200,

@@ -58,7 +58,7 @@ export function verseHeroStyle(identity, { scrim = 0.78, fallbackToBackground = 
   const url = heroUrl || backgroundUrl;
   if (url) {
     return {
-      backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,${scrim})), url(${url})`,
+      backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,${scrim})), url(${JSON.stringify(url)}), ${NEUTRAL_HERO}`,
       backgroundSize: "cover",
       backgroundPosition: "center",
     };

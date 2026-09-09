@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 1,
+  "archivedAt": "2026-09-08T22:51:31.232747+00:00",
+  "branch": "release/public-media-cache-2026-09-08",
+  "currentHandoff": "docs/reports/legal-release-execution-2026-09-07/deployment-handoff.md",
+  "scope": "Superseded first-pass legal narratives and obsolete read-only r3 status packet. No active legal text, evidence-map input, generator, runtime, migration, receipt, private case, or baseline snapshot moved.",
+  "historicalHashMeaning": "Existing task snapshots and historical manifests retain their original path/hash observations. Original SHA values below identify pre-archive content. Markdown differs only by relative-link relocation; JSON evidence is byte-identical. Current inventories must be regenerated after integration.",
+  "files": [
+    {
+      "originalPath": "docs/reports/legal-update-2026-09-06/README.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-update-2026-09-06/README.md",
+      "forwardingPath": "docs/reports/legal-update-2026-09-06/README.md",
+      "originalSha256": "7a0331d75616fdedee6e42354a27c3e63bde18d6124b22b48d923484c9a8abc5",
+      "archivedSha256": "b5085a81d2dfc026ee3b26afc90c381fbc4e33f395fa6037accb83a46a7faa18",
+      "originalBytes": 7183,
+      "archivedBytes": 7450,
+      "originalMtimeNs": 1788729125873361908,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [
+        {
+          "from": "../legal-completion-2026-09-06/completion-report.md",
+          "to": "../../../reports/legal-completion-2026-09-06/completion-report.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/remediation-register.md",
+          "to": "../../../reports/legal-completion-2026-09-06/remediation-register.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/owner-decisions.md",
+          "to": "../../../reports/legal-completion-2026-09-06/owner-decisions.md"
+        },
+        {
+          "from": "drafts/privacy.md",
+          "to": "../../../reports/legal-update-2026-09-06/drafts/privacy.md"
+        },
+        {
+          "from": "drafts/terms.md",
+          "to": "../../../reports/legal-update-2026-09-06/drafts/terms.md"
+        },
+        {
+          "from": "flow-coverage.md",
+          "to": "../../../reports/legal-update-2026-09-06/flow-coverage.md"
+        },
+        {
+          "from": "old-to-new.md",
+          "to": "../../../reports/legal-update-2026-09-06/old-to-new.md"
+        },
+        {
+          "from": "legal-source-checks.md",
+          "to": "../../../reports/legal-update-2026-09-06/legal-source-checks.md"
+        },
+        {
+          "from": "../../parking2.md",
+          "to": "../../../parking2.md"
+        },
+        {
+          "from": "../../parking.md",
+          "to": "../../../parking.md"
+        },
+        {
+          "from": "../privacy-tos-recon-2026-09-06/rora-legal-update-handoff.md",
+          "to": "../../../reports/privacy-tos-recon-2026-09-06/rora-legal-update-handoff.md"
+        }
+      ]
+    },
+    {
+      "originalPath": "docs/reports/legal-update-2026-09-06/verification.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-update-2026-09-06/verification.md",
+      "forwardingPath": "docs/reports/legal-update-2026-09-06/verification.md",
+      "originalSha256": "be2204f2e6ad0445c64a16fd0e421c6be413ca006037c1ade53cbc0351c53e0e",
+      "archivedSha256": "c6cc900b689ce06616643279ba451d8542f7a7a53c2c2c2f11a9c321fbff439c",
+      "originalBytes": 6440,
+      "archivedBytes": 6482,
+      "originalMtimeNs": 1788729125888994362,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [
+        {
+          "from": "../legal-completion-2026-09-06/completion-report.md",
+          "to": "../../../reports/legal-completion-2026-09-06/completion-report.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/remediation-register.md",
+          "to": "../../../reports/legal-completion-2026-09-06/remediation-register.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/owner-decisions.md",
+          "to": "../../../reports/legal-completion-2026-09-06/owner-decisions.md"
+        }
+      ]
+    },
+    {
+      "originalPath": "docs/reports/legal-update-2026-09-06/contextual-notices.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-update-2026-09-06/contextual-notices.md",
+      "forwardingPath": "docs/reports/legal-update-2026-09-06/contextual-notices.md",
+      "originalSha256": "e66fb8753e8763583ce18a0f10fa22dfca1b0f07bd77b15e64002d71a776522d",
+      "archivedSha256": "f87223009274c01cbb33afbc4de5cdab6431da7dba740f9ec676659722bf581e",
+      "originalBytes": 7637,
+      "archivedBytes": 7679,
+      "originalMtimeNs": 1788729125877176024,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [
+        {
+          "from": "../legal-completion-2026-09-06/completion-report.md",
+          "to": "../../../reports/legal-completion-2026-09-06/completion-report.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/remediation-register.md",
+          "to": "../../../reports/legal-completion-2026-09-06/remediation-register.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/owner-decisions.md",
+          "to": "../../../reports/legal-completion-2026-09-06/owner-decisions.md"
+        }
+      ]
+    },
+    {
+      "originalPath": "docs/reports/legal-update-2026-09-06/operating-plan.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-update-2026-09-06/operating-plan.md",
+      "forwardingPath": "docs/reports/legal-update-2026-09-06/operating-plan.md",
+      "originalSha256": "553f7c670c5feb8745b063ded69be6138ff403f4b321fe0f4d765deb5c0a1e49",
+      "archivedSha256": "85e0593d234630c7fee2a8fb1868cb621aac87ea89a9153563593e6e8f37a6a3",
+      "originalBytes": 12458,
+      "archivedBytes": 12503,
+      "originalMtimeNs": 1788729125877813209,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [
+        {
+          "from": "../legal-completion-2026-09-06/completion-report.md",
+          "to": "../../../reports/legal-completion-2026-09-06/completion-report.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/remediation-register.md",
+          "to": "../../../reports/legal-completion-2026-09-06/remediation-register.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/owner-decisions.md",
+          "to": "../../../reports/legal-completion-2026-09-06/owner-decisions.md"
+        },
+        {
+          "from": "../../parking.md",
+          "to": "../../../parking.md"
+        }
+      ]
+    },
+    {
+      "originalPath": "docs/reports/legal-update-2026-09-06/remediation-register.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-update-2026-09-06/remediation-register.md",
+      "forwardingPath": "docs/reports/legal-update-2026-09-06/remediation-register.md",
+      "originalSha256": "d5b2dcbc3d2ac4120f70740df76243fbb5d5742038d48d15dfb64c0d1f52fe04",
+      "archivedSha256": "a91fe9ff8429535540ec05eb21b48ff2c00f52413ff3a610560bf74a1a351d65",
+      "originalBytes": 15491,
+      "archivedBytes": 15533,
+      "originalMtimeNs": 1788729125883149691,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [
+        {
+          "from": "../legal-completion-2026-09-06/completion-report.md",
+          "to": "../../../reports/legal-completion-2026-09-06/completion-report.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/remediation-register.md",
+          "to": "../../../reports/legal-completion-2026-09-06/remediation-register.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/owner-decisions.md",
+          "to": "../../../reports/legal-completion-2026-09-06/owner-decisions.md"
+        }
+      ]
+    },
+    {
+      "originalPath": "docs/reports/legal-update-2026-09-06/owner-decisions.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-update-2026-09-06/owner-decisions.md",
+      "forwardingPath": "docs/reports/legal-update-2026-09-06/owner-decisions.md",
+      "originalSha256": "2b6c652f14729dbacb5c44c06a752fa33f1810dac844c507e0d7bebf54203cc9",
+      "archivedSha256": "de72aa647730a7b39f5ac0c2d81340de210f840f206aeb9d71c36eb4fe424f92",
+      "originalBytes": 7252,
+      "archivedBytes": 7294,
+      "originalMtimeNs": 1788729125878344698,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [
+        {
+          "from": "../legal-completion-2026-09-06/completion-report.md",
+          "to": "../../../reports/legal-completion-2026-09-06/completion-report.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/remediation-register.md",
+          "to": "../../../reports/legal-completion-2026-09-06/remediation-register.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/owner-decisions.md",
+          "to": "../../../reports/legal-completion-2026-09-06/owner-decisions.md"
+        }
+      ]
+    },
+    {
+      "originalPath": "docs/reports/legal-update-2026-09-06/assent-and-release-plan.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-update-2026-09-06/assent-and-release-plan.md",
+      "forwardingPath": "docs/reports/legal-update-2026-09-06/assent-and-release-plan.md",
+      "originalSha256": "686a97f305b44883c7cc90cba75045aea23fd98ea8b76c5eca975c9a2e2c44f2",
+      "archivedSha256": "49fdc5b2a6045ba7b70120e35221909605bee12043eb918a41ac150e903a9680",
+      "originalBytes": 10537,
+      "archivedBytes": 10579,
+      "originalMtimeNs": 1788729125875571559,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [
+        {
+          "from": "../legal-completion-2026-09-06/completion-report.md",
+          "to": "../../../reports/legal-completion-2026-09-06/completion-report.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/remediation-register.md",
+          "to": "../../../reports/legal-completion-2026-09-06/remediation-register.md"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/owner-decisions.md",
+          "to": "../../../reports/legal-completion-2026-09-06/owner-decisions.md"
+        }
+      ]
+    },
+    {
+      "originalPath": "docs/reports/legal-release-state-2026-09-07/REPORT.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-release-state-2026-09-07/REPORT.md",
+      "forwardingPath": "docs/reports/legal-release-state-2026-09-07/REPORT.md",
+      "originalSha256": "03870d5a6e08c65dbfe3ae8454af4394e8f790233c4b0c620923a958807f271a",
+      "archivedSha256": "e0a2c1b4688d02cf64436c7afc8e5994923ad9e31e2bea595e0d0f5473ac84a5",
+      "originalBytes": 27146,
+      "archivedBytes": 27446,
+      "originalMtimeNs": 1788777563391766928,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [
+        {
+          "from": "../legal-final-repair-2026-09-07/publication-facts.md",
+          "to": "../../../reports/legal-final-repair-2026-09-07/publication-facts.md"
+        },
+        {
+          "from": "../legal-final-repair-2026-09-07/liability-recommendation.md",
+          "to": "../../../reports/legal-final-repair-2026-09-07/liability-recommendation.md"
+        },
+        {
+          "from": "../privacy-admin-coverage-2026-09-07/report.md",
+          "to": "../../../reports/privacy-admin-coverage-2026-09-07/report.md"
+        },
+        {
+          "from": "../privacy-admin-coverage-2026-09-07/processing-supplement.json",
+          "to": "../../../reports/privacy-admin-coverage-2026-09-07/processing-supplement.json"
+        },
+        {
+          "from": "../legal-final-repair-2026-09-07/readiness.json",
+          "to": "../../../reports/legal-final-repair-2026-09-07/readiness.json"
+        },
+        {
+          "from": "../legal-final-repair-2026-09-07/release-sequence.md",
+          "to": "../../../reports/legal-final-repair-2026-09-07/release-sequence.md"
+        },
+        {
+          "from": "../legal-update-2026-09-06/completion-overrides.py",
+          "to": "../../../reports/legal-update-2026-09-06/completion-overrides.py"
+        },
+        {
+          "from": "../privacy-admin-coverage-2026-09-07/privacy.md",
+          "to": "../../../reports/privacy-admin-coverage-2026-09-07/privacy.md"
+        },
+        {
+          "from": "../privacy-admin-coverage-2026-09-07/terms.md",
+          "to": "../../../reports/privacy-admin-coverage-2026-09-07/terms.md"
+        },
+        {
+          "from": "../privacy-admin-coverage-2026-09-07/contact.md",
+          "to": "../../../reports/privacy-admin-coverage-2026-09-07/contact.md"
+        },
+        {
+          "from": "../../../shared/legal/catalog.json",
+          "to": "../../../../shared/legal/catalog.json"
+        },
+        {
+          "from": "../../../shared/legal/release.json",
+          "to": "../../../../shared/legal/release.json"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/refinement/release/catalog.next.json",
+          "to": "../../../reports/legal-completion-2026-09-06/refinement/release/catalog.next.json"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/refinement/release/release.next.json",
+          "to": "../../../reports/legal-completion-2026-09-06/refinement/release/release.next.json"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/refinement/release/activate.sql",
+          "to": "../../../reports/legal-completion-2026-09-06/refinement/release/activate.sql"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/refinement/release/rollback.sql",
+          "to": "../../../reports/legal-completion-2026-09-06/refinement/release/rollback.sql"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/refinement/release/catalog.rollback.json",
+          "to": "../../../reports/legal-completion-2026-09-06/refinement/release/catalog.rollback.json"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/refinement/release/manifest.json",
+          "to": "../../../reports/legal-completion-2026-09-06/refinement/release/manifest.json"
+        },
+        {
+          "from": "../privacy-admin-coverage-2026-09-07/source-changes.json",
+          "to": "../../../reports/privacy-admin-coverage-2026-09-07/source-changes.json"
+        },
+        {
+          "from": "../privacy-admin-coverage-2026-09-07/source.patch",
+          "to": "../../../reports/privacy-admin-coverage-2026-09-07/source.patch"
+        },
+        {
+          "from": "../legal-completion-2026-09-06/completion-implementation.patch",
+          "to": "../../../reports/legal-completion-2026-09-06/completion-implementation.patch"
+        },
+        {
+          "from": "../legal-final-repair-2026-09-07/verification.md",
+          "to": "../../../reports/legal-final-repair-2026-09-07/verification.md"
+        },
+        {
+          "from": "../privacy-admin-coverage-2026-09-07/verification.md",
+          "to": "../../../reports/privacy-admin-coverage-2026-09-07/verification.md"
+        }
+      ]
+    },
+    {
+      "originalPath": "docs/reports/legal-release-state-2026-09-07/state.json",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-release-state-2026-09-07/state.json",
+      "forwardingPath": null,
+      "originalSha256": "736fbc28e54330d7137dd4770b185c0033ec290bb1403de621979c9bc5d35d4b",
+      "archivedSha256": "736fbc28e54330d7137dd4770b185c0033ec290bb1403de621979c9bc5d35d4b",
+      "originalBytes": 12001,
+      "archivedBytes": 12001,
+      "originalMtimeNs": 1788777357068228452,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": []
+    },
+    {
+      "originalPath": "docs/reports/legal-release-state-2026-09-07/release-check.json",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-release-state-2026-09-07/release-check.json",
+      "forwardingPath": null,
+      "originalSha256": "415118572b0d465a49a13e9b481df9c93aed07e46fff96ca4ae6fd08b4a7f8c1",
+      "archivedSha256": "415118572b0d465a49a13e9b481df9c93aed07e46fff96ca4ae6fd08b4a7f8c1",
+      "originalBytes": 285,
+      "archivedBytes": 285,
+      "originalMtimeNs": 1788777357038226560,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": []
+    },
+    {
+      "originalPath": "docs/reports/legal-release-state-2026-09-07/report-check.json",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-release-state-2026-09-07/report-check.json",
+      "forwardingPath": null,
+      "originalSha256": "6545c77a68ff690ccdb01c20e0c8012494f016a26932b280c29224907e9db600",
+      "archivedSha256": "6545c77a68ff690ccdb01c20e0c8012494f016a26932b280c29224907e9db600",
+      "originalBytes": 355,
+      "archivedBytes": 355,
+      "originalMtimeNs": 1788777612679504120,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": []
+    },
+    {
+      "originalPath": "docs/reports/legal-release-execution-2026-09-07/WORK-IN-PROGRESS.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-release-execution-2026-09-07/WORK-IN-PROGRESS.md",
+      "forwardingPath": "docs/reports/legal-release-execution-2026-09-07/WORK-IN-PROGRESS.md",
+      "originalSha256": "f154a16331ec15f6fa8b82edcd23f09e808e6a82849fb590aa5678e62716e9b2",
+      "archivedSha256": "4f51290a899c7e529bee392f37bf0fc1b29bf426f74e918f935308ad4a052f36",
+      "originalBytes": 43826,
+      "archivedBytes": 43930,
+      "originalMtimeNs": 1788812503764283727,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [
+        {
+          "from": "report.md",
+          "to": "../../../reports/legal-release-execution-2026-09-07/report.md"
+        },
+        {
+          "from": "deployment-handoff.md",
+          "to": "../../../reports/legal-release-execution-2026-09-07/deployment-handoff.md"
+        }
+      ],
+      "archivedAt": "2026-09-09T16:49:14.254825+00:00"
+    },
+    {
+      "originalPath": "docs/reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/report.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-release-execution-2026-09-07/prior-media-integration-20260908/report.md",
+      "forwardingPath": "docs/reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/report.md",
+      "originalSha256": "adf5b7b830ff784da13332865af4e9906505fcdb6666989fd7fb6fb564c06af6",
+      "archivedSha256": "adf5b7b830ff784da13332865af4e9906505fcdb6666989fd7fb6fb564c06af6",
+      "originalBytes": 7849,
+      "archivedBytes": 7849,
+      "originalMtimeNs": 1788898517783588509,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [],
+      "archivedAt": "2026-09-09T16:49:14.266973+00:00"
+    },
+    {
+      "originalPath": "docs/reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/deployment-handoff.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-release-execution-2026-09-07/prior-media-integration-20260908/deployment-handoff.md",
+      "forwardingPath": "docs/reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/deployment-handoff.md",
+      "originalSha256": "f8bba1c58b69ceb59cc7f23a54a17416acbaa481312d383864244c192a1f4323",
+      "archivedSha256": "cc4a6a4a52c289324767cf5d1b0d7dbca4affcc806242731a9ab382643c0b0cb",
+      "originalBytes": 24175,
+      "archivedBytes": 24445,
+      "originalMtimeNs": 1788898517783974806,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [
+        {
+          "from": "owner-decisions.md",
+          "to": "../../../../reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/owner-decisions.md"
+        }
+      ],
+      "archivedAt": "2026-09-09T16:49:14.268348+00:00"
+    },
+    {
+      "originalPath": "docs/reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/owner-decisions.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-release-execution-2026-09-07/prior-media-integration-20260908/owner-decisions.md",
+      "forwardingPath": "docs/reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/owner-decisions.md",
+      "originalSha256": "1d7ce37fc528d8b409c6fe91a7cd54b489418b90d1074c306e7de80afb7ed4f4",
+      "archivedSha256": "1d7ce37fc528d8b409c6fe91a7cd54b489418b90d1074c306e7de80afb7ed4f4",
+      "originalBytes": 3903,
+      "archivedBytes": 3903,
+      "originalMtimeNs": 1788898517786387488,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [],
+      "archivedAt": "2026-09-09T16:49:14.269121+00:00"
+    },
+    {
+      "originalPath": "docs/reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/cache-repair-consumption.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-release-execution-2026-09-07/prior-media-integration-20260908/cache-repair-consumption.md",
+      "forwardingPath": "docs/reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/cache-repair-consumption.md",
+      "originalSha256": "c6ba34dbc5bb8b7b14029c4c66b79f515b59a7ff2b0c86654c274beb76b7ba8d",
+      "archivedSha256": "c6ba34dbc5bb8b7b14029c4c66b79f515b59a7ff2b0c86654c274beb76b7ba8d",
+      "originalBytes": 3263,
+      "archivedBytes": 3263,
+      "originalMtimeNs": 1788898517786091090,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [],
+      "archivedAt": "2026-09-09T16:49:14.269810+00:00"
+    },
+    {
+      "originalPath": "docs/reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/closure-copy-provider-dispositions.md",
+      "archivedPath": "docs/archive/2026-09-08-public-media-correction/legal-release-execution-2026-09-07/prior-media-integration-20260908/closure-copy-provider-dispositions.md",
+      "forwardingPath": "docs/reports/legal-release-execution-2026-09-07/prior-media-integration-20260908/closure-copy-provider-dispositions.md",
+      "originalSha256": "661b8587ffdf7e1b11cf5dbfca35923b288b805b811ca0c2ff1d5eed4187e6c5",
+      "archivedSha256": "661b8587ffdf7e1b11cf5dbfca35923b288b805b811ca0c2ff1d5eed4187e6c5",
+      "originalBytes": 8956,
+      "archivedBytes": 8956,
+      "originalMtimeNs": 1788898517786213289,
+      "mtimePreserved": true,
+      "relativeLinkRewrites": [],
+      "archivedAt": "2026-09-09T16:49:14.270589+00:00"
+    }
+  ],
+  "keptInPlace": [
+    "Active legal generators and draft/reader inputs",
+    "Current execution report, handoff, readiness and evidence maps",
+    "SQL migrations, ledger identities and applied-history receipts",
+    "Source contracts and current implementation",
+    "Baseline snapshots and immutable approval/history records",
+    "Recovery and operational instructions",
+    "Referenced manifests and source evidence",
+    "Private case material, correspondence, inventories, credentials and recovery backups"
+  ],
+  "finalPass": {
+    "added": 6,
+    "total": 17,
+    "previousElevenReprocessed": false
+  }
+}

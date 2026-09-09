@@ -1,0 +1,5 @@
+PASS real geometric sampler is integer-valued, nonconstant and uses both tails
+PASS eligible surviving population, exact 16 boundary, null birthday, closure, restriction and dates
+PASS observed activity excludes expired sessions and counts each person once without false coverage
+PASS same month is immutable across account changes; unmeasured history is unavailable
+PASS expired output cannot be recomputed or reset the lifetime disclosure budget

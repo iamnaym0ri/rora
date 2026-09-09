@@ -1,0 +1,9 @@
+{
+  "state": "prepared, blocked from activation",
+  "intendedSelection": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-08.r5:846bdf702679b580"
+  },
+  "effectiveDate": null,
+  "activationAllowed": false
+}

@@ -1,3 +1,4 @@
+import { assertLegalInputBoundary, assertLegalProviderBoundary } from "./contract/legalInputBoundary.mjs";
 // Intelligence Core — the invocation boundary.
 //
 // Consumers call THIS. Everything a provider call needs to be safe, routed and
@@ -61,6 +62,7 @@ async function activeRevision({ model }) {
  * @throws  {IntelligenceError}
  */
 export async function invoke(input, { env = process.env, ledgerImpl = null, revision } = {}) {
+  assertLegalInputBoundary(input);
   const invocation = normalizeInvocation(input);
   const { workload, callRole } = invocation;
   const acct = ledgerImpl || ledger();
@@ -70,6 +72,7 @@ export async function invoke(input, { env = process.env, ledgerImpl = null, revi
     ? { ...resolveRoute({ workload, callRole, revision: rev, env }), ...invocation.routeOverride }
     : resolveRoute({ workload, callRole, revision: rev, env });
 
+  assertLegalProviderBoundary(workload, route.provider);
   const adapter = await adapterFor(route.provider);
   if (!adapter) {
     throw new IntelligenceError(INTELLIGENCE_ERROR.UNCONFIGURED,

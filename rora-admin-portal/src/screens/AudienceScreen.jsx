@@ -8,25 +8,7 @@ import TimeSeriesChart from "../components/TimeSeriesChart.jsx";
 import { api } from "../lib/api.js";
 import { describeCount } from "../lib/format.js";
 
-// PLATFORM AUDIENCE — how the platform is doing, without overstating it.
-//
-// Four figures an operator checks daily — new signups, returning users, the
-// running total and inactive accounts — plus the age distribution.
-//
-// The design problem this screen exists to solve honestly: the four metrics do
-// not share a source, and two of them have a real limitation.
-//
-//   Signups, totals and ages come from account records. Complete, and
-//   derivable for any past day.
-//
-//   Activity comes from the session store, which is a rolling 30-day window.
-//   It answers "who is active now" exactly and "who was active in March" not
-//   at all. A day before the daily job started recording has NO activity
-//   figure, and drawing that as zero would be a claim about the platform, not
-//   a measurement of it.
-//
-// So every gap is visible, every activity figure is dated, and the age average
-// always carries the share of accounts it actually covers.
+// Frozen, approximate monthly observations; unavailable values stay unavailable.
 
 const RANGE_PRESETS = [
   { id: "7", label: "7 days", days: 7 },
@@ -157,6 +139,8 @@ export default function AudienceScreen() {
         ) : null}
       </div>
 
+      {payload ? <p className="inline-hint" role="status">{availability.note}</p> : null}
+
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {loading && !payload ? <div className="empty-state">Loading the audience record…</div> : null}
 
@@ -178,14 +162,14 @@ export default function AudienceScreen() {
               label="Total accounts"
               value={summary.totalUsers}
               asOf={summary.totalUsersAsOf}
-              hint="Accounts that exist today. An erased account is purged, so a historical total is the record as it stands now."
+              hint="Approximate eligible surviving accounts at the recorded observation date."
             />
             <Figure
-              label={`New signups · ${preset.label}`}
+              label="New signups on observation dates"
               value={summary.newUsers}
               hint={summary.newUsersDaysCounted !== undefined && coverage.missingDays
                 ? `Counted across ${summary.newUsersDaysCounted} recorded day${summary.newUsersDaysCounted === 1 ? "" : "s"}; ${coverage.missingDays} not recorded.`
-                : "Accounts created in this period."}
+                : "Approximate new signups on the recorded dates only; not a complete period total."}
             />
             <Figure
               label="Returning"
@@ -197,14 +181,14 @@ export default function AudienceScreen() {
               label="Inactive"
               value={summary.inactiveUsers}
               asOf={summary.activityAsOf}
-              hint={`No activity in the trailing ${availability.inactiveAfterDays} days.`}
+              hint={`No retained session activity observed in the trailing ${availability.inactiveAfterDays} days; this is not proof of inactivity.`}
             />
             <Figure
               label="Average age"
               value={summary.averageAge}
               format={(value) => `${value.toFixed(1)} yrs`}
               hint={ageCoverage === null
-                ? "No birthday data is available yet."
+                ? "Exact age averages and coverage are not released."
                 : `Across the ${Math.round(ageCoverage * 100)}% of accounts with a recorded birthday.`}
               tone={ageCoverage !== null && ageCoverage < 0.5
                 ? { tone: "warning", label: "partial coverage" }
@@ -231,10 +215,7 @@ export default function AudienceScreen() {
           {!availability.activityAvailable ? (
             <div className="inline-hint inline-hint--scope" role="note">
               <strong>No activity has been recorded for this period.</strong>{" "}
-              Returning, active and inactive figures come from live sessions, which are only kept for{" "}
-              {availability.sessionWindowDays} days — so they exist only for days the daily job recorded
-              while those sessions were still live. Signup and total figures are unaffected and can be
-              backfilled for any past day.
+              No protected activity result is available. Unmeasured or suppressed snapshots cannot be reconstructed from current accounts or sessions.
             </div>
           ) : null}
 
@@ -257,7 +238,7 @@ export default function AudienceScreen() {
                 series={series}
                 height={200}
                 lines={[{ key: "newUsers", label: "New signups", tone: "accent" }]}
-                emptyLabel="No day in this period has been recorded yet. Run the daily job to start the record."
+                emptyLabel="No protected snapshot is available for this period."
               />
             </div>
 
@@ -325,7 +306,7 @@ export default function AudienceScreen() {
                 height={180}
                 lines={[{ key: "averageAge", label: "Average age", tone: "accent" }]}
                 format={(value) => `${value.toFixed(1)} yrs`}
-                emptyLabel="No birthday data has been recorded for this period."
+                emptyLabel="Exact age averages are not released."
               />
             </div>
           </div>
@@ -346,8 +327,8 @@ export default function AudienceScreen() {
               sort="none"
               tone="accent"
               format={(value) => value.toLocaleString()}
-              emptyLabel="No account in the record has a usable birthday yet."
-              label="Accounts by age band"
+              emptyLabel="No protected age distribution is available."
+              label="Approximate eligible accounts by age band"
             />
             {ageCoverage !== null && ageCoverage < 1 ? (
               <p className="screen-note">

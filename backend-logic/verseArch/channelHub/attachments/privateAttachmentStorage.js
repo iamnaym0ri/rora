@@ -69,12 +69,9 @@ export function makePrivateAttachmentStorage(client = supabaseAdmin) {
     async remove({ bucket, objectKey }) {
       if (bucket !== channelHubPrivateBucket()) throw new PrivateAttachmentStorageError("PRIVATE_STORAGE_BUCKET_MISMATCH");
       const key = assertAttachmentObjectKey(objectKey);
-      const { error } = await client.storage.from(bucket).remove([key]);
-      if (error) {
-        const failure = new PrivateAttachmentStorageError("PRIVATE_STORAGE_DELETE_FAILED");
-        failure.cause = error;
-        throw failure;
-      }
+      const { removeFencedMediaObject } = await import('../../../mediaArch/mediaInvalidation.js');
+      const result = await removeFencedMediaObject({ bucket, objectKey: key }, { db: client, storage: client.storage });
+      if (!result.removed) throw new PrivateAttachmentStorageError('PRIVATE_STORAGE_STILL_REFERENCED');
       return { removed: true };
     },
 

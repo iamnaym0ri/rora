@@ -1,0 +1,21 @@
+22-bookworm-slim: Pulling from library/node
+0282d618b52c: Pulling fs layer
+3cddab114eda: Pulling fs layer
+a8ac7f6c67ab: Pulling fs layer
+51c53f95c2ca: Pulling fs layer
+cea7eb9bbe80: Pulling fs layer
+a13b7f6fd004: Download complete
+0282d618b52c: Download complete
+31160ef803dc: Download complete
+cea7eb9bbe80: Download complete
+3cddab114eda: Download complete
+51c53f95c2ca: Download complete
+a8ac7f6c67ab: Download complete
+a8ac7f6c67ab: Pull complete
+cea7eb9bbe80: Pull complete
+51c53f95c2ca: Pull complete
+0282d618b52c: Pull complete
+3cddab114eda: Pull complete
+Digest: sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5
+Status: Downloaded newer image for node:22-bookworm-slim
+docker.io/library/node:22-bookworm-slim

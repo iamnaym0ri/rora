@@ -1,0 +1,9 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora/backend-logic
+
+
+ Test Files  10 passed (10)
+      Tests  65 passed (65)
+   Start at  21:34:03
+   Duration  707ms (transform 1.02s, setup 0ms, import 2.00s, tests 462ms, environment 2ms)
+

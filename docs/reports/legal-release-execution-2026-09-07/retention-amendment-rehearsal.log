@@ -1,0 +1,1 @@
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  database "legal_full_schema" does not exist

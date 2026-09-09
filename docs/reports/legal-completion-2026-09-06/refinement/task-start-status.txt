@@ -1,0 +1,267 @@
+ M aestheticBuilder/discoverEmergentSeeds.js
+ M backend-logic/intelligenceArch/execute.mjs
+ M backend-logic/intelligenceArch/invoke.mjs
+ M backend-logic/mediaArch/mediaRouter.js
+ M backend-logic/middlewares/requireAuth.js
+ M backend-logic/moderationArch/moderation/readFilter.js
+ M backend-logic/observerArch/contextBuilder.js
+ M backend-logic/realtimeArch/realtimeEmit.js
+ M backend-logic/realtimeArch/realtimeRoutes.js
+ M backend-logic/roraArch/contracts/accountDeletion.js
+ M backend-logic/roraArch/contracts/legalPolicy.js
+ M backend-logic/roraArch/contracts/sessionGuard.js
+ M backend-logic/roraArch/contracts/sessionUser.js
+ M backend-logic/roraArch/mainController.js
+ M backend-logic/roraArch/models/accountDeletionModel.js
+ M backend-logic/roraArch/models/authOnboardingModel.js
+ M backend-logic/roraArch/models/identityModel.js
+ M backend-logic/roraArch/models/verseEventModel.js
+ M backend-logic/roraArch/schemas/signupCompleteProfileSchema.js
+ M backend-logic/roraArch/services/accountDeletionService.js
+ M backend-logic/roraArch/services/authOnboardingService.js
+ M backend-logic/roraArch/services/emailSender.js
+ M backend-logic/roraArch/services/legalConsentService.js
+ M backend-logic/roraArch/services/lookIntoService.js
+ M backend-logic/roraArch/services/messagingService.js
+ M backend-logic/roraArch/services/recommendationService.js
+ M backend-logic/roraArch/services/verseEventService.js
+ M backend-logic/roraArch/services/verseOwnershipService.js
+ M backend-logic/scripts/computeDailyStats.js
+ M backend-logic/scripts/licensedAssetFetcher.js
+ M backend-logic/scripts/runAccountDeletionSweep.mjs
+ M backend-logic/server.js
+ M backend-logic/shared/logger.js
+ M backend-logic/shared/mediaUpload.js
+ M backend-logic/shared/resourceStorage.js
+ M backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json
+ M backend-logic/tests/resourcePackFileBackedContract.mjs
+ M backend-logic/tests/resourcePacksContract.mjs
+ M backend-logic/tests/verseResourcePrivateStorageContract.mjs
+ M backend-logic/tests/verseResourcesContract.mjs
+ M backend-logic/verseArch/aestheticNaming/aestheticNamingService.js
+ M backend-logic/verseArch/channelHub/attachments/attachmentHandler.js
+ M backend-logic/verseArch/contracts/verseSettingsDeclaration.js
+ M backend-logic/verseArch/resources/verseResourceController.js
+ M backend-logic/verseArch/resources/verseResourceModel.js
+ M backend-logic/verseArch/resources/verseResourceService.js
+ M backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js
+ M backend-logic/verseArch/translation/translationRoutes.js
+ M backend-logic/verseArch/verseModel.js
+ M backend-logic/verseArch/verseService.js
+ D "docs/brand images/01-auth-login.png"
+ D "docs/brand images/02-auth-register.png"
+ D "docs/brand images/03-main-feed.png"
+ D "docs/brand images/04-main-overview.png"
+ D "docs/brand images/05-verse-hub.png"
+ D "docs/brand images/06-member-profile.png"
+ D "docs/brand images/07-aesthetics-feed.png"
+ D "docs/brand images/08-mobile-aesthetics-explore.png"
+ D "docs/brand images/09-mobile-aesthetics-profile.png"
+ D "docs/brand images/10-mobile-aesthetics-boards.png"
+ D "docs/brand images/11-selfverse-publisher.png"
+ D "docs/brand images/12-mobile-aesthetics-post-focus.png"
+ D "docs/brand images/13-selfverse-reader-alt.png"
+ D "docs/brand images/14-mobile-aesthetics-tracker.png"
+ D "docs/brand images/15-mobile-aesthetics-activity.png"
+ D "docs/brand images/16-selfverse-channel-hub.png"
+ D "docs/brand images/17-selfverse-quiet-machines.png"
+ D "docs/brand images/18-mobile-aesthetics-composer.png"
+ D "docs/brand images/19-mobile-main-feed.png"
+ D "docs/brand images/20-mobile-aesthetics-feed.png"
+ M docs/parking.html
+ M docs/parking.md
+ M docs/parking2.md
+ M docs/parking3.md
+ M docs/parkingLot.md
+ M embed-worker/rora_embed_worker.py
+ M rora-frontend/package-lock.json
+ M rora-frontend/package.json
+ M rora-frontend/src/App.css
+ M rora-frontend/src/Auth.jsx
+ M rora-frontend/src/blocks/features/settingsBlock.jsx
+ M rora-frontend/src/components/LegalConsentOverlay.jsx
+ M rora-frontend/src/main.jsx
+ M rora-frontend/src/main/sections/FeedSection.jsx
+ M rora-frontend/src/main/settings/SettingsPage.jsx
+ M rora-frontend/src/main/settings/components/SettingsDangerZone.jsx
+ M rora-frontend/src/pages/ForgotPassword.jsx
+ M rora-frontend/src/pages/Login.jsx
+ M rora-frontend/src/pages/PrivacyPolicy.jsx
+ M rora-frontend/src/pages/Register.jsx
+ M rora-frontend/src/pages/RegisterComplete.jsx
+ M rora-frontend/src/pages/TermsOfService.jsx
+ M rora-frontend/src/pages/auth/AuthShell.jsx
+ M rora-frontend/src/verseNav.jsx
+ M rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx
+ M rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx
+ M rora-frontend/tests/visual/auth.spec.ts
+ M rora-landing/README.md
+ D rora-landing/dist/assets/index-Da592h3e.css
+ D rora-landing/dist/assets/index-yY8v2ode.js
+ D rora-landing/dist/assets/rora-logo-C5gXzlRd.png
+ M rora-landing/dist/index.html
+ M rora-landing/index.html
+ M rora-landing/src/App.jsx
+ D rora-landing/src/components/HeroShowcase.jsx
+ D rora-landing/src/components/MagneticLink.jsx
+ D rora-landing/src/components/Reveal.jsx
+ D rora-landing/src/components/SiteHeader.jsx
+ D rora-landing/src/components/SpotlightCard.jsx
+ D rora-landing/src/components/landing/CTA.jsx
+ D rora-landing/src/components/landing/ContentSections.jsx
+ D rora-landing/src/components/landing/Footer.jsx
+ D rora-landing/src/components/landing/Hero.jsx
+ D rora-landing/src/hooks/useRevealOnScroll.js
+ M rora-landing/src/index.css
+ D rora-landing/src/lib/landingContent.js
+ M rora-landing/tests/visual/landing.spec.ts
+?? backend-logic/intelligenceArch/contract/legalInputBoundary.mjs
+?? backend-logic/mediaArch/ownedMedia.js
+?? backend-logic/roraArch/contracts/birthdayPolicy.js
+?? backend-logic/roraArch/contracts/legalCatalog.js
+?? backend-logic/roraArch/models/lifecycleVisibility.js
+?? backend-logic/roraArch/schemas/birthdaySchema.js
+?? backend-logic/roraArch/services/accountCleanupService.js
+?? backend-logic/roraArch/services/accountLifecycleScheduler.js
+?? backend-logic/roraArch/services/birthdayService.js
+?? backend-logic/scripts/sql/2026-09-06_legal_account_lifecycle.sql
+?? backend-logic/scripts/sql/2026-09-06_legal_assent_authority.sql
+?? backend-logic/scripts/sql/2026-09-06_legal_catalog_seed.sql
+?? backend-logic/scripts/sql/2026-09-06_legal_content_boundaries.sql
+?? backend-logic/scripts/sql/2026-09-06_legal_learning_controls.sql
+?? backend-logic/scripts/sql/2026-09-06_legal_media_authority.sql
+?? backend-logic/scripts/sql/2026-09-06_legal_purge_authority.sql
+?? backend-logic/scripts/sql/2026-09-06_legal_retention.sql
+?? backend-logic/shared/logPrivacy.js
+?? backend-logic/tests/birthdayCompletion.test.mjs
+?? backend-logic/tests/birthdayPolicy.test.mjs
+?? backend-logic/tests/legalAuthBoundary.test.mjs
+?? backend-logic/tests/legalCompletion.test.mjs
+?? backend-logic/tests/legalCompletionPgProof.mjs
+?? backend-logic/tests/legalLifecyclePgProof.mjs
+?? backend-logic/tests/legalWorkerPrivacy.test.py
+?? backend-logic/tests/logPrivacy.test.mjs
+?? backend-logic/tests/signupBirthday.test.mjs
+?? "docs/brand images/01-main-feed-desktop.png"
+?? "docs/brand images/02-main-overview-desktop.png"
+?? "docs/brand images/03-main-verse-hub-desktop.png"
+?? "docs/brand images/04-verse-library-desktop.png"
+?? "docs/brand images/05-main-profile-desktop.png"
+?? "docs/brand images/06-aesthetics-feed-desktop.png"
+?? "docs/brand images/07-aesthetics-explore-desktop.png"
+?? "docs/brand images/08-aesthetic-tracker-desktop.png"
+?? "docs/brand images/09-aesthetics-profile-desktop.png"
+?? "docs/brand images/10-aesthetics-post-focus-mobile.png"
+?? "docs/brand images/11-reader-quiet-machines-desktop.png"
+?? "docs/brand images/12-reader-publisher-desktop.png"
+?? "docs/brand images/13-showcase-wall-desktop.png"
+?? "docs/brand images/14-community-room-network-desktop.png"
+?? "docs/brand images/15-design-studio-desktop.png"
+?? "docs/brand images/16-verse-command-panel-desktop.png"
+?? "docs/brand images/17-main-feed-mobile.png"
+?? "docs/brand images/18-aesthetics-feed-mobile.png"
+?? "docs/brand images/19-aesthetics-explore-mobile.png"
+?? "docs/brand images/20-aesthetics-profile-mobile.png"
+?? "docs/brand images/carouselAsssets/"
+?? docs/reports/assets/
+?? docs/reports/auth-control-sizing-2026-09-05.md
+?? docs/reports/auth-feedback-overflow-2026-09-05.md
+?? docs/reports/auth-local-uuid-compatibility-2026-09-06.md
+?? docs/reports/contact-email-2026-09-05.md
+?? docs/reports/contact-section-layout-2026-09-06.md
+?? docs/reports/forgot-password-galaxy-2026-09-06.md
+?? docs/reports/galaxy-black-background-2026-09-06.md
+?? docs/reports/homepage-input-radius-2026-09-05.md
+?? docs/reports/joined-aesthetic-deep-link-2026-09-06.md
+?? docs/reports/legal-completion-2026-09-06/
+?? docs/reports/legal-mvp-review-2026-09-06.md
+?? docs/reports/legal-reader-navigation-2026-09-05.md
+?? docs/reports/legal-update-2026-09-06/
+?? docs/reports/login-button-spacing-2026-09-06.md
+?? docs/reports/login-carousel-assets-2026-09-05.md
+?? docs/reports/login-carousel-height-2026-09-05.md
+?? docs/reports/login-carousel-refinement-2026-09-05.md
+?? docs/reports/login-form-alignment-2026-09-05.md
+?? docs/reports/login-form-size-2026-09-05.md
+?? docs/reports/login-redesign-2026-09-05.md
+?? docs/reports/mobile-legal-touch-2026-09-06.md
+?? docs/reports/privacy-tos-recon-2026-09-06/
+?? docs/reports/product-context/
+?? docs/reports/rora-brand-screenshots-2026-09-05.md
+?? docs/reports/rora-landing-redesign-2026-09-05.md
+?? docs/reports/rora-landing-refinement-2026-09-06.md
+?? docs/reports/signup-birthday-redesign-2026-09-05.md
+?? docs/reports/signup-password-blur-2026-09-06.md
+?? docs/reports/signup-three-steps-2026-09-05.md
+?? rora-admin-portal/shots-r0-verify/
+?? rora-admin-portal/shots-r1-verify/
+?? rora-admin-portal/shots-r2/
+?? rora-admin-portal/shots-r3/
+?? rora-admin-portal/shots-r4/
+?? rora-admin-portal/shots-r5/
+?? rora-admin-portal/shots-r6/
+?? rora-admin-portal/shots-r7/
+?? rora-frontend/legal-review.html
+?? rora-frontend/public/licenses/
+?? rora-frontend/src/assets/login-carousel/
+?? rora-frontend/src/components/DeletionRecovery.jsx
+?? rora-frontend/src/main/utils/createIdempotencyKey.js
+?? rora-frontend/src/pages/Contact.jsx
+?? rora-frontend/src/pages/auth/AuthFooter.jsx
+?? rora-frontend/src/pages/auth/BirthdayCompletion.jsx
+?? rora-frontend/src/pages/auth/BirthdayFields.jsx
+?? rora-frontend/src/pages/auth/Galaxy.css
+?? rora-frontend/src/pages/auth/Galaxy.jsx
+?? rora-frontend/src/pages/auth/LoginLayout.jsx
+?? rora-frontend/src/pages/auth/LoginShowcase.jsx
+?? rora-frontend/src/pages/auth/SignupLayout.jsx
+?? rora-frontend/src/pages/auth/SignupPasswordField.jsx
+?? rora-frontend/src/pages/auth/SignupProgress.jsx
+?? rora-frontend/src/pages/auth/birthdayPolicy.js
+?? rora-frontend/src/pages/auth/login-layout.css
+?? rora-frontend/src/pages/auth/passwordStrength.js
+?? rora-frontend/src/pages/auth/signup-layout.css
+?? rora-frontend/src/pages/auth/signupValidation.js
+?? rora-frontend/src/pages/auth/useReducedMotion.js
+?? rora-frontend/src/pages/legal/
+?? rora-frontend/tests/unit/
+?? rora-frontend/tests/visual/auth-uuid-compatibility.spec.ts
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-login-1366x768-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-login-1440x900-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-login-1536x864-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-login-1920x1080-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-login-2560x1440-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-login-3440x1440-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-login-3840x2160-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-1366x768-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-1440x900-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-1536x864-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-1920x1080-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-2560x1440-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-3440x1440-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-3840x2160-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-complete-empty-1366x768-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-complete-empty-1440x900-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-complete-empty-1536x864-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-complete-empty-1920x1080-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-complete-empty-2560x1440-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-complete-empty-3440x1440-linux.png
+?? rora-frontend/tests/visual/auth.spec.ts-snapshots/auth-register-complete-empty-3840x2160-linux.png
+?? rora-frontend/tests/visual/joined-aesthetic-deep-link.spec.ts
+?? rora-frontend/tests/visual/legal-completion.spec.ts
+?? rora-frontend/tests/visual/legal-pages.spec.ts
+?? rora-frontend/tests/visual/legal-update.spec.ts
+?? rora-frontend/tests/visual/login-landing.spec.ts
+?? rora-frontend/tests/visual/signup-redesign.spec.ts
+?? rora-landing/dist/assets/index-D-OOXn6Q.css
+?? rora-landing/dist/assets/index-D3U3r890.js
+?? rora-landing/dist/fonts/
+?? rora-landing/dist/images/
+?? rora-landing/public/fonts/
+?? rora-landing/public/images/
+?? rora-landing/src/components/experience/
+?? rora-landing/src/hooks/usePageMotion.js
+?? rora-landing/src/lib/experienceContent.js
+?? rora-landing/src/lib/transitionView.js
+?? rora-landing/star-zoom.png
+?? shared/

@@ -1,0 +1,44 @@
+{
+  "observedAt": "2026-09-07T18:32:49.809298+00:00",
+  "host": "local workstation",
+  "scope": "metadata only; no raw data copied or deleted; retired stack not started",
+  "copies": [
+    {
+      "root": "migrations/supabase-final-dump",
+      "exists": true,
+      "files": 8,
+      "bytes": 101310287,
+      "errors": []
+    },
+    {
+      "root": "migrations/storage/backup",
+      "exists": true,
+      "files": 460,
+      "bytes": 55593597,
+      "errors": []
+    },
+    {
+      "root": "migrations/final-storage-20260903T190031Z",
+      "exists": true,
+      "files": 461,
+      "bytes": 55763175,
+      "errors": []
+    },
+    {
+      "root": "migrations/evidence-20260903",
+      "exists": true,
+      "files": 25,
+      "bytes": 202216,
+      "errors": []
+    },
+    {
+      "root": "supabase/volumes/db/data",
+      "exists": true,
+      "files": 0,
+      "bytes": 0,
+      "errors": [
+        13
+      ]
+    }
+  ]
+}

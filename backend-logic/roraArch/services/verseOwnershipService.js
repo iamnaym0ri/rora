@@ -205,6 +205,7 @@ export async function loadOwnedVerseSummaries(userId) {
     .from("verses")
     .select("verse_id, slug, compiled_payload, status")
     .eq("owner_user_id", userId)
+    .eq("is_predefined", false)
     .neq("status", "discarded");
   if (error) throw error;
   if ((verses || []).length === 0) return [];

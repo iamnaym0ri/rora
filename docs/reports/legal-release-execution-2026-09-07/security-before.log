@@ -1,0 +1,78 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic
+
+[09:41:04.778] ERROR: Failed to read verses for support counts
+    service: "rora-backend"
+    context: "supportCounts"
+    err: {
+      "type": "TypeError",
+      "frames": [
+        "    at getSupportServiceCounts (/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/verseArch/controlPlane/supportCountsService.js:29:8)",
+        "    at processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/moderationArch/privilege/router/supportServicesRouter.js:40:20"
+      ]
+    }
+[09:41:04.851] ERROR: completeRun failed
+    service: "rora-backend"
+    runId: 1
+    context: "opsRunLedger"
+    err: {
+      "type": "Error",
+      "frames": [
+        "    at Query.execute (/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/tests/privilegeRouteContracts.test.mjs:133:39)",
+        "    at Query.then (/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/tests/privilegeRouteContracts.test.mjs:158:19)",
+        "    at processTicksAndRejections (node:internal/process/task_queues:104:5)"
+      ]
+    }
+[09:41:04.851] ERROR: failRun failed
+    service: "rora-backend"
+    runId: 1
+    context: "opsRunLedger"
+    err: {
+      "type": "Error",
+      "frames": [
+        "    at Query.execute (/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/tests/privilegeRouteContracts.test.mjs:133:39)",
+        "    at Query.then (/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/tests/privilegeRouteContracts.test.mjs:158:19)",
+        "    at processTicksAndRejections (node:internal/process/task_queues:104:5)"
+      ]
+    }
+[09:41:04.966] INFO: Sessions revoked after user account action
+    service: "rora-backend"
+    userId: "123"
+    sessionsRevoked: 2
+    context: "ban"
+[09:41:04.968] INFO: Sessions revoked after user account action
+    service: "rora-backend"
+    userId: "123"
+    sessionsRevoked: 1
+    context: "suspend"
+ ❯ tests/privilegeRouteContracts.test.mjs (74 tests | 1 failed) 274ms
+     × temporary restriction blocks the user at the normal authenticated boundary 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/privilegeRouteContracts.test.mjs > privileged execution route contracts > temporary restriction blocks the user at the normal authenticated boundary
+AssertionError: expected 401 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 401
+
+ ❯ tests/privilegeRouteContracts.test.mjs:495:38
+    493|
+    494|     const protectedResponse = await request(app).get("/main/protected"…
+    495|     expect(protectedResponse.status).toBe(403);
+       |                                      ^
+    496|     expect(protectedResponse.body.code).toBe("account_suspended");
+    497|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 76 passed (77)
+   Start at  09:41:02
+   Duration  2.46s (transform 1.54s, setup 0ms, import 2.20s, tests 285ms, environment 0ms)
+

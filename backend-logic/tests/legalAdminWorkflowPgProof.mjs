@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import pg from 'pg';import {execFileSync} from 'node:child_process';
+import {runAdminRecordOperation} from '../scripts/legalAdminRecords.mjs';import {decryptPrivacyResponse} from '../shared/privacyResponse.js';
+const host=execFileSync('docker',['inspect','rora-legal-rehearsal-20260907','--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],{encoding:'utf8'}).trim();
+const db=new pg.Client({host,user:'postgres',password:'synthetic-local-rehearsal',database:'legal_full_schema'});
+const actor='dddddddd-dddd-4ddd-dddd-dddddddddddd',uid=88031;
+const base=await fs.mkdtemp(path.join(os.tmpdir(),'rora-private-workflow-'));let taskId,note;
+const checks=[];
+try{await db.connect();
+ await db.query("INSERT INTO rora(id,username,email,name,password,birth_date) VALUES($1,'workflow-fixture','workflow@example.test','Workflow Fixture','synthetic','2000-01-01')",[uid]);
+ await db.query("INSERT INTO privileged_accounts(id,username,password_hash,totp_secret,tier) VALUES($1,'workflow-operator','synthetic','synthetic','root')",[actor]);
+ const t=await runAdminRecordOperation(db,{operation:'create-task',actorId:actor,purpose:'privacy_request',userId:uid,caseReference:'synthetic:workflow',identityReviewReference:'synthetic:completed-check',expiresAt:new Date(Date.now()+3600000).toISOString(),directory:path.join(base,'provision')});taskId=t.taskId;
+ note=(await db.query("INSERT INTO user_case_notes(user_id,author_account_id,author_username,author_tier,body) VALUES($1,$2,'workflow-operator','root','Requester fact; third-party confidential fact') RETURNING id",[uid,actor])).rows[0].id;
+ const directory=path.join(base,'case');const scope={taskId,actorId:actor,userId:uid,directory};
+ const captured=await runAdminRecordOperation(db,{...scope,operation:'retrieve'});assert.ok(captured.candidateCount>=1);
+ let assessment=JSON.parse(await fs.readFile(path.join(directory,'assessment.json'),'utf8'));
+ Object.assign(assessment,{state:'reviewed',identityReviewReference:'synthetic:identity',thirdPartyReviewReference:'synthetic:third-party',assessmentReference:'synthetic:assessment',responseText:'Your reviewed response.'});
+ for(const item of assessment.records)Object.assign(item,{decision:item.kind==='note'?'redact':'withhold',basisReference:'synthetic:review',disclosureText:item.kind==='note'?'Requester fact.':''});
+ await fs.writeFile(path.join(directory,'assessment.json'),JSON.stringify(assessment));
+ await db.query("UPDATE user_case_notes SET body='New fact; third-party confidential fact' WHERE id=$1",[note]);
+ await assert.rejects(runAdminRecordOperation(db,{...scope,operation:'prepare-delivery',expiresAt:new Date(Date.now()+3600000).toISOString()}),/candidate_changed_or_scope_mismatch/);
+ await assert.rejects(fs.stat(path.join(directory,'response.key')),e=>e.code==='ENOENT');checks.push('changed database candidate prevents stale delivery');
+ const fresh=(await db.query('SELECT * FROM admin_privacy_candidates_v1($1,$2,$3)',[taskId,actor,uid])).rows.map(r=>r.admin_privacy_candidates_v1);
+ for(const item of assessment.records)item.hash=fresh.find(c=>c.kind===item.kind&&c.key===item.key).hash;
+ await fs.writeFile(path.join(directory,'assessment.json'),JSON.stringify(assessment));
+ const result=await runAdminRecordOperation(db,{...scope,operation:'prepare-delivery',expiresAt:new Date(Date.now()+3600000).toISOString()});assert.equal(result.state,'prepared_not_sent');
+ const response=decryptPrivacyResponse(JSON.parse(await fs.readFile(path.join(directory,'response.encrypted.json'),'utf8')),await fs.readFile(path.join(directory,'response.key'),'utf8'));
+ assert.equal(response.information[0].information,'Requester fact.');assert.ok(!JSON.stringify(response).includes('third-party confidential'));checks.push('complete retrieval, reviewed redaction, encrypted restricted response and durable audit');
+ assert.equal((await db.query("SELECT count(*)::int n FROM privilege_audit_log WHERE action_type='privacy_delivery_prepared' AND target_id=$1",[taskId])).rows[0].n,1);
+ const delivery=JSON.parse(await fs.readFile(path.join(directory,'delivery.json'),'utf8'));delivery.expiresAt=new Date(Date.now()-1000).toISOString();await fs.writeFile(path.join(directory,'delivery.json'),JSON.stringify(delivery));
+ assert.equal((await runAdminRecordOperation(db,{operation:'expire-delivery',directory})).expired,true);await assert.rejects(fs.stat(path.join(directory,'response.key')),e=>e.code==='ENOENT');checks.push('operator expiry removes prepared bytes and key, not case evidence');
+}finally{
+ if(taskId)await db.query('DELETE FROM privilege_audit_log WHERE target_id=$1',[taskId]);
+ if(note)await db.query('DELETE FROM user_case_notes WHERE id=$1',[note]);
+ await db.query('DELETE FROM legal_admin_tasks WHERE actor_account_id=$1',[actor]);await db.query('DELETE FROM privileged_accounts WHERE id=$1',[actor]);await db.query('DELETE FROM rora WHERE id=$1',[uid]);await db.end();await fs.rm(base,{recursive:true,force:true});
+ await fs.writeFile(new URL('../../docs/reports/legal-release-execution-2026-09-07/admin-workflow-proof.json',import.meta.url),JSON.stringify({environment:'isolated full schema, synthetic records removed',checks},null,2)+'\n');
+}
+process.stdout.write(`${checks.length} restricted admin workflow checks passed\n`);

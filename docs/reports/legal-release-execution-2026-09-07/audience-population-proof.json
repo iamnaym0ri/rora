@@ -1,0 +1,10 @@
+{
+  "environment": "isolated full schema; all sampler replacements and synthetic rows rolled back",
+  "checks": [
+    "real geometric sampler is integer-valued, nonconstant and uses both tails",
+    "eligible surviving population, exact 16 boundary, null birthday, closure, restriction and dates",
+    "observed activity excludes expired sessions and counts each person once without false coverage",
+    "same month is immutable across account changes; unmeasured history is unavailable",
+    "expired output cannot be recomputed or reset the lifetime disclosure budget"
+  ]
+}

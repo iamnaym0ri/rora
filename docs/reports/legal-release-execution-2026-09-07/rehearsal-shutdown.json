@@ -1,0 +1,24 @@
+{
+  "at": "2026-09-07T20:21:43.754862+00:00",
+  "containers": [
+    {
+      "name": "rora-legal-rest-rehearsal-20260907",
+      "status": "exited",
+      "publishedPorts": {},
+      "data": "Synthetic rehearsal data retained; no production rows restored."
+    },
+    {
+      "name": "rora-legal-rehearsal-20260907",
+      "status": "exited",
+      "publishedPorts": {},
+      "data": "Synthetic rehearsal data retained; no production rows restored."
+    },
+    {
+      "name": "rora-legal-restore-20260907",
+      "status": "exited",
+      "publishedPorts": {},
+      "data": "Synthetic rehearsal data retained; no production rows restored."
+    }
+  ],
+  "network": "rora-legal-rehearsal-isolated remains internal; no real services stopped"
+}

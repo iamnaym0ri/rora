@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-09-08T19:27:28.407455+00:00",
+  "checks": [
+    {
+      "check": "readiness-check-closure.log",
+      "exit": 1,
+      "expectedGuardBlock": true,
+      "noDatabaseAttempt": false
+    },
+    {
+      "check": "activation-unready-closure.log",
+      "exit": 1,
+      "expectedGuardBlock": true,
+      "noDatabaseAttempt": true
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import express from "express";
 import { upload, uploadChat } from "../middlewares/multer.js";
 import requireAuth from "../middlewares/requireAuth.js";
@@ -78,6 +79,8 @@ import { signupStartSchema } from "./schemas/signupStartSchema.js";
 import { signupVerifyEmailSchema } from "./schemas/signupVerifyEmailSchema.js";
 import { signupCompleteProfileSchema } from "./schemas/signupCompleteProfileSchema.js";
 import { oauthCompleteProfileSchema } from "./schemas/oauthCompleteProfileSchema.js";
+import { completeBirthdaySchema } from "./schemas/birthdaySchema.js";
+import { completeBirthday } from "./services/birthdayService.js";
 import { disconnectProviderSchema } from "./schemas/disconnectProviderSchema.js";
 import { legacyUploadSchema } from "./schemas/legacyUploadSchema.js";
 import { verseHubEventSchema } from "./schemas/verseHubEventSchema.js";
@@ -882,6 +885,8 @@ router.get("/auth/signup/mode", async (_req, res) => {
   return res.status(200).json({ mode, waitlistUrl });
 });
 
+router.post("/auth/signup/eligibility", rateLimit("signup-eligibility", 300, 10), screenSignupBirthday);
+
 // Email/password 3-step signup
 router.post("/auth/signup/start", validate(signupStartSchema), authOnboarding.signupStart);
 router.post("/auth/signup/verify-email", validate(signupVerifyEmailSchema), authOnboarding.signupVerifyEmail);
@@ -889,6 +894,7 @@ router.post("/auth/signup/complete-profile", validate(signupCompleteProfileSchem
 
 // OAuth complete profile (username setup after OAuth redirect)
 router.post("/auth/oauth/complete-profile", validate(oauthCompleteProfileSchema), authOnboarding.oauthCompleteProfile);
+router.post("/auth/complete-birthday", requireAuth, rateLimit("birthday", 300, 10), validate(completeBirthdaySchema), completeBirthday);
 
 router.get("/auth/oauth/tripwire", (req, res) => {
   const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
@@ -941,6 +947,13 @@ const OAUTH_SCOPES = {
 for (const provider of ["google", "discord"]) {
   router.get(
     `/auth/${provider}/start`,
+    async (req, res, next) => {
+      if (String(req.query?.intent || "").toLowerCase() === "signup") {
+        try { await assertSignupEligibility(req); }
+        catch (error) { return res.redirect(appendQueryParams(resolveFrontendRedirectTarget(undefined, "/register"), { error: error.status ? error.code : "eligibility_unavailable" })); }
+      }
+      next();
+    },
     requireStrategy(provider, oauthErrorBase),
     beginOAuth(provider, provider, { scope: OAUTH_SCOPES.login[provider] }),
   );
@@ -1094,6 +1107,7 @@ router.post("/messages/threads/:threadId/leave", requireAuth, rateLimit("msg-gro
 router.get("/settings", requireAuth, settings.getSettings);
 router.patch("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
+router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
 router.get("/legal/consent-status", requireAuth, legalConsent.getConsentStatus);
 router.post("/legal/accept", requireAuth, legalConsent.acceptLegalDocuments);
 

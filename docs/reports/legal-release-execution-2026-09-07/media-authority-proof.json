@@ -1,0 +1,12 @@
+{
+  "environment": "isolated full production schema; synthetic rows rolled back",
+  "runtime": "v22.23.2",
+  "checks": [
+    "exact historical URL binding respects current post privacy and closed Verse even for uploader",
+    "profile fields honor selected audience; retired references and expired upload previews close",
+    "board cover follows current private/public board authority",
+    "Verse design bytes deny outsiders and immediately deny removed members",
+    "private room membership and restricted channel policy recheck on each fetch; closed room also denies uploader",
+    "persona-only resources enter cleanup and erasure ledger; pending deletion blocks all owned media"
+  ]
+}

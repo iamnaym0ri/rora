@@ -1,0 +1,12 @@
+[Unit]
+Description=Expire restricted Rora privacy response copies
+
+[Service]
+Type=oneshot
+UMask=0077
+EnvironmentFile=%h/.config/rora/privacy-delivery-expiry.env
+ExecStart=/usr/bin/env node ${RORA_RELEASE_CHECKOUT}/backend-logic/scripts/expirePrivacyDeliveries.mjs %h/.local/share/rora/privacy-cases
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=%h/.local/share/rora/privacy-cases

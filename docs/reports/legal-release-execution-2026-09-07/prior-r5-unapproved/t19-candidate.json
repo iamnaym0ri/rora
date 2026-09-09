@@ -1,0 +1,10 @@
+{
+  "version": "2026-09-08.r5",
+  "approved": false,
+  "sectionTextSha256": "d28e16593ad1a4fa4315b7dd8171cdb0dc822081d1d06c333e12c3982ae77df8",
+  "hashScope": "UTF-8 t19-replacement.txt including final LF",
+  "recommendedCap": "Greater of US$100 or prior 12-month payments per event/related series, US residents only",
+  "approvalRequired": "Approve this exact replacement T19, including its amount, scope and exceptions.",
+  "termsDocumentId": "terms:2026-09-08.r5:d8976c930f732319",
+  "termsDocumentSha256": "d8976c930f73231935639f6e8de8f7cab0c26ba5b557b87603f998fa214e250b"
+}

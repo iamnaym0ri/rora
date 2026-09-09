@@ -254,16 +254,6 @@ export async function getGlobalStatsByWindow(windowDays = 7) {
 }
 
 export async function getPairStatsByWindow(windowDays = 30) {
-  const cutoff = new Date(Date.now() - windowDays * 86400 * 1000).toISOString().slice(0, 10);
-
-  const { data, error } = await supabase
-    .from("verse_pair_stats_daily")
-    .select("*")
-    .gte("day", cutoff);
-
-  if (error) {
-    logger.warn({ err: error, windowDays }, "verseEventModel getPairStatsByWindow fallback to empty");
-    return [];
-  }
-  return data || [];
+  void windowDays;
+  return []; // Paused until pooled history can be rebuilt after opt-out/erasure.
 }

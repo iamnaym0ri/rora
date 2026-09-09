@@ -1,0 +1,66 @@
+{
+  "observedAt": "2026-09-07T19:59:28.650Z",
+  "target": "rora-data-vps.tail3e8e6b.ts.net",
+  "readOnly": true,
+  "identity": {
+    "database": "postgres",
+    "actor": "postgres",
+    "version": "17.6"
+  },
+  "migrations": [
+    {
+      "id": "2026-09-07:prepare:2026-09-07_legal_release_prepare.sql",
+      "sha256": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
+      "applied_at": "2026-09-07T16:51:03.314Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_audience_controls.sql",
+      "sha256": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
+      "applied_at": "2026-09-07T18:39:21.074Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_admin_records.sql",
+      "sha256": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
+      "applied_at": "2026-09-07T18:39:21.919Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_restore_authority.sql",
+      "sha256": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
+      "applied_at": "2026-09-07T18:39:22.649Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_compatibility_repairs.sql",
+      "sha256": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
+      "applied_at": "2026-09-07T19:25:40.043Z"
+    }
+  ],
+  "accounts": {
+    "accounts": 40,
+    "birthdays": 0
+  },
+  "audience": {
+    "rows": 365,
+    "measured_days": 1
+  },
+  "selected": {
+    "terms_id": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy_id": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "birthdayTriggerInstalled": false,
+  "optionalAuthorityEnabled": false,
+  "media": {
+    "objects": 460,
+    "registered": 133,
+    "unregistered": 327,
+    "unreferenced": 308,
+    "separateResourceOrChannelAuthority": 12,
+    "remainingReferencedDomains": {
+      "persona": 3,
+      "seed": 6,
+      "verse_dm": 1
+    },
+    "missing": 0,
+    "unresolved": 0
+  },
+  "publicBackendHealthStatus": 200
+}

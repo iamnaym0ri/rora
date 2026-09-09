@@ -1,0 +1,53 @@
+{
+  "environment": "local built preview, synthetic API only",
+  "results": [
+    {
+      "kind": "terms",
+      "width": 320,
+      "sections": 21,
+      "exactCanonicalParagraphs": true,
+      "horizontalOverflow": false,
+      "axeViolations": 0
+    },
+    {
+      "kind": "privacy",
+      "width": 320,
+      "sections": 14,
+      "exactCanonicalParagraphs": true,
+      "horizontalOverflow": false,
+      "axeViolations": 0
+    },
+    {
+      "kind": "terms",
+      "width": 834,
+      "sections": 21,
+      "exactCanonicalParagraphs": true,
+      "horizontalOverflow": false,
+      "axeViolations": 0
+    },
+    {
+      "kind": "privacy",
+      "width": 834,
+      "sections": 14,
+      "exactCanonicalParagraphs": true,
+      "horizontalOverflow": false,
+      "axeViolations": 0
+    },
+    {
+      "kind": "terms",
+      "width": 1440,
+      "sections": 21,
+      "exactCanonicalParagraphs": true,
+      "horizontalOverflow": false,
+      "axeViolations": 0
+    },
+    {
+      "kind": "privacy",
+      "width": 1440,
+      "sections": 14,
+      "exactCanonicalParagraphs": true,
+      "horizontalOverflow": false,
+      "axeViolations": 0
+    }
+  ]
+}

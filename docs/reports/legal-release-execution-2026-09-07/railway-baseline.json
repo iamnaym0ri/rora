@@ -1,0 +1,386 @@
+{
+  "observedAt": "2026-09-07T16:31:21.885135+00:00",
+  "project": "reasonable-integrity",
+  "projectId": "694d97d3-76cc-4fac-a1e0-1c376221b722",
+  "environment": "production",
+  "services": [
+    {
+      "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "name": "backend",
+      "source": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/backend-logic",
+        "checkSuites": false
+      },
+      "deploy": {
+        "startCommand": "node server.js",
+        "cronSchedule": null,
+        "restartPolicyType": null
+      },
+      "domains": [
+        "api.rorasocial.com"
+      ],
+      "variableNames": [
+        "AESTHETIC_CURATED_SEEDS_ENABLED",
+        "AESTHETIC_NAMING_TOKEN",
+        "ANTHROPIC_API_KEY",
+        "BACKEND_PUBLIC_ORIGIN",
+        "BACKER_CLAIM_MODE",
+        "BASE_URL",
+        "DATABASE_URL",
+        "DISABLE_PLATFORM_TELEMETRY_WRITERS",
+        "DISCORD_CALLBACK_URL",
+        "DISCORD_CLIENT_ID",
+        "DISCORD_CLIENT_SECRET",
+        "EMAIL_FROM_ADDRESS",
+        "EMAIL_SENDER_MODE",
+        "EMBED_WORKER_TOKEN",
+        "EMBED_WORKER_URL",
+        "EMERGENCY_STATE_LOOKUP_TIMEOUT_MS",
+        "FRONTEND_ALLOWED_ORIGINS",
+        "FRONTEND_ORIGIN",
+        "FRONTEND_URL",
+        "GIPHY_API_KEY",
+        "GOOGLE_CALLBACK_URL",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "INTERNAL_API_KEY",
+        "INTERNAL_API_URL",
+        "KICKSTARTER_BACKER_KEY",
+        "LIVEKIT_API_KEY",
+        "LIVEKIT_API_SECRET",
+        "LIVEKIT_URL",
+        "OAUTH_DEBUG",
+        "OAUTH_REDIRECT_COMPLETE_URL",
+        "OAUTH_REDIRECT_ERROR_URL",
+        "OAUTH_REDIRECT_SUCCESS_URL",
+        "OPENAI_API_KEY",
+        "PORT",
+        "PRIV_PORTAL_TOKEN",
+        "PRIV_TOTP_ENCRYPTION_KEY",
+        "REDIS_URL",
+        "RESEND_API_KEY",
+        "RORA_INTELLIGENCE_MODEL_CRITICAL",
+        "RORA_INTELLIGENCE_MODEL_FAST",
+        "RORA_INTELLIGENCE_MODEL_REASONING",
+        "RORA_OBSERVER_IN_PROCESS",
+        "RORA_PUBLIC_MEDIA_ORIGIN",
+        "RORA_REALTIME_ENABLED",
+        "RORA_SIGNUP_MODE",
+        "RORA_WAITLIST_URL",
+        "SESSION_SECRET",
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_CHANNEL_HUB_PRIVATE_BUCKET",
+        "SUPABASE_JWT_SECRET",
+        "SUPABASE_MEDIA_BUCKET",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_URL",
+        "TRANSLATION_MODEL_FRAMING",
+        "TRANSLATION_MODEL_RECIPE",
+        "TRANSLATION_MODEL_STRUCTURE",
+        "VARIANT_AUTHORITY_AWARE_WRITERS_ENABLED",
+        "VARIANT_CANONICAL_PROVIDER_ENABLED",
+        "VARIANT_CONFIG_CORE_ROUTES_ENABLED",
+        "VARIANT_DRIFT_JOB_ENABLED",
+        "VARIANT_EVENT_POLLER_ENABLED",
+        "VARIANT_ID_FIRST_ENABLED",
+        "VARIANT_PHASE3_MAINTENANCE_ENABLED",
+        "VARIANT_REALTIME_INVALIDATION_ENABLED",
+        "VERSE_RESOURCE_PRIVATE_STORAGE"
+      ],
+      "deployments": [
+        {
+          "id": "48cf3de5-4449-4eae-a211-ab0f0902ba9c",
+          "status": "SUCCESS",
+          "createdAt": "2026-09-05T00:41:49.644Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3",
+          "runtime": "V2"
+        },
+        {
+          "id": "e8691f47-74c1-4d52-afac-2797aea95732",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T20:56:02.158Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb",
+          "runtime": "V2"
+        },
+        {
+          "id": "c6ae3efa-6fa9-43ab-89aa-36361a95c8bf",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T19:38:37.005Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950",
+          "runtime": "V2"
+        },
+        {
+          "id": "7a135eda-33b8-4ba6-9096-58937ac92722",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T18:25:00.331Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1",
+          "runtime": "V2"
+        }
+      ]
+    },
+    {
+      "id": "d781f166-00c8-4316-aa08-3db476e1557d",
+      "name": "audience daily",
+      "source": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/backend-logic/",
+        "checkSuites": false
+      },
+      "deploy": {
+        "startCommand": "npm run compute:audienceDaily",
+        "cronSchedule": "55 23 * * *",
+        "restartPolicyType": "NEVER"
+      },
+      "domains": [],
+      "variableNames": [],
+      "deployments": [
+        {
+          "id": "ccb26812-e72f-4c45-8269-bfaa411ffb54",
+          "status": "FAILED",
+          "createdAt": "2026-09-07T04:27:48.052Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3",
+          "runtime": "V2"
+        }
+      ]
+    },
+    {
+      "id": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+      "name": "scrapper",
+      "source": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/backend-logic/",
+        "checkSuites": false
+      },
+      "deploy": {
+        "startCommand": "npm run fetch:licensedAssets",
+        "cronSchedule": "0 0 * * *",
+        "restartPolicyType": "NEVER"
+      },
+      "domains": [],
+      "variableNames": [
+        "AESTHETIC_CURATED_SEEDS_ENABLED",
+        "DRY_RUN",
+        "EMBED_WORKER_TOKEN",
+        "EMBED_WORKER_URL",
+        "FETCH_DEFAULT_FEED_ELIGABLE",
+        "FETCH_MAX_PER_RUN",
+        "FETCH_QUERY_SEEDS_JSON",
+        "FETCH_SOURCE_OPENVERSE_ENABLED",
+        "FETCH_SOURCE_PEXELS_ENABLED",
+        "FETCH_VERSE_TYPE",
+        "INCLUDE_SEED_ASSETS",
+        "LICENSED_FETCH_ENABLED",
+        "PEXELS_API_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_URL"
+      ],
+      "deployments": [
+        {
+          "id": "df40bb9e-b563-4715-874a-5e198f783ac4",
+          "status": "SUCCESS",
+          "createdAt": "2026-09-05T00:41:49.643Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3",
+          "runtime": "V2"
+        },
+        {
+          "id": "7472d7a0-534f-49ec-9e38-ad42ee2bf19e",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T20:56:02.158Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb",
+          "runtime": "V2"
+        },
+        {
+          "id": "ec992c4b-fe96-4883-8fbc-9d161bf5d5d1",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T19:38:37.004Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950",
+          "runtime": "V2"
+        },
+        {
+          "id": "45c24c6d-9168-4114-8b05-498f8609a1d5",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T18:25:00.331Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1",
+          "runtime": "V2"
+        }
+      ]
+    },
+    {
+      "id": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+      "name": "verse rec worker",
+      "source": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/backend-logic/",
+        "checkSuites": false
+      },
+      "deploy": {
+        "startCommand": "npm run compute:verseStats",
+        "cronSchedule": "0 0 * * *",
+        "restartPolicyType": "NEVER"
+      },
+      "domains": [],
+      "variableNames": [
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_URL"
+      ],
+      "deployments": [
+        {
+          "id": "e4fd7826-1483-409e-ab89-326db07b25be",
+          "status": "SUCCESS",
+          "createdAt": "2026-09-05T00:41:49.643Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3",
+          "runtime": "V2"
+        },
+        {
+          "id": "f7997b26-c1e1-467d-b391-ee1c4dc19f81",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T20:56:02.157Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb",
+          "runtime": "V2"
+        },
+        {
+          "id": "2b3df757-ee07-406b-8598-35e6cfb02ba5",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T19:38:37.004Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950",
+          "runtime": "V2"
+        },
+        {
+          "id": "ab3a6758-4861-4b43-8059-63bb5b9095ed",
+          "status": "REMOVED",
+          "createdAt": "2026-09-04T18:25:00.331Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1",
+          "runtime": "V2"
+        }
+      ]
+    },
+    {
+      "id": "86116cb2-35ff-4192-a6cc-d988384dd828",
+      "name": "builder",
+      "source": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/aestheticBuilder",
+        "checkSuites": false
+      },
+      "deploy": {
+        "startCommand": "npm start",
+        "cronSchedule": "0 0 * * 1",
+        "restartPolicyType": "NEVER"
+      },
+      "domains": [],
+      "variableNames": [
+        "DATABASE_URL",
+        "INCLUDE_SEED_ASSETS",
+        "LINK_SIM_THRESH",
+        "MAX_CANDIDATES",
+        "MAX_CLUSTERS",
+        "MIN_CLUSTER_SIZE",
+        "MIN_EMERGENT_MEAN",
+        "MIN_EMERGENT_P10",
+        "NAMING_API_TOKEN",
+        "NEIGHBORS_K",
+        "NOVELTY_MAX_CANON_SIM",
+        "PROMOTE_CANON_DUP_SIM",
+        "PROMOTE_MIN_P10",
+        "PROMOTE_MIN_RUN",
+        "PROMOTE_MIN_SIZE",
+        "WINDOW_HOURS"
+      ],
+      "deployments": [
+        {
+          "id": "51f956c8-1d69-4594-b40b-5409e3def8d7",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-05T00:41:50.182Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3",
+          "runtime": null
+        },
+        {
+          "id": "ea68c64a-13e5-4a05-8894-6a85332ae97b",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T20:56:02.688Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb",
+          "runtime": null
+        },
+        {
+          "id": "0edf1ec8-9306-4cfb-82ad-e801924c26f7",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T19:38:37.645Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950",
+          "runtime": null
+        },
+        {
+          "id": "49831214-4596-492e-abf3-2706d6df11d9",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T18:25:01.106Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1",
+          "runtime": null
+        }
+      ]
+    },
+    {
+      "id": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "name": "embed worker",
+      "source": {
+        "repo": "iamnaym0ri/rora",
+        "branch": "main",
+        "rootDirectory": "/embed-worker",
+        "checkSuites": false
+      },
+      "deploy": {
+        "startCommand": "uvicorn rora_embed_worker:app --host 0.0.0.0 --port $PORT",
+        "cronSchedule": null,
+        "restartPolicyType": null
+      },
+      "domains": [],
+      "variableNames": [
+        "AESTHETIC_MATCH_THRESH",
+        "AUTH_TOKEN",
+        "DATABASE_URL",
+        "EMBED_MODEL",
+        "EMBED_PRETRAINED",
+        "GOOGLE_VISION_API_KEY",
+        "LOAD_MODEL_ON_STARTUP",
+        "MAX_IMAGES",
+        "PIP_EXTRA_INDEX_URL",
+        "RUN_POLLER"
+      ],
+      "deployments": [
+        {
+          "id": "b7aa1ba4-b0be-4b6e-aea8-9a9a61976770",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-05T00:41:50.250Z",
+          "commitHash": "4fc7df4341654c78a2b336ce7a2770b28d92acd3",
+          "runtime": null
+        },
+        {
+          "id": "be8addec-6c24-4245-9063-de8eb2da7b1a",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T20:56:02.926Z",
+          "commitHash": "330ce3b79aeb04d3b79606b0160398159a0317fb",
+          "runtime": null
+        },
+        {
+          "id": "d5726b10-d1b3-4da7-8c42-a2a43da8aff9",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T19:38:37.642Z",
+          "commitHash": "89146616bd6068cb32df32801c86de93d7b50950",
+          "runtime": null
+        },
+        {
+          "id": "9a09f49b-2468-44c9-a130-2cfffabfa9b3",
+          "status": "SKIPPED",
+          "createdAt": "2026-09-04T18:25:01.102Z",
+          "commitHash": "df04210b6f2b437114abc06037a1ce01770d2ff1",
+          "runtime": null
+        }
+      ]
+    }
+  ],
+  "changesMade": []
+}

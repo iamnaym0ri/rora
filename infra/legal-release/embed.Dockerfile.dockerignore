@@ -1,0 +1,16 @@
+*
+!embed-worker/
+!embed-worker/
+!embed-worker/**
+!shared/
+!shared/legal/
+!shared/legal/**
+**/.env*
+**/node_modules
+**/.git
+**/__pycache__
+**/.venv
+**/logs
+**/coverage
+**/test-results
+docs/reports/**/baseline

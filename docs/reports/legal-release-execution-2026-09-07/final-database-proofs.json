@@ -1,0 +1,37 @@
+[
+  {
+    "file": "adminRecordsPgProof.mjs",
+    "exitCode": 0,
+    "log": "final-adminRecordsPgProof.mjs.log"
+  },
+  {
+    "file": "legalAdminWorkflowPgProof.mjs",
+    "exitCode": 0,
+    "log": "final-legalAdminWorkflowPgProof.mjs.log"
+  },
+  {
+    "file": "audiencePopulationPgProof.mjs",
+    "exitCode": 0,
+    "log": "final-audiencePopulationPgProof.mjs.log"
+  },
+  {
+    "file": "legalConcurrencyPgProof.mjs",
+    "exitCode": 0,
+    "log": "final-legalConcurrencyPgProof.mjs.log"
+  },
+  {
+    "file": "legalMediaAuthorityPgProof.mjs",
+    "exitCode": 0,
+    "log": "final-legalMediaAuthorityPgProof.mjs.log"
+  },
+  {
+    "file": "legalRestAdapterProof.mjs",
+    "exitCode": 0,
+    "log": "final-legalRestAdapterProof.mjs.log"
+  },
+  {
+    "file": "restoreQuarantinePgProof.mjs",
+    "exitCode": 0,
+    "log": "final-restoreQuarantinePgProof.mjs.log"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "observedAt": "2026-09-08T02:53:31.233Z",
+  "caseId": "RORA-DRILL-20260908-7C942E",
+  "sender": "no-reply@rorasocial.com",
+  "replyTo": "rora-contact@rorasocial.com",
+  "state": "provider_accepted",
+  "sendStatus": 200,
+  "providerDeliveryEvent": "not_accessible",
+  "retrievalStatus": 401,
+  "inboxPlacement": "owner_observation_pending",
+  "replyReceived": "owner_observation_pending",
+  "realIntakeAndAlert": "pending_reply_observation",
+  "returnResponse": "not_sent",
+  "recipient": "private_owner_authorized_destination",
+  "privateReceiptSha256": "7904ad1ba4008ad66b402d37bdf2ba562bae5029b375171f23bc79f25ccaf5e4",
+  "delivery": "owner_confirmed_received",
+  "ownerObservation": "mail-owner-observation-2026-09-08.json",
+  "providerAcceptanceStatePreserved": "provider_accepted"
+}

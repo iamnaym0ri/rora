@@ -1,0 +1,33 @@
+{
+  "environment": "isolated full captured schema; synthetic transaction rolled back",
+  "checks": [
+    {
+      "name": "approved scopes only; historical unassessed rows are not mass assigned",
+      "state": "passed"
+    },
+    {
+      "name": "recording origin controls 30-day expiry and 14-day review despite later review/view",
+      "state": "passed"
+    },
+    {
+      "name": "expired audit removed, changed record retained for assessment and retry is harmless",
+      "state": "passed"
+    },
+    {
+      "name": "rights clock is closure plus 90/30; no payload or contact fields; duplicate close denied",
+      "state": "passed"
+    },
+    {
+      "name": "scoped mandatory hold is atomic on closure, prevents expiry, and release permits retry cleanup",
+      "state": "passed"
+    },
+    {
+      "name": "reopening requires a new reason and explicit reclosure; ordinary review never resets the clock",
+      "state": "passed"
+    },
+    {
+      "name": "anonymous access and unassigned actor denied; transaction failure leaves record intact",
+      "state": "passed"
+    }
+  ]
+}

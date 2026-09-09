@@ -1,0 +1,158 @@
+{
+  "scope": "Five admin-feature views, supplementing rather than renumbering the immutable 32-flow recon. Existing flows are not counted as new collection.",
+  "environment": "local source review; original report production assertions attributed only",
+  "flows": [
+    {
+      "id": "ADMIN-AUDIENCE",
+      "change": "new purpose and aggregate store",
+      "sources": [
+        "rora.id/created_at/birth_date",
+        "session.sess (whole JSON selected), expire; user.id/lastActivity used"
+      ],
+      "purpose": "Internal service use, growth and age mix measurement, separate from eligibility",
+      "processing": "Server scans, live computation and daily/backfill computation; no new per-user audience event log",
+      "storage": [
+        "platform_audience_daily counts, mean/median, bands, coverage and dates"
+      ],
+      "recipients": [
+        "authorized admin/root browsers",
+        "existing database/hosting infrastructure"
+      ],
+      "retention": "No automatic expiry found; historical rows survive deletion until changed/removed; no anonymity conclusion",
+      "rights": "Objection, correction, erasure assessment while identifiable; not covered by merely resetting recommendation learning",
+      "sections": [
+        "P3",
+        "P5",
+        "P6",
+        "P10",
+        "P11",
+        "P13"
+      ],
+      "evidence": [
+        "ADMIN-METRICS",
+        "ADMIN-STORES",
+        "ADMIN-JOB",
+        "ADMIN-SCHEMA",
+        "ADMIN-ROLES"
+      ],
+      "remaining": "Gate admin_data_handling: purpose/teen/local assessment, cohort/longitudinal precision, source minimization, grants, held-account populations, historical date/coverage accuracy, retention and actual worker coordination"
+    },
+    {
+      "id": "ADMIN-LOOKUP",
+      "change": "existing access; expanded substring search",
+      "sources": [
+        "rora.id/username/email/created_at",
+        "moderation state and report counts"
+      ],
+      "purpose": "Platform account lookup and moderation/support",
+      "storage": [
+        "existing account/moderation stores; transient browser search results"
+      ],
+      "recipients": [
+        "platform mod/admin/root browsers"
+      ],
+      "retention": "Underlying category schedules; no saved palette history is not a trace-free guarantee",
+      "rights": "Account access/correction; proportionality of staff access requires review",
+      "sections": [
+        "P3",
+        "P6",
+        "P11"
+      ],
+      "evidence": [
+        "ADMIN-ROUTES",
+        "ADMIN-ROLES"
+      ],
+      "remaining": "Review mod email access, assigned task needs and actual access-control evidence"
+    },
+    {
+      "id": "ADMIN-NOTES",
+      "change": "existing personal record clarified",
+      "sources": [
+        "operator-written free text about a user",
+        "user ID; author identity, username and tier; created/edited times"
+      ],
+      "purpose": "Moderation/support case assessment and accountability",
+      "storage": [
+        "user_case_notes"
+      ],
+      "recipients": [
+        "authorized platform moderators/administrators"
+      ],
+      "retention": "No automatic expiry found; purge nulls user_id without deleting body/author metadata; separate purpose/review and removal required",
+      "rights": "Subject access/correction/erasure subject to specific exceptions and third-party redaction; not automatically in self-service export",
+      "sections": [
+        "P3",
+        "P6",
+        "P10",
+        "P11"
+      ],
+      "evidence": [
+        "ADMIN-ROUTES",
+        "ADMIN-ROLES",
+        "ADMIN-NOTE-DELETION",
+        "ADMIN-PURGE",
+        "ADMIN-RETENTION"
+      ],
+      "remaining": "Prove retention/redaction workflow and account-erasure review beyond nullable columns"
+    },
+    {
+      "id": "ADMIN-AUDIT",
+      "change": "existing operator and affected-user record clarified",
+      "sources": [
+        "operator identity/tier/IP/session",
+        "action target and payload, timestamps/correlation"
+      ],
+      "purpose": "Security, accountability, incident/compliance review",
+      "storage": [
+        "privilege_audit_log"
+      ],
+      "recipients": [
+        "permitted platform operators; existing infrastructure"
+      ],
+      "retention": "No universal pruning; textual target/payload not automatically erased by user FK sweep",
+      "rights": "Personal information about subject/actor assessed with lawful exceptions; not blanket internal exemption",
+      "sections": [
+        "P3",
+        "P6",
+        "P10",
+        "P11"
+      ],
+      "evidence": [
+        "ADMIN-AUDIT",
+        "ADMIN-ROUTES",
+        "ADMIN-RETENTION"
+      ],
+      "remaining": "Set scoped retention/review, inspect payload copies, exercise rights and actual logging limits"
+    },
+    {
+      "id": "ADMIN-STREAM",
+      "change": "new transport for existing operational state",
+      "sources": [
+        "emergency/automation projections",
+        "open run count, run reference",
+        "privileged connection/session authorization"
+      ],
+      "purpose": "Authorized portal live updates",
+      "storage": [
+        "in-memory registries; existing source/audit records; Redis pub/sub when configured"
+      ],
+      "recipients": [
+        "authorized privileged browser",
+        "existing Redis/network/hosting infrastructure when enabled"
+      ],
+      "retention": "No new durable audience/event history found in the stream; actual infrastructure logs separately assessed",
+      "rights": "Linkable run/operator references remain part of relevant record assessment",
+      "sections": [
+        "P3",
+        "P6",
+        "P8",
+        "P10"
+      ],
+      "evidence": [
+        "ADMIN-STREAM",
+        "ADMIN-ROUTES"
+      ],
+      "remaining": "Verify actual transport deployment/retention; not a claim of no personal data or no external infrastructure"
+    }
+  ]
+}

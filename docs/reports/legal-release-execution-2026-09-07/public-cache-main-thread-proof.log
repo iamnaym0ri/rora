@@ -1,0 +1,1 @@
+PASS Main last-seat removal uses its real bigint identity and fences only a closed thread

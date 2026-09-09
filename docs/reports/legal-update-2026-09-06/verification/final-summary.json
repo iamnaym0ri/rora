@@ -1,0 +1,15 @@
+{
+  "functionalBrowserTestsPassed": 61,
+  "birthdayTestsPassed": 32,
+  "representativeAuthScreenshotsPassed": 2,
+  "knownExistingSnapshotFailures": 1,
+  "existingFailureReproducedFromTaskStart": true,
+  "currentAndTaskStartLoginImagesByteIdentical": true,
+  "buildPassed": true,
+  "lintPassed": true,
+  "markdownLocalLinksResolve": true,
+  "noCredentialPatternsFoundInPackage": true,
+  "credentialCheckScope": "JWT / sk-proj / sb_secret format scan of text artifacts; no env or production secret material read",
+  "productionDeployed": false,
+  "canonicalRevisedPoliciesActivated": false
+}

@@ -467,11 +467,13 @@ check("§7.4 inline is the default and attachment is opt-in", () => {
 // §8 Cache and cross-origin policy
 // ─────────────────────────────────────────────────────────────────────────────
 
-check("§8.1 a versioned URL is immutable and an unversioned one revalidates", () => {
-  assert.equal(publicCacheControl({ versioned: true }), CACHE_POLICY.PUBLIC_IMMUTABLE);
-  assert.equal(publicCacheControl({ versioned: false }), CACHE_POLICY.PUBLIC_REVALIDATE);
-  assert.match(CACHE_POLICY.PUBLIC_IMMUTABLE, /immutable/);
-  assert.match(CACHE_POLICY.PUBLIC_REVALIDATE, /max-age=300/);
+check("§8.1 reviewed independent assets have bounded TTLs; unreviewed delivery is no-store", () => {
+  const cacheUntil = new Date(Date.now()+86400000).toISOString();
+  assert.equal(publicCacheControl({ versioned: true, cacheUntil }), CACHE_POLICY.PUBLIC_VERSIONED);
+  assert.equal(publicCacheControl({ versioned: false, cacheUntil }), CACHE_POLICY.PUBLIC_REVALIDATE);
+  assert.equal(publicCacheControl({ versioned: true }), CACHE_POLICY.PRIVATE);
+  assert.match(CACHE_POLICY.PUBLIC_VERSIONED, /s-maxage=3600/);
+  assert.match(CACHE_POLICY.PUBLIC_REVALIDATE, /s-maxage=300/);
 });
 
 check("§8.2 private media is never stored by any cache", () => {
@@ -493,8 +495,10 @@ check("§8.3 the cross-origin policy is set explicitly, because helmet's default
 check("§9.1 an unreadable reference and a missing object are the same answer", () => {
   assert.equal(MEDIA_ERROR_STATUS.MEDIA_NOT_FOUND, 404);
   const router = source("backend-logic/mediaArch/mediaRouter.js");
-  // One refusal for every unparseable reference, whatever made it unparseable.
-  assert.equal((router.match(/MEDIA_ERROR\.NOT_FOUND/g) || []).length, 1);
+  // Parsing, session and audience denials share the same failure vocabulary.
+  // Actual GET/HEAD/Range/conditional envelopes are tested in mediaDeliveryRevocation.
+  assert.match(router, /sendMediaFailure/);
+  assert.equal(/res\.status\(40[13]\)/.test(router), false);
 });
 
 check("§9.2 an upstream failure is never reported as the caller's fault", () => {

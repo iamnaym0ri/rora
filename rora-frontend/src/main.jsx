@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Toaster } from 'react-hot-toast';
 import {BrowserRouter, Routes, Route, Navigate} from 'react-router';
 import './index.css'
+import { installMediaFallback } from './utils/mediaFallback.js';
 import App from './App.jsx'
 import Protect from './pages/Components/protect.jsx';
 import AuthProvider from './Auth.jsx';
@@ -12,6 +13,9 @@ import Register from './pages/Register.jsx';
 import RegisterComplete from './pages/RegisterComplete.jsx';
 import TermsOfService from './pages/TermsOfService.jsx';
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
+import Contact from './pages/Contact.jsx';
+import InfoRouteHost from './pages/legal/InfoRouteHost.jsx';
+import LegalHistory from './pages/legal/LegalHistory.jsx';
 import Appeal from './pages/Appeal.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import Settings from './pages/Settings.jsx';
@@ -26,6 +30,9 @@ import ProfileRouteEntry from './pages/ProfileRouteEntry.jsx';
 import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
 import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
 
+const removeMediaFallback = installMediaFallback({ document, backendUrl: import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL });
+if (import.meta.hot) import.meta.hot.dispose(removeMediaFallback);
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
@@ -36,6 +43,7 @@ createRoot(document.getElementById('root')).render(
               screen. */}
           <UserModerationProvider>
           <Toaster toastOptions={{ duration: 4000 }} />
+          <InfoRouteHost>
           <Routes>
             <Route path='/' element={<Login />} />
             <Route path='/login' element={<Login />} />
@@ -43,6 +51,8 @@ createRoot(document.getElementById('root')).render(
             <Route path='/register/complete' element={<RegisterComplete />} />
             <Route path='/terms' element={<TermsOfService />} />
             <Route path='/privacy' element={<PrivacyPolicy />} />
+            <Route path='/contact' element={<Contact />} />
+            <Route path='/legal/history' element={<LegalHistory />} />
             <Route path='/appeal' element={<Appeal />} />
             <Route path='/join/:token' element={<InviteAcceptPage />} />
             <Route path='/s/:type/:id/:slug?' element={<ShareLandingPage />} />
@@ -71,6 +81,7 @@ createRoot(document.getElementById('root')).render(
             </Route>
             <Route path="*" element={<Navigate to="/main/feed" replace />} />
           </Routes>
+          </InfoRouteHost>
           </UserModerationProvider>
         </AuthProvider>
     </BrowserRouter>

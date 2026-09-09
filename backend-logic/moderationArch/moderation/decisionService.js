@@ -1,3 +1,4 @@
+import { dispatchMediaInvalidation } from '../../mediaArch/mediaInvalidation.js';
 /**
  * Moderation Decision Service
  *
@@ -145,6 +146,11 @@ export async function applyDecision(subject, decision) {
     }).catch((err) => logger.error({ err, context: "moderationAudit" }, "Moderation audit event failed")); // fire-and-forget
   }
 
+  if ([VISIBILITY_STATES.REMOVED, VISIBILITY_STATES.QUARANTINED, 'soft_hidden'].includes(decision.visibility)) {
+    // Suppression and its purge obligation are one database transaction. The
+    // scheduler retries failures without needing another moderation decision.
+    await dispatchMediaInvalidation();
+  }
   return stateRow;
 }
 

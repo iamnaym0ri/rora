@@ -80,7 +80,9 @@ export function storageOrigin() {
  * to — so a resolver does not go blind the moment the backend is repointed.
  */
 export function trustedStorageOrigins() {
-  const origins = new Set();
+  // Verified historical Rora project in the OVH cutover inventory. Parsing it
+  // grants no access: every projected object still needs current DB authority.
+  const origins = new Set(["https://tsghhaohnxlbdsrawsbc.supabase.co"]);
   const primary = storageOrigin();
   if (primary) origins.add(primary);
   for (const candidate of String(process.env.RORA_TRUSTED_STORAGE_ORIGINS || "").split(",")) {

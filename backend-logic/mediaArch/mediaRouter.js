@@ -1,3 +1,4 @@
+import { authorizeOwnedMedia, resolveMediaDelivery, deliveryCacheControl } from "./ownedMedia.js";
 // RORA MEDIA GATEWAY — PUBLIC OBJECT ROUTE
 // ============================================================================
 //     GET  /media/v1/o/<reference>[?v=<version>][&dl=1]
@@ -11,10 +12,8 @@
 // validated — the object key never travels through URL path parsing at all, it
 // arrives inside a signed payload.
 //
-// The route is deliberately anonymous. The bytes behind it are already
-// world-readable on the Storage origin today, so requiring a session would add
-// no confidentiality while forcing a session-store round trip per image. It is
-// mounted before the cookie/session/CSRF stack for exactly that reason.
+// Origin fills check anonymous authority before viewer-specific fallback.
+// Warm shared hits do not run this code; durable invalidation revokes them.
 
 import express from "express";
 
@@ -22,7 +21,7 @@ import { logger } from "../shared/logger.js";
 import {
   CORP,
   MEDIA_ERROR,
-  publicCacheControl,
+  SHARED_MEDIA_STREAM_LIMIT_MS,
 } from "./mediaContract.js";
 import { logMediaGatewayConfiguration, parseObjectReference } from "./mediaReference.js";
 import { StorageStreamError, sendMediaFailure, streamStorageObject } from "./storageObjectStream.js";
@@ -50,18 +49,29 @@ async function serveObject(req, res) {
     : null;
 
   try {
+    const delivery = await resolveMediaDelivery(req, res, { bucket: parsed.bucket, objectKey: parsed.objectKey });
+    if (!delivery) throw new StorageStreamError(MEDIA_ERROR.NOT_FOUND);
+    const { viewerId } = delivery;
+    const cacheControl = () => deliveryCacheControl(delivery, Boolean(req.query?.v));
     await streamStorageObject({
       req,
       res,
       bucket: parsed.bucket,
       objectKey: parsed.objectKey,
-      cacheControl: publicCacheControl({ versioned: Boolean(req.query?.v) }),
-      corp: CORP.PUBLIC,
+      cacheControl,
+      // Recheck after upstream headers and before any 200/206/304. Bound shared
+      // streams so the durable second purge can drain an in-flight cache fill.
+      beforeResponse: async () => {
+        delivery.object = await authorizeOwnedMedia({ bucket: parsed.bucket, objectKey: parsed.objectKey, viewerId });
+        return Boolean(delivery.object);
+      },
+      maxDurationMs: delivery.publicDelivery ? SHARED_MEDIA_STREAM_LIMIT_MS : null,
+      corp: delivery.publicDelivery ? CORP.PUBLIC : CORP.PRIVATE,
       disposition,
     });
   } catch (error) {
     if (!(error instanceof StorageStreamError)) {
-      logger.warn({ err: error }, "[media] unexpected public object failure");
+      logger.warn({ code: "media_authority_failed" }, "[media] unexpected public object failure");
     }
     sendMediaFailure(res, error);
   }

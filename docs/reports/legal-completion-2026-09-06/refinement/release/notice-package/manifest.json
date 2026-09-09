@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "purpose": "Owner-authorized preparation; updated draft notice only, no runtime/assent/data-collection code",
+  "documents": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
+  },
+  "documentHashes": {
+    "privacy": "6c07fc4c65bec7d8a1edae9aa8d8b753d9659fb1a7eb2e1441c351d79dc48c13",
+    "terms": "d8976c930f73231935639f6e8de8f7cab0c26ba5b557b87603f998fa214e250b"
+  },
+  "previousApprovalDate": "2026-09-08",
+  "wordingStatus": {
+    "privacy": "updated_draft_not_covered_by_r5_approval",
+    "terms": "owner_approved_unchanged"
+  },
+  "effectiveDate": null,
+  "publicationAuthorized": false,
+  "publishedAt": null,
+  "deliveryReceipts": [],
+  "hostingNote": "Apply the included headers in the actual host configuration; _headers is not automatically interpreted by every host. Current Terms/Privacy/app routes remain separate.",
+  "files": {
+    "_headers": "6d32ce119eb7a365be80e5573d0f014f5ec48e15c3802fe5b0b0bd9a08086dce",
+    "index.html": "490113f0bc14bd740d424da3a44800fca8fd3fe49024077bb0c6216832ae0640",
+    "notice.css": "71b0931596400fbfeb637d8b31bfd4c91c557e9e18d637eecd021f173283607b",
+    "privacy.html": "d28792cb8fd9e2481abd71f50cac2277c486928ac802ec3f37cb00ab63c6c905",
+    "terms.html": "85aae1846a16f363cf533a442a6904122dec055ca4f390561b8e552eeba85014"
+  }
+}

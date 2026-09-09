@@ -1,0 +1,4 @@
+PASS production layout: 715 local modules resolved inside the artifact
+PASS missing backend core module: deterministic failure detected
+PASS direct Node start: health degrades honestly and SIGTERM exits cleanly
+PASS fatal startup/process paths: missing secret and fatal events exit non-zero

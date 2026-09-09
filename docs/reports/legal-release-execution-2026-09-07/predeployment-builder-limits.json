@@ -1,0 +1,17 @@
+{
+  "container": "/buildx_buildkit_rora-closure-202609090",
+  "id": "7bc20ad816786a72aa80ad4098fefdbff8543caf572701bf0abb99c2bbf962e6",
+  "pid": "13706",
+  "limits": {
+    "Memory": 1610612736,
+    "MemorySwap": 1610612736,
+    "CpuPeriod": 100000,
+    "CpuQuota": 100000,
+    "CpusetCpus": "0"
+  },
+  "buildkitImage": "sha256:28a898719c18a33f4e8000685287fa36fd0dd9560c6440227d3a732d79bb41d8",
+  "maxParallelism": 1,
+  "cgroupConfirmed": true,
+  "actualNice": "10",
+  "actualIO": "best-effort: prio 7"
+}

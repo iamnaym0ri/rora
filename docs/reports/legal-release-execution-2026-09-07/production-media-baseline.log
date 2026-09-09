@@ -1,0 +1,188 @@
+{
+  "observedAt": "2026-09-08T20:16:44.264Z",
+  "readOnly": true,
+  "target": "rora-data-vps.tail3e8e6b.ts.net",
+  "identity": {
+    "database": "postgres",
+    "actor": "postgres",
+    "version": "17.6"
+  },
+  "ledger": [
+    {
+      "id": "2026-09-07:prepare:2026-09-07_legal_release_prepare.sql",
+      "sha256": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
+      "applied_at": "2026-09-07T16:51:03.314Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_audience_controls.sql",
+      "sha256": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
+      "applied_at": "2026-09-07T18:39:21.074Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_admin_records.sql",
+      "sha256": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
+      "applied_at": "2026-09-07T18:39:21.919Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_restore_authority.sql",
+      "sha256": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
+      "applied_at": "2026-09-07T18:39:22.649Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_compatibility_repairs.sql",
+      "sha256": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
+      "applied_at": "2026-09-07T19:25:40.043Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-08_legal_essential_retention.sql",
+      "sha256": "58a9946b33001b742a571d3d73c08c1408e90e636c84453f21aa0a53c8abeb3e",
+      "applied_at": "2026-09-08T03:14:58.854Z"
+    }
+  ],
+  "inventoryArtifact": {
+    "path": "backend-logic/scripts/sql/2026-09-08_owned_media_historical_inventory.sql",
+    "sha256": "b6b083b6a01c1bb689821624d149dc212f7a30150f20cfdae8bddb1d67980839",
+    "ledgerEntry": null
+  },
+  "buckets": [
+    {
+      "id": "channel-hub-attachments",
+      "public": false,
+      "objects": 8
+    },
+    {
+      "id": "rora-media",
+      "public": true,
+      "objects": 448
+    },
+    {
+      "id": "rora-resource-private",
+      "public": false,
+      "objects": 4
+    }
+  ],
+  "classifications": [
+    {
+      "audience": "independent",
+      "provenance": "historical-inventory-classified:2026-09-08/clip-seed-corpus",
+      "objects": 298,
+      "first_created": "2026-09-08T19:29:58.992Z",
+      "last_created": "2026-09-08T19:29:58.992Z",
+      "legacy_url_count": 0
+    },
+    {
+      "audience": "owner",
+      "provenance": "historical-inventory-classified:2026-09-08/dm-attachment-authored-row",
+      "objects": 1,
+      "first_created": "2026-09-08T19:29:58.992Z",
+      "last_created": "2026-09-08T19:29:58.992Z",
+      "legacy_url_count": 0
+    },
+    {
+      "audience": "independent",
+      "provenance": "historical-inventory-classified:2026-09-08/verse-display-asset",
+      "objects": 9,
+      "first_created": "2026-09-08T19:29:58.992Z",
+      "last_created": "2026-09-08T19:29:58.992Z",
+      "legacy_url_count": 0
+    },
+    {
+      "audience": "owner",
+      "provenance": "historical-server-path-and-authored-row:2026-09-07",
+      "objects": 133,
+      "first_created": "2026-09-07T19:34:16.854Z",
+      "last_created": "2026-09-07T19:34:16.854Z",
+      "legacy_url_count": 133
+    }
+  ],
+  "joinedClasses": {
+    "referenced -> unregistered": 12,
+    "unreferenced -> historical-inventory-classified:2026-09-08/clip-seed-corpus": 292,
+    "referenced -> historical-inventory-classified:2026-09-08/clip-seed-corpus": 6,
+    "referenced -> historical-server-path-and-authored-row:2026-09-07": 133,
+    "unreferenced -> unregistered": 7,
+    "unreferenced -> historical-inventory-classified:2026-09-08/verse-display-asset": 9,
+    "referenced -> historical-inventory-classified:2026-09-08/dm-attachment-authored-row": 1
+  },
+  "independentSourceEvidence": {
+    "objects": 307,
+    "withLicensedSourceRows": 0,
+    "withAnyCurrentReference": 6
+  },
+  "currentAuthorization": [
+    {
+      "audience": "independent",
+      "provenance": "historical-inventory-classified:2026-09-08/clip-seed-corpus",
+      "objects": 298,
+      "anonymous_allowed": 298,
+      "owner_allowed": 0
+    },
+    {
+      "audience": "owner",
+      "provenance": "historical-inventory-classified:2026-09-08/dm-attachment-authored-row",
+      "objects": 1,
+      "anonymous_allowed": 0,
+      "owner_allowed": 1
+    },
+    {
+      "audience": "independent",
+      "provenance": "historical-inventory-classified:2026-09-08/verse-display-asset",
+      "objects": 9,
+      "anonymous_allowed": 9,
+      "owner_allowed": 0
+    },
+    {
+      "audience": "owner",
+      "provenance": "historical-server-path-and-authored-row:2026-09-07",
+      "objects": 133,
+      "anonymous_allowed": 0,
+      "owner_allowed": 133
+    }
+  ],
+  "currentReferenceFunction": {
+    "sha256": "13c4f8c3b57db512acea131e4703c44847de275eb0b848e4113c7033e627d53b",
+    "usesExactCompatibilityHelper": false,
+    "usesUuidSubstring": true
+  },
+  "licenseMetadataColumns": [
+    {
+      "table_name": "verse_seed_assets",
+      "column_name": "attribution_text"
+    },
+    {
+      "table_name": "verse_seed_assets",
+      "column_name": "license_type"
+    },
+    {
+      "table_name": "verse_seed_assets",
+      "column_name": "license_url"
+    },
+    {
+      "table_name": "verse_seed_assets",
+      "column_name": "source_asset_id"
+    },
+    {
+      "table_name": "verse_seed_assets",
+      "column_name": "source_page_url"
+    },
+    {
+      "table_name": "verse_seed_assets",
+      "column_name": "source_payload"
+    },
+    {
+      "table_name": "verse_seed_assets",
+      "column_name": "source_platform"
+    },
+    {
+      "table_name": "verse_seed_assets",
+      "column_name": "source_url"
+    }
+  ],
+  "selected": {
+    "terms_id": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy_id": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "privateInventorySha256": "65cb4784fc13372b2c685f5ab9454dddde1f06622d232c30f38be1cb185ac3d8",
+  "existingPreparationIdentitiesVerified": 6,
+  "inventoryActionDisposition": "Reported external SQL; current classified rows corroborate its effect, but no entry in the legal migration ledger. Do not replay or claim a seventh ledger migration."
+}

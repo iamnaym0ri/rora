@@ -1,0 +1,30 @@
+{
+  "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8",
+  "privacySha256": "6c07fc4c65bec7d8a1edae9aa8d8b753d9659fb1a7eb2e1441c351d79dc48c13",
+  "termsUnchanged": true,
+  "t19Unchanged": true,
+  "changedSections": [
+    "p8",
+    "p9",
+    "p10"
+  ],
+  "allPreviousParagraphsPreserved": true,
+  "datesSet": false,
+  "finalBehaviorReview": {
+    "at": "2026-09-09",
+    "changedAgain": false,
+    "surroundingSectionsReviewed": [
+      "P8",
+      "P9",
+      "P10"
+    ],
+    "verifiedAgainst": [
+      "backend-logic/mediaArch/mediaContract.js",
+      "backend-logic/mediaArch/ownedMedia.js",
+      "backend-logic/mediaArch/mediaInvalidation.js",
+      "backend-logic/roraArch/services/accountCleanupService.js"
+    ],
+    "browserCopiesGuaranteedErased": false,
+    "r5ApprovalAppliedToR6": false
+  }
+}

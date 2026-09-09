@@ -1,0 +1,2004 @@
+[
+  {
+    "path": "aestheticBuilder/discoverEmergentSeeds.js",
+    "sha256": "9fa59c8c7839db8ccf1eb51c0b6e2993c2b2582269a1306b39d82608ff29221b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/controlPlaneArch/adapters/usersAdapter.js",
+    "sha256": "7ae5c2abfff111e424909ae63724c78475fe6e6e321335a128caee30a82f580c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs",
+    "sha256": "842a0bf2ba36d811291db8355e68a370461a329a7b1e5175dc49fd63a2367042",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/intelligenceArch/execute.mjs",
+    "sha256": "08f9b522dba443d515d01f8d5d60bd979ec36bbddef6d74a2948102c5103bc24",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/intelligenceArch/invoke.mjs",
+    "sha256": "c332f4fdcc722c8e91199736f810c8f0a9550796a17ffe6fcbeb1610a4b99ac3",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/cdnPurge.js",
+    "sha256": "f2d1b384b3e38c45bfdcd4c53a7efddb60d07b23ad5abf41cd75619b663c81af",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/historicalMediaOwnership.js",
+    "sha256": "5af1f47fc9f6ac14b1499d472011f71c59c1944d910a15ca38042e0e56c372a6",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaContract.js",
+    "sha256": "f61244051618d0742208d4d8f50bb87a07246b5a5ccb8c6182e082eb139bab0f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaDeliveryProgress.js",
+    "sha256": "fad7d74b35568c92e5106391b386b74535310957af61802ac3eede18f7372243",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaInvalidation.js",
+    "sha256": "4905cbdd01c390e5dac82aa4642954192e8696ae9b006a206febc221204e55f6",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaOperatorAlert.js",
+    "sha256": "648cf276a296f2bdbebe83240abffd5c3ca570924408960eabc61314718194bd",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaReference.js",
+    "sha256": "213ee733a975c443da4048895f442e6a6bed480b1cd2eeb69ec594d05d2bcc9a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaRouter.js",
+    "sha256": "f72915aba939f09c65702fa36aaccb14d0baadc71ee24a06f7a0845b3d20c9f3",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/mediaRuntime.js",
+    "sha256": "09fdf9baecb4501bc7413f56ea5fd230f0e2bf0d5da9338e3fbbb0bf522e2aed",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/ownedMedia.js",
+    "sha256": "6d502be7f28e0ec80882d94e859ebab395b7d892161f94b1df35677dd1eb927e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/mediaArch/storageObjectStream.js",
+    "sha256": "a6d5342f2c976f163af8ff262e215fc452257d44b12ec7df0450f01f91caa39c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/middlewares/legalReleaseBoundary.js",
+    "sha256": "7e2a200ad60bb3695abc01ab645fc475d4481d43d7b8200cb38c4f12ace40c92",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/middlewares/requireAuth.js",
+    "sha256": "bf0a06b3a9562258b98ca37594f18fb0f814a25b31734eb27522085727b9be13",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/moderationArch/moderation/decisionService.js",
+    "sha256": "be1a74c75ba675a603c76c875a50509ef57c135ed8314a2730b046f1a292524a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/moderationArch/moderation/readFilter.js",
+    "sha256": "c3c244217bc61be018c03fe077962a5daa6172612455c24ecc545f8e07bdf65f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/caseNoteService.js",
+    "sha256": "a5046f07b3b33f34e642f11ddb325896d45a640a611edd635fb916bc0ac73e46",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/contactAccessService.js",
+    "sha256": "944e19b3cdb8251211734a3c41ea6bc72c426c35c4abcb3c9c8d5f0318664b32",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+    "sha256": "a77130128f7143f085ddc02894d8a66e19c0de64d17bfcbaf3a130687ca9b04b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+    "sha256": "ee91ece48af2693a30944504b5f86d164d668da5a8a06dd5bacc1005fb6db681",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "sha256": "4c925ce0db9f7acb5b14be7d603bdd2ac5ad9a685389a569e5ad9557881c9ca9",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/reviewedErasureService.js",
+    "sha256": "4d205b3fee9734a6f80678f0270cfa2236fbe1a0d6fd30dadb78b701cc1e73e3",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/observerArch/contextBuilder.js",
+    "sha256": "b38596eb9e5e75ebcc472ff6254022a64b97776992996ddf53c657719687770b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/package-lock.json",
+    "sha256": "3edcac2bebba199296aa5581e386985e21352eb8f8138f7e79a9001556172226",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/package.json",
+    "sha256": "28e0c126f0a1f1a5b2b0c5ca29c94661cb8878bf11864ea2c7f3b26fe21d6443",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/priv-portal-dist/assets/index-Bw8qu_kV.js",
+    "sha256": null,
+    "state": "deleted",
+    "hashProvenance": "verified_absent",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/priv-portal-dist/assets/index-CHJoWDFq.js",
+    "sha256": "33341e6078fc626cfdc1563665c35561e1fc2052a913a29da0f3b4cb93870ccb",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "generated_artifact"
+  },
+  {
+    "path": "backend-logic/priv-portal-dist/assets/index-CplfdzHq.css",
+    "sha256": null,
+    "state": "deleted",
+    "hashProvenance": "verified_absent",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/priv-portal-dist/assets/index-QGGW5EVH.css",
+    "sha256": "91b13ec577479add8f53e3db6e34152c5cdd2b55f1e7b5dbe29abd31bf1b7824",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "generated_artifact"
+  },
+  {
+    "path": "backend-logic/priv-portal-dist/index.html",
+    "sha256": "73862210563b7fbf6af597a9e11edb1efaee1a4a3152dddd5700c75095a68a9f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "generated_artifact"
+  },
+  {
+    "path": "backend-logic/realtimeArch/realtimeEmit.js",
+    "sha256": "b81b752632477ba7b2c70487ab10fe11879329a98c3cf1a2b6b8c5014efd9778",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/realtimeArch/realtimeRoutes.js",
+    "sha256": "3796437951ac22ca0e82d60172cf80c06c332d306c9ed2d264fb2fac1e70df77",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+    "sha256": "411c0aab6052591c910b88120f9df28c0056da40b6867c8b39ec838cd773f0c3",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/audienceMetrics.js",
+    "sha256": "1edfd2023d88722c01011d6ec25df8190df821de55e584e3733dee806528e893",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/audiencePrivacy.js",
+    "sha256": "2ecc83ee451d7024410981fdf2784c00aac0618e57ba91e3468917dca863764c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/birthdayPolicy.js",
+    "sha256": "89bcf1239d562499d7b13a20294715f8a19b25385b6d6f11e4335e4917c47935",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/legalCatalog.js",
+    "sha256": "745480c3ca6a35a9c6f239cd08131cc44be0a455474f3e3b8b8c39f15f9310a5",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/legalPolicy.js",
+    "sha256": "17ddc9619d307b9f6e738e35f58cb747f03aa15107025c0f71bf6f24f407d4dd",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/sessionGuard.js",
+    "sha256": "70b6ae18be7bd49ea9ad63f47b5508a16d0767fcc050ad6cdf7525aacaeead7f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/sessionUser.js",
+    "sha256": "2121ff039cbe63989362a48b7f3bd01b4b8f79b482ce3f1ed67f52bc2c88a3e1",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/mainController.js",
+    "sha256": "28ebb191fd3a941afa333a28136994933197a06c70b528a8ec63d88e4a917ff9",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/models/accountDeletionModel.js",
+    "sha256": "cd3de2aca95a6aacbe93376e946dbe2627a9f566962723053078e8b0b8b8b96c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/models/audienceDailyModel.js",
+    "sha256": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/models/authOnboardingModel.js",
+    "sha256": "38772888ec7f95fd169bb609b09921b22484e483ed5ae9f4da303ee5bffa9894",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/models/lifecycleVisibility.js",
+    "sha256": "dcdf99ab27a8d66f1ba2cd03abef3965ed7ef3e612bbfbf39ad3dc7ef745f996",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/models/signupEligibilityModel.js",
+    "sha256": "32c62eed00f0b7dda64d9f7c856c1042ab347ae384b0fa96b35074676e3ad00f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/models/verseEventModel.js",
+    "sha256": "355e4f69df6e5ce782482907788143db804161de03b7a8e427024e586f8914d6",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/schemas/birthdaySchema.js",
+    "sha256": "3414783aa4179e7bae4fb76be9654b49a1bce7ab80402b210a0190cb43540dce",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js",
+    "sha256": "3b9723e1466d67598b87110c23a79f86973cdd87bdfba77dbd7d95229280b58b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/accountCleanupService.js",
+    "sha256": "4af91bf4cc156c91072234429ef67d5300f8ed24e2ae5e5022f649fdd482ccfe",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/accountDeletionService.js",
+    "sha256": "26bf24ce20ddabe4a3cb79557911e46ea1296df37c7bd7043f8ef4b3a451ef45",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+    "sha256": "eb610ef472746962010aa7cbaa2f3e8decc46b9a5a3e9761b9b45021b99f9d6f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/audienceMetricsService.js",
+    "sha256": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/authOnboardingService.js",
+    "sha256": "0ab143875c8d980564ab881bc1730654ea7460494c3241afbd040981b853ee9a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/birthdayService.js",
+    "sha256": "89b3847374a3794967ce33e1b8cc9e4d365a7262c61f3cba77ea4156f699e6c0",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/emailSender.js",
+    "sha256": "1b19f8b328bbf1c6f361875c0ab4a7857eddba4d31b6607eb1810e2f6f7f0f37",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/identityService.js",
+    "sha256": "1a3a2d878700a833b43325c2139257024fccdddd0e04ff8dc20a8afa06da8b3c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/legalConsentService.js",
+    "sha256": "142c1f50b28f6514066abf1dcbae029f72712892d0f7a1c07eba5468724a5364",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/lookIntoService.js",
+    "sha256": "939aeab5d5167a93f6c6e268c8bfe3a8123b5aefef88519a41a8b58dc7078eb2",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/mainContentService.js",
+    "sha256": "5623002972d8c9a784a51f3a35b0e7536dfa74f406ab2f6a6c00a2a1ea7eecc4",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/messagingService.js",
+    "sha256": "5d5c9ea2b6195de258a54a3922153cb46ef035b524cd19208b88a671d2de64ff",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/recommendationService.js",
+    "sha256": "23a9520320259f10095ea0aa20838b81c761b09bc8a3ddfca015ba8126231130",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/signupEligibilityService.js",
+    "sha256": "75c02aa04aeb14d136522b0a977f86812e21ea912e797d87f1fd22a40955090d",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/verseEventService.js",
+    "sha256": "8f2996887d8109fd07e2d67ef8533c086b4b2305e07c1ea46ddd7ee1e1b6dafb",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/roraArch/services/verseOwnershipService.js",
+    "sha256": "2ae6c45c5556b9b88eb12734a5d3289032618d7707bd931236714a6d80cceb3e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/activateLegalCatalog.mjs",
+    "sha256": "e90e2cc904731071946779f8c9d3753385d79f0a1867f7e4699157fe0d228945",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/applyLegalMigration.mjs",
+    "sha256": "b56af019826ef1296fd723dcd98e68b2a90d7de8db42c16941e124a815f3794a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/computeAudienceDaily.mjs",
+    "sha256": "01594a4cbe9fa7c2ddf0feaf4cb11519edc7bb5b46b7e9c8acbe0fbba519e536",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/computeDailyStats.js",
+    "sha256": "1d851544d79edeec7dbac32da13b29348989edf3c3d6e15f9b672479afedc70b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/expirePrivacyDeliveries.mjs",
+    "sha256": "b2aa3cbd089b69fdbdb96eb462612db8725b3c618fbf62755d6aff61215f01df",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/exportRestorePrivacy.mjs",
+    "sha256": "83378bc02f363a78ed4841e64ffe71486e4dd12021e7d0b8357f4fa3b33b45a7",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/inventoryHistoricalMedia.mjs",
+    "sha256": "0becf80f5575195a7ce728326e60109d23d0fbe47335a42e1195ec2582adfd2f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/legalAdminRecords.mjs",
+    "sha256": "0fa3f4da4ca93e09fff6aa1a3ffe452edd799eec9f000e9d6a964f2284830cb2",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/licensedAssetFetcher.js",
+    "sha256": "2f6068e5d7d5fcb6b1d7eeed933b3edf75e11ed3f8401a42b47856df5eee57b5",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/primeSeedEmb.js",
+    "sha256": "962a431a215902a28e4035250c7eaa927a5ab71fc790f4084b358ba0b9ff624e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/registerHistoricalMedia.mjs",
+    "sha256": "18456ca1ba735bf68a542b512cee020aaa48a266c37829e5761844dcb81d0863",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/restoreQuarantine.mjs",
+    "sha256": "6c522ad1912415e28c9559b9e5a61fcb8d580350bba415b9b0bf92577ab4538d",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/runAccountDeletionSweep.mjs",
+    "sha256": "cf18de64f572f6171c8501a29e23951f2e10252743869ca744caaf96e3b09828",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_account_lifecycle.sql",
+    "sha256": "a679579f0d8f454b581412254d60ea94d5a00321ff7aa7c5b8173a31aebd343a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_assent_authority.sql",
+    "sha256": "ea3006063b9a56e6277948bcc140dd6722c16c3020886912e895079e33705dc7",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_catalog_seed.sql",
+    "sha256": "8f391710248d3cccedf5314aa57c30c70faae130a928c85c211dc8f211e0c666",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_content_boundaries.sql",
+    "sha256": "35f945846b16f0333b76c570f1f4887cb6924ec751b2e9b8d4d96756c8e31c38",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_learning_controls.sql",
+    "sha256": "3f8f6bba2fa87803d34e546858f529da7c9a79936da376503485f0862c9d9a42",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_media_authority.sql",
+    "sha256": "83475c356641908b54275a3ee881bc19f40c9a793316e3a55d3fc779ad66ed98",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_purge_authority.sql",
+    "sha256": "62dab401899389e8b16a6c33d4f4a1b7a2c34c3c8400423af30526dc56b3a2c5",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_retention.sql",
+    "sha256": "c6b0484619e91062985dc4139d1a4d2f75923fdf8f07eac77353bf2e3f2cb5cd",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-07_legal_admin_records.sql",
+    "sha256": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-07_legal_admin_transition.sql",
+    "sha256": "925609222da197813ebba722bc6cd0b26239ce28b22126a77656390d09c8b878",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-07_legal_audience_controls.sql",
+    "sha256": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-07_legal_compatibility_repairs.sql",
+    "sha256": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-07_legal_eligibility.sql",
+    "sha256": "285fb6987f6a716119e9a4320da1bbb3b5269290389b0608b79ca0fd874e762e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-07_legal_release_prepare.sql",
+    "sha256": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-07_legal_restore_authority.sql",
+    "sha256": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_essential_retention.sql",
+    "sha256": "58a9946b33001b742a571d3d73c08c1408e90e636c84453f21aa0a53c8abeb3e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_media_historical_alias.sql",
+    "sha256": "3d326117b34144361e7b84ee3f5ff8aaa68db5b6f902b02048e613f26ffff78d",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_media_integration.sql",
+    "sha256": "a424aa94e3c9ca29f7e83e43e9922c9287035d0eb90eb643c993e0d365aa85de",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_media_invalidation.sql",
+    "sha256": "199b52ecce2655e2dd20a46d5091939f742dc62aa976fefcfcf11664dacbf392",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_media_legacy_context.sql",
+    "sha256": "488c4cafacc6b22f530ad34f47a6fb9fc37a3fd8d0ef494f5299c8b3daadb5bb",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_legal_media_transition_postlude.sql",
+    "sha256": "3f9ef0f94d3fc377ab219d7877e4dd9dd3ca53a7208b3dbbbf9c3118be8bbf95",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_media_cache_cutover.sql",
+    "sha256": "32aadbca0938fe2b9aa2a75853380609c93e4615453b68b639934f97be72265a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_media_cache_preparation.sql",
+    "sha256": "70c6880e9a9eb22d4c0dee832b65aa2d1e9947cdb248d73d711229852a4f63c2",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-08_owned_media_historical_inventory.sql",
+    "sha256": "b6b083b6a01c1bb689821624d149dc212f7a30150f20cfdae8bddb1d67980839",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/verifyBackendProductionLayout.mjs",
+    "sha256": "96aaf16f1b7495107dce5c46ae946996b8c4e6b379e8a222f0b30a59ce8c2388",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/scripts/watchLegalCases.mjs",
+    "sha256": "cc4462d14ee73897e4fefaebde012e71b10a7db242733b8d0c28821cc4ccb505",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/server.js",
+    "sha256": "5ab32bc50105db62405ce41afb806059979cffede2b8dd39205fb1d9d42cba7a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/shared/legalCaseWatch.js",
+    "sha256": "620b404538591718c563b506e573584750580dcfc5346dbdbe1b79f34456edaa",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/shared/legalCaseWorkflow.js",
+    "sha256": "36d5feb82bf04058e5ba832cd82ed9047a6becfd751a32c3563ea9696f7885c9",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/shared/logPrivacy.js",
+    "sha256": "07907f6f4b4e9b3ccb6286f4df953af91cf33a35ad344f7b2c6a75e900ca4f58",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/shared/logger.js",
+    "sha256": "574186958d12d648bb6d6bde6505db0f23f0f51af7671f30d4eb3130a157ae0c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/shared/mediaUpload.js",
+    "sha256": "22d65b3fcd3897fd859f853036800bd0a69fe9bbaa7a9347ba88ccedbb63792e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/shared/minimizeAuditPayload.js",
+    "sha256": "ba5b29a6df09883042ab125e907962cf21585f24c83da6a388773c9b6a6748a8",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/shared/privacyResponse.js",
+    "sha256": "ee6ffb0192420e93e83585597cc3b9f115e17408ef5dad825c6a6a8db6d274a1",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/shared/resourceStorage.js",
+    "sha256": "c263c63c307558c8fa9536dab79f893962198731464273bf628d54343785ffbe",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/shared/restorePrivacy.js",
+    "sha256": "f95209f310a5af88dfa4dc50e0dbe87ad7e32b7572b32a30714eabfd07fa2e44",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/adminProcessingBoundaries.test.mjs",
+    "sha256": "892eef5ed5cfa0054336ecb2d670038317e5ddbd24d09003651d41c28a609438",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/adminRecordsPgProof.mjs",
+    "sha256": "3aec4836ff6a7c02e83241468895f9e55c5d56aecff60095102b165c904d20a9",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/audienceLegalBoundary.test.mjs",
+    "sha256": "83a11271de4061350be00ea78c2bccfef052240780d6fb0bc9ecd59078314259",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/audiencePopulationPgProof.mjs",
+    "sha256": "e5e274b506ae56485b0ee4a0e7ba3f87eeb9b999b4b51d8ec7d92b34d4d4dc52",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/authOAuthContract.mjs",
+    "sha256": "42198f2a4b923988678e5d6ab54a396f381ae362b2bee6299e6ac91df8931c43",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/birthdayCompletion.test.mjs",
+    "sha256": "44b0c7d4aeaed6c5fcb36052161de11ba49dd41da9b0c09c251d4f8e41cc4b3a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/birthdayPolicy.test.mjs",
+    "sha256": "541b7c4e13174676df6e8cd4fc5a7d49801c24c14a2801e07951228fca1d0b8f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/combinedMediaAuthority.pgproof.mjs",
+    "sha256": "3f25ffe9d3aedfce7c0f2bbe28dc1fe239cd97920d37542feae75d1d0bdc47c8",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/contactAccess.test.mjs",
+    "sha256": "880a3bf6331066ed8cdd27a4cf00dc60ae1a84e9b9fc7256742566572a8f4374",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/essentialRetention.test.mjs",
+    "sha256": "e2b457ac656b75f5a6409a9fa23fdee47229a9ccced5ab0df20a92a667eb14b0",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/essentialRetentionPgProof.mjs",
+    "sha256": "585cb22502f874d9b98fee7308d7bec90463cbab272711262b72565296104008",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/helpers/mediaAuthorityFixture.mjs",
+    "sha256": "b8da333396cce2bee9cda8259c15ac72d66685db074691d0e04b47beecbf5164",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/helpers/mediaInvalidationRestartWorker.mjs",
+    "sha256": "97934e31533e9dfbc5510ae4b8aa7ac915d92493f7180e4587f66ea928fb638c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/historicalMediaOwnership.test.mjs",
+    "sha256": "a815f49441bf37c4c287fb08186d58f1c8e50f6584aa0cfc49fce3fce95a011a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/historicalMediaRegistrationPgProof.mjs",
+    "sha256": "f3482610a7f3745ffb6b6dcbe1d68698eee00c52241a9b6fe77b0ade5c2fd9c7",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalAdminWorkflowPgProof.mjs",
+    "sha256": "9d42de24a835206d0cd4e1c5a45289a9f17dc81821d2383706c844151dea2de4",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalAuthBoundary.test.mjs",
+    "sha256": "e90e0094487f15ba9361a4eaa66862d54ff1d7d682ccbb17102f6747af53d47a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalCaseWorkflow.test.mjs",
+    "sha256": "23a5efbfe6c2888418965564935acbbe2e56d30fc76d2ce24082ea5717b6fe55",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalCompletion.test.mjs",
+    "sha256": "f260e87b4735f194ff3f6a767de2482eda3f0bccfe06a877a9ff817cb02cf09a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalCompletionPgProof.mjs",
+    "sha256": "93a5f86b4ccd4d6fe17e7d31fc02e9b035e7291bdb6fd83da7e87a63c9ce8f9b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalConcurrencyPgProof.mjs",
+    "sha256": "f0dcaf89a16f9b0ffb08481b34181c56689699d638d0c7f9a4e05fcdaeb40dc6",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalControlsPreparationPgProof.mjs",
+    "sha256": "ecf353b9ea6c757f9de35920146b547f9077da19bb829e58ed902da6057000d7",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalFullSchemaPgProof.mjs",
+    "sha256": "0a197dc413252a3b0fcd85f5bfc6d18e4b401a61758f2a9815b3e1e5af66e613",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalLifecyclePgProof.mjs",
+    "sha256": "f3362a4c1e70b9aaef10ea3ee15833c1301f3423c6075369cbb93457eab4e028",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalMediaAuthorityPgProof.mjs",
+    "sha256": "9e9cdd2275406d217ec80092b7d109cdad63b5b4f51ca342db20d874747fde36",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalPreparationPgProof.mjs",
+    "sha256": "ff242283f17d39654459fdf102e220160811186ac7f302e89d765dfbf553593b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalRelease.test.mjs",
+    "sha256": "86587ef0b7b8138a4e69613a5486fdb02aaa8710736385200ebecab948cece72",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalRestAdapterProof.mjs",
+    "sha256": "08cae1b2f45b549950c5835b1b2fb61f28769a652b3253904d7d5336597c8ae5",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalWorkerPrivacy.test.py",
+    "sha256": "d0a57c74771d0efe2986b3a1f7cd1c56ba3f954a593633a76701f12064105e14",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/legalWorkerRelease.test.py",
+    "sha256": "1ed824db498c3c342e52e1f9da8076c7462b06eb2e6ed101f50d5be471dfb49d",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/logPrivacy.test.mjs",
+    "sha256": "7392e9e1b67c2709007aca27ab3889fd73b7b8caf17c3e87354c19ac8244dd58",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaCacheInvalidation.test.mjs",
+    "sha256": "d69500c4350271770e11c1e2be53fbaec3f59b986251b30f8dd9a327f5bef3fb",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaCacheLifecycle.pgproof.mjs",
+    "sha256": "25374fe5165e581bd35428c6f9c30e0c2f083099482ca1be9acfc9d3e34df48f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaDeliveryProgress.test.mjs",
+    "sha256": "d574a330b4477a191bf582b93be9a6d4c7331b0b838895e1b08632ea12be332e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaDeliveryRevocation.test.mjs",
+    "sha256": "9c0978d1fc6eb66b8f1be9d8221ec1e782ce966c419e38cdde584fab1686c8b2",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaFallback.test.mjs",
+    "sha256": "59f12050db1d191e8d6ef9bd02df7a9e40403c2960f6f7795df4e97b12b0226d",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaGateway.contract.mjs",
+    "sha256": "605d9f53ca2ab796de9194b6cca41beaa3928fcd16a4cf4e1809dc9d2cc1de12",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaGatewayCachePolicy.test.mjs",
+    "sha256": "384bef7f1456793d626a51d3f2010fe44a87553e03e907929878dada8590de4f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaInvalidationRestart.pgproof.mjs",
+    "sha256": "fe657fd59203d815d0069c264292fc5b8ac6312d798d7fbc0a4d856d864897b5",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaObjectCleanup.test.mjs",
+    "sha256": "144e8b69b7aa48fe24389bda95da50a8c2d4d17a601bf24e372b4eba7ed55f66",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaObjectFence.pgproof.mjs",
+    "sha256": "3ca0f663b4be30af77a7bceb694251909f667b88063da6f6efe2099aa6379c1b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaOperatorAlert.test.mjs",
+    "sha256": "9ca6b61edef91cfeecb93a9cc12031ad0b02868991a7892d2c0a2210e852790d",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaRemovalCompletion.test.mjs",
+    "sha256": "0c91f1df6116356a63ed655195ce5afc173a4491ac8f8754479a7ad8fa5a4921",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaRuntime.test.mjs",
+    "sha256": "ddf983ef66c57e53bb91c1fb54ebdc981b11e9d3a1d44bde433a3c91ff51de69",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/mediaUploadDependencies.contract.mjs",
+    "sha256": "2d38197a8bcd789c717bb1ce60011a01dd9b0fbe352ead11fcf44e3e9b3c8892",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/moderationRemovalPurge.test.mjs",
+    "sha256": "30497219c713d3b603ab27e9c3a27c622d389b24f9c5378b3fdf13c9a17e6636",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/noExternalServices.mjs",
+    "sha256": "b8c2fccd75a285a78a729fb19b4ea7605bd8454e5d7c9bb49e3627a5ba600ba2",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/privacyResponse.test.mjs",
+    "sha256": "27a3b285e311d19c0b172f9c3d3e67cd2547670ff7cbdf3b5ca5449fd02acb2f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/privilegeRouteContracts.test.mjs",
+    "sha256": "19a9736394bec7db486dbe95ae4b535c2468df01646fc986fecd65a4c3112073",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/resourcePackFileBackedContract.mjs",
+    "sha256": "b0725ea4a0be61d85a35ef5c06258c5cbd04f566ba20da8ade4fe74626aae3a3",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/resourcePacksContract.mjs",
+    "sha256": "1577ce218e73df952e1142c96587607aeba8b23aa7a81e669f437454c6319962",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/restoreQuarantinePgProof.mjs",
+    "sha256": "fb6ecde84c1ef929d338ccbdcdf01398d4e92c24c765e208171459acd061cde5",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/signupBirthday.test.mjs",
+    "sha256": "3a2e13638895ca3ca6b1ea2bdfd5b4d7f510fc4921d3d17b5a2a8ce349514eed",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/signupEligibility.test.mjs",
+    "sha256": "715cb83ce1d1c02b94ad8d107daa7f8693e0292aa8f2198791b5d7dc8d72b45f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/signupEligibilityModel.test.mjs",
+    "sha256": "2ad698d793a6f05e9f0e1132ae195785af290e0c1748046eb644fd9474dd503f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/signupEligibilityPgProof.mjs",
+    "sha256": "f95a8e8f1a2a79fc96bb87b42b7bf5d63de2069e9bc7c7b3b357990d348d4b5e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/verseResourcePrivateStorageContract.mjs",
+    "sha256": "998b9363a40ee376898e367fad73cad62df5108a70595d42cdfdfe005b1518f3",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/tests/verseResourcesContract.mjs",
+    "sha256": "4248edc1fe4262f9bc11f4cd381d6d08cb3b3d7251133f2670221b839363cc72",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/aestheticNaming/aestheticNamingService.js",
+    "sha256": "0e0aff7d1729690a69393f3fbd282197f4cc08d00be91a38ef3a8093ee53a62e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js",
+    "sha256": "7423ebd8695de4e4277ed8468a3e94a8ba19ad209360b2846994eaa6ef6685d4",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/channelHub/attachments/privateAttachmentStorage.js",
+    "sha256": "52c0d5503df82658def65e1aec83e9a4fee62a4b41c495dbaba7aff7588a416d",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/contracts/verseSettingsDeclaration.js",
+    "sha256": "e7eaad39ba0b8d433b277a89fbe4f4b9b24d84b2c46fac4c3086707fe74c9056",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/resources/verseResourceController.js",
+    "sha256": "2065198e7c9ccc5b8d0ece4bf780387691336053e4ff67b2eb4a953a6f87b65c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/resources/verseResourceModel.js",
+    "sha256": "9d29d1486c5fd7c8ee499eac019a3a713e113c168e0001668a807a96985758f1",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/resources/verseResourceService.js",
+    "sha256": "e3410e74d8fd62186570365fa01cfedf2a2e6e96f8213274d48fd924e59186e1",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js",
+    "sha256": "e31bb23c08d24e2176d59492f94ea47657bbece3756fec5415a5664ad598e591",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/translation/translationRoutes.js",
+    "sha256": "8df93859f382b686692d12c80f5352ce0f6b39417e98800a9339e9524a1f4cba",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/verseModel.js",
+    "sha256": "5ddfbc6408f7dc3d89e5441dd76fbb3d27c629f09c7254159ae0d772e907eec7",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "backend-logic/verseArch/verseService.js",
+    "sha256": "2f225225fc934a5620ae8d26fd7c1fe7c10eef23f3df37d7b4c74343aed789ef",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "embed-worker/legal_release.py",
+    "sha256": "29ed7d5dd90d9483edaaf9055caf0f828f3649ce2963dd3ab1c0d3e4c6532215",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "embed-worker/rora_embed_worker.py",
+    "sha256": "fcfca1a10e85ad48dfffbdeed5225d43e61806c0c40016a8e70f88226a27f9b8",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/cloudflare/README.md",
+    "sha256": "e70abd75490e90fa6393f3f87dd3d257c17ffb7ef9aba5ef8f775b2ebc530058",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/cloudflare/cache-rules.json",
+    "sha256": "ed7e335f6b1511ad468e92d44eaebf45c55624dda3a2cc589d1ea16fecb2d558",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/cloudflare/purge-runbook.md",
+    "sha256": "77b2badcbeada1e554b7ad2712425f85687a1def35c7546460650296fbb6e423",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/legal-release/backend.Dockerfile",
+    "sha256": "347532ae918ba6ea56cad6934b6f44bc6b3b6e4698a55761eb79e1a674360316",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/legal-release/backend.Dockerfile.dockerignore",
+    "sha256": "ed17bc94019fa2667f9212ef70d9148f38b8205ec94a53553902177e22276b75",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/legal-release/embed.Dockerfile",
+    "sha256": "6babb5f6777b6b481af4e1a03146d46a3a34a373f44c3dddf2ad0bdbe7cb5ead",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/legal-release/embed.Dockerfile.dockerignore",
+    "sha256": "6e97eab779666d2e433fac2bb48f35b19e3f9150a60bd0b109cada6e8b52556e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/legal-release/rora-legal-case-watch.service",
+    "sha256": "3d01803afeb0c6a0594d8f5ed6bca7987cbf3effca0206251afd44b90d77590c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/legal-release/rora-legal-case-watch.timer",
+    "sha256": "e29d4ec6047f36d892616e2a6ccfd3107a81ee9892f02e2914fdc81d1dae4f1b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/legal-release/rora-privacy-delivery-expiry.service",
+    "sha256": "7ea67d082f49c4f9175debfcbd975a88c1430522b4157610aa18148d1561f855",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/legal-release/rora-privacy-delivery-expiry.timer",
+    "sha256": "f14cca5dcc2f9dc7707c6ea8b0fd0cb7f3794b210e80904bdd6ad12c6600b4ff",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/vps/import-storage.mjs",
+    "sha256": "17371e8fbe831f2ea9a57dbad085705cea21caefad5a544c83c1f217c78e6dbb",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/vps/restore-database.sh",
+    "sha256": "900ba5a1089add4a8b6ff949843c62ab16b24d24fefd3b13159da52511f81c2e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "infra/vps/restore-storage.sh",
+    "sha256": "19374efc363bdf7c563a2a0879f9f294d72fb037b631afd5aeec5713c458acb8",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-admin-portal/src/components/TaskContactLookup.jsx",
+    "sha256": "c6e6cf5e9db075198f3043759e3a7846870ad133cca0d74768c1296e3b19fae3",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-admin-portal/src/screens/AudienceScreen.jsx",
+    "sha256": "08224a9761ae2bd2b36c97acb451a0c6491119bf48fa3592404e947227c7316a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-admin-portal/src/screens/UserDetailScreen.jsx",
+    "sha256": "49b543325f56020bd264f20affe9ee63ee7790847038d39b2210955e8ff8b322",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-admin-portal/src/screens/UsersScreen.jsx",
+    "sha256": "69ec26c09fbd88c3b701b47dd19a1d43ca74df311c1c5472bfb138086c909480",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-admin-portal/vite.config.js",
+    "sha256": "995f386e1ad379ebda51adfbcf5a8e1b6d1911d85fd3c7d1006c061fd1aad67a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/package-lock.json",
+    "sha256": "a9690696e907425c598b0487a39c04a5c46bc6fe3a2b7d248dde85fab6f28f13",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/package.json",
+    "sha256": "65bdb6b0311513cff5fef55da8db69e255be7ec2fda66780dc60e9cf4e3efc2c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/public/licenses/react-bits.txt",
+    "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/public/media-unavailable.svg",
+    "sha256": "fd68af28ed6c056db0ccc52b2467c210a05d57f00eb1bee7f8da3b350409903a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/scripts/verifyLegalReleasePreview.mjs",
+    "sha256": "fa680c8ee480e0a95ad7dfecdfdb305f406c71f099dc806f0a4f946ada3b2ba9",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/App.css",
+    "sha256": "ef2b57ec95dcfb9c5e1ee9c65a607f10eff596a7cd1fcb720bc662912515e3ca",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/Auth.jsx",
+    "sha256": "c36dc5c2443c080e7b5c761c26e7af7b5cab56f0cda52cc09ee85b5fec5b35ed",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/api/mediaDeliveryProgress.js",
+    "sha256": "123d53d057cc40d1e543b7878257ad4215b0a89f74fa7da3357cb560728ce8b5",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/assets/login-carousel/feed.png",
+    "sha256": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/assets/login-carousel/messages.png",
+    "sha256": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/assets/login-carousel/overview.png",
+    "sha256": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/assets/login-carousel/profile.png",
+    "sha256": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/assets/login-carousel/verses.png",
+    "sha256": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/axios.jsx",
+    "sha256": "2be0d125c43a26f38f53da88036acf1e7dd6317b7a948d58be3894308c581259",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+    "sha256": "197960f367ea73f589ed03ddc03572f938a67c562d33a3f67338921832e3dc32",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/components/DeletionRecovery.jsx",
+    "sha256": "68b8cba716714bac504508ff03f2d36f93b5bd947e8f32dc5947f2b382687c83",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/main.jsx",
+    "sha256": "f78032c4ace669f56880b8748c0e1f8576fe5f41ab4d237897b6d747aad67c86",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+    "sha256": "5e2512b89ce1378f04946776d525ae99a56b81e06bf653e640883a82c49b9963",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+    "sha256": "6e36ca3a50b68060ffdc483ad9d543db56099d200118f6191eb29b6631e6415d",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/main/utils/createIdempotencyKey.js",
+    "sha256": "fc0eb93243d69fbbda39b82b67cb33ec1cfb756a89673c46e213de3b6f7cd4e9",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "sha256": "ee2adc73e859da783f3f2037e20a54c28f5bcff52843de22453c25c5a7e7e574",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/main/utils/verseHeroStyle.js",
+    "sha256": "f02014bb19363cac99d266129c41bf2863d4b7105906c31126c102b9ed3183a4",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/Contact.jsx",
+    "sha256": "c5bbfb07b7ad4b06946df27b553159acc29236a8edf29389040a1121992a4d9e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/ForgotPassword.jsx",
+    "sha256": "f327062a06bd1f99442600920ed450f3b79dedcd5174fc19fe2a85e4a5b48553",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/Login.jsx",
+    "sha256": "c08ea5b73f6cf0a1d98bf6263ca4de52e5228dbbc3be6005fd51dcc9b16f1f34",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+    "sha256": "99b4b20d4294065a085e39fd6e060f3d3efe4be2239869999888f3e78c0c9333",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/Register.jsx",
+    "sha256": "a540e6a3d0e8b6b479674752837424e006aff4eed348ee5c21bd21a3099ce111",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/RegisterComplete.jsx",
+    "sha256": "604b237723c59f74c617724c7457418d3b43e281b7320794397fc78c63451347",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/TermsOfService.jsx",
+    "sha256": "6b24fe534a668c7cfaab6ce7eea727e2f425362d58ab87397aa5eb2296090fe5",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "sha256": "ff90f84e3470ef3c43f4cf5225ea13d170114685b5d4082766eaf155f99b1529",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/AuthFooter.jsx",
+    "sha256": "5c3b74be78f4314b98e9605fcbe547d648e956f4388d48d7a5f180aaf7370665",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/AuthShell.jsx",
+    "sha256": "40f89f7bbe5bf825625ed14065d7bf957163777acd1acf721cc1b3fb1ba57e08",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+    "sha256": "31d117fbbe09a4dd8937748cac2ff2e7941f037fd70a1fd40c3d96584b6b8eb4",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+    "sha256": "191e8bc35f285c5e973ddab734bad1eba8371ae3628da041400686ebbf9df27e",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/Galaxy.css",
+    "sha256": "7ef46a02b5fe21a17b8d559bee5259d06463ba93cca876913a4a4e67d7ef4124",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/Galaxy.jsx",
+    "sha256": "35f97363b76c5f671080e0207373f2f74980ab0f7f36d54e6166e04feecc421a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/LoginLayout.jsx",
+    "sha256": "a78b067e4a972647d43ae1bf19b3d2adcc806225e240baa9336ea632e2413086",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/LoginShowcase.jsx",
+    "sha256": "be5a74be4cbf6a7c3edf3b29709040e193987f716e2c2a4514c908f5909b74a2",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/SignupLayout.jsx",
+    "sha256": "c34ee898a85db46f4c97b2bfe32f9273ab0f0d6109357b355f6fddf405836de8",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/SignupPasswordField.jsx",
+    "sha256": "7cc1b398231a26c9a9b3c4191b48024dbe268774f8a7c56f44af41990fd11400",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/SignupProgress.jsx",
+    "sha256": "9f7cb96b3e4a1fa594db3a6eafde9dc82e37cfe1df80cd245d6262949012f077",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/birthdayPolicy.js",
+    "sha256": "29f19372e68ca1e656c61331e2ec06fe4a55b1ac3b2eb322a14345ed9857f238",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/login-layout.css",
+    "sha256": "6e73ce0336251f6fc9110c7cb60ef28aa5856f6004fb102a0d7b43fe6db5b534",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/passwordStrength.js",
+    "sha256": "e9c966727f48b9eb540c83a258a3d2989b1fb18408a824c31f0d12c8dc8fee51",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/screenBirthday.js",
+    "sha256": "611fd4398aeb5b8e452e5b2357f11aa8e3e0b681e908989308d5f3929ef5c6f3",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/signup-layout.css",
+    "sha256": "06fcd57cdf4cf4166f6320f78fed279f185f384e5f71c341341e4e41d114b83f",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/signupValidation.js",
+    "sha256": "87d97ba49094d31aa8f442c2ffe7b5b8550c3c2ed0c237713634b00b3706d264",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/useReducedMotion.js",
+    "sha256": "073987572115016e7ed6a24e70ca63fd553e1cda89c1c410990fc713eef55919",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+    "sha256": "7957933dcdc4983808780f11e9c95e7832e744a76b05f5e0273b299ba3e60f3a",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/InfoLink.jsx",
+    "sha256": "8f32232fb7eee6e2685028d8ae6aa62c55a48ff3ef2cb1efb2a51304ef87dbb8",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+    "sha256": "8af461d9e40b20d7238b6fe4ef66772c14d8827634218185dc108424c6424542",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+    "sha256": "7396514b414bbdfaf7cc25c765bdd3adcab52285c8c73a95a5c9335d5d7476fa",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/LegalContentsDropdown.jsx",
+    "sha256": "af4dfc3b6232374d26793894a16552bb9257b46f00b9c31c2c238f5938d76e28",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/LegalDocument.jsx",
+    "sha256": "69dd832a0de0ebfb782473dc10cec5d0cfdc6ae1c551d84ec02a28090fc11f47",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/LegalHistory.jsx",
+    "sha256": "d58cdb2640715e3f64d102e3aa32a412975100e188d5565a5c1488e50aea958b",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/archive/notices.json",
+    "sha256": "f444b822538124e1f9d1aec289f5bdfcf0e84ed67214b9fc063fe19e32dfc8c5",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/currentLegal.js",
+    "sha256": "2f605178da7969ca1501e6bd4051422f46b5a45f4ddb88eea2f8fd8b858c5bdd",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/infoNavigation.js",
+    "sha256": "752ba424488600feae5ce144355dd002df43bf75bab68b2fc3bc06a024b06a52",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/legal-document.css",
+    "sha256": "b2198c13b27e0269ada8d2e1a1271f146dd86b12a060af7f56c9b02436acc8f2",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/review/Review.jsx",
+    "sha256": "d79d27c18955e40a0189b6501b286032fc04011134266edd00965190050f37a7",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/review/drafts.json",
+    "sha256": "07c9ccfd4c4c22d67c364ffc268b08be6a2531b2aad0f8871ca7c1c16da60b83",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/review/entry.jsx",
+    "sha256": "8e3d2bfec5ce57c8a94a4b1f333c9199f8f248e3a3b19f0a0edb783b940a24cf",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/utils/mediaFallback.js",
+    "sha256": "0e53699aaeba7e49d87a4f2d758771c2178e3e141cedd4e198ba29db6d902dad",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+    "sha256": "0831490ba2a58b39ec1a9a753dedb039c96b976ae4b2fecd046e3c56166d5348",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/tests/visual/auth-uuid-compatibility.spec.ts",
+    "sha256": "55109e7408d3908dc282f5fa12bc4e401d309cd18e5da32542cfe5c69b0f04dd",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/tests/visual/helpers.ts",
+    "sha256": "72356409aa8a7b85b1fea946fb8647adbd56fb90c4278083eb425ce58e00ab8c",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-completion.spec.ts",
+    "sha256": "addc6c60de5dd3edb1dbecb0a2c6c8ef592932ba16d5b46377820f489f7ba4c7",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-final-repair.spec.ts",
+    "sha256": "0a27e556ee30ff04297ad14ac336b1f60d565b4cb15921ae4c8e5e9a5371a5a7",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-pages.spec.ts",
+    "sha256": "b575a511257746abdd8a9b88ed4863ae0e55b0216f9d89155702598d83bb2690",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-update.spec.ts",
+    "sha256": "6cfc955b4c546a73f5d5ead26c396abcc46348dfc5a6ffbd97585c89a8c0d528",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/tests/visual/login-landing.spec.ts",
+    "sha256": "b41359678eb0431b9e727a41ab2fb83e2d91361aa8be7998f5f254d0212fd6cf",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/tests/visual/signup-redesign.spec.ts",
+    "sha256": "43baafa1a373fd381f5f8388a435ed65930fa9b0a64af6080b4c80293fd77f51",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "rora-frontend/vite.config.js",
+    "sha256": "1b4050fa2d351832f72c0ce2119d02b32bcea3cf096117559b53f741e3c34da8",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "scripts/checkLegalRelease.mjs",
+    "sha256": "4d55cac4d8cd3b984e7d01316633d8041a067368146baeebcac66f08974f35a9",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "shared/auth/birthdayPolicy.js",
+    "sha256": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "shared/legal/catalog.json",
+    "sha256": "4c964905e7741ee657e55982dd6d4f5cfd72f078bea04ad72816e841e60c8761",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "shared/legal/release.json",
+    "sha256": "82bf5f4f19f5e4040214a5b8072ed1299672867c47f3ce4b742ebc53c29f225d",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  },
+  {
+    "path": "shared/legal/releaseGuard.mjs",
+    "sha256": "eba1f4f999ab9b8819cb71b85e97f83181e2b3cc6837bf85abf8676028a43663",
+    "state": "present",
+    "hashProvenance": "verified_current",
+    "category": "runtime_or_verification"
+  }
+]

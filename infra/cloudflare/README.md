@@ -1,3 +1,5 @@
+> September 8 integration: the current audience policy and execution procedure are in [purge-runbook.md](purge-runbook.md). The desired rule JSON now respects that policy. Historical measurements below are retained as observations, not current targets or evidence of effective configuration. Cache/transform/Worker inspection still needs access.
+
 # Cloudflare CDN for Rora public media
 
 **Status: APPLIED and CERTIFIED 2026-09-01 — CLOUDFLARE_CDN_GREEN.** SSL/TLS Full (strict),
@@ -61,8 +63,9 @@ TTLs are `respect_origin` rather than fixed numbers:
 
 | Case | `Cache-Control` |
 |---|---|
-| public, `?v=` present | `public, max-age=31536000, immutable` |
-| public, no `?v=` | `public, max-age=300, stale-while-revalidate=86400` |
+| reviewed independent, `?v=` present | `public, max-age=300, s-maxage=3600` |
+| reviewed independent, no `?v=` | `public, max-age=60, s-maxage=300` |
+| user/resource/viewer-dependent content | `private, no-store, max-age=0, must-revalidate` |
 | private | `private, no-store, max-age=0, must-revalidate` + `Vary: Cookie` |
 
 The gateway is mounted **before** the cookie/session/CSRF stack, so public media responses carry

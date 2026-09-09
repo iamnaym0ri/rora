@@ -115,6 +115,7 @@ export default defineConfig(({ mode }) => {
     base: "./",
     plugins: [react(), portalSpaFallbackPlugin()],
     build: {
+      rollupOptions: { maxParallelFileOps: 1 },
       outDir: "../backend-logic/priv-portal-dist",
       emptyOutDir: true,
     },

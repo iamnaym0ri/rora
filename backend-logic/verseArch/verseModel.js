@@ -1237,6 +1237,14 @@ export async function getFeedUserProfile(subAccId, verseType) {
     .maybeSingle();
 
   if (error) throw error;
+  if (data) {
+    const { data: persona, error: personaError } = await supabase.from("verse_sub_accounts").select("user_id").eq("id", subAccId).maybeSingle();
+    if (personaError) throw personaError;
+    if (!persona) return null;
+    const { data: allowed, error: gateError } = await supabase.rpc("account_learning_allowed", { p_user_id: persona.user_id, p_verse_type: verseType });
+    if (gateError) throw gateError;
+    if (!allowed) return null;
+  }
   return data;
 }
 

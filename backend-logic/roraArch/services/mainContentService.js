@@ -1,3 +1,4 @@
+import { dispatchMediaInvalidation } from '../../mediaArch/mediaInvalidation.js';
 /**
  * Main Content Service
  *
@@ -103,24 +104,10 @@ function validateMediaPolicy(files) {
   return null;
 }
 
-async function cleanupOwnedMainContentMedia(rows, userId) {
-  const prefix = `shell/posts/${String(userId)}/`;
-  const expectedBucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
-  const objects = (rows || []).flatMap((row) => {
-    let metadata = row?.metadata;
-    if (typeof metadata === "string") {
-      try { metadata = JSON.parse(metadata); } catch { metadata = {}; }
-    }
-    return Array.isArray(metadata?.storageObjects) ? metadata.storageObjects : [];
-  }).filter((item) => (
-    item?.bucket === expectedBucket
-    && typeof item?.objectKey === "string"
-    && item.objectKey.startsWith(prefix)
-  ));
-  await Promise.allSettled(objects.map((item) => deleteResourceObject({
-    bucket: item.bucket,
-    objectKey: item.objectKey,
-  })));
+// SQL captures old media references transactionally before post removal.
+// Dispatch failure does not lose the durable cleanup task or restore the post.
+async function cleanupOwnedMainContentMedia() {
+  await dispatchMediaInvalidation();
 }
 
 // ─── Create ─────────────────────────────────────────────────────

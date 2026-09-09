@@ -1,0 +1,106 @@
+{
+  "FR-AGE": {
+    "id": "FR-AGE",
+    "path": "backend-logic/scripts/sql/2026-09-07_legal_eligibility.sql",
+    "current_sha256": "285fb6987f6a716119e9a4320da1bbb3b5269290389b0608b79ca0fd874e762e",
+    "recon_sha256": null,
+    "environment": "local final repair; not production",
+    "evidence_strength": "Local authority source; deployment and real operator review not established",
+    "sections": [
+      "P2",
+      "P10",
+      "P13",
+      "T2"
+    ]
+  },
+  "FR-AGE-PROOF": {
+    "id": "FR-AGE-PROOF",
+    "path": "docs/reports/legal-final-repair-2026-09-07/completion-pg.log",
+    "current_sha256": "fcaab0a79115d9decc3d1a1dc2bd18bbb5c22f10ccc95f3727fd07de3528a6db",
+    "recon_sha256": null,
+    "environment": "local final repair; not production",
+    "evidence_strength": "Disposable PostgreSQL with synthetic rows, not full deployed schema or byte adapters",
+    "sections": [
+      "P10",
+      "P13",
+      "T2",
+      "T16"
+    ]
+  },
+  "FR-RELEASE": {
+    "id": "FR-RELEASE",
+    "path": "shared/legal/releaseGuard.mjs",
+    "current_sha256": "eba1f4f999ab9b8819cb71b85e97f83181e2b3cc6837bf85abf8676028a43663",
+    "recon_sha256": null,
+    "environment": "local final repair; not production",
+    "evidence_strength": "Local build/runtime release guard; source selection and prerequisites, not publication",
+    "sections": [
+      "P2",
+      "P14",
+      "T1",
+      "T21"
+    ]
+  },
+  "FR-CASE": {
+    "id": "FR-CASE",
+    "path": "backend-logic/shared/legalCaseWorkflow.js",
+    "current_sha256": "36d5feb82bf04058e5ba832cd82ed9047a6becfd751a32c3563ea9696f7885c9",
+    "recon_sha256": null,
+    "environment": "local final repair; not production",
+    "evidence_strength": "Owner-run references and review logic; not a real mailbox or removal completion",
+    "sections": [
+      "P2",
+      "P10",
+      "P11",
+      "P13",
+      "T10",
+      "T11",
+      "T13"
+    ]
+  },
+  "FR-PROVIDER": {
+    "id": "FR-PROVIDER",
+    "path": "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs",
+    "current_sha256": "842a0bf2ba36d811291db8355e68a370461a329a7b1e5175dc49fd63a2367042",
+    "recon_sha256": null,
+    "environment": "local final repair; not production",
+    "evidence_strength": "Dispatch containment and text recipient boundary; actual deployed provider contract/settings still require review",
+    "sections": [
+      "P7",
+      "P8",
+      "T14"
+    ]
+  },
+  "FR-LIABILITY": {
+    "id": "FR-LIABILITY",
+    "path": "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md",
+    "current_sha256": "fdfed12a0d5cc371f479f2099cc6b0967846c2d5bf8a7045f918423dc7f1fd2f",
+    "recon_sha256": null,
+    "environment": "local final repair; not production",
+    "evidence_strength": "Exact recommendation and targeted primary research, not owner approval or enforceability assurance",
+    "sections": [
+      "T19",
+      "T20"
+    ]
+  },
+  "FR-OPERATIONS": {
+    "id": "FR-OPERATIONS",
+    "path": "docs/reports/legal-final-repair-2026-09-07/release-actions.md",
+    "current_sha256": "bb62dfa5825936fed82117b15ce0e4e8a0debfba6623526506d27279ab5b9a57",
+    "recon_sha256": null,
+    "environment": "local final repair; not production",
+    "evidence_strength": "Specific unresolved operational actions and release consequences; not completion evidence",
+    "sections": [
+      "P1",
+      "P6",
+      "P8",
+      "P10",
+      "P11",
+      "P12",
+      "P13",
+      "T1",
+      "T13",
+      "T16"
+    ]
+  }
+}

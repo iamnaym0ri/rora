@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const EMERGENT_SAMPLING_RELEASED = false;
 /**
  * discoverEmergentSeeds.js
  *
@@ -862,6 +863,12 @@ async function persistRunSummary(summary, connectedClient = null) {
 
 // ---------------- main ----------------
 async function main() {
+  // Suspend sampling and reuse of old sample_sources as well as provider calls.
+  // Source-rights and audience revalidation must precede a separate re-enable.
+  if (!EMERGENT_SAMPLING_RELEASED) {
+    logger.warn({ code: "source_permission_review_required" }, "Emergent sampling is paused pending source-permission and audience review");
+    return;
+  }
   const RUN_ID = `run_${new Date().toISOString().replace(/[:.]/g, "-")}_${sha1(Math.random()).slice(0, 6)}`;
   const startMs = Date.now();
   const summary = buildRunSummary(RUN_ID);

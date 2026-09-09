@@ -1,0 +1,5 @@
+{'pid': 28320, 'nice': 10, 'cpuAffinity': [0], 'ioPriority': 'best-effort: prio 7'}
+PASS production layout: 720 local modules resolved inside the artifact
+PASS missing backend core module: deterministic failure detected
+PASS direct Node start: health degrades honestly and SIGTERM exits cleanly
+PASS fatal startup/process paths: missing secret and fatal events exit non-zero

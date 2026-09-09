@@ -901,7 +901,7 @@ export async function sendLookIntoMessage(req, res) {
     for (const file of files) {
       try {
         const folder = `verse-dm/${verseKey}/${threadId}`;
-        const { publicUrl, objectKey } = await uploadToBucket({ file, folder });
+        const { publicUrl, objectKey } = await uploadToBucket({ file, folder, ownerId: req.user?.id || req.session?.user?.id });
         const mimeBase = (file.mimetype || "").split("/")[0];
         attachments.push({
           type: mimeBase === "image" ? "image" : mimeBase === "video" ? "video" : "file",

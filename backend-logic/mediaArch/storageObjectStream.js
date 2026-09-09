@@ -230,7 +230,7 @@ function applyResponseHeaders(res, upstream, options) {
  * @param {object}  args.res            Express response
  * @param {string}  args.bucket         Storage bucket — already authorised by the caller
  * @param {string}  args.objectKey      Storage object key — already authorised by the caller
- * @param {string}  args.cacheControl   Exact Cache-Control to emit
+ * @param {string|Function} args.cacheControl Exact policy, or a getter evaluated after reauthorization
  * @param {string}  [args.corp]         Cross-Origin-Resource-Policy value
  * @param {string}  [args.contentType]  Overrides the upstream content type
  * @param {object}  [args.disposition]  { type: "inline"|"attachment", filename }
@@ -245,6 +245,8 @@ export async function streamStorageObject({
   corp = CORP.PRIVATE,
   contentType = null,
   disposition = null,
+  beforeResponse = null,
+  maxDurationMs = null,
 }) {
   const method = String(req?.method || "GET").toUpperCase() === "HEAD" ? "HEAD" : "GET";
   const controller = new AbortController();
@@ -262,6 +264,16 @@ export async function streamStorageObject({
   }, upstreamHeaderTimeoutMs());
   if (typeof headerTimer.unref === "function") headerTimer.unref();
 
+  let durationTimer;
+  if (maxDurationMs) {
+    durationTimer = setTimeout(() => {
+      controller.abort();
+      res.destroy();
+    }, maxDurationMs);
+    durationTimer.unref?.();
+    res.once('close', () => clearTimeout(durationTimer));
+    res.once('finish', () => clearTimeout(durationTimer));
+  }
   let upstream;
   try {
     upstream = await fetch(upstreamUrlFor({ bucket, objectKey }), {
@@ -286,6 +298,18 @@ export async function streamStorageObject({
     headerTimer = null;
   }
 
+  // Authorization precedes conditional handling, including a validating 304.
+  if (beforeResponse) {
+    try {
+      if (!await beforeResponse()) throw new StorageStreamError(MEDIA_ERROR.NOT_FOUND);
+    } catch (error) {
+      await upstream.body?.cancel().catch(() => {});
+      throw error;
+    }
+  }
+  // Reauthorization may shorten an independent asset's review window while
+  // Storage responds. Never publish the earlier, longer cache lifetime.
+  if (typeof cacheControl === 'function') cacheControl = cacheControl();
   const status = upstream.status;
 
   if (status === 416) {
@@ -400,5 +424,8 @@ export function sendMediaFailure(res, error) {
   if (code === MEDIA_ERROR.RANGE_NOT_SATISFIABLE && error?.contentRange) {
     res.setHeader("Content-Range", error.contentRange);
   }
-  res.status(status).json({ ok: false, error: code });
+  res.removeHeader('ETag');
+  res.removeHeader('Last-Modified');
+  // Avoid Express generating a validator for an authorization failure.
+  res.status(status).type('application/json').end(JSON.stringify({ ok: false, error: code }));
 }

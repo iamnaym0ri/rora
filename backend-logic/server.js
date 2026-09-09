@@ -1,3 +1,8 @@
+import { startAccountLifecycleScheduler } from "./roraArch/services/accountLifecycleScheduler.js";
+import {createMediaRuntimeBoundary,startMediaCleanupScheduler} from './mediaArch/mediaRuntime.js';
+import { legalReleaseBoundary } from "./middlewares/legalReleaseBoundary.js";
+import ownedMediaRouter from "./mediaArch/ownedMedia.js";
+import { createMediaDeliveryProgress, createDeliveryStatusHandler } from './mediaArch/mediaDeliveryProgress.js';
 import express from "express";
 import dotenv from "dotenv";
 dotenv.config();
@@ -17,6 +22,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { randomUUID } from "crypto";
 import { logger } from "./shared/logger.js";
+import { serializeRequest, serializeResponse, serializeError } from "./shared/logPrivacy.js";
 import { supabase } from "./shared/db.js";
 import { boundedTimeoutMs } from "./shared/boundedFetch.js";
 import { classifyInfrastructureError } from "./shared/infrastructureError.js";
@@ -74,13 +80,18 @@ function parseOriginList(value) {
 
 // ─── Request ID propagation ──────────────────────────────────────────
 app.use((req, res, next) => {
-  req.requestId = req.headers["x-request-id"] ?? randomUUID();
+  const suppliedRequestId = req.headers["x-request-id"];
+  req.requestId = typeof suppliedRequestId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(suppliedRequestId)
+    ? suppliedRequestId
+    : randomUUID();
   res.setHeader("X-Request-ID", req.requestId);
   next();
 });
 
 app.use(pinoHttp({
   logger,
+  wrapSerializers: false,
+  serializers: { req: serializeRequest, res: serializeResponse, err: serializeError },
   autoLogging: { ignore: (req) => req.url === "/" || req.url === "/health" },
   customProps: (req) => ({ requestId: req.requestId }),
 }));
@@ -140,10 +151,13 @@ app.use(cors({
     "Retry-After",
     "X-Request-ID",
     "X-Rora-Service-State",
+    "X-Rora-Media-Delivery",
     "X-Rora-Emergency-State-Source",
   ],
 }));
 
+app.use('/media',createMediaRuntimeBoundary());
+app.use(legalReleaseBoundary);
 app.use("/rora/main/calls/webhook", express.raw({ type: "application/json", limit: "2mb" }));
 app.use(express.json({ limit: "2mb" }));
 
@@ -162,16 +176,13 @@ app.use("/internal/control-plane/observer", observerRouter);
 // single narrowly-typed action it accepts.
 app.use("/internal/connectors", connectorBridgeRouter);
 
-// Rora Media Gateway — public object bytes. Mounted here, ahead of the cookie
-// and session stack, for two reasons. It carries no session, so a page with
-// fifty images must not cost fifty session-store round trips; and the bytes it
-// serves are world-readable on the Storage origin today, so requiring one would
-// buy no confidentiality. CORS and helmet are already applied above, which is
-// what the route needs. Private media does NOT come through here — it stays
-// inside the domain routers that own its authority.
-mountMediaGateway(app);
-
 app.use(cookieParser());
+// Historical local message attachments are not public static assets. They
+// need classified migration to the protected domain before they are served.
+app.use("/uploads/main-messages", (_req, res) => res.status(404).end());
+app.use("/uploads/chat", (_req, res) => res.status(404).end());
+app.use("/uploads/verse-chat", (_req, res) => res.status(404).end());
+app.use("/uploads/verse-dm", (_req, res) => res.status(404).end());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // ─── Session store: Postgres in production, MemoryStore for local dev ────
@@ -346,6 +357,11 @@ app.use((req, res, next) => {
 
 app.use(passport.initialize());
 app.use(sessionTimeout);
+// Historical references can now belong to private conversations or Verses.
+// Resolve the session before checking their current domain audience.
+mountMediaGateway(app);
+app.use("/media", ownedMediaRouter);
+app.get('/media/delivery-status/:ticket', createDeliveryStatusHandler());
 
 // ─── CSRF Double-Submit Cookie ───────────────────────────────────────
 app.get("/rora/main/csrf", (req, res) => {
@@ -369,6 +385,7 @@ app.use(csrfDoubleSubmit([
 
 // ─── Platform Emergency State Check ──────────────────────────────────
 app.use(emergencyMiddleware);
+app.use(createMediaDeliveryProgress());
 
 app.get("/", (req, res) => {
   res.send("✅ Backend is running clean");
@@ -377,6 +394,8 @@ app.get("/", (req, res) => {
 try {
   attachRoutes(app);
   logger.info("Routes attached");
+  startAccountLifecycleScheduler();
+  startMediaCleanupScheduler();
 } catch (err) {
   logger.fatal({ err }, "Failed to attach routes");
   throw err;

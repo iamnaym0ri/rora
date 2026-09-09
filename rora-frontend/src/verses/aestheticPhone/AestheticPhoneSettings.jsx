@@ -335,10 +335,10 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
 
           {section === "discovery" ? (
             <SettingsGroup title="Discovery" dataRole="settings-discovery">
-              <ToggleRow label="Learn from what I do here" hint="Builds your aesthetic profile from what you view, save and like." checked={getAtPath(draft, "taste.tracking") !== false} onChange={(value) => setValue("taste.tracking", value)} />
+              <ToggleRow label="Learn from what I do here" hint="Builds your aesthetic profile from what you view, save and like. Learning stays paused after reset during this MVP." disabled={Boolean(getAtPath(draft, "taste.resetAt") || getAtPath(settings, "taste.resetAt"))} checked={getAtPath(draft, "taste.tracking") !== false} onChange={(value) => setValue("taste.tracking", value)} />
               <ActionRow
                 label="Start my taste over"
-                hint="Ignores everything before now when building your profile. Your posts and saves are untouched."
+                hint="Clears covered learning history and inferred profiles. Learning stays paused after reset during this MVP. Your posts and saves are untouched."
                 actionLabel="Reset"
                 doneAt={getAtPath(draft, "taste.resetAt")}
                 onActivate={() => setValue("taste.resetAt", new Date().toISOString())}
@@ -497,14 +497,14 @@ function ActionRow({ label, hint = "", actionLabel = "Run", doneAt = null, onAct
   );
 }
 
-function ToggleRow({ label, checked, onChange, hint = "" }) {
+function ToggleRow({ label, checked, onChange, hint = "", disabled = false }) {
   return (
     <label className="av-phone-settings-row av-phone-settings-row--toggle">
       <span className="av-phone-settings-row__copy">
         <b>{label}</b>
         {hint ? <small>{hint}</small> : null}
       </span>
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <input type="checkbox" disabled={disabled} checked={checked} onChange={(event) => onChange(event.target.checked)} />
     </label>
   );
 }

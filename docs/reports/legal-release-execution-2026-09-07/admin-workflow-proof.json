@@ -1,0 +1,8 @@
+{
+  "environment": "isolated full schema, synthetic records removed",
+  "checks": [
+    "changed database candidate prevents stale delivery",
+    "complete retrieval, reviewed redaction, encrypted restricted response and durable audit",
+    "operator expiry removes prepared bytes and key, not case evidence"
+  ]
+}

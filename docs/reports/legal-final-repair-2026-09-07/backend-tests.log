@@ -1,0 +1,26 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora/backend-logic
+
+ ❯ tests/legalCompletion.test.mjs (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/legalCompletion.test.mjs [ tests/legalCompletion.test.mjs ]
+Error: Cannot find module '../../../../shared/legal/releaseGuard.mjs' imported from /home/iamnaym0ri/projects/rora/backend-logic/roraArch/services/accountLifecycleScheduler.js
+ ❯ roraArch/services/accountLifecycleScheduler.js:4:1
+      2| import { runDeletionSweep } from './accountDeletionService.js';
+      3| import { logger } from '../../shared/logger.js';
+      4| import { assertLegalReleaseReady } from '../../../../shared/legal/rele…
+       | ^
+      5| // Explicit release switch prevents starting destructive work merely b…
+      6| // out code. SQL claims coordinate multiple deployed scheduler instanc…
+ ❯ tests/legalCompletion.test.mjs:11:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  58 passed (58)
+   Start at  21:17:33
+   Duration  787ms (transform 1.16s, setup 0ms, import 1.85s, tests 285ms, environment 1ms)
+

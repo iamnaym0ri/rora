@@ -1,0 +1,21 @@
+{
+  "startedAt": "2026-09-07T16:51:02.131Z",
+  "target": {
+    "hostname": "rora-data-vps.tail3e8e6b.ts.net",
+    "database": "postgres"
+  },
+  "phase": "prepare",
+  "results": [
+    {
+      "id": "2026-09-07:prepare:2026-09-07_legal_release_prepare.sql",
+      "sha256": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
+      "state": "committed"
+    }
+  ],
+  "identity": {
+    "db": "postgres",
+    "actor": "postgres",
+    "version": "17.6"
+  },
+  "completedAt": "2026-09-07T16:51:03.683Z"
+}

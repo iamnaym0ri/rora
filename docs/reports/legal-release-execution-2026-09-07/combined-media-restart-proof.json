@@ -1,0 +1,27 @@
+{
+  "observedAt": "2026-09-08T21:10:22.389Z",
+  "scope": "real separate Node processes and PostgreSQL; synthetic purge transport; isolated test clock advanced",
+  "processes": [
+    {
+      "state": "retry_required",
+      "outcome": "failed"
+    },
+    {
+      "state": "draining",
+      "outcome": "accepted"
+    },
+    {
+      "state": "idle"
+    },
+    {
+      "state": "purge_requests_accepted",
+      "outcome": "accepted"
+    }
+  ],
+  "checks": [
+    "failed first attempt persisted across process exit",
+    "new process retries without a moderation transition",
+    "drain does not complete early",
+    "second purge by another process completes only its leased generation"
+  ]
+}

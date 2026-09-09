@@ -17,6 +17,8 @@
 // Fake env so importing ../shared/db.js does not throw at module load.
 process.env.SUPABASE_URL ||= "https://example.invalid";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-service-role-key";
+process.env.RORA_PUBLIC_MEDIA_ORIGIN = "https://api.rora.test";
+process.env.RORA_MEDIA_REFERENCE_SECRET = "resource-contract-fixture";
 
 const registry = await import("../verseArch/resources/resourceTypeRegistry.js");
 const perms = await import("../verseArch/resources/verseResourcePermissions.js");
@@ -147,7 +149,7 @@ function makeMemoryDb(seed = {}) {
       return Promise.resolve(result).then(resolve, reject);
     }
   }
-  return { from: (t) => new Query(t), _tables: tables, _calls: calls };
+  return { rpc: async (name) => { if (name !== "lifecycle_hidden_subjects") throw new Error("unexpected RPC"); return { data: [], error: null }; }, from: (t) => new Query(t), _tables: tables, _calls: calls };
 }
 
 function seedBaseWorld() {

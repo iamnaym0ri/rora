@@ -1,0 +1,744 @@
+{
+  "omissions": [
+    {
+      "id": "OM-01",
+      "topic": "Operating entity, business/public contact and market scope",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-visitor",
+        "FL-support"
+      ],
+      "evidence_ids": [
+        "E-browser",
+        "E-bugs",
+        "E-controlplane",
+        "E-db",
+        "E-feedback",
+        "E-infra",
+        "E-landing",
+        "E-motion",
+        "E-server",
+        "E-supportreads"
+      ],
+      "follow_up_track": "Owner facts + legal applicability"
+    },
+    {
+      "id": "OM-02",
+      "topic": "Pre-account/waitlist/rejected signup and exact DOB/correction",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-signup",
+        "FL-waitlist",
+        "FL-age"
+      ],
+      "evidence_ids": [
+        "E-authcleanup",
+        "E-authmodel",
+        "E-birthday",
+        "E-birthdayreport",
+        "E-birthdayservice",
+        "E-browser",
+        "E-guard",
+        "E-oauthui",
+        "E-register",
+        "E-runtime",
+        "E-sessionguard",
+        "E-signup",
+        "E-synthetic",
+        "E-views",
+        "E-waitlist"
+      ],
+      "follow_up_track": "Privacy + notice + engineering"
+    },
+    {
+      "id": "OM-03",
+      "topic": "Linked personas, audience defaults, nonuser information and social graph",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-profile",
+        "FL-ownership",
+        "FL-maincontent"
+      ],
+      "evidence_ids": [
+        "E-delete",
+        "E-identity",
+        "E-profiles",
+        "E-runtime",
+        "E-settings",
+        "E-subjects",
+        "E-upload",
+        "E-verse"
+      ],
+      "follow_up_track": "Privacy + Terms"
+    },
+    {
+      "id": "OM-04",
+      "topic": "Public/restricted bytes, private-message processing and original metadata",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-media",
+        "FL-mainmsg",
+        "FL-versemsg"
+      ],
+      "evidence_ids": [
+        "E-db",
+        "E-infra",
+        "E-mediaauth",
+        "E-mediareview",
+        "E-mediarouter",
+        "E-messages",
+        "E-multer",
+        "E-privateattach",
+        "E-realtime",
+        "E-resource",
+        "E-resourceservice",
+        "E-server",
+        "E-subjects",
+        "E-upload",
+        "E-verse"
+      ],
+      "follow_up_track": "Engineering + Privacy + upload notice"
+    },
+    {
+      "id": "OM-05",
+      "topic": "Public creation visuals despite restricted Verse",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-creation",
+        "FL-media"
+      ],
+      "evidence_ids": [
+        "E-db",
+        "E-infra",
+        "E-ledger",
+        "E-mediaauth",
+        "E-mediarouter",
+        "E-messages",
+        "E-multer",
+        "E-planner",
+        "E-provider",
+        "E-resource",
+        "E-resourceservice",
+        "E-runtime",
+        "E-translation",
+        "E-upload"
+      ],
+      "follow_up_track": "Product decision + notice"
+    },
+    {
+      "id": "OM-06",
+      "topic": "Raw interaction/search history, inferred interests/vectors and ranking explanations",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-hubsignals",
+        "FL-aesthetic",
+        "FL-signals"
+      ],
+      "evidence_ids": [
+        "E-daily",
+        "E-db",
+        "E-embed",
+        "E-events",
+        "E-recs",
+        "E-runtime",
+        "E-selfschema",
+        "E-selfsignal",
+        "E-server",
+        "E-settings",
+        "E-verse",
+        "E-versemodel"
+      ],
+      "follow_up_track": "Privacy + personalization engineering"
+    },
+    {
+      "id": "OM-07",
+      "topic": "Distinct opt-out/reset collection, calculation, use and erasure semantics",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-aesthetic",
+        "FL-hubsignals"
+      ],
+      "evidence_ids": [
+        "E-daily",
+        "E-embed",
+        "E-events",
+        "E-recs",
+        "E-runtime",
+        "E-server",
+        "E-settings",
+        "E-verse",
+        "E-versemodel"
+      ],
+      "follow_up_track": "Engineering + settings notice"
+    },
+    {
+      "id": "OM-08",
+      "topic": "AI planning/naming, operational diagnosis, Vision and hosted embeddings",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-creation",
+        "FL-seed",
+        "FL-observer",
+        "FL-embedding",
+        "FL-aicost"
+      ],
+      "evidence_ids": [
+        "E-aimigration",
+        "E-anthropic",
+        "E-builder",
+        "E-db",
+        "E-embed",
+        "E-intelligence",
+        "E-ledger",
+        "E-mediareview",
+        "E-naming",
+        "E-observer",
+        "E-observerai",
+        "E-observerredact",
+        "E-observerretention",
+        "E-openai",
+        "E-opretention",
+        "E-planner",
+        "E-provider",
+        "E-resourceservice",
+        "E-runtime",
+        "E-server",
+        "E-translation",
+        "E-views"
+      ],
+      "follow_up_track": "Privacy + AI/input notices + provider research"
+    },
+    {
+      "id": "OM-09",
+      "topic": "Provider account regions/retention/training/contracts and cross-border arrangements",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-aicost",
+        "FL-infrastructure"
+      ],
+      "evidence_ids": [
+        "E-aimigration",
+        "E-anthropic",
+        "E-db",
+        "E-infra",
+        "E-intelligence",
+        "E-ledger",
+        "E-logger",
+        "E-naming",
+        "E-openai",
+        "E-provider",
+        "E-ratelimit",
+        "E-runtime",
+        "E-server"
+      ],
+      "follow_up_track": "Owner/vendor facts + legal research"
+    },
+    {
+      "id": "OM-10",
+      "topic": "Cookies/local/session/history keys, draft secrets and browser privacy choices",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-visitor",
+        "FL-signup",
+        "FL-oauth"
+      ],
+      "evidence_ids": [
+        "E-authcleanup",
+        "E-authmodel",
+        "E-birthday",
+        "E-browser",
+        "E-infra",
+        "E-landing",
+        "E-motion",
+        "E-oauthui",
+        "E-passport",
+        "E-register",
+        "E-runtime",
+        "E-server",
+        "E-signup"
+      ],
+      "follow_up_track": "Cookie notice + engineering"
+    },
+    {
+      "id": "OM-11",
+      "topic": "Staff/owner/scoped-support/automated moderation roles and appeals",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-moderation",
+        "FL-support",
+        "FL-admin"
+      ],
+      "evidence_ids": [
+        "E-appeals",
+        "E-bugs",
+        "E-controlplane",
+        "E-db",
+        "E-exports",
+        "E-feedback",
+        "E-guard",
+        "E-mediareview",
+        "E-moderation",
+        "E-observerai",
+        "E-opretention",
+        "E-privauth",
+        "E-privsession",
+        "E-reports",
+        "E-subjects",
+        "E-supportreads"
+      ],
+      "follow_up_track": "Privacy + Terms + procedure"
+    },
+    {
+      "id": "OM-12",
+      "topic": "Per-category retention, jobs, error/retry behavior and archive/backup copies",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-deletion",
+        "FL-infrastructure",
+        "FL-observer"
+      ],
+      "evidence_ids": [
+        "E-accountcron",
+        "E-db",
+        "E-delete",
+        "E-deletemodel",
+        "E-infra",
+        "E-logger",
+        "E-manifest",
+        "E-observer",
+        "E-observerai",
+        "E-observerredact",
+        "E-observerretention",
+        "E-opretention",
+        "E-ratelimit",
+        "E-runtime",
+        "E-server",
+        "E-synthetic"
+      ],
+      "follow_up_track": "Operations/engineering + Privacy"
+    },
+    {
+      "id": "OM-13",
+      "topic": "Account versus persona/content/community exit and ownerless continuation",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-deletion",
+        "FL-personadelete",
+        "FL-ownership"
+      ],
+      "evidence_ids": [
+        "E-accountcron",
+        "E-db",
+        "E-delete",
+        "E-deletemodel",
+        "E-manifest",
+        "E-messages",
+        "E-personapurge",
+        "E-resourceservice",
+        "E-runtime",
+        "E-synthetic",
+        "E-verse"
+      ],
+      "follow_up_track": "Terms + Privacy + exit notices"
+    },
+    {
+      "id": "OM-14",
+      "topic": "Access/export/DOB correction/objection and identity/response workflow",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-support",
+        "FL-age",
+        "FL-deletion"
+      ],
+      "evidence_ids": [
+        "E-accountcron",
+        "E-birthday",
+        "E-birthdayreport",
+        "E-birthdayservice",
+        "E-bugs",
+        "E-controlplane",
+        "E-db",
+        "E-delete",
+        "E-deletemodel",
+        "E-feedback",
+        "E-guard",
+        "E-manifest",
+        "E-oauthui",
+        "E-register",
+        "E-runtime",
+        "E-sessionguard",
+        "E-supportreads",
+        "E-synthetic",
+        "E-views"
+      ],
+      "follow_up_track": "Process/tooling + researched rights"
+    },
+    {
+      "id": "OM-15",
+      "topic": "Guardian/eligibility collection timing and knowledge response",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-age",
+        "FL-signup",
+        "FL-waitlist"
+      ],
+      "evidence_ids": [
+        "E-authcleanup",
+        "E-authmodel",
+        "E-birthday",
+        "E-birthdayreport",
+        "E-birthdayservice",
+        "E-browser",
+        "E-guard",
+        "E-oauthui",
+        "E-register",
+        "E-runtime",
+        "E-sessionguard",
+        "E-signup",
+        "E-synthetic",
+        "E-views",
+        "E-waitlist"
+      ],
+      "follow_up_track": "Owner + legal research + engineering"
+    },
+    {
+      "id": "OM-16",
+      "topic": "Content license duration/scope, member ownership, redistribution and AI derivatives",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-publishing",
+        "FL-seed",
+        "FL-creation",
+        "FL-ownership"
+      ],
+      "evidence_ids": [
+        "E-builder",
+        "E-db",
+        "E-delete",
+        "E-embed",
+        "E-ledger",
+        "E-naming",
+        "E-planner",
+        "E-provider",
+        "E-reader",
+        "E-resourceservice",
+        "E-runtime",
+        "E-showcase",
+        "E-translation",
+        "E-verse",
+        "E-views"
+      ],
+      "follow_up_track": "Terms + operator license decisions"
+    },
+    {
+      "id": "OM-17",
+      "topic": "Copyright complaint procedure, permissions for third-party assets and takedown disputes",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-seed",
+        "FL-moderation",
+        "FL-publishing"
+      ],
+      "evidence_ids": [
+        "E-appeals",
+        "E-builder",
+        "E-db",
+        "E-embed",
+        "E-guard",
+        "E-mediareview",
+        "E-moderation",
+        "E-naming",
+        "E-provider",
+        "E-reader",
+        "E-reports",
+        "E-resourceservice",
+        "E-runtime",
+        "E-showcase",
+        "E-subjects",
+        "E-translation",
+        "E-verse",
+        "E-views"
+      ],
+      "follow_up_track": "Legal research + manual procedure"
+    },
+    {
+      "id": "OM-18",
+      "topic": "Backer entitlements, reservations/referrals, optional ads and future commercialization",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-commercial",
+        "FL-ownership"
+      ],
+      "evidence_ids": [
+        "E-backer",
+        "E-db",
+        "E-delete",
+        "E-runtime",
+        "E-signup",
+        "E-verse"
+      ],
+      "follow_up_track": "Terms + operator plans; no checkout/price promise inferred"
+    },
+    {
+      "id": "OM-19",
+      "topic": "Material changes, durable version/acceptance history and notices",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-signup",
+        "FL-oauth"
+      ],
+      "evidence_ids": [
+        "E-authcleanup",
+        "E-authmodel",
+        "E-birthday",
+        "E-oauthui",
+        "E-passport",
+        "E-register",
+        "E-runtime",
+        "E-signup"
+      ],
+      "follow_up_track": "Engineering + policy maintenance"
+    },
+    {
+      "id": "OM-20",
+      "topic": "Optional connectors/calls, scope/revocation/recording and release state",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-connectors",
+        "FL-calls"
+      ],
+      "evidence_ids": [
+        "E-calls",
+        "E-passport",
+        "E-profiles",
+        "E-spotify",
+        "E-synthetic"
+      ],
+      "follow_up_track": "Product/provider facts + Privacy/Terms"
+    },
+    {
+      "id": "OM-21",
+      "topic": "Availability, exports and shutdown/restore behavior for community content",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-ownership",
+        "FL-personadelete"
+      ],
+      "evidence_ids": [
+        "E-delete",
+        "E-messages",
+        "E-personapurge",
+        "E-resourceservice",
+        "E-runtime",
+        "E-verse"
+      ],
+      "follow_up_track": "Terms + operations"
+    },
+    {
+      "id": "OM-22",
+      "topic": "Dispute/governing-law/liability/warranty/indemnity choices",
+      "status": "Missing disclosure or contractual topic for later assessment",
+      "processing_flow_ids": [
+        "FL-commercial"
+      ],
+      "evidence_ids": [
+        "E-backer",
+        "E-db",
+        "E-signup"
+      ],
+      "follow_up_track": "Legal research; no invented clauses"
+    }
+  ],
+  "representations": [
+    {
+      "id": "REP-01",
+      "surface": "Deployed landing",
+      "statement_or_description": "There’s no single public timeline, no algorithm pushing content at you.",
+      "actual_practice": "Ranked Verse recommendations and aesthetic feed/taste mechanisms exist. Broad no-algorithm wording is materially overstated. Local replacement describes scoped Main feed differently.",
+      "status": "Contradicted or materially overstated",
+      "processing_flow_ids": [
+        "FL-hubsignals",
+        "FL-aesthetic"
+      ],
+      "evidence_ids": [
+        "E-browser",
+        "E-events",
+        "E-verse"
+      ]
+    },
+    {
+      "id": "REP-02",
+      "surface": "Deployed landing",
+      "statement_or_description": "You have full control; completely closed to outsiders.",
+      "actual_practice": "Owner access controls are scoped, public creation images/DM bytes differ, staff systems/host retain authority. Broad confidentiality/absolute owner-control reading unsupported.",
+      "status": "Supported but incompletely described",
+      "processing_flow_ids": [
+        "FL-ownership",
+        "FL-creation",
+        "FL-media",
+        "FL-admin"
+      ],
+      "evidence_ids": [
+        "E-browser",
+        "E-translation",
+        "E-messages",
+        "E-controlplane"
+      ]
+    },
+    {
+      "id": "REP-03",
+      "surface": "Deployed landing",
+      "statement_or_description": "Free to join/use/create/join Verses; transparent if that changes.",
+      "actual_practice": "No runtime checkout/payment pipeline found in searched roots; current free representation observed. No promise free forever. Commercial plan and price-change procedure owner facts.",
+      "status": "Outside-repo fact or operator decision required",
+      "processing_flow_ids": [
+        "FL-commercial"
+      ],
+      "evidence_ids": [
+        "E-browser",
+        "E-backer"
+      ]
+    },
+    {
+      "id": "REP-04",
+      "surface": "Current local landing",
+      "statement_or_description": "Rora suggests places rather than posts, explains why, and lets you switch any of that off.",
+      "actual_practice": "Main Verse recommendation controls/explanations exist; scope matters because aesthetics ranks content and raw event collection can continue after selected opt-outs.",
+      "status": "Supported but incompletely described",
+      "processing_flow_ids": [
+        "FL-hubsignals",
+        "FL-aesthetic"
+      ],
+      "evidence_ids": [
+        "E-browser",
+        "E-events",
+        "E-verse",
+        "E-settings"
+      ]
+    },
+    {
+      "id": "REP-05",
+      "surface": "Current local landing",
+      "statement_or_description": "Invite only, unlisted or public; unlisted reachable by address without being listed.",
+      "actual_practice": "Directionally aligned distinct access/discovery states; file/identity-publication scope and staff access need separate notices.",
+      "status": "Supported but incompletely described",
+      "processing_flow_ids": [
+        "FL-ownership",
+        "FL-media",
+        "FL-creation"
+      ],
+      "evidence_ids": [
+        "E-browser",
+        "E-verse",
+        "E-translation"
+      ]
+    },
+    {
+      "id": "REP-06",
+      "surface": "Current local landing",
+      "statement_or_description": "Rora prepares structure, appearance and framing; you add posts/works/images/conversations.",
+      "actual_practice": "Text brief AI planning and bounded scaffold match current creation path; model-generated naming and inferred labels are separate.",
+      "status": "Supported and adequately described",
+      "processing_flow_ids": [
+        "FL-creation",
+        "FL-seed"
+      ],
+      "evidence_ids": [
+        "E-browser",
+        "E-planner",
+        "E-provider"
+      ]
+    },
+    {
+      "id": "REP-07",
+      "surface": "Current local landing",
+      "statement_or_description": "Separate name/image/bio for every Verse; each place sees the version you set up.",
+      "actual_practice": "Persona customization implemented but remains linked to main account internally; visibility defaults and public projections govern.",
+      "status": "Supported but incompletely described",
+      "processing_flow_ids": [
+        "FL-profile"
+      ],
+      "evidence_ids": [
+        "E-browser",
+        "E-profiles",
+        "E-verse"
+      ]
+    },
+    {
+      "id": "REP-08",
+      "surface": "Signup birthday field",
+      "statement_or_description": "16+ · Not public; your birthday stays off your public profile.",
+      "actual_practice": "Exact date is not ordinary session/public projection; staff/database still store it. Current final validation/local release caveat and null-only correction apply.",
+      "status": "Supported but incompletely described",
+      "processing_flow_ids": [
+        "FL-age",
+        "FL-signup"
+      ],
+      "evidence_ids": [
+        "E-birthdayservice",
+        "E-synthetic",
+        "E-birthdayreport"
+      ]
+    },
+    {
+      "id": "REP-09",
+      "surface": "Signup/OAuth checkbox",
+      "statement_or_description": "I agree to the Terms of Service and Privacy Policy.",
+      "actual_practice": "False default with draft restore; final schema requires two booleans. Server version stamping/persistence failure/history gaps.",
+      "status": "Supported but incompletely described",
+      "processing_flow_ids": [
+        "FL-signup",
+        "FL-oauth"
+      ],
+      "evidence_ids": [
+        "E-register",
+        "E-oauthui",
+        "E-consent",
+        "E-signup"
+      ]
+    },
+    {
+      "id": "REP-10",
+      "surface": "Aesthetic settings",
+      "statement_or_description": "Learn from what I do here; Start my taste over; save search history.",
+      "actual_practice": "Selected read/reset/named-history behavior exists; independent learning and query-copy writers remain.",
+      "status": "Contradicted or materially overstated",
+      "processing_flow_ids": [
+        "FL-aesthetic"
+      ],
+      "evidence_ids": [
+        "E-verse"
+      ]
+    },
+    {
+      "id": "REP-11",
+      "surface": "Waitlist",
+      "statement_or_description": "Leave your email first. Add the rest only if you want to.",
+      "actual_practice": "Email required; name/Instagram/reason optional; no account/age or policy acceptance gate on endpoint. Launch-notification intention needs retention/use process.",
+      "status": "Supported but incompletely described",
+      "processing_flow_ids": [
+        "FL-waitlist"
+      ],
+      "evidence_ids": [
+        "E-waitlist",
+        "E-browser"
+      ]
+    },
+    {
+      "id": "REP-12",
+      "surface": "Email templates/digest",
+      "statement_or_description": "Verification/security code messages and optional unread digest.",
+      "actual_practice": "Templates transmit code/transactional content; digest count groups only, opt-in; actual selected sender log mode and scheduling/tracking outside confirmation.",
+      "status": "Supported but incompletely described",
+      "processing_flow_ids": [
+        "FL-session",
+        "FL-presence"
+      ],
+      "evidence_ids": [
+        "E-email",
+        "E-digest",
+        "E-runtime"
+      ]
+    }
+  ]
+}

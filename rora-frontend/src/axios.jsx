@@ -1,5 +1,6 @@
 import axios from "axios";
 import toast from "react-hot-toast";
+import { createMediaDeliveryTracker } from './api/mediaDeliveryProgress.js';
 import {
     classifyServiceError,
     formatServiceErrorNotice,
@@ -22,6 +23,23 @@ const SERVICE_STATUS_TOAST_ID = "rora-service-status";
 const SERVICE_STATUS_EVENT = "rora:service-status";
 
 const SAFE_METHODS = new Set(["get", "head", "options"]);
+const trackMediaDelivery = createMediaDeliveryTracker({
+    fetchStatus: async ticket => {
+        const base = String(axios.defaults.baseURL || '').replace(/\/+$/, '');
+        const response = await fetch(`${base}/media/delivery-status/${encodeURIComponent(ticket)}`, {
+            credentials: 'include', signal: AbortSignal.timeout(5000),
+        });
+        if (!response.ok) throw new Error('Media progress unavailable');
+        return response.json();
+    },
+    notify: state => {
+        const options = { id: 'rora-media-delivery' };
+        if (state === 'complete') toast.success('Cached media access updated.', options);
+        else if (state === 'pending') toast.loading('Updating access to cached media…', options);
+        else if (state === 'retrying') toast.loading('Cached media access is still updating.', options);
+        else toast.error('Cached media access has not been confirmed yet.', { ...options, duration: 10000 });
+    },
+});
 
 function getCookieValue(name) {
     if (typeof document === "undefined" || !name) return "";
@@ -147,9 +165,12 @@ axios.interceptors.request.use(async (config) => {
 axios.interceptors.response.use(
     res => {
         reportServiceRecovery(res);
+        trackMediaDelivery(res.headers?.['x-rora-media-delivery']);
         return res;
     },
     async err => {
+        // A response can fail after a durable mutation; still follow its receipt.
+        trackMediaDelivery(err?.response?.headers?.['x-rora-media-delivery']);
         const status = Number(err?.response?.status || 0);
         const code = String(err?.response?.data?.code || "").trim().toLowerCase();
         const originalConfig = err?.config;

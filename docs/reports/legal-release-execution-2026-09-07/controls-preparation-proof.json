@@ -1,0 +1,8 @@
+{
+  "environment": "full schema isolated PostgreSQL17.6; supported Nodev22.23.2",
+  "checks": [
+    "compatible controls and exact rerun leave every pre-existing routine, trigger and measured row unchanged",
+    "inherited roles cannot directly read protected releases; public roles cannot read private task authority",
+    "wrong hash is rejected before any migration or ledger write"
+  ]
+}

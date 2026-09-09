@@ -19,6 +19,7 @@
     "axios": "1.18.0",
     "livekit-client": "^2.17.2",
     "lucide-react": "^0.511.0",
+    "ogl": "^1.0.11",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "react-hot-toast": "^2.5.2",

@@ -1,0 +1,9 @@
+# Document consistency for the public-media correction
+
+The approved r5 Privacy did not require a blanket prohibition on shared caching of public uploads. Its substantive coverage remains. The new r6 draft adds three explanatory paragraphs in P8/P9/P10, with exact comparison and hashes in [public-cache-privacy-redline.md](public-cache-privacy-redline.md) and `public-cache-privacy-proof.json`.
+
+Terms/T19, minimum age 16, self-declaration, distinct known-under-13 handling, report review/correction, separate Terms agreement and Privacy acknowledgment, operator/contact, 30-day voluntary recovery and Verse continuity are unchanged. The existing fifteen full-schema lifecycle checks passed after the media changes. Other prior legal analysis is historical supporting evidence, not a fresh legal re-audit.
+
+The added text distinguishes public CDN delivery from viewer-restricted delivery, browser storage from CDN copies, and saved actions from confirmed cleanup. Durable cleanup records store operational identities, generations, leases, dispositions and bounded errors. Completed removal tasks expire after 30 days; pending work retains retry information. Storage fences and the current-reference index prevent removed keys from being reattached or restored. They do not authorize new advertising, training or unrelated retention purposes.
+
+Source, synthetic proofs, prepared artifacts and actual production observations remain distinct. The new Privacy candidate is not covered by the earlier r5 wording approval. No publication/effective date or new assent is invented. Mailbox response coverage, regional/teen applicability, account-specific provider facts and retained-copy decisions retain their existing qualified dispositions in `closure-operations.md`, `publication-facts.md` in the final-repair report, and `closure-copy-provider-dispositions.md`; the consolidated remaining owner actions are in `owner-decisions.md`.

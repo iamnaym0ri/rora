@@ -121,6 +121,10 @@ export async function uploadResourceObject(
   }
   const mode = normalizeAccessMode(accessMode, "private");
   const bucket = bucketForAccessMode(mode);
+  const { data: origin, error: originError } = await client.storage.getBucket(bucket);
+  if (originError || origin?.public !== false) {
+    throw Object.assign(new Error("Private resource origin is required"), { code: "PRIVATE_STORAGE_UNAVAILABLE" });
+  }
   const dir = folder || (verseId != null ? `verse/${verseId}/resources` : "verse/resources");
   const objectKey = buildObjectKey({ file, folder: dir });
 
@@ -191,21 +195,15 @@ export async function createResourceSignedUrl(
   }
 }
 
-// ─── Delete (lifecycle support — not yet wired to a delete flow) ─────────────
-// Best-effort byte removal. R6 resource deletion is still a soft status change
-// (the row + object are retained); this exists so a future hard-delete/cleanup
-// pass has a single tested removal path. Never throws on a missing object.
+// All shared Storage removal uses the same durable reference fence. A retained
+// current reference is a deliberate disposition, not a successful byte erase.
 export async function deleteResourceObject({ bucket, objectKey } = {}, client = supabaseAdmin) {
   if (!bucket || !objectKey) return { ok: false, removed: 0 };
   try {
-    const { error } = await client.storage.from(bucket).remove([objectKey]);
-    if (error) {
-      logger.warn({ err: error, bucket }, "deleteResourceObject failed");
-      return { ok: false, removed: 0 };
-    }
-    return { ok: true, removed: 1 };
-  } catch (err) {
-    logger.warn({ err, bucket }, "deleteResourceObject threw");
+    const { removeFencedMediaObject } = await import('../mediaArch/mediaInvalidation.js');
+    return await removeFencedMediaObject({ bucket, objectKey }, { db: client, storage: client.storage });
+  } catch {
+    logger.warn({ code: 'media_cleanup_failed' }, 'Storage deletion remains pending');
     return { ok: false, removed: 0 };
   }
 }

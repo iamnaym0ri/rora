@@ -9,144 +9,60 @@
  */
 import { supabase } from "../../shared/db.js";
 import {
-  DISPOSITION,
   DELETION_MANIFEST,
   flattenManifest,
 } from "../contracts/accountDeletion.js";
-import { logger } from "../../shared/logger.js";
 
 const TABLE = "account_deletion_requests";
 
 export async function findPendingRequest(userId) {
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select("*")
-    .eq("user_id", userId)
-    .eq("status", "pending")
-    .maybeSingle();
+  const { data, error } = await supabase.from(TABLE).select("*")
+    .eq("cleanup_user_id", userId).in("status", ["pending", "purging"]).maybeSingle();
   if (error) throw error;
   return data || null;
 }
 
-export async function createRequest({
-  userId,
-  purgeAfter,
-  planSnapshot,
-  requestedFrom,
-  reason,
-  additionalInfo,
-  force = false,
-}) {
-  const { data, error } = await supabase
-    .from(TABLE)
-    .insert({
-      user_id: Number(userId),
-      status: "pending",
-      purge_after: purgeAfter,
-      plan_snapshot: planSnapshot || {},
-      requested_from: requestedFrom || null,
-      reason_code: reason,
-      additional_info: additionalInfo || null,
-      forced: force === true,
-    })
-    .select("*")
-    .single();
+async function rpcRow(name, args) {
+  const { data, error } = await supabase.rpc(name, args);
   if (error) throw error;
-  return data;
+  return Array.isArray(data) ? data[0] || null : data;
 }
 
+// Retain the service signature for callers; the database owns both the plan
+// and the deadline. Caller-supplied dates can never extend the recovery window.
+export async function createRequest({ userId, requestedFrom, reason, additionalInfo }) {
+  return rpcRow("request_account_deletion_v2", { p_user_id: Number(userId),
+    p_requested_from: requestedFrom || null, p_reason: reason || null, p_additional_info: additionalInfo || null });
+}
 export async function cancelRequest(userId) {
-  const { data, error } = await supabase
-    .from(TABLE)
-    .update({ status: "cancelled", cancelled_at: new Date().toISOString() })
-    .eq("user_id", userId)
-    .eq("status", "pending")
-    .select("*")
-    .maybeSingle();
-  if (error) throw error;
-  return data || null;
+  return rpcRow("cancel_account_deletion_v2", { p_user_id: Number(userId) });
 }
-
-export async function markPurged(requestId) {
-  const { error } = await supabase
-    .from(TABLE)
-    .update({ status: "purged", purged_at: new Date().toISOString() })
-    .eq("id", requestId);
-  if (error) throw error;
+export async function claimPurge(requestId) {
+  return rpcRow("claim_account_purge_v2", { p_request_id: requestId });
 }
-
-/** Pending holds whose window has elapsed. */
+export async function markPurged(requestId, token) {
+  return rpcRow("finish_account_purge_v2", { p_request_id: requestId, p_token: token });
+}
+export async function recordStep(requestId, token, step, errorCode = null) {
+  return rpcRow("record_account_cleanup_step_v2", { p_request_id: requestId, p_token: token,
+    p_step: step, p_error_code: errorCode });
+}
 export async function listDueRequests(now = new Date()) {
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select("*")
-    .eq("status", "pending")
-    .lte("purge_after", now.toISOString());
+  const { data, error } = await supabase.from(TABLE).select("*")
+    .in("status", ["pending", "purging"]).lte("purge_after", now.toISOString());
   if (error) throw error;
   return data || [];
 }
 
-/**
- * Erase a user across every table the manifest declares.
- *
- * Order matters. `anonymise` runs FIRST: those rows must survive, and if the
- * run dies partway through it is better to have detached a few identities than
- * to have deleted rows that should have stayed. Purges then run table by table.
- *
- * A failure on one table is recorded and the sweep continues. Stopping at the
- * first error would leave an account permanently half-erased with no path
- * forward; carrying on means the report names exactly what still needs a hand.
- *
- * @returns {Promise<{ ok: boolean, steps: Array, failures: Array }>}
- */
-export async function purgeUserData(userId) {
-  const id = Number(userId);
-  const steps = [];
-  const failures = [];
-
-  const run = async (table, column, disposition) => {
-    try {
-      const query = disposition === DISPOSITION.ANONYMISE
-        ? supabase.from(table).update({ [column]: null }).eq(column, id)
-        : supabase.from(table).delete().eq(column, id);
-
-      const { error, count } = await query.select("*", { count: "exact", head: true });
-      if (error) throw error;
-      steps.push({ table, column, disposition, rows: count ?? null });
-    } catch (error) {
-      failures.push({ table, column, disposition, message: error?.message || String(error) });
-      logger.error(
-        { err: error, userId: id, table, column, disposition, context: "purgeUserData" },
-        "Purge step failed; continuing so the rest of the account still clears",
-      );
-    }
-  };
-
-  const entries = flattenManifest();
-
-  // 1. Detach identities that must outlive the account.
-  for (const entry of entries.filter((e) => e.disposition === DISPOSITION.ANONYMISE)) {
-    await run(entry.table, entry.column, entry.disposition);
-  }
-
-  // 2. Delete the user's own rows. `cascade` entries are skipped — the Verse
-  //    erasure step owns those and has already run by this point.
-  for (const entry of entries.filter((e) => e.disposition === DISPOSITION.PURGE)) {
-    await run(entry.table, entry.column, entry.disposition);
-  }
-
-  // 3. Finally the account row itself. Last, so that if anything above failed
-  //    the account still resolves and the failure can be chased down.
-  if (failures.length === 0) {
-    const { error } = await supabase.from("rora").delete().eq("id", id);
-    if (error) {
-      failures.push({ table: "rora", column: "id", disposition: DISPOSITION.PURGE, message: error.message });
-    } else {
-      steps.push({ table: "rora", column: "id", disposition: DISPOSITION.PURGE, rows: 1 });
-    }
-  }
-
-  return { ok: failures.length === 0, steps, failures };
+/** Atomic, claim-fenced database phase. Failure rolls the phase back and
+ * retains the request identity for retry; external byte work has its own steps. */
+export async function purgeUserData(userId, { requestId, token } = {}) {
+  if (!requestId || !token) throw new Error("A purge claim is required");
+  const { data, error } = await supabase.rpc("purge_account_database_v2", {
+    p_request_id: requestId, p_token: token, p_manifest: flattenManifest(),
+  });
+  if (error) throw error;
+  return { ok: true, steps: data || [], failures: [] };
 }
 
 /** Manifest tables, for the sweep's dry-run report. */

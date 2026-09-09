@@ -20,6 +20,7 @@ from urllib.parse import quote
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 from database_url import normalize_database_url
+from legal_release import assert_legal_release_ready
 
 
 # ---------------- structured JSON logging ----------------
@@ -34,12 +35,13 @@ class JsonFormatter(logging.Formatter):
         if isinstance(value, (datetime, date)):
             return value.isoformat()
         if isinstance(value, dict):
-            return {str(key): JsonFormatter._normalize_log_value(item) for key, item in value.items()}
+            blocked = {"error", "url", "image_url", "caption", "query", "payload", "body", "content", "headers", "token", "authorization", "request", "response", "password"}
+            return {str(key): JsonFormatter._normalize_log_value(item) for key, item in value.items() if str(key).lower() not in blocked}
         if isinstance(value, (list, tuple, set)):
             return [JsonFormatter._normalize_log_value(item) for item in value]
         if isinstance(value, bytes):
-            return value.decode("utf-8", errors="replace")
-        return str(value)
+            return "[bytes omitted]"
+        return type(value).__name__
 
     def format(self, record):
         log_obj = {
@@ -49,7 +51,7 @@ class JsonFormatter(logging.Formatter):
             "message": record.getMessage(),
         }
         if record.exc_info:
-            log_obj["error"] = self.formatException(record.exc_info)
+            log_obj["error_type"] = record.exc_info[0].__name__
         if hasattr(record, 'extra'):
             log_obj.update(self._normalize_log_value(record.extra))
         return json.dumps(self._normalize_log_value(log_obj))
@@ -269,6 +271,7 @@ def load_model():
 
 @app.on_event("startup")
 def _startup():
+    assert_legal_release_ready()
     if LOAD_MODEL_ON_STARTUP:
         load_model()
 
@@ -417,6 +420,7 @@ def embed_text(req: TextReq, authorization: Optional[str] = Header(default=None)
 @app.post("/embed/image")
 def embed_image(req: ImageReq, authorization: Optional[str] = Header(default=None)):
     _check_auth(authorization)
+    raise HTTPException(status_code=503, detail="image_source_review_required")
     url = (req.url or "").strip()
     if not url:
         raise HTTPException(status_code=400, detail="Missing url")
@@ -517,6 +521,28 @@ def scan_media(max_jobs: int = 8, authorization: Optional[str] = Header(default=
         logger.error("scan-media failed", exc_info=True)
         raise HTTPException(status_code=500, detail=f"scan-media failed: {type(e).__name__}: {str(e)}")
 
+def current_public_post_payload(post_id: int):
+    psycopg = _lazy_psycopg()
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT p.text_content,p.media,p.hashtags,p.metadata
+                FROM public.rora_posts p
+                LEFT JOIN public.verses v ON v.verse_id::text=p.verse_id::text
+                WHERE p.id=%s AND p.visibility='public'
+                  AND NOT public.account_is_hidden(p.user_id)
+                  AND (v.verse_id IS NULL OR (v.visibility='public' AND v.status='active'))
+                  AND NOT EXISTS(SELECT 1 FROM public.moderation_subject_state m
+                    WHERE m.subject_type='post' AND m.subject_id=p.id::text AND m.visibility_state<>'visible')
+                  AND NOT EXISTS(SELECT 1 FROM public.verse_user_settings st
+                    WHERE st.user_id=p.user_id AND st.settings #>> '{privacy,accountPrivate}'='true')
+            """, (post_id,))
+            row=cur.fetchone()
+    if not row:
+        return None
+    return {"caption":row[0],"text_content":row[0],"tweet":row[0],"media":row[1],"hashtags":row[2],"metadata":row[3]}
+
+
 @app.post("/process", response_model=ProcessResp)
 def process_queue(
     max_jobs: int = 3,
@@ -533,7 +559,7 @@ def process_queue(
 
     # Reap stale jobs before claiming new ones
     reap_stale_jobs()
-    reap_stale_seed_jobs()
+    # Seed AI processing is paused pending source permission review.
 
     t0 = time.time()
     claimed = 0
@@ -569,7 +595,16 @@ def process_queue(
         for (job_id, post_id, verse_type, payload) in rows:
             try:
                 logger.info("Processing job", extra={"extra": {"job_id": job_id, "post_id": post_id, "verse_type": verse_type}})
-                payload = payload or {}
+                fresh = current_public_post_payload(int(post_id))
+                if fresh is None:
+                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+                        with conn.cursor() as cur:
+                            cur.execute(DONE_WITH_NOTE_SQL, ("source_not_eligible", int(job_id)))
+                    done += 1
+                    continue
+                # Use current source bytes and text, never the old queued sample.
+                payload = {**fresh, "mode": "embed", "force_embed": True}
+
 
                 # mode:
                 #   - "embed": compute embeddings + label (old behavior)
@@ -801,7 +836,7 @@ def process_queue(
         if (time.time() - t0) >= max_seconds:
             break
 
-    while claimed < max_jobs and (time.time() - t0) < max_seconds:
+    while False and claimed < max_jobs and (time.time() - t0) < max_seconds:
         remaining = max_jobs - claimed
 
         try:
@@ -1002,6 +1037,10 @@ def process_media_scan_jobs(max_jobs: int = 8) -> Dict[str, Any]:
             for (job_id, subject_type, subject_id, media_url, media_type,
                  verse_type, channel_key, user_id, subaccount_id, attempts) in rows:
                 try:
+                    cur.execute("SELECT public.account_is_hidden(%s)", (user_id,))
+                    if cur.fetchone()[0]:
+                        cur.execute(MEDIA_DONE_SQL, ("skipped", json.dumps({"reason":"account_unavailable"}), job_id))
+                        continue
                     if not GOOGLE_VISION_API_KEY:
                         # No key configured is a CONFIGURATION state, not a job
                         # failure. Marking it skipped keeps the backlog honest
@@ -1597,6 +1636,10 @@ def compute_seed_asset_embeddings(asset_row: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def process_seed_asset_job(job_id: str, asset_id: str, verse_type: str, payload: Dict[str, Any], attempt_count: int):
+    # No cached/imported source is assumed to carry AI/ML permission. Preserve
+    # the original asset; a separate rights review decides permitted uses.
+    raise RuntimeError("source_permission_review_required")
+
     psycopg = _lazy_psycopg()
 
     with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
@@ -1910,12 +1953,12 @@ def fetch_image(url: str):
     try:
         r = requests.get(url, timeout=15)
         if r.status_code != 200:
-            logger.warning("Image fetch failed", extra={"extra": {"url": url, "status_code": r.status_code}})
+            logger.warning("Image fetch failed", extra={"extra": {"status_code": r.status_code}})
             return None
         img = Image.open(io_bytes(r.content)).convert("RGB")
         return img
     except Exception as e:
-        logger.warning("Image fetch exception", extra={"extra": {"url": url, "error": str(e)}})
+        logger.warning("Image fetch exception", extra={"extra": {"error_type": type(e).__name__}})
         return None
 
 
@@ -1967,6 +2010,7 @@ def vec_literal(arr: Optional[List[float]]) -> Optional[str]:
 # ---------------- optional poller (debug only) ----------------
 
 def run_forever(poll_interval_sec: float = 1.0):
+    assert_legal_release_ready()
     if not DATABASE_URL:
         logger.warning("Poller disabled", extra={"extra": {"reason": "no DATABASE_URL"}})
         return

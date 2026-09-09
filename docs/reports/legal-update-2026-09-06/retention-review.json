@@ -1,0 +1,264 @@
+[
+  {
+    "id": "R-auth",
+    "scope": "Pending and verification",
+    "configured_interval_or_trigger": "Pending30min; verification/reset10min validity",
+    "enforcement_and_schedule": "Expired/consumed/code-age cleanup function/scripts; schedule unproved",
+    "execution_evidence": "73 expired pending/107 expired codes observed",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-session",
+      "FL-oauth"
+    ],
+    "evidence_ids": [
+      "E-runtime",
+      "E-authcleanup"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-session",
+    "scope": "App/privileged sessions",
+    "configured_interval_or_trigger": "App30days rolling and15min DB prune; staff8h; step-up5min",
+    "enforcement_and_schedule": "Session store/revoke/expiry checks",
+    "execution_evidence": "Source and anonymous cookie metadata, no account session exercised",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-admin"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-security",
+      "E-privsession",
+      "E-privauth",
+      "E-browser"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-delete",
+    "scope": "Account/persona lifecycle",
+    "configured_interval_or_trigger": "Account30day hold; persona purge_after",
+    "enforcement_and_schedule": "Standalone sweeps suggested; nontransactional error/retry gaps",
+    "execution_evidence": "No due account requests; no proof purge works",
+    "processing_flow_ids": [
+      "FL-deletion",
+      "FL-personadelete"
+    ],
+    "evidence_ids": [
+      "E-delete",
+      "E-deletemodel",
+      "E-manifest",
+      "E-runtime",
+      "E-synthetic"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-impression",
+    "scope": "Impressions, unread signals, tripwires",
+    "configured_interval_or_trigger": "Impressions30days and unread30days daily; tripwire60days weekly",
+    "enforcement_and_schedule": "In-process timer/model deletes",
+    "execution_evidence": "Recorded success for impression/message signals; weekly run not established",
+    "processing_flow_ids": [
+      "FL-aesthetic",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-versemodel",
+      "E-runtime"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-taste",
+    "scope": "V2 checkpoints vs history",
+    "configured_interval_or_trigger": "Checkpoints730days retain_until; current profile until selected reset/delete; raw history no generalTTL",
+    "enforcement_and_schedule": "Daily checkpoint prune, setting-driven projection removal",
+    "execution_evidence": "Checkpoint cleanup success observed",
+    "processing_flow_ids": [
+      "FL-hubsignals",
+      "FL-aesthetic"
+    ],
+    "evidence_ids": [
+      "E-server",
+      "E-recs",
+      "E-runtime"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-inbox",
+    "scope": "Inbox and activity",
+    "configured_interval_or_trigger": "Inbox dismissed/archived30days/all90days; activity scripts friend/userVerse14days/connector30days",
+    "enforcement_and_schedule": "Standalone scripts, no verified live schedule",
+    "execution_evidence": "Configured/proposed intervals, not operating guarantees",
+    "processing_flow_ids": [
+      "FL-presence",
+      "FL-connectors"
+    ],
+    "evidence_ids": [
+      "E-inboxcleanup"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-observer",
+    "scope": "Observer/operational data",
+    "configured_interval_or_trigger": "Observation30d/run90d/analysis+report180d/anomaly+recommendation365d; operational event90d/hour400d/day1095d/slices<=400d; current rollups separate Process-run evidence and client-error rows separately30days.",
+    "enforcement_and_schedule": "Retention/recompute/prune code; host logs independent",
+    "execution_evidence": "Not every table/scheduler execution proved",
+    "processing_flow_ids": [
+      "FL-observer",
+      "FL-admin"
+    ],
+    "evidence_ids": [
+      "E-observerretention",
+      "E-opretention",
+      "E-runtime"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-ledger",
+    "scope": "AI accounting",
+    "configured_interval_or_trigger": "Migration retain_until default400days runs/calls/gaps; route/pricing revisions separate",
+    "enforcement_and_schedule": "Columns not self-executing; universal active prune not established",
+    "execution_evidence": "0 expired calls soon after introduction is not purge proof",
+    "processing_flow_ids": [
+      "FL-aicost",
+      "FL-creation",
+      "FL-seed"
+    ],
+    "evidence_ids": [
+      "E-aimigration",
+      "E-ledger",
+      "E-runtime"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-media",
+    "scope": "Objects/attachments",
+    "configured_interval_or_trigger": "No public-object automatic expiry; private URL token expiry differs from data deletion",
+    "enforcement_and_schedule": "Target-specific delete/stage cleanup; account-global traversal unproved",
+    "execution_evidence": "Bucket flags verified, no actual objects fetched",
+    "processing_flow_ids": [
+      "FL-media",
+      "FL-mainmsg",
+      "FL-versemsg"
+    ],
+    "evidence_ids": [
+      "E-upload",
+      "E-resource",
+      "E-privateattach",
+      "E-db"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-browser",
+    "scope": "Browser drafts/caches",
+    "configured_interval_or_trigger": "Signup local fallback6h on read/session path bypass; OAuth pending15min; impression/deep-link10min; other local data no generalTTL",
+    "enforcement_and_schedule": "Read/clear/session/manual browser controls",
+    "execution_evidence": "Source plus anonymous keys observed",
+    "processing_flow_ids": [
+      "FL-visitor",
+      "FL-signup",
+      "FL-oauth",
+      "FL-aesthetic"
+    ],
+    "evidence_ids": [
+      "E-register",
+      "E-oauthui",
+      "E-browser",
+      "E-hubresume"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-audit",
+    "scope": "Moderation/support/audit",
+    "configured_interval_or_trigger": "No general maximum established",
+    "enforcement_and_schedule": "Selected actor reference nulling leaves JSON/text/subject/evidence",
+    "execution_evidence": "No real records inspected",
+    "processing_flow_ids": [
+      "FL-moderation",
+      "FL-support",
+      "FL-admin"
+    ],
+    "evidence_ids": [
+      "E-subjects",
+      "E-deletemodel",
+      "E-manifest",
+      "E-db"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-backup",
+    "scope": "Backups/migration copies",
+    "configured_interval_or_trigger": "No rotation/erasure/restore-reconciliation interval established",
+    "enforcement_and_schedule": "Dated OVH backup evidence; retained managed/stopped WSL;16 migration tables",
+    "execution_evidence": "Metadata/nonzero estimates; no offline user records read",
+    "processing_flow_ids": [
+      "FL-infrastructure",
+      "FL-deletion"
+    ],
+    "evidence_ids": [
+      "E-infra",
+      "E-db",
+      "E-runtime"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  },
+  {
+    "id": "R-unknown",
+    "scope": "Remaining core data",
+    "configured_interval_or_trigger": "No duration/universal enforcement established",
+    "enforcement_and_schedule": "Specific content/account lifecycles may apply with known limits",
+    "execution_evidence": "No reassuring period invented",
+    "processing_flow_ids": [
+      "FL-profile",
+      "FL-maincontent",
+      "FL-publishing",
+      "FL-ownership",
+      "FL-embedding",
+      "FL-signals",
+      "FL-commercial",
+      "FL-waitlist"
+    ],
+    "evidence_ids": [
+      "E-db",
+      "E-manifest"
+    ],
+    "publicationState": "Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.",
+    "ownerDecision": "OWNER-2026-09-06; see completion release-plan retention table",
+    "privacySection": "P10"
+  }
+]

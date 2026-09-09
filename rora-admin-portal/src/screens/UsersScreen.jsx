@@ -1,3 +1,4 @@
+import TaskContactLookup from "../components/TaskContactLookup.jsx";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -57,15 +58,16 @@ export default function UsersScreen() {
   return (
     <section className="screen-panel">
       <PageHeading />
+      <TaskContactLookup />
 
       <form className="toolbar toolbar--search" onSubmit={handleSearch}>
         <label className="field">
-          <span>Handle, account id, or email</span>
+          <span>Handle or account id</span>
           <input
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="name, @1234, user:1234, someone@example.com"
+            placeholder="name, @1234, user:1234"
             autoComplete="off"
           />
         </label>
@@ -82,8 +84,8 @@ export default function UsersScreen() {
           which one is in force is stated rather than guessed at. */}
       <p className="search-syntax">
         <code>@name</code> searches handles · <code>user:1234</code> is an account id ·
-        <code>1234</code> is ambiguous and searches both · anything with <code>@</code> in it searches email.
-        Handle and email matching is <strong>contains</strong>, not prefix.
+        <code>1234</code> is ambiguous and searches both. Handle matching uses <strong>contains</strong>.
+        Email lookup is separate and requires a verified, assigned administrator task.
       </p>
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}

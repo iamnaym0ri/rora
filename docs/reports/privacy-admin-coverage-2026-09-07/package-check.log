@@ -1,0 +1,32 @@
+Completion diff: 182 source/generated-document files; 3254400 text characters. Original patch preserved.
+{
+  "productionBundleProvenance": "Prior successful build only; the current production build is deliberately blocked by the coordinated release guard. Current source is compiled and reviewed in isolated legal-preview output.",
+  "coverage": {
+    "flows": 32,
+    "oldClaims": 127,
+    "paragraphs": 152,
+    "sentences": 524,
+    "findings": 21,
+    "browserFamilies": 22,
+    "retentionRules": 13,
+    "recipients": 25,
+    "unresolvedFields": 0,
+    "inventorySha256": "71d455580ee223e192d4cd952ccf9cb59b1bccaddaa31ca51137f9fe9128f2fe",
+    "statesUsed": [
+      "Completion candidate; local implementation and release dependencies are separately evidenced"
+    ],
+    "conclusion": "Structural coverage complete. This check proves linkage/completeness, not legal correctness, deployment or operational closure."
+  },
+  "sourceFilesChanged": 182,
+  "archiveProvenanceHashesVerified": 4,
+  "currentCatalogHashesVerified": 2,
+  "candidateBodyHashesVerified": 2,
+  "canonicalCandidateActivated": false,
+  "productionTextAssetsChecked": 64,
+  "internalDraftsExcludedFromProductionBundle": true,
+  "currentEvidenceHashesVerified": true,
+  "allOriginalDownstreamIdsPreserved": true,
+  "originalImplementationPatchPreserved": true,
+  "completionPatch": "../legal-completion-2026-09-06/completion-implementation.patch",
+  "limitation": "Local structure, hashes and bundle separation only; not legal sufficiency, complete operational cleanup or deployment."
+}

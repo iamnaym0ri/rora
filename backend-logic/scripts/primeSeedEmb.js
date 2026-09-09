@@ -40,6 +40,12 @@ import crypto from "crypto";
 import axios from "axios";
 import { createClient } from "@supabase/supabase-js";
 
+// Historical inventory classification grants no permission to reprocess this
+// corpus. A separate reviewed source/purpose decision is required to resume.
+if (process.env.RORA_REVIEWED_SEED_PROCESSING !== 'true') {
+  throw Object.assign(new Error('Seed processing is paused pending source and purpose review'), { code: 'seed_processing_paused' });
+}
+
 // ------------------------- CLI args -------------------------
 function parseArgs(argv) {
   const out = {};

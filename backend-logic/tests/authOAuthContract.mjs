@@ -15,6 +15,7 @@
  */
 
 import assert from "node:assert/strict";
+import "./noExternalServices.mjs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -194,6 +195,18 @@ check("appendQueryParams drops empty values instead of emitting error=", () => {
 // ═══════════════════════════════════════════════════════════════════════
 // 3. Intent vocabulary + the connect-intent injection guard
 // ═══════════════════════════════════════════════════════════════════════
+
+const { register: disabledLegacyRegister } = await import("../roraArch/services/identityService.js");
+for (const environment of ["test", "development", "production"]) {
+  const previous = process.env.NODE_ENV;
+  process.env.NODE_ENV = environment;
+  const response = { status(code) { this.code=code;return this; }, json(body) { this.body=body;return this; } };
+  await disabledLegacyRegister({}, response);
+  check(`legacy registration cannot bypass birthday screening in ${environment}`, () => {
+    assert.equal(response.code,410);assert.equal(response.body.code,"register_disabled");
+  });
+  if (previous===undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV=previous;
+}
 
 const { __oauthTestables } = await import("../roraArch/services/authOnboardingService.js");
 const { normalizeOAuthIntent, consumeOAuthIntent } = __oauthTestables;

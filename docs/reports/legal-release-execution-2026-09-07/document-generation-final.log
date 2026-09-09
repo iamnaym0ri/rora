@@ -1,0 +1,112 @@
+legal-completion-2026-09-06/refinement/prepare-release.py
+{
+  "state": "prepared, blocked from activation",
+  "intendedSelection": {
+    "terms": "terms:2026-09-07.r4:0f56fdefd768d4ac",
+    "privacy": "privacy:2026-09-07.r4:1dca760b3d3a9470"
+  },
+  "effectiveDate": null,
+  "activationAllowed": false
+}
+legal-final-repair-2026-09-07/build-package.py
+{
+  "indexedChanges": 110,
+  "terms": "terms:2026-09-07.r4:0f56fdefd768d4ac",
+  "privacy": "privacy:2026-09-07.r4:1dca760b3d3a9470",
+  "openPrerequisites": 12
+}
+privacy-admin-coverage-2026-09-07/build-review.py
+{
+  "termsUnchanged": true,
+  "privacy": "privacy:2026-09-07.r4:1dca760b3d3a9470",
+  "evidenceFiles": 16,
+  "indexedChanges": 51
+}
+legal-completion-2026-09-06/build-completion-register.py
+Prepared 21 individual dispositions and 58 current evidence references.
+legal-update-2026-09-06/build-maps.py
+Mapped 32 flows, 127 old claims, 536 sentences, 21 findings and 0 unresolved fields.
+legal-update-2026-09-06/verify-package.py
+Completion diff: 218 source/generated-document files; 3703272 text characters. Original patch preserved.
+{
+  "productionBundleProvenance": "No ordinary production build certified. See legal-release-execution-2026-09-07/frontend-production-build.log for the actual blocked attempt; the legal-preview compile is separate and is not deployable.",
+  "coverage": {
+    "flows": 32,
+    "oldClaims": 127,
+    "paragraphs": 153,
+    "sentences": 536,
+    "findings": 21,
+    "browserFamilies": 22,
+    "retentionRules": 13,
+    "recipients": 25,
+    "unresolvedFields": 0,
+    "inventorySha256": "71d455580ee223e192d4cd952ccf9cb59b1bccaddaa31ca51137f9fe9128f2fe",
+    "statesUsed": [
+      "Completion candidate; local implementation and release dependencies are separately evidenced"
+    ],
+    "conclusion": "Structural coverage complete. This check proves linkage/completeness, not legal correctness, deployment or operational closure."
+  },
+  "sourceFilesChanged": 218,
+  "archiveProvenanceHashesVerified": 4,
+  "currentCatalogHashesVerified": 2,
+  "candidateBodyHashesVerified": 2,
+  "canonicalCandidateActivated": false,
+  "productionTextAssetsChecked": 0,
+  "internalDraftsExcludedFromProductionBundle": true,
+  "currentEvidenceHashesVerified": true,
+  "allOriginalDownstreamIdsPreserved": true,
+  "originalImplementationPatchPreserved": true,
+  "completionPatch": "../legal-completion-2026-09-06/completion-implementation.patch",
+  "limitation": "Local structure, hashes and bundle separation only; not legal sufficiency, complete operational cleanup or deployment."
+}
+legal-final-repair-2026-09-07/build-package.py
+{
+  "indexedChanges": 112,
+  "terms": "terms:2026-09-07.r4:0f56fdefd768d4ac",
+  "privacy": "privacy:2026-09-07.r4:1dca760b3d3a9470",
+  "openPrerequisites": 12
+}
+privacy-admin-coverage-2026-09-07/build-review.py
+{
+  "termsUnchanged": true,
+  "privacy": "privacy:2026-09-07.r4:1dca760b3d3a9470",
+  "evidenceFiles": 16,
+  "indexedChanges": 53
+}
+legal-completion-2026-09-06/build-completion-register.py
+Prepared 21 individual dispositions and 58 current evidence references.
+legal-update-2026-09-06/build-maps.py
+Mapped 32 flows, 127 old claims, 536 sentences, 21 findings and 0 unresolved fields.
+legal-update-2026-09-06/verify-package.py
+Completion diff: 218 source/generated-document files; 3703299 text characters. Original patch preserved.
+{
+  "productionBundleProvenance": "No ordinary production build certified. See legal-release-execution-2026-09-07/frontend-production-build-final.log for the actual blocked attempt; the legal-preview compile is separate and is not deployable.",
+  "coverage": {
+    "flows": 32,
+    "oldClaims": 127,
+    "paragraphs": 153,
+    "sentences": 536,
+    "findings": 21,
+    "browserFamilies": 22,
+    "retentionRules": 13,
+    "recipients": 25,
+    "unresolvedFields": 0,
+    "inventorySha256": "71d455580ee223e192d4cd952ccf9cb59b1bccaddaa31ca51137f9fe9128f2fe",
+    "statesUsed": [
+      "Completion candidate; local implementation and release dependencies are separately evidenced"
+    ],
+    "conclusion": "Structural coverage complete. This check proves linkage/completeness, not legal correctness, deployment or operational closure."
+  },
+  "sourceFilesChanged": 218,
+  "archiveProvenanceHashesVerified": 4,
+  "currentCatalogHashesVerified": 2,
+  "candidateBodyHashesVerified": 2,
+  "canonicalCandidateActivated": false,
+  "productionTextAssetsChecked": 0,
+  "internalDraftsExcludedFromProductionBundle": null,
+  "currentEvidenceHashesVerified": true,
+  "allOriginalDownstreamIdsPreserved": true,
+  "originalImplementationPatchPreserved": true,
+  "completionPatch": "../legal-completion-2026-09-06/completion-implementation.patch",
+  "limitation": "Local structure, hashes and bundle separation only; not legal sufficiency, complete operational cleanup or deployment."
+}

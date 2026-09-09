@@ -1,0 +1,22 @@
+{
+  "observedAt": "2026-09-08T05:14:14.809561+00:00",
+  "scope": "Read-only file metadata; no contents/permissions changed",
+  "copies": [
+    {
+      "path": "/home/ubuntu/rora-backups",
+      "exists": true,
+      "mode": "0o700",
+      "files": 8,
+      "bytes": 59745073,
+      "errors": []
+    },
+    {
+      "path": "/opt/rora-data/backups",
+      "exists": true,
+      "mode": "0o700",
+      "files": 0,
+      "bytes": 0,
+      "errors": []
+    }
+  ]
+}

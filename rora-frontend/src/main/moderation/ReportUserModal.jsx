@@ -1,3 +1,4 @@
+import InfoLink from "../../pages/legal/InfoLink.jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, ShieldCheck, X } from "lucide-react";
 import axios from "../../axios.jsx";
@@ -127,6 +128,9 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
           <>
             <div className="rora-mod-body">
               <p className="rora-mod-lede">What's happening? Pick the closest reason.</p>
+              <p className="rora-mod-note">
+                <span>For an intimate image shared without consent, <InfoLink to="/contact#intimate-image-removal" onClick={onClose}>request removal here</InfoLink>. <InfoLink to="/contact#privacy-requests" onClick={onClose}>Privacy and account eligibility requests</InfoLink> are also available without an account. Do not send copies of illegal imagery.</span>
+              </p>
 
               <div className="rora-mod-reasons" role="radiogroup" aria-label="Reason for reporting">
                 {REPORT_REASONS.map((option) => (

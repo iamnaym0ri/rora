@@ -1,0 +1,102 @@
+[
+  {
+    "path": "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/intelligenceArch/execute.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/intelligenceArch/invoke.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/middlewares/legalReleaseBoundary.js",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/middlewares/requireAuth.js",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/roraArch/models/audienceDailyModel.js",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/roraArch/models/lifecycleVisibility.js",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/roraArch/models/signupEligibilityModel.js",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/scripts/computeAudienceDaily.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/scripts/runAccountDeletionSweep.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/server.js",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/shared/legalCaseWorkflow.js",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/tests/audienceMetrics.test.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/tests/legalAuthBoundary.test.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/tests/legalCaseWorkflow.test.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/tests/legalCompletion.test.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/tests/legalCompletionPgProof.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/tests/legalRelease.test.mjs",
+    "passed": true
+  },
+  {
+    "path": "backend-logic/tests/signupEligibilityPgProof.mjs",
+    "passed": true
+  },
+  {
+    "path": "rora-frontend/scripts/verifyLegalReleasePreview.mjs",
+    "passed": true
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/screenBirthday.js",
+    "passed": true
+  },
+  {
+    "path": "rora-frontend/vite.config.js",
+    "passed": true
+  },
+  {
+    "path": "scripts/checkLegalRelease.mjs",
+    "passed": true
+  },
+  {
+    "path": "shared/legal/releaseGuard.mjs",
+    "passed": true
+  }
+]

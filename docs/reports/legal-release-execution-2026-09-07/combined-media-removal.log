@@ -1,0 +1,9 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:46:57
+   Duration  195ms (transform 63ms, setup 0ms, import 81ms, tests 6ms, environment 0ms)
+

@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-09-07T20:23:24.319908+00:00",
+  "appliedImmutableMigrationsVerified": 5,
+  "transitionHashesVerified": 10,
+  "sourceBindingsVerified": 170,
+  "finalDocumentsAndNoticeMatch": true,
+  "allGateEvidencePathsExist": true,
+  "currentSelectionUnchanged": true,
+  "publicationOrDeliveryInvented": false,
+  "ordinaryProductionBuildReady": false,
+  "releaseDifferencesIndexed": 501,
+  "artifactsIndexed": 105
+}

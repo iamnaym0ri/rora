@@ -1,56 +1,12 @@
-// RORA CONTROL PLANE — Phase 4. USER ERASURE.
-//
-// The most destructive operation in the registry, and the one whose migration
-// buys the most.
-//
-// ─── WHY THIS ONE IS WORTH MIGRATING DESPITE BEING IRREVERSIBLE ─────────────
-//
-// The instinct is that an irreversible operation should be touched least. The
-// opposite is true here, and the reason is the RPC:
-//
-//     erase_user_cascade  is a single atomic database transaction.
-//
-// Atomicity is what makes the effect state KNOWABLE. Almost every other
-// dangerous operation can fail with an effect half-applied, which is why the
-// two-axis run model exists at all. This one cannot: either the transaction
-// committed and the user is gone, or it raised and nothing was deleted. So the
-// engine can say `failed_before_effect` and mean it, and `completed` can rest
-// on a read-back rather than on the call returning.
-//
-// Phase 1 left the audit here fire-and-forget. Migrating makes it REQUIRED —
-// for the single operation where "we deleted a person's account and cannot
-// prove who authorised it" is the worst sentence the console could produce.
-
+// Permanent cleanup is coordinated with the shared lifecycle worker. A due,
+// reviewed request and all copy/record prerequisites are required. Atomic SQL
+// alone cannot prove that external bytes and identifiable staff text vanished.
 import { supabase } from "../../shared/db.js";
-
-export async function executeEraseUser({ params = {} } = {}) {
-  const userId = Number(params.userId);
-  if (!Number.isInteger(userId) || userId <= 0) {
-    throw Object.assign(new Error("A numeric user id is required."), {
-      status: 400, code: "user_id_required", preEffect: true,
-    });
-  }
-
-  const { data, error } = await supabase.rpc("erase_user_cascade", { p_user_id: userId });
-  if (error) {
-    // The RPC raised, so the transaction rolled back and NOTHING was deleted.
-    // `preEffect` is the flag the engine reads to record `failed_before_effect`
-    // rather than the honest-but-weaker `effect_possible`, and it is only
-    // legitimate here because the atomicity guarantee is real.
-    throw Object.assign(new Error(error.message), {
-      status: error.message?.includes("not found") ? 404 : 500,
-      code: "erase_user_failed",
-      preEffect: true,
-    });
-  }
-
-  return {
-    userId: String(userId),
-    username: data?.username || null,
-    subAccountsErased: data?.sub_accounts_erased || 0,
-    postsErased: data?.posts_erased || 0,
-    boardsErased: data?.boards_erased || 0,
-  };
+import { executeReviewedErasure } from "../../moderationArch/privilege/reviewedErasureService.js";
+export async function executeEraseUser({params={}}={}) {
+ const userId=Number(params.userId);
+ if(!Number.isSafeInteger(userId)||userId<1)throw Object.assign(new Error("A numeric user id is required."),{status:400,code:"user_id_required",preEffect:true});
+ return executeReviewedErasure(userId);
 }
 
 /**

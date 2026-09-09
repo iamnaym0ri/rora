@@ -63,6 +63,7 @@ function makeFakeStorageClient({ bucketMissing = false, signFail = false } = {})
   const removes = [];
   const client = {
     storage: {
+      async getBucket() { return { data: { public: false }, error: null }; },
       from(bucket) {
         return {
           async upload(key, _buf, _opts) {
@@ -205,7 +206,7 @@ function makeMemoryDb(seed = {}) {
     single() { const { rows } = this._run(); if (!rows[0]) return Promise.resolve({ data: null, error: { code: "PGRST116" } }); return Promise.resolve({ data: rows[0], error: null }); }
     then(resolve, reject) { const { rows, count } = this._run(); const result = this._head ? { data: null, error: null, count: count ?? rows.length } : { data: rows, error: null, count }; return Promise.resolve(result).then(resolve, reject); }
   }
-  return { from: (t) => new Query(t), _tables: tables };
+  return { rpc: async (name) => { if (name !== "lifecycle_hidden_subjects") throw new Error("unexpected RPC"); return { data: [], error: null }; }, from: (t) => new Query(t), _tables: tables };
 }
 
 function freshWorld() {

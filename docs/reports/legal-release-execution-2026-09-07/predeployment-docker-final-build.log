@@ -1,0 +1,68 @@
+#0 building with "rora-closure-20260909" instance using docker-container driver
+
+#1 [internal] load build definition from backend.Dockerfile
+#1 transferring dockerfile: 1.26kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5
+#2 DONE 0.8s
+
+#3 [internal] load build context
+#3 DONE 0.0s
+
+#4 [1/8] FROM docker.io/library/node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5
+#4 resolve docker.io/library/node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 0.1s done
+#4 DONE 0.1s
+
+#3 [internal] load build context
+#3 transferring context: 269.01kB 0.1s done
+#3 DONE 0.1s
+
+#5 [2/8] WORKDIR /app/backend-logic
+#5 CACHED
+
+#6 [3/8] COPY backend-logic/package.json backend-logic/package-lock.json ./
+#6 DONE 0.2s
+
+#7 [4/8] RUN npm ci --omit=dev
+#7 5.535 npm notice
+#7 5.535 npm notice New major version of npm available! 10.9.8 -> 12.0.2
+#7 5.535 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.0.2
+#7 5.535 npm notice To update run: npm install -g npm@12.0.2
+#7 5.535 npm notice
+#7 5.536 
+#7 5.536 added 191 packages, and audited 192 packages in 5s
+#7 5.536 
+#7 5.536 36 packages are looking for funding
+#7 5.536   run `npm fund` for details
+#7 5.536 
+#7 5.536 found 0 vulnerabilities
+#7 DONE 6.3s
+
+#8 [5/8] COPY backend-logic/ ./
+#8 DONE 0.6s
+
+#9 [6/8] COPY shared/legal/ /app/shared/legal/
+#9 DONE 0.2s
+
+#10 [7/8] COPY shared/auth/ /app/shared/auth/
+#10 DONE 0.2s
+
+#11 [8/8] RUN node --input-type=module -e "import {assertLegalArtifactIntegrity} from '../shared/legal/releaseGuard.mjs'; assertLegalArtifactIntegrity({verifySources:false});"
+#11 DONE 0.3s
+
+#12 exporting to oci image format
+#12 exporting layers
+#12 exporting layers 4.3s done
+#12 exporting manifest sha256:a6152645a526d078e8cc2814e044c27042c3f9a858c30312a9a49f33b2a3e864
+#12 exporting manifest sha256:a6152645a526d078e8cc2814e044c27042c3f9a858c30312a9a49f33b2a3e864 0.1s done
+#12 exporting config sha256:aed1a409f75e2cfac432251d92a53e466acefff131f0271a8c685f18ea9b92ce 0.1s done
+#12 sending tarball
+#12 ...
+
+#13 importing to docker
+#13 DONE 0.0s
+
+#12 exporting to oci image format
+#12 sending tarball 5.5s done
+#12 DONE 10.0s

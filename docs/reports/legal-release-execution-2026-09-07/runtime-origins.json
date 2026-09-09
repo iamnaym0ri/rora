@@ -1,0 +1,34 @@
+{
+  "observedAt": "2026-09-07T18:02:33.390Z",
+  "origins": {
+    "SUPABASE_URL": {
+      "local": "http://rora-data-vps.tail3e8e6b.ts.net:8000",
+      "railway": "http://rora-tail-gateway.railway.internal:8080"
+    },
+    "FRONTEND_URL": {
+      "railway": "https://rorasocial.com"
+    },
+    "FRONTEND_ORIGIN": {
+      "railway": "https://rorasocial.com"
+    },
+    "FRONTEND_ALLOWED_ORIGINS": {
+      "railway": "https://join.rorasocial.com"
+    },
+    "RORA_PUBLIC_MEDIA_ORIGIN": {
+      "railway": "https://api.rorasocial.com"
+    },
+    "BACKEND_PUBLIC_ORIGIN": {
+      "railway": "https://api.rorasocial.com"
+    },
+    "BASE_URL": {
+      "local": "http://localhost:5000",
+      "railway": "https://api.rorasocial.com"
+    },
+    "EMAIL_FROM_ADDRESS": {
+      "railway": "no-reply@rorasocial.com"
+    },
+    "EMAIL_SENDER_MODE": {
+      "railway": "resend"
+    }
+  }
+}

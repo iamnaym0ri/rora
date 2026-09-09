@@ -84,7 +84,7 @@ export default function ForgotPassword() {
   }, [email, code, newPassword, confirmPassword, navigate]);
 
   return (
-    <AuthShell>
+    <AuthShell galaxy>
       <div className="auth-entry-card">
         <div className="auth-entry-header">
           <p className="auth-entry-kicker">Rora Main</p>

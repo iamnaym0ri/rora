@@ -1,0 +1,22 @@
+{
+  "observedAt": "2026-09-07T18:13:19.792Z",
+  "checks": {
+    "MX": [
+      {
+        "exchange": "smtp.google.com",
+        "priority": 1,
+        "type": "MX"
+      }
+    ],
+    "SPF": [
+      [
+        "google-site-verification=eotcO3QFbyUb5yI0_eT2eM_gPJTEstUMnRdD0SURodg"
+      ]
+    ],
+    "DMARC": [
+      [
+        "v=DMARC1; p=none;"
+      ]
+    ]
+  }
+}

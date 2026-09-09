@@ -48,6 +48,7 @@ const mocks = vi.hoisted(() => {
     if (table === "privileged_execution_intents") return state.intents;
     if (table === "privileged_ops_runs") return state.runs;
     if (table === "moderation_subject_state") return state.moderationRows;
+    if (table === "rora") return [{ id: 123, birth_date: "2000-01-01", eligibility_review_required: false }];
     return [];
   }
 
@@ -330,6 +331,8 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock("../shared/db.js", () => ({ supabase: mocks.supabase }));
+vi.mock("../roraArch/models/lifecycleVisibility.js", () => ({ getAccountLifecycle: vi.fn(async () => null) }));
+vi.mock("../roraArch/services/legalConsentService.js", () => ({ getLegalStatusForUser: vi.fn(async () => ({ acceptedAll: true })) }));
 vi.mock("../roraArch/contracts/sessionGuard.js", () => ({
   validateSessionUser: vi.fn(async (req) => {
     req.user = { id: 123 };
@@ -697,11 +700,6 @@ describe("privileged execution route contracts", () => {
       path: "/users/123/erase",
       body: { typedAck: "ERASE USER", reason: "approved erasure request" },
     },
-    {
-      name: "user moderation-record purge",
-      path: "/users/123/purge-records",
-      body: { typedAck: "PURGE USER RECORDS", reason: "approved cleanup request" },
-    },
   ];
 
   // CLOSURE PHASE — a note on what changed and what did not.
@@ -732,6 +730,17 @@ describe("privileged execution route contracts", () => {
     expect(response.status).toBe(403);
     expect(response.body.code).toBe("execution_intent_required");
     expect(mocks.state.runs).toHaveLength(0);
+  });
+
+  test("bulk moderation-record purge cannot bypass individual review, even with step-up", async () => {
+    for (const credentials of [{}, { stepUpToken: "valid-step-up" }]) {
+      const response = await post(buildApp(), "/users/123/purge-records", {
+        typedAck: "PURGE USER RECORDS", reason: "cleanup", ...credentials,
+      });
+      expect(response.status).toBe(409);
+      expect(response.body.code).toBe("individual_record_review_required");
+      expect(mocks.state.runs).toHaveLength(0);
+    }
   });
 
   test("system controls reject password-only approval", async () => {

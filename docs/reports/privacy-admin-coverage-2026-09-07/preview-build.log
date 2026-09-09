@@ -1,0 +1,90 @@
+vite v6.4.3 building for legal-preview...
+transforming...
+✓ 2524 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-legal-preview/index.html                                          4.01 kB │ gzip:   1.48 kB
+dist-legal-preview/assets/1-C5gXzlRd.png                               7.16 kB
+dist-legal-preview/assets/star-Dh0mySMb.png                            7.84 kB
+dist-legal-preview/assets/RoraSM-BKTRAio9.png                         30.78 kB
+dist-legal-preview/assets/car-DCNFT12X.jpg                           162.07 kB
+dist-legal-preview/assets/tech-BLBHJ_L3.jpg                          170.07 kB
+dist-legal-preview/assets/anime-DMRHfVvd.jpg                         190.95 kB
+dist-legal-preview/assets/grunge-As8XaJ4t.jpg                        231.30 kB
+dist-legal-preview/assets/messages-pOMm6UA2.png                      413.90 kB
+dist-legal-preview/assets/feed-msBbOH2-.png                          630.89 kB
+dist-legal-preview/assets/overview-BaVPC4ei.png                      635.67 kB
+dist-legal-preview/assets/tech-mdw9DoQN.gif                          648.63 kB
+dist-legal-preview/assets/grunge2-BOlfyOsP.gif                     1,269.66 kB
+dist-legal-preview/assets/profile-D4f79lfP.png                     1,472.38 kB
+dist-legal-preview/assets/verses-6fkRDvQJ.png                      1,631.91 kB
+dist-legal-preview/assets/anime2-BSVLngeF.gif                      2,141.94 kB
+dist-legal-preview/assets/car-Cg51ve8s.gif                         2,148.65 kB
+dist-legal-preview/assets/DesignStudioRuntime-s-_s0vOR.css            46.71 kB │ gzip:   8.68 kB
+dist-legal-preview/assets/index-C_bnAzqW.css                       1,976.52 kB │ gzip: 303.30 kB
+dist-legal-preview/assets/inherit.reset.v1-DsxXADiu.js                 0.10 kB │ gzip:   0.11 kB
+dist-legal-preview/assets/typography.weight.v1-DJi9FLXy.js             0.15 kB │ gzip:   0.14 kB
+dist-legal-preview/assets/typography.family.v1-CymTPeKz.js             0.16 kB │ gzip:   0.15 kB
+dist-legal-preview/assets/shadow.preset.v1-DGGNl1K7.js                 0.18 kB │ gzip:   0.16 kB
+dist-legal-preview/assets/resource.image.v1-CgSoj-7X.js                0.18 kB │ gzip:   0.16 kB
+dist-legal-preview/assets/enum.select.v1-V4zpUjIu.js                   0.26 kB │ gzip:   0.20 kB
+dist-legal-preview/assets/color.solid.v1-BYr_hUxu.js                   0.26 kB │ gzip:   0.20 kB
+dist-legal-preview/assets/length.range.v1-B0GiGUHx.js                  0.26 kB │ gzip:   0.20 kB
+dist-legal-preview/assets/number.range.v1-DtOPTsX_.js                  0.26 kB │ gzip:   0.20 kB
+dist-legal-preview/assets/radius.range.v1-DpAnU-hC.js                  0.26 kB │ gzip:   0.20 kB
+dist-legal-preview/assets/boolean.toggle.v1-C_WmKWPF.js                0.26 kB │ gzip:   0.21 kB
+dist-legal-preview/assets/color.palette.v1-eQX0RD8f.js                 0.26 kB │ gzip:   0.20 kB
+dist-legal-preview/assets/enum.segmented.v1-YWTJR6L0.js                0.26 kB │ gzip:   0.20 kB
+dist-legal-preview/assets/spacing.range.v1-DlX6Kutv.js                 0.26 kB │ gzip:   0.20 kB
+dist-legal-preview/assets/seriesPreview-BqTAhGgN.js                    0.27 kB │ gzip:   0.21 kB
+dist-legal-preview/assets/artistPreview-Mvcbf6ic.js                    0.27 kB │ gzip:   0.21 kB
+dist-legal-preview/assets/composerPreview-CW_MITfv.js                  0.27 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/homeRailPreview-BGsj97W5.js                  0.28 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/workPlatePreview-C2GTkQic.js                 0.28 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/compositionPreview-Bmu13ktQ.js               0.28 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/wallCanvasPreview-BqWB-NXS.js                0.28 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/compositionSurfacePreview-CWYQKyMW.js        0.28 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/railSectionsPreview-B7zYI-bY.js              0.28 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/worksHeadingPreview-C7qMSwsS.js              0.28 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/showcaseShellPreview-B2t5Ee7r.js             0.29 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/verseIdentityPreview-BWOlsE1M.js             0.29 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/workDiscussionPreview-C0Alb9e9.js            0.29 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/studioMaterialsPreview-Dh4rvWK8.js           0.29 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/featuringHeadingPreview-C9uj8mnR.js          0.29 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/workDetailStoryPreview-BsCAnZRG.js           0.29 kB │ gzip:   0.22 kB
+dist-legal-preview/assets/readerShellPreview-B2go_8dl.js               0.30 kB │ gzip:   0.23 kB
+dist-legal-preview/assets/floorPreview-DvItN4Tg.js                     0.30 kB │ gzip:   0.23 kB
+dist-legal-preview/assets/stagePreview-BtVRgefv.js                     0.30 kB │ gzip:   0.23 kB
+dist-legal-preview/assets/composerPreview-C4Bdg1Rw.js                  0.30 kB │ gzip:   0.23 kB
+dist-legal-preview/assets/compositionPreview-ByEujvoo.js               0.30 kB │ gzip:   0.23 kB
+dist-legal-preview/assets/verseShellPreview-DJIXCOHS.js                0.31 kB │ gzip:   0.24 kB
+dist-legal-preview/assets/domainMastPreview-fWQmOwt0.js                0.31 kB │ gzip:   0.24 kB
+dist-legal-preview/assets/channelNodePreview-DU9D26Ak.js               0.31 kB │ gzip:   0.23 kB
+dist-legal-preview/assets/contextPanePreview-Tnhf5Z3-.js               0.31 kB │ gzip:   0.24 kB
+dist-legal-preview/assets/profileOverlayPreview-DS6X8gcM.js            0.31 kB │ gzip:   0.24 kB
+dist-legal-preview/assets/readerMastPreview-Cbt_ADW9.js                0.39 kB │ gzip:   0.29 kB
+dist-legal-preview/assets/readerTopicRailPreview-CER1DcJC.js           0.39 kB │ gzip:   0.30 kB
+dist-legal-preview/assets/readerDiscussionPreview-DjkEB2Ck.js          0.39 kB │ gzip:   0.30 kB
+dist-legal-preview/assets/readerCuratorPreview-CRHzyxEG.js             0.40 kB │ gzip:   0.30 kB
+dist-legal-preview/assets/readerFeaturedPreview-Qs6LDULS.js            0.40 kB │ gzip:   0.30 kB
+dist-legal-preview/assets/readerWorksPreview-CRIuU7s9.js               0.41 kB │ gzip:   0.31 kB
+dist-legal-preview/assets/readerIdentityPreview-CLkIFyK5.js            0.50 kB │ gzip:   0.34 kB
+dist-legal-preview/assets/rangeControls-CeN1J_Nh.js                    0.69 kB │ gzip:   0.36 kB
+dist-legal-preview/assets/readerCompositionPreview-BNY3zxOq.js         0.78 kB │ gzip:   0.44 kB
+dist-legal-preview/assets/enumControls-CZvc0N0Q.js                     0.98 kB │ gzip:   0.46 kB
+dist-legal-preview/assets/colorControls-DUPkp2k1.js                    1.53 kB │ gzip:   0.83 kB
+dist-legal-preview/assets/typographyControls-CTGWNBxj.js               1.68 kB │ gzip:   0.87 kB
+dist-legal-preview/assets/controlPrimitives-mPuP7W9A.js                3.15 kB │ gzip:   1.36 kB
+dist-legal-preview/assets/showcasePreviewPrimitives-2jOzSsxl.js        5.22 kB │ gzip:   1.76 kB
+dist-legal-preview/assets/paint.surface.v1-Db4gM-mC.js                 6.45 kB │ gzip:   2.64 kB
+dist-legal-preview/assets/channelHubPreviewPrimitives-Bw_hq76j.js      8.32 kB │ gzip:   2.51 kB
+dist-legal-preview/assets/readerPreviewPrimitives-87SEpK3Q.js         12.02 kB │ gzip:   3.55 kB
+dist-legal-preview/assets/DesignStudioRuntime-qUkbBdwr.js            209.21 kB │ gzip:  59.58 kB
+dist-legal-preview/assets/vendor-BSS3o_bH.js                         864.12 kB │ gzip: 241.03 kB
+dist-legal-preview/assets/index-mLHnHOot.js                        3,567.22 kB │ gzip: 934.80 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 8.28s

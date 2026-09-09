@@ -1,0 +1,27 @@
+{
+  "observedAt": "2026-09-07T18:11:50.360Z",
+  "checks": {
+    "resend": {
+      "status": 401,
+      "domains": []
+    }
+  },
+  "errors": [
+    {
+      "check": "cacheRules",
+      "code": 10000,
+      "status": 401
+    },
+    {
+      "check": "publicDns",
+      "code": 10000,
+      "status": 401
+    },
+    {
+      "check": "fixturePrefixPurge",
+      "code": 10000,
+      "status": 401
+    }
+  ],
+  "zoneId": "d1343ab529fc97ee0f1281eca178a637"
+}

@@ -1,0 +1,39 @@
+{
+  "observedAt": "2026-09-08T05:10:40.177488+00:00",
+  "scope": "Metadata only; no content read, permissions changed or bytes removed",
+  "copies": [
+    {
+      "root": "migrations/supabase-final-dump",
+      "exists": false,
+      "mode": null,
+      "files": 0,
+      "bytes": 0,
+      "errors": []
+    },
+    {
+      "root": "migrations/storage/backup",
+      "exists": false,
+      "mode": null,
+      "files": 0,
+      "bytes": 0,
+      "errors": []
+    },
+    {
+      "root": "migrations/final-storage-20260903T190031Z",
+      "exists": false,
+      "mode": null,
+      "files": 0,
+      "bytes": 0,
+      "errors": []
+    },
+    {
+      "root": "migrations/evidence-20260903",
+      "exists": false,
+      "mode": null,
+      "files": 0,
+      "bytes": 0,
+      "errors": []
+    }
+  ],
+  "limitation": "Incorrect initial root under application checkout; does not prove that the recorded infrastructure copies are absent."
+}

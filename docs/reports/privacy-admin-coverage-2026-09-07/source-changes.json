@@ -1,0 +1,446 @@
+[
+  {
+    "path": "backend-logic/roraArch/models/audienceDailyModel.js",
+    "beforeSha256": "802dd3522dd1a02e56bf2576dbbb78b62fd94c4c4330deac1104faee18fc9a1c",
+    "afterSha256": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
+    "baselineCaptured": true
+  },
+  {
+    "path": "backend-logic/roraArch/services/audienceMetricsService.js",
+    "beforeSha256": "2a65f07de32fa389d2cff8802bc947426266a327fb4d2e7b63138b0e3a2a6d66",
+    "afterSha256": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
+    "baselineCaptured": true
+  },
+  {
+    "path": "backend-logic/scripts/computeAudienceDaily.mjs",
+    "beforeSha256": "302690ed84b05c77bedc658c52fafa3c365f06a6826620c532c84ebb7a71c638",
+    "afterSha256": "01594a4cbe9fa7c2ddf0feaf4cb11519edc7bb5b46b7e9c8acbe0fbba519e536",
+    "baselineCaptured": true
+  },
+  {
+    "path": "backend-logic/tests/audienceLegalBoundary.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "83a11271de4061350be00ea78c2bccfef052240780d6fb0bc9ecd59078314259",
+    "baselineCaptured": false
+  },
+  {
+    "path": "backend-logic/tests/legalRelease.test.mjs",
+    "beforeSha256": "4e1fe3eb1eedc3e5560da6835a4764c7381c3153c910ab3aa8d96cb9dba68cdb",
+    "afterSha256": "86587ef0b7b8138a4e69613a5486fdb02aaa8710736385200ebecab948cece72",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/build-completion-diff.py",
+    "beforeSha256": "74e50b0a16c087002ff14c4207f092d73f37442c1685f12a0433528f625f81c5",
+    "afterSha256": "db37462c0657ff1e8d01450f8af2ddaef4c4f27117064a1bb6393f6851995a16",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/build-completion-register.py",
+    "beforeSha256": "300230faaae1053ccf56d2e6818d5f4ccff8d81912d29af40b0d8f7c5c58ce41",
+    "afterSha256": "2142da56e3ff2202b1bb1fbe1c34659417ef0db962771d5347a0d4d90744fabb",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/canonical-candidate.json",
+    "beforeSha256": "c5237335652cab31e69eeae50853387b93ca9067766ac0755568b8fa54a4d0d9",
+    "afterSha256": "23a2eac8b3c5e6cabb069d59dc0ae4aadd60bbf204e3bb7d5a8ba59d955994e3",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/completion-implementation.patch",
+    "beforeSha256": "072a0fb2e3b296080b73d9241bf80729fbc68931469dadf32c3096b703a7f07d",
+    "afterSha256": "e6ceb1cc6b0f2f7ccb850beccf1e1e293dec1a34a97d8dfaae8abf7820f3e42f",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/evidence-checkpoint.json",
+    "beforeSha256": "e6f224bb6273c58549e9821151e9a0c288fa9c1fa7e9d3fdee6a8cf08ac7a14c",
+    "afterSha256": "601f8ff8ee1da90c78029723b998b16bf995593d508e8bb0a71066c3461573cf",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/finding-dispositions.json",
+    "beforeSha256": "84c78e82e95e90fe562932bd94771e9ab93f377f68bd04cc54180a5e28a8f1d9",
+    "afterSha256": "5d6ee9924a48c4c636103a1d8df581f5c9ff1630be2793d05eead9567de291d6",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/legal-text.patch",
+    "beforeSha256": "ffb925d0291392d3e318ea090fd1a17bc3cf418a4f5ecdeec8262ab5f9aad1b0",
+    "afterSha256": "73393b89343ee03763ac467a5cb1fd283259a816cd8fc7ce993d7eecb25b610e",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/package-checks.json",
+    "beforeSha256": "0a70f8d6e505fd09ee61895201e6547d397e32660d7404224e79cb34b444fbe1",
+    "afterSha256": "e06e0e987092534695d3824f25089c0b83e06001db828524a5ef60d259a39390",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/build-report.py",
+    "beforeSha256": "57aa4846d0bb0da82c1c5805203150161e1119d043b89467a6244cc7735a4517",
+    "afterSha256": "f72e79140a5370481a0c7be65a0b59294f5a3afb1c7c7ddedc8a53b80e167617",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/child-access-review.md",
+    "beforeSha256": "fc75c962ecb4c27f1318d56c9e5815349ac248937e03ea1c1f09c80b4e61a315",
+    "afterSha256": "dd29cd80c73941ff1eb8fd8ef10f6e9528402ff56d698e9e9979d597c18b946d",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/closure-register.json",
+    "beforeSha256": "bf166c10394957f05f0d82e8cd6c659d8ec429f4e3db81fcc3d6329a48b50259",
+    "afterSha256": "400761834b0ab186d4a2c38548e0caa52f48fe689055fde462fc5ddaba277d66",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/closure-register.md",
+    "beforeSha256": "a369a03e834ae260ac69b8f4a71e7a1c35896e7b497047b1425f8c8910089695",
+    "afterSha256": "dd5398540eeca5c5477131dea2ee5a0fa78df7cc2e2843156bd275b615f47dd1",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/prepare-release.py",
+    "beforeSha256": "0a19827c439f9a3105f998b6d12f064bd197a55a936b89a1cb9aa1555950580d",
+    "afterSha256": "5065dca4c2fd2131c81d0441e1b841ebc46a6dd20a1de0f387a0156abf5a7ac5",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/release/activate.sql",
+    "beforeSha256": "bb149a7bfa3131f8384e262d289d9480f41cddd1deec4abe9d2b907b5a12de8c",
+    "afterSha256": "e2d8cdb8225753e740c512f302de665d86af0e235cb28ed03ace38db6834dc30",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/release/catalog-activation.patch",
+    "beforeSha256": "3b6a7b0a4d9c6cdff0481d0b0bcbd42c079fb14d89fcc0fe8795fa852cb79203",
+    "afterSha256": "5d91b4856d5cc4add1b56b27419066dabf62d49247678c3847ab4bcd1c97f299",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/release/catalog.next.json",
+    "beforeSha256": "a1d45efa4e41ffd4a5fe61224d32f5c79264a1ec1e43eb0b2d72a5bcafbf9c9a",
+    "afterSha256": "b034b2e6a3915c4932fa220dcb7e411c7e3f23d78193aa5a2a1275745224c343",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/release/catalog.rollback.json",
+    "beforeSha256": "c01a5958761d43dcf7d3a9ccdfb75120a680be96dea2a5daa2ae7fea71302201",
+    "afterSha256": "cebd1dca542b2d63a02fc78867549ac8f9dc058b55301323ec020026fd41873b",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/release/manifest.json",
+    "beforeSha256": "72dc1088a21104bcb5ceace23f4b9e68fa0fc5ad5d53d3e4f4b8bce2baf6dfac",
+    "afterSha256": "0a4a1e553bcbdae9f9353b61d169748155a023e90bd8b0c37438e98f50e8f782",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/release/release.next.json",
+    "beforeSha256": "fd04faba8f89948cb34bc388fdb9988f080fb761cfdcf761075b514cfd0f08af",
+    "afterSha256": "cd82fee5b31e5acc2d546a4aeaeb9af97ee54768714aa445272a921e6d9f4bc0",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/release/rollback.sql",
+    "beforeSha256": "95b7c31de229c11e46b681937df9e9c1e6ec2b4036bfb1edd78b39cffa81d3fa",
+    "afterSha256": "a0a378a38bc1f3e5b78891f57d45caa4d706c77c7258ccaacb935cbcbeb926b2",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/source-changes.json",
+    "beforeSha256": "da1fbc990517a0d3298bf9bfed5b1f46952a16bdac173a1d2bddc6dd03580841",
+    "afterSha256": "9a9ecfc656690b4796c574bf424034574a9f3344e317c9fd7a9a8e91eb16ea6c",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/source.patch",
+    "beforeSha256": "cc7a77a329550b573993d9877a84cb7483168fb405e1123fc2c10ec314dad38a",
+    "afterSha256": "f6d0da4d00e1e60458510abe4ce378b4a78b56ee9c1e5f74c0b2da7512bf2289",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/supplemental-processing-records.json",
+    "beforeSha256": "3069b3ae023294508c3d9d069d980858b3e1bd00824d75213e8ae44c924c32cb",
+    "afterSha256": "278e9fb03d3d967d28b32ac81e4bed161477fe5543a33183d3aeab455164c2e3",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/remediation-register.md",
+    "beforeSha256": "c92ea8918b0021549c5f1a729ed14d14becfbcb90b567e365209c778804e8ddb",
+    "afterSha256": "cd611c9db2f8aa20440e3677075d0f382cbdffb4322739d9413fd11c0b5e50b4",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/source-changes.json",
+    "beforeSha256": "c7b501fdff8ff9e6fbace896c38f2288f6f192ce65371740a47d4310e77efaab",
+    "afterSha256": "0cee93bec0f46de62add3a4a65f44280f3b27be51e437760ad0732abc7720445",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/build-package.py",
+    "beforeSha256": "95f88bce6f6a5319a24e200bc104404414123dd20ceb2116544279a612e73a1e",
+    "afterSha256": "2acf5dbaaf5426602cf1d6b2f3cbe4fa45ea9afc869a1753de83e30db5ff6cb7",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/contact.md",
+    "beforeSha256": "6adf7eacf010cc7fd31a8fff527ca2b13691e59a5093ad6bd8f9cbb8694e52e7",
+    "afterSha256": "d32fe383f6ef4bf58b7edf643b0c26ca10eb2e224309095ba8fdf785cea4120a",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/evidence.json",
+    "beforeSha256": "94ed789ff76a70a9ade077cf13e9bc91ec9f38a1e52ac1d41431a30439c7ea0b",
+    "afterSha256": "d627cf5b628d704b745340301988466c17bfd50694145934acc20956a3b1d006",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md",
+    "beforeSha256": "7cec84528a0e7af6aebc0d0fdca879c7e3c336eb8555f94fe6f505461aaa0c29",
+    "afterSha256": "fdfed12a0d5cc371f479f2099cc6b0967846c2d5bf8a7045f918423dc7f1fd2f",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/privacy.md",
+    "beforeSha256": "019d86d17b4228112be4af0dd1494513c169b1cc89f5fc68a05b3b03fb01894a",
+    "afterSha256": "e06cfa11b2b4a3e84e55b459b4e3e87b546bbe1b35afe0d088d86733da00c326",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/publication-facts.md",
+    "beforeSha256": "c59892db6205ad2bccbdc145b2d8ddfb120e6c045e0532a3daa4487a251f1cf3",
+    "afterSha256": "ded30228dd907ab8afb7230c6a1039db0b550b5faca578f93c6a426f6f5bacf3",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/readiness.json",
+    "beforeSha256": "9c078bd1b6c3db864f686ce4369cded2572f47368ef02b3f546cef246f03cfe2",
+    "afterSha256": "740da4d8e801ce24c2e01c8103d4bf5841944e9196373f78d87f1da4a42c3517",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/release-actions.md",
+    "beforeSha256": "84a1755a7e90aea8bcb385c75d05c4172c0eac262c55530ac5282f3f9c25b643",
+    "afterSha256": "bb62dfa5825936fed82117b15ce0e4e8a0debfba6623526506d27279ab5b9a57",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/release-sequence.md",
+    "beforeSha256": "c3b76ff29eae2ba0fffbe6e38713909bfe180457008e5dcdf8415bc23fada9bf",
+    "afterSha256": "8298e0d0dca8427f61ccdad6856c002b3238be736a726ecff635393d16850b13",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/report.md",
+    "beforeSha256": "01165a3946ee82789a4edcd5cc19ec21d69afb952078bd3f13a36d1d0bf46d5b",
+    "afterSha256": "416d37948607dcfa6c53d1b55aac35552b928213af107a7ad92e5e73906ae2d8",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/source-changes.json",
+    "beforeSha256": "33f65ba4cb475e217eb02891cc23c473a8a077ddf051c5d2e68a604543f483be",
+    "afterSha256": "4676b2c8ab3ff4bcb0f9f41811642f2ea69f8a590edd876b812999a6861a88c7",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/source.patch",
+    "beforeSha256": "99eeedd009567038e79430301bd43f94adf376686b15a05066cc77a3a606093f",
+    "afterSha256": "50802a42c86138c50a84ac641366f8db2b9fc91eba2fc2a2d5feab9b30eeadb6",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/targeted-legal.patch",
+    "beforeSha256": "2ed23c5d87d69c5720e226699d6f44edaad6fb5ef11bf8d658a0865a74d7d52a",
+    "afterSha256": "5be798bbc445eef8255d33720d1ee7a722c3fa1802216da6a2edbe9161160c0f",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/terms.md",
+    "beforeSha256": "7904af9a48d0606b7ffbf088574b5c5fab7f5d2a577d034b30c0b05e8452e844",
+    "afterSha256": "22cecd7e6653e20defacfbfda60022ba704254c9be3438c7d0b041696ac45543",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-final-repair-2026-09-07/verification.md",
+    "beforeSha256": "ec4dd8e9897853c4ed8091b10b4b26bd8ae80b492a754742a71ce3874587600c",
+    "afterSha256": "5dba02d97e350b0e7152603110297655000a2489413e4530f2edb343d0878fe7",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/README.md",
+    "beforeSha256": "7a0331d75616fdedee6e42354a27c3e63bde18d6124b22b48d923484c9a8abc5",
+    "afterSha256": "7966fb445cf5578432e39eb030e0dc35fd58f43d2f5a1af5fb110dd4e0f61208",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/assent-and-release-plan.md",
+    "beforeSha256": "686a97f305b44883c7cc90cba75045aea23fd98ea8b76c5eca975c9a2e2c44f2",
+    "afterSha256": "83db3ae111f57c2a1ff2f1e09f706143077ccfe1e61e70f94a33ece94497cc46",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/build-maps.py",
+    "beforeSha256": "356697f3138ec037c808a5f3f21fad17504f085eda36fb0249702b95d04679d5",
+    "afterSha256": "9608ff4a0d7cda2f8d0506f06a9ea33cb66a3cf8eb5efd1fdc5c511567153530",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/completion-overrides.py",
+    "beforeSha256": "c1a2662e8293396a4af25a9ecc4ba6e8db0ac58f1ee4c7fa3ff94a12411fb6f8",
+    "afterSha256": "73beacc09d57c76aae5d31f2d1c6027a172978d5ff3f6a3f232c358a11add74f",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/contextual-notices.md",
+    "beforeSha256": "e66fb8753e8763583ce18a0f10fa22dfca1b0f07bd77b15e64002d71a776522d",
+    "afterSha256": "76a8342667458c247c3bd7f52ff428e6dfec767834cc8d6e92b95417a06e8845",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/coverage-verification.json",
+    "beforeSha256": "cc59aaabc8102e102aa8d9dcc8729824fc40df5d03a4da13e1595379a2565058",
+    "afterSha256": "7162f6ed2d972b9e425ea818cab3b9a5b4d3e24e91c8c415e8d8bbb05ec89135",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/drafts/privacy.json",
+    "beforeSha256": "cbf16722167f9dc7f3c91292d363f958c899714273fff247e3c0bc4badc9b8e9",
+    "afterSha256": "28f40ebb79b8d09cdaf8f549af5bd30bbcba4d0a4aa7371c0cb90a26b18c8439",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/drafts/privacy.md",
+    "beforeSha256": "dfdba556fc52c2d87e93c1f38df10f6cabab132d1ae524a43384c65ebf149b69",
+    "afterSha256": "d7bdea7eabf03496fa6d9557bd900c7ef3a6192e3a824d3a47f2afb85cc7fa29",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/drafts/terms.json",
+    "beforeSha256": "8de8a121b6d0493413a9baa7e08b68597cd98986cc0b70ca282975bdd6250acb",
+    "afterSha256": "9ac23f8dec77812551e42f8a6e2ad6e12a60c074e16fa29f949cf06bf83bca71",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/drafts/terms.md",
+    "beforeSha256": "b872f3d8ac734df528dfa6ff1f13af88c8f87db0d8bad96ca10e30a048bb39a9",
+    "afterSha256": "67628977b8e89c18c1d282c8b6129680c46d1e5d2865b2b1f68e720e88924c96",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/finding-coverage.json",
+    "beforeSha256": "f067f3d1fe983059473c68367f8e9876c0d4ae9c4e070cf444bd5acbd5504b12",
+    "afterSha256": "b6194d0341490ac8b845ac81131cd6756ba6dab310e4b18643b60275262fb0b1",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/flow-coverage.json",
+    "beforeSha256": "0280ca70ae1daf805c2b4c18aa75ec9857b3e996f0c617b605246fba122dee62",
+    "afterSha256": "22ae99e4dbed3c1bb2f952b0f4a76d2249b86cc43cf64c9c93f5a669316e233f",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/old-to-new-claims.json",
+    "beforeSha256": "f89143409d51a758e5c590a865901a1686f8815482299d978ea91ce33cb09b85",
+    "afterSha256": "ee26bd9ae37f6069d8d83a7c8b57d4e7276c4cacb73d8063ced55a7c0e2d4a75",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/old-to-new.md",
+    "beforeSha256": "05a5196e2f5df4204dac75021ce3fe100b76e9443bcc5bd0ea0e8fe8f2c2661e",
+    "afterSha256": "6c03323bd3fd7f4adc94dc06957cb51da9bbacbc66ef44b4044d8cf7477530d8",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/operating-plan.md",
+    "beforeSha256": "553f7c670c5feb8745b063ded69be6138ff403f4b321fe0f4d765deb5c0a1e49",
+    "afterSha256": "1e1ef0383684e4c7ac5e6fa0c3c895df56cbfdacdd7cececae95bc144b18b6ce",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/owner-decisions.md",
+    "beforeSha256": "2b6c652f14729dbacb5c44c06a752fa33f1810dac844c507e0d7bebf54203cc9",
+    "afterSha256": "3e1667acd4c4d50973934b70362626a040231aee248750630ba094c7dbe298b4",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/recipient-review.json",
+    "beforeSha256": "828324be6292537a4631b72ba400277bafab5d236a6d376aca0989a49c31fb2a",
+    "afterSha256": "689fd54bc292bb335fb56ba9f3037d5837558cc80193d68bd59dd0187fdbb853",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/remediation-register.md",
+    "beforeSha256": "d5b2dcbc3d2ac4120f70740df76243fbb5d5742038d48d15dfb64c0d1f52fe04",
+    "afterSha256": "2f6fc233973846ee0eea9368e3cb89c2a4f75dede173403c32881231d5d5e15f",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/sentence-evidence-map.json",
+    "beforeSha256": "9cffd7eb917fa97366cafc97cf8731b89096b713d370d7fb7819384a66b51e50",
+    "afterSha256": "4f71c7998fba07513175fa50869520d1e825c1c7f8cc0e0b5cf763ab3f99ebb2",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/verification.md",
+    "beforeSha256": "be2204f2e6ad0445c64a16fd0e421c6be413ca006037c1ade53cbc0351c53e0e",
+    "afterSha256": "060875c6206f2ebd396525983bf5999c1d26acffaec1c59c55c6f63dfbf66a1d",
+    "baselineCaptured": true
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/verify-package.py",
+    "beforeSha256": "316e764e6271664d37382ce6df2fb5ff44c7289cb053052155c4ac7fb61a1510",
+    "afterSha256": "4da7445dd8a1c6b6d69d1925a80f6225dde600e6cc4f40b1079d6f49142dd730",
+    "baselineCaptured": true
+  },
+  {
+    "path": "rora-frontend/scripts/verifyLegalReleasePreview.mjs",
+    "beforeSha256": "d3f7bcfdcc5def921f5185dcfe41f53ba011c77dfc3d24ebb0a69ffc2b801755",
+    "afterSha256": "fa680c8ee480e0a95ad7dfecdfdb305f406c71f099dc806f0a4f946ada3b2ba9",
+    "baselineCaptured": true
+  },
+  {
+    "path": "rora-frontend/src/pages/Contact.jsx",
+    "beforeSha256": "2173bb14ef485a5adf725dc23d428b42418fe0561171289f2c56d16ce08b0e0a",
+    "afterSha256": "c5bbfb07b7ad4b06946df27b553159acc29236a8edf29389040a1121992a4d9e",
+    "baselineCaptured": true
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+    "beforeSha256": "f9d36fdbd776acfbeefa730a53d3c185fc020bf8abdf99b0564667baa0c4c2a5",
+    "afterSha256": "191e8bc35f285c5e973ddab734bad1eba8371ae3628da041400686ebbf9df27e",
+    "baselineCaptured": true
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+    "beforeSha256": "2935284157dbddd294b6e70ba5a3a30cc6ede863ecd7f961e1fe25248502f8ca",
+    "afterSha256": "7396514b414bbdfaf7cc25c765bdd3adcab52285c8c73a95a5c9335d5d7476fa",
+    "baselineCaptured": true
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/review/drafts.json",
+    "beforeSha256": "c831063ff08dfeeaf49618f5d60d00aa7ec4a50537f81b33bf2269ba15f34f22",
+    "afterSha256": "07c9ccfd4c4c22d67c364ffc268b08be6a2531b2aad0f8871ca7c1c16da60b83",
+    "baselineCaptured": true
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-final-repair.spec.ts",
+    "beforeSha256": null,
+    "afterSha256": "0a27e556ee30ff04297ad14ac336b1f60d565b4cb15921ae4c8e5e9a5371a5a7",
+    "baselineCaptured": false
+  },
+  {
+    "path": "shared/legal/release.json",
+    "beforeSha256": "fd04faba8f89948cb34bc388fdb9988f080fb761cfdcf761075b514cfd0f08af",
+    "afterSha256": "cd82fee5b31e5acc2d546a4aeaeb9af97ee54768714aa445272a921e6d9f4bc0",
+    "baselineCaptured": true
+  },
+  {
+    "path": "shared/legal/releaseGuard.mjs",
+    "beforeSha256": "5d86714a73552f1946b74357251cd8fc31c112c35de43925d0fbb2f012e62553",
+    "afterSha256": "eba1f4f999ab9b8819cb71b85e97f83181e2b3cc6837bf85abf8676028a43663",
+    "baselineCaptured": true
+  }
+]

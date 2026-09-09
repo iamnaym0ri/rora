@@ -1,0 +1,8 @@
+{
+  "verifiedAt": "2026-09-08T05:07:55.396078+00:00",
+  "originalCheckout": "/home/iamnaym0ri/projects/rora",
+  "scope": "Read-only comparison of inherited paths present in the captured release start snapshot; no original files written. Independent original-checkout changes, if any, are listed without overwriting them.",
+  "matchedPaths": 208,
+  "mismatchedPaths": [],
+  "newEditsCheckout": "/home/iamnaym0ri/projects/rora-legal-release-2026-09-07"
+}

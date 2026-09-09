@@ -1,0 +1,9 @@
+{
+  "observedAt": "2026-09-08T21:29:33.710551+00:00",
+  "method": "rg filenames only against private original test-recipient pattern; current source and report roots, excluding dependency/baseline/private/environment files",
+  "privateHandoffExcluded": [
+    "docs/parking.md"
+  ],
+  "publicMatches": [],
+  "expectedPrivateHandoffMatches": []
+}

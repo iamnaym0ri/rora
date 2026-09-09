@@ -1,0 +1,443 @@
+{
+  "at": "2026-09-09T02:42:54.742Z",
+  "readOnly": true,
+  "scope": "Two previously denied objects by recorded primary keys; actual parent authority; no media downloads",
+  "objects": [
+    {
+      "number": 1,
+      "authority": {
+        "anonymous": true,
+        "owner": true,
+        "previous_owner": false
+      },
+      "profile": {
+        "profile_visibility": "public",
+        "picture_reference": true,
+        "banner_reference": false
+      },
+      "parentContexts": [
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "unlisted",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": false,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "public",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "unlisted",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "unlisted",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "unlisted",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "unlisted",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": false,
+          "parent_available": false,
+          "visibility": null,
+          "private": "false"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "authority": {
+        "anonymous": true,
+        "owner": true,
+        "previous_owner": false
+      },
+      "profile": {
+        "profile_visibility": "public",
+        "picture_reference": false,
+        "banner_reference": true
+      },
+      "parentContexts": [
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "unlisted",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": false,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "public",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "unlisted",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "unlisted",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "unlisted",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "unlisted",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": true,
+          "parent_available": true,
+          "visibility": "invite_only",
+          "private": "false"
+        },
+        {
+          "persona_active": true,
+          "parent_resolves": false,
+          "parent_available": false,
+          "visibility": null,
+          "private": "false"
+        }
+      ]
+    }
+  ]
+}

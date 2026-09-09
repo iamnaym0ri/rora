@@ -1,0 +1,39 @@
+
+Running 1 test using 1 worker
+
+(node:358431) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:358431) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/visual/signup-redesign.spec.ts:69:3 › email signup from start to automatic login at 320px (2.9s)
+
+
+  1) tests/visual/signup-redesign.spec.ts:69:3 › email signup from start to automatic login at 320px 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      54 |     });
+      55 |   })).toBe(true);
+    > 56 |   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
+         |                                                                                               ^
+      57 |   expect(await page.locator(".signup-card").evaluate(node => getComputedStyle(node).backgroundColor)).toBe("rgb(0, 0, 0)");
+      58 |   await expect(page.locator(".login-footer-pill").getByText(/© \d{4} rorasocial/)).toBeVisible();
+      59 |   expect(await page.locator(".login-footer-pill").evaluate(node => node.getBoundingClientRect().bottom <= innerHeight + 1)).toBe(true);
+        at expectFits (/home/iamnaym0ri/projects/rora/rora-frontend/tests/visual/signup-redesign.spec.ts:56:95)
+        at /home/iamnaym0ri/projects/rora/rora-frontend/tests/visual/signup-redesign.spec.ts:76:5
+
+    Error Context: test-results/signup-redesign-email-sign-6f2f5-to-automatic-login-at-320px/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/signup-redesign-email-sign-6f2f5-to-automatic-login-at-320px/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/signup-redesign-email-sign-6f2f5-to-automatic-login-at-320px/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/signup-redesign.spec.ts:69:3 › email signup from start to automatic login at 320px 

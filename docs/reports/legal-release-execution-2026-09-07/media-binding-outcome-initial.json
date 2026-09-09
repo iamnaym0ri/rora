@@ -1,0 +1,328 @@
+{
+  "observedAt": "2026-09-08T20:57:39.839Z",
+  "readOnly": true,
+  "domains": {
+    "post:denied": 82,
+    "post:allowed": 29,
+    "persona:denied": 6,
+    "profile:allowed": 13,
+    "persona:allowed": 4,
+    "board:allowed": 2,
+    "main_message:allowed": 1
+  },
+  "deniedSourceShapes": {},
+  "timingsMs": [],
+  "aggregateDurationMs": 23605,
+  "deniedPostShapes": [
+    {
+      "media": [
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        },
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        }
+      ],
+      "metadata": {
+        "seed": "object",
+        "style": {
+          "blur": "number",
+          "grain": "number",
+          "layout": "string",
+          "contrast": "number"
+        },
+        "vibeTags": [],
+        "allowRemix": "boolean",
+        "allowComments": "boolean",
+        "contentWarning": "boolean",
+        "primaryAesthetic": "object"
+      },
+      "visibility": "public",
+      "hasVerse": true
+    },
+    {
+      "media": [
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        }
+      ],
+      "metadata": {
+        "seed": "object",
+        "style": {
+          "blur": "number",
+          "grain": "number",
+          "layout": "string",
+          "contrast": "number"
+        },
+        "vibeTags": [],
+        "allowRemix": "boolean",
+        "allowComments": "boolean",
+        "contentWarning": "boolean",
+        "primaryAesthetic": "object"
+      },
+      "visibility": "public",
+      "hasVerse": true
+    },
+    {
+      "media": [
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        },
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        }
+      ],
+      "metadata": {
+        "seed": "object",
+        "style": {
+          "blur": "number",
+          "grain": "number",
+          "layout": "string",
+          "contrast": "number"
+        },
+        "vibeTags": [
+          "string",
+          "string"
+        ],
+        "allowRemix": "boolean",
+        "allowComments": "boolean",
+        "contentWarning": "boolean",
+        "primaryAesthetic": "object"
+      },
+      "visibility": "public",
+      "hasVerse": true
+    },
+    {
+      "media": [
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        },
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        },
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        },
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        }
+      ],
+      "metadata": {
+        "seed": "object",
+        "style": {
+          "blur": "number",
+          "grain": "number",
+          "layout": "string",
+          "contrast": "number"
+        },
+        "vibeTags": [],
+        "allowRemix": "boolean",
+        "allowComments": "boolean",
+        "contentWarning": "boolean",
+        "primaryAesthetic": "string"
+      },
+      "visibility": "public",
+      "hasVerse": true
+    },
+    {
+      "media": [
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        },
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        }
+      ],
+      "metadata": {
+        "seed": "object",
+        "style": {
+          "blur": "number",
+          "grain": "number",
+          "layout": "string",
+          "contrast": "number"
+        },
+        "vibeTags": [
+          "string",
+          "string",
+          "string"
+        ],
+        "allowRemix": "boolean",
+        "allowComments": "boolean",
+        "contentWarning": "boolean",
+        "primaryAesthetic": "string"
+      },
+      "visibility": "public",
+      "hasVerse": true
+    },
+    {
+      "media": [
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        },
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        },
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        }
+      ],
+      "metadata": {
+        "seed": "object",
+        "style": {
+          "blur": "number",
+          "grain": "number",
+          "layout": "string",
+          "contrast": "number"
+        },
+        "vibeTags": [],
+        "allowRemix": "boolean",
+        "allowComments": "boolean",
+        "contentWarning": "boolean",
+        "primaryAesthetic": "object"
+      },
+      "visibility": "public",
+      "hasVerse": true
+    },
+    {
+      "media": [
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        },
+        {
+          "id": "string",
+          "alt": "string",
+          "url": "string",
+          "kind": "string",
+          "name": "string",
+          "size": "number",
+          "isCover": "boolean",
+          "storagePath": "string"
+        }
+      ],
+      "metadata": {
+        "seed": "object",
+        "style": {
+          "blur": "number",
+          "grain": "number",
+          "layout": "string",
+          "contrast": "number"
+        },
+        "vibeTags": [
+          "string",
+          "string"
+        ],
+        "allowRemix": "boolean",
+        "allowComments": "boolean",
+        "contentWarning": "boolean",
+        "primaryAesthetic": "string"
+      },
+      "visibility": "public",
+      "hasVerse": true
+    }
+  ]
+}

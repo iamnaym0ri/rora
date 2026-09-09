@@ -1,0 +1,40 @@
+{
+  "observedAt": "2026-09-08T05:11:22.728355+00:00",
+  "base": "/home/iamnaym0ri/projects/rora-infra",
+  "scope": "Metadata only against recorded infrastructure roots; no bytes removed or permissions changed",
+  "copies": [
+    {
+      "root": "migrations/supabase-final-dump",
+      "exists": true,
+      "mode": "0o755",
+      "files": 8,
+      "bytes": 101310287,
+      "errors": []
+    },
+    {
+      "root": "migrations/storage/backup",
+      "exists": true,
+      "mode": "0o755",
+      "files": 460,
+      "bytes": 55593597,
+      "errors": []
+    },
+    {
+      "root": "migrations/final-storage-20260903T190031Z",
+      "exists": true,
+      "mode": "0o755",
+      "files": 461,
+      "bytes": 55763175,
+      "errors": []
+    },
+    {
+      "root": "migrations/evidence-20260903",
+      "exists": true,
+      "mode": "0o755",
+      "files": 25,
+      "bytes": 202216,
+      "errors": []
+    }
+  ],
+  "enclosingMigrationMode": "0o700"
+}

@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-09-07T19:34:16.562Z",
+  "target": "rora-data-vps.tail3e8e6b.ts.net",
+  "state": "ownership_mappings_committed_no_publication_change",
+  "objects": 460,
+  "corroborated": 133,
+  "registered": 133,
+  "remaining": 327,
+  "inventoryDigest": "bc519559e7030e97473176813a44c72e69144e350d7b000e72161ce88f413903",
+  "completedAt": "2026-09-07T19:34:23.563Z"
+}

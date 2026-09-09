@@ -1,0 +1,242 @@
+What is Rora
+What's a Verse
+Why Rora
+Verse types
+How it works
+Get started
+FAQ
+Enter Rora
+NOW IN TESTING
+Create social worlds, not just communities.
+
+Rora is built around Verses — ready-to-use social worlds shaped around your niche, your community, or your crew. Each one has its own identity, layout, features, and rules. Not another feed. Not another server. Something built around you.
+
+Enter Rora
+See how Verses work
+
+Aesthetic Verse is live now. Verse creation is entering controlled testing — join the waitlist inside Rora.
+
+Aesthetic Verse
+847 members
+INVITE-ONLY
+Feed
+Boards
+Chats
+Profiles
+Film Photography Circle
+2.4k members
+OPEN
+Feed
+Collections
+Events
+Design Critique
+112 members
+CLOSED
+Submissions
+Feedback
+Resources
+WHAT IS RORA
+One platform. Many different worlds.
+
+Most apps put every community in the same shape. Reddit gives you a subreddit. Discord gives you a server. Instagram gives you a profile. Rora gives you something different — a social world built around your specific community.
+
+01
+Not a social network
+There's no single public timeline, no algorithm pushing content at you. Rora is made of many distinct Verses — each one its own world.
+02
+Not a forum or subreddit
+Verses aren't threads. They're full social spaces with feeds, chat, boards, member roles, and a shape designed for what that specific community does.
+03
+Not a server or group chat
+Verses have a real identity, a discoverable presence, and an owner who controls how the space works. Far more than a channel or chat room.
+04
+A platform for social worlds
+Rora is where people create and join Verses — spaces shaped around a specific niche, culture, interest, or group. Every one is different by design.
+WHAT'S A VERSE
+A ready-to-use social world. Shaped around your niche.
+
+A Verse is not a blank canvas you have to fill yourself. It's a full social world — assembled by Rora around the kind of community you want to create, ready to use from day one.
+
+01
+Its own look and feel
+Every Verse has a distinct identity — a name, style, and layout shaped around what that community is actually for. A fashion archive looks nothing like a local music scene.
+02
+Its own features
+Feeds, chat rooms, boards, collections, member profiles — each Verse only has the features that make sense for it. Nothing generic, nothing wasted.
+03
+Its own rules and access
+You choose who can join — open to everyone, invite-only, or fully closed. You set the member roles and decide how the space behaves.
+04
+Ready in minutes
+You don't design a Verse from the ground up. You tell Rora what kind of space you want — the purpose, the feel, the access — and Rora assembles it for you.
+05
+Yours to own and grow
+The Verse belongs to you and your community. Rora keeps the lights on and handles hosting, moderation tools, and support. You control everything else.
+Aesthetic Verse
+INVITE-ONLY
+FEED
+BOARDS
+CHATS
+PROFILES
+@aria_k · Post
+The monochromatic palette I've been working toward. Shadows feel architectural now.
+@nova.x · Board update
+Brutalism archive updated — 12 new references added. Open for contributions.
+@lune · Share
+Found this series from an editorial shoot in Paris, 2019. Very relevant to what we've been talking about.
+@aria_k
+OWNER
+@nova.x
+MEMBER
+@lune
+MEMBER
+@cipher
+MEMBER
+WHY RORA
+Every community forced into the same shape. Until now.
+
+Reddit gives you a subreddit. Discord gives you a server. Instagram gives you a profile. They're all one-size-fits-all. Rora gives each community a social world shaped around what it actually is.
+
+THE QUESTION
+OTHER PLATFORMS
+RORA
+WHO CONTROLS IT?
+The platform. Algorithms and company policies decide what spreads, who sees it, and how communities grow.
+You do. You set the rules, the access, and how the space works. Rora keeps the infrastructure running.
+WHAT SHAPE IS IT?
+One shape for everyone. A subreddit, a server, a profile — every community gets the same mold.
+Every Verse has its own shape. Different features, different layout, designed around the specific community.
+WHO CAN JOIN?
+Usually anyone. Private channels exist, but the platform itself is public and outside your control.
+You choose. Open to everyone, invite-only, or completely closed. You decide who's in from day one.
+WHAT'S THE GOAL?
+Engagement. Time on platform. Growth metrics that benefit the app, not your community.
+Community. What happens inside your Verse is shaped by you — not by an algorithm optimizing for clicks.
+VERSE TYPES
+There's a Verse for your exact thing.
+
+Verses can be built around almost anything — a niche, a culture, a friend group, a creator, a fandom, a local scene. Here are a few examples. Yours will be something only you would make.
+
+VISUAL CULTURE
+The fashion archive
+A private world for aesthetics, editorial references, mood boards, and visual taste. Invite-only, curated, deeply specific.
+Boards and collections
+Invite-only access
+Feed for sharing work
+PHOTOGRAPHY
+The film photography circle
+A dedicated space for shooting, sharing, and discussing film. Not a hashtag. Not a subreddit. A real community.
+Feed and collections
+Open or invite access
+Member profiles
+SOCIAL
+The private friend world
+A closed space for a close group. No strangers, no ads, no noise. Just the people you actually want, in a space that's actually yours.
+Fully closed
+Chat rooms
+Shared boards
+MUSIC
+The local music scene
+A proper home for a city's underground — gigs, releases, conversations, and community. Online but rooted somewhere real.
+Events and announcements
+Open membership
+Feed and chat
+FANDOM
+The theory and lore space
+For the people who go deep. A structured world for a fandom, franchise, or story — with boards for theories, character analysis, and canons.
+Boards and collections
+Member roles
+Feed and discussions
+PERSONAL
+Your own universe
+A creator's personal Verse. A collector's world. A journal. Whatever you want it to be — on your terms, for exactly the audience you choose.
+Controlled access
+Custom shape
+Your rules
+HOW IT WORKS
+One engine. Infinite shapes.
+
+Every Verse on Rora is built from a modular system. Instead of forcing every community into one rigid layout, Rora assembles the right pieces around the community's purpose — feeds, chats, boards, member roles, behavior settings, and owner controls — into a working social world.
+
+The owner doesn't configure infrastructure. They describe the kind of space they want. Rora does the rest. The result is a live, independent social environment with its own identity, structure, and Rora support layer underneath.
+
+For the technically curious — each Verse carries a manifest: a blueprint defining its surfaces, regions, blocks, behavior policies, support posture, and owner control surface. Blocks are region-aware and adapt to the Verse they live in. Self-made Verses are instance-native, each with its own identity and data. Predefined Rora Verses remain sealed and stable.
+
+VERSE ARCHETYPES
+Hybrid Club
+Feeds, chat, boards, and flexible identity. For communities that need everything.
+Media Social
+Visual-first. For creators, aesthetics, fandoms, and media-heavy circles.
+Boards & Collections
+Archives, resources, fashion boards, curated knowledge. Content over conversation.
+Chat Community
+Conversation-first. For active groups, private circles, and discussion-heavy spaces.
+Editorial Journal
+Longform posts, essays, project logs. Calm, reflective, and structured.
+Gallery Showcase
+Portfolios, drops, visual identity. For people who lead with their work.
+RORA SUPPORT LAYER
+Your Verse is independent. Rora keeps the environment around it alive, safe, and scalable.
+Platform safety
+A baseline integrity floor across all Verses.
+Moderation tools
+Built-in support for keeping spaces healthy.
+Media & delivery
+Content infrastructure behind every Verse.
+Discovery & search
+Rora helps people find the right worlds.
+HOW TO START
+Your Verse is ready in minutes.
+
+You don't have to design everything yourself. Tell Rora what kind of space you want, and it assembles the pieces. You get a working social world — not a blank project.
+
+How it works behind the scenes
+Rora uses a modular Verse system. Instead of giving everyone the same layout, it assembles the right pieces — feeds, chats, boards, roles, and owner controls — into a space that fits the community. You choose the purpose. Rora does the setup.
+1
+Join Rora
+Create your account. The Aesthetic Verse is already live — explore it to get a feel for what Rora is.
+2
+Tell Rora what kind of space you want
+Describe the community — its purpose, its feel, who it's for. Rora helps shape it into a ready-to-use Verse in minutes.
+3
+Set your rules and access
+Open to everyone, invite-only, or fully closed. Choose the features your community actually needs — feed, chat, boards, whatever fits.
+4
+Invite your people
+Bring in exactly who you want. You control who joins, what roles they have, and how the community grows from here.
+5
+Grow it your way
+Your Verse is a living space. Adjust it, expand it, or keep it tight. It's yours — Rora just keeps the lights on.
+FAQ
+Common questions.
+Is Rora free?
+Yes. Rora is free to join and use. Creating and joining Verses doesn't cost anything. We'll always be transparent if that changes.
+Do I have to build a Verse from scratch?
+No. You don't design everything yourself. You tell Rora what kind of space you want — the purpose, the feel, the access — and Rora creates the structure for you. Your Verse is ready to use in minutes.
+Can every Verse be different?
+Yes. Different Verses can have completely different layouts, features, rules, access levels, and community behavior. A private friend group and a public creative archive can both be Verses — they just look and work very differently.
+Who controls a Verse?
+The owner does. You decide the rules, the access, the roles, and how the space grows. Rora provides the infrastructure and keeps things running, but the Verse is yours to shape.
+Who can see my Verse?
+That's up to you. You can make a Verse open to anyone, invite-only so people need approval, or completely closed to outsiders. You have full control.
+How is a Verse different from a Discord server?
+A Verse has a public-facing identity, a discoverable presence on Rora, and a shape designed around your community — not just channels and voice chat. Discord is great for messaging. Rora is for building a fuller social world.
+What is the Aesthetic Verse?
+Aesthetic Verse is Rora's first live community — a space for visual culture, photography, editorial art, and creative direction. It's the best place right now to experience what Rora actually feels like.
+When can I create my own Verse?
+Verse creation is in controlled testing with a small group. We're expanding carefully to make sure the experience is right. Join the waitlist inside Rora.
+Does Rora have an algorithm?
+Not in the traditional sense. There's no platform-wide feed deciding what goes viral. What happens inside your Verse is shaped by you and your community — not by engagement optimization.
+Build the space your people have been missing.
+
+The online space you always imagined — for your community, your niche, your crew — is closer than you think. Rora handles the heavy lifting. You control the world.
+
+Enter Rora
+Learn more
+
+Aesthetic Verse is live now. Verse creation is entering testing — join the waitlist inside Rora.
+
+© 2026 Rora
+Privacy
+Terms
+Enter Rora

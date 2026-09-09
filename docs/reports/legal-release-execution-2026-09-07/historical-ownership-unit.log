@@ -1,0 +1,9 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-legal-release-2026-09-07
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  12:34:02
+   Duration  154ms (transform 23ms, setup 0ms, import 34ms, tests 5ms, environment 0ms)
+

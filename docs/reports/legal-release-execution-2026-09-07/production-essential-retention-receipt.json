@@ -1,0 +1,41 @@
+{
+  "startedAt": "2026-09-08T03:14:52.531Z",
+  "target": {
+    "hostname": "rora-data-vps.tail3e8e6b.ts.net",
+    "database": "postgres"
+  },
+  "phase": "controls",
+  "results": [
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_audience_controls.sql",
+      "sha256": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
+      "state": "already_applied"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_admin_records.sql",
+      "sha256": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
+      "state": "already_applied"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_restore_authority.sql",
+      "sha256": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
+      "state": "already_applied"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_compatibility_repairs.sql",
+      "sha256": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
+      "state": "already_applied"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-08_legal_essential_retention.sql",
+      "sha256": "58a9946b33001b742a571d3d73c08c1408e90e636c84453f21aa0a53c8abeb3e",
+      "state": "committed"
+    }
+  ],
+  "identity": {
+    "db": "postgres",
+    "actor": "postgres",
+    "version": "17.6"
+  },
+  "completedAt": "2026-09-08T03:15:00.703Z"
+}

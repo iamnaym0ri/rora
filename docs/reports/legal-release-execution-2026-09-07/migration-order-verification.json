@@ -1,0 +1,13 @@
+{
+  "observedAt": "2026-09-08T21:34:53.009269+00:00",
+  "result": {
+    "state": "recorded_plan_verified_not_regenerated",
+    "migrations": 21
+  },
+  "repair": "The existing essential-retention hash was present but missing from controlsOrder. Restored its actual position before the three media amendments and compared every plan array to the imported runner exports.",
+  "sqlBytesChanged": false,
+  "sqlReapplied": false,
+  "applied": 9,
+  "pending": 12,
+  "planSha256": "dc5ce55e1eebe3fc73bca399e9501be92f9dc852e29ec513297485607e2ec5cf"
+}

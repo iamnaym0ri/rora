@@ -1,0 +1,6 @@
+PASS post deletion durably captures its exact original pointer
+PASS writer commits a valid reference before cleanup obtains the fence; object is retained
+PASS committed cleanup fence rejects reattachment through post and profile writers
+PASS stale cleanup claim cannot checkpoint or complete, while its pointer remains retryable
+PASS Storage metadata must disappear before physical-removal acknowledgment
+PASS all eleven supported reference tables have the shared write fence

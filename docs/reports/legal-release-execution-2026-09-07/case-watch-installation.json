@@ -1,0 +1,21 @@
+{
+  "observedAt": "2026-09-08T03:14:53.756685+00:00",
+  "unitValidationExit": 0,
+  "host": "owner workstation user service",
+  "delivery": "local journal alerts only; no inbox or push-delivery claim",
+  "coverage": "only while this user manager and workstation are available",
+  "privateCaseDirectory": "/home/iamnaym0ri/.local/share/rora/legal-cases",
+  "daemon-reload": {
+    "exit": 0,
+    "error": null
+  },
+  "enable --now rora-legal-case-watch.timer": {
+    "exit": 0,
+    "error": null
+  },
+  "start rora-legal-case-watch.service": {
+    "exit": 0,
+    "error": null
+  },
+  "serviceResult": "Result=success\nExecMainStatus=0\n"
+}

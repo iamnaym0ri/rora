@@ -1,0 +1,25 @@
+privacy 14 sections; 77 mapped paragraphs
+terms 21 sections; 76 mapped paragraphs
+Generated four provenance-labelled archives and two development-only drafts.
+Prepared exact 35-section canonical replacement bodies and source comparison; no activation.
+{
+  "state": "prepared, blocked from activation",
+  "intendedSelection": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-08.r5:846bdf702679b580"
+  },
+  "effectiveDate": null,
+  "activationAllowed": false
+}
+{
+  "indexedChanges": 112,
+  "terms": "terms:2026-09-08.r5:d8976c930f732319",
+  "privacy": "privacy:2026-09-08.r5:846bdf702679b580",
+  "openPrerequisites": 11
+}
+{
+  "termsUnchanged": false,
+  "privacy": "privacy:2026-09-08.r5:846bdf702679b580",
+  "evidenceFiles": 16,
+  "indexedChanges": 58
+}

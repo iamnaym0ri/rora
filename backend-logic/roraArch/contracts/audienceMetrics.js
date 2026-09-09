@@ -129,18 +129,12 @@ export function dayRange(from, to) {
   return days;
 }
 
-/**
- * Age in whole years on the UTC calendar.
- *
- * Deliberately self-contained rather than importing `shared/auth/birthdayPolicy.js`:
- * that module is part of in-flight work and is not yet committed, and a feature
- * that imports an uncommitted file breaks for everyone who does not have it.
- * The calendar rule is identical — when that module lands, this should import
- * `MINIMUM_AGE` from it rather than keep its own copy of the floor.
- */
+// Calendar validation for legacy restricted-record review; not a collection path.
 export function ageFromBirthDate(birthDate, asOf = new Date()) {
   if (typeof birthDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
   const [year, month, day] = birthDate.split("-").map(Number);
+  const candidate = new Date(Date.UTC(year, month - 1, day));
+  if (year < 1900 || candidate.getUTCFullYear() !== year || candidate.getUTCMonth() !== month - 1 || candidate.getUTCDate() !== day) return null;
   const reference = asOf instanceof Date ? asOf : new Date(asOf);
   if (Number.isNaN(reference.getTime())) return null;
 
@@ -171,10 +165,12 @@ export function summariseAges(birthDates, { asOf = new Date(), totalAccounts = n
 
   for (const birthDate of birthDates || []) {
     const age = ageFromBirthDate(birthDate, asOf);
-    if (age === null) unusable += 1; else ages.push(age);
+    if (age === null || age < 16) unusable += 1; else ages.push(age);
   }
 
-  const denominator = typeof totalAccounts === "number" ? totalAccounts : ages.length + unusable;
+  const denominator = typeof totalAccounts === "number" && Number.isFinite(totalAccounts) && totalAccounts >= 0 ? totalAccounts : null;
+  // A mismatched historical denominator cannot produce a credible coverage.
+  const validDenominator = denominator !== null && denominator >= ages.length;
   const bands = Object.fromEntries(AGE_BANDS.map((band) => [band.id, 0]));
   for (const age of ages) {
     const band = ageBandFor(age);
@@ -189,7 +185,7 @@ export function summariseAges(birthDates, { asOf = new Date(), totalAccounts = n
       bands,
       withBirthDate: 0,
       totalAccounts: denominator,
-      coverage: denominator ? 0 : null,
+      coverage: validDenominator && denominator > 0 ? 0 : null,
       unusableBirthDates: unusable,
     };
   }
@@ -203,7 +199,7 @@ export function summariseAges(birthDates, { asOf = new Date(), totalAccounts = n
     bands,
     withBirthDate: ages.length,
     totalAccounts: denominator,
-    coverage: denominator ? Number((ages.length / denominator).toFixed(4)) : null,
+    coverage: validDenominator && denominator > 0 ? Number((ages.length / denominator).toFixed(4)) : null,
     unusableBirthDates: unusable,
   };
 }

@@ -1,0 +1,47 @@
+> Final repair supersedes conflicting recommendations and release order: [final repair report](../../legal-final-repair-2026-09-07/report.md), [exact release sequence](../../legal-final-repair-2026-09-07/release-sequence.md). Earlier tests remain historical evidence.
+
+# Rora legal refinement — prepared, not activated
+
+The authorized source refinement and reviewable release package are complete. **The legal release is not ready to claim as live.** The active catalog still selects the earlier captured Terms and Privacy; its wording gaps remain active until the prepared coordinated release is applied. Missing publication facts, the specific liability decision and environment/operations evidence cannot be supplied by rewriting a policy.
+
+This pass follows [the supplied brief](execution-brief.md) and the subsequent owner-confirmed age direction. The starting commit was `c3ebf05c5ea65d1c6eec1b3f83cb06800ec6e7cb`, with an already heavily modified working tree. `task-start.json`, `task-start-status.txt` and `baseline/` preserve that starting state. No landing/admin design work was changed by this pass. No patch was reapplied, commit made, production migration run or legal document published.
+
+## What changed
+
+- Privacy now gives meaningful category explanations for account/birthday records, temporary registration, published work and conversation/media audiences, observed activity and inferred interests, operational/security records, support cases, and backup/provider copies. It distinguishes collection, personalization, reset and erasure; Verse administration from platform access; optional AI from model training; and ordinary recovery from legal erasure or urgent removal.
+- Terms preserve the readable 21-section replacement and refine the technical content license, audiences, ownership/handover, proportional enforcement/review, closure, mandatory rights and material changes. The proposed T19 comparison remains explicit: the active $100/prior-payments cap covers consumers too; the recommendation removes a fixed consumer cap and retains a qualified business-only cap. This increases the individual operator's potential consumer exposure and needs the specific choice described in [owner decisions](../owner-decisions.md), not an inferred approval.
+- Contact has direct removal/privacy links, actionable birthday corrections and underage-report instructions, and the same voluntary deletion/transfer boundaries as Settings and the proposed policies. Reports alone do not establish age. The operator has restricted case-log functions, draft responses, actual deadline logic and a harmless captured-transport drill. These are not claims of a staffed or verified inbox.
+- The minimum stays **16**. A valid eligible birthday is self-declared and satisfies the minimum screen; it is neither independent age verification nor proof of adulthood. Calendar-only frontend validation lets the server record a rejection before email/provider signup collection. Backend completion paths and a database insert trigger enforce the boundary; missing/invalid dates never default to eligible. The old development registration shortcut is now closed in every environment.
+- Existing accounts with missing, invalid or ineligible stored birthdays cannot silently complete or bypass the gate. Private review flags block normal API access. A confirmed-underage case moves through a reviewed restriction and a separately recorded closure with no ordinary 30-day delay; known-under-13 handling explicitly calls for prompt child-privacy/local-law review. Correction/reconsideration remains available. The session retry measure is limited (30-minute eligible / 24-hour rejected decision); it does not identify people across cleared cookies or another browser.
+- Canonical content/hash validation now rejects displayed-content drift. Version labels derive from the catalog. Legacy settings cannot accept a later release. History can display every immutable catalog version separately from captured notices. The exact selection/SQL/rollback changes are generated, and the proposed canonical pages were built and checked without changing the current catalog.
+- Integrated verification also corrected a broken `roraApiUrl` import that prevented the actual auth service import graph from loading. The helper comes from `mediaReference.js`. Test harnesses now prevent real `.env`/network use while exercising those service imports.
+
+## Wording, versions and preview
+
+The authoritative copy is [completion-overrides.py](../../legal-update-2026-09-06/completion-overrides.py); readable [Privacy](../../legal-update-2026-09-06/drafts/privacy.md) and [Terms](../../legal-update-2026-09-06/drafts/terms.md) are generated from it. [legal-text.patch](../legal-text.patch) compares the active canonical readers with the proposed bodies. [source.patch](source.patch) and [source-changes.json](source-changes.json) identify this refinement against its dirty-checkout baseline, including Contact and supporting code; generated text is not the sole source of truth.
+
+| | Still selected | Intended replacement |
+|---|---|---|
+| Terms | `terms:2026-03-12:0fd2e027afe65b6a` | `terms:2026-09-07.r1:79e51545002ee966` |
+| Privacy | `privacy:2026-09-05:067c5d437baa43d7` | `privacy:2026-09-07.r1:53a7fb0593085945` |
+
+The proposed document version is `2026-09-07.r1`; **no effective/publication date is fabricated**. A change to the reviewed wording regenerates its digest and intended ID. The [release manifest](release/manifest.json), [catalog patch](release/catalog-activation.patch), [activation SQL](release/activate.sql) and [rollback SQL](release/rollback.sql) are concrete. Activation currently raises an explicit unresolved-prerequisites error. Rollback preserves newer history and agreement events.
+
+The local built preview is available on `http://127.0.0.1:4176/terms`, `/privacy`, `/contact` and `/legal/history`, while its preview process runs. It is visibly labelled as review-only. The normal production build uses the unchanged current catalog. See the [release runbook](release-runbook.md) for exact reproduction, compatibility behavior, notice copy and deployment order. Images in this folder record the built desktop/tablet/phone readers.
+
+## Evidence and closure
+
+The [single closure table](closure-register.md) has **31 distinct rows**: LR-01–LR-08, age, assent/release, F-01–F-20 and L-01. It states each remaining launch consequence and does not upgrade partial or contained findings to production closure. All 32 original flows, 127 old claims and downstream identifiers are preserved. [Supplemental records](supplemental-processing-records.json) describe the new eligibility and case metadata without rewriting historical recon evidence.
+
+[Verification](verification.md) records **58 backend tests, 72 auth/OAuth assertions, 28 isolated PostgreSQL proofs, 160 resource assertions, 74 distinct browser checks and six built canonical layout/text/accessibility checks**, plus worker logging, lint, syntax, build and evidence-package validation. Initial failures and their targeted successful reruns are retained, not concealed. No staging/production result is inferred from these local checks.
+
+The [owner process](owner-operations.md) covers receipt, verification, deadlines, underage decisions, correction, enforcement, response and retention. The [child-access review](child-access-review.md) treats the known 16–17 audience honestly and keeps 13+ and explicit-content features behind separate future readiness decisions. Actual delivery, staffing/absence coverage, historical origin/CDN revocation, all retained-copy actions and deployed scheduling remain unverified.
+
+## Only remaining indispensable publication decisions and external work
+
+1. **Operator identity/contact publication:** supply a legally sufficient publishable name and address/service arrangement for the actual offering. Joshua, naym0ri and the inbox are confirmed; a surname/entity/representative/address must not be invented. A suitable service address can be assessed without defaulting to public disclosure of a home address. This blocks LR-05 publication sufficiency.
+2. **Specific T19 decision:** confirm the proposed consumer/business distinction or obtain a focused replacement. The exact redline and practical exposure are already reviewable. This blocks final Terms approval, not implementation of the age safeguards.
+3. **Operational release evidence:** complete the precise historical-byte/copy and scheduler checks, mailbox/spam/reply/weekend drill and a real absence arrangement; verify enabled provider configurations/contracts, source permissions and applicable regional/child-safety measures. These are scoped launch prerequisites, not a new broad questionnaire or a future-support-platform project.
+4. **Real publication/effective timing:** choose and record it after those prerequisites, regenerate the activation package and use the coordinated release/notice/rollback sequence. Public help, historical reading, logout and rights routes must remain available through version transitions.
+
+The brief expressly says: “If an indispensable external fact or operational prerequisite remains unresolved, prepare the exact activation change and preview while retaining a truthful current state.” That is the state delivered here. It also forbids describing an unselected candidate as closing the active-policy findings; this report does not do so.

@@ -1,0 +1,18 @@
+{
+  "observedAt": "2026-09-08T21:10:22.308Z",
+  "runtime": "v22.23.2",
+  "environment": "full schema; synthetic rows rolled back",
+  "checks": [
+    "legacy public URL binds exactly; public/private/Verse/member/owner boundaries",
+    "legacy predefined labels and NULL persona context resolve only the real predefined Verse",
+    "reviewed grunge context alias remains bound to the actual Aesthetics persona and audience",
+    "external hosts, UUIDs in queries, captions and contradictory object keys do not bind",
+    "profile and board current audiences; new upload preview expires and retired refs close",
+    "Verse DM sender and actual recipient allowed; outsider, removed member and inactive persona denied",
+    "Main attachment respects each open seat; last closure durably queues cleanup and cannot reopen",
+    "deactivation and moderation atomically queue invalidation and deny previously public bytes",
+    "independent permission absent denies all 307; expiry/shared-cache/processing purposes stay separate",
+    "purge failures remain pending; leases fence workers; second purge handles an in-flight refill",
+    "removal checkpoint persists across retry; failure cannot erase its pointer or complete its step"
+  ]
+}

@@ -1,0 +1,18 @@
+
+> rora-admin-portal@0.0.0 build
+> vite build
+
+vite v6.4.1 building for production...
+transforming...
+✓ 1768 modules transformed.
+rendering chunks...
+computing gzip size...
+../backend-logic/priv-portal-dist/index.html                   0.51 kB │ gzip:   0.32 kB
+../backend-logic/priv-portal-dist/assets/index-QGGW5EVH.css   69.69 kB │ gzip:  12.25 kB
+../backend-logic/priv-portal-dist/assets/index-CHJoWDFq.js   691.95 kB │ gzip: 190.42 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.15s

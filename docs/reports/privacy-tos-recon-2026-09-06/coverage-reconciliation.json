@@ -1,0 +1,720 @@
+{
+  "counts": {
+    "database_relations": 261,
+    "database_columns": 2977,
+    "object_buckets": 3,
+    "storage_containers": 273,
+    "data_elements": 7760,
+    "flows": 32,
+    "recipients": 25,
+    "browser_families": 22,
+    "policy_clause_rows": 127,
+    "material_policy_clause_rows": 125,
+    "policy_omissions": 22,
+    "public_representations": 12,
+    "findings": 20,
+    "source_payload_shapes": 4753,
+    "source_browser_operations": 69,
+    "route_use_candidates": 757,
+    "literal_table_names": 161,
+    "redis_rate_limit_candidates": 103,
+    "event_payload_candidates": 1020,
+    "source_external_host_candidates": 40
+  },
+  "schema_counts": {
+    "_realtime": 4,
+    "auth": 23,
+    "extensions": 2,
+    "migration_backup": 16,
+    "net": 2,
+    "public": 190,
+    "realtime": 10,
+    "storage": 10,
+    "supabase_functions": 2,
+    "vault": 2
+  },
+  "unassigned_public_business_purpose": [],
+  "source_literal_tables_absent_in_live_public_schema": [
+    "sub_accounts",
+    "subaccounts"
+  ],
+  "route_disposition": "Discovery route/use candidates include duplicate registrations, middleware mounts, scripts and legacy. Indexed to source; not a count of active endpoints. Authority is traced at distinct mechanism level in flows.",
+  "event_disposition": "Every discovered event candidate has source path/line; static object fields enumerated in payload catalogue; every material distinct mechanism assigned a flow. Individual reachability of legacy/script candidates not universally asserted.",
+  "browser_disposition": "All static operations reconcile to22 key families, including dynamic key helpers, legacy cookie and privileged appearance; generated bundle duplicate removed. Anonymous storage observations do not cover authenticated writes.",
+  "deletion_disposition": "Every manifest target/column and direct-user FK preserved in synthetic-verification.json; remaining FKs/triggers in metadata; missing manifest classes explicitly9, not9 proven survivors.",
+  "destination_reconciliation": [
+    {
+      "host": "x.test",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "scripts/probes/hybridClubResourceAdaptersLiveProof.mjs",
+          "line": 148
+        }
+      ]
+    },
+    {
+      "host": "example.com",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "scripts/probes/hearthGALiveProof.mjs",
+          "line": 137
+        },
+        {
+          "path": "scripts/audits/hybridClubHearthGAContract.mjs",
+          "line": 108
+        },
+        {
+          "path": "backend-logic/scripts/readerBackendDataContractLiveProof.mjs",
+          "line": 70
+        },
+        {
+          "path": "backend-logic/scripts/readerPhase5FreshVerseAcceptanceLiveProof.mjs",
+          "line": 345
+        }
+      ]
+    },
+    {
+      "host": "accounts.spotify.com",
+      "recipient_id": "REC-spotify",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "scripts/pollSpotifyActivity.js",
+          "line": 90
+        },
+        {
+          "path": "backend-logic/roraArch/services/spotifyConnectorService.js",
+          "line": 25
+        },
+        {
+          "path": "backend-logic/roraArch/services/spotifyConnectorService.js",
+          "line": 26
+        },
+        {
+          "path": "rora-frontend/src/main/profileActivity/hooks/useConnectorActivity.js",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "host": "api.spotify.com",
+      "recipient_id": "REC-spotify",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "scripts/pollSpotifyActivity.js",
+          "line": 91
+        },
+        {
+          "path": "backend-logic/roraArch/services/spotifyConnectorService.js",
+          "line": 172
+        }
+      ]
+    },
+    {
+      "host": "vision.googleapis.com",
+      "recipient_id": "REC-vision",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "embed-worker/rora_embed_worker.py",
+          "line": 280
+        }
+      ]
+    },
+    {
+      "host": "rorasocial.com",
+      "recipient_id": null,
+      "disposition": "First-party product host; hosting roles separately mapped",
+      "source_reference_candidates": [
+        {
+          "path": "rora-landing/src/lib/experienceContent.js",
+          "line": 1
+        },
+        {
+          "path": "backend-logic/scripts/auditPanelVisualPolish.mjs",
+          "line": 731
+        },
+        {
+          "path": "backend-logic/scripts/checkPanelCssom.mjs",
+          "line": 20
+        },
+        {
+          "path": "backend-logic/scripts/auditPanelLayoutPass.mjs",
+          "line": 304
+        },
+        {
+          "path": "backend-logic/scripts/verifyPanelHoverProbe.mjs",
+          "line": 28
+        },
+        {
+          "path": "backend-logic/scripts/intelligence/e2eVerseCreation.mjs",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "host": "tsghh....supabase.co",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/shared/storageUrl.js",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "host": "api.rora",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/mediaArch/mediaReference.js",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "host": "api.rorasocial.com",
+      "recipient_id": null,
+      "disposition": "First-party product host; hosting roles separately mapped",
+      "source_reference_candidates": [
+        {
+          "path": "rora-waitlist/src/lib/waitlistApi.js",
+          "line": 3
+        },
+        {
+          "path": "backend-logic/scripts/intelligence/e2eVerseCreation.mjs",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "host": "api.cloudflare.com",
+      "recipient_id": "REC-cloudflare",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "infra/tools/cf.py",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "host": "backboard.railway.com",
+      "recipient_id": "REC-railway",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "infra/tools/safe_diag.py",
+          "line": 106
+        }
+      ]
+    },
+    {
+      "host": "api.tailscale.com",
+      "recipient_id": "REC-tailscale",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "infra/tools/safe_diag.py",
+          "line": 107
+        }
+      ]
+    },
+    {
+      "host": "ntfy.sh",
+      "recipient_id": null,
+      "disposition": "Operational alert/script destination candidate; active use/payload/hosting setting not established, outside source runtime proof",
+      "source_reference_candidates": [
+        {
+          "path": "infra/standby-health/standby-health.py",
+          "line": 351
+        }
+      ]
+    },
+    {
+      "host": "join.rorasocial.com",
+      "recipient_id": null,
+      "disposition": "First-party product host; hosting roles separately mapped",
+      "source_reference_candidates": [
+        {
+          "path": "rora-admin-portal/src/screens/SystemScreen.jsx",
+          "line": 200
+        },
+        {
+          "path": "backend-logic/roraArch/contracts/systemSettings.js",
+          "line": 134
+        },
+        {
+          "path": "rora-frontend/src/pages/auth/signupAvailability.js",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "host": "accounts.google.com",
+      "recipient_id": "REC-googleoauth",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/observerArch/collectors/providerCollector.js",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "host": "discord.com",
+      "recipient_id": "REC-discord",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/observerArch/collectors/providerCollector.js",
+          "line": 22
+        },
+        {
+          "path": "backend-logic/roraArch/services/passportSetup.js",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "host": "api.openverse.org",
+      "recipient_id": "REC-openverse",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/observerArch/collectors/providerCollector.js",
+          "line": 32
+        },
+        {
+          "path": "backend-logic/verseArch/seedAssets/openverseAdapter.js",
+          "line": 57
+        },
+        {
+          "path": "backend-logic/verseArch/seedAssets/openverseAdapter.js",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "host": "api.resend.com",
+      "recipient_id": "REC-resend",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/roraArch/services/emailSender.js",
+          "line": 76
+        },
+        {
+          "path": "backend-logic/roraArch/services/emailSender.js",
+          "line": 186
+        }
+      ]
+    },
+    {
+      "host": "rora.invalid",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/roraArch/services/feedInteractionService.js",
+          "line": 93
+        },
+        {
+          "path": "backend-logic/roraArch/services/feedInteractionService.js",
+          "line": 94
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/showcase/showcaseRuntimeModel.js",
+          "line": 66
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/reader/readerRuntimeModel.js",
+          "line": 127
+        }
+      ]
+    },
+    {
+      "host": "api.giphy.com",
+      "recipient_id": "REC-giphy",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/roraArch/services/gifProxyService.js",
+          "line": 86
+        },
+        {
+          "path": "backend-logic/roraArch/services/gifProxyService.js",
+          "line": 306
+        }
+      ]
+    },
+    {
+      "host": "rora.local",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/roraArch/contracts/oauthRedirects.js",
+          "line": 119
+        },
+        {
+          "path": "rora-frontend/src/main/MainShell.jsx",
+          "line": 147
+        },
+        {
+          "path": "rora-frontend/src/main/MainShell.jsx",
+          "line": 148
+        },
+        {
+          "path": "backend-logic/verseArch/operationalTelemetry/operationalTelemetryObserver.js",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "host": "i.pinimg.com",
+      "recipient_id": "REC-remotecontent",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/roraArch/contracts/profileDefaults.js",
+          "line": 10
+        },
+        {
+          "path": "rora-frontend/src/main/utils/profileDefaults.js",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "host": "cdn.discordapp.com",
+      "recipient_id": "REC-discord",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/roraArch/contracts/oauthContracts.js",
+          "line": 37
+        },
+        {
+          "path": "backend-logic/roraArch/contracts/oauthContracts.js",
+          "line": 128
+        }
+      ]
+    },
+    {
+      "host": "rora.app",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/_phase4_regression_tests.cjs",
+          "line": 181
+        }
+      ]
+    },
+    {
+      "host": "...",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "rora-frontend/src/main/sections/ProfileSection.jsx",
+          "line": 6973
+        },
+        {
+          "path": "rora-frontend/src/main/sections/ProfileSection.jsx",
+          "line": 7010
+        },
+        {
+          "path": "rora-frontend/src/main/sections/ProfileSection.jsx",
+          "line": 7047
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx",
+          "line": 606
+        }
+      ]
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "recipient_id": "REC-googlefonts",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "rora-frontend/src/main/main.css",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "host": "rora.example",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/verseArch/resourcePacks/resourcePackRegistry.js",
+          "line": 132
+        },
+        {
+          "path": "backend-logic/verseArch/resourcePacks/resourcePackRegistry.js",
+          "line": 204
+        },
+        {
+          "path": "backend-logic/verseArch/resourcePacks/resourcePackRegistry.js",
+          "line": 285
+        },
+        {
+          "path": "backend-logic/verseArch/resourcePacks/resourcePackRegistry.js",
+          "line": 626
+        }
+      ]
+    },
+    {
+      "host": "www.w3.org",
+      "recipient_id": null,
+      "disposition": "Namespace/documentation/source link candidate; no active user-data integration established",
+      "source_reference_candidates": [
+        {
+          "path": "rora-frontend/src/main/components/DiscordIcon.jsx",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "host": "twitter.com",
+      "recipient_id": null,
+      "disposition": "External share/navigation link; not evidence of embedded tracking SDK",
+      "source_reference_candidates": [
+        {
+          "path": "rora-frontend/src/main/components/ShareSheetModal.jsx",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "host": "www.reddit.com",
+      "recipient_id": null,
+      "disposition": "External share/navigation link; not evidence of embedded tracking SDK",
+      "source_reference_candidates": [
+        {
+          "path": "rora-frontend/src/main/components/ShareSheetModal.jsx",
+          "line": 138
+        }
+      ]
+    },
+    {
+      "host": "images.unsplash.com",
+      "recipient_id": "REC-remotecontent",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "rora-frontend/src/blocks/features/car/carSpotLight.jsx",
+          "line": 12
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/car/carDiscovery.jsx",
+          "line": 33
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/car/carDiscovery.jsx",
+          "line": 38
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/car/carDiscovery.jsx",
+          "line": 43
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/car/carDiscovery.jsx",
+          "line": 48
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/car/carDiscovery.jsx",
+          "line": 53
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/car/carDiscovery.jsx",
+          "line": 58
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/car/carDiscovery.jsx",
+          "line": 63
+        },
+        {
+          "path": "rora-frontend/src/blocks/features/car/carDiscovery.jsx",
+          "line": 68
+        }
+      ]
+    },
+    {
+      "host": "reader.local",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "rora-frontend/src/blocks/features/reader/readerRuntimeModel.js",
+          "line": 240
+        }
+      ]
+    },
+    {
+      "host": "example.invalid",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/scripts/collectionAtlasPhase5RuntimeLiveProof.mjs",
+          "line": 112
+        },
+        {
+          "path": "backend-logic/scripts/showcasePhase5RuntimeLiveProof.mjs",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "host": "example.org",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/scripts/collectionAtlasPhase5RuntimeLiveProof.mjs",
+          "line": 237
+        },
+        {
+          "path": "backend-logic/scripts/collectionAtlasPhase5RuntimeLiveProof.mjs",
+          "line": 269
+        },
+        {
+          "path": "backend-logic/scripts/collectionAtlasPhase5RuntimeLiveProof.mjs",
+          "line": 324
+        }
+      ]
+    },
+    {
+      "host": "db.invalid",
+      "recipient_id": null,
+      "disposition": "Example/placeholder/legacy origin candidate; not an active recipient based only on literal",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/scripts/security/testRegressionDatabaseConfig.cjs",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "host": "api.pexels.com",
+      "recipient_id": "REC-pexels",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/scripts/licensedAssetFetcher.js",
+          "line": 552
+        },
+        {
+          "path": "backend-logic/verseArch/seedAssets/pexelsAdapter.js",
+          "line": 63
+        },
+        {
+          "path": "backend-logic/verseArch/seedAssets/pexelsAdapter.js",
+          "line": 74
+        }
+      ]
+    },
+    {
+      "host": "react.dev",
+      "recipient_id": null,
+      "disposition": "Namespace/documentation/source link candidate; no active user-data integration established",
+      "source_reference_candidates": []
+    },
+    {
+      "host": "reactrouter.com",
+      "recipient_id": null,
+      "disposition": "Namespace/documentation/source link candidate; no active user-data integration established",
+      "source_reference_candidates": []
+    },
+    {
+      "host": "github.com",
+      "recipient_id": null,
+      "disposition": "Namespace/documentation/source link candidate; no active user-data integration established",
+      "source_reference_candidates": []
+    },
+    {
+      "host": "www.pexels.com",
+      "recipient_id": "REC-pexels",
+      "disposition": "Mapped recipient; activation condition in REC record",
+      "source_reference_candidates": [
+        {
+          "path": "backend-logic/verseArch/seedAssets/pexelsAdapter.js",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "host": "api.openai.com",
+      "recipient_id": "REC-openai",
+      "disposition": "Added from traced adapters/browser; absent from initial literal-host discovery",
+      "evidence_ids": [
+        "E-aimigration",
+        "E-anthropic",
+        "E-browser",
+        "E-infra",
+        "E-intelligence",
+        "E-landing",
+        "E-ledger",
+        "E-motion",
+        "E-naming",
+        "E-openai",
+        "E-provider",
+        "E-runtime",
+        "E-server"
+      ]
+    },
+    {
+      "host": "api.anthropic.com",
+      "recipient_id": "REC-anthropic",
+      "disposition": "Added from traced adapters/browser; absent from initial literal-host discovery",
+      "evidence_ids": [
+        "E-aimigration",
+        "E-anthropic",
+        "E-browser",
+        "E-infra",
+        "E-intelligence",
+        "E-landing",
+        "E-ledger",
+        "E-motion",
+        "E-naming",
+        "E-openai",
+        "E-provider",
+        "E-runtime",
+        "E-server"
+      ]
+    },
+    {
+      "host": "fonts.gstatic.com",
+      "recipient_id": "REC-googlefonts",
+      "disposition": "Added from traced adapters/browser; absent from initial literal-host discovery",
+      "evidence_ids": [
+        "E-aimigration",
+        "E-anthropic",
+        "E-browser",
+        "E-infra",
+        "E-intelligence",
+        "E-landing",
+        "E-ledger",
+        "E-motion",
+        "E-naming",
+        "E-openai",
+        "E-provider",
+        "E-runtime",
+        "E-server"
+      ]
+    }
+  ]
+}

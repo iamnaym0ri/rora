@@ -1,0 +1,102 @@
+{
+  "observedAt": "2026-09-07T18:09:43.739Z",
+  "fixture": "legal-proof-27aaf641-d032-46e6-9048-23b922ccdad8",
+  "bytesSha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+  "checks": [
+    {
+      "label": "public_origin_before",
+      "origin": "http://rora-data-vps.tail3e8e6b.ts.net:8000",
+      "status": 200,
+      "fixtureBytes": true,
+      "cacheControl": "max-age=0",
+      "cacheStatus": null,
+      "age": null,
+      "etag": "\"9ac006b464edc30433a4c439ba858ad6\""
+    },
+    {
+      "label": "public_gateway_before",
+      "origin": "https://api.rorasocial.com",
+      "status": 200,
+      "fixtureBytes": true,
+      "cacheControl": "public, max-age=300, stale-while-revalidate=86400",
+      "cacheStatus": "MISS",
+      "age": null,
+      "etag": "\"9ac006b464edc30433a4c439ba858ad6\""
+    },
+    {
+      "label": "public_gateway_repeat",
+      "origin": "https://api.rorasocial.com",
+      "status": 200,
+      "fixtureBytes": true,
+      "cacheControl": "public, max-age=300, stale-while-revalidate=86400",
+      "cacheStatus": "HIT",
+      "age": "0",
+      "etag": "\"9ac006b464edc30433a4c439ba858ad6\""
+    },
+    {
+      "label": "private_origin_anonymous",
+      "origin": "http://rora-data-vps.tail3e8e6b.ts.net:8000",
+      "status": 400,
+      "fixtureBytes": false,
+      "cacheControl": null,
+      "cacheStatus": null,
+      "age": null,
+      "etag": null
+    },
+    {
+      "label": "private_authorized_download",
+      "fixtureBytes": true
+    },
+    {
+      "label": "public_origin_after_delete",
+      "origin": "http://rora-data-vps.tail3e8e6b.ts.net:8000",
+      "status": 400,
+      "fixtureBytes": false,
+      "cacheControl": null,
+      "cacheStatus": null,
+      "age": null,
+      "etag": null
+    },
+    {
+      "label": "public_gateway_after_delete",
+      "origin": "https://api.rorasocial.com",
+      "status": 200,
+      "fixtureBytes": true,
+      "cacheControl": "public, max-age=300, stale-while-revalidate=86400",
+      "cacheStatus": "HIT",
+      "age": "0",
+      "etag": "\"9ac006b464edc30433a4c439ba858ad6\""
+    },
+    {
+      "label": "public_gateway_after_delete_repeat",
+      "origin": "https://api.rorasocial.com",
+      "status": 200,
+      "fixtureBytes": true,
+      "cacheControl": "public, max-age=300, stale-while-revalidate=86400",
+      "cacheStatus": "HIT",
+      "age": "0",
+      "etag": "\"9ac006b464edc30433a4c439ba858ad6\""
+    },
+    {
+      "label": "private_authorized_after_delete",
+      "denied": true
+    }
+  ],
+  "cleanup": [
+    {
+      "action": "remove_fixture_only",
+      "bucket": "rora-media",
+      "error": null
+    },
+    {
+      "action": "remove_fixture_only",
+      "bucket": "legal-proof-27aaf641-d032-46e6-9048-23b922ccdad8",
+      "error": null
+    },
+    {
+      "action": "delete_fixture_bucket",
+      "error": null
+    }
+  ],
+  "completedAt": "2026-09-07T18:09:46.330Z"
+}

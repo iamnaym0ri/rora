@@ -1,0 +1,958 @@
+{
+  "preparation": "backend-logic/scripts/sql/2026-09-07_legal_release_prepare.sql",
+  "sha256": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
+  "statements": [
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 2,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "3cefc266a2d2d1a208347f4c3f72eed859cd0585fb3851e4ab1bf511a323b291"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 3,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "0667a0cc56494570e399c56e698297a01dc04664337fff8670cef120c7656e61"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 4,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "9e4d9bda14a88051f1b59778cec9b2f2a541dd93bac21c850e08e546c5114e8b"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 5,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "bfafcaf28e064bf9647151333c040200d951a33b06d19179cf9b2edbac656209"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 6,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "762d7dc96da2fc8c6b6392cde476a10821e71e84f1d5e4dccad45f95f3010616"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 7,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "3df7d73fb248cb874f91f22bfce2b3ff3deb0089f7ad97ca091dc9db383f0bda"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 8,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "2b705722594f638ba92de9b305975bc10ae8bba190c3ab2838e847805cfb3aa1"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 9,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "f42de44de85efd04a0a7ca85ebc3bec8121adf2e0d6b8a448a5bf171b7b41faa"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 10,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "c19caef502d97aff2aa41d5f52f44ea4de8ef53955be1a51a4ee6a3b01998abc"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 11,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "1de1974b9905a6a8094c04c69be050aa7acaa2681701abeb46e79576c89f403e"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 12,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "b5960eda89acbbd14452e6e5c8e68701492896081d61764bd577c5f8a97a14bf"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 13,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "e59b0107f3a341aba0693f9063a2064c1d32136dbf2d8eea46776892c14ce097"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 14,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "abe696ae7367d08bfb3054c90fee68651700633e9459ab65fc481b6e05cb0f2c"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 15,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "a0465fedb520655478bce1efeb2f357af720b0cb99779aa7f34adb601627b16b"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 16,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "c1a14a84c04fe6ec6926744feb55e91b203395f25210f0ad0903341704390013"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 17,
+      "phase": "transition",
+      "reason": "existing-table trigger; requires replacement code",
+      "sha256": "3a39973e3af4b366f278320a4e9ee1304a7ea1bdd2797139c634f694126ab739"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 18,
+      "phase": "transition",
+      "reason": "existing-table trigger; requires replacement code",
+      "sha256": "e9f11df06752c4d56623a609c7c12259385fc204fd27ec502e93c6d21735adbc"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 19,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "22a4c37b7cbb9ff7eb06d3766a3a28808aeaad566ec5c00a64195edc4d193da0"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 20,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "c86e3becfd8e6d2192b2f0318ee421422ccd51c03f570da0393c34cedfc92694"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 21,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "705f900497703b051f057c1428deadf02de07e1f422ea37c542cdc78fbe291ef"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 22,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "18eb978e02a2c37c959ddbde48eab7f94b1dcd94d85540676796a20fcc54ef10"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 23,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "86c81549eba1ece7c01166a4f186ac89d7fd8da72c6fb7a5f681dddaee1b91ab"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 24,
+      "phase": "transition",
+      "reason": "replaces finalizer used by old deletion code",
+      "sha256": "7b60fb01be8d07e13994b3e054ab2fea0b9fc7d11c57c323d15863240ef7049c"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 25,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "2b0f9def508ce243962fc8c1440c21a64e0b9df76dfb3b8473369788c079f002"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 26,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "59780d20b183b6cc0646fb4a52c9dc8517a3d189c414de669adf46dad1f420ea"
+    },
+    {
+      "source": "2026-09-06_legal_account_lifecycle.sql",
+      "statement": 27,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "c1c465b62476b29809dc86a6b90053d95eccd1325a71b1b6bb7682b12b0b3c78"
+    },
+    {
+      "source": "2026-09-06_legal_content_boundaries.sql",
+      "statement": 2,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "5e4aa109f71c59b4a0ec3b82344725c81abb4362c6a9d4c95e7f106f8ef7ee5b"
+    },
+    {
+      "source": "2026-09-06_legal_content_boundaries.sql",
+      "statement": 3,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "ff15d345db1918f76f614bf2b35d9cd429da4ce7c017320416d51ebda82a4189"
+    },
+    {
+      "source": "2026-09-06_legal_content_boundaries.sql",
+      "statement": 4,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "475703c7569750f1667f29d7a10a5d97ff759afedc62c6f12d7be018b35940fd"
+    },
+    {
+      "source": "2026-09-06_legal_content_boundaries.sql",
+      "statement": 5,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "0cf40c03761c3e1967f2f5799e50e3c599c4e0c7063652210a400c006a5843f4"
+    },
+    {
+      "source": "2026-09-06_legal_content_boundaries.sql",
+      "statement": 6,
+      "phase": "transition",
+      "reason": "installs learning/content triggers on existing tables; requires replacement code",
+      "sha256": "8e6c8d55c46217bd233c1ed8fae85189aa0b2c1abf1104b8e04409cc99b80f1e"
+    },
+    {
+      "source": "2026-09-06_legal_content_boundaries.sql",
+      "statement": 7,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "693227b247aeb101a2cbe80c6d63b68bedfcd492a063dd5e289e1d27ee98d968"
+    },
+    {
+      "source": "2026-09-06_legal_content_boundaries.sql",
+      "statement": 8,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "9d5f54d2cff33a8280de108cde500a9f4f610bf25a3a321b7ab8344e875c2858"
+    },
+    {
+      "source": "2026-09-06_legal_media_authority.sql",
+      "statement": 2,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "87f30835d06dde8b2d1857cadb664556740bb1eee076537194e5c48e952400a9"
+    },
+    {
+      "source": "2026-09-06_legal_media_authority.sql",
+      "statement": 3,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "4ed2bfd2caa55e63a15cd445e6dd317534d52a10cfae17193a334b5377a5e4fb"
+    },
+    {
+      "source": "2026-09-06_legal_media_authority.sql",
+      "statement": 4,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "3aacc8fc19fd13d7915b4a8b78c01175f9ff30da1ddba0ecaa487d25e1c83774"
+    },
+    {
+      "source": "2026-09-06_legal_media_authority.sql",
+      "statement": 5,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "d832053dbc55fee481a2f4b5efaaebb05cf8bc7470e477bd0f95d747ff071dac"
+    },
+    {
+      "source": "2026-09-06_legal_media_authority.sql",
+      "statement": 6,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "ffa89dfae46eb4761219062d9ff7d12c02837cd8d9a5c99c3faaae531dbb0c34"
+    },
+    {
+      "source": "2026-09-06_legal_media_authority.sql",
+      "statement": 7,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "8860fad948d12dc5e86ec22e38dc781818d613653101050d0ca0dcb4c9ac3665"
+    },
+    {
+      "source": "2026-09-06_legal_media_authority.sql",
+      "statement": 8,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "7fba50de50e32440a7a2b8fd5c1afd92fd6e62c53f0857cb551ba3c1a85c295e"
+    },
+    {
+      "source": "2026-09-06_legal_media_authority.sql",
+      "statement": 9,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "5b7191f4bfd07adaba75e0fbb714fe0ea3b841f5708d7b1d5b4d3b61aca2c3d5"
+    },
+    {
+      "source": "2026-09-06_legal_media_authority.sql",
+      "statement": 10,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "2c88b8824ec08b2f924ccee9cc1c7670fb495a54024bdeb353ca4b5205430ac5"
+    },
+    {
+      "source": "2026-09-06_legal_media_authority.sql",
+      "statement": 11,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "a5ec979f15b32777f5450db299c273833db4ff8420232761b8aa310ea6a77c14"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 2,
+      "phase": "transition",
+      "reason": "structural relaxation used by new purge; apply at transition",
+      "sha256": "63b3dd6c637ca8ae79606753a26c9a72ef43024859a8e960a6581306dc38104a"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 3,
+      "phase": "transition",
+      "reason": "structural relaxation used by new purge; apply at transition",
+      "sha256": "2df0957c1fc1f46fdcbf7050f5af16c72489cf05554f318c679d24f82e0fba2e"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 4,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "1ec59aab05e3ba90e42e3700c4f88678ab2e47df269454958c7137e954e90631"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 5,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "6f8e7d45e54850031a83152396d1c34de716d2cd2432b5721fa7b39e7bb3647f"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 6,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "c5c2fe7d3c8838984d001d5a19f05cc27a96f6f5ef8dff2404350accb912941c"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 7,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "a1d336a120bd3784571c93086e6eced0b5a2e6cefbd29577bbbee8e992950cd2"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 8,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "5db9cba9adc9dfafaf4f65230924565700df2cfc603d187c1c2917ec193e4a9b"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 9,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "804e90dbf04c67671ca38f79aee3f8e58930583c1e9a8fb27ef9d778493d2d2c"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 10,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "a8fe091931695858222541c3c5c5a7b0cab4e2071a28befab52520465cb7e942"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 11,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "02a9b67de06146eb82c08df5213fb29cde8b93c5a433cfaccbaa458553464a64"
+    },
+    {
+      "source": "2026-09-06_legal_purge_authority.sql",
+      "statement": 12,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "33b2a37b31da7ae9cfdae5af6d7646839e99f77770a84a06363c7458ff861b3f"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 2,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "2a21d6eb888d0c52b7bad091f11f6989853e1f26672e0d09bb58135e48552558"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 3,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "9af6f9a783b0e4cd687f7275b2d9cba8b00709e68b2f86a2b4040e5d44a30fdf"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 4,
+      "phase": "transition",
+      "reason": "installs learning/content triggers on existing tables; requires replacement code",
+      "sha256": "30985b4e04586db76c2a2911cac5b7c4f1f57e30d059721631ac7523743d3df8"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 5,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "8a3519a21d12111154c8bedfa7c6989da9bd236b9f43de9404028565e9790f10"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 6,
+      "phase": "transition",
+      "reason": "existing-table trigger; requires replacement code",
+      "sha256": "fb9c73c7389a773901085474f1c9432dbdca4f94c16b4caa83fef58a190530d3"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 7,
+      "phase": "transition",
+      "reason": "existing-table trigger; requires replacement code",
+      "sha256": "60b13f188be80d27074aa7c00992289b5f973ec3ffcba9b876ab5a6fe03f417b"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 8,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "37d766b91d157cbdab40285e59458216564bdf52a927679fe06327339891ce5e"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 9,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "db156184ed63563ef4c5ff02ce55f81ce34072b3b7a6c663047dd05420dd9f27"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 10,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "76de697f87dc3fde770251dc1af6334a8a9cdcc52c9ac3e862af8a6de64f5ee0"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 11,
+      "phase": "transition",
+      "reason": "existing-table trigger; requires replacement code",
+      "sha256": "229a3bc3f41ef397c823ea9c2623eeb4fc73b364687adeff94b24fcf0e1f4cd7"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 12,
+      "phase": "transition",
+      "reason": "existing-table trigger; requires replacement code",
+      "sha256": "83a320685812a1079d8fc945a8a5085242533c95dd067c2e676f1299d004add9"
+    },
+    {
+      "source": "2026-09-06_legal_learning_controls.sql",
+      "statement": 13,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "0d2a13f9676105ea7cba2bd6adefb27b48f3fcae6b9b5c31dfcbe9046ea97399"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 2,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "10fc10806532b71a753b1cf2dc4680d99b0a1d05beef7f04335ff816b87eec17"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 3,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "119013628ea3023d44394d10bb4d16e07ff65bb48934dc411b5de0df042d7fec"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 4,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "50048ed04d4eac555b588231bda64e15bff5d1310147b60c7a352e6b14da0cae"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 5,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "6a53f6ed5c4814d8f9b97057b5b8087e0eb3e8c0a33aa15ff9c8da0f66c1946a"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 6,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "2784171b53a12d687e5491d638d48e059ee38ab1f1a7613adafc460f2b25126d"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 7,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "0524978c172ec7fa46543fd56e093230f291819b421952756ee2764c385a67f9"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 8,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "469ca32c76ce0a722c4e2abb1c0e7834ff02809ec5089785339af27cd31cc481"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 9,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "97a5c61caaba66a593b1801c8f448735746f834a35b8f755eef50dddc496dfe2"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 10,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "49b2d422afd4b664a2e48f0edaaf5804f813593b07809c60c390fd188d6ff800"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 11,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "a65a8d99bee4cafea588c41f32e33616c6820943343aebc64dc677a43a925178"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 12,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "162a84e0ff51a7648576eb5e95af9ad7be4a8f635736d216ff62ef6566e1b78c"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 13,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "419bbfe1d823da2f6bea65c17811702ccba1bc102fd6dd6d03bdb4bb900fc4d4"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 14,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "776cec7e567bf07953be1a0c2ef81664f8c5867471e188295f27a45d8ac49ad4"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 15,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "b16c01659b644a0718984f536d0847654031b21f6f3b06a76461bddf7754c24e"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 16,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "4b2e1372c6c319156f08c9fb60be8e62cbfb13314da5537b0244e57c069fe044"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 17,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "5a814e36109018c82af6f4b2235c24e5c4704f73c57e20d0d3e59c0f72fdeaea"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 18,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "f0a4c198040763487f850f10709ceda8e3846692c02fdfde2923290b047dff83"
+    },
+    {
+      "source": "2026-09-06_legal_assent_authority.sql",
+      "statement": 19,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "acc69e0886b0463996256680cb4008f3bb27cf870e8341020dd0de13145512b9"
+    },
+    {
+      "source": "2026-09-06_legal_catalog_seed.sql",
+      "statement": 2,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "04cc96b7606e46dc21d6a9bd6a6c3e902a74c38d0d56fd197bd78206f43d3092"
+    },
+    {
+      "source": "2026-09-06_legal_catalog_seed.sql",
+      "statement": 3,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "a4a3620e2b77de7e47229bd175931cc1995662b92a7ac0bafe1e6d5edfa845c3"
+    },
+    {
+      "source": "2026-09-06_legal_catalog_seed.sql",
+      "statement": 4,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "3f13c3fe749d093e866474b46c44cd01b3b83224d0c77bcc0632fd91ce8969d5"
+    },
+    {
+      "source": "2026-09-06_legal_retention.sql",
+      "statement": 2,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "7a3df75bd143c8c31d775c17aea6a4c99b55bb8a5468015dce8bbf1b286b33f6"
+    },
+    {
+      "source": "2026-09-06_legal_retention.sql",
+      "statement": 3,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "155affab92c0e2b6fcf0f4e3a82a5b4129762de13ddba35208d6e9a8c5413206"
+    },
+    {
+      "source": "2026-09-06_legal_retention.sql",
+      "statement": 4,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "32f89fb7a319602a78b2cc879d3e0e843c34e24b079426223d4ffe1a6167dcb6"
+    },
+    {
+      "source": "2026-09-06_legal_retention.sql",
+      "statement": 5,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "cb0549bcc696437368a2a20545f3d45948d11a1fa37cd8f8d628bf675d179339"
+    },
+    {
+      "source": "2026-09-06_legal_retention.sql",
+      "statement": 6,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "8946ac0bad2eba116b1296e11097404f4537bfcbc195568ee6c01abce8016eb1"
+    },
+    {
+      "source": "2026-09-06_legal_retention.sql",
+      "statement": 7,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "41229d9e975d80ca6b22018a61fe714bc88e5f1dd2cc92c36fd2226da87cb462"
+    },
+    {
+      "source": "2026-09-06_legal_retention.sql",
+      "statement": 8,
+      "phase": "transition",
+      "reason": "existing-table trigger; requires replacement code",
+      "sha256": "4cbd83be33ee218e29165dea94dee21aff42703b0a8679b5367abf0df6c9890e"
+    },
+    {
+      "source": "2026-09-06_legal_retention.sql",
+      "statement": 9,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "17b04e03b6bbfa97ecc89c322fdcb7c30246b60347ffd8696d39c6d4471049d0"
+    },
+    {
+      "source": "2026-09-06_legal_retention.sql",
+      "statement": 10,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "ce57b30ebbc34f06c5ce5200c482c85f8462356bb1c34643e32121fd3d7b70fc"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 2,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "0e618b5ec276dec28d1463569220787248fe72cac0d5260c7001ecf05ccf2a42"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 3,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "97f6ef1d898b345cfd9cfbcf7643e86c0a66a0364315fe4809820325a8231874"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 4,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "8f71ef0c792beb920ca4bbcfb1837c9fe040181f78757472345a0f355aedccd5"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 5,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "56a55c4bd8f2033ce8ec9640150818272b842ecf5b70878d1c9d84cceded7d18"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 6,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "c01528d7d4a3fde0b312cea3ec8a27796ef61297cba9b4869067b2135f0e2ea4"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 7,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "818eb8c89da277acdcb4af059f7bf29ec26b9f03b292030ad625cf29554ce8da"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 8,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "37f18ad73b9ba027ea49aaac1db1cb37de62244bf7932d6eb0d50c2c0fe691dc"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 9,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "674830e970fee295417b16c6e3ba9aefa460030fe892998e9c6ef116ab5675f9"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 10,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "baac9c7f9964e2803ec3a15248dd3478f86276106472f7eeec347cb8580c9b1e"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 11,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "a694cab571a6b7ebc9e3fd87dcee8f51632eb829d644ae40de4e0ca6e412c783"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 12,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "f9b3d684ad6b70b46af26b75c123a902bc97a69036d8a2a098540cd13ae365d2"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 13,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "86bf299fa019849137032d7c89173c457ae236dd1a5e1fc1ab642a1727f5c1e3"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 14,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "ce250c94f0b10317685e2d2e94a632f91dc9236ef5b82aac030d7d4e3fb063ac"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 15,
+      "phase": "transition",
+      "reason": "existing-table trigger; requires replacement code",
+      "sha256": "54edfd98f3c00afb3e1bec4f8978751535bee24806046558627be18777cbe86a"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 16,
+      "phase": "transition",
+      "reason": "existing-table trigger; requires replacement code",
+      "sha256": "fc7c105f2290593e9314a394a093dde45873483c5f8c6386e2b9974cd2f15fe6"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 17,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "6c33e992006d4e469f861b670403082f3158982a46bfe4dd7930eb9533977695"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 18,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "e1fa39967a4fe32a1672e1c468d2360df54a26549e60f06b44d09036970c97b3"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 19,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "a7f51ee156aede653dcf438f8cab116997d336621c109ed2423bb0faf7bbaa00"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 20,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "e420decbe39f1251549cb0030cadb1f77c58665f4310f736bf99e06046966715"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 21,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "dd79c25ce97ab0112dedaa63bbac80a628f05b971d8629c69f4600876d713c5f"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 22,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "0c260ad507f784246faf4d7f3be544e8a0c251247f478674da01a0bdf236213f"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 23,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "6d4c320ebc7b0df4faf748210831d7adefbbd72d60f75bc36d5daa26184fd625"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 24,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "7f93dd0918f620a155db2317a8eb64ca2517682f30a8a3fd880bd3e75380d2b2"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 25,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "9d4dec420618d5e33d8d34668cecc019fc81c8331e30d3bd2e74274e54fbb6ee"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 26,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "13a42aa0af89c0bea38d9b6fe4661d258898fbd5621a24b55ef90d1650e70de4"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 27,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "10ba6faed873a39fd2fe25d63515ddb0fb71e487d50df0a24c191cadaf07bfec"
+    },
+    {
+      "source": "2026-09-07_legal_eligibility.sql",
+      "statement": 28,
+      "phase": "prepare",
+      "reason": "additive schema/new RPC or seed of presently selected documents",
+      "sha256": "8faf3564cf97c6b0ef4f50398c14c926606e178dcad2932e60e7f749dbae5f0c"
+    }
+  ],
+  "transitionOrder": [
+    "2026-09-06_legal_account_lifecycle.sql",
+    "2026-09-06_legal_content_boundaries.sql",
+    "2026-09-06_legal_media_authority.sql",
+    "2026-09-06_legal_purge_authority.sql",
+    "2026-09-06_legal_learning_controls.sql",
+    "2026-09-06_legal_assent_authority.sql",
+    "2026-09-06_legal_catalog_seed.sql",
+    "2026-09-06_legal_retention.sql",
+    "2026-09-07_legal_eligibility.sql"
+  ],
+  "transitionHashes": {
+    "2026-09-06_legal_account_lifecycle.sql": "a679579f0d8f454b581412254d60ea94d5a00321ff7aa7c5b8173a31aebd343a",
+    "2026-09-06_legal_content_boundaries.sql": "35f945846b16f0333b76c570f1f4887cb6924ec751b2e9b8d4d96756c8e31c38",
+    "2026-09-06_legal_media_authority.sql": "83475c356641908b54275a3ee881bc19f40c9a793316e3a55d3fc779ad66ed98",
+    "2026-09-06_legal_purge_authority.sql": "62dab401899389e8b16a6c33d4f4a1b7a2c34c3c8400423af30526dc56b3a2c5",
+    "2026-09-06_legal_learning_controls.sql": "3f8f6bba2fa87803d34e546858f529da7c9a79936da376503485f0862c9d9a42",
+    "2026-09-06_legal_assent_authority.sql": "ea3006063b9a56e6277948bcc140dd6722c16c3020886912e895079e33705dc7",
+    "2026-09-06_legal_catalog_seed.sql": "8f391710248d3cccedf5314aa57c30c70faae130a928c85c211dc8f211e0c666",
+    "2026-09-06_legal_retention.sql": "c6b0484619e91062985dc4139d1a4d2f75923fdf8f07eac77353bf2e3f2cb5cd",
+    "2026-09-07_legal_eligibility.sql": "285fb6987f6a716119e9a4320da1bbb3b5269290389b0608b79ca0fd874e762e",
+    "2026-09-07_legal_admin_transition.sql": "925609222da197813ebba722bc6cd0b26239ce28b22126a77656390d09c8b878",
+    "2026-09-08_legal_media_invalidation.sql": "199b52ecce2655e2dd20a46d5091939f742dc62aa976fefcfcf11664dacbf392",
+    "2026-09-08_legal_media_transition_postlude.sql": "3f9ef0f94d3fc377ab219d7877e4dd9dd3ca53a7208b3dbbbf9c3118be8bbf95",
+    "2026-09-08_media_cache_cutover.sql": "32aadbca0938fe2b9aa2a75853380609c93e4615453b68b639934f97be72265a"
+  },
+  "activationSeparate": true,
+  "controlsOrder": [
+    "2026-09-07_legal_audience_controls.sql",
+    "2026-09-07_legal_admin_records.sql",
+    "2026-09-07_legal_restore_authority.sql",
+    "2026-09-07_legal_compatibility_repairs.sql",
+    "2026-09-08_legal_essential_retention.sql",
+    "2026-09-08_legal_media_integration.sql",
+    "2026-09-08_legal_media_legacy_context.sql",
+    "2026-09-08_legal_media_historical_alias.sql",
+    "2026-09-08_media_cache_preparation.sql"
+  ],
+  "controlsHashes": {
+    "2026-09-07_legal_audience_controls.sql": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
+    "2026-09-07_legal_admin_records.sql": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
+    "2026-09-07_legal_restore_authority.sql": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
+    "2026-09-07_legal_compatibility_repairs.sql": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
+    "2026-09-08_legal_essential_retention.sql": "58a9946b33001b742a571d3d73c08c1408e90e636c84453f21aa0a53c8abeb3e",
+    "2026-09-08_legal_media_integration.sql": "a424aa94e3c9ca29f7e83e43e9922c9287035d0eb90eb643c993e0d365aa85de",
+    "2026-09-08_legal_media_legacy_context.sql": "488c4cafacc6b22f530ad34f47a6fb9fc37a3fd8d0ef494f5299c8b3daadb5bb",
+    "2026-09-08_legal_media_historical_alias.sql": "3d326117b34144361e7b84ee3f5ff8aaa68db5b6f902b02048e613f26ffff78d",
+    "2026-09-08_media_cache_preparation.sql": "70c6880e9a9eb22d4c0dee832b65aa2d1e9947cdb248d73d711229852a4f63c2"
+  },
+  "transitionPostlude": [
+    "2026-09-07_legal_admin_transition.sql",
+    "2026-09-08_legal_media_invalidation.sql",
+    "2026-09-08_legal_media_transition_postlude.sql",
+    "2026-09-08_media_cache_cutover.sql"
+  ],
+  "externalBaselineActions": [
+    {
+      "artifact": "backend-logic/scripts/sql/2026-09-08_owned_media_historical_inventory.sql",
+      "sha256": "b6b083b6a01c1bb689821624d149dc212f7a30150f20cfdae8bddb1d67980839",
+      "ledgerEntry": null,
+      "disposition": "Current production rows corroborated in production-media-baseline.json; do not replay or count as a ledger migration."
+    }
+  ],
+  "mediaAmendmentOrder": "Original nine applied identities, public-cache preparation, original twelve transitions, public-cache cutover installing final v3 authority and reference fences. Policy selection stays separate.",
+  "pendingAmendments": [
+    {
+      "file": "2026-09-08_media_cache_preparation.sql",
+      "previousHash": null,
+      "sha256": "70c6880e9a9eb22d4c0dee832b65aa2d1e9947cdb248d73d711229852a4f63c2",
+      "verifiedUnappliedAt": "2026-09-09T02:28:51.695Z",
+      "ledgerEvidence": "public-cache-ledger-current.json"
+    },
+    {
+      "file": "2026-09-08_media_cache_cutover.sql",
+      "previousHash": null,
+      "sha256": "dd033d72e64e200c34df0747109269cf38d027d7b75412c633422dfe823dab7d",
+      "verifiedUnappliedAt": "2026-09-09T02:28:51.695Z",
+      "ledgerEvidence": "public-cache-ledger-current.json"
+    },
+    {
+      "file": "2026-09-08_legal_media_invalidation.sql",
+      "previousHash": "ed3c829f7eb2aa1815e2b264fc508f94beb772ff0c4b04bdf6c0c8e32f6bc371",
+      "sha256": "199b52ecce2655e2dd20a46d5091939f742dc62aa976fefcfcf11664dacbf392",
+      "verifiedUnappliedAt": "2026-09-09T02:28:51.695Z",
+      "ledgerEvidence": "public-cache-ledger-current.json"
+    }
+  ],
+  "finalPendingCutoverReview": {
+    "sha256": "32aadbca0938fe2b9aa2a75853380609c93e4615453b68b639934f97be72265a",
+    "reason": "Only unapplied cutover revised: two proven function repairs and atomic media-readiness capability. Production ledger remains ten preparation migrations."
+  }
+}

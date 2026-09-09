@@ -1,0 +1,80 @@
+{
+  "reviewedAt": "2026-09-09T01:32:41.188946+00:00",
+  "scope": "Local source, existing observations, preserved approval hashes and targeted local tests. No fresh production connection or mutation in this report update.",
+  "branch": "release/public-media-cache-2026-09-08",
+  "head": "cce28d591239eb123e5e678d2aebeaf989692b6d",
+  "restorationComplete": false,
+  "deploymentReady": false,
+  "sourceFiles": {
+    "backend-logic/mediaArch/mediaContract.js": "f61244051618d0742208d4d8f50bb87a07246b5a5ccb8c6182e082eb139bab0f",
+    "backend-logic/mediaArch/mediaRouter.js": "ec3bb40f38cb2f408c5c8c696ca38034972a96a8b5d9139a39997d6629d32678",
+    "backend-logic/mediaArch/ownedMedia.js": "81bd1f3307189c0e0c42f3458399ffd38d46641c37537df55895626ba0a49c08",
+    "backend-logic/scripts/sql/2026-09-08_media_cache_preparation.sql": "96617fd699400bb478d07c597803af6a205411ab0961de504c019b4976cb837e",
+    "backend-logic/scripts/sql/2026-09-08_media_cache_cutover.sql": "d2d9535e11a0c1402fe6685c1128a4ac404ed223c0a873f0fc9170c412009a45",
+    "backend-logic/scripts/sql/2026-09-08_legal_media_invalidation.sql": "199b52ecce2655e2dd20a46d5091939f742dc62aa976fefcfcf11664dacbf392",
+    "docs/reports/legal-release-execution-2026-09-07/harness/observe-public-cache-runtime.mjs": "2e365a12c8af442673148cffc2f88e116884c07a8e53c2763673dd8734b99452",
+    "docs/reports/legal-release-execution-2026-09-07/harness/verify-public-cache-before.mjs": "c78a5918c5098da8d2623c7bc66da5c5e141885b1955a7de1fc9f56f1d3dbf5f"
+  },
+  "syntaxChecks": [
+    {
+      "file": "backend-logic/mediaArch/mediaContract.js",
+      "passed": true
+    },
+    {
+      "file": "backend-logic/mediaArch/mediaRouter.js",
+      "passed": true
+    },
+    {
+      "file": "backend-logic/mediaArch/ownedMedia.js",
+      "passed": true
+    },
+    {
+      "file": "docs/reports/legal-release-execution-2026-09-07/harness/observe-public-cache-runtime.mjs",
+      "passed": true
+    },
+    {
+      "file": "docs/reports/legal-release-execution-2026-09-07/harness/verify-public-cache-before.mjs",
+      "passed": true
+    }
+  ],
+  "cacheHelperChecks": {
+    "assertions": 7,
+    "passed": true,
+    "scope": "Pure cache-header helper only; no route, SQL or CDN proof"
+  },
+  "targetedExistingTests": {
+    "total": 11,
+    "passed": 4,
+    "failed": 7,
+    "success": false,
+    "artifact": "public-cache-report-tests.json"
+  },
+  "lastProductionObservationAt": "2026-09-08T22:50:36.221Z",
+  "recordedAppliedMigrations": 9,
+  "allRecordedAppliedSqlHashesPreserved": true,
+  "plannedPendingTransitions": 12,
+  "pendingHashMismatches": [
+    "2026-09-08_legal_media_invalidation.sql"
+  ],
+  "newPreparationRegisteredInPlan": false,
+  "newCutoverRegisteredInPlan": false,
+  "newPreparationOrCutoverInRecordedLedger": false,
+  "externalInventorySqlSha256": "b6b083b6a01c1bb689821624d149dc212f7a30150f20cfdae8bddb1d67980839",
+  "approvedCandidateBodiesUnchanged": {
+    "terms": true,
+    "privacy": true
+  },
+  "t19TextUnchanged": true,
+  "candidateSelection": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-08.r5:846bdf702679b580"
+  },
+  "lastObservedLiveSelection": {
+    "terms_id": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy_id": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "lastRuntimeObservationAt": "2026-09-08T22:50:23.586Z",
+  "productionPerformanceMeasurementsForCorrection": null,
+  "productionWarmUrlRevocationProofForCorrection": null,
+  "reportUpdateInfrastructureMutations": 0
+}

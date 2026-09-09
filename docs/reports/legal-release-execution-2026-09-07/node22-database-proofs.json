@@ -1,0 +1,32 @@
+[
+  {
+    "file": "adminRecordsPgProof.mjs",
+    "exitCode": 0,
+    "stdout": "PASS retrieval finds unlinked case text and nested audit user references\nPASS wrong operator, expired task and public caller are denied\nPASS CAS rejects changed text before correction; redaction alone is not erasure clearance\nPASS explicit subject clearance is hash-bound and does not clear another person\nPASS hold prevents removal and is never silently renewed or treated as deleted\nPASS review audit contains actions and references, never copies removed note content\nPASS case notes require an approved purpose, assigned task and atomic retention/audit\nPASS global retention inventory pages without payloads and new audit events take the approved rule\nPASS account erasure refuses identifiable audit text until a specific clearance or recorded exception exists\n",
+    "stderr": ""
+  },
+  {
+    "file": "legalAdminWorkflowPgProof.mjs",
+    "exitCode": 0,
+    "stdout": "3 restricted admin workflow checks passed\n",
+    "stderr": ""
+  },
+  {
+    "file": "audiencePopulationPgProof.mjs",
+    "exitCode": 0,
+    "stdout": "PASS real geometric sampler is integer-valued, nonconstant and uses both tails\nPASS eligible surviving population, exact 16 boundary, null birthday, closure, restriction and dates\nPASS observed activity excludes expired sessions and counts each person once without false coverage\nPASS same month is immutable across account changes; unmeasured history is unavailable\nPASS expired output cannot be recomputed or reset the lifetime disclosure budget\n",
+    "stderr": ""
+  },
+  {
+    "file": "legalConcurrencyPgProof.mjs",
+    "exitCode": 0,
+    "stdout": "4 concurrency and retry checks passed\n",
+    "stderr": ""
+  },
+  {
+    "file": "restoreQuarantinePgProof.mjs",
+    "exitCode": 0,
+    "stdout": "4 quarantine restoration checks passed\n",
+    "stderr": ""
+  }
+]

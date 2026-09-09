@@ -242,7 +242,7 @@ export async function updateLastLogin(userId) {
  * Direct insert into rora table (for OAuth users who don't go through save_user RPC).
  * Returns the created user row.
  */
-export async function insertUser({ username, passwordHash, name, email, emailVerified, createdVia, backerBadgeGrant = null }) {
+export async function insertUser({ username, passwordHash, name, email, emailVerified, createdVia, birthDate, backerBadgeGrant = null }) {
   if (backerBadgeGrant?.is_backer === true) {
     await assertBackerBadgeGrantAllowed();
   }
@@ -256,6 +256,7 @@ export async function insertUser({ username, passwordHash, name, email, emailVer
       email: email.trim().toLowerCase(),
       email_verified: emailVerified || false,
       created_via: createdVia || null,
+      birth_date: birthDate,
       ...(backerBadgeGrant || {}),
     })
     .select()
@@ -263,6 +264,24 @@ export async function insertUser({ username, passwordHash, name, email, emailVer
 
   if (error) throw normalizeBackerBadgeCapError(error);
   return data;
+}
+
+export async function saveBirthDateIfMissing(userId, birthDate) {
+  const { data, error } = await supabase
+    .from("rora")
+    .update({ birth_date: birthDate })
+    .eq("id", userId)
+    .is("birth_date", null)
+    .eq("eligibility_review_required", false)
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  if (data) return true;
+
+  const existing = await supabase.from("rora")
+    .select("id").eq("id", userId).eq("eligibility_review_required", false).not("birth_date", "is", null).maybeSingle();
+  if (existing.error) throw existing.error;
+  return Boolean(existing.data);
 }
 
 export async function grantBackerBadge(userId, grantValues) {

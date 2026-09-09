@@ -1,10 +1,20 @@
 import { INTELLIGENCE_TIER } from "../controlPlaneArch/intelligence.js";
 import { observerConfig } from "./config.js";
 import { fingerprint } from "./fingerprint.js";
-import { redactOperationalData } from "./redaction.js";
+const METRIC_KEYS = new Set(["occurrences", "count", "total", "failed", "succeeded", "durationMs", "latencyMs", "p95", "p99", "ratio", "available", "healthy", "pending", "errors", "attempts", "ageMs", "lagMs"]);
+export function numericOperationalSummary(value) {
+  if (Array.isArray(value)) return value.slice(0, 40).map(numericOperationalSummary);
+  if (!value || typeof value !== "object") return null;
+  const out = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (METRIC_KEYS.has(key) && ((typeof entry === "number" && Number.isFinite(entry)) || typeof entry === "boolean")) out[key] = entry;
+    else if (["anomaly", "targetHealth", "evidence", "health", "dependencies", "platformHealth", "previousEpisodes"].includes(key) && entry && typeof entry === "object") out[key] = numericOperationalSummary(entry);
+  }
+  return out;
+}
 
 function boundedJson(value, maxChars) {
-  const redacted = redactOperationalData(value);
+  const redacted = numericOperationalSummary(value);
   const encoded = JSON.stringify(redacted);
   if (encoded.length <= maxChars) return encoded;
   return JSON.stringify({ truncated: true, originalChars: encoded.length, excerpt: encoded.slice(0, maxChars - 100) });

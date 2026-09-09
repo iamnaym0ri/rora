@@ -1,0 +1,12 @@
+{
+  "path": "/tmp/rora-legal-baseline-wvbz2sy2",
+  "method": "Copy current frontend without env or dependencies, link installed node_modules, restore all task-start source snapshots. Separate localhost port; existing mocked auth spec only.",
+  "command": "npx playwright test tests/visual/auth.spec.ts --grep login-1440x900 --workers=1",
+  "port": 44601,
+  "firstAttempt": "Port 4174 already in use; no process was stopped or reused.",
+  "result": "Same existing login snapshot failure reproduced with all task-start source files restored in isolation.",
+  "baselineExpectedMismatchPixels": 35729,
+  "currentActualSha256": "84642d78783fbd25d538aef94908546a557c4ce69dc708f24ef541116299f41c",
+  "taskStartActualSha256": "84642d78783fbd25d538aef94908546a557c4ce69dc708f24ef541116299f41c",
+  "actualImagesByteIdentical": true
+}

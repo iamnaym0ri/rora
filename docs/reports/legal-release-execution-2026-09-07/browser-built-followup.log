@@ -1,0 +1,16 @@
+
+Running 7 tests using 1 worker
+
+(node:731319) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:731319) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 rora-frontend/tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 375 (6.4s)
+  ✓  2 rora-frontend/tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 375 (861ms)
+  ✓  3 rora-frontend/tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 834 (15.4s)
+  ✓  4 rora-frontend/tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 834 (1.3s)
+  ✓  5 rora-frontend/tests/visual/legal-final-repair.spec.ts:5:3 › restricted eligibility keeps review, public policies and logout available at 1440 (27.0s)
+  ✓  6 rora-frontend/tests/visual/legal-final-repair.spec.ts:26:3 › queued eligibility closure has reconsideration and no ordinary restore at 1440 (1.2s)
+  ✓  7 rora-frontend/tests/visual/legal-final-repair.spec.ts:40:1 › birthday notice is visible before collection and survives privacy navigation (4.2s)
+
+  7 passed (57.9s)

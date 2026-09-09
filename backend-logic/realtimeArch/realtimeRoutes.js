@@ -1,3 +1,4 @@
+import { getAccountLifecycle } from "../roraArch/models/lifecycleVisibility.js";
 // RORA REALTIME GATEWAY — PUBLIC ROUTES
 // ============================================================================
 //   GET  /rora/realtime/v1/stream[?topics=a,b,c]   the SSE stream (one per tab)
@@ -142,9 +143,15 @@ router.get(
       }
     }
 
-    const heartbeat = setInterval(() => {
+    const heartbeat = setInterval(async () => {
       if (closed) return;
-      write(FRAME.HEARTBEAT, { at: Date.now() });
+      try {
+        if (await getAccountLifecycle(userId)) {
+          closeConnection(connection.id, "account_pending_deletion");
+          return;
+        }
+        write(FRAME.HEARTBEAT, { at: Date.now() });
+      } catch { closeConnection(connection.id, "account_status_unavailable"); }
     }, limits.heartbeatSeconds * 1000);
     if (typeof heartbeat.unref === "function") heartbeat.unref();
 

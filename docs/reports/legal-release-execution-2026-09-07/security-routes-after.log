@@ -1,0 +1,118 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic
+
+[12:05:26.912] ERROR: Failed to read verses for support counts
+    service: "rora-backend"
+    context: "supportCounts"
+    err: {
+      "type": "TypeError",
+      "frames": [
+        "    at getSupportServiceCounts (/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/verseArch/controlPlane/supportCountsService.js:29:8)",
+        "    at processTicksAndRejections (node:internal/process/task_queues:103:5)",
+        "    at /home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/moderationArch/privilege/router/supportServicesRouter.js:40:20"
+      ]
+    }
+[12:05:27.012] ERROR: completeRun failed
+    service: "rora-backend"
+    runId: 1
+    context: "opsRunLedger"
+    err: {
+      "type": "Error",
+      "frames": [
+        "    at Query.execute (/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/tests/privilegeRouteContracts.test.mjs:133:39)",
+        "    at Query.then (/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/tests/privilegeRouteContracts.test.mjs:158:19)",
+        "    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+      ]
+    }
+[12:05:27.012] ERROR: failRun failed
+    service: "rora-backend"
+    runId: 1
+    context: "opsRunLedger"
+    err: {
+      "type": "Error",
+      "frames": [
+        "    at Query.execute (/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/tests/privilegeRouteContracts.test.mjs:133:39)",
+        "    at Query.then (/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/tests/privilegeRouteContracts.test.mjs:158:19)",
+        "    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+      ]
+    }
+[12:05:27.125] INFO: Sessions revoked after user account action
+    service: "rora-backend"
+    userId: "123"
+    sessionsRevoked: 2
+    context: "ban"
+[12:05:27.128] INFO: Sessions revoked after user account action
+    service: "rora-backend"
+    userId: "123"
+    sessionsRevoked: 1
+    context: "suspend"
+ ❯ tests/privilegeRouteContracts.test.mjs (74 tests | 3 failed) 292ms
+     × temporary restriction blocks the user at the normal authenticated boundary 16ms
+     × 'user moderation-record purge' rejects without an execution intent 2ms
+     × 'user moderation-record purge' rejects a bare reusable step-up token 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/privilegeRouteContracts.test.mjs > privileged execution route contracts > temporary restriction blocks the user at the normal authenticated boundary
+AssertionError: expected 401 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 401
+
+ ❯ tests/privilegeRouteContracts.test.mjs:495:38
+    493|
+    494|     const protectedResponse = await request(app).get("/main/protected"…
+    495|     expect(protectedResponse.status).toBe(403);
+       |                                      ^
+    496|     expect(protectedResponse.body.code).toBe("account_suspended");
+    497|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/privilegeRouteContracts.test.mjs > privileged execution route contracts > 'user moderation-record purge' rejects without an execution intent
+AssertionError: expected 409 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 409
+
+ ❯ tests/privilegeRouteContracts.test.mjs:724:29
+    722|   ])("$name rejects without an execution intent", async ({ path, body …
+    723|     const response = await post(buildApp(), path, body);
+    724|     expect(response.status).toBe(403);
+       |                             ^
+    725|     expect(response.body.code).toBe("execution_intent_required");
+    726|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/privilegeRouteContracts.test.mjs > privileged execution route contracts > 'user moderation-record purge' rejects a bare reusable step-up token
+AssertionError: expected 409 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 409
+
+ ❯ tests/privilegeRouteContracts.test.mjs:732:29
+    730|   ])("$name rejects a bare reusable step-up token", async ({ path, bod…
+    731|     const response = await post(buildApp(), path, { ...body, stepUpTok…
+    732|     expect(response.status).toBe(403);
+       |                             ^
+    733|     expect(response.body.code).toBe("execution_intent_required");
+    734|     expect(mocks.state.runs).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 71 passed (74)
+   Start at  12:05:24
+   Duration  2.63s (transform 1.56s, setup 0ms, import 2.22s, tests 292ms, environment 0ms)
+

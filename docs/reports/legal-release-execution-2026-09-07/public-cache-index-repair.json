@@ -1,0 +1,10 @@
+{
+  "observedAt": "2026-09-09T02:37:38.843Z",
+  "scope": "Isolated reference-index after-write repair",
+  "receipt": {
+    "id": "isolated:repair:reference-index-b33ac2c8cfe0617c",
+    "sha256": "b33ac2c8cfe0617c309024107ed0ab0a4671230e89d2857db3ba151a289b0b62",
+    "state": "committed"
+  },
+  "finalCutoverSha256": "0cef1b9ec57285c96db1c66a94d20b5aaa1467061556428f88742f5ab00141c4"
+}

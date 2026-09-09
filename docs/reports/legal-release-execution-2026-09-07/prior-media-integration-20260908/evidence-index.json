@@ -1,0 +1,916 @@
+{
+  "generatedAt": "2026-09-08T19:35:08.504646+00:00",
+  "scope": "Actual production observations, failed attempts and synthetic rehearsals coexist; report.md identifies the final evidence and its limits. Private inventories and raw backup data are excluded.",
+  "files": [
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/WORK-IN-PROGRESS.md",
+      "sha256": "f154a16331ec15f6fa8b82edcd23f09e808e6a82849fb590aa5678e62716e9b2",
+      "bytes": 43826
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/activation-unready-closure.log",
+      "sha256": "ae4ba566ea3574cc91fbdec9fb023f971ad1fbd289a64410490e69ddc5c273d6",
+      "bytes": 36
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/activation-unready-followup.log",
+      "sha256": "ae4ba566ea3574cc91fbdec9fb023f971ad1fbd289a64410490e69ddc5c273d6",
+      "bytes": 36
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/activation-unready-proof.log",
+      "sha256": "ae4ba566ea3574cc91fbdec9fb023f971ad1fbd289a64410490e69ddc5c273d6",
+      "bytes": 36
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/admin-build-followup.log",
+      "sha256": "248977c717ebd216b1e61d9c43be1dd7aac2bb80f5c1b98b2e186b5db87fa0e3",
+      "bytes": 799
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/admin-build.log",
+      "sha256": "5f6a09ebd6b8c07941445396f6855a52547ba2bb5dcbb50355ccadbfb33b8916",
+      "bytes": 752
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/admin-records-proof.json",
+      "sha256": "60ab177a95dd56cf1c66e5b32e14afc44e7fdadd1344c309a064a3690569b1e3",
+      "bytes": 1311
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/admin-schema-rehearsal.log",
+      "sha256": "913a84afe4bfd6a7f0d87b75d5f156ffc05c75d298917aaf4d1a9e9aaaa8c6b2",
+      "bytes": 446
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/admin-workflow-proof.json",
+      "sha256": "4eafe94963957c84b3e450d7f6fcdca9cfb53741deb4bc67f6548c4c6ce54b83",
+      "bytes": 315
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log",
+      "sha256": "a5ffada5c839d5ec618b1f377e85666fe8b2f73ea1e207d28ab85ebebecbb528",
+      "bytes": 4762
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/audience-contact-tests.log",
+      "sha256": "d51e6efc9595461fd91bd372edf4208f8996f0ba29cf07a675f0a2c336606473",
+      "bytes": 255
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/audience-population-proof.json",
+      "sha256": "b448765549163d98ec8cd9350b983099fd0e7d329cd5300a51272105dadc8cd7",
+      "bytes": 577
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/audience-schema-rehearsal.log",
+      "sha256": "d71992983ad09ccc2eb139f9fbd7b9c3f6f63c35fc89fb4feae7e085964598f9",
+      "bytes": 417
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/backend-package-graph.log",
+      "sha256": "cc354790a889c736ff0acf4684dec37fd27c9bcf6c49bb9c3b1c881479bddcd1",
+      "bytes": 136
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/baseline-vs-running.json",
+      "sha256": "e4e55e836ec9aecd0212f5523b397d1fb2e3a46db28b5bac4d117cdbe1f88798",
+      "bytes": 73682
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/bounded-production-maintenance.json",
+      "sha256": "cc9235babde0cf842be69402a91a7bae76ab7a37c3816fc0598bf2962cc94a0a",
+      "bytes": 1905
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/browser-built-followup.log",
+      "sha256": "bf24953d4fbdc0eedbfc11f342e729772222e27e42044841be5e07dc64ef45f9",
+      "bytes": 1492
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/browser-followup-retry.log",
+      "sha256": "6f62ed30e45800a040d26dd580a2fcc86d60afed03933872ca0ea3f6e6834c76",
+      "bytes": 3912
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/browser-followup.log",
+      "sha256": "549c4cbff6dca632fe844e864cc80e7817c1da58c58cc0f22883eaca3cd3f380",
+      "bytes": 14687
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/build-guard-followup.json",
+      "sha256": "1a8b5fc7b262d7f6b08b8913232ce4c6ff154011596921d2711b844c781f5b77",
+      "bytes": 468
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/cache-repair-consumption.json",
+      "sha256": "c3716193fbd428ff0578c624ca650110843a0fef4b10db634ece53f60c8cc788",
+      "bytes": 480
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/cache-repair-consumption.md",
+      "sha256": "c6ba34dbc5bb8b7b14029c4c66b79f515b59a7ff2b0c86654c274beb76b7ba8d",
+      "bytes": 3263
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/canonical-preview-followup.log",
+      "sha256": "74fd72f0a5118c6358d85b8715b7739f7fe43de83ff9e13d0fe4dc17afd0e632",
+      "bytes": 53
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/case-watch-failure-proof.json",
+      "sha256": "fea695085be6bfdb96895712721188ca537491ceecde428cde3d01711b229c14",
+      "bytes": 251
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/case-watch-installation.json",
+      "sha256": "b6a7303e43e641ebf100ce43b1f935328f30a368bc79ee311188c4604b16ff5c",
+      "bytes": 637
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/changes-notice.json",
+      "sha256": "58095b8692e46ac14cc1abbb3bc0ae5fe63ac6fd4fa20c4abe55b807fca00ebd",
+      "bytes": 4973
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/changes-notice.md",
+      "sha256": "0fd17b932697812a1752720f531ed85780c99c892b0b4dc7fb24bcdeff9eb2e5",
+      "bytes": 4457
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-case-tests.log",
+      "sha256": "8634d112f78857b1814efc393812e968a7bb0d4b36af79728010674840591cb9",
+      "bytes": 254
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-copy-provider-dispositions.md",
+      "sha256": "661b8587ffdf7e1b11cf5dbfca35923b288b805b811ca0c2ff1d5eed4187e6c5",
+      "bytes": 8956
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-guard-proof.json",
+      "sha256": "e29ed3a1027f313f427e6627e5d1e56af0a36277888e39a81eb51f203c1d6fb8",
+      "bytes": 361
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-operations-proof.json",
+      "sha256": "e0a13f06fda297116a40cb5ea53201e3f2994b92ed942df199f1ee2135d457d8",
+      "bytes": 1058
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-operations-proof.log",
+      "sha256": "e0a13f06fda297116a40cb5ea53201e3f2994b92ed942df199f1ee2135d457d8",
+      "bytes": 1058
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-operations.md",
+      "sha256": "2dbed3955b87507a93bb5173d045014c42fd959c890e52d73410abad6122cc8b",
+      "bytes": 4478
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-provider-observation.json",
+      "sha256": "ecd8d9683eba685cc0a4fc10fa8c759aab7c5df374e3c5377ed1232315e4b54f",
+      "bytes": 5210
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-provider-observation.log",
+      "sha256": "14b7b69f11e5a97dd37baec271c8cda11c2da783644d3715f84ab31238eeef04",
+      "bytes": 1239
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-start-2026-09-08.json",
+      "sha256": "91c1bb227809293ed8f2d57130157ffa0a2e212ff01565fb9e5f410143438b9f",
+      "bytes": 515
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/concurrency-proof.json",
+      "sha256": "118063ac9f789fe50005545b5dce6c9a92ebeb5569c29b36bc108f7ae005d68c",
+      "bytes": 421
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/controls-preparation-proof.json",
+      "sha256": "c42f78a528c0e990af25bd2890535c61e4ae63576b6eaf4106d8d3ef7ace7a99",
+      "bytes": 392
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/database-baseline.json",
+      "sha256": "4aecad204d4c6bd18a267159a7869d6bc126fced2857536af86b8794169bacf2",
+      "bytes": 80087
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/delivery-expiry-installation.json",
+      "sha256": "ba3d3eb7a14489846e8f02a82b813a8975a6a940d4b824bdd2c27acbd40aae67",
+      "bytes": 459
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/deployment-handoff.md",
+      "sha256": "f8bba1c58b69ceb59cc7f23a54a17416acbaa481312d383864244c192a1f4323",
+      "bytes": 24175
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/document-behavior-closure.md",
+      "sha256": "35440f58d956b149c834e9a8a47eef884030f1ae60954923c0bb311d87072f4e",
+      "bytes": 4848
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/document-generation-closure.log",
+      "sha256": "857d676d72d03ab0d2c3dfa07ccf4c566ac128f64afb6af115b39f1678ad9564",
+      "bytes": 6976
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/document-generation-final.log",
+      "sha256": "d3d3c6879f6b085bbb137b7dcb706edfe4c48d85c79794a0b1322692a0edbe61",
+      "bytes": 4815
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/document-generation-followup-final.log",
+      "sha256": "865a147526ca0ecf782605a11d345965a2435ffce287b771f6fdf977c4be7f87",
+      "bytes": 3295
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/document-generation-followup.log",
+      "sha256": "94f08b15dc653d6d1c2213c822ae8f138522da2f8bc8f29aba80074c57703363",
+      "bytes": 790
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/document-generation.log",
+      "sha256": "2e7ca1699e82e3ae743829b9fe6fa0f05ccd5fa3bc7efadca5494495604a66e8",
+      "bytes": 2682
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json",
+      "sha256": "569b92961b7fcbd7e4c673dcf469d79da37ca07202e73a7004782cefb4486120",
+      "bytes": 1089
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/essential-unit-followup.log",
+      "sha256": "69d1f1aca86bcb779ce410e32d332f42a45eb6ef809e2d4c6258c5c5b4566d4a",
+      "bytes": 254
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/evidence-map-repair.json",
+      "sha256": "2f85c043f1bdede16404048e9e30aa2e423587dcaa5f21f6dee7e0d01a6aea0d",
+      "bytes": 1455
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/evidence.json",
+      "sha256": "84f7543b65f044d00eeabc6991403f6175000726d8f68e979e9944bdadd92317",
+      "bytes": 16356
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/execution-brief.md",
+      "sha256": "d4273e8cf1b2fa4e060e9d550a477d7a24557af0b7e4792a79f5d0588835f647",
+      "bytes": 8812
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-adminRecordsPgProof.mjs.log",
+      "sha256": "28911fbb377dbe030c3681422faf4a422ad8bcf69b9a49a93c3f9f017ae03112",
+      "bytes": 764
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-audiencePopulationPgProof.mjs.log",
+      "sha256": "50793179fd8d8df3529c294fd1b0f3230df59cd6c86a1e49ae5dd6dafead84cc",
+      "bytes": 448
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-database-proofs.json",
+      "sha256": "3e75a976a07b2f63ca98efb6804fc52d25b2ee6a0505c719b8ae731123dc83eb",
+      "bytes": 861
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-legalAdminWorkflowPgProof.mjs.log",
+      "sha256": "fc9c733be00e70e0dab8639ab479f35e9405e8814e96bba5748dfa06c370297a",
+      "bytes": 42
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-legalConcurrencyPgProof.mjs.log",
+      "sha256": "d9d8061514d921fb240bef577be9e46552918971b46cdbdc1a5153397878e133",
+      "bytes": 38
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-legalMediaAuthorityPgProof.mjs.log",
+      "sha256": "4913228b5a91a9f93e3709c34dcd712a70a6364808a813dbfe8ec0dfb14683fa",
+      "bytes": 32
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-legalRestAdapterProof.mjs.log",
+      "sha256": "917f6df31487ae72f4f57d9a77f4cd9dac48a3d1295050cefa370da381792774",
+      "bytes": 328
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-restoreQuarantinePgProof.mjs.log",
+      "sha256": "c14479d48ea0a6c9cb83c9a51c5542c14360c2aecc11bad9b218c55c219510c5",
+      "bytes": 39
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-schema-restore.log",
+      "sha256": "10d7d70cfe674bfd0c4fe51d90d65381cadd55230a9201eb77afb6a050e980a0",
+      "bytes": 127
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/followup-ledger-rehearsal.json",
+      "sha256": "6b5e5af37352892c6cf2f26885a53c7658514a8d513a75a69642c6ec412a57a6",
+      "bytes": 3258
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/followup-migration-rehearsal.json",
+      "sha256": "ffee0433491e892e8b324e3d6526a280c6ca36111a20240b7540354175c6d506",
+      "bytes": 2827
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/followup-rehearsal-shutdown.json",
+      "sha256": "1159dc3ffa1ff90bf163ee30500e10b05294b22be5979f71d5ccc13f0cec92ec",
+      "bytes": 493
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/followup-schema-restore.log",
+      "sha256": "10d7d70cfe674bfd0c4fe51d90d65381cadd55230a9201eb77afb6a050e980a0",
+      "bytes": 127
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/frontend-browser-final.log",
+      "sha256": "b93af1731a0047c5e857529d4dca8e13fed20aace083e63f30bec93cb6be43cd",
+      "bytes": 3644
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/frontend-browser-isolated-final.log",
+      "sha256": "100209cb1379d3b851f6bc67c6db5c50509495ba9f071f9d088d9f9080516f1d",
+      "bytes": 1600
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/frontend-browser-isolated.log",
+      "sha256": "6cde1b62af6e87bab7f0a8925d818255859867d7df034d070feec0cb6b52c872",
+      "bytes": 18347
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/frontend-preview-followup.log",
+      "sha256": "20ca253c1718b798dad17cc15d812247cd7bb6d18e3a74eaba9ab3bfe0250a65",
+      "bytes": 7984
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/frontend-production-build-final.log",
+      "sha256": "5a751df49523669c44dce635d12aa55a385690ba6534f4b62b61b738947b9ec7",
+      "bytes": 3506
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/frontend-production-build.log",
+      "sha256": "ab4bd0d71353abea8b3c1972b83e9246483c6f53371db1a7730ddaa340e32cfb",
+      "bytes": 3506
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/frontend-production-closure.log",
+      "sha256": "1041b420e7717c337396c533c59a2ed3480537d8864c73c98552354daa27ce2b",
+      "bytes": 3504
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/frontend-production-followup.log",
+      "sha256": "d058996f2bda8d830394de7412a2cb43ddf2bf33b037351edabe39816c1807f5",
+      "bytes": 3505
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/frontend-review-build-final.log",
+      "sha256": "29034889767077593cbc60f2371d520eaf07d13b442f359410d47c0f372ed173",
+      "bytes": 7984
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/frontend-review-build.log",
+      "sha256": "792af011dca804876c45af26a1f98c84c1d9ad07805efa1a00b21456d5f9ad28",
+      "bytes": 860
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/full-schema-followup.log",
+      "sha256": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
+      "bytes": 1243
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/full-schema-functional.log",
+      "sha256": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
+      "bytes": 1243
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/full-schema-migrations.json",
+      "sha256": "c3c4e309994e267487ea86acd3dae4d39b0237d260021b3babae6474d75cf97b",
+      "bytes": 2040
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/historical-media-inventory-complete.json",
+      "sha256": "b4080a883627ffd462630e069a2f3a1827e0e2b61c3ca3df082ebb03ff2ded05",
+      "bytes": 410
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/historical-media-inventory.json",
+      "sha256": "7cc7d82b24ca90b35b85231548a4f97e65fa5ec456177374fb2e4b7c5f8627e0",
+      "bytes": 401
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/historical-ownership-unit.log",
+      "sha256": "20c05411406b1e79b06a0418a5269b72565132d4676e5b29c7a7ab8c1653bbc3",
+      "bytes": 235
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/historical-registration-plan.json",
+      "sha256": "916a110da0a7f4a644024e6d399a8f421db5f52c521ee009ca0584276bab7994",
+      "bytes": 336
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/historical-registration-proof.log",
+      "sha256": "4c197b642c521cf798108484d0f80ba2b733b5a916525cbd6d00c1c189e762ed",
+      "bytes": 106
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/historical-registration-receipt.json",
+      "sha256": "8495a1f0dd689a8139e488f90e8c18a0deab741db9fecf711abde159b89c7c13",
+      "bytes": 374
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/inherited-dependencies.json",
+      "sha256": "cc6af1eeace592f1b186ce64111b4915578ba2239e781b8be27557376bb75aae",
+      "bytes": 592
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/local-timers-followup.json",
+      "sha256": "282c0301b6f493187556815609eb261bd599c2a11c69fee7b646402542301d92",
+      "bytes": 1046
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/mail-dns-proof.json",
+      "sha256": "0f75306e9fa8afed547241b7db77958c87b77be958526fd296be0220a5d44f6f",
+      "bytes": 364
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/mail-drill-followup.json",
+      "sha256": "592670d56b3d5caed9de83f6d2741614056147ee97fb2c729e8d7a6068e99b69",
+      "bytes": 792
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/mail-owner-observation-2026-09-08.json",
+      "sha256": "ce2824af73d19976d12736e4e324bead05bb13af6d8089004ca4d861752bfcc3",
+      "bytes": 425
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/media-authority-proof.json",
+      "sha256": "5a3ca2cc258f8d44476463f58f76ed42337428e6d66871248761872a6899ccaf",
+      "bytes": 692
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/media-copy-followup.md",
+      "sha256": "ae052f6ecc1bfd9ecaf05776ab256595c85019ff8b4e9608f0e6627ebf20a67c",
+      "bytes": 4583
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/media-inventory-proof.json",
+      "sha256": "79e9d2a6103f3f32fb21c4a26a8117ae4c3f0f95f03a62ec38f73a45cd2cc925",
+      "bytes": 5070
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/migration-phases.json",
+      "sha256": "d5024e9f451f6844af9a2be765a72c60741e4821a1438bbaf31b4ef3c798b0d3",
+      "bytes": 37397
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/new-processing-review.md",
+      "sha256": "a4941ae9dd73d24a578fd17d9a4da7723f020b3b9fa29a4b412e0ee03a02d941",
+      "bytes": 3236
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-database-proofs.json",
+      "sha256": "945e8e4bdfe14d7f1ca1c464345e5979c6b484b8356fddc2f7b2dacfe2d3aeaa",
+      "bytes": 1882
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-full-schema-final.log",
+      "sha256": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
+      "bytes": 1243
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-image.log",
+      "sha256": "3f24936a0e47a26fe1384668f31c7c5ecabf689deead67a4558cca4ff1ef828d",
+      "bytes": 740
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-preparation-final.log",
+      "sha256": "496a9e3c8c8e6a5d7198c9d59daed76d7254315968bfa95261c1031255072bae",
+      "bytes": 567
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-production-layout.log",
+      "sha256": "8582dd915ccc2a856ad0613bd4fa8df7402d0869476402ceb5e1e148af68a30a",
+      "bytes": 291
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-rest-final.log",
+      "sha256": "917f6df31487ae72f4f57d9a77f4cd9dac48a3d1295050cefa370da381792774",
+      "bytes": 328
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-security-final.log",
+      "sha256": "3533c4749feb5c55bc33ae402d81efb99fb1f15c05298a41d1e87342b23e5567",
+      "bytes": 2269
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-unit-tests.log",
+      "sha256": "06345c120176d5a49fc2452bd183a0d9e6a87669a1ff3b7b12993a333c72db47",
+      "bytes": 841
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/notice-package-generation.log",
+      "sha256": "2342ecbe7d6b1d77b1e3df5b61f30dd848bd07f956c1b4271a58ca4a73ea8eb5",
+      "bytes": 245
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/notice-package-proof.json",
+      "sha256": "88d9a1c05350d9d2afc19502ea2b9bbb3aa861f39b5fb9212ba16ac8474b7f1e",
+      "bytes": 1765
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/notice-package-proof.log",
+      "sha256": "9aed28e8e3f3ac7abda2c24ebfe2ec9022bb46637cad8981270278f9ec6ac5d6",
+      "bytes": 44
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/notice-timing.md",
+      "sha256": "0d1ce079d157528e9f7080e512372adeae0a26c7cc84039e1b09b15ee9e445d0",
+      "bytes": 4714
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/operator-record-workflow.md",
+      "sha256": "dd5b09f23283cf5a74f77234418c14023c8c1a8a00eea4b1d78159e7cf0ca7d6",
+      "bytes": 12038
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/original-source-followup.json",
+      "sha256": "7e48767dfc4e8bd3a3f86608a225ea935ac7e7b34866d77967b413a4ef348b93",
+      "bytes": 453
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/original-source-preservation.json",
+      "sha256": "90165948cc43b71250077c1e922257e6b7a210396ecafb081a3869bfe30e57d7",
+      "bytes": 485
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-08.json",
+      "sha256": "06a568ee5964f633e33d0517e28c3079d67fef43545f22835937f67bd83aa652",
+      "bytes": 902
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/owner-decisions.md",
+      "sha256": "1d7ce37fc528d8b409c6fe91a7cd54b489418b90d1074c306e7de80afb7ed4f4",
+      "bytes": 3903
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/package-check-final.log",
+      "sha256": "3514f80888e7c2a67d2babf212d8064af2ee069231d159e2119ab5fc57d55bb3",
+      "bytes": 1570
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/postgrest-image.log",
+      "sha256": "baeefca91ee88435cc2a3fc6685e0ee9bb68bfee553111280aa2740a0aecdfe4",
+      "bytes": 217
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/preparation-proof.json",
+      "sha256": "d920096777692d0e9432c9d9d031934a6465b24b40765f27cee6f572a4bcdb1a",
+      "bytes": 3936
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/preparation-proof.log",
+      "sha256": "7916130552d76ea1ae313cced37d75e1fdedc9eb4cfffe035599a38fd28208ae",
+      "bytes": 541
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/privacy-response-final.log",
+      "sha256": "3d948d1b9236c3765cbe8ee0866ca1f4cdd00ac8f83467d211be036bf27dba46",
+      "bytes": 252
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/privacy-response-tests.log",
+      "sha256": "ee6e1a3150dd14062c128da140a56f63800a0e3cd4c2314f327685f96e88ce36",
+      "bytes": 251
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/private-recipient-scan.json",
+      "sha256": "0908f7aca0d8aa2eb9376b42d0325ac7ca627761b240db3f814d2a7f6a948a03",
+      "bytes": 255
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-amendment-after.json",
+      "sha256": "cb3426a5ff8551fc4de510750232cb34f1b930242affe93f261119d2a49a9bbd",
+      "bytes": 56350
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-amendment-before.json",
+      "sha256": "393c9a9301efba58ebfdcc812db53ac1fdaa98f2114c6d0fd887cadf1d653e11",
+      "bytes": 53779
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-amendment-migration-receipt.json",
+      "sha256": "b1faeffe9eb48f39e9a20018cea54ccf68eb7881cc36e7c777de3bd870edd22e",
+      "bytes": 1130
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json",
+      "sha256": "96a59c43fc3a917a5c3863f725e605b9f379958dcadc3ba359c5ed1bd8da9e86",
+      "bytes": 4535
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-closure-state.log",
+      "sha256": "22546a27752bcf4b432874605d94b380d140f7e7f6d0a683b1b60241444b324a",
+      "bytes": 3459
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-controls-after.json",
+      "sha256": "57abe2c0b09fc5fbf22158fcee3d977e790a6322590df5b3ba3625a8a56e5b4f",
+      "bytes": 42936
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-controls-before.json",
+      "sha256": "e994e0a7b727b82ff5b9fbfaecc62990bfdf03fa3098ef93ffe9b456140ebffd",
+      "bytes": 39238
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-controls-migration-receipt.json",
+      "sha256": "39f0f443f95b32a434fc1952b3b7de62e2f854a60ec2e9d86300ffe0395a528c",
+      "bytes": 910
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-essential-retention-receipt.json",
+      "sha256": "2e5519bb8347c37afc8af640b98be07c989615753a7d6d30781ffd14bd717c32",
+      "bytes": 1336
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-final-state.json",
+      "sha256": "7e345de3b47e81dacdddccaa3bae9936138d07d50a5338954a76d365decd3f49",
+      "bytes": 1975
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-followup-after.json",
+      "sha256": "bc0fb5d1040252aee39438c5f2e18a558418276702c58446bf588d7b1d13bf91",
+      "bytes": 2826
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-followup-after.log",
+      "sha256": "9efc9d8af274b896b9bc6169db4bfd212f396aae717a214aeec6bae5c0e1dce0",
+      "bytes": 2274
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-followup-before.json",
+      "sha256": "eae3625b9a3f3925002c0229a7ce0caf22fb105ef715fe93524ccb9bb3b56acd",
+      "bytes": 1975
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-migration-receipt.json",
+      "sha256": "006faba09ae8c9aa4afa16799d2e85906fb5fbcdd2341502df1c60d535adc454",
+      "bytes": 514
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-preparation-after.json",
+      "sha256": "8db682eafa7795a8c3af0b6b2c5bf57e6a0962537e44ea99bb255891c6b58662",
+      "bytes": 40060
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-preparation-before.json",
+      "sha256": "0795be6845ac1303f575e3503f3573371ab8f93f0026d28f288477ba309164c3",
+      "bytes": 35344
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/provider-configuration-proof.json",
+      "sha256": "b2bfe26d594d54bb7d4c75e79987dab7b594b4813f5b64ff21dccc0b1e60d4d3",
+      "bytes": 451
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/provider-followup.json",
+      "sha256": "45fafd5672644fa1486be67edb069d75074fe0955ce34c75487c02f6c54bb62a",
+      "bytes": 453
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/provider-followup.log",
+      "sha256": "45fafd5672644fa1486be67edb069d75074fe0955ce34c75487c02f6c54bb62a",
+      "bytes": 453
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/public-service-check.json",
+      "sha256": "f05fce1576bc5714cbb7f4e436923021e6da2e3e4cc5e7cd5ae717c05e9609fb",
+      "bytes": 880
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/python311-privacy-boundary.log",
+      "sha256": "fb184ea57734512b1f088f9181209901b9cd46df3eb7eaa2500ea9e48dde20b5",
+      "bytes": 98
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/python311-release-guard.log",
+      "sha256": "ad61be9b74efb8a4b8ae7d0427622d79c722d44dc55c2f4aeb51140568dfc278",
+      "bytes": 100
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/python311-runtime.json",
+      "sha256": "dadafbbc91e4b571720593bfadd85628127d351bfe3194f2e466eac5b4efaada",
+      "bytes": 308
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/railway-baseline.json",
+      "sha256": "c20f99380d1eca4a599e257153fe679bb3d117931d97bb2a1b3216328d3cd70e",
+      "bytes": 11967
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/railway-config-shape.json",
+      "sha256": "43f908724731085109d30b0624d013987097e9c2c4d2dd7ed8b158b495e4775e",
+      "bytes": 571
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/readiness-check-closure.log",
+      "sha256": "989d5e7ebfedd7c19d512b8a89521194f5232d80febddcbb7ddc3d7e4ab5ec38",
+      "bytes": 270
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/readiness-check-final.log",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "bytes": 181
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/readiness-check-followup.log",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "bytes": 181
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/reference-sources.json",
+      "sha256": "990e6f3f976e4dd06ed32ce89a3815ccc09caa8517be5fedf6450bc6174aa1de",
+      "bytes": 1306
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/rehearsal-shutdown.json",
+      "sha256": "4e9714240e3f3168348e462d51b5b715a490a79022a29841e1d8ca8568846f11",
+      "bytes": 743
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/report.md",
+      "sha256": "adf5b7b830ff784da13332865af4e9906505fcdb6666989fd7fb6fb564c06af6",
+      "bytes": 7849
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/resend-resolved-configuration.json",
+      "sha256": "a73b90a83579b6e2ed124f475a9bd7305f298e024b8b3ecb9cd53e4663cd7ddc",
+      "bytes": 252
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/rest-adapter-proof.json",
+      "sha256": "91e4ff4d0c8189f04586a9e6fbdc6b135cf4e9d4708c916c3cdc9e7d58b961b0",
+      "bytes": 678
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/restore-followup.log",
+      "sha256": "f1e61b48b19c4450bd9fed7ebcd0e4f80059984921328116d745725a813985d2",
+      "bytes": 39
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/restore-quarantine-proof.json",
+      "sha256": "51124a6f683432d358eeb396ae27bebf5aee45e4ba98b6505716f5a39e488539",
+      "bytes": 557
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-copy-permissions.json",
+      "sha256": "0dbcf2672bdc5998866bcd98f214169b32efb3d4abe09330210422634838b37f",
+      "bytes": 318
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-local-copies.json",
+      "sha256": "c04c22bc6d54a10f3387a607553962a4e28f60cbe6d09c20831f441a8b952143",
+      "bytes": 928
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-local-followup.json",
+      "sha256": "c28761c0041fc8fc9834908c8fd4e20f8c2171e4a761f8548ff0564f16062dca",
+      "bytes": 947
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-local-path-attempt.json",
+      "sha256": "1ae211c289ba061e2bacb38829ea923755fa7cd02dfb5a33fb7e594d38d09b6b",
+      "bytes": 933
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-vps-copies.json",
+      "sha256": "3fd67af9d059be76d22c9a2ad4dd06dc000edf4b0d85f75a5d51d82da6890c48",
+      "bytes": 477
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-vps-followup.json",
+      "sha256": "134a5ed3d00a96082f78cf442c5d6099feef1a73afc9ee166b82fd60c4f6f899",
+      "bytes": 460
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retention-amendment-rehearsal.log",
+      "sha256": "c723ccd11b350b131ef791dd93388d971a578bfb26065545ef281031b637f9cb",
+      "bytes": 136
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retention-applicability.md",
+      "sha256": "19c2b93c709bf650448fcc6bc4dd2f9cf34f3aaf405bbb5a1a307dc09a8f0ebf",
+      "bytes": 4457
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retired-origin-followup.json",
+      "sha256": "f4a338a8ffe94c90f2d518a320db9c9db26e61ac4cfc84a70d1b7b2f3ec93988",
+      "bytes": 169
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retired-origin-proof.json",
+      "sha256": "3fd255b3755d88a02a6aa9902b0d1901cdd6cae848f8c8d49760840c738edb78",
+      "bytes": 178
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retired-physical-inventory-followup.json",
+      "sha256": "7ba9332878689dd2f50bd126aff6e00114b252fb5639d0de5167f189868d1d22",
+      "bytes": 257
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/runtime-origins.json",
+      "sha256": "4093aa32fb91ac86117332417d90fe4ab4554cbdec969420ab24da04b2bb07ee",
+      "bytes": 876
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/schema-capture.json",
+      "sha256": "97920854473419ac1657338a44b67922a5d88382f47fae13a478c4ee16c77f85",
+      "bytes": 531
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/security-after.log",
+      "sha256": "19a6dea2ae3fd6a8ac54d2a91e451992eb3694d6472ccf75ef69ddccba5a5258",
+      "bytes": 1221
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/security-before.log",
+      "sha256": "534f2ce926bdabf3703e81a4a081551f3cc84325f75a7c080a065f95469fa7ea",
+      "bytes": 3192
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/security-followup.log",
+      "sha256": "3f4e11350fced6dfe6667d13453010ed78aef0903ca9fc348ac94273793deb7a",
+      "bytes": 255
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/security-routes-after.log",
+      "sha256": "5d9127a251c3f7fa58f72a07c08aa13331e659bcc453b61aacc7cd829753e9a4",
+      "bytes": 4824
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/serving-followup.json",
+      "sha256": "2b348aeb9e75e0821d1399409b21655d9a52b96d8014ec434f0596390635348e",
+      "bytes": 7978
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/serving-followup.log",
+      "sha256": "700921ec2e341d2781c039602435ecc8f6c0310a2f6c275e9a1412dc4c1bc008",
+      "bytes": 15
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/serving-retry-followup.json",
+      "sha256": "973c94f042f8a84ced007f157de728c79f3cc20abb30bb34c1140c26257c16b0",
+      "bytes": 4080
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/staging-image.log",
+      "sha256": "5acf43aa52d926540a88f916907da8067eac2da93f95a31d1449da3806cf7d6d",
+      "bytes": 223
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/storage-gateway-followup.json",
+      "sha256": "6776b76a937360b50ce3a320c6a291ed5ac55c6b3813a86071289ccccd9aef62",
+      "bytes": 2898
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/storage-gateway-followup.log",
+      "sha256": "6776b76a937360b50ce3a320c6a291ed5ac55c6b3813a86071289ccccd9aef62",
+      "bytes": 2898
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/storage-gateway-proof.json",
+      "sha256": "58eb98e1987d07db857dde6f95046764bad09abfd23a57fa54f9704c6ce4761a",
+      "bytes": 2898
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/storage-provider-proof.json",
+      "sha256": "856642babb2fe2f8466745fbea583a7d20a6cbed01bc6ab3f7a718bd309da0d7",
+      "bytes": 2083
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/synthetic-case-alert.log",
+      "sha256": "02abcbf5a765dba65616ff64fea04ea1e94ed44eb07be64f5d60eacab0ead41c",
+      "bytes": 437
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/t19-candidate.json",
+      "sha256": "ab4353e6a0b3a07fe6c7f9011599591ec03c3509beb01daa8ae254ab1ef6f8af",
+      "bytes": 618
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/task-start.json",
+      "sha256": "1987e10d845a40ba6f4f8ee5724982ee92fa6ba8ac8bcdb7108a11bba17a4b0e",
+      "bytes": 395011
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/urgent-removal-followup.json",
+      "sha256": "ab65acc4e1b7f0ce096e2bed674faad8194214da641266dc227d69ff0c069b25",
+      "bytes": 2121
+    }
+  ]
+}

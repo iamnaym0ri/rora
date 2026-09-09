@@ -1,0 +1,9 @@
+{
+  "at": "2026-09-07T18:50:09.663217+00:00",
+  "path": "/home/iamnaym0ri/projects/rora-infra/migrations",
+  "action": "restrict_retired_migration_copies_to_owner",
+  "beforeMode": "0o755",
+  "afterMode": "0o700",
+  "contentsChanged": false,
+  "reversal": "chmod 755 /home/iamnaym0ri/projects/rora-infra/migrations"
+}

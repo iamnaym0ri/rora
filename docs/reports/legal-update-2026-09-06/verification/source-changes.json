@@ -1,0 +1,116 @@
+[
+  {
+    "path": "rora-frontend/src/Auth.jsx",
+    "beforeSha256": "e60802c3e8e04eece7132f3600371515e63553d9f3291327eb2fcbe4ca52d344",
+    "afterSha256": "b4ec255d43b34542b7201ee5ce6be4b59d816b726dd949fdd42f88d1b44ea6c2",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/components/LegalConsentOverlay.jsx",
+    "beforeSha256": "150ab8eb6515dc0eae50d21379d7faa2df879adc24989b109b2c18c6bef3ce91",
+    "afterSha256": "acc60f6a24edfd5dbb422324037d0f02f305dac3f6e302ef315729e02e53e9a6",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/main.jsx",
+    "beforeSha256": "64d35a3246116bac3146a576689bcdaa90109bd8cdef108c1ba8033121f72860",
+    "afterSha256": "8eaf21f2c2d8b8e929b25ce7595c466339c2f2d53dd2f67ef88c3f3fb0431e4c",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/Contact.jsx",
+    "beforeSha256": "c5b002a2c470136f64fa3825a1091a31e3fca52170c565d51a3b92e56dd5db78",
+    "afterSha256": "197f768fd8d2d930e437d3f6aaee466a2af5bf1b668a4795f4ca5d59fa53e3d3",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/Register.jsx",
+    "beforeSha256": "a0f49be646a8a19e2a0f4f18bf2e49bf41b81ff78a5ab336a01cf232c1d93687",
+    "afterSha256": "e2791bfb8e58ed15458bfcfb2e6119e3ca70384b770be34501bbc4bb9ac0aa02",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/RegisterComplete.jsx",
+    "beforeSha256": "3a78966c55b60a530325a4142e4dac9824c3ff899c7545f8989695b639be8454",
+    "afterSha256": "56729d59f71036620e531ec68b6416edee4bb0e75a3e42d3958b185e0a3d50c1",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+    "beforeSha256": "e3ad46e18f4edd1548949400b11dd37905c57364aa0857dd6afc35cf70e48e47",
+    "afterSha256": "6e9348516a158b3e7a8b169ad7ab623b63d6a314d1ee3500f079cb3e4362f0ae",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+    "beforeSha256": "459b53fde2491d90abc4a6294a48297ac8a00a0c2dfb6c82d0ca9f5297720893",
+    "afterSha256": "1d49b38d3ea9bf0d7aa85549de14c0b7bce5fe9a9df9d8f316b0725bf75e9ba9",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+    "beforeSha256": "a358803a292a96989d0bbad23657fa6ae3091dfadb4aab8d8b9e3a49c2ccb6fe",
+    "afterSha256": "2935284157dbddd294b6e70ba5a3a30cc6ede863ecd7f961e1fe25248502f8ca",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/LegalDocument.jsx",
+    "beforeSha256": "9028f046d91422157225ab62cfa47b5dc6257d28f13cebce572fed53048839c0",
+    "afterSha256": "27dd2e7c494cfae5521fe07603e9d19091efac2a0a81a370a8206f1e3c07e371",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/infoNavigation.js",
+    "beforeSha256": "b63cc69826d37d7d777e04aec5122e8c6f32b3f8190e3eb0ae8ac8211beaf150",
+    "afterSha256": "752ba424488600feae5ce144355dd002df43bf75bab68b2fc3bc06a024b06a52",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/legal-document.css",
+    "beforeSha256": "f839271cfc690ce8c44c9306fceadca4d2a9c06b22c2553a3ac5472278aa42e7",
+    "afterSha256": "9cd24fed219fd9487db03537ad6202b4f6c555c89ff1261915f6321327f1c882",
+    "kind": "modified from task-start snapshot"
+  },
+  {
+    "path": "rora-frontend/legal-review.html",
+    "beforeSha256": null,
+    "afterSha256": "29a30888b3691e80cfaff02cc738579463e3b43266375e6705325b22f44c60d4",
+    "kind": "added by this task"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/LegalHistory.jsx",
+    "beforeSha256": null,
+    "afterSha256": "5c306fcf98aa7088592756aa9aa6f5a8887cc562e89b85387da74b221b396c43",
+    "kind": "added by this task"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/archive/notices.json",
+    "beforeSha256": null,
+    "afterSha256": "f444b822538124e1f9d1aec289f5bdfcf0e84ed67214b9fc063fe19e32dfc8c5",
+    "kind": "added by this task"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/review/Review.jsx",
+    "beforeSha256": null,
+    "afterSha256": "83b6bd644eb85c551d77b223f971b9f41ad0ab226e51b44f22e3bcdf65151699",
+    "kind": "added by this task"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/review/entry.jsx",
+    "beforeSha256": null,
+    "afterSha256": "8e3d2bfec5ce57c8a94a4b1f333c9199f8f248e3a3b19f0a0edb783b940a24cf",
+    "kind": "added by this task"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/review/drafts.json",
+    "beforeSha256": null,
+    "afterSha256": "62eb456aadd0a483ba406622ac50052ac724ed4061529260c9208d61e276e4d6",
+    "kind": "added by this task"
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-update.spec.ts",
+    "beforeSha256": null,
+    "afterSha256": "248aa334705a0b275d4462c2ee495e808da5e884d60478c18af4f95ad91808e9",
+    "kind": "added by this task"
+  }
+]

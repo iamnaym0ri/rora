@@ -1,3 +1,4 @@
+const AESTHETIC_IMAGE_NAMING_RELEASED = false;
 /**
  * Naming an emergent aesthetic.
  *
@@ -169,6 +170,9 @@ export async function nameEmergentAesthetic({
   // about one vendor's key. The old call asked "does Anthropic have a key" on
   // behalf of all three workloads, which becomes the wrong question the moment
   // two providers are in play. This service never learns which vendor answered.
+  // Contained at both this entry and the provider boundary. Cached samples
+  // must not resurrect an unsupported transfer through another caller.
+  if (AESTHETIC_IMAGE_NAMING_RELEASED !== true) return null;
   if (!isWorkloadProviderConfigured(WORKLOAD.AESTHETIC_NAMING)) return null;
   if (!imageUrl || !/^https?:\/\//i.test(String(imageUrl))) return null;
 

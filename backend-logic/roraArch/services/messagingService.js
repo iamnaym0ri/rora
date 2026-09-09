@@ -1,3 +1,4 @@
+import { requireMediaPurgeCheckpoint, runMediaRemovalTask, removeFencedMediaObject } from '../../mediaArch/mediaInvalidation.js';
 import * as messagingModel from "../models/messagingModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as socialModel from "../models/socialModel.js";
@@ -185,28 +186,8 @@ async function uploadMainAttachmentWithFallback({ req, file, folder }) {
       storageObjectKey: uploaded?.objectKey || null,
     };
   } catch (bucketErr) {
-    logger.warn({ err: bucketErr, context: "messaging.uploadAttachmentFallback" }, "Bucket upload failed, using local fallback");
-
-    const localRoot = path.resolve(__dirname, "..", "..", "uploads", "main-messages", folderSafe);
-    await fs.mkdir(localRoot, { recursive: true });
-
-    const original = sanitizePathChunk(file.originalname || "attachment", "attachment");
-    const extRaw = path.extname(original) || extensionFromMime(file?.mimetype);
-    const ext = extRaw ? (extRaw.startsWith(".") ? extRaw : `.${extRaw}`) : "";
-    const base = sanitizePathChunk(path.basename(original, path.extname(original)), "attachment").slice(0, 64);
-    const filename = `${Date.now()}-${crypto.randomUUID()}-${base}${ext}`;
-    const absPath = path.join(localRoot, filename);
-    await fs.writeFile(absPath, file.buffer);
-
-    const rel = path.posix.join("uploads", "main-messages", folderSafe, filename);
-    return {
-      name: file.originalname || attachmentNameFromUrl(filename),
-      type: file.mimetype || "application/octet-stream",
-      size: Number(file.size) || null,
-      url: `${publicOriginFromReq(req)}/${rel}`,
-      storageProvider: "local",
-      storageObjectKey: rel,
-    };
+    logger.warn({ err: bucketErr, context: "messaging.uploadAttachment" }, "Protected attachment upload failed");
+    throw bucketErr;
   }
 }
 
@@ -1209,27 +1190,16 @@ async function purgeThreadAttachments(threadId) {
     }
   }
 
-  if (bucketKeys.length > 0) {
-    const { error } = await supabase.storage.from(expectedBucket).remove(bucketKeys);
-    if (error) {
-      logger.warn(
-        { err: error, context: "messaging.purgeThreadAttachments", threadId, count: bucketKeys.length },
-        "Bucket attachment purge failed; objects orphaned"
-      );
-    }
+  for (const objectKey of new Set(bucketKeys)) {
+    await removeFencedMediaObject({ bucket: expectedBucket, objectKey, kind: 'main_thread', id: threadId });
   }
-
-  await Promise.allSettled(localKeys.map(async (objectKey) => {
+  for (const objectKey of localKeys) {
     const absolute = path.resolve(__dirname, "..", "..", objectKey);
-    if (!absolute.startsWith(`${uploadRoot}${path.sep}`)) return;
-    try {
-      await fs.unlink(absolute);
-    } catch (error) {
-      if (error?.code !== "ENOENT") {
-        logger.warn({ err: error, context: "messaging.purgeThreadAttachments.local", objectKey }, "Local purge failed");
-      }
-    }
-  }));
+    if (!absolute.startsWith(`${uploadRoot}${path.sep}`)) throw new Error('Invalid local attachment');
+    try { await fs.unlink(absolute); }
+    catch (error) { if (error?.code !== 'ENOENT') throw Object.assign(new Error('Local attachment removal failed'), { code: 'media_cleanup_failed' }); }
+  }
+  await requireMediaPurgeCheckpoint('main_thread', threadId);
 
   return { bucketObjects: bucketKeys.length, localObjects: localKeys.length };
 }
@@ -1268,12 +1238,8 @@ export async function closeThread(req, res) {
 
     // Attachments first: once the message rows are gone their object keys are
     // unrecoverable, and an orphaned bucket object is worse than a retry.
-    await purgeThreadAttachments(threadId).catch((error) => {
-      logger.warn({ err: error, context: "messaging.closeThread.purgeAttachments", threadId }, "Attachment purge failed");
-    });
-    await messagingModel.purgeThread(threadId);
-
-    return res.status(200).json({ message: "Conversation closed", threadId, purged: true });
+    const cleanup = await runMediaRemovalTask({ kind: 'main_thread', id: threadId });
+    return res.status(200).json({ message: "Conversation closed", threadId, purged: cleanup.completed, cleanupPending: !cleanup.completed });
   } catch (error) {
     logger.error({ err: error, context: "messaging.closeThread" }, "Failed to close thread");
     return res.status(500).json({ message: "Failed to close this conversation" });
@@ -1671,11 +1637,9 @@ export async function leaveGroup(req, res) {
     const others = seats.filter((row) => Number(row.user_id) !== Number(userId));
 
     if (others.length === 0) {
-      await purgeThreadAttachments(threadId).catch((error) => {
-        logger.warn({ err: error, context: "messaging.leaveGroup.purgeAttachments", threadId }, "Attachment purge failed");
-      });
-      await messagingModel.purgeThread(threadId);
-      return res.status(200).json({ message: "You left the group", threadId, purged: true });
+      await messagingModel.setSeatClosed({ threadId, userId, closedAt: new Date().toISOString() });
+      const cleanup = await runMediaRemovalTask({ kind: 'main_thread', id: threadId });
+      return res.status(200).json({ message: "You left the group", threadId, purged: cleanup.completed, cleanupPending: !cleanup.completed });
     }
 
     let inheritedBy = null;
@@ -1715,4 +1679,10 @@ export async function leaveGroup(req, res) {
     logger.error({ err: error, context: "messaging.leaveGroup" }, "Failed to leave group");
     return res.status(500).json({ message: "Could not leave this group" });
   }
+}
+
+// Called only for a leased, durably closed conversation by the media worker.
+export async function completeThreadMediaRemoval(threadId) {
+  await purgeThreadAttachments(threadId);
+  await messagingModel.purgeThread(threadId);
 }

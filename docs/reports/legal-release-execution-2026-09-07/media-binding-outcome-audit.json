@@ -1,0 +1,60 @@
+{
+  "observedAt": "2026-09-08T21:19:27.748Z",
+  "readOnly": true,
+  "domains": {
+    "post:allowed": 111,
+    "persona:allowed": 8,
+    "profile:allowed": 11,
+    "board:allowed": 2,
+    "profile:denied": 2,
+    "persona:denied": 2,
+    "main_message:allowed": 1
+  },
+  "deniedSourceShapes": {},
+  "timingsMs": [],
+  "aggregateDurationMs": 5053,
+  "deniedObjectReasons": [
+    {
+      "account_unavailable": false,
+      "owner_missing": false,
+      "erasure_record": false,
+      "current_profile_reference": true
+    },
+    {
+      "account_unavailable": false,
+      "owner_missing": false,
+      "erasure_record": false,
+      "current_profile_reference": true
+    }
+  ],
+  "deniedPersonaContexts": [
+    {
+      "versetype": "aesthetic_club",
+      "legacy_null_parent": false,
+      "deactivated": false,
+      "parent_resolves": true,
+      "parent_available": false,
+      "objects": 2,
+      "personas": 1
+    },
+    {
+      "versetype": "aesthetic_club",
+      "legacy_null_parent": false,
+      "deactivated": false,
+      "parent_resolves": true,
+      "parent_available": true,
+      "objects": 2,
+      "personas": 27
+    },
+    {
+      "versetype": "aesthetic_club",
+      "legacy_null_parent": true,
+      "deactivated": false,
+      "parent_resolves": false,
+      "parent_available": false,
+      "objects": 2,
+      "personas": 1
+    }
+  ],
+  "deniedPostShapes": []
+}

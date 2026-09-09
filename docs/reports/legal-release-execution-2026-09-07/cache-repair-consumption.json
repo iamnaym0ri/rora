@@ -1,0 +1,43 @@
+{
+  "observedAt": "2026-09-08T21:23:58.866488+00:00",
+  "source": "docs/reports/legal-release-execution-2026-09-07/claude-media-handoff-source.md",
+  "sha256": "817c4c37d4775bcfc12dac84936fc54ce9da05914537918e5a834b9f90fc22b1",
+  "sourceHead": "de7cf71fb50dc9351d369a43a282b3df2981a909",
+  "releaseBaseHead": "cce28d591239eb123e5e678d2aebeaf989692b6d",
+  "sourceStatus": "later implementation and production inventory supersede earlier investigation-only report",
+  "externalInventorySqlSha256": "b6b083b6a01c1bb689821624d149dc212f7a30150f20cfdae8bddb1d67980839",
+  "externalInventoryInLegalLedger": false,
+  "productionRegistrations": 441,
+  "independentObjectsWithoutDeliveryReview": 307,
+  "appliedCompatibleAmendments": [
+    {
+      "id": "2026-09-07:controls:2026-09-08_legal_media_integration.sql",
+      "sha256": "a424aa94e3c9ca29f7e83e43e9922c9287035d0eb90eb643c993e0d365aa85de",
+      "applied_at": "2026-09-08T20:53:51.218Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-08_legal_media_legacy_context.sql",
+      "sha256": "488c4cafacc6b22f530ad34f47a6fb9fc37a3fd8d0ef494f5299c8b3daadb5bb",
+      "applied_at": "2026-09-08T21:05:28.054Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-08_legal_media_historical_alias.sql",
+      "sha256": "3d326117b34144361e7b84ee3f5ff8aaa68db5b6f902b02048e613f26ffff78d",
+      "applied_at": "2026-09-08T21:11:38.249Z"
+    }
+  ],
+  "localIntegratedProofsPassed": true,
+  "repairProven": false,
+  "liveByteDenialProven": false,
+  "applicationCodeDeployed": false,
+  "cloudflareConfigurationMutations": 0,
+  "syntheticEmptyPrefixPermissionTests": 1,
+  "purgePermissionResult": "actual main runtime credential accepted (HTTP 200); no real object purged",
+  "effectiveRuleInspection": "cache rules, transforms and Workers routes HTTP 403; zone GET HTTP 200",
+  "assessment": "cache-repair-consumption.md",
+  "currentProductionObservation": "production-media-after.json",
+  "runtimeEvidence": [
+    "combined-media-runtime-access.json",
+    "combined-media-purge-permission.json"
+  ]
+}

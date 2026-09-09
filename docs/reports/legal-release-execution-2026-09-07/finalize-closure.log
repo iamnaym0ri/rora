@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-09-08T21:35:58.876734+00:00",
+  "appliedImmutableMigrationsVerified": 9,
+  "transitionHashesVerified": 12,
+  "sourceBindingsVerified": 208,
+  "finalDocumentsAndNoticeMatch": true,
+  "allGateEvidencePathsExist": true,
+  "currentSelectionUnchanged": true,
+  "publicationOrDeliveryInvented": false,
+  "exactT19MatchesCandidate": true,
+  "t19OwnerApproved": true,
+  "privateRecipientAbsentFromPublicArtifacts": true,
+  "ordinaryProductionBuildReady": false,
+  "releaseDifferencesIndexed": 658,
+  "artifactsIndexed": 111
+}
+{
+  "observedAt": "2026-09-08T21:36:00.322560+00:00",
+  "releaseManifestSha256": "e1dd8c134b422eb5e70e24037e4988bdebb9fc1e1e4cc2c482a83c1f506c9b6e",
+  "sourceEntries": 658,
+  "evidenceEntries": 223,
+  "artifacts": 111,
+  "sourceBindings": 208,
+  "allCurrentHashesMatch": true,
+  "exactApprovedBodiesUnchanged": true,
+  "ordinaryBuildGuardBlockedAsExpected": true,
+  "productionAppliedMigrations": 9,
+  "pendingTransitionFiles": 12,
+  "publicationDatesUnset": true,
+  "scope": "Artifact integrity and named checks; not application deployment or completed external prerequisites"
+}

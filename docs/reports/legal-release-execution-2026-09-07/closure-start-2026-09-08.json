@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-09-08T18:54:36.478130+00:00",
+  "brief": "/home/iamnaym0ri/projects/rora/docs/parking2.md",
+  "briefSha256": "c06884fbf34c37fffc37713beaeb5fcd03eef43a5b1483d4bd855fb647b91ef3",
+  "candidate": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-08.r5:846bdf702679b580"
+  },
+  "sourceOnlyBaseline": "file-manifest.json from preceding pass retained in prior evidence",
+  "applicationDeploymentAuthorized": false,
+  "cacheChangesOwnedByOtherWorkstream": true
+}

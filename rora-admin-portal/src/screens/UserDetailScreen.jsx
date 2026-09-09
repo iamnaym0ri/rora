@@ -13,7 +13,6 @@ import PageHeading from "../components/PageHeading.jsx";
 
 const USER_TABS = ["moderation", "restrictions", "bans", "appeals", "notes"];
 const ERASE_CONFIRM_TEXT = "ERASE ACCOUNT";
-const PURGE_CONFIRM_TEXT = "PURGE RECORDS";
 
 function banTone(isBanned) {
   return isBanned ? "danger" : "accent";
@@ -36,9 +35,6 @@ export default function UserDetailScreen() {
   const [eraseConfirm, setEraseConfirm] = useState("");
   const [eraseStepUpOpen, setEraseStepUpOpen] = useState(false);
   const [accountErased, setAccountErased] = useState(false);
-  const [purgeOpen, setPurgeOpen] = useState(false);
-  const [purgeConfirm, setPurgeConfirm] = useState("");
-  const [purgeStepUpOpen, setPurgeStepUpOpen] = useState(false);
   const [restrictionHours, setRestrictionHours] = useState("24");
   const [restrictionReasons, setRestrictionReasons] = useState([]);
   // CLOSURE PHASE — `moderated_subject_mutation` requires a stated reason. The
@@ -99,7 +95,6 @@ export default function UserDetailScreen() {
       setEraseOpen(false);
       setEraseConfirm("");
       setEraseStepUpOpen(false);
-      setPurgeStepUpOpen(false);
       setRestrictionReasons([]);
       setSuspendReason([]);
       setBanReason([]);
@@ -126,38 +121,13 @@ export default function UserDetailScreen() {
         scope: { userId: numericUserId, mode: "erase", approval },
       });
       await api.post(`/users/${userId}/erase`, { intentToken, reason, typedAck });
-      setNotice("Account permanently erased. Moderation records preserved.");
+      setNotice("Account cleanup completed. Any assessed retention exceptions remain restricted.");
       setEraseOpen(false);
       setEraseConfirm("");
       setEraseStepUpOpen(false);
       setAccountErased(true);
     } catch (actionError) {
       setError(actionError?.message || "Unable to erase account.");
-      throw actionError;
-    } finally {
-      setBusy("");
-    }
-  }
-
-  async function purgeRecords({ password, totpCode, reason, typedAck }) {
-    setBusy("purge");
-    setError("");
-    try {
-      const numericUserId = Number.parseInt(userId, 10);
-      const approval = { typedAck, reason };
-      const intentToken = await obtainExecutionIntent({
-        password, totpCode,
-        action: "erase_user",
-        targetType: "user",
-        targetId: String(numericUserId),
-        scope: { userId: numericUserId, mode: "purge_records", approval },
-      });
-      await api.post(`/users/${userId}/purge-records`, { intentToken, reason, typedAck });
-      setNotice("Moderation records purged.");
-      setPurgeStepUpOpen(false);
-      setTimeout(() => navigate("/users"), 1500);
-    } catch (actionError) {
-      setError(actionError?.message || "Unable to purge records.");
       throw actionError;
     } finally {
       setBusy("");
@@ -379,9 +349,8 @@ export default function UserDetailScreen() {
               {eraseOpen && !accountErased ? (
                 <div className="inline-confirm inline-confirm--destructive">
                   <p className="inline-confirm__warning">
-                    This will permanently delete all data for <strong>@{user.username}</strong> (ID {user.user_id}).
-                    Posts, messages, likes, friends, verse sub-accounts, settings — everything.
-                    Moderation records will be preserved. This action cannot be undone.
+                    This attempts permanent cleanup for <strong>@{user.username}</strong> (ID {user.user_id}).
+                    A reviewed deletion request must already be due. Media, retained copies and identifiable staff records must pass their cleanup checks; justified holds are assessed separately.
                   </p>
                   <label className="field">
                     <span>Type <strong>{ERASE_CONFIRM_TEXT}</strong> to confirm</span>
@@ -409,7 +378,7 @@ export default function UserDetailScreen() {
                   {eraseStepUpOpen ? (
                     <InlineStepUpPanel
                       title={`Erase @${user.username}`}
-                      description="This permanently deletes account data and records the operator reason."
+                      description="This runs reviewed cleanup. An account without a due deletion request cannot be erased here."
                       confirmLabel={busy === "erase" ? "Erasing…" : "Verify and erase"}
                       reasonLabel="Reason"
                       reasonPlaceholder="e.g. legal erasure request"
@@ -426,62 +395,16 @@ export default function UserDetailScreen() {
               {accountErased ? (
                 <div className="inline-confirm inline-confirm--destructive">
                   <p className="inline-confirm__warning">
-                    Account erased. Moderation records (reports, decisions, appeals, events) are still on file.
+                    Account cleanup completed. Review any remaining evidence through the restricted legalAdminRecords workflow. Bulk removal cannot override a hold.
                   </p>
-                  {!purgeOpen ? (
-                    <div className="inline-actions">
-                      <button type="button" className="button button--danger" onClick={() => { setPurgeOpen(true); setPurgeStepUpOpen(false); }}>
-                        Purge moderation records
-                      </button>
-                      <button type="button" className="button button--ghost" onClick={() => navigate("/users")}>
-                        Done — return to users
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <p style={{ fontSize: "0.82rem", opacity: 0.8 }}>
-                        This will delete all moderation states, content reports filed by this user, moderation events, and appeals.
-                        The audit log entry for the erasure itself is retained.
-                      </p>
-                      <label className="field">
-                        <span>Type <strong>{PURGE_CONFIRM_TEXT}</strong> to confirm</span>
-                        <input
-                          type="text"
-                          value={purgeConfirm}
-                          onChange={(event) => setPurgeConfirm(event.target.value)}
-                          placeholder={PURGE_CONFIRM_TEXT}
-                          autoComplete="off"
-                        />
-                      </label>
-                      <div className="inline-actions">
-                        <button
-                          type="button"
-                          className="button button--danger"
-                          onClick={() => setPurgeStepUpOpen(true)}
-                          disabled={busy === "purge" || purgeConfirm !== PURGE_CONFIRM_TEXT}
-                        >
-                          Continue to step-up
-                        </button>
-                        <button type="button" className="button button--ghost" onClick={() => { setPurgeOpen(false); setPurgeConfirm(""); setPurgeStepUpOpen(false); }} disabled={busy === "purge"}>
-                          Cancel
-                        </button>
-                      </div>
-                      {purgeStepUpOpen ? (
-                        <InlineStepUpPanel
-                          title={`Purge moderation records for @${user.username}`}
-                          description="This removes moderation records for the erased account and records the operator reason."
-                          confirmLabel={busy === "purge" ? "Purging…" : "Verify and purge"}
-                          reasonLabel="Reason"
-                          reasonPlaceholder="e.g. approved data cleanup request"
-                          reasonRequired
-                          typedAckLabel="Type PURGE USER RECORDS"
-                          typedAckExpected="PURGE USER RECORDS"
-                          onSubmit={purgeRecords}
-                          onCancel={() => setPurgeStepUpOpen(false)}
-                        />
-                      ) : null}
-                    </>
-                  )}
+                  <p className="muted">
+                    A Root operator can assess each remaining record through the restricted
+                    privacy review workflow, including correction, removal and an explicitly
+                    reviewed hold. This page cannot erase all evidence at once.
+                  </p>
+                  <button type="button" className="button button--ghost" onClick={() => navigate("/users")}>
+                    Return to users
+                  </button>
                 </div>
               ) : null}
             </div>
@@ -606,6 +529,9 @@ function CaseNotes({ userId }) {
   const canDelete = can("delete_user_case_note");
 
   const [notes, setNotes] = useState([]);
+  const [available, setAvailable] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [taskId, setTaskId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
@@ -616,8 +542,10 @@ function CaseNotes({ userId }) {
     setLoading(true);
     setError("");
     try {
-      const payload = await api.get(`/users/${userId}/case-notes`);
+      const payload = await api.get(`/users/${userId}/case-notes`, { query: { taskId } });
       setNotes(payload?.notes || []);
+      setAvailable(payload?.available === true);
+      setNotice(payload?.notice || "");
     } catch (err) {
       setError(err?.message || "Notes load failed.");
     } finally {
@@ -633,7 +561,7 @@ function CaseNotes({ userId }) {
     setBusy(true);
     setError("");
     try {
-      await api.post(`/users/${userId}/case-notes`, { body: draft.trim(), pinned });
+      await api.post(`/users/${userId}/case-notes`, { body: draft.trim(), pinned, taskId });
       setDraft("");
       setPinned(false);
       await load();
@@ -647,7 +575,7 @@ function CaseNotes({ userId }) {
   async function togglePin(note) {
     setBusy(true);
     try {
-      await api.post(`/users/${userId}/case-notes/${note.id}/pin`, { pinned: !note.pinned });
+      await api.post(`/users/${userId}/case-notes/${note.id}/pin`, { pinned: !note.pinned, taskId });
       await load();
     } catch (err) {
       setError(err?.message || "Pin update failed.");
@@ -667,7 +595,7 @@ function CaseNotes({ userId }) {
     setBusy(true);
     setError("");
     try {
-      await api.delete(`/users/${userId}/case-notes/${note.id}`, { reason });
+      await api.delete(`/users/${userId}/case-notes/${note.id}`, { reason, taskId });
       setPendingDelete(null);
       await load();
     } catch (err) {
@@ -681,10 +609,13 @@ function CaseNotes({ userId }) {
   return (
     <div className="detail-panel__section">
       <h2>Case notes</h2>
-      <p className="screen-note">Operator-only continuity notes. Never shown to end users. Pinned notes appear at the top.</p>
+      <p className="screen-note">Restricted safety-case notes. A privacy request may require assessed disclosure or correction.</p>
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
-      {canAdd ? (
+      {notice ? <p className="screen-note" role="status">{notice}</p> : null}
+      <label className="field"><span>Assigned safety-case task</span><input value={taskId} onChange={e => setTaskId(e.target.value)} autoComplete="off" /></label>
+      <button className="button button--ghost" type="button" onClick={load} disabled={loading}>Load assigned case</button>
+      {canAdd && available ? (
         <form className="form-panel form-panel--compact" onSubmit={submit}>
           <label className="field">
             <span>New note (max 4000 chars)</span>
@@ -703,7 +634,7 @@ function CaseNotes({ userId }) {
       ) : null}
 
       {loading ? <div className="empty-state empty-state--compact">Loading notes…</div> : null}
-      {!loading && !notes.length ? <div className="empty-state empty-state--compact">No notes yet.</div> : null}
+      {!loading && available && !notes.length ? <div className="empty-state empty-state--compact">No notes yet.</div> : null}
 
       <ConfirmDialog
         open={Boolean(pendingDelete)}

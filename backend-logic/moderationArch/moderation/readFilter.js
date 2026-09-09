@@ -12,6 +12,7 @@
  */
 
 import * as repository from "./repository.js";
+import { filterLifecycleContent } from "../../roraArch/models/lifecycleVisibility.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -40,6 +41,8 @@ export async function filterContentList(items, {
   getIdFromItem = (item) => String(item.id),
 } = {}) {
   if (!items || items.length === 0) return [];
+  items = await filterLifecycleContent(items, subjectType, getIdFromItem);
+  if (!items.length) return [];
 
   const subjectIds = items.map(getIdFromItem);
   let modMap;
@@ -87,6 +90,7 @@ export async function filterSingleItem(item, {
   viewerTier = null,
   getIdFromItem = (it) => String(it.id),
 } = {}) {
+  if (!item || !(await filterLifecycleContent([item], subjectType, getIdFromItem)).length) return null;
   const sid = getIdFromItem(item);
   const modState = await repository.getSubjectState(subjectType, sid);
   const alreadyReported = await repository.hasUserReported(viewerUserId, subjectType, sid);
@@ -108,6 +112,8 @@ export async function annotateContentPackets(packets, {
   viewerTier = null,
 } = {}) {
   if (!packets || packets.length === 0) return [];
+  packets = await filterLifecycleContent(packets, SUBJECT_TYPES.POST, (p) => p.content?.contentId);
+  if (!packets.length) return [];
 
   const subjectIds = packets.map((p) => String(p.content?.contentId));
   let modMap;

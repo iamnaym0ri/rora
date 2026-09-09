@@ -1,0 +1,10 @@
+{
+  "observedAt": "2026-09-09T02:35:21.255Z",
+  "scope": "Isolated rehearsal only; bigint Main thread identity correction",
+  "receipt": {
+    "id": "isolated:repair:main-thread-id-feb7b9e3163ec71f",
+    "sha256": "feb7b9e3163ec71f4a534ed0de666d6b1452d33fe4dd772e68f87c195d8ea16e",
+    "state": "committed"
+  },
+  "finalCutoverSha256": "2b1336dd6f42af09cf9563ae79ce2ffbf1a874fb004cd5ca10d4b14eed985d67"
+}

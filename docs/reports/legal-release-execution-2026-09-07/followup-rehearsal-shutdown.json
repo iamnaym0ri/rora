@@ -1,0 +1,22 @@
+{
+  "observedAt": "2026-09-08T05:42:19.588659+00:00",
+  "containers": [
+    {
+      "container": "rora-legal-rehearsal-20260907",
+      "stopExit": 0,
+      "running": false
+    },
+    {
+      "container": "rora-legal-rest-rehearsal-20260907",
+      "stopExit": 0,
+      "running": false
+    },
+    {
+      "container": "rora-legal-restore-20260907",
+      "stopExit": 0,
+      "running": false
+    }
+  ],
+  "productionContainersStopped": false,
+  "localOperatorTimersRemainInstalled": true
+}

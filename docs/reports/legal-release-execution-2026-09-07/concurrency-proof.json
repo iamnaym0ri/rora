@@ -1,0 +1,9 @@
+{
+  "environment": "isolated full schema, two real PostgreSQL connections; synthetic fixtures removed",
+  "checks": [
+    "two workers claim one due account exactly once",
+    "expired lease retries with new token; stale workers and recovery cannot race cleanup",
+    "incomplete work cannot mark the account erased",
+    "simultaneous first audience release returns the same frozen payload and spends budget once"
+  ]
+}

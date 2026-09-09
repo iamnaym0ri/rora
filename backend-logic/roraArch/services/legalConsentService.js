@@ -1,8 +1,11 @@
+import { getAccountLifecycle } from "../models/lifecycleVisibility.js";
+import { supabase } from "../../shared/db.js";
+import { legalCatalog, validateShownLegal } from "../contracts/legalCatalog.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { buildDefaults } from "../contracts/mainSettingsSchema.js";
 import {
-  buildLegalAcceptancePatch,
   buildLegalStatusFromSettings,
+  permitsLegacyLegalSettings,
 } from "../contracts/legalPolicy.js";
 import { validateSessionUser } from "../contracts/sessionGuard.js";
 import { logger } from "../../shared/logger.js";
@@ -61,15 +64,50 @@ async function loadResolvedSettings(userId, user = null) {
   };
 }
 
-export async function persistLegalAcceptanceForUser(userId, user = null) {
-  if (!userId) {
-    throw new Error("persistLegalAcceptanceForUser requires userId");
-  }
+export async function persistLegalAcceptanceForUser(userId, user = null, body = {}, action = "existing_user") {
+  const shown = validateShownLegal(body);
+  const { data, error } = await supabase.rpc("accept_legal_documents_v2", {
+    p_user_id: Number(userId), p_key: shown.idempotencyKey,
+    p_terms_id: shown.terms.id, p_terms_hash: shown.terms.sha256,
+    p_privacy_id: shown.privacy.id, p_privacy_hash: shown.privacy.sha256,
+    p_action: action, p_agree_terms: body.acceptedTerms === true, p_ack_privacy: body.acceptedPrivacy === true,
+  });
+  if (error) throw error;
+  if (!data?.[0]?.id) throw Object.assign(new Error("Acceptance was not persisted"), { code: "legal_write_failed" });
+  return data[0];
+}
 
+export async function getLegalStatusForUser(userId, user = null) {
   const { merged } = await loadResolvedSettings(userId, user);
-  const nextSettings = deepMerge(merged, buildLegalAcceptancePatch());
-  const saved = await settingsModel.upsertSettingsRow(userId, nextSettings);
-  return saved?.settings || nextSettings;
+  const legacy = buildLegalStatusFromSettings(merged);
+  const { data: current, error: catalogError } = await supabase.from("legal_current_documents").select("*").eq("singleton", true).single();
+  if (catalogError) throw catalogError;
+  // Never unlock against a deployed catalog which this reader cannot display.
+  if (current.terms_id !== legalCatalog.current.terms || current.privacy_id !== legalCatalog.current.privacy) {
+    throw Object.assign(new Error("Reload Rora to review the current legal documents."), { code: "legal_version_stale" });
+  }
+  const { data: events, error } = await supabase.from("legal_acceptance_events").select("id,terms_id,privacy_id,accepted_at,action")
+    .eq("user_id", userId).order("accepted_at", { ascending: false }).limit(100);
+  if (error) throw error;
+  const accepted = (events || []).find((event) => event.terms_id === current.terms_id && event.privacy_id === current.privacy_id);
+  if (accepted) return { ...legacy,
+    acceptedAll: true, evidence: "presented_document_event", history: events,
+    acceptedTerms: { version: legalCatalog.documents[current.terms_id].version, acceptedAt: accepted.accepted_at, isCurrent: true },
+    acceptedPrivacy: { version: legalCatalog.documents[current.privacy_id].version, acceptedAt: accepted.accepted_at, isCurrent: true },
+  };
+  const { data: account, error: accountError } = await supabase.from("rora").select("created_at").eq("id", userId).single();
+  if (accountError) throw accountError;
+  const preexisting = permitsLegacyLegalSettings(current) && account?.created_at && new Date(account.created_at) < new Date(current.legacy_cutoff);
+  // Historical settings retain their limited provenance. They are not converted
+  // into fabricated shown-document events or accepted for new registrations.
+  return { ...legacy, acceptedAll: Boolean(preexisting && legacy.acceptedAll),
+    acceptedTerms: { ...legacy.acceptedTerms, isCurrent: Boolean(preexisting && legacy.acceptedTerms.isCurrent) },
+    acceptedPrivacy: { ...legacy.acceptedPrivacy, isCurrent: Boolean(preexisting && legacy.acceptedPrivacy.isCurrent) },
+    evidence: preexisting ? "legacy_version_stamp_unverified_presentation" : "none", history: events || [] };
+}
+
+export function getPublicLegalCatalog(req, res) {
+  res.set("Cache-Control", "no-store").json(legalCatalog);
 }
 
 export async function getConsentStatus(req, res) {
@@ -92,8 +130,7 @@ export async function getConsentStatus(req, res) {
   const userId = Number(auth.user?.id || 0);
 
   try {
-    const { merged } = await loadResolvedSettings(userId, req.user || req.session?.user || null);
-    return res.status(200).json(buildLegalStatusFromSettings(merged));
+    return res.status(200).json({ ...await getLegalStatusForUser(userId, req.user || req.session?.user || null), pendingDeletion: await getAccountLifecycle(userId) });
   } catch (error) {
     logger.error({ err: error, context: "getConsentStatus" }, "Failed to fetch legal consent status");
     return res.status(500).json({ message: "Failed to fetch legal consent status." });
@@ -120,12 +157,17 @@ export async function acceptLegalDocuments(req, res) {
   const userId = Number(auth.user?.id || 0);
 
   try {
-    const nextSettings = await persistLegalAcceptanceForUser(userId, req.user || req.session?.user || null);
+    await persistLegalAcceptanceForUser(userId, req.user || req.session?.user || null, req.body);
     return res.status(200).json({
       message: "Legal documents accepted.",
-      ...buildLegalStatusFromSettings(nextSettings),
+      ...await getLegalStatusForUser(userId, req.user || req.session?.user || null),
+      pendingDeletion: await getAccountLifecycle(userId),
     });
   } catch (error) {
+    const code = String(error?.code || error?.message || "");
+    if (error?.status || /legal_(?:version_stale|replay_conflict|not_accepted)/.test(code)) {
+      return res.status(error?.status || 409).json({ code: /replay/.test(code) ? "legal_replay_conflict" : "legal_version_stale", message: error?.status ? error.message : "Reload and review the legal documents before trying again." });
+    }
     logger.error({ err: error, context: "acceptLegalDocuments" }, "Failed to save legal consent");
     return res.status(500).json({ message: "Failed to save legal consent." });
   }

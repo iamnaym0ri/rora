@@ -8,7 +8,7 @@ import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
-import AuthShell from "./auth/AuthShell.jsx";
+import LoginLayout from "./auth/LoginLayout.jsx";
 import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
 import { getCachedSignupAvailability, loadSignupAvailability } from "./auth/signupAvailability.js";
 import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
@@ -432,24 +432,13 @@ export default function Login() {
   };
 
   return (
-    <AuthShell>
+    <LoginLayout>
       <div className="auth-entry-card">
         <div className="auth-entry-header">
           <p className="auth-entry-kicker">Rora Main</p>
           <h1>Log in</h1>
           <p>Use your account to continue to Main.</p>
         </div>
-
-        {import.meta.env.DEV ? (
-          <p className="auth-entry-session-note">
-            OAuth debug: backend <code>{oauthDiagnostics.backendOrigin}</code> | frontend <code>{oauthDiagnostics.frontendOrigin}</code>
-          </p>
-        ) : null}
-        {import.meta.env.DEV && lastOauthDebug ? (
-          <p className="auth-entry-session-note">
-            last oauth params: <code>{JSON.stringify(lastOauthDebug.params)}</code>
-          </p>
-        ) : null}
 
         {sessionNotice ? <p className="auth-entry-session-note">{sessionNotice}</p> : null}
         {oauthNotice ? (
@@ -699,6 +688,6 @@ export default function Login() {
           onSecondaryClick={focusPasswordLogin}
         />
       ) : null}
-    </AuthShell>
+    </LoginLayout>
   );
 }

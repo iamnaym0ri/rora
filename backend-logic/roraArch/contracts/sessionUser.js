@@ -1,3 +1,4 @@
+import { validateBirthDate } from "./birthdayPolicy.js";
 /**
  * Session User Contract — Shared helper to build the session user object.
  *
@@ -26,6 +27,8 @@ export function buildSessionUser({ userRow, profileRow }) {
     banner: profileRow?.banner_picture || null,
     bio: profileRow?.bio || "",
     name: userRow.name || null,
+    birthdayRequired: !validateBirthDate(userRow.birth_date).valid || userRow.eligibility_review_required === true,
+    eligibilityReviewRequired: userRow.eligibility_review_required === true,
     isBacker: badge.isBacker,
     backerBadgeTier: badge.backerBadgeTier,
     backerAdsDisabled: readBackerAdsDisabled(userRow || {}),

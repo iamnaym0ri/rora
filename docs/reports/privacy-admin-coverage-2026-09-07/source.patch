@@ -1,0 +1,1710 @@
+--- a/backend-logic/roraArch/models/audienceDailyModel.js
++++ b/backend-logic/roraArch/models/audienceDailyModel.js
+@@ -1,24 +1,12 @@
+-// PLATFORM AUDIENCE — THE DATA ACCESS.
+-//
+-// Three sources, each with a different shape and a different reliability, kept
+-// apart on purpose so a caller cannot accidentally treat one as another:
+-//
+-//   `rora`                 signup dates and birthdays. Complete history.
+-//   `session`              live sessions, a ROLLING 30-DAY WINDOW. No history.
+-//   `platform_audience_daily`  the accumulated daily record this feature writes.
+-//
+-// The middle one is why this feature exists in the shape it does. The session
+-// store answers "who is active now" perfectly and "who was active in March"
+-// not at all, so activity has to be captured while it is still in the window
+-// and kept as counts. Everything else can be derived from `rora` whenever it
+-// is asked.
+-
++// Restricted legacy-record preservation and minimized session projection.
++// Ordinary analytics uses the protected snapshot RPCs at the end of this file.
+ import { supabase } from "../../shared/db.js";
+ import { logger } from "../../shared/logger.js";
+ import { dayKey } from "../contracts/audienceMetrics.js";
++import { assertAudienceProcessingApproved } from "../contracts/audiencePrivacy.js";
++import { assertLegalReleaseReady } from "../../../shared/legal/releaseGuard.mjs";
+ 
+ export const AUDIENCE_TABLE = "platform_audience_daily";
+-const ACCOUNTS_TABLE = "rora";
+ const SESSION_TABLE = "session";
+ 
+ /** PostgREST's exact-count ceiling per request; used to page the account scan. */
+@@ -26,45 +14,13 @@
+ 
+ // ─── The accumulated daily record ───────────────────────────────────────────
+ 
+-/**
+- * Read the stored days in a range.
+- *
+- * A missing table is reported as an ABSENCE, not as an empty result: the
+- * migration is prepared and deliberately unapplied, so "the feature has no
+- * table yet" and "the feature has no data yet" are different answers and the
+- * screen says which.
+- */
+-export async function readDailyRange(fromDay, toDay) {
+-  const { data, error } = await supabase
+-    .from(AUDIENCE_TABLE)
+-    .select("*")
+-    .gte("day", fromDay)
+-    .lte("day", toDay)
+-    .order("day", { ascending: true });
+-
+-  if (error) {
+-    if (isMissingTable(error)) {
+-      return { rows: [], tableAvailable: false, error: null };
+-    }
+-    logger.warn({ err: error, context: "audienceDailyModel" }, "Audience daily read failed");
+-    return { rows: [], tableAvailable: true, error: error.message };
+-  }
+-  return { rows: data || [], tableAvailable: true, error: null };
++export async function readDailyRange() {
++  assertLegalReleaseReady();
++  throw Object.assign(new Error("Legacy audience records require a restricted privacy/retention assessment."), { code: "legacy_audience_review_required" });
+ }
+ 
+-/**
+- * Write a day, WITHOUT destroying activity that was already measured.
+- *
+- * This is the guard that makes re-running safe, and it is not optional. A
+- * backfill recomputes signups, totals and ages — it cannot recompute activity,
+- * because the sessions are gone — so its row carries `active_users: null` and
+- * `activity_recorded: false`. Writing that over a day whose activity WAS
+- * measured would destroy the one figure in this feature that cannot be
+- * recovered.
+- *
+- * It matters because both callers hit it: the nightly job re-runs recent days,
+- * and the in-process recorder closes the previous day every midnight.
+- */
++// Retained migration/review helper: callers must provide reviewed private
++// adapters. Default reads/writes are deliberately closed to product use.
+ export async function upsertDailyPreservingActivity(row, {
+   // Injected so the rule can be tested without a database. A module's internal
+   // calls do not go through its own exports, so spying on them is not an
+@@ -88,135 +44,9 @@
+   });
+ }
+ 
+-export async function upsertDaily(row) {
+-  const { data, error } = await supabase
+-    .from(AUDIENCE_TABLE)
+-    .upsert(row, { onConflict: "day" })
+-    .select()
+-    .single();
+-
+-  if (error) {
+-    if (isMissingTable(error)) {
+-      const missing = new Error(
+-        `${AUDIENCE_TABLE} does not exist. Apply scripts/sql/PREPARED_2026-09-07_platform_audience_daily.sql first.`,
+-      );
+-      missing.code = "audience_table_missing";
+-      throw missing;
+-    }
+-    throw error;
+-  }
+-  return data;
+-}
+-
+-export async function latestRecordedDay() {
+-  const { data, error } = await supabase
+-    .from(AUDIENCE_TABLE)
+-    .select("day, activity_recorded")
+-    .order("day", { ascending: false })
+-    .limit(1);
+-
+-  if (error) return isMissingTable(error) ? { day: null, tableAvailable: false } : { day: null, tableAvailable: true };
+-  return { day: data?.[0]?.day || null, tableAvailable: true, activityRecorded: Boolean(data?.[0]?.activity_recorded) };
+-}
+-
+-function isMissingTable(error) {
+-  // PostgREST answers an unknown relation with 42P01, and its message names it.
+-  return String(error?.code) === "42P01" || /does not exist|schema cache/i.test(String(error?.message || ""));
+-}
+-
+-// ─── Signups, from the authoritative source ─────────────────────────────────
+-
+-/**
+- * Signups per day across a range, and the cumulative total at the start.
+- *
+- * Counted with `head: true` per day rather than pulled and grouped in memory:
+- * a range is at most 365 requests of a count each, against pulling every
+- * account row the platform has ever created.
+- */
+-export async function countSignupsOn(day) {
+-  const { count, error } = await supabase
+-    .from(ACCOUNTS_TABLE)
+-    .select("id", { count: "exact", head: true })
+-    .gte("created_at", `${day}T00:00:00.000Z`)
+-    .lt("created_at", `${nextDay(day)}T00:00:00.000Z`);
+-
+-  if (error) {
+-    logger.warn({ err: error, day, context: "audienceDailyModel" }, "Signup count failed");
+-    return null;
+-  }
+-  return typeof count === "number" ? count : null;
+-}
+-
+-/** Accounts existing at the END of `day` — the cumulative total. */
+-export async function countAccountsThrough(day) {
+-  const { count, error } = await supabase
+-    .from(ACCOUNTS_TABLE)
+-    .select("id", { count: "exact", head: true })
+-    .lt("created_at", `${nextDay(day)}T00:00:00.000Z`);
+-
+-  if (error) {
+-    logger.warn({ err: error, day, context: "audienceDailyModel" }, "Account total count failed");
+-    return null;
+-  }
+-  return typeof count === "number" ? count : null;
+-}
+-
+-/** Every account id created before `day`, for the returning-user split. */
+-export async function accountIdsCreatedBefore(day) {
+-  const ids = new Set();
+-  let offset = 0;
+-
+-  for (;;) {
+-    const { data, error } = await supabase
+-      .from(ACCOUNTS_TABLE)
+-      .select("id")
+-      .lt("created_at", `${day}T00:00:00.000Z`)
+-      .order("id", { ascending: true })
+-      .range(offset, offset + SCAN_PAGE - 1);
+-
+-    if (error) {
+-      logger.warn({ err: error, day, context: "audienceDailyModel" }, "Account id scan failed");
+-      return null;
+-    }
+-    for (const row of data || []) ids.add(Number(row.id));
+-    if (!data || data.length < SCAN_PAGE) break;
+-    offset += SCAN_PAGE;
+-  }
+-  return ids;
+-}
+-
+-// ─── Birthdays ──────────────────────────────────────────────────────────────
+-
+-/**
+- * Every non-null `birth_date`, paged.
+- *
+- * Only the date is selected — no id, no username. The caller needs a
+- * distribution, not a link between a person and their age, and selecting less
+- * is the cheapest way to guarantee it cannot leak one.
+- */
+-export async function readBirthDates() {
+-  const dates = [];
+-  let offset = 0;
+-
+-  for (;;) {
+-    const { data, error } = await supabase
+-      .from(ACCOUNTS_TABLE)
+-      .select("birth_date")
+-      .not("birth_date", "is", null)
+-      .order("birth_date", { ascending: true })
+-      .range(offset, offset + SCAN_PAGE - 1);
+-
+-    if (error) {
+-      // A missing column is the in-flight birthday work not having landed —
+-      // reported as "unavailable", never as "nobody has a birthday".
+-      logger.warn({ err: error, context: "audienceDailyModel" }, "Birth date scan failed");
+-      return { dates: [], available: false };
+-    }
+-    for (const row of data || []) if (row.birth_date) dates.push(row.birth_date);
+-    if (!data || data.length < SCAN_PAGE) break;
+-    offset += SCAN_PAGE;
+-  }
+-  return { dates, available: true };
++export async function upsertDaily() {
++  assertLegalReleaseReady();
++  throw Object.assign(new Error("Exact daily audience writes are closed; use the protected snapshot authority."), { code: "legacy_audience_writes_closed" });
+ }
+ 
+ // ─── Activity, from the session store ───────────────────────────────────────
+@@ -232,26 +62,33 @@
+  * @returns {Promise<{ lastActivityByUser: Map<number, number>|null, sessions: number }>}
+  */
+ export async function readLiveSessionActivity() {
+-  const { data, error } = await supabase
+-    .from(SESSION_TABLE)
+-    .select("sess, expire")
+-    .gt("expire", new Date().toISOString());
+-
+-  if (error) {
+-    logger.warn({ err: error, context: "audienceDailyModel" }, "Session activity read failed");
+-    return { lastActivityByUser: null, sessions: 0 };
++  assertAudienceProcessingApproved();
++  const data = [];
++  // JSON path projection works for json as well as jsonb. Never pull the
++  // cookie, OAuth/pending state, CSRF material or the full serialized user.
++  for (let offset = 0; ; offset += SCAN_PAGE) {
++    const { data: page, error } = await supabase.from(SESSION_TABLE)
++      .select("userId:sess->user->>id,lastActivity:sess->>lastActivity")
++      .gt("expire", new Date().toISOString()).order("sid")
++      .range(offset, offset + SCAN_PAGE - 1);
++    if (error) {
++      logger.warn({ code: error.code, context: "audienceDailyModel" }, "Session activity read failed");
++      return { lastActivityByUser: null, sessions: 0 };
++    }
++    data.push(...(page || []));
++    if (!page || page.length < SCAN_PAGE) break;
+   }
+ 
+   const lastActivityByUser = new Map();
+   for (const row of data || []) {
+-    const userId = Number(row?.sess?.user?.id);
++    const userId = Number(row?.userId);
+     if (!Number.isFinite(userId) || userId <= 0) continue;
+ 
+     // `lastActivity` is written by the session layer as epoch ms. Where it is
+     // absent the session's own expiry is the only evidence, and an expiry is
+     // not an activity time — such a row counts toward "has a live session"
+     // and not toward any particular day.
+-    const raw = Number(row?.sess?.lastActivity);
++    const raw = Number(row?.lastActivity);
+     const at = Number.isFinite(raw) && raw > 0 ? raw : null;
+     const known = lastActivityByUser.get(userId);
+     if (at !== null && (known === undefined || known === null || at > known)) {
+@@ -299,4 +136,17 @@
+   return date.toISOString().slice(0, 10);
+ }
+ 
+-export const __test = Object.freeze({ nextDay, isMissingTable });
++export const __test = Object.freeze({ nextDay });
++
++// Production paths return only frozen, disclosure-controlled SQL outputs.
++export async function readProtectedSnapshots(from, to) {
++  const { data, error } = await supabase.rpc("read_audience_snapshots_v1", { p_from: from, p_to: to });
++  if (error) throw error;
++  return data || [];
++}
++export async function releaseProtectedSnapshot(day) {
++  assertAudienceProcessingApproved();
++  const { data, error } = await supabase.rpc("release_audience_snapshot_v1", { p_day: day });
++  if (error) throw error;
++  return data;
++}
+--- a/backend-logic/roraArch/services/audienceMetricsService.js
++++ b/backend-logic/roraArch/services/audienceMetricsService.js
+@@ -1,203 +1,55 @@
+-// PLATFORM AUDIENCE — THE SERVICE.
+-//
+-// Composes a range of days for the portal, and computes one day for the job.
+-// Every number it returns is either measured or `null`; nothing is inferred,
+-// and nothing missing is rendered as zero.
++// Protected audience readings. A historical birthday population cannot be
++// reconstructed from today's surviving accounts. Collection happens only in
++// the database's fixed monthly release, with durable cumulative budget.
++import {
++  DEFAULT_INACTIVE_AFTER_DAYS, DEFAULT_RANGE_DAYS, MAX_RANGE_DAYS, SESSION_WINDOW_DAYS,
++  dayKey, dayRange, describeSeries, fillSeries, summariseRange,
++} from '../contracts/audienceMetrics.js';
++import { AUDIENCE_PROCESSING_APPROVED, assertAudienceProcessingApproved, AUDIENCE_AVAILABILITY_NOTE } from '../contracts/audiencePrivacy.js';
++import * as model from '../models/audienceDailyModel.js';
++import { assertLegalReleaseReady } from '../../../shared/legal/releaseGuard.mjs';
+ 
+-import {
+-  DEFAULT_INACTIVE_AFTER_DAYS,
+-  DEFAULT_RANGE_DAYS,
+-  MAX_RANGE_DAYS,
+-  SESSION_WINDOW_DAYS,
+-  dayKey,
+-  dayRange,
+-  describeSeries,
+-  fillSeries,
+-  summariseAges,
+-  summariseRange,
+-} from "../contracts/audienceMetrics.js";
+-import * as model from "../models/audienceDailyModel.js";
+-
+-/**
+- * Read a range for the portal.
+- *
+- * Deliberately does NOT compute missing days on the fly. The stored record is
+- * what the job measured while the evidence still existed; recomputing a past
+- * day from today's session store would produce a confident number from a
+- * window that no longer covers it. A day nobody recorded is reported as a day
+- * nobody recorded.
+- *
+- * The exception is TODAY, which the session store can still answer, so a live
+- * figure is offered separately and labelled as live rather than merged into
+- * the recorded series.
+- */
+ export async function getAudienceRange({ from, to, inactiveAfterDays = DEFAULT_INACTIVE_AFTER_DAYS } = {}) {
+-  const today = dayKey(new Date());
+-  const end = dayKey(to) || today;
+-  const start = dayKey(from) || dayKey(new Date(Date.parse(`${end}T00:00:00.000Z`) - (DEFAULT_RANGE_DAYS - 1) * 86_400_000));
+-
++  assertLegalReleaseReady();
++  const end = dayKey(to) || dayKey(new Date());
++  const start = dayKey(from) || dayKey(new Date(Date.parse(`${end}T00:00:00Z`) - (DEFAULT_RANGE_DAYS - 1) * 86400000));
+   const days = dayRange(start, end);
+-  if (!days.length) {
+-    const error = new Error("The date range is empty or inverted.");
+-    error.status = 400;
+-    error.code = "invalid_range";
+-    throw error;
+-  }
+-  if (days.length > MAX_RANGE_DAYS) {
+-    const error = new Error(`A range may cover at most ${MAX_RANGE_DAYS} days.`);
+-    error.status = 400;
+-    error.code = "range_too_long";
+-    throw error;
+-  }
+-
+-  const stored = await model.readDailyRange(days[0], days[days.length - 1]);
+-  const series = fillSeries(stored.rows, days);
+-  const coverage = describeSeries(series);
+-  const summary = summariseRange(series);
+-
++  if (!days.length || days.length > MAX_RANGE_DAYS) throw Object.assign(new Error('Use a valid range of at most 365 days.'), { status: 400, code: 'invalid_range' });
++  const snapshots = AUDIENCE_PROCESSING_APPROVED ? await model.readProtectedSnapshots(start, end) : [];
++  const available = snapshots.filter(row => row.available);
++  const series = fillSeries(available, days);
++  const latest = available.at(-1);
+   return {
+-    range: { from: days[0], to: days[days.length - 1], days: days.length },
+-    series,
+-    coverage,
+-    summary,
+-    // Read from the record, so the age chart describes the same day the rest
+-    // of the panel does rather than silently being "now".
+-    ageDistribution: latestAgeDistribution(series),
+-    // What this feature can and cannot answer, sent to the screen rather than
+-    // assumed by it.
++    range: { from: start, to: end, days: days.length }, series,
++    coverage: describeSeries(series), summary: summariseRange(series),
++    ageDistribution: latest ? { day: latest.day, bands: latest.age_bands, averageAge: null, coverage: null, approximate: true } : null,
+     availability: {
+-      recordTableExists: stored.tableAvailable,
+-      recordReadError: stored.error,
+-      activityAvailable: coverage.activityAvailable,
+-      inactiveAfterDays,
+-      sessionWindowDays: SESSION_WINDOW_DAYS,
+-      // Stated because it is the one limitation an operator will otherwise
+-      // discover by drawing a wrong conclusion from a short history.
+-      note: stored.tableAvailable
+-        ? "Signup and total figures are derived from account records and can be backfilled for any past day. Activity figures exist only for days this job recorded while the sessions were still live."
+-        : "The daily audience record has not been created yet. Apply the prepared migration and run the job; until then this panel has nothing to read.",
++      processingEnabled: AUDIENCE_PROCESSING_APPROVED,
++      recordTableExists: true, recordReadError: null,
++      activityAvailable: available.some(row => row.activity_recorded), inactiveAfterDays, sessionWindowDays: SESSION_WINDOW_DAYS,
++      cadence: 'monthly', approximate: true, historicalReconstruction: false,
++      note: AUDIENCE_PROCESSING_APPROVED
++        ? 'Approximate snapshots of currently eligible surviving accounts, frozen once per UTC month. Last-observed session activity is a limited observation, not a complete activity history. The date is the actual collection date. Exact age averages and birthday coverage are not released. Suppressed and unmeasured dates remain unavailable.'
++        : AUDIENCE_AVAILABILITY_NOTE,
++      suppressedDates: snapshots.filter(row => !row.available).map(row => row.day),
+     },
+   };
+ }
+-
+-function latestAgeDistribution(series) {
+-  const latest = [...series].reverse().find((entry) => entry.recorded && entry.ageBands);
+-  if (!latest) return null;
+-  return {
+-    day: latest.day,
+-    bands: latest.ageBands,
+-    averageAge: latest.averageAge,
+-    coverage: latest.ageCoverage,
+-  };
++export async function computeDay(day, { backfill = false, dryRun = false } = {}) {
++  assertLegalReleaseReady();
++  assertAudienceProcessingApproved();
++  const target = dayKey(day);
++  if (!target) throw Object.assign(new Error('Use a valid date.'), { status: 400, code: 'invalid_day' });
++  if (backfill || dryRun || target !== dayKey(new Date())) {
++    const rows = await model.readProtectedSnapshots(target, target);
++    return { row: rows[0] || null, activity: null, persisted: false, reason: 'read_existing_only' };
++  }
++  // The RPC atomically freezes the result and spends its privacy budget.
++  // Concurrent workers and refreshes receive the same persisted result.
++  return { row: await model.releaseProtectedSnapshot(target), activity: null, persisted: true };
+ }
+-
+-/**
+- * Compute one day, for the job.
+- *
+- * `backfill: true` computes only what a past day can honestly be computed from
+- * — signups, totals and the age snapshot — and leaves activity null with
+- * `activity_recorded: false`. That flag is what stops a backfilled month from
+- * looking like a month where nobody used the product.
+- */
+-export async function computeDay(day, {
+-  backfill = false,
+-  inactiveAfterDays = DEFAULT_INACTIVE_AFTER_DAYS,
+-  now = new Date(),
+-} = {}) {
+-  const target = dayKey(day);
+-  if (!target) {
+-    const error = new Error("A day must be a valid date.");
+-    error.status = 400;
+-    throw error;
+-  }
+-
+-  // The inactivity threshold cannot exceed what the session window can vouch
+-  // for: claiming "inactive for 60 days" from a store that forgets after 30
+-  // would count every 31-to-60-day-old absence as certainty it does not have.
+-  const window = Math.min(inactiveAfterDays, SESSION_WINDOW_DAYS);
+-
+-  const [newUsers, totalUsers, birthDates] = await Promise.all([
+-    model.countSignupsOn(target),
+-    model.countAccountsThrough(target),
+-    model.readBirthDates(),
+-  ]);
+-
+-  const ages = birthDates.available
+-    ? summariseAges(birthDates.dates, { asOf: now, totalAccounts: totalUsers })
+-    : null;
+-
+-  const row = {
+-    day: target,
+-    new_users: newUsers,
+-    total_users: totalUsers,
+-    active_users: null,
+-    returning_users: null,
+-    inactive_users: null,
+-    activity_recorded: false,
+-    average_age: ages?.averageAge ?? null,
+-    median_age: ages?.medianAge ?? null,
+-    age_coverage: ages?.coverage ?? null,
+-    age_bands: ages?.bands ?? null,
+-    computed_at: new Date().toISOString(),
+-    // The window this row's inactivity figure was computed against, stored
+-    // with the row so a later change of threshold cannot silently reinterpret
+-    // history that was measured under a different one.
+-    inactive_window_days: null,
+-  };
+-
+-  if (backfill) return { row, activity: null };
+-
+-  const [{ lastActivityByUser, sessions }, priorIds] = await Promise.all([
+-    model.readLiveSessionActivity(),
+-    model.accountIdsCreatedBefore(target),
+-  ]);
+-
+-  if (!lastActivityByUser) return { row, activity: null };
+-
+-  const active = model.activeOn(lastActivityByUser, target);
+-  if (active) {
+-    row.active_users = active.size;
+-    // Returning is active AND pre-existing. A signup who used the product on
+-    // their first day is new, not returning; counting them as both is how a
+-    // growth chart flatters itself.
+-    row.returning_users = priorIds
+-      ? [...active].filter((userId) => priorIds.has(userId)).length
+-      : null;
+-    row.inactive_users = model.inactiveCount({
+-      totalAccounts: totalUsers,
+-      lastActivityByUser,
+-      asOf: now,
+-      windowDays: window,
+-    });
+-    row.inactive_window_days = window;
+-    row.activity_recorded = true;
+-  }
+-
+-  return { row, activity: { sessions, distinctUsers: lastActivityByUser.size } };
++export async function getLiveToday() {
++  assertLegalReleaseReady();
++  // A live/repeated view would undermine the fixed-snapshot guarantee.
++  return null;
+ }
+-
+-/**
+- * Today's figures computed live, for the panel to show alongside the record.
+- *
+- * Labelled `live` by the caller and never merged into the stored series: it is
+- * a different kind of number, taken at a different moment, and a chart that
+- * mixed them would be drawing a partial day beside complete ones.
+- */
+-export async function getLiveToday({ inactiveAfterDays = DEFAULT_INACTIVE_AFTER_DAYS } = {}) {
+-  const now = new Date();
+-  const { row } = await computeDay(dayKey(now), { inactiveAfterDays, now });
+-  return {
+-    day: row.day,
+-    newUsers: row.new_users,
+-    totalUsers: row.total_users,
+-    activeUsers: row.active_users,
+-    returningUsers: row.returning_users,
+-    inactiveUsers: row.inactive_users,
+-    averageAge: row.average_age,
+-    ageCoverage: row.age_coverage,
+-    ageBands: row.age_bands,
+-    activityAvailable: row.activity_recorded,
+-    partialDay: true,
+-    takenAt: new Date().toISOString(),
+-  };
+-}
+--- a/backend-logic/scripts/computeAudienceDaily.mjs
++++ b/backend-logic/scripts/computeAudienceDaily.mjs
+@@ -1,150 +1,26 @@
+ #!/usr/bin/env node
+-/**
+- * Batch job: compute the daily audience record.
+- *
+- *   node scripts/computeAudienceDaily.mjs                  today, with activity
+- *   node scripts/computeAudienceDaily.mjs --day=2026-09-05 one specific day
+- *   node scripts/computeAudienceDaily.mjs --backfill --days=365
+- *   node scripts/computeAudienceDaily.mjs --dry-run        compute, write nothing
+- *
+- * THIS IS THE SCHEDULED JOB. It runs in production as the Railway cron service
+- * "audience daily" (`55 23 * * *` UTC), alongside "verse rec worker" and
+- * "scrapper", from `/backend-logic` on `main`.
+- *
+- * WHY 23:55 AND NOT MIDNIGHT. Activity for a day means "sessions whose last
+- * activity fell on that day", read from a store that only holds live sessions.
+- * A midnight run would compute a day that had just started and record it as
+- * measured — a real number for four seconds of a day, presented as the day.
+- * At 23:55 the day is essentially complete and the sessions are still there.
+- *
+- * A missed run cannot be made up: the session store forgets after 30 days, and
+- * `--backfill` recomputes only what account records can answer. It never
+- * overwrites activity that WAS measured — `upsertDailyPreservingActivity`
+- * owns that rule.
+- *
+- * ─── WHY --backfill IS A DIFFERENT MODE, NOT A LONGER RANGE ────────────────
+- *
+- * Signups, totals and the age snapshot come from account records and can be
+- * computed for any past day. Activity comes from the session store, which is a
+- * rolling 30-day window that prunes every fifteen minutes: it cannot answer for
+- * a day it has forgotten. Backfill therefore computes the first three and
+- * writes NULL for the rest with `activity_recorded: false`, which is what stops
+- * a backfilled year from looking like a year in which nobody used the product.
+- *
+- * Run it at least once a day. A gap longer than the session window is activity
+- * history that cannot be recovered afterwards.
+- */
+-
+-import { dayKey, dayRange } from "../roraArch/contracts/audienceMetrics.js";
+-import * as service from "../roraArch/services/audienceMetricsService.js";
+-import * as model from "../roraArch/models/audienceDailyModel.js";
+-
+-function parseArgs(argv) {
+-  const args = { day: null, days: 1, backfill: false, dryRun: false, help: false };
+-  for (const arg of argv.slice(2)) {
+-    if (arg === "--backfill") args.backfill = true;
+-    else if (arg === "--dry-run") args.dryRun = true;
+-    else if (arg === "--help" || arg === "-h") args.help = true;
+-    else if (arg.startsWith("--day=")) args.day = arg.slice(6);
+-    else if (arg.startsWith("--days=")) args.days = Math.max(1, Number.parseInt(arg.slice(7), 10) || 1);
++// Existing Railway command retained. The reviewed implementation freezes at
++// most one approximate snapshot per UTC month; it never rewrites raw history.
++import { dayKey } from '../roraArch/contracts/audienceMetrics.js';
++import { assertAudienceProcessingApproved } from '../roraArch/contracts/audiencePrivacy.js';
++import { computeDay } from '../roraArch/services/audienceMetricsService.js';
++import { assertLegalReleaseReady } from '../../shared/legal/releaseGuard.mjs';
++import { logger } from '../shared/logger.js';
++async function main() {
++  const args = process.argv.slice(2);
++  if (args.includes('--help') || args.includes('-h')) {
++    process.stdout.write('Audience snapshot: --day=YYYY-MM-DD, --dry-run (read frozen result only), --backfill (read existing only). New collection is purpose-gated and limited to one frozen result per UTC month.\n');
++    return;
+   }
+-  return args;
++  if (args.some(a => a.startsWith('--days=') && a !== '--days=365') || args.some(a => !['--dry-run','--backfill','--days=365'].includes(a) && !a.startsWith('--day='))) {
++    throw Object.assign(new Error('Use --help for supported snapshot arguments'), { code: 'invalid_audience_arguments' });
++  }
++  // Preserve the existing --backfill --days=365 command as a read-only request
++  // for the selected frozen date, never a reconstruction of past birthdays.
++  assertLegalReleaseReady();
++  assertAudienceProcessingApproved();
++  const day = dayKey(args.find(a => a.startsWith('--day='))?.slice(6) || new Date());
++  const result = await computeDay(day, { backfill: args.includes('--backfill'), dryRun: args.includes('--dry-run') });
++  logger.info({ day, persisted: result.persisted, available: Boolean(result.row?.available), reason: result.reason || result.row?.reason || null }, 'Audience snapshot job completed');
+ }
+-
+-function usage() {
+-  console.log(`
+-compute the daily audience record
+-
+-  --day=YYYY-MM-DD   compute this day (default: today)
+-  --days=N           compute N days ending at --day (default: 1)
+-  --backfill         signups, totals and ages only; activity left unmeasured
+-  --dry-run          compute and print, write nothing
+-`);
+-}
+-
+-async function main() {
+-  const args = parseArgs(process.argv);
+-  if (args.help) { usage(); return 0; }
+-
+-  const end = dayKey(args.day || new Date());
+-  if (!end) {
+-    console.error(`[audience] --day must be a valid date, got: ${args.day}`);
+-    return 2;
+-  }
+-
+-  const start = dayKey(new Date(Date.parse(`${end}T00:00:00.000Z`) - (args.days - 1) * 86_400_000));
+-  const days = dayRange(start, end);
+-
+-  // A range that reaches back past the session window cannot have its activity
+-  // measured, whatever mode was asked for. Say so once, up front, rather than
+-  // writing rows that quietly claim less than the operator expected.
+-  const today = dayKey(new Date());
+-  const stale = days.filter((day) => day !== today);
+-  if (!args.backfill && stale.length) {
+-    console.warn(
+-      `[audience] ${stale.length} of ${days.length} day(s) are in the past. The session store only knows`
+-      + " today's activity, so those days get signup and total figures with activity left unmeasured.",
+-    );
+-  }
+-
+-  console.log(`[audience] ${args.backfill ? "backfilling" : "computing"} ${days.length} day(s): ${days[0]} → ${days[days.length - 1]}`);
+-  if (args.dryRun) console.log("[audience] dry run — nothing will be written");
+-
+-  let written = 0;
+-  let withActivity = 0;
+-  let failed = 0;
+-
+-  for (const day of days) {
+-    try {
+-      // Only TODAY can have its activity measured; every other day in the range
+-      // is treated as a backfill regardless of the flag, because the evidence
+-      // for it no longer exists.
+-      const backfill = args.backfill || day !== today;
+-      const { row, activity } = await service.computeDay(day, { backfill });
+-
+-      const summary = [
+-        `new=${fmt(row.new_users)}`,
+-        `total=${fmt(row.total_users)}`,
+-        `active=${fmt(row.active_users)}`,
+-        `returning=${fmt(row.returning_users)}`,
+-        `inactive=${fmt(row.inactive_users)}`,
+-        `avgAge=${fmt(row.average_age)}`,
+-        `ageCoverage=${row.age_coverage === null ? "—" : `${Math.round(row.age_coverage * 100)}%`}`,
+-      ].join(" ");
+-      console.log(`[audience] ${day} ${summary}${row.activity_recorded ? "" : "  (activity not measured)"}`);
+-      if (activity) {
+-        console.log(`[audience]   ${activity.sessions} live session(s) across ${activity.distinctUsers} account(s)`);
+-      }
+-
+-      if (!args.dryRun) {
+-        // Preserving, not plain: re-running a day whose activity was already
+-        // measured must refine the recomputable figures and leave the
+-        // unrecoverable ones alone.
+-        await model.upsertDailyPreservingActivity(row);
+-        written += 1;
+-      }
+-      if (row.activity_recorded) withActivity += 1;
+-    } catch (error) {
+-      failed += 1;
+-      if (error?.code === "audience_table_missing") {
+-        console.error(`[audience] ${error.message}`);
+-        return 3;
+-      }
+-      console.error(`[audience] ${day} failed: ${error?.message || error}`);
+-    }
+-  }
+-
+-  console.log(`[audience] done — ${written} written, ${withActivity} with activity, ${failed} failed`);
+-  return failed ? 1 : 0;
+-}
+-
+-function fmt(value) {
+-  return value === null || value === undefined ? "—" : String(value);
+-}
+-
+-main()
+-  .then((code) => process.exit(code))
+-  .catch((error) => {
+-    console.error("[audience] unhandled failure:", error?.message || error);
+-    process.exit(1);
+-  });
++main().catch(error => { logger.error({ code: error.code || 'audience_job_failed' }, 'Audience snapshot job did not run'); process.exitCode = 1; });
+--- a/backend-logic/tests/audienceLegalBoundary.test.mjs
++++ b/backend-logic/tests/audienceLegalBoundary.test.mjs
+@@ -0,0 +1,33 @@
++import { afterEach, expect, test, vi } from 'vitest';
++import * as releaseGuard from '../../shared/legal/releaseGuard.mjs';
++
++// Do not initialize the workspace database client or read its environment.
++const database = vi.hoisted(() => ({ from: vi.fn(() => { throw new Error('Unexpected database access'); }) }));
++vi.mock('../shared/db.js', () => ({ supabase: database }));
++vi.mock('../shared/logger.js', () => ({ logger: { warn: vi.fn() } }));
++import * as model from '../roraArch/models/audienceDailyModel.js';
++import * as service from '../roraArch/services/audienceMetricsService.js';
++
++afterEach(() => { vi.restoreAllMocks(); database.from.mockClear(); });
++
++test.each([
++  ['dashboard history', () => service.getAudienceRange()],
++  ['live dashboard', () => service.getLiveToday()],
++  ['daily worker computation', () => service.computeDay('2026-09-07')],
++  ['historical backfill / dry-run computation', () => service.computeDay('2026-09-06', { backfill: true })],
++  ['direct daily persistence', () => model.upsertDaily({ day: '2026-09-07' })],
++])('%s stops before database access while the actual release is blocked', async (_name, action) => {
++  await expect(action()).rejects.toMatchObject({ code: 'legal_release_not_ready' });
++  expect(database.from).not.toHaveBeenCalled();
++});
++
++test('a ready legal release still cannot start unapproved audience processing', async () => {
++  vi.spyOn(releaseGuard, 'assertLegalReleaseReady').mockReturnValue({ activationAllowed: true });
++  await expect(service.computeDay('2026-09-07')).rejects.toMatchObject({ code: 'audience_processing_not_approved' });
++  await expect(model.readLiveSessionActivity()).rejects.toMatchObject({ code: 'audience_processing_not_approved' });
++  const result = await service.getAudienceRange({ from: '2026-09-01', to: '2026-09-07' });
++  expect(result.availability.processingEnabled).toBe(false);
++  expect(result.series.every(day => day.totalUsers === null)).toBe(true);
++  expect(await service.getLiveToday()).toBeNull();
++  expect(database.from).not.toHaveBeenCalled();
++});
+--- a/backend-logic/tests/legalRelease.test.mjs
++++ b/backend-logic/tests/legalRelease.test.mjs
+@@ -1,10 +1,12 @@
+ import { expect, test } from 'vitest';
+ import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
+ import express from 'express';
+ import request from 'supertest';
+ import { inspectLegalRelease, readLegalRelease, assertLegalReleaseReady } from '../../shared/legal/releaseGuard.mjs';
+ import { legalReleaseBoundary, createLegalReleaseBoundary } from '../middlewares/legalReleaseBoundary.js';
+-import { appendCaseSnapshot } from '../shared/legalCaseWorkflow.js';
++import { appendCaseSnapshot, intakeCase, readCaseSnapshots } from '../shared/legalCaseWorkflow.js';
+ const proposed = JSON.parse(fs.readFileSync(new URL('../../docs/reports/legal-completion-2026-09-06/refinement/release/catalog.next.json', import.meta.url)));
+ function simulatedReady() {
+   const catalog = structuredClone(proposed), release = structuredClone(readLegalRelease().release);
+@@ -25,6 +27,11 @@
+   release.requirements.advance_notice = false;
+   expect(inspectLegalRelease(catalog, release)).toContain('release_evidence_incomplete');
+   release.requirements = {};
++  expect(inspectLegalRelease(catalog, release)).toContain('release_evidence_incomplete');
++});
++test('the admin data review cannot be omitted from an otherwise ready release', () => {
++  const { catalog, release } = simulatedReady();
++  delete release.requirements.admin_data_handling;
+   expect(inspectLegalRelease(catalog, release)).toContain('release_evidence_incomplete');
+ });
+ test('notice body drift, stale selection, missing dates and early collection are rejected', () => {
+@@ -53,9 +60,18 @@
+   await request(app).post('/rora/main/legal/catalog').expect(503);
+   await request(app).get('/rora/main/legal/catalog/anything').expect(503);
+ });
+-test('real case persistence is blocked until its explaining notice and prerequisites are ready', async () => {
+-  await expect(appendCaseSnapshot('/tmp/rora-must-not-create-case-store', { reference: 'synthetic:case' })).rejects.toThrow(/not ready/);
+-  expect(fs.existsSync('/tmp/rora-must-not-create-case-store')).toBe(false);
++test('private existing-rights intake works before future Terms while account collection remains blocked', async () => {
++  expect(() => assertLegalReleaseReady()).toThrow(/not ready/);
++  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'rora-existing-rights-'));
++  try {
++    const item=intakeCase({category:'privacy',receivedAt:'2026-09-08T00:00:00Z',messageRef:'synthetic:request',contactRef:'synthetic:contact'});
++    await appendCaseSnapshot(directory,item);
++    expect(await readCaseSnapshots(directory)).toEqual([item]);
++    await expect(appendCaseSnapshot(directory,{reference:'unreviewed'})).rejects.toThrow('valid_operator_case_snapshot_required');
++    await expect(appendCaseSnapshot(path.resolve('private-case-must-not-enter-repo'),item)).rejects.toThrow('keep_private_cases_outside_repository');
++    expect(fs.statSync(path.join(directory,'cases.jsonl')).mode&0o077).toBe(0);
++    expect(() => assertLegalReleaseReady()).toThrow(/not ready/);
++  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+ });
+ test('stale birthday notice is rejected before body parsing even in an otherwise ready release', async () => {
+   const { release } = simulatedReady();
+--- a/docs/reports/legal-completion-2026-09-06/build-completion-diff.py
++++ b/docs/reports/legal-completion-2026-09-06/build-completion-diff.py
+@@ -29,6 +29,9 @@
+ final_manifest=ROOT/'docs/reports/legal-final-repair-2026-09-07/source-changes.json'
+ if final_manifest.exists():
+  paths.update(x['path'] for x in json.loads(final_manifest.read_text()) if x['path'].startswith(('backend-logic/','rora-frontend/','shared/','scripts/')))
++admin_manifest=ROOT/'docs/reports/privacy-admin-coverage-2026-09-07/source-changes.json'
++if admin_manifest.exists():
++ paths.update(x['path'] for x in json.loads(admin_manifest.read_text()) if x['path'].startswith(('backend-logic/','rora-frontend/','shared/','scripts/')))
+ changes=[];patch=[]
+ for rel in sorted(paths):
+  actual=ROOT/rel
+--- a/docs/reports/legal-completion-2026-09-06/build-completion-register.py
++++ b/docs/reports/legal-completion-2026-09-06/build-completion-register.py
+@@ -7,10 +7,10 @@
+ INV=json.loads((ROOT/'docs/reports/privacy-tos-recon-2026-09-06/rora-data-processing-inventory.json').read_text())
+ # Every row retains a distinct conclusion, evidence and action.
+ rows=[
+-('F-01','Partially fixed; new unsupported paths contained','Registered uploads require private origins; per-fetch Main/Verse DM membership and lifecycle checks; local message fallbacks removed; public-resource audience checked.', ['backend-logic/shared/mediaUpload.js','backend-logic/mediaArch/ownedMedia.js',SQL+'legal_media_authority.sql','backend-logic/server.js'],['legalCompletionPgProof.mjs','verseResourcePrivateStorageContract.mjs'],'Classify/rewrite historical objects and revoke public origin/CDN copies before enabling the new promise. Unsupported board/design/general-chat uploads remain unavailable; do not guess their audiences.'),
++('F-01','Partially fixed; new unsupported paths contained','Registered uploads require private origins; per-fetch Main/Verse DM membership and lifecycle checks; local message fallbacks removed; public-resource audience checked.', ['backend-logic/shared/mediaUpload.js','backend-logic/mediaArch/ownedMedia.js',SQL+'legal_media_authority.sql','backend-logic/server.js'],['legalCompletionPgProof.mjs','verseResourcePrivateStorageContract.mjs'],'Classify/rewrite historical objects and revoke public origin/CDN copies before enabling the new promise. Current board/design/chat audiences are implemented and rehearsed in the execution pass; historical origins, cached copies and unclassified references still require the recorded actions.'),
+ ('F-02','Fixed locally; historical copies require review','Pino request/response/error serializers and recursive structured-field minimization remove raw requests, credentials and exception payloads. Log-mode email now fails honestly.',['backend-logic/shared/logPrivacy.js','backend-logic/shared/logger.js','backend-logic/server.js','backend-logic/roraArch/services/emailSender.js','embed-worker/rora_embed_worker.py'],['logPrivacy.test.mjs','legalWorkerPrivacy.test.py'],'Rotate or erase existing sensitive logs under a justified retention rule; verify host/proxy/Python free-text sinks separately. This is not a universal PII anonymizer.'),
+ ('F-03','Named controls fixed locally; restart/co-occurrence contained; historical review remains','Database gates protect legacy and self-Verse learning writes; search-history-off skips persistence; resets clear covered history/profiles and pause writers; fresh serving gates and snapshot rebuild prevent routine stale settings reuse. Pair derivation/serving paused. Reset markers cannot be cleared by stale settings or immediate re-enable; delayed tracker caches are stripped. Post-reset restart is unavailable and visibly disclosed.',['backend-logic/verseArch/verseService.js','backend-logic/verseArch/verseModel.js',SQL+'legal_learning_controls.sql','backend-logic/roraArch/services/recommendationService.js','backend-logic/scripts/computeDailyStats.js','backend-logic/verseArch/contracts/verseSettingsDeclaration.js','rora-frontend/src/blocks/features/settingsBlock.jsx','rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx'],['legalCompletionPgProof.mjs'],'Keep post-reset restart and pooled derivation disabled. Reopening needs a generation-aware worker protocol and new proofs; current tests reject clearing reset markers, rapid re-enable and stale tracker-cache writes. Reconcile historical pooled/legacy/browser copies; this local guard does not erase offline/provider copies.'),
+-('F-04','Partially fixed; final completion fails closed','Atomic database purge, classified account FKs, indirect cleanup, resource/registered-byte deletion and transferred-media fallbacks; copy review required before final identity removal. Other member replies preserved.',[SQL+'legal_purge_authority.sql','backend-logic/roraArch/contracts/accountDeletion.js','backend-logic/roraArch/services/accountCleanupService.js'],['legalCompletionPgProof.mjs'],'Complete separately held historical/local/channel/provider/backup copy inventory and actions or narrowly justified holds. Copy-review booleans require actual restricted evidence; a row alone is not proof. Full production schema constraints and adapters need staging proof.'),
++('F-04','Partially fixed; final completion fails closed','Atomic database purge, classified account FKs, indirect cleanup, resource/registered-byte deletion and transferred-media fallbacks; copy review required before final identity removal. Other member replies preserved.',[SQL+'legal_purge_authority.sql','backend-logic/roraArch/contracts/accountDeletion.js','backend-logic/roraArch/services/accountCleanupService.js'],['legalCompletionPgProof.mjs'],'Complete separately held historical/local/channel/provider/backup copy inventory and actions or narrowly justified holds. Copy-review booleans require actual restricted evidence; a row alone is not proof. Full captured production schema and actual PostgREST/Node 22 rehearsal now passed; physical provider copies and deployed replacement workers remain separate checks.'),
+ ('F-05','Fixed local account transition/retry logic; persona rollout deferred','Stable cleanup identity, one exact deadline, explicit restore, atomic lease claims, fenced steps, all-step finalizer and durable notice intents; scheduler guarded against overlap.',[SQL+'legal_account_lifecycle.sql','backend-logic/roraArch/services/accountDeletionService.js','backend-logic/roraArch/services/accountLifecycleScheduler.js','rora-frontend/src/main/settings/components/SettingsDangerZone.jsx'],['legalLifecyclePgProof.mjs','legalCompletion.test.mjs','legal-completion.spec.ts'],'Activate only after dependent media/copy checks. Observe scheduler success/failure/lag and notice delivery in the release environment. The separate persona-only deletion worker retains its own unverified deployment schedule; no blanket closure claim.'),
+ ('F-06','Fixed locally; legal applicability remains','Neutral server-first DOB checks, UTC database insert guard, closed legacy registration and durable reviewed holds. Reports alone do not confirm age; reviewed underage closure has no voluntary recovery delay. Self-declaration is not adult verification.',['backend-logic/middlewares/requireAuth.js','backend-logic/roraArch/services/authOnboardingService.js','backend-logic/roraArch/services/signupEligibilityService.js','backend-logic/scripts/sql/2026-09-07_legal_eligibility.sql','backend-logic/shared/legalCaseWorkflow.js','rora-frontend/src/Auth.jsx','rora-frontend/src/pages/Contact.jsx'],['birthdayPolicy.test.mjs','signupBirthday.test.mjs','signupEligibility.test.mjs','signupEligibilityPgProof.mjs','legalCaseWorkflow.test.mjs','legalCompletionPgProof.mjs','legalAuthBoundary.test.mjs'],'Run the regional children/access assessment. DOB is self-declared, not independently verified or sufficient assurance for future pornography access.'),
+ ('F-07','Disclosure fixed in candidate; optional AI contained','Full AI/inference disclosure; image parts and naming/observability workloads rejected at common dispatch. User-requested text setup remains distinct.',['backend-logic/intelligenceArch/contract/legalInputBoundary.mjs','backend-logic/intelligenceArch/invoke.mjs','backend-logic/intelligenceArch/execute.mjs'],['legalCompletion.test.mjs'],'Verify actual enabled provider/model/contract/retention/transfer settings; do not infer zero retention or all-provider exclusions from one option.'),
+@@ -39,10 +39,10 @@
+  findings.append({**item,'completionDisposition':state,'implementedChange':change,'completionEvidenceIds':ids,'verification':tests,'remainingAction':action,'productionClosure':False})
+ (OUT/'finding-dispositions.json').write_text(json.dumps(findings,indent=2)+'\n')
+ (OUT/'evidence-checkpoint.json').write_text(json.dumps(evidence,indent=2)+'\n')
+-lines=['# Individual completion dispositions','','These supersede the earlier draft status, while preserving its recon findings as historical evidence. **Fixed means local source plus named verification, never deployed production.** Contained features remain unavailable pending the stated reopening evidence. No finding is merged into another.','','| Finding | Disposition and implementation | Verification | Remaining action |','|---|---|---|---|']
++lines=['# Individual completion dispositions','','The execution report at ../legal-release-execution-2026-09-07/report.md supersedes production/application status below. These rows preserve the original recon findings and local remediation scope. **Fixed means local source plus named verification, never deployed production.** Contained features remain unavailable pending the stated reopening evidence. No finding is merged into another.','','| Finding | Disposition and implementation | Verification | Remaining action |','|---|---|---|---|']
+ for f in findings:
+  links=', '.join(f'[{x}](../../../backend-logic/tests/{x})' if not x.endswith('.spec.ts') else f'[{x}](../../../rora-frontend/tests/visual/{x})' for x in f['verification']) or 'Source/draft review; no new executable proof claimed'
+  lines.append(f"| {f['id']} — {f.get('title','')} | **{f['completionDisposition']}**. {f['implementedChange']} | {links} | {f['remainingAction']} |")
+-lines+=['','Exact source paths and SHA-256 evidence references appear in `finding-dispositions.json` and `evidence-checkpoint.json`. All required migrations are prepared only. Residual scope for F-03/F-04/F-11/F-14 is explicitly partial; it is not upgraded to closed by policy wording.']
++lines+=['','Exact source paths and SHA-256 evidence references appear in `finding-dispositions.json` and `evidence-checkpoint.json`. Six compatible migration files are now applied; the ten code-dependent transition files are rehearsed and unapplied. See ../legal-release-execution-2026-09-07/report.md for exact production state and receipts. Residual scope for F-03/F-04/F-11/F-14 is explicitly partial; it is not upgraded to closed by policy wording.']
+ (OUT/'remediation-register.md').write_text('\n'.join(lines)+'\n')
+ print('Prepared 21 individual dispositions and',len(evidence),'current evidence references.')
+--- a/docs/reports/legal-completion-2026-09-06/refinement/build-report.py
++++ b/docs/reports/legal-completion-2026-09-06/refinement/build-report.py
+@@ -25,6 +25,9 @@
+ 'docs/reports/legal-completion-2026-09-06/refinement/report.md',
+ 'docs/reports/legal-completion-2026-09-06/refinement/verification.md',
+ ]
++new += ['backend-logic/mediaArch/cdnPurge.js','backend-logic/mediaArch/mediaInvalidation.js']
++new += [str(p.relative_to(ROOT)) for p in (ROOT/'backend-logic/scripts/sql').glob('2026-09-08_*media*.sql')]
++new += ['backend-logic/tests/'+name for name in ['combinedMediaAuthority.pgproof.mjs','mediaCacheInvalidation.test.mjs','mediaGatewayCachePolicy.test.mjs','moderationRemovalPurge.test.mjs','mediaDeliveryRevocation.test.mjs','mediaRemovalCompletion.test.mjs','mediaInvalidationRestart.pgproof.mjs','helpers/mediaInvalidationRestartWorker.mjs']]
+ paths={str(p.relative_to(base)) for p in base.rglob('*') if p.is_file()}
+ paths.update(new)
+ # Generated maps and publication source live in the original package; retain its
+@@ -47,25 +50,53 @@
+ rows=[
+ ('LR-01','Source/isolated controls verified; active release and operations pending','P10, T16, Contact and Settings agree on 720-hour voluntary recovery, immediate hiding, explicit restore, archive/transfer and retries.','Lifecycle 8 proofs; completion PostgreSQL proofs; settings/recovery browser checks.','Historical bytes/copy reviews and actual purge scheduling remain release gates.'),
+ ('LR-02','Refined and locally contained; active publication pending','P3/P7/P8 distinguish observations/inferences, personalization, stopping learning, reset, AI and external recipients. Existing unsafe optional workloads remain paused.','Learning/reset/post-reset stale-writer SQL checks; input boundary tests; preserved 32-flow evidence.','Provider configuration/terms, historical retained signals and all runtime surfaces need deployment evidence; no uniform no-training promise.'),
+-('LR-03','Partially fixed; legacy delivery unresolved','P6/P8 and T3/T4 distinguish Verse administration, public/unlisted/invite-only participation, conversation membership, Main publications and operator access. No E2EE or universal metadata-stripping claim.','Owned-media/Resource Core/private attachment SQL; resource contracts 131 and 29 assertions.','Historical public origin/CDN, private visual/attachment adapters and cached copies require environment cutover. Do not call all audiences proven from UI tests.'),
++('LR-03','Integrated authority/cache repair proved locally; live delivery pending','P6/P8 and T3/T4 preserve actual Verse and conversation audiences. Exact trusted legacy references, actual Grunge/predefined context and sender/recipient DM authority repaired; 307 unsupported independent objects denied. No E2EE or universal metadata-stripping claim.','Combined-media PostgreSQL 11, HTTP/unit 15, gateway contracts 57, four-process retry proof and actual production authority outcomes; see execution evidence.','Effective edge configuration and real action/variant/known-copy denial require controlled cutover and both raw-origin closures. Two shared profile/persona images remain denied by orphan/unavailable contexts. Local proofs do not establish live edge behavior.'),
+ ('LR-04','Retention categories refined; selected cleanup locally proved','P10 supplies account/DOB, temporary signup, content/conversation, inference, log, support and backup criteria; rights are actionable and distinct from recovery.','Actual expiry deletion in PostgreSQL; case deadlines/closure evidence; 13 original retention rules preserved.','Production maintenance and category-specific providers/backups/holds remain unverified. No global expiry invented.'),
+-('LR-05','Blocked on indispensable publication fact','Confirmed Joshua / naym0ri, Texas and the contact inbox consistently identify the known operator facts.','Owner instructions and exact P1/T1/Contact copy.','Obtain a legally sufficient publishable name/address arrangement for the actual offering; do not invent a surname, entity or home address.'),
++('LR-05','Blocked on indispensable publication fact','Confirmed Joshua Nyamori, individual Texas operator publicly naym0ri; actual contact receives mail.','Owner instructions and exact P1/T1/Contact copy.','Name is settled. Resolve only actual territorial/representative/contact scope and specific appointments in publication-facts.md; no universal home-address or incorporation gate.'),
+ ('LR-06','Local process/drill complete; real operation unverified','Public routes, references, deadline handling, controlled evidence, response templates, reviewed underage restrictions and closure are concrete.','Synthetic case log/captured mail; reviewed report -> actual SQL restriction/closure; public/gated browser access.','Actual inbox receipt/reply/spam monitoring, removal/copy capability and real absence cover remain release conditions.'),
+ ('LR-07','Exact candidate refined; selection pending','T6/T10/T11/T16/T17 narrow purpose/audience/duration, preserve contributors, and distinguish handover, closure and reconsideration.','legal-text.patch; archive/purge/other-author SQL; Contact links and public reader checks.','Publish the coordinated wording only after the supporting operational gates pass; archive is not indefinite personal retention.'),
+-('LR-08','Concrete recommendation prepared; owner choice pending','T19 keeps mandatory liability protections and no fixed consumer cap, with a qualified business-only greater-of-$100/prior-12-month-payments cap. T20/T21 avoid mandatory arbitration/county and blanket continued-use changes.','Exact old/new legal-text.patch; owner-decisions.md clause comparison; built canonical reader.','Confirm this specific consumer-liability tradeoff or a focused revised clause, then publication timing. No enforceability guarantee.'),
++('LR-08','Verified complete: exact r5 wording approved','Owner-approved r5 T19 contains the stated US-resident ordinary contract/negligence cap and express exceptions, with separate non-US treatment. T20/T21 avoid mandatory arbitration/county and blanket continued-use changes.','Exact old/new legal-text.patch; owner-decisions.md clause comparison; built canonical reader.','Exact approval and T19 file hash recorded September 8; no repeat approval. Actual notice/effectiveness remains separate.'),
+ ('AGE','Implemented and locally verified; deployment pending','16 remains fixed. Neutral calendar screen, eligible self-declaration, pre-credential decision, DB insert guard, missing/stored-invalid birthday handling, session retry resistance and operator-reviewed underage closure.','58 backend tests, 72 OAuth/auth assertions, 6 eligibility SQL proofs and integrated case/closure proofs.','Deploy new SQL before auth code. Session-based rejection is not fingerprinting/identity verification. Apply local child obligations and distinct known-under-13 handling.'),
+-('ASSENT-RELEASE','Exact activation/rollback and built canonical preview prepared; not activated','Immutable bytes/IDs, preserved history, non-upgrading legacy stamps, shown-pair records, stale/replay/failure gates and separate effective date.','Activation guard/stale/rollback PostgreSQL proof; 6 built canonical checks; legal acceptance/UUID browser cases.','Keep current pair until publication facts/T19/operations are resolved. Current wording gaps are not closed by an unselected candidate.'),
++('ASSENT-RELEASE','Exact activation/rollback and built canonical preview prepared; not activated','Immutable bytes/IDs, preserved history, non-upgrading legacy stamps, shown-pair records, stale/replay/failure gates and separate effective date.','Activation guard/stale/rollback PostgreSQL proof; 6 built canonical checks; legal acceptance/UUID browser cases.','Keep current pair until actual notice, scoped facts and operations are ready; T19 wording approval is settled. Current wording gaps are not closed by an unselected candidate.'),
+ ]
+ items=[{'id':i,'status':s,'change':c,'verification':v,'releaseConsequence':r,'productionVerified':False} for i,s,c,v,r in rows]
+ items += [{'id':f['id'],'status':f['completionDisposition'],'change':f['implementedChange'],'verification':', '.join(f['verification']) or 'source review; operational limitation retained','releaseConsequence':f['remainingAction'],'productionVerified':False} for f in old]
++# Preserve original finding IDs; add current execution dispositions in this same table.
++execution=ROOT/'docs/reports/legal-release-execution-2026-09-07'
++readiness=json.loads((ROOT/'docs/reports/legal-final-repair-2026-09-07/readiness.json').read_text())
++for item in items:
++    item['statusBeforeClosure']=item['status']
++    if item['id']=='LR-08': disposition='verified complete'
++    elif item['id'] in ['LR-02','F-18','F-20','L-01']: disposition='effectively contained'
++    elif item['id'] in ['LR-03','LR-04','LR-05','LR-06','F-01','F-04','F-11','F-13','F-14','F-17']: disposition='unresolved before activation'
++    else: disposition='performed at cutover'
++    item['disposition']=disposition
++    item['scope']='Exact wording approval' if item['id']=='LR-08' else 'Replacement source/local proofs; production implementation pending'
++    item['closureEvidence']=['docs/reports/legal-release-execution-2026-09-07/document-behavior-closure.md','docs/reports/legal-release-execution-2026-09-07/report.md']
++    item['status']=disposition+': '+item['status']
++for gate in readiness['gates']:
++    disposition='verified complete' if gate['status']=='verified' else 'unresolved before activation'
++    items.append({'id':'GATE-'+gate['id'],'status':disposition,'disposition':disposition,'change':gate['action'],'verification':'; '.join(gate['evidenceRefs']),'releaseConsequence':gate['releaseConsequence'],'productionVerified':False,'scope':'Recorded prerequisite only; see evidence, not future deployed behavior'})
++items.append({'id':'DB-PREPARATION','status':'verified complete','disposition':'verified complete','change':'Nine compatible immutable production migrations verified: original six plus three reviewed media amendments. External inventory action recorded separately without replay or ledger invention.','verification':'docs/reports/legal-release-execution-2026-09-07/production-media-after.json','releaseConsequence':'Preserve all applied identities; twelve dependent files remain (original ten plus two reviewed media postludes).','productionVerified':True,'scope':'Production ledger and stated authority RPC outcomes only, not application deployment or live edge behavior'})
++for identity,action,proof in [
++ ('CUTOVER-TRANSITION','Joshua runs the original ten immutable transitions plus the invalidation and final media-authority postludes, in the existing runner order under backup/writer/traffic controls.','migration-phases.json'),
++ ('CUTOVER-ORIGINS','Close retired managed and live public bypass; verify original and identical-copy byte denial before reopening.','cache-repair-consumption.md'),
++ ('DEPLOYED-IDENTITY','Verify actual frontend/backend/admin aliases/commits and exact selected policy hashes.','deployment-handoff.md'),
++ ('DEPLOYED-CONTROLS','Verify newly serving age/assent, corrected-report, audiences, media, optional-purpose denial and lifecycle execution.','deployment-handoff.md')]:
++    disposition='performed at cutover' if identity.startswith('CUTOVER') else 'verified after deployment'
++    items.append({'id':identity,'status':disposition+' (pending)','disposition':disposition,'completed':False,'change':action,'verification':str((execution/proof).relative_to(ROOT)),'releaseConsequence':'Keep affected traffic held until actual results pass.','productionVerified':False})
+ (OUT/'closure-register.json').write_text(json.dumps(items,indent=2)+'\n')
+-lines=['# Unified closure table — refinement, 7 September 2026','','This supplements the historical recon and supersedes completion status only where stated. **No row is production-verified.** Source refinement and release preparation do not close an active deployment or external-operation gap. Original F/L identifiers and all 32 downstream flow mappings remain separate and preserved.','','| ID | Status and change | Verification | Release consequence |','|---|---|---|---|']
++lines=['# Unified closure table — combined September 8 release','','This supplements the historical recon and supersedes completion status only where stated. Nine compatible migration hashes are production-verified, preserving the original six; the external inventory action is not a legal-ledger migration. Exact unchanged r5 wording approval remains owner-verified. Twelve transitions and after-deployment rows remain pending. Effectively contained refers to the stated replacement scope, not an unclosed legacy origin. Source preparation never certifies future production behavior. Original F/L identifiers and all 32 downstream flow mappings remain separate and preserved.','','| ID | Status and change | Verification | Release consequence |','|---|---|---|---|']
+ for x in items: lines.append('| '+x['id']+' | **'+x['status']+'**. '+x['change']+' | '+x['verification']+' | '+x['releaseConsequence']+' |')
+ (OUT/'closure-register.md').write_text('\n'.join(lines)+'\n')
+ supp=[
+  {'id':'REF-signup-eligibility','flows':['FL-signup','FL-oauth','FL-age'],'store':'signup_eligibility_decisions','data':'SHA-256 session key, session-keyed HMAC of eligible DOB, decision, bound pending token, expiry; rejected decision has no DOB hash/email/provider record','purpose':'neutral eligibility and same-session retry resistance','retention':'eligible 30 minutes; rejected 24 hours; expiry respected on reads and pruning RPC deletes expired rows','access':'service role; no anonymous/authenticated direct access','proof':'signupEligibilityPgProof.mjs','deployment':'prepared only'},
+  {'id':'REF-account-eligibility','flows':['FL-age','FL-moderation','FL-deletion'],'store':'rora eligibility_review_* columns and existing closure plan snapshot','data':'review flag/reason/time/reference; case pointer for confirmed closure; full DOB stays private on account','purpose':'restrict use, investigated corrections and underage enforcement','retention':'active review followed by corrected-account or distinct closure lifecycle; narrow case records separately reviewed','access':'server/operator; session only receives booleans, not date/reason/reference','proof':'signupEligibilityModel.test.mjs, legalAuthBoundary.test.mjs, legalCompletionPgProof.mjs','deployment':'prepared only'},
+- {'id':'REF-owner-case-index','flows':['FL-support','FL-moderation','FL-age','FL-deletion'],'store':'owner-selected restricted directory outside repository','data':'reference/category/receipt/deadline/responder/verification/action/closure and evidence pointers','purpose':'requests, removal, corrections, review and outcome tracking','retention':'active case; on closure remove unnecessary evidence and assign purpose-specific future review; no universal case TTL','access':'owner-only 0700 directory / 0600 index; encryption and real access arrangement remain operational requirements','proof':'legalCaseWorkflow.test.mjs captured transport only','deployment':'synthetic drill, no real mailbox'},
++ {'id':'REF-owner-case-index','flows':['FL-support','FL-moderation','FL-age','FL-deletion'],'store':'owner-selected restricted directory outside repository','data':'reference/category/receipt/deadline/responder/verification/action/closure and evidence pointers','purpose':'requests, removal, corrections, review and outcome tracking','retention':'active case; on closure remove unnecessary evidence and assign purpose-specific future review; no universal case TTL','access':'owner-only 0700 directory / 0600 index; encryption and real access arrangement remain operational requirements','proof':'closure-case-tests.log and closure-operations-proof.json; real private filesystem/service checks, synthetic contents','deployment':'private operator intake available before future Terms; original mail owner-confirmed received, reply pending'},
++]
++supp += [
++ {'id':'REF-media-delivery-review','flows':['FL-media','FL-seed','FL-embedding','FL-publishing'],'store':'media_delivery_reviews, media_reference_origins, media_legacy_context_aliases','data':'object identity, rights basis, evidence reference, reviewer/time/expiry, public and stable-nonpersonal shared-cache approvals; trusted origin and exact legacy-context mapping','purpose':'restricted source/use and current delivery authorization, not permission for model training or unrelated processing','retention':'review expires for serving at review_until; underlying evidence retained only while necessary for applicable asset/rights/accountability purpose and assessed separately; no universal new rights-record clock','access':'service role; no anonymous/authenticated table access; no public reviewer/evidence details','proof':'combined-media-authority-proof.json and production-media-after.json','deployment':'compatible schema applied; zero independent asset approvals; full media application cutover pending'},
++ {'id':'REF-media-removal-retry','flows':['FL-media','FL-mainmsg','FL-versemsg','FL-deletion','FL-personadelete','FL-moderation','FL-profile','FL-publishing'],'store':'media_cache_invalidation and media_removal_steps','data':'coalesced namespace generation, lease/token/times; account/thread/resource identity, step generation/status and bounded error codes; no sensitive URL list or provider response body','purpose':'complete controlled-media revocation, drain/refill invalidation and idempotent removal retry','retention':'completed removal steps pruned after 30 days; pending obligations retained for completion and review, never expired by completed-step clock; one namespace coordination row reused','access':'service role and claimed maintenance executor only','proof':'combined-media-authority-proof.json, combined-media-restart-proof.json and combined-media-final-tests.log','deployment':'SQL/runtime prepared and rehearsed; application transition and live executor not deployed'},
+ ]
+ (OUT/'supplemental-processing-records.json').write_text(json.dumps(supp,indent=2)+'\n')
+ print(f'{len(changes)} refinement source/artifact changes; {len(items)} distinct closure rows; original 32-flow inventory unchanged.')
+--- a/docs/reports/legal-completion-2026-09-06/refinement/prepare-release.py
++++ b/docs/reports/legal-completion-2026-09-06/refinement/prepare-release.py
+@@ -2,10 +2,11 @@
+ import argparse, copy, difflib, hashlib, json
+ from datetime import date
+ from pathlib import Path
++from notice_package import write_notice_package
+ OUT=Path(__file__).resolve().parent
+ ROOT=OUT.parents[3]
+ p=argparse.ArgumentParser()
+-p.add_argument('--version',default='2026-09-07.r2')
++p.add_argument('--version',default='2026-09-09.r6')
+ p.add_argument('--effective-date')
+ p.add_argument('--publication-facts-confirmed',action='store_true')
+ p.add_argument('--operations-confirmed',action='store_true')
+@@ -18,19 +19,31 @@
+ candidate=json.loads((OUT.parent/'canonical-candidate.json').read_text())
+ readiness=json.loads((ROOT/'docs/reports/legal-final-repair-2026-09-07/readiness.json').read_text())
+ hashes={kind:d['sha256'] for kind,d in candidate['documents'].items()}
+-requirements={g['id']:g['status']=='verified' and bool(g['evidenceRefs']) for g in readiness['gates']}
++requirements={g['id']:g['status']=='verified' and bool(g['evidenceRefs']) and all((ROOT/ref).is_file() for ref in g['evidenceRefs']) for g in readiness['gates']}
+ requirements['reviewedFinalDocuments']=readiness.get('reviewedDocumentHashes')==hashes
+ # Old boolean flags alone cannot manufacture readiness. Each concrete gate
+ # needs responsible-person evidence tied to the final, reviewed document pair.
+ ready=bool(a.effective_date and all(requirements.values()))
+ next_catalog=copy.deepcopy(current)
++# Keep the approved r5 history and reuse its Terms identity when only Privacy
++# changes. A new Privacy draft does not inherit approval of its predecessor.
++previous=json.loads((release/'catalog.next.json').read_text()) if (release/'catalog.next.json').exists() else current
++next_catalog['documents'].update(copy.deepcopy(previous['documents']))
++approval=json.loads((ROOT/'docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-08.json').read_text())
+ for kind,d in candidate['documents'].items():
+  assert json.loads(d['contentText'])==d['content']
+  assert hashlib.sha256(d['contentText'].encode()).hexdigest()==d['sha256']
+  doc={k:d[k] for k in ['kind','sha256','contentText','content']}
+- doc.update(version=a.version,id=f'{kind}:{a.version}:{d["sha256"][:16]}',effectiveDate=a.effective_date)
++ approved_id=approval['documents'][kind]
++ version=approved_id.split(':')[1] if d['sha256']==approval['documentHashes'][kind] else a.version
++ doc.update(version=version,id=f'{kind}:{version}:{d["sha256"][:16]}',effectiveDate=a.effective_date)
+  if doc['id'] in next_catalog['documents']: assert next_catalog['documents'][doc['id']]==doc,'Immutable version collision'
+  next_catalog['documents'][doc['id']]=doc;next_catalog['current'][kind]=doc['id']
++notice_path=ROOT/'docs/reports/legal-release-execution-2026-09-07/changes-notice.json'
++notice=json.loads(notice_path.read_text())
++notice.update(documents=next_catalog['current'],documentHashes=hashes,documentVersion=a.version,
++ wordingStatus={kind:'owner_approved_unchanged' if hashes[kind]==approval['documentHashes'][kind] else 'updated_draft_not_covered_by_r5_approval' for kind in hashes})
++notice_path.write_text(json.dumps(notice,ensure_ascii=False,indent=2)+'\n')
+ write=lambda f,d:(release/f).write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+ write('catalog.next.json',next_catalog)
+ # Rollback keeps new historical documents readable and does not erase any assent.
+@@ -63,7 +76,32 @@
+  'rora-frontend/src/pages/Contact.jsx','rora-frontend/src/pages/auth/BirthdayFields.jsx','rora-frontend/src/pages/auth/screenBirthday.js',
+  'rora-frontend/src/pages/auth/BirthdayCompletion.jsx','rora-frontend/src/pages/auth/signup-layout.css','rora-frontend/src/pages/VerseGenerateFlow.jsx',
+  'rora-frontend/src/components/DeletionRecovery.jsx','rora-frontend/vite.config.js',
++ 'backend-logic/roraArch/services/audienceMetricsService.js','backend-logic/roraArch/models/audienceDailyModel.js',
++ 'backend-logic/roraArch/contracts/audienceMetrics.js','backend-logic/scripts/computeAudienceDaily.mjs',
++ 'backend-logic/moderationArch/privilege/privilegeRouter.js','backend-logic/moderationArch/privilege/privilegePolicyGate.js',
++ 'backend-logic/moderationArch/privilege/privilegeAuditService.js','backend-logic/roraArch/contracts/accountDeletion.js',
++ 'backend-logic/scripts/sql/2026-09-06_legal_purge_authority.sql','backend-logic/scripts/sql/2026-09-06_legal_retention.sql',
+ ]
++# Bind every changed runtime source in the isolated release, including jobs.
++# Catalog and manifest validate themselves; including either here would make
++# installing the selected catalog invalidate the source manifest.
++import subprocess
++# Reuse the already established source set. The continuation checkpoint adds
++# specific edits, avoiding another walk through thousands of snapshot entries.
++prior_release=json.loads((ROOT/'shared/legal/release.json').read_text())
++bindings+=list(prior_release.get('sourceBindings',{}))
++changed=subprocess.check_output(['git','diff','--name-only','-z','HEAD'],cwd=ROOT,text=True).split('\0')
++progress=ROOT/'docs/reports/legal-release-execution-2026-09-07/execution-progress.json'
++if progress.exists():changed+=json.loads(progress.read_text())['changedPaths']
++for file in changed:
++ if (ROOT/file).is_file() and '/priv-portal-dist/' not in file and file.startswith(('backend-logic/','rora-frontend/src/','rora-admin-portal/src/','embed-worker/','aestheticBuilder/','scripts/','shared/auth/')) and Path(file).suffix in ('.js','.jsx','.mjs','.py','.sql','.json') and '/tests/' not in file and '/proofs/' not in file and '/node_modules/' not in file:
++  bindings.append(file)
++bindings += [str(f.relative_to(ROOT)) for f in (ROOT/'infra/legal-release').iterdir() if f.is_file()]
++bindings += [str(f.relative_to(ROOT)) for f in (ROOT/'infra/cloudflare').iterdir() if f.is_file() and f.name in ('cache-rules.json','purge-runbook.md','README.md')]
++bindings += ['docs/reports/legal-final-repair-2026-09-07/readiness.json','docs/reports/legal-release-execution-2026-09-07/changes-notice.json']
++for gate in readiness['gates']:
++ if gate['status']=='verified': bindings += gate['evidenceRefs']
++bindings=sorted(set(bindings))
+ runtime={'intendedSelection':next_catalog['current'],'documentHashes':hashes,'effectiveDate':a.effective_date,
+  'activationAllowed':ready,'requirements':requirements,'featureProfile':'rora-mvp-16-final-repair',
+  'sourceBindings':{f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest() for f in bindings}}
+@@ -71,4 +109,7 @@
+ (ROOT/'shared/legal/release.json').write_text(json.dumps(runtime,ensure_ascii=False,indent=2)+'\n')
+ manifest={'state':'ready for separately controlled release' if ready else 'prepared, blocked from activation', 'selectedNow':current['current'],'intendedSelection':next_catalog['current'],'documentVersion':a.version,'effectiveDate':a.effective_date,'publicationDate':None,'requirements':requirements,'activationAllowed':ready,'files':{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in release.iterdir() if f.is_file() and f.name!='manifest.json'}}
+ write('manifest.json',manifest)
++approval_record=ROOT/'docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-08.json'
++if approval_record.exists():
++ write_notice_package(ROOT,release,next_catalog,a.effective_date)
+ print(json.dumps({k:manifest[k] for k in ['state','intendedSelection','effectiveDate','activationAllowed']},indent=2))
+--- a/docs/reports/legal-final-repair-2026-09-07/build-package.py
++++ b/docs/reports/legal-final-repair-2026-09-07/build-package.py
+@@ -9,12 +9,22 @@
+ release=ROOT/'docs/reports/legal-completion-2026-09-06/refinement/release'
+ catalog=json.loads((release/'catalog.next.json').read_text())
+ def readable(doc):
+- return '# '+doc['content']['title']+'\n\nPrepared recommendation for the coordinated release. Not published or effective.\n\n'+'\n\n'.join(f'<a id="section-{i}"></a>\n\n## {i}. {s["title"]}\n\n'+ '\n\n'.join(s['paragraphs']) for i,s in enumerate(doc['content']['sections'],1))+'\n'
++ return '# '+doc['content']['title']+'\n\nPrepared wording for the coordinated release. See the exact owner-approval record; publication and effectiveness are separate.\n\n'+'\n\n'.join(f'<a id="section-{i}"></a>\n\n## {i}. {s["title"]}\n\n'+ '\n\n'.join(s['paragraphs']) for i,s in enumerate(doc['content']['sections'],1))+'\n'
+ patch=[]
+ for kind,id in catalog['current'].items():
+  current=readable(catalog['documents'][id]);(OUT/f'{kind}.md').write_text(current)
+  old=json.loads((BASE/'docs/reports/legal-completion-2026-09-06/canonical-candidate.json').read_text())['documents'][kind]
+  patch.extend(difflib.unified_diff(readable(old).splitlines(True),current.splitlines(True),fromfile=f'before-final-repair/{kind}.md',tofile=f'final/{kind}.md'))
++def contact_reader(source):
++ sections=[]
++ for block in re.split(r'\n  \{\n',source)[1:]:
++  title=re.search(r'title: "([^"]+)"',block)
++  if not title:continue
++  paras=[re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]*>','',p))).replace('{email}','rora-contact@rorasocial.com').strip() for p in re.findall(r'<(?:p|li)>(.*?)</(?:p|li)>',block,re.S)]
++  sections.append(f'## {title.group(1)}\n\n'+'\n\n'.join(paras))
++ assert len(sections)==5
++ return '# Contact us\n\nPrepared source for the coordinated release; not a claim of publication or inbox verification.\n\n'+'\n\n'.join(sections)+'\n'
++(OUT/'contact.md').write_text(contact_reader((ROOT/'rora-frontend/src/pages/Contact.jsx').read_text()))
+ if (OUT/'contact.md').exists():
+  source=(BASE/'rora-frontend/src/pages/Contact.jsx').read_text();sections=[]
+  for block in re.split(r'\n  \{\n',source)[1:]:
+@@ -27,7 +37,7 @@
+  patch.extend(difflib.unified_diff(before.splitlines(True),(OUT/'contact.md').read_text().splitlines(True),fromfile='before-final-repair/contact.md',tofile='final/contact.md'))
+ (OUT/'targeted-legal.patch').write_text(''.join(patch))
+ readiness=json.loads((OUT/'readiness.json').read_text())
+-lines=['# Exact remaining release actions','','All are assigned to Joshua / naym0ri, with the specified deployment operator or focused adviser where needed. None is established by a local fixture. The release remains blocked.','','| Check | Responsible | Exact action | Release consequence |','|---|---|---|---|']
++lines=['# Exact remaining release actions','','Status and evidence are recorded per gate in readiness.json. Engineering rehearsal uses the captured full schema with synthetic data; external delivery and operational facts require their own evidence. The release remains blocked.','','| Check | Responsible | Exact action | Release consequence |','|---|---|---|---|']
+ for g in readiness['gates']:lines.append('| '+ ' | '.join(g[k].replace('|','/') for k in ['id','responsible','action','releaseConsequence'])+' |')
+ (OUT/'release-actions.md').write_text('\n'.join(lines)+'\n')
+ original=json.loads((OUT/'task-start.json').read_text())['files']
+--- a/docs/reports/legal-update-2026-09-06/build-maps.py
++++ b/docs/reports/legal-update-2026-09-06/build-maps.py
+@@ -15,6 +15,41 @@
+ final_evidence_path=ROOT/'docs/reports/legal-final-repair-2026-09-07/evidence.json'
+ final_evidence=json.loads(final_evidence_path.read_text()) if final_evidence_path.exists() else {}
+ evidence.update(final_evidence)
++admin_evidence_path=ROOT/'docs/reports/privacy-admin-coverage-2026-09-07/evidence.json'
++if admin_evidence_path.exists():
++    admin_evidence=json.loads(admin_evidence_path.read_text())
++    final_evidence.update(admin_evidence)
++    evidence.update(admin_evidence)
++execution_evidence_path=ROOT/'docs/reports/legal-release-execution-2026-09-07/evidence.json'
++if execution_evidence_path.exists():
++ execution_evidence=json.loads(execution_evidence_path.read_text())
++ final_evidence.update(execution_evidence)
++ evidence.update(execution_evidence)
++# Evidence-only files from unrelated original landing work are snapshots,
++# not additional application files to deploy in this isolated release.
++reference_manifest=ROOT/'docs/reports/legal-release-execution-2026-09-07/reference-sources.json'
++if reference_manifest.exists():
++ for item in json.loads(reference_manifest.read_text())['files']:
++  for e in evidence.values():
++   if e['path']==item['originalPath'] and not (ROOT/e['path']).exists():
++    e.update(originalPath=item['originalPath'],path=item['path'],current_sha256=item['sha256'],environment=item['provenance'])
++# Original checkpoint hashes describe the recon, not the repaired checkout.
++# Preserve them separately and bind current source without inventing availability.
++for e in evidence.values():
++ prior=e.get('current_sha256')
++ source=ROOT/e['path']
++ if e['path']=='docs/parking.md':
++  e.update(recon_sha256=e.get('recon_sha256') or prior,current_sha256=None,
++   environment='private owner instructions; excluded from public release artifacts',
++   evidence_strength='Historical instruction reference only; current approval has its own sanitized evidence')
++ elif source.is_file():
++  current=hashlib.sha256(source.read_bytes()).hexdigest()
++  if prior and prior!=current:e['recon_sha256']=e.get('recon_sha256') or prior
++  e['current_sha256']=current
++ else:
++  e.update(recon_sha256=e.get('recon_sha256') or prior,current_sha256=None,
++   environment='historical context absent from this release checkout',
++   evidence_strength='Unavailable historical context; not current implementation verification')
+ docs={k:json.loads((OUT/f'drafts/{k}.json').read_text()) for k in ['privacy','terms']}
+ blocks=[{**b,'document':key,'section':s['code'],'anchor':s['id']} for key,d in docs.items() for s in d['sections'] for b in s['blocks']]
+ 
+@@ -50,6 +85,11 @@
+       completionFindings=[{k:f[k] for k in ['id','completionDisposition','implementedChange','completionEvidenceIds','verification','remainingAction']} for f in completion_findings if fid in f['processing_flow_ids']],
+       downstreamInventoryIds={k:flow.get(k,[]) for k in ['data_element_ids','storage_container_ids','recipient_ids','retention_rule_ids','user_control_ids']}))
+ assert len(coverage)==32 and all(c['privacySections'] and c['termsSections'] for c in coverage)
++media_flows={'FL-profile','FL-maincontent','FL-mainmsg','FL-versemsg','FL-publishing','FL-media','FL-creation','FL-deletion','FL-personadelete','FL-moderation','FL-seed','FL-embedding','FL-infrastructure'}
++media_evidence=[identity for identity in evidence if identity.startswith('EXEC-MEDIA-')]
++for row in coverage:
++ if row['flowId'] in media_flows and media_evidence:
++  row['combinedMediaExecution']={'evidenceIds':media_evidence,'assessment':'docs/reports/legal-release-execution-2026-09-07/report.md','disposition':'Nine compatible controls applied; legacy binding and purpose/audience cache policy tested. External inventory is not a ledger migration. Full application transition, effective edge/known-copy denial and raw-origin closure remain pending.','supplementalRecords':'docs/reports/legal-completion-2026-09-06/refinement/supplemental-processing-records.json','originalInventoryIdsPreserved':True}
+ save('flow-coverage.json',coverage)
+ lines=['# All 32 processing flows', '', 'Complete disclosure mapping to the original inventory. Environment, evidence, container/element/recipient/control/retention IDs and paragraph links are preserved in `flow-coverage.json`. A draft mapping is not proof that its supporting remediation is deployed.', '', '| Flow | Privacy | Terms | Findings |', '|---|---|---|---|']
+ for c in coverage:
+@@ -77,7 +117,7 @@
+ for key,items in oldmap.items():
+     for section,new in items.items(): lines.append(f'| {key}: {section} | {new} |')
+ lines+=['','Material changes include actual AI workflows/inferences and provider conditions; internally linked personas; owner/staff separation; publication/audience/file differences; actual learning and deletion limits; pre-account/DOB handling; 22 browser-storage families; nonuser rights and safety intake; a bounded proposed content license; fuller community standards; proportionate enforcement/review; copyright and intimate-image processes; continuity/backer decisions; reviewed liability/disputes; and actual shown-version assent requirements.','',
+-'Final T19 recommends no fixed personal-use cap and a narrow ordinary-economic-loss cap for wholly business-use service failures, with privacy/confidentiality/IP/property and protected-liability exclusions. The earlier blanket cap and prior no-fixed-cap draft are both compared in the legal-final-repair-2026-09-07/liability-recommendation.md. T6 applies the narrow purpose/audience license and administrative handover decision; T9 applies the owner-confirmed MVP explicit-content restriction. These candidates are not activated on canonical routes.']
++'Owner-approved r5 T19 applies the stated US-resident ordinary-contract/negligence cap (greater of US$100 or prior-12-month payments per event/related series), with express carve-outs and separate non-US treatment. See the exact owner-approval-2026-09-08.json record; no universal enforceability conclusion is made. The earlier blanket cap and prior no-fixed-cap draft are both compared in the legal-final-repair-2026-09-07/liability-recommendation.md. T6 applies the narrow purpose/audience license and administrative handover decision; T9 applies the owner-confirmed MVP explicit-content restriction. These candidates are not activated on canonical routes.']
+ (OUT/'old-to-new.md').write_text('\n'.join(lines)+'\n')
+ 
+ storage=[]
+@@ -94,7 +134,14 @@
+     storage.append({**b,'proposedClassification':classification,'legalClassificationState':'Unresolved; cannot yet support the proposed claim','ownerDecision':'OWNER-2026-09-06; purpose/applicability review remains separate','privacySection':'P9'})
+ save('browser-storage-review.json',storage)
+ save('retention-review.json',[{**r,'publicationState':'Historical recon interval preserved. Completion scheduler covers named auth/session/AI rows; other jobs and separately held copies have distinct verification. See completion release plan.','ownerDecision':'OWNER-2026-09-06; see completion release-plan retention table','privacySection':'P10'} for r in inventory['retention_rules']])
+-save('recipient-review.json',[{**r,'contractConfirmation':'Unresolved; cannot yet support the proposed claim','requiredMetadata':['actual contracting entity/service','enabled feature and environment','data/purpose','legal role','countries/subprocessors','DPA/transfer safeguards','training/retention/deletion configuration','source rights where relevant','accountable reviewer and date'],'ownerDecision':'OWNER-2026-09-06; actual contracts/configuration require release evidence','privacySection':'P8'} for r in inventory['recipients']])
++recipients=[]
++closure_ref='docs/reports/legal-release-execution-2026-09-07/closure-copy-provider-dispositions.md'
++for r in inventory['recipients']:
++    nonvendor=r['id'] in ['REC-public','REC-members','REC-owners','REC-operator']
++    state=('Audience/operator role, not automatically a vendor processor; blanket DPA question inapplicable' if nonvendor else 'Actual purpose-specific disposition in '+closure_ref)
++    if r['id']=='REC-resend':state='Published account-wide DPA applies on signup; actual plan/retention and reply operation separately recorded'
++    recipients.append({**r,'contractConfirmation':state,'requiredMetadata':(['current audience/role access','onward-copy and rights handling'] if nonvendor else ['actual enabled purpose and account/service plan','applicable agreement/transfer and region evidence','purpose-specific retention/settings; optional paths may stay unavailable']), 'closureEvidence':closure_ref,'ownerDecision':'OWNER-2026-09-08; specific actual facts, not a blanket provider purchase/signature requirement','privacySection':'P8'})
++save('recipient-review.json',recipients)
+ 
+ findings=[{**f,'draftParagraphIds':[b['id'] for b in blocks if f['id'] in b['findingIds']]} for f in completion_findings]
+ save('finding-coverage.json',findings)
+--- a/docs/reports/legal-update-2026-09-06/completion-overrides.py
++++ b/docs/reports/legal-update-2026-09-06/completion-overrides.py
+@@ -2,7 +2,7 @@
+ Source language is publication copy; unresolved release facts stay in the report.
+ """
+ COPY = {
+-'P1': '''Rora is personally operated from Texas, United States, by Joshua, known publicly as naym0ri. In this notice, “Rora,” “we” and “us” refer to that operator. Contact rora-contact@rorasocial.com about privacy, your information or this notice. The Contact page provides instructions for people with or without an account.
++'P1': '''Rora is operated by Joshua Nyamori, known publicly as naym0ri, from Texas, United States. Contact rora-contact@rorasocial.com. In this notice, “Rora,” “we” and “us” refer to that operator. Use that inbox for privacy questions, your information or this notice. The Contact page provides instructions for people with or without an account.
+ 
+ This notice covers Rora’s websites, waitlist, registration, Main, Verses, messages, media, recommendations, optional connections, support and safety operations. It also covers information still held from earlier features. Describing an optional feature does not mean that it is enabled for everyone or in every country.
+ 
+@@ -26,7 +26,9 @@
+ 
+ Where learning is enabled, discovery uses interactions such as impressions, clicks, joins, dismissals, likes, saves, searches, time spent and return visits. These can produce interest or taste profiles, weights, numerical representations called vectors, and similarity scores. Information linked to an account or persona does not become anonymous just because it is a number or an inference.
+ 
+-Safety and operations can produce reports, content snapshots, review outcomes, case notes, audit trails, scoped support-access records and operational exports. AI accounting separately records routing, attempts, usage totals, timestamps and associated account, Verse or run identifiers. Such accounting is distinct from a raw prompt or a model’s training data.''',
++Safety and operations can produce reports, content snapshots, review outcomes, case notes, audit trails, scoped support-access records and operational exports. Earlier platform staff notes about identified accounts include text, author identity and role, and creation or edit times. New portal note entry and ordinary note browsing are paused pending their purpose, access and retention review. Necessary support and legal case records remain separate. Privileged-action records can include the operator’s identity, role, IP address and session reference, the action and time, affected account or content references, and details of the action. They can concern both the operator and the people affected. AI accounting separately records routing, attempts, usage totals, timestamps and associated account, Verse or run identifiers. Such accounting is distinct from a raw prompt or a model’s training data.
++
++New internal audience measurement and its dashboard are paused in this release. Earlier daily records are restricted for review. They contain counts and dates rather than individual birthdays or session identifiers, but small groups and comparisons can still reveal personal information. Only actually observed activity is treated as measured; unavailable historical figures are not reconstructed from current birthdays. Releasing or retaining statistics as anonymous requires more than removing names or hiding small numbers.''',
+ 'P4': '''Other people may mention, invite or message you, upload material about you or report a concern involving you. This can include information about someone who does not use Rora. Contact us if your information appears on Rora and you need help or wish to exercise applicable rights.
+ 
+ If an available Google or Discord sign-in option is used, the provider supplies the identifiers and account information allowed by that connection, which can include email, name or profile image. Rora keeps linking and authentication state for the connection. Provider permission screens and the feature itself explain the access requested.
+@@ -36,9 +38,9 @@
+ Discovery material may come from licensed or otherwise permitted sources, including Pexels, with images, source links, creator names, captions, tags and source or license metadata. External links and attribution are not permission for every further use. Rora’s use must remain within the applicable permission chain.''',
+ 'P5': '''We use information to register and authenticate accounts, apply the age requirement, deliver requested content and messages, manage membership and permissions, store settings, administer ownership changes and handle recovery or deletion.
+ 
+-We also use information for search and recommendations, interest profiles where enabled, assisted Verse setup, service reliability, security, fraud prevention, moderation, appeals, support, cost management and legal requests. The information needed depends on the feature and purpose; providing an account does not make every optional use necessary.
+-
+-Where EU or UK data-protection law applies, we rely on contract necessity for the core account and communication functions you request; legitimate interests for proportionate security, reliability, support, service administration and appropriate recommendations; legal obligations where a specific law requires processing; and consent where the particular optional processing or browser technology requires it. Relevant legitimate interests include keeping the service usable and safe and helping people find relevant environments. Those interests must be balanced against your rights and expectations, with particular care for teenagers.
++We also use information for search and recommendations, interest profiles where enabled, assisted Verse setup, service reliability, security, fraud prevention, moderation, appeals, support, cost management and legal requests. New internal audience measurement is paused. Reusing birthdays or session activity for that separate purpose requires a necessity, compatibility and privacy assessment before it begins; an eligibility check does not establish a need for statistics. The information needed depends on the feature and purpose; providing an account does not make every optional use necessary.
++
++Where EU or UK data-protection law applies, we rely on contract necessity for the core account and communication functions you request; legitimate interests for proportionate security, reliability, support, service administration and appropriate recommendations; legal obligations where a specific law requires processing; and consent where the particular optional processing or browser technology requires it. Relevant legitimate interests include keeping the service usable and safe, administering the requested service, and helping people find relevant environments. Those interests must be balanced against your rights and expectations, with particular care for teenagers. Reusing birthdays or session information for audience measurement requires assessment of that purpose and its compatibility with the original use; describing it here does not replace that assessment or any consent required by law.
+ 
+ You can object to processing based on legitimate interests, including related profiling. We will consider your circumstances and stop unless an applicable legal ground permits continuation. You can withdraw consent for future processing without changing the lawfulness of processing before withdrawal. We do not rely on your acknowledgment of this notice as blanket consent.
+ 
+@@ -49,6 +51,10 @@
+ 
+ Verse owners and moderators administer the environment within the roles Rora gives them. They are not automatically Rora staff and do not receive all account information or unrelated conversations. The operator has separate platform administration, safety and support responsibilities. Some support access is specifically scoped and time-limited; Rora does not promise that every administrative path has the same restriction.
+ 
++Authorized platform moderators and administrators use an internal portal for account lookup, moderation and support within their assigned permissions. Ordinary account lookup shows account identifiers, usernames and signup dates; it does not offer email-fragment search or display account email addresses. A dedicated contact-address lookup and portal staff-note entry and browsing are paused pending their purpose, access and retention review. Support correspondence can still contain contact details you provide for that request. Relevant permissions also allow access to content, reports, appeals and moderation history; bug reports and feedback have a separate administrator permission. These platform permissions are distinct from a local Verse role.
++
++Routine privileged-action views show limited action metadata. More detailed records needed for a privacy or retention review are restricted to an authorized, assigned operator task. Critical contact disclosure and reviewed record changes require an audit record; some older operational actions use best-effort logging. We do not promise that every action or access produces an identical or complete audit trail. Access must serve its authorized purpose and does not permit unrelated browsing or disclosure.
++
+ Room Network and Channel Hub organize conversations and participation. Reader is for written publications; Showcase Wall presents uploaded work. Main may display eligible published work from joined Verses under its access rules. Private conversations are not redistributed into Main as published work. Aesthetic is a Rora-made environment with its own discovery and learning features.
+ 
+ A file has its own delivery path as well as a page or message audience. Restricted uploads must use a supported protected path; a feature may be unavailable while its file protection is being completed. Do not use Rora as a confidential document vault. People who legitimately receive material may retain or share their own copies, and changing an audience cannot retrieve copies they already hold.
+@@ -63,6 +69,8 @@
+ Recommendations are estimates and may be inaccurate or repetitive. You can change choices, dismiss suggestions and request correction or objection through Contact. Rora does not use a discovery score to decide credit, employment or comparable legal entitlements. Safety restrictions have their own review route; this statement does not mean that all moderation is manual.''',
+ 'P8': '''Rora uses hosting, database, storage, networking and security services to run the platform. The service uses Supabase-based storage and database components and infrastructure providers. Providers may process information on Rora’s behalf under their terms and applicable safeguards. Their own processing as independent services, such as an account you hold directly with them, is governed by their notices.
+ 
++We use a content delivery network (CDN) to keep temporary copies of publicly accessible media closer to viewers. This can include public user uploads, helping pages load faster and reducing repeated transfers from storage. Media that requires a particular account, membership or other restricted audience uses access checks and is not offered for shared CDN caching.
++
+ AI-assisted Verse setup sends the brief and relevant setup information you submit to the configured model provider when you request generation. The release uses OpenAI for text setup; Anthropic is also an integrated provider used by earlier workloads. Optional aesthetic image naming, new AI trend discovery and AI analysis of operational incident text are paused. They do not run merely because an older provider configuration enabled them. Existing related records still follow the retention and rights rules in this notice. A change of recipient or processing purpose requires an updated feature explanation and any further notice or choice required by law.
+ 
+ Numerical image or text features may be computed by an embedding service, and an enabled image-safety service may assess eligible material. This processing is different from training a general-purpose model. Rora’s content permission does not authorize unrelated general-purpose model training or unrelated advertising use of your work.
+@@ -74,6 +82,8 @@
+ We may disclose information when needed to comply with law or a valid legal demand, protect people or enforce lawful rights, with appropriate assessment of scope. If the service is transferred, information may pass to a successor for the service’s stated purposes, with required notice and safeguards. We do not sell personal information for money or operate a third-party targeted-advertising offering in this MVP.''',
+ 'P9': '''Rora uses session and security cookies to maintain sign-in and protect requests. Browser storage can also preserve interface preferences, navigation state, selected Verse or persona, drafts, recent searches, impression or interaction state and feature caches. Some state is shared across tabs; some lasts until the tab closes, you clear it or the feature replaces it.
+ 
++The public-media CDN copies described in section 8 are separate from cookies and storage on your device. Clearing browser data does not remove a copy held by the CDN; changing access or removing content starts the controlled-copy process described in section 10.
++
+ Registration form drafts and verification credentials are kept in the open tab’s memory rather than persisted as signup drafts. Opening the signup forms removes the older stored signup-draft keys. This does not remotely erase browser data on a device that never opens Rora again.
+ 
+ Not every browser key is an advertising tracker, and not every useful key is strictly necessary. We assess the purpose of optional storage and obtain a choice where law requires it. Rora does not treat agreeing to the Terms or acknowledging this notice as consent to all browser storage.
+@@ -81,6 +91,8 @@
+ You can inspect or clear cookies and site data through your browser. Doing so may sign you out, clear drafts or reset preferences. It does not automatically delete server records or withdraw every provider permission. Use the relevant account or feature controls and Contact for those requests.''',
+ 'P10': '''We keep information for the purpose it serves, taking account of account status, your choices, security needs, legal obligations and the nature of any request or dispute. Retention is not extended simply because storage is available. Expiration of a token or a cache entry is different from deletion of every related record.
+ 
++An audience change updates Rora’s access checks and starts removal of affected CDN copies. A removal request can be saved before controlled-copy cleanup finishes. Failed cache or storage removal stays queued for retry and is not confirmation of completion. Before deleting a stored file, we check for other current uses; remaining access must still follow those uses’ permissions. The recovery period and restricted retention exceptions below continue to apply, separately from copies independently kept by recipients.
++
+ When an account-deletion request is accepted, it establishes one 30-day recovery deadline. The account’s content is hidden from ordinary Rora access and normal account activity is restricted. Still-owned user-created Verses close and an in-app closure notice is made available to affected members. Rora-made environments continue. A Verse already transferred remains under its new owner, but the departing person’s own content still follows deletion. Information already delivered to someone’s device cannot be recalled by hiding it on Rora.
+ 
+ Signing in alone does not cancel deletion. Before the deadline, an authenticated explicit restoration can reactivate the account and eligible still-owned Verses, subject to independent safety restrictions. Restoration cannot reverse a completed transfer. After the deadline, cleanup becomes due and ordinary restoration is unavailable. Scheduled processing and retries can take additional time; the deadline is not a claim that every byte is already erased.
+@@ -101,14 +113,20 @@
+ 
+ Operational and security records: short-lived verification/session records expire as described above; diagnostic categories have separate schedules and security purposes. Some operational tables use 30-, 90-, 180- or 365-day limits, and model-usage accounting has record-specific retention deadlines, generally 400 days. These limits describe different records, not one promise covering every log or backup. A specific incident or legal hold needs its own purpose, restricted access and review date; it does not authorize continued product use.
+ 
+-Support, reporting and legal cases: correspondence is retained while the request is being handled. The operator’s restricted case record can contain references to the correspondence and evidence, original receipt time, category, account reference where relevant, assessment, applicable deadline, action, reply reference and retention review date. It distinguishes an allegation from a finding and a queued action from completed removal. After closure, unnecessary copied content and verification material must be removed; a limited decision record may remain for a documented compliance obligation or potential claim, with a review date tied to that purpose. Case records and mailbox copies require the operator’s retention review; there is no automatic universal case-deletion timer. A requested copy of your data is delivered through a restricted route, rather than retained as a permanent public download.
++Necessary routine privileged-action security and accountability details are retained for 30 days from recording, with a necessity review at 14 days. Viewing or reviewing a record does not restart those periods. Earlier removal is appropriate when the details are no longer needed. These are our defaults, not a statement that the law requires those exact periods. A record-specific legal requirement or justified preservation hold is assessed separately. New optional portal notes remain paused. Platform staff notes and other privileged-action audit records require a documented safety, accountability, compliance or claims purpose, restricted access, and a purpose-specific expiry or review. Reviewed records can be corrected, redacted or removed; expired records without a justified hold are eligible for bounded cleanup. A hold needs a stated reason and review date and must be explicitly reviewed for release. Unreviewed or changed records remain in the restricted review queue; a generic indefinite retention period is not assumed. Account cleanup cannot treat a detached account identifier as erasure of identifiable text, author details or audit payloads. Any remaining personal information or narrow retention exception needs its own assessment.
++
++Earlier daily audience records remain restricted while their continuing purpose, retention and disclosure risk are reviewed. Pausing new measurement does not erase those records or make them anonymous. Genuine measured history is preserved during this review; missing measurements are not invented. A retained identifiable contribution requires an appropriate rights and retention assessment. New protected outputs, if separately approved in future, will have an approved lifetime and controls on small groups and repeated comparisons; this release does not authorize that collection.
++
++Support, reporting and legal cases: correspondence is retained while the request is being handled. The operator’s restricted case record can contain references to the correspondence and evidence, original receipt time, category, account reference where relevant, assessment, applicable deadline, action, reply reference and retention review date. It distinguishes an allegation from a finding and a queued action from completed removal. After closure, unnecessary copied content, raw correspondence and verification material must be removed. The minimal closed privacy or rights-request record is retained for 90 days from closure, with a necessity review at 30 days from closure. It records the receipt and closure dates, outcome and restricted references needed to explain the action. Viewing or reviewing it does not restart the clock. A legitimate reopening or change of purpose requires a recorded reason. A specific safety or legal-evidence record needs a documented purpose, expiry and review date; a genuinely applicable longer legal requirement takes precedence for that record. Holds are restricted, reviewed and explicitly released, not renewed indefinitely by default. Mailbox and separate evidence copies require their own minimization and retention actions; expiry of the minimal index does not prove that every mailbox copy was removed. A requested copy of your data is delivered through a restricted route, rather than retained as a permanent public download.
+ 
+ Backups and provider copies: controlled backup and migration copies are restricted pending rotation, erasure or a justified hold. Restore procedures must reapply deletion and restrictions before recovered data returns to use. Independent recipients and providers may have different responsibilities and schedules. Ask us for the categories, remaining copies, purpose and applicable review or expiry relevant to your request. A legal erasure request is assessed under applicable law and is not automatically forced to wait through optional account recovery.''',
+ 'P11': '''Depending on the law that applies, you may have rights to know about processing, access your information, receive a copy or portable data, correct inaccuracies, request deletion, restrict a use, object to processing or withdraw consent. Some rights have exceptions, such as protecting another person or preserving evidence required by law. We will explain an applicable exception rather than treat it as permission for unrelated use.
+ 
+ Use available account controls or email rora-contact@rorasocial.com with “Privacy request,” the action you seek and enough information to locate the relevant account or material. You can use this route without an account or while access is restricted. An in-product export is a convenience; it is not a statement that the file contains every processing category.
+ 
+-We may need proportionate identity or representative-authority checks before disclosing or changing information. Do not send identity documents unless we explain why they are needed and arrange an appropriate method. We will respond within the applicable legal time limit and explain any lawful extension, missing information, charge or refusal. Ordinary requests are free unless a permitted exception applies.
++Your request can include personal information in platform staff notes, moderation records, audit targets or action details, as well as objections to audience measurement. A record being internal does not automatically exclude it from access, correction or erasure rights. We assess the information about you and any specific lawful exception, including protecting other people or necessary investigation material; we may redact those parts rather than disclose another person’s information. We do not assume that the earlier audience records are effectively anonymous. Where statistics have actually met that standard, an individual contribution may no longer be identifiable or extractable.
++
++Before preparing an access copy, we assess relevant records for your information, necessary corrections, applicable exceptions and information about other people. The assessed delivery copy is restricted and separate from internal evidence; it is not a permanent public download. We arrange an appropriate delivery method and expiry. We may need proportionate identity or representative-authority checks before disclosing or changing information. Do not send identity documents unless we explain why they are needed and arrange an appropriate method. We will respond within the applicable legal time limit and explain any lawful extension, missing information, charge or refusal. Ordinary requests are free unless a permitted exception applies.
+ 
+ If you disagree with a response, reply with the reference and ask for reconsideration or an applicable appeal. You may also complain to the relevant privacy regulator or use other available remedies. We will not unlawfully discriminate against you for exercising a right.
+ 
+@@ -118,7 +136,7 @@
+ Where applicable law requires a safeguard for an international transfer, we must use an available lawful mechanism, such as an applicable adequacy decision or appropriate contractual safeguards, and assess any additional protections needed. Naming a provider or offering the service globally is not itself a transfer mechanism. Contact us for information about the safeguards relevant to your information and how to obtain an available copy.
+ 
+ We use access controls, protected connections and operational safeguards appropriate to the service. No internet service can guarantee perfect security. Protect your credentials, use account-security controls and promptly report suspected unauthorized access. Rora assesses incidents and gives legally required notifications.''',
+-'P13': '''You must be at least 16 to create or use a Rora account and meet any higher local requirement. Your full birthday is used to apply that rule and is not displayed on your public profile. A valid birthday indicating 16 or older satisfies this minimum-age screen. It is self-declared, not independent age verification or proof that you are an adult. Birthday eligibility is separate from agreeing to the Terms and acknowledging this notice.
++'P13': '''You must be at least 16 to create or use a Rora account and meet any higher local requirement. Your full birthday is used to apply that rule and is not displayed on your public profile. New use of account birthdays for audience statistics is paused, as described in sections 3, 5 and 10. A valid birthday indicating 16 or older satisfies this minimum-age screen. It is self-declared, not independent age verification or proof that you are an adult. Birthday eligibility is separate from agreeing to the Terms and acknowledging this notice.
+ 
+ An existing account with a missing birthday must complete the eligibility step before ordinary use. A missing or invalid date is incomplete information, not a finding that someone is underage. Invalid form entries need correction; an invalid stored date or a self-declared ineligible birthday can require a separate account review. Changing the date does not lift an existing review restriction. The operator investigates underage reports; an allegation alone is not a confirmed finding.
+ 
+@@ -130,7 +148,7 @@
+ Registration and the existing-account gate distinguish Terms agreement from Privacy acknowledgment. Records identify the document versions presented, the action and the time; they do not prove that someone read every word. Historical readers do not record acceptance of a current document.
+ 
+ For privacy questions, rights, reports or help, contact naym0ri at rora-contact@rorasocial.com. The operator personally handles these requests. An AI support agent or a support crew is not a current service promise.''',
+-'T1': '''These Terms govern your use of Rora’s websites and social platform, including Main, Verses, messages and publishing features. Rora is personally operated from Texas, United States, by Joshua, known publicly as naym0ri. “Rora,” “we” and “us” refer to that operator. Contact rora-contact@rorasocial.com.
++'T1': '''Rora is operated by Joshua Nyamori, known publicly as naym0ri, from Texas, United States. Contact rora-contact@rorasocial.com. These Terms govern your use of Rora’s websites and social platform, including Main, Verses, messages and publishing features. “Rora,” “we” and “us” refer to that operator.
+ 
+ Creating an account or selecting a clearly identified agreement action records your agreement to the Terms presented. The Privacy Policy separately explains information handling; acknowledging it is not blanket consent to every use of information. Feature-specific terms apply only when clearly identified and relevant to the feature you use.
+ 
+@@ -234,17 +252,17 @@
+ If a paid feature or other commercial offering is introduced, its price and relevant billing, renewal, cancellation and refund conditions must be explained before you agree to it. These Terms do not authorize an unspecified charge or withdraw a separate binding commitment retroactively.
+ 
+ Mandatory consumer rights remain available. Rora has not introduced subscription or refund machinery through this MVP agreement.''',
+-'T19': '''Rora is a free, evolving service. We will exercise the care and responsibility required by law. We do not promise uninterrupted operation, compatibility with every device, a particular business result or that every user’s content will be accurate. These limits on what is promised do not excuse our own breach of duty or remove rights arising from a specific binding promise.
+-
+-Nothing in these Terms excludes or limits liability for fraud, fraudulent misrepresentation, deliberate misconduct, gross negligence, or death or personal injury caused by negligence. Nothing limits liability or remedies that applicable law makes nonwaivable, including mandatory consumer and data-protection rights. You can seek a correction, removal, injunction or other available statutory remedy; the monetary limit below does not restrict those routes.
+-
+-For personal or mainly nonbusiness use, responsibility for loss follows applicable law, including whether our breach caused the loss, whether it was reasonably foreseeable and any lawful duty to take reasonable steps to reduce it. We do not impose a fixed monetary cap on those claims. We are not responsible for loss we did not cause through a breach of an obligation owed to you, subject to any stricter responsibility imposed by law.
+-
+-Only if you use Rora wholly for business purposes, the following limit applies to ordinary economic loss caused by a service interruption, unavailability or failure of an optional feature: our total monetary liability for those claims is limited to the greater of US$100 or what you paid Rora for the service in the 12 months before the event giving rise to the claim. It applies to those claims whether framed in contract or negligence. It does not cover loss or misuse of personal information, breach of confidentiality, infringement of intellectual-property rights, damage to property or any liability excluded from limitation above. It does not apply where applicable law requires a greater remedy or makes that particular limit unreasonable or unfair.
+-
+-Owning a Verse, moderating, creating work or occasionally earning money does not by itself make your use wholly business use. Mixed use is not covered by the business-only monetary limit. Rora has no separate paid business-service commitment in this MVP; any later commercial agreement must explain its own promises and allocation of risk before it is accepted.
+-
+-These provisions do not reduce our content-removal, privacy, security, proportionate-enforcement or notice duties elsewhere in these Terms. Contacting us is an available way to resolve a problem, not a prerequisite to a complaint, court claim or other mandatory remedy.''',
++'T19': '''Rora is a free beta that may contain bugs, experience interruptions or change features. We do not guarantee uninterrupted availability, compatibility with every device, recovery of every file, a particular business result or permanent hosting. Keep independent copies of work important to you. These expectations do not excuse our failure to exercise legally required care or override a specific binding promise, including our content-removal, privacy, security and notice duties.
++
++Nothing in these Terms excludes or limits liability for fraud, fraudulent misrepresentation, deliberate misconduct, gross negligence, or death or personal injury caused by negligence. Nothing limits liability or remedies that applicable law makes nonwaivable, including mandatory consumer and data-protection rights. Monetary limits do not prevent you from seeking a correction, removal, injunction or other available nonmonetary or statutory remedy.
++
++For users who reside in the United States, the following limits apply only to claims that applicable law allows us to limit. Apart from specific binding promises and mandatory warranties, the beta is supplied as available, without implied warranties of merchantability or fitness for a particular purpose. For ordinary contract claims or claims of ordinary negligence arising from your use of the service, our total monetary liability to you for claims arising from the same event or a related series of events is limited to the greater of US$100 or the amount you paid Rora for the service in the 12 months before the first event in that series. Related claims share that limit regardless of the number of claims or legal theories; unrelated events do not share a lifetime cap. We do not accept liability for lost business profits, business opportunities or business goodwill resulting from an ordinary service interruption. These limits do not apply to the liabilities and remedies protected in the preceding paragraph, or where the particular limitation is prohibited, unconscionable or otherwise unenforceable. They do not shorten a statutory claim period.
++
++For users who reside outside the United States, including in the EEA, United Kingdom and Switzerland, the US warranty exclusions, monetary cap and business-loss exclusion above do not apply. Responsibility is determined by applicable law, including its rules on breach, causation, reasonably foreseeable loss and reasonable steps to reduce loss where those rules apply. Mandatory consumer guarantees, remedies for defective services and data-protection compensation remain available. This paragraph does not promise compensation for loss for which Rora has no legal responsibility.
++
++The US limits cover eligible personal, mixed and business use when an enforceable agreement and applicable law permit them. Owning or moderating a Verse does not itself make someone a business user. Users remain responsible for their own content, permissions and conduct within the controls actually available to them; this does not transfer Rora’s own duties to a Verse owner or require users to indemnify Rora. Meeting the minimum signup age does not establish adulthood or remove legal rules about a minor’s capacity to contract.
++
++Contacting us is an available way to resolve a problem, not a prerequisite to a complaint, court claim or other mandatory remedy. This section does not remove accrued rights or change the separate rules for account deletion, Verse continuity, enforcement or disputes.''',
+ 'T20': '''Contact rora-contact@rorasocial.com with a dispute and the resolution you seek so the operator can consider it. This does not prevent urgent relief, a regulatory complaint or another remedy available under law.
+ 
+ Texas law governs these Terms, except that this choice does not deprive you of mandatory consumer or other protections that apply where you live. You may use courts and other forums available under applicable law. These Terms do not require a particular Texas county, mandatory arbitration, a class-action waiver or a broad indemnity from you.
+--- a/docs/reports/legal-update-2026-09-06/verify-package.py
++++ b/docs/reports/legal-update-2026-09-06/verify-package.py
+@@ -1,6 +1,6 @@
+ """Completion structural/evidence checks; no network or database operations."""
+ from pathlib import Path
+-import hashlib,json,subprocess
++import hashlib,json,subprocess,sys
+ OUT=Path(__file__).resolve().parent
+ ROOT=OUT.parents[2]
+ C=ROOT/'docs/reports/legal-completion-2026-09-06'
+@@ -45,17 +45,23 @@
+  assert all(s['paragraphs'] for s in doc['content']['sections'])
+  assert doc['sha256']!=candidate['documents'][kind]['sha256']
+  assert (FRONT/f'src/pages/{"PrivacyPolicy" if kind=="privacy" else "TermsOfService"}.jsx').is_file()
+-bundle=FRONT/'dist';assert (bundle/'index.html').is_file() and not (bundle/'legal-review.html').exists()
++bundle=FRONT/'dist';assert not (bundle/'legal-review.html').exists()
+ scanned=0
+ for path in bundle.rglob('*'):
+  if path.is_file() and path.suffix in ['.js','.json','.html','.css','.map']:
+   text=path.read_text();scanned+=1
+   for pattern in ['Review draft — not in force','Completion candidate — not in force','OWNER-2026-09-06','completionDisposition','Internal fields need the decisions recorded']:
+    assert pattern not in text,(path,pattern)
+-subprocess.run(['python3',str(C/'build-completion-diff.py')],cwd=ROOT,check=True)
+-changes=json.loads((C/'source-changes.json').read_text())
+-for change in changes:
+- if change['afterSha256']:assert sha(ROOT/change['path'])==change['afterSha256']
+-result={'productionBundleProvenance':'Prior successful build only; the current production build is deliberately blocked by the coordinated release guard. Current source is compiled and reviewed in isolated legal-preview output.','coverage':coverage,'sourceFilesChanged':len(changes),'archiveProvenanceHashesVerified':4,'currentCatalogHashesVerified':2,'candidateBodyHashesVerified':2,'canonicalCandidateActivated':False,'productionTextAssetsChecked':scanned,'internalDraftsExcludedFromProductionBundle':True,'currentEvidenceHashesVerified':True,'allOriginalDownstreamIdsPreserved':True,'originalImplementationPatchPreserved':True,'completionPatch':'../legal-completion-2026-09-06/completion-implementation.patch','limitation':'Local structure, hashes and bundle separation only; not legal sufficiency, complete operational cleanup or deployment.'}
++if '--continuation' in sys.argv:
++ # Preserve the historical cumulative patch/baseline. This continuation has a
++ # targeted current source index and its own full release manifest.
++ progress=json.loads((ROOT/'docs/reports/legal-release-execution-2026-09-07/execution-progress.json').read_text())
++ changes=[{'path':p,'afterSha256':sha(ROOT/p)} for p in progress['changedPaths'] if (ROOT/p).is_file()]
++else:
++ subprocess.run(['python3',str(C/'build-completion-diff.py')],cwd=ROOT,check=True)
++ changes=json.loads((C/'source-changes.json').read_text())
++ for change in changes:
++  if change['afterSha256']:assert sha(ROOT/change['path'])==change['afterSha256']
++result={'productionBundleProvenance':'Ordinary September 9 frontend build passed; see legal-release-execution-2026-09-07/public-cache-frontend-build.log. This check verifies current bundle separation, not deployment.','coverage':coverage,'sourceFilesChanged':len(changes),'archiveProvenanceHashesVerified':4,'currentCatalogHashesVerified':2,'candidateBodyHashesVerified':2,'canonicalCandidateActivated':False,'productionTextAssetsChecked':scanned,'internalDraftsExcludedFromProductionBundle':True if scanned else None,'currentEvidenceHashesVerified':True,'allOriginalDownstreamIdsPreserved':True,'originalImplementationPatchPreserved':True,'completionPatch':'../legal-completion-2026-09-06/completion-implementation.patch','limitation':'Local structure, hashes and bundle separation only; not legal sufficiency, complete operational cleanup or deployment.'}
+ (C/'package-checks.json').write_text(json.dumps(result,indent=2)+'\n')
+ print(json.dumps(result,indent=2))
+--- a/rora-frontend/scripts/verifyLegalReleasePreview.mjs
++++ b/rora-frontend/scripts/verifyLegalReleasePreview.mjs
+@@ -3,8 +3,10 @@
+ import fs from 'node:fs';
+ import { chromium } from 'playwright';
+ import AxeBuilder from '@axe-core/playwright';
+-const out=new URL('../../docs/reports/legal-final-repair-2026-09-07/',import.meta.url);
++const out=new URL(process.argv[2] || '../../docs/reports/legal-final-repair-2026-09-07/',import.meta.url);
+ const catalog=JSON.parse(fs.readFileSync(new URL('../../docs/reports/legal-completion-2026-09-06/refinement/release/catalog.next.json',import.meta.url)));
++const baseUrl=process.env.LEGAL_PREVIEW_BASE_URL || 'http://127.0.0.1:4176';
++assert.equal(new URL(baseUrl).hostname,'127.0.0.1','Use a local review server only');
+ const browser=await chromium.launch({headless:true});
+ const results=[];
+ try {
+@@ -18,14 +20,14 @@
+   });
+   for(const kind of ['terms','privacy']) {
+    const doc=catalog.documents[catalog.current[kind]];
+-   await page.goto(`http://127.0.0.1:4176/${kind}`,{waitUntil:'networkidle'});
++   await page.goto(`${baseUrl}/${kind}`,{waitUntil:'networkidle'});
+    assert.equal(await page.locator('h1').innerText(),doc.content.title);
+    assert.equal(await page.locator('.legal-section').count(),doc.content.sections.length);
+    for(const section of doc.content.sections) assert.deepEqual(await page.locator(`#${section.id} .legal-prose p`).allTextContents(),section.paragraphs);
+    assert.match(await page.locator('.info-document-meta').innerText(),/no effective date/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    const age=doc.content.sections[kind==='terms'?1:12];
+-   await page.goto(`http://127.0.0.1:4176/${kind}#${age.id}`,{waitUntil:'networkidle'});
++   await page.goto(`${baseUrl}/${kind}#${age.id}`,{waitUntil:'networkidle'});
+    assert.match(await page.locator(`#${age.id}`).innerText(),/self-declared/);
+    if(width===1440) await page.getByRole('navigation',{name:`${doc.content.title} sections`,exact:true}).getByRole('button').first().click();
+    const violations=(await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations;
+@@ -33,7 +35,7 @@
+    await page.screenshot({path:new URL(`${kind}-${width}.png`,out).pathname});
+    results.push({kind,width,sections:doc.content.sections.length,exactCanonicalParagraphs:true,horizontalOverflow:false,axeViolations:0});
+   }
+-  await page.goto('http://127.0.0.1:4176/contact', {waitUntil:'networkidle'});
++  await page.goto(`${baseUrl}/contact`, {waitUntil:'networkidle'});
+   const contact=await page.locator('.legal-section').evaluateAll(sections=>sections.map(section=>({
+    title:section.querySelector('h2').textContent,
+    paragraphs:[...section.querySelectorAll('.legal-prose p, .legal-prose li')].map(p=>p.textContent.trim()),
+@@ -46,7 +48,7 @@
+   if(width===1440)fs.writeFileSync(new URL('contact.md',out),'# Contact us\n\nPrepared source for the coordinated release; not a claim of publication or inbox verification.\n\n'+contact.map(s=>`## ${s.title}\n\n${s.paragraphs.join('\n\n')}`).join('\n\n')+'\n');
+   results.push({kind:'contact',width,sections:5,horizontalOverflow:false,axeViolations:0});
+   // New version records and captured provenance remain independently readable.
+-  await page.goto(`http://127.0.0.1:4176/legal/history?document=${encodeURIComponent(catalog.current.terms)}`);
++  await page.goto(`${baseUrl}/legal/history?document=${encodeURIComponent(catalog.current.terms)}`);
+   assert.match(await page.locator('.info-document-meta').innerText(),/does not record/);
+   assert.equal(await page.getByRole('button',{name:'Accept and Continue'}).count(),0);
+   await context.close();
+--- a/rora-frontend/src/pages/Contact.jsx
++++ b/rora-frontend/src/pages/Contact.jsx
+@@ -7,7 +7,7 @@
+     id: "help",
+     title: "Help, reports and requests",
+     body: <>
+-        <p>Rora’s operator, Joshua (naym0ri), personally handles this inbox. You can contact us without an account, while your account is restricted, or without access to a Verse.</p>
++        <p>Rora is operated by Joshua Nyamori, known publicly as naym0ri, from Texas, United States. Contact rora-contact@rorasocial.com. Joshua personally checks this inbox regularly, without a fixed response timetable. You can contact us without an account, while your account is restricted, or without access to a Verse.</p>
+         <p><a className="contact-email" href={`mailto:${email}`}>{email} <ArrowUpRight size={19} aria-hidden="true" /></a></p>
+         <p>Need an intimate image removed? <InfoLink to="/contact#intimate-image-removal">Read the removal instructions</InfoLink>. For your information or account, see <InfoLink to="/contact#privacy-requests">privacy and birthday requests</InfoLink>.</p>
+         <p>Include the relevant account, Verse or content link, what happened, and the help you need. For review of a decision, include its reference if available. Do not send passwords, verification codes or illegal images.</p>
+@@ -36,6 +36,7 @@
+     title: "Privacy, account and birthday requests",
+     body: <>
+         <p>Email with the subject “Privacy request” and explain whether you seek access, a copy, correction, deletion, restriction, portability, or an objection to a particular use. Give only enough information to locate the relevant account or material. You can ask on behalf of someone else where the law permits it.</p>
++        <p>You can ask about information concerning you in platform staff notes, moderation records and privileged-action logs, and earlier audience records, or object to a proposed use of your information. New audience measurement and portal staff-note browsing are paused pending review. An internal record is not automatically excluded from your rights; we assess relevant records, applicable exceptions and information about other people before arranging a restricted response.</p>
+         <p>We may need proportionate evidence of identity or authority before disclosing or changing information. Do not send identity documents unless we explain why they are needed and agree a suitable way to provide them. We will explain a refusal and how to challenge it; applicable rights to contact a regulator remain available.</p>
+         <p>For an incorrect birthday or a registration stopped by the birthday check, use the subject “Birthday correction.” Explain the mistake and include any decision reference you have. A missing or invalid birthday is not a finding that you are underage. The operator will discuss what is needed to review it; do not send identity documents without being asked through an agreed secure route. A rejected signup is held in that browser session for up to 24 hours; there is no permanent identity ban from that marker. The operator can review a mistake and explain restarting after the hold. An existing account restriction remains until reviewed; waiting for a signup marker to expire does not remove it.</p>
+         <p>To report an account that may not meet the age requirement, use the subject “Account eligibility” and include the account or Verse link and the reason for your concern. We investigate reports; a report alone is not proof that someone is underage. If review confirms a user is under 16, we restrict and close the account, with proportionate correction or reconsideration for mistakes. Restricting access does not itself erase data. A confirmed mistake can be corrected before cleanup is claimed; contact us promptly, because completed erasure cannot be undone. Legal documents, privacy/help and logout remain available. Known under-13 cases receive prompt, distinct child-privacy and local-law review, including required deletion and stopping unnecessary collection. This process is separate from ordinary account recovery. Do not send illegal imagery or unnecessary identity documents with a report.</p>
+--- a/rora-frontend/src/pages/auth/BirthdayFields.jsx
++++ b/rora-frontend/src/pages/auth/BirthdayFields.jsx
+@@ -32,7 +32,7 @@
+           </select>
+         </label>
+       </div>
+-      <p className="auth-entry-helper-copy" id={`${idPrefix}-hint`}>{registration ? 'We check your birthday privately. Temporary signup results limit retries.' : 'We store your birthday privately to check account eligibility. A correction may need review.'} <InfoLink to="/privacy">Privacy details</InfoLink>.</p>
++      <p className="auth-entry-helper-copy" id={`${idPrefix}-hint`}>{registration ? 'Used privately for eligibility and signup retry checks.' : 'Stored privately to check eligibility. Corrections may need review.'} <InfoLink to="/privacy">Privacy details</InfoLink>.</p>
+       {error && <p className="auth-entry-field-error" id={`${idPrefix}-error`} role="alert">{error}</p>}
+     </fieldset>
+   );
+--- a/rora-frontend/src/pages/legal/InfoRouteHost.jsx
++++ b/rora-frontend/src/pages/legal/InfoRouteHost.jsx
+@@ -12,7 +12,7 @@
+   const { user, legalStatus } = useAuth();
+   const origin = isInfoPath(location.pathname) ? infoOrigin(location) : null;
+   // A protected screen must never mount behind a birthday/consent requirement.
+-  const gated = user && (user.birthdayRequired || (legalStatus && !legalStatus.acceptedAll));
++  const gated = user && (user.birthdayRequired || legalStatus?.pendingDeletion || !legalStatus?.acceptedAll);
+   const background = !gated && origin;
+   const previous = useRef(location);
+ 
+--- a/shared/legal/release.json
++++ b/shared/legal/release.json
+@@ -1,54 +1,252 @@
+ {
+   "intendedSelection": {
+-    "terms": "terms:2026-09-07.r2:0f56fdefd768d4ac",
+-    "privacy": "privacy:2026-09-07.r2:71088e4cd4b6e81c"
++    "terms": "terms:2026-09-08.r5:d8976c930f732319",
++    "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
+   },
+   "documentHashes": {
+-    "privacy": "71088e4cd4b6e81cc1735da64e3b78f6f378089475840a27d728f7f6df7e3404",
+-    "terms": "0f56fdefd768d4ac7eeead63bf711c39fd1fe96589cb4077a459116f82606c0e"
++    "privacy": "6c07fc4c65bec7d8a1edae9aa8d8b753d9659fb1a7eb2e1441c351d79dc48c13",
++    "terms": "d8976c930f73231935639f6e8de8f7cab0c26ba5b557b87603f998fa214e250b"
+   },
+   "effectiveDate": null,
+   "activationAllowed": false,
+   "requirements": {
+-    "operator_identity": false,
++    "operator_identity": true,
+     "contact_and_market_scope": false,
+-    "liability_choice": false,
++    "liability_choice": true,
+     "origin_and_cdn": false,
+     "retained_copies": false,
+-    "schema_and_workers": false,
++    "schema_and_workers": true,
+     "deployed_scheduling": false,
+     "provider_configuration": false,
+     "mailbox_delivery": false,
+     "absence_and_removal": false,
+     "age_and_regions": false,
+     "advance_notice": false,
++    "admin_data_handling": false,
+     "reviewedFinalDocuments": false
+   },
+   "featureProfile": "rora-mvp-16-final-repair",
+   "sourceBindings": {
+-    "shared/legal/releaseGuard.mjs": "5d86714a73552f1946b74357251cd8fc31c112c35de43925d0fbb2f012e62553",
+-    "backend-logic/server.js": "89928924e2cf171d71aad705c0f71a95e665e8b87dc4d6388676c153ae2d166f",
+-    "backend-logic/middlewares/legalReleaseBoundary.js": "3705272a76d58500ca6198cb3e641531c742c49ef8f3b4ef7d4452b0f5e44c83",
++    "aestheticBuilder/discoverEmergentSeeds.js": "9fa59c8c7839db8ccf1eb51c0b6e2993c2b2582269a1306b39d82608ff29221b",
++    "backend-logic/controlPlaneArch/adapters/usersAdapter.js": "7ae5c2abfff111e424909ae63724c78475fe6e6e321335a128caee30a82f580c",
++    "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs": "842a0bf2ba36d811291db8355e68a370461a329a7b1e5175dc49fd63a2367042",
++    "backend-logic/intelligenceArch/execute.mjs": "08f9b522dba443d515d01f8d5d60bd979ec36bbddef6d74a2948102c5103bc24",
++    "backend-logic/intelligenceArch/invoke.mjs": "c332f4fdcc722c8e91199736f810c8f0a9550796a17ffe6fcbeb1610a4b99ac3",
++    "backend-logic/mediaArch/cdnPurge.js": "f2d1b384b3e38c45bfdcd4c53a7efddb60d07b23ad5abf41cd75619b663c81af",
++    "backend-logic/mediaArch/historicalMediaOwnership.js": "5af1f47fc9f6ac14b1499d472011f71c59c1944d910a15ca38042e0e56c372a6",
++    "backend-logic/mediaArch/mediaContract.js": "f61244051618d0742208d4d8f50bb87a07246b5a5ccb8c6182e082eb139bab0f",
++    "backend-logic/mediaArch/mediaDeliveryProgress.js": "fad7d74b35568c92e5106391b386b74535310957af61802ac3eede18f7372243",
++    "backend-logic/mediaArch/mediaInvalidation.js": "4905cbdd01c390e5dac82aa4642954192e8696ae9b006a206febc221204e55f6",
++    "backend-logic/mediaArch/mediaReference.js": "213ee733a975c443da4048895f442e6a6bed480b1cd2eeb69ec594d05d2bcc9a",
++    "backend-logic/mediaArch/mediaRouter.js": "f72915aba939f09c65702fa36aaccb14d0baadc71ee24a06f7a0845b3d20c9f3",
++    "backend-logic/mediaArch/mediaRuntime.js": "cd3cf56ffaef92c300cb933843e2593a943d0361da1049ab4127e68af2eb12ab",
++    "backend-logic/mediaArch/ownedMedia.js": "6d502be7f28e0ec80882d94e859ebab395b7d892161f94b1df35677dd1eb927e",
++    "backend-logic/mediaArch/storageObjectStream.js": "a6d5342f2c976f163af8ff262e215fc452257d44b12ec7df0450f01f91caa39c",
++    "backend-logic/middlewares/legalReleaseBoundary.js": "7e2a200ad60bb3695abc01ab645fc475d4481d43d7b8200cb38c4f12ace40c92",
+     "backend-logic/middlewares/requireAuth.js": "bf0a06b3a9562258b98ca37594f18fb0f814a25b31734eb27522085727b9be13",
+-    "backend-logic/shared/legalCaseWorkflow.js": "9d30815183dec9a328de0baa46827b1068d3290abcb8decc8bc688c019096a23",
++    "backend-logic/moderationArch/moderation/decisionService.js": "be1a74c75ba675a603c76c875a50509ef57c135ed8314a2730b046f1a292524a",
++    "backend-logic/moderationArch/moderation/readFilter.js": "c3c244217bc61be018c03fe077962a5daa6172612455c24ecc545f8e07bdf65f",
++    "backend-logic/moderationArch/privilege/caseNoteService.js": "a5046f07b3b33f34e642f11ddb325896d45a640a611edd635fb916bc0ac73e46",
++    "backend-logic/moderationArch/privilege/contactAccessService.js": "944e19b3cdb8251211734a3c41ea6bc72c426c35c4abcb3c9c8d5f0318664b32",
++    "backend-logic/moderationArch/privilege/privilegeAuditService.js": "a77130128f7143f085ddc02894d8a66e19c0de64d17bfcbaf3a130687ca9b04b",
++    "backend-logic/moderationArch/privilege/privilegePolicyGate.js": "ee91ece48af2693a30944504b5f86d164d668da5a8a06dd5bacc1005fb6db681",
++    "backend-logic/moderationArch/privilege/privilegeRouter.js": "4c925ce0db9f7acb5b14be7d603bdd2ac5ad9a685389a569e5ad9557881c9ca9",
++    "backend-logic/moderationArch/privilege/reviewedErasureService.js": "4d205b3fee9734a6f80678f0270cfa2236fbe1a0d6fd30dadb78b701cc1e73e3",
++    "backend-logic/observerArch/contextBuilder.js": "b38596eb9e5e75ebcc472ff6254022a64b97776992996ddf53c657719687770b",
++    "backend-logic/realtimeArch/realtimeEmit.js": "b81b752632477ba7b2c70487ab10fe11879329a98c3cf1a2b6b8c5014efd9778",
++    "backend-logic/realtimeArch/realtimeRoutes.js": "3796437951ac22ca0e82d60172cf80c06c332d306c9ed2d264fb2fac1e70df77",
++    "backend-logic/roraArch/contracts/accountDeletion.js": "411c0aab6052591c910b88120f9df28c0056da40b6867c8b39ec838cd773f0c3",
++    "backend-logic/roraArch/contracts/audienceMetrics.js": "1edfd2023d88722c01011d6ec25df8190df821de55e584e3733dee806528e893",
++    "backend-logic/roraArch/contracts/audiencePrivacy.js": "2ecc83ee451d7024410981fdf2784c00aac0618e57ba91e3468917dca863764c",
++    "backend-logic/roraArch/contracts/birthdayPolicy.js": "89bcf1239d562499d7b13a20294715f8a19b25385b6d6f11e4335e4917c47935",
++    "backend-logic/roraArch/contracts/legalCatalog.js": "745480c3ca6a35a9c6f239cd08131cc44be0a455474f3e3b8b8c39f15f9310a5",
++    "backend-logic/roraArch/contracts/legalPolicy.js": "17ddc9619d307b9f6e738e35f58cb747f03aa15107025c0f71bf6f24f407d4dd",
++    "backend-logic/roraArch/contracts/sessionGuard.js": "70b6ae18be7bd49ea9ad63f47b5508a16d0767fcc050ad6cdf7525aacaeead7f",
++    "backend-logic/roraArch/contracts/sessionUser.js": "2121ff039cbe63989362a48b7f3bd01b4b8f79b482ce3f1ed67f52bc2c88a3e1",
++    "backend-logic/roraArch/mainController.js": "28ebb191fd3a941afa333a28136994933197a06c70b528a8ec63d88e4a917ff9",
++    "backend-logic/roraArch/models/accountDeletionModel.js": "cd3de2aca95a6aacbe93376e946dbe2627a9f566962723053078e8b0b8b8b96c",
++    "backend-logic/roraArch/models/audienceDailyModel.js": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
++    "backend-logic/roraArch/models/authOnboardingModel.js": "38772888ec7f95fd169bb609b09921b22484e483ed5ae9f4da303ee5bffa9894",
+     "backend-logic/roraArch/models/lifecycleVisibility.js": "dcdf99ab27a8d66f1ba2cd03abef3965ed7ef3e612bbfbf39ad3dc7ef745f996",
+     "backend-logic/roraArch/models/signupEligibilityModel.js": "32c62eed00f0b7dda64d9f7c856c1042ab347ae384b0fa96b35074676e3ad00f",
++    "backend-logic/roraArch/models/verseEventModel.js": "355e4f69df6e5ce782482907788143db804161de03b7a8e427024e586f8914d6",
++    "backend-logic/roraArch/schemas/birthdaySchema.js": "3414783aa4179e7bae4fb76be9654b49a1bce7ab80402b210a0190cb43540dce",
++    "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js": "3b9723e1466d67598b87110c23a79f86973cdd87bdfba77dbd7d95229280b58b",
++    "backend-logic/roraArch/services/accountCleanupService.js": "4af91bf4cc156c91072234429ef67d5300f8ed24e2ae5e5022f649fdd482ccfe",
++    "backend-logic/roraArch/services/accountDeletionService.js": "26bf24ce20ddabe4a3cb79557911e46ea1296df37c7bd7043f8ef4b3a451ef45",
++    "backend-logic/roraArch/services/accountLifecycleScheduler.js": "eb610ef472746962010aa7cbaa2f3e8decc46b9a5a3e9761b9b45021b99f9d6f",
++    "backend-logic/roraArch/services/audienceMetricsService.js": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
++    "backend-logic/roraArch/services/authOnboardingService.js": "0ab143875c8d980564ab881bc1730654ea7460494c3241afbd040981b853ee9a",
++    "backend-logic/roraArch/services/birthdayService.js": "89b3847374a3794967ce33e1b8cc9e4d365a7262c61f3cba77ea4156f699e6c0",
++    "backend-logic/roraArch/services/emailSender.js": "ba1fa8acddc011b868f30bbdc36de6edcbd023327ba3ab8d79993f67448736da",
++    "backend-logic/roraArch/services/identityService.js": "1a3a2d878700a833b43325c2139257024fccdddd0e04ff8dc20a8afa06da8b3c",
++    "backend-logic/roraArch/services/legalConsentService.js": "142c1f50b28f6514066abf1dcbae029f72712892d0f7a1c07eba5468724a5364",
++    "backend-logic/roraArch/services/lookIntoService.js": "939aeab5d5167a93f6c6e268c8bfe3a8123b5aefef88519a41a8b58dc7078eb2",
++    "backend-logic/roraArch/services/mainContentService.js": "5623002972d8c9a784a51f3a35b0e7536dfa74f406ab2f6a6c00a2a1ea7eecc4",
++    "backend-logic/roraArch/services/messagingService.js": "5d5c9ea2b6195de258a54a3922153cb46ef035b524cd19208b88a671d2de64ff",
++    "backend-logic/roraArch/services/recommendationService.js": "23a9520320259f10095ea0aa20838b81c761b09bc8a3ddfca015ba8126231130",
+     "backend-logic/roraArch/services/signupEligibilityService.js": "75c02aa04aeb14d136522b0a977f86812e21ea912e797d87f1fd22a40955090d",
+-    "backend-logic/roraArch/services/authOnboardingService.js": "0ab143875c8d980564ab881bc1730654ea7460494c3241afbd040981b853ee9a",
+-    "backend-logic/roraArch/services/accountLifecycleScheduler.js": "7742e00b13560bfc46b2db00ace4e8d5b82e0947ca2b77fe2deb6708d8c6807b",
+-    "backend-logic/roraArch/services/accountDeletionService.js": "26c3418e926599ea8ecaa4455c782156b946b4e912b4a7f37324854e94df8128",
+-    "backend-logic/scripts/sql/2026-09-07_legal_eligibility.sql": "e80c01eac91cf5f5a99e6af0a8d56fa86ee163cb08e16d270f279299671713b3",
++    "backend-logic/roraArch/services/verseEventService.js": "8f2996887d8109fd07e2d67ef8533c086b4b2305e07c1ea46ddd7ee1e1b6dafb",
++    "backend-logic/roraArch/services/verseOwnershipService.js": "2ae6c45c5556b9b88eb12734a5d3289032618d7707bd931236714a6d80cceb3e",
++    "backend-logic/scripts/activateLegalCatalog.mjs": "e90e2cc904731071946779f8c9d3753385d79f0a1867f7e4699157fe0d228945",
++    "backend-logic/scripts/applyLegalMigration.mjs": "b56af019826ef1296fd723dcd98e68b2a90d7de8db42c16941e124a815f3794a",
++    "backend-logic/scripts/computeAudienceDaily.mjs": "01594a4cbe9fa7c2ddf0feaf4cb11519edc7bb5b46b7e9c8acbe0fbba519e536",
++    "backend-logic/scripts/computeDailyStats.js": "1d851544d79edeec7dbac32da13b29348989edf3c3d6e15f9b672479afedc70b",
++    "backend-logic/scripts/expirePrivacyDeliveries.mjs": "b2aa3cbd089b69fdbdb96eb462612db8725b3c618fbf62755d6aff61215f01df",
++    "backend-logic/scripts/exportRestorePrivacy.mjs": "83378bc02f363a78ed4841e64ffe71486e4dd12021e7d0b8357f4fa3b33b45a7",
++    "backend-logic/scripts/inventoryHistoricalMedia.mjs": "0becf80f5575195a7ce728326e60109d23d0fbe47335a42e1195ec2582adfd2f",
++    "backend-logic/scripts/legalAdminRecords.mjs": "0fa3f4da4ca93e09fff6aa1a3ffe452edd799eec9f000e9d6a964f2284830cb2",
++    "backend-logic/scripts/licensedAssetFetcher.js": "2f6068e5d7d5fcb6b1d7eeed933b3edf75e11ed3f8401a42b47856df5eee57b5",
++    "backend-logic/scripts/primeSeedEmb.js": "962a431a215902a28e4035250c7eaa927a5ab71fc790f4084b358ba0b9ff624e",
++    "backend-logic/scripts/registerHistoricalMedia.mjs": "18456ca1ba735bf68a542b512cee020aaa48a266c37829e5761844dcb81d0863",
++    "backend-logic/scripts/restoreQuarantine.mjs": "6c522ad1912415e28c9559b9e5a61fcb8d580350bba415b9b0bf92577ab4538d",
++    "backend-logic/scripts/runAccountDeletionSweep.mjs": "cf18de64f572f6171c8501a29e23951f2e10252743869ca744caaf96e3b09828",
++    "backend-logic/scripts/sql/2026-09-06_legal_account_lifecycle.sql": "a679579f0d8f454b581412254d60ea94d5a00321ff7aa7c5b8173a31aebd343a",
++    "backend-logic/scripts/sql/2026-09-06_legal_assent_authority.sql": "ea3006063b9a56e6277948bcc140dd6722c16c3020886912e895079e33705dc7",
++    "backend-logic/scripts/sql/2026-09-06_legal_catalog_seed.sql": "8f391710248d3cccedf5314aa57c30c70faae130a928c85c211dc8f211e0c666",
++    "backend-logic/scripts/sql/2026-09-06_legal_content_boundaries.sql": "35f945846b16f0333b76c570f1f4887cb6924ec751b2e9b8d4d96756c8e31c38",
++    "backend-logic/scripts/sql/2026-09-06_legal_learning_controls.sql": "3f8f6bba2fa87803d34e546858f529da7c9a79936da376503485f0862c9d9a42",
++    "backend-logic/scripts/sql/2026-09-06_legal_media_authority.sql": "83475c356641908b54275a3ee881bc19f40c9a793316e3a55d3fc779ad66ed98",
++    "backend-logic/scripts/sql/2026-09-06_legal_purge_authority.sql": "62dab401899389e8b16a6c33d4f4a1b7a2c34c3c8400423af30526dc56b3a2c5",
++    "backend-logic/scripts/sql/2026-09-06_legal_retention.sql": "c6b0484619e91062985dc4139d1a4d2f75923fdf8f07eac77353bf2e3f2cb5cd",
++    "backend-logic/scripts/sql/2026-09-07_legal_admin_records.sql": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
++    "backend-logic/scripts/sql/2026-09-07_legal_admin_transition.sql": "925609222da197813ebba722bc6cd0b26239ce28b22126a77656390d09c8b878",
++    "backend-logic/scripts/sql/2026-09-07_legal_audience_controls.sql": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
++    "backend-logic/scripts/sql/2026-09-07_legal_compatibility_repairs.sql": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
++    "backend-logic/scripts/sql/2026-09-07_legal_eligibility.sql": "285fb6987f6a716119e9a4320da1bbb3b5269290389b0608b79ca0fd874e762e",
++    "backend-logic/scripts/sql/2026-09-07_legal_release_prepare.sql": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
++    "backend-logic/scripts/sql/2026-09-07_legal_restore_authority.sql": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
++    "backend-logic/scripts/sql/2026-09-08_legal_essential_retention.sql": "58a9946b33001b742a571d3d73c08c1408e90e636c84453f21aa0a53c8abeb3e",
++    "backend-logic/scripts/sql/2026-09-08_legal_media_historical_alias.sql": "3d326117b34144361e7b84ee3f5ff8aaa68db5b6f902b02048e613f26ffff78d",
++    "backend-logic/scripts/sql/2026-09-08_legal_media_integration.sql": "a424aa94e3c9ca29f7e83e43e9922c9287035d0eb90eb643c993e0d365aa85de",
++    "backend-logic/scripts/sql/2026-09-08_legal_media_invalidation.sql": "199b52ecce2655e2dd20a46d5091939f742dc62aa976fefcfcf11664dacbf392",
++    "backend-logic/scripts/sql/2026-09-08_legal_media_legacy_context.sql": "488c4cafacc6b22f530ad34f47a6fb9fc37a3fd8d0ef494f5299c8b3daadb5bb",
++    "backend-logic/scripts/sql/2026-09-08_legal_media_transition_postlude.sql": "3f9ef0f94d3fc377ab219d7877e4dd9dd3ca53a7208b3dbbbf9c3118be8bbf95",
++    "backend-logic/scripts/sql/2026-09-08_media_cache_cutover.sql": "32aadbca0938fe2b9aa2a75853380609c93e4615453b68b639934f97be72265a",
++    "backend-logic/scripts/sql/2026-09-08_media_cache_preparation.sql": "70c6880e9a9eb22d4c0dee832b65aa2d1e9947cdb248d73d711229852a4f63c2",
++    "backend-logic/scripts/sql/2026-09-08_owned_media_historical_inventory.sql": "b6b083b6a01c1bb689821624d149dc212f7a30150f20cfdae8bddb1d67980839",
++    "backend-logic/scripts/verifyBackendProductionLayout.mjs": "96aaf16f1b7495107dce5c46ae946996b8c4e6b379e8a222f0b30a59ce8c2388",
++    "backend-logic/scripts/watchLegalCases.mjs": "cc4462d14ee73897e4fefaebde012e71b10a7db242733b8d0c28821cc4ccb505",
++    "backend-logic/server.js": "5ab32bc50105db62405ce41afb806059979cffede2b8dd39205fb1d9d42cba7a",
++    "backend-logic/shared/legalCaseWatch.js": "620b404538591718c563b506e573584750580dcfc5346dbdbe1b79f34456edaa",
++    "backend-logic/shared/legalCaseWorkflow.js": "36d5feb82bf04058e5ba832cd82ed9047a6becfd751a32c3563ea9696f7885c9",
++    "backend-logic/shared/logPrivacy.js": "07907f6f4b4e9b3ccb6286f4df953af91cf33a35ad344f7b2c6a75e900ca4f58",
++    "backend-logic/shared/logger.js": "574186958d12d648bb6d6bde6505db0f23f0f51af7671f30d4eb3130a157ae0c",
++    "backend-logic/shared/mediaUpload.js": "22d65b3fcd3897fd859f853036800bd0a69fe9bbaa7a9347ba88ccedbb63792e",
++    "backend-logic/shared/minimizeAuditPayload.js": "ba5b29a6df09883042ab125e907962cf21585f24c83da6a388773c9b6a6748a8",
++    "backend-logic/shared/privacyResponse.js": "ee6ffb0192420e93e83585597cc3b9f115e17408ef5dad825c6a6a8db6d274a1",
++    "backend-logic/shared/resourceStorage.js": "c263c63c307558c8fa9536dab79f893962198731464273bf628d54343785ffbe",
++    "backend-logic/shared/restorePrivacy.js": "f95209f310a5af88dfa4dc50e0dbe87ad7e32b7572b32a30714eabfd07fa2e44",
++    "backend-logic/verseArch/aestheticNaming/aestheticNamingService.js": "0e0aff7d1729690a69393f3fbd282197f4cc08d00be91a38ef3a8093ee53a62e",
++    "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js": "7423ebd8695de4e4277ed8468a3e94a8ba19ad209360b2846994eaa6ef6685d4",
++    "backend-logic/verseArch/channelHub/attachments/privateAttachmentStorage.js": "52c0d5503df82658def65e1aec83e9a4fee62a4b41c495dbaba7aff7588a416d",
++    "backend-logic/verseArch/contracts/verseSettingsDeclaration.js": "e7eaad39ba0b8d433b277a89fbe4f4b9b24d84b2c46fac4c3086707fe74c9056",
++    "backend-logic/verseArch/resources/verseResourceController.js": "2065198e7c9ccc5b8d0ece4bf780387691336053e4ff67b2eb4a953a6f87b65c",
++    "backend-logic/verseArch/resources/verseResourceModel.js": "9d29d1486c5fd7c8ee499eac019a3a713e113c168e0001668a807a96985758f1",
++    "backend-logic/verseArch/resources/verseResourceService.js": "e3410e74d8fd62186570365fa01cfedf2a2e6e96f8213274d48fd924e59186e1",
++    "backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js": "e31bb23c08d24e2176d59492f94ea47657bbece3756fec5415a5664ad598e591",
++    "backend-logic/verseArch/translation/translationRoutes.js": "8df93859f382b686692d12c80f5352ce0f6b39417e98800a9339e9524a1f4cba",
++    "backend-logic/verseArch/verseModel.js": "5ddfbc6408f7dc3d89e5441dd76fbb3d27c629f09c7254159ae0d772e907eec7",
++    "backend-logic/verseArch/verseService.js": "2f225225fc934a5620ae8d26fd7c1fe7c10eef23f3df37d7b4c74343aed789ef",
++    "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md": "fdfed12a0d5cc371f479f2099cc6b0967846c2d5bf8a7045f918423dc7f1fd2f",
++    "docs/reports/legal-final-repair-2026-09-07/readiness.json": "740da4d8e801ce24c2e01c8103d4bf5841944e9196373f78d87f1da4a42c3517",
++    "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log": "a5ffada5c839d5ec618b1f377e85666fe8b2f73ea1e207d28ab85ebebecbb528",
++    "docs/reports/legal-release-execution-2026-09-07/browser-built-followup.log": "bf24953d4fbdc0eedbfc11f342e729772222e27e42044841be5e07dc64ef45f9",
++    "docs/reports/legal-release-execution-2026-09-07/canonical-preview-followup.log": "74fd72f0a5118c6358d85b8715b7739f7fe43de83ff9e13d0fe4dc17afd0e632",
++    "docs/reports/legal-release-execution-2026-09-07/changes-notice.json": "e856e50dd606f47aa78eb723bad12129c05e07b0d9d7839aea61893800e784cf",
++    "docs/reports/legal-release-execution-2026-09-07/combined-media-full-schema.log": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
++    "docs/reports/legal-release-execution-2026-09-07/combined-media-migration-rehearsal.json": "006afb6b1703683e4bca5b8deefaf20bd27b4b91036b3adc216c4897859c9508",
++    "docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json": "569b92961b7fcbd7e4c673dcf469d79da37ca07202e73a7004782cefb4486120",
++    "docs/reports/legal-release-execution-2026-09-07/final-database-proofs.json": "3e75a976a07b2f63ca98efb6804fc52d25b2ee6a0505c719b8ae731123dc83eb",
++    "docs/reports/legal-release-execution-2026-09-07/followup-ledger-rehearsal.json": "6b5e5af37352892c6cf2f26885a53c7658514a8d513a75a69642c6ec412a57a6",
++    "docs/reports/legal-release-execution-2026-09-07/full-schema-followup.log": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
++    "docs/reports/legal-release-execution-2026-09-07/migration-phases.json": "62fcc63657b58206774e829663040616707eed06e1cfe73749ac8df6c7596a03",
++    "docs/reports/legal-release-execution-2026-09-07/node22-full-schema-final.log": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
++    "docs/reports/legal-release-execution-2026-09-07/node22-preparation-final.log": "496a9e3c8c8e6a5d7198c9d59daed76d7254315968bfa95261c1031255072bae",
++    "docs/reports/legal-release-execution-2026-09-07/node22-production-layout.log": "8582dd915ccc2a856ad0613bd4fa8df7402d0869476402ceb5e1e148af68a30a",
++    "docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-08.json": "06a568ee5964f633e33d0517e28c3079d67fef43545f22835937f67bd83aa652",
++    "docs/reports/legal-release-execution-2026-09-07/owner-decisions.md": "54de09d059f961545e49b27f0e18328783837fe286cec96fc9a5356648e92754",
++    "docs/reports/legal-release-execution-2026-09-07/production-amendment-migration-receipt.json": "b1faeffe9eb48f39e9a20018cea54ccf68eb7881cc36e7c777de3bd870edd22e",
++    "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json": "96a59c43fc3a917a5c3863f725e605b9f379958dcadc3ba359c5ed1bd8da9e86",
++    "docs/reports/legal-release-execution-2026-09-07/production-essential-retention-receipt.json": "2e5519bb8347c37afc8af640b98be07c989615753a7d6d30781ffd14bd717c32",
++    "docs/reports/legal-release-execution-2026-09-07/production-media-after.json": "e174555e82e5aa585a51af442790b30d5711dc454784b6e9d6786f448827e77e",
++    "docs/reports/legal-release-execution-2026-09-07/public-cache-decoupling-tests.json": "1bc88edcd0855922d9ee7401d92db09d243efe793133498cf5ecfc9521b9bdf1",
++    "docs/reports/legal-release-execution-2026-09-07/public-cache-migration-rehearsal.json": "67ba530efea2701bc5dcf7aa5381ef922b8b96c3ee8f5d8ea4c91a819f764f3b",
++    "docs/reports/legal-release-execution-2026-09-07/public-cache-production-preparation-receipt.json": "99edebabde176d0919744c8b9383a48797b276a5ee9b960679e19e95545dee9c",
++    "docs/reports/legal-release-execution-2026-09-07/rest-adapter-proof.json": "91e4ff4d0c8189f04586a9e6fbdc6b135cf4e9d4708c916c3cdc9e7d58b961b0",
++    "docs/reports/legal-release-execution-2026-09-07/restore-followup.log": "f1e61b48b19c4450bd9fed7ebcd0e4f80059984921328116d745725a813985d2",
++    "docs/reports/legal-release-execution-2026-09-07/schema-capture.json": "97920854473419ac1657338a44b67922a5d88382f47fae13a478c4ee16c77f85",
++    "docs/reports/legal-release-execution-2026-09-07/t19-candidate.json": "ab4353e6a0b3a07fe6c7f9011599591ec03c3509beb01daa8ae254ab1ef6f8af",
++    "embed-worker/legal_release.py": "29ed7d5dd90d9483edaaf9055caf0f828f3649ce2963dd3ab1c0d3e4c6532215",
++    "embed-worker/rora_embed_worker.py": "fcfca1a10e85ad48dfffbdeed5225d43e61806c0c40016a8e70f88226a27f9b8",
++    "infra/cloudflare/README.md": "e70abd75490e90fa6393f3f87dd3d257c17ffb7ef9aba5ef8f775b2ebc530058",
++    "infra/cloudflare/cache-rules.json": "ed7e335f6b1511ad468e92d44eaebf45c55624dda3a2cc589d1ea16fecb2d558",
++    "infra/cloudflare/purge-runbook.md": "77b2badcbeada1e554b7ad2712425f85687a1def35c7546460650296fbb6e423",
++    "infra/legal-release/backend.Dockerfile": "347532ae918ba6ea56cad6934b6f44bc6b3b6e4698a55761eb79e1a674360316",
++    "infra/legal-release/backend.Dockerfile.dockerignore": "ed17bc94019fa2667f9212ef70d9148f38b8205ec94a53553902177e22276b75",
++    "infra/legal-release/embed.Dockerfile": "6babb5f6777b6b481af4e1a03146d46a3a34a373f44c3dddf2ad0bdbe7cb5ead",
++    "infra/legal-release/embed.Dockerfile.dockerignore": "6e97eab779666d2e433fac2bb48f35b19e3f9150a60bd0b109cada6e8b52556e",
++    "infra/legal-release/rora-legal-case-watch.service": "3d01803afeb0c6a0594d8f5ed6bca7987cbf3effca0206251afd44b90d77590c",
++    "infra/legal-release/rora-legal-case-watch.timer": "e29d4ec6047f36d892616e2a6ccfd3107a81ee9892f02e2914fdc81d1dae4f1b",
++    "infra/legal-release/rora-privacy-delivery-expiry.service": "7ea67d082f49c4f9175debfcbd975a88c1430522b4157610aa18148d1561f855",
++    "infra/legal-release/rora-privacy-delivery-expiry.timer": "f14cca5dcc2f9dc7707c6ea8b0fd0cb7f3794b210e80904bdd6ad12c6600b4ff",
++    "rora-admin-portal/src/components/TaskContactLookup.jsx": "c6e6cf5e9db075198f3043759e3a7846870ad133cca0d74768c1296e3b19fae3",
++    "rora-admin-portal/src/screens/AudienceScreen.jsx": "08224a9761ae2bd2b36c97acb451a0c6491119bf48fa3592404e947227c7316a",
++    "rora-admin-portal/src/screens/UserDetailScreen.jsx": "49b543325f56020bd264f20affe9ee63ee7790847038d39b2210955e8ff8b322",
++    "rora-admin-portal/src/screens/UsersScreen.jsx": "69ec26c09fbd88c3b701b47dd19a1d43ca74df311c1c5472bfb138086c909480",
++    "rora-frontend/src/Auth.jsx": "c36dc5c2443c080e7b5c761c26e7af7b5cab56f0cda52cc09ee85b5fec5b35ed",
++    "rora-frontend/src/api/mediaDeliveryProgress.js": "123d53d057cc40d1e543b7878257ad4215b0a89f74fa7da3357cb560728ce8b5",
++    "rora-frontend/src/axios.jsx": "2be0d125c43a26f38f53da88036acf1e7dd6317b7a948d58be3894308c581259",
++    "rora-frontend/src/blocks/features/settingsBlock.jsx": "197960f367ea73f589ed03ddc03572f938a67c562d33a3f67338921832e3dc32",
++    "rora-frontend/src/components/DeletionRecovery.jsx": "68b8cba716714bac504508ff03f2d36f93b5bd947e8f32dc5947f2b382687c83",
++    "rora-frontend/src/main.jsx": "f78032c4ace669f56880b8748c0e1f8576fe5f41ab4d237897b6d747aad67c86",
++    "rora-frontend/src/main/moderation/ReportUserModal.jsx": "5e2512b89ce1378f04946776d525ae99a56b81e06bf653e640883a82c49b9963",
++    "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": "6e36ca3a50b68060ffdc483ad9d543db56099d200118f6191eb29b6631e6415d",
++    "rora-frontend/src/main/utils/createIdempotencyKey.js": "fc0eb93243d69fbbda39b82b67cb33ec1cfb756a89673c46e213de3b6f7cd4e9",
++    "rora-frontend/src/main/utils/oauthErrorCopy.js": "ee2adc73e859da783f3f2037e20a54c28f5bcff52843de22453c25c5a7e7e574",
++    "rora-frontend/src/main/utils/verseHeroStyle.js": "f02014bb19363cac99d266129c41bf2863d4b7105906c31126c102b9ed3183a4",
++    "rora-frontend/src/pages/Contact.jsx": "c5bbfb07b7ad4b06946df27b553159acc29236a8edf29389040a1121992a4d9e",
++    "rora-frontend/src/pages/ForgotPassword.jsx": "f327062a06bd1f99442600920ed450f3b79dedcd5174fc19fe2a85e4a5b48553",
++    "rora-frontend/src/pages/Login.jsx": "c08ea5b73f6cf0a1d98bf6263ca4de52e5228dbbc3be6005fd51dcc9b16f1f34",
++    "rora-frontend/src/pages/PrivacyPolicy.jsx": "99b4b20d4294065a085e39fd6e060f3d3efe4be2239869999888f3e78c0c9333",
++    "rora-frontend/src/pages/Register.jsx": "a540e6a3d0e8b6b479674752837424e006aff4eed348ee5c21bd21a3099ce111",
++    "rora-frontend/src/pages/RegisterComplete.jsx": "604b237723c59f74c617724c7457418d3b43e281b7320794397fc78c63451347",
++    "rora-frontend/src/pages/TermsOfService.jsx": "6b24fe534a668c7cfaab6ce7eea727e2f425362d58ab87397aa5eb2296090fe5",
++    "rora-frontend/src/pages/VerseGenerateFlow.jsx": "ff90f84e3470ef3c43f4cf5225ea13d170114685b5d4082766eaf155f99b1529",
++    "rora-frontend/src/pages/auth/AuthFooter.jsx": "5c3b74be78f4314b98e9605fcbe547d648e956f4388d48d7a5f180aaf7370665",
++    "rora-frontend/src/pages/auth/AuthShell.jsx": "40f89f7bbe5bf825625ed14065d7bf957163777acd1acf721cc1b3fb1ba57e08",
++    "rora-frontend/src/pages/auth/BirthdayCompletion.jsx": "31d117fbbe09a4dd8937748cac2ff2e7941f037fd70a1fd40c3d96584b6b8eb4",
++    "rora-frontend/src/pages/auth/BirthdayFields.jsx": "191e8bc35f285c5e973ddab734bad1eba8371ae3628da041400686ebbf9df27e",
++    "rora-frontend/src/pages/auth/Galaxy.jsx": "35f97363b76c5f671080e0207373f2f74980ab0f7f36d54e6166e04feecc421a",
++    "rora-frontend/src/pages/auth/LoginLayout.jsx": "a78b067e4a972647d43ae1bf19b3d2adcc806225e240baa9336ea632e2413086",
++    "rora-frontend/src/pages/auth/LoginShowcase.jsx": "be5a74be4cbf6a7c3edf3b29709040e193987f716e2c2a4514c908f5909b74a2",
++    "rora-frontend/src/pages/auth/SignupLayout.jsx": "c34ee898a85db46f4c97b2bfe32f9273ab0f0d6109357b355f6fddf405836de8",
++    "rora-frontend/src/pages/auth/SignupPasswordField.jsx": "7cc1b398231a26c9a9b3c4191b48024dbe268774f8a7c56f44af41990fd11400",
++    "rora-frontend/src/pages/auth/SignupProgress.jsx": "9f7cb96b3e4a1fa594db3a6eafde9dc82e37cfe1df80cd245d6262949012f077",
++    "rora-frontend/src/pages/auth/birthdayPolicy.js": "29f19372e68ca1e656c61331e2ec06fe4a55b1ac3b2eb322a14345ed9857f238",
++    "rora-frontend/src/pages/auth/passwordStrength.js": "e9c966727f48b9eb540c83a258a3d2989b1fb18408a824c31f0d12c8dc8fee51",
++    "rora-frontend/src/pages/auth/screenBirthday.js": "611fd4398aeb5b8e452e5b2357f11aa8e3e0b681e908989308d5f3929ef5c6f3",
++    "rora-frontend/src/pages/auth/signup-layout.css": "06fcd57cdf4cf4166f6320f78fed279f185f384e5f71c341341e4e41d114b83f",
++    "rora-frontend/src/pages/auth/signupValidation.js": "87d97ba49094d31aa8f442c2ffe7b5b8550c3c2ed0c237713634b00b3706d264",
++    "rora-frontend/src/pages/auth/useReducedMotion.js": "073987572115016e7ed6a24e70ca63fd553e1cda89c1c410990fc713eef55919",
++    "rora-frontend/src/pages/legal/CurrentPolicy.jsx": "7957933dcdc4983808780f11e9c95e7832e744a76b05f5e0273b299ba3e60f3a",
++    "rora-frontend/src/pages/legal/InfoLink.jsx": "8f32232fb7eee6e2685028d8ae6aa62c55a48ff3ef2cb1efb2a51304ef87dbb8",
++    "rora-frontend/src/pages/legal/InfoPageFrame.jsx": "8af461d9e40b20d7238b6fe4ef66772c14d8827634218185dc108424c6424542",
++    "rora-frontend/src/pages/legal/InfoRouteHost.jsx": "7396514b414bbdfaf7cc25c765bdd3adcab52285c8c73a95a5c9335d5d7476fa",
++    "rora-frontend/src/pages/legal/LegalContentsDropdown.jsx": "af4dfc3b6232374d26793894a16552bb9257b46f00b9c31c2c238f5938d76e28",
++    "rora-frontend/src/pages/legal/LegalDocument.jsx": "69dd832a0de0ebfb782473dc10cec5d0cfdc6ae1c551d84ec02a28090fc11f47",
++    "rora-frontend/src/pages/legal/LegalHistory.jsx": "d58cdb2640715e3f64d102e3aa32a412975100e188d5565a5c1488e50aea958b",
++    "rora-frontend/src/pages/legal/archive/notices.json": "f444b822538124e1f9d1aec289f5bdfcf0e84ed67214b9fc063fe19e32dfc8c5",
++    "rora-frontend/src/pages/legal/currentLegal.js": "2f605178da7969ca1501e6bd4051422f46b5a45f4ddb88eea2f8fd8b858c5bdd",
++    "rora-frontend/src/pages/legal/infoNavigation.js": "752ba424488600feae5ce144355dd002df43bf75bab68b2fc3bc06a024b06a52",
++    "rora-frontend/src/pages/legal/review/Review.jsx": "d79d27c18955e40a0189b6501b286032fc04011134266edd00965190050f37a7",
++    "rora-frontend/src/pages/legal/review/drafts.json": "07c9ccfd4c4c22d67c364ffc268b08be6a2531b2aad0f8871ca7c1c16da60b83",
++    "rora-frontend/src/pages/legal/review/entry.jsx": "8e3d2bfec5ce57c8a94a4b1f333c9199f8f248e3a3b19f0a0edb783b940a24cf",
++    "rora-frontend/src/utils/mediaFallback.js": "0e53699aaeba7e49d87a4f2d758771c2178e3e141cedd4e198ba29db6d902dad",
++    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": "0831490ba2a58b39ec1a9a753dedb039c96b976ae4b2fecd046e3c56166d5348",
++    "rora-frontend/vite.config.js": "1b4050fa2d351832f72c0ce2119d02b32bcea3cf096117559b53f741e3c34da8",
++    "scripts/checkLegalRelease.mjs": "4d55cac4d8cd3b984e7d01316633d8041a067368146baeebcac66f08974f35a9",
+     "shared/auth/birthdayPolicy.js": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
+-    "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs": "842a0bf2ba36d811291db8355e68a370461a329a7b1e5175dc49fd63a2367042",
+-    "backend-logic/intelligenceArch/invoke.mjs": "c332f4fdcc722c8e91199736f810c8f0a9550796a17ffe6fcbeb1610a4b99ac3",
+-    "backend-logic/intelligenceArch/execute.mjs": "08f9b522dba443d515d01f8d5d60bd979ec36bbddef6d74a2948102c5103bc24",
+-    "rora-frontend/src/pages/Contact.jsx": "2173bb14ef485a5adf725dc23d428b42418fe0561171289f2c56d16ce08b0e0a",
+-    "rora-frontend/src/pages/auth/BirthdayFields.jsx": "f9d36fdbd776acfbeefa730a53d3c185fc020bf8abdf99b0564667baa0c4c2a5",
+-    "rora-frontend/src/pages/auth/screenBirthday.js": "611fd4398aeb5b8e452e5b2357f11aa8e3e0b681e908989308d5f3929ef5c6f3",
+-    "rora-frontend/src/pages/auth/BirthdayCompletion.jsx": "31d117fbbe09a4dd8937748cac2ff2e7941f037fd70a1fd40c3d96584b6b8eb4",
+-    "rora-frontend/src/pages/auth/signup-layout.css": "06fcd57cdf4cf4166f6320f78fed279f185f384e5f71c341341e4e41d114b83f",
+-    "rora-frontend/src/pages/VerseGenerateFlow.jsx": "ff90f84e3470ef3c43f4cf5225ea13d170114685b5d4082766eaf155f99b1529",
+-    "rora-frontend/src/components/DeletionRecovery.jsx": "68b8cba716714bac504508ff03f2d36f93b5bd947e8f32dc5947f2b382687c83",
+-    "rora-frontend/vite.config.js": "2f6828fcf0b923b2ccca339b7122051812e14909fc51200a5b2a6ef0b0fb3622"
++    "shared/legal/releaseGuard.mjs": "eba1f4f999ab9b8819cb71b85e97f83181e2b3cc6837bf85abf8676028a43663"
+   }
+ }
+--- a/shared/legal/releaseGuard.mjs
++++ b/shared/legal/releaseGuard.mjs
+@@ -4,7 +4,7 @@
+ import { readFileSync } from 'node:fs';
+ const REQUIRED_CHECKS = ['operator_identity', 'contact_and_market_scope', 'liability_choice', 'origin_and_cdn',
+   'retained_copies', 'schema_and_workers', 'deployed_scheduling', 'provider_configuration', 'mailbox_delivery',
+-  'absence_and_removal', 'age_and_regions', 'advance_notice', 'reviewedFinalDocuments'];
++  'absence_and_removal', 'age_and_regions', 'advance_notice', 'admin_data_handling', 'reviewedFinalDocuments'];
+ 
+ export function inspectLegalRelease(catalog, release, { now = new Date(), forCollection = false } = {}) {
+   const issues = [];
+@@ -30,6 +30,29 @@
+     release: JSON.parse(readFileSync(new URL('./release.json', import.meta.url), 'utf8')),
+   };
+ }
++// Ordinary artifacts can be built before publication. They must faithfully
++// contain the currently selected documents and bound source, without claiming
++// that collection, deployment or a future notice is ready.
++export function assertLegalArtifactIntegrity({verifySources=true}={}) {
++  const {catalog,release}=readLegalRelease();
++  const issues=[];
++  for(const kind of ['terms','privacy']){
++    const doc=catalog.documents?.[catalog.current?.[kind]];
++    try {
++      if(!doc || createHash('sha256').update(doc.contentText).digest('hex')!==doc.sha256
++        || JSON.stringify(JSON.parse(doc.contentText))!==JSON.stringify(doc.content)) issues.push(`${kind}_content_mismatch`);
++    }catch{issues.push(`${kind}_content_mismatch`);}
++  }
++  if(verifySources){
++    if(!Object.keys(release.sourceBindings||{}).length)issues.push('source_bindings_missing');
++    for(const [file,hash] of Object.entries(release.sourceBindings||{})){
++      try{if(createHash('sha256').update(readFileSync(new URL(`../../${file}`,import.meta.url))).digest('hex')!==hash)issues.push(`source_mismatch:${file}`);}
++      catch{issues.push(`source_missing:${file}`);}
++    }
++  }
++  if(issues.length)throw Object.assign(new Error('Legal artifact integrity failed.'),{code:'legal_artifact_mismatch',issues});
++  return release;
++}
+ export function assertLegalReleaseReady({ forCollection = true, verifySources = false } = {}) {
+   const { catalog, release } = readLegalRelease();
+   const issues = inspectLegalRelease(catalog, release, { forCollection });

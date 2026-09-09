@@ -1,0 +1,13 @@
+[20:27:06.470] ERROR: Operator action required: review the restricted case register
+    service: "rora-backend"
+    caseReference: "RORA-2ea5f494-767c-4c57-a7b2-2d3abda7137a"
+    severity: "assessment_needed"
+    deadline: null
+    context: "legalCase.deadline"
+[20:27:06.471] INFO: Legal deadline check complete
+    service: "rora-backend"
+    active: 1
+    emitted: 1
+    failed: 0
+    removedIndexes: 0
+    context: "legalCase.watch"

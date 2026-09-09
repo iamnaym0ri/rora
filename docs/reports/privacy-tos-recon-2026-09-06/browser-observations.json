@@ -1,0 +1,518 @@
+{
+  "observed_at_utc": "2026-09-06T05:46:58.815Z",
+  "method": "fresh anonymous isolated browser, GET/HEAD/OPTIONS only; no forms submitted",
+  "pages": [
+    {
+      "label": "production-terms",
+      "url": "https://rorasocial.com/terms",
+      "requests": [
+        {
+          "host": "rorasocial.com",
+          "method": "GET",
+          "resource_type": "document",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.googleapis.com",
+          "method": "GET",
+          "resource_type": "stylesheet",
+          "query_field_names": [
+            "family",
+            "display"
+          ]
+        },
+        {
+          "host": "rorasocial.com",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": []
+        },
+        {
+          "host": "rorasocial.com",
+          "method": "GET",
+          "resource_type": "stylesheet",
+          "query_field_names": []
+        },
+        {
+          "host": "rorasocial.com",
+          "method": "GET",
+          "resource_type": "image",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.gstatic.com",
+          "method": "GET",
+          "resource_type": "font",
+          "query_field_names": []
+        },
+        {
+          "host": "api.rorasocial.com",
+          "method": "GET",
+          "resource_type": "xhr",
+          "query_field_names": []
+        }
+      ],
+      "errors": [],
+      "status": 200,
+      "final_url": "https://rorasocial.com/terms",
+      "title": "Rora",
+      "policy_snapshot": "production-terms.txt",
+      "cookies": [
+        {
+          "name": "XSRF-TOKEN",
+          "domain": "api.rorasocial.com",
+          "path": "/",
+          "expires": -1,
+          "httpOnly": false,
+          "secure": true,
+          "sameSite": "None"
+        }
+      ],
+      "storage_keys": {
+        "localStorage": [],
+        "sessionStorage": []
+      }
+    },
+    {
+      "label": "production-privacy",
+      "url": "https://rorasocial.com/privacy",
+      "requests": [
+        {
+          "host": "rorasocial.com",
+          "method": "GET",
+          "resource_type": "document",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.googleapis.com",
+          "method": "GET",
+          "resource_type": "stylesheet",
+          "query_field_names": [
+            "family",
+            "display"
+          ]
+        },
+        {
+          "host": "rorasocial.com",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": []
+        },
+        {
+          "host": "rorasocial.com",
+          "method": "GET",
+          "resource_type": "stylesheet",
+          "query_field_names": []
+        },
+        {
+          "host": "rorasocial.com",
+          "method": "GET",
+          "resource_type": "image",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.gstatic.com",
+          "method": "GET",
+          "resource_type": "font",
+          "query_field_names": []
+        },
+        {
+          "host": "api.rorasocial.com",
+          "method": "GET",
+          "resource_type": "xhr",
+          "query_field_names": []
+        }
+      ],
+      "errors": [],
+      "status": 200,
+      "final_url": "https://rorasocial.com/privacy",
+      "title": "Rora",
+      "policy_snapshot": "production-privacy.txt",
+      "cookies": [
+        {
+          "name": "XSRF-TOKEN",
+          "domain": "api.rorasocial.com",
+          "path": "/",
+          "expires": -1,
+          "httpOnly": false,
+          "secure": true,
+          "sameSite": "None"
+        }
+      ],
+      "storage_keys": {
+        "localStorage": [],
+        "sessionStorage": []
+      }
+    },
+    {
+      "label": "local-terms",
+      "url": "http://localhost:5173/terms",
+      "requests": [
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "document",
+          "query_field_names": []
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.googleapis.com",
+          "method": "GET",
+          "resource_type": "stylesheet",
+          "query_field_names": [
+            "family",
+            "display"
+          ]
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": [
+            "t"
+          ]
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": [
+            "v"
+          ]
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": [
+            "import"
+          ]
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "image",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.gstatic.com",
+          "method": "GET",
+          "resource_type": "font",
+          "query_field_names": []
+        },
+        {
+          "host": "api.rorasocial.com",
+          "method": "GET",
+          "resource_type": "xhr",
+          "query_field_names": []
+        }
+      ],
+      "errors": [],
+      "status": 200,
+      "final_url": "http://localhost:5173/terms",
+      "title": "Rora",
+      "policy_snapshot": "local-terms.txt",
+      "cookies": [
+        {
+          "name": "XSRF-TOKEN",
+          "domain": "api.rorasocial.com",
+          "path": "/",
+          "expires": -1,
+          "httpOnly": false,
+          "secure": true,
+          "sameSite": "None"
+        }
+      ],
+      "storage_keys": {
+        "localStorage": [],
+        "sessionStorage": []
+      }
+    },
+    {
+      "label": "local-privacy",
+      "url": "http://localhost:5173/privacy",
+      "requests": [
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "document",
+          "query_field_names": []
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.googleapis.com",
+          "method": "GET",
+          "resource_type": "stylesheet",
+          "query_field_names": [
+            "family",
+            "display"
+          ]
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": [
+            "t"
+          ]
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": [
+            "v"
+          ]
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": [
+            "import"
+          ]
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "image",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.gstatic.com",
+          "method": "GET",
+          "resource_type": "font",
+          "query_field_names": []
+        },
+        {
+          "host": "api.rorasocial.com",
+          "method": "GET",
+          "resource_type": "xhr",
+          "query_field_names": []
+        }
+      ],
+      "errors": [],
+      "status": 200,
+      "final_url": "http://localhost:5173/privacy",
+      "title": "Rora",
+      "policy_snapshot": "local-privacy.txt",
+      "cookies": [
+        {
+          "name": "XSRF-TOKEN",
+          "domain": "api.rorasocial.com",
+          "path": "/",
+          "expires": -1,
+          "httpOnly": false,
+          "secure": true,
+          "sameSite": "None"
+        }
+      ],
+      "storage_keys": {
+        "localStorage": [],
+        "sessionStorage": []
+      }
+    },
+    {
+      "label": "production-landing",
+      "url": "https://landing.rorasocial.com",
+      "requests": [
+        {
+          "host": "landing.rorasocial.com",
+          "method": "GET",
+          "resource_type": "document",
+          "query_field_names": []
+        },
+        {
+          "host": "landing.rorasocial.com",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": []
+        },
+        {
+          "host": "landing.rorasocial.com",
+          "method": "GET",
+          "resource_type": "stylesheet",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.googleapis.com",
+          "method": "GET",
+          "resource_type": "stylesheet",
+          "query_field_names": [
+            "family",
+            "display"
+          ]
+        },
+        {
+          "host": "landing.rorasocial.com",
+          "method": "GET",
+          "resource_type": "image",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.gstatic.com",
+          "method": "GET",
+          "resource_type": "font",
+          "query_field_names": []
+        }
+      ],
+      "errors": [],
+      "status": 200,
+      "final_url": "https://landing.rorasocial.com/",
+      "title": "Rora — Create a social world for your people.",
+      "public_snapshot": "production-landing.txt",
+      "public_links": [],
+      "cookies": [],
+      "storage_keys": {
+        "localStorage": [],
+        "sessionStorage": []
+      }
+    },
+    {
+      "label": "local-landing",
+      "url": "http://localhost:4177/",
+      "requests": [
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "document",
+          "query_field_names": []
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": []
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "font",
+          "query_field_names": []
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": [
+            "t"
+          ]
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": [
+            "v"
+          ]
+        },
+        {
+          "host": "localhost",
+          "method": "GET",
+          "resource_type": "image",
+          "query_field_names": []
+        }
+      ],
+      "errors": [],
+      "status": 200,
+      "final_url": "http://localhost:4177/",
+      "title": "Rora — Your people. Your place.",
+      "public_snapshot": "local-landing.txt",
+      "public_links": [
+        {
+          "label": "Log in",
+          "href": "https://rorasocial.com/login?next=%2Fmain%2Fverses"
+        },
+        {
+          "label": "Explore the Aesthetic Verse",
+          "href": "https://rorasocial.com/login?next=%2Fverse%2Faesthetics%2Ffeed"
+        },
+        {
+          "label": "Log in",
+          "href": "https://rorasocial.com/login?next=%2Fmain%2Fverses"
+        },
+        {
+          "label": "Terms",
+          "href": "https://rorasocial.com/terms"
+        },
+        {
+          "label": "Privacy",
+          "href": "https://rorasocial.com/privacy"
+        }
+      ],
+      "cookies": [],
+      "storage_keys": {
+        "localStorage": [],
+        "sessionStorage": [
+          "rora-landing-motion"
+        ]
+      }
+    },
+    {
+      "label": "public-waitlist",
+      "url": "https://join.rorasocial.com",
+      "requests": [
+        {
+          "host": "join.rorasocial.com",
+          "method": "GET",
+          "resource_type": "document",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.googleapis.com",
+          "method": "GET",
+          "resource_type": "stylesheet",
+          "query_field_names": [
+            "family",
+            "display"
+          ]
+        },
+        {
+          "host": "join.rorasocial.com",
+          "method": "GET",
+          "resource_type": "script",
+          "query_field_names": []
+        },
+        {
+          "host": "join.rorasocial.com",
+          "method": "GET",
+          "resource_type": "stylesheet",
+          "query_field_names": []
+        },
+        {
+          "host": "join.rorasocial.com",
+          "method": "GET",
+          "resource_type": "image",
+          "query_field_names": []
+        },
+        {
+          "host": "fonts.gstatic.com",
+          "method": "GET",
+          "resource_type": "font",
+          "query_field_names": []
+        }
+      ],
+      "errors": [],
+      "status": 200,
+      "final_url": "https://join.rorasocial.com/",
+      "title": "Rora Waitlist | Rora",
+      "public_snapshot": "public-waitlist.txt",
+      "public_links": [],
+      "cookies": [],
+      "storage_keys": {
+        "localStorage": [],
+        "sessionStorage": []
+      }
+    }
+  ]
+}

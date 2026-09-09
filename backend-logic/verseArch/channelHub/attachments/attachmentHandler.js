@@ -100,17 +100,7 @@ export function createAttachmentAccessHandler({ service = productionService } = 
         + `/attachments/${encodeURIComponent(req.params.attachmentId)}/content`,
       );
       if (!url) {
-        // No configured public origin means no Rora URL can be built. Fall back
-        // to the signed URL rather than breaking attachment open/preview.
-        const access = await service.access({
-          actorUserId,
-          pathVerseId: req.params?.id,
-          messageId: req.params?.messageId,
-          attachmentId: req.params?.attachmentId,
-        });
-        res.setHeader("Cache-Control", "private, no-store, max-age=0");
-        res.setHeader("Pragma", "no-cache");
-        return res.status(200).json({ version: 1, access });
+        return res.status(503).json({ code: "FILE_DELIVERY_UNAVAILABLE", error: "File delivery is temporarily unavailable." });
       }
       res.setHeader("Cache-Control", "private, no-store, max-age=0");
       res.setHeader("Pragma", "no-cache");

@@ -1,0 +1,210 @@
+{
+  "ADMIN-REPORT": {
+    "id": "ADMIN-REPORT",
+    "path": "docs/reports/admin-portal-data-handling-2026-09-07/DATA-HANDLING-REVIEW.md",
+    "current_sha256": "5ae9dbb203d4962307343fe96c2cabea3a880c1359f6a9b6df6a496fcdc4790f",
+    "recon_sha256": null,
+    "sections": [
+      "P3",
+      "P5",
+      "P6",
+      "P10"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-METRICS": {
+    "id": "ADMIN-METRICS",
+    "path": "backend-logic/roraArch/services/audienceMetricsService.js",
+    "current_sha256": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
+    "recon_sha256": null,
+    "sections": [
+      "P3",
+      "P5",
+      "P10",
+      "P13"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-STORES": {
+    "id": "ADMIN-STORES",
+    "path": "backend-logic/roraArch/models/audienceDailyModel.js",
+    "current_sha256": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
+    "recon_sha256": null,
+    "sections": [
+      "P3",
+      "P5",
+      "P10",
+      "P13"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-JOB": {
+    "id": "ADMIN-JOB",
+    "path": "backend-logic/scripts/computeAudienceDaily.mjs",
+    "current_sha256": "01594a4cbe9fa7c2ddf0feaf4cb11519edc7bb5b46b7e9c8acbe0fbba519e536",
+    "recon_sha256": null,
+    "sections": [
+      "P3",
+      "P5",
+      "P10",
+      "P14"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-ROUTES": {
+    "id": "ADMIN-ROUTES",
+    "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "current_sha256": "4c925ce0db9f7acb5b14be7d603bdd2ac5ad9a685389a569e5ad9557881c9ca9",
+    "recon_sha256": null,
+    "sections": [
+      "P3",
+      "P6",
+      "P10",
+      "P11"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-ROLES": {
+    "id": "ADMIN-ROLES",
+    "path": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+    "current_sha256": "ee91ece48af2693a30944504b5f86d164d668da5a8a06dd5bacc1005fb6db681",
+    "recon_sha256": null,
+    "sections": [
+      "P3",
+      "P6",
+      "P11"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-AUDIT": {
+    "id": "ADMIN-AUDIT",
+    "path": "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+    "current_sha256": "a77130128f7143f085ddc02894d8a66e19c0de64d17bfcbaf3a130687ca9b04b",
+    "recon_sha256": null,
+    "sections": [
+      "P3",
+      "P6",
+      "P10",
+      "P11"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-NOTE-DELETION": {
+    "id": "ADMIN-NOTE-DELETION",
+    "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+    "current_sha256": "411c0aab6052591c910b88120f9df28c0056da40b6867c8b39ec838cd773f0c3",
+    "recon_sha256": null,
+    "sections": [
+      "P10",
+      "P11"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-PURGE": {
+    "id": "ADMIN-PURGE",
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_purge_authority.sql",
+    "current_sha256": "62dab401899389e8b16a6c33d4f4a1b7a2c34c3c8400423af30526dc56b3a2c5",
+    "recon_sha256": null,
+    "sections": [
+      "P10",
+      "P11"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-RETENTION": {
+    "id": "ADMIN-RETENTION",
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_retention.sql",
+    "current_sha256": "c6b0484619e91062985dc4139d1a4d2f75923fdf8f07eac77353bf2e3f2cb5cd",
+    "recon_sha256": null,
+    "sections": [
+      "P10"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-SCHEMA": {
+    "id": "ADMIN-SCHEMA",
+    "path": "backend-logic/scripts/sql/PREPARED_2026-09-07_platform_audience_daily.sql",
+    "current_sha256": "21594631caede36990032783f65c6398f15e5c18e90090639ac3d9d63a9629f1",
+    "recon_sha256": null,
+    "sections": [
+      "P3",
+      "P6",
+      "P10"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-STREAM": {
+    "id": "ADMIN-STREAM",
+    "path": "backend-logic/moderationArch/privilege/privStreamBus.js",
+    "current_sha256": "9879a518454a15ceb325a6d9e3b5a18c6bcf3c304820f58a5f48380fc67ccb7e",
+    "recon_sha256": null,
+    "sections": [
+      "P3",
+      "P8"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-PROMPT": {
+    "id": "ADMIN-PROMPT",
+    "path": "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+    "current_sha256": "191e8bc35f285c5e973ddab734bad1eba8371ae3628da041400686ebbf9df27e",
+    "recon_sha256": null,
+    "sections": [
+      "P2",
+      "P5",
+      "P13",
+      "P14"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-CONTACT": {
+    "id": "ADMIN-CONTACT",
+    "path": "rora-frontend/src/pages/Contact.jsx",
+    "current_sha256": "c5bbfb07b7ad4b06946df27b553159acc29236a8edf29389040a1121992a4d9e",
+    "recon_sha256": null,
+    "sections": [
+      "P10",
+      "P11"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-GUARD": {
+    "id": "ADMIN-GUARD",
+    "path": "shared/legal/releaseGuard.mjs",
+    "current_sha256": "eba1f4f999ab9b8819cb71b85e97f83181e2b3cc6837bf85abf8676028a43663",
+    "recon_sha256": null,
+    "sections": [
+      "P5",
+      "P14"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  },
+  "ADMIN-TESTS": {
+    "id": "ADMIN-TESTS",
+    "path": "backend-logic/tests/audienceLegalBoundary.test.mjs",
+    "current_sha256": "83a11271de4061350be00ea78c2bccfef052240780d6fb0bc9ecd59078314259",
+    "recon_sha256": null,
+    "sections": [
+      "P3",
+      "P5",
+      "P14"
+    ],
+    "environment": "local source evidence; actual deployment and database verification are separately recorded in legal-release-execution-2026-09-07/report.md",
+    "evidence_strength": "Local source or synthetic test, not proof of production deployment, lawful basis, anonymity, retention execution or actual access-request fulfillment"
+  }
+}

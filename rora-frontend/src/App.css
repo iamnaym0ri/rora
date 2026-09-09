@@ -377,6 +377,19 @@ p {
   display: none;
 }
 
+.auth-shell-galaxy .auth-bg {
+  position: fixed;
+  pointer-events: none;
+}
+
+.auth-shell-galaxy .auth-brand {
+  background: transparent;
+}
+
+.auth-shell-galaxy .auth-brand-logo {
+  mix-blend-mode: screen;
+}
+
 .auth-content {
   position: relative;
   z-index: 1;

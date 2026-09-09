@@ -1,0 +1,110 @@
+{
+  "environment": "isolated full production schema / PostgreSQL 17.6 / synthetic rows",
+  "checks": [
+    {
+      "name": "additive preparation commits and same-hash rerun is inert",
+      "result": "passed"
+    },
+    {
+      "name": "every original public function and trigger remains unchanged",
+      "result": "passed"
+    },
+    {
+      "name": "old registration without birthday and old dormancy/recovery work before transition",
+      "result": "passed"
+    },
+    {
+      "name": "unauthorized public roles cannot read private legal tables or invoke new RPCs",
+      "result": "passed"
+    },
+    {
+      "name": "migration failure rolls back DDL and ledger together",
+      "result": "passed"
+    },
+    {
+      "name": "compatible controls then all nine transition migrations and admin postlude commit; no duplicate-trigger failure",
+      "result": "passed"
+    },
+    {
+      "name": "database birthday authority rejects missing, future, malformed and just-under-16 dates",
+      "result": "passed"
+    }
+  ],
+  "migrations": [
+    {
+      "id": "fixture:prepare",
+      "sha256": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-07_legal_audience_controls.sql",
+      "sha256": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-07_legal_admin_records.sql",
+      "sha256": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-07_legal_restore_authority.sql",
+      "sha256": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-07_legal_compatibility_repairs.sql",
+      "sha256": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-06_legal_account_lifecycle.sql",
+      "sha256": "a679579f0d8f454b581412254d60ea94d5a00321ff7aa7c5b8173a31aebd343a",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-06_legal_content_boundaries.sql",
+      "sha256": "35f945846b16f0333b76c570f1f4887cb6924ec751b2e9b8d4d96756c8e31c38",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-06_legal_media_authority.sql",
+      "sha256": "83475c356641908b54275a3ee881bc19f40c9a793316e3a55d3fc779ad66ed98",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-06_legal_purge_authority.sql",
+      "sha256": "62dab401899389e8b16a6c33d4f4a1b7a2c34c3c8400423af30526dc56b3a2c5",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-06_legal_learning_controls.sql",
+      "sha256": "3f8f6bba2fa87803d34e546858f529da7c9a79936da376503485f0862c9d9a42",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-06_legal_assent_authority.sql",
+      "sha256": "ea3006063b9a56e6277948bcc140dd6722c16c3020886912e895079e33705dc7",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-06_legal_catalog_seed.sql",
+      "sha256": "8f391710248d3cccedf5314aa57c30c70faae130a928c85c211dc8f211e0c666",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-06_legal_retention.sql",
+      "sha256": "c6b0484619e91062985dc4139d1a4d2f75923fdf8f07eac77353bf2e3f2cb5cd",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-07_legal_eligibility.sql",
+      "sha256": "285fb6987f6a716119e9a4320da1bbb3b5269290389b0608b79ca0fd874e762e",
+      "state": "committed"
+    },
+    {
+      "id": "fixture:transition:2026-09-07_legal_admin_transition.sql",
+      "sha256": "925609222da197813ebba722bc6cd0b26239ce28b22126a77656390d09c8b878",
+      "state": "committed"
+    }
+  ]
+}

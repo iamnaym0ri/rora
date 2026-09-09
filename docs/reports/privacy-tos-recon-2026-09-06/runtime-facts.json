@@ -1,0 +1,538 @@
+{
+  "observed_at_utc": "2026-09-06T04:45:18.871Z",
+  "queries": {
+    "policy_configuration": [
+      {
+        "key": "email_sender_mode",
+        "value": "log"
+      },
+      {
+        "key": "signup_mode",
+        "value": "public"
+      },
+      {
+        "key": "waitlist_url",
+        "value": "https://join.rorasocial.com"
+      }
+    ],
+    "routing": [
+      {
+        "revision_seq": 2,
+        "status": "active",
+        "activated_at": "2026-09-04T19:47:04.380Z",
+        "workload": "aesthetic_naming",
+        "call_role": "name",
+        "provider_id": "openai",
+        "model_policy_key": "fast",
+        "enabled": true
+      },
+      {
+        "revision_seq": 2,
+        "status": "active",
+        "activated_at": "2026-09-04T19:47:04.380Z",
+        "workload": "observability",
+        "call_role": "critical",
+        "provider_id": "anthropic",
+        "model_policy_key": "deep",
+        "enabled": true
+      },
+      {
+        "revision_seq": 2,
+        "status": "active",
+        "activated_at": "2026-09-04T19:47:04.380Z",
+        "workload": "observability",
+        "call_role": "fast",
+        "provider_id": "anthropic",
+        "model_policy_key": "fast",
+        "enabled": true
+      },
+      {
+        "revision_seq": 2,
+        "status": "active",
+        "activated_at": "2026-09-04T19:47:04.380Z",
+        "workload": "observability",
+        "call_role": "reasoning",
+        "provider_id": "anthropic",
+        "model_policy_key": "balanced",
+        "enabled": true
+      },
+      {
+        "revision_seq": 2,
+        "status": "active",
+        "activated_at": "2026-09-04T19:47:04.380Z",
+        "workload": "translation",
+        "call_role": "framing",
+        "provider_id": "openai",
+        "model_policy_key": "deep",
+        "enabled": true
+      },
+      {
+        "revision_seq": 2,
+        "status": "active",
+        "activated_at": "2026-09-04T19:47:04.380Z",
+        "workload": "translation",
+        "call_role": "overrides",
+        "provider_id": "openai",
+        "model_policy_key": "deep",
+        "enabled": true
+      },
+      {
+        "revision_seq": 2,
+        "status": "active",
+        "activated_at": "2026-09-04T19:47:04.380Z",
+        "workload": "translation",
+        "call_role": "recipe",
+        "provider_id": "openai",
+        "model_policy_key": "deep",
+        "enabled": true
+      },
+      {
+        "revision_seq": 2,
+        "status": "active",
+        "activated_at": "2026-09-04T19:47:04.380Z",
+        "workload": "translation",
+        "call_role": "structure",
+        "provider_id": "openai",
+        "model_policy_key": "deep",
+        "enabled": true
+      }
+    ],
+    "actual_ai_destinations": [
+      {
+        "workload": "aesthetic_naming",
+        "call_role": "name",
+        "provider": "anthropic",
+        "model": "claude-haiku-4-5-20251001",
+        "outcome": "failed",
+        "attempts": 6,
+        "latest_ended_at": "2026-09-04T17:40:15.850Z"
+      },
+      {
+        "workload": "aesthetic_naming",
+        "call_role": "name",
+        "provider": "openai",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "outcome": "failed",
+        "attempts": 2,
+        "latest_ended_at": "2026-09-04T19:51:10.812Z"
+      },
+      {
+        "workload": "aesthetic_naming",
+        "call_role": "name",
+        "provider": "openai",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "outcome": "ok",
+        "attempts": 4,
+        "latest_ended_at": "2026-09-04T22:48:00.724Z"
+      },
+      {
+        "workload": "observability",
+        "call_role": "critical",
+        "provider": "anthropic",
+        "model": "claude-opus-5",
+        "outcome": "incomplete",
+        "attempts": 2,
+        "latest_ended_at": "2026-09-04T19:41:37.195Z"
+      },
+      {
+        "workload": "observability",
+        "call_role": "critical",
+        "provider": "anthropic",
+        "model": "claude-opus-5",
+        "outcome": "ok",
+        "attempts": 4,
+        "latest_ended_at": "2026-09-05T10:34:31.385Z"
+      },
+      {
+        "workload": "observability",
+        "call_role": "fast",
+        "provider": "anthropic",
+        "model": "claude-haiku-4-5-20251001",
+        "outcome": "ok",
+        "attempts": 27,
+        "latest_ended_at": "2026-09-06T00:47:49.508Z"
+      },
+      {
+        "workload": "observability",
+        "call_role": "reasoning",
+        "provider": "anthropic",
+        "model": "claude-opus-5",
+        "outcome": "ok",
+        "attempts": 1,
+        "latest_ended_at": "2026-09-04T18:03:22.843Z"
+      },
+      {
+        "workload": "observability",
+        "call_role": "reasoning",
+        "provider": "anthropic",
+        "model": "claude-sonnet-5",
+        "outcome": "incomplete",
+        "attempts": 1,
+        "latest_ended_at": "2026-09-04T18:31:57.927Z"
+      },
+      {
+        "workload": "observability",
+        "call_role": "reasoning",
+        "provider": "anthropic",
+        "model": "claude-sonnet-5",
+        "outcome": "ok",
+        "attempts": 7,
+        "latest_ended_at": "2026-09-05T15:53:15.912Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "framing",
+        "provider": "anthropic",
+        "model": "claude-opus-5",
+        "outcome": "ok",
+        "attempts": 3,
+        "latest_ended_at": "2026-09-04T06:45:42.316Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "framing",
+        "provider": "openai",
+        "model": "gpt-5.5-2026-04-23",
+        "outcome": "ok",
+        "attempts": 9,
+        "latest_ended_at": "2026-09-04T22:37:42.262Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "overrides",
+        "provider": "openai",
+        "model": "gpt-5.5-2026-04-23",
+        "outcome": "ok",
+        "attempts": 6,
+        "latest_ended_at": "2026-09-04T22:37:45.469Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "recipe",
+        "provider": "anthropic",
+        "model": "claude-haiku-4-5-20251001",
+        "outcome": "ok",
+        "attempts": 41,
+        "latest_ended_at": "2026-09-04T22:30:47.524Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "recipe",
+        "provider": "anthropic",
+        "model": "claude-opus-5",
+        "outcome": "ok",
+        "attempts": 9,
+        "latest_ended_at": "2026-09-04T06:49:00.351Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "recipe",
+        "provider": "anthropic",
+        "model": "claude-sonnet-5",
+        "outcome": "ok",
+        "attempts": 23,
+        "latest_ended_at": "2026-09-04T22:31:53.834Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "recipe",
+        "provider": "openai",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "outcome": "ok",
+        "attempts": 46,
+        "latest_ended_at": "2026-09-04T22:28:33.544Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "recipe",
+        "provider": "openai",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "outcome": "ok",
+        "attempts": 58,
+        "latest_ended_at": "2026-09-04T22:27:43.281Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "recipe",
+        "provider": "openai",
+        "model": "gpt-5.5-2026-04-23",
+        "outcome": "ok",
+        "attempts": 36,
+        "latest_ended_at": "2026-09-04T22:37:33.784Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "structure",
+        "provider": "anthropic",
+        "model": "claude-opus-5",
+        "outcome": "ok",
+        "attempts": 6,
+        "latest_ended_at": "2026-09-04T06:45:45.826Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "structure",
+        "provider": "openai",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "outcome": "ok",
+        "attempts": 12,
+        "latest_ended_at": "2026-09-04T22:45:23.345Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "structure",
+        "provider": "openai",
+        "model": "gpt-5.4-nano-2026-03-17",
+        "outcome": "ok",
+        "attempts": 12,
+        "latest_ended_at": "2026-09-04T22:45:37.619Z"
+      },
+      {
+        "workload": "translation",
+        "call_role": "structure",
+        "provider": "openai",
+        "model": "gpt-5.5-2026-04-23",
+        "outcome": "ok",
+        "attempts": 28,
+        "latest_ended_at": "2026-09-04T22:45:07.238Z"
+      }
+    ],
+    "worker_execution": [
+      {
+        "process_key": "worker.embed",
+        "outcome": "succeeded",
+        "retained_runs": 10,
+        "latest_finish": "2026-09-06T00:38:01.622Z",
+        "cadence_seconds": null
+      },
+      {
+        "process_key": "worker.retention_jobs:impression_cleanup",
+        "outcome": "succeeded",
+        "retained_runs": 1,
+        "latest_finish": "2026-09-06T00:42:37.045Z",
+        "cadence_seconds": 86400
+      },
+      {
+        "process_key": "worker.retention_jobs:message_signal_cleanup",
+        "outcome": "succeeded",
+        "retained_runs": 1,
+        "latest_finish": "2026-09-06T00:42:37.021Z",
+        "cadence_seconds": 86400
+      },
+      {
+        "process_key": "worker.retention_jobs:seed_promotion",
+        "outcome": "succeeded",
+        "retained_runs": 1270,
+        "latest_finish": "2026-09-06T04:42:37.849Z",
+        "cadence_seconds": 300
+      },
+      {
+        "process_key": "worker.retention_jobs:taste_checkpoint_cleanup",
+        "outcome": "succeeded",
+        "retained_runs": 1,
+        "latest_finish": "2026-09-06T00:42:37.046Z",
+        "cadence_seconds": 86400
+      }
+    ],
+    "migration_copies": [
+      {
+        "schemaname": "migration_backup",
+        "relname": "dm_messages",
+        "estimated_live_rows": "1"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "friend_activity_events",
+        "estimated_live_rows": "180"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "inbox_events",
+        "estimated_live_rows": "46"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "main_messages",
+        "estimated_live_rows": "5"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "notifications",
+        "estimated_live_rows": "13"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "rora_posts",
+        "estimated_live_rows": "52"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "saved_content",
+        "estimated_live_rows": "8"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "self_verse_target_feature_jobs",
+        "estimated_live_rows": "1"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "session",
+        "estimated_live_rows": "3"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "user_profiles",
+        "estimated_live_rows": "6"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "verse_activity_events",
+        "estimated_live_rows": "10"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "verse_aesthetics_seed",
+        "estimated_live_rows": "7"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "verse_boards",
+        "estimated_live_rows": "2"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "verse_embedding_jobs",
+        "estimated_live_rows": "7"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "verse_sub_accounts",
+        "estimated_live_rows": "42"
+      },
+      {
+        "schemaname": "migration_backup",
+        "relname": "verse_user_settings",
+        "estimated_live_rows": "1"
+      }
+    ],
+    "backlog_summary": [
+      {
+        "category": "pending_signups_expired",
+        "count": 73
+      },
+      {
+        "category": "verification_codes_expired",
+        "count": 107
+      },
+      {
+        "category": "deletion_pending_due",
+        "count": 0
+      },
+      {
+        "category": "intelligence_calls_past_retain_until",
+        "count": 0
+      }
+    ],
+    "recipe_kinds": [
+      {
+        "recipe_key": "channel_hub",
+        "instances": 18
+      },
+      {
+        "recipe_key": "collection_atlas",
+        "instances": 1
+      },
+      {
+        "recipe_key": "discovery_loop",
+        "instances": 1
+      },
+      {
+        "recipe_key": "hearth",
+        "instances": 1
+      },
+      {
+        "recipe_key": "open_hours",
+        "instances": 4
+      },
+      {
+        "recipe_key": "reader",
+        "instances": 19
+      },
+      {
+        "recipe_key": "showcase_wall",
+        "instances": 12
+      }
+    ],
+    "lifecycle_definitions": [
+      {
+        "schema": "public",
+        "name": "authorize_channel_hub_attachment_cleanup",
+        "definition": "CREATE OR REPLACE FUNCTION public.authorize_channel_hub_attachment_cleanup(p_stage_id uuid, p_lease_token uuid)\n RETURNS TABLE(delete_allowed boolean)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\r\nDECLARE v_stage public.channel_hub_attachment_stages%ROWTYPE;\r\nBEGIN\r\n  SELECT s.* INTO v_stage FROM public.channel_hub_attachment_stages s WHERE s.id=p_stage_id FOR UPDATE;\r\n  RETURN QUERY SELECT FOUND\r\n    AND v_stage.status='cleanup_pending'\r\n    AND v_stage.cleanup_lease_token=p_lease_token\r\n    AND v_stage.cleanup_lease_until >= clock_timestamp()\r\n    AND v_stage.committed_message_id IS NULL\r\n    AND NOT EXISTS (SELECT 1 FROM public.channel_hub_message_attachments a WHERE a.stage_id=p_stage_id);\r\nEND $function$\n"
+      },
+      {
+        "schema": "public",
+        "name": "begin_account_verse_dormancy",
+        "definition": "CREATE OR REPLACE FUNCTION public.begin_account_verse_dormancy(p_user_id bigint, p_kind text, p_restore_after timestamp with time zone DEFAULT NULL::timestamp with time zone)\n RETURNS SETOF verse_dormancy_records\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n  IF p_kind NOT IN ('deactivation', 'deletion') THEN\n    RAISE EXCEPTION 'invalid lifecycle kind';\n  END IF;\n\n  INSERT INTO public.verse_dormancy_records (\n    verse_id, owner_user_id, lifecycle_kind, prior_status, restore_after\n  )\n  SELECT v.verse_id, p_user_id, p_kind, v.status, p_restore_after\n  FROM public.verses v\n  WHERE v.owner_user_id = p_user_id\n    AND v.status <> 'discarded'\n  ON CONFLICT (verse_id) WHERE resolved_at IS NULL DO NOTHING;\n\n  UPDATE public.verses\n  SET status = 'dormant'\n  WHERE owner_user_id = p_user_id\n    AND status <> 'discarded';\n\n  RETURN QUERY\n  SELECT d.*\n  FROM public.verse_dormancy_records d\n  WHERE d.owner_user_id = p_user_id\n    AND d.lifecycle_kind = p_kind\n    AND d.resolved_at IS NULL;\nEND;\n$function$\n"
+      },
+      {
+        "schema": "public",
+        "name": "delete_owned_verse_post_v1",
+        "definition": "CREATE OR REPLACE FUNCTION public.delete_owned_verse_post_v1(p_post_id bigint, p_user_id bigint, p_verse_subaccount_id bigint, p_verse_type text, p_verse_id text DEFAULT NULL::text)\n RETURNS TABLE(outcome text, result jsonb)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE target public.rora_posts%ROWTYPE;\nBEGIN\n SELECT post.* INTO target FROM public.rora_posts AS post WHERE post.id=p_post_id AND post.user_id=p_user_id\n AND post.verse_subaccount_id=p_verse_subaccount_id AND post.verse_type=p_verse_type\n AND ((p_verse_id IS NULL AND post.verse_id IS NULL) OR post.verse_id=p_verse_id) FOR UPDATE;\n IF NOT FOUND THEN RETURN QUERY SELECT 'not_found'::text,NULL::jsonb; RETURN; END IF;\n DELETE FROM public.saved_content WHERE content_id=p_post_id::text AND content_type IN ('verse_post','reader_work','showcase_work','collection_atlas_entry','discovery_loop_post');\n DELETE FROM public.verse_embedding_jobs WHERE post_id=p_post_id;\n DELETE FROM public.self_verse_target_feature_jobs WHERE target_type='post' AND target_id=p_post_id::text;\n DELETE FROM public.self_verse_target_features WHERE (target_type='post' AND target_id=p_post_id::text) OR source_post_id=p_post_id;\n DELETE FROM public.rora_posts AS post WHERE post.id=target.id;\n RETURN QUERY SELECT 'deleted'::text,to_jsonb(target);\nEND;$function$\n"
+      },
+      {
+        "schema": "public",
+        "name": "finalize_deleted_owner_verses",
+        "definition": "CREATE OR REPLACE FUNCTION public.finalize_deleted_owner_verses(p_user_id bigint)\n RETURNS integer\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE detached integer := 0;\nBEGIN\n  -- Ownership changes fire the profile-publication identity trigger. Remove\n  -- these rows first, exactly as the explicit handover path does, so detaching\n  -- the deleted owner cannot be rejected as an immutable publication update.\n  DELETE FROM public.profile_verse_publications p\n  USING public.verse_dormancy_records d\n  WHERE p.verse_id = d.verse_id\n    AND d.owner_user_id = p_user_id\n    AND d.lifecycle_kind = 'deletion'\n    AND d.resolved_at IS NULL;\n\n  UPDATE public.verses v\n  SET owner_user_id = NULL, status = 'dormant'\n  FROM public.verse_dormancy_records d\n  WHERE d.verse_id = v.verse_id\n    AND d.owner_user_id = p_user_id\n    AND d.lifecycle_kind = 'deletion'\n    AND d.resolved_at IS NULL;\n  GET DIAGNOSTICS detached = ROW_COUNT;\n\n  UPDATE public.verse_dormancy_records\n  SET owner_user_id = NULL,\n      resolved_at = now(),\n      resolution = 'owner_deleted'\n  WHERE owner_user_id = p_user_id\n    AND lifecycle_kind = 'deletion'\n    AND resolved_at IS NULL;\n\n  RETURN detached;\nEND;\n$function$\n"
+      },
+      {
+        "schema": "public",
+        "name": "purge_user_mod_records",
+        "definition": "CREATE OR REPLACE FUNCTION public.purge_user_mod_records(p_user_id bigint)\n RETURNS jsonb\n LANGUAGE plpgsql\nAS $function$\nDECLARE\n  v_mod_state_count  int := 0;\n  v_reports_count    int := 0;\n  v_events_count     int := 0;\n  v_appeals_count    int := 0;\nBEGIN\n  -- Verify user is actually gone (don't purge records for live accounts)\n  IF EXISTS (SELECT 1 FROM rora WHERE id = p_user_id) THEN\n    RAISE EXCEPTION 'User % still exists — erase the account first', p_user_id;\n  END IF;\n\n  DELETE FROM moderation_subject_state\n   WHERE owner_user_id = p_user_id;\n  GET DIAGNOSTICS v_mod_state_count = ROW_COUNT;\n\n  DELETE FROM content_reports\n   WHERE reporter_user_id = p_user_id;\n  GET DIAGNOSTICS v_reports_count = ROW_COUNT;\n\n  DELETE FROM moderation_events\n   WHERE actor_id = p_user_id::text;\n  GET DIAGNOSTICS v_events_count = ROW_COUNT;\n\n  DELETE FROM appeal_submissions\n   WHERE appellant_user_id = p_user_id;\n  GET DIAGNOSTICS v_appeals_count = ROW_COUNT;\n\n  RETURN jsonb_build_object(\n    'purged', true,\n    'user_id', p_user_id,\n    'moderation_states_removed', v_mod_state_count,\n    'reports_removed', v_reports_count,\n    'moderation_events_removed', v_events_count,\n    'appeals_removed', v_appeals_count\n  );\nEND;\n$function$\n"
+      },
+      {
+        "schema": "public",
+        "name": "restore_account_verse_dormancy",
+        "definition": "CREATE OR REPLACE FUNCTION public.restore_account_verse_dormancy(p_user_id bigint, p_kind text, p_resolution text)\n RETURNS integer\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE restored integer := 0;\nBEGIN\n  UPDATE public.verses v\n  SET status = d.prior_status\n  FROM public.verse_dormancy_records d\n  WHERE d.verse_id = v.verse_id\n    AND d.owner_user_id = p_user_id\n    AND d.lifecycle_kind = p_kind\n    AND d.resolved_at IS NULL\n    AND v.owner_user_id = p_user_id;\n  GET DIAGNOSTICS restored = ROW_COUNT;\n\n  UPDATE public.verse_dormancy_records\n  SET resolved_at = now(), resolution = p_resolution\n  WHERE owner_user_id = p_user_id\n    AND lifecycle_kind = p_kind\n    AND resolved_at IS NULL;\n\n  RETURN restored;\nEND;\n$function$\n"
+      },
+      {
+        "schema": "public",
+        "name": "rora_delete_user_dependents",
+        "definition": "CREATE OR REPLACE FUNCTION public.rora_delete_user_dependents()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\ndeclare\n  v_sub_ids bigint[];\n  v_board_ids uuid[];\n  v_post_ids bigint[];\nbegin\n  select coalesce(array_agg(id), '{}'::bigint[])\n    into v_sub_ids\n  from public.verse_sub_accounts\n  where user_id = old.id;\n\n  select coalesce(array_agg(id), '{}'::bigint[])\n    into v_post_ids\n  from public.rora_posts\n  where user_id = old.id;\n\n  select coalesce(array_agg(id), '{}'::uuid[])\n    into v_board_ids\n  from public.verse_boards\n  where subaccount_id = any(v_sub_ids);\n\n  if coalesce(array_length(v_sub_ids, 1), 0) > 0 then\n    update public.dm_messages\n      set reply_to_message_id = null\n      where reply_to_message_id in (\n        select id\n        from public.dm_messages\n        where sender_subaccount_id = any(v_sub_ids)\n      );\n\n    update public.dm_threads\n      set last_sender_subaccount_id = null\n      where last_sender_subaccount_id = any(v_sub_ids);\n  end if;\n\n  if coalesce(array_length(v_sub_ids, 1), 0) > 0 then\n    delete from public.verse_feed_events\n      where subaccount_id = any(v_sub_ids);\n\n    delete from public.verse_feed_user_profiles\n      where subaccount_id = any(v_sub_ids);\n\n    delete from public.verse_chat_messages\n      where sender_subaccount_id = any(v_sub_ids);\n\n    delete from public.verse_chat_memberships\n      where subaccount_id = any(v_sub_ids);\n\n    delete from public.verse_chat_presence\n      where subaccount_id = any(v_sub_ids);\n\n    delete from public.verse_search_history\n      where sub_acc_id = any(v_sub_ids);\n\n    delete from public.verse_activity_events\n      where recipient_sub_acc_id = any(v_sub_ids)\n         or actor_sub_acc_id = any(v_sub_ids);\n\n    delete from public.dm_messages\n      where sender_subaccount_id = any(v_sub_ids);\n\n    delete from public.dm_members\n      where subaccount_id = any(v_sub_ids);\n\n    delete from public.call_participants\n      where subaccount_id = any(v_sub_ids);\n\n    delete from public.saved_content\n      where source_subaccount_id = any(v_sub_ids);\n\n    delete from public.verse_memberships\n      where subaccount_id = any(v_sub_ids);\n\n    if coalesce(array_length(v_board_ids, 1), 0) > 0 then\n      delete from public.verse_board_items\n        where board_id = any(v_board_ids);\n    end if;\n\n    delete from public.verse_boards\n      where subaccount_id = any(v_sub_ids);\n  end if;\n\n  if coalesce(array_length(v_post_ids, 1), 0) > 0 then\n    delete from public.saved_content sc\n    using unnest(v_post_ids) as doomed_post(post_id)\n    where sc.content_id = doomed_post.post_id::text\n      and sc.content_type in ('main_post', 'main_tweet');\n\n    delete from public.verse_feed_post_features\n      where post_id = any(v_post_ids);\n\n    delete from public.verse_embedding_jobs\n      where post_id = any(v_post_ids);\n  end if;\n\n  delete from public.rora_post_likes\n    where user_id = old.id\n       or verse_subaccount_id = any(v_sub_ids)\n       or post_id = any(v_post_ids);\n\n  delete from public.rora_post_shares\n    where user_id = old.id\n       or post_id = any(v_post_ids);\n\n  delete from public.rora_post_views\n    where user_id = old.id\n       or post_id = any(v_post_ids);\n\n  delete from public.rora_comments\n    where user_id = old.id\n       or verse_subaccount_id = any(v_sub_ids)\n       or post_id = any(v_post_ids);\n\n  delete from public.saved_content\n    where user_id = old.id;\n\n  delete from public.verse_likes\n    where user_id = old.id;\n\n  delete from public.rora_posts\n    where user_id = old.id\n       or verse_subaccount_id = any(v_sub_ids);\n\n  delete from public.call_sessions\n    where creator_user_id = old.id\n       or creator_subaccount_id = any(v_sub_ids);\n\n  delete from public.call_participants\n    where user_id = old.id\n       or subaccount_id = any(v_sub_ids);\n\n  delete from public.verse_chat_room_members\n    where user_id = old.id;\n\n  delete from public.verse_memberships\n    where user_id = old.id;\n\n  delete from public.main_messages\n    where sender_id = old.id;\n\n  delete from public.main_message_participants\n    where user_id = old.id;\n\n  delete from public.friends\n    where user_id = old.id\n       or friend_id = old.id;\n\n  delete from public.friend_content_seen\n    where user_id = old.id\n       or friend_id = old.id;\n\n  delete from public.user_blocks\n    where user_id = old.id\n       or blocked_user_id = old.id;\n\n  delete from public.notifications\n    where user_id = old.id\n       or sender_id = old.id;\n\n  delete from public.inbox_events\n    where user_id = old.id\n       or actor_id = old.id;\n\n  delete from public.user_presence\n    where user_id = old.id;\n\n  delete from public.user_connectors\n    where user_id = old.id;\n\n  delete from public.connector_activity\n    where user_id = old.id;\n\n  delete from public.verse_user_settings\n    where user_id = old.id;\n\n  delete from public.rora_main_settings\n    where user_id = old.id;\n\n  delete from public.user_verse_activity_events\n    where user_id = old.id;\n\n  delete from public.verse_hub_events\n    where user_id = old.id;\n\n  delete from public.verse_user_tag_weights\n    where user_id = old.id;\n\n  delete from public.verse_user_verse_stats\n    where user_id = old.id;\n\n  delete from public.verse_sub_accounts\n    where id = any(v_sub_ids);\n\n  delete from public.user_profiles\n    where user_id = old.id;\n\n  return old;\nend;\n$function$\n"
+      },
+      {
+        "schema": "public",
+        "name": "self_verse_reclaim_expired_jobs",
+        "definition": "CREATE OR REPLACE FUNCTION public.self_verse_reclaim_expired_jobs(p_lease_seconds integer DEFAULT 900, p_limit integer DEFAULT 50)\n RETURNS TABLE(out_id uuid, out_verse_id bigint, out_attempts integer, out_locked_by text)\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  RETURN QUERY\n  WITH expired AS (\n    SELECT j.id\n    FROM public.self_verse_target_feature_jobs j\n    WHERE j.status = 'processing'\n      AND j.locked_at IS NOT NULL\n      AND j.locked_at < now() - make_interval(secs => greatest(60, coalesce(p_lease_seconds, 900)))\n    ORDER BY j.locked_at ASC\n    LIMIT greatest(1, least(coalesce(p_limit, 50), 500))\n    FOR UPDATE SKIP LOCKED\n  )\n  UPDATE public.self_verse_target_feature_jobs AS t\n     SET status       = 'pending',\n         locked_at    = NULL,\n         locked_by    = NULL,\n         -- Reclaimed work waits a moment before being re-offered, so a worker\n         -- crashing on one specific job cannot spin on it.\n         available_at = now() + interval '30 seconds',\n         last_error   = COALESCE(t.last_error, 'lease expired; reclaimed'),\n         updated_at   = now()\n    FROM expired e\n   WHERE t.id = e.id\n  RETURNING t.id, t.verse_id, t.attempts, e.id::text;\nEND;\n$function$\n"
+      }
+    ],
+    "auth_expiry_defaults": [
+      {
+        "table_name": "email_verification_codes",
+        "column_name": "attempts",
+        "column_default": "0"
+      },
+      {
+        "table_name": "email_verification_codes",
+        "column_name": "created_at",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "email_verification_codes",
+        "column_name": "expires_at",
+        "column_default": null
+      },
+      {
+        "table_name": "pending_signups",
+        "column_name": "created_at",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "pending_signups",
+        "column_name": "expires_at",
+        "column_default": "(now() + '00:30:00'::interval)"
+      }
+    ]
+  },
+  "gaps": []
+}

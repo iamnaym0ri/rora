@@ -44,6 +44,12 @@ async function copyBackend(destination) {
 async function assembleProductionTree(root) {
   const backendDestination = path.join(root, "backend-logic");
   await copyBackend(backendDestination);
+  // The legal release shares its exact catalog/guard and birthday policy with
+  // the frontend. Package these narrow runtime dependencies explicitly; the
+  // forbidden frontend/Design Studio source graph remains excluded.
+  for (const name of ["legal", "auth"]) {
+    await fs.cp(path.join(repoRoot, "shared", name), path.join(root, "shared", name), { recursive: true });
+  }
   return backendDestination;
 }
 
@@ -246,8 +252,12 @@ async function proveStartupFailuresAreFatal(backendRoot) {
 }
 
 async function main() {
-  const artifactRoot = await fs.mkdtemp(path.join(os.tmpdir(), "rora-production-layout-"));
-  const brokenRoot = await fs.mkdtemp(path.join(os.tmpdir(), "rora-production-layout-missing-"));
+  const retainArg=[...args].find(arg=>arg.startsWith('--artifact-root='));
+  const artifactRoot=retainArg?path.resolve(retainArg.slice('--artifact-root='.length)):await fs.mkdtemp(path.join(os.tmpdir(), "rora-production-layout-"));
+  if(retainArg){
+    assert.ok(path.isAbsolute(retainArg.slice('--artifact-root='.length))&&!artifactRoot.startsWith(repoRoot+path.sep),'artifact_must_be_outside_repository');
+    await fs.mkdir(artifactRoot,{mode:0o700});
+  }
   try {
     const backendRoot = await assembleProductionTree(artifactRoot);
     const entrypoints = [
@@ -261,18 +271,20 @@ async function main() {
       assert.equal(FORBIDDEN_RUNTIME_SEGMENTS.some((segment) => file.includes(segment)), false, `forbidden production module: ${file}`);
     }
 
-    await fs.cp(artifactRoot, brokenRoot, { recursive: true });
-    await fs.rm(path.join(brokenRoot, "backend-logic", "verseArch", "designStudio", "core", "logic", "compatibility.mjs"));
-    await assert.rejects(
+    // Negative proof needs one temporarily absent file, not a second tree copy.
+    const core=path.join(backendRoot,'verseArch','designStudio','core','logic','compatibility.mjs');
+    await fs.rename(core,core+'.proof-held');
+    try{await assert.rejects(
       scanLocalGraph([
-        path.join(brokenRoot, "backend-logic", "verseArch", "designStudio", "designStudioService.js"),
-      ], brokenRoot),
+        path.join(backendRoot, "verseArch", "designStudio", "designStudioService.js"),
+      ], artifactRoot),
       /missing local module/,
-    );
+    );}finally{await fs.rename(core+'.proof-held',core);}
 
     if (!args.has("--skip-install")) {
       await run("npm", ["ci", "--omit=dev", "--no-audit", "--no-fund"], { cwd: backendRoot, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
     }
+    if(args.has('--reuse-deps'))await fs.symlink(path.join(sourceBackend,'node_modules'),path.join(backendRoot,'node_modules'),'dir');
     if (!args.has("--skip-startup")) {
       await proveDirectNodeStart(backendRoot);
       await proveStartupFailuresAreFatal(backendRoot);
@@ -285,8 +297,8 @@ async function main() {
       output("PASS fatal startup/process paths: missing secret and fatal events exit non-zero");
     }
   } finally {
-    await fs.rm(artifactRoot, { recursive: true, force: true });
-    await fs.rm(brokenRoot, { recursive: true, force: true });
+    if(args.has('--reuse-deps'))await fs.unlink(path.join(artifactRoot,'backend-logic','node_modules')).catch(()=>{});
+    if(!retainArg)await fs.rm(artifactRoot, { recursive: true, force: true });
   }
 }
 

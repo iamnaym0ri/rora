@@ -1,0 +1,11 @@
+[Unit]
+Description=Rora private legal case deadline check
+[Service]
+Type=oneshot
+UMask=0077
+EnvironmentFile=%h/.config/rora/legal-case-watch.env
+ExecStart=/usr/bin/flock -n %h/.local/share/rora/legal-cases/watch.lock /bin/sh -c 'exec "$RORA_NODE_BINARY" "$RORA_RELEASE_CHECKOUT/backend-logic/scripts/watchLegalCases.mjs"'
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal

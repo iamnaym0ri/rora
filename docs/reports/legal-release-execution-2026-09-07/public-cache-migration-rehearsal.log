@@ -1,0 +1,56 @@
+PASS 2026-09-07_legal_release_prepare.sql
+PASS 2026-09-07_legal_audience_controls.sql
+PASS 2026-09-07_legal_admin_records.sql
+PASS 2026-09-07_legal_restore_authority.sql
+PASS 2026-09-07_legal_compatibility_repairs.sql
+PASS 2026-09-08_legal_essential_retention.sql
+PASS 2026-09-08_legal_media_integration.sql
+PASS 2026-09-08_legal_media_legacy_context.sql
+PASS 2026-09-08_legal_media_historical_alias.sql
+PASS 2026-09-08_media_cache_preparation.sql
+PASS 2026-09-06_legal_account_lifecycle.sql
+PASS 2026-09-06_legal_content_boundaries.sql
+PASS 2026-09-06_legal_media_authority.sql
+PASS 2026-09-06_legal_purge_authority.sql
+PASS 2026-09-06_legal_learning_controls.sql
+PASS 2026-09-06_legal_assent_authority.sql
+PASS 2026-09-06_legal_catalog_seed.sql
+PASS 2026-09-06_legal_retention.sql
+PASS 2026-09-07_legal_eligibility.sql
+PASS 2026-09-07_legal_admin_transition.sql
+PASS 2026-09-08_legal_media_invalidation.sql
+PASS 2026-09-08_legal_media_transition_postlude.sql
+/home/iamnaym0ri/projects/rora/backend-logic/node_modules/pg/lib/client.js:588
+          Error.captureStackTrace(err)
+                ^
+
+error: column reference "k.bucket" is ambiguous
+    at /home/iamnaym0ri/projects/rora/backend-logic/node_modules/pg/lib/client.js:588:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async applyMigration (file:///home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic/scripts/applyLegalMigration.mjs:29:5)
+    at async apply (file:///home/iamnaym0ri/projects/rora-legal-release-2026-09-07/docs/reports/legal-release-execution-2026-09-07/harness/rehearse-public-cache.mjs:14:74)
+    at async file:///home/iamnaym0ri/projects/rora-legal-release-2026-09-07/docs/reports/legal-release-execution-2026-09-07/harness/rehearse-public-cache.mjs:40:2 {
+  length: 684,
+  severity: 'ERROR',
+  code: '42702',
+  detail: 'It could refer to either a PL/pgSQL variable or a table column.',
+  hint: undefined,
+  position: undefined,
+  internalPosition: '119',
+  internalQuery: 'INSERT INTO media_storage_references(bucket,object_key,source_table,source_id,owner_user_id,scope_id,active)\n' +
+    "  SELECT k.bucket,k.object_key,p_table,new_row->>'id',(new_row->>'owner')::bigint,new_row->>'scope',(new_row->>'active')::boolean\n" +
+    "  FROM media_reference_keys_v1(new_row->'media') k",
+  where: 'PL/pgSQL function sync_media_reference_v1(text,jsonb,jsonb) line 19 at SQL statement\n' +
+    'SQL statement "SELECT sync_media_reference_v1(spec.name,NULL,item.row)"\n' +
+    'PL/pgSQL function inline_code_block line 13 at PERFORM',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'pl_comp.c',
+  line: '1133',
+  routine: 'plpgsql_post_column_ref'
+}
+
+Node.js v22.23.2

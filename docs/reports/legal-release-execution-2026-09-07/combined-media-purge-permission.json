@@ -1,0 +1,14 @@
+{
+  "observedAt": "2026-09-08T20:47:39.576Z",
+  "service": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+  "zone": "d1343ab529fc97ee0f1281eca178a637",
+  "status": 200,
+  "accepted": true,
+  "errorCodes": [],
+  "purpose": "actual Cache Purge permission on a unique empty synthetic prefix",
+  "syntheticPrefix": "api.rorasocial.com/media/legal-permission-proof-3adfb0f4-1a10-4c75-adee-da8afc26997d",
+  "realObjectMutations": 0,
+  "configurationMutations": 0,
+  "byteDenialProven": false,
+  "limitations": "No live fixture or effective rule proof; no removal obligation marked complete. Credential scope beyond this tested permission is not established."
+}

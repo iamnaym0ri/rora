@@ -82,6 +82,11 @@ export async function getInterestProfile({ verseId, recipeKey, viewerSubaccountI
     if (isMissingTableError(error)) return { ok: false, code: SIGNAL_STORE_ABSENT };
     return { ok: false, code: error.code || "SIGNAL_PROFILE_READ_FAILED", error };
   }
+  if (data) {
+    const { data: allowed, error: gateError } = await db.rpc('account_learning_allowed', { p_user_id: data.viewer_user_id });
+    if (gateError) return { ok: false, code: 'LEARNING_STATE_UNAVAILABLE' };
+    if (!allowed) return { ok: true, profile: null };
+  }
   return { ok: true, profile: data || null };
 }
 

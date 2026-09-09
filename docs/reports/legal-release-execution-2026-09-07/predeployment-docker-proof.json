@@ -1,0 +1,4774 @@
+{
+  "at": "2026-09-09T17:02:00.982Z",
+  "imageId": "sha256:a6152645a526d078e8cc2814e044c27042c3f9a858c30312a9a49f33b2a3e864",
+  "imageTag": "rora-legal-release:20260909",
+  "imageBytes": 102716410,
+  "dockerfile": "infra/legal-release/backend.Dockerfile",
+  "dockerfileSha256": "347532ae918ba6ea56cad6934b6f44bc6b3b6e4698a55761eb79e1a674360316",
+  "ignoreSha256": "ed17bc94019fa2667f9212ef70d9148f38b8205ec94a53553902177e22276b75",
+  "sourceDigest": "d10336fecad790ba8ea092a5df6e9e2eb99d5d9163a688ca3acec00a0439853e",
+  "sourceFiles": [
+    {
+      "path": "backend-logic/__deploycheck.mjs",
+      "sha256": "90f23128ca5133c566d02806c72f7bb85c8590e8d8c2275e9e3a33c75794c88c",
+      "bytes": 1484
+    },
+    {
+      "path": "backend-logic/__wait.mjs",
+      "sha256": "ab4643e57d2e5b6c55360376d0d59c21c2ca62248053b42894022a918abc7481",
+      "bytes": 1095
+    },
+    {
+      "path": "backend-logic/__watch.mjs",
+      "sha256": "3105d17d2ced183b5d4e1d0fa1cb04f6598a58f75c1fceed31fb0ee20b12fea8",
+      "bytes": 771
+    },
+    {
+      "path": "backend-logic/_phase4_regression_tests.cjs",
+      "sha256": "86192cb1f7476e4d878d3dab88f0d4998df33ad88ea443d091c7accf773314fc",
+      "bytes": 12345
+    },
+    {
+      "path": "backend-logic/_regression_tests.cjs",
+      "sha256": "86ad526cd31eb4dc1267c732f4895cedec9dc255f6e4692e05575627cb55212e",
+      "bytes": 4777
+    },
+    {
+      "path": "backend-logic/.gitignore",
+      "sha256": "5ebff060f279e4cdd19dfc91f4e4983d0cea732803c588323bb2e078d78d25a8",
+      "bytes": 225
+    },
+    {
+      "path": "backend-logic/automationArch/automationCycle.js",
+      "sha256": "5f6435b5cbf3a551d3a14755e4dcd72d12b80134f084e4199a93903fb9d4dbb1",
+      "bytes": 14801
+    },
+    {
+      "path": "backend-logic/automationArch/automationEvidence.js",
+      "sha256": "a0bc3a580a0857a7e0aa07ab8d76a20b7edfad8e032b2b2dd3fc2acfe9a57f0a",
+      "bytes": 4758
+    },
+    {
+      "path": "backend-logic/automationArch/automationRunner.js",
+      "sha256": "7d0654f875bb533ce2e2367403e202ebbcbf96184fc6b974e731286ccd117478",
+      "bytes": 20611
+    },
+    {
+      "path": "backend-logic/automationArch/automationScheduler.js",
+      "sha256": "5450a8609dec5d17d931e61932ff7f2bccfe49f84535b8e6322cac6264655a4e",
+      "bytes": 4931
+    },
+    {
+      "path": "backend-logic/automationArch/conditionEvaluator.js",
+      "sha256": "1d0807e2ee41bee68b3971b1dc919aabef849309b26c8a388954a4e004167984",
+      "bytes": 13073
+    },
+    {
+      "path": "backend-logic/automationArch/policyModel.js",
+      "sha256": "0c44f57ed135bb07d992517c983798c2fd39474886be06b8fede2a711b6f6ca5",
+      "bytes": 10911
+    },
+    {
+      "path": "backend-logic/automationArch/policyService.js",
+      "sha256": "353266f5447552612a0650fd54245f69b153847fb491f8df411c6424a9e4114b",
+      "bytes": 16174
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/actor.js",
+      "sha256": "f46eaf25b7165d0f37cef0d7660d110a7569dd30efc643667a6760b4b2e508aa",
+      "bytes": 17842
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/automationAdapter.js",
+      "sha256": "f673f41e54f185810ade1f94150336d124bb69661b3b8126e72c4637dadfc6a5",
+      "bytes": 6828
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/containmentAdapter.js",
+      "sha256": "747d8d311e9d8d7bf02358f6066ec8ac88c7fcddbae3a34331f1bd84d545597b",
+      "bytes": 3431
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/emergencyAdapter.js",
+      "sha256": "505e17a304ce8aa91097752e630a13a253c36d4672736ea10a5fff68818575b1",
+      "bytes": 6604
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/fulfillmentAdapter.js",
+      "sha256": "600d13688a675c632eedc860aa6c518b274da93e3ba8b1ed3ebf96cf1ca16084",
+      "bytes": 16769
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/incidentAdapter.js",
+      "sha256": "8b2c6edc72a430588878a78d251e345f43b67a4e7b57e057e021a6286d02b82d",
+      "bytes": 6420
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/moderationAdapter.js",
+      "sha256": "cc84bbdc0fb78f4af7539da882154b3743ee6e921d68cb99872c22d676e03bce",
+      "bytes": 2286
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/opsMaintenanceAdapter.js",
+      "sha256": "7be18a9b4b66f4264543d5cda4c9c402d598b53b7ac17c7dfc32e88a46441e10",
+      "bytes": 4425
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/platformOpsAdapter.js",
+      "sha256": "ba5163c8e658fc797e70647a095070266a2b268d2b9cfda3fc56ebcbaec00259",
+      "bytes": 11909
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/readinessAdapter.js",
+      "sha256": "ee5015f94f526a2c540a9895a0801a30a5442fb92816a85e47ca10c926426b17",
+      "bytes": 1217
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/usersAdapter.js",
+      "sha256": "7ae5c2abfff111e424909ae63724c78475fe6e6e321335a128caee30a82f580c",
+      "bytes": 10641
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/verseSupportAdapter.js",
+      "sha256": "9fca8479af3a1fd65fb0758c0a683b28dd4f48891515d2c4e25d0c768c5b338a",
+      "bytes": 7328
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/authority.js",
+      "sha256": "22954a150b9b5bd536f47fe8ee03bd4a7e004fb4f2e62dab6bff2365513edfa6",
+      "bytes": 21615
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/automationContract.js",
+      "sha256": "d62fd87df0343e1bcf90160f572ae1a7771269be24d820f36b9f190fded11189",
+      "bytes": 18716
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/availability.js",
+      "sha256": "aba24a675a33718aa43f0e4dddfe23c48c2734cdd3992ce8abc740b9cf044b69",
+      "bytes": 8196
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/capabilityRegistry.js",
+      "sha256": "dede3398737c84e2edbe78c2fd3b70910237b4478428f2d82ddb4c3afcb0fbcb",
+      "bytes": 36746
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/evidence.js",
+      "sha256": "78c6651176f6855b4dbc0fd32c9d0ac18e5d25e578fa563c4d8b04c4e9499072",
+      "bytes": 5027
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/index.js",
+      "sha256": "4d0fd5bf0f8732744f424015c061a2ea5a907347aa1830b25d1cbb747e317e15",
+      "bytes": 4158
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/intelligence.js",
+      "sha256": "076f93b94b0e5722254f1f2fac772a2118b00f8c9df244b4f0951ab3d964b137",
+      "bytes": 18435
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/observation.js",
+      "sha256": "ee9d86de4eca45950e4a52177cc9c527705232a3a54651de148ab1686c2ea577",
+      "bytes": 13997
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/observerContract.js",
+      "sha256": "cf7342ae51bbc27c9387ebd4a55841bcea2013c2d3c4fbc0967962966cfb144d",
+      "bytes": 7718
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/operationEngine.js",
+      "sha256": "c22b7a56ba58cf7175d4f95ef33c5129b56a6e60d2dd1060b09ca467dbe5237a",
+      "bytes": 34871
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/operationRegistry.js",
+      "sha256": "0965d1e1551fdc5c0c8e66b4a18a022a51eea565d796b7f3a018a839ed192287",
+      "bytes": 68577
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/recommendation.js",
+      "sha256": "a7ef459c17b911efdcf7639e50878a8770256f22b71e0652b40965acb4892100",
+      "bytes": 8914
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/reconciliation.js",
+      "sha256": "7f413fe536ae965a50527b22085b42859135391b6534b800ab1aeb72256321ed",
+      "bytes": 9934
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/risk.js",
+      "sha256": "4043d86cecde40be6639e8062a517086db37994f5fb6c461e7ec22d7cf4fda90",
+      "bytes": 14501
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/runState.js",
+      "sha256": "64c3e8b7b82ee59321fec7ff2a60f2daa16d0b6a1eb422858e22f84d5ad68734",
+      "bytes": 10566
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/scope.js",
+      "sha256": "958be8901ff39d25e511440cf7aa6857839df23d8c39d5adef0a6185e5dd55a0",
+      "bytes": 12490
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/systemRegistry.js",
+      "sha256": "fd64622cca0d49c9b683d34c0f1dce96c99345834da48a99f45a34bbc04837d6",
+      "bytes": 43785
+    },
+    {
+      "path": "backend-logic/incidentArch/incidentContract.js",
+      "sha256": "58961f3a7a36de586ef2820827070d16c1493e6af467a48ff4d3d2235b57efc6",
+      "bytes": 17159
+    },
+    {
+      "path": "backend-logic/incidentArch/incidentModel.js",
+      "sha256": "4c7f4210d70a115fc4dea26188f2083017caff9364ff8af9943b41361098b54e",
+      "bytes": 6244
+    },
+    {
+      "path": "backend-logic/incidentArch/incidentService.js",
+      "sha256": "4a4680b68d1efdf3f0b57463eea82b569d6fe4f44202f725628ff151886db285",
+      "bytes": 21635
+    },
+    {
+      "path": "backend-logic/intelligenceArch/accounting/gaps.mjs",
+      "sha256": "d4b4f7e23f4e6194bbeeea6b6b6f03df6319195ee8386bb9298f60994f391259",
+      "bytes": 2271
+    },
+    {
+      "path": "backend-logic/intelligenceArch/accounting/ledger.mjs",
+      "sha256": "4fc04cde0b22c18c46210f56660f31dc8dead7f11a63445490d9cdd7981ef60e",
+      "bytes": 7641
+    },
+    {
+      "path": "backend-logic/intelligenceArch/accounting/ledgerModel.mjs",
+      "sha256": "b9c80f31523c281403536bd776fe3722030919ed6501c41397b9c85bb767589e",
+      "bytes": 2855
+    },
+    {
+      "path": "backend-logic/intelligenceArch/accounting/pricing.mjs",
+      "sha256": "5b062c93f8da61b4b6b22030426370f00dfadd096a212fc9fac83fd77f9f0587",
+      "bytes": 5568
+    },
+    {
+      "path": "backend-logic/intelligenceArch/adapters/anthropicAdapter.mjs",
+      "sha256": "05d03ceb4f34b595cf410c3bdd05e247e564c539200f220d8ed9e1c270ba8eb6",
+      "bytes": 11961
+    },
+    {
+      "path": "backend-logic/intelligenceArch/adapters/index.mjs",
+      "sha256": "425e5d2ed612ef034cf907f5bbb129b33f89cfa0bce658c581d0a03a36ba50f5",
+      "bytes": 2215
+    },
+    {
+      "path": "backend-logic/intelligenceArch/adapters/openaiAdapter.mjs",
+      "sha256": "e53bf219b31d8f97d4371daacd742c884ca33d86cb9789edab8d2bdaaaa157a3",
+      "bytes": 11822
+    },
+    {
+      "path": "backend-logic/intelligenceArch/adminReadModel.mjs",
+      "sha256": "d34d7a22314d6c67689839ce404b58e7fbc7025d8393b48d44baa3a2a175740c",
+      "bytes": 8611
+    },
+    {
+      "path": "backend-logic/intelligenceArch/contract/content.mjs",
+      "sha256": "d38d2c2357181cbc407d31c4263b1a00a918ddae6e7bb993787209d1e95f02ea",
+      "bytes": 1855
+    },
+    {
+      "path": "backend-logic/intelligenceArch/contract/errors.mjs",
+      "sha256": "7b5687f8384a52244f6bbf9417275537b0885f0288c077cd572ff708d9db1c6c",
+      "bytes": 3331
+    },
+    {
+      "path": "backend-logic/intelligenceArch/contract/invocation.mjs",
+      "sha256": "d080cd71f4cac6ca34c2420ba3120921dacdf4985e37cdefbad28b3834f40446",
+      "bytes": 3206
+    },
+    {
+      "path": "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs",
+      "sha256": "842a0bf2ba36d811291db8355e68a370461a329a7b1e5175dc49fd63a2367042",
+      "bytes": 1336
+    },
+    {
+      "path": "backend-logic/intelligenceArch/contract/result.mjs",
+      "sha256": "99207193b6881b130cd866600b4785d02545114cee12da382dd4bc19ec388754",
+      "bytes": 2315
+    },
+    {
+      "path": "backend-logic/intelligenceArch/contract/usage.mjs",
+      "sha256": "b11e56d5d72a23b5b21744ef61a2bb0833902f335cc6f976e3c7b387b7bbfb72",
+      "bytes": 3973
+    },
+    {
+      "path": "backend-logic/intelligenceArch/contract/workloads.mjs",
+      "sha256": "480dcdcc0d61ad6b5d50daf49974f72adcae3d5a9bf655e68a2426e53e945acf",
+      "bytes": 3214
+    },
+    {
+      "path": "backend-logic/intelligenceArch/execute.mjs",
+      "sha256": "08f9b522dba443d515d01f8d5d60bd979ec36bbddef6d74a2948102c5103bc24",
+      "bytes": 6279
+    },
+    {
+      "path": "backend-logic/intelligenceArch/health/intelligenceHealth.mjs",
+      "sha256": "7e505110f9598e2b7fc31243c9fd30e2cfa08b2b92da74e7ec68e7c86fe9f9e2",
+      "bytes": 4710
+    },
+    {
+      "path": "backend-logic/intelligenceArch/index.mjs",
+      "sha256": "7d4fb6ba216bf27d19f4ad867c101dbb9fa6c9c1cb53ddbdba2a8a22e62a1ce1",
+      "bytes": 1867
+    },
+    {
+      "path": "backend-logic/intelligenceArch/invoke.mjs",
+      "sha256": "c332f4fdcc722c8e91199736f810c8f0a9550796a17ffe6fcbeb1610a4b99ac3",
+      "bytes": 8917
+    },
+    {
+      "path": "backend-logic/intelligenceArch/policy/attemptFetch.mjs",
+      "sha256": "3f24ff99dfe213207a28ad1243a8f8f22ed3610c69250e0996ed72ecd2ec8aee",
+      "bytes": 4175
+    },
+    {
+      "path": "backend-logic/intelligenceArch/policy/executionPolicy.mjs",
+      "sha256": "1f2092332703f53b55542b322537c520067c0db777da87a222409a58069a9fe6",
+      "bytes": 4822
+    },
+    {
+      "path": "backend-logic/intelligenceArch/policy/modelPolicy.mjs",
+      "sha256": "d30aec81e6abd379d567a427579eeb331d035a110d3afbc7bcbaf0e4b75a34c3",
+      "bytes": 11349
+    },
+    {
+      "path": "backend-logic/intelligenceArch/policy/policyMutations.mjs",
+      "sha256": "00dbfcbc940d6bca5177b62fa3eace814cd68b373c096f05a7fc579335bacf54",
+      "bytes": 11368
+    },
+    {
+      "path": "backend-logic/intelligenceArch/policy/routingPolicy.mjs",
+      "sha256": "5237b845bc26e7c9840e4825e6561b350a114a45d213a3ba0ecd549275357f8c",
+      "bytes": 6860
+    },
+    {
+      "path": "backend-logic/intelligenceArch/registry/capabilities.mjs",
+      "sha256": "6ed2c48993b31c4f73786ae61263f504044af4ad5625075777e3c11295366666",
+      "bytes": 4390
+    },
+    {
+      "path": "backend-logic/intelligenceArch/registry/models.mjs",
+      "sha256": "f7a0bfed8345e70049f85e7249d3e3cea0b616ccccee1920f1032b776ac84357",
+      "bytes": 7976
+    },
+    {
+      "path": "backend-logic/intelligenceArch/registry/providers.mjs",
+      "sha256": "ce2addf8bd7a969eba52aeddc780dd5d65f7a0faff11f91343da15ac44214a4b",
+      "bytes": 1926
+    },
+    {
+      "path": "backend-logic/internalArch/connectorBridgeContract.js",
+      "sha256": "09f2f747ee8c5b71f4e98f938753f6930971af7fab8cf65a4a1b84c2ec1f233d",
+      "bytes": 7047
+    },
+    {
+      "path": "backend-logic/internalArch/connectorBridgeRouter.js",
+      "sha256": "cba5dd57e28f746614c5aa66df83220eaf2e35a12c706a2e5542fb106396e353",
+      "bytes": 4758
+    },
+    {
+      "path": "backend-logic/mediaArch/cdnPurge.js",
+      "sha256": "f2d1b384b3e38c45bfdcd4c53a7efddb60d07b23ad5abf41cd75619b663c81af",
+      "bytes": 3932
+    },
+    {
+      "path": "backend-logic/mediaArch/historicalMediaOwnership.js",
+      "sha256": "5af1f47fc9f6ac14b1499d472011f71c59c1944d910a15ca38042e0e56c372a6",
+      "bytes": 1788
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaContract.js",
+      "sha256": "f61244051618d0742208d4d8f50bb87a07246b5a5ccb8c6182e082eb139bab0f",
+      "bytes": 13555
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaDeliveryProgress.js",
+      "sha256": "fad7d74b35568c92e5106391b386b74535310957af61802ac3eede18f7372243",
+      "bytes": 3708
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaInvalidation.js",
+      "sha256": "4905cbdd01c390e5dac82aa4642954192e8696ae9b006a206febc221204e55f6",
+      "bytes": 6275
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaOperatorAlert.js",
+      "sha256": "648cf276a296f2bdbebe83240abffd5c3ca570924408960eabc61314718194bd",
+      "bytes": 1639
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaProjection.js",
+      "sha256": "3e2d2c342f365ce5c16552e2ee440c5e6e8a6239a39aa43c5c0e48aca8b220d8",
+      "bytes": 11594
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaReference.js",
+      "sha256": "213ee733a975c443da4048895f442e6a6bed480b1cd2eeb69ec594d05d2bcc9a",
+      "bytes": 17383
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaRouter.js",
+      "sha256": "f72915aba939f09c65702fa36aaccb14d0baadc71ee24a06f7a0845b3d20c9f3",
+      "bytes": 3917
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaRuntime.js",
+      "sha256": "09fdf9baecb4501bc7413f56ea5fd230f0e2bf0d5da9338e3fbbb0bf522e2aed",
+      "bytes": 2622
+    },
+    {
+      "path": "backend-logic/mediaArch/ownedMedia.js",
+      "sha256": "6d502be7f28e0ec80882d94e859ebab395b7d892161f94b1df35677dd1eb927e",
+      "bytes": 3800
+    },
+    {
+      "path": "backend-logic/mediaArch/storageObjectStream.js",
+      "sha256": "a6d5342f2c976f163af8ff262e215fc452257d44b12ec7df0450f01f91caa39c",
+      "bytes": 18154
+    },
+    {
+      "path": "backend-logic/middlewares/checkHeaders.js",
+      "sha256": "f0828420dcde7e3edf297c6a63d7dbd697df4d4dcd9342918c4d6692180a89d8",
+      "bytes": 1058
+    },
+    {
+      "path": "backend-logic/middlewares/csrfDoubleSubmit.js",
+      "sha256": "afb60004d27a57a8a5470a7a6d04aef885fffe6d0adb7f1da732d87e1ce8bc98",
+      "bytes": 2285
+    },
+    {
+      "path": "backend-logic/middlewares/legalReleaseBoundary.js",
+      "sha256": "7e2a200ad60bb3695abc01ab645fc475d4481d43d7b8200cb38c4f12ace40c92",
+      "bytes": 1654
+    },
+    {
+      "path": "backend-logic/middlewares/multer.js",
+      "sha256": "eeb98a680c53dbf838878a151a9453c43aba5cae53928724fda90b8b0079946e",
+      "bytes": 5543
+    },
+    {
+      "path": "backend-logic/middlewares/optionalAuth.js",
+      "sha256": "26b118bc87b99e9f049405b9f9705e032d0087a7c709e41d5e0ab73bc7df5e6d",
+      "bytes": 334
+    },
+    {
+      "path": "backend-logic/middlewares/requireAuth.js",
+      "sha256": "bf0a06b3a9562258b98ca37594f18fb0f814a25b31734eb27522085727b9be13",
+      "bytes": 6966
+    },
+    {
+      "path": "backend-logic/middlewares/sessionTimeout.js",
+      "sha256": "6df5a767ba133865332ac6760de2254ff9b7138c112a943e33db181c3ef90c12",
+      "bytes": 2301
+    },
+    {
+      "path": "backend-logic/middlewares/validate.js",
+      "sha256": "4f73f2cd6e8e9fd0a6024cc24247170f2e181b790c537fd4d9f4a141a6fb388b",
+      "bytes": 1095
+    },
+    {
+      "path": "backend-logic/moderationArch/appeals/appealService.js",
+      "sha256": "edc8a2af8b822a3054df26dd2a2e15e0ee83308325ddeb7315a24f7bfa9edfae",
+      "bytes": 10867
+    },
+    {
+      "path": "backend-logic/moderationArch/bugReport/bugReportService.js",
+      "sha256": "aa0e54ee9ad04d9692244fe5a885fd5485b70308f994fadbdf1d4f09e9ce9058",
+      "bytes": 16761
+    },
+    {
+      "path": "backend-logic/moderationArch/emergencyMiddleware.js",
+      "sha256": "cadf03154ac244046a7604871086d392cee53ec22690f6adaa651992081059c8",
+      "bytes": 11334
+    },
+    {
+      "path": "backend-logic/moderationArch/feedback/feedbackService.js",
+      "sha256": "af43230e0218e4a21e97c3a464be734f7748a77dd5ccebb80cd1b6287b6e5658",
+      "bytes": 7447
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/asyncMediaReview.js",
+      "sha256": "a47ee54096699daec7033c54237341534a0c4ee8db2ad4ce5a4b09075b189697",
+      "bytes": 5585
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/decisionService.js",
+      "sha256": "be1a74c75ba675a603c76c875a50509ef57c135ed8314a2730b046f1a292524a",
+      "bytes": 11232
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/policyContract.js",
+      "sha256": "54e11834193767e8081758265f2119c3d3b90d944ddd73c3f1f796154376c714",
+      "bytes": 11645
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/policyService.js",
+      "sha256": "f2f0845a9ddb2781f637b07113b242a189ea88c1d00fd62aefc1d359055ed0bb",
+      "bytes": 3881
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/readFilter.js",
+      "sha256": "c3c244217bc61be018c03fe077962a5daa6172612455c24ecc545f8e07bdf65f",
+      "bytes": 10547
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/reportingService.js",
+      "sha256": "8656f02b7b07568fc4428cb5353603c7d3ff7d895aceaaac03bf01b3ff525d02",
+      "bytes": 6508
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/repository.js",
+      "sha256": "bf58ce27d2362e0e4e0c7aefff55a410f46ddf6e7d8358328b0d65ac245d500c",
+      "bytes": 21390
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/subjectNormalizer.js",
+      "sha256": "952a3ed1c8472df55939dc38a71143ac314c536d54d96d934f1073da869109ff",
+      "bytes": 13922
+    },
+    {
+      "path": "backend-logic/moderationArch/moderationController.js",
+      "sha256": "01bbcbbbcac22e0c26634836c6508bc2d61dcd8fdbe1ccc6f2c59cd3c61b06a9",
+      "bytes": 7405
+    },
+    {
+      "path": "backend-logic/moderationArch/moderationHooks.js",
+      "sha256": "e269275558184d50bf284d4102e6ea17fe86d0412d8a34746fa4de9c3392dc1b",
+      "bytes": 13453
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/caseNoteService.js",
+      "sha256": "a5046f07b3b33f34e642f11ddb325896d45a640a611edd635fb916bc0ac73e46",
+      "bytes": 1750
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/contactAccessService.js",
+      "sha256": "944e19b3cdb8251211734a3c41ea6bc72c426c35c4abcb3c9c8d5f0318664b32",
+      "bytes": 3189
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/emergencyService.js",
+      "sha256": "9df911b922543d1ea7a3427c196037f68baeafe35ed3cba267704e4225c30567",
+      "bytes": 7517
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/executionIntentService.js",
+      "sha256": "bc000502814696412e7c5196a3d10a76518d5a1cb0ebcf54afcb9d71a952b5e1",
+      "bytes": 12335
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/opsRunLedgerService.js",
+      "sha256": "5d96eb36e6bbb4a0fd46ab96819594e989b323387a334fca3ef6b05983ebebc5",
+      "bytes": 21303
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeAccountModel.js",
+      "sha256": "d99682b3dfe6c10efdb7f9851a45c201dc59059d69db03b046e7aa49be0b79ae",
+      "bytes": 9250
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+      "sha256": "a77130128f7143f085ddc02894d8a66e19c0de64d17bfcbaf3a130687ca9b04b",
+      "bytes": 11704
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeAuthService.js",
+      "sha256": "b8e66f425c599a6ac23f2eb20408b1a2df8b947195428dcd08795243e98c1d78",
+      "bytes": 17290
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeManagementService.js",
+      "sha256": "7c7f15c28361768eab91d3b16c798d29c993704601597c281b448d4882c41015",
+      "bytes": 13077
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+      "sha256": "ee91ece48af2693a30944504b5f86d164d668da5a8a06dd5bacc1005fb6db681",
+      "bytes": 12639
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "sha256": "4c925ce0db9f7acb5b14be7d603bdd2ac5ad9a685389a569e5ad9557881c9ca9",
+      "bytes": 194011
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeSafetyGuard.js",
+      "sha256": "bc83de2c119b3f3f19fbe4f15f9860d45ce0b943d02e2e04279f30903ee541e4",
+      "bytes": 11211
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeSessionMiddleware.js",
+      "sha256": "5fa40c86210b27f4d965ffbe87521b3516cbd3d7375ae3035ad9aeecc1713416",
+      "bytes": 1990
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privPortalMount.js",
+      "sha256": "94f63c81644bcca9cd74ef00a260d266e9407b7126c871a3354e65f0d7db1f9d",
+      "bytes": 3209
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privPortalRequestClass.js",
+      "sha256": "b0a871710690e668fa4a09859e95d64cf1bb3e35fed66249d44edb5e04d0d403",
+      "bytes": 6166
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privPortalRouteAllowlist.js",
+      "sha256": "4b044671499a1911f05f99e3778322501341207e67b136fcd8450ce5074fb700",
+      "bytes": 6059
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privQueryContract.js",
+      "sha256": "bdd4af8012534ccdb4661bc0a5f6a9cb7f57290f4730160fc4e977a21be6e6d9",
+      "bytes": 4204
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privSearchContract.js",
+      "sha256": "b462608ca4de74aac80ae7f9233111734c384ddd9cf71082b91af8c8e7bf907a",
+      "bytes": 4116
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privStreamBus.js",
+      "sha256": "9879a518454a15ceb325a6d9e3b5a18c6bcf3c304820f58a5f48380fc67ccb7e",
+      "bytes": 5379
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privStreamContract.js",
+      "sha256": "292a3f854cf87d20079f13839cd8bbcaf0a4d94b84730ede77af5321933ac6cc",
+      "bytes": 7112
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privStreamHub.js",
+      "sha256": "ec19594bd43c80c413f671c0f73866649c582706505f15c26f36af0d0e61238b",
+      "bytes": 14145
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privStreamRouter.js",
+      "sha256": "0e9d71936c2c2ad625ece65f6a5a9d720b211153c1927ca022767f2f0e36898a",
+      "bytes": 9287
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privStreamWatcher.js",
+      "sha256": "e3c5a28e434a96ce003bd1b45b8f1e8144505628bd413f2ac6327b647e959c15",
+      "bytes": 8366
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/reviewedErasureService.js",
+      "sha256": "4d205b3fee9734a6f80678f0270cfa2236fbe1a0d6fd30dadb78b701cc1e73e3",
+      "bytes": 1189
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/router/controlPlaneRouter.js",
+      "sha256": "b2d1d4af7a126356c8f714b52daf1d0cec768cf6524d6cdaaab7af6854945ef9",
+      "bytes": 45296
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/router/opsRouter.js",
+      "sha256": "dbb17bccece849bb10f5717c7896ebb2d6f2ce75de2970a83f19e702ab39f59f",
+      "bytes": 5200
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/router/supportServicesRouter.js",
+      "sha256": "1c45b78ac3fec7ef77e951b32f760b5026ee5e30ca6a70411df3edbc28ae4ec3",
+      "bytes": 5851
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/seedAssetModerationService.js",
+      "sha256": "001c9e01245833933a0b22891c495ab3161a23097c5ccb236329bc193a38f84e",
+      "bytes": 6402
+    },
+    {
+      "path": "backend-logic/moderationArch/scripts/backfillModerationState.js",
+      "sha256": "fbb4e59aa7ba4ee5b238a0d34d339457ced4b7483c1d254d40fd177346855f2d",
+      "bytes": 3509
+    },
+    {
+      "path": "backend-logic/moderationArch/scripts/seedRootAccount.js",
+      "sha256": "3ba66fbb9be6b9838432e1395d5e06481dafe63406990d3063e6717cf8f551f9",
+      "bytes": 1827
+    },
+    {
+      "path": "backend-logic/moderationArch/shared/audit.js",
+      "sha256": "e0b87b9fc11005bc6fd019364058e062c30b5049bb82e7efe8519af641547ef2",
+      "bytes": 4295
+    },
+    {
+      "path": "backend-logic/moderationArch/shared/contracts.js",
+      "sha256": "7ff512190748392e19d3d6519de0876cad33d719d921814c5f7edb7a30ff43d9",
+      "bytes": 16785
+    },
+    {
+      "path": "backend-logic/observerArch/anomalyEngine.js",
+      "sha256": "1f3e227363872c89a99d0e47c948f8885f231c9acd750411b572c645bf18a55b",
+      "bytes": 5772
+    },
+    {
+      "path": "backend-logic/observerArch/clientErrorModel.js",
+      "sha256": "012a78ec769aba05748622a0d86e79147abb45ae7c9d7c5e45610aa3c1b51460",
+      "bytes": 7808
+    },
+    {
+      "path": "backend-logic/observerArch/collectors/closureCollector.js",
+      "sha256": "1b372dd7f6b23f6fd647638c473f08c3dfc2348499f4d79635a1c603a054cc0d",
+      "bytes": 10175
+    },
+    {
+      "path": "backend-logic/observerArch/collectors/helpers.js",
+      "sha256": "57bf5a7dd6ed54236dc842bcb28baf9e1482209ca8ef70815f60d192d14089c7",
+      "bytes": 1483
+    },
+    {
+      "path": "backend-logic/observerArch/collectors/index.js",
+      "sha256": "6fc2ce0d094750f9d87da18adabe1970af199923bb233ed2170c1f4a62b810b0",
+      "bytes": 3309
+    },
+    {
+      "path": "backend-logic/observerArch/collectors/postgresCollector.js",
+      "sha256": "7bc9f0fc55ce1c82af58c0b1f2134c6eb040ffd4f993229baa37bcd2550e090c",
+      "bytes": 1690
+    },
+    {
+      "path": "backend-logic/observerArch/collectors/providerCollector.js",
+      "sha256": "bdb67b6e061057fa1785bd4e38b741f82fb8c173d21cf92b396d8b9222a7f225",
+      "bytes": 4228
+    },
+    {
+      "path": "backend-logic/observerArch/collectors/realtimeCollector.js",
+      "sha256": "7234fb7e7320c67837daef12084822bb414a72b98e3244c6e500c1c55d0c298f",
+      "bytes": 2980
+    },
+    {
+      "path": "backend-logic/observerArch/collectors/telemetryCollector.js",
+      "sha256": "a457e41930bab64b76621e01ab1b73c59bf7854dfe1d192934b8792fdba809c0",
+      "bytes": 18501
+    },
+    {
+      "path": "backend-logic/observerArch/collectors/workerCollector.js",
+      "sha256": "21042414db3be922c5598d22eb96e71c48df22258b25ccc5e85e5ea6cdcfa139",
+      "bytes": 4448
+    },
+    {
+      "path": "backend-logic/observerArch/config.js",
+      "sha256": "3e5f5927d1573bb68b33339058f18dacfedcc99c0d9232a5d4176c85b51a3d47",
+      "bytes": 2280
+    },
+    {
+      "path": "backend-logic/observerArch/contextBuilder.js",
+      "sha256": "b38596eb9e5e75ebcc472ff6254022a64b97776992996ddf53c657719687770b",
+      "bytes": 3451
+    },
+    {
+      "path": "backend-logic/observerArch/fingerprint.js",
+      "sha256": "f7df10bd96878e2d4045ed0d6ee4bd5e272af4d8ffad42b95b0112d38518660c",
+      "bytes": 403
+    },
+    {
+      "path": "backend-logic/observerArch/healthService.js",
+      "sha256": "bb85316ad2af5791bed802a6cff7fe7dd8d9b139ab85c661f1349ebfcc1c89e9",
+      "bytes": 1480
+    },
+    {
+      "path": "backend-logic/observerArch/intelligenceAdapter.js",
+      "sha256": "9eee5609855b146fa5d45e2c2212a60aeae47a34b1c85bd707471cb3d4f66c4f",
+      "bytes": 4912
+    },
+    {
+      "path": "backend-logic/observerArch/model.js",
+      "sha256": "0baba79bb72d9e3f91e43bbc4a33cad6b4fe4db4d6d14350d3a7e776d2c30a73",
+      "bytes": 11602
+    },
+    {
+      "path": "backend-logic/observerArch/observerRouter.js",
+      "sha256": "54343ea3d870c9b551fd5867bcdd41cca013929af150b5c8ae3039f68e1fc089",
+      "bytes": 6160
+    },
+    {
+      "path": "backend-logic/observerArch/observerScheduler.js",
+      "sha256": "e5656f2e68ce235acfde0708d15f36944685fe18f754f889ef45ce0ce07d074c",
+      "bytes": 7421
+    },
+    {
+      "path": "backend-logic/observerArch/observerService.js",
+      "sha256": "53aabc31a9a9bf469de3bac7becda961745fa0df694bfaf02bf7d177337c8c32",
+      "bytes": 17782
+    },
+    {
+      "path": "backend-logic/observerArch/processRunModel.js",
+      "sha256": "3cfc35214816fc44c8f1d25f1777e6a43e273facac38d7d1eea267f0ec595932",
+      "bytes": 7786
+    },
+    {
+      "path": "backend-logic/observerArch/recommendationService.js",
+      "sha256": "be563f8c2c2444be47477434d4addad8dad83c45315eafed59f082e701a50b6c",
+      "bytes": 3720
+    },
+    {
+      "path": "backend-logic/observerArch/redaction.js",
+      "sha256": "4976c153c056a9a169593a97180efa2cc6d0927c8cd836927cd7e4a37d8cc1fc",
+      "bytes": 1742
+    },
+    {
+      "path": "backend-logic/package-lock.json",
+      "sha256": "3edcac2bebba199296aa5581e386985e21352eb8f8138f7e79a9001556172226",
+      "bytes": 150592
+    },
+    {
+      "path": "backend-logic/package.json",
+      "sha256": "28e0c126f0a1f1a5b2b0c5ca29c94661cb8878bf11864ea2c7f3b26fe21d6443",
+      "bytes": 11852
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-CHJoWDFq.js",
+      "sha256": "33341e6078fc626cfdc1563665c35561e1fc2052a913a29da0f3b4cb93870ccb",
+      "bytes": 691953
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-QGGW5EVH.css",
+      "sha256": "91b13ec577479add8f53e3db6e34152c5cdd2b55f1e7b5dbe29abd31bf1b7824",
+      "bytes": 69694
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/index.html",
+      "sha256": "73862210563b7fbf6af597a9e11edb1efaee1a4a3152dddd5700c75095a68a9f",
+      "bytes": 514
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeBus.js",
+      "sha256": "a2d8079b96a43ce820dd14a85fd0ade0c92eb08dab1763f6ace4958a607611ee",
+      "bytes": 5436
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeContract.js",
+      "sha256": "dcaab9aecb7afa1c4d270c5309472472d3e4590e527cb80f08fdfbc2d5708e0a",
+      "bytes": 10340
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeEmit.js",
+      "sha256": "b81b752632477ba7b2c70487ab10fe11879329a98c3cf1a2b6b8c5014efd9778",
+      "bytes": 9030
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeHub.js",
+      "sha256": "827a61ef18b6637a5eb76bd0c1c74a5d663d4abf4d66700a9d8a5f2f828d0b82",
+      "bytes": 14155
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeRoutes.js",
+      "sha256": "3796437951ac22ca0e82d60172cf80c06c332d306c9ed2d264fb2fac1e70df77",
+      "bytes": 9107
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeTopics.js",
+      "sha256": "af9e1864e333aec48e05f138d12748920cbd299a2ba500678b2810b6b755b50c",
+      "bytes": 11474
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/__checks__.js",
+      "sha256": "d4b7fec8c00c8c19af616df72dc9e30a17bbb15e103d370387628e0bf67cbc61",
+      "bytes": 10459
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+      "sha256": "411c0aab6052591c910b88120f9df28c0056da40b6867c8b39ec838cd773f0c3",
+      "bytes": 18839
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/activityPrivacy.js",
+      "sha256": "999caba53750b71c7d2fd0e67dbb0ce3780f7b6a2e043dc036880fba1df427e3",
+      "bytes": 4298
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/audienceMetrics.js",
+      "sha256": "1edfd2023d88722c01011d6ec25df8190df821de55e584e3733dee806528e893",
+      "bytes": 13781
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/audiencePrivacy.js",
+      "sha256": "2ecc83ee451d7024410981fdf2784c00aac0618e57ba91e3468917dca863764c",
+      "bytes": 801
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/backerAdsPreference.js",
+      "sha256": "0fecac250ca63ab09e6b7dc67465bb2e8031b2fdae2acf9d1f8a9f8054a166ea",
+      "bytes": 1533
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/backerBadge.js",
+      "sha256": "5bb3ec21960c04292addaf0a3ea4a539cb77fd4cd2dd31d8fd31946953253e11",
+      "bytes": 2643
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/backerBadgeCap.js",
+      "sha256": "670ccfa909b5c3c81e050ed55bfabe17d32c497713cbe1bffda5fa7987ef7b42",
+      "bytes": 4559
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/backerClaimCode.js",
+      "sha256": "3e872c5b20ef7d3d9a5e1077d871723f8f0ed875f9cef9c4e6f653622e3bb5e2",
+      "bytes": 18202
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/birthdayPolicy.js",
+      "sha256": "89bcf1239d562499d7b13a20294715f8a19b25385b6d6f11e4335e4917c47935",
+      "bytes": 106
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/connectorContract.js",
+      "sha256": "4665ba2e701b3325ff8038c46b96dee1ecfb309f134154afb315c0272943b95c",
+      "bytes": 13077
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/contentPacket.js",
+      "sha256": "9eda97b92f4d95d5a34dc61831b13dc3d875f16aebde28cde6e11edae37b83a7",
+      "bytes": 9200
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/directMessagePolicy.js",
+      "sha256": "cc6ebd789a5b7c448b67a86edfa2a584bcfb7b0df55810789bd13357791bf701",
+      "bytes": 3900
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/enforcementPolicy.js",
+      "sha256": "77a4dbf3e8f2bced5d512b63909bd7638b57905112b4416a2af2823f65ae6bb1",
+      "bytes": 1500
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/inboxEventVocabulary.js",
+      "sha256": "9a862c724104fd1201450c0d9648461737b14915fbd51e2310ff1152b9b7db7e",
+      "bytes": 10620
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/index.js",
+      "sha256": "1c4dc3f6d7809135701a725cc77b4fff4af7ec757f218ec455b44ec90abcc3bc",
+      "bytes": 823
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/joinedVerseFeed.js",
+      "sha256": "6d75514c4fd41c0ca513b2377000e46cd8d7802b30b63fc361b576624b1f62b1",
+      "bytes": 4954
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/legalCatalog.js",
+      "sha256": "745480c3ca6a35a9c6f239cd08131cc44be0a455474f3e3b8b8c39f15f9310a5",
+      "bytes": 1585
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/legalPolicy.js",
+      "sha256": "17ddc9619d307b9f6e738e35f58cb747f03aa15107025c0f71bf6f24f407d4dd",
+      "bytes": 2315
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/lookIntoCommunicationContract.js",
+      "sha256": "68d63db8cc99e09450b2e9ff15171d081147dcc6816ef50b3ee3d3781df29d31",
+      "bytes": 3128
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/lookIntoContract.js",
+      "sha256": "72ef1fea766b17c56730535f8724570b25949e0f37def00d348bf209b32aaff6",
+      "bytes": 7857
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/mainContentContract.js",
+      "sha256": "a29abc25f32c47523ff57848156bfa28c37647efc606a21193884dcec4ee0e04",
+      "bytes": 11062
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/mainSettingsSchema.js",
+      "sha256": "a66102a33fc8cd21922d50bb43bd98da4109ffe2e8e141a8569ca8d913968319",
+      "bytes": 15690
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/newAccountDefaults.js",
+      "sha256": "6f5bba002f01ea31865d8a5b1726ba2dc344528d5fe4465b958d2fe8deec1cf5",
+      "bytes": 2324
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/notificationDigest.js",
+      "sha256": "4879a9a841358d1581bdf2fd829aae87efb473a48882853891be70a2a235dd35",
+      "bytes": 6284
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/oauthContracts.js",
+      "sha256": "568a03443156aec9eaf07d4919afcd61007bedcc1b8616d106b161243197bee5",
+      "bytes": 5942
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/oauthRedirects.js",
+      "sha256": "959ccb638f48ebbf9ffd66b76ee49449ba4be8b9a8ff43a6e02aa2a3e88bd91b",
+      "bytes": 4156
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/overviewPollingContract.js",
+      "sha256": "f376333289ef41fd8f72cf14a5917164103822b211f66dd7609825359e9ecc54",
+      "bytes": 3166
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/presenceContract.js",
+      "sha256": "9c8f28435ad7a14df9facb4a21556d82e1d71b2fbb40f86adf2c498563c9f704",
+      "bytes": 9380
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/profileDefaults.js",
+      "sha256": "c35a2c9bdf9795e4e5ceb3578a3375aea8e4b6123833919a592906583d4fbfab",
+      "bytes": 1786
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/profileFieldPrivacy.js",
+      "sha256": "e59ecb1d16d4cccb1294f53e9074bc8ebf329be0ac22459987280b2884a6411e",
+      "bytes": 5387
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/profilePrivacy.js",
+      "sha256": "8c92e04aa83b2ba3a5d078b0ee7156121664fd546610f50053ba2a2c31be97fe",
+      "bytes": 11869
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/profileVerseLibrary.js",
+      "sha256": "3d83c9b1afd2cb9caa74ec9b7e915c8bd790f94beb5750bdeeaa9c5217a08a67",
+      "bytes": 1181
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/profileVisibility.js",
+      "sha256": "3827cb7268b9311a7a04f4ed884c688c22eb72d83dc3277846179bc4446e4aa8",
+      "bytes": 8939
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/recommendationCandidateV2.js",
+      "sha256": "c1a6d37a2220f985da9ca384ed9f8392228267c7348759bbe246de6ab0e9f754",
+      "bytes": 8741
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/rendererRegistry.js",
+      "sha256": "99db1ad44ed89cbc2e95d271cace6479a67ee93541b06837c6a76f8e5bc04258",
+      "bytes": 8353
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/schedulerPause.js",
+      "sha256": "745e5413b4d533af3f825a4418c14c20cb85fa98c2c140060f36865a39747bac",
+      "bytes": 8047
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/sessionDevice.js",
+      "sha256": "f8de68dbeda3bb1d329d9fa2a4649d120f42edda029770dc2daafce39600142c",
+      "bytes": 4563
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/sessionGuard.js",
+      "sha256": "70b6ae18be7bd49ea9ad63f47b5508a16d0767fcc050ad6cdf7525aacaeead7f",
+      "bytes": 3328
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/sessionUser.js",
+      "sha256": "2121ff039cbe63989362a48b7f3bd01b4b8f79b482ce3f1ed67f52bc2c88a3e1",
+      "bytes": 1439
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/statePanelRegistry.js",
+      "sha256": "30f455ede9b11ad5fa9fcf5117e54985edaed52707a677638f0bc06e79ad1884",
+      "bytes": 11001
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/subaccountCockpit.js",
+      "sha256": "5da0e3c411b8177c205cc00661d162456df8eceacc589f6a6b6d97df96e901fd",
+      "bytes": 39501
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/systemSettings.js",
+      "sha256": "cfd55280e94833da912c3a1673bfe9fa769d418958f750994295709efd38f813",
+      "bytes": 8108
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/twoFactor.js",
+      "sha256": "dc338d17c74385a91c4e43663660bf4f3342438f1f519f84598e898bfe779ac6",
+      "bytes": 3208
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/usernamePolicy.js",
+      "sha256": "85cf8919f7634ced2f161d4ac646e1fa3b77420c21bc8e5509f63f1e7888a482",
+      "bytes": 4285
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/usernameReservation.js",
+      "sha256": "7d6e88acd0d7a0a9150de980db928be6e194a68f2e97ebeecb0b2ccbca25faa6",
+      "bytes": 12052
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/userSearchContract.js",
+      "sha256": "07cf2c3538bb3af4c650966b8dfab1e9bf1fa6edfb9fe921cc643abbb549143f",
+      "bytes": 1665
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/valueState.js",
+      "sha256": "58f96996344f506d14a9bcaa6a335fecb7d62c19957d3f121c6b2acd72094333",
+      "bytes": 5458
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/verseCapabilityGate.js",
+      "sha256": "92527266e5605faa72a064ede0f9ddf22ea706f197856628f904026111f0aad2",
+      "bytes": 4388
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/verseMembershipPayload.js",
+      "sha256": "fdd8766ca05b270ae3291291c0e04e7c0b2af2a49798b5954fe350a5230ff996",
+      "bytes": 22405
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/verseMetadataRegistry.js",
+      "sha256": "3a6eac4ccf0c166bedf61a81d70eb9643dfc9a59a0037a14c408f8c465a51094",
+      "bytes": 12996
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/verseNotificationPreference.js",
+      "sha256": "f167421cd87cde20605f5ce0bd2bca521fd95c6b6896c582f6b15938c3b43b78",
+      "bytes": 5810
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/verseRootSettingsSchema.js",
+      "sha256": "9c0ef412fbf9aa1c9f915a005cbdb9a1a27ba3b67dd22abe4e629cfbfdb71da0",
+      "bytes": 9211
+    },
+    {
+      "path": "backend-logic/roraArch/index.js",
+      "sha256": "3941a882157f22cc43830ac250753ea2759d067dd91c708d72310a1f8e0bcebe",
+      "bytes": 65
+    },
+    {
+      "path": "backend-logic/roraArch/mainController.js",
+      "sha256": "28ebb191fd3a941afa333a28136994933197a06c70b528a8ec63d88e4a917ff9",
+      "bytes": 100520
+    },
+    {
+      "path": "backend-logic/roraArch/mainModel.js",
+      "sha256": "a692bd2ce50a3284082c14722086565629d099b8895735280c99313fcd651221",
+      "bytes": 258
+    },
+    {
+      "path": "backend-logic/roraArch/mainService.js",
+      "sha256": "b741406318e650aab5491a1a33a44e91c90a281d8f6521475b96be37c1367c83",
+      "bytes": 272
+    },
+    {
+      "path": "backend-logic/roraArch/models/accountDeletionModel.js",
+      "sha256": "cd3de2aca95a6aacbe93376e946dbe2627a9f566962723053078e8b0b8b8b96c",
+      "bytes": 3282
+    },
+    {
+      "path": "backend-logic/roraArch/models/accountLifecycleModel.js",
+      "sha256": "231316fe6ebfef34fb1c449d9856dbaba930324f5d01e07e0fde402ba23078be",
+      "bytes": 4142
+    },
+    {
+      "path": "backend-logic/roraArch/models/audienceDailyModel.js",
+      "sha256": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
+      "bytes": 6524
+    },
+    {
+      "path": "backend-logic/roraArch/models/authOnboardingModel.js",
+      "sha256": "38772888ec7f95fd169bb609b09921b22484e483ed5ae9f4da303ee5bffa9894",
+      "bytes": 9134
+    },
+    {
+      "path": "backend-logic/roraArch/models/blockModel.js",
+      "sha256": "4f0817ea4a9930b186cb87a3fa8e5fb7513df62aafae184c60519a086c931f42",
+      "bytes": 6921
+    },
+    {
+      "path": "backend-logic/roraArch/models/feedModel.js",
+      "sha256": "668234cc0d580198d6deadc8a7bd5183c1529a2fa0592f5e9350a90bed35be7f",
+      "bytes": 1026
+    },
+    {
+      "path": "backend-logic/roraArch/models/friendActivityModel.js",
+      "sha256": "931a40fe335a204bb5b3f268b11d7037243b01231ce084c526e3ffb6c503e0bc",
+      "bytes": 2337
+    },
+    {
+      "path": "backend-logic/roraArch/models/identityModel.js",
+      "sha256": "eb4f951d3ec128ea16c00f81b09a5d4b692c5237d5b310ffb1eabefa50adfb66",
+      "bytes": 17179
+    },
+    {
+      "path": "backend-logic/roraArch/models/inboxModel.js",
+      "sha256": "45e6506d6eadae7abb656ede942cf744f5d172adbb6e5cb45501534f01514fee",
+      "bytes": 10115
+    },
+    {
+      "path": "backend-logic/roraArch/models/lifecycleVisibility.js",
+      "sha256": "dcdf99ab27a8d66f1ba2cd03abef3965ed7ef3e612bbfbf39ad3dc7ef745f996",
+      "bytes": 1818
+    },
+    {
+      "path": "backend-logic/roraArch/models/mainContentModel.js",
+      "sha256": "77472b3a16ca4b60ca47622aae7b5711823dec7670530458df34e4f6133d4d34",
+      "bytes": 13865
+    },
+    {
+      "path": "backend-logic/roraArch/models/messageSignalModel.js",
+      "sha256": "856efa285dfde126eeb751fb99f8c6ea68d19104edb7df20c0b459f862ed614d",
+      "bytes": 4421
+    },
+    {
+      "path": "backend-logic/roraArch/models/messagingModel.js",
+      "sha256": "98a433ece6224269751a40c0e10a55f8ae4de2c7550a2f6bc23592f47107622a",
+      "bytes": 45406
+    },
+    {
+      "path": "backend-logic/roraArch/models/recommendationV2Model.js",
+      "sha256": "3b51cc7fe310dd7d1987e85d1b4d15429ee9b90850b2b594d2535a159b3c15d0",
+      "bytes": 14537
+    },
+    {
+      "path": "backend-logic/roraArch/models/runtimeStore.js",
+      "sha256": "6b11666f472295ceb927d942ba513bad224b323c4ad8b07f2861a58b62e0ea42",
+      "bytes": 896
+    },
+    {
+      "path": "backend-logic/roraArch/models/sessionModel.js",
+      "sha256": "2574c1acd3c7c08c1c04246fc9241ebbda028805ef5ca3d7cf4f3f86d9a75c33",
+      "bytes": 3071
+    },
+    {
+      "path": "backend-logic/roraArch/models/settingsModel.js",
+      "sha256": "e8cb3111cbd3a03a62210ef30ec4a961b1e25c2f2ad556ba7db1c4bab4fc9089",
+      "bytes": 2329
+    },
+    {
+      "path": "backend-logic/roraArch/models/signupEligibilityModel.js",
+      "sha256": "32c62eed00f0b7dda64d9f7c856c1042ab347ae384b0fa96b35074676e3ad00f",
+      "bytes": 1941
+    },
+    {
+      "path": "backend-logic/roraArch/models/socialModel.js",
+      "sha256": "7d553bee46b08e6b7d7695d36ca2f7809db73d6ad19fa7ee7f2b485782caafaf",
+      "bytes": 5017
+    },
+    {
+      "path": "backend-logic/roraArch/models/verseActivityModel.js",
+      "sha256": "58a29413ea929b84243692264eb775d39440c2e88cb988b7e73030d073151069",
+      "bytes": 2865
+    },
+    {
+      "path": "backend-logic/roraArch/models/verseEventModel.js",
+      "sha256": "355e4f69df6e5ce782482907788143db804161de03b7a8e427024e586f8914d6",
+      "bytes": 7470
+    },
+    {
+      "path": "backend-logic/roraArch/models/verseHubModel.js",
+      "sha256": "4a454ea32bcf1c98f215a791313a119415b23101466f75a7afe92e437786855d",
+      "bytes": 25067
+    },
+    {
+      "path": "backend-logic/roraArch/models/verseJoinRequestModel.js",
+      "sha256": "33b5db00297be8eadd22725d44ce8e63d292e948ba64101604f00fb13a0d2942",
+      "bytes": 3375
+    },
+    {
+      "path": "backend-logic/roraArch/models/verseOwnershipTransferModel.js",
+      "sha256": "c7e70dd1960f3e4d6c3ff37fa72af9f13b111fccdd47a9af31660d8579c7f77c",
+      "bytes": 1150
+    },
+    {
+      "path": "backend-logic/roraArch/README.md",
+      "sha256": "5539b7b9560e1d7d1bcb89db7232d5971c5566cda466cacd559828db1848c5dc",
+      "bytes": 2571
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/accountSecuritySchemas.js",
+      "sha256": "8f748770433329ca551d992a5de45ed0fcfcb9b5fd444eb8a58cef24918c0eb8",
+      "bytes": 1896
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/appealSchema.js",
+      "sha256": "b1a43b667be77c85299c6380ab4b78994ee6470e5df2db1aaee7777ce01f64b6",
+      "bytes": 485
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/backerRedeemSchema.js",
+      "sha256": "7cc6e8ff1cac99818c5adc219f7acedf309f623b0f6d352305b53b8dc34eb933",
+      "bytes": 197
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/birthdaySchema.js",
+      "sha256": "3414783aa4179e7bae4fb76be9654b49a1bce7ab80402b210a0190cb43540dce",
+      "bytes": 519
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/bugReportSchema.js",
+      "sha256": "2549a8d0d2f1e887f4cd3fbd5ee271d6d0f86ec59b539af99c6d8e62e03c59b9",
+      "bytes": 2043
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/callSessionSchema.js",
+      "sha256": "4a7e9bcc3551abf6dec9bd73cf78ae40f025a05aaf6f04d935b93fb988e4dfcf",
+      "bytes": 327
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/cancelFriendRequestSchema.js",
+      "sha256": "a7497818395a25262499f6f7df80c0b61c20c7d22b9b3de70c53370a2f7434b4",
+      "bytes": 121
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/changeUsernameSchema.js",
+      "sha256": "c5572a8b500a31e31bdf79ede24d8911c7bfc7f80dddd9918580fcbbf0f30141",
+      "bytes": 116
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/cockpitBackerBadgeSchema.js",
+      "sha256": "08d11a7a47c37830081aff1fdf9b8d1a7e1898ca91a0e47f7e29641eb931251b",
+      "bytes": 165
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/cockpitDeactivateSchema.js",
+      "sha256": "4ee16418c4182398530e801895a4d73fba0f497cb894023075432e628301a438",
+      "bytes": 262
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/cockpitDefaultSchema.js",
+      "sha256": "34ff97198776576e56b3036676935e7bfc486d0f1369cd605a7ebcf136d4ff9f",
+      "bytes": 173
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/cockpitPinSchema.js",
+      "sha256": "3149335ff5f3307e57756325ce676e83d51c633916c599d22ac9efa7f9f98f9a",
+      "bytes": 169
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/cockpitReactivateSchema.js",
+      "sha256": "9a52edf906c2f1a5e0b32820f46cf90f336aabecac7342b13d01350b2ddaf62d",
+      "bytes": 176
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/cockpitSlotsSchema.js",
+      "sha256": "aa795c1b5199ab18afa7db521067f2fbd422aad9aadf2c74c70a39d17071d5e9",
+      "bytes": 294
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/commentMutationSchema.js",
+      "sha256": "9ff071a487de910aac12a8bdbd3f1563591d159a5a9c77bd6ffbb12b33e3fd95",
+      "bytes": 186
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/confirmEmailChangeSchema.js",
+      "sha256": "477222cec71bf9e11344f872e5d2db106880f123737b0e01bc1321930d707dbd",
+      "bytes": 166
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/createCallSchema.js",
+      "sha256": "fda22ae0cd4b6f802481cd9740620932ee7079b4d763862ea0e18ceef3ba8cc4",
+      "bytes": 370
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/createContentSchema.js",
+      "sha256": "87515514d74dac47a8d54df311ca7bfa1b039dcfa203f28c166cf155b7de4224",
+      "bytes": 1371
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/createInteractionSchema.js",
+      "sha256": "a6b4e48ba46a24a97bd391e482e86ebc014fef06dbe84c3729459c0b5803716f",
+      "bytes": 240
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/createInteractionV2Schema.js",
+      "sha256": "d3d1b1d408a3901566e7e3f136c0b3c18c430fd514f0576882fff18e4882fe86",
+      "bytes": 240
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/createSubaccountSchema.js",
+      "sha256": "7516ac5b6aac6cc8bdab2a9fb029477ba98b35c85613e00a7e6eba0ba19e17fb",
+      "bytes": 427
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/createThreadSchema.js",
+      "sha256": "5d7067c4401d9dd895282aa2489b858b23c002fc655610f4c9fe2588a461262b",
+      "bytes": 521
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/deleteContentBatchSchema.js",
+      "sha256": "0e2d2df526495a27732835a0d66c8ca804e16f3e5d87d1853082278c15dcc646",
+      "bytes": 415
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/disconnectProviderSchema.js",
+      "sha256": "f80f7446656c8c4329292a12e045d8197af6438af59827d2ed0a08fbba146188",
+      "bytes": 285
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/externalShareSchema.js",
+      "sha256": "f02ccc6d059bc78c07018890e2e49324f85b41c066cbd582438a2dc79d9df252",
+      "bytes": 271
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/feedbackSchema.js",
+      "sha256": "4d8e72277e37476a8e605b37d2cecc77c648a80baa371c4ebbe42d3835832c15",
+      "bytes": 386
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/friendRequestSchema.js",
+      "sha256": "41d0896a55958c050d0c8c112216c5002669e66f5749e1ddedaa49270e09c617",
+      "bytes": 516
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/inboxActionSchema.js",
+      "sha256": "95c41e8148b2908af6b0c90330cd32467cb78f3fcf2203255c5f68f89cef7af7",
+      "bytes": 575
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/inboxDismissBatchSchema.js",
+      "sha256": "8b4b2b7e914998a7af60e8df7047f7380b49115eba7763f869efe173548f9833",
+      "bytes": 167
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/inboxDismissSchema.js",
+      "sha256": "a732013b66ff3558731054b8ded8577872eb7426ba75e29fd14095907d6711cc",
+      "bytes": 145
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/inboxReadSchema.js",
+      "sha256": "e7c4ab4838353b2d806ee3135beb114315b57ebeb46df7e4b9ea376acc0d9376",
+      "bytes": 142
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/joinVerseSchema.js",
+      "sha256": "f8aa8af86ff3f4c2f1b5c9696aaa8708fa94cf5c0029569d8001f602c185c647",
+      "bytes": 329
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/legacyUploadSchema.js",
+      "sha256": "854a15325ded6790fba2d9c695445b45ed33d25c12306c03a98de5c1c57d9691",
+      "bytes": 586
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/linkConnectorSchema.js",
+      "sha256": "78e1d876b8169d1d70c9f981b9b21346d4c6683c64965c51703469646064c7c6",
+      "bytes": 355
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/loginSchema.js",
+      "sha256": "fcff06bcc8e5b47b0667f9fdbb555edf574940a63e0604d03983b1bddf4d659f",
+      "bytes": 281
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/mainMessageMutationSchema.js",
+      "sha256": "932dc8bb34b78a74f80bba7474e92441399a1090d37eb08abfeb22c4e382ba00",
+      "bytes": 829
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/notificationsSchema.js",
+      "sha256": "482968a72abbf9a0badb38d01f4d0759f4aa03d9f741eb295a34faae71eec556",
+      "bytes": 543
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/oauthCompleteProfileSchema.js",
+      "sha256": "6735007c7626ca1f63b1d1a5e7ca64f75d7180065fc46dd8595645b809c8b868",
+      "bytes": 152
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/presenceBatchSchema.js",
+      "sha256": "c4e62b5239ffce3419a727a906848e6be9e092e78c3e3f90afd9a3b3d9175708",
+      "bytes": 180
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/presenceStatusSchema.js",
+      "sha256": "2fba8268f378964d15b57e7e641b6103e261963c0d2bc1df8843d5f5c00ed0d1",
+      "bytes": 204
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/profileVerseCommentMutationSchema.js",
+      "sha256": "dcafbea007300375f52cafa902a53a2cc51fe81a02178e28b9823a66b3b51354",
+      "bytes": 139
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/profileVerseCommentSchema.js",
+      "sha256": "b2c495e88a3184d9571c41393471f0c3d659f966f485ff206cce10853c58b7f8",
+      "bytes": 234
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/profileVersePublicationSchema.js",
+      "sha256": "8919a13ffb8b85be1878d62ba189dd05a978fd30067211f28b8869140c7da1e9",
+      "bytes": 368
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/pullUserSchema.js",
+      "sha256": "4801d4b9140c17df09b3575ff031ae35f050bf301a99620a2c05eb4ffad85a0a",
+      "bytes": 487
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/registerSchema.js",
+      "sha256": "c6df716ae50dfa105e996ed906c82620dcc5fba6690315a77cdfbaada61aa2df",
+      "bytes": 799
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/removeSchema.js",
+      "sha256": "0599c90018b70de1ea928769f8df820e3d7d4461b44650cec9ee4ef7b9a991ba",
+      "bytes": 171
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/replyVerseDmSchema.js",
+      "sha256": "210232624ab9f62e0e8fefc954fce9295eaaae951d7668e1abea8da05b6794b9",
+      "bytes": 373
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/reportSchema.js",
+      "sha256": "f206eba198eacbda02e5e97a21ea16863eb1f632d0860109b3f2d83a76833055",
+      "bytes": 530
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/requestEmailChangeSchema.js",
+      "sha256": "896f2f62aca33df2b84f579ee10b533163761faa177e4eabd57da0b5ba0f7fed",
+      "bytes": 119
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/sendLookIntoMessageSchema.js",
+      "sha256": "d0f815abf9a64a22820e6220b8bc666bf0e8702b4ea7c90aacea06c446794402",
+      "bytes": 1100
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/sendMessageSchema.js",
+      "sha256": "808bb70482f177e0004eb2af7df187f151ba05bdd04d1040f50c24127bedae90",
+      "bytes": 426
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/shareContentSchema.js",
+      "sha256": "12e06bff6dc99b8c3152c245bd276c1f204dc08d649e518f797c6a7876a85acb",
+      "bytes": 927
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js",
+      "sha256": "3b9723e1466d67598b87110c23a79f86973cdd87bdfba77dbd7d95229280b58b",
+      "bytes": 736
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/signupStartSchema.js",
+      "sha256": "44f742001a3a7a3d3326aff72af7587a9fa24c3eb043333c2b0faaa0982d0c4f",
+      "bytes": 208
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/signupVerifyEmailSchema.js",
+      "sha256": "a56e9f1a4d8449def66078b69579dd1b75fc02c0673321414ebf6af79629d160",
+      "bytes": 232
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/unlinkConnectorSchema.js",
+      "sha256": "63fd7f518f5ebd7181707502679749a57ed43af9627f125facec6dba8184fb5b",
+      "bytes": 189
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/updateProfileSchema.js",
+      "sha256": "9bb8d5b9c6fe446255e4e4732d7d5bb8311a73f717a6f460dd3a67799857a1e1",
+      "bytes": 598
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/updateSettingsSchema.js",
+      "sha256": "6723a689aad8be2b9c912231a2a1edf4cc6cc812d9a6acef3aa91a2cc3d2b3d7",
+      "bytes": 512
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/updateTagSchema.js",
+      "sha256": "3ea2b94a16c41babb2707815719265eeac54edc1bc44ddfcad91984bba580293",
+      "bytes": 197
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/verseHubEventSchema.js",
+      "sha256": "b77e634a8846360503e449faa9014c389d6105dce9b7e6d84916d795886fedfe",
+      "bytes": 433
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/verseJoinRequestSchema.js",
+      "sha256": "2b1f13e69e53c304539d1171de3404041ed15242d1cbf45db0bd7a0abd72d948",
+      "bytes": 330
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/waitlistSchema.js",
+      "sha256": "6ac77ca21fcf8681e2f84e8346080065fe7412dcc852c4d02dfaeb12300d299e",
+      "bytes": 311
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountCleanupService.js",
+      "sha256": "4af91bf4cc156c91072234429ef67d5300f8ed24e2ae5e5022f649fdd482ccfe",
+      "bytes": 4656
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountDeletionService.js",
+      "sha256": "26bf24ce20ddabe4a3cb79557911e46ea1296df37c7bd7043f8ef4b3a451ef45",
+      "bytes": 10606
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+      "sha256": "eb610ef472746962010aa7cbaa2f3e8decc46b9a5a3e9761b9b45021b99f9d6f",
+      "bytes": 2900
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountLifecycleService.js",
+      "sha256": "4b6bf2ad35aeaf854c79ead6678800ddb41a9b5ad21f4433715375e263cc9440",
+      "bytes": 8683
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountSecurityService.js",
+      "sha256": "9622ddec5c1fa8bc4257101cb32f63cfbf6128564535e53b96169181e87fee60",
+      "bytes": 21691
+    },
+    {
+      "path": "backend-logic/roraArch/services/adminOpsService.js",
+      "sha256": "5ca22f15f269ee8cf85b8644d87c3d35b12d7fdf87f881729872ef25cef6ecb0",
+      "bytes": 58187
+    },
+    {
+      "path": "backend-logic/roraArch/services/analyticsInstanceContext.js",
+      "sha256": "c8125ce5b701938487b33b8cd71b52c145b533cc594e790e9f330c7ba4de8d17",
+      "bytes": 26423
+    },
+    {
+      "path": "backend-logic/roraArch/services/audienceMetricsService.js",
+      "sha256": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
+      "bytes": 3529
+    },
+    {
+      "path": "backend-logic/roraArch/services/authOnboardingService.js",
+      "sha256": "0ab143875c8d980564ab881bc1730654ea7460494c3241afbd040981b853ee9a",
+      "bytes": 58258
+    },
+    {
+      "path": "backend-logic/roraArch/services/backerAdsService.js",
+      "sha256": "465a9e4c2ff844eaaab7dee148cc01d09689bd94eb54c8b31686c18ccd039807",
+      "bytes": 4172
+    },
+    {
+      "path": "backend-logic/roraArch/services/birthdayService.js",
+      "sha256": "89b3847374a3794967ce33e1b8cc9e4d365a7262c61f3cba77ea4156f699e6c0",
+      "bytes": 1606
+    },
+    {
+      "path": "backend-logic/roraArch/services/blockService.js",
+      "sha256": "a369f46ce73255b309bdb6a5ac580b03cb0e2254b8d66db16ae889387f4f6363",
+      "bytes": 7165
+    },
+    {
+      "path": "backend-logic/roraArch/services/callService.js",
+      "sha256": "c9b7bed64fde62c905daf569ac53d0d01fd2f8a85b9c9fb408721668076ecacb",
+      "bytes": 28915
+    },
+    {
+      "path": "backend-logic/roraArch/services/contentDeliveryService.js",
+      "sha256": "4c084e08121252a885fc63b63c359dc1291a25d77577d10b1544f3c8abf61934",
+      "bytes": 28611
+    },
+    {
+      "path": "backend-logic/roraArch/services/emailSender.js",
+      "sha256": "1b19f8b328bbf1c6f361875c0ab4a7857eddba4d31b6607eb1810e2f6f7f0f37",
+      "bytes": 8403
+    },
+    {
+      "path": "backend-logic/roraArch/services/eventInstanceContext.js",
+      "sha256": "497a9ba65015a7794ce0d8dbfdcf928089a6a20770898c6a0f70cf0302e1e994",
+      "bytes": 11432
+    },
+    {
+      "path": "backend-logic/roraArch/services/feedInstancePlan.js",
+      "sha256": "087c9206d0e97e5ce0b52d6f36ea06f3263df392008ffd96338153b8a6cf5efe",
+      "bytes": 7380
+    },
+    {
+      "path": "backend-logic/roraArch/services/feedInteractionService.js",
+      "sha256": "12e54586700ef46512547052d42d1e121b08983f11aedfa76a5f10ebfade0af3",
+      "bytes": 38735
+    },
+    {
+      "path": "backend-logic/roraArch/services/feedService.js",
+      "sha256": "6e4671e99459697e6b26bedd8527a96332ab9abab99a363ed264dae064b1a63f",
+      "bytes": 9915
+    },
+    {
+      "path": "backend-logic/roraArch/services/friendActivityService.js",
+      "sha256": "f603a11b45f8eb0328ffd94f674fdf77afab707806d9a0dfe6799fbaa60499b7",
+      "bytes": 21533
+    },
+    {
+      "path": "backend-logic/roraArch/services/friendsCornerService.js",
+      "sha256": "76aaa1540fad3911c30ecdfd3417ac874298d3da1b3927bdb24bfd4cf8557e51",
+      "bytes": 13975
+    },
+    {
+      "path": "backend-logic/roraArch/services/gifProxyService.js",
+      "sha256": "4d0cc569f1998bbf517d61846d79d8cbbd5c80813e18a565895f141291253a2f",
+      "bytes": 12766
+    },
+    {
+      "path": "backend-logic/roraArch/services/identityService.js",
+      "sha256": "1a3a2d878700a833b43325c2139257024fccdddd0e04ff8dc20a8afa06da8b3c",
+      "bytes": 36859
+    },
+    {
+      "path": "backend-logic/roraArch/services/inboxService.js",
+      "sha256": "635fe7bcb80895a6a662a1659fa46562f899960011ab8c06a4ada383c81eae59",
+      "bytes": 66829
+    },
+    {
+      "path": "backend-logic/roraArch/services/legalConsentService.js",
+      "sha256": "142c1f50b28f6514066abf1dcbae029f72712892d0f7a1c07eba5468724a5364",
+      "bytes": 7863
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoCommunicationService.js",
+      "sha256": "2492d72c704ac581ec3a82fd3cda2ef84e0f572c16efea974c44eba98911816a",
+      "bytes": 13867
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoInstanceContext.js",
+      "sha256": "a6d5cef7814d93984fa24de0aea8acd02e4452bcfb4351ccd9f0dffcb6c4941a",
+      "bytes": 19587
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoService.js",
+      "sha256": "939aeab5d5167a93f6c6e268c8bfe3a8123b5aefef88519a41a8b58dc7078eb2",
+      "bytes": 44842
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainContentService.js",
+      "sha256": "5623002972d8c9a784a51f3a35b0e7536dfa74f406ab2f6a6c00a2a1ea7eecc4",
+      "bytes": 25647
+    },
+    {
+      "path": "backend-logic/roraArch/services/messagingService.js",
+      "sha256": "5d5c9ea2b6195de258a54a3922153cb46ef035b524cd19208b88a671d2de64ff",
+      "bytes": 66835
+    },
+    {
+      "path": "backend-logic/roraArch/services/notificationDigestService.js",
+      "sha256": "5401d1f2d14f3e17275a71dfd3c19cc8ff9ae0d543fbe4e9539ffdf4ca410472",
+      "bytes": 5256
+    },
+    {
+      "path": "backend-logic/roraArch/services/overviewService.js",
+      "sha256": "74a92caa6730b903c3afed3478c0f6be00cc7f33285273ae18a51e22280f401c",
+      "bytes": 16182
+    },
+    {
+      "path": "backend-logic/roraArch/services/passportSetup.js",
+      "sha256": "397b5e3aa3c8f4ec9bef7edc68328067890c84b5560f4fca982a17559e24c50d",
+      "bytes": 6884
+    },
+    {
+      "path": "backend-logic/roraArch/services/portalOpsService.js",
+      "sha256": "6b9a09f76d719d2644f607558a78487805eb9c8a72c6e02440d6a97a56cea5ee",
+      "bytes": 9165
+    },
+    {
+      "path": "backend-logic/roraArch/services/profileActivityPrivacyService.js",
+      "sha256": "33ef6295a4087b4a0156ebc28cad7914f655c16d8a8f2e22ee1bf8561b41639c",
+      "bytes": 4591
+    },
+    {
+      "path": "backend-logic/roraArch/services/profileVerseLibraryService.js",
+      "sha256": "8d21e63c886f5eebf556e489e712741cecb7895b7e7c11f0a2612ecdd677bdb5",
+      "bytes": 26262
+    },
+    {
+      "path": "backend-logic/roraArch/services/recommendationConfig.js",
+      "sha256": "efbea1a7a153b44d1d0425e1987416b784b82311b54fde5b88d5a5bafc4464b8",
+      "bytes": 2611
+    },
+    {
+      "path": "backend-logic/roraArch/services/recommendationService.js",
+      "sha256": "23a9520320259f10095ea0aa20838b81c761b09bc8a3ddfca015ba8126231130",
+      "bytes": 36410
+    },
+    {
+      "path": "backend-logic/roraArch/services/recommendationV2Scoring.js",
+      "sha256": "316528a4997fb769d66f42ce49ea959727ca683758b6d3b752b848ed431b58c9",
+      "bytes": 26067
+    },
+    {
+      "path": "backend-logic/roraArch/services/recommendationV2Service.js",
+      "sha256": "24b98fd5dcb53f83f042414de5883d90257451f5788816abff2b77a327e0dbaa",
+      "bytes": 32309
+    },
+    {
+      "path": "backend-logic/roraArch/services/savedContentService.js",
+      "sha256": "b12db466cb858791768b785fb80e0aa4009f391374e25ca580f8e9282d6a538e",
+      "bytes": 7451
+    },
+    {
+      "path": "backend-logic/roraArch/services/settingsService.js",
+      "sha256": "971bf0b2194dfae32add49d6b04edf376632eaf976f7be02d365580cc694d178",
+      "bytes": 20232
+    },
+    {
+      "path": "backend-logic/roraArch/services/signupEligibilityService.js",
+      "sha256": "75c02aa04aeb14d136522b0a977f86812e21ea912e797d87f1fd22a40955090d",
+      "bytes": 4180
+    },
+    {
+      "path": "backend-logic/roraArch/services/socialService.js",
+      "sha256": "6e1bfdf30354cc7b87956ef69aed09423f064ef2b34c0e06165dfaceb402bc31",
+      "bytes": 16847
+    },
+    {
+      "path": "backend-logic/roraArch/services/spotifyConnectorService.js",
+      "sha256": "3e345d92701d8476a7d657d0d9dfafec2e81505bb081a221b94d76b34d7ec12c",
+      "bytes": 10947
+    },
+    {
+      "path": "backend-logic/roraArch/services/starterVerseService.js",
+      "sha256": "1274aa6c1ea6c03abada7374e127dda6606e02d0e2f96727036678a227a6f60a",
+      "bytes": 2107
+    },
+    {
+      "path": "backend-logic/roraArch/services/subaccountContentService.js",
+      "sha256": "b36862241ed877f3fb973047dd7e962f98333049668c0f22700f7b2842ecef48",
+      "bytes": 8048
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseActivityService.js",
+      "sha256": "e778c489fc47215e0a16b0da7cf2a077501edc96ce0bc4f3c07f35b0dba92983",
+      "bytes": 16003
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseBridgeService.js",
+      "sha256": "a497130f5769e3ba09661dd47464cbc420887161059760774c85c7537e346d98",
+      "bytes": 8158
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseEventService.js",
+      "sha256": "8f2996887d8109fd07e2d67ef8533c086b4b2305e07c1ea46ddd7ee1e1b6dafb",
+      "bytes": 17619
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseHubService.js",
+      "sha256": "f9f372ebb3f9127e112a38f112af18b6f92aa420cc075444bb4f634218d801e3",
+      "bytes": 41306
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseJoinRequestService.js",
+      "sha256": "cc5d640048c4e87ce1d89e05d1c75d942ac76f0c0c0d4af7d2adc6bc1861397c",
+      "bytes": 10778
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseLikeService.js",
+      "sha256": "841d296ab783af38b2d6229408163ac2967db5559418e2fbcf3aaeec2b3cad4b",
+      "bytes": 4380
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseMembershipPayloadService.js",
+      "sha256": "1aeee4f8d26f39be85821a9caa671457404bba0781acaa910c5628b34c63ef45",
+      "bytes": 39504
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseOwnershipService.js",
+      "sha256": "2ae6c45c5556b9b88eb12734a5d3289032618d7707bd931236714a6d80cceb3e",
+      "bytes": 8959
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseRootSettingsService.js",
+      "sha256": "a27c909352aeb667b8e367c5b98d8fa3e10b55953689f7341ada4d77cd5a78ff",
+      "bytes": 7628
+    },
+    {
+      "path": "backend-logic/roraShell/index.js",
+      "sha256": "3329458381516980571c22163bedd3848f34412624cdeed709ead807d2db4c5d",
+      "bytes": 85
+    },
+    {
+      "path": "backend-logic/roraShell/shellController.js",
+      "sha256": "8093504f5aa9d3ed7cd175552d31092391806b0c471e8e7dafe629e21830d997",
+      "bytes": 2331
+    },
+    {
+      "path": "backend-logic/roraShell/shellModel.js",
+      "sha256": "cc9fae507ea665eb5f7934ca31402263001ec9f0a82ec2d9e789e1a056142098",
+      "bytes": 5936
+    },
+    {
+      "path": "backend-logic/roraShell/shellService.js",
+      "sha256": "dc7fb9ed5424fea90d7189fc052a8cfa84d258cae4c212825dd083ad06bce7cc",
+      "bytes": 16381
+    },
+    {
+      "path": "backend-logic/routes.js",
+      "sha256": "18bea15e78a629276f1d3ae5a778403472c45f535f38843e453f32a4d3565046",
+      "bytes": 3324
+    },
+    {
+      "path": "backend-logic/scripts/_check_legacy_rpc_def.mjs",
+      "sha256": "d59ff3245471c8d0e11dca7655740cc78db841244c76f4a14efd3da0bfb40a9b",
+      "bytes": 2068
+    },
+    {
+      "path": "backend-logic/scripts/_diag_aesthetic_verse.mjs",
+      "sha256": "20454d5fe2eace852ca0dbc823e39fc1f39846853e040f69a58d30461d0606b0",
+      "bytes": 9443
+    },
+    {
+      "path": "backend-logic/scripts/_diag_channels_health.mjs",
+      "sha256": "1e4b31b1df2e8407e46f572cf502d3e8a1f9779b9f9f8eb6d260941698375ccd",
+      "bytes": 6450
+    },
+    {
+      "path": "backend-logic/scripts/_diag_v2_final.mjs",
+      "sha256": "3701da16796d9a4c2cf2fbf647e3eb485b3b69623bca0129d4df95e0c7183151",
+      "bytes": 2992
+    },
+    {
+      "path": "backend-logic/scripts/_diag_v2_rpc.mjs",
+      "sha256": "f22758726df9ceedef751c0bd9c083e26012e2e046cc5690930c5e1f2b2e9c8c",
+      "bytes": 4587
+    },
+    {
+      "path": "backend-logic/scripts/_verify_aesthetic_feed_fix.mjs",
+      "sha256": "33de96890fc98b09adfd8c02c1877934fc3dfa090d17b9cfd9aa47387de1d06e",
+      "bytes": 3993
+    },
+    {
+      "path": "backend-logic/scripts/activateLegalCatalog.mjs",
+      "sha256": "e90e2cc904731071946779f8c9d3753385d79f0a1867f7e4699157fe0d228945",
+      "bytes": 3431
+    },
+    {
+      "path": "backend-logic/scripts/applyAnalyticsCoordinates.mjs",
+      "sha256": "2999bd5802c363b76b64fd2373b58929af25fa237953e78e059b8f9cf69db800",
+      "bytes": 17356
+    },
+    {
+      "path": "backend-logic/scripts/applyAuthenticatedSideClosure.mjs",
+      "sha256": "9c2974075df673a2dc75a25b104d2ec5b804aee786c4fa2707389c3bc21c1c8c",
+      "bytes": 10289
+    },
+    {
+      "path": "backend-logic/scripts/applyCommandPanelContentEvents.mjs",
+      "sha256": "88509f5a4795c4b2794644b6a77dc2fcdd58fd63553439be05ad7333a76c84b2",
+      "bytes": 14636
+    },
+    {
+      "path": "backend-logic/scripts/applyLegalMigration.mjs",
+      "sha256": "b56af019826ef1296fd723dcd98e68b2a90d7de8db42c16941e124a815f3794a",
+      "bytes": 5661
+    },
+    {
+      "path": "backend-logic/scripts/applyModerationPlaneHardening.mjs",
+      "sha256": "3f425e2cf5055d843396fb220c49864685cb23a607528f9412296fdfbf1d040a",
+      "bytes": 17569
+    },
+    {
+      "path": "backend-logic/scripts/applyPlatformHeartbeat.mjs",
+      "sha256": "e60ccaa7a8b7cc0020dad2c899198ce9f69b8c88fd3fc10e4fabde68442e978b",
+      "bytes": 12755
+    },
+    {
+      "path": "backend-logic/scripts/applyPlatformProbeObservations.mjs",
+      "sha256": "b443b1bc9494338eb7aa3d92d51ea3c76b856fa11364e1051c609aff88f59947",
+      "bytes": 14927
+    },
+    {
+      "path": "backend-logic/scripts/applyPublicSchemaExposureHardening.mjs",
+      "sha256": "5a3730fa53c0e36e79934b7fc951d7882b062108e2b0bfa08194d09a8c0ec46e",
+      "bytes": 28719
+    },
+    {
+      "path": "backend-logic/scripts/applySelfVerseAdaptiveFoundationSql.mjs",
+      "sha256": "0eff338cb1c61dcf4b71bf425d263f13d74e381ac51d50bf3155c1b8a72f0fc6",
+      "bytes": 8712
+    },
+    {
+      "path": "backend-logic/scripts/applySystemSettingsRlsRepair.mjs",
+      "sha256": "9cda16588ec43477cf080638806fab3cd35c6bd13644577e50a628bcccafb848",
+      "bytes": 20196
+    },
+    {
+      "path": "backend-logic/scripts/applyVariantLayerConfigCore.mjs",
+      "sha256": "1f01d9a81a8ccc03265ebb12b485d2927a1bfb3fac83c8a7f992c91cf7a805dc",
+      "bytes": 35644
+    },
+    {
+      "path": "backend-logic/scripts/applyVariantLayerPhase3.mjs",
+      "sha256": "6a24b126602e580acacf021bc7410c6b8883afadddd627637f747567751e344e",
+      "bytes": 15891
+    },
+    {
+      "path": "backend-logic/scripts/applyVariantLayerPhase3Cutover.mjs",
+      "sha256": "96a5ba1dd0a1f81511b8ae14596643770825d495456218598093c546db285251",
+      "bytes": 16096
+    },
+    {
+      "path": "backend-logic/scripts/applyVerseServiceBindingOutlet.mjs",
+      "sha256": "3d9c6a6d44baf7d64f187f5a2fb817af81de53c1810be219c5e11ceb4500ca31",
+      "bytes": 9541
+    },
+    {
+      "path": "backend-logic/scripts/auditOverviewMembershipIntegrity.mjs",
+      "sha256": "36863f4c8d537a8f5275a201c79542b0b1cd789800e4983a67876869dfa0c57e",
+      "bytes": 4481
+    },
+    {
+      "path": "backend-logic/scripts/auditPanelLayoutPass.mjs",
+      "sha256": "9a58bef8f8323c67e7cb66614303ce80ceb84037bc2de2d6590537edcffec6a0",
+      "bytes": 21234
+    },
+    {
+      "path": "backend-logic/scripts/auditPanelVisualPolish.mjs",
+      "sha256": "2beaa84624d483940855e7c9fa505456687470847de134af6c39d9f557d5b8fd",
+      "bytes": 37267
+    },
+    {
+      "path": "backend-logic/scripts/auditPublicSchemaExposure.mjs",
+      "sha256": "9760fc7df465411c53e613ae07bf9612679e7eb46dc593e70c36d011633f0795",
+      "bytes": 9705
+    },
+    {
+      "path": "backend-logic/scripts/backfillAestheticVec.mjs",
+      "sha256": "45b9d5a13437f4f23643935c92920a1769d7d4f04ad27a736e3b301623f7ae6f",
+      "bytes": 6850
+    },
+    {
+      "path": "backend-logic/scripts/backfillCanonicalAestheticImages.mjs",
+      "sha256": "16bf63ff6aa3e7e88cae2ea6dd37a3ab147e26d32d0c87445f70027e44cb597b",
+      "bytes": 14853
+    },
+    {
+      "path": "backend-logic/scripts/backfillLegacyMediaProvenance.mjs",
+      "sha256": "af215b86fac92905584d52d38fe5062131532b1e3e7630d9afd0a6ba6d0e3458",
+      "bytes": 6780
+    },
+    {
+      "path": "backend-logic/scripts/backfillPromotedPostEmbeddings.mjs",
+      "sha256": "991b4d69e443127950c0ab69b8abe1b34bc9f9b8ffec5ce073595f215de17f9b",
+      "bytes": 10150
+    },
+    {
+      "path": "backend-logic/scripts/backfillSeedAssetPromotions.js",
+      "sha256": "a1d428607935c3d8b6f5ce05c961db021e3eccf00e6af68c281fbb0711f179f3",
+      "bytes": 2167
+    },
+    {
+      "path": "backend-logic/scripts/backfillSettingsRepair.mjs",
+      "sha256": "133c45f09218c0920ad384869273ae8907cffb6f1fb149b7dbd23ee2ea2e8020",
+      "bytes": 6308
+    },
+    {
+      "path": "backend-logic/scripts/backfillVerseRecipeInstances.js",
+      "sha256": "6d6874fe74b4f63f412e04eec8d0f06291013192990e12d9526156abb043555a",
+      "bytes": 7425
+    },
+    {
+      "path": "backend-logic/scripts/backfillVerseVisuals.js",
+      "sha256": "e435887c1abab97ed2d61d3f58539a16491990629349694d0c79fd4c01734946",
+      "bytes": 7566
+    },
+    {
+      "path": "backend-logic/scripts/buildAestheticThemes.mjs",
+      "sha256": "ea64f6271d299c18465b0f8d61e89f31716eda1353f311216268d63d9daa1c47",
+      "bytes": 19293
+    },
+    {
+      "path": "backend-logic/scripts/buildFableRerunBatches.mjs",
+      "sha256": "e7d1646253943e847c27d63bd58268567edf42340a8d12758165eb89d717c982",
+      "bytes": 14940
+    },
+    {
+      "path": "backend-logic/scripts/buildGroupABatches.mjs",
+      "sha256": "2fa572e88689d114e97ec6ad774bccc5824f67565334890a704d5545bf49a081",
+      "bytes": 16178
+    },
+    {
+      "path": "backend-logic/scripts/buildGroupARebuild.mjs",
+      "sha256": "fcef969719ada3c4478a8c3ff8ab77e9a949b10818be2479f025c6e245eaa177",
+      "bytes": 13883
+    },
+    {
+      "path": "backend-logic/scripts/buildGroupBBrief.mjs",
+      "sha256": "ea214a88f6f8025839e8ff8e99375110abe4cfad9a591cf138922e2049f66222",
+      "bytes": 25783
+    },
+    {
+      "path": "backend-logic/scripts/buildPromptAuthoringBrief.mjs",
+      "sha256": "1dbd833f9c67bccc248f0a9c967b72d618b198754745c52a52339e1b4a1a9899",
+      "bytes": 20403
+    },
+    {
+      "path": "backend-logic/scripts/buildReauthoringBrief.mjs",
+      "sha256": "165235355998b46ac37c9fecbf1c2e1655825528bb15605de2b14ede44faaf4f",
+      "bytes": 7094
+    },
+    {
+      "path": "backend-logic/scripts/bumpVerseVisualCache.js",
+      "sha256": "96e0d1ef6b204c1d4063ce64cff7ca4390a36383be81a418c267738d5b0351aa",
+      "bytes": 3300
+    },
+    {
+      "path": "backend-logic/scripts/certifyVerseLifecycle.mjs",
+      "sha256": "958b96b351142475b340ebedac1c60476b1eecdfb7c10693fdfe6c9663cf0503",
+      "bytes": 11472
+    },
+    {
+      "path": "backend-logic/scripts/checkCookieSessionEvidence.mjs",
+      "sha256": "01adf3d747f6db70fe55d7c5b812d5151791b29f1d703587e7c2ef3f2989ceb5",
+      "bytes": 6459
+    },
+    {
+      "path": "backend-logic/scripts/checkPanelCssom.mjs",
+      "sha256": "2ebf7df5ff5859d118bab8313ac2f1f6cb5ba02ca98a07b96a76175aebc79eff",
+      "bytes": 4597
+    },
+    {
+      "path": "backend-logic/scripts/cleanupActivityRetention.js",
+      "sha256": "bd8ae4f5c79a56b088eb92162c8863c7af4836668a885050a57a0a2c3a3fd9ec",
+      "bytes": 5398
+    },
+    {
+      "path": "backend-logic/scripts/cleanupAuthOnboarding.js",
+      "sha256": "7e748961dabbfc746b523517e1f03570c24257862cafcbd2ed5fe42d894a4583",
+      "bytes": 5424
+    },
+    {
+      "path": "backend-logic/scripts/cleanupInboxRetention.js",
+      "sha256": "929feb88478d47736876fd8e09d4db2280e06628f4b24741eb2ebc925a6278fd",
+      "bytes": 5812
+    },
+    {
+      "path": "backend-logic/scripts/cleanupMessageSignals.js",
+      "sha256": "5bd967ba0f72cd2b668852b97e56c2c6a4c7e12f63669ee115e20b9560f487ca",
+      "bytes": 3428
+    },
+    {
+      "path": "backend-logic/scripts/collectionAtlasPhase5RuntimeLiveProof.mjs",
+      "sha256": "d6c00784177627c88c8f0403a765e16bca1bafea3fb95eb166bf882ac92c4285",
+      "bytes": 37200
+    },
+    {
+      "path": "backend-logic/scripts/computeAudienceDaily.mjs",
+      "sha256": "01594a4cbe9fa7c2ddf0feaf4cb11519edc7bb5b46b7e9c8acbe0fbba519e536",
+      "bytes": 1950
+    },
+    {
+      "path": "backend-logic/scripts/computeDailyStats.js",
+      "sha256": "1d851544d79edeec7dbac32da13b29348989edf3c3d6e15f9b672479afedc70b",
+      "bytes": 3541
+    },
+    {
+      "path": "backend-logic/scripts/dedupePredefinedSubaccounts.js",
+      "sha256": "c8a7aefc6b3733b5cd72dae987f6fdf92b2f2639251a5e3d2848e5237941189d",
+      "bytes": 12456
+    },
+    {
+      "path": "backend-logic/scripts/discoveryLoopPhase5AdaptiveLiveProof.mjs",
+      "sha256": "b55fbe35490c942d2c1c2a68c77a53a70b8e228c4c3ff10d91c39d1361f8362b",
+      "bytes": 29854
+    },
+    {
+      "path": "backend-logic/scripts/drainSelfVerseFeatureJobs.mjs",
+      "sha256": "e7589402624d1e84e1b8c3113ab37dc3c43b43fd184ab76400da667c4602b985",
+      "bytes": 7652
+    },
+    {
+      "path": "backend-logic/scripts/e2ePanelActors.mjs",
+      "sha256": "22f499935b103fc038642ddd7a1e9e1e2ecb40ef99f1e4ab7b99b764e745b3be",
+      "bytes": 31394
+    },
+    {
+      "path": "backend-logic/scripts/expirePrivacyDeliveries.mjs",
+      "sha256": "b2aa3cbd089b69fdbdb96eb462612db8725b3c618fbf62755d6aff61215f01df",
+      "bytes": 1815
+    },
+    {
+      "path": "backend-logic/scripts/exportRestorePrivacy.mjs",
+      "sha256": "83378bc02f363a78ed4841e64ffe71486e4dd12021e7d0b8357f4fa3b33b45a7",
+      "bytes": 3352
+    },
+    {
+      "path": "backend-logic/scripts/exportTranslationGateEvidence.mjs",
+      "sha256": "17146cbd8bcf12f130489f469a566ad1b4cf992e1ac0c3082ff9f9011c3ee7dd",
+      "bytes": 3266
+    },
+    {
+      "path": "backend-logic/scripts/exportV2GateEvidence.mjs",
+      "sha256": "6dbc63aabb57347c0e1204b41a08c100ccd8718f235022c97e0cb64bd9d108a6",
+      "bytes": 6757
+    },
+    {
+      "path": "backend-logic/scripts/generateBackerCodes.js",
+      "sha256": "d8091e30e4f11ebe7ca7575fceaa880f18eaaaa93f21c21a898c3533631c4536",
+      "bytes": 4991
+    },
+    {
+      "path": "backend-logic/scripts/grantBackerBadge.js",
+      "sha256": "a8a485862c9160c37d7f60f3a374a512b7af7383176866058bdfe690dbc154d0",
+      "bytes": 2758
+    },
+    {
+      "path": "backend-logic/scripts/groupAResearchBank.mjs",
+      "sha256": "7189c31b97ae0bac23602ba7d5a602eb7e436f3770e6eace34b4666f51402b74",
+      "bytes": 9509
+    },
+    {
+      "path": "backend-logic/scripts/importUsernameReservationRequests.js",
+      "sha256": "d674b534838e094c73843b624bc13464017b178102ac9fe877d4addcfc8623af",
+      "bytes": 6778
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/e2eSession.mjs",
+      "sha256": "b89d09974d0146781d90e38cd38074aa4b999e213529dbb988061d7dc40c5a70",
+      "bytes": 3035
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/e2eVerseCreation.mjs",
+      "sha256": "94182104f25e092c19384d723e4c5df84ab1167407ceeb09f9910f90d3bd6731",
+      "bytes": 8009
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/openaiLiveProof.mjs",
+      "sha256": "b867cf522804efccac1f0fa1907807cc94ffb268e21cdfcd8ca82c1cb9e976ce",
+      "bytes": 5637
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/recipeCorpus.mjs",
+      "sha256": "70398d6b5ae5bf226f53cce2ca9dc66a49766c8bc6bf48ec012b744da56eb1ad",
+      "bytes": 5567
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/recipeRightsizing.mjs",
+      "sha256": "a8a8cff60122c2f3c730c87515704426fa49bdf0a0e7ce4ad4de22fa8c53e662",
+      "bytes": 5129
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/revalueUnpricedCalls.mjs",
+      "sha256": "dc48d6ab9fa2234e175f899fa01f6aa6782e52c83ec2f4570d9a3c3308f6e62b",
+      "bytes": 4263
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/seedPricingRevision.mjs",
+      "sha256": "ffcedcb1629e2415ac04bf9dc93cfcf44b55c6eb6e3ebd64e6d6ee8946bef686",
+      "bytes": 3946
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/structureRightsizing.mjs",
+      "sha256": "241e7d8673c20da6c8d3ef5d42525f734b2681bec96e9e187a467c0f203551b1",
+      "bytes": 5292
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/tierBakeoff.mjs",
+      "sha256": "16b642ef7794c527e7084e8ca362c6b7d2c06e2ef69ee750fbec8d1737fae658",
+      "bytes": 4444
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/translationBakeoff.mjs",
+      "sha256": "f1dad283a252009c59384699344e7f252da7d85e953ea71902718474e49e99b3",
+      "bytes": 3699
+    },
+    {
+      "path": "backend-logic/scripts/intelligence/writeRoutingRevisions.mjs",
+      "sha256": "cc787903aab5fb8d65c416b4fc9ac1ae9133a4a62d1d3b93ee96bfe4577694a5",
+      "bytes": 4397
+    },
+    {
+      "path": "backend-logic/scripts/interpretBoundVerses.mjs",
+      "sha256": "d922e779c3925c693cc5f834600061df7df8f63b76de10ea81dfdd7cc8b46ad0",
+      "bytes": 1376
+    },
+    {
+      "path": "backend-logic/scripts/inventoryHistoricalMedia.mjs",
+      "sha256": "0becf80f5575195a7ce728326e60109d23d0fbe47335a42e1195ec2582adfd2f",
+      "bytes": 6811
+    },
+    {
+      "path": "backend-logic/scripts/legalAdminRecords.mjs",
+      "sha256": "0fa3f4da4ca93e09fff6aa1a3ffe452edd799eec9f000e9d6a964f2284830cb2",
+      "bytes": 6447
+    },
+    {
+      "path": "backend-logic/scripts/licensedAssetFetcher.js",
+      "sha256": "2f6068e5d7d5fcb6b1d7eeed933b3edf75e11ed3f8401a42b47856df5eee57b5",
+      "bytes": 32482
+    },
+    {
+      "path": "backend-logic/scripts/manageBackerCodes.js",
+      "sha256": "7f7bbb9cd58be9da39d920ab535d5930407b5785437e4c40b82b520f0654f3b3",
+      "bytes": 5005
+    },
+    {
+      "path": "backend-logic/scripts/mediaProjectionCensus.mjs",
+      "sha256": "58cbbeacf7687c3440228a5393a36329a5284136c40624f1545e5541f9ba07ee",
+      "bytes": 7399
+    },
+    {
+      "path": "backend-logic/scripts/migrate_uploads_to_supabase.js",
+      "sha256": "c87dd6e3b6e70b9df70e405d9ae0b4193187a0b107cb554b8909c5e1bb7e5548",
+      "bytes": 11591
+    },
+    {
+      "path": "backend-logic/scripts/ops/designStudioBinding.mjs",
+      "sha256": "e7b4b82f2d2cd6578a627a8a06b98ef66738dd2056a5036e956b64191aff1163",
+      "bytes": 6195
+    },
+    {
+      "path": "backend-logic/scripts/phase3MigrationStateIntrospect.mjs",
+      "sha256": "a5bc231c02de03ad43a319fbb1d9404f63baf8e4639c8edfa62f53e6f113cfaf",
+      "bytes": 9974
+    },
+    {
+      "path": "backend-logic/scripts/phase3ProjectionRepair.mjs",
+      "sha256": "e43aaa0d49f7e15db093a1d3f917fe97bbead02e57e6958e4fdf3f1a9c3dec3b",
+      "bytes": 15236
+    },
+    {
+      "path": "backend-logic/scripts/phase3RecoveryPreflight.mjs",
+      "sha256": "843e1979bbb27cf2a35bd49f9e5030898f07cd9c2d03795d15a0af5c9911624f",
+      "bytes": 8653
+    },
+    {
+      "path": "backend-logic/scripts/phase85TargetedRetest.mjs",
+      "sha256": "706b61a6ebcb440948949db721ad409dbfd68f36608c746141fe02ac76898a7c",
+      "bytes": 27336
+    },
+    {
+      "path": "backend-logic/scripts/phase8LaunchGate.mjs",
+      "sha256": "dd51c5f4fed925a512157164d9048e1143030397864e4f4ff06ac996a078f859",
+      "bytes": 59700
+    },
+    {
+      "path": "backend-logic/scripts/primeSeedEmb.js",
+      "sha256": "962a431a215902a28e4035250c7eaa927a5ab71fc790f4084b358ba0b9ff624e",
+      "bytes": 22436
+    },
+    {
+      "path": "backend-logic/scripts/processSelfVerseFeatureJobs.js",
+      "sha256": "5393c8dd4b5e368aa077b79bdc533b4e7323343a869917cdc616ae04486f5c5a",
+      "bytes": 1841
+    },
+    {
+      "path": "backend-logic/scripts/processUsernameReservations.js",
+      "sha256": "3940ab352d5305e256692afa76f199735bf1e1c1d6e44ee5d79f392f2db272f0",
+      "bytes": 6435
+    },
+    {
+      "path": "backend-logic/scripts/proposeCanonicalGaps.mjs",
+      "sha256": "f48c60a02c89f57069d2b459012adda9f647d086ffdca0d91de8c1c47ec891fb",
+      "bytes": 9907
+    },
+    {
+      "path": "backend-logic/scripts/pruneOperationalTelemetry.mjs",
+      "sha256": "c17385e8bf8f6984d39fe12cfd6ef43dc0b4d888e349ff59599d3b7d17bbc982",
+      "bytes": 4392
+    },
+    {
+      "path": "backend-logic/scripts/purgeVerseSubaccounts.js",
+      "sha256": "f153af679995664cce12b9f412ddc05663ff1d79f904807e893f48954b94f14a",
+      "bytes": 5079
+    },
+    {
+      "path": "backend-logic/scripts/r6LiveE2E.mjs",
+      "sha256": "794d7cbe39d4683b22941515d19ea76bb1b1b514cd489376a0878e9f49718d18",
+      "bytes": 15104
+    },
+    {
+      "path": "backend-logic/scripts/readerBackendDataContractLiveProof.mjs",
+      "sha256": "fe72cf45dc184f15996bd43c9de5f3d248fc044bc6cd5c4a30de9f5dc197d43d",
+      "bytes": 13529
+    },
+    {
+      "path": "backend-logic/scripts/readerPhase4RuntimeLiveProof.mjs",
+      "sha256": "7ede7814be9ecf3aea37d6a95342969b9ff72985f18701484b2998c4ee76edfa",
+      "bytes": 11694
+    },
+    {
+      "path": "backend-logic/scripts/readerPhase5FreshVerseAcceptanceLiveProof.mjs",
+      "sha256": "f2a7138014052455c943d7eb656c9683869f36866a60f72c39f26587038651bf",
+      "bytes": 15592
+    },
+    {
+      "path": "backend-logic/scripts/reapStaleEmbedJobs.js",
+      "sha256": "992ced22d1646ca816fa8cdc43f88251dd2ebce5c80feb724f9a36409125a495",
+      "bytes": 3372
+    },
+    {
+      "path": "backend-logic/scripts/reclassifyExpandedCanonicals.js",
+      "sha256": "9287f60e3497ce48d20bec63cfcaf9bce2f48971dcc1811968a9ef2a981b35bf",
+      "bytes": 19160
+    },
+    {
+      "path": "backend-logic/scripts/recompileSelfVerseManifests.js",
+      "sha256": "c8479a4c3382d2512a9d3afece10dc39c9f5e3d23a60c20d22b1e5c9e94f1cd1",
+      "bytes": 5619
+    },
+    {
+      "path": "backend-logic/scripts/recursiveClosureSweep.mjs",
+      "sha256": "62c427b95e23cd0a548067e976114eec79b92a0882573c36e84971645c9bbb70",
+      "bytes": 18565
+    },
+    {
+      "path": "backend-logic/scripts/refreshActiveCommandPanelManifests.mjs",
+      "sha256": "f80b06a69fd54eecd2c330b5a322a7575032c1fe0657b23327d2468b3c0b81ad",
+      "bytes": 12718
+    },
+    {
+      "path": "backend-logic/scripts/registerHistoricalMedia.mjs",
+      "sha256": "18456ca1ba735bf68a542b512cee020aaa48a266c37829e5761844dcb81d0863",
+      "bytes": 3596
+    },
+    {
+      "path": "backend-logic/scripts/reissueUsernameReservationClaimCode.js",
+      "sha256": "9efe9af38e10e261b7493621fb513c6990a20535b2179f4481105c3952d8b80d",
+      "bytes": 20303
+    },
+    {
+      "path": "backend-logic/scripts/releaseExpiredUsernameReservations.js",
+      "sha256": "8feb9619a65faf2122632e5b9a38605759d2531269510d4ade1c556a8c0c8998",
+      "bytes": 3983
+    },
+    {
+      "path": "backend-logic/scripts/renderGroupABrief.mjs",
+      "sha256": "2fedac7f40dfd2d3012a31cd113e0657687c9260373f80f994407f08d95558a3",
+      "bytes": 12208
+    },
+    {
+      "path": "backend-logic/scripts/renderReauthoringBrief.mjs",
+      "sha256": "49dedf1c075220855deb06161444f547e668af9dadd17302277c1c3c8e29f1ca",
+      "bytes": 12548
+    },
+    {
+      "path": "backend-logic/scripts/reque_embed_jobs.js",
+      "sha256": "68e040ef6f0c9aa87a185f8dc849ae784d940ab2a0726627dfe344432b6d9428",
+      "bytes": 10907
+    },
+    {
+      "path": "backend-logic/scripts/restoreQuarantine.mjs",
+      "sha256": "6c522ad1912415e28c9559b9e5a61fcb8d580350bba415b9b0bf92577ab4538d",
+      "bytes": 6065
+    },
+    {
+      "path": "backend-logic/scripts/reviewModerationBoundVerses.mjs",
+      "sha256": "3686c31b52f62546775031889b57e6f413d9bc04fdad5d54f368a0a7ab202725",
+      "bytes": 1243
+    },
+    {
+      "path": "backend-logic/scripts/runAccountDeletionSweep.mjs",
+      "sha256": "cf18de64f572f6171c8501a29e23951f2e10252743869ca744caaf96e3b09828",
+      "bytes": 828
+    },
+    {
+      "path": "backend-logic/scripts/runPlatformProbe.mjs",
+      "sha256": "72fbf3526a179a85c118a690633d5098677ea4de36f3408b3e51329f690f073f",
+      "bytes": 3238
+    },
+    {
+      "path": "backend-logic/scripts/runResidentObserver.mjs",
+      "sha256": "05a72aeeaa65a436020ebc20634847a3c27730fa65c1675c0129663f6417837c",
+      "bytes": 2341
+    },
+    {
+      "path": "backend-logic/scripts/runTranslationGate.mjs",
+      "sha256": "a2b1d49afbf2177c7e224c2e4553666ba2ffbf774de5ad557b65419ae439adef",
+      "bytes": 7077
+    },
+    {
+      "path": "backend-logic/scripts/runTranslationPlanMatrix.mjs",
+      "sha256": "0375ddbb470d2e25d7cb73d7c8d694a231cc612e69f25799ed72320258c4e904",
+      "bytes": 9078
+    },
+    {
+      "path": "backend-logic/scripts/runTranslationV2Matrix.mjs",
+      "sha256": "865210cf8b68bf42cf91bc84452fee4ee1c02f55876bad857e06260558311c5c",
+      "bytes": 19724
+    },
+    {
+      "path": "backend-logic/scripts/runVariantReachabilityLiveProof.mjs",
+      "sha256": "a24d2ea7eaa82dbea081cfcb3cb4d0297cba7b2d7078dbc46d1dd0593ce97934",
+      "bytes": 8088
+    },
+    {
+      "path": "backend-logic/scripts/security/regressionDatabaseConfig.cjs",
+      "sha256": "5fd1cf496e73d538cd025d9947746cdd7e6b68bcb6fa9208e455bba420ef5cbe",
+      "bytes": 2215
+    },
+    {
+      "path": "backend-logic/scripts/security/testRegressionDatabaseConfig.cjs",
+      "sha256": "6a973ccc552c05f15f1a471e68f8b7874b7dc0ddc93be56dec6a3b8cdaed2a57",
+      "bytes": 1624
+    },
+    {
+      "path": "backend-logic/scripts/sendNotificationDigests.mjs",
+      "sha256": "410180f25b613c6ae4698fefdb914eba110d3c53a0fcc8f26fbf8b2deba55c19",
+      "bytes": 1369
+    },
+    {
+      "path": "backend-logic/scripts/sendUsernameReopenInvites.js",
+      "sha256": "8a816a50f182b707772a4ca71898d35c5f11e0571f6af5f3e578c6094168d565",
+      "bytes": 8304
+    },
+    {
+      "path": "backend-logic/scripts/sendUsernameReservationConfirmations.js",
+      "sha256": "648ad757f2f542e02413b979c606f1a585eb92e4063e9fd6db15080531958312",
+      "bytes": 4894
+    },
+    {
+      "path": "backend-logic/scripts/showcaseLegacyMediaBackfill.mjs",
+      "sha256": "d159483fbf27d89a4821c06e28ac778749139f843320f95a5f4f52469beaf32c",
+      "bytes": 11490
+    },
+    {
+      "path": "backend-logic/scripts/showcasePhase5RuntimeLiveProof.mjs",
+      "sha256": "8627789b9efff8e66f2bab3cfc033333ceb7080bc7f725da199935317c65b84a",
+      "bytes": 24456
+    },
+    {
+      "path": "backend-logic/scripts/smokeAnalyticsCoordinates.mjs",
+      "sha256": "696212c578601b8ae0436ceadc8da90e15e34f7aac79b3efc21514b5b76dc9da",
+      "bytes": 13659
+    },
+    {
+      "path": "backend-logic/scripts/smokeChannelHubModeration.mjs",
+      "sha256": "d808450a883f580de67f54fb3e7feea682fa192ced5c1d78fa4b174f0e2576cb",
+      "bytes": 4626
+    },
+    {
+      "path": "backend-logic/scripts/smokeInterpretationService.mjs",
+      "sha256": "93f93346f45f3e33ac0f559208740b158f3e7ce87d24d4404b520bb75fea9832",
+      "bytes": 21375
+    },
+    {
+      "path": "backend-logic/scripts/smokeModerationPlaneHardening.mjs",
+      "sha256": "6153bd6190c97b71a3f96eb57edd5c46df01177728d10ab4c8622348a27fd81a",
+      "bytes": 22968
+    },
+    {
+      "path": "backend-logic/scripts/smokeModerationService.mjs",
+      "sha256": "305b3eb5b895db452a3103e4e0d7141e20f11dc5a5bc93b79a46b3bfb89ff846",
+      "bytes": 16538
+    },
+    {
+      "path": "backend-logic/scripts/smokePlatformHeartbeat.mjs",
+      "sha256": "d15479c2a2cb1d9f8e3a055520b17eec9367c648b0fc4a8ebe26482227497a47",
+      "bytes": 14466
+    },
+    {
+      "path": "backend-logic/scripts/smokePlatformProbe.mjs",
+      "sha256": "8f256d6a2123a0d70de031a15cf05883bb97afa5f3857db48a1628eb2e414969",
+      "bytes": 17604
+    },
+    {
+      "path": "backend-logic/scripts/smokeVerseCustomRoles.mjs",
+      "sha256": "faf78d63cc386cf2d7eb0d20b4b43d8910ce3f1d94482ba0a725170796203b62",
+      "bytes": 11145
+    },
+    {
+      "path": "backend-logic/scripts/smokeVerseServiceOutlet.mjs",
+      "sha256": "9c1c08ab67711a3e54cd919045f0c1307deeaa0c7520ed901bc9ab68261b3640",
+      "bytes": 3850
+    },
+    {
+      "path": "backend-logic/scripts/summarizePanelVisualSurvey.mjs",
+      "sha256": "d8f505443df1ed151648b4c68b1b2d10d1774af8b4e14206eca24bf69c7a3c2b",
+      "bytes": 9672
+    },
+    {
+      "path": "backend-logic/scripts/syncTelemetryDelta.mjs",
+      "sha256": "4096dcf27784fafd179443ccd29ebc53449ac10d5f34d36d16bd4f239ff05442",
+      "bytes": 4439
+    },
+    {
+      "path": "backend-logic/scripts/synthesizeCanonical101.mjs",
+      "sha256": "9bfd0489780b583313d8f02eab16ecff2fcad52d88fd7b28dea47f8e0156bb87",
+      "bytes": 11455
+    },
+    {
+      "path": "backend-logic/scripts/verifyBackendProductionLayout.mjs",
+      "sha256": "96aaf16f1b7495107dce5c46ae946996b8c4e6b379e8a222f0b30a59ce8c2388",
+      "bytes": 12074
+    },
+    {
+      "path": "backend-logic/scripts/verifyDesignStudioServiceBoundaries.mjs",
+      "sha256": "ea68d1453f084ebd38d4e1e198b031f5179433d6cf2b9a2e0359752ae9641c03",
+      "bytes": 5366
+    },
+    {
+      "path": "backend-logic/scripts/verifyPanelHoverProbe.mjs",
+      "sha256": "a8c96055d8ac28d95203c71c8d7bde3d4aa5d4320899f36929b474a91902451a",
+      "bytes": 5740
+    },
+    {
+      "path": "backend-logic/scripts/verifyR6Storage.mjs",
+      "sha256": "f858d4d14c79804ac12e0125d05c040b1eb581140c1054d88f0c1a581bc7e2d7",
+      "bytes": 5159
+    },
+    {
+      "path": "backend-logic/scripts/watchLegalCases.mjs",
+      "sha256": "cc4462d14ee73897e4fefaebde012e71b10a7db242733b8d0c28821cc4ccb505",
+      "bytes": 2300
+    },
+    {
+      "path": "backend-logic/scripts/writePlatformHeartbeat.mjs",
+      "sha256": "cb83b9a2c5fdbf16b19a46d2f55fe8da8f70c19c1ad4ec02fdc8e5792085259a",
+      "bytes": 1851
+    },
+    {
+      "path": "backend-logic/server.js",
+      "sha256": "5ab32bc50105db62405ce41afb806059979cffede2b8dd39205fb1d9d42cba7a",
+      "bytes": 34994
+    },
+    {
+      "path": "backend-logic/shareArch/botDetector.js",
+      "sha256": "38fe0c04ac50258ac6d82a0827685f198d907a7fd902515899d4496a220e3c9a",
+      "bytes": 1664
+    },
+    {
+      "path": "backend-logic/shareArch/publicOrigin.js",
+      "sha256": "40bc4f4086c7d9c0206aee03c7cdff46591fd32c4028cd480fec5649c3f22d30",
+      "bytes": 2292
+    },
+    {
+      "path": "backend-logic/shareArch/shareController.js",
+      "sha256": "f216e9ea3c3151501754aee0b5aac152ba2e3ae9f37322a3e3fc411fddaaa081",
+      "bytes": 7699
+    },
+    {
+      "path": "backend-logic/shareArch/shareMetaHtml.js",
+      "sha256": "5ccac47ce255001973984ee8db7fad902e49bbb3aba516fbfc329c1ec26d4f0d",
+      "bytes": 2960
+    },
+    {
+      "path": "backend-logic/shareArch/shareModel.js",
+      "sha256": "327542d5aa260379f1db35a33e8c794dddaf949c3738c683463f8e0583784a5a",
+      "bytes": 17866
+    },
+    {
+      "path": "backend-logic/shareArch/shareService.js",
+      "sha256": "36482293147769cc0e70227fba7ecdb660966039143e0b6637eb3cf4cee81f17",
+      "bytes": 37894
+    },
+    {
+      "path": "backend-logic/shareArch/shareTypes.js",
+      "sha256": "89ec9068b281aed629b9ffabb5f766a84c9ad4d731ebe1ed62ec6c23dac9ce79",
+      "bytes": 1465
+    },
+    {
+      "path": "backend-logic/shared/apiError.js",
+      "sha256": "f8ab0019aedf39a455ef3632f9043b6a3f3c54143bb0bb75613ea40de96d5327",
+      "bytes": 990
+    },
+    {
+      "path": "backend-logic/shared/boundedFetch.js",
+      "sha256": "009f556329742ae03f40f236ffc96d70cd40e5b50bad6e59c38f7d78aa0dc3ac",
+      "bytes": 1974
+    },
+    {
+      "path": "backend-logic/shared/commentMutationModel.js",
+      "sha256": "33d92cfc5b8e27a6546dd1b025600de48155cd73001d22696b862b3f9dd6309a",
+      "bytes": 1000
+    },
+    {
+      "path": "backend-logic/shared/db.js",
+      "sha256": "44daa46b20776f434231dceb3803a25f4cc2c58b73721567e265ad73fb590609",
+      "bytes": 2234
+    },
+    {
+      "path": "backend-logic/shared/deploymentVersion.js",
+      "sha256": "7dbaa5b807e2f483e6ce0abf49b0a1f7bf97637cff6d5dd542a9116b7b993041",
+      "bytes": 1729
+    },
+    {
+      "path": "backend-logic/shared/infrastructureError.js",
+      "sha256": "96cd025453662b6fe7b925192516105df0078976a4921f917e13f76710c7710d",
+      "bytes": 2326
+    },
+    {
+      "path": "backend-logic/shared/legalCaseWatch.js",
+      "sha256": "620b404538591718c563b506e573584750580dcfc5346dbdbe1b79f34456edaa",
+      "bytes": 1324
+    },
+    {
+      "path": "backend-logic/shared/legalCaseWorkflow.js",
+      "sha256": "36d5feb82bf04058e5ba832cd82ed9047a6becfd751a32c3563ea9696f7885c9",
+      "bytes": 14859
+    },
+    {
+      "path": "backend-logic/shared/logger.js",
+      "sha256": "574186958d12d648bb6d6bde6505db0f23f0f51af7671f30d4eb3130a157ae0c",
+      "bytes": 663
+    },
+    {
+      "path": "backend-logic/shared/logPrivacy.js",
+      "sha256": "07907f6f4b4e9b3ccb6286f4df953af91cf33a35ad344f7b2c6a75e900ca4f58",
+      "bytes": 2279
+    },
+    {
+      "path": "backend-logic/shared/mediaUpload.js",
+      "sha256": "22d65b3fcd3897fd859f853036800bd0a69fe9bbaa7a9347ba88ccedbb63792e",
+      "bytes": 2645
+    },
+    {
+      "path": "backend-logic/shared/middleman.js",
+      "sha256": "62691fb9064f30b5b213169ec0eda69a5e8d060edf9da25ff8a5c87329af2a1a",
+      "bytes": 464
+    },
+    {
+      "path": "backend-logic/shared/minimizeAuditPayload.js",
+      "sha256": "ba5b29a6df09883042ab125e907962cf21585f24c83da6a388773c9b6a6748a8",
+      "bytes": 937
+    },
+    {
+      "path": "backend-logic/shared/privacyResponse.js",
+      "sha256": "ee6ffb0192420e93e83585597cc3b9f115e17408ef5dad825c6a6a8db6d274a1",
+      "bytes": 6414
+    },
+    {
+      "path": "backend-logic/shared/rateLimit.js",
+      "sha256": "c155dc96c070ea96ad76ed2206a39345814be3156fcf8fe5b2c4ac9b1c718ac9",
+      "bytes": 8181
+    },
+    {
+      "path": "backend-logic/shared/resourceStorage.js",
+      "sha256": "c263c63c307558c8fa9536dab79f893962198731464273bf628d54343785ffbe",
+      "bytes": 10843
+    },
+    {
+      "path": "backend-logic/shared/restorePrivacy.js",
+      "sha256": "f95209f310a5af88dfa4dc50e0dbe87ad7e32b7572b32a30714eabfd07fa2e44",
+      "bytes": 6404
+    },
+    {
+      "path": "backend-logic/shared/sanitizePostgrest.js",
+      "sha256": "250dfda0156d3f7377d28a25c17a3b3e3c71eb94ecc9b1347579c3907f15f8a0",
+      "bytes": 307
+    },
+    {
+      "path": "backend-logic/shared/sharedModels.js",
+      "sha256": "968516b5dd2db7e245363bce079cc5c96a52b329ec32696275f306f8cdea6bdc",
+      "bytes": 14459
+    },
+    {
+      "path": "backend-logic/shared/storageUrl.js",
+      "sha256": "c2a08ef3ac878174ba404b7e2226f365edb9b76b2e1e17b065755385f9837952",
+      "bytes": 4313
+    },
+    {
+      "path": "backend-logic/shared/supabaseAdmin.js",
+      "sha256": "9d83732bc6c516119a7b60c4dea959baa30879f281287eab05cfaf47e2ff2e37",
+      "bytes": 215
+    },
+    {
+      "path": "backend-logic/test-codes.csv",
+      "sha256": "9c587668d2be9247b1ce190308acd44809316e617986cf993b609f6ebc9f809f",
+      "bytes": 172
+    },
+    {
+      "path": "backend-logic/verseArch/AESTHETIC_TRACKER_IMPLEMENTATION_NOTES.md",
+      "sha256": "704c7ca533b38b1ff590add7b6cfd8c2dac0ba9d9dcc7780fd8ef0494df6505d",
+      "bytes": 6666
+    },
+    {
+      "path": "backend-logic/verseArch/aestheticNaming/aestheticNamingService.js",
+      "sha256": "0e0aff7d1729690a69393f3fbd282197f4cc08d00be91a38ef3a8093ee53a62e",
+      "bytes": 11278
+    },
+    {
+      "path": "backend-logic/verseArch/aestheticTrackerConfig.js",
+      "sha256": "67e08870990e3d0cba648cb41b73d151514513d49312644f6cc40a153a0b2bfa",
+      "bytes": 3244
+    },
+    {
+      "path": "backend-logic/verseArch/aestheticTrackerEngine.js",
+      "sha256": "5b7a82c664a72c644f247c83b622278f35b28a3b6bdb27b02f1dc61c41638851",
+      "bytes": 40565
+    },
+    {
+      "path": "backend-logic/verseArch/ambientRoomState/ambientRoomStateModel.js",
+      "sha256": "99bd992ce01a38cbe70846f780bb02f41d0edcf8fcea01b21626a6384c2cab77",
+      "bytes": 5503
+    },
+    {
+      "path": "backend-logic/verseArch/ambientRoomState/ambientRoomStatePolicy.js",
+      "sha256": "2dcaeb7b76a42fcd1bf7dea94c977e05c9f4e77d260ca873a02f965c749c95e3",
+      "bytes": 17704
+    },
+    {
+      "path": "backend-logic/verseArch/ambientRoomState/ambientRoomStateService.js",
+      "sha256": "e0571d8d22dc12f1bca583c8e9492656a14caa2b754ae730238db8dddb4a113c",
+      "bytes": 14704
+    },
+    {
+      "path": "backend-logic/verseArch/authority/verseAuthority.js",
+      "sha256": "d772c9c2c239ed887f52170856c723a09c252b8081906b9c41e479f0b1920527",
+      "bytes": 45391
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentCleanupWorker.js",
+      "sha256": "282a9c7e1fc5c74228735558cdc69ec428c7b5d3c35e30453bba62c0c5fbae8a",
+      "bytes": 3264
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js",
+      "sha256": "7423ebd8695de4e4277ed8468a3e94a8ba19ad209360b2846994eaa6ef6685d4",
+      "bytes": 7215
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js",
+      "sha256": "f9f9a56ddc0f9bdd39ad5dc9b32ccc6b401ee13abe8b0741dafcbfd6b59c0b01",
+      "bytes": 4163
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentModel.js",
+      "sha256": "893c66851c72fac6e54d021b1831616b506f072347716fa027a233957a6828b5",
+      "bytes": 6867
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentProjection.js",
+      "sha256": "6ab341e8d036f5a19712f9e36758f73ecb2c55b60ec32c00a2fb4f941f30ffda",
+      "bytes": 1410
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js",
+      "sha256": "adead4093344537bc8b8a78a77f044838cdfc0208841e98b3ddc510eb53f8b94",
+      "bytes": 3183
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js",
+      "sha256": "c4260ac9dcd477749ed08fa1be2e50dabf21808e5529905182378df6b7f4a7e5",
+      "bytes": 1556
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+      "sha256": "386f3cc0810492e985f789ec8cbcec259bb0e9db76fae8448dfe373085f1dd15",
+      "bytes": 11900
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/privateAttachmentStorage.js",
+      "sha256": "52c0d5503df82658def65e1aec83e9a4fee62a4b41c495dbaba7aff7588a416d",
+      "bytes": 4077
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/context/contextController.js",
+      "sha256": "87bac4e60084d2f93ff74b179fc732ccd1ded7c7d032fee526cbfc192c3e2df8",
+      "bytes": 4904
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/context/contextCursor.js",
+      "sha256": "becbb3a41fc7fa7bd90132a8687fc12cbd0e6b0feab2ba7eab1a23135edb7bba",
+      "bytes": 2161
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/context/contextErrors.js",
+      "sha256": "2dcf27e2d5787398fb97f17587ddc0ce2695f8722a459d7bd9ac9d832aa3f6df",
+      "bytes": 882
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/context/contextLimits.js",
+      "sha256": "6ccd74e3b28a6783cc5d2b1f3554eb731d8e4bf4b001e9cccd0be40fe26e0c4b",
+      "bytes": 329
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/context/contextModel.js",
+      "sha256": "926ab96318678b77835f97b1a3dafc8c2e2459b3a6861d6615b81a948dc7f25e",
+      "bytes": 6605
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/context/contextRoutes.js",
+      "sha256": "1e8d7051142e38ab4a05e9513a9e08e5a4842fb4061af47f3ad2b75c5647c2ad",
+      "bytes": 1736
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/context/contextSchemas.js",
+      "sha256": "ad18b2191e461ac15c1ca07b81cd5adde9cb6d04b1c4269c065bd7d4360af316",
+      "bytes": 5557
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/context/contextService.js",
+      "sha256": "58aacc9d2a16155f80f34f8726799d1e8c1d9a8c6966eebbc8ba9fc0f3e74de0",
+      "bytes": 25785
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/context/setupControl.js",
+      "sha256": "339cc4e9a528943ef26b81eb3c412540396948ee39c82c62fc208c91f8f3f767",
+      "bytes": 523
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/context/setupProgress.js",
+      "sha256": "9149f8333f3e20d59d4111507f45e55e15e714f85fe875a9c31d8b40d566b512",
+      "bytes": 6113
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/contracts/index.js",
+      "sha256": "4a2b6472c525b1d9880f5bda9b44ee17c30b2d0535224b78f8720222f7baa45c",
+      "bytes": 93
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/contracts/sendIdempotencySchemas.js",
+      "sha256": "4fca262944a3f52c4b5c02ae0a05ff898625b8f16b10bbfc34d5579aa44524b2",
+      "bytes": 3918
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/contracts/switchboardAdapterSchemas.js",
+      "sha256": "59379b06e17f238aa65e61cd843300e12a58cbb4d14155db6116ffa514720535",
+      "bytes": 11017
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/dock/dockController.js",
+      "sha256": "c52ca561014e244af1c40788ae8b15b6f2cc5663a0f7b274c28215317bd1e2c5",
+      "bytes": 3246
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/dock/dockErrors.js",
+      "sha256": "b94a5f72082bd84cf58e6ca3c652cd19ea125700526ead4b45a61ee2b059a41f",
+      "bytes": 698
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/dock/dockLimits.js",
+      "sha256": "9f671cdba388a93dc41a8d9ab2c30484aa7903b38f108f1315d5ee4ac7a7513b",
+      "bytes": 259
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/dock/dockModel.js",
+      "sha256": "3f10704043c619b719e7e5d1a2e98bf89a03ab042e87ca9b451db862fcbf5c2c",
+      "bytes": 7290
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/dock/dockRoutes.js",
+      "sha256": "c34dfc1ddc605bcf7a64b70c3c9af80d07f6123fdae2df0175f2d383100e9962",
+      "bytes": 1121
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/dock/dockSchemas.js",
+      "sha256": "5c67b3cd214cbafbbbdc217cdcc1377a968f72c429eda3c628657cb7d7f5f66c",
+      "bytes": 2532
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/dock/dockService.js",
+      "sha256": "6d1c1a166c2511bb6347b7d318316dca0dc97460ab5c7f24af57a6197150ef8f",
+      "bytes": 15945
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/layoutSelection.js",
+      "sha256": "34d89c8eb7acbfd17bd8f98a2e0cc0e1f074e135b74ef0f44dac1fb85eb19cdc",
+      "bytes": 10942
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/presentationSelection.js",
+      "sha256": "29e4d91c52354ed5c5b80229b88113d3579f9d97960796e29bbe385e37311096",
+      "bytes": 2958
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileActions.js",
+      "sha256": "7cc435914d00b84b001026f8b730a95ef63357fdf87a6aa9034e9da9a953215b",
+      "bytes": 4684
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileContent.js",
+      "sha256": "ff8a392f0527db3df8c76917e343151ddc4575c6afe95942ed1e31d1ef7289f2",
+      "bytes": 6062
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileContract.js",
+      "sha256": "178c45d71422517722ebb5ae99ea9d04c48065de7ed8736a8179e7b81dddb6f1",
+      "bytes": 9652
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileFingerprint.js",
+      "sha256": "e30753bda11ee317ddc3359c01af59b8a1013ea5130fbae779d84a44a9d3b59c",
+      "bytes": 847
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileHandlers.js",
+      "sha256": "f244fac5651ce77f24a0367ac26ee51e6adc143eaf8cb59e443b58dfcbdc244a",
+      "bytes": 7801
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileMedia.js",
+      "sha256": "5fbfe19d70f6bb42ed91d3e9834287900f27eb94e74b211593efd7a983209e81",
+      "bytes": 8389
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileModel.js",
+      "sha256": "5d6f79f9cb46ab18a7dcb9bf0a737dead77bbc13f3a9275cf7269f8663b1c3db",
+      "bytes": 4975
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profilePaint.js",
+      "sha256": "fb41345ce640d7d53e901a0e3c38d8a6b5c5dd010d2a76cb13e3d11753035479",
+      "bytes": 5196
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profilePatchSchema.js",
+      "sha256": "653e7dcfa4c2813db81f442259ec022f5d9442df69a00cfa32ead94b31a16c72",
+      "bytes": 9285
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profilePolicy.js",
+      "sha256": "2bc3abfd6ef9079aac41af8b1c35942412c18202861c49876a7ce195869900e9",
+      "bytes": 3980
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileProjection.js",
+      "sha256": "8c549f423a0f71c9cf07d9f4cb465be4ad10a445617c16d6d0f3fc223e0dc2db",
+      "bytes": 14460
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileReadSchema.js",
+      "sha256": "94f6e5fe19a374ef9b17a2d04042d15d1333536f301b9f64318f4013c9cb563f",
+      "bytes": 1035
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileResourceAuthority.js",
+      "sha256": "3f3f5ec7064f4235fb2d52e0f018e955854a29fcbac5ae42bacb60af168f7570",
+      "bytes": 2917
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileRoutes.js",
+      "sha256": "db9a56ef5804cda026a87ede36a19e3661a867ea28ad8838ddde35ea84878206",
+      "bytes": 3592
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileSaveService.js",
+      "sha256": "35c2948ac578d0b2ace7338ac32c86011fc339ee8e4b637facc0e8bba4b522e5",
+      "bytes": 14096
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileService.js",
+      "sha256": "818f44e32ba4ad7e725c2b3dce94d19740a8e1d1bc42eaa561320ea9e0218be8",
+      "bytes": 5842
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/send/reliableSendDbCodes.js",
+      "sha256": "71e8dcd206855391c78454128781e419792e40bc9461e08dcf5899aa48f3e9ec",
+      "bytes": 139
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/send/reliableSendHandler.js",
+      "sha256": "dde916cedf5e040463454e3fa247def7c89f6d8b7589e7c08142a710dc9bdd5b",
+      "bytes": 3296
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/send/reliableSendModel.js",
+      "sha256": "d07e9ca0ff0e13667c3cc96ee4f8b88447392e32479180951cd0a6d232062c46",
+      "bytes": 1963
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/send/reliableSendRoutes.js",
+      "sha256": "912623f4944913eed04539fb42fdc8ff1cfc1a7840864b37e15c8ce94e1e5272",
+      "bytes": 1497
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/send/reliableSendService.js",
+      "sha256": "be62620ddf2588cefff998954d8a55f233228446fce0c806e0cb123beffebf92",
+      "bytes": 8972
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/wall/wallSummaryController.js",
+      "sha256": "12e5badcf089cc3445e87b790b2f484f4ecde4c6a59cb38a239fe81e191f0984",
+      "bytes": 4499
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/wall/wallSummaryCursor.js",
+      "sha256": "d75df0ea7237ee40dafd80d5928ff316e1643c8c0b71b0deadc52c059fe781e2",
+      "bytes": 3211
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/wall/wallSummaryErrors.js",
+      "sha256": "4e7cee85ffe089ccfbd2a1c540ec2ba1113a29ad3c54b19f399b9791535b81e1",
+      "bytes": 834
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/wall/wallSummaryLimits.js",
+      "sha256": "7564f3f6f084a849022138ee3559e7a22b4600bc56798fe462165614426a6f98",
+      "bytes": 657
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/wall/wallSummaryModel.js",
+      "sha256": "b4f825d8a2bd6c1d69514f08829cc7768db40f8a87edd4fbe2df5e0499abc839",
+      "bytes": 7103
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/wall/wallSummaryRoutes.js",
+      "sha256": "1d7ab7091981f59145d5f44786ee3f711dbdb5bdd6014f6bc20f9d3b8ded11e9",
+      "bytes": 1135
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/wall/wallSummaryService.js",
+      "sha256": "6eb8b93dc53addb51982e1226db0f246463e064e1d1a63c2980c4882eadfd29d",
+      "bytes": 19140
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/adminPatchCanonical.js",
+      "sha256": "32577d903e5b0bff64d47aa25b69b5a0542696eb6fdfb5e4e601421ee87246de",
+      "bytes": 4031
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/backgroundWorkers.js",
+      "sha256": "8c3ad1eb5988383f265e200918969c0754e0b9c5ce2979d5c93b2ae140601ab1",
+      "bytes": 9981
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/canonicalizeVerse.js",
+      "sha256": "11dd2434e1e0f29c6fdb55e06c6056dbb59a8ebe4a2b9dedee66ba1f1443edd9",
+      "bytes": 7220
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/canonicalJson.js",
+      "sha256": "663f509ca51e8a7634a6d447a73d6ca7070d851ce19b3dca350aab045e37089e",
+      "bytes": 7113
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configAuthorityFallback.js",
+      "sha256": "6c784d99b5788601da82ddc4ee30e950c270c71b4fb972a56d980eb7db07047c",
+      "bytes": 8192
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configAuthorityFallbackService.js",
+      "sha256": "9d775b83de0fd15856ce7de06f160dd9a304b8b86e5bbb8e31b66db5739292b8",
+      "bytes": 11974
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configCoreController.js",
+      "sha256": "e1838c36ee91a23782fbd211b49bc44e8c44e7d2b6b0c228fb140ed15f3fdd2d",
+      "bytes": 9083
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configCoreErrors.js",
+      "sha256": "144a023edac4ab4616eaa445d833c115cb338db8d1029b3dc6b7e6657bc083ef",
+      "bytes": 7687
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configCoreFingerprint.js",
+      "sha256": "a4de4ace6d88126614601764a755b5085f77cf0d1cd59e610ca68ba40068faaa",
+      "bytes": 3283
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configCoreModel.js",
+      "sha256": "be5e034e55e553710175cccc494e282d8b6840aab97768d81c7f13eff10e0e03",
+      "bytes": 15458
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configCoreRoutes.js",
+      "sha256": "0d2d964467288ffc6770aa9a51cc9a76861bbde10e77487433bdc9b76be80f33",
+      "bytes": 3230
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configCoreSchema.js",
+      "sha256": "ae93bdadd7a190111a0ccb1ef12afbcc2d189bb5b70d78ad133b91742961c4d4",
+      "bytes": 18708
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configCoreService.js",
+      "sha256": "7a4a007468bf4233fbc2521483c666aaf8463334c62b2b6d65113e0bb00d8b5d",
+      "bytes": 37782
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configDriftJob.js",
+      "sha256": "2d63e07c1082d3b57a0baa10db30ac67cf5773ed67a67d361de2ff2422054651",
+      "bytes": 4121
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/configProvider.js",
+      "sha256": "947f6d9a21d13e3a45e897e99baa0aeb3acf2457edeaae80add5504cf2138f4e",
+      "bytes": 18846
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/idFirstFinalize.js",
+      "sha256": "e974c5e6e31bf3ac77f4232253f68a579c4ea2646750b4e77aeb771d886f4fe1",
+      "bytes": 6618
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/invalidationBroadcast.js",
+      "sha256": "138c1bae11f8760a1e8316e267c6478242ea923dd343379eebf79a87f87e45ca",
+      "bytes": 1298
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/legacyTranslator.js",
+      "sha256": "5b50665c4d1adeb95e363c122d866692b1253797fd509d63df5f878dac112085",
+      "bytes": 13869
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/mutationCommandRegistry.js",
+      "sha256": "4d723d60d6fd7c5dc6f9caef65621c9b85bd640774abdf38e5ab7193abb8f7ad",
+      "bytes": 9737
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/presentationDiagnostics.js",
+      "sha256": "f03c21061decbfba62ebf58740e08337e6fd502c63c6c203f6fb204910b66ab5",
+      "bytes": 396
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/presentationOverridesSchema.js",
+      "sha256": "f4d5c6790f50b77283d4486cb06f29a7c090bc98eb831f3d249504f943f224e3",
+      "bytes": 421
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/presentationResolver.js",
+      "sha256": "ddba8b78fb7006d10813ebd90ac30f569e40ceac1453f1a7c36e4ea0a9535741",
+      "bytes": 414
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/resolverV1.js",
+      "sha256": "f17c3579e901d3649f656a349d5334c482b3cb9451c2a4df9852a10e0ae36b4e",
+      "bytes": 13993
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/rolloutFlags.js",
+      "sha256": "c4f96ece470683b0834f7e831a5a31be89d995fb5cc2fc4a16716b161a6c9791",
+      "bytes": 4121
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/routeCapabilityRegistry.js",
+      "sha256": "7e77b9f2ba3090d16014eb01fd9c2633eaba969efeb915bd12687ca9c2ab6a3e",
+      "bytes": 6340
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/runtimeProjection.js",
+      "sha256": "71d0456a7ee49a995b2638ba8555afbd0e8d9c53bb04206697d6bae2ebcd3705",
+      "bytes": 5546
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/shadowParity.js",
+      "sha256": "823670a4eadbbbfac60ccfae0305a9cb9a8a04220e1dd5d774930805e1fecf1c",
+      "bytes": 9245
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/verseEventInvalidation.js",
+      "sha256": "0eb99adfde9b2d5c1d37b27c999bad9951c3931531781cf47645c24cda19ba08",
+      "bytes": 7050
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/verseEventPoller.js",
+      "sha256": "30eba08de5698c9d42e7288a6e00dc6ad04dff8172e2e74d54e217105754c433",
+      "bytes": 4586
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/verseIdentityAllocation.js",
+      "sha256": "751df655a92dd00e7af57a1e4d7985115a9586a28035987b9ddf74c47fcd1767",
+      "bytes": 4515
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/workerObservability.js",
+      "sha256": "031459ae6407ef39ed229351fb0e00b59b11e4b9cfa9ea78c62b2534d4591925",
+      "bytes": 5527
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/writerCutover.js",
+      "sha256": "6755304e6c50b5e372e1bf3f104bd7cf7c9e7d9f15b1e8ef54cb08137fb85dc6",
+      "bytes": 3926
+    },
+    {
+      "path": "backend-logic/verseArch/contracts/verseSettingsDeclaration.js",
+      "sha256": "e7eaad39ba0b8d433b277a89fbe4f4b9b24d84b2c46fac4c3086707fe74c9056",
+      "bytes": 23621
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/controlOverviewService.js",
+      "sha256": "875329c146a9098d7ae5da710dbf58279be6bc61e8c8c255487f620300477f23",
+      "bytes": 26924
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/controlTaxonomy.js",
+      "sha256": "42c502dadbd7e335708c1b9613a6951a59f401bf799bf069a64d88e579cf6bbf",
+      "bytes": 30415
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/mutationSafety.js",
+      "sha256": "2f7083990a3dfd9efd5df85148d42df27a4e74357c951769bdfffaf750269a58",
+      "bytes": 11807
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/ownerAuditService.js",
+      "sha256": "5bcf6a6110707100ab8c960cc11924274b7a325b8dc0a67a4d927e9e03431e36",
+      "bytes": 10013
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/roraAssistanceModel.js",
+      "sha256": "16404eb1612a3f66c9de3178b1860cc241922eadf45eea477757a4ab8945c02e",
+      "bytes": 6129
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/roraSupportCatalog.js",
+      "sha256": "6cd8029917b0174023c223efedb85e284da41a19923dda1ebce205da7064fb8a",
+      "bytes": 43274
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/supportCountsService.js",
+      "sha256": "a0f1d827f66c03fc02077e760a3c6d95a1787bdaf6ac27d2d22552d03994c812",
+      "bytes": 2855
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/supportPolicyStore.js",
+      "sha256": "611a8d1a8c23f8fac9bec972b887593d7b2f6b4acca597b8479a471cf791bc96",
+      "bytes": 8709
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/colorRepair.mjs",
+      "sha256": "c99a3e4153f6dc76dbd73f5f354d294e9eff2404d03f0223d388f7f4b4debbdb",
+      "bytes": 7728
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/compatibility.mjs",
+      "sha256": "e289d845e34270464501d9e2fd8f1ea0855f1b04180f1f640585a0e160c5f2e2",
+      "bytes": 2270
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/compatibilityUpgrades.mjs",
+      "sha256": "8fa2aa3eb2a8cb9aa42c496b1e16a6d9261bd54097f24c6fe17b8d517b46f0da",
+      "bytes": 4199
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/contractHashInput.mjs",
+      "sha256": "ec3711856228a6745dfa4a4c2acd1f51d8a2d3f33b566c6dbe22d92e63685d40",
+      "bytes": 1122
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/designIssues.mjs",
+      "sha256": "0eea47b55898f79f4137bbe96ef7abcad3b5e5c69f92fdf77de4369a2bd0b7c1",
+      "bytes": 8495
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/namedPresetSchema.mjs",
+      "sha256": "de056d83f886f359bdf7ceee741fe9dd6164fb5925ea37132a1f5c9ef9804b8c",
+      "bytes": 15374
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/presentationCapabilitySchema.mjs",
+      "sha256": "77c4c773bcaeb4fa8fe8f876798b574db1c280ec26cae991597fe07f1ecbfbef",
+      "bytes": 24022
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/presentationOverridesSchema.mjs",
+      "sha256": "56f9e2f8aef2a88dc6d94ad787b3ef70192465a0ef7e7e88db4dfc9714706e0d",
+      "bytes": 13298
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/presentationResolver.mjs",
+      "sha256": "8027a3581aa4e098bda903edb7889beaee3d7ca69a5e12402a5576d59a2225a4",
+      "bytes": 18949
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/profileSurfaceSchema.mjs",
+      "sha256": "d81eb170200e2224664d1aea7edaa6ea7151a4b736dc3f3a8566616dd77e817a",
+      "bytes": 9145
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/registryAuthorities.mjs",
+      "sha256": "f6f912a5fb8a46fdcf4a9bfcd4f9ee83e15fe6a888ad26845f2430700ad707e1",
+      "bytes": 7578
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/responsiveApplicabilitySchema.mjs",
+      "sha256": "5528eff0f4af7d6c7a5c91269d97b95fefb927d498cffbdc20c15eb0e138272d",
+      "bytes": 11971
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/schemaUtilities.mjs",
+      "sha256": "35b4b4f58cae2ecb306daa75db9f06ea5c35160da00cf80aa77d7d8e27e96958",
+      "bytes": 4324
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/scopeSchema.mjs",
+      "sha256": "5eb4fbbce84636909e5d02f54806f6e5cf23af16ddc63f4288ad95bf66283547",
+      "bytes": 4414
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/shapeContractCanonicalize.mjs",
+      "sha256": "6b010d5cec97fd0db8b1614e82f77710e968d06ba5895e9152c285907aeda355",
+      "bytes": 3457
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/shapeContractErrors.mjs",
+      "sha256": "ab6b09b087c97ea221bec824a040abd41b151a12bd831ac79ba592a44e94f0a0",
+      "bytes": 11358
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/shapeContractSchema.mjs",
+      "sha256": "c79f0aef16f014b42f5891ceacb4816423f07456cfaa2280392a5602c1042e47",
+      "bytes": 21973
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/utf8.mjs",
+      "sha256": "24dd63b2800233d5595d0525cf9228fff89b41c734d0e0b9ced257a2bdf5360a",
+      "bytes": 1315
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/logic/valueSchema.mjs",
+      "sha256": "5f2dddf97ac168db6e3bdd1f375c1bbefdd7a5c02dc8ec399f98d6d344ef2521",
+      "bytes": 20493
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/channelHub/channelHubPresetCatalog.mjs",
+      "sha256": "07d7d82d1836e1128306998a2d4028c655da78ddbd120b3d35cb51cb229833e1",
+      "bytes": 21986
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/channelHub/channelHubShapeContract.mjs",
+      "sha256": "9379444a421ccdd8bffdff9b68ff94fedd5a17856bb0b11966da4bbd715b7f16",
+      "bytes": 24015
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/channelHub/channelHubShapeContractV2.mjs",
+      "sha256": "0a77372ab9c2a5654b535cf5918dd4cecf23cca41eaad78bbcef98df28956ac1",
+      "bytes": 10505
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/channelHub/channelHubTokenProjection.mjs",
+      "sha256": "a8f58e5a093b1b54638bee830c2b9022d872720849522388c3446d2e80260d15",
+      "bytes": 32359
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/reader/readerPresetCatalog.mjs",
+      "sha256": "2b1b56e066dc676bfd4633ed5a9e90410f5fb8d0389193d4d067999d14d488d6",
+      "bytes": 17341
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/reader/readerPresetCatalogV2.mjs",
+      "sha256": "0625af593be540b07a5b9ed8e7d5217dbd3893d87a335dc78fee6bb3f7944a85",
+      "bytes": 3771
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/reader/readerShapeContract.mjs",
+      "sha256": "c6a9e0d1e7a5183f0db5bc076346b5837868f72deed11f0b85117715269bfcb9",
+      "bytes": 22777
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/reader/readerShapeContractV2.mjs",
+      "sha256": "2c19f68ac54ca769a98e59bb07a10d5b765d32007d20722e0996a1aeb746516f",
+      "bytes": 3651
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/reader/readerTokenProjection.mjs",
+      "sha256": "17aa8cc0b6cbfddd54b622a3bb9bdf9acf4caf81a10c74ecfbc0929e635111ec",
+      "bytes": 21351
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/reader/readerTokenProjectionV2.mjs",
+      "sha256": "9df7c550868fdf2409b19e0923303a2f37847d45f4b29f05bf69d27ec8e26ae4",
+      "bytes": 1296
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/showcase/showcasePresetCatalog.mjs",
+      "sha256": "cd253af7c055ef99289b8b9d12fe66d742976dd8b6cdedae014f392a9b8ae862",
+      "bytes": 7363
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/showcase/showcaseShapeContract.mjs",
+      "sha256": "a82aeebc878eac367c6a076034ddeba0d3840f5cecd62cdff35cf4b544374fb9",
+      "bytes": 9895
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/showcase/showcaseShapeContractV2.mjs",
+      "sha256": "9c65cf45977c5ed8a76fc7a0486aeaaf126002f9ba9eb5751700ab1c8934e961",
+      "bytes": 8804
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/recipes/showcase/showcaseTokenProjection.mjs",
+      "sha256": "dbde3bfb268fc3b2e7e07bac2e03b60f63b51f8d6e87a84ce5a9a196cbd6afb6",
+      "bytes": 8981
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/registryCatalog.mjs",
+      "sha256": "11db237f26f6eb6cdfebb1011744d212e3c31dea3fe4cc9fce22c6752d9a2894",
+      "bytes": 37488
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/core/registryDiagnostics.mjs",
+      "sha256": "2b12967c13f78f0b749fc57a212e4a896e669a0d28b5935412488dcadc148cfd",
+      "bytes": 3813
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioBindingErrors.js",
+      "sha256": "384fa78aec78e90fa48b1f29869037dfbf7ae23c326f9ec48daee74bfd6324f4",
+      "bytes": 1711
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioBindingLifecycle.js",
+      "sha256": "752d2c251660d609db65fb2e59d3ae81eaa14ccd66696091f2058792485602c9",
+      "bytes": 5765
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioBindingModel.js",
+      "sha256": "567def127f8c853c81f8ead78a59c9b946e9fb052da1a665ebead1d2c46de3ab",
+      "bytes": 2021
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioBindingService.js",
+      "sha256": "24a74ed4a01e3f5a49b84eb863a8da9ff345f59ab2adb765b3d1ee463ff87d5c",
+      "bytes": 17191
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioController.js",
+      "sha256": "bf8b63921db545502a823ea3a26aedb08da65d62035a6660bbdd52f6cc590d75",
+      "bytes": 3351
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioDefaultBindingPolicy.js",
+      "sha256": "5e61457766638609b06adaecb9353aa6bc711121eecd9179b4ee4adebd4ca64f",
+      "bytes": 5946
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioErrors.js",
+      "sha256": "522fb55e0b7ae105e66d4a219b9a5581a5af23f01e27b5f80532b6cb1f014f5d",
+      "bytes": 1843
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioModel.js",
+      "sha256": "4a3625bbe9ccdcc033954379d9295b5551b2f325711b02f82a1f48d553adae43",
+      "bytes": 1216
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioRepairAuthority.js",
+      "sha256": "c741364f3bb2cfa4aa97c2ac6230f08f388beb67515679c066c132e92f450eb0",
+      "bytes": 1213
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioRollbackValidator.js",
+      "sha256": "1a1793611f925781b29baec9a5fdec0091e5c726620f86da672e66ba4312e5ce",
+      "bytes": 5190
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioRoutes.js",
+      "sha256": "e921a3927b3d2b1960a78ec12b469c82f59e41f83d2c69c8bb6a45928fdc8cbc",
+      "bytes": 1733
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/designStudioService.js",
+      "sha256": "1a1c404dce791b405e9c705739a719e64d55d8dd2fd00eff477c7c7eaf5d4376",
+      "bytes": 25463
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/presentationConfigRegion.js",
+      "sha256": "0b37e8f62f4fa561b82aeb44555bdec1c6b952da8a78b7092bac8d5f993c88aa",
+      "bytes": 2590
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/productionContractRegistry.js",
+      "sha256": "d729b01835e0449728e754c7ece3160db4c0f20cba3ab2d276e2b6d737d7bef8",
+      "bytes": 5027
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/resourceImageAuthority.js",
+      "sha256": "0b3829edbe2e8cf08df434da74a2979e7a6657bc7eb01c14a1906250b047e568",
+      "bytes": 2240
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/runtimePresentationProjection.js",
+      "sha256": "fc853af2f73004d2260908ad5e250fe088d36a31975bfbaed2cac1daf5fe045c",
+      "bytes": 2095
+    },
+    {
+      "path": "backend-logic/verseArch/designStudio/targetAuthorities.js",
+      "sha256": "4870a7b5f439a017a0d011c30d878528496c3ec09faadaf78f66fb5caf6b6098",
+      "bytes": 8450
+    },
+    {
+      "path": "backend-logic/verseArch/discoveryLoop/discoveryLoopModerationCleanup.js",
+      "sha256": "6ea784670bc02362ca654b39e6911733c316c3915f32c696bcc22e5cfbc1dd3c",
+      "bytes": 5854
+    },
+    {
+      "path": "backend-logic/verseArch/discoveryLoop/discoveryLoopRankingService.js",
+      "sha256": "607394cf269322dfeaf4b89a7d707a3480022d9e64808f1ee884c25864d32c8b",
+      "bytes": 26028
+    },
+    {
+      "path": "backend-logic/verseArch/discoveryLoop/DORMANT.md",
+      "sha256": "76cda4fd45fbb5b1a7ff5483a17532f1579d30fef3e559c77cd8f11945ffb105",
+      "bytes": 3051
+    },
+    {
+      "path": "backend-logic/verseArch/governance/verseRolesRoutes.js",
+      "sha256": "325e0e52a519608491e84c63e2714bf938351dacb8ca20de19b83f2c7f3cfc1a",
+      "bytes": 9974
+    },
+    {
+      "path": "backend-logic/verseArch/hearthCore/hearthCoreController.js",
+      "sha256": "e0bf4446ead49a7bed9ac3d50f5a76f2c6bfa260fbc419cc9cdc58a7942cc8a3",
+      "bytes": 9393
+    },
+    {
+      "path": "backend-logic/verseArch/hearthCore/hearthCoreRoutes.js",
+      "sha256": "7b5570bd71021adec2051a4fcdf41648350410811f62d79ebbea84d9fcacc5b3",
+      "bytes": 2691
+    },
+    {
+      "path": "backend-logic/verseArch/hearthGA/hearthGAModel.js",
+      "sha256": "8a5fb3a24c35917e021fe5d5f41616f1841487f8ddb08e668a40454ec3310712",
+      "bytes": 10627
+    },
+    {
+      "path": "backend-logic/verseArch/hearthGA/hearthGAPolicy.js",
+      "sha256": "7fefb550af0557a6473858325d4e0bb6ac287a2f6ec225e9468e7b3e9491755b",
+      "bytes": 13288
+    },
+    {
+      "path": "backend-logic/verseArch/hearthGA/hearthGAService.js",
+      "sha256": "0832deccf968356050d4f061f9eea1f1f79609659815025c4348144ff0a0a598",
+      "bytes": 24845
+    },
+    {
+      "path": "backend-logic/verseArch/index.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "backend-logic/verseArch/interpretationService/interpretationBaselines.js",
+      "sha256": "9c9edbf41dc602819f2fa8ddb761d3670dcf826860530a3199c07786a8aa2595",
+      "bytes": 20715
+    },
+    {
+      "path": "backend-logic/verseArch/interpretationService/interpretationFold.js",
+      "sha256": "aa9280cadf77c7efb219c2681a810978493179699dea7c463af55e24456faab2",
+      "bytes": 7533
+    },
+    {
+      "path": "backend-logic/verseArch/interpretationService/interpretationScheduler.js",
+      "sha256": "01de1975a5b8c71ebddd6175f527eafdbfbfd7dd2e896048891ae8b8be47c5f4",
+      "bytes": 7528
+    },
+    {
+      "path": "backend-logic/verseArch/interpretationService/interpretationServiceDeclaration.js",
+      "sha256": "aedffe2a259879670c5015ea57604390f51c1f9bbae7c942c48b8f586fae1585",
+      "bytes": 16372
+    },
+    {
+      "path": "backend-logic/verseArch/interpretationService/interpretationServiceRunner.js",
+      "sha256": "c6550031640050c93f44e8c1fa2f2e5e4e838902f60af65f7495fc11f724e86e",
+      "bytes": 16475
+    },
+    {
+      "path": "backend-logic/verseArch/lifecycle/verseLifecycleRoutes.js",
+      "sha256": "fdd5f54f1ce7d5bd253e3db74daa92c8d5475fda22f6cf54bdd86c3e8ab88094",
+      "bytes": 5306
+    },
+    {
+      "path": "backend-logic/verseArch/lifecycle/verseLifecycleService.js",
+      "sha256": "476492b118be99b2ae1e477b8b4d2764447697cc49f265e94966e6acd9859970",
+      "bytes": 16909
+    },
+    {
+      "path": "backend-logic/verseArch/lifecycle/verseLifecycleStatus.js",
+      "sha256": "8dcb965dc3b6a1520c46d31f1b1ff27da12b47d92be981f260b3a949e522126e",
+      "bytes": 3071
+    },
+    {
+      "path": "backend-logic/verseArch/moderationRoutes.js",
+      "sha256": "030dc42f951d778d696843a7b51442065a6c3a37045d725426b346b2acb029d3",
+      "bytes": 19455
+    },
+    {
+      "path": "backend-logic/verseArch/moderationService/moderationClassifier.js",
+      "sha256": "357e68e1073af47cc4b97a08fba7a7fe268dfff761bbbce1a4731094f7fa10a0",
+      "bytes": 10652
+    },
+    {
+      "path": "backend-logic/verseArch/moderationService/moderationContentResolver.js",
+      "sha256": "212330038326f0dd072b5f378dcd00ed8389fa63bc2a40bae1a08305754323f8",
+      "bytes": 16540
+    },
+    {
+      "path": "backend-logic/verseArch/moderationService/moderationFindingWriter.js",
+      "sha256": "ceabd85c2f4c6b7fe7e3ab2937face289559a6e6765d8c6fbc8821142f196644",
+      "bytes": 7845
+    },
+    {
+      "path": "backend-logic/verseArch/moderationService/moderationReviewScheduler.js",
+      "sha256": "f5b79a26016da96bdde1365faa79bc0ab340e476c74b436501ed3e658b22c456",
+      "bytes": 9148
+    },
+    {
+      "path": "backend-logic/verseArch/moderationService/moderationServiceDeclaration.js",
+      "sha256": "32d7b3feb0d44b3efca5c49c549a2e10b5c9697876a41b23ab9ce5d1aa1d9a6c",
+      "bytes": 5461
+    },
+    {
+      "path": "backend-logic/verseArch/moderationService/moderationServiceRunner.js",
+      "sha256": "80ed0db0cbed4214cba1d148742c2c7dbaaaeb45f96882d7f6160f93d89f6212",
+      "bytes": 12123
+    },
+    {
+      "path": "backend-logic/verseArch/openHoursCadence/cadenceController.js",
+      "sha256": "68b211aaddbb4a0ea8b7fbd513e3d984d50b63aafc3bcfdfe70ce73703cf1fcc",
+      "bytes": 4641
+    },
+    {
+      "path": "backend-logic/verseArch/openHoursCadence/cadenceModel.js",
+      "sha256": "dc4b3c0334a260b25e3b62d1776accd9a1d6db6fcb60dd501cdc4812adff443c",
+      "bytes": 14252
+    },
+    {
+      "path": "backend-logic/verseArch/openHoursCadence/cadencePolicy.js",
+      "sha256": "7034e7b6951d0184c23f994636922350cbe2c9081ff0ee911d2848e5831fc024",
+      "bytes": 30212
+    },
+    {
+      "path": "backend-logic/verseArch/openHoursCadence/cadenceRoutes.js",
+      "sha256": "c2569213f88adde359c98e942531489fc693c88dd964e23efb2661d30864fb0e",
+      "bytes": 2065
+    },
+    {
+      "path": "backend-logic/verseArch/openHoursCadence/cadenceService.js",
+      "sha256": "d889b740b7dc2cde2b636e88f92f60cbce23eaee4ae149f3c5e385170a31e6be",
+      "bytes": 40965
+    },
+    {
+      "path": "backend-logic/verseArch/openHoursGA/openHoursGAController.js",
+      "sha256": "7ead3de1c1491691c158a162bf341d502e3fe6d276079afd7171a3cbe9895054",
+      "bytes": 2326
+    },
+    {
+      "path": "backend-logic/verseArch/openHoursGA/openHoursGAModel.js",
+      "sha256": "ab786b6ee533c85e41f66b54dddb0cefdf4ad10714479292fbfc2f103d5b2c37",
+      "bytes": 8341
+    },
+    {
+      "path": "backend-logic/verseArch/openHoursGA/openHoursGAPolicy.js",
+      "sha256": "6df8a9c5e6f9887bc49281ec77599e68a291bc1b8583231131f106eeccc217af",
+      "bytes": 12376
+    },
+    {
+      "path": "backend-logic/verseArch/openHoursGA/openHoursGARoutes.js",
+      "sha256": "ec20a95d39a17152d7358110f32f4faa53f89827921ac19148c7a7b0f79a880c",
+      "bytes": 830
+    },
+    {
+      "path": "backend-logic/verseArch/openHoursGA/openHoursGAService.js",
+      "sha256": "d376d5a3193f25b504a6999208a8ab9159a36f485279d938a4587ac00aaa9644",
+      "bytes": 13352
+    },
+    {
+      "path": "backend-logic/verseArch/operationalTelemetry/contentEventEmitter.js",
+      "sha256": "c140456babed804620d12d0a04bfb5e5dd74879186e7243d061646a7b2a583ba",
+      "bytes": 9678
+    },
+    {
+      "path": "backend-logic/verseArch/operationalTelemetry/operationalHealthClaims.js",
+      "sha256": "158e3ab7a612f2386d00b51019f105126b6a92338150d93f620bfbce68ac0bf3",
+      "bytes": 30677
+    },
+    {
+      "path": "backend-logic/verseArch/operationalTelemetry/operationalHealthDiagnostics.js",
+      "sha256": "4c99bd59a51df27ba15e1c84f9b5ea6fee3ba68dd867785afb78b68a7992a2f1",
+      "bytes": 34309
+    },
+    {
+      "path": "backend-logic/verseArch/operationalTelemetry/operationalMetricSources.js",
+      "sha256": "59dd4d540c2941f8fe152d88a766a4ad5794229915e4d3bfa386b7519195e8a3",
+      "bytes": 28046
+    },
+    {
+      "path": "backend-logic/verseArch/operationalTelemetry/operationalTelemetryModel.js",
+      "sha256": "b1dc9c1e4ae91881c4edfcc6d3c698f20bc36923f5cf73428aac4c07e8d47d1c",
+      "bytes": 13581
+    },
+    {
+      "path": "backend-logic/verseArch/operationalTelemetry/operationalTelemetryObserver.js",
+      "sha256": "9b89866bb96e419a6377c97df8cc65cb06b4c3d1de3e4fd32495128b2fdafd25",
+      "bytes": 8018
+    },
+    {
+      "path": "backend-logic/verseArch/operationalTelemetry/operationalTelemetryRoutes.js",
+      "sha256": "971a2b9d514d1268c264be1f4c5e74b660d2279a11f7a92a97e2e11261cd1463",
+      "bytes": 6158
+    },
+    {
+      "path": "backend-logic/verseArch/operationalTelemetry/operationalTelemetryService.js",
+      "sha256": "720e3af75872e29bfdd61163ebb53532dd2558e49d5783cfc0ea6f1a8319553f",
+      "bytes": 55142
+    },
+    {
+      "path": "backend-logic/verseArch/operationalTelemetry/operationalTelemetryVocabulary.js",
+      "sha256": "ca6675b394b8bf2eb42492acc0ecdaba16f6f18c41233834c21886c23780e64f",
+      "bytes": 19144
+    },
+    {
+      "path": "backend-logic/verseArch/platformHeartbeat/platformHeartbeatContract.js",
+      "sha256": "ac29b52a8cf37b814d99afe219565431b55cce9bdd7faaee9c375900b85de4c2",
+      "bytes": 10693
+    },
+    {
+      "path": "backend-logic/verseArch/platformHeartbeat/platformHeartbeatCoverage.js",
+      "sha256": "09af624d9a5e5f8cb387173e00720121907d07e60c8a153c5131548ffa1c4ed2",
+      "bytes": 8254
+    },
+    {
+      "path": "backend-logic/verseArch/platformHeartbeat/platformHeartbeatModel.js",
+      "sha256": "886c4ca5a201910eee67400ac3cdcd1787e8a184b20e80b561fef43798c5d4cf",
+      "bytes": 6657
+    },
+    {
+      "path": "backend-logic/verseArch/platformHeartbeat/platformHeartbeatReader.js",
+      "sha256": "2998a3ba9086b7e475fa2689c3ffda544a4afc0f8e85b963e487cdbc1bac3c98",
+      "bytes": 7665
+    },
+    {
+      "path": "backend-logic/verseArch/platformHeartbeat/platformHeartbeatWriter.js",
+      "sha256": "f365a0780abaa0aaaefbf688f547389c084e58569fb8f27ec80f598132fae1de",
+      "bytes": 5177
+    },
+    {
+      "path": "backend-logic/verseArch/platformProbe/platformProbeContract.js",
+      "sha256": "9cb415ff1b2014b1675f5d166d79517b92f4ea8f08f9a6ee3ca40a4f5373b75c",
+      "bytes": 16743
+    },
+    {
+      "path": "backend-logic/verseArch/platformProbe/platformProbeFreshness.js",
+      "sha256": "a403708af87c2fd411938121eef1b150262dbb634328c124fd57a86092011102",
+      "bytes": 10716
+    },
+    {
+      "path": "backend-logic/verseArch/platformProbe/platformProbeModel.js",
+      "sha256": "94b9ec69494966ca8b869e3bcf3717ae16788715e27eac6019ecc67fbc12e01c",
+      "bytes": 6743
+    },
+    {
+      "path": "backend-logic/verseArch/platformProbe/platformProbeReader.js",
+      "sha256": "c3411417c47acb3d0da2b9b783c7a57c9690faba9e16bab1cd0a2d2b8a2c984f",
+      "bytes": 1559
+    },
+    {
+      "path": "backend-logic/verseArch/platformProbe/platformProbeRunner.js",
+      "sha256": "bafc3f2233b8231484c945ba466e9e64b21a1492c6b75d4768f0fc0971be7dab",
+      "bytes": 5963
+    },
+    {
+      "path": "backend-logic/verseArch/platformProbe/platformProbeTargets.js",
+      "sha256": "9a452bb409ef2d0b847ef5444f3255507f56cfc47eb362d6c726739c68dae437",
+      "bytes": 7933
+    },
+    {
+      "path": "backend-logic/verseArch/predefined/OWNERSHIP.md",
+      "sha256": "254e5c431943b9a64fed5a2728891e466a6f41e7f82b57482305a86a81cc991e",
+      "bytes": 1816
+    },
+    {
+      "path": "backend-logic/verseArch/predefined/predefinedAesthetics.js",
+      "sha256": "a1a5c5b6db593aee0a43624636905d0ac772d2f4e1b047ff62f61080e2bc1d44",
+      "bytes": 813
+    },
+    {
+      "path": "backend-logic/verseArch/presenceTrace/presenceTraceModel.js",
+      "sha256": "a66cbe836893928541dbd44b11898cd582a21c3b9dbdc71ad8ddcb808a45b298",
+      "bytes": 7527
+    },
+    {
+      "path": "backend-logic/verseArch/presenceTrace/presenceTracePolicy.js",
+      "sha256": "b15419875bdd2c04c00166608fde827cd807639e9f2bcc306b383f9f7c1a4f8f",
+      "bytes": 11626
+    },
+    {
+      "path": "backend-logic/verseArch/presenceTrace/presenceTraceService.js",
+      "sha256": "520582b10087b93669051335347dce0a33f71b03f3e8da2b338a4e8ef4b0392a",
+      "bytes": 21312
+    },
+    {
+      "path": "backend-logic/verseArch/promptEngine/promptEngineController.js",
+      "sha256": "c92ef487771a68ff7b1d2f9970cfb15ecdc6c4812df21b5358c064484deb00f8",
+      "bytes": 4675
+    },
+    {
+      "path": "backend-logic/verseArch/promptEngine/promptEngineModel.js",
+      "sha256": "6c50ab7772e636b0d7da7dc0329d5fff723289ace4b1111a0e496fe39097e771",
+      "bytes": 13040
+    },
+    {
+      "path": "backend-logic/verseArch/promptEngine/promptEnginePolicy.js",
+      "sha256": "0895de8072430990cd7135630f4ebec15c9c1bc598d166e9a584a2fe13e6e20a",
+      "bytes": 17366
+    },
+    {
+      "path": "backend-logic/verseArch/promptEngine/promptEngineRoutes.js",
+      "sha256": "423b4f1df2da890f9ede1b1ea4ff429a52fd9e4f0d7aeabe82e0e7ae50b45e54",
+      "bytes": 1912
+    },
+    {
+      "path": "backend-logic/verseArch/promptEngine/promptEngineService.js",
+      "sha256": "e16bfac3743e37e867abae2b3adeadd5e476221607328f0a805450c6e09a2341",
+      "bytes": 29205
+    },
+    {
+      "path": "backend-logic/verseArch/reader/layoutSelection.js",
+      "sha256": "71d830a1839216f6da7360b4729a9d83564384d47c3fa231e697b036cc7bdd38",
+      "bytes": 11152
+    },
+    {
+      "path": "backend-logic/verseArch/recipeLayoutSelection.js",
+      "sha256": "f5eab0a5092027c5a7dc58b2105670195c3d0c999d738664d90dc7860365d95e",
+      "bytes": 2191
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/collectionAtlasMetadata.js",
+      "sha256": "a142654d6e64be770c42e25bdc648d054af4da625c61ad467cbc181d141bef8e",
+      "bytes": 21078
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/discoveryLoopMetadata.js",
+      "sha256": "8c5531e6eeb318d5b5d66f3ec3cee191cb37049a6d76a37567308d5d6b0ec9ff",
+      "bytes": 29052
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerMetadata.js",
+      "sha256": "fe952e3ebdf5a81024ddc8cd9353c637dc41e5ae2a21e323ba12366820d48661",
+      "bytes": 13718
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerParticipationPolicy.js",
+      "sha256": "d06fe23fb49007e107245dd8d968aba1018378ca3c772234e29b4a5acde0517d",
+      "bytes": 1729
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerRoutes.js",
+      "sha256": "e62df4996fd42a22a472fe3a85c30f51aa18eb7524892560614d80d168208bff",
+      "bytes": 11879
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerRuntimeService.js",
+      "sha256": "c892b4ed837f7eccfff9a7400d927e5f92071cf60045383d129f41470f82c956",
+      "bytes": 66803
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseMetadata.js",
+      "sha256": "211a664a364a07d490828ad224c040f1d39dbe8cb4f551b1932be17a8478aafc",
+      "bytes": 14889
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRoutes.js",
+      "sha256": "7fc202d17248c83d5f2c29485d4e92e21cac679f5acb8da1f6e63002a61eb711",
+      "bytes": 16752
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+      "sha256": "02651343312794c04cba7891fd2428147990780e8aaad6aeaf9fbcce2ee63dd7",
+      "bytes": 72120
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/assets/channel-hub-starter-kit/1.0.0/announcement-kit.md",
+      "sha256": "55677dc50bf6ccfa5e05ceda187a7fb74e130c1ba356e8a62b1b049ad9b8942c",
+      "bytes": 738
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/assets/generic/1.0.0/owner-onboarding-checklist.md",
+      "sha256": "c64ae404b338f78242805bbfa7669fa864f833cebc6fe3a9265f1516231e195b",
+      "bytes": 805
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/assets/hearth-room-starter-kit/1.0.0/warmth-card.png",
+      "sha256": "bf54147cd1e663411da8675c03999438c2b3d0f9922bb0006215033cdf54007f",
+      "bytes": 115
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/assets/open-hours-host-kit/1.0.0/session-packet.pdf",
+      "sha256": "e8402a09dcd04306351d86de265276a938d1d678307c1195ca060d687493220e",
+      "bytes": 667
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/resourcePackAssetService.js",
+      "sha256": "71dd722767d0c1accd30f25c2542a3685642e81060ced74eb51560b6b0572a25",
+      "bytes": 6941
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/resourcePackController.js",
+      "sha256": "007bfdfc6171746f2bee0bb5672bfd2ef0cea38fdf5ca30751f013389c5c3e84",
+      "bytes": 2367
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/resourcePackModel.js",
+      "sha256": "9ade8bd70ffc0dabf78f59fe7fd267b86c862fe357434661514952210bbf068d",
+      "bytes": 7474
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/resourcePackPlacementResolver.js",
+      "sha256": "fc2737de3e9d470bc9936a1adff35b3743380a074e15b44f4b60959884e4dce7",
+      "bytes": 8730
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/resourcePackRegistry.js",
+      "sha256": "9a51e54aeda8eb2f22a5330b2d1731ffa7e4e026e7e17fc66a0cb6d7d28051c2",
+      "bytes": 32265
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/resourcePackRoutes.js",
+      "sha256": "8aec68350698521e7cd94b6550757248e7c189d8a4dc98382d13ab4fe3fd80c7",
+      "bytes": 1049
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/resourcePackSchemas.js",
+      "sha256": "07390a1101e4504c513651b1cea6f23c34312c043e9ca1956047a72f5dc9d8bd",
+      "bytes": 10854
+    },
+    {
+      "path": "backend-logic/verseArch/resourcePacks/resourcePackService.js",
+      "sha256": "f0da4d286e7aaadb1881c66d2ecdc6e442676af7139a2e9125662bcca933e6a2",
+      "bytes": 27129
+    },
+    {
+      "path": "backend-logic/verseArch/resources/imageIntrinsics.js",
+      "sha256": "6e90a6003e71b6e535b4bc533c7f3b69e6d4c794e5cfe3dabea394e063192778",
+      "bytes": 4004
+    },
+    {
+      "path": "backend-logic/verseArch/resources/resourceTypeRegistry.js",
+      "sha256": "e2dd020c849333f883e5a08388eaac24266e37e5d3677a5fd1e393f4b3addb45",
+      "bytes": 5418
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceController.js",
+      "sha256": "2065198e7c9ccc5b8d0ece4bf780387691336053e4ff67b2eb4a953a6f87b65c",
+      "bytes": 9351
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceModel.js",
+      "sha256": "9d29d1486c5fd7c8ee499eac019a3a713e113c168e0001668a807a96985758f1",
+      "bytes": 22219
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourcePagination.js",
+      "sha256": "5d1935b63d2c9b288ce9c7bdabca1476f8515c1554cdacd2a5bc655f5366fe20",
+      "bytes": 1416
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourcePermissions.js",
+      "sha256": "9b401f60cf42e59a0e9e5128ac001373157fdf86b1065a9c4655a75846648da7",
+      "bytes": 9944
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceRoutes.js",
+      "sha256": "fbdd0ebf8966095ec56293f71bfd5bce6b71a194afdfe0a1dbfd280d786c4efa",
+      "bytes": 3515
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceSchemas.js",
+      "sha256": "e8f36e92e2c5932274c28913f97fe2e678cdbfc10ef768ee82544e5c8feb2399",
+      "bytes": 7866
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceService.js",
+      "sha256": "e3410e74d8fd62186570365fa01cfedf2a2e6e96f8213274d48fd924e59186e1",
+      "bytes": 80883
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/addPostToBoardSchema.js",
+      "sha256": "14e00823249e68a4d9293e27f2376d2860b9e509b91c22d72cd8001c7e158ee9",
+      "bytes": 233
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/channelHubAccountPatchSchema.js",
+      "sha256": "a994b45c76f82d15a99740f43193444ce07e122b6732821c2ee4670894695871",
+      "bytes": 4932
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/channelHubAccountUrlPolicy.js",
+      "sha256": "0a2c43338c473cd45944e2d23753d7c09739e0c251226a8552a44b6a5bb0a6f0",
+      "bytes": 1287
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/channelHubMemberModerationSchema.js",
+      "sha256": "851a7984fb29a6e0b31ceee7f983fa27a3182b82c7d77ca91fb575261eefbb8a",
+      "bytes": 2266
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/createBoardSchema.js",
+      "sha256": "9a41b419ae40f18d29f523f07bde078ba62fcae3249014660c8917de58840da1",
+      "bytes": 298
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/createDmThreadSchema.js",
+      "sha256": "9321e4323a7a4700c11e1c72562746ff60152724ce25393b5b8d401686d167e2",
+      "bytes": 323
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/createVerseCommentSchema.js",
+      "sha256": "f25b4cab82e68e41e62a3b4475e9d82f25b7f8d78537436938a6734ab6c16ee5",
+      "bytes": 281
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/deleteDmThreadSchema.js",
+      "sha256": "186d9801794b1ff6cf2d32750452e9ac21d4dc8caea88065451314700bcaf479",
+      "bytes": 209
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/dmGroupLeaveSchema.js",
+      "sha256": "b4a944764c428a56940011c864dd6d964c741ef5d407163c63762e1405aed84c",
+      "bytes": 207
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/dmGroupMembersSchema.js",
+      "sha256": "59517fe0d15c1412eb1e989ed7f057be31560e40bc53c02ba722927bf064eff1",
+      "bytes": 343
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/feedEventSchema.js",
+      "sha256": "65aa6a82d48ee677b6ac228cd429d7832af09e415aabff7f0f813ef3d17b0405",
+      "bytes": 576
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/operationalCommandResultSchema.js",
+      "sha256": "19475c1a9c5ba51f8dc5db494c71abcf56faf44f7d18b35ac30cc45d1879cf52",
+      "bytes": 539
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/patchVerseSettingsSchema.js",
+      "sha256": "26a56de5c005b2ad8833446fbff1a20965793d8cbeba52c5122f5606fec3927d",
+      "bytes": 222
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/respondFollowRequestSchema.js",
+      "sha256": "ffec2cf5c18a40af6760ff3777f8f734fe84ab88ae46bbe194a3da8e2fb11ec8",
+      "bytes": 264
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/seedAssetEventSchema.js",
+      "sha256": "d25790df5f604b0564002b923d93ffe21bde816e440fb250970b8f2380ec0cf3",
+      "bytes": 542
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/selfVerseMediaFeatureSchema.js",
+      "sha256": "bb9a8a4323377de16c09aaac40a62fc3b13c593b6979a0cac4a49f745d990ff3",
+      "bytes": 783
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/selfVerseSignalSchema.js",
+      "sha256": "6c4a95c96f6736d4611d44715eac5b918516a5bf2bea371c58131662714e78e5",
+      "bytes": 1618
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/serviceBindingSchemas.js",
+      "sha256": "069ec1a73365910b52db2a7abe8bdb509da845b1e84485774d98bdb1cb2637d1",
+      "bytes": 688
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/toggleFollowSchema.js",
+      "sha256": "b33e99cb7d6678d2e50c3b386b06543cb3c98b90357f056c7c11da72c03abfb9",
+      "bytes": 213
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/updateBoardSchema.js",
+      "sha256": "6a48844d80983d32ed992709534c92477ab757e79ec7132332e9ca0fe8d8648f",
+      "bytes": 354
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/verseChatSendSchema.js",
+      "sha256": "86306e412bea0dc657a23bfbed46569487dd6ebdce3d1aad72cb5e45b577ca7d",
+      "bytes": 1817
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/verseDmSendSchema.js",
+      "sha256": "43b98cf7e7223fd02a94576d428a378436a39dfb64dfac59e71c9af3ed5eff83",
+      "bytes": 522
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/verseMemberNoteSchema.js",
+      "sha256": "dc29aa9a82d982ab3369a9693dd296002fa10b6f5a343ada66ca42e0bfce672b",
+      "bytes": 286
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/verseMessageMutationSchema.js",
+      "sha256": "ff81937156c972d8548c47f4963e27e765b27064bd952f14097142164e854b4d",
+      "bytes": 1026
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/verseModerationReportCreateSchema.js",
+      "sha256": "812b1082f97cc277e53efb7098b3ddb583c7edc175130edea7b47659ac03a437",
+      "bytes": 5024
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/verseModerationReportPatchSchema.js",
+      "sha256": "daa9ea109f9067ea62a2409a985f25fa16cfed505c5a80a13f63304b5b6cd8dc",
+      "bytes": 1269
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/versePostCreateSchema.js",
+      "sha256": "9bb57829c43f936e9621249ef5b208ac25210aa5a5417e1fa973f3da5443c7c1",
+      "bytes": 444
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/versePostUpdateSchema.js",
+      "sha256": "b87eb263c871d15ac0315da5fa9a8d8466ad034479fdfa364491c05fff5ee083",
+      "bytes": 1247
+    },
+    {
+      "path": "backend-logic/verseArch/schemas/verseSearchSubmitSchema.js",
+      "sha256": "2b96bc8ff34c6ab2a9ec020d3e58bce3df38910fad54315b207050e1183b943d",
+      "bytes": 518
+    },
+    {
+      "path": "backend-logic/verseArch/seedAssetModel.js",
+      "sha256": "35f780709d09539b811c18c056bdd4d792fd5a3b17dc4804259d6ef37c8030a4",
+      "bytes": 9281
+    },
+    {
+      "path": "backend-logic/verseArch/seedAssetPromotionService.js",
+      "sha256": "2aed1c1e7e64b1d797c70b1dc69a14a26fe6da96de92f716380133f15ae0d583",
+      "bytes": 17020
+    },
+    {
+      "path": "backend-logic/verseArch/seedAssets/openverseAdapter.js",
+      "sha256": "d02560bbc195e272475210c4f8370d665de6c6fa060074576b8955dda9f1019d",
+      "bytes": 2718
+    },
+    {
+      "path": "backend-logic/verseArch/seedAssets/pexelsAdapter.js",
+      "sha256": "184f58c73476fe477f5ea8d4dee85113ec12cef60a73c14d6d969d1cb6b46ff2",
+      "bytes": 3086
+    },
+    {
+      "path": "backend-logic/verseArch/seedAssets/pexelsSeedRegistry.js",
+      "sha256": "d6d5d15430cb14109811eba7f7319b03bbf5908e8a754d097035761f152bb36b",
+      "bytes": 9873
+    },
+    {
+      "path": "backend-logic/verseArch/seedFetchStateModel.js",
+      "sha256": "1a8ea6bdf5e93f8d7f52ca058d88340c07e67d7a5c8acf24ab1425500fffea9f",
+      "bytes": 2262
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerse/OWNERSHIP.md",
+      "sha256": "2f69ca884144c616ea2c6e9d74d044368bca7274a195e3ffe040228d61b37301",
+      "bytes": 2535
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerse/selfVerseAuthoring.js",
+      "sha256": "9990f81cdc6ea3c06064b28bd684aa620780296430be977420fc724e54b0f957",
+      "bytes": 668
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerse/selfVerseIdentity.js",
+      "sha256": "ecc27412d308b69a0ed7ca02987be1d426abcd074671e793099269ffe88c8011",
+      "bytes": 8323
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerse/selfVerseInstance.js",
+      "sha256": "b9c61b1fdcef6711a965302acae56e824409e35850d82be7c7cc43e573b550d9",
+      "bytes": 547
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseMediaFeatures/selfVerseEmbeddingAdapter.js",
+      "sha256": "764205a95f38e07b29ff0ab600d9580c79804aad617d00d3afc8427672d62571",
+      "bytes": 8024
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseMediaFeatures/selfVerseMediaFeatureController.js",
+      "sha256": "23429b966b929af3b252c095da1f0ced7b5fe30e53636bf7c7990550ad55b38d",
+      "bytes": 6206
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseMediaFeatures/selfVerseMediaFeatureModel.js",
+      "sha256": "799432c7156d71e62640404fb715ce55e33a5ac7f486a900dac10d3c60b08876",
+      "bytes": 24116
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseMediaFeatures/selfVerseMediaFeatureRoutes.js",
+      "sha256": "1d58fce617065995b61dad046ae615a5faaf470110ff0d2812a26d896754fa37",
+      "bytes": 1793
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseMediaFeatures/selfVerseMediaFeatureService.js",
+      "sha256": "bf23942335f180063287927b706d66b331a3b590a203310d31cde6075acb7fa1",
+      "bytes": 44102
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseSignals/selfVerseSignalController.js",
+      "sha256": "ae89d7c725e2285b8ef0814061748438226d57610c4833c58645f93ccf53eb1d",
+      "bytes": 8495
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js",
+      "sha256": "e31bb23c08d24e2176d59492f94ea47657bbece3756fec5415a5664ad598e591",
+      "bytes": 10851
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseSignals/selfVerseSignalRoutes.js",
+      "sha256": "d30779d40bf426906503231073c6ddf9d60312a06314289e7879692ea7f2e6fa",
+      "bytes": 2055
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseSignals/selfVerseSignalService.js",
+      "sha256": "02baa046d124f26b787277e97906e45e1c9f1131264bd8489614da765216a80b",
+      "bytes": 34147
+    },
+    {
+      "path": "backend-logic/verseArch/serviceOutlet/serviceOutletContract.js",
+      "sha256": "29234c7d9462b254eee9aae5ae24fa914c19ed8945514af8ea196f43b535b564",
+      "bytes": 48192
+    },
+    {
+      "path": "backend-logic/verseArch/serviceOutlet/serviceOutletModel.js",
+      "sha256": "725cefe0140ae18d3014cf1f572a11b662d61ec8e99c064e06a2241af92fee25",
+      "bytes": 14304
+    },
+    {
+      "path": "backend-logic/verseArch/serviceOutlet/serviceOutletProducers.js",
+      "sha256": "f501179a6670caae2db3b745c8739100e536e960f489a6a292852d61f14e0a0a",
+      "bytes": 10094
+    },
+    {
+      "path": "backend-logic/verseArch/serviceOutlet/serviceOutletRoutes.js",
+      "sha256": "8e525def3d5fb0b2d5c1c478a07e4df2a4dd30da8914d96fc56b6857496c81af",
+      "bytes": 7465
+    },
+    {
+      "path": "backend-logic/verseArch/serviceOutlet/serviceOutletService.js",
+      "sha256": "0b53020178e2d8a3c817b2b668dffab289937898fa7da4280c487a5573ebbfc0",
+      "bytes": 31755
+    },
+    {
+      "path": "backend-logic/verseArch/serviceOutlet/serviceRegistry.js",
+      "sha256": "021977fe0490d564724cc9b749761165080f9eba08b42f05d15531a9ad75bec5",
+      "bytes": 3350
+    },
+    {
+      "path": "backend-logic/verseArch/services/auditService.js",
+      "sha256": "abb7eee5c3567a125ed040fa16cc7fc2f013a5dd0efa38175c7343b56381788d",
+      "bytes": 3932
+    },
+    {
+      "path": "backend-logic/verseArch/services/channelHubChatAuthority.js",
+      "sha256": "7dfc11f528bbc017674c1e0b8ef1c4b27f124f60fb46bf822ca33bebc5947d14",
+      "bytes": 23916
+    },
+    {
+      "path": "backend-logic/verseArch/services/channelHubChatLane.js",
+      "sha256": "8b480da69c9a28f3b12e0dee169be8cc38477f9c07814a6296a8eb88cbf06ecc",
+      "bytes": 1274
+    },
+    {
+      "path": "backend-logic/verseArch/services/recipeInstanceService.js",
+      "sha256": "9a2b2cbd3d80858c1c446d002dba79e2c51a5c28183f514c997d9c2aaf7d4c39",
+      "bytes": 20811
+    },
+    {
+      "path": "backend-logic/verseArch/services/verseAnalyticsService.js",
+      "sha256": "a4ce8e77d66f9ccc506191679801c44c895db0e8037822ec37112f8a72bbb7e9",
+      "bytes": 13670
+    },
+    {
+      "path": "backend-logic/verseArch/services/verseModerationService.js",
+      "sha256": "40f47bbb1b4c8facd96b401ff35b6aa9bc74a14d1e2ce551ed3183945754d5d1",
+      "bytes": 48414
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/compatibility.js",
+      "sha256": "7460c3c61d3b234fafa7f2587bca7cfd960f583c12d660451f4dc938dbccee91",
+      "bytes": 407
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/compatibilityUpgrades.js",
+      "sha256": "e559fc7002f18153aaba84a0231240dc034d413578d86b140a811b83e9c549c9",
+      "bytes": 415
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/index.js",
+      "sha256": "4f2885472b5e3a7064fd9501ed56c0001d64e3cfa391e7022edefe970ac0a80b",
+      "bytes": 630
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/namedPresetSchema.js",
+      "sha256": "9f6049456c1ec5d242faefb538a1b9594a39a95f5dcaaa915cdb2ccbceeeb094",
+      "bytes": 411
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/presentationCapabilitySchema.js",
+      "sha256": "f2bef2a26e59db1a11f9829c9d45c93be6bb1839ce7e34d9e2ef5cfe5ff43b17",
+      "bytes": 422
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/profileSurfaceSchema.js",
+      "sha256": "92630e52eecf5c6bc91800f508dc79a365d1c574cac714e92a84a2e3327770c3",
+      "bytes": 414
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/registryAuthorities.js",
+      "sha256": "949a83b5385f8cb9f47f541a86dc367eee21c8ea622a8a1995e4c3b86132f8e6",
+      "bytes": 413
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/registryCatalogProjection.js",
+      "sha256": "8f4c7944b7e35ebaa059da9db7bf382cf90b812d8bc3802916366e0ec23aeec2",
+      "bytes": 512
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/schemaUtilities.js",
+      "sha256": "eae84eae9ea4882fb33cded449ded3913cf13c3335209b5404fb73fd8cc5a37d",
+      "bytes": 409
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/scopeSchema.js",
+      "sha256": "4e3260f6457f3fd8651f1c89c1c777a024d84cfe498c434cececa32392070db6",
+      "bytes": 405
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/shapeContractCanonicalize.js",
+      "sha256": "be5840e40737d1bad74becd523aeffe9a899ef270903bb738027df6a2a5d4cf2",
+      "bytes": 419
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/shapeContractErrors.js",
+      "sha256": "3df8e2e3f45a2552a5e2c7a40a65cf806eca7d3ec73da0399267a332c1df3a87",
+      "bytes": 413
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/shapeContractHash.js",
+      "sha256": "8aee7b54d5f70e986f2e89425f6ab59cd605ead23f1988148ce54259e9abf739",
+      "bytes": 706
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/shapeContractLoader.js",
+      "sha256": "c67c7c485b5aea3f7e63b614c2b60c0d2efd430ccc3c11e74dc62efa98130493",
+      "bytes": 1405
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/shapeContractRegistry.js",
+      "sha256": "24e75efc8d2f92be6007c962540fcde5c8930d9b1be565cbb7a557f6ed431a79",
+      "bytes": 1694
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/shapeContractSchema.js",
+      "sha256": "13126349b5076979b3419aacbd179d77194dc5139976974f6b9bd2ecb51f2ee3",
+      "bytes": 916
+    },
+    {
+      "path": "backend-logic/verseArch/shapeContracts/valueSchema.js",
+      "sha256": "27de37d5d7c617fcec93ec790e9280988e8d5da10f1a84a186575ad3f7c73d4c",
+      "bytes": 405
+    },
+    {
+      "path": "backend-logic/verseArch/shared/exploreSectionState.js",
+      "sha256": "2a574be6def4bac15f02126f90236d09caaa7c341e83ae20f9c088466d2bdd7b",
+      "bytes": 5298
+    },
+    {
+      "path": "backend-logic/verseArch/shared/feedObservability.js",
+      "sha256": "acf0a93c633d53754abaed33b9530920cab090c30a93bc775bfda65c1e03c927",
+      "bytes": 7177
+    },
+    {
+      "path": "backend-logic/verseArch/shared/OWNERSHIP.md",
+      "sha256": "5cfcdc7adc3a350e3461a44f223da1671ff37d020034e1c95e596bfe5c299b55",
+      "bytes": 2490
+    },
+    {
+      "path": "backend-logic/verseArch/shared/seedIdentity.js",
+      "sha256": "00d67342112b6373517f73ed7f96fdaeca520c8a619abfd927c0979a5a3d523a",
+      "bytes": 9909
+    },
+    {
+      "path": "backend-logic/verseArch/shared/selfVerseVisibilityPolicy.js",
+      "sha256": "1899515cda3a7b77aedb11a1ae444df0facd24fe418061379c76d5fb3808a7c7",
+      "bytes": 2954
+    },
+    {
+      "path": "backend-logic/verseArch/shared/trackerSnapshotContract.js",
+      "sha256": "b38c5f5bedb415487d5705cf1767f86e3a94bcd3f4d99dcf6216599c251f1724",
+      "bytes": 10464
+    },
+    {
+      "path": "backend-logic/verseArch/shared/trendingContract.js",
+      "sha256": "c9bbf6128cbbf76d9d5dc0df9251e8dfdea57628b09254f7e87dc25a89b488e0",
+      "bytes": 8844
+    },
+    {
+      "path": "backend-logic/verseArch/shared/verseContentSubstrate.js",
+      "sha256": "f600fbf693e5042fccb4600f36f35d1ec8df0ad4ccc2ca58c206400784096af6",
+      "bytes": 12251
+    },
+    {
+      "path": "backend-logic/verseArch/shared/verseHeroImage.js",
+      "sha256": "436cc49df95ac5ede577bf90204eeb8d6729a7f5d5bf2c62c0ebdab7055a5529",
+      "bytes": 5503
+    },
+    {
+      "path": "backend-logic/verseArch/shared/verseInstanceRef.js",
+      "sha256": "311a83a70156773efd8418805dcc5dec677eacbecc38174c0f7029ccc620ee6c",
+      "bytes": 21846
+    },
+    {
+      "path": "backend-logic/verseArch/shared/verseRuntimeContext.js",
+      "sha256": "84eb9abe0ce73a6e6a504f67fc621c57e159375d5efc5cab9da5160e15ee7c7c",
+      "bytes": 8607
+    },
+    {
+      "path": "backend-logic/verseArch/shared/verseSharedCore.js",
+      "sha256": "c2809835752132321131f267874f18c5d26126786c50e907213aacf914eeb6fc",
+      "bytes": 642
+    },
+    {
+      "path": "backend-logic/verseArch/showcase/layoutSelection.js",
+      "sha256": "eaabd9289229f69f6734e71e6e71cf92bec1be54ac6fb3f0ab8f722df1150bf8",
+      "bytes": 6443
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/behaviorContract.cjs",
+      "sha256": "049fa88a143e2d3c96f3a8be801cb293b0bf4250c91fd3a6db92edd32563635b",
+      "bytes": 22046
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/builderCatalog.cjs",
+      "sha256": "087c96c442fca602d0b6fbf5cd32e7dcc8a0a9640a8f18eb2bf931d81a78f0b7",
+      "bytes": 28297
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/builderPresentationCatalog.cjs",
+      "sha256": "b46940f70a787a6a55b56bdfdbb47edb37a804c5584e3deb2d2b5a87414e0e83",
+      "bytes": 142606
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/builderPreview.cjs",
+      "sha256": "3e5390ec359ae12d511a25417d34f1033fcfe9e13c9e98c51ec509ad9c0e9d7c",
+      "bytes": 16700
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/commandPanelContract.cjs",
+      "sha256": "a092037de9daf36b77896f7dd50fd637d973cceebe31ccaf7f4d5c0314a59826",
+      "bytes": 52174
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/compiler.cjs",
+      "sha256": "9b865a0d03cc837c741d47093483cfd96f419ad5466fd1b86647d6e5afc85bb1",
+      "bytes": 143185
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs",
+      "sha256": "f59b27cb4d2cd4fad563d24fec77d28758719afb086ad513e9c74e346d0e7f97",
+      "bytes": 161726
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/index.cjs",
+      "sha256": "ed7dcac69d7f75b52b26dc2eacde4b2226d6ee93aeab42c2eb685f4dd290ecaa",
+      "bytes": 3468
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/recipeCreationPolicy.cjs",
+      "sha256": "d92ec92893a4e453d2f59259f969125b081c9ccabc257599abbfce7fa103af60",
+      "bytes": 4705
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/templates/aesthetic_club.cjs",
+      "sha256": "f43c301ac1c0f91103bf840feb520e94530c37d44e885331811b3aee04ab298f",
+      "bytes": 18679
+    },
+    {
+      "path": "backend-logic/verseArch/templateCompiler/validator.cjs",
+      "sha256": "39d7a9dca71bc15341e6c9e8a572f4dd37bd87ce57ccb35f75bb52dd5b9ac2ae",
+      "bytes": 14438
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/choiceSpace.mjs",
+      "sha256": "9b850666747c835485359bfc28de0e9315cfbdc30fc3a8eab571e2dc983b91f4",
+      "bytes": 23927
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/modelProvider.mjs",
+      "sha256": "f9db1b5ddb1700c4be0517281f7131312608599e3017f4db7b72199e7856f1b3",
+      "bytes": 16631
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/planner.mjs",
+      "sha256": "6b93a3bc4ee55651ea8306bc29f71e3d639af25a5d2d8305e7f2cfb8d21b26b4",
+      "bytes": 41503
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/planSchema.mjs",
+      "sha256": "470e4664c878a6bfc531eab2901cd0574ff2059c3bf5ff0e8be8107689e9ff1e",
+      "bytes": 7237
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/planValidator.mjs",
+      "sha256": "1b707b7feca478d247709956d0daff0b8b2bcb53076fa10f1d2d8cedae4c1475",
+      "bytes": 21043
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/presentationRepair.mjs",
+      "sha256": "eb75041433717c60b8ec4697797643fa1e3edd7515093b9765d8f6dc4e37582c",
+      "bytes": 9728
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/registry.mjs",
+      "sha256": "31ec6b6b317301d9f2727717fc834d05f28730934bc335d848ad9cd89d719e3f",
+      "bytes": 2380
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/requestBridge.mjs",
+      "sha256": "7591a480cad5ed3dd6fd8a3156717370b8ee8ad2bc9adecb10703f3edef84ecc",
+      "bytes": 4795
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/resolver.mjs",
+      "sha256": "648cc0f4f9139164de07107862c8fa3ef8b1f75789c3ca906efe46c43b434cd7",
+      "bytes": 17662
+    },
+    {
+      "path": "backend-logic/verseArch/translation/recipes/channelHub/gatePlans.mjs",
+      "sha256": "112fc7343786ce9c4e84b5bca070b6f483536682049db53b29303dd4014ae940",
+      "bytes": 4864
+    },
+    {
+      "path": "backend-logic/verseArch/translation/recipes/channelHub/index.mjs",
+      "sha256": "f4c4f4f50bf223f21be26ac792474cf0ca10d9bfc61756522551302e11dbbe5d",
+      "bytes": 12362
+    },
+    {
+      "path": "backend-logic/verseArch/translation/recipes/reader/gatePlans.mjs",
+      "sha256": "0624bf9a33ad7f63d7a2bc580786e2190626781d7d7819b9523676fd14083c52",
+      "bytes": 5580
+    },
+    {
+      "path": "backend-logic/verseArch/translation/recipes/reader/index.mjs",
+      "sha256": "41d7326af69aef871ee8bcdebe5a7d63f5a95ffbca173b7ac94747032e49038e",
+      "bytes": 14714
+    },
+    {
+      "path": "backend-logic/verseArch/translation/recipes/showcase/gatePlans.mjs",
+      "sha256": "9ac845cafa2e98f65d094ff8d872900546cb34f651d1be2f0b93dbdb2a79f5f0",
+      "bytes": 4391
+    },
+    {
+      "path": "backend-logic/verseArch/translation/recipes/showcase/index.mjs",
+      "sha256": "ef909e04f1d1623e2c45566ab064b0b2c8eb173d90214efee078aa901baae4b2",
+      "bytes": 11235
+    },
+    {
+      "path": "backend-logic/verseArch/translation/translationRoutes.js",
+      "sha256": "8df93859f382b686692d12c80f5352ce0f6b39417e98800a9339e9524a1f4cba",
+      "bytes": 24082
+    },
+    {
+      "path": "backend-logic/verseArch/verseController.js",
+      "sha256": "8cef449127a4ed2ab485817647457f94cdf66b2316c84c874b9f6b5cdf2db11f",
+      "bytes": 39214
+    },
+    {
+      "path": "backend-logic/verseArch/verseGovernance.js",
+      "sha256": "3dad40d14c0352295d4879078398a15bd2c1077dfdf01702c9fef6960165e09b",
+      "bytes": 3620
+    },
+    {
+      "path": "backend-logic/verseArch/verseModel.js",
+      "sha256": "5ddfbc6408f7dc3d89e5441dd76fbb3d27c629f09c7254159ae0d772e907eec7",
+      "bytes": 164926
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "sha256": "2f225225fc934a5620ae8d26fd7c1fe7c10eef23f3df37d7b4c74343aed789ef",
+      "bytes": 817413
+    },
+    {
+      "path": "backend-logic/verseSupportArch/supportContract.js",
+      "sha256": "a40a6601f2c4192c819c96a90b773db7480d8dd044f2a8ebe38cfaf2738c3e5b",
+      "bytes": 11119
+    },
+    {
+      "path": "backend-logic/verseSupportArch/supportModel.js",
+      "sha256": "75be1bd58fae8e58f21e69ea541aa13cbcb686cc866926d06663360175c5bcf2",
+      "bytes": 13133
+    },
+    {
+      "path": "backend-logic/verseSupportArch/supportReadAdapters.js",
+      "sha256": "cd082e028c854949ec22c3b2f0efc4d03acd2fc21f8779d9c1fcee4bc6faf35c",
+      "bytes": 12165
+    },
+    {
+      "path": "backend-logic/verseSupportArch/supportService.js",
+      "sha256": "2d6ab3a8b8c7675647c13717e849814a682b76fa34f3370c3bef981399f2abdc",
+      "bytes": 16450
+    },
+    {
+      "path": "backend-logic/verseSupportArch/verseAccessRegistry.js",
+      "sha256": "b8e0058385341754362b279c5f58671a3a06cf58cd7923f6d31f494afb682290",
+      "bytes": 19840
+    },
+    {
+      "path": "backend-logic/verseSupportArch/verseContainmentGate.js",
+      "sha256": "6ee6ef1c8359ae858858d319e2bb05189ddcdd64815f754cfaac98650deb32c1",
+      "bytes": 17584
+    },
+    {
+      "path": "backend-logic/verseSupportArch/verseContainmentService.js",
+      "sha256": "55395e341ca47a78b2d2d5a5bd6823b623515d97cfa53a56c33fa3302cb564bd",
+      "bytes": 10024
+    },
+    {
+      "path": "backend-logic/verseSupportArch/verseEnvelopeService.js",
+      "sha256": "098e1b5aa82abafb58961fcf26993540d23d75675344e1db8176118e2d4973f8",
+      "bytes": 11016
+    },
+    {
+      "path": "backend-logic/verseSupportArch/verseSupportRoutes.js",
+      "sha256": "b1824799cb155180321e54a04fcb09bb255dd15d74831517e961616dedf9db15",
+      "bytes": 7358
+    },
+    {
+      "path": "backend-logic/waitlistRoute.js",
+      "sha256": "fb12abbf72369848e2406313ed34a2d7758887cad0cdeaedd2b64f1ff57c384c",
+      "bytes": 4521
+    },
+    {
+      "path": "shared/auth/birthdayPolicy.js",
+      "sha256": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
+      "bytes": 1786
+    },
+    {
+      "path": "shared/legal/catalog.json",
+      "sha256": "4c964905e7741ee657e55982dd6d4f5cfd72f078bea04ad72816e841e60c8761",
+      "bytes": 22698
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha256": "82bf5f4f19f5e4040214a5b8072ed1299672867c47f3ce4b742ebc53c29f225d",
+      "bytes": 29661
+    },
+    {
+      "path": "shared/legal/releaseGuard.mjs",
+      "sha256": "eba1f4f999ab9b8819cb71b85e97f83181e2b3cc6837bf85abf8676028a43663",
+      "bytes": 4136
+    }
+  ],
+  "workingDirectory": "/app/backend-logic",
+  "command": [
+    "node",
+    "server.js"
+  ],
+  "checks": [
+    {
+      "name": "image source contents match reviewed files; required shared/admin included; private source paths excluded",
+      "passed": true,
+      "files": 942
+    },
+    {
+      "name": "installed production dependencies resolve from lock",
+      "passed": true
+    },
+    {
+      "name": "patched production upload/query parser acceptance, limits and malformed-input survival",
+      "passed": true
+    },
+    {
+      "name": "current selected catalog valid; future collection readiness remains blocked",
+      "passed": true
+    },
+    {
+      "name": "direct image startup; unavailable dependencies honestly degraded",
+      "passed": true
+    },
+    {
+      "name": "SIGTERM clean shutdown",
+      "passed": true
+    },
+    {
+      "name": "missing-secret",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "name": "uncaught",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "name": "rejection",
+      "passed": true,
+      "exitCode": 1
+    }
+  ],
+  "syntheticOnly": true,
+  "network": "none",
+  "productionCredentialsPassed": false,
+  "codeDeployed": false,
+  "builderEvidence": "predeployment-builder-limits.json"
+}

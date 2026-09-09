@@ -1,0 +1,41 @@
+{
+  "environment": "isolated full schema, synthetic transaction rolled back",
+  "checks": [
+    {
+      "name": "retrieval finds unlinked case text and nested audit user references",
+      "result": "passed"
+    },
+    {
+      "name": "wrong operator, expired task and public caller are denied",
+      "result": "passed"
+    },
+    {
+      "name": "CAS rejects changed text before correction; redaction alone is not erasure clearance",
+      "result": "passed"
+    },
+    {
+      "name": "explicit subject clearance is hash-bound and does not clear another person",
+      "result": "passed"
+    },
+    {
+      "name": "hold prevents removal and is never silently renewed or treated as deleted",
+      "result": "passed"
+    },
+    {
+      "name": "review audit contains actions and references, never copies removed note content",
+      "result": "passed"
+    },
+    {
+      "name": "case notes require an approved purpose, assigned task and atomic retention/audit",
+      "result": "passed"
+    },
+    {
+      "name": "global retention inventory pages without payloads and new audit events take the approved rule",
+      "result": "passed"
+    },
+    {
+      "name": "account erasure refuses identifiable audit text until a specific clearance or recorded exception exists",
+      "result": "passed"
+    }
+  ]
+}

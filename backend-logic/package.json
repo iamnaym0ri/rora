@@ -114,7 +114,7 @@
     "ioredis": "^5.10.0",
     "livekit-server-sdk": "^2.15.0",
     "mime-types": "^3.0.2",
-    "multer": "2.2.0",
+    "multer": "2.3.0",
     "openai": "^7.10.0",
     "passport": "^0.7.0",
     "passport-discord-auth": "^1.2.0",

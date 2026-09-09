@@ -1,0 +1,16 @@
+[
+  {
+    "file": "/home/iamnaym0ri/.codex/rora-legal-release-2026-09-07/production-schema.sql",
+    "sha256": "a353f1f8e54302bf8a26e09ca26f45a494413a22cb61695ae03bf7cc7e03264f",
+    "bytes": 1422052,
+    "containsUserRows": false,
+    "passwordsIncluded": false
+  },
+  {
+    "file": "/home/iamnaym0ri/.codex/rora-legal-release-2026-09-07/production-roles.sql",
+    "sha256": "9e3dfd165f89aa8801fffcf7e7b4f787f23b606e3ece7162564e9cd10519faf9",
+    "bytes": 5831,
+    "containsUserRows": false,
+    "passwordsIncluded": false
+  }
+]

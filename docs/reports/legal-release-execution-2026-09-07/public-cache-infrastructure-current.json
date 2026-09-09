@@ -1,0 +1,430 @@
+{
+  "at": "2026-09-09T16:47:51.948Z",
+  "readOnly": true,
+  "services": [
+    {
+      "id": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+      "root": "/backend-logic/",
+      "branch": "main",
+      "watchPatterns": [
+        "/backend-logic/scripts/**",
+        "/backend-logic/**"
+      ],
+      "rootSharedWatched": false,
+      "purgeTokenPresent": false,
+      "correctZone": false,
+      "lifecycleSchedulerEnabled": false,
+      "mediaSchedulerEnabled": false,
+      "publicMediaOriginConfigured": false,
+      "signingSecretConfigured": false,
+      "networking": {
+        "privateNetworkEndpoint": "natural-blessing"
+      }
+    },
+    {
+      "id": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+      "root": "/backend-logic/",
+      "branch": "main",
+      "watchPatterns": [
+        "/backend-logic/**"
+      ],
+      "rootSharedWatched": false,
+      "purgeTokenPresent": false,
+      "correctZone": false,
+      "lifecycleSchedulerEnabled": false,
+      "mediaSchedulerEnabled": false,
+      "publicMediaOriginConfigured": false,
+      "signingSecretConfigured": false,
+      "networking": {
+        "privateNetworkEndpoint": "amiable-abundance"
+      }
+    },
+    {
+      "id": "6215a07a-009c-43d1-b433-46413f67cb18",
+      "root": null,
+      "branch": null,
+      "watchPatterns": [],
+      "rootSharedWatched": false,
+      "purgeTokenPresent": false,
+      "correctZone": false,
+      "lifecycleSchedulerEnabled": false,
+      "mediaSchedulerEnabled": false,
+      "publicMediaOriginConfigured": false,
+      "signingSecretConfigured": false
+    },
+    {
+      "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "root": "/backend-logic",
+      "branch": "main",
+      "watchPatterns": [
+        "/backend-logic/**"
+      ],
+      "rootSharedWatched": false,
+      "purgeTokenPresent": true,
+      "correctZone": true,
+      "lifecycleSchedulerEnabled": false,
+      "mediaSchedulerEnabled": false,
+      "publicMediaOriginConfigured": true,
+      "signingSecretConfigured": false,
+      "networking": {
+        "serviceDomains": {
+          "rora-production-94a0.up.railway.app": {
+            "port": 5000
+          }
+        },
+        "customDomains": {
+          "api.rorasocial.com": {
+            "port": 5000
+          }
+        }
+      },
+      "referenceSigningConfigured": true,
+      "signingConfigurationBasis": "existing SESSION_SECRET fallback; dedicated secret absent"
+    },
+    {
+      "id": "6d403f48-740f-43b0-a4ac-68fc5a8bde28",
+      "root": null,
+      "branch": null,
+      "watchPatterns": [],
+      "rootSharedWatched": false,
+      "purgeTokenPresent": false,
+      "correctZone": false,
+      "lifecycleSchedulerEnabled": false,
+      "mediaSchedulerEnabled": false,
+      "publicMediaOriginConfigured": false,
+      "signingSecretConfigured": false
+    },
+    {
+      "id": "7ed61081-a7d9-4ab4-bf4c-880285068281",
+      "root": null,
+      "branch": null,
+      "watchPatterns": [],
+      "rootSharedWatched": false,
+      "purgeTokenPresent": false,
+      "correctZone": false,
+      "lifecycleSchedulerEnabled": false,
+      "mediaSchedulerEnabled": false,
+      "publicMediaOriginConfigured": false,
+      "signingSecretConfigured": false,
+      "networking": {
+        "tcpProxies": {
+          "6379": {}
+        },
+        "privateNetworkEndpoint": "redis"
+      }
+    },
+    {
+      "id": "86116cb2-35ff-4192-a6cc-d988384dd828",
+      "root": "/aestheticBuilder",
+      "branch": "main",
+      "watchPatterns": [
+        "/aestheticBuilder/**"
+      ],
+      "rootSharedWatched": false,
+      "purgeTokenPresent": false,
+      "correctZone": false,
+      "lifecycleSchedulerEnabled": false,
+      "mediaSchedulerEnabled": false,
+      "publicMediaOriginConfigured": false,
+      "signingSecretConfigured": false,
+      "networking": {
+        "privateNetworkEndpoint": "amused-laughter"
+      }
+    },
+    {
+      "id": "8f56d2df-c9f4-4d6c-a6ca-9bd9477b3496",
+      "root": null,
+      "branch": null,
+      "watchPatterns": [],
+      "rootSharedWatched": false,
+      "purgeTokenPresent": false,
+      "correctZone": false,
+      "lifecycleSchedulerEnabled": false,
+      "mediaSchedulerEnabled": false,
+      "publicMediaOriginConfigured": false,
+      "signingSecretConfigured": false,
+      "networking": {
+        "serviceDomains": {
+          "function-bun-production-c334.up.railway.app": {}
+        }
+      }
+    },
+    {
+      "id": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "root": "/embed-worker",
+      "branch": "main",
+      "watchPatterns": [
+        "/embed-worker/**"
+      ],
+      "rootSharedWatched": false,
+      "purgeTokenPresent": false,
+      "correctZone": false,
+      "lifecycleSchedulerEnabled": false,
+      "mediaSchedulerEnabled": false,
+      "publicMediaOriginConfigured": false,
+      "signingSecretConfigured": false,
+      "networking": {
+        "serviceDomains": {
+          "adorable-analysis-production.up.railway.app": {}
+        }
+      }
+    },
+    {
+      "id": "d781f166-00c8-4316-aa08-3db476e1557d",
+      "root": "/backend-logic/",
+      "branch": "main",
+      "watchPatterns": [],
+      "rootSharedWatched": false,
+      "purgeTokenPresent": false,
+      "correctZone": false,
+      "lifecycleSchedulerEnabled": false,
+      "mediaSchedulerEnabled": false,
+      "publicMediaOriginConfigured": false,
+      "signingSecretConfigured": false,
+      "networking": {
+        "privateNetworkEndpoint": "audience-daily"
+      }
+    }
+  ],
+  "cloudflare": [
+    {
+      "credential": "inspection",
+      "resource": "zone",
+      "status": 200,
+      "success": true,
+      "errorCodes": [],
+      "effective": {
+        "id": "d1343ab529fc97ee0f1281eca178a637",
+        "name": "rorasocial.com",
+        "status": "active",
+        "paused": false,
+        "type": "full",
+        "development_mode": 0,
+        "name_servers": [
+          "hazel.ns.cloudflare.com",
+          "isaac.ns.cloudflare.com"
+        ],
+        "original_name_servers": [
+          "dns1.registrar-servers.com",
+          "dns2.registrar-servers.com"
+        ],
+        "original_registrar": "namecheap, inc. (id: 1068)",
+        "original_dnshost": null,
+        "modified_on": "2026-09-02T17:58:33.856227Z",
+        "created_on": "2026-09-01T04:34:38.003438Z",
+        "activated_on": "2026-09-01T04:52:24.199857Z",
+        "vanity_name_servers": [],
+        "vanity_name_servers_ips": null,
+        "meta": {
+          "step": 2,
+          "custom_certificate_quota": 0,
+          "page_rule_quota": 3,
+          "phishing_detected": false
+        },
+        "owner": {
+          "id": null,
+          "type": "user",
+          "email": null
+        },
+        "account": {
+          "id": "9f2dcb0fd71fe0e1a4d98be0a249adf8",
+          "name": "Rora.socials77@gmail.com's Account"
+        },
+        "tenant": {
+          "id": null,
+          "name": null
+        },
+        "tenant_unit": {
+          "id": null
+        },
+        "permissions": [
+          "#dns_records:edit",
+          "#dns_records:read",
+          "#zone_versioning:read",
+          "#zone_versioning:edit",
+          "#zone_settings:edit",
+          "#zone_settings:read",
+          "#page_shield:read",
+          "#ssl:read",
+          "#page_shield:edit",
+          "#zone:edit",
+          "#zone:read"
+        ],
+        "plan": {
+          "id": "0feeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "name": "Free Website",
+          "price": 0,
+          "currency": "USD",
+          "frequency": "",
+          "is_subscribed": false,
+          "can_subscribe": false,
+          "legacy_id": "free",
+          "legacy_discount": false,
+          "externally_managed": false
+        }
+      }
+    },
+    {
+      "credential": "inspection",
+      "resource": "/rulesets/phases/http_request_cache_settings/entrypoint",
+      "status": 403,
+      "success": false,
+      "errorCodes": [
+        10000
+      ]
+    },
+    {
+      "credential": "inspection",
+      "resource": "/rulesets/phases/http_request_transform/entrypoint",
+      "status": 403,
+      "success": false,
+      "errorCodes": [
+        10000
+      ]
+    },
+    {
+      "credential": "inspection",
+      "resource": "/rulesets/phases/http_response_headers_transform/entrypoint",
+      "status": 403,
+      "success": false,
+      "errorCodes": [
+        10000
+      ]
+    },
+    {
+      "credential": "inspection",
+      "resource": "/workers/routes",
+      "status": 403,
+      "success": false,
+      "errorCodes": [
+        10000
+      ]
+    },
+    {
+      "credential": "runtime-purge",
+      "resource": "zone",
+      "status": 200,
+      "success": true,
+      "errorCodes": [],
+      "effective": {
+        "id": "d1343ab529fc97ee0f1281eca178a637",
+        "name": "rorasocial.com",
+        "status": "active",
+        "paused": false,
+        "type": "full",
+        "development_mode": 0,
+        "name_servers": [
+          "hazel.ns.cloudflare.com",
+          "isaac.ns.cloudflare.com"
+        ],
+        "original_name_servers": [
+          "dns1.registrar-servers.com",
+          "dns2.registrar-servers.com"
+        ],
+        "original_registrar": "namecheap, inc. (id: 1068)",
+        "original_dnshost": null,
+        "modified_on": "2026-09-02T17:58:33.856227Z",
+        "created_on": "2026-09-01T04:34:38.003438Z",
+        "activated_on": "2026-09-01T04:52:24.199857Z",
+        "vanity_name_servers": [],
+        "vanity_name_servers_ips": null,
+        "meta": {
+          "step": 2,
+          "custom_certificate_quota": 0,
+          "page_rule_quota": 3,
+          "phishing_detected": false
+        },
+        "owner": {
+          "id": null,
+          "type": "user",
+          "email": null
+        },
+        "account": {
+          "id": "9f2dcb0fd71fe0e1a4d98be0a249adf8",
+          "name": "Rora.socials77@gmail.com's Account"
+        },
+        "tenant": {
+          "id": null,
+          "name": null
+        },
+        "tenant_unit": {
+          "id": null
+        },
+        "permissions": [
+          "#cache_purge:edit",
+          "#zone:read",
+          "#dns_records:edit",
+          "#dns_records:read"
+        ],
+        "plan": {
+          "id": "0feeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "name": "Free Website",
+          "price": 0,
+          "currency": "USD",
+          "frequency": "",
+          "is_subscribed": false,
+          "can_subscribe": false,
+          "legacy_id": "free",
+          "legacy_discount": false,
+          "externally_managed": false
+        }
+      }
+    },
+    {
+      "credential": "runtime-purge",
+      "resource": "/rulesets/phases/http_request_cache_settings/entrypoint",
+      "status": 403,
+      "success": false,
+      "errorCodes": [
+        10000
+      ]
+    },
+    {
+      "credential": "runtime-purge",
+      "resource": "/rulesets/phases/http_request_transform/entrypoint",
+      "status": 403,
+      "success": false,
+      "errorCodes": [
+        10000
+      ]
+    },
+    {
+      "credential": "runtime-purge",
+      "resource": "/rulesets/phases/http_response_headers_transform/entrypoint",
+      "status": 403,
+      "success": false,
+      "errorCodes": [
+        10000
+      ]
+    },
+    {
+      "credential": "runtime-purge",
+      "resource": "/workers/routes",
+      "status": 403,
+      "success": false,
+      "errorCodes": [
+        10000
+      ]
+    }
+  ],
+  "vercel": {
+    "authenticated": false,
+    "aliases": [
+      {
+        "host": "rorasocial.com",
+        "status": 200,
+        "server": "Vercel",
+        "vercelIdPresent": true,
+        "redirect": null
+      },
+      {
+        "host": "www.rorasocial.com",
+        "status": 307,
+        "server": "Vercel",
+        "vercelIdPresent": true,
+        "redirect": "https://rorasocial.com/"
+      }
+    ],
+    "limit": "Public headers do not authenticate Vercel project ownership, aliases or source roots; no Vercel token/project-link file available."
+  }
+}

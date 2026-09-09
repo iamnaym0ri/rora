@@ -1,0 +1,39 @@
+{
+  "state": "prepared, blocked from activation",
+  "selectedNow": {
+    "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "intendedSelection": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
+  },
+  "documentVersion": "2026-09-09.r6",
+  "effectiveDate": null,
+  "publicationDate": null,
+  "requirements": {
+    "operator_identity": true,
+    "contact_and_market_scope": false,
+    "liability_choice": true,
+    "origin_and_cdn": false,
+    "retained_copies": false,
+    "schema_and_workers": true,
+    "deployed_scheduling": false,
+    "provider_configuration": false,
+    "mailbox_delivery": false,
+    "absence_and_removal": false,
+    "age_and_regions": false,
+    "advance_notice": false,
+    "admin_data_handling": false,
+    "reviewedFinalDocuments": false
+  },
+  "activationAllowed": false,
+  "files": {
+    "catalog.next.json": "b034b2e6a3915c4932fa220dcb7e411c7e3f23d78193aa5a2a1275745224c343",
+    "release.next.json": "82bf5f4f19f5e4040214a5b8072ed1299672867c47f3ce4b742ebc53c29f225d",
+    "activate.sql": "e2d8cdb8225753e740c512f302de665d86af0e235cb28ed03ace38db6834dc30",
+    "rollback.sql": "a0a378a38bc1f3e5b78891f57d45caa4d706c77c7258ccaacb935cbcbeb926b2",
+    "catalog-activation.patch": "5d91b4856d5cc4add1b56b27419066dabf62d49247678c3847ab4bcd1c97f299",
+    "catalog.rollback.json": "cebd1dca542b2d63a02fc78867549ac8f9dc058b55301323ec020026fd41873b"
+  }
+}

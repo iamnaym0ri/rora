@@ -127,15 +127,11 @@ export function shapeThreadMessage(row) {
  * participant, so no per-recipient audience filter is needed. A subscription
  * that stops being valid is dropped by the hub's re-authorization sweep.
  */
-export function emitMainThreadMessage({ threadId, row }) {
-  if (!threadId) return 0;
-  const topic = buildTopic(TOPIC.MESSAGES_THREAD, threadId);
-  if (!topic) return 0;
-  const message = shapeThreadMessage(row);
-  // No shaped message means no content to send — fall back to the doorbell
-  // rather than emitting a half-built object the client would misrender.
-  if (!message) return emitMainThreadChanged({ threadId });
-  return safeEmit({ topic, event: EVENT.MESSAGES_THREAD_MESSAGE, data: { message } });
+export function emitMainThreadMessage({ threadId }) {
+  // A subscription proves membership at subscription time, not the current
+  // author lifecycle. Use the existing invalidation event so the HTTP read
+  // rechecks deletion, moderation and audience before returning any body.
+  return emitMainThreadChanged({ threadId });
 }
 
 /** A Main thread changed in a way the client must reread (edit, delete, read state). */

@@ -1,0 +1,30 @@
+{
+  "at": "2026-09-09T16:48:47.468Z",
+  "readOnly": true,
+  "availableCredentialNames": [
+    "SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "CLOUDFLARE_TOKEN",
+    "SUPABASE_ANON_KEY"
+  ],
+  "current": {
+    "origin": "http://rora-data-vps.tail3e8e6b.ts.net:8000",
+    "bucket": "rora-media",
+    "adminReadStatus": 200,
+    "public": true,
+    "priorWriteAuthorityProof": "storage-provider-proof.json",
+    "closed": false
+  },
+  "retired": {
+    "origin": "https://tsghhaohnxlbdsrawsbc.supabase.co",
+    "adminCredentialEstablished": false,
+    "selfManagedCredentialNotSent": true,
+    "closed": false
+  },
+  "missingAccess": {
+    "cloudflare": "Cache Rules Read, Transform Rules Read, Workers Routes Read for rorasocial.com; attached script Read only if relevant",
+    "vercel": "No process token or standard CLI auth/project files; no callable connection",
+    "retired": "Project tsghhaohnxlbdsrawsbc Storage administration or project-scoped service-role connection"
+  },
+  "mutations": 0
+}

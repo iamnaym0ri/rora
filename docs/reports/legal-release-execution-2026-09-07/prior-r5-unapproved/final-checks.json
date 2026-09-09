@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-09-08T05:43:41.317893+00:00",
+  "appliedImmutableMigrationsVerified": 6,
+  "transitionHashesVerified": 10,
+  "sourceBindingsVerified": 185,
+  "finalDocumentsAndNoticeMatch": true,
+  "allGateEvidencePathsExist": true,
+  "currentSelectionUnchanged": true,
+  "publicationOrDeliveryInvented": false,
+  "exactT19MatchesCandidate": true,
+  "t19OwnerApproved": false,
+  "privateRecipientAbsentFromPublicArtifacts": true,
+  "ordinaryProductionBuildReady": false,
+  "releaseDifferencesIndexed": 557,
+  "artifactsIndexed": 105
+}

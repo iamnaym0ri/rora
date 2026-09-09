@@ -1,0 +1,10 @@
+{
+  "at": "2026-09-09T02:47:49.329Z",
+  "receipt": {
+    "id": "isolated:repair:cache-capability",
+    "sha256": "d22eb038c184f9f6e6af85f7700dd9a67efd1ca85adb673b58d9cb7979506e87",
+    "state": "committed"
+  },
+  "ready": true,
+  "anonDenied": true
+}

@@ -1,0 +1,13 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.4 [39m[90m/home/iamnaym0ri/projects/rora-legal-release-2026-09-07/backend-logic[39m
+
+ [32m✓[39m tests/contactAccess.test.mjs [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/audienceLegalBoundary.test.mjs [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/privacyResponse.test.mjs [2m([22m[2m3 tests[22m[2m)[22m[32m 92[2mms[22m[39m
+ [32m✓[39m tests/audienceMetrics.test.mjs [2m([22m[2m33 tests[22m[2m)[22m[32m 105[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+[2m   Start at [22m 17:41:25
+[2m   Duration [22m 341ms[2m (transform 267ms, setup 0ms, import 331ms, tests 218ms, environment 0ms)[22m
+

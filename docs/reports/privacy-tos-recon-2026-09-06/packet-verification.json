@@ -1,0 +1,122 @@
+{
+  "credential_redaction_check": {
+    "observed_at_utc": "2026-09-06T05:47:34.334Z",
+    "passed": true,
+    "configured_secret_values_compared": 12,
+    "hits": [],
+    "scope": "Known backend env secret/credential values checked in memory; no values emitted. This complements personal-email/JWT/hidden-URL scans."
+  },
+  "observed_at_utc": "2026-09-06T05:48:37.843322+00:00",
+  "passed": true,
+  "errors": [],
+  "valid_json_files": [
+    "coverage-reconciliation.json",
+    "browser-observations.json",
+    "database-metadata.json",
+    "synthetic-verification.json",
+    "checkpoint-start.json",
+    "runtime-facts.json",
+    "view-facts.json",
+    "checkpoint-end.json",
+    "public-route-observations.json",
+    "credential-redaction-check.json",
+    "policy-claims.json",
+    "policy-omissions-and-representations.json",
+    "source-payload-shapes.json",
+    "rora-data-processing-inventory.json",
+    "policy-claim-matrix.json",
+    "packet-verification.json",
+    "source-discovery.json"
+  ],
+  "unique_ids": 8479,
+  "cross_references_checked": 88847,
+  "local_markdown_links_checked": 168,
+  "schema_columns_covered": 2977,
+  "source_shapes_covered": 4753,
+  "flow_count": 32,
+  "finding_count": 20,
+  "redaction_scan": {
+    "personal_email_file_hits": [],
+    "jwt_file_hits": [],
+    "hidden_admin_url_file_hits": []
+  },
+  "checkpoint": {
+    "baseline_files_checked": 2213,
+    "changed_material_files": [
+      {
+        "path": "docs/reports/assets/landing-refinement-2026-09-06/browser-verification.json",
+        "start_sha256": "4697e8830901bedb4f83622f1e53fcfba26f4aec4d57ed49c8022a8d76649300",
+        "end_sha256": "0e5a0193d980e9c6e91f4ca587bc4e09d967e89b1fe0440dba38ec35cd22846d"
+      },
+      {
+        "path": "docs/reports/assets/landing-refinement-2026-09-06/accessibility-final.json",
+        "start_sha256": "aa1489ca1fad34d7345854f69de648c05dbadf18f804c31d2f6622cf3ba0e679",
+        "end_sha256": "1b90adf74b0bf9a3133628ed4ded4f633f3e7ea492c46f0c47588a69b2fde5cf"
+      },
+      {
+        "path": "rora-landing/tests/visual/landing.spec.ts",
+        "start_sha256": "428618562b0055f5b161257c48eaa37ba0cbdb49d3ef7b293f1dbfb2a9f891a3",
+        "end_sha256": "352c3fbe4fb0e941831c4043f708e1214c14a9fde95a484788a30aa1391e5977"
+      },
+      {
+        "path": "docs/reports/rora-landing-refinement-2026-09-06.md",
+        "start_sha256": "26af8122f340653038bed54c7ddb98a6c09de1da61fa4626ea331aed1298f3ba",
+        "end_sha256": "37bfcf537fd9a5de7dcb6de8e81f65f2923af98f9143fa540a92a695df36c818"
+      },
+      {
+        "path": "rora-landing/src/components/experience/Opening.jsx",
+        "start_sha256": "e93e267e391d9b0f989d7c34822cbca3810396e71e7b27d8a11917107728824c",
+        "end_sha256": "ca1e8d392fcc1bd0a15d582e4efe0a63468423ce55b97ad840facb725aae1611"
+      },
+      {
+        "path": "rora-landing/src/components/experience/Connected.jsx",
+        "start_sha256": "aeae0844c3604649d9c23cd9f1efe57edfb0ba10673a914a2e1d516163041255",
+        "end_sha256": "9345dad3840a496cf0ba0426e28e89cc49798afed7054471d52b039d11afd1b0"
+      },
+      {
+        "path": "rora-landing/src/components/experience/Closing.jsx",
+        "start_sha256": "d3ad94d1b092d4a7600533ea4f88015a1f99995024833cc1d125dc684d2a3f8a",
+        "end_sha256": "dd285ba3107ce5b615aae684aba843d16e1131412ec34946f2881a63f41887f8"
+      },
+      {
+        "path": "rora-landing/src/components/experience/Aesthetic.jsx",
+        "start_sha256": "1b5f811050a7c7b522c3ff19503f0f433ab59175b52967bbb0ac7376cef6193f",
+        "end_sha256": "528246b814ebc33964b5e846682643f693e21b5fc6fdb47c30a110c1d0e60b0f"
+      },
+      {
+        "path": "rora-landing/src/components/experience/Primitives.jsx",
+        "start_sha256": "4e905c8d9d22bab2cad55e4969ad72e913c75a2df628a3e931b183b40d002677",
+        "end_sha256": "507a962b05a01f53b47a9461f9c647f0dcb58a22b00f18a2124cd6bde3c22cf2"
+      },
+      {
+        "path": "rora-landing/src/components/experience/MakeSpace.jsx",
+        "start_sha256": "358c147fe6679c89039aa14efa37b54c4910e4946958d5721d8478151c608f65",
+        "end_sha256": "b10d80e69a2a6deb65ec0a88c671221a770a4247b8d68c9376cf842c1476c22d"
+      },
+      {
+        "path": "rora-landing/README.md",
+        "start_sha256": "8cc0402e40f12b175e0550d7ce23cd164f2861092da257d4cd4da6828d0577f4",
+        "end_sha256": "b471de3170056ba18636600712b78b2ed202c9d7ed191bf8694aa797933c890b"
+      }
+    ],
+    "missing_material_files": [],
+    "new_status_outside_audit": [
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-360-footer.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-390-aesthetic.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-768-aesthetic.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-768-make.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-desktop-answer-open.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-desktop-main-map.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-desktop-owner-strip.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-desktop-sec-footer.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-mobile-answer-open.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-mobile-closing-open.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/after-mobile-main-map.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/logo-star-zoom.png",
+      "?? docs/reports/assets/landing-refinement-2026-09-06/logo-vector-vs-original.png",
+      "?? rora-landing/dist/assets/index-BKq5Rf0c.css",
+      "?? rora-landing/dist/assets/index-BctvMiEt.js"
+    ]
+  },
+  "scope_limit": "No product tests/production business actions/paid AI calls/deletion/backup restore performed; static/synthetic/read-only checks only."
+}

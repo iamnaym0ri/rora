@@ -122,7 +122,7 @@ export const getResourceContent = guard(async ({ req, res, vid, uid }) => {
       // A public resource is the same bytes anyone could already fetch, so it
       // may be cached like any other public object. A private one is scoped to
       // the viewer who was just authorised and is stored by nobody.
-      cacheControl: isPrivate ? CACHE_POLICY.PRIVATE : CACHE_POLICY.PUBLIC_REVALIDATE,
+      cacheControl: CACHE_POLICY.PRIVATE,
       corp: isPrivate ? privateCorpPolicy() : CORP.PUBLIC,
       contentType: target.mimeType || undefined,
       // Resource Core files are documents as often as they are images, and the

@@ -1,0 +1,3555 @@
+{
+  "baseHead": "cce28d591239eb123e5e678d2aebeaf989692b6d",
+  "scope": "All release differences from HEAD except baseline/private/cache/review artifacts and this index itself",
+  "privateHandoffsExcluded": [
+    "docs/parking.md"
+  ],
+  "files": [
+    {
+      "path": "aestheticBuilder/discoverEmergentSeeds.js",
+      "sha256": "9fa59c8c7839db8ccf1eb51c0b6e2993c2b2582269a1306b39d82608ff29221b",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/usersAdapter.js",
+      "sha256": "7ae5c2abfff111e424909ae63724c78475fe6e6e321335a128caee30a82f580c",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs",
+      "sha256": "842a0bf2ba36d811291db8355e68a370461a329a7b1e5175dc49fd63a2367042",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/intelligenceArch/execute.mjs",
+      "sha256": "08f9b522dba443d515d01f8d5d60bd979ec36bbddef6d74a2948102c5103bc24",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/intelligenceArch/invoke.mjs",
+      "sha256": "c332f4fdcc722c8e91199736f810c8f0a9550796a17ffe6fcbeb1610a4b99ac3",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/mediaArch/historicalMediaOwnership.js",
+      "sha256": "5af1f47fc9f6ac14b1499d472011f71c59c1944d910a15ca38042e0e56c372a6",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaReference.js",
+      "sha256": "213ee733a975c443da4048895f442e6a6bed480b1cd2eeb69ec594d05d2bcc9a",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaRouter.js",
+      "sha256": "16bdc3dba11824fa6ccfc086c0dbebddbc2d4968bb1dfa53a1ea81b94efacd5c",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/mediaArch/ownedMedia.js",
+      "sha256": "f8a0e8f5df28f9b7b6ddcd3ba48faca2da30f7c1bbae598ad3665662548c59ef",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/middlewares/legalReleaseBoundary.js",
+      "sha256": "3705272a76d58500ca6198cb3e641531c742c49ef8f3b4ef7d4452b0f5e44c83",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/middlewares/requireAuth.js",
+      "sha256": "bf0a06b3a9562258b98ca37594f18fb0f814a25b31734eb27522085727b9be13",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/readFilter.js",
+      "sha256": "c3c244217bc61be018c03fe077962a5daa6172612455c24ecc545f8e07bdf65f",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/caseNoteService.js",
+      "sha256": "a5046f07b3b33f34e642f11ddb325896d45a640a611edd635fb916bc0ac73e46",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/contactAccessService.js",
+      "sha256": "944e19b3cdb8251211734a3c41ea6bc72c426c35c4abcb3c9c8d5f0318664b32",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+      "sha256": "a77130128f7143f085ddc02894d8a66e19c0de64d17bfcbaf3a130687ca9b04b",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+      "sha256": "ee91ece48af2693a30944504b5f86d164d668da5a8a06dd5bacc1005fb6db681",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "sha256": "4c925ce0db9f7acb5b14be7d603bdd2ac5ad9a685389a569e5ad9557881c9ca9",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/reviewedErasureService.js",
+      "sha256": "4d205b3fee9734a6f80678f0270cfa2236fbe1a0d6fd30dadb78b701cc1e73e3",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/observerArch/contextBuilder.js",
+      "sha256": "b38596eb9e5e75ebcc472ff6254022a64b97776992996ddf53c657719687770b",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-Bw8qu_kV.js",
+      "sha256": null,
+      "state": "deleted",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-CHJoWDFq.js",
+      "sha256": "33341e6078fc626cfdc1563665c35561e1fc2052a913a29da0f3b4cb93870ccb",
+      "state": "present",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-CplfdzHq.css",
+      "sha256": null,
+      "state": "deleted",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-QGGW5EVH.css",
+      "sha256": "91b13ec577479add8f53e3db6e34152c5cdd2b55f1e7b5dbe29abd31bf1b7824",
+      "state": "present",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/index.html",
+      "sha256": "73862210563b7fbf6af597a9e11edb1efaee1a4a3152dddd5700c75095a68a9f",
+      "state": "present",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeEmit.js",
+      "sha256": "b81b752632477ba7b2c70487ab10fe11879329a98c3cf1a2b6b8c5014efd9778",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeRoutes.js",
+      "sha256": "3796437951ac22ca0e82d60172cf80c06c332d306c9ed2d264fb2fac1e70df77",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+      "sha256": "411c0aab6052591c910b88120f9df28c0056da40b6867c8b39ec838cd773f0c3",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/audienceMetrics.js",
+      "sha256": "1edfd2023d88722c01011d6ec25df8190df821de55e584e3733dee806528e893",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/audiencePrivacy.js",
+      "sha256": "2ecc83ee451d7024410981fdf2784c00aac0618e57ba91e3468917dca863764c",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/birthdayPolicy.js",
+      "sha256": "89bcf1239d562499d7b13a20294715f8a19b25385b6d6f11e4335e4917c47935",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/legalCatalog.js",
+      "sha256": "745480c3ca6a35a9c6f239cd08131cc44be0a455474f3e3b8b8c39f15f9310a5",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/legalPolicy.js",
+      "sha256": "17ddc9619d307b9f6e738e35f58cb747f03aa15107025c0f71bf6f24f407d4dd",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/sessionGuard.js",
+      "sha256": "70b6ae18be7bd49ea9ad63f47b5508a16d0767fcc050ad6cdf7525aacaeead7f",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/sessionUser.js",
+      "sha256": "2121ff039cbe63989362a48b7f3bd01b4b8f79b482ce3f1ed67f52bc2c88a3e1",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/mainController.js",
+      "sha256": "28ebb191fd3a941afa333a28136994933197a06c70b528a8ec63d88e4a917ff9",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/models/accountDeletionModel.js",
+      "sha256": "cd3de2aca95a6aacbe93376e946dbe2627a9f566962723053078e8b0b8b8b96c",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/models/audienceDailyModel.js",
+      "sha256": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/models/authOnboardingModel.js",
+      "sha256": "38772888ec7f95fd169bb609b09921b22484e483ed5ae9f4da303ee5bffa9894",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/models/lifecycleVisibility.js",
+      "sha256": "dcdf99ab27a8d66f1ba2cd03abef3965ed7ef3e612bbfbf39ad3dc7ef745f996",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/models/signupEligibilityModel.js",
+      "sha256": "32c62eed00f0b7dda64d9f7c856c1042ab347ae384b0fa96b35074676e3ad00f",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/models/verseEventModel.js",
+      "sha256": "355e4f69df6e5ce782482907788143db804161de03b7a8e427024e586f8914d6",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/birthdaySchema.js",
+      "sha256": "3414783aa4179e7bae4fb76be9654b49a1bce7ab80402b210a0190cb43540dce",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js",
+      "sha256": "3b9723e1466d67598b87110c23a79f86973cdd87bdfba77dbd7d95229280b58b",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountCleanupService.js",
+      "sha256": "c717b76dd78007c5f25276ceb804d8e27379a434f4bddaaeb1cacd0b243d741d",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountDeletionService.js",
+      "sha256": "26c3418e926599ea8ecaa4455c782156b946b4e912b4a7f37324854e94df8128",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+      "sha256": "eb610ef472746962010aa7cbaa2f3e8decc46b9a5a3e9761b9b45021b99f9d6f",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/audienceMetricsService.js",
+      "sha256": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/authOnboardingService.js",
+      "sha256": "0ab143875c8d980564ab881bc1730654ea7460494c3241afbd040981b853ee9a",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/birthdayService.js",
+      "sha256": "89b3847374a3794967ce33e1b8cc9e4d365a7262c61f3cba77ea4156f699e6c0",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/emailSender.js",
+      "sha256": "ba1fa8acddc011b868f30bbdc36de6edcbd023327ba3ab8d79993f67448736da",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/identityService.js",
+      "sha256": "1a3a2d878700a833b43325c2139257024fccdddd0e04ff8dc20a8afa06da8b3c",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/legalConsentService.js",
+      "sha256": "142c1f50b28f6514066abf1dcbae029f72712892d0f7a1c07eba5468724a5364",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoService.js",
+      "sha256": "939aeab5d5167a93f6c6e268c8bfe3a8123b5aefef88519a41a8b58dc7078eb2",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/messagingService.js",
+      "sha256": "3417bf96c62f91d2e0942316ff8d1606dbecc3b54f05d97824b18a0c18a32caa",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/recommendationService.js",
+      "sha256": "23a9520320259f10095ea0aa20838b81c761b09bc8a3ddfca015ba8126231130",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/signupEligibilityService.js",
+      "sha256": "75c02aa04aeb14d136522b0a977f86812e21ea912e797d87f1fd22a40955090d",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseEventService.js",
+      "sha256": "8f2996887d8109fd07e2d67ef8533c086b4b2305e07c1ea46ddd7ee1e1b6dafb",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseOwnershipService.js",
+      "sha256": "2ae6c45c5556b9b88eb12734a5d3289032618d7707bd931236714a6d80cceb3e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/activateLegalCatalog.mjs",
+      "sha256": "e90e2cc904731071946779f8c9d3753385d79f0a1867f7e4699157fe0d228945",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/applyLegalMigration.mjs",
+      "sha256": "281f71582453f15390dbcd800b67778de54d66f857359d381aa3222a6a3d6923",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/computeAudienceDaily.mjs",
+      "sha256": "01594a4cbe9fa7c2ddf0feaf4cb11519edc7bb5b46b7e9c8acbe0fbba519e536",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/computeDailyStats.js",
+      "sha256": "1d851544d79edeec7dbac32da13b29348989edf3c3d6e15f9b672479afedc70b",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/expirePrivacyDeliveries.mjs",
+      "sha256": "b2aa3cbd089b69fdbdb96eb462612db8725b3c618fbf62755d6aff61215f01df",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/exportRestorePrivacy.mjs",
+      "sha256": "101542f65e1eff106cb8ff9e4b6f5f3d2f64a147dce937b2d2175bb0b507a619",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/inventoryHistoricalMedia.mjs",
+      "sha256": "0becf80f5575195a7ce728326e60109d23d0fbe47335a42e1195ec2582adfd2f",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/legalAdminRecords.mjs",
+      "sha256": "0fa3f4da4ca93e09fff6aa1a3ffe452edd799eec9f000e9d6a964f2284830cb2",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/licensedAssetFetcher.js",
+      "sha256": "2f6068e5d7d5fcb6b1d7eeed933b3edf75e11ed3f8401a42b47856df5eee57b5",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/registerHistoricalMedia.mjs",
+      "sha256": "18456ca1ba735bf68a542b512cee020aaa48a266c37829e5761844dcb81d0863",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/restoreQuarantine.mjs",
+      "sha256": "6c522ad1912415e28c9559b9e5a61fcb8d580350bba415b9b0bf92577ab4538d",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/runAccountDeletionSweep.mjs",
+      "sha256": "281a7f8322dd0a6e1ed959971c3d0fca8aa52ba0de804d11bdfdacca04cbb61a",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_account_lifecycle.sql",
+      "sha256": "a679579f0d8f454b581412254d60ea94d5a00321ff7aa7c5b8173a31aebd343a",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_assent_authority.sql",
+      "sha256": "ea3006063b9a56e6277948bcc140dd6722c16c3020886912e895079e33705dc7",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_catalog_seed.sql",
+      "sha256": "8f391710248d3cccedf5314aa57c30c70faae130a928c85c211dc8f211e0c666",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_content_boundaries.sql",
+      "sha256": "35f945846b16f0333b76c570f1f4887cb6924ec751b2e9b8d4d96756c8e31c38",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_learning_controls.sql",
+      "sha256": "3f8f6bba2fa87803d34e546858f529da7c9a79936da376503485f0862c9d9a42",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_media_authority.sql",
+      "sha256": "83475c356641908b54275a3ee881bc19f40c9a793316e3a55d3fc779ad66ed98",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_purge_authority.sql",
+      "sha256": "62dab401899389e8b16a6c33d4f4a1b7a2c34c3c8400423af30526dc56b3a2c5",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_retention.sql",
+      "sha256": "c6b0484619e91062985dc4139d1a4d2f75923fdf8f07eac77353bf2e3f2cb5cd",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_admin_records.sql",
+      "sha256": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_admin_transition.sql",
+      "sha256": "925609222da197813ebba722bc6cd0b26239ce28b22126a77656390d09c8b878",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_audience_controls.sql",
+      "sha256": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_compatibility_repairs.sql",
+      "sha256": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_eligibility.sql",
+      "sha256": "285fb6987f6a716119e9a4320da1bbb3b5269290389b0608b79ca0fd874e762e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_release_prepare.sql",
+      "sha256": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_restore_authority.sql",
+      "sha256": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_essential_retention.sql",
+      "sha256": "58a9946b33001b742a571d3d73c08c1408e90e636c84453f21aa0a53c8abeb3e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/verifyBackendProductionLayout.mjs",
+      "sha256": "ad0575f3639186757830bd702922351c2824ebbfe66b8543014195e9b2e012d0",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/scripts/watchLegalCases.mjs",
+      "sha256": "cc4462d14ee73897e4fefaebde012e71b10a7db242733b8d0c28821cc4ccb505",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/server.js",
+      "sha256": "8116a89f9c76620623c335b0f47d8aa660883c50b27120e100f798ca89b46301",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/shared/legalCaseWatch.js",
+      "sha256": "620b404538591718c563b506e573584750580dcfc5346dbdbe1b79f34456edaa",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/shared/legalCaseWorkflow.js",
+      "sha256": "36d5feb82bf04058e5ba832cd82ed9047a6becfd751a32c3563ea9696f7885c9",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/shared/logPrivacy.js",
+      "sha256": "07907f6f4b4e9b3ccb6286f4df953af91cf33a35ad344f7b2c6a75e900ca4f58",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/shared/logger.js",
+      "sha256": "574186958d12d648bb6d6bde6505db0f23f0f51af7671f30d4eb3130a157ae0c",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/shared/mediaUpload.js",
+      "sha256": "22d65b3fcd3897fd859f853036800bd0a69fe9bbaa7a9347ba88ccedbb63792e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/shared/minimizeAuditPayload.js",
+      "sha256": "ba5b29a6df09883042ab125e907962cf21585f24c83da6a388773c9b6a6748a8",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/shared/privacyResponse.js",
+      "sha256": "ee6ffb0192420e93e83585597cc3b9f115e17408ef5dad825c6a6a8db6d274a1",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/shared/resourceStorage.js",
+      "sha256": "6f980e79200eeed7052166f9d9f38cccaaf7a7d71b12cea340df6e1d6e2585c7",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/shared/restorePrivacy.js",
+      "sha256": "f95209f310a5af88dfa4dc50e0dbe87ad7e32b7572b32a30714eabfd07fa2e44",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/tests/adminProcessingBoundaries.test.mjs",
+      "sha256": "892eef5ed5cfa0054336ecb2d670038317e5ddbd24d09003651d41c28a609438",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/adminRecordsPgProof.mjs",
+      "sha256": "3aec4836ff6a7c02e83241468895f9e55c5d56aecff60095102b165c904d20a9",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/audienceLegalBoundary.test.mjs",
+      "sha256": "83a11271de4061350be00ea78c2bccfef052240780d6fb0bc9ecd59078314259",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/audiencePopulationPgProof.mjs",
+      "sha256": "e5e274b506ae56485b0ee4a0e7ba3f87eeb9b999b4b51d8ec7d92b34d4d4dc52",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/authOAuthContract.mjs",
+      "sha256": "42198f2a4b923988678e5d6ab54a396f381ae362b2bee6299e6ac91df8931c43",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/birthdayCompletion.test.mjs",
+      "sha256": "44b0c7d4aeaed6c5fcb36052161de11ba49dd41da9b0c09c251d4f8e41cc4b3a",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/birthdayPolicy.test.mjs",
+      "sha256": "541b7c4e13174676df6e8cd4fc5a7d49801c24c14a2801e07951228fca1d0b8f",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/contactAccess.test.mjs",
+      "sha256": "880a3bf6331066ed8cdd27a4cf00dc60ae1a84e9b9fc7256742566572a8f4374",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/essentialRetention.test.mjs",
+      "sha256": "e2b457ac656b75f5a6409a9fa23fdee47229a9ccced5ab0df20a92a667eb14b0",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/essentialRetentionPgProof.mjs",
+      "sha256": "585cb22502f874d9b98fee7308d7bec90463cbab272711262b72565296104008",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/historicalMediaOwnership.test.mjs",
+      "sha256": "a815f49441bf37c4c287fb08186d58f1c8e50f6584aa0cfc49fce3fce95a011a",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/historicalMediaRegistrationPgProof.mjs",
+      "sha256": "f3482610a7f3745ffb6b6dcbe1d68698eee00c52241a9b6fe77b0ade5c2fd9c7",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalAdminWorkflowPgProof.mjs",
+      "sha256": "9d42de24a835206d0cd4e1c5a45289a9f17dc81821d2383706c844151dea2de4",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalAuthBoundary.test.mjs",
+      "sha256": "e90e0094487f15ba9361a4eaa66862d54ff1d7d682ccbb17102f6747af53d47a",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalCaseWorkflow.test.mjs",
+      "sha256": "23a5efbfe6c2888418965564935acbbe2e56d30fc76d2ce24082ea5717b6fe55",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalCompletion.test.mjs",
+      "sha256": "f260e87b4735f194ff3f6a767de2482eda3f0bccfe06a877a9ff817cb02cf09a",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalCompletionPgProof.mjs",
+      "sha256": "93a5f86b4ccd4d6fe17e7d31fc02e9b035e7291bdb6fd83da7e87a63c9ce8f9b",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalConcurrencyPgProof.mjs",
+      "sha256": "f0dcaf89a16f9b0ffb08481b34181c56689699d638d0c7f9a4e05fcdaeb40dc6",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalControlsPreparationPgProof.mjs",
+      "sha256": "ecf353b9ea6c757f9de35920146b547f9077da19bb829e58ed902da6057000d7",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalFullSchemaPgProof.mjs",
+      "sha256": "13b8e1a6f79df5f168f07c81abfbc95dc4cc54971b40a7eb16530cdb7305fb94",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalLifecyclePgProof.mjs",
+      "sha256": "f3362a4c1e70b9aaef10ea3ee15833c1301f3423c6075369cbb93457eab4e028",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalMediaAuthorityPgProof.mjs",
+      "sha256": "9e9cdd2275406d217ec80092b7d109cdad63b5b4f51ca342db20d874747fde36",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalPreparationPgProof.mjs",
+      "sha256": "ff242283f17d39654459fdf102e220160811186ac7f302e89d765dfbf553593b",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalRelease.test.mjs",
+      "sha256": "86587ef0b7b8138a4e69613a5486fdb02aaa8710736385200ebecab948cece72",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalRestAdapterProof.mjs",
+      "sha256": "08cae1b2f45b549950c5835b1b2fb61f28769a652b3253904d7d5336597c8ae5",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalWorkerPrivacy.test.py",
+      "sha256": "d0a57c74771d0efe2986b3a1f7cd1c56ba3f954a593633a76701f12064105e14",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/legalWorkerRelease.test.py",
+      "sha256": "1ed824db498c3c342e52e1f9da8076c7462b06eb2e6ed101f50d5be471dfb49d",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/logPrivacy.test.mjs",
+      "sha256": "7392e9e1b67c2709007aca27ab3889fd73b7b8caf17c3e87354c19ac8244dd58",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/noExternalServices.mjs",
+      "sha256": "b8c2fccd75a285a78a729fb19b4ea7605bd8454e5d7c9bb49e3627a5ba600ba2",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/privacyResponse.test.mjs",
+      "sha256": "27a3b285e311d19c0b172f9c3d3e67cd2547670ff7cbdf3b5ca5449fd02acb2f",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/privilegeRouteContracts.test.mjs",
+      "sha256": "19a9736394bec7db486dbe95ae4b535c2468df01646fc986fecd65a4c3112073",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/resourcePackFileBackedContract.mjs",
+      "sha256": "b0725ea4a0be61d85a35ef5c06258c5cbd04f566ba20da8ade4fe74626aae3a3",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/resourcePacksContract.mjs",
+      "sha256": "1577ce218e73df952e1142c96587607aeba8b23aa7a81e669f437454c6319962",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/restoreQuarantinePgProof.mjs",
+      "sha256": "fb6ecde84c1ef929d338ccbdcdf01398d4e92c24c765e208171459acd061cde5",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/signupBirthday.test.mjs",
+      "sha256": "3a2e13638895ca3ca6b1ea2bdfd5b4d7f510fc4921d3d17b5a2a8ce349514eed",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/signupEligibility.test.mjs",
+      "sha256": "715cb83ce1d1c02b94ad8d107daa7f8693e0292aa8f2198791b5d7dc8d72b45f",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/signupEligibilityModel.test.mjs",
+      "sha256": "2ad698d793a6f05e9f0e1132ae195785af290e0c1748046eb644fd9474dd503f",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/signupEligibilityPgProof.mjs",
+      "sha256": "f95a8e8f1a2a79fc96bb87b42b7bf5d63de2069e9bc7c7b3b357990d348d4b5e",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/verseResourcePrivateStorageContract.mjs",
+      "sha256": "998b9363a40ee376898e367fad73cad62df5108a70595d42cdfdfe005b1518f3",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/tests/verseResourcesContract.mjs",
+      "sha256": "4248edc1fe4262f9bc11f4cd381d6d08cb3b3d7251133f2670221b839363cc72",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "backend-logic/verseArch/aestheticNaming/aestheticNamingService.js",
+      "sha256": "0e0aff7d1729690a69393f3fbd282197f4cc08d00be91a38ef3a8093ee53a62e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js",
+      "sha256": "7423ebd8695de4e4277ed8468a3e94a8ba19ad209360b2846994eaa6ef6685d4",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/verseArch/contracts/verseSettingsDeclaration.js",
+      "sha256": "e7eaad39ba0b8d433b277a89fbe4f4b9b24d84b2c46fac4c3086707fe74c9056",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceController.js",
+      "sha256": "2065198e7c9ccc5b8d0ece4bf780387691336053e4ff67b2eb4a953a6f87b65c",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceModel.js",
+      "sha256": "9d29d1486c5fd7c8ee499eac019a3a713e113c168e0001668a807a96985758f1",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceService.js",
+      "sha256": "dd7b9d8fbb05c2a0acfa40fdb262f5f60bae98a1bad929e3dc63a706c4135af5",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js",
+      "sha256": "e31bb23c08d24e2176d59492f94ea47657bbece3756fec5415a5664ad598e591",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/verseArch/translation/translationRoutes.js",
+      "sha256": "8df93859f382b686692d12c80f5352ce0f6b39417e98800a9339e9524a1f4cba",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/verseArch/verseModel.js",
+      "sha256": "5ddfbc6408f7dc3d89e5441dd76fbb3d27c629f09c7254159ae0d772e907eec7",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "sha256": "f3a8978d029e24aef9377d24f556e7da19ef2fbf8b21f2fc1428767d46c08698",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/artifact-manifest.json",
+      "sha256": "672aa6e9de645f9337eca78196f35fddca04a890152bf09ae486a6c069b32321",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/build-candidate.py",
+      "sha256": "8d5b8d524c1803c7f0032e5dcbde02a28081b451050a9e1fdaba4d20735704b4",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/build-completion-diff.py",
+      "sha256": "db37462c0657ff1e8d01450f8af2ddaef4c4f27117064a1bb6393f6851995a16",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/build-completion-register.py",
+      "sha256": "2142da56e3ff2202b1bb1fbe1c34659417ef0db962771d5347a0d4d90744fabb",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/build-legal-catalog.py",
+      "sha256": "ee4a749492dae186bc11464c038e38c61c7ce520b4e6349c14275142302f6a6e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/canonical-candidate.json",
+      "sha256": "5c2ab3cfeab5924ec4ca0662875ffad86c850065e829fa3363310d44e229d904",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/case-register-template.csv",
+      "sha256": "3b04d366c37aab96ff5e600491aa136548ae33978a5ac081acd1b2ef1c7adcb5",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/completion-implementation.patch",
+      "sha256": "0422ac24f0c0f34cee7842a60ca12788da7e929ceed2536568aab56526376143",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/completion-report.md",
+      "sha256": "4facdfa1abf420f3a0f7ae212a8e27078e26b5a3fe36ee40983f1565f1527874",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/copy-review-template.csv",
+      "sha256": "88f5a58c629621401ae77406508d54101dd0af3a3530cb9629d95fcdd68a95aa",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/evidence-checkpoint.json",
+      "sha256": "d57aa02d88a71f1b9e583055399ac5fa9689ba44a3053cc2fbea019955369ff5",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/execution-brief.md",
+      "sha256": "8574062cebbbb56723517510ea8fcb0675a16b5f4c8ac74c6b64d71228a1c1a8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/finding-dispositions.json",
+      "sha256": "5d6ee9924a48c4c636103a1d8df581f5c9ff1630be2793d05eead9567de291d6",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/legal-text.patch",
+      "sha256": "8ae4aca0e5b78eb9e5313b7fd3a5d48094e33688201da83d48878dcbeba420f8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/official-source-checks.md",
+      "sha256": "32975cafc1436cd8f88122a1029fa37e69baad3c392ded6d2eb10e79722b2fad",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/operating-pack.md",
+      "sha256": "2b81dbaf1724a912f66bcf8f92f1de7966c9c9ad7e519a559a180c4927b887ea",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/original-patch-checkpoint.json",
+      "sha256": "418e065fc2139cfa0e39938724ef5f6e92edaf5ba5121e269c652eec8906b6eb",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/owner-decisions.md",
+      "sha256": "1e15070fb34225fc0227ddafcef900ed547cd44765e9a40fb228808eefdf3a22",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/package-checks.json",
+      "sha256": "f3717829aaec395397c1390776c37882ce3a3e33670114a8d7eb6d2e6343ac5b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/build-report.py",
+      "sha256": "a5f7da1d0e156a003ea25c1748d1505618ae99c6c0092bf62e7cc2b287390404",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/child-access-review.md",
+      "sha256": "dd29cd80c73941ff1eb8fd8ef10f6e9528402ff56d698e9e9979d597c18b946d",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/closure-register.json",
+      "sha256": "ba8563df43913efb7a7bbfc811582e230b01cd66b1e3b379f6433cd6a9f38416",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/closure-register.md",
+      "sha256": "32c4ccd0102d7e51ca46348f70936184181da83e559b86aea293b01e097e3726",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/execution-brief.md",
+      "sha256": "d97b1dae984a3a0edaa1baed8cd9d03497489de82c5d45077d2790d5fa1a5f60",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/final-check.json",
+      "sha256": "771d851a4fbbb809817441e8c558b75298dba0b2c20afc536074377ff621ebf6",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/notice_package.py",
+      "sha256": "84510274370fc0be4e06ae46cba951159c416db314062179d30db52814b2cbab",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/owner-operations.md",
+      "sha256": "2d99093c3908fd86cf3f49eb5f7016721932550f9e7cdaf4f1ab6d4c0d8163a0",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/prepare-release.py",
+      "sha256": "ddddbd2e07d6bd72d38dad7f47567697226e37d26be0c706fb7a30c975b8860c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/preview-checks.json",
+      "sha256": "cb6f66a0df8064ed0bab4171d68af0f5600ed2dc31af30b311a77ba4d542835f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/privacy-1440.png",
+      "sha256": "1e4c4a59a107500151d07367d642ba5da63a94f3cf2cd46882e6cd773d33258e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/privacy-320.png",
+      "sha256": "d33f2cbb8c43be8e4314e1606543f86a69db51c418690102cb16411bbf1174ac",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/privacy-834.png",
+      "sha256": "90de509f32bfcdcb9725ab8301d40d42de5647b5e24d6f4b06e49efbcf89be3b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release-runbook.md",
+      "sha256": "b57267982495e98ba08f301472e52c8a09a21fc29705e413646b0bd948c3faba",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/activate.sql",
+      "sha256": "d97f5f74b810df323ee7805cbd9dd1b5baaa0547be4ac190aec11d6c98887410",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/catalog-activation.patch",
+      "sha256": "113343d8f8401c176c832bcba7908ee62a279c822ee7f148a0a1a2c16d05e784",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/catalog.next.json",
+      "sha256": "b283fcbd452561dc463ed94006f9824ba3efd975ec722c5c93793742f8945286",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/catalog.rollback.json",
+      "sha256": "6e6f86c925d2db4d64d10463558a261e9d7a89aac31d6276603e86c3d4ff43d4",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/manifest.json",
+      "sha256": "a867117006f9b5899e2224a67ca4e1e61526f73025a673250dbcc5874f823b31",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/_headers",
+      "sha256": "6d32ce119eb7a365be80e5573d0f014f5ec48e15c3802fe5b0b0bd9a08086dce",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/index.html",
+      "sha256": "414f553056427b576a77aded103df89307f4c108a4a3921a0a913552bdc5ee7e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/manifest.json",
+      "sha256": "4af9be3a1a204bc6b40594ce340d364684120671e3bced641d78fcc64f40121c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/notice.css",
+      "sha256": "71b0931596400fbfeb637d8b31bfd4c91c557e9e18d637eecd021f173283607b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/privacy.html",
+      "sha256": "f3c35ccf5ee1fa2fa73bef59c8ad2d33a34b58e0c1d4a152cf9b9d377486cf77",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/notice-package/terms.html",
+      "sha256": "85aae1846a16f363cf533a442a6904122dec055ca4f390561b8e552eeba85014",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/release.next.json",
+      "sha256": "a8471aecf11aea74367951f5d3d362e711d9513cc5623ba3a189f44187f97995",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/release/rollback.sql",
+      "sha256": "8c9ef537fff0606fb073293deaf4f4168e7e723755b940a737db5551e6adf1ef",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/report.md",
+      "sha256": "29f232c52a66c3cf0ed6acf8fe5faa8a65a123d1f7da3e5e6f7ad296794db47f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/source-changes.json",
+      "sha256": "1d1bd85cdd4540c6465575498f01bd3c48a0b1e8ee748ac0576448f144717d09",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/source.patch",
+      "sha256": "9f77298677f4b14b24ec87a365a7c8469c9c2b9ead864736f620f128189b3cda",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/supplemental-processing-records.json",
+      "sha256": "3179c26ae1cf9d59b2f2313cda17c05dd7439ad321bc40d2bfc0af13bcaf447a",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/syntax-checks.json",
+      "sha256": "c5a69601f6ae3f46618ffe6ca6446f37148ed4e3038cc488db325820641b08c1",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/task-start-status.txt",
+      "sha256": "4a1ad67a6c4da9b4a47686f632079758bcc588db0e84dce8112c45a1442d9845",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/task-start.json",
+      "sha256": "97849333e8c1f9f9ef3414fa10d4bb6b30c5a6a95e8d0fab8f71d193db983dd8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/terms-1440.png",
+      "sha256": "81df813680ce24e7bfc5b34366f2813596fbd508b1d25c23f679da208ab5fd1c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/terms-320.png",
+      "sha256": "ca4949f6ba4222a2b7efba0ed548078dbd887ccf21a2b352a2e1750f1f857f34",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/terms-834.png",
+      "sha256": "bfa92df35b734b8b8c2df5320e34e17f727da2d155b4629fe23d3ad1bdcc39b8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/refinement/verification.md",
+      "sha256": "39c734be696e2438420425abf8dfdbb1bf59fad899ccc03745d8a18de5496db3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/release-plan.md",
+      "sha256": "54027b4178658e1cb75424c5220f2a14699a8c4f93f0f67b865f453672020609",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/remediation-register.md",
+      "sha256": "cd611c9db2f8aa20440e3677075d0f382cbdffb4322739d9413fd11c0b5e50b4",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/source-changes.json",
+      "sha256": "004b8cf7ccc717b79262ef7b2fb6a24e75b819dbda90eab4b250a27dd5fb68b6",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/syntax-checks.json",
+      "sha256": "6273114c2b536895cf19df7dd2a483b12fa955f128bc0cfd8323f0811cea7550",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/task-start-status.txt",
+      "sha256": "408f583a85b7d006725767033f9d557147a8d4a875fb4d0ec3d6c02e22feafa7",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/task-start.json",
+      "sha256": "a57042c271f831f0f4662604342369d69e39959a5bd7ce0f4fc7ad8450d7e10b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/verification.md",
+      "sha256": "5c2fed0c1662ccdea63d3729aab985dc7b353c60182efe3b69209da4b266ef82",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/verification/contact-mobile-viewport.png",
+      "sha256": "9e015efe328d2504f8ba38bae53518d1649d0e50eaf56774e18f3c843e8f6661",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/verification/privacy-desktop.png",
+      "sha256": "26837de10edcff6b0c9743df47644f6c0b7fe7ad95a718669e818e947fd8d5fc",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/verification/privacy-mobile-full.png",
+      "sha256": "8ccf4a3c805f8bb16df05c49733a355253a3f6d0c2965e33feb6952bf2d94e29",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/verification/terms-mobile-viewport.png",
+      "sha256": "a1787894436590f91247a4e7e9db0774d60997c8108aebea4e9d762e0e303b61",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06/work-plan.md",
+      "sha256": "c466d12fe64ae43a260dc9fb2eaaedba0187a93a06b2f6dd6d5f3965f1a93f02",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/build-package.py",
+      "sha256": "2acf5dbaaf5426602cf1d6b2f3cbe4fa45ea9afc869a1753de83e30db5ff6cb7",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/contact.md",
+      "sha256": "d32fe383f6ef4bf58b7edf643b0c26ca10eb2e224309095ba8fdf785cea4120a",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/evidence.json",
+      "sha256": "4fa6dff31882181502f8b2e8ec0aab7604341ecc589af762840972121084bd6b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/execution-brief.md",
+      "sha256": "4842b74a63a6b7d9f8b1070234ef99196383328722fb06623aa091c389d20776",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/final-check.json",
+      "sha256": "455904fa89978856dbc8c60a4424bf1c15dcfa49989585142d8b4aa56226d593",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md",
+      "sha256": "fdfed12a0d5cc371f479f2099cc6b0967846c2d5bf8a7045f918423dc7f1fd2f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/preview-checks.json",
+      "sha256": "ff7e57437f0ae977230d9c7fb9d7885121cf4bd14cc3ed800e631127777410ec",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/privacy-1440.png",
+      "sha256": "6bf4cd89981c2ab443ba1ac51f6a6ebdd601166570729231804170ec9e921153",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/privacy-320.png",
+      "sha256": "d6c009c498177199d986006c601c140f80ddea72d31b156802773f54ad2137a5",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/privacy-834.png",
+      "sha256": "bef6a85380a400297708d0f616c94cc0dae0a81e8c837f4b22010ac4170bec38",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/privacy.md",
+      "sha256": "777aadbd3e29a466a79719578a2c27489d976e44c7cecde4b0326460a8abe661",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/publication-facts.md",
+      "sha256": "ded30228dd907ab8afb7230c6a1039db0b550b5faca578f93c6a426f6f5bacf3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/readiness.json",
+      "sha256": "c006d95e12d4f120a8c55974d748488ab393ee7b031ac98f8d87dac31a98d634",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/release-actions.md",
+      "sha256": "85a5938fbc9eef8830b2fa276208fe0630c5fcee9cc1418420e7a8dba85d257d",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/release-sequence.md",
+      "sha256": "8298e0d0dca8427f61ccdad6856c002b3238be736a726ecff635393d16850b13",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/report.md",
+      "sha256": "416d37948607dcfa6c53d1b55aac35552b928213af107a7ad92e5e73906ae2d8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/source-changes.json",
+      "sha256": "ad21e44f05baaf4307787c012bc151cb9b97491e63d06c2a1355c0021456d05c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/source.patch",
+      "sha256": "e179b45aa2ca940766a6ccd33a3682fca6d4bbb048066efbec42f84387e2075c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/syntax-checks.json",
+      "sha256": "aa3d55de3cb90bdfd13b7bdf4b570db56d4d5c7d296a1f2b7022f74b19da20ad",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/targeted-legal.patch",
+      "sha256": "a161893dfde08ebc060e19f5fac9cbd22da5cce73e28df810be70ec21d59cc21",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/task-start-status.txt",
+      "sha256": "02c4e95c90396e3ff91334669874f3709daadb866bae710d60fc0fb562e3ef53",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/task-start.json",
+      "sha256": "3a8d0d85aa1469c59466a853ebbbc6e16245ad4a0fb2ddabdf5b8d453edb069a",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/terms-1440.png",
+      "sha256": "731f8bd105c2c0f113188083172325aa337e27a74637fba1ba569e0e11038d95",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/terms-320.png",
+      "sha256": "ed99d89eec3d4cdb7ae38f2e9438abc9cf380d191452a9955f9c2f832f75bc2b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/terms-834.png",
+      "sha256": "37afec2c1a9dd38ad67f5ea8ceadc155a816d9accd10d28d749746e061ac11ae",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/terms.md",
+      "sha256": "22cecd7e6653e20defacfbfda60022ba704254c9be3438c7d0b041696ac45543",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/verification.md",
+      "sha256": "5dba02d97e350b0e7152603110297655000a2489413e4530f2edb343d0878fe7",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/WORK-IN-PROGRESS.md",
+      "sha256": "f154a16331ec15f6fa8b82edcd23f09e808e6a82849fb590aa5678e62716e9b2",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/admin-records-proof.json",
+      "sha256": "60ab177a95dd56cf1c66e5b32e14afc44e7fdadd1344c309a064a3690569b1e3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/admin-workflow-proof.json",
+      "sha256": "4eafe94963957c84b3e450d7f6fcdca9cfb53741deb4bc67f6548c4c6ce54b83",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/audience-population-proof.json",
+      "sha256": "b448765549163d98ec8cd9350b983099fd0e7d329cd5300a51272105dadc8cd7",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/baseline-vs-running.json",
+      "sha256": "e4e55e836ec9aecd0212f5523b397d1fb2e3a46db28b5bac4d117cdbe1f88798",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/bounded-production-maintenance.json",
+      "sha256": "cc9235babde0cf842be69402a91a7bae76ab7a37c3816fc0598bf2962cc94a0a",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/build-guard-followup.json",
+      "sha256": "1a8b5fc7b262d7f6b08b8913232ce4c6ff154011596921d2711b844c781f5b77",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/cache-repair-consumption.json",
+      "sha256": "c3716193fbd428ff0578c624ca650110843a0fef4b10db634ece53f60c8cc788",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/cache-repair-consumption.md",
+      "sha256": "c6ba34dbc5bb8b7b14029c4c66b79f515b59a7ff2b0c86654c274beb76b7ba8d",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/case-watch-failure-proof.json",
+      "sha256": "fea695085be6bfdb96895712721188ca537491ceecde428cde3d01711b229c14",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/case-watch-installation.json",
+      "sha256": "b6a7303e43e641ebf100ce43b1f935328f30a368bc79ee311188c4604b16ff5c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/changes-notice.json",
+      "sha256": "58095b8692e46ac14cc1abbb3bc0ae5fe63ac6fd4fa20c4abe55b807fca00ebd",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/changes-notice.md",
+      "sha256": "0fd17b932697812a1752720f531ed85780c99c892b0b4dc7fb24bcdeff9eb2e5",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-copy-provider-dispositions.md",
+      "sha256": "661b8587ffdf7e1b11cf5dbfca35923b288b805b811ca0c2ff1d5eed4187e6c5",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-guard-proof.json",
+      "sha256": "e29ed3a1027f313f427e6627e5d1e56af0a36277888e39a81eb51f203c1d6fb8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-operations-proof.json",
+      "sha256": "e0a13f06fda297116a40cb5ea53201e3f2994b92ed942df199f1ee2135d457d8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-operations.md",
+      "sha256": "2dbed3955b87507a93bb5173d045014c42fd959c890e52d73410abad6122cc8b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-provider-observation.json",
+      "sha256": "ecd8d9683eba685cc0a4fc10fa8c759aab7c5df374e3c5377ed1232315e4b54f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/closure-start-2026-09-08.json",
+      "sha256": "91c1bb227809293ed8f2d57130157ffa0a2e212ff01565fb9e5f410143438b9f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/concurrency-proof.json",
+      "sha256": "118063ac9f789fe50005545b5dce6c9a92ebeb5569c29b36bc108f7ae005d68c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/controls-preparation-proof.json",
+      "sha256": "c42f78a528c0e990af25bd2890535c61e4ae63576b6eaf4106d8d3ef7ace7a99",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/database-baseline.json",
+      "sha256": "4aecad204d4c6bd18a267159a7869d6bc126fced2857536af86b8794169bacf2",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/delivery-expiry-installation.json",
+      "sha256": "ba3d3eb7a14489846e8f02a82b813a8975a6a940d4b824bdd2c27acbd40aae67",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/deployment-handoff.md",
+      "sha256": "f8bba1c58b69ceb59cc7f23a54a17416acbaa481312d383864244c192a1f4323",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/document-behavior-closure.md",
+      "sha256": "35440f58d956b149c834e9a8a47eef884030f1ae60954923c0bb311d87072f4e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json",
+      "sha256": "569b92961b7fcbd7e4c673dcf469d79da37ca07202e73a7004782cefb4486120",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/evidence-map-repair.json",
+      "sha256": "2f85c043f1bdede16404048e9e30aa2e423587dcaa5f21f6dee7e0d01a6aea0d",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/evidence.json",
+      "sha256": "84f7543b65f044d00eeabc6991403f6175000726d8f68e979e9944bdadd92317",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/execution-brief.md",
+      "sha256": "d4273e8cf1b2fa4e060e9d550a477d7a24557af0b7e4792a79f5d0588835f647",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-database-proofs.json",
+      "sha256": "3e75a976a07b2f63ca98efb6804fc52d25b2ee6a0505c719b8ae731123dc83eb",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/followup-ledger-rehearsal.json",
+      "sha256": "6b5e5af37352892c6cf2f26885a53c7658514a8d513a75a69642c6ec412a57a6",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/followup-migration-rehearsal.json",
+      "sha256": "ffee0433491e892e8b324e3d6526a280c6ca36111a20240b7540354175c6d506",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/followup-rehearsal-shutdown.json",
+      "sha256": "1159dc3ffa1ff90bf163ee30500e10b05294b22be5979f71d5ccc13f0cec92ec",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/full-schema-migrations.json",
+      "sha256": "c3c4e309994e267487ea86acd3dae4d39b0237d260021b3babae6474d75cf97b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/bounded-production-maintenance.mjs",
+      "sha256": "7b5eaa70fbb6232b31bd1818b22760d6544fee3ae6efa9760f80e1043fe4ade3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/build-migration-phases.py",
+      "sha256": "5dc2b5b6a658868e3961e69fdc7b93ff4bf736ec5ce276d8f65fd2498f47cc00",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/closure-provider-observation.mjs",
+      "sha256": "f456aca4875ce2350c05edccfc5290823078d0d80985cc6055be3c0fd6c3848e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/environment-baseline.mjs",
+      "sha256": "a5b7b7e925e5f6fc7a3b40824ea4697413431eb892d91c6ccca48e84d03e517e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/finalize-execution.py",
+      "sha256": "60fe629df535f968f62de147ddcc14b7035f838428fb8048bd06a5ec71f06037",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/media-inventory-proof.mjs",
+      "sha256": "c21bf609e5e78fb66c5541591d50b0f488b252171c3210321856b83e39ff29b9",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/playwright-built-preview.config.mjs",
+      "sha256": "3767ab4630790c1ef6d46bc9fa7f14735342a1c9bd38b366705cc3d966a2ad8e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/playwright.config.mjs",
+      "sha256": "605f63c7b290a73c21e8a6c5478d16912b53c6451244e733cf913ec523816fe6",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/private-mail-drill.mjs",
+      "sha256": "fc6d0628f4fef8f9acb0d2d09ff8b3e9bb0a7a7e1b9a4a713d6b00b730150692",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/provider-configuration-proof.mjs",
+      "sha256": "2beed8e5d9346571e294d3d7b77342ea7394f0c615c9ca22a331e7cc27a94df1",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/provider-followup.mjs",
+      "sha256": "b93da7a9a91b4ee730322194b5f51c7c6f5d7ae6ee0c55c84388d99abe72b6d6",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/refresh-serving-followup.mjs",
+      "sha256": "ed7160522002e48e4918fc13e680d93342b27cea926f4ef162b2f177be8919a9",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/rehearse-followup-ledger.mjs",
+      "sha256": "389ad2fec0058963667f5f265db7d1bc54f8b2765ecc8c80b3452a7a3c11c54d",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/rehearse-followup.py",
+      "sha256": "6f715d3d7558fd586ffc3690062fc9a6eecc0c8f1b3a2ca00a105a15901de6ec",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/rehearse-migrations.py",
+      "sha256": "571a279b846ba325ac8c2ba20a88ebf68f561add68580daeefe1fc61d60f9d75",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/restore-schema.py",
+      "sha256": "79955d6bee71aa1c611acdda30f4b76c35c9fb901a8dff48df5e33240a43ee34",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/storage-gateway-followup.mjs",
+      "sha256": "0aa8dc96e1c30d9e18f86511cc6e6e41f96728ae63b5bd2ac3f08ad19ea71946",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/storage-gateway-proof.mjs",
+      "sha256": "7cf5d8495a292d295c3653f5a60a354f49ca90246ad7e55d6de2cd5a5b634d06",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/storage-provider-proof.mjs",
+      "sha256": "dba30da923260b2890b914e27ea99965460e646d3b49a615c5de46714af0666c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/urgent-removal-followup.mjs",
+      "sha256": "71449f536828bdc013c05bbc885994a7d6e2f6be6af243d73e0f2e4b22289870",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/verify-closure-operations.mjs",
+      "sha256": "916dc479b0c871cbd746d84b34a3c792c415817ad0e5acadb19c96ab462429fb",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/verify-closure-production.mjs",
+      "sha256": "737f079eb4945b8f0bdb72e8998e9869ac5f18114d72bc8a9b236e6b509e03dc",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/verify-final-closure.py",
+      "sha256": "804d266eb738a4088ae76b6c7bb0b249b3f96e77bf53837e9deaaf21c4403c74",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/verify-final-production.mjs",
+      "sha256": "bcaa512d114fabd5a37aedb898478e0726100af3f30e15e5a28bf3bb5f837349",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/verify-followup-after.mjs",
+      "sha256": "4c1fdc194db36942039268b128846f4ae2c14e3c5a8b1da9bd92a84dc0086256",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/verify-followup-before.mjs",
+      "sha256": "62c078182d1cb5cc9557f096e42c0da5590f01b4e7f9b9b0d248a19b4464545d",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/verify-notice-package.mjs",
+      "sha256": "71d72f5e3463e609373c9b46cc039e1f8bcbcd63eeabcc120c841be11627ae58",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/verify-production-amendment.mjs",
+      "sha256": "130b22eb2b9223c321f46e8bbe613aa704ac947e1d1e3cf2878a28e21b4c7bb1",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/verify-production-controls.mjs",
+      "sha256": "d22cf33d4165f75b4df2eb0c1bceca706f995e3ffa0f06c0f1e7c18c50a911ba",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/harness/verify-production-preparation.mjs",
+      "sha256": "05a881b89618a0c28e6590fd4fff1695957e628f6148bb3c319e32703b979951",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/historical-media-inventory-complete.json",
+      "sha256": "b4080a883627ffd462630e069a2f3a1827e0e2b61c3ca3df082ebb03ff2ded05",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/historical-media-inventory.json",
+      "sha256": "7cc7d82b24ca90b35b85231548a4f97e65fa5ec456177374fb2e4b7c5f8627e0",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/historical-registration-plan.json",
+      "sha256": "916a110da0a7f4a644024e6d399a8f421db5f52c521ee009ca0584276bab7994",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/historical-registration-receipt.json",
+      "sha256": "8495a1f0dd689a8139e488f90e8c18a0deab741db9fecf711abde159b89c7c13",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/inherited-dependencies.json",
+      "sha256": "cc6af1eeace592f1b186ce64111b4915578ba2239e781b8be27557376bb75aae",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/local-timers-followup.json",
+      "sha256": "282c0301b6f493187556815609eb261bd599c2a11c69fee7b646402542301d92",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/mail-dns-proof.json",
+      "sha256": "0f75306e9fa8afed547241b7db77958c87b77be958526fd296be0220a5d44f6f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/mail-drill-followup.json",
+      "sha256": "592670d56b3d5caed9de83f6d2741614056147ee97fb2c729e8d7a6068e99b69",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/mail-owner-observation-2026-09-08.json",
+      "sha256": "ce2824af73d19976d12736e4e324bead05bb13af6d8089004ca4d861752bfcc3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/media-authority-proof.json",
+      "sha256": "5a3ca2cc258f8d44476463f58f76ed42337428e6d66871248761872a6899ccaf",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/media-copy-followup.md",
+      "sha256": "ae052f6ecc1bfd9ecaf05776ab256595c85019ff8b4e9608f0e6627ebf20a67c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/media-inventory-proof.json",
+      "sha256": "79e9d2a6103f3f32fb21c4a26a8117ae4c3f0f95f03a62ec38f73a45cd2cc925",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/migration-phases.json",
+      "sha256": "d5024e9f451f6844af9a2be765a72c60741e4821a1438bbaf31b4ef3c798b0d3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/new-processing-review.md",
+      "sha256": "a4941ae9dd73d24a578fd17d9a4da7723f020b3b9fa29a4b412e0ee03a02d941",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-database-proofs.json",
+      "sha256": "945e8e4bdfe14d7f1ca1c464345e5979c6b484b8356fddc2f7b2dacfe2d3aeaa",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/notice-package-proof.json",
+      "sha256": "88d9a1c05350d9d2afc19502ea2b9bbb3aa861f39b5fb9212ba16ac8474b7f1e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/notice-timing.md",
+      "sha256": "0d1ce079d157528e9f7080e512372adeae0a26c7cc84039e1b09b15ee9e445d0",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/operator-record-workflow.md",
+      "sha256": "dd5b09f23283cf5a74f77234418c14023c8c1a8a00eea4b1d78159e7cf0ca7d6",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/original-source-followup.json",
+      "sha256": "7e48767dfc4e8bd3a3f86608a225ea935ac7e7b34866d77967b413a4ef348b93",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/original-source-preservation.json",
+      "sha256": "90165948cc43b71250077c1e922257e6b7a210396ecafb081a3869bfe30e57d7",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-08.json",
+      "sha256": "06a568ee5964f633e33d0517e28c3079d67fef43545f22835937f67bd83aa652",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/owner-decisions.md",
+      "sha256": "1d7ce37fc528d8b409c6fe91a7cd54b489418b90d1074c306e7de80afb7ed4f4",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/preparation-proof.json",
+      "sha256": "d920096777692d0e9432c9d9d031934a6465b24b40765f27cee6f572a4bcdb1a",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r4/changes-notice.json",
+      "sha256": "85d9aa482498499fa34d8a3354a50ccd487bfe5ff1765a2dc313a795d90d4fe2",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r4/changes-notice.md",
+      "sha256": "3ea72e9b285974dded14fd308d609e44eb535990d58485a979845eaf8ca6d6fc",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r4/final-checks.json",
+      "sha256": "e43ebda2a4516eb387a7f363867b3ddda6860366b308b4079126ebddd91be1b0",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r4/owner-decisions.md",
+      "sha256": "db82f7262763132a4cbe284442951e8ebcb59b1ca0ef1707dd5a4a4904b7f240",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r4/release-manifest.json",
+      "sha256": "a85a1ce08371cfb874975661637e3cc6114ffca2b7ff35450eb6c4996db894ab",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r4/report.md",
+      "sha256": "bd75907f333fc94afeba1bef919e6e31c759fb6652c048cca5369467e75236d6",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r5-unapproved/final-checks.json",
+      "sha256": "2d6da00d0079476c719d28f70349b848feeeb086d8e7a14c3e22d73b40852782",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r5-unapproved/liability-recommendation.md",
+      "sha256": "61b8aa5812975d903be10b5ac1c0da38036bd32d3e1c843129d57f34956a5d90",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r5-unapproved/mail-drill-followup.json",
+      "sha256": "382f2b2157f2960141a29819d4e465cdf36cba3b89fba3742ad63b49ee314726",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r5-unapproved/owner-decisions.md",
+      "sha256": "24757319a9aac1bbc07b3f64ed88dde69349b89aaedd6706e3ffcde5f5fb9241",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r5-unapproved/readiness.json",
+      "sha256": "38ee74a80928929edcc0977bda6d23247ffef014e5c7f944c651456f427ee5ed",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r5-unapproved/release-manifest.json",
+      "sha256": "fdc539881a7ce4915771d716ddc0ebeae4b63be203de7cc257d473a812d8cd42",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r5-unapproved/report.md",
+      "sha256": "5c027b5c5b7c1ac5a8a132c778dfbc254905ee41fe45603dc1abb0e44f41cf74",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/prior-r5-unapproved/t19-candidate.json",
+      "sha256": "299878f939dd56bd7de766b9787885ddb266ad4f9ebdf25b874c6fb5f88cbb13",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/private-recipient-scan.json",
+      "sha256": "0908f7aca0d8aa2eb9376b42d0325ac7ca627761b240db3f814d2a7f6a948a03",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-amendment-after.json",
+      "sha256": "cb3426a5ff8551fc4de510750232cb34f1b930242affe93f261119d2a49a9bbd",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-amendment-before.json",
+      "sha256": "393c9a9301efba58ebfdcc812db53ac1fdaa98f2114c6d0fd887cadf1d653e11",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-amendment-migration-receipt.json",
+      "sha256": "b1faeffe9eb48f39e9a20018cea54ccf68eb7881cc36e7c777de3bd870edd22e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json",
+      "sha256": "96a59c43fc3a917a5c3863f725e605b9f379958dcadc3ba359c5ed1bd8da9e86",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-controls-after.json",
+      "sha256": "57abe2c0b09fc5fbf22158fcee3d977e790a6322590df5b3ba3625a8a56e5b4f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-controls-before.json",
+      "sha256": "e994e0a7b727b82ff5b9fbfaecc62990bfdf03fa3098ef93ffe9b456140ebffd",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-controls-migration-receipt.json",
+      "sha256": "39f0f443f95b32a434fc1952b3b7de62e2f854a60ec2e9d86300ffe0395a528c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-essential-retention-receipt.json",
+      "sha256": "2e5519bb8347c37afc8af640b98be07c989615753a7d6d30781ffd14bd717c32",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-final-state.json",
+      "sha256": "7e345de3b47e81dacdddccaa3bae9936138d07d50a5338954a76d365decd3f49",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-followup-after.json",
+      "sha256": "bc0fb5d1040252aee39438c5f2e18a558418276702c58446bf588d7b1d13bf91",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-followup-before.json",
+      "sha256": "eae3625b9a3f3925002c0229a7ce0caf22fb105ef715fe93524ccb9bb3b56acd",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-migration-receipt.json",
+      "sha256": "006faba09ae8c9aa4afa16799d2e85906fb5fbcdd2341502df1c60d535adc454",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-preparation-after.json",
+      "sha256": "8db682eafa7795a8c3af0b6b2c5bf57e6a0962537e44ea99bb255891c6b58662",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-preparation-before.json",
+      "sha256": "0795be6845ac1303f575e3503f3573371ab8f93f0026d28f288477ba309164c3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/provider-configuration-proof.json",
+      "sha256": "b2bfe26d594d54bb7d4c75e79987dab7b594b4813f5b64ff21dccc0b1e60d4d3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/provider-followup.json",
+      "sha256": "45fafd5672644fa1486be67edb069d75074fe0955ce34c75487c02f6c54bb62a",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/public-service-check.json",
+      "sha256": "f05fce1576bc5714cbb7f4e436923021e6da2e3e4cc5e7cd5ae717c05e9609fb",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/python311-runtime.json",
+      "sha256": "dadafbbc91e4b571720593bfadd85628127d351bfe3194f2e466eac5b4efaada",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/railway-baseline.json",
+      "sha256": "c20f99380d1eca4a599e257153fe679bb3d117931d97bb2a1b3216328d3cd70e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/railway-config-shape.json",
+      "sha256": "43f908724731085109d30b0624d013987097e9c2c4d2dd7ed8b158b495e4775e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/reference-sources.json",
+      "sha256": "990e6f3f976e4dd06ed32ce89a3815ccc09caa8517be5fedf6450bc6174aa1de",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/rehearsal-shutdown.json",
+      "sha256": "4e9714240e3f3168348e462d51b5b715a490a79022a29841e1d8ca8568846f11",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/report.md",
+      "sha256": "adf5b7b830ff784da13332865af4e9906505fcdb6666989fd7fb6fb564c06af6",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/resend-resolved-configuration.json",
+      "sha256": "a73b90a83579b6e2ed124f475a9bd7305f298e024b8b3ecb9cd53e4663cd7ddc",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/rest-adapter-proof.json",
+      "sha256": "91e4ff4d0c8189f04586a9e6fbdc6b135cf4e9d4708c916c3cdc9e7d58b961b0",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/restore-quarantine-proof.json",
+      "sha256": "51124a6f683432d358eeb396ae27bebf5aee45e4ba98b6505716f5a39e488539",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-copy-permissions.json",
+      "sha256": "0dbcf2672bdc5998866bcd98f214169b32efb3d4abe09330210422634838b37f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-local-copies.json",
+      "sha256": "c04c22bc6d54a10f3387a607553962a4e28f60cbe6d09c20831f441a8b952143",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-local-followup.json",
+      "sha256": "c28761c0041fc8fc9834908c8fd4e20f8c2171e4a761f8548ff0564f16062dca",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-local-path-attempt.json",
+      "sha256": "1ae211c289ba061e2bacb38829ea923755fa7cd02dfb5a33fb7e594d38d09b6b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-vps-copies.json",
+      "sha256": "3fd67af9d059be76d22c9a2ad4dd06dc000edf4b0d85f75a5d51d82da6890c48",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retained-vps-followup.json",
+      "sha256": "134a5ed3d00a96082f78cf442c5d6099feef1a73afc9ee166b82fd60c4f6f899",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retention-applicability.md",
+      "sha256": "19c2b93c709bf650448fcc6bc4dd2f9cf34f3aaf405bbb5a1a307dc09a8f0ebf",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retired-origin-followup.json",
+      "sha256": "f4a338a8ffe94c90f2d518a320db9c9db26e61ac4cfc84a70d1b7b2f3ec93988",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retired-origin-proof.json",
+      "sha256": "3fd255b3755d88a02a6aa9902b0d1901cdd6cae848f8c8d49760840c738edb78",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/retired-physical-inventory-followup.json",
+      "sha256": "7ba9332878689dd2f50bd126aff6e00114b252fb5639d0de5167f189868d1d22",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/runtime-origins.json",
+      "sha256": "4093aa32fb91ac86117332417d90fe4ab4554cbdec969420ab24da04b2bb07ee",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/schema-capture.json",
+      "sha256": "97920854473419ac1657338a44b67922a5d88382f47fae13a478c4ee16c77f85",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/serving-followup.json",
+      "sha256": "2b348aeb9e75e0821d1399409b21655d9a52b96d8014ec434f0596390635348e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/serving-retry-followup.json",
+      "sha256": "973c94f042f8a84ced007f157de728c79f3cc20abb30bb34c1140c26257c16b0",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/storage-gateway-followup.json",
+      "sha256": "6776b76a937360b50ce3a320c6a291ed5ac55c6b3813a86071289ccccd9aef62",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/storage-gateway-proof.json",
+      "sha256": "58eb98e1987d07db857dde6f95046764bad09abfd23a57fa54f9704c6ce4761a",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/storage-provider-proof.json",
+      "sha256": "856642babb2fe2f8466745fbea583a7d20a6cbed01bc6ab3f7a718bd309da0d7",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/t19-candidate.json",
+      "sha256": "ab4353e6a0b3a07fe6c7f9011599591ec03c3509beb01daa8ae254ab1ef6f8af",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/t19-redline.diff",
+      "sha256": "b6eeb808f4b5cf9a5aa5bbb9d335d8e3481642e3ca7c61053bed91e4d20510cf",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/t19-replacement.txt",
+      "sha256": "d28e16593ad1a4fa4315b7dd8171cdb0dc822081d1d06c333e12c3982ae77df8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/task-start.json",
+      "sha256": "1987e10d845a40ba6f4f8ee5724982ee92fa6ba8ac8bcdb7108a11bba17a4b0e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/urgent-removal-followup.json",
+      "sha256": "ab65acc4e1b7f0ce096e2bed674faad8194214da641266dc227d69ff0c069b25",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-state-2026-09-07/REPORT.md",
+      "sha256": "03870d5a6e08c65dbfe3ae8454af4394e8f790233c4b0c620923a958807f271a",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-state-2026-09-07/release-check.json",
+      "sha256": "415118572b0d465a49a13e9b481df9c93aed07e46fff96ca4ae6fd08b4a7f8c1",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-state-2026-09-07/report-check.json",
+      "sha256": "6545c77a68ff690ccdb01c20e0c8012494f016a26932b280c29224907e9db600",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-release-state-2026-09-07/state.json",
+      "sha256": "736fbc28e54330d7137dd4770b185c0033ec290bb1403de621979c9bc5d35d4b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/README.md",
+      "sha256": "7a0331d75616fdedee6e42354a27c3e63bde18d6124b22b48d923484c9a8abc5",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/assent-and-release-plan.md",
+      "sha256": "686a97f305b44883c7cc90cba75045aea23fd98ea8b76c5eca975c9a2e2c44f2",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/browser-storage-review.json",
+      "sha256": "ee38381d561f191086b4b430f00ca77f28a7cb3f4e9a5a7b418c8b1bff6a5b2f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/build-drafts.py",
+      "sha256": "b5c818794ddad6d9e1ef98a5be38e10eb842b9d695c3749cdc085627d1a42817",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/build-maps.py",
+      "sha256": "0e74b3dbc8b4760f6432fe350817bf4a85d4d3d757094a53cb0b677a483945f3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/build-reader-assets.py",
+      "sha256": "cebf4c636d06b9b98bdf9d335312dc8121297799a4f0936f2a994db3958743bf",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/completion-overrides.py",
+      "sha256": "0a5d16ccd6f5f68e4854a37a5e743ed7c83ba76c18653f3fe27b8bbbbc0e13b1",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/contextual-notices.md",
+      "sha256": "e66fb8753e8763583ce18a0f10fa22dfca1b0f07bd77b15e64002d71a776522d",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/coverage-verification.json",
+      "sha256": "8c34d5272d4cf68ef0e401d4ac54c8c7dc1d52bd227d4d41470485b5f575c861",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/drafts/privacy.json",
+      "sha256": "25e1fe10b222feb068ef512bcbab97e5461d269c0989e8dca3ffb893593b2d0d",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/drafts/privacy.md",
+      "sha256": "076c3e06645576abc2c569904f9c9a67682db16ad9697625c6551d91341c1b6f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/drafts/terms.json",
+      "sha256": "9ac23f8dec77812551e42f8a6e2ad6e12a60c074e16fa29f949cf06bf83bca71",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/drafts/terms.md",
+      "sha256": "67628977b8e89c18c1d282c8b6129680c46d1e5d2865b2b1f68e720e88924c96",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/finding-coverage.json",
+      "sha256": "04ca3ca560868a99ec14e4a78dd70693bb7bb349bcf98771e4cc91f7c62c1cb3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/flow-coverage.json",
+      "sha256": "a72e187e62901f8f16bf332500d22ee585d145723c7633df59bd565d6c68af89",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/flow-coverage.md",
+      "sha256": "45f605e4c03f6d7b4c1b4e53d7c96319cf71fe61b5bb3e95b2c087c884a64f03",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/implementation.patch",
+      "sha256": "2035a5e80cac8e69b918940b561994e87de801b9ca98fe09b68ba71048cd0a92",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/legal-source-checks.md",
+      "sha256": "030d4c43af283b25d7b5f35c807d56f0505c420ba7aa63f5ea296543dbecd7f5",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/old-to-new-claims.json",
+      "sha256": "7a8886f6c186a249d9eaec94ef0dca6dc1bdf70d719e7e595f3dfbb53579c625",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/old-to-new.md",
+      "sha256": "6c03323bd3fd7f4adc94dc06957cb51da9bbacbc66ef44b4044d8cf7477530d8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/operating-plan.md",
+      "sha256": "553f7c670c5feb8745b063ded69be6138ff403f4b321fe0f4d765deb5c0a1e49",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/owner-decisions.md",
+      "sha256": "2b6c652f14729dbacb5c44c06a752fa33f1810dac844c507e0d7bebf54203cc9",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/recipient-review.json",
+      "sha256": "689fd54bc292bb335fb56ba9f3037d5837558cc80193d68bd59dd0187fdbb853",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/remediation-register.md",
+      "sha256": "d5b2dcbc3d2ac4120f70740df76243fbb5d5742038d48d15dfb64c0d1f52fe04",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/retention-review.json",
+      "sha256": "d561e94d346b9e8a7ad2d400141d3c2fa9fa328f5b9aecb312d6c9e8a2eda595",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/sentence-evidence-map.json",
+      "sha256": "024e1893d77650aca8b990a82b6ad123ff09581c07af46f29e6b46680f6dc969",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/unresolved-fields.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification.md",
+      "sha256": "be2204f2e6ad0445c64a16fd0e421c6be413ca006037c1ade53cbc0351c53e0e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/baseline-reproduction.json",
+      "sha256": "d0b2320fe3b2420fe639517847a8c9ac25bc30115161f647ed6e36fabe987795",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/final-summary.json",
+      "sha256": "8570405b5967a5260c1e2d3a078d1bfd75c720477b4397a82a46c7b76e7e3b03",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/package-checks.json",
+      "sha256": "30d9bf1380bc2afc1fc44c33a3044e6e901ad5410e8efa7de0059fe39d2284e8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/screenshots/current-auth-login-1440x900-actual.png",
+      "sha256": "84642d78783fbd25d538aef94908546a557c4ce69dc708f24ef541116299f41c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/screenshots/current-auth-login-1440x900-diff.png",
+      "sha256": "33c9f83f1dbf558f4c11e467f515c6ef0cd1cc3a49ae107f0d7d874ccd666d17",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/screenshots/current-auth-login-1440x900-expected.png",
+      "sha256": "e39734a2a6365f28486923ea318f2cbb84b8d706b76c19a49be73786910b4060",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/screenshots/rora-legal-update-privacy-desktop.png",
+      "sha256": "cd9278a674e6a76375ab92f3eeba5b8549832dc304b88adca0c6bed17ffc165c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/screenshots/rora-legal-update-privacy-mobile.png",
+      "sha256": "0904143e889e92df3849b98f48da6673cc524b17fe592bc761594784f3dbe2d7",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/screenshots/rora-legal-update-terms-desktop.png",
+      "sha256": "c78696e58df16feffaa5bc2ec4ce7c48416e31e455d65b0f21c9322fcb1adbec",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/screenshots/rora-legal-update-terms-mobile.png",
+      "sha256": "a47526f64b27b4093625688770bbec8be572f61b085c73c58d8e83533d7c2d81",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/screenshots/task-start-login-actual.png",
+      "sha256": "84642d78783fbd25d538aef94908546a557c4ce69dc708f24ef541116299f41c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verification/source-changes.json",
+      "sha256": "c36b946f6747deced0d6bbb7bdc41553ebc90c56702b679de4204597506710a3",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/legal-update-2026-09-06/verify-package.py",
+      "sha256": "83fd96e6f83bd9a66d5d37e1e8274cd6c80cf3699e879e2e8ed6e4a6b2b8127a",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/build-review.py",
+      "sha256": "7652ab806bbf54086eadcec043ddc5313f2a55416804039462664bcd1efca114",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/cli-guard-checks.json",
+      "sha256": "bfa20c54230d5eaca514589a73f8d5f12b894ffb4ce2fd4b178d3072e1e0f780",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/contact.md",
+      "sha256": "eaa982de49cba0dd3f7a145daa418298fdd9f986bd3f471cc1aa08b4930bad2b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/evidence.json",
+      "sha256": "7189427bd96f584b4d920973e07e5f0bf840ba7c1ed505b2296741035bb8d37c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/preview-checks.json",
+      "sha256": "ff7e57437f0ae977230d9c7fb9d7885121cf4bd14cc3ed800e631127777410ec",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/privacy-1440.png",
+      "sha256": "0aee63302439b0d7b29e0bb5f1c2ea2a22d11c568543c43269b3c944f473ea4e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/privacy-320.png",
+      "sha256": "c37875882858da5439de56542a96480ce2b4342c1b5c630e8c7e735cac79d4d8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/privacy-834.png",
+      "sha256": "889092eb57676615d2201da6dc2841ff07b237d8523c52b6a6a456b8efcda33c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/privacy-changes.patch",
+      "sha256": "6a378947c1997c279d75610e51423f6f40c44fb1dc1a8cf4ede831a7af4fef1f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/privacy.md",
+      "sha256": "77503067eb157d7bb882ebd31349191571693ed31d02d837f7ccfdf1b90c9127",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/processing-supplement.json",
+      "sha256": "9887f19731d4292b3a448213e8b37938cc1f3c0ceae2919a091f335878266661",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/report.md",
+      "sha256": "fe5ff301f970b8da2a89bf50dab8027cf1681e739c7883852d3489e19840f155",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/source-changes.json",
+      "sha256": "4eb20d383941eb01c195c3e1c7d6e811529cff545b916cd2fa1ec32fb5a3f4c7",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/source.patch",
+      "sha256": "be93cdf0fede288b15313121a75b421bb47ec9f64c78f52be3146e76c4521b21",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/task-start.json",
+      "sha256": "3db7f5bdc6f11282a7c1a3b3e31d0992e1900d13f61764ac2f0577ce381bb229",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/terms-1440.png",
+      "sha256": "b52c94f523d5083f7776eec90f080a0ff26335526508c3de3122193e18e88266",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/terms-320.png",
+      "sha256": "ca4949f6ba4222a2b7efba0ed548078dbd887ccf21a2b352a2e1750f1f857f34",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/terms-834.png",
+      "sha256": "37afec2c1a9dd38ad67f5ea8ceadc155a816d9accd10d28d749746e061ac11ae",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/terms.md",
+      "sha256": "c969154bda7a64904f06685ad273fe8c079725098115e05e8433869689d3aab0",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/verification.json",
+      "sha256": "1f4c3bc0eb102a0145d7c62b50531dcfd55ee0b74cd8e7648c60a105dc585e4f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-admin-coverage-2026-09-07/verification.md",
+      "sha256": "9618b4466a7e729ad55442fe175ef7a1d63d44dc7d5b9d31886e7d3c43fdd6e5",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/browser-observations.json",
+      "sha256": "a8b772f18068e6ee65d9b8c215252506bb0b151e10693faf44ebc539170a6dd9",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/build-packet.py",
+      "sha256": "a12af16b8dc0463d89193a2ef479b340b75ca921f495cc87817189c6275e8f02",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/check-secret-redaction.mjs",
+      "sha256": "8fbc83de653f02139bbcad0abbd6a8a5376b6a39ef08d9962f57a53bd796f93e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/checkpoint-end.json",
+      "sha256": "d69bb018cf1dc8d4915b34826ec724638e372d3386b5765d18a55eecd617b660",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/checkpoint-start.json",
+      "sha256": "d1756c622b287cb9e67c83ace1a188c86f54e85f7c2fac3388bce2a2a03c974d",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/collect-metadata.mjs",
+      "sha256": "28eaff46f7a911f3712cdc6d55aa0a4842a5cc2dc73a7763215d749965f56c2c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/collect-runtime-facts.mjs",
+      "sha256": "e7952b52e71fef6aa5a029d40c6c66538958660f141906ef7a54775fd40ff609",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/collect-view-facts.mjs",
+      "sha256": "1592094c18f8afb21b3c775bb9866483bc7bec2f65b2b0078264ffd29a5b6d46",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/coverage-reconciliation.json",
+      "sha256": "458757a8bde437355266c5afe5e477c384a613c8c3f69709d7c1b4ba8f734178",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/credential-redaction-check.json",
+      "sha256": "9ab1e0b981afe35bf1abc460ccf7db32a4acfffdaf313e5d008409d0f8a7d0bb",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/database-metadata.json",
+      "sha256": "86dcb555fd540d74839c3f539a76e46e981c365d5308f84699c8eef304b499e9",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/extract-source-shapes.mjs",
+      "sha256": "3949b583ff0e2ede7696566f748d4f7fd361fbe2027463dac196f6623c97851c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/local-landing.txt",
+      "sha256": "4d9ed20028bd8a4e33fef7fc17eefee5b59a6d446d553dd7d576fddb975669c0",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/local-privacy.txt",
+      "sha256": "db5374f804187db62c900275dc671b9cf00d9a8dd2121e8eb6918cdda02b369b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/local-terms.txt",
+      "sha256": "cf63be53ba25d7ad4ee376f8eae4669491d125ba33e3a835a6b4e46432a2054c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/observe-public-pages.mjs",
+      "sha256": "87bf96e395d68841f77102019af7d452513ee26e1ac637c9dfd200694f5373cc",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/packet-verification.json",
+      "sha256": "ca0960e36361a0d1231f27314a054d5610dfafc042af7df553f2962d11035145",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/policy-claim-matrix.json",
+      "sha256": "11de1fa83c6312ddf3d5a85db582dedfef4e8d8d9811b26d0919f347b11db920",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/policy-claims.json",
+      "sha256": "9ad8a325c8c3b72aa0139d0a88e2db942a2add7b2f0039b4066801fddbdaca37",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/policy-omissions-and-representations.json",
+      "sha256": "7a730694283a2032b36c9b3fdd820086578ccd9d472873d861ce83cea516fcc4",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/privacy-committed_head-extracted.txt",
+      "sha256": "6bfc8ba1b8f5825e3649fbd739d56bbdb9b5ca17011e9002e53494e3d08128a0",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/privacy-working_tree-extracted.txt",
+      "sha256": "85800a368ad3016d19d748c3938422fe52dc856055399ad8ea3b94df118248ed",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/production-landing.txt",
+      "sha256": "da42b878615ff98b5d0197acc6a70b067378e89f591ad2aa820b0b84f7a2ee6f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/production-privacy.txt",
+      "sha256": "11513fda19c740a7a3dfafb113753f50eaf898d51569b9ca3252ae8afaf8a46f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/production-terms.txt",
+      "sha256": "3c456ef6ebd569f681adef7d906696b68122d1014ba67b0291258aaf3aa78c63",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/public-route-observations.json",
+      "sha256": "2086df32f79e88470d72f37394df062db19c4baff9131d59b06fa9c89d2184ec",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/public-waitlist.txt",
+      "sha256": "4a361e8f23dc389c7c1b515f3be012d0026d2f9c07d5bb79b51759805b914336",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/rora-data-processing-inventory.json",
+      "sha256": "71d455580ee223e192d4cd952ccf9cb59b1bccaddaa31ca51137f9fe9128f2fe",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/rora-legal-update-handoff.md",
+      "sha256": "e25a37cd67c2e95f0193fcfd0007f1353de0f455bbdd8454eef36ecf3f482af8",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/rora-privacy-tos-recon.md",
+      "sha256": "e331da6f397c6c5b2ab632b5d0995535e55b74b6e1d0637324b5ef4d1fe4e93e",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/runtime-facts.json",
+      "sha256": "213f132edb301b7174f9a0cf2a4dc6199af87477c72c3bd037ceef8f5474a636",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/source-discovery.json",
+      "sha256": "be166974f00d8e24827041fe586bb6338c5bbd1e508ee12ed4f02b8a4ea8ca73",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/source-payload-shapes.json",
+      "sha256": "abfc357a896825cdc546bca40171576a79ef1a43430c4d5d9cbb8ca9cdba2d7f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/synthetic-verification.json",
+      "sha256": "7ff37e87c2af2ed261bbe6c62c12f3aea6667608971e4349ea65faaebb6522ba",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/terms-committed_head-extracted.txt",
+      "sha256": "1e17922271b2434a25ce03e3e27c53731cdfba06b85b5f6c4ceda7ffd6355619",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/terms-working_tree-extracted.txt",
+      "sha256": "093aa900d2c2d533b6c098454c166280ad1cc815dab4833f34ff46eb91e6207b",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/verify-packet.py",
+      "sha256": "fb1a5aa90ae1cc7a625942da89fd9e8f6dc21cb1bff0a3f92d3b0dd83257857f",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/verify-synthetic.mjs",
+      "sha256": "85b176a06f42aed464d298552556f49b7347ba68f4a869e99d001bf78b4466f9",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "docs/reports/privacy-tos-recon-2026-09-06/view-facts.json",
+      "sha256": "bd7653db801360d56062f0f2b43ab7cdac1e7cd75a1721fe06298f1a1ad02c6c",
+      "state": "present",
+      "category": "supporting_documentation"
+    },
+    {
+      "path": "embed-worker/legal_release.py",
+      "sha256": "29ed7d5dd90d9483edaaf9055caf0f828f3649ce2963dd3ab1c0d3e4c6532215",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "embed-worker/rora_embed_worker.py",
+      "sha256": "fcfca1a10e85ad48dfffbdeed5225d43e61806c0c40016a8e70f88226a27f9b8",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/legal-release/backend.Dockerfile",
+      "sha256": "7586d7c6018194ccd49611c737a9d3529591c184f3494e60498df0d3db46cd00",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/legal-release/backend.Dockerfile.dockerignore",
+      "sha256": "ed17bc94019fa2667f9212ef70d9148f38b8205ec94a53553902177e22276b75",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/legal-release/embed.Dockerfile",
+      "sha256": "6babb5f6777b6b481af4e1a03146d46a3a34a373f44c3dddf2ad0bdbe7cb5ead",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/legal-release/embed.Dockerfile.dockerignore",
+      "sha256": "6e97eab779666d2e433fac2bb48f35b19e3f9150a60bd0b109cada6e8b52556e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/legal-release/rora-legal-case-watch.service",
+      "sha256": "3d01803afeb0c6a0594d8f5ed6bca7987cbf3effca0206251afd44b90d77590c",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/legal-release/rora-legal-case-watch.timer",
+      "sha256": "e29d4ec6047f36d892616e2a6ccfd3107a81ee9892f02e2914fdc81d1dae4f1b",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/legal-release/rora-privacy-delivery-expiry.service",
+      "sha256": "7ea67d082f49c4f9175debfcbd975a88c1430522b4157610aa18148d1561f855",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/legal-release/rora-privacy-delivery-expiry.timer",
+      "sha256": "f14cca5dcc2f9dc7707c6ea8b0fd0cb7f3794b210e80904bdd6ad12c6600b4ff",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/vps/import-storage.mjs",
+      "sha256": "17371e8fbe831f2ea9a57dbad085705cea21caefad5a544c83c1f217c78e6dbb",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/vps/restore-database.sh",
+      "sha256": "900ba5a1089add4a8b6ff949843c62ab16b24d24fefd3b13159da52511f81c2e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "infra/vps/restore-storage.sh",
+      "sha256": "19374efc363bdf7c563a2a0879f9f294d72fb037b631afd5aeec5713c458acb8",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-admin-portal/src/components/TaskContactLookup.jsx",
+      "sha256": "c6e6cf5e9db075198f3043759e3a7846870ad133cca0d74768c1296e3b19fae3",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AudienceScreen.jsx",
+      "sha256": "08224a9761ae2bd2b36c97acb451a0c6491119bf48fa3592404e947227c7316a",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UserDetailScreen.jsx",
+      "sha256": "49b543325f56020bd264f20affe9ee63ee7790847038d39b2210955e8ff8b322",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UsersScreen.jsx",
+      "sha256": "69ec26c09fbd88c3b701b47dd19a1d43ca74df311c1c5472bfb138086c909480",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/package-lock.json",
+      "sha256": "a9690696e907425c598b0487a39c04a5c46bc6fe3a2b7d248dde85fab6f28f13",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/package.json",
+      "sha256": "65bdb6b0311513cff5fef55da8db69e255be7ec2fda66780dc60e9cf4e3efc2c",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/public/licenses/react-bits.txt",
+      "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9",
+      "state": "present",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "rora-frontend/scripts/verifyLegalReleasePreview.mjs",
+      "sha256": "fa680c8ee480e0a95ad7dfecdfdb305f406c71f099dc806f0a4f946ada3b2ba9",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/App.css",
+      "sha256": "ef2b57ec95dcfb9c5e1ee9c65a607f10eff596a7cd1fcb720bc662912515e3ca",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "sha256": "c36dc5c2443c080e7b5c761c26e7af7b5cab56f0cda52cc09ee85b5fec5b35ed",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/assets/login-carousel/feed.png",
+      "sha256": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+      "state": "present",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "rora-frontend/src/assets/login-carousel/messages.png",
+      "sha256": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+      "state": "present",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "rora-frontend/src/assets/login-carousel/overview.png",
+      "sha256": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+      "state": "present",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "rora-frontend/src/assets/login-carousel/profile.png",
+      "sha256": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+      "state": "present",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "rora-frontend/src/assets/login-carousel/verses.png",
+      "sha256": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+      "state": "present",
+      "category": "generated_or_static_runtime_asset"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "sha256": "197960f367ea73f589ed03ddc03572f938a67c562d33a3f67338921832e3dc32",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/components/DeletionRecovery.jsx",
+      "sha256": "68b8cba716714bac504508ff03f2d36f93b5bd947e8f32dc5947f2b382687c83",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "sha256": "8eaf21f2c2d8b8e929b25ce7595c466339c2f2d53dd2f67ef88c3f3fb0431e4c",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+      "sha256": "5e2512b89ce1378f04946776d525ae99a56b81e06bf653e640883a82c49b9963",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "sha256": "6e36ca3a50b68060ffdc483ad9d543db56099d200118f6191eb29b6631e6415d",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/main/utils/createIdempotencyKey.js",
+      "sha256": "fc0eb93243d69fbbda39b82b67cb33ec1cfb756a89673c46e213de3b6f7cd4e9",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "sha256": "ee2adc73e859da783f3f2037e20a54c28f5bcff52843de22453c25c5a7e7e574",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/Contact.jsx",
+      "sha256": "c5bbfb07b7ad4b06946df27b553159acc29236a8edf29389040a1121992a4d9e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/ForgotPassword.jsx",
+      "sha256": "f327062a06bd1f99442600920ed450f3b79dedcd5174fc19fe2a85e4a5b48553",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/Login.jsx",
+      "sha256": "c08ea5b73f6cf0a1d98bf6263ca4de52e5228dbbc3be6005fd51dcc9b16f1f34",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+      "sha256": "99b4b20d4294065a085e39fd6e060f3d3efe4be2239869999888f3e78c0c9333",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/Register.jsx",
+      "sha256": "a540e6a3d0e8b6b479674752837424e006aff4eed348ee5c21bd21a3099ce111",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/RegisterComplete.jsx",
+      "sha256": "604b237723c59f74c617724c7457418d3b43e281b7320794397fc78c63451347",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/TermsOfService.jsx",
+      "sha256": "6b24fe534a668c7cfaab6ce7eea727e2f425362d58ab87397aa5eb2296090fe5",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "sha256": "ff90f84e3470ef3c43f4cf5225ea13d170114685b5d4082766eaf155f99b1529",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/AuthFooter.jsx",
+      "sha256": "5c3b74be78f4314b98e9605fcbe547d648e956f4388d48d7a5f180aaf7370665",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/AuthShell.jsx",
+      "sha256": "40f89f7bbe5bf825625ed14065d7bf957163777acd1acf721cc1b3fb1ba57e08",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+      "sha256": "31d117fbbe09a4dd8937748cac2ff2e7941f037fd70a1fd40c3d96584b6b8eb4",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+      "sha256": "191e8bc35f285c5e973ddab734bad1eba8371ae3628da041400686ebbf9df27e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/Galaxy.css",
+      "sha256": "7ef46a02b5fe21a17b8d559bee5259d06463ba93cca876913a4a4e67d7ef4124",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/Galaxy.jsx",
+      "sha256": "35f97363b76c5f671080e0207373f2f74980ab0f7f36d54e6166e04feecc421a",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/LoginLayout.jsx",
+      "sha256": "a78b067e4a972647d43ae1bf19b3d2adcc806225e240baa9336ea632e2413086",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/LoginShowcase.jsx",
+      "sha256": "be5a74be4cbf6a7c3edf3b29709040e193987f716e2c2a4514c908f5909b74a2",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/SignupLayout.jsx",
+      "sha256": "c34ee898a85db46f4c97b2bfe32f9273ab0f0d6109357b355f6fddf405836de8",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/SignupPasswordField.jsx",
+      "sha256": "7cc1b398231a26c9a9b3c4191b48024dbe268774f8a7c56f44af41990fd11400",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/SignupProgress.jsx",
+      "sha256": "9f7cb96b3e4a1fa594db3a6eafde9dc82e37cfe1df80cd245d6262949012f077",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/birthdayPolicy.js",
+      "sha256": "29f19372e68ca1e656c61331e2ec06fe4a55b1ac3b2eb322a14345ed9857f238",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/login-layout.css",
+      "sha256": "6e73ce0336251f6fc9110c7cb60ef28aa5856f6004fb102a0d7b43fe6db5b534",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/passwordStrength.js",
+      "sha256": "e9c966727f48b9eb540c83a258a3d2989b1fb18408a824c31f0d12c8dc8fee51",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/screenBirthday.js",
+      "sha256": "611fd4398aeb5b8e452e5b2357f11aa8e3e0b681e908989308d5f3929ef5c6f3",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/signup-layout.css",
+      "sha256": "06fcd57cdf4cf4166f6320f78fed279f185f384e5f71c341341e4e41d114b83f",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/signupValidation.js",
+      "sha256": "87d97ba49094d31aa8f442c2ffe7b5b8550c3c2ed0c237713634b00b3706d264",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/useReducedMotion.js",
+      "sha256": "073987572115016e7ed6a24e70ca63fd553e1cda89c1c410990fc713eef55919",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "sha256": "7957933dcdc4983808780f11e9c95e7832e744a76b05f5e0273b299ba3e60f3a",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoLink.jsx",
+      "sha256": "8f32232fb7eee6e2685028d8ae6aa62c55a48ff3ef2cb1efb2a51304ef87dbb8",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+      "sha256": "8af461d9e40b20d7238b6fe4ef66772c14d8827634218185dc108424c6424542",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+      "sha256": "7396514b414bbdfaf7cc25c765bdd3adcab52285c8c73a95a5c9335d5d7476fa",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalContentsDropdown.jsx",
+      "sha256": "af4dfc3b6232374d26793894a16552bb9257b46f00b9c31c2c238f5938d76e28",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalDocument.jsx",
+      "sha256": "69dd832a0de0ebfb782473dc10cec5d0cfdc6ae1c551d84ec02a28090fc11f47",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalHistory.jsx",
+      "sha256": "d58cdb2640715e3f64d102e3aa32a412975100e188d5565a5c1488e50aea958b",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/archive/notices.json",
+      "sha256": "f444b822538124e1f9d1aec289f5bdfcf0e84ed67214b9fc063fe19e32dfc8c5",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/currentLegal.js",
+      "sha256": "2f605178da7969ca1501e6bd4051422f46b5a45f4ddb88eea2f8fd8b858c5bdd",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/infoNavigation.js",
+      "sha256": "752ba424488600feae5ce144355dd002df43bf75bab68b2fc3bc06a024b06a52",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/legal-document.css",
+      "sha256": "b2198c13b27e0269ada8d2e1a1271f146dd86b12a060af7f56c9b02436acc8f2",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/review/Review.jsx",
+      "sha256": "d79d27c18955e40a0189b6501b286032fc04011134266edd00965190050f37a7",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/review/drafts.json",
+      "sha256": "dc9bc86a85efce7f2e50775d09a99f16f0ac49ef44a476e0aea3552c9ee49047",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/review/entry.jsx",
+      "sha256": "8e3d2bfec5ce57c8a94a4b1f333c9199f8f248e3a3b19f0a0edb783b940a24cf",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "sha256": "0831490ba2a58b39ec1a9a753dedb039c96b976ae4b2fecd046e3c56166d5348",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-frontend/tests/visual/auth-uuid-compatibility.spec.ts",
+      "sha256": "55109e7408d3908dc282f5fa12bc4e401d309cd18e5da32542cfe5c69b0f04dd",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "rora-frontend/tests/visual/helpers.ts",
+      "sha256": "72356409aa8a7b85b1fea946fb8647adbd56fb90c4278083eb425ce58e00ab8c",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "rora-frontend/tests/visual/legal-completion.spec.ts",
+      "sha256": "addc6c60de5dd3edb1dbecb0a2c6c8ef592932ba16d5b46377820f489f7ba4c7",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "rora-frontend/tests/visual/legal-final-repair.spec.ts",
+      "sha256": "0a27e556ee30ff04297ad14ac336b1f60d565b4cb15921ae4c8e5e9a5371a5a7",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "rora-frontend/tests/visual/legal-pages.spec.ts",
+      "sha256": "b575a511257746abdd8a9b88ed4863ae0e55b0216f9d89155702598d83bb2690",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "rora-frontend/tests/visual/legal-update.spec.ts",
+      "sha256": "6cfc955b4c546a73f5d5ead26c396abcc46348dfc5a6ffbd97585c89a8c0d528",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "rora-frontend/tests/visual/login-landing.spec.ts",
+      "sha256": "b41359678eb0431b9e727a41ab2fb83e2d91361aa8be7998f5f254d0212fd6cf",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "rora-frontend/tests/visual/signup-redesign.spec.ts",
+      "sha256": "43baafa1a373fd381f5f8388a435ed65930fa9b0a64af6080b4c80293fd77f51",
+      "state": "present",
+      "category": "verification_source"
+    },
+    {
+      "path": "rora-frontend/vite.config.js",
+      "sha256": "2f6828fcf0b923b2ccca339b7122051812e14909fc51200a5b2a6ef0b0fb3622",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-landing/src/components/experience/Connected.jsx",
+      "sha256": "8a7945d44444019e6c2244988af1832dd03fca6340a01ad7306177f6a4e46a0e",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "rora-landing/src/components/experience/Opening.jsx",
+      "sha256": "91b41e7ca28732b915e309674ea8ae271c48290f818115b4cf5b9a81e05f6109",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "scripts/checkLegalRelease.mjs",
+      "sha256": "4d55cac4d8cd3b984e7d01316633d8041a067368146baeebcac66f08974f35a9",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "shared/auth/birthdayPolicy.js",
+      "sha256": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "shared/legal/catalog.json",
+      "sha256": "4c964905e7741ee657e55982dd6d4f5cfd72f078bea04ad72816e841e60c8761",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha256": "a8471aecf11aea74367951f5d3d362e711d9513cc5623ba3a189f44187f97995",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    },
+    {
+      "path": "shared/legal/releaseGuard.mjs",
+      "sha256": "d1184bad56caa2023d75c7fef840412cd125c0ff953fd55401a26bfd3cd4fb29",
+      "state": "present",
+      "category": "runtime_source_or_configuration"
+    }
+  ]
+}

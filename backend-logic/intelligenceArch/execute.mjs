@@ -1,3 +1,4 @@
+import { assertLegalInputBoundary, assertLegalProviderBoundary } from "./contract/legalInputBoundary.mjs";
 // Intelligence Core — bounded execution of one logical invocation.
 //
 // A logical invocation is "the consumer asked once". A physical attempt is one
@@ -89,6 +90,8 @@ export async function executeInvocation({
   adapter, invocation, model, workload, callRole,
   logicalInvocationId = null, env = process.env, signal = null, deadlineMs = null,
 }) {
+  assertLegalInputBoundary({ ...invocation, workload });
+  assertLegalProviderBoundary(workload, adapter?.id);
   const deadline = resolveDeadlineMs({ workload, callRole, requestedMs: deadlineMs });
   const attempts = [];
   let attemptIndex = 0;

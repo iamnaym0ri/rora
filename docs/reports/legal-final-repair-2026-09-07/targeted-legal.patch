@@ -1,0 +1,358 @@
+--- before-final-repair/terms.md
++++ final/terms.md
+@@ -6,7 +6,7 @@
+ 
+ ## 1. Your agreement with Rora
+ 
+-These Terms govern your use of Rora’s websites and social platform, including Main, Verses, messages and publishing features. Rora is personally operated from Texas, United States, by Joshua, known publicly as naym0ri. “Rora,” “we” and “us” refer to that operator. Contact rora-contact@rorasocial.com.
++Rora is operated by Joshua Nyamori, known publicly as naym0ri, from Texas, United States. Contact rora-contact@rorasocial.com. These Terms govern your use of Rora’s websites and social platform, including Main, Verses, messages and publishing features. “Rora,” “we” and “us” refer to that operator.
+ 
+ Creating an account or selecting a clearly identified agreement action records your agreement to the Terms presented. The Privacy Policy separately explains information handling; acknowledging it is not blanket consent to every use of information. Feature-specific terms apply only when clearly identified and relevant to the feature you use.
+ 
+@@ -20,11 +20,13 @@
+ 
+ Provide accurate required account information and keep contact information current. Protect your password and verification codes and tell us promptly about suspected unauthorized access. You are responsible for your authorized use of the account; this does not make you automatically liable for every misuse that you could not reasonably prevent.
+ 
+-A missing birthday must be completed before ordinary account use. A rejected registration or restricted account needs the correction or eligibility review described on Contact; changing the date does not complete that review. A valid self-declared birthday indicating 16 or older satisfies the minimum-age screen. It is not independent age verification or proof of adulthood. The birthday check is separate from Terms agreement and Privacy acknowledgment. Reports are investigated, and a report alone does not establish that someone is underage. A confirmed under-16 account is restricted and closed with proportionate correction or reconsideration for mistakes. Known under-13 users require prompt, distinct child-privacy handling under applicable law rather than ordinary voluntary recovery.
++A missing or invalid birthday must be completed or corrected before ordinary account use; it is not proof that someone is underage. A rejected registration or restricted account needs the correction or eligibility review described on Contact. A valid self-declared birthday indicating 16 or older satisfies the minimum-age screen, but does not independently verify age, establish adulthood or override an existing review restriction. The birthday check is separate from Terms agreement and Privacy acknowledgment.
++
++Reports are investigated; an allegation alone does not establish that someone is underage. A confirmed under-16 account is restricted and closed, with proportionate correction or reconsideration for mistakes. Restriction is separate from irreversible deletion. Legal documents, privacy/help requests and logout remain accessible. A confirmed mistake can be corrected before cleanup is claimed; completed erasure cannot be undone. Known under-13 users require prompt, distinct child-privacy handling under applicable law, rather than ordinary voluntary recovery or an unnecessary review delay.
+ 
+ <a id="section-3"></a>
+ 
+-## 3. Accounts, identity and security
++## 3. Accounts, Main and Verses
+ 
+ A Rora account is the shared identity behind Main and your participation in different Verses. A Verse-specific profile may present a different name or appearance while remaining linked to the account internally. Main supports account activity and access to joined environments.
+ 
+@@ -34,7 +36,7 @@
+ 
+ <a id="section-4"></a>
+ 
+-## 4. Main, Verses and publishing
++## 4. Audiences and publishing
+ 
+ Respect the audience, membership and publication rules of each feature. Public profiles or published work may be discoverable and may reach people outside a particular Verse. Joining an environment does not make every contribution public or authorize its owner to republish everything.
+ 
+@@ -44,7 +46,7 @@
+ 
+ <a id="section-5"></a>
+ 
+-## 5. Owner and local moderation responsibilities
++## 5. Your rights and responsibilities for content
+ 
+ You retain the rights you have in the content you create or submit. Posting does not transfer ownership to Rora, a Verse owner or another member. Other contributors and licensors retain their own rights.
+ 
+@@ -60,13 +62,13 @@
+ 
+ Rora may use service providers to carry out those purposes under appropriate terms. This permission does not transfer ownership, authorize unrelated advertising or promotion of your work, or permit training unrelated general-purpose models on it. Use beyond these purposes needs a separate lawful permission.
+ 
+-The permission normally ends when the content is deleted from the service, subject to the limited recovery, separately held copies and justified retention described in T16 and the Privacy Policy. Any surviving permission is limited to that remaining purpose. Another member’s permitted use or independently retained copy is not automatically revoked by your deletion.
++The permission normally ends when the content is deleted from the service, subject to the limited recovery, separately held copies and justified retention described in section 16 and the Privacy Policy. Any surviving permission is limited to that remaining purpose. Another member’s permitted use or independently retained copy is not automatically revoked by your deletion.
+ 
+ Transferring a Verse transfers its administrative continuity, not all copyright in members’ or the departing owner’s work. A specific separate permission for a work must be valid in its own right. There is no blanket transfer license that overrides the account-deletion choice.
+ 
+ <a id="section-7"></a>
+ 
+-## 7. Rora materials and third-party rights
++## 7. Verse owners and local moderation
+ 
+ Verse owners and moderators may manage membership, roles, local rules, supported publication choices and other controls Rora gives them. Use those powers fairly and for their stated purpose. Do not misrepresent yourself as Rora staff or use an administrative role to collect unrelated personal information.
+ 
+@@ -76,7 +78,7 @@
+ 
+ <a id="section-8"></a>
+ 
+-## 8. AI-assisted features
++## 8. Community standards
+ 
+ Do not use Rora for unlawful content or conduct, harassment, credible threats, hateful abuse, exploitation, fraud, impersonation, doxxing or other serious privacy violations. Do not share intimate imagery without the depicted person’s consent, including deceptive synthetic imagery.
+ 
+@@ -88,7 +90,7 @@
+ 
+ <a id="section-9"></a>
+ 
+-## 9. Community standards
++## 9. Mature subjects and explicit content
+ 
+ Rora allows broad lawful subject matter, including discussion of mature issues, subject to its rules and the feature’s audience. Mature discussion is not automatically sexually explicit material.
+ 
+@@ -132,13 +134,13 @@
+ 
+ If an intimate photo or video depicting you was shared without your consent, you or an authorized representative can request removal through Contact. This includes digital forgeries and AI-generated intimate imagery. You do not need a Rora account or ownership of its copyright.
+ 
+-The public request instructions explain the signature, location, good-faith statement and safe contact information needed for a valid request. Do not attach the intimate image. For requests covered by the TAKE IT DOWN Act, Rora must remove the reported material within 48 hours and make reasonable efforts to identify and remove known identical copies within that period.
++The public request instructions explain the signature, location, good-faith statement and safe contact information needed for a valid request. Do not attach the intimate image. For requests covered by the TAKE IT DOWN Act, Rora must remove the reported material within 48 hours of receiving a valid request and make reasonable efforts to identify and remove known identical copies within that period. Weekends and the time needed to review a request do not restart that clock.
+ 
+ An incomplete request may still justify action under the safety rules. We may ask for necessary information and provide a request reference and outcome. Child-exploitation concerns also require appropriate reporting and preservation where law applies.
+ 
+ <a id="section-14"></a>
+ 
+-## 14. Connections, external services and calls
++## 14. AI and external services
+ 
+ Rora can use automated tools for recommendations, search, technical processing and supported AI-assisted setup. Outputs may be incomplete, inaccurate or unsuitable. Review a generated name, description or configuration before relying on or publishing it; do not submit a confidential brief you are not authorized to share for that feature.
+ 
+@@ -162,7 +164,7 @@
+ 
+ You can request account deletion through account controls or contact the operator when that route is unavailable or you are exercising a legal right. The normal process requires account authentication and sets one 30-day recovery deadline when the request is accepted.
+ 
+-During recovery, your content is hidden and ordinary account activity is restricted. Still-owned user-created Verses close and members receive an in-app notice identifying the closure and help route. Rora-made environments continue. A Verse already handed over continues under its new owner.
++During recovery, your content is hidden from ordinary Rora access and ordinary account activity is restricted. Still-owned user-created Verses close and an in-app notice identifying the closure and help route is made available to affected members. Rora-made environments continue. A Verse already handed over continues under its new owner. Hiding does not recall information already delivered to someone’s device.
+ 
+ Signing in alone does not restore the account. Before the deadline, an explicit authenticated restoration can reactivate it and eligible Verses you still own, subject to independent restrictions. Restoration cannot reverse a completed handover. Once the deadline passes and irreversible cleanup becomes due, restoration is unavailable.
+ 
+@@ -180,9 +182,9 @@
+ 
+ You may stop using the service and use the relevant account or deletion controls. Contact the operator if a restriction prevents you from using a necessary exit or rights route.
+ 
+-We may suspend or end access for serious or repeated violations, material security risks, applicable legal requirements or a lawful discontinuation of the service. Action must be proportionate to the reason and preserve required notice, review and mandatory rights. T10 explains enforcement and review.
+-
+-Termination does not automatically give a Verse owner rights in your work or make all retained information anonymous. Content and account consequences follow T6, T16 and the Privacy Policy. Legal reading, public reports and Contact remain available without accepting a new agreement merely to use them.
++We may suspend or end access for serious or repeated violations, material security risks, applicable legal requirements or a lawful discontinuation of the service. Action must be proportionate to the reason and preserve required notice, review and mandatory rights. Section 10 explains enforcement and review.
++
++Termination does not automatically give a Verse owner rights in your work or make all retained information anonymous. Content and account consequences follow sections 6 and 16 and the Privacy Policy. Legal reading, public reports and Contact remain available without accepting a new agreement merely to use them.
+ 
+ <a id="section-18"></a>
+ 
+@@ -198,13 +200,17 @@
+ 
+ ## 19. Service responsibility and liability
+ 
+-Rora will provide the service with the care and responsibility required by applicable law. We cannot guarantee uninterrupted or error-free operation, compatibility with every device, or the accuracy or lawfulness of every user’s content. Beta status does not remove mandatory rights or remedies.
+-
+-Nothing in these Terms limits liability that cannot lawfully be limited, including applicable liability for fraud, deliberate misconduct, death or personal injury caused by negligence, or mandatory consumer remedies.
+-
+-For consumers, responsibility for loss is determined under applicable law, including causation, reasonable foreseeability and any lawful duty to reduce loss. These Terms do not impose a fixed monetary cap on a consumer’s recoverable loss.
+-
+-If you use Rora wholly for business purposes, and subject to the preceding nonwaivable protections, Rora’s aggregate liability arising from the service is limited to the greater of US$100 or the amount you paid Rora for the service in the 12 months before the event giving rise to the claim. This business-use limit does not apply where it would be unlawful or unfair under a law that protects you. It is not a condition on making a complaint or exercising a statutory right.
++Rora is a free beta that may contain bugs, experience interruptions or change features. We do not guarantee uninterrupted availability, compatibility with every device, recovery of every file, a particular business result or permanent hosting. Keep independent copies of work important to you. These expectations do not excuse our failure to exercise legally required care or override a specific binding promise, including our content-removal, privacy, security and notice duties.
++
++Nothing in these Terms excludes or limits liability for fraud, fraudulent misrepresentation, deliberate misconduct, gross negligence, or death or personal injury caused by negligence. Nothing limits liability or remedies that applicable law makes nonwaivable, including mandatory consumer and data-protection rights. Monetary limits do not prevent you from seeking a correction, removal, injunction or other available nonmonetary or statutory remedy.
++
++For users who reside in the United States, the following limits apply only to claims that applicable law allows us to limit. Apart from specific binding promises and mandatory warranties, the beta is supplied as available, without implied warranties of merchantability or fitness for a particular purpose. For ordinary contract claims or claims of ordinary negligence arising from your use of the service, our total monetary liability to you for claims arising from the same event or a related series of events is limited to the greater of US$100 or the amount you paid Rora for the service in the 12 months before the first event in that series. Related claims share that limit regardless of the number of claims or legal theories; unrelated events do not share a lifetime cap. We do not accept liability for lost business profits, business opportunities or business goodwill resulting from an ordinary service interruption. These limits do not apply to the liabilities and remedies protected in the preceding paragraph, or where the particular limitation is prohibited, unconscionable or otherwise unenforceable. They do not shorten a statutory claim period.
++
++For users who reside outside the United States, including in the EEA, United Kingdom and Switzerland, the US warranty exclusions, monetary cap and business-loss exclusion above do not apply. Responsibility is determined by applicable law, including its rules on breach, causation, reasonably foreseeable loss and reasonable steps to reduce loss where those rules apply. Mandatory consumer guarantees, remedies for defective services and data-protection compensation remain available. This paragraph does not promise compensation for loss for which Rora has no legal responsibility.
++
++The US limits cover eligible personal, mixed and business use when an enforceable agreement and applicable law permit them. Owning or moderating a Verse does not itself make someone a business user. Users remain responsible for their own content, permissions and conduct within the controls actually available to them; this does not transfer Rora’s own duties to a Verse owner or require users to indemnify Rora. Meeting the minimum signup age does not establish adulthood or remove legal rules about a minor’s capacity to contract.
++
++Contacting us is an available way to resolve a problem, not a prerequisite to a complaint, court claim or other mandatory remedy. This section does not remove accrued rights or change the separate rules for account deletion, Verse continuity, enforcement or disputes.
+ 
+ <a id="section-20"></a>
+ 
+@@ -230,4 +236,4 @@
+ 
+ If you do not agree to a new version, you can read the legal information, seek help and exercise applicable rights; use of affected account features may depend on agreement. We will provide appropriate transition and exit options without taking away accrued or mandatory rights.
+ 
+-After termination, only provisions needed for their stated purpose survive, such as existing lawful claims, applicable dispute rules and the limited remaining content or retention purposes described in T6 and T16. Survival is not an indefinite license for unrelated uses.
++After termination, only provisions needed for their stated purpose survive, such as existing lawful claims, applicable dispute rules and the limited remaining content or retention purposes described in sections 6 and 16. Survival is not an indefinite license for unrelated uses.
+--- before-final-repair/privacy.md
++++ final/privacy.md
+@@ -6,7 +6,7 @@
+ 
+ ## 1. Who operates Rora and what this notice covers
+ 
+-Rora is personally operated from Texas, United States, by Joshua, known publicly as naym0ri. In this notice, “Rora,” “we” and “us” refer to that operator. Contact rora-contact@rorasocial.com about privacy, your information or this notice. The Contact page provides instructions for people with or without an account.
++Rora is operated by Joshua Nyamori, known publicly as naym0ri, from Texas, United States. Contact rora-contact@rorasocial.com. In this notice, “Rora,” “we” and “us” refer to that operator. Use that inbox for privacy questions, your information or this notice. The Contact page provides instructions for people with or without an account.
+ 
+ This notice covers Rora’s websites, waitlist, registration, Main, Verses, messages, media, recommendations, optional connections, support and safety operations. It also covers information still held from earlier features. Describing an optional feature does not mean that it is enabled for everyone or in every country.
+ 
+@@ -18,7 +18,9 @@
+ 
+ ## 2. Information you provide
+ 
+-You provide registration and account information such as email, username, authentication information and your full date of birth. The birthday screen runs before a new email verification record or signup connection to Google or Discord is started. Password authentication stores a password hash. Eligible but unfinished registrations can have temporary verification and provider records. An existing-account sign-in can receive provider information to look for a linked account; it does not create a new account without the signup checks. A separate waitlist submission contains your email and any optional information you choose to provide.
++Before registration, we receive the birthday you submit to check eligibility. The screen uses a session cookie and a temporary decision record to keep that registration consistent and limit immediate retries. The decision record contains a session-derived identifier, result, expiry, a protected birthday comparison value for an eligible result and, when issued, a linked signup token. It does not contain the birthday, email, IP address or provider identity. Receiving and checking the submitted birthday is still processing personal information; ordinary connection and security records can also exist before an account is created.
++
++The birthday screen runs before a new email verification record or signup connection to Google or Discord is started. Continuing registration provides account information such as email, username, authentication information and your full date of birth. Password authentication stores a password hash. Eligible but unfinished registrations can have temporary verification and provider records. An existing-account sign-in can receive provider information to look for a linked account; it does not create a new account without the signup checks. A separate waitlist submission contains your email and any optional information you choose to provide.
+ 
+ Profiles can contain a display name, biography, photos, background images and links. We record account and Verse settings, memberships, follows, invitations, blocks, join requests and referrals. Required fields are identified in the form; optional profile details are your choice.
+ 
+@@ -38,7 +40,9 @@
+ 
+ Where learning is enabled, discovery uses interactions such as impressions, clicks, joins, dismissals, likes, saves, searches, time spent and return visits. These can produce interest or taste profiles, weights, numerical representations called vectors, and similarity scores. Information linked to an account or persona does not become anonymous just because it is a number or an inference.
+ 
+-Safety and operations can produce reports, content snapshots, review outcomes, case notes, audit trails, scoped support-access records and operational exports. AI accounting separately records routing, attempts, usage totals, timestamps and associated account, Verse or run identifiers. Such accounting is distinct from a raw prompt or a model’s training data.
++Safety and operations can produce reports, content snapshots, review outcomes, case notes, audit trails, scoped support-access records and operational exports. Earlier platform staff notes about identified accounts include text, author identity and role, and creation or edit times. New portal note entry and ordinary note browsing are paused pending their purpose, access and retention review. Necessary support and legal case records remain separate. Privileged-action records can include the operator’s identity, role, IP address and session reference, the action and time, affected account or content references, and details of the action. They can concern both the operator and the people affected. AI accounting separately records routing, attempts, usage totals, timestamps and associated account, Verse or run identifiers. Such accounting is distinct from a raw prompt or a model’s training data.
++
++New internal audience measurement and its dashboard are paused in this release. Earlier daily records are restricted for review. They contain counts and dates rather than individual birthdays or session identifiers, but small groups and comparisons can still reveal personal information. Only actually observed activity is treated as measured; unavailable historical figures are not reconstructed from current birthdays. Releasing or retaining statistics as anonymous requires more than removing names or hiding small numbers.
+ 
+ <a id="section-4"></a>
+ 
+@@ -58,9 +62,9 @@
+ 
+ We use information to register and authenticate accounts, apply the age requirement, deliver requested content and messages, manage membership and permissions, store settings, administer ownership changes and handle recovery or deletion.
+ 
+-We also use information for search and recommendations, interest profiles where enabled, assisted Verse setup, service reliability, security, fraud prevention, moderation, appeals, support, cost management and legal requests. The information needed depends on the feature and purpose; providing an account does not make every optional use necessary.
+-
+-Where EU or UK data-protection law applies, we rely on contract necessity for the core account and communication functions you request; legitimate interests for proportionate security, reliability, support, service administration and appropriate recommendations; legal obligations where a specific law requires processing; and consent where the particular optional processing or browser technology requires it. Relevant legitimate interests include keeping the service usable and safe and helping people find relevant environments. Those interests must be balanced against your rights and expectations, with particular care for teenagers.
++We also use information for search and recommendations, interest profiles where enabled, assisted Verse setup, service reliability, security, fraud prevention, moderation, appeals, support, cost management and legal requests. New internal audience measurement is paused. Reusing birthdays or session activity for that separate purpose requires a necessity, compatibility and privacy assessment before it begins; an eligibility check does not establish a need for statistics. The information needed depends on the feature and purpose; providing an account does not make every optional use necessary.
++
++Where EU or UK data-protection law applies, we rely on contract necessity for the core account and communication functions you request; legitimate interests for proportionate security, reliability, support, service administration and appropriate recommendations; legal obligations where a specific law requires processing; and consent where the particular optional processing or browser technology requires it. Relevant legitimate interests include keeping the service usable and safe, administering the requested service, and helping people find relevant environments. Those interests must be balanced against your rights and expectations, with particular care for teenagers. Reusing birthdays or session information for audience measurement requires assessment of that purpose and its compatibility with the original use; describing it here does not replace that assessment or any consent required by law.
+ 
+ You can object to processing based on legitimate interests, including related profiling. We will consider your circumstances and stop unless an applicable legal ground permits continuation. You can withdraw consent for future processing without changing the lawfulness of processing before withdrawal. We do not rely on your acknowledgment of this notice as blanket consent.
+ 
+@@ -76,6 +80,10 @@
+ 
+ Verse owners and moderators administer the environment within the roles Rora gives them. They are not automatically Rora staff and do not receive all account information or unrelated conversations. The operator has separate platform administration, safety and support responsibilities. Some support access is specifically scoped and time-limited; Rora does not promise that every administrative path has the same restriction.
+ 
++Authorized platform moderators and administrators use an internal portal for account lookup, moderation and support within their assigned permissions. Ordinary account lookup shows account identifiers, usernames and signup dates; it does not offer email-fragment search or display account email addresses. A dedicated contact-address lookup and portal staff-note entry and browsing are paused pending their purpose, access and retention review. Support correspondence can still contain contact details you provide for that request. Relevant permissions also allow access to content, reports, appeals and moderation history; bug reports and feedback have a separate administrator permission. These platform permissions are distinct from a local Verse role.
++
++Routine privileged-action views show limited action metadata. More detailed records needed for a privacy or retention review are restricted to an authorized, assigned operator task. Critical contact disclosure and reviewed record changes require an audit record; some older operational actions use best-effort logging. We do not promise that every action or access produces an identical or complete audit trail. Access must serve its authorized purpose and does not permit unrelated browsing or disclosure.
++
+ Room Network and Channel Hub organize conversations and participation. Reader is for written publications; Showcase Wall presents uploaded work. Main may display eligible published work from joined Verses under its access rules. Private conversations are not redistributed into Main as published work. Aesthetic is a Rora-made environment with its own discovery and learning features.
+ 
+ A file has its own delivery path as well as a page or message audience. Restricted uploads must use a supported protected path; a feature may be unavailable while its file protection is being completed. Do not use Rora as a confidential document vault. People who legitimately receive material may retain or share their own copies, and changing an audience cannot retrieve copies they already hold.
+@@ -84,7 +92,7 @@
+ 
+ <a id="section-7"></a>
+ 
+-## 7. AI, similarity and automated assistance
++## 7. Recommendations, inferred interests and your controls
+ 
+ Rora uses information to recommend Verses and eligible content, order feeds, find similar material and offer search or aesthetic discovery. Recommendations can combine your interactions and inferred interests with content characteristics, membership, freshness, aggregate activity and other enabled signals. Different surfaces need not use the same ordering.
+ 
+@@ -96,11 +104,13 @@
+ 
+ <a id="section-8"></a>
+ 
+-## 8. Recipients, providers and international processing
++## 8. AI and other service providers
+ 
+ Rora uses hosting, database, storage, networking and security services to run the platform. The service uses Supabase-based storage and database components and infrastructure providers. Providers may process information on Rora’s behalf under their terms and applicable safeguards. Their own processing as independent services, such as an account you hold directly with them, is governed by their notices.
+ 
+-AI-assisted Verse setup can send the brief and relevant setup information you submit to the configured model provider. Rora’s provider integrations include OpenAI and Anthropic. Optional aesthetic image naming and AI analysis of operational incident text are paused while their input permissions and safeguards are completed. Existing related records still follow the retention and rights rules in this notice.
++We use a content delivery network (CDN) to keep temporary copies of publicly accessible media closer to viewers. This can include public user uploads, helping pages load faster and reducing repeated transfers from storage. Media that requires a particular account, membership or other restricted audience uses access checks and is not offered for shared CDN caching.
++
++AI-assisted Verse setup sends the brief and relevant setup information you submit to the configured model provider when you request generation. The release uses OpenAI for text setup; Anthropic is also an integrated provider used by earlier workloads. Optional aesthetic image naming, new AI trend discovery and AI analysis of operational incident text are paused. They do not run merely because an older provider configuration enabled them. Existing related records still follow the retention and rights rules in this notice. A change of recipient or processing purpose requires an updated feature explanation and any further notice or choice required by law.
+ 
+ Numerical image or text features may be computed by an embedding service, and an enabled image-safety service may assess eligible material. This processing is different from training a general-purpose model. Rora’s content permission does not authorize unrelated general-purpose model training or unrelated advertising use of your work.
+ 
+@@ -116,6 +126,8 @@
+ 
+ Rora uses session and security cookies to maintain sign-in and protect requests. Browser storage can also preserve interface preferences, navigation state, selected Verse or persona, drafts, recent searches, impression or interaction state and feature caches. Some state is shared across tabs; some lasts until the tab closes, you clear it or the feature replaces it.
+ 
++The public-media CDN copies described in section 8 are separate from cookies and storage on your device. Clearing browser data does not remove a copy held by the CDN; changing access or removing content starts the controlled-copy process described in section 10.
++
+ Registration form drafts and verification credentials are kept in the open tab’s memory rather than persisted as signup drafts. Opening the signup forms removes the older stored signup-draft keys. This does not remotely erase browser data on a device that never opens Rora again.
+ 
+ Not every browser key is an advertising tracker, and not every useful key is strictly necessary. We assess the purpose of optional storage and obtain a choice where law requires it. Rora does not treat agreeing to the Terms or acknowledging this notice as consent to all browser storage.
+@@ -128,9 +140,11 @@
+ 
+ We keep information for the purpose it serves, taking account of account status, your choices, security needs, legal obligations and the nature of any request or dispute. Retention is not extended simply because storage is available. Expiration of a token or a cache entry is different from deletion of every related record.
+ 
+-When an account-deletion request is accepted, it establishes one 30-day recovery deadline. The account’s content is hidden and normal account activity is restricted. Still-owned user-created Verses close and members receive an in-app closure notice. Rora-made environments continue. A Verse already transferred remains under its new owner, but the departing person’s own content still follows deletion.
+-
+-Signing in alone does not cancel deletion. Before the deadline, an authenticated explicit restoration can reactivate the account and eligible still-owned Verses, subject to independent safety restrictions. Restoration cannot reverse a completed transfer. After the deadline, irreversible cleanup begins and restoration is unavailable.
++An audience change updates Rora’s access checks and starts removal of affected CDN copies. A removal request can be saved before controlled-copy cleanup finishes. Failed cache or storage removal stays queued for retry and is not confirmation of completion. Before deleting a stored file, we check for other current uses; remaining access must still follow those uses’ permissions. The recovery period and restricted retention exceptions below continue to apply, separately from copies independently kept by recipients.
++
++When an account-deletion request is accepted, it establishes one 30-day recovery deadline. The account’s content is hidden from ordinary Rora access and normal account activity is restricted. Still-owned user-created Verses close and an in-app closure notice is made available to affected members. Rora-made environments continue. A Verse already transferred remains under its new owner, but the departing person’s own content still follows deletion. Information already delivered to someone’s device cannot be recalled by hiding it on Rora.
++
++Signing in alone does not cancel deletion. Before the deadline, an authenticated explicit restoration can reactivate the account and eligible still-owned Verses, subject to independent safety restrictions. Restoration cannot reverse a completed transfer. After the deadline, cleanup becomes due and ordinary restoration is unavailable. Scheduled processing and retries can take additional time; the deadline is not a claim that every byte is already erased.
+ 
+ Cleanup removes the account and its authored content, relevant files, personal search and taste information and covered queued or derived records. If a required step fails, content stays inaccessible and cleanup retries. We do not mark completion merely because the account row has disappeared. Untransferred Verses remain closed; administrative continuity does not preserve the departing person’s posts, Reader works, Showcase uploads or message bodies.
+ 
+@@ -138,7 +152,7 @@
+ 
+ Restricted backup, migration, security or legal-evidence copies need separate handling. Any necessary exception must have a defined purpose, restricted access and a review or expiry, and must not be used to rebuild an ordinary profile or reactivate removed content. We do not promise that every independently held or backup copy disappears at exactly 30 days. Contact us for the retention information relevant to your data or request.
+ 
+-Account and birthday information: kept while the account is active and, for ordinary deletion, during the 30-day recovery period. After that, it follows the cleanup and narrowly justified exceptions described above. An eligibility review keeps only the information needed to assess the account and correct or remove it; it does not automatically start an ordinary recovery period.
++Account and birthday information: kept while the account is active and, for ordinary deletion, during the 30-day recovery period. After that, it follows the cleanup and narrowly justified exceptions described above. An eligibility review records a private restriction flag, reason, start time and review reference while the issue remains open. A successful correction clears those account review fields; a necessary decision record follows the separate case-retention criteria below. Restriction does not itself erase the account or start an ordinary recovery period.
+ 
+ Unfinished registration and sign-in: pending signup tokens last 30 minutes; verification and reset codes last 10 minutes. Expired or consumed records are removed by scheduled maintenance. A session-bound eligibility decision contains a result and, for an eligible birthday, a protected comparison value rather than the date itself. Eligible decisions expire after 30 minutes; a rejection marker expires after 24 hours and cannot be replaced by a different birthday while it is active. Expired decisions are removed by maintenance. These markers resist immediate retries; they are not independent identity verification. Existing-account restrictions persist until reviewed, rather than expiring with a browser session.
+ 
+@@ -148,7 +162,11 @@
+ 
+ Operational and security records: short-lived verification/session records expire as described above; diagnostic categories have separate schedules and security purposes. Some operational tables use 30-, 90-, 180- or 365-day limits, and model-usage accounting has record-specific retention deadlines, generally 400 days. These limits describe different records, not one promise covering every log or backup. A specific incident or legal hold needs its own purpose, restricted access and review date; it does not authorize continued product use.
+ 
+-Support, reporting and legal cases: correspondence is retained while the request is being handled. After closure, unnecessary copied content and verification material are removed; a limited decision record may remain for a documented compliance obligation or potential claim, with a review date tied to that purpose. A requested copy of your data is delivered through a restricted route, rather than retained as a permanent public download.
++Necessary routine privileged-action security and accountability details are retained for 30 days from recording, with a necessity review at 14 days. Viewing or reviewing a record does not restart those periods. Earlier removal is appropriate when the details are no longer needed. These are our defaults, not a statement that the law requires those exact periods. A record-specific legal requirement or justified preservation hold is assessed separately. New optional portal notes remain paused. Platform staff notes and other privileged-action audit records require a documented safety, accountability, compliance or claims purpose, restricted access, and a purpose-specific expiry or review. Reviewed records can be corrected, redacted or removed; expired records without a justified hold are eligible for bounded cleanup. A hold needs a stated reason and review date and must be explicitly reviewed for release. Unreviewed or changed records remain in the restricted review queue; a generic indefinite retention period is not assumed. Account cleanup cannot treat a detached account identifier as erasure of identifiable text, author details or audit payloads. Any remaining personal information or narrow retention exception needs its own assessment.
++
++Earlier daily audience records remain restricted while their continuing purpose, retention and disclosure risk are reviewed. Pausing new measurement does not erase those records or make them anonymous. Genuine measured history is preserved during this review; missing measurements are not invented. A retained identifiable contribution requires an appropriate rights and retention assessment. New protected outputs, if separately approved in future, will have an approved lifetime and controls on small groups and repeated comparisons; this release does not authorize that collection.
++
++Support, reporting and legal cases: correspondence is retained while the request is being handled. The operator’s restricted case record can contain references to the correspondence and evidence, original receipt time, category, account reference where relevant, assessment, applicable deadline, action, reply reference and retention review date. It distinguishes an allegation from a finding and a queued action from completed removal. After closure, unnecessary copied content, raw correspondence and verification material must be removed. The minimal closed privacy or rights-request record is retained for 90 days from closure, with a necessity review at 30 days from closure. It records the receipt and closure dates, outcome and restricted references needed to explain the action. Viewing or reviewing it does not restart the clock. A legitimate reopening or change of purpose requires a recorded reason. A specific safety or legal-evidence record needs a documented purpose, expiry and review date; a genuinely applicable longer legal requirement takes precedence for that record. Holds are restricted, reviewed and explicitly released, not renewed indefinitely by default. Mailbox and separate evidence copies require their own minimization and retention actions; expiry of the minimal index does not prove that every mailbox copy was removed. A requested copy of your data is delivered through a restricted route, rather than retained as a permanent public download.
+ 
+ Backups and provider copies: controlled backup and migration copies are restricted pending rotation, erasure or a justified hold. Restore procedures must reapply deletion and restrictions before recovered data returns to use. Independent recipients and providers may have different responsibilities and schedules. Ask us for the categories, remaining copies, purpose and applicable review or expiry relevant to your request. A legal erasure request is assessed under applicable law and is not automatically forced to wait through optional account recovery.
+ 
+@@ -160,7 +178,9 @@
+ 
+ Use available account controls or email rora-contact@rorasocial.com with “Privacy request,” the action you seek and enough information to locate the relevant account or material. You can use this route without an account or while access is restricted. An in-product export is a convenience; it is not a statement that the file contains every processing category.
+ 
+-We may need proportionate identity or representative-authority checks before disclosing or changing information. Do not send identity documents unless we explain why they are needed and arrange an appropriate method. We will respond within the applicable legal time limit and explain any lawful extension, missing information, charge or refusal. Ordinary requests are free unless a permitted exception applies.
++Your request can include personal information in platform staff notes, moderation records, audit targets or action details, as well as objections to audience measurement. A record being internal does not automatically exclude it from access, correction or erasure rights. We assess the information about you and any specific lawful exception, including protecting other people or necessary investigation material; we may redact those parts rather than disclose another person’s information. We do not assume that the earlier audience records are effectively anonymous. Where statistics have actually met that standard, an individual contribution may no longer be identifiable or extractable.
++
++Before preparing an access copy, we assess relevant records for your information, necessary corrections, applicable exceptions and information about other people. The assessed delivery copy is restricted and separate from internal evidence; it is not a permanent public download. We arrange an appropriate delivery method and expiry. We may need proportionate identity or representative-authority checks before disclosing or changing information. Do not send identity documents unless we explain why they are needed and arrange an appropriate method. We will respond within the applicable legal time limit and explain any lawful extension, missing information, charge or refusal. Ordinary requests are free unless a permitted exception applies.
+ 
+ If you disagree with a response, reply with the reference and ask for reconsideration or an applicable appeal. You may also complain to the relevant privacy regulator or use other available remedies. We will not unlawfully discriminate against you for exercising a right.
+ 
+@@ -168,7 +188,7 @@
+ 
+ <a id="section-12"></a>
+ 
+-## 12. Security and staff access
++## 12. International processing and security
+ 
+ Rora is operated from the United States. Information can be processed in the United States and other countries used by its infrastructure and service providers. Those countries may have different privacy laws from where you live.
+ 
+@@ -180,9 +200,11 @@
+ 
+ ## 13. Age eligibility and younger people
+ 
+-You must be at least 16 to create or use a Rora account and meet any higher local requirement. Your full birthday is used to apply that rule and is not displayed on your public profile. A valid birthday indicating 16 or older satisfies this minimum-age screen. It is self-declared, not independent age verification or proof that you are an adult. Birthday eligibility is separate from agreeing to the Terms and acknowledging this notice.
+-
+-An existing account with a missing birthday must complete the eligibility step before ordinary use. An ineligible submission restricts the account for a separate review; changing the birthday and retrying does not lift that restriction. The operator investigates underage reports; a report alone is not conclusive proof. If review confirms that a user is under 16, the account is restricted and closed under the eligibility process, with a proportionate correction or reconsideration route for mistakes. Known under-13 cases receive prompt, distinct child-privacy review, including stopping unnecessary collection and deleting information as required by applicable law; narrowly necessary preservation is assessed separately. This is separate from voluntary account recovery. Contact us about an ineligible account, a mistake, or a particular Verse that appears directed at younger children.
++You must be at least 16 to create or use a Rora account and meet any higher local requirement. Your full birthday is used to apply that rule and is not displayed on your public profile. New use of account birthdays for audience statistics is paused, as described in sections 3, 5 and 10. A valid birthday indicating 16 or older satisfies this minimum-age screen. It is self-declared, not independent age verification or proof that you are an adult. Birthday eligibility is separate from agreeing to the Terms and acknowledging this notice.
++
++An existing account with a missing birthday must complete the eligibility step before ordinary use. A missing or invalid date is incomplete information, not a finding that someone is underage. Invalid form entries need correction; an invalid stored date or a self-declared ineligible birthday can require a separate account review. Changing the date does not lift an existing review restriction. The operator investigates underage reports; an allegation alone is not a confirmed finding.
++
++If review confirms that a user is under 16, we restrict account access and arrange closure, considering proportionate correction or reconsideration before irreversible deletion where appropriate. Restriction is not itself deletion. Legal reading, privacy/help requests and logout remain available during a restriction. A confirmed mistake can be corrected before cleanup is claimed; after irreversible cleanup starts, we cannot promise restoration and will explain the actual state and available remedies. Known under-13 cases receive prompt, distinct child-privacy handling, including stopping unnecessary collection, use and disclosure and deleting information as required by applicable law; narrowly necessary preservation is assessed separately. Review is not permission for an unnecessary delay or an ordinary 30-day recovery hold. Contact us about an ineligible account, a mistake, or a particular Verse that appears directed at younger children.
+ 
+ Rora currently admits users aged 16–17, subject to applicable local requirements. There is no current 13+ option. Admitting younger teens would require a separate readiness review and deliberate product and policy update. A minimum-age rule does not by itself resolve local consent, contract or child-protection obligations. Sexually explicit material is outside this MVP’s permitted scope. Discussion of mature subjects is not automatically explicit content. Any later restricted adult feature requires its own access, discovery, reporting and applicable age-assurance safeguards before it is enabled.
+ 
+--- before-final-repair/contact.md
++++ final/contact.md
+@@ -4,13 +4,15 @@
+ 
+ ## Help, reports and requests
+ 
+-Rora’s operator, naym0ri, personally handles this inbox. You can contact us without an account, while your account is restricted, or without access to a Verse.
++Rora is operated by Joshua Nyamori, known publicly as naym0ri, from Texas, United States. Contact rora-contact@rorasocial.com. Joshua personally checks this inbox regularly, without a fixed response timetable. You can contact us without an account, while your account is restricted, or without access to a Verse.
+ 
+ rora-contact@rorasocial.com
+ 
+ Need an intimate image removed? Read the removal instructions. For your information or account, see privacy and birthday requests.
+ 
+ Include the relevant account, Verse or content link, what happened, and the help you need. For review of a decision, include its reference if available. Do not send passwords, verification codes or illegal images.
++
++We use correspondence and restricted case notes to respond, investigate and meet applicable duties. The Privacy Policy explains those records, retention and your rights. Give only what is needed; a report is not proof of its allegation.
+ 
+ If someone is in immediate danger, contact local emergency services. Rora is not an emergency response service and does not provide round-the-clock support.
+ 
+@@ -28,7 +30,7 @@
+ 
+ A safe way to contact you. If you represent the depicted person, identify that relationship and your authority to act.
+ 
+-For a valid request covered by the TAKE IT DOWN Act, we will remove the reported material within 48 hours and make reasonable efforts to find and remove known identical copies within that period. You do not have to locate the copies yourself. We will provide a request reference and explain the action taken or any information needed to complete the request.
++For a valid request covered by the TAKE IT DOWN Act, we will remove the reported material within 48 hours of receiving it and make reasonable efforts to find and remove known identical copies within that period. Weekends and review time do not restart that clock. You do not have to locate the copies yourself. We will provide a request reference and explain the action taken or any information needed to complete the request.
+ 
+ Incomplete requests can still be considered under Rora’s safety rules. Tell us if contacting you in a particular way could put you at risk.
+ 
+@@ -36,13 +38,15 @@
+ 
+ Email with the subject “Privacy request” and explain whether you seek access, a copy, correction, deletion, restriction, portability, or an objection to a particular use. Give only enough information to locate the relevant account or material. You can ask on behalf of someone else where the law permits it.
+ 
++You can ask about information concerning you in platform staff notes, moderation records and privileged-action logs, and earlier audience records, or object to a proposed use of your information. New audience measurement and portal staff-note browsing are paused pending review. An internal record is not automatically excluded from your rights; we assess relevant records, applicable exceptions and information about other people before arranging a restricted response.
++
+ We may need proportionate evidence of identity or authority before disclosing or changing information. Do not send identity documents unless we explain why they are needed and agree a suitable way to provide them. We will explain a refusal and how to challenge it; applicable rights to contact a regulator remain available.
+ 
+-For an incorrect birthday or a registration stopped by the birthday check, use the subject “Birthday correction.” Explain the mistake. The operator will discuss what is needed to review it; do not send identity documents without being asked through an agreed secure route. Editing a rejected birthday and retrying does not complete that review.
++For an incorrect birthday or a registration stopped by the birthday check, use the subject “Birthday correction.” Explain the mistake and include any decision reference you have. A missing or invalid birthday is not a finding that you are underage. The operator will discuss what is needed to review it; do not send identity documents without being asked through an agreed secure route. A rejected signup is held in that browser session for up to 24 hours; there is no permanent identity ban from that marker. The operator can review a mistake and explain restarting after the hold. An existing account restriction remains until reviewed; waiting for a signup marker to expire does not remove it.
+ 
+-To report an account that may not meet the age requirement, use the subject “Account eligibility” and include the account or Verse link and the reason for your concern. We investigate reports; a report alone is not proof that someone is underage. If review confirms a user is under 16, we restrict and close the account, with proportionate correction or reconsideration for mistakes. Known under-13 cases receive prompt, distinct child-privacy and local-law review, including required deletion and stopping unnecessary collection. This process is separate from ordinary account recovery. Do not send illegal imagery or unnecessary identity documents with a report.
++To report an account that may not meet the age requirement, use the subject “Account eligibility” and include the account or Verse link and the reason for your concern. We investigate reports; a report alone is not proof that someone is underage. If review confirms a user is under 16, we restrict and close the account, with proportionate correction or reconsideration for mistakes. Restricting access does not itself erase data. A confirmed mistake can be corrected before cleanup is claimed; contact us promptly, because completed erasure cannot be undone. Legal documents, privacy/help and logout remain available. Known under-13 cases receive prompt, distinct child-privacy and local-law review, including required deletion and stopping unnecessary collection. This process is separate from ordinary account recovery. Do not send illegal imagery or unnecessary identity documents with a report.
+ 
+-You can request ordinary account deletion in Settings. It hides your content, closes still-owned Verses and provides 30 days for an explicit Restore action; signing in alone does not cancel deletion. Previously transferred Verses continue, while your personal content follows deletion. If you need legal erasure or urgent removal, explain that in your request so it can be assessed separately from the recovery period.
++You can request ordinary account deletion in Settings. It hides your content from ordinary Rora access, closes still-owned Verses and provides 30 days for an explicit Restore action; signing in alone does not cancel deletion. Previously transferred Verses continue, while your personal content follows deletion. If you need legal erasure or urgent removal, explain that in your request so it can be assessed separately from the recovery period.
+ 
+ ## Copyright and other safety reports
+ 

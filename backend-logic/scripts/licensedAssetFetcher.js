@@ -1,3 +1,4 @@
+import { assertLegalReleaseReady } from "../../shared/legal/releaseGuard.mjs";
 import "dotenv/config";
 import crypto from "crypto";
 import path from "path";
@@ -387,7 +388,7 @@ async function maybeMirrorAssetBinary(asset, enabled) {
   const fileName = path.basename(parsedUrl.pathname) || `${asset.sourceAssetId}.jpg`;
   const mimetype = String(response.headers["content-type"] || "image/jpeg").split(";")[0].trim();
 
-  const upload = await uploadToBucket({
+  const upload = await uploadToBucket({ independent: true,
     file: {
       originalname: fileName,
       mimetype,
@@ -529,6 +530,7 @@ function computeNextState({
 }
 
 async function main() {
+  assertLegalReleaseReady();
   const args = parseArgs();
   if (process.env.FETCH_LOG_LEVEL) logger.level = process.env.FETCH_LOG_LEVEL;
 

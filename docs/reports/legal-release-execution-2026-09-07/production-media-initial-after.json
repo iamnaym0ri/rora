@@ -1,0 +1,160 @@
+{
+  "observedAt": "2026-09-08T20:55:11.282Z",
+  "target": "rora-data-vps.tail3e8e6b.ts.net",
+  "readOnly": true,
+  "identity": {
+    "database": "postgres",
+    "actor": "postgres",
+    "version": "17.6"
+  },
+  "migrations": [
+    {
+      "id": "2026-09-07:prepare:2026-09-07_legal_release_prepare.sql",
+      "sha256": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
+      "applied_at": "2026-09-07T16:51:03.314Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_audience_controls.sql",
+      "sha256": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
+      "applied_at": "2026-09-07T18:39:21.074Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_admin_records.sql",
+      "sha256": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
+      "applied_at": "2026-09-07T18:39:21.919Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_restore_authority.sql",
+      "sha256": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
+      "applied_at": "2026-09-07T18:39:22.649Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-07_legal_compatibility_repairs.sql",
+      "sha256": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
+      "applied_at": "2026-09-07T19:25:40.043Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-08_legal_essential_retention.sql",
+      "sha256": "58a9946b33001b742a571d3d73c08c1408e90e636c84453f21aa0a53c8abeb3e",
+      "applied_at": "2026-09-08T03:14:58.854Z"
+    },
+    {
+      "id": "2026-09-07:controls:2026-09-08_legal_media_integration.sql",
+      "sha256": "a424aa94e3c9ca29f7e83e43e9922c9287035d0eb90eb643c993e0d365aa85de",
+      "applied_at": "2026-09-08T20:53:51.218Z"
+    }
+  ],
+  "accounts": {
+    "accounts": 40,
+    "birthdays": 0
+  },
+  "audience": {
+    "rows": 365,
+    "measured_days": 1
+  },
+  "selected": {
+    "terms_id": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy_id": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "optionalAuthorityEnabled": false,
+  "essentialRetentionRules": [
+    {
+      "purpose": "rights_compliance",
+      "enabled": true,
+      "retention_days": 90,
+      "review_days": 30,
+      "approved_by": "Joshua Nyamori"
+    },
+    {
+      "purpose": "security_accountability",
+      "enabled": true,
+      "retention_days": 30,
+      "review_days": 14,
+      "approved_by": "Joshua Nyamori"
+    }
+  ],
+  "birthdayTriggerInstalled": false,
+  "auditWriterInstalled": false,
+  "invalidationTransitionInstalled": false,
+  "bucketFamilies": [
+    {
+      "id": "channel-hub-attachments",
+      "public": false,
+      "objects": 8
+    },
+    {
+      "id": "rora-media",
+      "public": true,
+      "objects": 448
+    },
+    {
+      "id": "rora-resource-private",
+      "public": false,
+      "objects": 4
+    }
+  ],
+  "media": {
+    "registered": 441,
+    "independent": 307,
+    "owner_objects": 134,
+    "objects": 460,
+    "unregistered": 19
+  },
+  "classifications": [
+    {
+      "audience": "independent",
+      "provenance": "historical-inventory-classified:2026-09-08/clip-seed-corpus",
+      "objects": 298,
+      "anonymous_allowed": 0,
+      "owner_allowed": 0,
+      "legacy_url_count": 0
+    },
+    {
+      "audience": "owner",
+      "provenance": "historical-inventory-classified:2026-09-08/dm-attachment-authored-row",
+      "objects": 1,
+      "anonymous_allowed": 0,
+      "owner_allowed": 1,
+      "legacy_url_count": 1
+    },
+    {
+      "audience": "independent",
+      "provenance": "historical-inventory-classified:2026-09-08/verse-display-asset",
+      "objects": 9,
+      "anonymous_allowed": 0,
+      "owner_allowed": 0,
+      "legacy_url_count": 0
+    },
+    {
+      "audience": "owner",
+      "provenance": "historical-server-path-and-authored-row:2026-09-07",
+      "objects": 133,
+      "anonymous_allowed": 40,
+      "owner_allowed": 45,
+      "legacy_url_count": 133
+    }
+  ],
+  "deliveryReviews": {
+    "rows": 0,
+    "public_approved": 0
+  },
+  "historicalDm": [
+    {
+      "role": "sender",
+      "allowed": true
+    },
+    {
+      "role": "recipient",
+      "allowed": true
+    }
+  ],
+  "historicalDmAnonymousAllowed": false,
+  "historicalDmOutsiderAllowed": false,
+  "authorizerSha256": "200bb8679bcb025c2c810ec8e2a7c45140e7d5103d458a8e12af87ee541c0548",
+  "integratedFunctionSha256": "29d11abbb8de59170d1bba11bc8a41f7b5e72b2eaa1d3aa72234686d55d761ab",
+  "publicBackendHealthStatus": 200,
+  "externalInventoryLedgerEntry": null,
+  "originalSixIdentitiesPreserved": true,
+  "rawOriginClosure": "pending compatible owner-controlled media cutover",
+  "applicationCodeDeployed": false
+}

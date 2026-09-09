@@ -251,7 +251,7 @@ function defaultSectionsFor(verseType) {
                 path: "discovery.showEmergentStyles",
                 kind: "toggle",
                 label: "Show emerging styles",
-                desc: "Display AI-discovered aesthetic trends in Explore.",
+                desc: "Show available aesthetic trends in Explore. New AI trend discovery is paused.",
                 defaultValue: true,
               },
               {
@@ -761,7 +761,7 @@ function ProfileEditorField({
   );
 }
 
-function Field({ field, value, onChange, userSubAccount, apiBase, verseType, verseId }) {
+function Field({ field, value, onChange, userSubAccount, apiBase, verseType, verseId, disabled = false }) {
   const kind = field.kind;
 
   if (kind === "toggle") {
@@ -774,6 +774,7 @@ function Field({ field, value, onChange, userSubAccount, apiBase, verseType, ver
         <input
           type="checkbox"
           checked={!!value}
+          disabled={disabled}
           onChange={(e) => onChange(!!e.target.checked)}
         />
       </label>
@@ -1312,6 +1313,7 @@ export default function VerseSettingsBlock(props) {
                             <Field
                               key={f.path}
                               field={f}
+                              disabled={f.path === "taste.tracking" && Boolean(getAtPath(draft, "taste.resetAt") || getAtPath(serverSettings, "taste.resetAt"))}
                               value={v}
                               onChange={(val) => setField(f.path, val)}
                               userSubAccount={userSubAccount}

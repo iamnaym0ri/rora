@@ -1,0 +1,15 @@
+{
+  "at": "2026-09-09T17:02:29.512262+00:00",
+  "sourceBindingsVerified": 224,
+  "freshlyHashedFiles": 2783,
+  "priorSnapshotRecopied": false,
+  "appliedMigrations": 10,
+  "pendingTransitions": 13,
+  "ordinaryArtifactsReady": true,
+  "termsAndT19Unchanged": true,
+  "privacyRevisionRecorded": true,
+  "datesUnset": true,
+  "deploymentPerformed": false,
+  "dockerImageBuiltAndSmokeTested": true,
+  "archiveRecords": 17
+}

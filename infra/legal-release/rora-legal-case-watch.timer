@@ -1,0 +1,9 @@
+[Unit]
+Description=Check Rora case deadlines every five minutes
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+Persistent=true
+Unit=rora-legal-case-watch.service
+[Install]
+WantedBy=timers.target

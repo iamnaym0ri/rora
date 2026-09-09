@@ -1,0 +1,12 @@
+{
+  "recordedAt": "2026-09-08T18:54:36.478706+00:00",
+  "observationDate": "2026-09-08",
+  "source": "Owner closure brief",
+  "delivery": "owner_confirmed_received",
+  "providerEvidence": "mail-drill-followup.json",
+  "inboxPlacement": "not_observed",
+  "replyReceived": "not_observed",
+  "realIntake": "not_observed",
+  "returnResponse": "not_sent",
+  "scope": "Delivery only; no repeated delivery confirmation requested"
+}

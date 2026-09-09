@@ -1,3 +1,4 @@
+import { validateBirthDate } from "./birthdayPolicy.js";
 import * as identityModel from "../models/identityModel.js";
 import { logger } from "../../shared/logger.js";
 
@@ -88,6 +89,10 @@ export async function validateSessionUser(req, res = null, options = {}) {
       };
     }
 
+    // Refresh this from the account row, including sessions created before
+    // birthday collection existed. Never copy the actual date into a session.
+    sessionUser.birthdayRequired = !validateBirthDate(userRow.birth_date).valid || userRow.eligibility_review_required === true;
+    sessionUser.eligibilityReviewRequired = userRow.eligibility_review_required === true;
     req.session._validatedUserId = userId;
     req.session._validatedUserAt = now;
     req.session._validatedUserExists = true;

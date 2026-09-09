@@ -1,0 +1,22 @@
+{
+  "observedAt": "2026-09-08T20:52:29.109Z",
+  "readOnly": true,
+  "participants": [
+    {
+      "role": "sender",
+      "persona_deactivated": false,
+      "verse_status": "active",
+      "user_membership_count": 1,
+      "active_user_membership": true,
+      "active_exact_persona_membership": true
+    },
+    {
+      "role": "recipient",
+      "persona_deactivated": false,
+      "verse_status": "active",
+      "user_membership_count": 1,
+      "active_user_membership": true,
+      "active_exact_persona_membership": true
+    }
+  ]
+}

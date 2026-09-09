@@ -314,20 +314,20 @@ const AESTHETICS_SECTIONS = [
       },
       {
         title: "Taste learning",
-        description: "Manage how Aesthetic Verse learns from your activity and when that learning restarts.",
+        description: "Manage learning and clear its history. Learning stays paused after a reset during this MVP.",
         fields: [
           {
             path: "taste.tracking",
             kind: "toggle",
             label: "Learn from what I do here",
-            desc: "Builds your aesthetic profile from what you view, save and like.",
+            desc: "Builds your aesthetic profile from what you view, save and like. Restarting learning after a reset is temporarily unavailable.",
             defaultValue: true,
           },
           {
             path: "taste.resetAt",
             kind: "action",
             label: "Start my taste over",
-            desc: "Ignores everything before now when building your profile. Your posts and saves are untouched.",
+            desc: "Clears covered learning history and inferred profiles. Learning stays paused after reset during this MVP; your posts and saves are untouched.",
             defaultValue: null,
           },
         ],

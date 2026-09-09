@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-09-07T17:23:02.225423+00:00",
+  "results": [
+    {
+      "url": "https://api.rorasocial.com/health",
+      "status": 200,
+      "finalUrl": "https://api.rorasocial.com/health",
+      "server": "cloudflare",
+      "cacheControl": null,
+      "contentType": "application/json; charset=utf-8",
+      "bytesRead": 906
+    },
+    {
+      "url": "https://rorasocial.com",
+      "status": 200,
+      "finalUrl": "https://rorasocial.com",
+      "server": "Vercel",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "contentType": "text/html; charset=utf-8",
+      "bytesRead": 3716
+    },
+    {
+      "url": "https://main.rorasocial.com",
+      "error": "<urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "url": "https://admin.rorasocial.com",
+      "error": "<urlopen error [Errno -2] Name or service not known>"
+    }
+  ]
+}

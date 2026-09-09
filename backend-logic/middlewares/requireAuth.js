@@ -1,3 +1,6 @@
+import { getLegalStatusForUser } from "../roraArch/services/legalConsentService.js";
+import { getAccountLifecycle } from "../roraArch/models/lifecycleVisibility.js";
+import { validateBirthDate } from "../roraArch/contracts/birthdayPolicy.js";
 // middlewares/requireAuth.js
 import { supabase } from "../shared/db.js";
 import { clearSessionUser, validateSessionUser } from "../roraArch/contracts/sessionGuard.js";
@@ -68,6 +71,38 @@ export default async function requireAuth(req, res, next) {
   }
 
   const userId = req.user.id;
+  // These exact route/method pairs remain available for an explicit recovery,
+  // legal acknowledgment, account exit or birthday completion. No prefix match.
+  const route = String(req.route?.path || req.path || "");
+  const legalOrExit = (route === '/legal/consent-status' && req.method === 'GET')
+    || (['/legal/accept', '/logout'].includes(route) && req.method === 'POST');
+  const recoveryRoute = (route === "/account/deletion" && ["GET", "DELETE"].includes(req.method))
+    || legalOrExit || (route === '/auth/complete-birthday' && req.method === 'POST');
+  try {
+    const { data: eligibility, error: eligibilityError } = await supabase.from("rora").select("birth_date,eligibility_review_required").eq("id", userId).maybeSingle();
+    if (eligibilityError) throw eligibilityError;
+    if (!eligibility) return res.status(401).json({ code: "session_user_missing", message: "Please sign in again." });
+    if (eligibility.eligibility_review_required && !legalOrExit) {
+      return res.status(403).json({ code: "eligibility_review_required", message: "Contact rora-contact@rorasocial.com to review your account eligibility." });
+    }
+    const lifecycle = await getAccountLifecycle(userId);
+    req.accountLifecycle = lifecycle;
+    if (lifecycle && !recoveryRoute) {
+      return res.status(403).json({ code: "account_pending_deletion", message: "Your account is scheduled for deletion. Restore it explicitly before the deadline to resume using Rora.", pendingDeletion: { status: lifecycle.status, purgeAfter: lifecycle.purge_after } });
+    }
+    if (!recoveryRoute) {
+      // A fresh database read also closes stale-session and legacy birthday
+      // bypasses. Self-declaration remains distinct from independent assurance.
+      const data = eligibility;
+      const legal = await getLegalStatusForUser(userId, req.user);
+      if (!legal.acceptedAll) return res.status(403).json({ code: "legal_acceptance_required", message: "Review the current legal documents to continue." });
+      const age = validateBirthDate(data.birth_date);
+      if (!age.valid) return res.status(403).json({ code: data.birth_date ? age.code : "birthday_required", message: age.message });
+    }
+  } catch (error) {
+    logger.error({ err: error, userId, context: "requireAuth.lifecycle" }, "Account eligibility check failed");
+    return res.status(503).json({ code: "account_status_unavailable", message: "Unable to verify account status. Try again shortly." });
+  }
 
   // Serve a recent "clean" verdict from the session cache without re-querying,
   // so a burst of parallel requests doesn't fan out into a query each.

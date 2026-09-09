@@ -1,0 +1,23 @@
+{
+  "observedAt": "2026-09-07T19:17:32.482792+00:00",
+  "copies": [
+    {
+      "path": "/home/ubuntu/rora-backups",
+      "files": 8,
+      "bytes": 59745073,
+      "errors": [],
+      "modeBefore": "0o755",
+      "modeAfter": "0o700",
+      "contentsChanged": false
+    },
+    {
+      "path": "/opt/rora-data/backups",
+      "files": 0,
+      "bytes": 0,
+      "errors": [],
+      "modeBefore": "0o755",
+      "modeAfter": "0o700",
+      "contentsChanged": false
+    }
+  ]
+}

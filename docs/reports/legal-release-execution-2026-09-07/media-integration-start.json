@@ -1,0 +1,32 @@
+{
+  "startedAt": "2026-09-08T20:15:17.792937+00:00",
+  "brief": "docs/parking.md in release checkout; original-link file was stale",
+  "briefSha256": "665f5ca80ce65110f90ed502feeabd3b537406e7011a1db029125dd5d1c414e1",
+  "integrationHead": "cce28d591239eb123e5e678d2aebeaf989692b6d",
+  "otherHead": "de7cf71fb50dc9351d369a43a282b3df2981a909",
+  "otherSourcePaths": [
+    "backend-logic/mediaArch/cdnPurge.js",
+    "backend-logic/mediaArch/mediaContract.js",
+    "backend-logic/mediaArch/mediaRouter.js",
+    "backend-logic/mediaArch/ownedMedia.js",
+    "backend-logic/moderationArch/moderation/decisionService.js",
+    "backend-logic/scripts/sql/2026-09-08_owned_media_historical_inventory.sql",
+    "backend-logic/tests/mediaCacheInvalidation.test.mjs",
+    "backend-logic/tests/mediaGatewayCachePolicy.test.mjs",
+    "backend-logic/tests/moderationRemovalPurge.test.mjs",
+    "docs/reports/cloudflare-cache-release-2026-09-08/INVESTIGATION.md"
+  ],
+  "beforeHashes": {
+    "backend-logic/mediaArch/cdnPurge.js": null,
+    "backend-logic/mediaArch/mediaContract.js": "409b20a8f81025eb38f18cfb8958e41ee955d79d78e4d19039972867dcdd7c40",
+    "backend-logic/mediaArch/mediaRouter.js": "16bdc3dba11824fa6ccfc086c0dbebddbc2d4968bb1dfa53a1ea81b94efacd5c",
+    "backend-logic/mediaArch/ownedMedia.js": "f8a0e8f5df28f9b7b6ddcd3ba48faca2da30f7c1bbae598ad3665662548c59ef",
+    "backend-logic/moderationArch/moderation/decisionService.js": "dc496a7701ce5171e9ece366ababa421f120df431e4bbaa65a1c091aeca44c08",
+    "backend-logic/scripts/sql/2026-09-08_owned_media_historical_inventory.sql": null,
+    "backend-logic/tests/mediaCacheInvalidation.test.mjs": null,
+    "backend-logic/tests/mediaGatewayCachePolicy.test.mjs": null,
+    "backend-logic/tests/moderationRemovalPurge.test.mjs": null,
+    "docs/reports/cloudflare-cache-release-2026-09-08/INVESTIGATION.md": null
+  },
+  "noDeploymentAuthorized": true
+}

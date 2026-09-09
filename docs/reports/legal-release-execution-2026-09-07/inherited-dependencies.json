@@ -1,0 +1,12 @@
+[
+  {
+    "path": "rora-frontend/src/main/utils/createIdempotencyKey.js",
+    "sha256": "fc0eb93243d69fbbda39b82b67cb33ec1cfb756a89673c46e213de3b6f7cd4e9",
+    "reason": "Required by inherited Register and RegisterComplete signup retry changes; copied unchanged from original working tree."
+  },
+  {
+    "path": "rora-frontend/src/main.jsx",
+    "sha256": "8eaf21f2c2d8b8e929b25ce7595c466339c2f2d53dd2f67ef88c3f3fb0431e4c",
+    "reason": "Required public Contact/history routes and legal origin-state host; copied unchanged from original working tree after checking its isolated diff."
+  }
+]

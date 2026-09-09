@@ -1,0 +1,11 @@
+PASS legacy public URL binds exactly; public/private/Verse/member/owner boundaries
+PASS legacy predefined labels and NULL persona context resolve only the real predefined Verse
+PASS reviewed grunge context alias remains bound to the actual Aesthetics persona and audience
+PASS external hosts, UUIDs in queries, captions and contradictory object keys do not bind
+PASS profile and board current audiences; new upload preview expires and retired refs close
+PASS Verse DM sender and actual recipient allowed; outsider, removed member and inactive persona denied
+PASS Main attachment respects each open seat; last closure durably queues cleanup and cannot reopen
+PASS deactivation and moderation atomically queue invalidation and deny previously public bytes
+PASS independent permission absent denies all 307; expiry/shared-cache/processing purposes stay separate
+PASS purge failures remain pending; leases fence workers; second purge handles an in-flight refill
+PASS removal checkpoint persists across retry; failure cannot erase its pointer or complete its step
