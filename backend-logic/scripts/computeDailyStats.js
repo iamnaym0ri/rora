@@ -1,4 +1,4 @@
-import { assertLegalReleaseReady } from "../../shared/legal/releaseGuard.mjs";
+import { assertLegalServingReady } from "../../shared/legal/releaseGuard.mjs";
 /**
  * Batch Job: Compute Daily Stats
  *
@@ -94,7 +94,10 @@ async function computePairStatsDaily(cutoffDate) {
 }
 
 async function main() {
-  assertLegalReleaseReady();
+  // The documents this job runs under must be attestable. Whether a LATER
+  // pair may be activated is a different question, deliberately false during
+  // the notice period, and asking it here stopped the nightly run entirely.
+  assertLegalServingReady();
   const { days } = parseArgs();
   const cutoffDate = new Date(Date.now() - days * 86400 * 1000).toISOString();
 

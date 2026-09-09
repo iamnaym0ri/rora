@@ -1,4 +1,4 @@
-import { assertLegalReleaseReady } from "../../shared/legal/releaseGuard.mjs";
+import { assertLegalServingReady } from "../../shared/legal/releaseGuard.mjs";
 import "dotenv/config";
 import crypto from "crypto";
 import path from "path";
@@ -530,7 +530,9 @@ function computeNextState({
 }
 
 async function main() {
-  assertLegalReleaseReady();
+  // Attestable documents, not a future activation. The purpose gate for this
+  // job is LICENSED_FETCH_ENABLED immediately below, and it is unchanged.
+  assertLegalServingReady();
   const args = parseArgs();
   if (process.env.FETCH_LOG_LEVEL) logger.level = process.env.FETCH_LOG_LEVEL;
 
