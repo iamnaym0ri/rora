@@ -14,7 +14,7 @@ so nothing of yours is rewritten and nothing is lost. Both Vercel and Railway
 deploy from GitHub `main`, so this single push moves the frontend, the backend
 and the three cron services together.
 
-Release head: **`dfc7c72d`** on `release/public-media-cache-2026-09-08`, in the
+Release head: **`5ff457a0`** on `release/public-media-cache-2026-09-08`, in the
 worktree `/home/iamnaym0ri/projects/rora-legal-release-2026-09-07`.
 
 | commit | what it is |
@@ -22,6 +22,11 @@ worktree `/home/iamnaym0ri/projects/rora-legal-release-2026-09-07`.
 | `c326823e` | the prepared legal release package (previous pass) |
 | `beec67a7` | merge of `main`, keeping the newer media implementation |
 | `dfc7c72d` | the working transition state and the advance-notice record |
+| `3f1dfa25` | this handoff, and the live infrastructure state behind it |
+| `5ff457a0` | the rebuilt backend image proof and the ledger pre-flight |
+
+The last two change documentation and evidence only; the deployed source is
+settled at `dfc7c72d`, which is what the verified image was built from.
 
 `main`'s three media commits are inside the merge. The release version of each
 conflicted file is the later draft of that same work, not a rival: prefix purge
