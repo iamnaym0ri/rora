@@ -184,7 +184,7 @@
     "docs/reports/legal-release-execution-2026-09-07/restore-followup.log": "f1e61b48b19c4450bd9fed7ebcd0e4f80059984921328116d745725a813985d2",
     "docs/reports/legal-release-execution-2026-09-07/schema-capture.json": "97920854473419ac1657338a44b67922a5d88382f47fae13a478c4ee16c77f85",
     "docs/reports/legal-release-execution-2026-09-07/t19-candidate.json": "ab4353e6a0b3a07fe6c7f9011599591ec03c3509beb01daa8ae254ab1ef6f8af",
-    "embed-worker/legal_release.py": "29ed7d5dd90d9483edaaf9055caf0f828f3649ce2963dd3ab1c0d3e4c6532215",
+    "embed-worker/legal_release.py": "2a5d10ee97e9da22fd9a5568ce331d980227319aa2e9eb199cf25cdf814e274c",
     "embed-worker/rora_embed_worker.py": "fcfca1a10e85ad48dfffbdeed5225d43e61806c0c40016a8e70f88226a27f9b8",
     "infra/cloudflare/README.md": "e70abd75490e90fa6393f3f87dd3d257c17ffb7ef9aba5ef8f775b2ebc530058",
     "infra/cloudflare/cache-rules.json": "ed7e335f6b1511ad468e92d44eaebf45c55624dda3a2cc589d1ea16fecb2d558",
