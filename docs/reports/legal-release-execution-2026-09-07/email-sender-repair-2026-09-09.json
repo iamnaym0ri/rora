@@ -1,0 +1,36 @@
+{
+  "recordedAt": "2026-09-09T22:27:45.916Z",
+  "finding": {
+    "what": "Production email was a no-op. resolveEmailSenderMode() reads system_settings.email_sender_mode before the EMAIL_SENDER_MODE environment variable, and that row held \"log\".",
+    "provenance": "The row was seeded 2026-04-21 with updated_by null, so it was a default rather than an operator decision. EMAIL_SENDER_MODE=resend was set on the Railway rora service and was never reached.",
+    "howEstablished": "Production's own /health check performs supabase.from('rora').select('id').limit(1) through PostgREST and reports healthy, so that read path works there and the row was readable. The same call fails from the development host, which is why the local resolver could not be used as evidence.",
+    "affected": [
+      "signup email verification, while signup mode is public",
+      "password reset codes",
+      "the RORA_MEDIA_ALERT_EMAIL operator attention route",
+      "the service-change notice, which would have been recorded as sent without being delivered"
+    ]
+  },
+  "repair": {
+    "at": "2026-09-09T22:17:32.135Z",
+    "action": "public.system_settings.email_sender_mode set from 'log' to 'resend'",
+    "note": "The Railway env fallback is also resend, so both resolution paths now agree."
+  },
+  "verification": {
+    "method": "One message through the application’s own sendTransactionalEmail(), using the production Resend key and from address.",
+    "to": "rora-contact@rorasocial.com",
+    "from": "no-reply@rorasocial.com",
+    "purpose": "delivery_verification",
+    "providerResult": "accepted",
+    "ownerConfirmation": "Arrived in the inbox, confirmed by the operator 2026-09-09.",
+    "scope": "This establishes that the repaired sender delivers to that inbox. It is not evidence about any other recipient, and provider acceptance alone was not treated as receipt."
+  },
+  "liveFlowChecks": {
+    "signupMode": "public",
+    "signupEligibilityWithShownPrivacyDocument": "200 {\"eligible\":true}",
+    "signupEligibilityUnderMinimumAge": "403 eligibility_review_required, pointing at rora-contact@rorasocial.com for correction",
+    "passwordResetRequest": "200, non-enumerating response",
+    "resendApiKeyScope": "send-only; a 401 on /domains is expected and is not a fault"
+  },
+  "noticeStatus": "HELD by owner decision. Body, recipient rule, verified link and duplicate-send protection are ready; nothing has been sent and no delivery has been recorded."
+}

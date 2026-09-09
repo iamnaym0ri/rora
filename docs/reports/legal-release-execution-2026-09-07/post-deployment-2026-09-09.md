@@ -193,9 +193,24 @@ without being delivered.
 The Resend key is present and valid for sending (it is send-only, so it cannot
 read domain status — a 401 on `/domains` is expected and is not a fault).
 
-**The notice is therefore still held.** Its condition is that the relevant live
-checks pass, and the delivery path failed one minutes before it would have been
-used. No message has been sent, and nothing has been recorded as delivered.
+**Delivery then verified.** One message through the application's own
+`sendTransactionalEmail()`, using the production Resend key and from address, was
+accepted by the provider and **confirmed by the operator as arriving in the
+inbox**. That establishes delivery to that address; it is not evidence about any
+other recipient, and acceptance was never treated as receipt. Full record in
+[email-sender-repair-2026-09-09.json](email-sender-repair-2026-09-09.json).
+
+**The notice remains held by owner decision.** Body, recipient rule, verified
+link and duplicate-send protection are ready. Nothing has been sent and no
+delivery has been recorded.
+
+The three flows that depended on the broken sender were then checked live:
+signup mode is `public`; signup eligibility with the shown privacy document
+returns `{"eligible":true}`; an under-minimum birthday returns 403
+`eligibility_review_required` pointing at the contact address for correction;
+and a password-reset request returns a non-enumerating 200. Signup verification
+and password reset both call `sendVerificationEmail`, so both use the repaired
+path.
 
 ## 8. Platform sweep
 
