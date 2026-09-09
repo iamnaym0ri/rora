@@ -2,19 +2,51 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Rora lets you create social worlds shaped around your niche, your community, or your crew."
+      content="A social home for your people, your words, and your work. Explore distinct places for conversation, writing, and visual work—or make your own on Rora."
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <title>Rora — Create a social world for your people.</title>
+    <link
+      rel="preload"
+      href="/fonts/space-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:title" content="Rora — Your people. Your place." />
+    <meta
+      property="og:description"
+      content="Find a place for your people, your words, and your work. Make yourself at home."
+    />
+    <meta property="og:type" content="website" />
+    <title>Rora — Your people. Your place.</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div
+        style="
+          padding: 8vw;
+          max-width: 700px;
+          font:
+            20px/1.6 Arial,
+            sans-serif;
+        "
+      >
+        <h1>Rora. Your people. Your place.</h1>
+        <p>
+          A social home for conversation, writing, and visual work. Find a
+          place—or make one.
+        </p>
+        <p>Enable JavaScript to explore the interactive examples.</p>
+        <a href="https://rorasocial.com/">Get started with Rora</a>
+        ·
+        <a href="https://rorasocial.com/login?next=%2Fmain%2Fverses">Log in</a>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
