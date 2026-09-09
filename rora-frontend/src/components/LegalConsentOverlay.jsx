@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import InfoLink from "../pages/legal/InfoLink.jsx";
+import Galaxy from "../pages/auth/Galaxy.jsx";
 
 export default function LegalConsentOverlay({
   visible,
@@ -20,12 +21,9 @@ export default function LegalConsentOverlay({
       return;
     }
     const previousOverflow = document.body.style.overflow;
-    const previousTouchAction = document.body.style.touchAction;
     document.body.style.overflow = "hidden";
-    document.body.style.touchAction = "none";
     return () => {
       document.body.style.overflow = previousOverflow;
-      document.body.style.touchAction = previousTouchAction;
     };
   }, [visible]);
 
@@ -35,6 +33,7 @@ export default function LegalConsentOverlay({
 
   return (
     <div className="legal-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="legal-gate-title">
+      <div className="legal-gate-background" aria-hidden="true"><Galaxy /></div>
       <div className="legal-gate-card">
         <p className="legal-gate-kicker">Rora Legal Update</p>
         <h2 id="legal-gate-title">Acceptance Required</h2>
@@ -43,14 +42,16 @@ export default function LegalConsentOverlay({
         </p>
 
         <div className="legal-gate-links">
-          <InfoLink className="legal-gate-link-btn" to="/terms">
-            Read Terms of Service
+          <InfoLink className="legal-gate-link-btn" to="/terms" aria-label="Read Terms of Service">
+            <span className="legal-gate-link-full">Terms of Service</span>
+            <span className="legal-gate-link-compact" aria-hidden="true">Terms</span>
           </InfoLink>
-          <InfoLink className="legal-gate-link-btn" to="/privacy">
-            Read Privacy Policy
+          <InfoLink className="legal-gate-link-btn" to="/privacy" aria-label="Read Privacy Policy">
+            <span className="legal-gate-link-full">Privacy Policy</span>
+            <span className="legal-gate-link-compact" aria-hidden="true">Privacy</span>
           </InfoLink>
-          <InfoLink className="legal-gate-link-btn" to="/legal/history">Legal history</InfoLink>
-          <InfoLink className="legal-gate-link-btn" to="/contact">Help, reports and privacy requests</InfoLink>
+          <InfoLink className="legal-gate-link-btn" to="/legal/history" aria-label="Legal history">History</InfoLink>
+          <InfoLink className="legal-gate-link-btn" to="/contact" aria-label="Help, reports and privacy requests">Contact</InfoLink>
         </div>
 
         {loading ? <p className="legal-gate-note">Checking acceptance status...</p> : null}
@@ -62,33 +63,37 @@ export default function LegalConsentOverlay({
             </button>
           </p>
         ) : null}
-
-        <label className="legal-gate-check">
-          <input
-            type="checkbox"
-            checked={confirmChecked}
-            onChange={(event) => setConfirmChecked(event.target.checked)}
-            disabled={loading || accepting || exiting}
-          />
-          <span>I agree to the Terms of Service and acknowledge the Privacy Policy.</span>
-        </label>
-
-        <button
-          type="button"
-          className="legal-gate-accept-btn"
-          disabled={actionDisabled}
-          onClick={onAccept}
-        >
-          {accepting ? "Accepting..." : "Accept and Continue"}
-        </button>
-        {onExit && <button type="button" className="legal-gate-inline-btn" disabled={accepting || exiting} onClick={async () => {
-          setExiting(true);
-          setExitError("");
-          try { await onExit(); }
-          catch { setExitError("We couldn’t log you out. Please try again or use Contact for help."); }
-          finally { setExiting(false); }
-        }}>{exiting ? "Logging out…" : "Log out"}</button>}
         {exitError && <p role="alert" className="legal-gate-error">{exitError}</p>}
+
+        <div className="legal-gate-confirmation">
+          <label className="legal-gate-check">
+            <input
+              type="checkbox"
+              checked={confirmChecked}
+              onChange={(event) => setConfirmChecked(event.target.checked)}
+              disabled={loading || accepting || exiting}
+            />
+            <span>I agree to the Terms of Service and acknowledge the Privacy Policy.</span>
+          </label>
+
+          <div className="legal-gate-actions">
+            <button
+              type="button"
+              className="legal-gate-accept-btn"
+              disabled={actionDisabled}
+              onClick={onAccept}
+            >
+              {accepting ? "Accepting..." : "Accept and Continue"}
+            </button>
+            {onExit && <button type="button" className="legal-gate-inline-btn" disabled={accepting || exiting} onClick={async () => {
+              setExiting(true);
+              setExitError("");
+              try { await onExit(); }
+              catch { setExitError("We couldn’t log you out. Please try again or use Contact for help."); }
+              finally { setExiting(false); }
+            }}>{exiting ? "Logging out…" : "Log out"}</button>}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1208,20 +1208,29 @@ p {
   position: fixed;
   inset: 0;
   z-index: 2147483200;
+  isolation: isolate;
   background: #000000;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 18px;
 }
 
+.legal-gate-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .legal-gate-card {
   position: relative;
+  z-index: 1;
   isolation: isolate;
-  overflow: hidden;
-  width: min(520px, calc(100vw - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: 100%;
+  width: min(600px, 100%);
   border-radius: 24px;
   border: 1px solid rgba(255,255,255,.12);
   background: black;
@@ -1266,13 +1275,12 @@ p {
   color: rgba(244, 241, 247, .82);
   font-size: .9rem;
   line-height: 1.65;
-  max-width: 44ch;
 }
 
 .legal-gate-links {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  flex-wrap: wrap;
 }
 
 .legal-gate-link-btn {
@@ -1284,14 +1292,21 @@ p {
   background: rgba(255,255,255,.05);
   color: rgba(252, 247, 252, .97);
   text-decoration: none;
-  padding: 10px 14px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 6px;
   font-size: .79rem;
   font-weight: 600;
+  white-space: nowrap;
   transition:
     border-color .18s ease,
     background-color .18s ease,
     transform .18s ease,
     box-shadow .18s ease;
+}
+
+.legal-gate-link-compact {
+  display: none;
 }
 
 .legal-gate-link-btn:hover {
@@ -1329,6 +1344,28 @@ p {
   padding: 6px 10px;
   font-size: .72rem;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.legal-gate-confirmation {
+  display: grid;
+  gap: 13px;
+  padding-top: 4px;
+}
+
+.legal-gate-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.legal-gate-actions > button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.legal-gate-actions > .legal-gate-inline-btn {
+  flex: 0 0 auto;
+  min-width: 96px;
 }
 
 .legal-gate-check {
@@ -1353,8 +1390,8 @@ p {
 }
 
 .legal-gate-accept-btn {
-  justify-self: start;
-  min-width: 188px;
+  flex: 1;
+  min-width: 0;
   border-radius: 999px;
   border: 1px solid rgba(255, 112, 182, .42);
   background: linear-gradient(135deg, rgba(255, 55, 149, .95), rgba(255, 110, 176, .88));
@@ -1393,20 +1430,47 @@ p {
 }
 
 @media (max-width: 640px) {
+  .legal-gate-overlay {
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
   .legal-gate-card {
     border-radius: 20px;
-    padding: 18px;
+    padding: 16px;
   }
 
   .legal-gate-copy {
     font-size: .86rem;
   }
 
-  .legal-gate-link-btn,
+  .legal-gate-links {
+    gap: 6px;
+  }
+
+  .legal-gate-link-btn {
+    padding-inline: 4px;
+    font-size: .75rem;
+  }
+
+  .legal-gate-link-full {
+    display: none;
+  }
+
+  .legal-gate-link-compact {
+    display: inline;
+  }
+
+  .legal-gate-actions {
+    gap: 8px;
+  }
+
   .legal-gate-accept-btn {
-    width: 100%;
-    justify-content: center;
-    text-align: center;
+    padding-inline: 10px;
+    font-size: .78rem;
+  }
+
+  .legal-gate-actions > .legal-gate-inline-btn {
+    min-width: 80px;
   }
 
   .auth-shell {
