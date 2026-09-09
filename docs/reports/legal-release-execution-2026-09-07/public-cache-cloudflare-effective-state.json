@@ -1,0 +1,137 @@
+{
+  "capturedAt": "2026-09-09T19:17:50.237Z",
+  "zone": "d1343ab529fc97ee0f1281eca178a637",
+  "account": "9f2dcb0fd71fe0e1a4d98be0a249adf8",
+  "domain": "rorasocial.com",
+  "credential": {
+    "variable": "RORA_RELEASE_TOKEN",
+    "note": "The brief calls this CLOUDFLARE_RELEASE_TOKEN; the variable in .env is named RORA_RELEASE_TOKEN."
+  },
+  "grantsObserved": {
+    "zoneRead": true,
+    "zoneSettingsRead": true,
+    "cacheRulesRead": true,
+    "workersRoutesRead": true,
+    "accountWorkersScriptsRead": false,
+    "accountWorkersScriptsNeeded": false,
+    "accountWorkersScriptsReason": "The zone has zero Worker routes, so no Worker can alter delivery and no script needs reading."
+  },
+  "rulesets": [
+    {
+      "phase": "http_request_sanitize",
+      "kind": "managed",
+      "name": "Cloudflare Normalization Ruleset",
+      "id": "70339d97bdb34195bbf054b1ebe81f76"
+    },
+    {
+      "phase": "http_request_firewall_managed",
+      "kind": "managed",
+      "name": "Cloudflare Managed Free Ruleset",
+      "id": "77454fe2d30c4220b5701f6fdfb893ba"
+    },
+    {
+      "phase": "ddos_l7",
+      "kind": "managed",
+      "name": "DDoS L7 ruleset",
+      "id": "4d21379b4f9f4bb088e0729962c8b3cf"
+    },
+    {
+      "phase": "http_request_cache_settings",
+      "kind": "zone",
+      "name": "default",
+      "id": "2087d3c2ddd54493a76f5461f4c29ff7"
+    }
+  ],
+  "cacheRules": [
+    {
+      "id": "adc26950461b450baa7b451daad3bb4d",
+      "description": "Rora API — Default Bypass",
+      "expression": "(http.host eq \"api.rorasocial.com\")",
+      "action": "set_cache_settings",
+      "actionParameters": {
+        "cache": false
+      },
+      "enabled": true
+    },
+    {
+      "id": "e4599a52ecc24946aa50f8c1dfa0a88a",
+      "description": "Rora Public Media — CDN Cache",
+      "expression": "(http.host eq \"api.rorasocial.com\" and starts_with(http.request.uri.path, \"/media/v1/o/\") and (http.request.method eq \"GET\" or http.request.method eq \"HEAD\"))",
+      "action": "set_cache_settings",
+      "actionParameters": {
+        "browser_ttl": {
+          "mode": "respect_origin"
+        },
+        "cache": true,
+        "edge_ttl": {
+          "mode": "respect_origin"
+        }
+      },
+      "enabled": true
+    }
+  ],
+  "cacheRulesetVersion": {
+    "id": "2087d3c2ddd54493a76f5461f4c29ff7",
+    "version": "1",
+    "lastUpdated": "2026-09-01T19:34:04.747638Z"
+  },
+  "transformPhases": {
+    "http_request_transform": {
+      "status": 404,
+      "cloudflareCode": 10003,
+      "rules": 0
+    },
+    "http_request_late_transform": {
+      "status": 404,
+      "cloudflareCode": 10003,
+      "rules": 0
+    },
+    "http_response_headers_transform": {
+      "status": 404,
+      "cloudflareCode": 10003,
+      "rules": 0
+    },
+    "http_request_origin": {
+      "status": 404,
+      "cloudflareCode": 10003,
+      "rules": 0
+    },
+    "http_config_settings": {
+      "status": 404,
+      "cloudflareCode": 10003,
+      "rules": 0
+    }
+  },
+  "workerRoutes": [],
+  "zoneSettings": {
+    "always_online": "off",
+    "always_use_https": "on",
+    "browser_cache_ttl": 0,
+    "cache_level": "aggressive",
+    "development_mode": "off",
+    "edge_cache_ttl": 7200,
+    "min_tls_version": "1.2",
+    "sort_query_string_for_cache": "off",
+    "ssl": "strict"
+  },
+  "proxiedHosts": [
+    {
+      "type": "CNAME",
+      "name": "api.rorasocial.com",
+      "content": "necap9ra.up.railway.app"
+    }
+  ],
+  "unproxiedAppHosts": [
+    "rorasocial.com",
+    "join.rorasocial.com",
+    "landing.rorasocial.com",
+    "www.rorasocial.com"
+  ],
+  "conclusions": {
+    "alternateDeliveryNamespaces": "none",
+    "extraPurgePrefixesRequired": [],
+    "reason": "Only one zone-owned ruleset exists (http_request_cache_settings). Every transform phase answers 10003 \"could not find entrypoint ruleset\", which is absence rather than denial because the same token reads the cache entrypoint. There are zero Worker routes, and api.rorasocial.com is the only proxied host, so no rewrite, alias or Worker can create a cache key outside the /media/ prefix the purge already covers.",
+    "invalidation": "Prefix purge, matching the certified behaviour. Cache Reserve and Regional Tiered Cache return 1135 (not entitled), so no tier retains bytes outside the purgeable edge. Always Online is off, so no stale copy is served after removal.",
+    "browserWindow": "browser_cache_ttl is 0 (respect origin), and the gateway sends max-age=0, must-revalidate, so no browser copy outlives a revalidation."
+  }
+}

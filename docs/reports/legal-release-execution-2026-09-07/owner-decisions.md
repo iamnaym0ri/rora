@@ -1,13 +1,77 @@
-# Consolidated owner-only actions — September 9
+# Consolidated owner-only actions — September 9 (revised)
 
-Settled and preserved: Joshua Nyamori, individual Texas operator publicly naym0ri; `rora-contact@rorasocial.com`; worldwide intent; free beta; minimum age 16 with self-declaration and distinct known-under-13 handling; the approved recovery/Verse/retention choices; Terms r5/T19; and receipt of the original harmless email. No repeat confirmation of those facts is needed.
+Settled and preserved, needing no further confirmation: Joshua Nyamori,
+individual Texas operator publicly naym0ri; `rora-contact@rorasocial.com`;
+worldwide intent; free beta; minimum age 16 self-declared with distinct
+known-under-13 handling; the approved recovery, Verse-continuity and retention
+choices; Terms r5 and its T19; receipt of the original harmless email; and — now
+recorded — the exact Privacy r6 wording.
 
-Local media implementation, proofs, compatible preparation, source packaging, actual Docker image/startup, final archive and ordinary builds are agent-owned and have been completed. Agent-owned final live execution resumes in the coordinated window. These are the specific external dependencies:
+## Closed since the previous revision
 
-1. **Code rollout:** Joshua selects/reviews/pushes the actual release commit and supplies the controlled writer/traffic window. The repository agent performs the migration and acceptance portion. Main-service packaging, scheduler and attention settings are already staged in Railway patch `fb3a0cbe-bb6b-48e6-900f-507b5d4527fa`, with no deployment; apply it only to matching code. Use `deployment-handoff.md`; thirteen transitions remain. Current and retired raw origins must close before affected traffic reopens. No code push/deployment has occurred.
-2. **Missing access:** supply Cloudflare zone-scoped Cache Rules, Transform Rules and Workers Routes read access; add relevant Worker script/config read only if a route exists. Both available tokens currently get 403. Cloudflare account `9f2dcb0fd71fe0e1a4d98be0a249adf8`, zone `d1343ab529fc97ee0f1281eca178a637`. The main purge token already works for its tested permission. Supply actual Vercel project/alias/root/plan metadata or project-scoped read access. Retired project `tsghhaohnxlbdsrawsbc` needs its own Storage administration access. Current self-managed bucket access is verified; closure is reserved for cutover. The agent handles available infrastructure work; it is not delegated to another agent.
-3. **Original mailbox drill and coverage:** reply to the message already received and confirm the reply is visible in the contact inbox, then complete real intake and return acknowledgment. Confirm the concrete checking/absence arrangement proposed in `closure-operations.md`, or an equally workable arrangement. Existing workstation case timers only emit local journal alerts. The new media attention route uses the existing transactional sender to the same contact inbox; it is staged, unsent and unobserved, and cannot itself guarantee coverage during an absence. No inbox-reading connection or received reply is available to the agent; no extra recipient or new delivery test is requested.
-4. **Existing geographic/provider/copy facts:** retain the focused analysis in final-repair `publication-facts.md` and `closure-copy-provider-dispositions.md`. Supply actual EU/UK participation/targeting/monitoring and the narrow size/affiliate facts needed for applicability decisions; arrange only appointments actually required. Confirm applicable teen safeguards and the identified hosting plan/regions/account settings/retention facts. Complete copy-specific recovery/hold/review/expiry decisions. The 307 unsupported independent assets may remain unavailable with fallbacks; the two shared image repairs are now verified and need no new source decision.
-5. **Publication:** review the three-paragraph Privacy r6 clarification in `public-cache-privacy-redline.md`, and decide the actual notice/publication/effective-date plan using the existing timing analysis. The prior r5 approval does not automatically approve changed Privacy wording. Terms/T19 are unchanged. No new dates, bulk notice or agreement are invented; collection and policy activation retain their actual gates.
+1. **Privacy r6 wording.** Owner-approved. Verified rather than assumed: r6 is
+   r5 plus exactly three paragraphs, one each in P8, P9 and P10, matching the
+   approved text verbatim, with nothing removed and nothing else added. See
+   `owner-approval-2026-09-09-privacy-r6.json` and
+   `harness/verify-privacy-r6-approval.mjs`.
+2. **Cloudflare access.** The maintenance token works (it is in `.env` as
+   `RORA_RELEASE_TOKEN`). Cache rules, transform phases, Worker routes and zone
+   settings all read. **No further grant is needed**: the zone has zero Worker
+   routes, so the account-level Workers Scripts read that was requested has
+   nothing to read. `public-cache-cloudflare-effective-state.json` holds the
+   capture; `RORA_MEDIA_PURGE_EXTRA_PREFIXES` stays empty because no alternate
+   delivery namespace exists.
+3. **Vercel access and settings.** The token reads the project. Every prepared
+   setting is already correct — notably `sourceFilesOutsideRootDirectory` is
+   true, which is what lets the build reach root `shared/`. **No change is
+   required.** Captured in `public-cache-infrastructure-final.json`.
+4. **The notice/deployment order.** Resolved in source rather than by choosing
+   between the owner's two instructions. The app runs on the documents it
+   shows; the updated pair is published as readable and not-in-effect; the
+   email goes after deployment; the 30-day interval is preserved and starts
+   from real recorded events.
 
-No company formation, insurance purchase, universal legal retainer, blanket DMCA registration or optional feature activation is added as a condition. No 13+ rollout, country block, new provider or broadened data use is inferred. Effective edge behavior, origin-byte savings, real action revocation and deployed maintenance remain measurements to perform, not owner facts to assert.
+## Still owner-only
+
+1. **Code rollout.** One push:
+   `git push origin release/public-media-cache-2026-09-08:main` — a
+   fast-forward from `de7cf71f` to `dfc7c72d`. Then apply Railway patch
+   `fb3a0cbe-bb6b-48e6-900f-507b5d4527fa` to the main service, and pick the
+   writer/traffic window. Railway writes apply live here, so the settings cannot
+   be staged in advance; the agent applies the three cron packaging changes
+   immediately after the push. Everything else — migrations, origin closure,
+   live acceptance, the notice — is agent-owned. See `deployment-handoff.md`.
+
+2. **Retired hosted project `tsghhaohnxlbdsrawsbc`.** Still the one genuinely
+   missing credential. Its own Storage administration or a scoped service-role
+   key is required to close its public delivery path. The self-managed key must
+   never be sent to it. Without this, that origin stays open and the
+   `origin_and_cdn` requirement cannot be completed. Its S3 endpoint is still
+   configured in the backend environment.
+
+3. **Mailbox coverage.** Reply to the message already received and confirm the
+   reply is visible in the contact inbox, then confirm the checking/absence
+   arrangement in `closure-operations.md` or an equally workable one. The media
+   attention route uses the same sender to the same inbox; it is staged, unsent
+   and unobserved, and cannot by itself guarantee coverage during an absence.
+
+4. **Remaining geographic, provider and copy facts.** Actual EU/UK
+   participation, targeting and monitoring; the narrow size and affiliate facts;
+   confirmation of applicable teen safeguards; the hosting plan, regions and
+   retention facts; and the copy-specific recovery, hold, review and expiry
+   decisions. Retain the focused analysis in `publication-facts.md` and
+   `closure-copy-provider-dispositions.md`. The 307 unsupported independent
+   assets may stay unavailable behind their fallbacks.
+
+5. **`audience daily` schedule.** The cron has been crashing since
+   2026-09-08T23:57Z: it holds no database credentials, so it fails at import.
+   Its release gate and purpose gate would refuse it in any case, because new
+   audience processing is paused in this release. It was deliberately not given
+   credentials. Pause the schedule until activation, or accept the nightly
+   failure as expected.
+
+No company formation, insurance, legal retainer, blanket DMCA registration,
+business phone or staffed operation is added as a condition. No 13+ rollout,
+country block, new provider or broadened data use is inferred. Effective edge
+behaviour, origin-byte saving, real revocation and deployed maintenance remain
+measurements to perform after deployment, not facts to assert.

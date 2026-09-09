@@ -1,0 +1,303 @@
+{
+  "capturedAt": "2026-09-09T19:18:36.375Z",
+  "railway": {
+    "project": "694d97d3-76cc-4fac-a1e0-1c376221b722",
+    "environment": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+    "services": {
+      "rora (main)": {
+        "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+        "live": {
+          "builder": "RAILPACK",
+          "dockerfilePath": null,
+          "rootDirectory": "/backend-logic",
+          "buildCommand": "npm install",
+          "startCommand": "node server.js",
+          "cronSchedule": null,
+          "watchPatterns": [
+            "/backend-logic/**"
+          ]
+        },
+        "lastDeployment": {
+          "status": "SUCCESS",
+          "createdAt": "2026-09-08T20:15:51.427Z",
+          "commit": "4fc7df43",
+          "branch": "main"
+        },
+        "variableNames": [
+          "AESTHETIC_CURATED_SEEDS_ENABLED",
+          "AESTHETIC_NAMING_TOKEN",
+          "ANTHROPIC_API_KEY",
+          "BACKEND_PUBLIC_ORIGIN",
+          "BACKER_CLAIM_MODE",
+          "BASE_URL",
+          "CLOUDFLARE_PURGE_TOKEN",
+          "CLOUDFLARE_ZONE_ID",
+          "DATABASE_URL",
+          "DISABLE_PLATFORM_TELEMETRY_WRITERS",
+          "DISCORD_CALLBACK_URL",
+          "DISCORD_CLIENT_ID",
+          "DISCORD_CLIENT_SECRET",
+          "EMAIL_FROM_ADDRESS",
+          "EMAIL_SENDER_MODE",
+          "EMBED_WORKER_TOKEN",
+          "EMBED_WORKER_URL",
+          "EMERGENCY_STATE_LOOKUP_TIMEOUT_MS",
+          "FRONTEND_ALLOWED_ORIGINS",
+          "FRONTEND_ORIGIN",
+          "FRONTEND_URL",
+          "GIPHY_API_KEY",
+          "GOOGLE_CALLBACK_URL",
+          "GOOGLE_CLIENT_ID",
+          "GOOGLE_CLIENT_SECRET",
+          "INTERNAL_API_KEY",
+          "INTERNAL_API_URL",
+          "KICKSTARTER_BACKER_KEY",
+          "LIVEKIT_API_KEY",
+          "LIVEKIT_API_SECRET",
+          "LIVEKIT_URL",
+          "OAUTH_DEBUG",
+          "OAUTH_REDIRECT_COMPLETE_URL",
+          "OAUTH_REDIRECT_ERROR_URL",
+          "OAUTH_REDIRECT_SUCCESS_URL",
+          "OPENAI_API_KEY",
+          "PORT",
+          "PRIV_PORTAL_TOKEN",
+          "PRIV_TOTP_ENCRYPTION_KEY",
+          "RAILWAY_ENVIRONMENT",
+          "RAILWAY_ENVIRONMENT_ID",
+          "RAILWAY_ENVIRONMENT_NAME",
+          "RAILWAY_PRIVATE_DOMAIN",
+          "RAILWAY_PROJECT_ID",
+          "RAILWAY_PROJECT_NAME",
+          "RAILWAY_PUBLIC_DOMAIN",
+          "RAILWAY_SERVICE_ADORABLE_ANALYSIS_URL",
+          "RAILWAY_SERVICE_FUNCTION_BUN_URL",
+          "RAILWAY_SERVICE_ID",
+          "RAILWAY_SERVICE_NAME",
+          "RAILWAY_SERVICE_RORA_URL",
+          "RAILWAY_STATIC_URL",
+          "REDIS_URL",
+          "RESEND_API_KEY",
+          "RORA_INTELLIGENCE_MODEL_CRITICAL",
+          "RORA_INTELLIGENCE_MODEL_FAST",
+          "RORA_INTELLIGENCE_MODEL_REASONING",
+          "RORA_OBSERVER_IN_PROCESS",
+          "RORA_PUBLIC_MEDIA_ORIGIN",
+          "RORA_REALTIME_ENABLED",
+          "RORA_SIGNUP_MODE",
+          "RORA_WAITLIST_URL",
+          "SESSION_SECRET",
+          "SUPABASE_ANON_KEY",
+          "SUPABASE_CHANNEL_HUB_PRIVATE_BUCKET",
+          "SUPABASE_JWT_SECRET",
+          "SUPABASE_MEDIA_BUCKET",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_URL",
+          "TRANSLATION_MODEL_FRAMING",
+          "TRANSLATION_MODEL_RECIPE",
+          "TRANSLATION_MODEL_STRUCTURE",
+          "VARIANT_AUTHORITY_AWARE_WRITERS_ENABLED",
+          "VARIANT_CANONICAL_PROVIDER_ENABLED",
+          "VARIANT_CONFIG_CORE_ROUTES_ENABLED",
+          "VARIANT_DRIFT_JOB_ENABLED",
+          "VARIANT_EVENT_POLLER_ENABLED",
+          "VARIANT_ID_FIRST_ENABLED",
+          "VARIANT_PHASE3_MAINTENANCE_ENABLED",
+          "VARIANT_REALTIME_INVALIDATION_ENABLED",
+          "VERSE_RESOURCE_PRIVATE_STORAGE"
+        ]
+      },
+      "verse rec worker": {
+        "id": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+        "live": {
+          "builder": "RAILPACK",
+          "dockerfilePath": null,
+          "rootDirectory": "/backend-logic/",
+          "buildCommand": null,
+          "startCommand": "npm run compute:verseStats",
+          "cronSchedule": "0 0 * * *",
+          "watchPatterns": [
+            "/backend-logic/**"
+          ]
+        },
+        "lastDeployment": {
+          "status": "SUCCESS",
+          "createdAt": "2026-09-09T19:14:33.859Z",
+          "commit": "4fc7df43",
+          "branch": "main"
+        },
+        "variableNames": [
+          "RAILWAY_ENVIRONMENT",
+          "RAILWAY_ENVIRONMENT_ID",
+          "RAILWAY_ENVIRONMENT_NAME",
+          "RAILWAY_PRIVATE_DOMAIN",
+          "RAILWAY_PROJECT_ID",
+          "RAILWAY_PROJECT_NAME",
+          "RAILWAY_SERVICE_ADORABLE_ANALYSIS_URL",
+          "RAILWAY_SERVICE_FUNCTION_BUN_URL",
+          "RAILWAY_SERVICE_ID",
+          "RAILWAY_SERVICE_NAME",
+          "RAILWAY_SERVICE_RORA_URL",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_URL"
+        ]
+      },
+      "audience daily": {
+        "id": "d781f166-00c8-4316-aa08-3db476e1557d",
+        "live": {
+          "builder": "RAILPACK",
+          "dockerfilePath": null,
+          "rootDirectory": "/backend-logic/",
+          "buildCommand": null,
+          "startCommand": "npm run compute:audienceDaily",
+          "cronSchedule": "55 23 * * *",
+          "watchPatterns": []
+        },
+        "lastDeployment": {
+          "status": "CRASHED",
+          "createdAt": "2026-09-08T23:57:54.728Z",
+          "commit": "4fc7df43",
+          "branch": "main"
+        },
+        "variableNames": [
+          "RAILWAY_ENVIRONMENT",
+          "RAILWAY_ENVIRONMENT_ID",
+          "RAILWAY_ENVIRONMENT_NAME",
+          "RAILWAY_PRIVATE_DOMAIN",
+          "RAILWAY_PROJECT_ID",
+          "RAILWAY_PROJECT_NAME",
+          "RAILWAY_SERVICE_ADORABLE_ANALYSIS_URL",
+          "RAILWAY_SERVICE_FUNCTION_BUN_URL",
+          "RAILWAY_SERVICE_ID",
+          "RAILWAY_SERVICE_NAME",
+          "RAILWAY_SERVICE_RORA_URL"
+        ]
+      },
+      "scrapper": {
+        "id": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+        "live": {
+          "builder": "RAILPACK",
+          "dockerfilePath": null,
+          "rootDirectory": "/backend-logic/",
+          "buildCommand": null,
+          "startCommand": "npm run fetch:licensedAssets",
+          "cronSchedule": "0 0 * * *",
+          "watchPatterns": [
+            "/backend-logic/scripts/**",
+            "/backend-logic/**"
+          ]
+        },
+        "lastDeployment": {
+          "status": "SUCCESS",
+          "createdAt": "2026-09-05T00:41:49.643Z",
+          "commit": "4fc7df43",
+          "branch": "main"
+        },
+        "variableNames": [
+          "AESTHETIC_CURATED_SEEDS_ENABLED",
+          "DRY_RUN",
+          "EMBED_WORKER_TOKEN",
+          "EMBED_WORKER_URL",
+          "FETCH_DEFAULT_FEED_ELIGABLE",
+          "FETCH_MAX_PER_RUN",
+          "FETCH_QUERY_SEEDS_JSON",
+          "FETCH_SOURCE_OPENVERSE_ENABLED",
+          "FETCH_SOURCE_PEXELS_ENABLED",
+          "FETCH_VERSE_TYPE",
+          "INCLUDE_SEED_ASSETS",
+          "LICENSED_FETCH_ENABLED",
+          "PEXELS_API_KEY",
+          "RAILWAY_ENVIRONMENT",
+          "RAILWAY_ENVIRONMENT_ID",
+          "RAILWAY_ENVIRONMENT_NAME",
+          "RAILWAY_PRIVATE_DOMAIN",
+          "RAILWAY_PROJECT_ID",
+          "RAILWAY_PROJECT_NAME",
+          "RAILWAY_SERVICE_ADORABLE_ANALYSIS_URL",
+          "RAILWAY_SERVICE_FUNCTION_BUN_URL",
+          "RAILWAY_SERVICE_ID",
+          "RAILWAY_SERVICE_NAME",
+          "RAILWAY_SERVICE_RORA_URL",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_URL"
+        ]
+      }
+    },
+    "stagedPatches": [
+      {
+        "id": "fb3a0cbe-bb6b-48e6-900f-507b5d4527fa",
+        "createdAt": "2026-09-09T16:47:09.799Z",
+        "appliedAt": null,
+        "services": {
+          "6c69ae7e-7a42-40a1-9cf7-45936d7e298c": {
+            "build": {
+              "builder": "DOCKERFILE",
+              "buildCommand": null,
+              "watchPatterns": [
+                "/backend-logic/**",
+                "/shared/**",
+                "/infra/legal-release/**"
+              ],
+              "dockerfilePath": "infra/legal-release/backend.Dockerfile"
+            },
+            "source": {
+              "rootDirectory": "/"
+            },
+            "variableNames": [
+              "RORA_MEDIA_ALERT_EMAIL",
+              "RORA_MEDIA_CLEANUP_SCHEDULER"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "railwayFindings": {
+    "stagedPatchApplied": false,
+    "writeSemantics": "serviceInstanceUpdate on this environment APPLIES LIVE; it does not stage. environmentPatchCommit also commits immediately. The one STAGED patch predates this pass and was created by another mechanism, so new settings cannot be staged through this token and must be applied WITH the rollout.",
+    "cronPackagingGap": "The three cron entrypoints import root shared/legal/releaseGuard.mjs. Their rootDirectory is /backend-logic, so after the push their builds succeed and their next scheduled RUN fails with a missing module until the same repository-root Docker packaging is applied.",
+    "residualDifference": "None. A probe briefly set dockerfilePath and rootDirectory on verse rec worker; both were reverted and the service now reads builder RAILPACK, dockerfilePath null, rootDirectory /backend-logic/, watchPatterns [\"/backend-logic/**\"], startCommand \"npm run compute:verseStats\", cron \"0 0 * * *\" — identical to the state found. No deployment was triggered: the last deployment for that service remains 2026-09-05T00:41:49Z.",
+    "audienceDailyState": "CRASHED since 2026-09-08T23:57Z. It has no database or Supabase variables, so it fails at import before reaching its own release and purpose gates. Both gates would refuse it anyway: new audience processing is paused in this release. Not repaired here; adding credentials would give a paused workload data access without a purpose approval."
+  },
+  "vercel": {
+    "project": "rora",
+    "id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "accountId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+    "framework": "vite",
+    "nodeVersion": "24.x",
+    "rootDirectory": "rora-frontend",
+    "sourceFilesOutsideRootDirectory": true,
+    "buildCommand": null,
+    "installCommand": null,
+    "outputDirectory": null,
+    "productionBranch": "main",
+    "repo": "iamnaym0ri/rora",
+    "domains": [
+      {
+        "name": "rorasocial.com",
+        "redirect": null,
+        "verified": true
+      },
+      {
+        "name": "www.rorasocial.com",
+        "redirect": "rorasocial.com",
+        "verified": true
+      },
+      {
+        "name": "rora-iota.vercel.app",
+        "redirect": null,
+        "verified": true
+      }
+    ],
+    "servingDeployment": {
+      "url": "rora-e4jg01d0j-joshua-nyamoris-projects.vercel.app",
+      "readyState": "READY",
+      "commit": "4fc7df43",
+      "createdAt": "2026-09-05T00:41:51.468Z"
+    }
+  },
+  "vercelFindings": {
+    "changesRequired": [],
+    "reason": "sourceFilesOutsideRootDirectory is already true, so the build reaches root shared/ — which vite.config.js and the legal pages both import. The vite preset supplies npm run build and dist. The prebuild runs backend-logic contract scripts that use only Node builtins and already succeed on the currently serving deployment, so no backend-logic install is needed. Node 24.x built the final source locally."
+  }
+}
