@@ -1,0 +1,40 @@
+{
+  "builtAt": "2026-09-09T19:23:20.054Z",
+  "commit": "3f1dfa250f1fb9285696b0add0aac797e4bf4cbd",
+  "branch": "release/public-media-cache-2026-09-08",
+  "dockerfile": "infra/legal-release/backend.Dockerfile",
+  "buildContext": "repository root",
+  "image": "sha256:bb7e3ddb2a61d0dceaf7d8c7e81f6f8e53e7a1ae5ff283b47132d7a70b0803bf",
+  "supersedes": {
+    "image": "sha256:a6152645a526d078e8cc2814e044c27042c3f9a858c30312a9a49f33b2a3e864",
+    "reason": "That image predates the transition-state changes to the boundary, the guard, the catalog and the catalog route."
+  },
+  "builder": {
+    "name": "rora-release-20260909",
+    "driver": "docker-container",
+    "cpuset": "0",
+    "memory": "1536m",
+    "swap": "none",
+    "removedAfterBuild": true
+  },
+  "checks": {
+    "inImageLegalIntegrity": "PASS — the Dockerfile RUN step calls assertLegalArtifactIntegrity({verifySources:false}) and the layer built.",
+    "sourceFiles": 913,
+    "nodeVersion": "22.23.2",
+    "shippedCatalog": {
+      "documents": 5,
+      "current": {
+        "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+        "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+      },
+      "upcoming": {
+        "terms": "terms:2026-09-08.r5:d8976c930f732319",
+        "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
+      }
+    },
+    "servingReadinessInsideImage": "PASS — zero issues.",
+    "activationInsideImage": "BLOCKED — legal_release_not_ready, as intended.",
+    "fatalPathWithoutSecrets": "exit 1"
+  },
+  "boundary": "This is packaging evidence. Railway builds its own image from the same Dockerfile at deploy time; this image is not pushed anywhere."
+}
