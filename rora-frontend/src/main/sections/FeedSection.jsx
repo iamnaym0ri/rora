@@ -26,6 +26,7 @@ import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegis
 import {
   buildJoinedVerseBundles,
   getPacketFeedPresentation,
+  getPacketVerseIdentity,
 } from "../feed/joinedVerseBundles.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
@@ -1935,7 +1936,9 @@ export default function FeedSection({ versePriorityContext = null }) {
       scrollY: typeof window !== "undefined" ? window.scrollY : null,
     }));
     const routeState = deepLinkDestinationState(origin, {
-      verseId: packet?.nav?.params?.verseId || packet?.verse?.verseId || undefined,
+      // Legacy predefined posts carry a template key (e.g. "aesthetics") in
+      // nav.params.verseId. Only a numeric instance ID can skip slug resolution.
+      verseId: getPacketVerseIdentity(packet).verseId || undefined,
     });
 
     if (options.bundleEntry === true) {
