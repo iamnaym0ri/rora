@@ -1,3 +1,4 @@
+import InfoLink from "../../pages/legal/InfoLink.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ExternalLink, LogOut, RefreshCcw } from "lucide-react";
 import toast from "react-hot-toast";
@@ -916,37 +917,27 @@ export default function SettingsPage() {
               innerRef={(node) => registerSectionRef(LEGAL_SECTION.key, node)}
             >
               <p className="main-settings-connected-note">
-                Policy pages open in a new tab so your settings draft stays intact.
+                Review a policy and return here to continue editing your settings.
               </p>
 
               <SettingsRow
                 label="Terms of Service"
                 description="Service rules, account responsibilities, and usage terms."
               >
-                <a
-                  className="main-settings-connected-btn main-settings-legal-link"
-                  href="/terms?from=settings"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <InfoLink className="main-settings-connected-btn main-settings-legal-link" to="/terms">
                   <ExternalLink size={14} />
                   <span>Open Terms</span>
-                </a>
+                </InfoLink>
               </SettingsRow>
 
               <SettingsRow
                 label="Privacy Policy"
                 description="How account data is collected, used, and safeguarded."
               >
-                <a
-                  className="main-settings-connected-btn main-settings-legal-link"
-                  href="/privacy?from=settings"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <InfoLink className="main-settings-connected-btn main-settings-legal-link" to="/privacy">
                   <ExternalLink size={14} />
                   <span>Open Privacy</span>
-                </a>
+                </InfoLink>
               </SettingsRow>
             </SettingsSectionCard>
           ) : null}
