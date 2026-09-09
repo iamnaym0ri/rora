@@ -10,6 +10,7 @@ import { clearPendingOAuthIntent, getPendingOAuthIntent } from "./main/utils/oau
 import { closeRealtime } from "./main/lib/roraRealtimeAdapter.js";
 import LegalConsentOverlay from "./components/LegalConsentOverlay.jsx";
 import BirthdayCompletion from "./pages/auth/BirthdayCompletion.jsx";
+import LoadingState from "./components/LoadingState.jsx";
 
 function wait(ms) {
   return new Promise((resolve) => {
@@ -313,15 +314,19 @@ export default function AuthProvider({ children }) {
     const legalStatusKnown = Boolean(legalStatus && typeof legalStatus === "object");
     const shouldShowBirthdayGate = Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading && !onLegalDocRoute;
     const shouldShowRecovery = Boolean(user && legalStatus?.pendingDeletion) && !loading && !onLegalDocRoute;
-    const shouldShowLegalGate =
+    const shouldCheckLegalAccess =
         Boolean(user)
         && !loading
         && !onLegalDocRoute
         && !shouldShowBirthdayGate
-        && !shouldShowRecovery
-        && (!legalStatusKnown || legalStatus?.acceptedAll !== true);
+        && !shouldShowRecovery;
+    // An outstanding status request is not evidence that agreement is missing.
+    // Keep protected routes suspended, but only show acceptance after a reply.
+    const legalStatusPending = shouldCheckLegalAccess && !legalStatusKnown;
+    const shouldShowLegalError = legalStatusPending && Boolean(legalError);
+    const shouldShowLegalGate = shouldCheckLegalAccess && legalStatusKnown && legalStatus.acceptedAll !== true;
     useEffect(() => { if (legalStatus?.pendingDeletion) closeRealtime(); }, [legalStatus?.pendingDeletion]);
-    const shouldSuspendChildren = shouldShowLegalGate || shouldShowBirthdayGate || shouldShowRecovery;
+    const shouldSuspendChildren = legalStatusPending || shouldShowLegalGate || shouldShowBirthdayGate || shouldShowRecovery;
 
 
     return(
@@ -341,10 +346,12 @@ export default function AuthProvider({ children }) {
             acceptLegalPolicies,
         }}>
             {shouldSuspendChildren ? null : children}
+            {legalStatusPending && !legalError ? <LoadingState fullScreen label="Loading Rora" /> : null}
             {Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading ? <div hidden={onLegalDocRoute} inert={onLegalDocRoute}><BirthdayCompletion /></div> : null}
             {shouldShowRecovery && <DeletionRecovery pending={legalStatus.pendingDeletion} onRestored={refreshLegalStatus} onExit={logout} />}
             <LegalConsentOverlay
-                visible={shouldShowLegalGate}
+                visible={shouldShowLegalGate || shouldShowLegalError}
+                statusUnavailable={shouldShowLegalError}
                 loading={legalLoading}
                 accepting={legalAccepting}
                 error={legalError}

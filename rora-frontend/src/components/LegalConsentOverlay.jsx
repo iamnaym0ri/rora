@@ -10,6 +10,7 @@ export default function LegalConsentOverlay({
   onAccept,
   onRetry,
   onExit,
+  statusUnavailable = false,
 }) {
   const [confirmChecked, setConfirmChecked] = useState(false);
   const [exitError, setExitError] = useState("");
@@ -29,16 +30,18 @@ export default function LegalConsentOverlay({
 
   if (!visible) return null;
 
-  const actionDisabled = loading || accepting || exiting || !confirmChecked;
+  const actionDisabled = loading || accepting || exiting || (!statusUnavailable && !confirmChecked);
 
   return (
     <div className="legal-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="legal-gate-title">
       <div className="legal-gate-background" aria-hidden="true"><Galaxy /></div>
       <div className="legal-gate-card">
-        <p className="legal-gate-kicker">Rora Legal Update</p>
-        <h2 id="legal-gate-title">Acceptance Required</h2>
+        <p className="legal-gate-kicker">{statusUnavailable ? "Rora" : "Rora Legal Update"}</p>
+        <h2 id="legal-gate-title">{statusUnavailable ? "Unable to check account status" : "Acceptance Required"}</h2>
         <p className="legal-gate-copy">
-          To continue, agree to the Terms of Service and acknowledge the Privacy Policy. This acknowledgment does not give consent to every use of information.
+          {statusUnavailable
+            ? "Please try again to continue where you left off."
+            : "To continue, agree to the Terms of Service and acknowledge the Privacy Policy. This acknowledgment does not give consent to every use of information."}
         </p>
 
         <div className="legal-gate-links">
@@ -58,15 +61,15 @@ export default function LegalConsentOverlay({
         {error ? (
           <p className="legal-gate-error">
             {error}
-            <button type="button" className="legal-gate-inline-btn" onClick={onRetry}>
+            {!statusUnavailable && <button type="button" className="legal-gate-inline-btn" onClick={onRetry}>
               Retry
-            </button>
+            </button>}
           </p>
         ) : null}
         {exitError && <p role="alert" className="legal-gate-error">{exitError}</p>}
 
         <div className="legal-gate-confirmation">
-          <label className="legal-gate-check">
+          {!statusUnavailable && <label className="legal-gate-check">
             <input
               type="checkbox"
               checked={confirmChecked}
@@ -74,16 +77,16 @@ export default function LegalConsentOverlay({
               disabled={loading || accepting || exiting}
             />
             <span>I agree to the Terms of Service and acknowledge the Privacy Policy.</span>
-          </label>
+          </label>}
 
           <div className="legal-gate-actions">
             <button
               type="button"
               className="legal-gate-accept-btn"
               disabled={actionDisabled}
-              onClick={onAccept}
+              onClick={statusUnavailable ? onRetry : onAccept}
             >
-              {accepting ? "Accepting..." : "Accept and Continue"}
+              {statusUnavailable ? "Try again" : accepting ? "Accepting..." : "Accept and Continue"}
             </button>
             {onExit && <button type="button" className="legal-gate-inline-btn" disabled={accepting || exiting} onClick={async () => {
               setExiting(true);

@@ -41,3 +41,32 @@ test('frontend timeout does not claim delivery revocation completed', async () =
   const track=createMediaDeliveryTracker({fetchStatus:async()=>({complete:false}),notify:s=>notices.push(s),schedule:f=>jobs.push(f),now:()=>time});
   track('receipt');time=300001;await jobs.shift()();expect(notices).toEqual(['pending','unconfirmed']);
 });
+test('duplicate receipts cannot extend the timeout or restart a completed poller', async () => {
+  const jobs=[],notices=[];let time=0;
+  const fetchStatus=vi.fn(async()=>({complete:true}));
+  const track=createMediaDeliveryTracker({fetchStatus,notify:s=>notices.push(s),schedule:f=>jobs.push(f),now:()=>time});
+  track('finished');track('finished');expect(jobs).toHaveLength(1);
+  await jobs.shift()();track('finished');
+  expect(fetchStatus).toHaveBeenCalledOnce();expect(jobs).toHaveLength(0);
+  track('expires');time=299000;track('expires');time=300001;
+  await jobs.shift()();track('expires');
+  expect(fetchStatus).toHaveBeenCalledOnce();expect(jobs).toHaveLength(0);
+  expect(notices).toEqual(['pending','complete','pending','unconfirmed']);
+});
+test('repeated network failures retry quietly until the bounded timeout', async () => {
+  const jobs=[],notices=[];let time=0;
+  const track=createMediaDeliveryTracker({fetchStatus:async()=>{throw new Error('offline');},notify:s=>notices.push(s),schedule:f=>jobs.push(f),now:()=>time});
+  track('receipt');
+  for(let i=0;i<3;i++){time+=5000;await jobs.shift()();}
+  expect(notices).toEqual(['pending','retrying']);
+  time=300001;await jobs.shift()();
+  expect(notices).toEqual(['pending','retrying','unconfirmed']);expect(jobs).toHaveLength(0);
+});
+test('repeated retry statuses emit one change and an unresolved receipt prevents false completion', async () => {
+  const jobs=[],notices=[];let complete=false;
+  const track=createMediaDeliveryTracker({fetchStatus:async()=>({complete,state:'retrying'}),notify:s=>notices.push(s),schedule:f=>jobs.push(f)});
+  track('receipt');await jobs.shift()();await jobs.shift()();
+  expect(notices).toEqual(['pending','retrying']);
+  track('unconfirmed');track('unconfirmed');complete=true;await jobs.shift()();
+  expect(notices).toEqual(['pending','retrying','unconfirmed']);expect(jobs).toHaveLength(0);
+});

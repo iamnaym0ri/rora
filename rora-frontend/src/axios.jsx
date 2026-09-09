@@ -23,6 +23,7 @@ const SERVICE_STATUS_TOAST_ID = "rora-service-status";
 const SERVICE_STATUS_EVENT = "rora:service-status";
 
 const SAFE_METHODS = new Set(["get", "head", "options"]);
+let lastMediaWarningAt = -Infinity;
 const trackMediaDelivery = createMediaDeliveryTracker({
     fetchStatus: async ticket => {
         const base = String(axios.defaults.baseURL || '').replace(/\/+$/, '');
@@ -33,11 +34,14 @@ const trackMediaDelivery = createMediaDeliveryTracker({
         return response.json();
     },
     notify: state => {
-        const options = { id: 'rora-media-delivery' };
-        if (state === 'complete') toast.success('Cached media access updated.', options);
-        else if (state === 'pending') toast.loading('Updating access to cached media…', options);
-        else if (state === 'retrying') toast.loading('Cached media access is still updating.', options);
-        else toast.error('Cached media access has not been confirmed yet.', { ...options, duration: 10000 });
+        // Routine cache propagation is background work, not an action for the
+        // person browsing. Only an unresolved update needs a bounded notice.
+        if (state === 'complete') toast.dismiss('rora-media-delivery');
+        if (state !== 'unconfirmed' || Date.now() - lastMediaWarningAt < 600_000) return;
+        lastMediaWarningAt = Date.now();
+        toast.error('We couldn’t confirm some media updates. Please try again later.', {
+            id: 'rora-media-delivery', duration: 8000,
+        });
     },
 });
 
