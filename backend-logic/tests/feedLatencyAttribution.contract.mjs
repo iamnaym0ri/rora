@@ -2,7 +2,7 @@
  * Feed latency attribution contract.
  *
  * Covers the three narrow fanout corrections made during the pre-cutover
- * latency attribution recon (docs/reports/infrastructure/
+ * latency attribution recon (docs/archive/2026-09-09-consolidation/reports/infrastructure/
  * pre-cutover-latency-attribution-recon.md). Each one removes provider round
  * trips from the Aesthetic Feed / Post Focus request path without changing
  * what those handlers return.

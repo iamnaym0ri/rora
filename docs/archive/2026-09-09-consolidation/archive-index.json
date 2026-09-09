@@ -1,0 +1,550 @@
+{
+  "archivedAt": "2026-09-09T19:55:54Z",
+  "cutoff": {
+    "instant": "2026-09-08T19:55:54Z",
+    "rule": "execution start minus 24 hours"
+  },
+  "archiveRoot": "docs/archive/2026-09-09-consolidation",
+  "previousArchive": "docs/archive/2026-09-08-public-media-correction (17 records, untouched)",
+  "counts": {
+    "looseReports": 43,
+    "reportDirectories": 13,
+    "total": 56
+  },
+  "entries": [
+    {
+      "original": "docs/reports/2026-09-01-settings-handover-consent-layout.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/2026-09-01-settings-handover-consent-layout.md",
+      "family": "loose report notes",
+      "date": "2026-09-01",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/2026-09-01-ui-account-lifecycle-alignment.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/2026-09-01-ui-account-lifecycle-alignment.md",
+      "family": "loose report notes",
+      "date": "2026-09-01",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/2026-09-02-pipeline-state-and-cutover-readiness.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/2026-09-02-pipeline-state-and-cutover-readiness.md",
+      "family": "loose report notes",
+      "date": "2026-09-02",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/aesthetic-explore-tracker-truth-recon.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/aesthetic-explore-tracker-truth-recon.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "git",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/aesthetic-image-backfill-and-related-scroll-2026-09-02.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/aesthetic-image-backfill-and-related-scroll-2026-09-02.md",
+      "family": "loose report notes",
+      "date": "2026-09-02",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/aesthetic-self-verse-pipeline-reconstruction-progress.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/aesthetic-self-verse-pipeline-reconstruction-progress.md",
+      "family": "loose report notes",
+      "date": "2026-09-03",
+      "basis": "git",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/auth-control-sizing-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/auth-control-sizing-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/auth-feedback-overflow-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/auth-feedback-overflow-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/auth-local-uuid-compatibility-2026-09-06.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/auth-local-uuid-compatibility-2026-09-06.md",
+      "family": "loose report notes",
+      "date": "2026-09-06",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/contact-email-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/contact-email-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/contact-section-layout-2026-09-06.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/contact-section-layout-2026-09-06.md",
+      "family": "loose report notes",
+      "date": "2026-09-06",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/create-button-and-profile-empty-state-2026-09-04.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/create-button-and-profile-empty-state-2026-09-04.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/forgot-password-galaxy-2026-09-06.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/forgot-password-galaxy-2026-09-06.md",
+      "family": "loose report notes",
+      "date": "2026-09-06",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/galaxy-black-background-2026-09-06.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/galaxy-black-background-2026-09-06.md",
+      "family": "loose report notes",
+      "date": "2026-09-06",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/homepage-input-radius-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/homepage-input-radius-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/joined-aesthetic-deep-link-2026-09-06.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/joined-aesthetic-deep-link-2026-09-06.md",
+      "family": "loose report notes",
+      "date": "2026-09-06",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/legal-mvp-review-2026-09-06.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/legal-mvp-review-2026-09-06.md",
+      "family": "loose report notes",
+      "date": "2026-09-06",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/legal-reader-navigation-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/legal-reader-navigation-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/login-button-spacing-2026-09-06.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/login-button-spacing-2026-09-06.md",
+      "family": "loose report notes",
+      "date": "2026-09-06",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/login-carousel-assets-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/login-carousel-assets-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/login-carousel-height-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/login-carousel-height-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/login-carousel-refinement-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/login-carousel-refinement-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/login-form-alignment-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/login-form-alignment-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/login-form-size-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/login-form-size-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/login-redesign-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/login-redesign-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/main-feed-phone-tablet-ui-refinement-2026-09-03.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/main-feed-phone-tablet-ui-refinement-2026-09-03.md",
+      "family": "loose report notes",
+      "date": "2026-09-03",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/messages-phone-ui-follow-up-2026-09-04.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/messages-phone-ui-follow-up-2026-09-04.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/mobile-legal-touch-2026-09-06.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/mobile-legal-touch-2026-09-06.md",
+      "family": "loose report notes",
+      "date": "2026-09-06",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/mobile-settings-icons-full-detail-and-verse-author-2026-09-04.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/mobile-settings-icons-full-detail-and-verse-author-2026-09-04.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/overview-phone-cockpit-redesign-2026-09-04.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/overview-phone-cockpit-redesign-2026-09-04.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/overview-phone-membership-preview-redesign-2026-09-04.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/overview-phone-membership-preview-redesign-2026-09-04.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/overview-phone-search-banner-correction-2026-09-04.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/overview-phone-search-banner-correction-2026-09-04.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/profile-phone-action-height-2026-09-04.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/profile-phone-action-height-2026-09-04.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/profile-phone-comments-followup-2026-09-04.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/profile-phone-comments-followup-2026-09-04.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/profile-phone-ui-redesign-2026-09-04.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/profile-phone-ui-redesign-2026-09-04.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/rora-brand-screenshots-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/rora-brand-screenshots-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/rora-landing-redesign-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/rora-landing-redesign-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/rora-landing-refinement-2026-09-06.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/rora-landing-refinement-2026-09-06.md",
+      "family": "loose report notes",
+      "date": "2026-09-06",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/self-verse-intelligence-provider-swap-recon-2026-09-03.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/self-verse-intelligence-provider-swap-recon-2026-09-03.md",
+      "family": "loose report notes",
+      "date": "2026-09-03",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/signup-birthday-redesign-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/signup-birthday-redesign-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/signup-password-blur-2026-09-06.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/signup-password-blur-2026-09-06.md",
+      "family": "loose report notes",
+      "date": "2026-09-06",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/signup-three-steps-2026-09-05.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/signup-three-steps-2026-09-05.md",
+      "family": "loose report notes",
+      "date": "2026-09-05",
+      "basis": "name",
+      "wasTracked": false,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/verses-phone-ui-refinement-2026-09-04.md",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/verses-phone-ui-refinement-2026-09-04.md",
+      "family": "loose report notes",
+      "date": "2026-09-04",
+      "basis": "name",
+      "wasTracked": true,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/admin-portal-data-handling-2026-09-07",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/admin-portal-data-handling-2026-09-07",
+      "family": "admin portal",
+      "date": "2026-09-07",
+      "basis": "directory name",
+      "wasTracked": null,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/admin-portal-recon-2026-09-06",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/admin-portal-recon-2026-09-06",
+      "family": "admin portal",
+      "date": "2026-09-06",
+      "basis": "directory name",
+      "wasTracked": null,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/admin-portal-repair-2026-09-06",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/admin-portal-repair-2026-09-06",
+      "family": "admin portal",
+      "date": "2026-09-06",
+      "basis": "directory name",
+      "wasTracked": null,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/cloudflare-cache-release-2026-09-08",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/cloudflare-cache-release-2026-09-08",
+      "family": "media / CDN",
+      "date": "2026-09-08",
+      "basis": "last commit 2026-09-08T19:31Z, 24 minutes before the cutoff",
+      "wasTracked": null,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/infrastructure",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/infrastructure",
+      "family": "infrastructure",
+      "date": "2026-09-04",
+      "basis": "last commit",
+      "wasTracked": null,
+      "referenceAdjustment": "comment paths in backend-logic/tests/feedLatencyAttribution.contract.mjs and tests/performance/feedLatencyBaseline.mjs"
+    },
+    {
+      "original": "docs/reports/intelligence-core",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/intelligence-core",
+      "family": "intelligence",
+      "date": "2026-09-04",
+      "basis": "last commit",
+      "wasTracked": null,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/legal-release-state-2026-09-07",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/legal-release-state-2026-09-07",
+      "family": "legal release",
+      "date": "2026-09-07",
+      "basis": "directory name",
+      "wasTracked": null,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/legal-update-2026-09-06",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/legal-update-2026-09-06",
+      "family": "legal release",
+      "date": "2026-09-06",
+      "basis": "directory name",
+      "wasTracked": null,
+      "referenceAdjustment": "generator inputs in refinement/build-report.py and harness/finalize-execution.py"
+    },
+    {
+      "original": "docs/reports/media",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/media",
+      "family": "media / CDN",
+      "date": "2026-08-29",
+      "basis": "file mtime; no date in the name",
+      "wasTracked": null,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/privacy-admin-coverage-2026-09-07",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/privacy-admin-coverage-2026-09-07",
+      "family": "legal release",
+      "date": "2026-09-07",
+      "basis": "directory name",
+      "wasTracked": null,
+      "referenceAdjustment": "harness/finalize-execution.py"
+    },
+    {
+      "original": "docs/reports/privacy-tos-recon-2026-09-06",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/privacy-tos-recon-2026-09-06",
+      "family": "legal release",
+      "date": "2026-09-06",
+      "basis": "directory name",
+      "wasTracked": null,
+      "referenceAdjustment": "data reads in backend-logic/tests/legalFullSchemaPgProof.mjs and legalCompletionPgProof.mjs"
+    },
+    {
+      "original": "docs/reports/product-context",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/product-context",
+      "family": "product context",
+      "date": "2026-09-05",
+      "basis": "file mtime; no date in the name",
+      "wasTracked": null,
+      "referenceAdjustment": null
+    },
+    {
+      "original": "docs/reports/self-verse-variant-layer",
+      "destination": "docs/archive/2026-09-09-consolidation/reports/self-verse-variant-layer",
+      "family": "self-verse",
+      "date": "2026-09-08",
+      "basis": "file mtime; no date in the name",
+      "wasTracked": null,
+      "referenceAdjustment": "backend-logic/scripts/checkCookieSessionEvidence.mjs"
+    }
+  ],
+  "retainedInPlace": [
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07",
+      "reason": "The current status report and runbook. Twenty-eight of its files are source-bound in shared/legal/release.json, and applyLegalMigration.mjs, activateLegalCatalog.mjs and restoreQuarantine.mjs read migration-phases.json from it."
+    },
+    {
+      "path": "docs/reports/legal-completion-2026-09-06",
+      "reason": "Live generators: refinement/prepare-release.py and notice_package.py run on every release regeneration, and activateLegalCatalog.mjs reads refinement/release/ (catalog.next.json, manifest.json, activate.sql) at activation."
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07",
+      "reason": "readiness.json is read by prepare-release.py and, with liability-recommendation.md, is source-bound in shared/legal/release.json."
+    },
+    {
+      "path": "docs/reports/assets",
+      "reason": "Report assets, not a dated report."
+    },
+    {
+      "path": "docs/reports/recipes-mobile-refinement-2026-09-08.md",
+      "reason": "Date-only ambiguity: the name gives 2026-09-08 and the mtime 08:50Z falls before the cutoff, but it describes work that is still uncommitted, so archiving it would file away an unresolved obligation."
+    }
+  ],
+  "privateEvidence": {
+    "location": "~/.codex/rora-legal-release-2026-09-07/consolidation-20260909/untracked-report-evidence",
+    "moved": [
+      "legal-update-2026-09-06/baseline (20 files)",
+      "privacy-admin-coverage-2026-09-07/baseline (123 files)"
+    ],
+    "reason": "Untracked source snapshots. They are evidence, not publishable report bodies, and were never in Git."
+  }
+}

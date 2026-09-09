@@ -52,7 +52,7 @@ function defaultTargets() {
     .filter(Boolean);
   const evidence = [
     "docs/parking2.md", "docs/parking3.md", "docs/parkingLot.md",
-    ...gitLines("git ls-files docs/reports/self-verse-variant-layer"),
+    ...gitLines("git ls-files docs/archive/2026-09-09-consolidation/reports/self-verse-variant-layer"),
   ];
   const all = [...new Set([...changed, ...evidence])];
   return all

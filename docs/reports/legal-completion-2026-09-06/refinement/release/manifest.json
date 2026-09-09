@@ -30,7 +30,7 @@
   "activationAllowed": false,
   "files": {
     "catalog.next.json": "937c52254505cb737670b55985678705224a236c5c24dfcd7d6747feb7758993",
-    "release.next.json": "c663c15699183f92dabb7792ec10b42dac40e6d4f0abb15833c577cd0e93e114",
+    "release.next.json": "ceba00e6afb9f49831b10a27c8a7d55b72074e9c713c42ecbe1070c721c03c40",
     "activate.sql": "e2d8cdb8225753e740c512f302de665d86af0e235cb28ed03ace38db6834dc30",
     "rollback.sql": "a0a378a38bc1f3e5b78891f57d45caa4d706c77c7258ccaacb935cbcbeb926b2",
     "catalog-activation.patch": "2082fd72704e24716350d9eebab736806a2e1b4e6f3fc381ba79e1479db2ea6d",

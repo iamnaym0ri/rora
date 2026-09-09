@@ -3,7 +3,7 @@
  * Feed latency baseline — managed vs OVH comparison harness.
  *
  * Produced by the pre-cutover latency attribution recon
- * (docs/reports/infrastructure/pre-cutover-latency-attribution-recon.md).
+ * (docs/archive/2026-09-09-consolidation/reports/infrastructure/pre-cutover-latency-attribution-recon.md).
  *
  * The point of this script is that it is run UNCHANGED before and after the
  * managed-Supabase -> OVH cutover, from the same vantage, against the same

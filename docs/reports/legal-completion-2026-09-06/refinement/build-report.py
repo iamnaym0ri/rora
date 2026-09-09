@@ -32,8 +32,8 @@ paths={str(p.relative_to(base)) for p in base.rglob('*') if p.is_file()}
 paths.update(new)
 # Generated maps and publication source live in the original package; retain its
 # immutable recon/baseline while capturing the authorized refinement outputs.
-paths.update(str(p.relative_to(ROOT)) for p in (ROOT/'docs/reports/legal-update-2026-09-06').glob('*.json'))
-paths.update(str(p.relative_to(ROOT)) for p in (ROOT/'docs/reports/legal-update-2026-09-06/drafts').glob('*'))
+paths.update(str(p.relative_to(ROOT)) for p in (ROOT/'docs/archive/2026-09-09-consolidation/reports/legal-update-2026-09-06').glob('*.json'))
+paths.update(str(p.relative_to(ROOT)) for p in (ROOT/'docs/archive/2026-09-09-consolidation/reports/legal-update-2026-09-06/drafts').glob('*'))
 changes=[];patch=[]
 for rel in sorted(paths):
  p=ROOT/rel;old=base/rel

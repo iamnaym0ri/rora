@@ -1,0 +1,12 @@
+{
+  "report": "REPORT.md",
+  "reportSha256": "03870d5a6e08c65dbfe3ae8454af4394e8f790233c4b0c620923a958807f271a",
+  "localLinksVerified": 26,
+  "readinessRowsCovered": 13,
+  "selectedAndPreparedIdsVerified": 4,
+  "migrationFilesVerified": 9,
+  "sourceEvidenceHashesUnchanged": 17,
+  "documentOnly": true,
+  "functionalTestsRerun": false,
+  "words": 3521
+}

@@ -39,7 +39,7 @@ old=read(OUT/'file-manifest.json');rows={r['path']:r for r in old['files']}
 progress=read(OUT/'execution-progress.json')
 affected=set(progress['changedPaths'])|set(release['sourceBindings'])
 affected.update(subprocess.check_output(['git','diff','--name-only','-z','HEAD'],cwd=ROOT).decode().split('\0'))
-for folder in [OUT,OUT/'harness',ROOT/'docs/reports/legal-update-2026-09-06',ROOT/'docs/reports/legal-update-2026-09-06/drafts',ROOT/'docs/reports/legal-completion-2026-09-06',ROOT/'docs/reports/legal-final-repair-2026-09-07',ROOT/'docs/reports/privacy-admin-coverage-2026-09-07']:
+for folder in [OUT,OUT/'harness',ROOT/'docs/archive/2026-09-09-consolidation/reports/legal-update-2026-09-06',ROOT/'docs/archive/2026-09-09-consolidation/reports/legal-update-2026-09-06/drafts',ROOT/'docs/reports/legal-completion-2026-09-06',ROOT/'docs/reports/legal-final-repair-2026-09-07',ROOT/'docs/archive/2026-09-09-consolidation/reports/privacy-admin-coverage-2026-09-07']:
  affected.update(str(p.relative_to(ROOT)) for p in folder.iterdir() if p.is_file())
 affected.update(['shared/legal/release.json','rora-frontend/src/pages/legal/review/drafts.json','rora-frontend/src/pages/legal/archive/notices.json'])
 self_outputs={'file-manifest.json','release-manifest.json','evidence-index.json','final-checks.json','source-changes.json','manifest-integrity-closure.json','execution-progress.json','public-cache-resource-execution.jsonl'}
