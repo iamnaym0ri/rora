@@ -1,26 +1,21 @@
 # Legal release — current status
 
-**The release candidate is complete, verified locally and waiting on one push.**
-Nothing has been deployed, no migration has been applied to production, no
-policy has been activated and no notice has been sent.
+**The release is consolidated into one checkout, committed, and waiting on one
+push.** Nothing has been deployed, no migration has been applied to production,
+no policy has been activated and no notice has been sent.
 
-Worktree `/home/iamnaym0ri/projects/rora-legal-release-2026-09-07`, branch
-`release/public-media-cache-2026-09-08`, head **`e6a6b5f4`**. `main`
-(`de7cf71f`) is an ancestor, so the push is a fast-forward. The original `rora`
-checkout keeps its 300 unrelated dirty files untouched. `docs/parking.md`, the
-private baselines, recipient data and `.env` are excluded from every commit.
+There is a single checkout: `/home/iamnaym0ri/projects/rora`, branch `main`.
+`/home/iamnaym0ri/projects/rora-legal-release-2026-09-07` was a **linked
+worktree** of this same repository — `git rev-parse --git-common-dir` resolved to
+`/home/iamnaym0ri/projects/rora/.git` from both, and its `.git` was a file
+pointing into `.git/worktrees/`. Its branch and objects were therefore always in
+the surviving repository; nothing had to be transferred. It is merged and
+removed. `release/public-media-cache-2026-09-08` is kept as a branch ref, with
+`refs/backup/2026-09-09-main` (`de7cf71f`) and `refs/backup/2026-09-09-release`
+(`ba02b23b`) recording both tips as they stood before the merge.
 
-| commit | what it is |
-| --- | --- |
-| `c326823e` | the prepared legal release package (previous pass) |
-| `beec67a7` | merge of `main`, keeping the newer media implementation |
-| `dfc7c72d` | the working transition state and the advance-notice record |
-| `3f1dfa25` | the handoff, and the live infrastructure state behind it |
-| `5ff457a0` | the rebuilt backend image proof and the ledger pre-flight |
-| `e6a6b5f4` | names the actual head in the handoff |
-
-Deployed source is settled at `dfc7c72d`; the two commits after it change
-documentation and evidence only.
+Re-check remote ancestry immediately before pushing and use the head at that
+moment rather than a SHA copied from here.
 
 ## 1. The problem this continuation existed to solve
 
