@@ -6,33 +6,23 @@ agent owns the migrations, the origin closure, live acceptance and the notice.
 ## The one action that starts the window
 
 ```sh
-git push origin release/public-media-cache-2026-09-08:main
+cd /home/iamnaym0ri/projects/rora
+git push origin main
 ```
 
-That is a fast-forward: `main` (`de7cf71f`) is an ancestor of the release head,
-so nothing of yours is rewritten and nothing is lost. Both Vercel and Railway
-deploy from GitHub `main`, so this single push moves the frontend, the backend
-and the three cron services together.
+There is now a single checkout. `/home/iamnaym0ri/projects/rora-legal-release-2026-09-07`
+was a linked worktree of this same repository — it shared
+`/home/iamnaym0ri/projects/rora/.git`, so its branch and every object were
+always here. Its work is merged into `main`, its unique untracked evidence is
+preserved, and the directory has been removed. `release/public-media-cache-2026-09-08`
+is retained as a branch ref, alongside `refs/backup/2026-09-09-main` and
+`refs/backup/2026-09-09-release` recording both tips as they stood before the
+merge.
 
-Release head: the tip of `release/public-media-cache-2026-09-08`, in the
-worktree `/home/iamnaym0ri/projects/rora-legal-release-2026-09-07`. Deployed
-source is settled at `dfc7c72d`; every commit after it changes documentation
-and evidence only, so the head moves without changing what ships.
-
-| commit | what it is |
-| --- | --- |
-| `c326823e` | the prepared legal release package (previous pass) |
-| `beec67a7` | merge of `main`, keeping the newer media implementation |
-| `dfc7c72d` | the working transition state and the advance-notice record |
-| `3f1dfa25` … | the handoff, the live infrastructure state, the rebuilt image proof, the ledger pre-flight and the current status report — documentation and evidence only |
-
-`main`'s three media commits are inside the merge. The release version of each
-conflicted file is the later draft of that same work, not a rival: prefix purge
-is preserved, the browser window is shorter, `main`'s object classification is
-kept verbatim, and the moderation purge became durable instead of
-fire-and-forget. `main`'s unreferenced admin bundle was dropped so the served
-bundle stays one build. The other checkout keeps its 300 unrelated dirty files;
-nothing here touches them.
+Both Vercel and Railway deploy from GitHub `main`, so this single push moves the
+frontend, the backend and the cron services together. Re-check remote ancestry
+immediately before pushing and use the actual head then, rather than a SHA
+copied from a report.
 
 ## Apply these settings WITH the push, not before
 
@@ -70,11 +60,18 @@ The agent applies these immediately after the push lands, when the Dockerfile
 exists in the deployed commit. No purge or alert credentials go to these
 services.
 
-**`audience daily` is already CRASHED** (since 2026-09-08T23:57Z) and holds no
-database credentials, so it fails at import. Both its release gate and its
-purpose gate would refuse it anyway — new audience processing is paused in this
-release — so it was left alone rather than given data access it has no approved
-purpose for. Your call whether to pause the schedule until activation.
+**`audience daily` has been suspended, not repaired.** It had been crashing
+nightly since 2026-09-08T23:57Z: it holds no database credentials, so it failed
+at import. Giving it credentials would hand a paused workload data access it has
+no approved purpose for, and both its release gate and its purpose gate would
+refuse it regardless while audience processing is paused. Its Railway cron
+schedule is now cleared, so the nightly failure stops. Nothing else about the
+service changed.
+
+To resume it once audience processing is approved and activated: set the cron
+schedule on service `d781f166-00c8-4316-aa08-3db476e1557d` back to
+`55 23 * * *`, keeping its start command `npm run compute:audienceDaily`, and
+give it the database credentials it needs at that point.
 
 **3. Vercel needs nothing.** Project `rora`
 (`prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0`), production branch `main`, root
@@ -172,8 +169,23 @@ node -- backend-logic/scripts/applyLegalMigration.mjs --target=production \
   `owner-approval-2026-09-09-privacy-r6.json`.
 - **The effective date does not exist yet, by design.** It is the later of
   publication and delivery plus 30 calendar days, rounded up to the next
-  00:00 UTC. Activating the upcoming pair is a separate later step, after the
-  interval, using `activateLegalCatalog.mjs`.
+  00:00 UTC.
+
+  Activation is a separate step roughly a month after the notice, and it does
+  not depend on anyone remembering it. Run
+
+  ```sh
+  npm --prefix backend-logic run check:legalActivation -- --env-file=/absolute/path/.env
+  ```
+
+  read-only and safe to schedule. It answers whether the date has arrived and,
+  if it has not, why — no transition yet, no recorded events, or a date still
+  ahead with the days remaining. If the date has arrived it either names every
+  unmet prerequisite or prints the two steps activation actually needs: the
+  database swap through `activateLegalCatalog.mjs`, and a deployment installing
+  `catalog.next.json` as `shared/legal/catalog.json`, because the app reads its
+  selected documents from that file at build time. Reporting that activation is
+  due is not activation.
 
 Owner facts are consolidated in [owner-decisions.md](owner-decisions.md);
 timing in [notice-timing.md](notice-timing.md).
