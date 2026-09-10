@@ -4,9 +4,9 @@ Date: 2026-09-10
 
 ## Outcome
 
-All five owner-supplied Pinterest CDN links returned HTTP 200 and downloaded as valid JPEGs. The files were inspected visually and copied unchanged into this preparation bundle. **The production replacements have not been applied, and these images are not cleared for public delivery through Rora.**
+**All five images are now uploaded to the current VPS's private file storage, registered in the media inventory, and linked from production Verse metadata. Public display remains blocked by the existing independent-media review requirement.** This is a completed storage/database update and an incomplete public-display restoration.
 
-The exact source URLs, byte sizes, SHA-256 hashes, current storage keys, proposed versioned storage keys, and affected metadata fields are in [manifest.json](manifest.json). Keeping the source URLs here prevents repeating the earlier loss of source information; a CDN URL still does not identify the creator or license.
+The exact source URLs, byte sizes, SHA-256 hashes, previous and current storage keys, and affected metadata fields are in [manifest.json](manifest.json). The upload and transaction results, before/after records, and public-delivery probes are in [application-receipt.json](application-receipt.json). Keeping the source URLs here and in Storage object metadata prevents repeating the earlier loss of source information; a CDN URL still does not identify the creator or license.
 
 | Requested slot | Preview | Dimensions | Download |
 | --- | --- | --- | --- |
@@ -18,7 +18,20 @@ The exact source URLs, byte sizes, SHA-256 hashes, current storage keys, propose
 
 These are source-download results, not successful Rora delivery or phone/tablet/desktop rendering results. No resizing, image generation, or replacement of the unrequested Car hero or Anime images occurred.
 
-## Upload preflight
+## Applied to the current VPS
+
+- Verified `rora-media` is private before uploading. Used the current running VPS Storage credential through the documented Tailscale administration path, held only in process memory.
+- Uploaded five files to new, versioned object keys with overwriting disabled. Downloaded each through authenticated Storage and verified its complete SHA-256 and byte length against the prepared file.
+- Preserved the original CDN URL, SHA-256, selected slot, and unverified-review status in each Storage object's metadata. Verified those records after the database update.
+- Registered five `independent` inventory objects with source provenance. No ownership/licensing assertion or public-delivery approval was added.
+- Locked the three affected `verse_metadata` rows and checked that all five original field values still matched the prepared update. Registered the objects and updated the five fields in one transaction, preserving other assets and incrementing each affected Verse's cache version. Read back all mappings after commit.
+- Kept the original stored files, Anime metadata, and Car hero reference intact. There is no frontend hardcoded replacement and no frontend deployment is required to consume these database references.
+
+The metadata registry has a five-minute in-process cache. Already running clients may need a reload after the registry refreshes. Fresh versioned object keys avoid reusing previously cached image bytes; no broad cache purge was performed.
+
+**Public-delivery verification:** all five inventory checks return zero anonymous-authorized rows. Fresh HEAD requests through the production `/media/owned/:id` gateway return **404 with `Cache-Control: no-store`** for each. The images therefore will not display publicly merely because their storage/database update has completed. Source-specific review remains required; no successful phone/tablet/desktop display is claimed.
+
+## Earlier upload preflight and diagnosis
 
 A read-only Storage list request used the repository's configured `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, matching the backend's client configuration. Storage returned `StorageApiError`, message `signature verification failed`, with API `statusCode` `403`. The client additionally reported `status` `400`; the raw HTTP status was not separately captured. No upload was attempted after this preflight failure.
 
@@ -38,12 +51,9 @@ The existing independent-media rule still requires an unexpired review with an e
 
 The existing restriction is documented in [the release dispositions](../legal-release-execution-2026-09-07/closure-copy-provider-dispositions.md): “Source/use review is required before public or shared-cache delivery.” The review schema in `backend-logic/scripts/sql/2026-09-08_legal_media_integration.sql` requires `rights_basis` and `evidence_reference`. The owner's selection of replacement CDN links supplies the intended artwork, but not evidence supporting one of those rights-basis values. No rights claim, review expiry, public-delivery approval, or shared-cache approval was fabricated.
 
-## Remaining application steps
+## Remaining public-display work
 
-1. Use the current VPS credential through the verified administrative path for the upload. The stale local key must not be reused; production credentials do not need to be rotated to resolve this local mismatch.
-2. Establish source-specific permission for Rora's intended display and record the supported delivery review. This is separate from whether a JPEG URL downloads.
-3. Upload the prepared bytes to new versioned keys, preserving source provenance and registering the objects through the existing media system. The proposed keys avoid overwriting the current originals.
-4. Verify the uploads, then update only the five intended `verse_metadata.assets` fields with checks against the captured current keys. Preserve other assets and bump affected Verse cache versions through the existing mechanism.
-5. Verify fresh Rora media requests, invalidation completion, and the cards/opened Verses on phone, tablet, and desktop before calling the replacement complete.
+1. Establish source-specific permission for Rora's intended display and record the supported delivery review. This is separate from whether a JPEG URL downloads or an authenticated Storage read succeeds.
+2. Verify fresh Rora media requests, any resulting invalidation completion, and the cards/opened Verses on phone, tablet, and desktop before calling public-display restoration complete.
 
-Only this local preparation bundle was created. No production upload, database write, cache purge, live permission change, push, or deployment was performed.
+The final application performed five production uploads, five media-inventory registrations, and updates to three Verse metadata rows on the current VPS. It did not change delivery-review permissions, rotate credentials, modify the retired hosted project, purge caches, push code, or deploy services.

@@ -1,0 +1,170 @@
+{
+  "target": "current_vps",
+  "startedAt": "2026-09-10T17:02:52.543Z",
+  "uploads": [
+    {
+      "verseKey": "aesthetics",
+      "assetField": "heroPath",
+      "objectKey": "verse/aesthetics/displayImages/2026-09-10/aesthetics-hero-dc7c9d4674cb.jpg",
+      "uploaded": true,
+      "verified": true,
+      "sha256": "dc7c9d4674cb655a05dd1e16329bfa93870228dc8adf4c1abba403ac08601560",
+      "bytes": 104954,
+      "registeredObjectId": "e5e77e01-d6fc-4a69-a7aa-18fdc8336275",
+      "anonymousAuthorityRows": 0,
+      "sourceMetadataVerified": true,
+      "publicGatewayProbe": {
+        "method": "HEAD",
+        "status": 404,
+        "cacheControl": "no-store",
+        "cfCacheStatus": "DYNAMIC"
+      }
+    },
+    {
+      "verseKey": "aesthetics",
+      "assetField": "backgroundPath",
+      "objectKey": "verse/aesthetics/displayImages/2026-09-10/aesthetics-background-1103883d738b.jpg",
+      "uploaded": true,
+      "verified": true,
+      "sha256": "1103883d738b5373bd386102e03642db5e68879244b5a715846bcea4b99b8013",
+      "bytes": 37792,
+      "registeredObjectId": "6b501484-7cd2-4bf8-9036-e6f84e156e36",
+      "anonymousAuthorityRows": 0,
+      "sourceMetadataVerified": true,
+      "publicGatewayProbe": {
+        "method": "HEAD",
+        "status": 404,
+        "cacheControl": "no-store",
+        "cfCacheStatus": "DYNAMIC"
+      }
+    },
+    {
+      "verseKey": "tech",
+      "assetField": "heroPath",
+      "objectKey": "verse/tech/displayImages/2026-09-10/tech-hero-4ae9c3f8a0cb.jpg",
+      "uploaded": true,
+      "verified": true,
+      "sha256": "4ae9c3f8a0cb3d86df99e9f4377667133d396a97560e97624254537ba918b4cc",
+      "bytes": 49452,
+      "registeredObjectId": "ad03fe02-7739-4aa3-ade5-f9b9bafbe9b4",
+      "anonymousAuthorityRows": 0,
+      "sourceMetadataVerified": true,
+      "publicGatewayProbe": {
+        "method": "HEAD",
+        "status": 404,
+        "cacheControl": "no-store",
+        "cfCacheStatus": "DYNAMIC"
+      }
+    },
+    {
+      "verseKey": "tech",
+      "assetField": "backgroundPath",
+      "objectKey": "verse/tech/displayImages/2026-09-10/tech-background-ad368723dab9.jpg",
+      "uploaded": true,
+      "verified": true,
+      "sha256": "ad368723dab991e016b9a0d4da40b2e56b1dafb282a936b265779ab1280c36d4",
+      "bytes": 42805,
+      "registeredObjectId": "2a17f305-7e17-42e4-9848-352ff7b19d3b",
+      "anonymousAuthorityRows": 0,
+      "sourceMetadataVerified": true,
+      "publicGatewayProbe": {
+        "method": "HEAD",
+        "status": 404,
+        "cacheControl": "no-store",
+        "cfCacheStatus": "DYNAMIC"
+      }
+    },
+    {
+      "verseKey": "car",
+      "assetField": "backgroundPath",
+      "objectKey": "verse/car/displayImages/2026-09-10/car-background-9cb1fdb18705.jpg",
+      "uploaded": true,
+      "verified": true,
+      "sha256": "9cb1fdb18705b7064835907bad5da19e339183585ce11d4dafb031fe6fd6ddc3",
+      "bytes": 111274,
+      "registeredObjectId": "475b6dc8-ca06-4c36-b00b-227e8a10fe41",
+      "anonymousAuthorityRows": 0,
+      "sourceMetadataVerified": true,
+      "publicGatewayProbe": {
+        "method": "HEAD",
+        "status": 404,
+        "cacheControl": "no-store",
+        "cfCacheStatus": "DYNAMIC"
+      }
+    }
+  ],
+  "databaseCommitted": true,
+  "publicDeliveryApproved": false,
+  "originalsOverwritten": false,
+  "privateBucketVerified": true,
+  "before": [
+    {
+      "verse_key": "aesthetics",
+      "assets": {
+        "heroPath": "verse/aesthetics/displayImages/AestheticHero.jpg",
+        "carouselPaths": [],
+        "searchGifPath": null,
+        "backgroundPath": "verse/aesthetics/displayImages/AestheticBackGrnd.jpg"
+      },
+      "updated_at": "2026-03-10T00:38:27.935Z"
+    },
+    {
+      "verse_key": "car",
+      "assets": {
+        "heroPath": "verse/car/displayImages/CarHero.jpg",
+        "carouselPaths": [],
+        "searchGifPath": null,
+        "backgroundPath": "verse/car/displayImages/CarBackGrnd.jpg"
+      },
+      "updated_at": "2026-03-10T00:53:53.398Z"
+    },
+    {
+      "verse_key": "tech",
+      "assets": {
+        "heroPath": "verse/tech/displayImages/TechHero.jpg",
+        "cacheBuster": 1,
+        "carouselPaths": [],
+        "searchGifPath": null,
+        "backgroundPath": "verse/tech/displayImages/TechBackGrnd.jpg"
+      },
+      "updated_at": "2026-03-10T09:07:14.477Z"
+    }
+  ],
+  "committedAt": "2026-09-10T17:02:57.608Z",
+  "after": [
+    {
+      "verse_key": "aesthetics",
+      "assets": {
+        "heroPath": "verse/aesthetics/displayImages/2026-09-10/aesthetics-hero-dc7c9d4674cb.jpg",
+        "cacheBuster": 1,
+        "carouselPaths": [],
+        "searchGifPath": null,
+        "backgroundPath": "verse/aesthetics/displayImages/2026-09-10/aesthetics-background-1103883d738b.jpg"
+      },
+      "updated_at": "2026-09-10T17:02:57.195Z"
+    },
+    {
+      "verse_key": "car",
+      "assets": {
+        "heroPath": "verse/car/displayImages/CarHero.jpg",
+        "cacheBuster": 1,
+        "carouselPaths": [],
+        "searchGifPath": null,
+        "backgroundPath": "verse/car/displayImages/2026-09-10/car-background-9cb1fdb18705.jpg"
+      },
+      "updated_at": "2026-09-10T17:02:57.280Z"
+    },
+    {
+      "verse_key": "tech",
+      "assets": {
+        "heroPath": "verse/tech/displayImages/2026-09-10/tech-hero-4ae9c3f8a0cb.jpg",
+        "cacheBuster": 2,
+        "carouselPaths": [],
+        "searchGifPath": null,
+        "backgroundPath": "verse/tech/displayImages/2026-09-10/tech-background-ad368723dab9.jpg"
+      },
+      "updated_at": "2026-09-10T17:02:57.385Z"
+    }
+  ],
+  "completedAt": "2026-09-10T17:02:58.572Z"
+}
