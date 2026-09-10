@@ -1,0 +1,28 @@
+{
+  "decision": "operator_directed_unverified delivery exception, second tranche",
+  "date": "2026-09-10",
+  "requestedBy": "workspace owner",
+  "operatorDirective": "anime and car verse hero wont render, even though they were unblocked ... do the same unblock please",
+  "concernRaisedBeforeActing": "Recording a delivery decision is a rights call, not a technical one. The first tranche was explicitly not a finding of public-domain status or creator permission, and source status remains unverified. The owner reaffirmed the request.",
+  "whatWasFound": {
+    "cause": "These three objects had no media_delivery_reviews row at all, so authorize_owned_media returned zero rows for an anonymous viewer and the gateway answered 404. They are audience='independent', which delivers only with an unexpired public-delivery review.",
+    "note": "They still point at their ORIGINAL object keys. Unlike the four dated 2026-09-10 files, they were never replaced — matching the first report's closing line that anime and the car hero were not replaced or unblocked."
+  },
+  "objects": [
+    { "label": "anime hero", "id": "8f45f8f1-7198-417b-ac92-7ac536686265", "key": "verse/anime/displayImages/AnimeHero.jpg" },
+    { "label": "anime background", "id": "e56bef16-1e94-44c1-aa67-48494881f579", "key": "verse/anime/displayImages/AnimeBackGrnd.jpg" },
+    { "label": "car hero", "id": "3d170060-30e6-4572-88e4-9b5685dfae8c", "key": "verse/car/displayImages/CarHero.jpg" }
+  ],
+  "howItWasApplied": {
+    "constraint": "media_delivery_reviews_rights_basis_check extended from five allowed object identities to eight; the basis vocabulary itself is unchanged.",
+    "rows": "One media_delivery_reviews row per object: public_delivery=true, shared_cache=false, rights_basis=operator_directed_unverified, nonpersonal_stable_asset=false.",
+    "transaction": "Single transaction. Each row was verified with authorize_owned_media(id, NULL) before commit; the transaction would have rolled back had any object still been undeliverable."
+  },
+  "reviewedBy": "rora-operator-request:2026-09-10b",
+  "reviewedAt": "2026-09-10T23:50:40.067Z",
+  "reviewUntil": "2027-09-10T23:50:40.067Z",
+  "scope": "Display these three Verse artwork files in Rora. No training or embedding authorization.",
+  "notice": "Public accessibility does not establish public-domain status; source rights remain unverified. Revisit before expiry.",
+  "verifiedAfter": "All six founder-Verse assets (anime hero + background, car hero + background, aesthetics hero, tech hero) return one authorized row for an anonymous viewer.",
+  "remaining": "Source/licence status is still unverified for all eight objects under this basis."
+}
