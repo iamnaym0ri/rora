@@ -40,6 +40,7 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "verse_resource_links", columns: ["created_by_user_id"], disposition: DISPOSITION.ANONYMISE },
 
   { table: "legal_acceptance_events", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "media_upload_stages", columns: ["owner_user_id"], disposition: DISPOSITION.CASCADE },
   { table: "owned_media_objects", columns: ["owner_user_id"], disposition: DISPOSITION.PURGE },
   // Individually classified references discovered by the recon FK scan.
   { table: "intelligence_pricing_revisions", columns: ["activated_by_account_id"], disposition: DISPOSITION.ANONYMISE },

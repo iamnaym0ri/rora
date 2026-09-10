@@ -1,0 +1,47 @@
+{
+  "observedAt": "2026-09-10T18:06:35.220Z",
+  "mode": "audit",
+  "limit": 50,
+  "dispositions": [
+    {
+      "sourceTables": [],
+      "disposition": "ownership_not_corroborated"
+    },
+    {
+      "sourceTables": [],
+      "disposition": "ownership_not_corroborated"
+    },
+    {
+      "sourceTables": [],
+      "disposition": "ownership_not_corroborated"
+    },
+    {
+      "sourceTables": [],
+      "disposition": "ownership_not_corroborated"
+    },
+    {
+      "sourceTables": [],
+      "disposition": "ownership_not_corroborated"
+    },
+    {
+      "sourceTables": [],
+      "disposition": "ownership_not_corroborated"
+    },
+    {
+      "sourceTables": [],
+      "disposition": "ownership_not_corroborated"
+    }
+  ],
+  "unregisteredStorageSummary": [
+    {
+      "bucket_id": "rora-media",
+      "objects": 7
+    },
+    {
+      "bucket_id": "rora-resource-private",
+      "objects": 4
+    }
+  ],
+  "note": "Unregistered storage includes Resource/attachment objects with separate authority and possible orphans; it is not a count of broken images. No independent assets are altered.",
+  "complete": true
+}

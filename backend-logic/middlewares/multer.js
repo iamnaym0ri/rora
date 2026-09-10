@@ -1,4 +1,12 @@
 import multer from "multer";
+import { randomUUID } from "node:crypto";
+
+function recordUploadAttempt(req, file) {
+  const supplied = String(req.get?.("Idempotency-Key") || "");
+  req.roraUploadAttempt ||= /^[a-zA-Z0-9_-]{8,128}$/.test(supplied) ? supplied : randomUUID();
+  req.roraUploadOrdinal = (req.roraUploadOrdinal || 0) + 1;
+  file.roraUploadAttempt = `${req.roraUploadAttempt}:${file.fieldname}:${req.roraUploadOrdinal}`;
+}
 
 const storage = multer.memoryStorage();
 
@@ -140,6 +148,7 @@ export const upload = multer({
     if (!ALLOWED.has(file.mimetype)) {
       return cb(makeUnsupportedMimeError());
     }
+    recordUploadAttempt(req, file);
     cb(null, true);
   },
 });
@@ -157,6 +166,7 @@ export const uploadChat = multer({
     if (!isAllowedChatMime(file?.mimetype)) {
       return cb(makeUnsupportedMimeError());
     }
+    recordUploadAttempt(req, file);
     cb(null, true);
   },
 });
@@ -176,6 +186,7 @@ export const uploadResource = multer({
     if (!isAllowedResourceMime(file?.mimetype)) {
       return cb(makeUnsupportedMimeError());
     }
+    recordUploadAttempt(req, file);
     cb(null, true);
   },
 });
@@ -198,6 +209,7 @@ export const uploadVerseGeneration = multer({
     if (!["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"].includes(mime)) {
       return cb(makeUnsupportedMimeError());
     }
+    recordUploadAttempt(req, file);
     cb(null, true);
   },
 });
@@ -218,6 +230,7 @@ export const uploadReliableAttachment = multer({
     if (!CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME.has(mime)) {
       return cb(makeUnsupportedMimeError());
     }
+    recordUploadAttempt(req, file);
     cb(null, true);
   },
 });

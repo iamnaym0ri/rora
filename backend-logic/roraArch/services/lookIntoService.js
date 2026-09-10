@@ -913,6 +913,7 @@ export async function sendLookIntoMessage(req, res) {
         });
       } catch (uploadErr) {
         logger.error({ err: uploadErr, context: "lookInto.sendLookIntoMessage" }, "Attachment upload failed");
+        return res.status(503).json({ code: "media_upload_incomplete", error: "Could not upload the attachment. Please retry; the message was not sent." });
       }
     }
 

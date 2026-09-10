@@ -62,6 +62,13 @@ function makeFakeStorageClient({ bucketMissing = false, signFail = false } = {})
   const signs = [];
   const removes = [];
   const client = {
+    async rpc(name, params) {
+      if (name === 'reserve_media_upload_v1') {
+        return { data: { id: 'stage-test', object_key: params.p_key, status: 'reserved' }, error: null };
+      }
+      if (name === 'finish_media_upload_v1') return { error: null };
+      throw new Error(`Unexpected RPC: ${name}`);
+    },
     storage: {
       async getBucket() { return { data: { public: false }, error: null }; },
       from(bucket) {
@@ -73,6 +80,7 @@ function makeFakeStorageClient({ bucketMissing = false, signFail = false } = {})
             }
             return { error: null };
           },
+          async download() { return { data: null, error: { message: 'Bucket not found' } }; },
           getPublicUrl(key) {
             return { data: { publicUrl: `https://pub.test/${bucket}/${key}` } };
           },
@@ -102,7 +110,7 @@ assert("[helper] private bucket default name", storage.RESOURCE_PRIVATE_BUCKET =
 
 await assertAsync("[helper] public upload → public bucket + permanent public url", async () => {
   const { client } = makeFakeStorageClient();
-  const out = await storage.uploadResourceObject({ file: fakeFile, accessMode: "public", verseId: 1 }, client);
+  const out = await storage.uploadResourceObject({ file: fakeFile, accessMode: "public", verseId: 1, ownerId: 10 }, client);
   return out.storage_access_mode === "public"
     && out.storage_bucket === storage.RESOURCE_PUBLIC_BUCKET
     && typeof out.storage_public_url === "string"
@@ -111,7 +119,7 @@ await assertAsync("[helper] public upload → public bucket + permanent public u
 
 await assertAsync("[helper] private upload → private bucket + NO public url", async () => {
   const { client, uploads } = makeFakeStorageClient();
-  const out = await storage.uploadResourceObject({ file: fakeFile, accessMode: "private", verseId: 7 }, client);
+  const out = await storage.uploadResourceObject({ file: fakeFile, accessMode: "private", verseId: 7, ownerId: 10 }, client);
   return out.storage_access_mode === "private"
     && out.storage_bucket === storage.RESOURCE_PRIVATE_BUCKET
     && out.storage_public_url === null
@@ -121,7 +129,7 @@ await assertAsync("[helper] private upload → private bucket + NO public url", 
 await assertAsync("[helper] private upload to a missing bucket throws PRIVATE_STORAGE_UNAVAILABLE (no public fallback)", async () => {
   const { client } = makeFakeStorageClient({ bucketMissing: true });
   try {
-    await storage.uploadResourceObject({ file: fakeFile, accessMode: "private", verseId: 7 }, client);
+    await storage.uploadResourceObject({ file: fakeFile, accessMode: "private", verseId: 7, ownerId: 10 }, client);
     return false;
   } catch (err) {
     return err?.code === "PRIVATE_STORAGE_UNAVAILABLE";

@@ -1,0 +1,15 @@
+{
+  "source": "Git staging index, task changes only",
+  "sourceBindingsVerified": 245,
+  "copiedTextBytes": 15362192,
+  "linkedUnchangedAssets": 58,
+  "gitCheckoutCreated": false,
+  "completedAt": "2026-09-10T18:40:49.029496+00:00",
+  "command": "vite build",
+  "exitCode": 0,
+  "warnings": [
+    "Existing dynamic-import/static-import overlap",
+    "Existing chunks larger than 500 kB"
+  ],
+  "prebuild": "Existing Command Panel Phase 0a contract passed: 9526/9526 before the initial worktree build was blocked by unrelated source hashes."
+}

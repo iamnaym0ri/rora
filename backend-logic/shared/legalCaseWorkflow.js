@@ -57,17 +57,17 @@ export function closeCase(item, { outcomeRef, responseRef, reviewAt, removalRef,
   if (item.finding?.startsWith("confirmed_") && (!item.closureRequestId || !removalRef || !copiesRef)) throw new Error("Underage closure and controlled-copy evidence are required");
   if (item.verification === "valid_covered_request" && (!removalRef || !copiesRef)) throw new Error("Removal and known-copy evidence are required before closure");
   const review = instant(reviewAt ?? new Date(now.getTime() + 30 * 86400000).toISOString());
-  if (item.category === "privacy" && Date.parse(review) > now.getTime() + 30 * 86400000) throw new Error("Review the closed rights record within 30 days of closure");
+  if (["privacy", "copyright"].includes(item.category) && Date.parse(review) > now.getTime() + 30 * 86400000) throw new Error("Review the closed rights record within 30 days of closure");
   if (Date.parse(review) <= now.getTime()) throw new Error("Set a future retention review date");
   const event = { action: "closed", at: now.toISOString(), outcomeRef: reference(outcomeRef), responseRef: reference(responseRef) };
   if (removalRef) event.removalRef = reference(removalRef);
   if (copiesRef) event.copiesRef = reference(copiesRef);
-  if (item.category === 'privacy') {
+  if (['privacy', 'copyright'].includes(item.category)) {
     const minimization = reference(minimizationRef), preservation = reference(preservationRef);
     if (hold && (!hold.reference || Date.parse(instant(hold.reviewAt)) <= +now || Date.parse(instant(hold.until)) < Date.parse(hold.reviewAt))) throw new Error('A scoped future hold and review are required');
     return { reference: item.reference, category: item.category, receivedAt: item.receivedAt,
       status: 'closed', closedAt: now.toISOString(), reviewAt: review,
-      expiresAt: new Date(+now + 90 * 86400000).toISOString(), retentionPolicy: 'closed_rights_v1',
+      expiresAt: new Date(+now + 90 * 86400000).toISOString(), retentionPolicy: item.category === 'copyright' ? 'closed_copyright_v1' : 'closed_rights_v1',
       outcomeRef: reference(outcomeRef), responseRef: reference(responseRef), minimizationRef: minimization,
       preservationRef: preservation, ...(item.reopenReasonRef ? { reopenReasonRef: item.reopenReasonRef, previousClosureAt: item.closedAt } : {}), ...(hold ? { hold: { reference: reference(hold.reference), reviewAt: instant(hold.reviewAt), until: instant(hold.until) } } : {}),
       events: [event] };
@@ -87,7 +87,7 @@ export function dueCases(items, now = new Date()) {
   // retention reviews after closure and the next underage reconsideration.
   const latest = new Map(items.map(item => [item.reference, item]));
   return [...latest.values()].map(item => ({ reference: item.reference, category: item.category,
-    deadline: item.deadline, needsDeadlineReview: item.status !== 'closed' && ["intimate_image", "privacy", "underage", "safety"].includes(item.category) && !item.deadline,
+    deadline: item.deadline, needsDeadlineReview: item.status !== 'closed' && ["intimate_image", "privacy", "underage", "safety", "copyright"].includes(item.category) && !item.deadline,
     overdue: item.status !== 'closed' && Boolean(item.deadline && Date.parse(item.deadline) <= now.getTime()),
     reviewDue: Boolean((item.status === 'closed' ? item.reviewAt : item.nextReviewAt) && Date.parse(item.status === 'closed' ? item.reviewAt : item.nextReviewAt) <= now.getTime()),
   }));
@@ -105,7 +105,7 @@ async function withCaseIndex(directory, mutate) {
     try { const info = await lstat(file); if (info.isSymbolicLink() || !info.isFile() || (info.mode & 0o077)) throw new Error('private_case_file_required');
       const text = (await readFile(file, 'utf8')).trim(); items = text ? text.split('\n').map(JSON.parse) : [];
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
-    const result = mutate(items);
+    const result = await mutate(items);
     const handle = await open(temp, 'wx', 0o600);
     try { await handle.writeFile(result.items.map(x => JSON.stringify(x)).join('\n') + (result.items.length ? '\n' : '')); await handle.sync(); }
     finally { await handle.close(); }
@@ -125,7 +125,7 @@ export async function appendCaseSnapshot(directory, item) {
   return withCaseIndex(directory, items => {
     // The close operation requires the operator's separate correspondence and
     // preservation assessment. Retire earlier personal index references now.
-    const retained = item.retentionPolicy === 'closed_rights_v1' && item.status === 'closed'
+    const retained = ['closed_rights_v1', 'closed_copyright_v1'].includes(item.retentionPolicy) && item.status === 'closed'
       ? items.filter(x => x.reference !== item.reference) : items;
     return { items: [...retained, item], value: path.join(directory, 'cases.jsonl') };
   });
@@ -133,8 +133,8 @@ export async function appendCaseSnapshot(directory, item) {
 export async function pruneClosedCaseSnapshots(directory, now = new Date()) {
   return withCaseIndex(directory, items => {
     const latest = new Map(items.map(x => [x.reference, x]));
-    const due = new Set([...latest.values()].filter(x => x.category === 'privacy' && x.status === 'closed'
-      && x.retentionPolicy === 'closed_rights_v1' && x.minimizationRef && x.preservationRef && !x.hold
+    const due = new Set([...latest.values()].filter(x => ['privacy', 'copyright'].includes(x.category) && x.status === 'closed'
+      && ['closed_rights_v1', 'closed_copyright_v1'].includes(x.retentionPolicy) && x.minimizationRef && x.preservationRef && !x.hold
       && Number.isFinite(Date.parse(x.expiresAt)) && Date.parse(x.expiresAt) <= +now).map(x => x.reference));
     return { items: items.filter(x => !due.has(x.reference)), value: { removedIndexes: due.size } };
   });
@@ -186,4 +186,18 @@ export async function correctReviewedAgeFinding(item, { birthDate, evidenceRef, 
   if (!applied) throw new Error('Correction unavailable: check the current restriction and cleanup state; do not promise restoration');
   return { ...item, finding: 'not_underage', status: 'correction_applied', childHandling: 'reviewed_correction',
     events: [...item.events, event] };
+}
+
+// Serialize read/transition/write so two operators cannot overwrite a court
+// action with an older restoration snapshot. DB actions remain idempotent if
+// the filesystem write fails after their commit.
+export async function updateCaseSnapshot(directory, caseReference, transition) {
+  return withCaseIndex(directory, async items => {
+    const previous = items.filter(item => item.reference === caseReference).at(-1);
+    if (!previous) throw new Error('case_not_found');
+    const item = await transition(previous);
+    const retained = ['closed_rights_v1', 'closed_copyright_v1'].includes(item.retentionPolicy) && item.status === 'closed'
+      ? items.filter(x => x.reference !== item.reference) : items;
+    return { items: [...retained, item], value: item };
+  });
 }

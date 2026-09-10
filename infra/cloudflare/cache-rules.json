@@ -40,13 +40,13 @@
       },
       "enabled": true,
       "_why": [
-        "The namespace is eligible, but the origin selects the audience-specific cache policy.",
-        "Reviewed nonpersonal independent assets: versioned browser 300 / edge 3600 seconds; unversioned browser 60 / edge 300.",
-        "Current review expiry can shorten these caps. No immutable or stale-serving allowance.",
-        "User content, public resources and viewer-dependent media return private, no-store even in this namespace.",
-        "An ordinary cache hit does not run the origin authorizer. Never force a TTL that overrides private/no-store.",
-        "Browser and edge TTLs respect the origin. No other Worker, transform, cache key or Cache Rule may override the reviewed audience policy.",
-        "Query variants must be tested; arbitrary Vary: Origin, Range is not proof of a custom cache key."
+        "The namespace is eligible, but the origin selects the current audience-specific cache policy.",
+        "Anonymously authorized ordinary uploads and public Resources are cacheable without copyright-review metadata.",
+        "Public responses use browser max-age=0 and edge s-maxage=300, or 3600 for versioned URLs. No immutable or stale-serving allowance.",
+        "Independent source reviews can shorten those caps. Viewer-dependent responses remain private, no-store.",
+        "New ordinary uploads use this existing /media/v1/o/ path; /media/owned/ remains a compatible direct route and is not covered by this rule.",
+        "Respect origin headers. No Worker, transform, cache key or other Cache Rule may override a private/no-store response.",
+        "Query variants must be tested; Vary: Origin, Range is not proof of a custom cache key."
       ]
     }
   ]

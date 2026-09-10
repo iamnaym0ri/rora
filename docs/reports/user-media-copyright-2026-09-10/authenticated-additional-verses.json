@@ -1,0 +1,66 @@
+{
+  "observedAt": "2026-09-10T18:33:24.295Z",
+  "scope": "production API and authenticated ordinary synthetic memberships; no mocks",
+  "results": [
+    {
+      "name": "desktop",
+      "verse": "tech",
+      "url": "https://rorasocial.com/main/feed",
+      "loaded": false,
+      "mediaResponses": [
+        {
+          "status": 200,
+          "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3"
+        }
+      ],
+      "matchedReplacementImages": [],
+      "observedMessage": "This Verse is not available yet.",
+      "disposition": "existing_frontend_rollout_gate_redirected_to_main_feed"
+    },
+    {
+      "name": "desktop",
+      "verse": "car",
+      "url": "https://rorasocial.com/main/feed",
+      "loaded": false,
+      "mediaResponses": [
+        {
+          "status": 200,
+          "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3"
+        }
+      ],
+      "matchedReplacementImages": [],
+      "observedMessage": "This Verse is not available yet.",
+      "disposition": "existing_frontend_rollout_gate_redirected_to_main_feed"
+    },
+    {
+      "name": "phone",
+      "verse": "tech",
+      "url": "https://rorasocial.com/main/feed",
+      "loaded": false,
+      "mediaResponses": [
+        {
+          "status": 200,
+          "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3"
+        }
+      ],
+      "matchedReplacementImages": [],
+      "observedMessage": "This Verse is not available yet.",
+      "disposition": "existing_frontend_rollout_gate_redirected_to_main_feed"
+    },
+    {
+      "name": "phone",
+      "verse": "car",
+      "url": "https://rorasocial.com/main/feed",
+      "loaded": false,
+      "mediaResponses": [
+        {
+          "status": 200,
+          "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3"
+        }
+      ],
+      "matchedReplacementImages": [],
+      "observedMessage": "This Verse is not available yet.",
+      "disposition": "existing_frontend_rollout_gate_redirected_to_main_feed"
+    }
+  ]
+}

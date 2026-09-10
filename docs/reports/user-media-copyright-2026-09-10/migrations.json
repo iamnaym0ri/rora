@@ -1,0 +1,27 @@
+[
+  {
+    "id": "2026-09-10:user-media:2026-09-10_user_media_staging.sql",
+    "file": "backend-logic/scripts/sql/2026-09-10_user_media_staging.sql",
+    "sha256": "d85ed4b6f14aed6b3c2cdeda4e296302a752843e69a0a1ace1cf133960befc7e"
+  },
+  {
+    "id": "2026-09-10:user-media:2026-09-10_copyright_use_restrictions.sql",
+    "file": "backend-logic/scripts/sql/2026-09-10_copyright_use_restrictions.sql",
+    "sha256": "93367a900e397a44f57a17d647d6a28196b55cb615325cccd0cfc519baf4b590"
+  },
+  {
+    "id": "2026-09-10:user-media:2026-09-10_media_case_retention.sql",
+    "file": "backend-logic/scripts/sql/2026-09-10_media_case_retention.sql",
+    "sha256": "f22cab371722ae63bcb88a2b895e41d12b0770c4c97900a84ef8762336a25670"
+  },
+  {
+    "id": "2026-09-10:user-media:2026-09-10_media_upload_aliases.sql",
+    "file": "backend-logic/scripts/sql/2026-09-10_media_upload_aliases.sql",
+    "sha256": "8615113a518d2aa4999afa22ff56f1825f3e94c24d38dd94d4592bafe3bb3e58"
+  },
+  {
+    "id": "2026-09-10:user-media:2026-09-10_media_upload_reference_match.sql",
+    "file": "backend-logic/scripts/sql/2026-09-10_media_upload_reference_match.sql",
+    "sha256": "1c7baa2bed7d4b1f10c59dac3b415d9ddd1d97ec3f9bcf374f131d14ca271868"
+  }
+]

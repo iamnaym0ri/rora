@@ -13,9 +13,8 @@
 //   RORA STORAGE       Rora's own bytes on a Rora-declared Storage origin.
 //                      Becomes a Rora media URL.
 //   EXTERNAL PROVIDER  Pexels, Giphy, Unsplash, a default avatar CDN. Left
-//                      exactly as it is; hotlinking is the licence, and
-//                      proxying it would be both a licence and a cost decision
-//                      that nobody has made.
+//                      exactly as it is. A reachable link is not copyright
+//                      clearance; provider terms and the actual use still apply.
 //   EXTERNAL LINK      A user's own link to anywhere else. Untouched.
 //
 // There is a fourth that matters and is easy to get wrong: media already served

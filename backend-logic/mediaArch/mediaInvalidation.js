@@ -91,6 +91,9 @@ export async function runMediaRemovalTask({ kind = null, id = null, db = supabas
   return { completed: !errorCode, code: errorCode };
 }
 export async function runMediaCleanupSweep({ limit = 10 } = {}) {
+  const { cleanupStagedMediaUploads } = await import('../shared/stagedMediaUpload.js');
+  await cleanupStagedMediaUploads({ limit });
+  await mediaRpc('prune_media_support_records_v1');
   const invalidation = await dispatchMediaInvalidation();
   await mediaRpc('prune_completed_media_removal_v1');
   const generation = await mediaRpc('media_delivery_generation_v1');

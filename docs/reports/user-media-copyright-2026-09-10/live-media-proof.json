@@ -1,0 +1,192 @@
+{
+  "observedAt": "2026-09-10T18:21:13.792Z",
+  "scope": "new backend upload helper against current VPS; publication via PostgreSQL; byte delivery through deployed API/CDN; synthetic media only",
+  "checks": [
+    "injected registration rejection returned an error before any upload",
+    "fresh ordinary upload finalized without review and reached CDN HIT",
+    "replacement finalized without review and reached CDN HIT"
+  ],
+  "deliveries": [
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvMzI5MTVmYTUtOWEwNS00Y2MxLTgwNWQtYzJjNTk3ZDUwZmQwLnBuZw.LRpQYvk4hDECxVPFuj-yvw.png",
+      "status": 200,
+      "cache": "MISS",
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "sha256": "11f79766a4c05d530c90a824849cf9e2153b7aabca04d32079b82f3983e4da81"
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvMzI5MTVmYTUtOWEwNS00Y2MxLTgwNWQtYzJjNTk3ZDUwZmQwLnBuZw.LRpQYvk4hDECxVPFuj-yvw.png",
+      "status": 200,
+      "cache": "HIT",
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "sha256": "11f79766a4c05d530c90a824849cf9e2153b7aabca04d32079b82f3983e4da81"
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvMzI5MTVmYTUtOWEwNS00Y2MxLTgwNWQtYzJjNTk3ZDUwZmQwLnBuZw.LRpQYvk4hDECxVPFuj-yvw.png?v=synthetic-proof",
+      "status": 200,
+      "cache": "MISS",
+      "cacheControl": "public, max-age=0, s-maxage=3600, must-revalidate",
+      "sha256": "11f79766a4c05d530c90a824849cf9e2153b7aabca04d32079b82f3983e4da81"
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvMzI5MTVmYTUtOWEwNS00Y2MxLTgwNWQtYzJjNTk3ZDUwZmQwLnBuZw.LRpQYvk4hDECxVPFuj-yvw.png?v=synthetic-proof",
+      "status": 200,
+      "cache": "HIT",
+      "cacheControl": "public, max-age=0, s-maxage=3600, must-revalidate",
+      "sha256": "11f79766a4c05d530c90a824849cf9e2153b7aabca04d32079b82f3983e4da81"
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvNGQyNzBmMzYtZWZhYy00NTIyLWFkZDctNWZiYTU2ZDVkMGJlLnBuZw.4U8ZeXbibR8Mk-iUoKfArA.png",
+      "status": 200,
+      "cache": "MISS",
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "sha256": "10bd14c33e51f3bca4c376a8f22bd2d2c47518d799bbf8d864048b8826cbee6e"
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvNGQyNzBmMzYtZWZhYy00NTIyLWFkZDctNWZiYTU2ZDVkMGJlLnBuZw.4U8ZeXbibR8Mk-iUoKfArA.png",
+      "status": 200,
+      "cache": "HIT",
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "sha256": "10bd14c33e51f3bca4c376a8f22bd2d2c47518d799bbf8d864048b8826cbee6e"
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvNGQyNzBmMzYtZWZhYy00NTIyLWFkZDctNWZiYTU2ZDVkMGJlLnBuZw.4U8ZeXbibR8Mk-iUoKfArA.png?v=synthetic-proof",
+      "status": 200,
+      "cache": "MISS",
+      "cacheControl": "public, max-age=0, s-maxage=3600, must-revalidate",
+      "sha256": "10bd14c33e51f3bca4c376a8f22bd2d2c47518d799bbf8d864048b8826cbee6e"
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvNGQyNzBmMzYtZWZhYy00NTIyLWFkZDctNWZiYTU2ZDVkMGJlLnBuZw.4U8ZeXbibR8Mk-iUoKfArA.png?v=synthetic-proof",
+      "status": 200,
+      "cache": "HIT",
+      "cacheControl": "public, max-age=0, s-maxage=3600, must-revalidate",
+      "sha256": "10bd14c33e51f3bca4c376a8f22bd2d2c47518d799bbf8d864048b8826cbee6e"
+    }
+  ],
+  "revokedGeneration": "54",
+  "state": "live_byte_delivery_and_revocation_verified",
+  "purgeProgress": {
+    "state": "complete",
+    "complete": true,
+    "updatedAt": "2026-09-10T18:21:48.320414+00:00"
+  },
+  "revocation": [
+    {
+      "url": "https://api.rorasocial.com/media/owned/c14f26b2-6eb4-45db-8715-8aa004dd2681",
+      "status": 404,
+      "cache": "DYNAMIC",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvNjE2ZDRhOTctNDAzZC00N2VlLTk3NDQtNWJlZmQyN2E1YzEyLnBuZw.Pa5moCoeecoGsTcvVpL_Ow.png",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/owned/ac5b2e7f-75a1-4622-b53e-6c93ccaad6ef",
+      "status": 404,
+      "cache": "DYNAMIC",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvNjE2ZDRhOTctNDAzZC00N2VlLTk3NDQtNWJlZmQyN2E1YzEyLnBuZw.Pa5moCoeecoGsTcvVpL_Ow.png?v=synthetic-proof",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvYjBjMjRiNzEtNGQ4ZC00ZjM1LWJkZDMtZTA0OGY0ZTFjOGNhLnBuZw.Oufj6zMnKXIJUKT3t6i99Q.png",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/owned/26cc8afe-0206-4261-95ae-f7640e5f5134",
+      "status": 404,
+      "cache": "DYNAMIC",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvYjBjMjRiNzEtNGQ4ZC00ZjM1LWJkZDMtZTA0OGY0ZTFjOGNhLnBuZw.Oufj6zMnKXIJUKT3t6i99Q.png?v=synthetic-proof",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvZjBiMTcyOWUtZDA3YS00NDVjLTg5NDAtODZlYzJlNTU2ZDAwLnBuZw.JmY6YbZWDY6P4-s4LyOR-w.png",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/owned/7f448cac-6c28-4396-bef3-00977f86d8e7",
+      "status": 404,
+      "cache": "DYNAMIC",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvZjBiMTcyOWUtZDA3YS00NDVjLTg5NDAtODZlYzJlNTU2ZDAwLnBuZw.JmY6YbZWDY6P4-s4LyOR-w.png?v=synthetic-proof",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvMjg4Yzk2ZjEtZTQ4YS00ZWNjLTgzZDgtZWFlZTY2MmE5ZjY1LnBuZw.yGgH_Aho-gECqhK9w7F2tw.png",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/owned/2968adc1-3487-46fa-9f71-9c0de20ffdea",
+      "status": 404,
+      "cache": "DYNAMIC",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvMjg4Yzk2ZjEtZTQ4YS00ZWNjLTgzZDgtZWFlZTY2MmE5ZjY1LnBuZw.yGgH_Aho-gECqhK9w7F2tw.png?v=synthetic-proof",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvMzI5MTVmYTUtOWEwNS00Y2MxLTgwNWQtYzJjNTk3ZDUwZmQwLnBuZw.LRpQYvk4hDECxVPFuj-yvw.png",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/owned/0bde8669-477a-4175-9163-cbd22e27184a",
+      "status": 404,
+      "cache": "DYNAMIC",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvMzI5MTVmYTUtOWEwNS00Y2MxLTgwNWQtYzJjNTk3ZDUwZmQwLnBuZw.LRpQYvk4hDECxVPFuj-yvw.png?v=synthetic-proof",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvNGQyNzBmMzYtZWZhYy00NTIyLWFkZDctNWZiYTU2ZDVkMGJlLnBuZw.4U8ZeXbibR8Mk-iUoKfArA.png",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/owned/a9fa10ec-3512-44e1-b7bf-36b6cd315955",
+      "status": 404,
+      "cache": "DYNAMIC",
+      "noStore": true
+    },
+    {
+      "url": "https://api.rorasocial.com/media/v1/o/MXxtfHVzZXJzLzI3MS9wZnAvNGQyNzBmMzYtZWZhYy00NTIyLWFkZDctNWZiYTU2ZDVkMGJlLnBuZw.4U8ZeXbibR8Mk-iUoKfArA.png?v=synthetic-proof",
+      "status": 404,
+      "cache": "BYPASS",
+      "noStore": true
+    }
+  ],
+  "rawOriginAnonymousStatus": 400,
+  "finishedAt": "2026-09-10T18:24:24.965Z"
+}

@@ -1,0 +1,74 @@
+{
+  "at": "2026-09-10T18:34:07.433Z",
+  "scope": "Only synthetic ordinary media-proof account and its fixture data",
+  "removedBytes": 7,
+  "removedRows": [
+    {
+      "table": "legal_acceptance_events",
+      "rows": 1
+    },
+    {
+      "table": "owned_media_objects",
+      "rows": 7
+    },
+    {
+      "table": "user_profiles",
+      "rows": 1
+    },
+    {
+      "table": "user_presence",
+      "rows": 1
+    },
+    {
+      "table": "verse_user_settings",
+      "rows": 1
+    },
+    {
+      "table": "verse_hub_events",
+      "rows": 6
+    },
+    {
+      "table": "verse_user_taste_profiles",
+      "rows": 1
+    },
+    {
+      "table": "verse_user_taste_checkpoints",
+      "rows": 1
+    },
+    {
+      "table": "user_verse_activity_events",
+      "rows": 3
+    },
+    {
+      "table": "verse_user_tag_weights",
+      "rows": 5
+    },
+    {
+      "table": "verse_user_verse_stats",
+      "rows": 1
+    },
+    {
+      "table": "verse_feed_impressions",
+      "rows": 144
+    },
+    {
+      "table": "verse_tracker_tripwire",
+      "rows": 6
+    },
+    {
+      "table": "verse_memberships",
+      "rows": 3
+    },
+    {
+      "table": "verse_memberships",
+      "rows": 0
+    },
+    {
+      "table": "verse_sub_accounts",
+      "rows": 3
+    }
+  ],
+  "remainingAccount": 0,
+  "remainingStorage": 0,
+  "state": "synthetic_account_and_bytes_removed"
+}

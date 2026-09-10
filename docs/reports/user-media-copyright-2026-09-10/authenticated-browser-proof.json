@@ -1,0 +1,66 @@
+{
+  "observedAt": "2026-09-10T18:21:56.840Z",
+  "scope": "live authenticated synthetic ordinary account; real production API, no route mocks",
+  "results": [
+    {
+      "name": "desktop",
+      "url": "https://rorasocial.com/verse/aesthetics",
+      "hubImages": [
+        {
+          "width": 52,
+          "height": 52,
+          "decoded": true,
+          "alt": ""
+        }
+      ],
+      "mediaResponses": [
+        {
+          "status": 200,
+          "sha256": "1103883d738b5373bd386102e03642db5e68879244b5a715846bcea4b99b8013"
+        },
+        {
+          "status": 200,
+          "sha256": "dc7c9d4674cb655a05dd1e16329bfa93870228dc8adf4c1abba403ac08601560"
+        },
+        {
+          "status": 200,
+          "sha256": "11f79766a4c05d530c90a824849cf9e2153b7aabca04d32079b82f3983e4da81"
+        }
+      ],
+      "verseLoadedWithoutMembershipError": true,
+      "viewTitle": "Aesthetics Verse",
+      "matchedReplacementImages": [
+        {
+          "verse": "aesthetics",
+          "slot": "heroPath",
+          "sha256": "dc7c9d4674cb655a05dd1e16329bfa93870228dc8adf4c1abba403ac08601560"
+        },
+        {
+          "verse": "aesthetics",
+          "slot": "backgroundPath",
+          "sha256": "1103883d738b5373bd386102e03642db5e68879244b5a715846bcea4b99b8013"
+        }
+      ]
+    },
+    {
+      "name": "phone",
+      "url": "https://rorasocial.com/verse/aesthetics",
+      "hubImages": [],
+      "mediaResponses": [
+        {
+          "status": 200,
+          "sha256": "dc7c9d4674cb655a05dd1e16329bfa93870228dc8adf4c1abba403ac08601560"
+        }
+      ],
+      "verseLoadedWithoutMembershipError": true,
+      "viewTitle": "Aesthetics Verse",
+      "matchedReplacementImages": [
+        {
+          "verse": "aesthetics",
+          "slot": "heroPath",
+          "sha256": "dc7c9d4674cb655a05dd1e16329bfa93870228dc8adf4c1abba403ac08601560"
+        }
+      ]
+    }
+  ]
+}

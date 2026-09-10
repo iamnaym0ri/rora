@@ -15,6 +15,7 @@ const API_REQUEST_TIMEOUT_MS = Number.isFinite(configuredTimeout)
     ? Math.min(60_000, Math.max(3_000, Math.round(configuredTimeout)))
     : 12_000;
 axios.defaults.timeout = API_REQUEST_TIMEOUT_MS;
+const uploadAttempts = new WeakMap();
 let cachedCsrfToken = "";
 let csrfTokenRequest = null;
 let activeServiceFailure = null;
@@ -140,6 +141,10 @@ function reportServiceRecovery(response) {
 
 axios.interceptors.request.use(async (config) => {
     config.headers = config.headers || {};
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData && !config.headers['Idempotency-Key']) {
+        if (!uploadAttempts.has(config.data)) uploadAttempts.set(config.data, requestId());
+        config.headers['Idempotency-Key'] = uploadAttempts.get(config.data);
+    }
     if (!config.headers["X-Requested-With"]) {
         config.headers["X-Requested-With"] = "XMLHttpRequest";
     }

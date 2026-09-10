@@ -1,0 +1,18 @@
+{
+  "observedAt": "2026-09-10T18:34:39.419Z",
+  "scope": "isolated current schema; synthetic rows rolled back; Storage metadata only, no CDN network",
+  "checks": [
+    "ordinary technical reservation needs no rights review; retry retains the same identity",
+    "unready or missing bytes cannot commit a successful publication",
+    "foreign uploader cannot finalize; owner commit and retry finalize once",
+    "private post remains inaccessible anonymously",
+    "copyright restriction denies use, queues purge, and does not delete shared bytes",
+    "copyright release preserves independent safety moderation",
+    "public user upload survives expired independent review and durable purge failure",
+    "restricted case workflow drives actual authority and captured notifications through restoration",
+    "case evidence is private and fenced from deletion until its explicit expiry",
+    "Main DM author and recipient can read; anonymous and unrelated viewers cannot",
+    "Resources finalize under their own authority and private Verse media stays private",
+    "unpublished stages expire into a bounded cleanup lease, published stages stay intact"
+  ]
+}

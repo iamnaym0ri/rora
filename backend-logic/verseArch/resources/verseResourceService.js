@@ -1036,6 +1036,7 @@ export async function createProfileImageResource(
       accessMode: "private",
       verseId: loaded.verseId,
       folder: `verse/${loaded.verseId}/resources/${adapter.folder}`,
+      ownerId: loaded.context.userId, requestKey: intakeKey,
     });
   } catch (err) {
     logger.error({ err, verseId: loaded.verseId, context: "createProfileImageResource.upload" }, "profile resource upload failed");
@@ -1287,13 +1288,13 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
     }
     const accessMode = resolveAccessModeForVisibility(value.visibility || "members");
     try {
-      storage = await __deps.uploadResourceObject({ file, accessMode, verseId: loaded.verseId });
+      storage = await __deps.uploadResourceObject({ file, accessMode, verseId: loaded.verseId, ownerId: loaded.context.userId });
     } catch (err) {
       if (err?.code === "PRIVATE_STORAGE_UNAVAILABLE") {
         logger.error({ err, verseId: loaded.verseId, context: "createResource.upload" }, "private resource storage unavailable");
         return fail(
           "PRIVATE_STORAGE_UNAVAILABLE",
-          "private resource storage is not provisioned yet; this file cannot be stored privately. Mark it public or provision the private bucket.",
+          "Private resource storage is unavailable. Please retry later or contact support.",
           503
         );
       }

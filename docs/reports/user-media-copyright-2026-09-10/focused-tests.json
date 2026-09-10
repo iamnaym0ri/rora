@@ -1,0 +1,27 @@
+{
+  "completedAt": "2026-09-10T18:40:49.029871+00:00",
+  "results": [
+    {
+      "command": "node --test backend-logic/tests/operatorMediaUpload.test.mjs backend-logic/tests/stagedMediaUpload.test.mjs backend-logic/tests/copyrightCaseWorkflow.test.mjs",
+      "passed": 11,
+      "exitCode": 0
+    },
+    {
+      "command": "node backend-logic/tests/verseResourcePrivateStorageContract.mjs",
+      "passed": 29,
+      "exitCode": 0
+    },
+    {
+      "cwd": "backend-logic",
+      "command": "npx vitest run tests/legalCaseWorkflow.test.mjs tests/mediaGatewayCachePolicy.test.mjs tests/mediaCacheInvalidation.test.mjs --maxWorkers=1 --no-file-parallelism",
+      "passed": 17,
+      "exitCode": 0
+    },
+    {
+      "command": "node backend-logic/tests/userMediaCopyright.pgproof.mjs",
+      "passed": 12,
+      "exitCode": 0,
+      "scope": "Isolated current schema, synthetic rows rolled back"
+    }
+  ]
+}

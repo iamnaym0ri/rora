@@ -7,8 +7,8 @@
 // the small amount of config (bucket names, TTL, access mode) that goes with it.
 //
 // Storage stance (R6):
-//   * public bucket  (rora-media) — legacy + explicitly-public file resources.
-//                    storage_public_url is a permanent, world-readable URL.
+//   * gateway bucket (rora-media, private origin) — legacy + explicitly-public file resources.
+//                    storage_public_url is projected through the authorized Rora gateway.
 //   * private bucket (rora-resource-private) — members/owner_only file
 //                    resources. No public URL is ever produced or stored;
 //                    bytes are reachable only through a signed URL minted here
@@ -18,8 +18,7 @@
 // client) so the contract tests can drive upload / signed-url / delete against
 // an in-memory fake with zero network.
 
-import path from "path";
-import crypto from "crypto";
+import { stageMediaUpload } from "./stagedMediaUpload.js";
 import { supabaseAdmin } from "./supabaseAdmin.js";
 import { logger } from "./logger.js";
 
@@ -85,25 +84,6 @@ export function bucketForAccessMode(mode) {
 
 // ─── Object key ──────────────────────────────────────────────────────────────
 
-function guessExt(mime) {
-  if (mime === "image/jpeg" || mime === "image/jpg") return ".jpg";
-  if (mime === "image/png") return ".png";
-  if (mime === "image/webp") return ".webp";
-  if (mime === "image/gif") return ".gif";
-  if (mime === "application/pdf") return ".pdf";
-  if (mime === "text/plain") return ".txt";
-  if (mime === "text/markdown") return ".md";
-  if (mime === "text/csv") return ".csv";
-  if (mime === "application/json") return ".json";
-  return "";
-}
-
-function buildObjectKey({ file, folder }) {
-  const ext = path.extname(file?.originalname || "") || guessExt(file?.mimetype);
-  const name = `${Date.now()}-${crypto.randomUUID()}${ext || ""}`;
-  return `${folder}/${name}`;
-}
-
 // ─── Upload ──────────────────────────────────────────────────────────────────
 // Upload a resource file to the bucket dictated by accessMode. Returns the
 // stored storage metadata. For PRIVATE objects, publicUrl is ALWAYS null — the
@@ -111,7 +91,7 @@ function buildObjectKey({ file, folder }) {
 // is surfaced as a thrown error (the caller maps it to a clean HTTP envelope);
 // there is NO silent public fallback for a private upload.
 export async function uploadResourceObject(
-  { file, accessMode = "private", verseId = null, folder = null } = {},
+  { file, accessMode = "private", verseId = null, folder = null, ownerId, requestKey } = {},
   client = supabaseAdmin
 ) {
   if (!file || !file.buffer) {
@@ -126,23 +106,18 @@ export async function uploadResourceObject(
     throw Object.assign(new Error("Private resource origin is required"), { code: "PRIVATE_STORAGE_UNAVAILABLE" });
   }
   const dir = folder || (verseId != null ? `verse/${verseId}/resources` : "verse/resources");
-  const objectKey = buildObjectKey({ file, folder: dir });
-
-  const { error } = await client.storage.from(bucket).upload(objectKey, file.buffer, {
-    contentType: file.mimetype,
-    upsert: false,
-  });
-  if (error) {
-    // Distinguish "private bucket not provisioned" from a transient failure so
-    // the service can return an actionable message instead of a generic 502.
-    const message = String(error.message || "").toLowerCase();
-    if (mode === "private" && (message.includes("not found") || message.includes("does not exist") || message.includes("bucket"))) {
-      const e = new Error(`private resource bucket "${bucket}" is not available`);
-      e.code = "PRIVATE_STORAGE_UNAVAILABLE";
-      e.cause = error;
-      throw e;
+  let objectKey;
+  try {
+    ({ objectKey } = await stageMediaUpload({
+      file, bucket, folder: dir, ownerId, requestKey, authority: 'resource', audience: mode,
+    }, client));
+  } catch (err) {
+    if (mode === 'private' && /bucket.*not found/i.test(String(err?.cause?.message || ''))) {
+      throw Object.assign(new Error('Private resource storage is unavailable. Please retry later.'), {
+        code: 'PRIVATE_STORAGE_UNAVAILABLE', status: 503, cause: err,
+      });
     }
-    throw error;
+    throw err;
   }
 
   let publicUrl = null;
@@ -154,7 +129,7 @@ export async function uploadResourceObject(
   return {
     storage_bucket: bucket,
     storage_object_key: objectKey,
-    // PRIVATE: never a public URL. PUBLIC: the permanent world-readable URL.
+    // PRIVATE: never a public URL. PUBLIC: projected through the authorized gateway.
     storage_public_url: publicUrl,
     storage_access_mode: mode,
     mime_type: file?.mimetype || null,
