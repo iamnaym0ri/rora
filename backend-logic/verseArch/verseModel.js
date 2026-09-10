@@ -12,6 +12,7 @@ import { logger } from "../shared/logger.js";
 import { selectVerseBoundSubaccountIds } from "./services/channelHubChatAuthority.js";
 import { TERMINAL_STATUS_IN_LIST } from "./lifecycle/verseLifecycleStatus.js";
 import { emitLookIntoThreadChanged } from "../realtimeArch/realtimeEmit.js";
+import { effectiveBuilderSurface } from "./shared/verseOwnerSurface.js";
 
 const requireCjs = createRequire(import.meta.url);
 const recipeCreationPolicy = requireCjs("./templateCompiler/recipeCreationPolicy.cjs");
@@ -3468,9 +3469,10 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
 
   const matches = (q
     ? rows.filter((row) => {
-        const name    = String(row.compiled_payload?.name || row.builder_config?.name || "").toLowerCase();
+        const rowSurface = effectiveBuilderSurface(row);
+        const name    = String(row.compiled_payload?.name || rowSurface.name || "").toLowerCase();
         const slug    = String(row.slug || "").toLowerCase();
-        const tagline = String(row.builder_config?.tagline || "").toLowerCase();
+        const tagline = String(rowSurface.tagline || "").toLowerCase();
         return name.includes(q) || slug.includes(q) || tagline.includes(q);
       })
     : rows).slice(0, Math.max(1, Math.min(Number(limit) || 30, 500)));
@@ -3501,6 +3503,9 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
 
   return matches.map((row) => {
     const heroFeatureUi = row.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui || {};
+    // A canonical Verse answers from its compiled surface; a legacy one from
+    // its column. See verseArch/shared/verseOwnerSurface.js.
+    const surface = effectiveBuilderSurface(row);
     const recipeKey = String(row.compiled_payload?.manifest?.recipe?.key || "").trim().toLowerCase() || null;
     const memberCount = memberCounts.get(Number(row.verse_id)) || 0;
     const contentCount = contentCounts.get(Number(row.verse_id)) || 0;
@@ -3508,21 +3513,21 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
     return {
       verse_id:    Number(row.verse_id),
       slug:        row.slug,
-      name:        row.compiled_payload?.name || row.builder_config?.name || row.slug,
+      name:        row.compiled_payload?.name || surface.name || row.slug,
       template_key: row.template_key,
       recipe_key: recipeKey,
       visibility:  row.visibility,
-      tagline:     row.builder_config?.tagline || null,
-      description: row.builder_config?.description || null,
+      tagline:     surface.tagline || null,
+      description: surface.description || null,
       // The compiled visuals are layered UNDER the stored block, because a
       // canonical Verse's `builder_config` is frozen at cutover (VL018) and an
       // owner's hero/background/search-cover edit only reaches the read model
       // through `compiled_payload`. A legacy Verse keeps winning with its own
       // stored values.
-      showcase:    mergeShowcaseVisuals(row.builder_config?.showcase, heroFeatureUi),
-      accent_color: heroFeatureUi.accentColor || row.builder_config?.accent_color || null,
-      hero_type:   row.builder_config?.hero?.type || heroFeatureUi.heroType || null,
-      hero_value:  row.builder_config?.hero?.value || heroFeatureUi.heroValue || null,
+      showcase:    mergeShowcaseVisuals(surface.showcase, heroFeatureUi),
+      accent_color: heroFeatureUi.accentColor || surface.accent_color || null,
+      hero_type:   surface.hero?.type || heroFeatureUi.heroType || null,
+      hero_value:  surface.hero?.value || heroFeatureUi.heroValue || null,
       is_predefined: !!row.is_predefined,
       status: row.status || null,
       member_count: memberCount,
@@ -3613,17 +3618,20 @@ export async function fetchOwnedVersesByStatus(ownerUserId, statuses = []) {
     .limit(200);
   if (error) throw error;
 
-  return (data || []).map((row) => ({
-    verse_id: Number(row.verse_id),
-    slug: row.slug,
-    name: row.compiled_payload?.name || row.builder_config?.name || row.slug,
-    template_key: row.template_key,
-    visibility: row.visibility,
-    status: row.status,
-    tagline: row.builder_config?.tagline || null,
-    recipe_key: row.compiled_payload?.manifest?.recipe?.key || null,
-    author_description: String(row.builder_config?.authorDescription || "").trim() || null,
-  }));
+  return (data || []).map((row) => {
+    const surface = effectiveBuilderSurface(row);
+    return {
+      verse_id: Number(row.verse_id),
+      slug: row.slug,
+      name: row.compiled_payload?.name || surface.name || row.slug,
+      template_key: row.template_key,
+      visibility: row.visibility,
+      status: row.status,
+      tagline: surface.tagline || null,
+      recipe_key: row.compiled_payload?.manifest?.recipe?.key || null,
+      author_description: String(surface.authorDescription || "").trim() || null,
+    };
+  });
 }
 
 export async function insertVerseInvite(row) {

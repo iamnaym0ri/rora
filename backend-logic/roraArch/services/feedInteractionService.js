@@ -21,6 +21,7 @@ import { findOrCreateDirectThread, addMessage, getThreadForUser } from "../model
 import * as messageSignalModel from "../models/messageSignalModel.js";
 import { moderateComment, filterComments } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
 import {
   getAccessibleVerseForShare,
   recordShare as recordProfileVerseShare,
@@ -772,6 +773,8 @@ export async function shareContent(req, res) {
         }
       : navTarget || null;
 
+    // The owner surface, from whichever copy is authoritative for this Verse.
+    const verseSurface = effectiveBuilderSurface(profileVerseData);
     const sharedContentMeta = normalizedContentType === "verse"
       ? {
           contentId: String(contentId),
@@ -779,11 +782,11 @@ export async function shareContent(req, res) {
           source: "profile_verse_library",
           verseId: Number(profileVerseData?.verse_id),
           verseSlug: profileVerseData?.slug || navTarget?.slug || navTarget?.params?.slug || null,
-          verseName: profileVerseData?.compiledName || profileVerseData?.builder_config?.name || profileVerseData?.slug || "Verse",
-          heroImageUrl: profileVerseData?.builder_config?.showcase?.heroImageUrl || null,
-          text: profileVerseData?.compiledName || profileVerseData?.builder_config?.name || profileVerseData?.slug || "Shared Verse",
-          media: profileVerseData?.builder_config?.showcase?.heroImageUrl
-            ? [{ url: profileVerseData.builder_config.showcase.heroImageUrl, type: "image" }]
+          verseName: profileVerseData?.compiledName || verseSurface.name || profileVerseData?.slug || "Verse",
+          heroImageUrl: verseSurface.showcase?.heroImageUrl || null,
+          text: profileVerseData?.compiledName || verseSurface.name || profileVerseData?.slug || "Shared Verse",
+          media: verseSurface.showcase?.heroImageUrl
+            ? [{ url: verseSurface.showcase.heroImageUrl, type: "image" }]
             : null,
           navTarget: navTarget || null,
         }
@@ -905,7 +908,7 @@ export async function shareContent(req, res) {
           verseId: profileVerseData.verse_id,
           verseSlug: profileVerseData.slug,
           verseName: profileVerseData.compiledName
-            || profileVerseData.builder_config?.name
+            || effectiveBuilderSurface(profileVerseData).name
             || profileVerseData.slug,
           ownerUserId: profileVerseData.owner_user_id,
         })

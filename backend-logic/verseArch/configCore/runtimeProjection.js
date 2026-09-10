@@ -21,6 +21,7 @@
 // can never recur.
 
 import { createRequire } from "node:module";
+import { markPayloadSurfaceAuthority } from "../shared/verseOwnerSurface.js";
 
 const requireCjs = createRequire(import.meta.url);
 const templateCompiler = requireCjs("../templateCompiler/index.cjs");
@@ -93,7 +94,11 @@ export function compilePersistedProjection({ templateKey, compilerInput, verseId
       errors: Array.isArray(result?.errors) ? result.errors.slice(0, 5) : null,
     });
   }
-  return validatePersistedPayload(result.payload, numericId);
+  // Every payload compiled through Config Core belongs to a canonical Verse,
+  // whose `verses.builder_config` is frozen. Declaring that here is what lets a
+  // reader holding only the `verses` row know which copy of the owner surface
+  // to believe — see verseArch/shared/verseOwnerSurface.js.
+  return markPayloadSurfaceAuthority(validatePersistedPayload(result.payload, numericId));
 }
 
 // Non-throwing classification of a STORED compiled_payload (for parity/audit).

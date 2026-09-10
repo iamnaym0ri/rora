@@ -24,6 +24,7 @@ import { logger } from "../../shared/logger.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { normalizeDisplaySlot } from "../contracts/subaccountCockpit.js";
 import { resolveHeroFromParts, resolvePaletteFromParts } from "../../verseArch/shared/verseHeroImage.js";
+import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
 import {
   MEMBERSHIP_PAYLOAD_VERSION,
   resolveAttention,
@@ -149,7 +150,7 @@ function humanizeSlug(slug) {
 function verseDisplayName(verse) {
   const compiled = String(verse?.compiledName ?? verse?.compiled_payload?.name ?? "").trim();
   if (compiled) return compiled;
-  const builder = String(verse?.builder_config?.name || "").trim();
+  const builder = String(effectiveBuilderSurface(verse).name || "").trim();
   if (builder) return builder;
   return humanizeSlug(verse?.slug) || "Verse";
 }
@@ -187,7 +188,7 @@ function nativeFontFamilyOf(verse) {
 }
 
 function browseAnimationUrlOf(verse) {
-  const showcase = verse?.builder_config?.showcase;
+  const showcase = effectiveBuilderSurface(verse).showcase;
   const block = showcase && typeof showcase === "object" && !Array.isArray(showcase) ? showcase : {};
   // The compiled copy is read alongside the stored one because a canonical
   // Verse's `builder_config` is frozen at cutover — an owner's search cover
@@ -560,7 +561,7 @@ export function buildMembershipPayload({
   const isPredefined = verse?.is_predefined === true;
   const standing = subaccount?.deactivated_at ? "dormant" : "active";
   const heroUi = heroUiOf(verse);
-  const hero = resolveHeroFromParts({ builderConfig: verse.builder_config, heroUi, verseMeta });
+  const hero = resolveHeroFromParts({ builderConfig: effectiveBuilderSurface(verse), heroUi, verseMeta });
   const visibility = String(verse?.visibility || "").trim().toLowerCase();
   const customRole = readCustomRole(membership);
   const ownerSignalKeys = new Set(profile.ownerSignalKeys || []);
@@ -577,7 +578,7 @@ export function buildMembershipPayload({
 
     identity: {
       name: verseDisplayName(verse),
-      tagline: String(verse?.builder_config?.tagline || "").trim() || null,
+      tagline: String(effectiveBuilderSurface(verse).tagline || "").trim() || null,
       heroImageUrl: hero.heroImageUrl,
       backgroundImageUrl: hero.backgroundImageUrl,
       // The universal Verse-search visual is intentionally independent from
@@ -585,7 +586,7 @@ export function buildMembershipPayload({
       // historical `Animation` name.
       browseAnimationUrl: browseAnimationUrlOf(verse),
       // A token, not CSS — the frontend owns the palette table this names.
-      heroPalette: resolvePaletteFromParts({ builderConfig: verse.builder_config, heroUi }),
+      heroPalette: resolvePaletteFromParts({ builderConfig: effectiveBuilderSurface(verse), heroUi }),
       accentColor: hero.accentColor,
       fontClass: verseMeta?.fontClass || null,
       // Compiled per-instance identity, not template metadata. Self-verses all

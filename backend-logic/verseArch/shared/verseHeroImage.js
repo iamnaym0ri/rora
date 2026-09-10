@@ -16,6 +16,8 @@
  * stock hero is better than nothing and worse than anything the owner chose.
  */
 
+import { effectiveBuilderSurface } from "./verseOwnerSurface.js";
+
 function clean(value) {
   return String(value || "").trim();
 }
@@ -51,7 +53,9 @@ function compiledHero(verse) {
  */
 export function resolveVerseHeroImages(verse, verseMeta = null) {
   return resolveHeroFromParts({
-    builderConfig: verse?.builder_config,
+    // The authoritative surface, which for a canonical Verse is NOT the row's
+    // frozen `builder_config` — see shared/verseOwnerSurface.js.
+    builderConfig: effectiveBuilderSurface(verse),
     heroUi: compiledHero(verse),
     verseMeta,
   });
@@ -129,7 +133,7 @@ export function resolveHeroFromParts({ builderConfig = null, heroUi = null, vers
  * decided how the frontend paints, and the two then drift.
  */
 export function resolveVerseHeroPalette(verse) {
-  return resolvePaletteFromParts({ builderConfig: verse?.builder_config, heroUi: compiledHero(verse) });
+  return resolvePaletteFromParts({ builderConfig: effectiveBuilderSurface(verse), heroUi: compiledHero(verse) });
 }
 
 /** The palette chain, from projected parts. See `resolveHeroFromParts`. */

@@ -25,6 +25,8 @@
 // ─── Constants ──────────────────────────────────────────────────────────────
 
 /** The single base self-verse template key. NOT a recipe, NOT identity. */
+import { effectiveBuilderSurface } from "./verseOwnerSurface.js";
+
 export const SELF_VERSE_TEMPLATE_KEY = "aesthetic_club";
 
 /** Canonical product archetypes (posture), distinct from template and recipe. */
@@ -164,7 +166,9 @@ export function normalizeTemplateIdentity(verse = {}) {
  */
 export function normalizeRecipeIdentity({ verse = {}, recipeInstance = null } = {}) {
   const warnings = [];
-  const builderConfig = safeObject(verse?.builder_config);
+  // A canonical Verse's identity lives in its compiled surface; the row's
+  // column is the frozen pre-cutover snapshot. See ./verseOwnerSurface.js.
+  const builderConfig = safeObject(effectiveBuilderSurface(verse));
   const manifest = resolveManifest(verse);
   const manifestRecipe = safeObject(manifest?.recipe);
   const runtime = safeObject(manifest?.runtime);

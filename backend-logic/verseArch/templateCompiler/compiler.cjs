@@ -1278,6 +1278,20 @@ function buildManifest({
     kind:            'self-verse',
     family:          templateKey,
     verseType:       SELF_VERSE_NAMESPACE,
+    // The owner surface this payload was compiled FROM.
+    //
+    // A canonical Verse keeps its authoritative surface in `verse_configs` and
+    // its `verses.builder_config` frozen at cutover (VL018), so a reader
+    // holding a `verses` row has no way to see what the owner actually set —
+    // it reads the pre-cutover snapshot and shows stale values. Carrying the
+    // surface here gives every reader the current one WITHOUT a second query,
+    // which matters because the readers that need it most are list projections
+    // over dozens of Verses at once.
+    //
+    // Which copy wins is not guessed from the values: `manifest.configAuthority`
+    // says whether this payload's surface or the row's column is authoritative.
+    // See verseArch/shared/verseOwnerSurface.js.
+    builderSurface: JSON.parse(JSON.stringify(builderConfig || {})),
     identity: {
       slug: builderConfig.slug,
       name: builderConfig.name,

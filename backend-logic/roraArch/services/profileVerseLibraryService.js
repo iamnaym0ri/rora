@@ -19,6 +19,7 @@ import {
 } from "./inboxService.js";
 import { recordEventSafe } from "./verseEventService.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
+import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
 
 const PROFILE_VERSE_SELECT = `
   verse_id, slug, template_key, visibility, status, builder_config, is_predefined, created_at,
@@ -39,11 +40,11 @@ function cleanBuilderConfig(value) {
 }
 
 function displayName(row) {
-  return String(row?.compiledName || row?.builder_config?.name || row?.slug || "Untitled Verse").trim();
+  return String(row?.compiledName || effectiveBuilderSurface(row).name || row?.slug || "Untitled Verse").trim();
 }
 
 function descriptionOf(row) {
-  const config = cleanBuilderConfig(row?.builder_config);
+  const config = cleanBuilderConfig(effectiveBuilderSurface(row));
   return String(config.description || config.showcase?.description || "").trim() || null;
 }
 
@@ -190,7 +191,7 @@ export async function fetchProfileVerseLibrary({
   ]);
 
   const items = page.map((row) => {
-    const config = cleanBuilderConfig(row.builder_config);
+    const config = cleanBuilderConfig(effectiveBuilderSurface(row));
     const meta = metadataByKey.get(row.template_key) || null;
     const hero = resolveHeroFromParts({ builderConfig: config, heroUi: row.heroUi, verseMeta: meta });
     const verseId = Number(row.verse_id);

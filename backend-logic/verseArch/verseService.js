@@ -286,6 +286,7 @@ import { projectRecipeStateLayout } from "./recipeLayoutSelection.js";
 import { buildChannelHubSetupControl } from "./channelHub/context/setupControl.js";
 import { absoluteLink, linkOriginForRequest } from "../shareArch/publicOrigin.js";
 import { resolveVerseHeroImages } from "./shared/verseHeroImage.js";
+import { effectiveBuilderSurface, markPayloadSurfaceAuthority } from "./shared/verseOwnerSurface.js";
 import {
   deriveChannelHubSetupProgress,
   starterTopicsByChannelId,
@@ -513,8 +514,11 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
         }),
   ]);
 
-  const showcase = verse?.builder_config?.showcase && typeof verse.builder_config.showcase === "object"
-    ? verse.builder_config.showcase
+  // The owner surface, from whichever copy is authoritative for this Verse.
+  // A canonical Verse's `builder_config` is the frozen pre-cutover snapshot.
+  const ownerSurface = effectiveBuilderSurface(verse);
+  const showcase = ownerSurface.showcase && typeof ownerSurface.showcase === "object"
+    ? ownerSurface.showcase
     : {};
   // The hero chain moved to `shared/verseHeroImage.js` so the Overview's
   // membership cards resolve a Verse's picture the same way this page does.
@@ -525,23 +529,23 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
   const showcaseTitle = String(
     showcase.title
     || verse?.compiled_payload?.name
-    || verse?.builder_config?.name
+    || ownerSurface.name
     || verseMeta?.displayName
     || verse?.slug
     || "Verse"
   ).trim();
   const showcaseTagline = String(
-    verse?.builder_config?.tagline
+    ownerSurface.tagline
     || verseMeta?.browseMetadata?.tagline
     || ""
   ).trim();
   const showcaseDescription = String(
     showcase.description
-    || verse?.builder_config?.description
+    || ownerSurface.description
     || (isPredefinedVerse ? verseMeta?.description : "")
     || ""
   ).trim();
-  const authorDescription = String(verse?.builder_config?.authorDescription || "").trim();
+  const authorDescription = String(ownerSurface.authorDescription || "").trim();
   const heroImageUrl = heroImages.heroImageUrl;
   const backgroundImageUrl = heroImages.backgroundImageUrl;
   const browseAnimationUrl = cleanPreviewUrl(
@@ -18062,6 +18066,10 @@ export async function updateVerseAdminConfig(req, res) {
     const nextPayloadVersion = (verse.payload_version || 1) + 1;
     let updated;
     if (vlAuthority.canonical) {
+      // This payload is about to be stamped onto a canonical Verse, whose
+      // `builder_config` stays frozen — declare that the payload's own surface
+      // is the one readers should believe.
+      markPayloadSurfaceAuthority(compiled_payload);
       const builderState = await configCoreModel.readVerseBuilderState(verseId).catch(() => null);
       let mutationBuild;
       try {
