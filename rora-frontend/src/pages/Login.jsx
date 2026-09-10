@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
+import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
@@ -138,6 +139,9 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const [oauthBusy, setOauthBusy] = useState("");
   const [oauthNotice, setOauthNotice] = useState(null);
+  const [oauthEntry] = useState(() => parseOAuthParams(location.search));
+  const [oauthLink, setOauthLink] = useState(null);
+  const [oauthLinkLoading, setOauthLinkLoading] = useState(true);
   const [suggestedProviders, setSuggestedProviders] = useState([]);
   const [lastOauthDebug, setLastOauthDebug] = useState(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -169,6 +173,28 @@ export default function Login() {
     if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
     return providers;
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    axios.get("/rora/main/auth/oauth/link-context", { timeout: 8000 }).then(({ data }) => {
+      if (cancelled) return;
+      if (data?.twoFactorRequired) setTwoFactorPending(true);
+      if (data?.link) {
+        setOauthLink(data.link);
+        setIdentifier(data.link.identifier);
+        setOauthNotice(data.twoFactorRequired ? null : describeOAuthError("oauth_email_match_confirm_link", data.link.provider));
+      } else if (oauthEntry.error === "oauth_email_match_confirm_link") {
+        setOauthNotice(describeOAuthError("oauth_link_context_unavailable", oauthEntry.provider));
+      }
+    }).catch(() => {
+      if (!cancelled && oauthEntry.error === "oauth_email_match_confirm_link") {
+        setOauthNotice(describeOAuthError("oauth_link_context_unavailable", oauthEntry.provider));
+      }
+    }).finally(() => { if (!cancelled) setOauthLinkLoading(false); });
+
+    return () => { cancelled = true; };
+  }, [oauthEntry]);
 
   useEffect(() => {
     let cancelled = false;
@@ -217,6 +243,7 @@ export default function Login() {
 
     const mapped = mapOauthNotice(parsed, pending?.provider || "");
     if (mapped) setOauthNotice(mapped);
+    if (parsed.error === "oauth_two_factor_required") setTwoFactorPending(true);
 
     const stripped = stripOAuthQuery(location.search);
     if (stripped !== null) {
@@ -242,7 +269,7 @@ export default function Login() {
   }, [location.pathname, location.search, navigate, nextPath, requestedNextPath]);
 
   useEffect(() => {
-    if (!oauthNotice?.message) return;
+    if (!oauthNotice?.message || oauthNotice.variant === "is-neutral") return;
 
     const toastId = `oauth-login-${oauthNotice.code || "notice"}`;
     if (oauthNotice.variant === "is-error") {
@@ -349,7 +376,8 @@ export default function Login() {
     setSubmitting(true);
     setErrors({ identifier: "", password: "", form: "" });
     try {
-      await verifyTwoFactor(twoFactorCode.trim(), "login");
+      const result = await verifyTwoFactor(twoFactorCode.trim(), "login");
+      if (result?.linkedProvider) toast.success(`${providerLabel(result.linkedProvider)} connected. Your password still works.`);
       navigate(nextPath || "/app", { replace: true });
     } catch (error) {
       const code = String(error?.response?.data?.code || "");
@@ -371,19 +399,22 @@ export default function Login() {
 
   const handleLoginSubmit = async (event) => {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || oauthLinkLoading) return;
 
     setSubmitting(true);
     setErrors({ identifier: "", password: "", form: "" });
 
     try {
       const submittedIdentifier = String(identifier || "").trim();
-      const result = await login(submittedIdentifier, password, "login");
+      const result = await login(submittedIdentifier, password, "login", { oauthLinkToken: oauthLink?.token });
       if (result?.twoFactorRequired) {
+        setOauthNotice(null);
         setTwoFactorPending(true);
         setTwoFactorCode("");
+        setPassword("");
         return;
       }
+      if (result?.linkedProvider) toast.success(`${providerLabel(result.linkedProvider)} connected. Your password still works.`);
       navigate(nextPath || "/app", { replace: true });
     } catch (error) {
       const status = Number(error?.response?.status || 0);
@@ -410,9 +441,8 @@ export default function Login() {
         // with a provider); it is more useful than anything we can say here.
         setErrors((prev) => ({ ...prev, identifier: message }));
       } else if (code === "password_login_unavailable") {
-        // This account has no password anyone has ever seen — it was created
-        // through a provider. Show the provider buttons right here instead of
-        // leaving them to hunt for them.
+        // Offer the known provider after a password mismatch. An account
+        // created through OAuth may or may not have set a real password yet.
         setErrors((prev) => ({ ...prev, form: message }));
         setSuggestedProviders(providers);
       } else if (status === 401) {
@@ -477,6 +507,26 @@ export default function Login() {
 
         {oauthNotice ? (
           <div className="auth-entry-inline-actions">
+            {oauthLink && !twoFactorPending ? (
+              <button
+                type="button"
+                className="auth-entry-secondary-btn"
+                disabled={submitting}
+                onClick={async () => {
+                  setSubmitting(true);
+                  try {
+                    await axios.delete("/rora/main/auth/oauth/link-context");
+                    setOauthLink(null);
+                    setOauthNotice(null);
+                    setErrors({ identifier: "", password: "", form: "" });
+                  } catch {
+                    setErrors((prev) => ({ ...prev, form: "Could not cancel the connection request. Please try again." }));
+                  } finally {
+                    setSubmitting(false);
+                  }
+                }}
+              >Continue without connecting</button>
+            ) : null}
             {/* Actions come from the notice's `action`, not its code, so every
                 retryable failure offers a retry rather than only the handful of
                 codes that happened to be spelled out here. */}
@@ -559,11 +609,21 @@ export default function Login() {
               type="button"
               className="auth-entry-secondary-btn"
               disabled={submitting}
-              onClick={() => {
-                setTwoFactorPending(false);
-                setTwoFactorCode("");
-                setPassword("");
-                setErrors({ identifier: "", password: "", form: "" });
+              onClick={async () => {
+                setSubmitting(true);
+                try {
+                  await axios.delete("/rora/main/auth/oauth/link-context");
+                  setTwoFactorPending(false);
+                  setTwoFactorCode("");
+                  setPassword("");
+                  setOauthLink(null);
+                  setOauthNotice(null);
+                  setErrors({ identifier: "", password: "", form: "" });
+                } catch {
+                  setErrors((prev) => ({ ...prev, form: "Could not restart sign-in. Please try again." }));
+                } finally {
+                  setSubmitting(false);
+                }
               }}
             >
               Start over
@@ -622,18 +682,18 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="submit" className="auth-entry-submit" disabled={submitting}>
+          <button type="submit" className="auth-entry-submit" disabled={submitting || oauthLinkLoading}>
             {submitting ? (
               <>
                 <span className="auth-entry-inline-spinner" aria-hidden="true" />
                 Logging in...
               </>
-            ) : "Log in"}
+            ) : oauthLink ? `Sign in and connect ${providerLabel(oauthLink.provider)}` : "Log in"}
           </button>
         </form>
         )}
 
-        {!twoFactorPending && visibleProviders.length > 0 ? (
+        {!twoFactorPending && !oauthLink && visibleProviders.length > 0 ? (
           <>
             <div className="auth-entry-separator" role="separator" aria-label="Or continue with">
               <span>or</span>
@@ -664,7 +724,7 @@ export default function Login() {
           </>
         ) : null}
 
-        <p className="auth-entry-footer-copy">
+        {!oauthLink && !twoFactorPending ? <p className="auth-entry-footer-copy">
           New to Rora?{" "}
           <Link
             to={withNextQuery("/register", nextPath)}
@@ -675,7 +735,7 @@ export default function Login() {
           >
             {signupGateChecking ? "Checking signup..." : "Create an account"}
           </Link>
-        </p>
+        </p> : null}
       </div>
 
       {signupGateOpen ? (

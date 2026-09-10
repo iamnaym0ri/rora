@@ -9,13 +9,13 @@
  */
 export function extractGoogleProfile(profile) {
   const emails = profile.emails || [];
-  const primaryEmail = emails.find((e) => e.verified !== false) || emails[0];
+  const primaryEmail = emails.find((e) => e.verified === true) || emails[0];
 
   return {
     provider: "google",
-    providerUserId: String(profile.id),
+    providerUserId: String(profile.id || ""),
     email: primaryEmail?.value || profile.email || null,
-    emailVerified: primaryEmail?.verified !== false,
+    emailVerified: primaryEmail ? primaryEmail.verified === true : profile.email_verified === true,
     name: profile.displayName || profile.name?.givenName || null,
     avatar: profile.photos?.[0]?.value || null,
   };
@@ -29,9 +29,9 @@ export function extractGoogleProfile(profile) {
 export function extractDiscordProfile(profile) {
   return {
     provider: "discord",
-    providerUserId: String(profile.id),
+    providerUserId: String(profile.id || ""),
     email: profile.email || null,
-    emailVerified: !!profile.verified,
+    emailVerified: profile.verified === true,
     name: profile.global_name || profile.username || null,
     avatar: profile.avatar
       ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png`

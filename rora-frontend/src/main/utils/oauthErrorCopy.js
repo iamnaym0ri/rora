@@ -38,7 +38,7 @@ export function providerLabel(provider) {
  * actual service rather than saying "the provider".
  *
  *   variant  — "is-error" for something that went wrong, "is-warning" for a
- *              refusal that is working as intended.
+ *              refusal that is working as intended, "is-neutral" for a confirmation step.
  *   action   — what the screen should offer. Screens that cannot offer it just
  *              show the message.
  */
@@ -50,6 +50,24 @@ const CODES = {
   eligibility_unavailable: () => ({ title: "Birthday check unavailable", message: "We cannot check your birthday right now. Please try again later.", variant: "is-error", action: "retry" }),
   account_deactivated: () => ({ title: "Account unavailable", message: "Your account is deactivated. Sign in to review its status, or contact us for help.", variant: "is-warning", action: "password_login" }),
   // ── Refusals that are the system working correctly ──────────────────
+  oauth_email_match_confirm_link: (p) => ({
+    title: `Connect ${p} to your Rora account`,
+    message: `That email already belongs to a Rora account. Confirm its password once to connect ${p}. Your profile, content, and password stay the same; you can then sign in either way.`,
+    variant: "is-neutral",
+    action: "confirm_link",
+  }),
+  oauth_link_context_unavailable: () => ({
+    title: "Connection request unavailable",
+    message: "Start with Google or Discord again to connect it, or sign in normally with your password.",
+    variant: "is-warning",
+    action: "retry",
+  }),
+  oauth_two_factor_required: () => ({
+    title: "One more sign-in check",
+    message: "Your provider confirmed your identity. Enter the Rora sign-in code sent to your email to finish.",
+    variant: "is-neutral",
+    action: "none",
+  }),
   oauth_email_match_needs_link: (p) => ({
     title: `That email already has a Rora account`,
     message: `An account already uses the email on your ${p}. For your security we won't link them automatically — sign in with your password, then connect ${p} from Settings.`,
@@ -289,6 +307,6 @@ export function describeOAuthError(code, provider) {
 export function describeConnectSuccess(provider, alreadyConnected = false) {
   const label = providerLabel(provider);
   return alreadyConnected
-    ? { title: `${label} was already connected`, message: `This account is already linked to that ${label} account. Nothing changed.`, variant: "is-info" }
+    ? { title: `${label} was already connected`, message: `This account is already linked to that ${label} account. Nothing changed.`, variant: "is-neutral" }
     : { title: `${label} connected`, message: `You can now sign in to Rora with ${label}.`, variant: "is-success" };
 }

@@ -510,8 +510,12 @@ export async function verifyTwoFactorLogin(req, res) {
     }
 
     logger.info({ userId: pending.userId, context: "twoFactor" }, "Two-factor login completed");
-    return res.status(200).json({ message: "Login Successful", user: sessionUser, successful: true });
+    return res.status(200).json({
+      message: "Login Successful", user: sessionUser, successful: true,
+      ...(req.oauthLinkedProvider ? { linkedProvider: req.oauthLinkedProvider } : {}),
+    });
   } catch (error) {
+    if (error?.oauthLinkError) return res.status(error.status).json({ message: error.message, code: error.code });
     logger.error({ err: error, context: "verifyTwoFactorLogin" }, "Two-factor login failed");
     return res.status(500).json({ message: "Could not complete sign-in." });
   }

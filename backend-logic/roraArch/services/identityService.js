@@ -1,5 +1,6 @@
 import * as identityModel from "../models/identityModel.js";
 import * as authOnboardingModel from "../models/authOnboardingModel.js";
+import { confirmOAuthAccountLink, completeOAuthAccountLink } from "./oauthAccountLinkService.js";
 import { describeProviders } from "../contracts/oauthContracts.js";
 import * as blockModel from "../models/blockModel.js";
 import * as socialModel from "../models/socialModel.js";
@@ -125,6 +126,7 @@ export async function register(_req, res) {
  */
 async function establishSession(req, { userRow, profileRow }) {
   const sessionUser = buildSessionUser({ userRow, profileRow: profileRow || {} });
+  req.oauthLinkedProvider = await completeOAuthAccountLink(req, userRow);
 
   // Session rotation to prevent fixation attacks.
   await new Promise((resolve, reject) => {
@@ -229,13 +231,12 @@ export async function login(req, res) {
       const oauthProviders = await authOnboardingModel.listOAuthProviders(foundUser.id).catch(() => []);
       const createdVia = String(foundUser.created_via || "").trim().toLowerCase();
 
-      // Only when the account was CREATED through a provider is it certain the
-      // stored hash is the random one. Someone who signed up with a password
-      // and later linked Google does have a real password, and telling them to
-      // "use Google instead" would be wrong.
+      // Provider-created accounts may still have the initial random password,
+      // or may have set a real one through recovery. Offer their known provider
+      // after a mismatch without claiming that password login is disabled.
       if (oauthProviders.length > 0 && oauthProviders.includes(createdVia)) {
         return res.status(400).json({
-          message: `This account signs in with ${describeProviders(oauthProviders)}. Use the ${describeProviders(oauthProviders)} button below — or reset your password if you'd rather sign in with one.`,
+          message: `That password did not match. You can sign in with ${describeProviders(oauthProviders)} below, or reset your password to set one you can use.`,
           code: "password_login_unavailable",
           providers: oauthProviders,
         });
@@ -331,6 +332,8 @@ export async function login(req, res) {
         });
       }
     }
+    confirmOAuthAccountLink(req, foundUser, req.body?.oauthLinkToken);
+
     // ── Second factor ──
     // A correct password is no longer a session when 2FA is on. The challenge
     // lives in the session; no `user` is set until the code is verified.
@@ -385,9 +388,13 @@ export async function login(req, res) {
       message: "Login Successful",
       user: sessionUser,
       successful: true,
+      ...(req.oauthLinkedProvider ? { linkedProvider: req.oauthLinkedProvider } : {}),
       ...(pendingDeletion ? { pendingDeletion } : {}),
     });
   } catch (err) {
+    if (err?.oauthLinkError) {
+      return res.status(err.status).json({ message: err.message, code: err.code });
+    }
     logger.error({ err, context: 'login' }, 'Login failed');
     return res.status(500).json({ message: "Unable to process login right now.", code: "login_unavailable" });
   }

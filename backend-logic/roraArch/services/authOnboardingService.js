@@ -17,6 +17,7 @@ import crypto from "crypto";
 import * as authModel from "../models/authOnboardingModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
+import { isTwoFactorEnabled } from "../contracts/twoFactor.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
 import { stampSessionDevice } from "../contracts/sessionDevice.js";
 import { reserveBackerClaim, finalizeReservation, releaseReservation } from "../contracts/backerClaimCode.js";
@@ -33,6 +34,7 @@ import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/ne
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
 import { linkDiscordConnector, refreshDiscordConnectorOnSignIn, unlinkConnector } from "../contracts/connectorContract.js";
 import { describeProviders, isValidProvider } from "../contracts/oauthContracts.js";
+import { stageOAuthAccountLink } from "./oauthAccountLinkService.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
 import { persistLegalAcceptanceForUser } from "./legalConsentService.js";
 import { sendVerificationEmail } from "./emailSender.js";
@@ -793,6 +795,9 @@ export async function handleOAuthCallback(req, res, profile) {
   );
 
   try {
+    if (!isValidProvider(provider) || !String(providerUserId || "").trim()) {
+      return res.redirect(appendQueryParams(errorUrl, { error: "oauth_profile_unavailable" }));
+    }
     logger.info({
       context: "authOnboarding.handleOAuthCallback",
       trace,
@@ -831,6 +836,16 @@ export async function handleOAuthCallback(req, res, profile) {
           const migrationMissing = code === "42P01" || code === "PGRST205" || message.includes("account_deactivation_requests");
           if (!migrationMissing) throw lifecycleError;
           logger.warn({ err: lifecycleError, userId: userRow.id, context: "authOnboarding.deactivation" }, "Could not check OAuth account deactivation");
+        }
+        const settingsRow = await settingsModel.getSettingsRow(userRow.id);
+        if (isTwoFactorEnabled(settingsRow?.settings)) {
+          const { beginTwoFactorChallenge } = await import("./accountSecurityService.js");
+          await beginTwoFactorChallenge(req, { userId: userRow.id, email: userRow.email });
+          return redirectWithSession(req, res, appendQueryParams(errorUrl, {
+            error: "oauth_two_factor_required",
+            provider,
+            ...(oauthContext.next ? { next: oauthContext.next } : {}),
+          }), "existing_identity_two_factor");
         }
         const userProfile = await identityModel.findUserProfile(userRow.id).catch(() => ({}));
         const sessionUser = buildSessionUser({ userRow, profileRow: userProfile || {} });
@@ -882,10 +897,18 @@ export async function handleOAuthCallback(req, res, profile) {
       }
     }
 
-    // 2. Email matches existing account — do NOT auto-link (prevents pre-registration attack)
+    // 2. A matching verified email proposes a link; the existing Rora password
+    // (and second factor, when enabled) must prove ownership before any insert.
     if (email) {
       const existingUser = await identityModel.findUserByEmail(email.trim().toLowerCase());
       if (existingUser) {
+        if (stageOAuthAccountLink(req, profile, existingUser)) {
+          return redirectWithSession(req, res, appendQueryParams(errorUrl, {
+            error: "oauth_email_match_confirm_link",
+            provider,
+            ...(oauthContext.next ? { next: oauthContext.next } : {}),
+          }), "email_match_confirmation");
+        }
         setOAuthTripwireSnapshot(req, {
           trace,
           provider,

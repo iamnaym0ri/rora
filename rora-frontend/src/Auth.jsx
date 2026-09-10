@@ -192,9 +192,12 @@ export default function AuthProvider({ children }) {
     }, []);
 
     //login
-    const login = async (identifier, password, source = "manual") => {
+    const login = async (identifier, password, source = "manual", options = {}) => {
         try {
-            const res = await axios.post("/rora/main/login", { identifier, password }, { withCredentials: true });
+            const res = await axios.post("/rora/main/login", {
+                identifier, password,
+                ...(options.oauthLinkToken ? { oauthLinkToken: options.oauthLinkToken } : {}),
+            }, { withCredentials: true });
             // With 2FA on, a correct password is not a session yet — the server
             // returns a challenge and no user. Setting an undefined user here
             // would clear the auth state and look like a failed login.

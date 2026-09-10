@@ -155,6 +155,7 @@ import * as gifProxy from "./services/gifProxyService.js";
 
 // Auth Onboarding (OAuth + Email Verification)
 import * as authOnboarding from "./services/authOnboardingService.js";
+import { getOAuthLinkContext, cancelOAuthAccountLink } from "./services/oauthAccountLinkService.js";
 import passport from "./services/passportSetup.js";
 
 // Contract services (direct contract endpoints)
@@ -295,6 +296,10 @@ function stashOAuthIntent(req, provider, forcedIntent = "") {
   const trace = String(req.query?.trace || "").trim() || createOAuthTraceId();
   const next = normalizeOAuthNextPath(req.query?.next);
   if (!req?.session || !intent) return Promise.resolve();
+
+  // A new provider round trip replaces any unfinished linking/login attempt.
+  delete req.session.pendingOAuthLink;
+  delete req.session.pendingTwoFactor;
 
   req.session.oauthIntent = {
     provider: providerKey,
@@ -643,6 +648,8 @@ router.post("/register", async (req, res, next) => {
   next();
 }, validate(registerSchema), identity.register);
 router.post("/login", validate(loginSchema), identity.login);
+router.get("/auth/oauth/link-context", getOAuthLinkContext);
+router.delete("/auth/oauth/link-context", cancelOAuthAccountLink);
 router.post("/createSubaccount", checkHeaders, validate(createSubaccountSchema), identity.createSubaccount);
 // /pullUser is for internal search lookups. The canonical profile resolver is GET /profile/resolve/:username.
 router.post("/pullUser", requireAuth, validate(pullUserSchema), identity.searchUser);

@@ -398,7 +398,7 @@ check("every mapped code produces a title, a message and an action", async () =>
     assert.ok(copy, `${code} produced nothing`);
     assert.ok(copy.title && copy.title.length > 3, `${code} has no usable title`);
     assert.ok(copy.message && copy.message.length > 20, `${code} has no usable message`);
-    assert.ok(["is-error", "is-warning"].includes(copy.variant), `${code} has variant ${copy.variant}`);
+    assert.ok(["is-error", "is-warning", "is-neutral"].includes(copy.variant), `${code} has variant ${copy.variant}`);
     assert.ok(typeof copy.action === "string" && copy.action, `${code} has no action`);
     assert.ok(!/undefined|null|\[object/i.test(copy.message), `${code} message has a formatting hole: ${copy.message}`);
   }
@@ -780,7 +780,7 @@ check("REGRESSION: the unreachable no-password branch is gone", () => {
   );
   assert.ok(
     /oauthProviders\.includes\(createdVia\)/.test(identitySrc),
-    "only an account CREATED via a provider is certain to have no usable password",
+    "provider-created accounts receive their known sign-in alternatives after a password mismatch",
   );
 });
 
