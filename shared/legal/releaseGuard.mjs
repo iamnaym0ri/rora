@@ -50,7 +50,7 @@ export function assertLegalArtifactIntegrity({verifySources=true}={}) {
       catch{issues.push(`source_missing:${file}`);}
     }
   }
-  if(issues.length)throw Object.assign(new Error('Legal artifact integrity failed.'),{code:'legal_artifact_mismatch',issues});
+  if(issues.length)throw Object.assign(new Error(`Legal artifact integrity failed:\n- ${issues.join('\n- ')}`),{code:'legal_artifact_mismatch',issues});
   return release;
 }
 export function assertLegalReleaseReady({ forCollection = true, verifySources = false } = {}) {

@@ -1,0 +1,25 @@
+{
+  "completedAt": "2026-09-10T19:21:17.555108+00:00",
+  "build": {
+    "command": "npm --prefix rora-frontend run build",
+    "exitCode": 0,
+    "prebuildPassed": 9526,
+    "vite": "passed",
+    "postbuild": "passed: 66 text assets, 0 forbidden findings"
+  },
+  "sourceBindings": 245,
+  "tests": [
+    {
+      "command": "node --test backend-logic/tests/legalArtifactGuard.test.mjs",
+      "passed": 2,
+      "exitCode": 0
+    },
+    {
+      "cwd": "backend-logic",
+      "command": "npx vitest run tests/mediaRuntime.test.mjs tests/legalRelease.test.mjs --maxWorkers=1 --no-file-parallelism",
+      "passed": 18,
+      "exitCode": 0
+    }
+  ],
+  "productionRedeployed": false
+}

@@ -1,0 +1,46 @@
+{
+  "reviewedAt": "2026-09-10T19:19:52.035905+00:00",
+  "baseCommit": "3f63e076fab201b81298eaea2678abb641f0e7b5",
+  "changes": [
+    {
+      "file": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "previousSha256": "54a393c625b505ec9f11b72a1a63a6c9a2fcbc314e83e55013c745684b391d97",
+      "reviewedSha256": "27c992fcdc6f5df331825b65a69c91ea2dff661cf9c2fe3a5d12e59c8bafeff3"
+    },
+    {
+      "file": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "previousSha256": "ee2adc73e859da783f3f2037e20a54c28f5bcff52843de22453c25c5a7e7e574",
+      "reviewedSha256": "d8a674e176ef538a9a7f33532a5fdeea073c794e9034e7e0d52709d2c504927e"
+    },
+    {
+      "file": "rora-frontend/src/pages/Login.jsx",
+      "previousSha256": "c08ea5b73f6cf0a1d98bf6263ca4de52e5228dbbc3be6005fd51dcc9b16f1f34",
+      "reviewedSha256": "e1444cff71166985847c8145f1dbfdc5a977bea6cd1d759118939cb5f2c73b2c"
+    },
+    {
+      "file": "rora-frontend/src/pages/Register.jsx",
+      "previousSha256": "a540e6a3d0e8b6b479674752837424e006aff4eed348ee5c21bd21a3099ce111",
+      "reviewedSha256": "37debe153a52a9c2040add914dda6a0a1bc2f015ba7d4cdceaa6023502d45ab4"
+    },
+    {
+      "file": "rora-frontend/src/pages/RegisterComplete.jsx",
+      "previousSha256": "604b237723c59f74c617724c7457418d3b43e281b7320794397fc78c63451347",
+      "reviewedSha256": "02c4f2400c8ea7b8dc7f36c200b671aa0d57d629224abf5cc3dbbc692f38b593"
+    },
+    {
+      "file": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "previousSha256": "ff90f84e3470ef3c43f4cf5225ea13d170114685b5d4082766eaf155f99b1529",
+      "reviewedSha256": "5b502be4976f7f6451d807cebb1c01dd3e70bafa5f2cdf448168b6318eb24e02"
+    },
+    {
+      "file": "rora-frontend/src/pages/auth/signup-layout.css",
+      "previousSha256": "06fcd57cdf4cf4166f6320f78fed279f185f384e5f71c341341e4e41d114b83f",
+      "reviewedSha256": "9f38d74f7326f7311d7790a7c04b3dbca0b0f4655427ec81fbdaafdfd6750c15"
+    },
+    {
+      "file": "shared/legal/releaseGuard.mjs",
+      "previousSha256": "8318174f5e88f3bbc96608f11f37553c53d5d1da328fc19925840c96d770228a",
+      "reviewedSha256": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55"
+    }
+  ]
+}
