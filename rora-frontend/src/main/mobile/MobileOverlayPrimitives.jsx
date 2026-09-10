@@ -46,6 +46,7 @@ export function MobileBottomSheet({
   labelledBy = "main-mobile-sheet-title",
   placement = "bottom",
   swipeToClose = true,
+  dismissible = true,
   hideClose = false,
   expandable = false,
   expanded = false,
@@ -61,7 +62,7 @@ export function MobileBottomSheet({
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const canExpand = expandable && placement === "bottom";
-  const canSwipe = swipeToClose || canExpand;
+  const canSwipe = (dismissible && swipeToClose) || canExpand;
 
   // Guarantee the modal contract for every sheet: while open, the page behind
   // is scroll-locked so you can't scroll/interact out of the overlay. Called
@@ -99,7 +100,7 @@ export function MobileBottomSheet({
   if (phase === "closed") return null;
 
   const requestClose = () => {
-    if (phaseRef.current !== "open") return;
+    if (!dismissible || phaseRef.current !== "open") return;
     dragRef.current = null;
     setDragging(false);
     setDragY(0);
@@ -149,7 +150,9 @@ export function MobileBottomSheet({
       onExpandedChange?.(true);
       return;
     }
-    if (swipeToClose && (dismissDistance > 92 || (dismissDistance > 28 && velocity > 0.58))) {
+    // A lighter drag or deliberate short flick closes the sheet; tiny movements
+    // still spring back, and scrolling the body never enters this gesture.
+    if (dismissible && swipeToClose && (dismissDistance > 72 || (dismissDistance > 24 && velocity > 0.5))) {
       requestClose();
       return;
     }
@@ -161,7 +164,11 @@ export function MobileBottomSheet({
         onTouchStart: (event) => startDrag(event.touches[0]?.clientY ?? 0),
         onTouchMove: (event) => moveDrag(event.touches[0]?.clientY ?? 0),
         onTouchEnd: endDrag,
-        onTouchCancel: endDrag,
+        onTouchCancel: () => {
+          dragRef.current = null;
+          setDragging(false);
+          setDragY(0);
+        },
       }
     : {};
 
@@ -181,6 +188,7 @@ export function MobileBottomSheet({
         type="button"
         className="main-mobile-scrim"
         aria-label="Close overlay"
+        disabled={!dismissible}
         onClick={requestClose}
       />
       <section
@@ -210,6 +218,7 @@ export function MobileBottomSheet({
               type="button"
               className="main-mobile-icon-btn"
               aria-label="Close"
+              disabled={!dismissible}
               onClick={requestClose}
             >
               <X size={17} />

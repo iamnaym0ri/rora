@@ -367,12 +367,23 @@ test.describe("mobile-profile-phase5", () => {
     expect(widths.width).toBeLessThanOrEqual(widths.viewportWidth + 1);
   });
 
+  test("own Friends stat opens the existing list directly", async ({ page }) => {
+    await preparePhoneProfile(page, { width: 390, height: 844 }, "self");
+    await page.locator(".main-profile-count-trigger").click();
+    const sheet = page.locator(".main-mobile-sheet").filter({ has: page.locator(".main-profile-mobile-friends-sheet") });
+    await expect(sheet.getByRole("heading", { name: "Friends List" })).toBeVisible();
+    await expect(sheet.getByText("leah spikes", { exact: true })).toBeVisible();
+    await expect(sheet.getByText("stargirl", { exact: true })).toBeVisible();
+    await expect(page.locator(".main-mobile-action-list")).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+  });
+
   test("friends sheet opens from action sheet", async ({ page }) => {
     await preparePhoneProfile(page, { width: 390, height: 844 }, "self");
 
     await page.getByRole("button", { name: "More profile actions" }).click();
     await expect(page.locator(".main-mobile-action-list")).toBeVisible();
-    await page.getByRole("button", { name: /^Friends/ }).click();
+    await page.locator(".main-mobile-action-list").getByRole("button", { name: /^Friends/ }).click();
     await expect(page.locator(".main-profile-mobile-friends-sheet")).toBeVisible();
     await expect(page.locator(".main-profile-mobile-friends-sheet .main-profile-friend-row").first()).toBeVisible();
     await expectNoHorizontalOverflow(page);

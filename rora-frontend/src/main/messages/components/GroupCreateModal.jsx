@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Check, Search, Users, X } from "lucide-react";
 import axios from "../../../axios.jsx";
+import { MobileBottomSheet } from "../../mobile/MobileOverlayPrimitives.jsx";
 
 const TITLE_MAX = 80;
 const DESCRIPTION_MAX = 300;
@@ -17,7 +18,7 @@ const DESCRIPTION_MAX = 300;
  * added, so the group simply appears in their message list; asking a friend to
  * approve a group chat with a friend is a step that answers nothing.
  */
-export default function GroupCreateModal({ open, contacts = [], onClose, onCreated }) {
+export default function GroupCreateModal({ open, contacts = [], onClose, onCreated, mobileMode = false }) {
   const fileRef = useRef(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -27,10 +28,13 @@ export default function GroupCreateModal({ open, contacts = [], onClose, onCreat
   const [avatarPreview, setAvatarPreview] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [expanded, setExpanded] = useState(false);
 
-  // Reset on close so reopening never resurrects an abandoned draft.
+  // A new opening starts a fresh draft. Keep the closing content and height
+  // intact while the phone sheet plays its exit animation.
   useEffect(() => {
-    if (open) return;
+    if (!open) return;
+    setExpanded(false);
     setTitle("");
     setDescription("");
     setQuery("");
@@ -100,11 +104,16 @@ export default function GroupCreateModal({ open, contacts = [], onClose, onCreat
     }
   };
 
-  if (!open) return null;
+  if (!open && !mobileMode) return null;
 
-  return (
-    <div className="rora-mod-overlay" role="dialog" aria-modal="true" aria-label="Create a group" onMouseDown={busy ? undefined : onClose}>
-      <div className="rora-mod-card main-group-modal" onMouseDown={(event) => event.stopPropagation()}>
+  const card = (
+      <div
+        className="rora-mod-card main-group-modal"
+        onMouseDown={(event) => event.stopPropagation()}
+        onFocusCapture={(event) => {
+          if (mobileMode && event.target.matches("input:not([type=file]), textarea")) setExpanded(true);
+        }}
+      >
         <header className="rora-mod-head">
           <div className="rora-mod-head-copy">
             <h3>New group</h3>
@@ -141,7 +150,7 @@ export default function GroupCreateModal({ open, contacts = [], onClose, onCreat
                 placeholder="Name this group"
                 maxLength={TITLE_MAX}
                 disabled={busy}
-                autoFocus
+                autoFocus={!mobileMode}
               />
             </label>
           </div>
@@ -216,6 +225,30 @@ export default function GroupCreateModal({ open, contacts = [], onClose, onCreat
           </button>
         </footer>
       </div>
+  );
+
+  if (mobileMode) {
+    return (
+      <MobileBottomSheet
+        open={open}
+        className="main-messages-action-sheet main-group-create-sheet"
+        title="New group"
+        kicker="Only your friends can be added"
+        expandable
+        expanded={expanded}
+        onExpandedChange={setExpanded}
+        dismissible={!busy}
+        onClose={onClose}
+        labelledBy="main-group-create-sheet-title"
+      >
+        {card}
+      </MobileBottomSheet>
+    );
+  }
+
+  return (
+    <div className="rora-mod-overlay" role="dialog" aria-modal="true" aria-label="Create a group" onMouseDown={busy ? undefined : onClose}>
+      {card}
     </div>
   );
 }

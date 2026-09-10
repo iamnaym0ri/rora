@@ -932,9 +932,9 @@ export default function ProfileVerseLibrary({
               </Fragment>
             ))}
           </div>
-        ) : <div className="main-empty-state main-profile-verse-library-empty"><p>No Verses in this library yet.</p></div>
+        ) : <div className="main-empty-state main-profile-library-empty main-profile-verse-library-empty"><p>No Verses in this library yet.</p></div>
       ) : !savedVisible ? (
-        <div className="main-empty-state"><p>Saved content is private for this profile.</p></div>
+        <div className="main-empty-state main-profile-library-empty"><p>Saved content is private for this profile.</p></div>
       ) : visibleSavedItems.length > 0 ? (
         <div className="main-profile-saved-native-library">
           {visibleSavedItems.map((item) => (
@@ -950,7 +950,7 @@ export default function ProfileVerseLibrary({
             />
           ))}
         </div>
-      ) : <div className="main-empty-state"><p>No saved Verse content.</p></div>}
+      ) : <div className="main-empty-state main-profile-library-empty"><p>No saved Verse content.</p></div>}
 
       <ShareSheetModal open={!!shareTarget} target={shareTarget} onClose={() => setShareTarget(null)} />
     </>

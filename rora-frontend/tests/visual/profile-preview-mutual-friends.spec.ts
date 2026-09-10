@@ -157,38 +157,39 @@ async function prepareProfile(
 }
 
 test.describe("profile preview return and mutual-friend privacy", () => {
-  test("phone empty Verse library is centered in a half-height stream", async ({ page }) => {
-    await prepareProfile(page, { width: 390, height: 844 }, { self: true, contentItems: [] });
+  for (const self of [true, false]) {
+    test(`phone ${self ? "own" : "other"} profile keeps Verse and Saved empty states the same height`, async ({ page }) => {
+      await prepareProfile(page, { width: 390, height: 844 }, { self, contentItems: [] });
+      const stream = page.locator(".main-profile-stream-shell");
+      const empty = stream.locator(".main-profile-library-empty");
+      await expect(empty).toContainText("No Verses in this library yet.");
 
-    const stream = page.locator(".main-profile-stream-shell");
-    const empty = stream.locator(".main-profile-verse-library-empty");
-    await expect(empty).toBeVisible();
-    await expect(empty).toContainText("No Verses in this library yet.");
-
-    const geometry = await stream.evaluate((node) => {
-      const streamRect = node.getBoundingClientRect();
-      const emptyNode = node.querySelector(".main-profile-verse-library-empty") as HTMLElement;
-      const emptyRect = emptyNode.getBoundingClientRect();
-      const messageRect = emptyNode.querySelector("p")?.getBoundingClientRect();
-      const fullHeight = Number.parseFloat(getComputedStyle(node).getPropertyValue("--profile-stream-active-height"));
-      return {
-        streamHeight: streamRect.height,
-        fullHeight,
-        emptyHeight: emptyRect.height,
-        horizontalCenterDelta: messageRect
-          ? Math.abs((messageRect.left + messageRect.width / 2) - (streamRect.left + streamRect.width / 2))
-          : 999,
-        verticalCenterDelta: messageRect
-          ? Math.abs((messageRect.top + messageRect.height / 2) - (streamRect.top + streamRect.height / 2))
-          : 999,
-      };
+      const readGeometry = () => stream.evaluate((node) => {
+        const streamRect = node.getBoundingClientRect();
+        const emptyNode = node.querySelector(".main-profile-library-empty") as HTMLElement;
+        const emptyRect = emptyNode.getBoundingClientRect();
+        const messageRect = emptyNode.querySelector("p")!.getBoundingClientRect();
+        return {
+          streamHeight: streamRect.height,
+          emptyHeight: emptyRect.height,
+          horizontalCenterDelta: Math.abs((messageRect.left + messageRect.width / 2) - (streamRect.left + streamRect.width / 2)),
+          verticalCenterDelta: Math.abs((messageRect.top + messageRect.height / 2) - (streamRect.top + streamRect.height / 2)),
+        };
+      });
+      const verses = await readGeometry();
+      await page.locator(".main-profile-tabs button", { hasText: "Saved" }).click();
+      await expect(empty).toContainText("No saved Verse content.");
+      const saved = await readGeometry();
+      expect(Math.abs(verses.streamHeight - saved.streamHeight)).toBeLessThanOrEqual(1);
+      expect(Math.abs(verses.emptyHeight - saved.emptyHeight)).toBeLessThanOrEqual(1);
+      for (const geometry of [verses, saved]) {
+        expect(geometry.streamHeight).toBeGreaterThanOrEqual(274);
+        expect(Math.abs(geometry.emptyHeight - geometry.streamHeight)).toBeLessThanOrEqual(2);
+        expect(geometry.horizontalCenterDelta).toBeLessThanOrEqual(1);
+        expect(geometry.verticalCenterDelta).toBeLessThanOrEqual(1);
+      }
     });
-    expect(geometry.fullHeight).toBeGreaterThan(0);
-    expect(Math.abs(geometry.streamHeight - geometry.fullHeight * .5), JSON.stringify(geometry)).toBeLessThanOrEqual(2);
-    expect(Math.abs(geometry.emptyHeight - geometry.streamHeight), JSON.stringify(geometry)).toBeLessThanOrEqual(2);
-    expect(geometry.horizontalCenterDelta).toBeLessThanOrEqual(1);
-    expect(geometry.verticalCenterDelta).toBeLessThanOrEqual(1);
-  });
+  }
 
   test("phone Verse cards keep identity, copy, actions, and comments in their compact layout", async ({ page }) => {
     await prepareProfile(page, { width: 390, height: 844 }, { self: true });
@@ -851,9 +852,75 @@ test.describe("profile mutual-friend privacy on touch layouts", () => {
   test("phone renders the projected mutual-friends list in the existing sheet", async ({ page }) => {
     await prepareProfile(page, { width: 390, height: 844 });
     await page.locator(".main-profile-mobile-action.is-more").click();
-    await page.getByRole("button", { name: /Mutual friends/i }).click();
+    await page.getByRole("button", { name: /^Mutuals ·/i }).click();
     await expect(page.getByRole("heading", { name: "Mutual Friends" })).toBeVisible();
     await expect(page.locator(".main-profile-mobile-friends-sheet").getByText("Mutual One", { exact: true })).toBeVisible();
     await expect(page.getByText("Friends List", { exact: true })).toHaveCount(0);
   });
+  for (const width of [360, 390]) {
+    test(`phone ${width}px mutuals stat opens the existing list directly`, async ({ page }) => {
+      await prepareProfile(page, { width, height: 844 });
+      const stat = page.locator(".main-profile-count-trigger");
+      await expect(stat).toContainText("Mutuals");
+      const labelFits = await stat.locator("span").evaluate((node) => node.scrollWidth <= node.clientWidth);
+      expect(labelFits).toBe(true);
+      await stat.click();
+      await expect(page.getByRole("heading", { name: "Mutual Friends" })).toBeVisible();
+      await expect(page.locator(".main-profile-mobile-friends-sheet").getByText("Mutual One", { exact: true })).toBeVisible();
+      await expect(page.locator(".main-mobile-action-list")).toHaveCount(0);
+    });
+  }
+
+  test("phone sheets accept a lighter swipe while ignoring tiny, cancelled, and body gestures", async ({ page }) => {
+    await prepareProfile(page, { width: 390, height: 844 });
+    const stat = page.locator(".main-profile-count-trigger");
+    await stat.click();
+    const sheet = page.locator(".main-mobile-sheet").filter({ has: page.locator(".main-profile-mobile-friends-sheet") });
+    const swipe = async (selector: string, distance: number, duration: number, cancel = false) => {
+      const target = sheet.locator(selector);
+      const touch = (clientY: number) => [{ identifier: 1, clientX: 160, clientY }];
+      await target.dispatchEvent("touchstart", { touches: touch(200), bubbles: true });
+      await page.waitForTimeout(duration);
+      await target.dispatchEvent("touchmove", { touches: touch(200 + distance), bubbles: true });
+      await target.dispatchEvent(cancel ? "touchcancel" : "touchend", {
+        touches: [], changedTouches: touch(200 + distance), bubbles: true,
+      });
+    };
+    for (const [selector, distance, duration, cancel] of [
+      [".main-mobile-sheet-header", 12, 1, false],
+      [".main-mobile-sheet-header", -80, 180, false],
+      [".main-mobile-sheet-header", 100, 180, true],
+      [".main-mobile-sheet-body", 100, 180, false],
+    ] as const) {
+      await swipe(selector, distance, duration, cancel);
+      await expect(sheet).not.toHaveClass(/is-closing/);
+      await expect(sheet).toBeVisible();
+    }
+    await swipe(".main-mobile-sheet-header", 80, 220);
+    await expect(sheet).toHaveCount(0);
+
+    await stat.click();
+    await expect(sheet).toBeVisible();
+    await swipe(".main-mobile-sheet-handle", 40, 20);
+    await expect(sheet).toHaveCount(0);
+  });
+
+  test("tablet mutuals stat opens its existing drawer", async ({ page }) => {
+    await prepareProfile(page, { width: 1024, height: 900 });
+    await page.locator(".main-profile-count-trigger").click();
+    const drawer = page.locator(".main-profile-tablet-friends-drawer");
+    await expect(drawer).toHaveClass(/is-open/);
+    await expect(drawer.getByText("Mutual One", { exact: true })).toBeVisible();
+  });
+
+  test("desktop friends stat expands its existing rail with keyboard access", async ({ page }) => {
+    await prepareProfile(page, { width: 1440, height: 900 }, { self: true });
+    const stat = page.locator(".main-profile-count-trigger");
+    await stat.focus();
+    await page.keyboard.press("Enter");
+    const rail = page.locator(".main-profile-friends-panel");
+    await expect(rail).not.toHaveClass(/is-collapsed/);
+    await expect(rail.getByText("No friends yet.", { exact: true })).toBeVisible();
+  });
+
 });

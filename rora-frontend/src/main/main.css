@@ -1530,16 +1530,13 @@ body.main-shell-viewport-lock {
     --mobile-search-results-cap: 310px;
   }
 
-  .main-shell-root.is-phone .main-mobile-search-sheet.has-1-history {
-    --mobile-search-results-cap: 69px;
-  }
-
-  .main-shell-root.is-phone .main-mobile-search-sheet.has-2-history {
-    --mobile-search-results-cap: 126px;
-  }
-
-  .main-shell-root.is-phone .main-mobile-search-sheet.has-3-history {
-    --mobile-search-results-cap: 188px;
+  /* Recent history owns its three-row scroll cap. The sheet and its outer
+     result wrapper fit that content instead of clipping it with estimates. */
+  .main-shell-root.is-phone .main-mobile-search-sheet.has-history .main-mobile-search-results {
+    max-height: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
 
   .main-shell-root.is-phone .main-mobile-search-sheet > .main-mobile-sheet-body {
@@ -1734,38 +1731,6 @@ body.main-shell-viewport-lock {
     font-weight: 800;
     letter-spacing: .08em;
     text-transform: uppercase;
-  }
-
-  .main-shell-root.is-phone .main-mobile-search-group.is-recent {
-    gap: 7px;
-  }
-
-  .main-shell-root.is-phone .main-mobile-recent-search-row {
-    width: 100%;
-    min-height: 50px;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 0 12px;
-    border: 1px solid rgba(255, 255, 255, .08);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, .04);
-    color: rgba(255, 255, 255, .9);
-    text-align: left;
-  }
-
-  .main-shell-root.is-phone .main-mobile-recent-search-row svg {
-    flex: 0 0 auto;
-    color: rgba(255, 255, 255, .46);
-  }
-
-  .main-shell-root.is-phone .main-mobile-recent-search-row span {
-    min-width: 0;
-    overflow: hidden;
-    font-size: .86rem;
-    font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .main-shell-root.is-phone .main-mobile-search-user-row,
@@ -2444,7 +2409,7 @@ body.main-shell-viewport-lock {
   content: none;
 }
 
-.main-top-search-wrap.is-verse-browse > *:not(.main-verse-search-dropdown) {
+.main-top-search-wrap.is-verse-browse > *:not(.main-verse-search-dropdown):not(.main-recent-search-dropdown) {
   position: relative;
   z-index: 1;
 }
@@ -4373,6 +4338,112 @@ body.main-shell-viewport-lock {
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(214, 224, 239, 0.34) transparent;
+}
+
+.main-recent-search-dropdown {
+  max-height: none;
+  overflow: hidden;
+  background: #000;
+}
+.main-recent-searches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.main-recent-search-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 28px;
+}
+.main-recent-search-head h3 {
+  margin: 0;
+  font-size: .76rem;
+  color: rgba(255,255,255,.65);
+}
+.main-recent-search-head button {
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font-size: .74rem;
+  white-space: nowrap;
+}
+.main-recent-search-head button:hover { background: rgba(255,255,255,.08); }
+.main-recent-search-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 164px; /* Three 50px rows and two 7px gaps. */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.main-recent-search-item {
+  position: relative;
+  flex: 0 0 50px;
+  min-height: 50px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0b0b0d;
+}
+.main-recent-search-item > .main-recent-search-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 40px);
+  height: 50px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  background: #101012;
+  color: #fff;
+  text-align: left;
+  touch-action: pan-y;
+  transition: transform .22s cubic-bezier(.32,.72,0,1);
+}
+.main-recent-search-row svg { flex: 0 0 auto; color: rgba(255,255,255,.5); }
+.main-recent-search-row span {
+  min-width: 0;
+  overflow: hidden;
+  font-size: .84rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.main-recent-search-item > .main-recent-search-delete {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #401820;
+  color: #fff;
+  font-size: .7rem;
+}
+.main-recent-search-delete svg { flex: 0 0 auto; }
+.main-recent-searches.is-mobile .main-recent-search-row { width: 100%; }
+.main-recent-searches.is-mobile .main-recent-search-delete { width: 76px; }
+.main-recent-search-empty { margin: 0; color: var(--main-muted); font-size: .8rem; }
+@media (prefers-reduced-motion: reduce) {
+  .main-recent-search-item > .main-recent-search-row { transition: none; }
 }
 
 .main-verse-search-dropdown::-webkit-scrollbar,
@@ -15015,12 +15086,25 @@ body.main-shell-viewport-lock {
   }
 }
 .main-profile-count-row { margin-top: 14px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
-.main-profile-count-row div {
+.main-profile-count-row > :is(div, button) {
   border: none;
   background: transparent;
   border-radius: 0;
   padding: 6px 8px;
   text-align: center;
+}
+.main-profile-count-row > .main-profile-count-trigger {
+  appearance: none;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.main-profile-count-trigger:focus-visible {
+  outline: 2px solid var(--main-text);
+  outline-offset: -2px;
 }
 .main-profile-count-row span {
   font-size: .95rem;
@@ -23749,7 +23833,7 @@ body.main-shell-viewport-lock {
     flex-wrap: nowrap;
   }
 
-  .main-profile-count-row > div {
+  .main-profile-count-row > :is(div, button) {
     flex: 0 1 auto;
     text-align: center;
   }
@@ -27640,6 +27724,35 @@ body.main-shell-viewport-lock {
     max-height: min(70dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
   }
 
+  .main-shell-root.is-phone .main-group-create-sheet {
+    height: min(56dvh, 470px);
+    max-height: min(56dvh, 470px);
+    background: #000;
+    transition:
+      transform .28s cubic-bezier(.32, .72, 0, 1),
+      height .34s cubic-bezier(.32, .72, 0, 1),
+      max-height .34s cubic-bezier(.32, .72, 0, 1);
+  }
+
+  .main-shell-root.is-phone .main-group-create-sheet.is-expanded {
+    height: calc(100dvh - var(--mobile-safe-top) - 8px);
+    max-height: calc(100dvh - var(--mobile-safe-top) - 8px);
+  }
+
+  /* One scrollable form region, with the action row always in reach. */
+  .main-shell-root.is-phone .main-group-create-sheet .main-group-picker-list {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .main-shell-root.is-phone .main-group-create-sheet .rora-mod-foot {
+    flex-direction: row;
+  }
+
+  .main-shell-root.is-phone .main-group-create-sheet .rora-mod-btn {
+    flex: 1 1 0;
+  }
+
   .main-shell-root.is-phone .main-messages-action-sheet > .main-mobile-sheet-body {
     display: flex;
     min-height: 0;
@@ -29416,7 +29529,7 @@ body.main-shell-viewport-lock {
     backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
     -webkit-backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row div {
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row > :is(div, button) {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -29431,7 +29544,7 @@ body.main-shell-viewport-lock {
     -webkit-backdrop-filter: none;
     text-align: center;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row div:last-child {
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row > :last-child {
     border-right: 0;
   }
   /* Each tile contains <span>Label: <strong>value</strong></span>. Make the
@@ -30297,22 +30410,19 @@ body.main-shell-viewport-lock {
     text-align: center;
   }
 
-  /* An empty Verse library does not need the full card viewport. Halve the
-     stream's measured active height and let the empty state fill that shorter
-     shell so its message remains centered both vertically and horizontally. */
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-verse-library-empty) {
-    height: calc(var(--profile-stream-active-height, 420px) * .5);
-    min-height: 137px;
+  /* Both library tabs keep the full stream height, including empty/private
+     Saved content, so switching tabs never resizes the empty viewport. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-library-empty) {
     padding: 0;
     scrollbar-gutter: auto;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-verse-library-empty) .main-profile-stream,
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-verse-library-empty) .main-profile-stream-pane,
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-verse-library-empty) .main-profile-verse-library-empty {
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-library-empty) .main-profile-stream,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-library-empty) .main-profile-stream-pane,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-library-empty) .main-profile-library-empty {
     height: 100%;
     min-height: 0;
   }
-  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-verse-library-empty) .main-profile-verse-library-empty {
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell:has(.main-profile-library-empty) .main-profile-library-empty {
     margin: 0;
   }
 

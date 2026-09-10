@@ -4289,7 +4289,7 @@ export default function ProfileSection() {
   const profileFriends = profile?.friends?.friends || [];
   const showFriendsPanel = isSelf || (!!user?.id && routeProfileState.status !== "private");
   const friendsPanelTitle = isSelf ? "Friends List" : "Mutual Friends";
-  const friendsPanelCountLabel = isSelf ? "Friends" : "Mutual friends";
+  const friendsPanelCountLabel = isSelf ? "Friends" : (isPhone ? "Mutuals" : "Mutual friends");
   const friendsPanelEmptyLabel = isSelf ? "No friends yet." : "No mutual friends yet.";
   const isFriendsCollapsed = !isPostsMode && friendsCollapsed;
   const ownerPerspective = isSelf ? "your" : "the";
@@ -5457,7 +5457,22 @@ export default function ProfileSection() {
           </header>
 
           <div className="main-profile-count-row">
-            <div><span>{friendsPanelCountLabel} <strong>{profile.friends?.totalCount ?? 0}</strong></span></div>
+            {showFriendsPanel ? (
+              <button
+                type="button"
+                className="main-profile-count-trigger"
+                aria-label={`${friendsPanelCountLabel}: ${profile.friends?.totalCount ?? 0}. Open ${friendsPanelTitle.toLowerCase()}`}
+                onClick={() => {
+                  if (isPhone) setPhoneFriendsOpen(true);
+                  else if (isTabletProfileLayout) setTabletFriendsOpen(true);
+                  else setFriendsCollapsed(false);
+                }}
+              >
+                <span>{friendsPanelCountLabel} <strong>{profile.friends?.totalCount ?? 0}</strong></span>
+              </button>
+            ) : (
+              <div><span>{friendsPanelCountLabel} <strong>{profile.friends?.totalCount ?? 0}</strong></span></div>
+            )}
             <div><span>Subaccounts <strong>{counts.subaccountCount ?? 0}</strong></span></div>
             <div><span>Verses <strong>{counts.joinedVerseCount ?? 0}</strong></span></div>
             <div><span>Verse posts <strong>{counts.contentCount ?? 0}</strong></span></div>

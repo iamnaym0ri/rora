@@ -4146,6 +4146,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
       <GroupCreateModal
         open={groupCreateOpen}
+        mobileMode={isPhone}
         contacts={contacts}
         onClose={() => setGroupCreateOpen(false)}
         onCreated={handleGroupCreated}

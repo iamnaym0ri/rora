@@ -38,7 +38,7 @@ test.describe("mobile feed UI refinement", () => {
     expect(alignment.deltaY).toBeLessThanOrEqual(1);
   });
 
-  test("search is full width, caps at three options, shrinks with content, and retains three recent searches", async ({ page }) => {
+  test("search is full width, caps at three options, shrinks with content, and retains additional recent searches behind an internal scroll", async ({ page }) => {
     await preparePhoneFeed(page);
     const users = Array.from({ length: 7 }, (_, index) => ({
       id: 3000 + index,
@@ -116,8 +116,8 @@ test.describe("mobile feed UI refinement", () => {
     await page.getByRole("button", { name: "Open Search users" }).dispatchEvent("click");
 
     await expect(page.getByText("Recent searches", { exact: true })).toBeVisible();
-    const recentRows = page.locator(".main-mobile-recent-search-row");
-    await expect(recentRows).toHaveCount(3);
+    const recentRows = page.locator(".main-recent-search-row");
+    await expect(recentRows).toHaveCount(4);
     await expect(recentRows.nth(0)).toContainText("member4");
     await expect(recentRows.nth(2)).toContainText("member2");
 

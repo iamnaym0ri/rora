@@ -6,7 +6,6 @@ import {
   Compass,
   EllipsisVertical,
   GalleryVertical,
-  History,
   Info,
   LibraryBig,
   LogOut,
@@ -29,6 +28,7 @@ import starIcon from "../assets/star.png";
 import MainProvider from "./MainContext.jsx";
 import MainContent from "./MainContent.jsx";
 import MainInboxOverlay from "./components/MainInboxOverlay.jsx";
+import RecentSearches from "./components/RecentSearches.jsx";
 import { normalizeFocusTarget, normalizeNavTarget } from "./inbox/inboxEventRegistry.js";
 import useMainInbox from "./inbox/useMainInbox.js";
 import {
@@ -83,7 +83,8 @@ const SECTION_SHELL_META = {
 };
 
 const PIN_WORKBENCH_SECTIONS = new Set(["feed", "messages", "verses", "overview", "profile"]);
-const MAIN_RECENT_SEARCH_LIMIT = 3;
+const MAIN_RECENT_SEARCH_LIMIT = 20;
+const MAIN_VISIBLE_SEARCH_ROWS = 3;
 
 function recentSearchStorageKey(userId) {
   const safeUserId = String(userId || "guest").trim() || "guest";
@@ -107,7 +108,7 @@ function readRecentSearches(userId) {
   }
 }
 
-function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit, placeholder }) {
+function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit, onFocus, onDismiss, placeholder }) {
   return (
     <form
       className={`main-top-search${placeholder === "Search the Verse Library" ? " is-centered-placeholder" : ""}`}
@@ -119,6 +120,9 @@ function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit, placeholder })
       <Search size={18} />
       <input
         value={searchQuery}
+        onFocus={onFocus}
+        onClick={onFocus}
+        onKeyDown={(event) => { if (event.key === "Escape") onDismiss(); }}
         onChange={(e) => setSearchQuery(e.target.value)}
         placeholder={placeholder}
       />
@@ -532,6 +536,7 @@ function MainShellInner({ customStageContent = null }) {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState({ users: [], verses: [], errors: [] });
   const [recentSearches, setRecentSearches] = useState([]);
@@ -646,6 +651,7 @@ function MainShellInner({ customStageContent = null }) {
 
   const clearSearchUi = useCallback(() => {
     searchRunIdRef.current += 1;
+    setSearchHistoryOpen(false);
     setSearchOpen(false);
     setMobileSearchSheetOpen(false);
     setSearching(false);
@@ -736,7 +742,7 @@ function MainShellInner({ customStageContent = null }) {
 
   const rememberRecentSearch = useCallback((rawQuery, modeOverride = null) => {
     const query = String(rawQuery || "").trim();
-    if (!query) return;
+    if (!query || !user?.id) return;
     const mode = String(modeOverride || shellMeta.searchMode || "users").toLowerCase() === "verses"
       ? "verses"
       : "users";
@@ -755,6 +761,21 @@ function MainShellInner({ customStageContent = null }) {
       return next;
     });
   }, [shellMeta.searchMode, user?.id]);
+
+  const deleteRecentSearch = useCallback((row = null) => {
+    setRecentSearches((current) => {
+      const next = row ? current.filter((entry) => (
+        entry.mode !== row.mode || entry.query.toLowerCase() !== row.query.toLowerCase()
+      )) : [];
+      try {
+        if (next.length) window.localStorage.setItem(recentSearchStorageKey(user?.id), JSON.stringify(next));
+        else window.localStorage.removeItem(recentSearchStorageKey(user?.id));
+      } catch {
+        // Keep history usable in memory when browser storage is unavailable.
+      }
+      return next;
+    });
+  }, [user?.id]);
 
   const isVerseBrowseChrome = activeSection === "verses" && verseBrowseMode;
   const isVersePreviewChrome = activeSection === "verses"
@@ -824,10 +845,26 @@ function MainShellInner({ customStageContent = null }) {
     [recentSearches, shellMeta.searchMode]
   );
   const mobileSearchOptionCount = Math.min(
-    MAIN_RECENT_SEARCH_LIMIT,
+    MAIN_VISIBLE_SEARCH_ROWS,
     shellMeta.searchMode === "verses"
       ? searchResults.verses.length
       : visibleUserSearchResults.length
+  );
+
+  const recentSearchList = (
+    <RecentSearches
+      key={`${user?.id}:${shellMeta.searchMode}:${isPhone}`}
+      rows={visibleRecentSearches}
+      mobile={isPhone}
+      onSelect={(row) => {
+        rememberRecentSearch(row.query, row.mode);
+        topChromeSetSearchValue(row.query);
+        setSearchOpen(true);
+        setSearchHistoryOpen(false);
+      }}
+      onDelete={deleteRecentSearch}
+      onClear={() => deleteRecentSearch()}
+    />
   );
 
   const sectionLabel = useMemo(
@@ -967,7 +1004,7 @@ function MainShellInner({ customStageContent = null }) {
   }, [quickAccessDropdownOpen]);
 
   useEffect(() => {
-    if (!searchOpen && !searchQuery.trim()) return undefined;
+    if (!searchOpen && !searchHistoryOpen && !searchQuery.trim()) return undefined;
     // The mobile search sheet renders its results in its own overlay (outside
     // searchSurfaceRef/userSearchCardRef) and manages dismissal via its scrim +
     // close button. Skipping this desktop click-outside handler while that sheet
@@ -985,7 +1022,7 @@ function MainShellInner({ customStageContent = null }) {
 
     window.addEventListener("pointerdown", handlePointerDown);
     return () => window.removeEventListener("pointerdown", handlePointerDown);
-  }, [clearSearchUi, mobileSearchSheetOpen, searchOpen, searchQuery]);
+  }, [clearSearchUi, mobileSearchSheetOpen, searchHistoryOpen, searchOpen, searchQuery]);
 
   const loadVerseSearchMetadata = useCallback(async () => {
     if (!user?.id) {
@@ -2155,9 +2192,19 @@ function MainShellInner({ customStageContent = null }) {
             <TopChromeSearch
               searchQuery={topChromeSearchValue}
               setSearchQuery={topChromeSetSearchValue}
-              onSubmit={isVerseBrowseChrome ? (() => {}) : runSearch}
+              onSubmit={() => {
+                rememberRecentSearch(topChromeTrimmedSearch);
+                if (!isVerseBrowseChrome) void runSearch();
+              }}
+              onFocus={() => setSearchHistoryOpen(true)}
+              onDismiss={clearSearchUi}
               placeholder={topChromePlaceholder}
             />
+            {!isPhone && !isGuestProfileShareRoute && searchHistoryOpen && !topChromeTrimmedSearch ? (
+              <div className="main-user-search-dropdown main-recent-search-dropdown">
+                {recentSearchList}
+              </div>
+            ) : null}
             {showVerseSearchDropdown ? (
               <div className="main-verse-search-dropdown" role="listbox" aria-label="Verse search results">
                 {searching ? <p className="main-muted-copy">Searching...</p> : null}
@@ -2194,6 +2241,7 @@ function MainShellInner({ customStageContent = null }) {
                             type="button"
                             className="main-search-user-row is-clickable"
                             onClick={() => {
+                              rememberRecentSearch(topChromeTrimmedSearch, "users");
                               openProfileByUsername(username);
                               clearSearchUi();
                             }}
@@ -2663,6 +2711,7 @@ function MainShellInner({ customStageContent = null }) {
                           type="button"
                           className="main-search-user-row is-clickable"
                           onClick={() => {
+                            rememberRecentSearch(topChromeTrimmedSearch, "users");
                             openProfileByUsername(username);
                             clearSearchUi();
                           }}
@@ -2738,7 +2787,7 @@ function MainShellInner({ customStageContent = null }) {
         <MobileOverlayStack active={mobileOverlayActive}>
           <MobileBottomSheet
             open={mobileSearchSheetOpen}
-            className={`main-mobile-search-sheet is-${shellMeta.searchMode}-search${topChromeTrimmedSearch ? " has-query" : ""}${mobileSearchOptionCount > 0 ? ` has-${mobileSearchOptionCount}-options` : ""}${!topChromeTrimmedSearch && visibleRecentSearches.length > 0 ? ` has-${visibleRecentSearches.length}-history` : ""}`}
+            className={`main-mobile-search-sheet is-${shellMeta.searchMode}-search${topChromeTrimmedSearch ? " has-query" : ""}${mobileSearchOptionCount > 0 ? ` has-${mobileSearchOptionCount}-options` : ""}${!topChromeTrimmedSearch && visibleRecentSearches.length > 0 ? " has-history" : ""}`}
             title={shellMeta.titleSuffix}
             kicker="Search"
             onClose={closeMobileSearchSheet}
@@ -2857,27 +2906,7 @@ function MainShellInner({ customStageContent = null }) {
                 </div>
               ) : null}
 
-              {!searching && !searchOpen && visibleRecentSearches.length > 0 ? (
-                <div className="main-mobile-search-group is-recent">
-                  <p className="main-mobile-search-group-title">Recent searches</p>
-                  {visibleRecentSearches.map((row) => (
-                    <button
-                      key={`mobile-recent-${row.mode}-${row.query.toLowerCase()}`}
-                      type="button"
-                      className="main-mobile-recent-search-row"
-                      aria-label={`Search again for ${row.query}`}
-                      onClick={() => {
-                        rememberRecentSearch(row.query, row.mode);
-                        topChromeSetSearchValue(row.query);
-                        setSearchOpen(true);
-                      }}
-                    >
-                      <History size={17} aria-hidden="true" />
-                      <span>{row.query}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
+              {!topChromeTrimmedSearch && visibleRecentSearches.length > 0 ? recentSearchList : null}
 
               {searchResults.verses.length > 0 ? (
                 <div className="main-mobile-search-group">

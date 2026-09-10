@@ -425,6 +425,119 @@ test.describe("mobile-messages-phase3", () => {
     await expectNoHorizontalOverflow(page);
   });
 
+  for (const viewport of PHONE_VIEWPORTS) {
+    test(`create group uses an expandable half sheet at ${viewport.width}px`, async ({ page }, testInfo) => {
+      await preparePhoneMessages(page, viewport);
+      const trigger = page.getByRole("button", { name: "Create a group chat" });
+      await trigger.click();
+      const sheet = page.locator(".main-group-create-sheet");
+      await expect(sheet).toHaveAttribute("data-sheet-expanded", "false");
+      await expect(sheet.getByRole("heading", { name: "New group" })).toBeVisible();
+      await expect(sheet.getByPlaceholder("Name this group")).not.toBeFocused();
+      const readHeight = () => sheet.evaluate((node) => node.getBoundingClientRect().height);
+      await expect.poll(readHeight).toBeCloseTo(Math.min(viewport.height * .56, 470), 0);
+      const halfHeight = await readHeight();
+      await page.screenshot({ path: testInfo.outputPath("create-group-half.png") });
+      const swipe = async (dy: number) => {
+        const handle = sheet.locator(".main-mobile-sheet-handle");
+        const touch = (clientY: number) => [{ identifier: 1, clientX: 180, clientY }];
+        await handle.dispatchEvent("touchstart", { touches: touch(400) });
+        await page.waitForTimeout(180);
+        await handle.dispatchEvent("touchmove", { touches: touch(400 + dy) });
+        await handle.dispatchEvent("touchend", { touches: [], changedTouches: touch(400 + dy) });
+      };
+      await swipe(-80);
+      await expect(sheet).toHaveAttribute("data-sheet-expanded", "true");
+      await expect.poll(readHeight).toBeGreaterThan(viewport.height * .9);
+      expect(await readHeight()).toBeGreaterThan(halfHeight);
+      const body = sheet.locator(".rora-mod-body");
+      const footer = sheet.locator(".rora-mod-foot");
+      await body.evaluate((node) => { node.scrollTop = node.scrollHeight; });
+      const bounds = await footer.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        const buttons = [...node.querySelectorAll("button")].map((button) => button.getBoundingClientRect());
+        return { bottom: rect.bottom, buttonTopDelta: Math.abs(buttons[0].top - buttons[1].top) };
+      });
+      expect(bounds.bottom).toBeLessThanOrEqual(viewport.height);
+      expect(bounds.buttonTopDelta).toBeLessThanOrEqual(1);
+      await expectNoHorizontalOverflow(page);
+      await page.screenshot({ path: testInfo.outputPath("create-group-expanded.png") });
+      await swipe(80);
+      await expect(sheet).toHaveCount(0);
+      await trigger.click();
+      await expect(sheet).toHaveAttribute("data-sheet-expanded", "false");
+      await sheet.getByPlaceholder("Name this group").fill("A fresh group");
+      await expect(sheet).toHaveAttribute("data-sheet-expanded", "true");
+      // Model the inset supplied by the existing visualViewport keyboard hook.
+      await page.locator(".main-shell-root").evaluate((node) => {
+        (node as HTMLElement).style.setProperty("--mobile-keyboard-inset", "260px");
+      });
+      await expect.poll(() => footer.evaluate((node) => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(viewport.height - 260);
+      await expect(sheet.getByPlaceholder("Name this group")).toHaveValue("A fresh group");
+      await page.locator(".main-shell-root").evaluate((node) => {
+        (node as HTMLElement).style.setProperty("--mobile-keyboard-inset", "0px");
+      });
+      await sheet.getByRole("button", { name: "Cancel", exact: true }).click();
+      await expect(sheet).toHaveCount(0);
+      await trigger.click();
+      await expect(sheet.getByPlaceholder("Name this group")).toHaveValue("");
+      await expect(sheet).toHaveAttribute("data-sheet-expanded", "false");
+    });
+  }
+
+  test("create group preserves its submission and stays open while saving", async ({ page }) => {
+    await preparePhoneMessages(page, { width: 390, height: 844 });
+    let releaseResponse: () => void = () => {};
+    const responseReady = new Promise<void>((resolve) => { releaseResponse = resolve; });
+    await page.route("**/rora/main/messages/group", async (route) => {
+      await responseReady;
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ threadId: "phone-group-created" }) });
+    });
+    await page.getByRole("button", { name: "Create a group chat" }).click();
+    const sheet = page.locator(".main-group-create-sheet");
+    const create = sheet.getByRole("button", { name: "Create group", exact: true });
+    await expect(create).toBeDisabled();
+    await sheet.getByPlaceholder("Name this group").fill("Friends at Rora");
+    await sheet.getByPlaceholder("What's this group for?").fill("Weekend plans");
+    await sheet.locator(".main-group-picker-row").first().click();
+    await expect(create).toBeEnabled();
+    const requestPromise = page.waitForRequest((request) => request.url().endsWith("/rora/main/messages/group") && request.method() === "POST");
+    await create.click();
+    const request = await requestPromise;
+    expect(request.headers()["content-type"]).toContain("multipart/form-data");
+    expect(request.postData()).toContain("Friends at Rora");
+    expect(request.postData()).toContain("Weekend plans");
+    expect(request.postData()).toContain('name="participantUserIds"');
+    await expect(sheet.getByRole("button", { name: "Creating…" })).toBeDisabled();
+    await expect(sheet.getByRole("button", { name: "Close", exact: true })).toBeDisabled();
+    const handle = sheet.locator(".main-mobile-sheet-handle");
+    await handle.dispatchEvent("touchstart", { touches: [{ identifier: 1, clientX: 180, clientY: 200 }] });
+    await handle.dispatchEvent("touchmove", { touches: [{ identifier: 1, clientX: 180, clientY: 310 }] });
+    await handle.dispatchEvent("touchend", { touches: [], changedTouches: [{ identifier: 1, clientX: 180, clientY: 310 }] });
+    await expect(sheet).not.toHaveClass(/is-closing/);
+    await expect(sheet).toBeVisible();
+    releaseResponse();
+    await expect(sheet).toHaveCount(0);
+    await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");
+  });
+
+  for (const width of [1024, 1440]) {
+    test(`create group keeps its existing modal at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await mockAuthenticatedApi(page, { useDefaultTabletMessages: true });
+      await page.goto("/main/messages");
+      await waitForAppReady(page, ".main-messages-section");
+      const expand = page.getByRole("button", { name: "Expand messages rail" });
+      if (await expand.isVisible()) await expand.click();
+      await page.getByRole("button", { name: "Create a group chat" }).click();
+      const modal = page.getByRole("dialog", { name: "Create a group", exact: true });
+      await expect(modal.getByPlaceholder("Name this group")).toBeVisible();
+      await expect(page.locator(".main-group-create-sheet")).toHaveCount(0);
+      await modal.getByRole("button", { name: "Cancel", exact: true }).click();
+      await expect(modal).toHaveCount(0);
+    });
+  }
+
   test("group details and its actions use full-width swipeable sheets", async ({ page }) => {
     await preparePhoneGroupMessages(page);
     await page.locator(".main-thread-list .main-thread-row").first().click();
