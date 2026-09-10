@@ -24,6 +24,14 @@ A read-only Storage list request used the repository's configured `SUPABASE_URL`
 
 Direct PostgreSQL remains reachable. A read-only transaction confirmed the current Aesthetic, Tech and Car object-key mappings in the manifest. Their scalar hero/background URL fields remain null. No metadata was pointed at an object that had not been uploaded, and no source URL was inserted into the application's storage-key fields.
 
+### Correction after checking the VPS configuration
+
+The failed request targeted the current VPS gateway, `rora-data-vps.tail3e8e6b.ts.net:8000`; the PostgreSQL reads targeted the same VPS on port `6543`. Neither operation targeted the retired hosted project. The VPS still runs the self-hosted Supabase Storage/API software; the `SUPABASE_*` variable names do not imply use of the retired hosted database.
+
+However, the configured local service key exactly matches `.env.managed-backup-20260904T002435Z` and differs from the key in the running VPS `supabase-storage` container. These comparisons were made without disclosing credentials. A read-only Storage list using the running VPS container's actual credential returned **HTTP 200**. Thus the initial failure establishes a stale local credential, not a broken production Storage service or a need to repair production credentials. Stopping at that local preflight was premature; a working current-VPS administrative path is available.
+
+The Railway configuration CLI read failed during this follow-up, so no current Railway credential equivalence is claimed. The successful current credential came directly from the running VPS container through the documented Tailscale administration path. No upload, database update, configuration change, credential rotation, or request to the retired hosted project was made in this follow-up.
+
 ## Delivery review
 
 The existing independent-media rule still requires an unexpired review with an evidenced owned/licensed/public-domain basis. No such basis was established for these new files. Exact CDN filename/hash searches found no indexed source match. A broader visual-subject search did not establish a verified creator or license either. These checks are not a completed reverse-image identification and do not establish that the images are prohibited from reuse.
@@ -32,7 +40,7 @@ The existing restriction is documented in [the release dispositions](../legal-re
 
 ## Remaining application steps
 
-1. Correct the configured Storage credentials so the ordinary authenticated upload path works. This task did not rotate credentials or alter server configuration.
+1. Use the current VPS credential through the verified administrative path for the upload. The stale local key must not be reused; production credentials do not need to be rotated to resolve this local mismatch.
 2. Establish source-specific permission for Rora's intended display and record the supported delivery review. This is separate from whether a JPEG URL downloads.
 3. Upload the prepared bytes to new versioned keys, preserving source provenance and registering the objects through the existing media system. The proposed keys avoid overwriting the current originals.
 4. Verify the uploads, then update only the five intended `verse_metadata.assets` fields with checks against the captured current keys. Preserve other assets and bump affected Verse cache versions through the existing mechanism.

@@ -5,7 +5,6 @@
   "productionChanged": false,
   "publicDeliveryApproved": false,
   "blockedBy": [
-    "Configured Storage service key rejected during read-only preflight: signature verification failed (API statusCode 403).",
     "No source-specific rights review establishing the required public-delivery basis."
   ],
   "replacements": [
@@ -99,5 +98,14 @@
       "sourceHttpStatus": 200,
       "contentType": "image/jpeg"
     }
-  ]
+  ],
+  "storagePreflight": {
+    "initialTarget": "current_vps",
+    "initialLocalKey": "matches_retired_managed_backup",
+    "localKeyMatchesRunningVps": false,
+    "currentVpsCredentialReadHttpStatus": 200,
+    "currentVpsAdminPathVerified": true,
+    "productionCredentialsChanged": false,
+    "uploadAttempted": false
+  }
 }
