@@ -63,8 +63,20 @@ async function q(client, sql, params = []) {
   return (await client.query(sql, params)).rows;
 }
 
+/**
+ * Key-ORDER-INSENSITIVE JSON, because half of these comparisons cross a jsonb
+ * round trip. Postgres stores jsonb with its own key order (length, then
+ * bytewise), so a stored surface and the freshly compiled one that produced it
+ * serialize differently through plain `JSON.stringify` and compare unequal —
+ * which is exactly the false alarm that halted the first run of this sweep
+ * after it had written a perfectly correct projection.
+ */
 function stableJson(value) {
-  return JSON.stringify(value === undefined ? null : value);
+  if (value === undefined) return "null";
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map((key) => `${JSON.stringify(key)}:${stableJson(value[key])}`).join(",")}}`;
 }
 
 async function enumerateCanonical(client) {
