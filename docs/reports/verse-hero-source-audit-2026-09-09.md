@@ -38,6 +38,20 @@ Web searches used the exact stored names `AestheticHero.jpg`, `AnimeHero.jpg`, `
 
 Pinterest's [copyright guidance](https://help.pinterest.com/en/article/copyright) says that permission may need to come from the copyright holder and that Pinterest cannot identify the copyright owner of a given Pin. Its [Terms of Service](https://policy.pinterest.com/en/terms-of-service) also address content ownership, user-content licensing, and uploaders' responsibility to have rights. Those general documents do not identify the creator or establish the applicable permission for these four particular files.
 
+## Repeat verification and public-site mismatch
+
+A further read-only database check on 2026-09-09 confirmed the same result for all four heroes: `independent` audience, empty legacy URLs, absent delivery-review evidence, and zero rows returned by `authorize_owned_media(object_id, NULL)`. A fresh exact-path lookup in the seed-asset source fields also returned zero matches. No source URL or permission was recovered by this recheck.
+
+The restriction is applied by Rora's own authorization function. The independent-asset branch in `backend-logic/scripts/sql/2026-09-08_media_cache_preparation.sql` requires a public-delivery review that has not expired. It does not contact Pinterest or perform image recognition to decide whether the artwork is copyrighted. Missing review evidence is not proof of an image-specific reuse prohibition.
+
+Pinterest's [download instructions](https://help.pinterest.com/en/article/download-an-image) describe saving a copy to a device. Its [copyright guidance](https://help.pinterest.com/en/article/copyright), reread during this check, separately explains that permission may need to come from the copyright holder. The presence of a download button therefore does not establish permission for Rora's intended use of these particular images.
+
+The public homepage at `https://rorasocial.com/` returned HTTP 200 and referenced `/assets/index-54K9dTsM.js`. A direct read of that served bundle found the old active notification branches: pending calls a loading toast with “Updating access to cached media…”, retrying calls another loading toast, and completion calls a success toast. The bundle also retains the old gate condition `(!E||(o==null?void 0:o.acceptedAll)!==!0)`, which includes unknown status, and lacks the new account-status error wording. This public response does not include the locally committed UX repair; it is not merely evidence from the owner's previously cached laptop session. This observation does not establish whether deployment has not run or a deployment/cache layer is serving an older build.
+
+Local commit `47eabfc2` is still present. Its `Auth.jsx` explicitly waits for a known legal status before showing the acceptance form, and its Axios interceptor suppresses routine media-progress toasts. The public-site mismatch needs deployment of that frontend repair, followed by a check of the actually served bundle. Source-rights review and restoration of the original heroes remain separate, unfinished work. No push, deployment, database write, media replacement, or permission grant was performed in this verification.
+
+The focused regressions were rerun against the unchanged local repair: seven media-progress unit tests and six browser tests passed with one worker each. The browser checks covered accepted reloads at phone, tablet, and desktop sizes, failed status checks, agreement after a policy update, and quiet duplicate/retrying media receipts. They used mocked API responses and do not substitute for verification after deployment.
+
 ## What would resolve the uncertainty
 
 An original Pin/source-page link, a creator/license record, or a reliable visual identification of the actual stored image is still needed. Once a source is identified, review the permission covering Rora's intended website display, any attribution requirements, and any restrictions on commercial use or modification. A source link alone is identification evidence, not automatically permission.
