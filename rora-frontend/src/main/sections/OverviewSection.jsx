@@ -52,7 +52,7 @@ import { resolveCockpitDetailRenderer } from "../contracts/rendererRegistry.js";
 import VerseMembershipWidget, { VerseMembershipPreview } from "../components/renderers/VerseMembershipWidget.jsx";
 import VerseOrbitCard from "../components/renderers/VerseOrbitCard.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
-import { verseNameOf, verseTitlePresentation } from "../utils/verseCardData.js";
+import { verseFactRows, verseNameOf, verseTitlePresentation } from "../utils/verseCardData.js";
 import { MAIN_TABLET_MEDIA_QUERY, buildTabletLikeMediaQuery } from "../utils/tabletMedia.js";
 import {
   formatShortDate,
@@ -2950,40 +2950,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     : Array.isArray(contentSlices?.posts?.items)
     ? contentSlices.posts.items.length
     : 0;
-  const selectedSupplementalMetric = useMemo(() => {
-    if (!selectedSubaccount) {
-      return { label: "Panels", value: 0 };
-    }
-    if (isAesthetic) {
-      return { label: "Boards", value: aestheticBoards.length };
-    }
-    const activityCount = Array.isArray(contentSlices?.activity?.items) ? contentSlices.activity.items.length : 0;
-    if (activityCount > 0) {
-      return { label: "Activity", value: activityCount };
-    }
-    if (selectedBadgeCount > 0) {
-      return { label: "Unread", value: selectedBadgeCount };
-    }
-    return { label: "Panels", value: selectedPanels.length };
-  }, [
-    aestheticBoards.length,
-    contentSlices?.activity?.items,
-    isAesthetic,
-    selectedBadgeCount,
-    selectedPanels.length,
-    selectedSubaccount,
-  ]);
-  const tabletWidgetMetrics = useMemo(() => ([
-    { label: "Followers", value: resolvedFollowersCount ?? 0 },
-    { label: "Following", value: resolvedFollowingCount ?? 0 },
-    { label: "Posts", value: selectedPostsCount },
-    selectedSupplementalMetric,
-  ]), [
-    resolvedFollowersCount,
-    resolvedFollowingCount,
-    selectedPostsCount,
-    selectedSupplementalMetric,
-  ]);
 
   // The production poll supplies the same membership payload rendered by the
   // desktop/tablet widget. Keep a read-only compatibility payload for a rolling
@@ -3602,6 +3568,73 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         : null,
     };
   }, [contentSlices?.boards?.items, profilePayload, selectedProfileData?.bio]);
+
+  /**
+   * The four numbers under the hero on the tablet widget.
+   *
+   * These used to be Followers / Following / Posts / Panels for every Verse.
+   * Three of those four are claims most Verses cannot make: a Reader archive
+   * has no follower graph, a Showcase Wall has no posts, and a Collection Atlas
+   * has neither. The counts were read off the selected SUBACCOUNT, so a Verse
+   * with no such concept still printed a number for it.
+   *
+   * The recipe now answers instead. `verseFactRows` projects the same
+   * `headline` + `facts` contract the membership widget and the orbit cards
+   * read — Members and the recipe's own word for its content first (Works,
+   * Entries, Channels, Drops), then whatever else that recipe declares
+   * (Series, Topics, Sections, Rooms). Subaccount social counts appear ONLY
+   * for recipes that declare them in `identityMetricKeys`; the four founder
+   * Verses do, a Reader does not.
+   *
+   * Nothing is padded to reach four. A missing count is left out rather than
+   * printed as a zero the Verse never measured.
+   */
+  const tabletWidgetMetrics = useMemo(() => {
+    const rows = [];
+    const seen = new Set();
+    const push = (key, label, value) => {
+      if (!key || seen.has(key)) return;
+      // `value == null` first: `Number(null)` is 0, so a bare finite check
+      // would turn "never measured" into a confident zero.
+      if (value == null || !Number.isFinite(Number(value))) return;
+      seen.add(key);
+      rows.push({ key, label, value: Number(value) });
+    };
+
+    // The live payload when the poll has answered; the read-only compatibility
+    // summary while it has not, so a rolling backend still says something true
+    // rather than reverting to the retired follower/post claims.
+    const payload = selectedPayload
+      || (selectedSubaccount ? membershipSummaryFromRow(selectedSubaccount, selectedMeta) : null);
+    for (const fact of verseFactRows(payload)) push(fact.key, fact.label, fact.value);
+
+    // The recipe's declared identity metrics, in the order the widget shows
+    // them, and never one it did not declare.
+    const declared = new Set(Array.isArray(payload?.identityMetricKeys) ? payload.identityMetricKeys : []);
+    if (declared.has("posts")) push("posts", "Posts", selectedIdentityExtras.posts ?? selectedPostsCount);
+    if (declared.has("boards")) {
+      push("boards", "Boards", selectedIdentityExtras.boards ?? (isAesthetic ? aestheticBoards.length : null));
+    }
+    if (declared.has("followers")) push("followers", "Followers", selectedIdentityExtras.followers);
+    if (declared.has("following")) push("following", "Following", selectedIdentityExtras.following);
+
+    // Local truths, only ever as the tail of a short row: these are facts about
+    // YOUR view of the Verse rather than about the Verse itself.
+    if (rows.length < 4 && selectedBadgeCount > 0) push("unread", "Unread", selectedBadgeCount);
+    if (rows.length < 4 && selectedPanels.length > 0) push("panels", "Panels", selectedPanels.length);
+
+    return rows.slice(0, 4);
+  }, [
+    aestheticBoards.length,
+    isAesthetic,
+    selectedBadgeCount,
+    selectedIdentityExtras,
+    selectedMeta,
+    selectedPanels.length,
+    selectedPayload,
+    selectedPostsCount,
+    selectedSubaccount,
+  ]);
 
   /**
    * The right-hand panel. ONE widget, edge to edge.
@@ -4276,9 +4309,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                     </button>
                   </div>
 
-                  <div className="main-overview-tablet-metrics">
+                  <div
+                    className="main-overview-tablet-metrics"
+                    style={{ "--metric-count": Math.max(tabletWidgetMetrics.length, 1) }}
+                  >
                     {tabletWidgetMetrics.map((metric) => (
-                      <article key={metric.label} className="main-overview-tablet-metric">
+                      <article key={metric.key} className="main-overview-tablet-metric">
                         <span>{metric.label}</span>
                         <strong>{metric.value}</strong>
                       </article>

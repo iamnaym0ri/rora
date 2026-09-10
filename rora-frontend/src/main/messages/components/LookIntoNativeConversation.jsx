@@ -214,7 +214,7 @@ export default function LookIntoNativeConversation({
                 as="article"
                 className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}`}
                 selectable={isPhone}
-                selected={isPhone && String(selectedActionMessageId || "") === String(id)}
+                selected={String(selectedActionMessageId || "") === String(id)}
                 onSelectedChange={(next) => onSelectedActionMessageChange?.(next ? String(id) : null)}
                 canReply={target?.capabilities?.canReply !== false}
                 hideReply={isPhone}

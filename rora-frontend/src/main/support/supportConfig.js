@@ -125,6 +125,32 @@ export const FREQUENCY_OPTIONS = [
   { value: "once", label: "Just once" },
 ];
 
+// ─── WHAT KIND OF FEEDBACK ──────────────────────────────────────────────────
+//
+// Values are the backend's `FEEDBACK_CATEGORIES`
+// (moderationArch/shared/contracts.js); `submitFeedback` rejects anything
+// outside that list. Two of its members are deliberately absent here:
+// `deletion_event` and `deactivation_event` are emitted by the account
+// lifecycle service, never chosen by a person.
+//
+// THE GAP THIS FIXES. The guided form posted `experience_feedback` for every
+// submission, whatever the person had written. Praise, a feature request and a
+// complaint all arrived under one label, so the one field triage can filter on
+// said nothing — and the plain Settings form, which does let you pick, was the
+// only place the distinction survived.
+//
+// Labels are the panel's own voice rather than the backend's nouns: nobody
+// opening a feedback form thinks of what they are about to write as an
+// "experience feedback".
+
+export const FEEDBACK_CATEGORY_OPTIONS = [
+  { value: "feature_request", label: "An idea" },
+  { value: "praise", label: "Something I like" },
+  { value: "complaint", label: "Something I don't" },
+  { value: "experience_feedback", label: "How it feels" },
+  { value: "other", label: "Something else" },
+];
+
 export const MAIN_AREA_OPTIONS = [
   { value: "navigation", label: "Navigation / top bar" },
   { value: "feed", label: "Feed" },
@@ -208,8 +234,17 @@ export function formatRatingLabel(value) {
   return Number.isInteger(rating) ? String(rating) : rating.toFixed(1);
 }
 
-export function buildFeedbackSubject({ originArchitecture, verseType, rating }) {
-  return `${getSupportOriginLabel(originArchitecture, verseType)} feedback · ${formatRatingLabel(rating)} stars`;
+export function feedbackCategoryLabel(category) {
+  return FEEDBACK_CATEGORY_OPTIONS.find((option) => option.value === category)?.label || "";
+}
+
+export function buildFeedbackSubject({ originArchitecture, verseType, rating, category }) {
+  const kind = feedbackCategoryLabel(category);
+  return [
+    `${getSupportOriginLabel(originArchitecture, verseType)} feedback`,
+    kind,
+    `${formatRatingLabel(rating)} stars`,
+  ].filter(Boolean).join(" · ");
 }
 
 export function inferDefaultOriginFromSection(activeSection) {

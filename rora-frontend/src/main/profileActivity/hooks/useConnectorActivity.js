@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
+import { describeOAuthError } from "../../utils/oauthErrorCopy.js";
 import { getSafeNavigationTarget } from "../../utils/safeNavigation.js";
 import {
   dedupeConnectorActivityRows,
@@ -98,8 +99,21 @@ function detectRouteMissing(error) {
   return status === 404 || status === 501;
 }
 
+/**
+ * Connector endpoints answer with a machine `code` and a terse `error` string.
+ * The code carries real copy; the `error` string is service vocabulary
+ * ("Invalid OAuth state", "Failed to exchange Spotify tokens") and must never
+ * reach a toast. `message`, when present, is already written for a person.
+ */
 function summarizeError(error, fallback) {
-  return String(error?.response?.data?.error || error?.response?.data?.message || fallback || "Request failed");
+  const code = String(error?.response?.data?.code || "").trim();
+  if (code) {
+    const copy = describeOAuthError(code, error?.response?.data?.provider || "spotify");
+    if (copy?.message) return copy.message;
+  }
+  const message = String(error?.response?.data?.message || "").trim();
+  if (message) return message;
+  return fallback || "Something went wrong. Try again.";
 }
 
 function selectSnapshotRows(activity = {}) {
@@ -232,7 +246,7 @@ export default function useConnectorActivity({ activity, isSelf }) {
       const res = await axios.get("/rora/main/connectors/spotify/start");
       const authUrl = String(res?.data?.authUrl || "").trim();
       if (!authUrl) {
-        toast.error("Spotify connection URL is unavailable.");
+        toast.error("Spotify isn't available right now. Nothing was connected — try again in a moment.");
         return;
       }
       const safeTarget = getSafeNavigationTarget(authUrl, {
@@ -240,7 +254,7 @@ export default function useConnectorActivity({ activity, isSelf }) {
       });
       if (!safeTarget || !ALLOWED_CONNECTOR_ORIGINS.includes(String(safeTarget.origin || "").trim().toLowerCase())) {
         console.error("Blocked unsafe connector redirect:", authUrl);
-        toast.error("Blocked an unsafe Spotify redirect.");
+        toast.error("We couldn't open Spotify safely, so nothing was connected. Try again.");
         return;
       }
       window.location.assign(safeTarget.href);

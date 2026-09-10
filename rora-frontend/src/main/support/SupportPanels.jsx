@@ -1,6 +1,7 @@
 import { Bug, Info, MessageSquareText, Sparkles } from "lucide-react";
 import StarRatingInput from "./StarRatingInput.jsx";
 import {
+  FEEDBACK_CATEGORY_OPTIONS,
   FEEDBACK_PLACEHOLDER,
   FREQUENCY_OPTIONS,
   IMPACT_OPTIONS,
@@ -59,6 +60,7 @@ export function FeedbackPanel({
 }) {
   const verseOptions = getVerseSupportOptions();
   const needsVerse = form.originArchitecture === "verse" && !form.verseType;
+  const needsCategory = !form.category;
   const needsBody = !form.body.trim();
   const needsRating = !form.rating;
 
@@ -98,6 +100,14 @@ export function FeedbackPanel({
         </label>
       ) : null}
 
+      <ChoiceRow
+        legend="What kind of note is this?"
+        options={FEEDBACK_CATEGORY_OPTIONS}
+        value={form.category}
+        onChange={(category) => setForm((current) => ({ ...current, category }))}
+        disabled={submitting}
+      />
+
       <label className="main-support-field">
         <span>What do you think?</span>
         <textarea
@@ -131,9 +141,10 @@ export function FeedbackPanel({
         </button>
       </div>
       <p className="main-support-caption">
-        {needsVerse || needsBody || needsRating
+        {needsVerse || needsCategory || needsBody || needsRating
           ? [
             needsVerse ? "pick a verse" : "",
+            needsCategory ? "pick what kind of note this is" : "",
             needsBody ? "write a short note" : "",
             needsRating ? "add a rating" : "",
           ].filter(Boolean).join(" • ")

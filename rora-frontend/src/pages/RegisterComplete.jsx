@@ -44,7 +44,8 @@ function providerLabel(via) {
   const clean = String(via || "").trim().toLowerCase();
   if (clean === "google") return "Google";
   if (clean === "discord") return "Discord";
-  return "OAuth";
+  // Never show the word "OAuth" to someone finishing a signup.
+  return "Provider";
 }
 
 export default function RegisterComplete() {
@@ -238,10 +239,10 @@ export default function RegisterComplete() {
         <div className="auth-entry-card">
           <div className="auth-entry-header">
             <p className="auth-entry-kicker">Rora Main</p>
-            <h1>Signup Session Expired</h1>
-            <p>This setup token is missing or expired.</p>
+            <h1>This setup link expired</h1>
+            <p>Setup links only last a short while, and this one is no longer valid.</p>
           </div>
-          <p className="auth-entry-alert is-error">Start over from Register to request a new OAuth signup session.</p>
+          <p className="auth-entry-alert is-error">Nothing was created. Go back to Create account and sign up again — it only takes a moment.</p>
           <button type="button" className="auth-entry-submit" onClick={() => navigate(withNextQuery("/register", nextPath), { replace: true })}>
             Back to Register
           </button>

@@ -189,12 +189,8 @@ export default function Login() {
     if (!hasOAuthPayload(parsed)) {
       // Only show pending_unknown when there's an unexpired pending marker
       if (pending?.intent === "login" && !sessionNotice) {
-        setOauthNotice((current) => current || {
-          code: "pending_unknown",
-          title: "OAuth returned without details",
-          message: "Tripwire: no callback error/bucket parameters were returned. Check backend tripwire endpoint and logs.",
-          variant: "is-warning",
-        });
+        // The diagnostic detail belongs in the console, not on an auth screen.
+        setOauthNotice((current) => current || describeOAuthError("pending_unknown", pending?.provider || ""));
       }
       return;
     }

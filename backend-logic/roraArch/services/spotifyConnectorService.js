@@ -82,16 +82,41 @@ export function isSpotifyConfigured() {
 }
 
 /**
+ * Every failure this file can return.
+ *
+ * The frontend renders copy from the `code` (see
+ * rora-frontend/src/main/utils/oauthErrorCopy.js) — it never prints `error`,
+ * which stays only as a readable fallback for direct API callers. Nothing here
+ * echoes Spotify's own error vocabulary back to a person.
+ */
+const CONNECTOR_FAILURES = {
+  connector_not_configured: "Connecting Spotify isn't available right now.",
+  connector_requires_login: "Sign in to Rora before connecting Spotify.",
+  connector_cancelled: "The Spotify connection was cancelled. Nothing changed.",
+  connector_provider_refused: "Spotify wouldn't approve the connection.",
+  connector_state_mismatch: "That Spotify link expired. Start again from Rora.",
+  connector_incomplete_return: "Spotify sent us back without finishing. Try again.",
+  connector_token_exchange_failed: "Spotify approved the connection but the final step failed.",
+  connector_save_failed: "We couldn't save your Spotify connection.",
+  connector_disconnect_failed: "We couldn't disconnect Spotify. It is still connected.",
+  connector_failed: "The Spotify connection didn't complete.",
+};
+
+function connectorFailure(code) {
+  return { code, provider: "spotify", error: CONNECTOR_FAILURES[code] || CONNECTOR_FAILURES.connector_failed };
+}
+
+/**
  * GET /rora/main/connectors/spotify/start
  * Generates the Spotify authorization URL and redirects.
  */
 export async function startSpotifyOAuth(req, res) {
   if (!isSpotifyConfigured()) {
-    return res.status(503).json({ error: "Spotify integration not configured" });
+    return res.status(503).json(connectorFailure("connector_not_configured"));
   }
 
   const userId = req.session?.user?.id;
-  if (!userId) return res.status(401).json({ error: "Unauthorized" });
+  if (!userId) return res.status(401).json(connectorFailure("connector_requires_login"));
 
   // Generate CSRF state nonce and store in session
   const state = crypto.randomBytes(16).toString("hex");
@@ -118,26 +143,31 @@ export async function startSpotifyOAuth(req, res) {
  */
 export async function handleSpotifyCallback(req, res) {
   if (!isSpotifyConfigured()) {
-    return res.status(503).json({ error: "Spotify integration not configured" });
+    return res.status(503).json(connectorFailure("connector_not_configured"));
   }
 
   const userId = req.session?.user?.id;
-  if (!userId) return res.status(401).json({ error: "Unauthorized" });
+  if (!userId) return res.status(401).json(connectorFailure("connector_requires_login"));
 
   const { code, state, error: oauthError } = req.query;
 
   if (oauthError) {
-    return res.status(400).json({ error: `Spotify OAuth error: ${oauthError}` });
+    // Spotify's own vocabulary ("access_denied") is for the log, never for the
+    // person: cancelling is the common case and it is not an error to them.
+    const providerCode = String(oauthError || "").trim().toLowerCase();
+    logger.info({ context: "handleSpotifyCallback.providerError", providerCode }, "Spotify returned an error");
+    const cancelled = providerCode === "access_denied" || providerCode === "user_cancelled_login";
+    return res.status(400).json(connectorFailure(cancelled ? "connector_cancelled" : "connector_provider_refused"));
   }
 
   // Validate CSRF state
   if (!state || state !== req.session.spotifyOAuthState) {
-    return res.status(403).json({ error: "Invalid OAuth state" });
+    return res.status(403).json(connectorFailure("connector_state_mismatch"));
   }
   delete req.session.spotifyOAuthState;
 
   if (!code) {
-    return res.status(400).json({ error: "Missing authorization code" });
+    return res.status(400).json(connectorFailure("connector_incomplete_return"));
   }
 
   try {
@@ -158,7 +188,7 @@ export async function handleSpotifyCallback(req, res) {
     if (!tokenResponse.ok) {
       const errBody = await tokenResponse.text();
       logger.error({ errBody, context: "handleSpotifyCallback.tokenExchange" }, "Spotify token exchange failed");
-      return res.status(502).json({ error: "Failed to exchange Spotify tokens" });
+      return res.status(502).json(connectorFailure("connector_token_exchange_failed"));
     }
 
     const tokens = await tokenResponse.json();
@@ -202,7 +232,7 @@ export async function handleSpotifyCallback(req, res) {
 
     if (dbError) {
       logger.error({ err: dbError, context: "handleSpotifyCallback.dbUpsert" }, "Failed to save Spotify connection");
-      return res.status(500).json({ error: "Failed to save Spotify connection" });
+      return res.status(500).json(connectorFailure("connector_save_failed"));
     }
 
     return res.json({
@@ -211,7 +241,7 @@ export async function handleSpotifyCallback(req, res) {
     });
   } catch (err) {
     logger.error({ err, context: "handleSpotifyCallback" }, "Spotify callback failed");
-    return res.status(500).json({ error: "Spotify connection failed" });
+    return res.status(500).json(connectorFailure("connector_failed"));
   }
 }
 
@@ -220,7 +250,7 @@ export async function handleSpotifyCallback(req, res) {
  */
 export async function disconnectSpotify(req, res) {
   const userId = req.session?.user?.id;
-  if (!userId) return res.status(401).json({ error: "Unauthorized" });
+  if (!userId) return res.status(401).json(connectorFailure("connector_requires_login"));
 
   const { error } = await supabase
     .from("user_connectors")
@@ -237,7 +267,7 @@ export async function disconnectSpotify(req, res) {
 
   if (error) {
     logger.error({ err: error, context: "disconnectSpotify" }, "Failed to disconnect Spotify");
-    return res.status(500).json({ error: "Failed to disconnect Spotify" });
+    return res.status(500).json(connectorFailure("connector_disconnect_failed"));
   }
 
   return res.json({ message: "Spotify disconnected" });

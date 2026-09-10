@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Bug,
   ChevronLeft,
   Compass,
   EllipsisVertical,
@@ -8,8 +9,10 @@ import {
   History,
   Info,
   LibraryBig,
+  LogOut,
   Mail,
   MessageSquare,
+  MessageSquareText,
   Orbit,
   Pin,
   Search,
@@ -34,6 +37,7 @@ import {
   resolveBrowsePreviewAsset,
 } from "./utils/verseVisuals.js";
 import { useMain } from "./useMain.js";
+import { useAuth } from "../useAuth.js";
 import { sortRowsByMainPriority } from "./utils/versePriority.js";
 import { isComingSoonVerse } from "./utils/verseAvailability.js";
 import { buildVersePreviewPath, resolveVersePreviewReturn } from "./utils/versePreviewRoute.js";
@@ -48,7 +52,7 @@ import {
   isVerseDeepLinkPath,
   rememberDeepLinkOrigin,
 } from "./utils/deepLinkReturn.js";
-import { MainSupportProvider } from "./support/MainSupportContext.jsx";
+import { MainSupportProvider, useMainSupport } from "./support/MainSupportContext.jsx";
 import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
 import useKeyboardInset from "./mobile/useKeyboardInset.js";
 import useMobileViewport from "./mobile/useMobileViewport.js";
@@ -199,6 +203,68 @@ function scoreVerseMatch(query, key, title, tagline) {
 
 function verseSettingValue(verse) {
   return verse?.verseId ? `id:${verse.verseId}` : `key:${normalizeVerseKey(verse?.verseType)}`;
+}
+
+/**
+ * The phone menu behind the topbar's ⋮.
+ *
+ * Its own component because `useMainSupport` has to run BELOW the provider,
+ * and the shell is what renders the provider. Feedback and bug reporting were
+ * reachable on desktop (the support rail) and on tablet (the actions pill) and
+ * nowhere at all on a phone — the one device where the person is most likely
+ * to be when something breaks.
+ */
+function PhoneShellMenuSheet({
+  open,
+  onClose,
+  onOpenSettings,
+  onOpenVerseSettings,
+  onLogout,
+  signingOut = false,
+}) {
+  const { openFeedback, openBugReport } = useMainSupport();
+
+  return (
+    <MobileActionSheet
+      open={open}
+      title="Menu"
+      onClose={onClose}
+      actions={[
+        {
+          key: "settings",
+          label: "Settings",
+          icon: <Settings size={16} />,
+          onClick: onOpenSettings,
+        },
+        {
+          key: "verse-settings",
+          label: "Verse Settings",
+          icon: <Settings2 size={16} />,
+          onClick: onOpenVerseSettings,
+        },
+        {
+          key: "feedback",
+          label: "Send feedback",
+          icon: <MessageSquareText size={16} />,
+          onClick: () => openFeedback(),
+        },
+        {
+          key: "bug",
+          label: "Report a bug",
+          icon: <Bug size={16} />,
+          onClick: () => openBugReport(),
+        },
+        {
+          key: "logout",
+          label: signingOut ? "Signing out…" : "Log out",
+          icon: <LogOut size={16} />,
+          variant: "destructive",
+          disabled: signingOut,
+          onClick: onLogout,
+        },
+      ]}
+    />
+  );
 }
 
 function VerseSettingsPanel({
@@ -506,6 +572,8 @@ function MainShellInner({ customStageContent = null }) {
   const userSearchCardRef = useRef(null);
   const searchRunIdRef = useRef(0);
   const { isPhone } = useMobileViewport();
+  const { logout } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
   const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: shellRootRef });
   const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || verseSettingsOpen || mobileTopbarMenuOpen);
   const [sectionTransition, setSectionTransition] = useState({
@@ -596,6 +664,21 @@ function MainShellInner({ customStageContent = null }) {
     setInboxOpen(false);
     setMobileSearchSheetOpen(true);
   }, [guestProfileLoginHref, isGuestProfileShareRoute, navigate]);
+
+  // Phones reach settings through this sheet, so signing out belongs here too:
+  // the settings screen is otherwise the only route to it.
+  const handleShellLogout = useCallback(async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+      toast.error("We couldn't sign you out. Check your connection and try again.");
+      setSigningOut(false);
+    }
+  }, [logout, navigate, signingOut]);
 
   const closeMobileSearchSheet = useCallback(() => {
     clearSearchUi();
@@ -2529,24 +2612,13 @@ function MainShellInner({ customStageContent = null }) {
       ) : null}
 
       {isPhone ? (
-        <MobileActionSheet
+        <PhoneShellMenuSheet
           open={mobileTopbarMenuOpen}
-          title="Menu"
           onClose={() => setMobileTopbarMenuOpen(false)}
-          actions={[
-            {
-              key: "settings",
-              label: "Settings",
-              icon: <Settings size={16} />,
-              onClick: () => navigate("/settings"),
-            },
-            {
-              key: "verse-settings",
-              label: "Verse Settings",
-              icon: <Settings2 size={16} />,
-              onClick: () => setVerseSettingsOpen(true),
-            },
-          ]}
+          onOpenSettings={() => navigate("/settings")}
+          onOpenVerseSettings={() => setVerseSettingsOpen(true)}
+          onLogout={handleShellLogout}
+          signingOut={signingOut}
         />
       ) : null}
 

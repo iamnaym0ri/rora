@@ -142,6 +142,7 @@ export default function SettingsPage() {
   );
   const [activeSection, setActiveSection] = useState(railSections[0]?.key || "account");
   const [phoneSectionKey, setPhoneSectionKey] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
   const [backerCode, setBackerCode] = useState("");
   const [backerRedeemStatus, setBackerRedeemStatus] = useState(""); // "", "loading", "success", "error"
   const [backerRedeemMessage, setBackerRedeemMessage] = useState("");
@@ -491,14 +492,19 @@ export default function SettingsPage() {
   const settingsVersion = meta.version || draftSettings?.settings_version || null;
 
   const handleLogout = useCallback(async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       await logout();
       navigate("/login", { replace: true });
     } catch (error) {
       console.error("Logout failed:", error);
-      toast.error("Logout failed");
+      // The session is still open, so say that plainly instead of leaving the
+      // user unsure whether they are signed out.
+      toast.error("We couldn't sign you out. Check your connection and try again.");
+      setLoggingOut(false);
     }
-  }, [logout, navigate]);
+  }, [loggingOut, logout, navigate]);
 
   const handleAccountSnapshotRefresh = useCallback(async () => {
     if (typeof refreshUser === "function") {
@@ -727,6 +733,19 @@ export default function SettingsPage() {
       <div className="main-settings-head-status">
         <p>Last update: {formatTime(lastSavedAt)}</p>
       </div>
+
+      {/* Signing out used to live only at the bottom of "Sessions & Password".
+          On a phone that is three taps and a section name that never says
+          "log out", so the action rides the header at every width instead. */}
+      <button
+        type="button"
+        className="main-settings-head-logout"
+        onClick={handleLogout}
+        disabled={loggingOut}
+      >
+        <LogOut size={15} aria-hidden="true" />
+        <span>{loggingOut ? "Signing out…" : "Log out"}</span>
+      </button>
     </div>
   );
 
@@ -1075,7 +1094,7 @@ export default function SettingsPage() {
             <SettingsSessionSection
               sectionKey={SESSION_SECTION.key}
               innerRef={(node) => registerSectionRef(SESSION_SECTION.key, node)}
-              disabled={saving}
+              disabled={saving || loggingOut}
               onLogout={handleLogout}
               twoFactorEnabled={draftSettings?.account?.twoFactorEnabled === true}
               onTwoFactorChanged={() => { void reload(); }}

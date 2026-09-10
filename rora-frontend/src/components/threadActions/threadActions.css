@@ -22,7 +22,8 @@
 
 .rora-msg-actions {
   position: absolute;
-  top: 6px;
+  /* The very top right of the row, the way Discord anchors its toolbar. */
+  top: 2px;
   /* ALWAYS the far right. Mirroring to the sender's side moved the target as
      you read down a conversation. */
   right: 6px;
@@ -42,15 +43,20 @@
   list-style: none;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, .14);
-  background: rgba(8, 10, 15, .58);
-  backdrop-filter: blur(9px) saturate(1.15);
-  -webkit-backdrop-filter: blur(9px) saturate(1.15);
+  /* Pure black, and the menu below matches it. A translucent trigger picked up
+     whatever it happened to sit over, so the same control looked like three
+     different controls down one conversation. */
+  background: #000;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .34);
   color: rgba(233, 240, 250, .9);
   cursor: pointer;
+  /* Hidden means HIDDEN: an invisible trigger that still answers taps is a
+     control nobody can see and everybody hits. */
   opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   transform: scale(.9);
-  transition: opacity .13s ease, transform .13s ease, background .13s ease, border-color .13s ease;
+  transition: opacity .13s ease, transform .13s ease, background .13s ease, border-color .13s ease, visibility 0s linear .13s;
 }
 
 .rora-msg-actions.is-compact > summary.rora-msg-actions-trigger {
@@ -63,26 +69,71 @@
 .rora-msg-actions > summary::-webkit-details-marker { display: none; }
 .rora-msg-actions > summary::marker { content: ""; }
 
-/* Revealed by hovering the row, by focus, or once the menu is open. The row
-   class list is deliberately explicit rather than a `:hover` on a shared
-   ancestor: each surface names its own row element. */
-.main-chat-row:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
-.main-native-message:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
-.v-chat-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
-.sbw-message:hover .rora-msg-actions,
-.sbw-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
-.aph-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
-.rora-msg-host:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+/* Revealed by SELECTING the row (a tap), by keyboard focus, or once the menu
+   is already open. These hold on every device. */
+.rora-msg-swipe.is-selected > .rora-msg-actions > summary.rora-msg-actions-trigger,
 .rora-msg-actions[open] > summary.rora-msg-actions-trigger,
 .rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
   transform: none;
+  transition-delay: 0s;
+}
+
+/* Hover is the desktop half, and only where a pointer can actually hover. A
+   touch device that fakes `:hover` after a tap would otherwise leave the
+   control stuck on the last row touched.
+
+   `.rora-msg-swipe` covers every surface that renders a MessageRow; the named
+   rows below stay because two surfaces put the actions on an element that is
+   not itself the swipe row. */
+@media (hover: hover) and (pointer: fine) {
+  .rora-msg-swipe:hover > .rora-msg-actions > summary.rora-msg-actions-trigger,
+  .main-chat-row:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+  .main-native-message:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+  .v-chat-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+  .sbw-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+  .aph-msg:hover .rora-msg-actions > summary.rora-msg-actions-trigger,
+  .rora-msg-host:hover .rora-msg-actions > summary.rora-msg-actions-trigger {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  /* "You are hovering this whole message." An inset shadow rather than a
+     background so it composites over whatever the surface already paints,
+     and never replaces a bubble's own fill. Surfaces that already tint their
+     own rows (Rora Main, the Verse chat rooms) are left alone. */
+  .sbw-msg.rora-msg-swipe:hover,
+  .aph-msg.rora-msg-swipe:hover,
+  .rora-msg-host.rora-msg-swipe:hover {
+    box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .038);
+    border-radius: 10px;
+  }
+}
+
+/* The selected row carries the same indicator, so a tap reads as "this one"
+   rather than only making a small circle appear. */
+.sbw-msg.rora-msg-swipe.is-selected,
+.aph-msg.rora-msg-swipe.is-selected,
+.rora-msg-host.rora-msg-swipe.is-selected {
+  box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .055);
+  border-radius: 10px;
+}
+
+.rora-msg-swipe {
+  transition: box-shadow .14s ease;
 }
 
 .rora-msg-actions > summary.rora-msg-actions-trigger:hover,
 .rora-msg-actions[open] > summary.rora-msg-actions-trigger {
-  background: rgba(14, 17, 24, .82);
-  border-color: rgba(255, 255, 255, .28);
+  /* Stays black; the border is what confirms the press. */
+  background: #000;
+  border-color: rgba(255, 255, 255, .32);
+  color: #fff;
 }
 
 .rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
@@ -94,27 +145,42 @@
 
 .rora-msg-actions .rora-msg-actions-popover {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 5px);
   right: 0;
   left: auto;
   width: max-content;
-  min-width: 186px;
-  max-width: 240px;
+  /* Sized to its verbs. The old floor was wide enough to leave "Reply" sitting
+     alone in a panel twice its width. */
+  min-width: 172px;
+  max-width: 236px;
   display: grid;
-  gap: 2px;
-  padding: 6px;
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-radius: 13px;
-  background: rgba(10, 12, 18, .95);
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, .56);
-  animation: rora-msg-actions-pop .13s cubic-bezier(.32, .72, 0, 1) both;
+  gap: 1px;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 12px;
+  /* Pure black, matching the trigger it grows out of. */
+  background: #000;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .62);
+  /* Grows from the corner it is anchored to, so it reads as the ellipsis
+     opening rather than a panel arriving from nowhere. */
+  transform-origin: top right;
+  animation: rora-msg-actions-pop .15s cubic-bezier(.32, .72, 0, 1) both;
+}
+
+.rora-msg-actions[data-drop="up"] .rora-msg-actions-popover {
+  transform-origin: bottom right;
 }
 
 @keyframes rora-msg-actions-pop {
-  from { opacity: 0; transform: translate3d(0, -4px, 0) scale(.97); }
+  from { opacity: 0; transform: scale(.94); }
   to { opacity: 1; transform: none; }
+}
+
+/* Motion is decoration here; the menu still has to appear instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .rora-msg-actions .rora-msg-actions-popover { animation-duration: .01ms; }
+  .rora-msg-actions > summary.rora-msg-actions-trigger { transition-duration: .01ms; }
+  .rora-msg-swipe { transition-duration: .01ms; }
 }
 
 .rora-msg-actions .rora-msg-actions-popover button {
@@ -156,22 +222,27 @@
 }
 
 /* ── Touch surfaces ────────────────────────────────────────────────── */
-/* No hover exists, so the trigger is always visible and the primary way in
-   is a long press on the row itself. */
-@media (hover: none), (pointer: coarse) {
-  .rora-msg-actions > summary.rora-msg-actions-trigger {
-    opacity: .78;
-    transform: none;
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
+/* No hover to reveal anything, so a TAP on the row selects it and the trigger
+   appears — the same two steps as the desktop hover.
+   
+   It used to sit at `opacity: .78` on every row at once, which is what made a
+   conversation look like a column of ellipses. */
+@media (any-pointer: coarse) {
+  .rora-msg-actions > summary.rora-msg-actions-trigger,
+  .rora-msg-actions.is-compact > summary.rora-msg-actions-trigger {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
   }
   .rora-msg-actions .rora-msg-actions-popover {
-    min-width: 200px;
+    min-width: 196px;
+    border-radius: 14px;
+    padding: 6px;
   }
   .rora-msg-actions .rora-msg-actions-popover button {
     padding: 11px 12px;
     font-size: .84rem;
+    border-radius: 10px;
   }
 }
 

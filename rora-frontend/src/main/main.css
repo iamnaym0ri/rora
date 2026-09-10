@@ -17360,6 +17360,36 @@ body.main-shell-viewport-lock {
   font-size: .76rem;
 }
 
+/* Sign-out sits in the settings header at every width. It is deliberately a
+   sibling of `.main-settings-head-status`, which phones hide. */
+.main-settings-head-logout {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 138, 138, .34);
+  background: rgba(255, 96, 96, .09);
+  color: #ffb4b4;
+  font-size: .82rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.main-settings-head-logout:hover:not(:disabled) {
+  background: rgba(255, 96, 96, .16);
+  border-color: rgba(255, 138, 138, .52);
+  color: #ffd0d0;
+}
+
+.main-settings-head-logout:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
 .main-settings-save-state {
   color: rgba(255,255,255,.76) !important;
   font-size: .78rem !important;
@@ -23433,7 +23463,10 @@ body.main-shell-viewport-lock {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* Four when the Verse can answer four. A recipe with fewer real counts
+       fills the row evenly instead of leaving the gap where a hardcoded
+       Followers/Following used to sit. */
+    grid-template-columns: repeat(var(--metric-count, 4), minmax(0, 1fr));
     gap: 10px;
   }
 
@@ -30763,6 +30796,12 @@ body.main-shell-viewport-lock {
   }
   .main-settings-shell.is-phone-settings .main-settings-head-status {
     display: none;
+  }
+
+  /* Icon-led and compact so it never crowds the phone title. */
+  .main-settings-shell.is-phone-settings .main-settings-head-logout {
+    padding: 8px 12px;
+    font-size: .78rem;
   }
   .main-settings-shell.is-phone-settings .main-settings-page-title {
     color: #f5f0eb;

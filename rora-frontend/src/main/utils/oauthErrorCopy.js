@@ -23,6 +23,7 @@
 export const OAUTH_PROVIDER_LABELS = {
   google: "Google",
   discord: "Discord",
+  spotify: "Spotify",
 };
 
 export function providerLabel(provider) {
@@ -174,6 +175,81 @@ const CODES = {
   }),
   google_link_failed: () => CODES.connect_failed("Google"),
   discord_link_failed: () => CODES.connect_failed("Discord"),
+
+  // ── Connectors (Spotify and anything that follows it) ───────────────
+  // A connector round trip fails in the same shapes as sign-in, so it reads
+  // from the same vocabulary instead of printing whatever the service said.
+  connector_not_configured: (p) => ({
+    title: `${p} isn't available yet`,
+    message: `Connecting ${p} isn't switched on right now. Nothing was changed — try again later.`,
+    variant: "is-warning",
+    action: "none",
+  }),
+  connector_requires_login: (p) => ({
+    title: "Sign in first",
+    message: `You need to be signed in to Rora before connecting ${p}. Sign in, then start again.`,
+    variant: "is-warning",
+    action: "retry",
+  }),
+  connector_cancelled: (p) => ({
+    title: "Connection cancelled",
+    message: `You cancelled before ${p} finished. Nothing was connected — you can try again whenever you're ready.`,
+    variant: "is-warning",
+    action: "retry",
+  }),
+  connector_provider_refused: (p) => ({
+    title: `${p} declined the request`,
+    message: `${p} wouldn't approve the connection. That usually means permission was denied. Try again, or check the permissions on your ${p} account.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  connector_state_mismatch: (p) => ({
+    title: "That link expired",
+    message: `The security check on your ${p} connection didn't match, usually because the page sat too long or was opened in another browser. Start again from Rora.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  connector_incomplete_return: (p) => ({
+    title: `${p} sent us back early`,
+    message: `${p} returned without finishing the connection. Nothing was changed — try again.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  connector_token_exchange_failed: (p) => ({
+    title: `${p} connection didn't complete`,
+    message: `${p} approved you but the final handshake failed. Nothing was connected — try again in a moment.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  connector_save_failed: (p) => ({
+    title: "We couldn't save that connection",
+    message: `${p} approved the connection but we couldn't store it. Try again — if it keeps happening, let us know.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  connector_disconnect_failed: (p) => ({
+    title: `Couldn't disconnect ${p}`,
+    message: `Something went wrong while removing your ${p} connection. It is still connected — try again.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  connector_failed: (p) => ({
+    title: `Couldn't connect ${p}`,
+    message: `Something went wrong partway through. Nothing was connected — try again.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+
+  // ── The round trip came back carrying nothing at all ────────────────
+  // Someone started a provider sign-in and landed back here with no result:
+  // a closed provider tab, a back button, a redirect that lost its query.
+  // This used to print an internal tripwire sentence naming backend logs.
+  pending_unknown: (p) => ({
+    title: "Sign-in didn't finish",
+    message: `We never heard back from ${p}, so nothing was changed. Try again, or sign in with your email and password.`,
+    variant: "is-warning",
+    action: "retry",
+  }),
 };
 
 /** Every code this module knows. Used by the contract test. */

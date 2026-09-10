@@ -3544,7 +3544,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 as="article"
                                 className={`main-chat-row${mine ? " is-self" : ""}`}
                                 selectable={isPhone}
-                                selected={isPhone && String(selectedActionMessageId || "") === String(message.id)}
+                                selected={String(selectedActionMessageId || "") === String(message.id)}
                                 onSelectedChange={(next) => setSelectedActionMessageId(next ? String(message.id) : null)}
                                 canReply={!message.pending}
                                 hideReply={isPhone}
@@ -3787,7 +3787,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 as="article"
                                 className={`main-chat-row${mine ? " is-self" : ""}`}
                                 selectable={isPhone}
-                                selected={isPhone && String(selectedActionMessageId || "") === String(messageId)}
+                                selected={String(selectedActionMessageId || "") === String(messageId)}
                                 onSelectedChange={(next) => setSelectedActionMessageId(next ? String(messageId) : null)}
                                 canReply={!message.pending}
                                 hideReply={isPhone}

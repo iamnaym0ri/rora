@@ -1,7 +1,41 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Reply } from "lucide-react";
 import ThreadMessageActions from "./ThreadMessageActions.jsx";
 import useMessageGestures from "./useMessageGestures.js";
+
+/**
+ * Whether this device can point at something without touching it.
+ *
+ * Two independent questions, and the answer to both can be yes on a laptop
+ * with a touchscreen: hover reveals the trigger there AND a tap selects.
+ */
+function readPointerCapabilities() {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return { touch: false, hover: true };
+  }
+  return {
+    touch: window.matchMedia("(any-pointer: coarse)").matches,
+    hover: window.matchMedia("(hover: hover) and (pointer: fine)").matches,
+  };
+}
+
+/**
+ * One row at a time owns the selection.
+ *
+ * Rows that manage their own selection (every surface that does not pass
+ * `onSelectedChange`) would otherwise each keep their own `true`, and tapping
+ * down a conversation would leave a trail of selected rows behind.
+ */
+let releaseActiveRow = null;
+
+function claimRowSelection(release) {
+  if (releaseActiveRow && releaseActiveRow !== release) releaseActiveRow(false);
+  releaseActiveRow = release;
+}
+
+function dropRowSelection(release) {
+  if (releaseActiveRow === release) releaseActiveRow = null;
+}
 
 /**
  * A message row with its actions and touch gestures already attached.
@@ -23,8 +57,10 @@ export default function MessageRow({
   touchEnabled = true,
   showActions = true,
   onRowClick,
-  selectable = false,
-  selected = false,
+  // Omitted means "decide from the device": any touch-capable pointer gets
+  // tap-to-select, which is how a tablet reaches a control it can never hover.
+  selectable,
+  selected,
   onSelectedChange,
   rowRef,
   // Extra DOM attributes for the row element — `role`, `tabIndex`, `title`,
@@ -34,15 +70,66 @@ export default function MessageRow({
   rowAttrs,
   ...actionProps
 }) {
+  const rowElementRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const openMenu = useCallback(() => {
-    if (selectable) onSelectedChange?.(true);
-    setMenuOpen(true);
-  }, [onSelectedChange, selectable]);
+  const [pointer, setPointer] = useState(readPointerCapabilities);
+  const [selfSelected, setSelfSelected] = useState(false);
+  const controlled = typeof onSelectedChange === "function";
+  // A surface can force selection on (Rora Main does it for its phone layout,
+  // which tests drive by viewport alone); a touch-capable pointer turns it on
+  // everywhere else, which is what gives tablets a way in.
+  const selectionEnabled = !!selectable || pointer.touch;
+  // ...but a TAP only selects where the surface has not already claimed the
+  // row's click. The Verse chat rooms open the sender's profile from the whole
+  // row; stealing that tap to reveal an ellipsis would trade a primary action
+  // for a secondary one. Those rows still reach the menu by long press, which
+  // selects the row on the way.
+  const tapSelects = selectionEnabled && typeof onRowClick !== "function";
+  const isSelected = controlled ? !!selected : selfSelected;
 
   useEffect(() => {
-    if (!selected) setMenuOpen(false);
-  }, [selected]);
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const queries = ["(any-pointer: coarse)", "(hover: hover) and (pointer: fine)"]
+      .map((query) => window.matchMedia(query));
+    const sync = () => setPointer(readPointerCapabilities());
+    for (const query of queries) query.addEventListener?.("change", sync);
+    return () => { for (const query of queries) query.removeEventListener?.("change", sync); };
+  }, []);
+
+  const applySelected = useCallback((next) => {
+    if (controlled) {
+      onSelectedChange(next);
+      return;
+    }
+    setSelfSelected(next);
+  }, [controlled, onSelectedChange]);
+
+  // Self-managed selection releases when another row claims it, and when a tap
+  // lands anywhere outside this row.
+  useEffect(() => {
+    if (controlled || !selfSelected) return undefined;
+    const release = (next) => setSelfSelected(!!next);
+    claimRowSelection(release);
+    const closeFromOutside = (event) => {
+      const row = event.target instanceof Element ? event.target.closest(".rora-msg-swipe") : null;
+      if (row && row.contains(event.target) && rowElementRef.current === row) return;
+      setSelfSelected(false);
+    };
+    window.addEventListener("pointerdown", closeFromOutside);
+    return () => {
+      window.removeEventListener("pointerdown", closeFromOutside);
+      dropRowSelection(release);
+    };
+  }, [controlled, selfSelected]);
+
+  const openMenu = useCallback(() => {
+    if (selectionEnabled) applySelected(true);
+    setMenuOpen(true);
+  }, [applySelected, selectionEnabled]);
+
+  useEffect(() => {
+    if (!isSelected) setMenuOpen(false);
+  }, [isSelected]);
 
   const canSwipeReply = !!actionProps.canReply && typeof actionProps.onReply === "function";
   const { handlers, offset, armed, consumeSyntheticClick } = useMessageGestures({
@@ -50,7 +137,7 @@ export default function MessageRow({
     canReply: canSwipeReply,
     onReply: actionProps.onReply,
     onLongPress: showActions ? openMenu : undefined,
-    onTap: selectable ? () => onSelectedChange?.(!selected) : undefined,
+    onTap: tapSelects ? () => applySelected(!isSelected) : undefined,
   });
 
   const handleRowClick = (event) => {
@@ -65,18 +152,24 @@ export default function MessageRow({
       return;
     }
     onRowClick?.(event);
-    if (!selectable || event.defaultPrevented) return;
-    if (!interactive) onSelectedChange?.(!selected);
+    if (!tapSelects || event.defaultPrevented) return;
+    if (!interactive) applySelected(!isSelected);
+  };
+
+  const attachRow = (node) => {
+    rowElementRef.current = node;
+    if (typeof rowRef === "function") rowRef(node);
+    else if (rowRef && typeof rowRef === "object") rowRef.current = node;
   };
 
   return (
     <Tag
-      ref={rowRef}
+      ref={attachRow}
       {...(rowAttrs || {})}
       {...handlers}
       onClick={handleRowClick}
-      className={`rora-msg-swipe${className ? ` ${className}` : ""}${selectable && selected ? " is-selected" : ""}`}
-      aria-selected={selectable ? selected : undefined}
+      className={`rora-msg-swipe${className ? ` ${className}` : ""}${selectionEnabled && isSelected ? " is-selected" : ""}`}
+      aria-selected={selectionEnabled ? isSelected : undefined}
       data-offset={offset > 0 ? "true" : undefined}
       style={offset > 0 ? { ...(style || {}), transform: `translate3d(${offset}px, 0, 0)` } : style}
     >

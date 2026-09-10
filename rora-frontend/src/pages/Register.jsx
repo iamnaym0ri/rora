@@ -316,11 +316,8 @@ export default function Register() {
     if (!hasPayload) {
       // Only show pending tripwire notice if no real notice already set
       if (pending?.intent === "signup") {
-        setOauthNotice((current) => current || {
-          code: "pending_unknown",
-          message: "Tripwire: signup OAuth returned without callback details. Check backend tripwire logs.",
-          variant: "is-warning",
-        });
+        // Same round trip, same vocabulary: say what happened, not what to grep.
+        setOauthNotice((current) => current || describeOAuthError("pending_unknown", pending?.provider || ""));
       }
       return;
     }

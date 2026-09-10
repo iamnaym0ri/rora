@@ -2,6 +2,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 import MainSurfaceModal from "../../components/MainSurfaceModal.jsx";
+import { captureClientContext } from "../../support/supportConfig.js";
 import SettingsRow from "./SettingsRow.jsx";
 import SettingsSectionCard from "./SettingsSectionCard.jsx";
 
@@ -46,6 +47,10 @@ export default function SettingsSupportSection({ innerRef }) {
   const [feedbackForm, setFeedbackForm] = useState(EMPTY_FEEDBACK_FORM);
   const [showSteps, setShowSteps] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Captured when the form OPENS, like the guided report does. Without it a
+  // report filed from Settings said nothing about the device it came from —
+  // and on a phone this used to be the only report form there was.
+  const [clientContext, setClientContext] = useState(null);
 
   function closeModal() {
     if (submitting) return;
@@ -63,6 +68,7 @@ export default function SettingsSupportSection({ innerRef }) {
         steps_to_reproduce: showSteps ? bugForm.stepsToReproduce.trim() || undefined : undefined,
         affected_area: bugForm.affectedArea.trim() || undefined,
         origin_architecture: "main",
+        client_context: clientContext || undefined,
       }, { withCredentials: true });
 
       toast.success("Thanks for the report. We'll look into it.");
@@ -114,7 +120,11 @@ export default function SettingsSupportSection({ innerRef }) {
           label="Report a bug"
           description="Tell us when something behaves incorrectly or breaks in the product."
         >
-          <button type="button" className="main-settings-connected-btn" onClick={() => setModal("bug")}>
+          <button
+            type="button"
+            className="main-settings-connected-btn"
+            onClick={() => { setClientContext(captureClientContext()); setModal("bug"); }}
+          >
             Open form
           </button>
         </SettingsRow>

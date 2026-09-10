@@ -24,7 +24,6 @@ import { useNavigate } from "react-router";
 import { ArrowRight, Blocks, Check, ImagePlus, Move, RefreshCw, X } from "lucide-react";
 
 import axios from "../axios.jsx";
-import InfoLink from './legal/InfoLink.jsx';
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
 import {
   assemblyErrorCopy,
@@ -461,7 +460,6 @@ function Form({
       </label>
 
       <div className="vg-actions">
-        <p className="vg-hint">Assembling sends your description and setup details to OpenAI. Keep confidential information out of your brief. <InfoLink to="/privacy">How Rora handles this information</InfoLink>.</p>
         <button type="button" className="vg-primary" onClick={onGenerate} disabled={!canGenerate}>
           <Blocks size={17} /> Assemble my Verse
         </button>

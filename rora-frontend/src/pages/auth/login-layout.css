@@ -410,10 +410,21 @@ html:has(.login-page, .signup-page), body:has(.login-page, .signup-page), #root:
 }
 
 @media (max-width: 599px) {
-  .login-footer { padding-inline: 8px; }
+  /* The form column fills its lane almost exactly on a ~740px-tall phone, which
+     left the card's bottom edge 14px from the legal pill and reading as one
+     clipped into the other. The pill gives that space back rather than taking
+     it from the card: it loses 4px of its own height and the footer trades
+     bottom padding for a margin above, so the lane keeps the height it had. */
+  .login-footer {
+    margin-top: 8px;
+    padding-top: 6px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-inline: 8px;
+  }
   .login-footer-pill { max-width: 100%; border-radius: 999px; gap: 0; padding-inline: 5px; }
-  .login-footer-pill a { padding: 7px 5px; font-size: clamp(.5rem, 2.2vw, .64rem); }
-  .auth-copyright { flex: 0 0 auto; padding: 7px 5px; font-size: clamp(.5rem, 2.2vw, .64rem); }
+  .login-footer-pill a { padding: 5px; font-size: clamp(.5rem, 2.2vw, .64rem); }
+  .auth-copyright { flex: 0 0 auto; padding: 5px; font-size: clamp(.5rem, 2.2vw, .64rem); }
+  .login-page .auth-content.login-form-content { gap: 8px; }
 }
 
 @media (max-width: 899px) and (max-height: 700px) {

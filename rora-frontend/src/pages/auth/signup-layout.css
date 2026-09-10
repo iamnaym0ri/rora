@@ -179,8 +179,10 @@
 
 .signup-birthday.is-compact legend { width: 100%; margin-bottom: 5px; }
 .signup-birthday-note { float: right; font-size: .65rem; font-weight: 400; }
-.signup-birthday.is-compact .signup-birthday-fields { margin-bottom: 0; }
-.signup-birthday.is-compact > .auth-entry-field-error { margin-top: 4px; }
+/* The privacy line used to sit flush against the three selects — no gap at
+   all — so it read as part of the control rather than a note about it. */
+.signup-birthday.is-compact .signup-birthday-fields { margin-bottom: 10px; }
+.signup-birthday.is-compact > .auth-entry-field-error { margin-top: 6px; }
 
 .signup-birthday-fields {
   display: grid;
@@ -193,9 +195,34 @@
   min-width: 0;
 }
 
+/* Native select chrome differs per platform and per control width, so the
+   three fields never matched each other. One drawn chevron, one place. */
 .signup-birthday select {
   cursor: pointer;
-  padding-inline: 10px;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline: 12px 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75 6 6.25l4.5-4.5' stroke='%23c9c9c9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 11px 8px;
+  text-overflow: ellipsis;
+}
+
+/* Nothing chosen yet is a prompt, not a value. */
+.signup-birthday select:has(option[value=""]:checked) {
+  color: #9a9a9a;
+}
+
+.signup-birthday select:hover:not(:disabled) {
+  border-color: #565656;
+}
+
+/* The dropdown list itself is OS-drawn; this is the one part of it that
+   honours a page style, and without it the list is white on desktop. */
+.signup-birthday select option {
+  background: #0a0a0a;
+  color: #fff;
 }
 
 .signup-birthday select:focus-visible,
@@ -410,7 +437,7 @@
   .signup-page .auth-card.signup-card { padding: 20px; border-radius: 20px; }
   .signup-page .auth-entry-header h1 { font-size: 1.5rem; }
   .signup-birthday-fields { grid-template-columns: 1.25fr .8fr 1fr; gap: 7px; }
-  .signup-birthday select { padding-inline: 6px; }
+  .signup-birthday select { padding-inline: 8px 24px; background-position: right 7px center; }
   .signup-page .auth-entry-footer-copy { font-size: .72rem; }
 }
 

@@ -19,6 +19,7 @@ import {
   captureClientContext,
   describeClientContext,
   buildFeedbackSubject,
+  feedbackCategoryLabel,
   getSupportOriginLabel,
   inferDefaultOriginFromSection,
 } from "./supportConfig.js";
@@ -54,6 +55,9 @@ function createFeedbackForm(originArchitecture) {
   return {
     originArchitecture,
     verseType: "",
+    // No default. The form used to post `experience_feedback` for everything,
+    // so the one field triage can filter on carried no information.
+    category: "",
     body: "",
     rating: 0,
   };
@@ -66,6 +70,7 @@ function clamp(value, min, max) {
 function buildFeedbackBody(form) {
   const header = [
     `Surface: ${getSupportOriginLabel(form.originArchitecture, form.verseType)}`,
+    `Kind: ${feedbackCategoryLabel(form.category) || "unspecified"}`,
     `Rating: ${form.rating}/5`,
   ];
 
@@ -252,6 +257,10 @@ export function MainSupportProvider({ activeSection, children }) {
 
   const submitFeedback = useCallback(async (event) => {
     event.preventDefault();
+    if (!feedbackForm.category) {
+      toast.error("Pick what kind of note this is first.");
+      return;
+    }
     if (!feedbackForm.rating || !feedbackForm.body.trim()) {
       toast.error("Add a rating and a short note first.");
       return;
@@ -264,7 +273,7 @@ export function MainSupportProvider({ activeSection, children }) {
     setSubmitting(true);
     try {
       await axios.post("/rora/main/moderation/feedback", {
-        category: "experience_feedback",
+        category: feedbackForm.category,
         subject: buildFeedbackSubject(feedbackForm),
         body: buildFeedbackBody(feedbackForm),
         origin_architecture: feedbackForm.originArchitecture,
