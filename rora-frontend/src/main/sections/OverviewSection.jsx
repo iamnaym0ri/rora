@@ -60,6 +60,7 @@ import {
   mergeVerseMetadata,
   normalizeVerseKey,
   resolveBrowseAnimationAsset,
+  resolveBrowseHeroAsset,
 } from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
@@ -3925,7 +3926,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         ? row.showcase
         : {};
       const meta = rowMetaFor(row);
-      const searchBanner = resolveBrowseAnimationAsset(meta, {
+      const showcase = {
         ...payloadShowcase,
         ...rowShowcase,
         browseAnimationUrl:
@@ -3937,7 +3938,18 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
           || row?.searchImageUrl
           || row?.search_image_url
           || "",
-      });
+      };
+      // The SAME chain the Verse search uses (`resolveBrowsePreviewAsset`):
+      // search cover, then the hero, then the template's art. This asked only
+      // for the search cover, and almost no Verse sets one — so the chips here
+      // sat blank while the very same Verses showed a banner in Verse search.
+      const searchBanner = resolveBrowseAnimationAsset(meta, showcase)
+        || payloadIdentity.heroImageUrl
+        || resolveBrowseHeroAsset(meta, {
+          showcase,
+          hero_type: row?.heroType || row?.hero_type,
+          hero_value: row?.heroValue || row?.hero_value,
+        });
       return normalizeImageSource(resolveAssetUrl(searchBanner || ""));
     };
 
