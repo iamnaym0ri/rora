@@ -1,12 +1,10 @@
 {
   "checkedOn": "2026-09-10",
-  "state": "uploaded_and_database_linked_public_delivery_pending_review",
+  "state": "uploaded_linked_and_publicly_deliverable_by_scoped_operator_exception",
   "bucket": "rora-media",
   "productionChanged": true,
-  "publicDeliveryApproved": false,
-  "blockedBy": [
-    "No source-specific rights review establishing the required public-delivery basis."
-  ],
+  "publicDeliveryApproved": true,
+  "blockedBy": [],
   "replacements": [
     {
       "verseKey": "aesthetics",
@@ -27,7 +25,9 @@
       "objectKey": "verse/aesthetics/displayImages/2026-09-10/aesthetics-hero-dc7c9d4674cb.jpg",
       "registeredObjectId": "e5e77e01-d6fc-4a69-a7aa-18fdc8336275",
       "productionDatabaseLinked": true,
-      "anonymousDeliveryAllowed": false
+      "anonymousDeliveryAllowed": true,
+      "deliveryDecision": "operator_directed_unverified",
+      "reviewUntil": "2027-09-10T17:11:43.305Z"
     },
     {
       "verseKey": "aesthetics",
@@ -48,7 +48,9 @@
       "objectKey": "verse/aesthetics/displayImages/2026-09-10/aesthetics-background-1103883d738b.jpg",
       "registeredObjectId": "6b501484-7cd2-4bf8-9036-e6f84e156e36",
       "productionDatabaseLinked": true,
-      "anonymousDeliveryAllowed": false
+      "anonymousDeliveryAllowed": true,
+      "deliveryDecision": "operator_directed_unverified",
+      "reviewUntil": "2027-09-10T17:11:43.305Z"
     },
     {
       "verseKey": "tech",
@@ -69,7 +71,9 @@
       "objectKey": "verse/tech/displayImages/2026-09-10/tech-hero-4ae9c3f8a0cb.jpg",
       "registeredObjectId": "ad03fe02-7739-4aa3-ade5-f9b9bafbe9b4",
       "productionDatabaseLinked": true,
-      "anonymousDeliveryAllowed": false
+      "anonymousDeliveryAllowed": true,
+      "deliveryDecision": "operator_directed_unverified",
+      "reviewUntil": "2027-09-10T17:11:43.305Z"
     },
     {
       "verseKey": "tech",
@@ -90,7 +94,9 @@
       "objectKey": "verse/tech/displayImages/2026-09-10/tech-background-ad368723dab9.jpg",
       "registeredObjectId": "2a17f305-7e17-42e4-9848-352ff7b19d3b",
       "productionDatabaseLinked": true,
-      "anonymousDeliveryAllowed": false
+      "anonymousDeliveryAllowed": true,
+      "deliveryDecision": "operator_directed_unverified",
+      "reviewUntil": "2027-09-10T17:11:43.305Z"
     },
     {
       "verseKey": "car",
@@ -111,7 +117,9 @@
       "objectKey": "verse/car/displayImages/2026-09-10/car-background-9cb1fdb18705.jpg",
       "registeredObjectId": "475b6dc8-ca06-4c36-b00b-227e8a10fe41",
       "productionDatabaseLinked": true,
-      "anonymousDeliveryAllowed": false
+      "anonymousDeliveryAllowed": true,
+      "deliveryDecision": "operator_directed_unverified",
+      "reviewUntil": "2027-09-10T17:11:43.305Z"
     }
   ],
   "storagePreflight": {
@@ -125,5 +133,8 @@
     "uploadsVerified": 5
   },
   "appliedAt": "2026-09-10T17:02:57.608Z",
-  "applicationReceipt": "application-receipt.json"
+  "applicationReceipt": "application-receipt.json",
+  "publicDomainEstablished": false,
+  "deliveryDecision": "operator_directed_unverified",
+  "operatorExceptionReceipt": "operator-exception-receipt.json"
 }

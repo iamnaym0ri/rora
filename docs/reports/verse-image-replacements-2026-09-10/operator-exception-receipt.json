@@ -1,0 +1,241 @@
+{
+  "requestedOn": "2026-09-10",
+  "target": "current_vps",
+  "operatorDirective": "these links are public domain are they not? can u unblock them",
+  "publicDomainEstablished": false,
+  "rightsStatus": "unverified",
+  "decision": "operator_directed_unverified",
+  "scope": [
+    "e5e77e01-d6fc-4a69-a7aa-18fdc8336275",
+    "6b501484-7cd2-4bf8-9036-e6f84e156e36",
+    "ad03fe02-7739-4aa3-ade5-f9b9bafbe9b4",
+    "2a17f305-7e17-42e4-9848-352ff7b19d3b",
+    "475b6dc8-ca06-4c36-b00b-227e8a10fe41"
+  ],
+  "committed": true,
+  "checks": {
+    "onlyFiveNewIndependentObjectsAllowed": true,
+    "unrelatedObjectExceptionRejected": true,
+    "expiredExceptionDenied": true,
+    "deletedObjectDenied": true
+  },
+  "previousConstraint": "CHECK ((rights_basis = ANY (ARRAY['owned'::text, 'licensed'::text, 'public_domain'::text])))",
+  "previouslyAllowedIndependent": 0,
+  "appliedConstraint": "CHECK (rights_basis IN ('owned','licensed','public_domain') OR (rights_basis='operator_directed_unverified' AND object_id IN ('e5e77e01-d6fc-4a69-a7aa-18fdc8336275'::uuid,'6b501484-7cd2-4bf8-9036-e6f84e156e36'::uuid,'ad03fe02-7739-4aa3-ade5-f9b9bafbe9b4'::uuid,'2a17f305-7e17-42e4-9848-352ff7b19d3b'::uuid,'475b6dc8-ca06-4c36-b00b-227e8a10fe41'::uuid)))",
+  "allowedIndependentAfter": 5,
+  "approvals": [
+    {
+      "object_id": "2a17f305-7e17-42e4-9848-352ff7b19d3b",
+      "public_delivery": true,
+      "rights_basis": "operator_directed_unverified",
+      "reviewed_at": "2026-09-10T17:11:43.305Z",
+      "review_until": "2027-09-10T17:11:43.305Z"
+    },
+    {
+      "object_id": "475b6dc8-ca06-4c36-b00b-227e8a10fe41",
+      "public_delivery": true,
+      "rights_basis": "operator_directed_unverified",
+      "reviewed_at": "2026-09-10T17:11:43.305Z",
+      "review_until": "2027-09-10T17:11:43.305Z"
+    },
+    {
+      "object_id": "6b501484-7cd2-4bf8-9036-e6f84e156e36",
+      "public_delivery": true,
+      "rights_basis": "operator_directed_unverified",
+      "reviewed_at": "2026-09-10T17:11:43.305Z",
+      "review_until": "2027-09-10T17:11:43.305Z"
+    },
+    {
+      "object_id": "ad03fe02-7739-4aa3-ade5-f9b9bafbe9b4",
+      "public_delivery": true,
+      "rights_basis": "operator_directed_unverified",
+      "reviewed_at": "2026-09-10T17:11:43.305Z",
+      "review_until": "2027-09-10T17:11:43.305Z"
+    },
+    {
+      "object_id": "e5e77e01-d6fc-4a69-a7aa-18fdc8336275",
+      "public_delivery": true,
+      "rights_basis": "operator_directed_unverified",
+      "reviewed_at": "2026-09-10T17:11:43.305Z",
+      "review_until": "2027-09-10T17:11:43.305Z"
+    }
+  ],
+  "invalidation": {
+    "generation": "25",
+    "processed_generation": "20"
+  },
+  "committedAt": "2026-09-10T17:11:46.588Z",
+  "delivery": [
+    {
+      "verseKey": "aesthetics",
+      "assetField": "heroPath",
+      "objectId": "e5e77e01-d6fc-4a69-a7aa-18fdc8336275",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 104954,
+      "sha256": "dc7c9d4674cb655a05dd1e16329bfa93870228dc8adf4c1abba403ac08601560",
+      "expectedBytesMatch": true,
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "cfCacheStatus": "DYNAMIC"
+    },
+    {
+      "verseKey": "aesthetics",
+      "assetField": "backgroundPath",
+      "objectId": "6b501484-7cd2-4bf8-9036-e6f84e156e36",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 37792,
+      "sha256": "1103883d738b5373bd386102e03642db5e68879244b5a715846bcea4b99b8013",
+      "expectedBytesMatch": true,
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "cfCacheStatus": "DYNAMIC"
+    },
+    {
+      "verseKey": "tech",
+      "assetField": "heroPath",
+      "objectId": "ad03fe02-7739-4aa3-ade5-f9b9bafbe9b4",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 49452,
+      "sha256": "4ae9c3f8a0cb3d86df99e9f4377667133d396a97560e97624254537ba918b4cc",
+      "expectedBytesMatch": true,
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "cfCacheStatus": "DYNAMIC"
+    },
+    {
+      "verseKey": "tech",
+      "assetField": "backgroundPath",
+      "objectId": "2a17f305-7e17-42e4-9848-352ff7b19d3b",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 42805,
+      "sha256": "ad368723dab991e016b9a0d4da40b2e56b1dafb282a936b265779ab1280c36d4",
+      "expectedBytesMatch": true,
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "cfCacheStatus": "DYNAMIC"
+    },
+    {
+      "verseKey": "car",
+      "assetField": "backgroundPath",
+      "objectId": "475b6dc8-ca06-4c36-b00b-227e8a10fe41",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 111274,
+      "sha256": "9cb1fdb18705b7064835907bad5da19e339183585ce11d4dafb031fe6fd6ddc3",
+      "expectedBytesMatch": true,
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "cfCacheStatus": "DYNAMIC"
+    }
+  ],
+  "deliveryVerified": true,
+  "browserImageChecks": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "decoded": 5,
+      "images": [
+        {
+          "slot": "aesthetics.heroPath",
+          "width": 736,
+          "height": 414
+        },
+        {
+          "slot": "aesthetics.backgroundPath",
+          "width": 736,
+          "height": 414
+        },
+        {
+          "slot": "tech.heroPath",
+          "width": 736,
+          "height": 552
+        },
+        {
+          "slot": "tech.backgroundPath",
+          "width": 736,
+          "height": 414
+        },
+        {
+          "slot": "car.backgroundPath",
+          "width": 1200,
+          "height": 889
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 834,
+        "height": 1194
+      },
+      "decoded": 5,
+      "images": [
+        {
+          "slot": "aesthetics.heroPath",
+          "width": 736,
+          "height": 414
+        },
+        {
+          "slot": "aesthetics.backgroundPath",
+          "width": 736,
+          "height": 414
+        },
+        {
+          "slot": "tech.heroPath",
+          "width": 736,
+          "height": 552
+        },
+        {
+          "slot": "tech.backgroundPath",
+          "width": 736,
+          "height": 414
+        },
+        {
+          "slot": "car.backgroundPath",
+          "width": 1200,
+          "height": 889
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "decoded": 5,
+      "images": [
+        {
+          "slot": "aesthetics.heroPath",
+          "width": 736,
+          "height": 414
+        },
+        {
+          "slot": "aesthetics.backgroundPath",
+          "width": 736,
+          "height": 414
+        },
+        {
+          "slot": "tech.heroPath",
+          "width": 736,
+          "height": 552
+        },
+        {
+          "slot": "tech.backgroundPath",
+          "width": 736,
+          "height": 414
+        },
+        {
+          "slot": "car.backgroundPath",
+          "width": 1200,
+          "height": 889
+        }
+      ]
+    }
+  ],
+  "finalInvalidationObservation": {
+    "generation": "25",
+    "processed_generation": "25",
+    "last_error_code": null
+  },
+  "invalidationCompletionVerified": true
+}
