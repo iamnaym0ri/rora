@@ -11414,6 +11414,11 @@ body.main-shell-viewport-lock {
 /* The structure cards, when they ride inside the details overlay. */
 .main-verse-preview-productGrid.is-in-sheet {
   display: grid;
+  /* One column on every device that overlays its details. A tablet has the
+     width for two, but the point of the overlay is that it reads the same as
+     the phone's — and a card that is half as wide in one place and full width
+     in the other is a different card. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin-top: 14px;
 }
