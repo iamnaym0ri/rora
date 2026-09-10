@@ -629,8 +629,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
             aria-label={previewDrawerOpen ? "Hide verse details" : "Show verse details"}
             aria-pressed={previewDrawerOpen}
           >
-            <BookOpen size={18} />
-            <span>Details</span>
+            <BookOpen size={19} />
           </button>
         ) : null}
       </div>

@@ -11232,26 +11232,33 @@ body.main-shell-viewport-lock {
  * control lived under `max-width: 599.98px`, so a tablet rendered an unstyled
  * button.
  */
+/* Qualified with the page class on purpose. `verse.css` sets a bare
+   `button { width: fit-content }`, and against a single class that global wins
+   the cascade here — the circle collapsed to the width of its icon, 21px. The
+   min-* pair is belt and braces: `fit-content` cannot shrink past them. */
+.main-verse-preview-page .main-verse-preview-details-toggle,
 .main-verse-preview-details-toggle {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Sized by its label, not a fixed square: the standalone render had no rule
-     widening it and squeezed "Details" into a 40px circle. */
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 14px;
-  font-size: .76rem;
-  font-weight: 600;
-  border-radius: 999px;
-  border: 1px solid var(--main-border-soft, rgba(255, 255, 255, .14));
-  background: rgba(0, 0, 0, .42);
-  backdrop-filter: blur(var(--main-verse-panel-blur, 14px));
-  -webkit-backdrop-filter: blur(var(--main-verse-panel-blur, 14px));
-  color: rgba(255, 255, 255, .92);
+  /* A circle, and only ever a circle: an icon with no label, so width and
+     height are the same number in one place. */
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .18);
+  /* Glass, not a dark disc — it reads over the hero without punching a hole
+     in it. */
+  background: transparent;
+  backdrop-filter: blur(var(--main-verse-panel-blur, 16px)) saturate(1.1);
+  -webkit-backdrop-filter: blur(var(--main-verse-panel-blur, 16px)) saturate(1.1);
+  color: rgba(255, 255, 255, .94);
   cursor: pointer;
-  transition: background-color .18s ease, transform .16s ease, color .18s ease;
+  transition: border-color .18s ease, transform .16s ease, color .18s ease;
 }
 
 .main-verse-preview-details-toggle.is-on-hero {
@@ -11275,7 +11282,7 @@ body.main-shell-viewport-lock {
 }
 
 .main-verse-preview-details-toggle:hover:not(:disabled) {
-  background: rgba(0, 0, 0, .68);
+  border-color: rgba(255, 255, 255, .38);
   color: #fff;
 }
 
@@ -11409,6 +11416,15 @@ body.main-shell-viewport-lock {
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
+
+/* Title one end, control the other. This lived only in the phone media block,
+   so a tablet's button sat tucked against the title instead. */
+.main-verse-preview-page .main-section-head.is-preview-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 /* The structure cards, when they ride inside the details overlay. */
