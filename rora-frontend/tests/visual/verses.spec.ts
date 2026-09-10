@@ -181,6 +181,9 @@ test.describe("visual-verses", () => {
     await page.goto("/main/publisher/preview");
     await waitForAppReady(page, ".main-verse-preview-page.is-shell-embedded.is-phone-preview");
 
+    // The details are behind the hero's Details button now; they used to cover
+    // the hero on arrival.
+    await page.locator(".main-verse-preview-details-toggle").click();
     const author = page.locator(".main-mobile-sheet-body .main-verse-preview-author");
     await expect(author).toBeVisible();
     await expect(author.getByRole("button", { name: "missMakim4" })).toBeVisible();
@@ -381,7 +384,8 @@ test.describe("visual-verses", () => {
 
     await preview.click();
     await expect(page).toHaveURL(/\/main\/quiet-reader\/preview$/);
-    await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
+    // Nothing to close: the preview opens on the hero, with its details behind
+    // the Details button rather than over the picture.
     const previewGlass = await page.evaluate(() => {
       const styles = (selector: string) => {
         const node = document.querySelector(selector);

@@ -1965,7 +1965,14 @@ function MainShellInner({ customStageContent = null }) {
       ? verseShellBackground
       : null;
   const shellBackgroundVisible = !!(shellBackgroundLayers.base || shellBackgroundLayers.incoming);
-  const shellBackgroundSizeModeResolved = isPhone && activeSection === "profile"
+  // `contain` exists so a desktop wallpaper is never cropped. On a handheld it
+  // is almost always wrong: a landscape picture inside a portrait viewport
+  // becomes a band across the middle with dead space above and below, which is
+  // what a Verse background looked like on every phone and on any tablet whose
+  // background happened to be larger than the screen. Profile already forced
+  // `cover` here for the same reason; every section and both handheld shapes
+  // now do.
+  const shellBackgroundSizeModeResolved = (isPhone || isTabletChromeLayout)
     ? "cover"
     : shellBackgroundSizeMode;
   const viewingOtherProfile = activeSection === "profile"

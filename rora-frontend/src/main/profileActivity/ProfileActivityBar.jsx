@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import ConnectorActivityCard from "./cards/ConnectorActivityCard.jsx";
 import FriendsActivityCard from "./cards/FriendsActivityCard.jsx";
@@ -91,6 +91,7 @@ export default function ProfileActivityBar({
   onProfileNavigate,
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const isSelf = String(viewerRelation || "").toLowerCase() === "self";
   const profileUserId = useMemo(
     () => resolveProfileUserId(profile),
@@ -260,8 +261,19 @@ export default function ProfileActivityBar({
   const navigateToVersePreview = useCallback((instance = null) => {
     const slug = String(instance?.slug || "").trim();
     if (!slug) return;
-    navigate(buildVersePreviewPath(slug));
-  }, [navigate]);
+    // Carry the origin, or the preview's Back lands in the Verse Hub instead of
+    // the profile the person opened it from — the same preview behaving two
+    // different ways depending on where it was reached.
+    navigate(buildVersePreviewPath(slug), {
+      state: {
+        versePreviewOrigin: {
+          kind: "profile",
+          path: `${location.pathname || ""}${location.search || ""}${location.hash || ""}`,
+          verseId: String(instance?.verseId || instance?.verse_id || "").trim(),
+        },
+      },
+    });
+  }, [location.hash, location.pathname, location.search, navigate]);
 
   const verseStatus = useMemo(() => deriveVersePanelStatus(activity), [activity]);
   const connectorStatus = useMemo(
