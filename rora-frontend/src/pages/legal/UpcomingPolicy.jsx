@@ -27,7 +27,7 @@ export default function UpcomingPolicy() {
     : requested === upcomingLegal.privacy.id ? upcomingLegal.privacy : null;
 
   if (document) {
-    return <LegalDocument title={document.content.title} documentNotice={<>
+    return <LegalDocument title={document.content.title} updated={document.version.slice(0, 10)} documentNotice={<>
       <p>Version {document.version}. Not in effect. {status}</p>
       <p>Reading this does not record agreement or acknowledgment.</p>
       <InfoLink to="/legal/upcoming">Back to the summary</InfoLink>

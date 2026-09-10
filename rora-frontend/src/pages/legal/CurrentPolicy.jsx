@@ -16,10 +16,13 @@ export default function CurrentPolicy({ kind }) {
     ? `Version ${doc.version}. ${doc.effectiveDate ? `Effective ${doc.effectiveDate}.` : 'Prepared for review; no effective date has been assigned.'}`
     : null;
   const upcoming = describeUpcoming(notice);
+  const nextDocument = upcomingLegal?.[kind];
   return <LegalDocument title={doc.content.title} updated={versionedRelease ? null : doc.version} policyKey={kind}
     documentNotice={status || upcoming ? <>
       {status ? <p>{status}</p> : null}
-      {upcoming ? <p>{upcoming} <InfoLink to="/legal/upcoming">Read the changes</InfoLink>. This version stays in effect until then.</p> : null}
+      {upcoming ? <p>{upcoming} {nextDocument ? <>
+        <InfoLink to={`/legal/upcoming?document=${encodeURIComponent(nextDocument.id)}`}>Read the updated {nextDocument.content.title}</InfoLink> (last updated {nextDocument.version.slice(0, 10)}).{' '}
+      </> : null}<InfoLink to="/legal/upcoming">Read the changes</InfoLink>. This version stays in effect until then.</p> : null}
     </> : null}
     sections={doc.content.sections.map((s) => ({ ...s, body: <>{s.paragraphs.map((p, i) => <p key={i}>{p}</p>)}</> }))} />;
 }

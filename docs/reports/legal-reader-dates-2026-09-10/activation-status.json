@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-09-10T18:54:21.456Z",
+  "target": "rora-data-vps.tail3e8e6b.ts.net",
+  "notice": {
+    "terms_id": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy_id": "privacy:2026-09-09.r6:6c07fc4c65bec7d8",
+    "notice_path": "/legal/upcoming",
+    "notice_interval_days": 30,
+    "published_at": null,
+    "notified_at": null,
+    "effective_date": null
+  },
+  "currentlySelected": {
+    "terms_id": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy_id": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "state": "awaiting_notice_events",
+  "blockers": [
+    "requirement:contact_and_market_scope",
+    "requirement:origin_and_cdn",
+    "requirement:retained_copies",
+    "requirement:deployed_scheduling",
+    "requirement:provider_configuration",
+    "requirement:mailbox_delivery",
+    "requirement:absence_and_removal",
+    "requirement:age_and_regions",
+    "requirement:advance_notice",
+    "requirement:admin_data_handling"
+  ],
+  "today": "2026-09-10",
+  "detail": "Neither publication nor delivery has been recorded, so no date exists yet. That is the intended state before the notice goes out."
+}

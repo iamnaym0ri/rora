@@ -1,0 +1,38 @@
+{
+  "testedAt": "2026-09-10T18:55:47.755Z",
+  "scope": "local staged production bundle; signed-out auth and unrecorded notice API stub; no production mutation",
+  "results": [
+    {
+      "size": "desktop",
+      "kind": "privacy",
+      "documentId": "privacy:2026-09-09.r6:6c07fc4c65bec7d8",
+      "lastUpdated": "Last updated 2026-09-09",
+      "notInEffect": true,
+      "horizontalOverflow": false
+    },
+    {
+      "size": "desktop",
+      "kind": "terms",
+      "documentId": "terms:2026-09-08.r5:d8976c930f732319",
+      "lastUpdated": "Last updated 2026-09-08",
+      "notInEffect": true,
+      "horizontalOverflow": false
+    },
+    {
+      "size": "phone",
+      "kind": "privacy",
+      "documentId": "privacy:2026-09-09.r6:6c07fc4c65bec7d8",
+      "lastUpdated": "Last updated 2026-09-09",
+      "notInEffect": true,
+      "horizontalOverflow": false
+    },
+    {
+      "size": "phone",
+      "kind": "terms",
+      "documentId": "terms:2026-09-08.r5:d8976c930f732319",
+      "lastUpdated": "Last updated 2026-09-08",
+      "notInEffect": true,
+      "horizontalOverflow": false
+    }
+  ]
+}
