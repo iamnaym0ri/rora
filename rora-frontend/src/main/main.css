@@ -11237,8 +11237,13 @@ body.main-shell-viewport-lock {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  /* Sized by its label, not a fixed square: the standalone render had no rule
+     widening it and squeezed "Details" into a 40px circle. */
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: .76rem;
+  font-weight: 600;
   border-radius: 999px;
   border: 1px solid var(--main-border-soft, rgba(255, 255, 255, .14));
   background: rgba(0, 0, 0, .42);
@@ -11285,91 +11290,125 @@ body.main-shell-viewport-lock {
 
 /* ── The tablet details overlay ───────────────────────────────────────────── */
 /*
- * A tablet shows the same details body the phone does, in an overlay opened by
- * the hero's Details button. It cannot use the shared bottom sheet: that
- * primitive's CSS is scoped to `.main-shell-root.is-phone` inside a 599.98px
- * media query, so on a tablet it renders as an unstyled, invisible panel.
+ * The phone's sheet markup, centred instead of bottom-anchored.
  *
- * What this replaces: two panels pinned permanently over the hero — the picture
- * the preview exists to show.
+ * It reuses `.main-mobile-sheet*` classes deliberately: the phone's chrome is
+ * scoped to `.main-shell-root.is-phone` inside a 599.98px media query, so a
+ * tablet gets nothing from those rules and needs its own copy — but copying the
+ * RULES onto the same markup is what keeps the two identical. The author row,
+ * the type scale and the separators are the phone's.
+ *
+ * What this replaces: a panel pinned to the right edge that opened by itself,
+ * which is what a tablet fell back to when its browser reported a fine pointer.
  */
-.main-verse-preview-page.is-tablet-layout .main-myverses-showcaseRail.is-preview-page {
+.main-verse-preview-tablet-layer {
   position: fixed;
+  inset: 0;
   z-index: 240;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: min(430px, 82vw);
-  max-width: none;
-  margin: 0;
-  /* Clear of the shell's top chrome, which the panel slides underneath — its
-     own header was landing behind the search bar. */
-  padding: 96px 20px calc(22px + env(safe-area-inset-bottom));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-radius: 22px 0 0 22px;
-  border: 1px solid rgba(255, 255, 255, .12);
-  border-right: 0;
-  background: rgba(6, 7, 11, .92);
-  backdrop-filter: blur(var(--main-verse-panel-blur, 18px));
-  -webkit-backdrop-filter: blur(var(--main-verse-panel-blur, 18px));
-  box-shadow: -26px 0 60px rgba(0, 0, 0, .55);
-  transform: translateX(100%);
-  pointer-events: none;
-  transition: transform .3s cubic-bezier(.32, .72, 0, 1);
-  /* A column that SCROLLS. The rail's own flex layout shrank every child to
-     fit the panel height instead, so the stats and the structure cards drew on
-     top of each other. */
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease;
 }
 
-.main-verse-preview-page.is-tablet-layout .main-myverses-showcaseRail.is-preview-page > * {
-  flex: 0 0 auto;
-}
-
-.main-verse-preview-page.is-tablet-layout.is-tablet-drawer-open .main-myverses-showcaseRail.is-preview-page {
-  transform: translateX(0);
+.main-verse-preview-tablet-layer.is-open {
+  opacity: 1;
   pointer-events: auto;
 }
 
-.main-verse-preview-page.is-tablet-layout .main-verse-preview-scrim {
-  position: fixed;
+.main-verse-preview-tablet-layer .main-mobile-scrim {
+  position: absolute;
   inset: 0;
-  z-index: 239;
-  background: rgba(0, 0, 0, .5);
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: rgba(0, 0, 0, .7);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  cursor: pointer;
 }
 
-/* The grip is a phone gesture affordance; a tablet closes from the header. */
-.main-verse-preview-page.is-tablet-layout .main-verse-preview-drawer-handle {
-  display: none;
-}
-
-/* The panel's own header, and a body that reads as one column rather than
-   stat rows floating in space. */
-.main-verse-preview-page.is-tablet-layout .main-verse-preview-sheet-header {
+.main-verse-preview-tablet-sheet {
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  width: min(560px, 92vw);
+  /* Grows with content to a cap, then the BODY scrolls — the same geometry the
+     phone sheet uses, so a long Verse reads the same on both. */
+  max-height: min(82dvh, 760px);
+  margin: 0;
+  padding: 14px 16px 16px;
+  border-radius: 24px;
+  border: 1px solid var(--mobile-border-strong, rgba(255, 255, 255, .16));
+  background: var(--mobile-glass-strong, rgba(10, 11, 16, .94));
+  color: rgba(255, 255, 255, .94);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .6);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transform: translateY(8px) scale(.985);
+  transition: transform .24s cubic-bezier(.32, .72, 0, 1);
+}
+
+.main-verse-preview-tablet-layer.is-open .main-verse-preview-tablet-sheet {
+  transform: none;
+}
+
+/* The phone's header and body rules, applied to the same markup. */
+.main-verse-preview-tablet-sheet .main-mobile-sheet-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  padding: 0 2px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
 }
 
-.main-verse-preview-page.is-tablet-layout .main-myverses-showcaseInfoCard.is-preview-page {
-  display: grid;
-  gap: 14px;
+.main-verse-preview-tablet-sheet .main-mobile-sheet-kicker {
+  margin: 0;
+  color: rgba(255, 255, 255, .48);
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.main-verse-preview-tablet-sheet .main-mobile-sheet-header h2 {
+  margin: 0;
+  color: rgba(255, 255, 255, .95);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.main-verse-preview-tablet-sheet .main-mobile-sheet-body {
+  flex: 1 1 auto;
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 0 0;
+}
+
+.main-verse-preview-tablet-sheet .main-myverses-showcaseInfoCard.is-preview-page {
   height: auto;
   min-height: 0;
   padding: 0;
-  border: 0;
   background: none;
+  border: 0;
   box-shadow: none;
-}
-
-.main-verse-preview-page.is-tablet-layout .main-verse-preview-productGrid.is-in-sheet {
-  grid-template-columns: minmax(0, 1fr);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* The structure cards, when they ride inside the details overlay. */
@@ -28969,8 +29008,9 @@ body.main-shell-viewport-lock {
   }
   .main-verse-preview-details-toggle {
     flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
+    min-height: 40px;
+    padding: 0 14px;
+    gap: 7px;
     display: inline-flex;
     align-items: center;
     justify-content: center;

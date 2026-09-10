@@ -14,7 +14,12 @@ import LoadingState from "../components/LoadingState.jsx";
 import { MainContext } from "../main/MainContext.jsx";
 import { useAuth } from "../useAuth.js";
 import { getCurrentClientPath, withNextQuery } from "../main/utils/authNext.js";
-import { MAIN_TABLET_MEDIA_QUERY } from "../main/utils/tabletMedia.js";
+// Width alone decides the preview's shape. `MAIN_TABLET_MEDIA_QUERY` also
+// requires a coarse pointer, and a tablet that reports a fine one then fell
+// through to the DESKTOP rail: an always-open panel pinned to the right edge,
+// with no button and no way to dismiss it. The preview must look the same on a
+// given screen size however the person arrived and whatever they point with.
+const PREVIEW_OVERLAY_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399.98px)";
 import { getVerseMeta, normalizeVerseKey } from "../main/utils/verseVisuals.js";
 import { VERSE_RICH_DESCRIPTIONS } from "../main/contracts/verseMetadata.js";
 import { isComingSoonVerse } from "../main/utils/verseAvailability.js";
@@ -182,7 +187,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mql = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
+    const mql = window.matchMedia(PREVIEW_OVERLAY_MEDIA_QUERY);
     const sync = () => setIsTabletLayout(mql.matches);
     sync();
     if (typeof mql.addEventListener === "function") {
@@ -589,9 +594,20 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     </>
   );
 
+  // Everything the overlay shows, in one place, so the phone sheet and the
+  // tablet overlay cannot drift apart.
+  const previewDetailsBody = (
+    <>
+      {previewInfoCard}
+      <div className="main-verse-preview-productGrid is-in-sheet">
+        {previewProductCards}
+      </div>
+    </>
+  );
+
   const content = (
     <section
-      className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}${isTabletLayout && previewDrawerOpen ? " is-tablet-drawer-open" : ""}${isDormant ? " is-dormant" : ""}`}
+      className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}${isDormant ? " is-dormant" : ""}`}
       onTouchStart={isPhone ? onPreviewSectionTouchStart : undefined}
       onTouchEnd={isPhone ? onPreviewSectionTouchEnd : undefined}
     >
@@ -605,8 +621,18 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
       <div className="main-section-head main-verse-hub-head is-preview-mode">
         <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`}>{nativeTitle}</h2>
-        {/* The control lives on the hero itself — see the overlay button in the
-            hero box below. */}
+        {overlayDetails ? (
+          <button
+            type="button"
+            className="main-verse-preview-details-toggle"
+            onClick={() => setPreviewDrawerOpen((v) => !v)}
+            aria-label={previewDrawerOpen ? "Hide verse details" : "Show verse details"}
+            aria-pressed={previewDrawerOpen}
+          >
+            <BookOpen size={18} />
+            <span>Details</span>
+          </button>
+        ) : null}
       </div>
 
       {loading ? (
@@ -638,18 +664,6 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                           <strong>{dormantKind === "deletion" ? "This Verse is dormant" : "The owner is taking a break"}</strong>
                           <p>{dormantCopy}</p>
                         </div>
-                      ) : null}
-                      {overlayDetails ? (
-                        <button
-                          type="button"
-                          className="main-verse-preview-details-toggle is-on-hero"
-                          onClick={() => setPreviewDrawerOpen((v) => !v)}
-                          aria-label={previewDrawerOpen ? "Hide verse details" : "Show verse details"}
-                          aria-pressed={previewDrawerOpen}
-                        >
-                          <BookOpen size={18} />
-                          <span>Details</span>
-                        </button>
                       ) : null}
                       <div className={`main-myverses-showcaseHeroOverlay${isTabletLayout ? "" : " is-preview-page"}`}>
                         {isTabletLayout ? (
@@ -697,7 +711,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
                 {/* Standalone (logged-out) phone: bespoke self-scoped drawer
                     scrim. Embedded phone uses the MobileBottomSheet scrim. */}
-                {((overlayDetails && !embeddedShell) || isTabletLayout) && previewDrawerOpen ? (
+                {overlayDetails && !embeddedShell && previewDrawerOpen ? (
                   <div
                     className="main-verse-preview-scrim"
                     data-role="preview-drawer-scrim"
@@ -707,7 +721,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                 ) : null}
                 {/* Desktop/tablet rail + standalone-phone bespoke drawer. The
                     embedded phone case renders the shared bottom sheet instead. */}
-                {!useDetailsSheet ? (
+                {!useDetailsSheet && !isTabletLayout ? (
                   <aside className="main-myverses-showcaseRail is-preview-page" role={overlayDetails ? "dialog" : undefined} aria-modal={overlayDetails ? "true" : undefined} aria-label={overlayDetails ? `${previewTitle} details` : undefined}>
                     {overlayDetails ? (
                       <button
@@ -738,14 +752,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                         </button>
                       </header>
                     ) : null}
-                    {overlayDetails ? (
-                      <>
-                        {previewInfoCard}
-                        <div className="main-verse-preview-productGrid is-in-sheet">
-                          {previewProductCards}
-                        </div>
-                      </>
-                    ) : (
+                    {overlayDetails ? previewDetailsBody : (
                       <div className="main-verse-preview-railFrame">
                         <div
                           key={previewRailPage}
@@ -800,15 +807,62 @@ export default function VersePreviewPage({ embeddedShell = false }) {
             swipeToClose
             onClose={() => setPreviewDrawerOpen(false)}
           >
-            {previewInfoCard}
-            <div className="main-verse-preview-productGrid is-in-sheet">
-              {previewProductCards}
-            </div>
+            {previewDetailsBody}
           </MobileBottomSheet>
         </PhoneOverlayPortal>
       ) : null}
 
-      {isTabletLayout ? (
+      {/* The tablet's details overlay. Same markup the phone sheet renders —
+          same header, same body, same classes — so the author row, the type and
+          the separators are the phone's, not a second thing that resembles it.
+          Centred rather than bottom-anchored, and scrolling inside itself. */}
+      {isTabletLayout && !loading && !error ? (
+        <PhoneOverlayPortal enabled>
+          <div
+            className={`main-mobile-sheet-layer main-verse-preview-tablet-layer${previewDrawerOpen ? " is-open" : ""}`}
+            aria-hidden={!previewDrawerOpen}
+          >
+            <button
+              type="button"
+              className="main-mobile-scrim"
+              aria-label="Close verse details"
+              onClick={() => setPreviewDrawerOpen(false)}
+            />
+            <div
+              className="main-mobile-sheet main-verse-preview-tablet-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${previewTitle} details`}
+            >
+              <header className="main-mobile-sheet-header">
+                <div>
+                  <p className="main-mobile-sheet-kicker">Verse details</p>
+                  <h2 className={nativeTitleClassName}>{nativeTitle}</h2>
+                </div>
+                <button
+                  type="button"
+                  className="main-verse-preview-sheet-close"
+                  aria-label="Close verse details"
+                  onClick={() => setPreviewDrawerOpen(false)}
+                >
+                  <X size={17} />
+                </button>
+              </header>
+              <div className="main-mobile-sheet-body">
+                {previewDetailsBody}
+              </div>
+            </div>
+          </div>
+        </PhoneOverlayPortal>
+      ) : null}
+
+      {/* Shell actions — composer, verse settings, support. They only exist
+          inside the shell: `SupportQuickActionButtons` calls `useMainSupport`,
+          which throws outside `MainSupportProvider`, and a logged-out visitor
+          has no shell. Before the preview chose its layout by width this was
+          unreachable for a guest, because a guest's browser rarely matched the
+          coarse-pointer half of the old tablet query. */}
+      {isTabletLayout && embeddedShell ? (
         <div
           ref={tabletActionsRef}
           className={`main-verses-tablet-actions-shell${tabletActionsOpen ? " is-open" : ""}`}
