@@ -3514,7 +3514,12 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
       visibility:  row.visibility,
       tagline:     row.builder_config?.tagline || null,
       description: row.builder_config?.description || null,
-      showcase:    row.builder_config?.showcase || null,
+      // The compiled visuals are layered UNDER the stored block, because a
+      // canonical Verse's `builder_config` is frozen at cutover (VL018) and an
+      // owner's hero/background/search-cover edit only reaches the read model
+      // through `compiled_payload`. A legacy Verse keeps winning with its own
+      // stored values.
+      showcase:    mergeShowcaseVisuals(row.builder_config?.showcase, heroFeatureUi),
       accent_color: heroFeatureUi.accentColor || row.builder_config?.accent_color || null,
       hero_type:   row.builder_config?.hero?.type || heroFeatureUi.heroType || null,
       hero_value:  row.builder_config?.hero?.value || heroFeatureUi.heroValue || null,
@@ -3526,6 +3531,36 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
       activity_score: viewCount + (contentCount * 4) + (memberCount * 2),
     };
   });
+}
+
+/**
+ * The showcase block a browse row should present: the stored one, with the
+ * compiled copies filling any visual field it does not carry.
+ */
+const SHOWCASE_VISUAL_FIELDS = [
+  "heroImageUrl",
+  "backgroundImageUrl",
+  "browseAnimationUrl",
+  "heroImagePosition",
+  "backgroundImagePosition",
+];
+
+function mergeShowcaseVisuals(storedShowcase, heroFeatureUi) {
+  const stored = storedShowcase && typeof storedShowcase === "object" && !Array.isArray(storedShowcase)
+    ? storedShowcase
+    : null;
+  const ui = heroFeatureUi && typeof heroFeatureUi === "object" ? heroFeatureUi : {};
+  const compiled = {};
+  for (const field of SHOWCASE_VISUAL_FIELDS) {
+    const value = ui[field];
+    if (typeof value === "string" && value.trim()) compiled[field] = value;
+  }
+  if (!stored) return Object.keys(compiled).length ? compiled : null;
+  const merged = { ...stored };
+  for (const [field, value] of Object.entries(compiled)) {
+    if (!String(merged[field] || "").trim()) merged[field] = value;
+  }
+  return merged;
 }
 
 export async function patchVerseAdminConfig(verseId, patch) {

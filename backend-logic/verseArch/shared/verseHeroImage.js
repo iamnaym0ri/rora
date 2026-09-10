@@ -45,7 +45,9 @@ function compiledHero(verse) {
  *
  * @param {object} verse       a `verses` row (builder_config + compiled_payload)
  * @param {object} [verseMeta] template-level metadata, used only as a last resort
- * @returns {{heroImageUrl: string|null, backgroundImageUrl: string|null, accentColor: string|null}}
+ * @returns {{heroImageUrl: string|null, backgroundImageUrl: string|null, accentColor: string|null,
+ *            browseAnimationUrl: string|null, heroImagePosition: string|null,
+ *            backgroundImagePosition: string|null}}
  */
 export function resolveVerseHeroImages(verse, verseMeta = null) {
   return resolveHeroFromParts({
@@ -75,6 +77,10 @@ export function resolveHeroFromParts({ builderConfig = null, heroUi = null, vers
 
   const heroImageUrl = clean(
     showcase.heroImageUrl
+    // The compiled copy, which is the ONLY copy for a canonical Verse: its
+    // `builder_config` is frozen at cutover (VL018), so an owner's image edit
+    // reaches the read model through `compiled_payload` and nowhere else.
+    || ui.heroImageUrl
     // Only when the hero is actually an IMAGE. A palette hero stores a palette
     // name here ("slate", "ember"), and using it as a URL renders a broken
     // image rather than falling through to the template's real art.
@@ -85,6 +91,7 @@ export function resolveHeroFromParts({ builderConfig = null, heroUi = null, vers
 
   const backgroundImageUrl = clean(
     showcase.backgroundImageUrl
+    || ui.backgroundImageUrl
     || verseMeta?.heroBackgroundUrl
     || verseMeta?.fallbackConfig?.hero_background
     || heroImageUrl,
@@ -96,7 +103,13 @@ export function resolveHeroFromParts({ builderConfig = null, heroUi = null, vers
     || verseMeta?.accentColor,
   ) || null;
 
-  return { heroImageUrl, backgroundImageUrl, accentColor };
+  // The search cover has no template fallback: a Verse either has one or shows
+  // none. Both copies are read for the same reason as the two above.
+  const browseAnimationUrl = clean(showcase.browseAnimationUrl || ui.browseAnimationUrl) || null;
+  const heroImagePosition = clean(showcase.heroImagePosition || ui.heroImagePosition) || null;
+  const backgroundImagePosition = clean(showcase.backgroundImagePosition || ui.backgroundImagePosition) || null;
+
+  return { heroImageUrl, backgroundImageUrl, accentColor, browseAnimationUrl, heroImagePosition, backgroundImagePosition };
 }
 
 /**

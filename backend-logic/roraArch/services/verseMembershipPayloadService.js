@@ -188,11 +188,17 @@ function nativeFontFamilyOf(verse) {
 
 function browseAnimationUrlOf(verse) {
   const showcase = verse?.builder_config?.showcase;
-  if (!showcase || typeof showcase !== "object" || Array.isArray(showcase)) return null;
+  const block = showcase && typeof showcase === "object" && !Array.isArray(showcase) ? showcase : {};
+  // The compiled copy is read alongside the stored one because a canonical
+  // Verse's `builder_config` is frozen at cutover — an owner's search cover
+  // reaches the read model through `compiled_payload` and nowhere else.
+  const compiled = verse?.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui;
+  const ui = compiled && typeof compiled === "object" ? compiled : {};
   const value = String(
-    showcase.browseAnimationUrl
-    || showcase.searchImageUrl
-    || showcase.search_image_url
+    block.browseAnimationUrl
+    || ui.browseAnimationUrl
+    || block.searchImageUrl
+    || block.search_image_url
     || "",
   ).trim();
   return value || null;

@@ -1190,6 +1190,27 @@ function compileVersePayload(templateKey, builderConfig, options) {
     ? defaultSurfaceCandidate
     : (routes.feed ? 'feed' : manifest.surfaces[0] || 'feed');
 
+  // ── The Verse's own pictures ────────────────────────────────────────────
+  //
+  // Hero, background and search cover are owner-set values that live in
+  // `builderConfig.showcase`, and until now the compiler dropped them. That was
+  // invisible while `verses.builder_config` was also the read model — every
+  // reader fell back to it. A canonical Verse froze that column (VL018), so an
+  // owner's upload landed in `verse_configs`, the panel reported success, and
+  // nothing displayed it anywhere: not the Verse, not the Overview card, not
+  // the browse rail.
+  //
+  // Carrying them here fixes both halves at once. `compiled_payload` is stamped
+  // co-transactionally on BOTH lanes, so every reader resolving through
+  // `resolveHeroFromParts` sees the current picture; and the media gate
+  // (`media_value_references_v1`) scans this same column to decide whether an
+  // uploaded object may be delivered at all, so the object stops being orphaned.
+  //
+  // They ride the first feed feature's `props.ui` because that is where the
+  // compiled hero already lives and where every existing reader and projection
+  // already looks — see verseArch/shared/verseHeroImage.js.
+  stampShowcaseVisuals(routes, builderConfig);
+
   const payload = {
     // PHASE-10B: `payload.id` is now the numeric `verse_id` whenever
     // the caller knows it (publish / post-insert restamp / verse-update
@@ -3261,6 +3282,38 @@ function validateConfig(schema, config) {
     }
   }
   return errors.length > 0 ? { valid: false, errors } : { valid: true };
+}
+
+
+/**
+ * The five owner-set visual fields, copied onto the first feed feature's UI.
+ *
+ * Empty strings are carried through deliberately: clearing a slot is a real
+ * edit, and a reader that kept the previous picture would be showing something
+ * the owner removed.
+ */
+const SHOWCASE_VISUAL_FIELDS = [
+  'heroImageUrl',
+  'backgroundImageUrl',
+  'browseAnimationUrl',
+  'heroImagePosition',
+  'backgroundImagePosition',
+];
+
+function stampShowcaseVisuals(routes, builderConfig) {
+  const showcase = builderConfig && builderConfig.showcase;
+  if (!showcase || typeof showcase !== 'object' || Array.isArray(showcase)) return;
+  const feature = routes && routes.feed && Array.isArray(routes.feed.features)
+    ? routes.feed.features[0]
+    : null;
+  if (!feature) return;
+  if (!feature.props || typeof feature.props !== 'object') feature.props = {};
+  if (!feature.props.ui || typeof feature.props.ui !== 'object') feature.props.ui = {};
+  for (const field of SHOWCASE_VISUAL_FIELDS) {
+    const value = showcase[field];
+    if (typeof value !== 'string') continue;
+    feature.props.ui[field] = value;
+  }
 }
 
 module.exports = {

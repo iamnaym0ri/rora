@@ -546,6 +546,9 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
   const backgroundImageUrl = heroImages.backgroundImageUrl;
   const browseAnimationUrl = cleanPreviewUrl(
     showcase.browseAnimationUrl
+    // The compiled copy: a canonical Verse's `builder_config` is frozen, so
+    // this is where an owner's search cover actually arrives.
+    || heroImages.browseAnimationUrl
     || showcase.animationUrl
     || showcase.previewGifUrl
     || showcase.previewAnimationUrl
