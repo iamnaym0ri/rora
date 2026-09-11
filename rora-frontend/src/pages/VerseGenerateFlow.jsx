@@ -28,6 +28,8 @@ import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
 import {
   assemblyErrorCopy,
   descriptionCanGenerate,
+  descriptionLooksThin,
+  isDescriptionGuidance,
   generatedRecipeKey,
   rerollSlugCandidate,
 } from "./verseGenerateLogic.js";
@@ -77,13 +79,44 @@ Try: "A gallery for four years of still-life photographs made in one kitchen." �
 // This is several model and resolver steps, not one request-shaped pause.
 // Naming the work sets the expectation that something is being decided rather
 // than merely loaded; the timings stage the explanation, not promise an SLA.
+//
+// The timings are matched to the measured calls rather than chosen for pace,
+// and the first two carry a specific obligation.
+//
+// A description the assembler cannot build from is refused by the FIRST call —
+// measured at 3.2s and 5.9s. The old clock reached "Fitting the right blocks
+// together" at 2.6s, so a refusal always arrived after the screen had already
+// claimed construction was underway, which is exactly what made a plain request
+// for more detail read as a build that collapsed halfway.
+//
+// So nothing may claim to be building until past the point a refusal can still
+// arrive: the construction stages start at 7s, comfortably beyond the slowest
+// refusal seen, and a refused description is therefore always answered while
+// the screen still says the recipe is being chosen — which is the truth.
 const STAGES = [
   { key: "reading", label: "Understanding what your Verse is for", after: 0 },
   { key: "kind", label: "Selecting the right Verse recipe", after: 900 },
-  { key: "shape", label: "Fitting the right blocks together", after: 2600 },
-  { key: "framing", label: "Applying the layout and finish", after: 5200 },
-  { key: "building", label: "Assembling your Verse", after: 9000 },
+  { key: "shape", label: "Fitting the right blocks together", after: 7000 },
+  { key: "framing", label: "Applying the layout and finish", after: 13000 },
+  { key: "building", label: "Assembling your Verse", after: 18000 },
 ];
+
+// Assembly is four model calls plus resolver steps, recipe seeding and any
+// images the person attached — measured at 20-41s in production and historically
+// up to 75s. The global axios default is 12s, which is right for ordinary
+// requests and fatal here: the browser abandoned the request while the server
+// went on to finish, so the person was told it failed and then found the Verse
+// sitting in their Verses afterwards. This one request carries its own deadline,
+// set well above the server's worst case rather than near it. Cloudflare fronts
+// the API and ends a hung connection around 100s, so the edge, not the client,
+// is the real ceiling — which is the right place for it.
+const GENERATE_TIMEOUT_MS = 180_000;
+
+// How long to keep looking for a Verse whose confirmation we lost. Generous,
+// because the server is usually still assembling when this starts: 10 × 3s
+// covers the slowest assembly measured, and every attempt is one cheap lookup.
+const RECOVERY_POLL_ATTEMPTS = 10;
+const RECOVERY_POLL_INTERVAL_MS = 3_000;
 
 function useStage(active) {
   const [stage, setStage] = useState(0);
@@ -117,6 +150,8 @@ export default function VerseGenerateFlow({ onClose }) {
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [recovered, setRecovered] = useState(null);
+  const [guidance, setGuidance] = useState(null);
 
   const slugCheckRef = useRef(null);
   const rerollBaseSlugRef = useRef("");
@@ -173,9 +208,39 @@ export default function VerseGenerateFlow({ onClose }) {
     && !generating
   ), [description, generating, name, slug, slugStatus]);
 
+  // Did the server finish after we stopped listening?
+  //
+  // `/verses/resolve/:slug` answers 404 while an address is free and 200 once it
+  // is taken, and it filters archived and discarded Verses — so a hit here means
+  // the Verse this attempt asked for exists and is live. Polled rather than
+  // asked once, because losing the response does not stop the server: assembly
+  // is very often still running when the client gives up.
+  const findCreatedVerse = useCallback(async (candidateSlug) => {
+    if (!candidateSlug) return { verseId: null, answered: false };
+    // `answered` separates the two silences. A 404 is a real answer — the
+    // address is still free, so nothing was created. A probe that never reached
+    // the server answers nothing, and must not be reported as though it had:
+    // "it wasn't created" and "we couldn't check" are different sentences, and
+    // only one of them is safe to act on.
+    let answered = false;
+    for (let attempt = 0; attempt < RECOVERY_POLL_ATTEMPTS; attempt += 1) {
+      try {
+        const res = await axios.get(`/verses/resolve/${candidateSlug}`, { timeout: 15_000 });
+        const verseId = res?.data?.verseId ?? null;
+        if (verseId) return { verseId, answered: true };
+      } catch (probeError) {
+        if (Number(probeError?.response?.status) === 404) answered = true;
+      }
+      await new Promise((resolve) => { setTimeout(resolve, RECOVERY_POLL_INTERVAL_MS); });
+    }
+    return { verseId: null, answered };
+  }, []);
+
   const generate = useCallback(async ({ slugOverride = null, replacesVerseId = null } = {}) => {
     setGenerating(true);
     setError("");
+    setRecovered(null);
+    setGuidance(null);
     try {
       const fields = {
         name: name.trim(),
@@ -200,21 +265,38 @@ export default function VerseGenerateFlow({ onClose }) {
           payload.append("searchImage", searchVisual.file);
         }
       }
-      const response = await axios.post("/verses/generate", payload);
+      const response = await axios.post("/verses/generate", payload, {
+        timeout: GENERATE_TIMEOUT_MS,
+      });
       setResult(response.data);
       if (!replacesVerseId) rerollBaseSlugRef.current = slugOverride || slug;
     } catch (err) {
       const data = err?.response?.data;
       const code = data?.code;
-      if (code === "slug_taken") {
+      if (isDescriptionGuidance(code)) {
+        // Not a failure. The assembler read the description and is asking for
+        // something, so it is shown as a question with the words kept and the
+        // field waiting — never as a red alert, which reads as "Rora broke"
+        // when the only thing that happened is that it needs more to go on.
+        setGuidance({
+          code,
+          message: (code === "validation_failed" || code === "recipe_unresolved")
+            ? "That description did not give us enough to build from. Try saying it more concretely — what will fill it, and who it is for."
+            : assemblyErrorCopy(data?.error, "Tell us a little more and we can build it."),
+        });
+      } else if (code === "slug_taken") {
         setSlugStatus("taken");
         setError("That address is already taken. Choose another and try again.");
+      } else if (code === "legal_acceptance_required") {
+        // Not a creation failure at all — the account gate. Without this the
+        // person is told assembly broke, when what is actually being asked is
+        // that they read the updated policy.
+        setError("Review and accept the updated Terms and Privacy Policy, then assemble your Verse.");
+      } else if (code === "rate_limited") {
+        // The window is an hour. "Try again in a moment" is simply untrue here.
+        setError(assemblyErrorCopy(data?.error, "You have assembled several Verses recently. Try again later."));
       } else if (code === "generation_unavailable") {
         setError("Verse assembly is not available right now. Try again in a moment.");
-      } else if (code === "recipe_unresolved") {
-        setError("Could not tell what kind of space that describes. Say what will fill it — writing, work to look at, or people talking.");
-      } else if (code === "validation_failed") {
-        setError("That description did not produce a usable Verse. Try describing it more concretely — what will fill it, and who it is for.");
       } else if (data?.verseId) {
         // A Verse was created and the generation then failed. Since V2 the
         // server discards it; say which of the two actually happened rather
@@ -222,13 +304,32 @@ export default function VerseGenerateFlow({ onClose }) {
         setError(data?.discarded
           ? `${assemblyErrorCopy(data.error, "Assembly stopped partway through.")} The incomplete Verse was removed. Try again.`
           : `${assemblyErrorCopy(data.error, "Assembly stopped partway through.")} The Verse was created but is incomplete, and could not be removed automatically — an admin will need to look at it.`);
+      } else if (err?.roraServiceError?.mayHaveCompleted) {
+        // No trustworthy verdict. This is deliberately NOT limited to requests
+        // that got no response at all: a gateway 502/504 — Cloudflare ending a
+        // slow assembly is the obvious one — carries a response, says nothing
+        // about what the server did, and reached this branch's older form only
+        // to fall past it into a flat "could not assemble". The server does not
+        // stop when the connection does, so before saying anything, go and look.
+        // Telling someone assembly failed while their Verse sits in their
+        // account is the worst answer available, and "try again" only sends
+        // them into `slug_taken` against the Verse this attempt just created.
+        const attemptedSlug = slugOverride || slug;
+        const { verseId, answered } = await findCreatedVerse(attemptedSlug);
+        if (verseId) {
+          setRecovered({ slug: attemptedSlug, verseId });
+        } else if (answered) {
+          setError("We lost the connection before your Verse was confirmed, and it was not created. Try again.");
+        } else {
+          setError("We could not confirm whether your Verse was created. Check your Verses before trying again — a second attempt would need a different address.");
+        }
       } else {
         setError(assemblyErrorCopy(data?.error, "We could not assemble this Verse. Try again in a moment."));
       }
     } finally {
       setGenerating(false);
     }
-  }, [backgroundVisual, description, heroVisual, name, privacy, searchVisual, slug]);
+  }, [backgroundVisual, description, findCreatedVerse, heroVisual, name, privacy, searchVisual, slug]);
 
   // The reroll address. `-2`, `-3`, … off the ORIGINAL base the person chose,
   // using the same "404 from /verses/resolve/:slug means free" contract the
@@ -272,14 +373,26 @@ export default function VerseGenerateFlow({ onClose }) {
     });
   }, [navigate, onClose, result]);
 
+  const enterRecovered = useCallback(() => {
+    if (!recovered?.slug) return;
+    onClose?.();
+    // The bare address, not a surface: the plan that named a default surface
+    // is exactly what was lost, so let the Verse open where it opens.
+    navigate(`/verse/${recovered.slug}`, {
+      state: { freshCreation: true, openCommandPanelSetup: true },
+    });
+  }, [navigate, onClose, recovered]);
+
   const overlayMount = typeof document !== "undefined"
     ? (document.querySelector(".main-shell-root") || document.body)
     : null;
   const overlayTitle = result
     ? "Your Verse is assembled!"
-    : generating
-      ? "Assembling your Verse"
-      : "Create your new Verse!";
+    : recovered
+      ? "Your Verse was created"
+      : generating
+        ? "Assembling your Verse"
+        : "Create your new Verse!";
 
   const overlay = (
     <div className="vc-root vs-root vg-root" role="dialog" aria-modal="true" aria-labelledby="vg-overlay-title">
@@ -295,6 +408,13 @@ export default function VerseGenerateFlow({ onClose }) {
         <main className="vg-body">
           {error ? <div className="vs-error vg-error" role="alert">{error}</div> : null}
 
+          {guidance && !generating && !result ? (
+            <div className="vg-guide" role="status">
+              <span className="vg-guideMark" aria-hidden="true"><Blocks size={15} /></span>
+              <p>{guidance.message}</p>
+            </div>
+          ) : null}
+
           {result
             ? (
               <ResultScreen
@@ -303,9 +423,11 @@ export default function VerseGenerateFlow({ onClose }) {
                 onReroll={reroll}
               />
             )
-            : generating
-              ? <GeneratingScreen stage={stage} />
-              : (
+            : recovered
+              ? <RecoveredScreen slug={recovered.slug} onEnter={enterRecovered} />
+              : generating
+                ? <GeneratingScreen stage={stage} />
+                : (
                 <Form
                   name={name}
                   setName={setName}
@@ -328,10 +450,11 @@ export default function VerseGenerateFlow({ onClose }) {
                   onBackgroundPosition={(position) => setBackgroundVisual((current) => (
                     current ? { ...current, position } : current
                   ))}
-                  canGenerate={canGenerate}
-                  onGenerate={() => generate()}
-                />
-              )}
+                    canGenerate={canGenerate}
+                    onGenerate={() => generate()}
+                    onDescriptionEdited={() => setGuidance(null)}
+                  />
+                )}
         </main>
       </section>
     </div>
@@ -346,7 +469,7 @@ function Form({
   heroVisual, backgroundVisual, searchVisual,
   onSelectHero, onSelectBackground, onSelectSearch,
   onHeroPosition, onBackgroundPosition,
-  canGenerate, onGenerate,
+  canGenerate, onGenerate, onDescriptionEdited,
 }) {
   return (
     <div className="vg-form">
@@ -450,12 +573,22 @@ function Form({
         <span className="vg-label">Lastly, tell us about your Verse!</span>
         <textarea
           value={description}
-          onChange={(event) => setDescription(event.target.value.slice(0, DESCRIPTION_MAX))}
+          onChange={(event) => {
+            setDescription(event.target.value.slice(0, DESCRIPTION_MAX));
+            onDescriptionEdited?.();
+          }}
           placeholder={PLACEHOLDER}
           rows={7}
         />
-        <span className="vg-hint vg-count">
-          {description.length} / {DESCRIPTION_MAX}
+        <span className="vg-descriptionFoot">
+          <span className="vg-hint vg-thin">
+            {descriptionLooksThin(description)
+              ? "A sentence or two works best — what will fill it, and who it is for."
+              : ""}
+          </span>
+          <span className="vg-hint vg-count">
+            {description.length} / {DESCRIPTION_MAX}
+          </span>
         </span>
       </label>
 
@@ -633,6 +766,43 @@ function GeneratingScreen({ stage }) {
         We&apos;re arranging the block architecture around your description. This
         can take a little while.
       </p>
+    </div>
+  );
+}
+
+/**
+ * Shown when assembly finished but its confirmation never reached the browser.
+ *
+ * The Verse is real and the person owns it; what was lost is the description of
+ * what the assembler chose, which only the create response carried. So this
+ * says exactly that — it does not imply failure, and it does not pretend to
+ * know the picks. Re-roll is deliberately absent: re-rolling discards a Verse,
+ * and offering that against one we cannot describe invites destroying something
+ * the person has not even seen yet.
+ */
+function RecoveredScreen({ slug, onEnter }) {
+  return (
+    <div className="vg-result">
+      <div className="vg-resultHero">
+        <span className="vg-resultStatus">
+          <span aria-hidden="true"><Check size={13} /></span>
+          Assembly complete
+        </span>
+        <h2>{slug}</h2>
+        <p className="vg-resultAddress">/verse/{slug}</p>
+        <p className="vg-resultShape">
+          Your Verse was built, but its confirmation never reached this screen,
+          so we cannot show you what was chosen for it.
+        </p>
+        <p className="vg-resultSummary">
+          Nothing is wrong with the Verse itself — open it and look around.
+        </p>
+      </div>
+      <div className="vg-resultActions">
+        <button type="button" className="vg-primary" onClick={onEnter}>
+          Open your Verse
+        </button>
+      </div>
     </div>
   );
 }

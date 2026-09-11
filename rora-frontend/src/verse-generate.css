@@ -285,9 +285,55 @@
 .vg-hint .is-error { color: var(--vs-danger); }
 
 .vg-count {
-  align-self: flex-end;
   opacity: 0.55;
   font-variant-numeric: tabular-nums;
+}
+
+/* The description's footer carries two different kinds of text: a nudge on the
+   left while the description is still thin, and the count on the right. The
+   nudge is muted on purpose — it is a suggestion offered mid-sentence, not a
+   validation result, and nothing here may read as red. */
+.vg-descriptionFoot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+}
+
+.vg-thin {
+  flex: 1 1 auto;
+  min-width: 0;
+  opacity: 0.72;
+}
+
+/* "Tell us a little more" is an answer, not a fault.
+   Deliberately NOT `.vs-error`: that is the red danger panel, and dressing a
+   request for detail in it is what made a perfectly good answer look like a
+   broken product. Neutral surface, accent only on the mark. */
+.vg-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.vg-guide p {
+  margin: 0;
+  color: var(--vs-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.vg-guideMark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--vg-primary-accent);
 }
 
 /* The description is one uninterrupted writing field rather than a field
