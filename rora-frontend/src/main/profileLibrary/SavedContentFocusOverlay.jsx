@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { readLayoutViewport } from "../../displayScale/displayScale.js";
 import {
   BookmarkX,
   ChevronLeft,
@@ -44,8 +45,10 @@ function SavedFocusMedia({ mediaItems, title }) {
     const dimensions = mediaDimensionsRef.current.get(index);
     if (!viewport || !shell || !dimensions) return;
 
-    const viewportWidth = Math.max(320, Number(window.innerWidth || 0));
-    const viewportHeight = Math.max(480, Number(window.innerHeight || 0));
+    // Layout pixels: the fitted size is written as CSS lengths on the shell.
+    const layoutViewport = readLayoutViewport();
+    const viewportWidth = Math.max(320, Number(layoutViewport.width || 0));
+    const viewportHeight = Math.max(480, Number(layoutViewport.height || 0));
     const phoneLayout = viewportWidth <= 720;
     const maxWidth = Math.max(260, Math.min(920, viewportWidth - (phoneLayout ? 32 : 72)));
     const maxHeight = Math.max(220, Math.min(780, viewportHeight - (phoneLayout ? 238 : 190)));

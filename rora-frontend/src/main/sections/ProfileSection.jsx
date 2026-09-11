@@ -1,4 +1,5 @@
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, Bookmark, Check, CheckCheck, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Image as ImageIcon, ImagePlus, MessageCircle, RotateCcw, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, UserRound, Wallpaper, X } from "lucide-react";
 import toast from "react-hot-toast";
@@ -1088,11 +1089,14 @@ export default function ProfileSection() {
     // read where it actually sits in the scrolled content.
     const previousPosition = tabs.style.position;
     tabs.style.position = "static";
-    const tabsFlowTop = tabs.getBoundingClientRect().top;
+    // Rects are viewport pixels; scrollTop, offsets and the computed insets
+    // are layout pixels. Convert the two rect reads so the pin point survives
+    // large-display root zoom.
+    const tabsFlowTop = toLayoutLength(tabs.getBoundingClientRect().top);
     const tabsHeight = tabs.offsetHeight;
     tabs.style.position = previousPosition;
 
-    const stickyEdge = outer.getBoundingClientRect().top + borderTop + pinInset + tabsStickyTop;
+    const stickyEdge = toLayoutLength(outer.getBoundingClientRect().top) + borderTop + pinInset + tabsStickyTop;
     const pinScrollTop = Math.max(0, Math.round(outer.scrollTop + tabsFlowTop - stickyEdge));
     const stickyTop = Math.round(tabsStickyTop + tabsHeight + 12);
     const activeHeight = Math.max(280, Math.round(outer.clientHeight - stickyTop - bottomInset - 12));
@@ -2542,7 +2546,9 @@ export default function ProfileSection() {
 
       const savedCardOffset = intent?.cardOffset == null ? null : Number(intent.cardOffset);
       if (node && Number.isFinite(savedCardOffset)) {
-        const currentOffset = node.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top;
+        // Both offsets are layout pixels (the saved one is converted where it
+        // is recorded), matching the scrollTop they correct.
+        const currentOffset = toLayoutLength(node.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top);
         scrollContainer.scrollTop += currentOffset - savedCardOffset;
       }
       handledPreviewReturnTokensRef.current.add(token);

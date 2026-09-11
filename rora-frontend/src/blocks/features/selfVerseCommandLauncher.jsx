@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Settings2, Terminal, X } from "lucide-react";
 import { useVerse } from "../../verseContext.js";
+import { readLayoutViewport, toLayoutLength, toLayoutRect } from "../../displayScale/displayScale.js";
 import {
   PANEL_TIER,
   launcherLabelForTier,
@@ -42,8 +43,10 @@ function clampToViewport(pos, el) {
   if (typeof window === "undefined") return pos;
   const w = el?.offsetWidth || 150;
   const h = el?.offsetHeight || 40;
-  const maxX = Math.max(EDGE, window.innerWidth - w - EDGE);
-  const maxY = Math.max(EDGE, window.innerHeight - h - EDGE);
+  // offsetWidth/Height are layout pixels; measure the viewport the same way.
+  const viewport = readLayoutViewport();
+  const maxX = Math.max(EDGE, viewport.width - w - EDGE);
+  const maxY = Math.max(EDGE, viewport.height - h - EDGE);
   return {
     x: Math.min(Math.max(EDGE, pos.x), maxX),
     y: Math.min(Math.max(EDGE, pos.y), maxY),
@@ -108,7 +111,7 @@ export default function SelfVerseCommandLauncher() {
 
   const onPointerDown = useCallback((e) => {
     if (e.button != null && e.button !== 0) return;
-    const rect = btnRef.current?.getBoundingClientRect();
+    const rect = toLayoutRect(btnRef.current?.getBoundingClientRect());
     const startX = rect ? rect.left : (pos?.x ?? EDGE);
     const startY = rect ? rect.top : (pos?.y ?? EDGE);
     dragState.current = {
@@ -124,8 +127,9 @@ export default function SelfVerseCommandLauncher() {
   const onPointerMove = useCallback((e) => {
     const ds = dragState.current;
     if (!ds) return;
-    const dx = e.clientX - ds.pointerX;
-    const dy = e.clientY - ds.pointerY;
+    // Pointer deltas are viewport pixels; the position is a layout length.
+    const dx = toLayoutLength(e.clientX - ds.pointerX);
+    const dy = toLayoutLength(e.clientY - ds.pointerY);
     if (!ds.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
     ds.moved = true;
     setDragging(true);

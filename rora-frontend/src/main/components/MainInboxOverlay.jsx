@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { RefreshCw, Trash2, X } from "lucide-react";
+import { readLayoutViewport, toLayoutRect } from "../../displayScale/displayScale.js";
 import MainInboxItem from "./MainInboxItem.jsx";
 import { INBOX_FILTER_TABS } from "../inbox/inboxEventRegistry.js";
 import { getInboxDateGroupLabel } from "../inbox/inboxTime.js";
@@ -100,8 +101,8 @@ export default function MainInboxOverlay({
       ? {
           top: 0,
           left: 0,
-          width: window.innerWidth,
-          maxHeight: Math.floor(window.innerHeight * MOBILE_INBOX_MAX_HEIGHT_RATIO),
+          width: readLayoutViewport().width,
+          maxHeight: Math.floor(readLayoutViewport().height * MOBILE_INBOX_MAX_HEIGHT_RATIO),
         }
       : {
           top: 84,
@@ -225,24 +226,27 @@ export default function MainInboxOverlay({
     if (!open) return undefined;
 
     const recalc = () => {
+      // Measured in viewport pixels, written as fixed offsets in layout pixels:
+      // convert once so the placement survives large-display root zoom.
+      const viewport = readLayoutViewport();
       if (mobileMode) {
         setPosition({
           top: 0,
           left: 0,
-          width: window.innerWidth,
-          maxHeight: Math.floor(window.innerHeight * MOBILE_INBOX_MAX_HEIGHT_RATIO),
+          width: viewport.width,
+          maxHeight: Math.floor(viewport.height * MOBILE_INBOX_MAX_HEIGHT_RATIO),
         });
         return;
       }
 
       const anchor = anchorRef?.current;
-      const rect = anchor?.getBoundingClientRect?.();
-      const desiredWidth = Math.min(608, Math.max(360, window.innerWidth - 24));
-      const width = window.innerWidth < 640 ? Math.min(window.innerWidth - 18, 608) : desiredWidth;
+      const rect = toLayoutRect(anchor?.getBoundingClientRect?.());
+      const desiredWidth = Math.min(608, Math.max(360, viewport.width - 24));
+      const width = viewport.width < 640 ? Math.min(viewport.width - 18, 608) : desiredWidth;
       const top = rect ? rect.bottom + 10 : 84;
-      let left = rect ? rect.right - width : window.innerWidth - width - 20;
-      left = Math.max(10, Math.min(left, window.innerWidth - width - 10));
-      const maxHeight = Math.max(280, Math.min(680, window.innerHeight - top - 12));
+      let left = rect ? rect.right - width : viewport.width - width - 20;
+      left = Math.max(10, Math.min(left, viewport.width - width - 10));
+      const maxHeight = Math.max(280, Math.min(680, viewport.height - top - 12));
       setPosition({ top, left, width, maxHeight });
     };
 

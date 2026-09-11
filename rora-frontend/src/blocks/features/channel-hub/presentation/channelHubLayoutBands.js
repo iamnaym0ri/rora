@@ -21,6 +21,7 @@
 // `channelHubLayoutBands.contract.mjs`, so JS and CSS cannot drift apart.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { toLayoutLength } from "../../../../displayScale/displayScale.js";
 
 export const CHANNEL_HUB_BAND = Object.freeze({
   B1: "b1", // >= 1360 — widest desktop
@@ -76,8 +77,10 @@ export function useChannelHubLayoutBand(rootRef, { initial = CHANNEL_HUB_BAND.B1
   const measure = useCallback(() => {
     const el = rootRef?.current;
     if (!el) return;
+    // Band thresholds are layout pixels; a rect is viewport pixels, so
+    // convert it (identity unless large-display root zoom is active).
     const width = el.getBoundingClientRect
-      ? el.getBoundingClientRect().width
+      ? toLayoutLength(el.getBoundingClientRect().width)
       : el.clientWidth || 0;
     // A detached / not-yet-laid-out root measures 0. Reporting B7 there would
     // flash the phone composition into a desktop mount, so hold the last band.

@@ -28,6 +28,7 @@ import starIcon from "../assets/star.png";
 import MainProvider from "./MainContext.jsx";
 import MainContent from "./MainContent.jsx";
 import MainInboxOverlay from "./components/MainInboxOverlay.jsx";
+import { readLayoutViewport } from "../displayScale/displayScale.js";
 import RecentSearches from "./components/RecentSearches.jsx";
 import { normalizeFocusTarget, normalizeNavTarget } from "./inbox/inboxEventRegistry.js";
 import useMainInbox from "./inbox/useMainInbox.js";
@@ -2006,8 +2007,9 @@ function MainShellInner({ customStageContent = null }) {
 
     const evaluateSizeMode = () => {
       if (cancelled || naturalWidth <= 0 || naturalHeight <= 0) return;
-      const viewportWidth = window.innerWidth || 0;
-      const viewportHeight = window.innerHeight || 0;
+      // Compare against the layout viewport so the contain/cover decision (and
+      // therefore the crop) matches the reference composition under root zoom.
+      const { width: viewportWidth, height: viewportHeight } = readLayoutViewport();
       const largeEnough = naturalWidth >= viewportWidth && naturalHeight >= viewportHeight;
       setShellBackgroundSizeMode(largeEnough ? "contain" : "cover");
     };

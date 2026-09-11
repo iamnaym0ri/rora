@@ -10,6 +10,7 @@
 //      docs/self-verse-rebuild/phase-10/PHASE_10B_CLAUDE_REPAIR_PLAN.md
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { readLayoutViewport, toLayoutLength } from "./displayScale/displayScale.js";
 import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
 import SelfVerseCommandLauncher from "./blocks/features/selfVerseCommandLauncher.jsx";
@@ -339,8 +340,15 @@ export default function Verse({ payload }) {
     // NEW: optional alignment (discord-ish default is "end")
     const align = (shell?.align || "end").toLowerCase(); // "start" | "center" | "end"
 
-    const fallback = { x: window.innerWidth - 60, y: 16, w: 32, h: 32 };
-    const r = pickAnchorRect(overlay, shell, props) || fallback;
+    // Anchor rects arrive in viewport pixels (getBoundingClientRect of the
+    // opening control) and the result is written as fixed layout offsets:
+    // convert once so placement survives large-display root zoom.
+    const viewport = readLayoutViewport();
+    const fallback = { x: viewport.width - 60, y: 16, w: 32, h: 32 };
+    const anchor = pickAnchorRect(overlay, shell, props);
+    const r = anchor
+      ? { x: toLayoutLength(anchor.x), y: toLayoutLength(anchor.y), w: toLayoutLength(Number(anchor.w) || 0), h: toLayoutLength(Number(anchor.h) || 0) }
+      : fallback;
 
     const w = parsePx(shell?.width, 360);
     const h = parsePx(shell?.height, 520);
@@ -356,7 +364,7 @@ export default function Verse({ payload }) {
 
     // flip above if bottom clipped
     const EDGE = 8;
-    if (top + h > window.innerHeight - EDGE) {
+    if (top + h > viewport.height - EDGE) {
       top = r.y - h - offset;
     }
 
@@ -365,8 +373,8 @@ export default function Verse({ payload }) {
     top += nudgeY;
 
     // clamp within viewport
-    left = clamp(left, EDGE, window.innerWidth - w - EDGE);
-    top = clamp(top, EDGE, window.innerHeight - h - EDGE);
+    left = clamp(left, EDGE, viewport.width - w - EDGE);
+    top = clamp(top, EDGE, viewport.height - h - EDGE);
 
     return {
       position: "fixed",

@@ -7,6 +7,7 @@ import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "re
 import { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect } from "react";
 import toast from "react-hot-toast";
 import { VerseContext } from "./verseContext.js";
+import { readLayoutViewport, toLayoutLength } from "./displayScale/displayScale.js";
 import axios from "./axios.jsx";
 import Verse from "./Verse.jsx";
 import ShareSheetModal from "./main/components/ShareSheetModal.jsx";
@@ -263,12 +264,12 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
 
   const clampTop = useCallback((value) => {
     const min = 108;
-    const max = Math.max(min, window.innerHeight - 176);
+    const max = Math.max(min, readLayoutViewport().height - 176);
     return Math.max(min, Math.min(max, value));
   }, []);
 
   useEffect(() => {
-    const sync = () => setTop((prev) => clampTop(prev || Math.round(window.innerHeight * 0.42)));
+    const sync = () => setTop((prev) => clampTop(prev || Math.round(readLayoutViewport().height * 0.42)));
     sync();
     window.addEventListener("resize", sync);
     return () => window.removeEventListener("resize", sync);
@@ -367,7 +368,8 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
 
     const onMove = (moveEvent) => {
       if (!dragStartRef.current) return;
-      const next = dragStartRef.current.top + (moveEvent.clientY - dragStartRef.current.pointerY);
+      // Pointer deltas are viewport pixels; the puck top is a layout length.
+      const next = dragStartRef.current.top + toLayoutLength(moveEvent.clientY - dragStartRef.current.pointerY);
       setTop(clampTop(next));
     };
 

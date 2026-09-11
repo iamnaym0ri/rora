@@ -1,0 +1,89 @@
+/* Adaptive large-display scaling — the scoped stylesheet.
+ *
+ * Inactive documents (no data-rora-display-scale on <html>) get only the
+ * identity viewport-unit tokens below, which resolve to exactly the units the
+ * build adapter replaced (see scripts/viewportUnitsPlugin.mjs). Nothing here
+ * changes a protected desktop, tablet or phone rendering.
+ *
+ * Active documents (the controller sets the attribute and --rora-display-scale
+ * only when the viewport exceeds 1920 × 1080 in both dimensions) are enlarged
+ * with standardized CSS zoom on the root. Because root zoom leaves the CSS
+ * viewport untouched, the two things that would otherwise double up are
+ * re-based here: the root font-size, which index.css bumps above 2240px for a
+ * text-only enlargement the uniform factor now supersedes, and the viewport
+ * units, which are divided by the factor so 100vh is still one screen.
+ *
+ * Screen only: printing keeps the unscaled document. */
+
+:root {
+  --rora-vw: 1vw;
+  --rora-vh: 1vh;
+  --rora-vmin: 1vmin;
+  --rora-vmax: 1vmax;
+  /* Dynamic/small/large viewport units fall back to the classic units where
+   * the browser lacks them, preserving the "100vh; then 100dvh" fallback pairs
+   * in the source stylesheets. */
+  --rora-dvw: 1vw;
+  --rora-dvh: 1vh;
+  --rora-svw: 1vw;
+  --rora-svh: 1vh;
+  --rora-lvw: 1vw;
+  --rora-lvh: 1vh;
+}
+
+@supports (height: 1dvh) {
+  :root {
+    --rora-dvw: 1dvw;
+    --rora-dvh: 1dvh;
+    --rora-svw: 1svw;
+    --rora-svh: 1svh;
+    --rora-lvw: 1lvw;
+    --rora-lvh: 1lvh;
+  }
+}
+
+/* Gecko computes the system font of form controls (`font: -moz-button` etc.)
+ * in device pixels and divides it by the root zoom, so an <input>, <select> or
+ * <button> that still wears the UA font would keep its unzoomed physical text
+ * size while the layer is active. Pin that UA size explicitly, in a cascade
+ * layer so any author rule (index.css already gives every button
+ * `font-size: 1em`), inline style or component stylesheet wins over it. In
+ * Chromium the value equals the UA value, so nothing changes there. */
+@layer rora-display-scale-ua-controls {
+  @media screen {
+    html[data-rora-display-scale] :where(input, select, button) {
+      font-size: 13.3333px;
+    }
+  }
+}
+
+@media screen {
+  html[data-rora-display-scale] {
+    zoom: var(--rora-display-scale, 1);
+    /* The 1920 × 1080 reference renders with the 16px base from index.css; the
+     * wide-viewport bumps there (17–20px from 2240px) are superseded by the
+     * uniform factor while the layer is active. */
+    font-size: 16px;
+    --rora-vw: calc(1vw / var(--rora-display-scale, 1));
+    --rora-vh: calc(1vh / var(--rora-display-scale, 1));
+    --rora-vmin: calc(1vmin / var(--rora-display-scale, 1));
+    --rora-vmax: calc(1vmax / var(--rora-display-scale, 1));
+    --rora-dvw: calc(1vw / var(--rora-display-scale, 1));
+    --rora-dvh: calc(1vh / var(--rora-display-scale, 1));
+    --rora-svw: calc(1vw / var(--rora-display-scale, 1));
+    --rora-svh: calc(1vh / var(--rora-display-scale, 1));
+    --rora-lvw: calc(1vw / var(--rora-display-scale, 1));
+    --rora-lvh: calc(1vh / var(--rora-display-scale, 1));
+  }
+
+  @supports (height: 1dvh) {
+    html[data-rora-display-scale] {
+      --rora-dvw: calc(1dvw / var(--rora-display-scale, 1));
+      --rora-dvh: calc(1dvh / var(--rora-display-scale, 1));
+      --rora-svw: calc(1svw / var(--rora-display-scale, 1));
+      --rora-svh: calc(1svh / var(--rora-display-scale, 1));
+      --rora-lvw: calc(1lvw / var(--rora-display-scale, 1));
+      --rora-lvh: calc(1lvh / var(--rora-display-scale, 1));
+    }
+  }
+}

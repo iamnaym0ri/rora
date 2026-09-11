@@ -20,6 +20,8 @@
 //   · everything it creates is removed again, including if it is called twice in
 //     quick succession.
 
+import { readLayoutViewport } from "../displayScale/displayScale.js";
+
 const ROOT_ID = "rora-verse-celebration-root";
 const CONFETTI_COUNT = 26;
 const CONFETTI_MS = 1400;
@@ -52,8 +54,9 @@ function ensureRoot() {
 
 function burst(root) {
   if (typeof document === "undefined") return;
-  const originX = window.innerWidth / 2;
-  const originY = Math.min(window.innerHeight * 0.42, 420);
+  const viewport = readLayoutViewport();
+  const originX = viewport.width / 2;
+  const originY = Math.min(viewport.height * 0.42, 420);
   const pieces = [];
 
   for (let i = 0; i < CONFETTI_COUNT; i += 1) {

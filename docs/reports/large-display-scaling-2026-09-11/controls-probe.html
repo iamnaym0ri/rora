@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  html, body { margin: 0; font: 16px sans-serif; }
+  .em { font-size: 1em; }
+</style></head><body>
+<button id="b1">UA button</button> <button id="b2" class="em">1em button</button>
+<input id="i1" value="UA input"> <input id="i2" class="em" value="1em input">
+<select id="s1"><option>UA select</option></select> <select id="s2" class="em"><option>1em select</option></select>
+<textarea id="t1">UA textarea</textarea> <textarea id="t2" class="em">1em textarea</textarea>
+<script>
+  const z = Number(new URLSearchParams(location.search).get('z') || 1);
+  document.documentElement.style.zoom = String(z);
+  window.__measure = () => Object.fromEntries(["b1","b2","i1","i2","s1","s2","t1","t2"].map(id => { const el = document.getElementById(id); return [id, `${getComputedStyle(el).fontSize} h=${Math.round(el.getBoundingClientRect().height)}`]; }));
+</script></body></html>

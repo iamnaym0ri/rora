@@ -2,9 +2,14 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { assertLegalArtifactIntegrity } from "../shared/legal/releaseGuard.mjs";
+import { viewportUnitsInlinePlugin, viewportUnitsPostcss } from "./scripts/viewportUnitsPlugin.mjs";
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), {
+  // Adaptive large-display scaling: route every viewport unit (stylesheets
+  // and inline style literals) through the --rora-v* tokens so root zoom can
+  // re-base them. Identity for every unscaled viewport; see the plugin file.
+  css: { postcss: { plugins: [viewportUnitsPostcss()] } },
+  plugins: [react(), viewportUnitsInlinePlugin(), {
     name: 'coordinated-legal-release-check',
     apply: 'build',
     buildStart() { if (mode !== 'legal-preview') assertLegalArtifactIntegrity(); },

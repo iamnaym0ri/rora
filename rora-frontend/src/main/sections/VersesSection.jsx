@@ -5,6 +5,7 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Crown, Heart, LibraryBig, MoreHorizontal, Plus, Settings, Settings2, SquarePen, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
@@ -400,7 +401,8 @@ function MobileVerseShelf({ shelf, renderCard }) {
     const cardBox = card.getBoundingClientRect();
     const scrollPadding = Number.parseFloat(getComputedStyle(strip).scrollPaddingLeft || "0") || 0;
     strip.scrollTo({
-      left: strip.scrollLeft + cardBox.left - stripBox.left - scrollPadding,
+      // The rect difference is viewport pixels; scrollLeft is a layout length.
+      left: strip.scrollLeft + toLayoutLength(cardBox.left - stripBox.left) - scrollPadding,
       behavior: "smooth",
     });
     setActiveIndex(index);

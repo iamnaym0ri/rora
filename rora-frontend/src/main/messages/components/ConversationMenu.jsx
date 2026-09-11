@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { readLayoutViewport, toLayoutRect } from "../../../displayScale/displayScale.js";
 import { Ban, EllipsisVertical, Flag, Info, LogOut, MessageSquareOff, Users } from "lucide-react";
 import { MobileBottomSheet } from "../../mobile/MobileOverlayPrimitives.jsx";
 
@@ -31,17 +32,20 @@ export default function ConversationMenu({
   const [position, setPosition] = useState({ top: 0, left: 0 });
 
   const positionMenu = useCallback(() => {
-    const rect = triggerRef.current?.getBoundingClientRect();
+    // Measured in viewport pixels, written as fixed offsets in layout pixels:
+    // convert once so the placement survives large-display root zoom.
+    const rect = toLayoutRect(triggerRef.current?.getBoundingClientRect());
     if (!rect) return;
+    const viewport = readLayoutViewport();
     const width = 280;
     const height = popoverRef.current?.offsetHeight || 150;
     const below = rect.bottom + 7;
-    const top = below + height <= window.innerHeight - 12
+    const top = below + height <= viewport.height - 12
       ? below
       : Math.max(12, rect.top - height - 7);
     setPosition({
       top,
-      left: Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12)),
+      left: Math.max(12, Math.min(rect.right - width, viewport.width - width - 12)),
     });
   }, []);
 

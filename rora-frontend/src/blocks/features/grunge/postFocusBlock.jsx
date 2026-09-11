@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { toLayoutLength } from "../../../displayScale/displayScale.js";
 import { Pencil, Share2, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
@@ -667,8 +668,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     const panelRect = panel.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
 
-    const overBottom = targetRect.bottom + 12 - panelRect.bottom;
-    const overTop = panelRect.top + 10 - targetRect.top;
+    // Rect differences are viewport pixels; scrollTop is a layout length.
+    const overBottom = toLayoutLength(targetRect.bottom + 12 - panelRect.bottom);
+    const overTop = toLayoutLength(panelRect.top + 10 - targetRect.top);
 
     if (overBottom > 0) {
       const top = panel.scrollTop + overBottom;

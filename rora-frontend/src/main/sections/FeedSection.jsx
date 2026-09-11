@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
 import {
   Bookmark,
@@ -739,7 +740,9 @@ function JoinedVerseMediaTile({
   const onFirstMediaLoad = useCallback((event) => {
     if (carouselBaselineHeight) return;
     const el = event.currentTarget;
-    const h = el.getBoundingClientRect().height;
+    // Measured in viewport pixels, applied as a CSS height on the other
+    // slides: convert once so the baseline survives large-display root zoom.
+    const h = toLayoutLength(el.getBoundingClientRect().height);
     if (h > 0) setCarouselBaselineHeight(h);
   }, [carouselBaselineHeight]);
 

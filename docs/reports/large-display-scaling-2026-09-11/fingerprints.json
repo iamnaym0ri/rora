@@ -1,0 +1,37 @@
+{
+  "reviewedAt": "2026-09-11T21:24:19.911Z",
+  "baseCommit": "ebe23567b656a6068c7a40c637aff430526501ff",
+  "ledger": "shared/legal/release.json#sourceBindings",
+  "changes": [
+    {
+      "file": "rora-frontend/src/main.jsx",
+      "previousSha256": "7e8098dfd98548b6cd2d2d025157680ce60efdbfe7f6a3be48f15aa3491c051f",
+      "reviewedSha256": "349c747850ac575aef961fc303b18f1192ca0404af1224a553c00c0df7711648",
+      "reason": "adaptive large-display scaling integration (see report.md §5)"
+    },
+    {
+      "file": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "previousSha256": "51462a0e01c78dbc459b54dd7facf8984e586c26cb1c6db3ac664cb53e247194",
+      "reviewedSha256": "c0f0f340228e1b7b43e786e322ee3eb74980b3c2c69ca1d1ebed51230eb5c773",
+      "reason": "adaptive large-display scaling integration (see report.md §5)"
+    },
+    {
+      "file": "rora-frontend/src/pages/auth/LoginLayout.jsx",
+      "previousSha256": "a78b067e4a972647d43ae1bf19b3d2adcc806225e240baa9336ea632e2413086",
+      "reviewedSha256": "42c256720ccf3e8053a6aa624ab48d79f6f3d220edc7a22ab022a6c664903f99",
+      "reason": "adaptive large-display scaling integration (see report.md §5)"
+    },
+    {
+      "file": "rora-frontend/src/verseNav.jsx",
+      "previousSha256": "220e463291224bbe307ccc1541f29079f05fe1d1b94f28515492d866082823b9",
+      "reviewedSha256": "29623edacc91e177bea5392cca5182f3e6e9266e8b06ea95df6bbfb7c3883d41",
+      "reason": "adaptive large-display scaling integration (see report.md §5)"
+    },
+    {
+      "file": "rora-frontend/vite.config.js",
+      "previousSha256": "1b4050fa2d351832f72c0ce2119d02b32bcea3cf096117559b53f741e3c34da8",
+      "reviewedSha256": "13b1685ab6e3862a8ceb85952d095efdedbe259abdceee6c193db422b3953e5b",
+      "reason": "adaptive large-display scaling integration (see report.md §5)"
+    }
+  ]
+}

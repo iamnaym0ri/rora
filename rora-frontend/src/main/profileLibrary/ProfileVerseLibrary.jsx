@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
 import {
   Archive,
@@ -879,7 +880,8 @@ export default function ProfileVerseLibrary({
           path: `${location.pathname || ""}${location.search || ""}${location.hash || ""}`,
           verseId: String(verse.verseId || "").trim(),
           scrollTop: scrollContainer ? scrollContainer.scrollTop : null,
-          cardOffset: cardBounds && scrollBounds ? cardBounds.top - scrollBounds.top : null,
+          // Layout pixels, so the return path can add it straight to scrollTop.
+          cardOffset: cardBounds && scrollBounds ? toLayoutLength(cardBounds.top - scrollBounds.top) : null,
         },
       },
     });

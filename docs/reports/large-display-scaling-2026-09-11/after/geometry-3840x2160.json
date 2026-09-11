@@ -1,0 +1,1829 @@
+{
+  "viewport": {
+    "width": 3840,
+    "height": 2160
+  },
+  "phase": "after",
+  "feed": {
+    "label": "feed",
+    "inner": [
+      3840,
+      2160
+    ],
+    "docClient": [
+      3840,
+      2160
+    ],
+    "bodyClient": [
+      1920,
+      1080
+    ],
+    "htmlFontSize": "16px",
+    "scaleAttr": "2",
+    "scaleVar": "2",
+    "currentCSSZoom": 2,
+    "landmarks": {
+      ".main-shell-root": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      ".main-shell-stage": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      ".main-top-left": [
+        40,
+        24,
+        2444,
+        150
+      ],
+      ".main-bottom-dock-inner": [
+        1152,
+        1988,
+        1536,
+        152
+      ],
+      ".main-section": [
+        44,
+        190,
+        3752,
+        1780
+      ]
+    },
+    "tree": [
+      {
+        "path": "root>header.main-top-chrome[0]",
+        "rect": [
+          40,
+          24,
+          3760,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]",
+        "rect": [
+          40,
+          24,
+          2444,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>p.main-brand-title[0]",
+        "rect": [
+          72,
+          62.2,
+          350,
+          73.59
+        ],
+        "font": "36.8px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>div.main-top-search-wrap[1]",
+        "rect": [
+          482,
+          55,
+          1766,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>div.main-top-primary-actions[2]",
+        "rect": [
+          2308,
+          55,
+          144,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]",
+        "rect": [
+          3412,
+          24,
+          388,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>div.main-top-quick-access[0]",
+        "rect": [
+          3444,
+          55,
+          116,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-verse-settings-btn[1]",
+        "rect": [
+          3576,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-main-settings-btn[2]",
+        "rect": [
+          3680,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-feed[1]",
+        "rect": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-feed[1]>section.main-section.main-feed-section[0]",
+        "rect": [
+          44,
+          190,
+          3752,
+          1780
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-feed[1]>section.main-section.main-feed-section[0]>div.main-feed-grid[1]",
+        "rect": [
+          44,
+          190,
+          3752,
+          1780
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]",
+        "rect": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]",
+        "rect": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-active[0]",
+        "rect": [
+          1271.59,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[1]",
+        "rect": [
+          1568.8,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-verse[2]",
+        "rect": [
+          1861.68,
+          2005.68,
+          116.64,
+          116.64
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[3]",
+        "rect": [
+          2163.19,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[4]",
+        "rect": [
+          2460.39,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-shell-watermark[3]",
+        "rect": [
+          3717.86,
+          2092.31,
+          102.14,
+          51.69
+        ],
+        "font": "10.56px"
+      },
+      {
+        "path": "root>div.main-shell-watermark[3]>span[0]",
+        "rect": [
+          3737.86,
+          2103.31,
+          62.14,
+          28
+        ],
+        "font": "10.56px"
+      },
+      {
+        "path": "root>div.main-support-rail[4]",
+        "rect": [
+          3648,
+          176,
+          164,
+          1796
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-support-rail[4]>div.main-support-rail__region[0]",
+        "rect": [
+          3648,
+          176,
+          164,
+          1796
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-support-rail[4]>div.main-support-rail__region[0]>div.main-support-rail__anchor[0]",
+        "rect": [
+          3244,
+          913.68,
+          568,
+          320.64
+        ],
+        "font": "16px"
+      }
+    ]
+  },
+  "scrolled": {
+    "scroller": {
+      "cls": "main-packet-list",
+      "scrollTop": 300,
+      "scrollHeight": 4289,
+      "clientHeight": 844
+    },
+    "geometry": {
+      "label": "feed-scrolled",
+      "inner": [
+        3840,
+        2160
+      ],
+      "docClient": [
+        3840,
+        2160
+      ],
+      "bodyClient": [
+        1920,
+        1080
+      ],
+      "htmlFontSize": "16px",
+      "scaleAttr": "2",
+      "scaleVar": "2",
+      "currentCSSZoom": 2,
+      "landmarks": {
+        ".main-shell-root": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        ".main-shell-stage": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        ".main-top-left": [
+          40,
+          24,
+          2444,
+          150
+        ],
+        ".main-bottom-dock-inner": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        ".main-section": [
+          44,
+          190,
+          3752,
+          1780
+        ]
+      },
+      "tree": [
+        {
+          "path": "root>header.main-top-chrome[0]",
+          "rect": [
+            40,
+            24,
+            3760,
+            150
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>header.main-top-chrome[0]>div.main-top-left[0]",
+          "rect": [
+            40,
+            24,
+            2444,
+            150
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>p.main-brand-title[0]",
+          "rect": [
+            72,
+            62.2,
+            350,
+            73.59
+          ],
+          "font": "36.8px"
+        },
+        {
+          "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>div.main-top-search-wrap[1]",
+          "rect": [
+            482,
+            55,
+            1766,
+            88
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>div.main-top-primary-actions[2]",
+          "rect": [
+            2308,
+            55,
+            144,
+            88
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>header.main-top-chrome[0]>div.main-top-right[1]",
+          "rect": [
+            3412,
+            24,
+            388,
+            150
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>div.main-top-quick-access[0]",
+          "rect": [
+            3444,
+            55,
+            116,
+            88
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-verse-settings-btn[1]",
+          "rect": [
+            3576,
+            55,
+            88,
+            88
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-main-settings-btn[2]",
+          "rect": [
+            3680,
+            55,
+            88,
+            88
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>main.main-shell-stage.section-feed[1]",
+          "rect": [
+            0,
+            0,
+            3840,
+            2160
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>main.main-shell-stage.section-feed[1]>section.main-section.main-feed-section[0]",
+          "rect": [
+            44,
+            190,
+            3752,
+            1780
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>main.main-shell-stage.section-feed[1]>section.main-section.main-feed-section[0]>div.main-feed-grid[1]",
+          "rect": [
+            44,
+            190,
+            3752,
+            1780
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>nav.main-bottom-dock.main-mobile-dock[2]",
+          "rect": [
+            1152,
+            1988,
+            1536,
+            152
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]",
+          "rect": [
+            1152,
+            1988,
+            1536,
+            152
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-active[0]",
+          "rect": [
+            1271.59,
+            2010,
+            108,
+            108
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[1]",
+          "rect": [
+            1568.8,
+            2010,
+            108,
+            108
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-verse[2]",
+          "rect": [
+            1861.68,
+            2005.68,
+            116.64,
+            116.64
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[3]",
+          "rect": [
+            2163.19,
+            2010,
+            108,
+            108
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[4]",
+          "rect": [
+            2460.39,
+            2010,
+            108,
+            108
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>div.main-shell-watermark[3]",
+          "rect": [
+            3717.86,
+            2092.31,
+            102.14,
+            51.69
+          ],
+          "font": "10.56px"
+        },
+        {
+          "path": "root>div.main-shell-watermark[3]>span[0]",
+          "rect": [
+            3737.86,
+            2103.31,
+            62.14,
+            28
+          ],
+          "font": "10.56px"
+        },
+        {
+          "path": "root>div.main-support-rail[4]",
+          "rect": [
+            3648,
+            176,
+            164,
+            1796
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>div.main-support-rail[4]>div.main-support-rail__region[0]",
+          "rect": [
+            3648,
+            176,
+            164,
+            1796
+          ],
+          "font": "16px"
+        },
+        {
+          "path": "root>div.main-support-rail[4]>div.main-support-rail__region[0]>div.main-support-rail__anchor[0]",
+          "rect": [
+            3244,
+            913.68,
+            568,
+            320.64
+          ],
+          "font": "16px"
+        }
+      ]
+    }
+  },
+  "drawer": {
+    "label": "feed-drawer",
+    "inner": [
+      3840,
+      2160
+    ],
+    "docClient": [
+      3840,
+      2160
+    ],
+    "bodyClient": [
+      1920,
+      1080
+    ],
+    "htmlFontSize": "16px",
+    "scaleAttr": "2",
+    "scaleVar": "2",
+    "currentCSSZoom": 2,
+    "landmarks": {
+      ".main-shell-root": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      ".main-shell-stage": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      ".main-top-left": [
+        40,
+        24,
+        2444,
+        150
+      ],
+      ".main-bottom-dock-inner": [
+        1152,
+        1988,
+        1536,
+        152
+      ],
+      ".main-verse-settings-drawer": [
+        2680,
+        168,
+        1120,
+        860
+      ],
+      ".main-section": [
+        44,
+        190,
+        3752,
+        1780
+      ]
+    },
+    "tree": [
+      {
+        "path": "root>header.main-top-chrome[0]",
+        "rect": [
+          40,
+          24,
+          3760,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]",
+        "rect": [
+          40,
+          24,
+          2444,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>p.main-brand-title[0]",
+        "rect": [
+          72,
+          62.2,
+          350,
+          73.59
+        ],
+        "font": "36.8px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>div.main-top-search-wrap[1]",
+        "rect": [
+          482,
+          55,
+          1766,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>div.main-top-primary-actions[2]",
+        "rect": [
+          2308,
+          55,
+          144,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]",
+        "rect": [
+          3412,
+          24,
+          388,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>div.main-top-quick-access[0]",
+        "rect": [
+          3444,
+          55,
+          116,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-verse-settings-btn[1]",
+        "rect": [
+          3576,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-main-settings-btn[2]",
+        "rect": [
+          3680,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-verse-settings-overlay-backdrop.is-edge-drawer[1]",
+        "rect": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-verse-settings-overlay-backdrop.is-edge-drawer[1]>div.main-verse-settings-edge-anchor[0]",
+        "rect": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-verse-settings-overlay-backdrop.is-edge-drawer[1]>div.main-verse-settings-edge-anchor[0]>div.main-verse-settings-drawer[0]",
+        "rect": [
+          2680,
+          168,
+          1120,
+          860
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-feed[2]",
+        "rect": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-feed[2]>section.main-section.main-feed-section[0]",
+        "rect": [
+          44,
+          190,
+          3752,
+          1780
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-feed[2]>section.main-section.main-feed-section[0]>div.main-feed-grid[1]",
+        "rect": [
+          44,
+          190,
+          3752,
+          1780
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]",
+        "rect": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]",
+        "rect": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-active[0]",
+        "rect": [
+          1271.59,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]>button.main-dock-btn[1]",
+        "rect": [
+          1568.8,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-verse[2]",
+        "rect": [
+          1861.68,
+          2005.68,
+          116.64,
+          116.64
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]>button.main-dock-btn[3]",
+        "rect": [
+          2163.19,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]>button.main-dock-btn[4]",
+        "rect": [
+          2460.39,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-shell-watermark[4]",
+        "rect": [
+          3717.86,
+          2092.31,
+          102.14,
+          51.69
+        ],
+        "font": "10.56px"
+      },
+      {
+        "path": "root>div.main-shell-watermark[4]>span[0]",
+        "rect": [
+          3737.86,
+          2103.31,
+          62.14,
+          28
+        ],
+        "font": "10.56px"
+      },
+      {
+        "path": "root>div.main-support-rail[5]",
+        "rect": [
+          3648,
+          176,
+          164,
+          1796
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-support-rail[5]>div.main-support-rail__region[0]",
+        "rect": [
+          3648,
+          176,
+          164,
+          1796
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-support-rail[5]>div.main-support-rail__region[0]>div.main-support-rail__anchor[0]",
+        "rect": [
+          3244,
+          913.68,
+          568,
+          320.64
+        ],
+        "font": "16px"
+      }
+    ]
+  },
+  "messages": {
+    "label": "messages",
+    "inner": [
+      3840,
+      2160
+    ],
+    "docClient": [
+      3840,
+      2160
+    ],
+    "bodyClient": [
+      1920,
+      1080
+    ],
+    "htmlFontSize": "16px",
+    "scaleAttr": "2",
+    "scaleVar": "2",
+    "currentCSSZoom": 2,
+    "landmarks": {
+      ".main-shell-root": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      ".main-shell-stage": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      ".main-top-left": [
+        40,
+        24,
+        2444,
+        150
+      ],
+      ".main-bottom-dock-inner": [
+        1152,
+        1988,
+        1536,
+        152
+      ],
+      ".main-section": [
+        44,
+        190,
+        3752,
+        1780
+      ]
+    },
+    "tree": [
+      {
+        "path": "root>header.main-top-chrome[0]",
+        "rect": [
+          40,
+          24,
+          3760,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]",
+        "rect": [
+          40,
+          24,
+          2444,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>p.main-brand-title[0]",
+        "rect": [
+          72,
+          62.2,
+          508,
+          73.59
+        ],
+        "font": "36.8px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>div.main-top-search-wrap[1]",
+        "rect": [
+          640,
+          55,
+          1608,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>div.main-top-primary-actions[2]",
+        "rect": [
+          2308,
+          55,
+          144,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]",
+        "rect": [
+          3412,
+          24,
+          388,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>div.main-top-quick-access[0]",
+        "rect": [
+          3444,
+          55,
+          116,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-verse-settings-btn[1]",
+        "rect": [
+          3576,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-main-settings-btn[2]",
+        "rect": [
+          3680,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-messages[1]",
+        "rect": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-messages[1]>section.main-section.main-messages-section[0]",
+        "rect": [
+          44,
+          190,
+          3752,
+          1780
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-messages[1]>section.main-section.main-messages-section[0]>div.main-messages-layout[0]",
+        "rect": [
+          44,
+          190,
+          3752,
+          1780
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]",
+        "rect": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]",
+        "rect": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[0]",
+        "rect": [
+          1271.59,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-active[1]",
+        "rect": [
+          1568.8,
+          2008,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-verse[2]",
+        "rect": [
+          1861.68,
+          2005.68,
+          116.64,
+          116.64
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[3]",
+        "rect": [
+          2163.19,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[4]",
+        "rect": [
+          2460.39,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-shell-watermark[3]",
+        "rect": [
+          3655.72,
+          2092.31,
+          164.28,
+          51.69
+        ],
+        "font": "10.56px"
+      },
+      {
+        "path": "root>div.main-shell-watermark[3]>span[0]",
+        "rect": [
+          3675.72,
+          2103.31,
+          124.28,
+          28
+        ],
+        "font": "10.56px"
+      }
+    ]
+  },
+  "verses": {
+    "label": "verses",
+    "inner": [
+      3840,
+      2160
+    ],
+    "docClient": [
+      3840,
+      2160
+    ],
+    "bodyClient": [
+      1920,
+      1080
+    ],
+    "htmlFontSize": "16px",
+    "scaleAttr": "2",
+    "scaleVar": "2",
+    "currentCSSZoom": 2,
+    "landmarks": {
+      ".main-shell-root": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      ".main-shell-stage": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      ".main-top-left": [
+        40,
+        24,
+        2444,
+        150
+      ],
+      ".main-bottom-dock-inner": [
+        1152,
+        1988,
+        1536,
+        152
+      ],
+      ".main-section": [
+        44,
+        190,
+        3752,
+        1780
+      ]
+    },
+    "tree": [
+      {
+        "path": "root>div.main-shell-bg-stack[0]",
+        "rect": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-shell-bg-stack[0]>span.main-shell-bg-layer.is-base[0]",
+        "rect": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[1]",
+        "rect": [
+          40,
+          24,
+          3760,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[1]>div.main-top-left[0]",
+        "rect": [
+          40,
+          24,
+          2444,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[1]>div.main-top-left[0]>p.main-brand-title[0]",
+        "rect": [
+          72,
+          62.2,
+          406,
+          73.59
+        ],
+        "font": "36.8px"
+      },
+      {
+        "path": "root>header.main-top-chrome[1]>div.main-top-left[0]>div.main-top-search-wrap[1]",
+        "rect": [
+          538,
+          55,
+          1710,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[1]>div.main-top-left[0]>div.main-top-primary-actions[2]",
+        "rect": [
+          2308,
+          55,
+          144,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[1]>div.main-top-right[1]",
+        "rect": [
+          3128,
+          24,
+          672,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[1]>div.main-top-right[1]>button.main-top-browse-toggle[0]",
+        "rect": [
+          3160,
+          55,
+          296,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[1]>div.main-top-right[1]>div.main-top-quick-access-compact[1]",
+        "rect": [
+          3472,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[1]>div.main-top-right[1]>button.main-circle-btn.main-top-verse-settings-btn[2]",
+        "rect": [
+          3576,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[1]>div.main-top-right[1]>button.main-circle-btn.main-top-main-settings-btn[3]",
+        "rect": [
+          3680,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-verses[2]",
+        "rect": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-verses[2]>section.main-section.main-verses-section[0]",
+        "rect": [
+          44,
+          190,
+          3752,
+          1780
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-verses[2]>section.main-section.main-verses-section[0]>div.main-section-head.main-verse-hub-head[0]",
+        "rect": [
+          44,
+          190,
+          3752,
+          195.5
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-verses[2]>section.main-section.main-verses-section[0]>div.main-verse-hub-grid[1]",
+        "rect": [
+          44,
+          385.5,
+          3752,
+          1584.5
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]",
+        "rect": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]",
+        "rect": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]>button.main-dock-btn[0]",
+        "rect": [
+          1271.59,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]>button.main-dock-btn[1]",
+        "rect": [
+          1568.8,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-active[2]",
+        "rect": [
+          1861.68,
+          2003.52,
+          116.64,
+          116.64
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]>button.main-dock-btn[3]",
+        "rect": [
+          2163.19,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[3]>div.main-bottom-dock-inner[0]>button.main-dock-btn[4]",
+        "rect": [
+          2460.39,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-shell-watermark[4]",
+        "rect": [
+          3640.19,
+          2092.31,
+          179.81,
+          51.69
+        ],
+        "font": "10.56px"
+      },
+      {
+        "path": "root>div.main-shell-watermark[4]>span[0]",
+        "rect": [
+          3660.19,
+          2103.31,
+          139.81,
+          28
+        ],
+        "font": "10.56px"
+      },
+      {
+        "path": "root>div.main-support-rail[5]",
+        "rect": [
+          3648,
+          176,
+          164,
+          1796
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-support-rail[5]>div.main-support-rail__region[0]",
+        "rect": [
+          3648,
+          176,
+          164,
+          1796
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-support-rail[5]>div.main-support-rail__region[0]>div.main-support-rail__anchor[0]",
+        "rect": [
+          3244,
+          913.68,
+          568,
+          320.64
+        ],
+        "font": "16px"
+      }
+    ]
+  },
+  "profile": {
+    "label": "profile",
+    "inner": [
+      3840,
+      2160
+    ],
+    "docClient": [
+      3840,
+      2160
+    ],
+    "bodyClient": [
+      1920,
+      1080
+    ],
+    "htmlFontSize": "16px",
+    "scaleAttr": "2",
+    "scaleVar": "2",
+    "currentCSSZoom": 2,
+    "landmarks": {
+      ".main-shell-root": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      ".main-shell-stage": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      ".main-top-left": [
+        40,
+        24,
+        2444,
+        150
+      ],
+      ".main-bottom-dock-inner": [
+        1152,
+        1988,
+        1536,
+        152
+      ],
+      ".main-section": [
+        44,
+        190,
+        3752,
+        1780
+      ]
+    },
+    "tree": [
+      {
+        "path": "root>header.main-top-chrome[0]",
+        "rect": [
+          40,
+          24,
+          3760,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]",
+        "rect": [
+          40,
+          24,
+          2444,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>p.main-brand-title[0]",
+        "rect": [
+          72,
+          62.2,
+          425,
+          73.59
+        ],
+        "font": "36.8px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>div.main-top-search-wrap[1]",
+        "rect": [
+          557,
+          55,
+          1691,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-left[0]>div.main-top-primary-actions[2]",
+        "rect": [
+          2308,
+          55,
+          144,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]",
+        "rect": [
+          3308,
+          24,
+          492,
+          150
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-profile-back-btn[0]",
+        "rect": [
+          3340,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>div.main-top-quick-access[1]",
+        "rect": [
+          3444,
+          55,
+          116,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-verse-settings-btn[2]",
+        "rect": [
+          3576,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>header.main-top-chrome[0]>div.main-top-right[1]>button.main-circle-btn.main-top-main-settings-btn[3]",
+        "rect": [
+          3680,
+          55,
+          88,
+          88
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-profile[1]",
+        "rect": [
+          0,
+          0,
+          3840,
+          2160
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-profile[1]>section.main-section.main-profile-section[0]",
+        "rect": [
+          44,
+          190,
+          3752,
+          1780
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>main.main-shell-stage.section-profile[1]>section.main-section.main-profile-section[0]>div.main-empty-state.is-error[0]",
+        "rect": [
+          44,
+          190,
+          3752,
+          1780
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]",
+        "rect": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]",
+        "rect": [
+          1152,
+          1988,
+          1536,
+          152
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[0]",
+        "rect": [
+          1271.59,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[1]",
+        "rect": [
+          1568.8,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-verse[2]",
+        "rect": [
+          1861.68,
+          2005.68,
+          116.64,
+          116.64
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn[3]",
+        "rect": [
+          2163.19,
+          2010,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>nav.main-bottom-dock.main-mobile-dock[2]>div.main-bottom-dock-inner[0]>button.main-dock-btn.is-active[4]",
+        "rect": [
+          2460.39,
+          2008,
+          108,
+          108
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-shell-watermark[3]",
+        "rect": [
+          3671.25,
+          2092.31,
+          148.75,
+          51.69
+        ],
+        "font": "10.56px"
+      },
+      {
+        "path": "root>div.main-shell-watermark[3]>span[0]",
+        "rect": [
+          3691.25,
+          2103.31,
+          108.75,
+          28
+        ],
+        "font": "10.56px"
+      },
+      {
+        "path": "root>div.main-support-rail[4]",
+        "rect": [
+          3648,
+          176,
+          164,
+          1796
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-support-rail[4]>div.main-support-rail__region[0]",
+        "rect": [
+          3648,
+          176,
+          164,
+          1796
+        ],
+        "font": "16px"
+      },
+      {
+        "path": "root>div.main-support-rail[4]>div.main-support-rail__region[0]>div.main-support-rail__anchor[0]",
+        "rect": [
+          3244,
+          913.68,
+          568,
+          320.64
+        ],
+        "font": "16px"
+      }
+    ]
+  }
+}

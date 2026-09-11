@@ -1,0 +1,96 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #111; color: #eee; font: 16px sans-serif; }
+  #vwvh { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; }
+  #dvh { position: absolute; top: 0; left: 0; width: 100dvw; height: 100dvh; pointer-events: none; }
+  #pct { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  #fixedBR { position: fixed; right: 0; bottom: 0; width: 100px; height: 100px; background: rgba(255,0,0,.4); }
+  #fixedTL { position: fixed; left: 0; top: 0; width: 100px; height: 100px; background: rgba(0,255,0,.4); }
+  #scroller { position: absolute; left: 200px; top: 200px; width: 400px; height: 300px; overflow: auto; background: #222; }
+  #scroller .sticky { position: sticky; top: 0; height: 40px; background: #555; }
+  #scroller .filler { height: 3000px; }
+  #container { container-type: inline-size; width: 100%; }
+  #cq { color: rgb(0, 0, 255); }
+  @container (min-width: 1900px) { #cq { color: rgb(255, 0, 0); } }
+  #mq { color: rgb(0, 0, 255); }
+  @media (min-width: 2240px) { #mq { color: rgb(255, 0, 0); } }
+  #overlay { position: fixed; inset: 0; z-index: 10; }
+  dialog { width: 400px; height: 200px; padding: 0; border: 0; margin: auto; }
+  #pop { width: 300px; height: 150px; margin: 0; inset: auto; top: 50px; left: 50px; }
+  #spacer { height: 5000px; }
+  #box { position: absolute; left: 500px; top: 700px; width: 300px; height: 300px; background: #333; }
+  #img { width: 400px; height: auto; display: block; position: absolute; left: 900px; top: 700px; }
+</style></head>
+<body>
+<div id="vwvh"></div><div id="dvh"></div><div id="pct"></div>
+<div id="fixedTL"></div><div id="fixedBR"></div>
+<div id="scroller"><div class="sticky">sticky</div><div class="filler"></div></div>
+<div id="container"><span id="cq">cq</span> <span id="mq">mq</span></div>
+<div id="box"></div>
+<img id="img" alt="" sizes="400px"
+  srcset="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22200%22%3E%3Crect%20width%3D%22400%22%20height%3D%22200%22%20fill%3D%22%23446%22%2F%3E%3C%2Fsvg%3E 400w, data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22400%22%3E%3Crect%20width%3D%22800%22%20height%3D%22400%22%20fill%3D%22%23664%22%2F%3E%3C%2Fsvg%3E 800w, data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221600%22%20height%3D%22800%22%3E%3Crect%20width%3D%221600%22%20height%3D%22800%22%20fill%3D%22%23864%22%2F%3E%3C%2Fsvg%3E 1600w">
+<dialog id="dlg"></dialog>
+<div id="pop" popover></div>
+<div id="spacer"></div>
+<div id="overlay"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const mode = q.get('mode') || 'none';
+  const z = Number(q.get('z') || '1');
+  if (mode === 'html') document.documentElement.style.zoom = String(z);
+  if (mode === 'body') document.body.style.zoom = String(z);
+  window.__events = [];
+  document.getElementById('overlay').addEventListener('pointerdown', (e) => {
+    window.__events.push({ clientX: e.clientX, clientY: e.clientY, offsetX: e.offsetX, offsetY: e.offsetY, pageX: e.pageX, pageY: e.pageY, screenX: e.screenX });
+  });
+  const r = (el) => { const b = el.getBoundingClientRect(); return [Math.round(b.left*100)/100, Math.round(b.top*100)/100, Math.round(b.width*100)/100, Math.round(b.height*100)/100]; };
+  window.__measure = async () => {
+    const out = {};
+    out.supportsZoom = CSS.supports('zoom', '2');
+    out.hasCurrentCSSZoom = 'currentCSSZoom' in Element.prototype;
+    out.currentCSSZoom = document.body.currentCSSZoom;
+    out.inner = [innerWidth, innerHeight];
+    out.docClient = [document.documentElement.clientWidth, document.documentElement.clientHeight];
+    out.bodyClient = [document.body.clientWidth, document.body.clientHeight];
+    out.vv = visualViewport ? [visualViewport.width, visualViewport.height, visualViewport.scale] : null;
+    out.dpr = devicePixelRatio;
+    out.mq2240 = matchMedia('(min-width: 2240px)').matches;
+    out.mqCss = getComputedStyle(document.getElementById('mq')).color;
+    out.cqCss = getComputedStyle(document.getElementById('cq')).color;
+    const vwvh = document.getElementById('vwvh');
+    out.vwvh_offset = [vwvh.offsetWidth, vwvh.offsetHeight];
+    out.vwvh_rect = r(vwvh);
+    out.vwvh_computed = getComputedStyle(vwvh).width;
+    const dvh = document.getElementById('dvh');
+    out.dvh_offset = [dvh.offsetWidth, dvh.offsetHeight];
+    out.dvh_rect = r(dvh);
+    const pct = document.getElementById('pct');
+    out.pct_offset = [pct.offsetWidth, pct.offsetHeight];
+    out.pct_rect = r(pct);
+    out.fixedBR_rect = r(document.getElementById('fixedBR'));
+    out.fixedTL_rect = r(document.getElementById('fixedTL'));
+    out.box_rect = r(document.getElementById('box'));
+    out.box_offset = [document.getElementById('box').offsetLeft, document.getElementById('box').offsetTop];
+    const sc = document.getElementById('scroller');
+    sc.scrollTop = 500;
+    out.scroller = { scrollTop: sc.scrollTop, scrollHeight: sc.scrollHeight, clientHeight: sc.clientHeight, rect: r(sc), stickyRect: r(sc.querySelector('.sticky')) };
+    window.scrollTo(0, 400);
+    await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+    out.docScroll = { scrollY, docScrollTop: document.documentElement.scrollTop, scrollHeight: document.documentElement.scrollHeight, fixedTLAfterScroll: r(document.getElementById('fixedTL')), boxAfterScroll: r(document.getElementById('box')) };
+    window.scrollTo(0, 0);
+    const dlg = document.getElementById('dlg'); dlg.showModal();
+    out.dialog_rect = r(dlg); out.dialog_offset = [dlg.offsetWidth, dlg.offsetHeight]; dlg.close();
+    const pop = document.getElementById('pop'); pop.showPopover();
+    out.pop_rect = r(pop); pop.hidePopover();
+    const img = document.getElementById('img');
+    await (img.decode ? img.decode().catch(()=>{}) : Promise.resolve());
+    out.img = { currentSrcWidth: (img.currentSrc.match(/width%3D%22(\d+)/)||[])[1], rect: r(img), naturalWidth: img.naturalWidth };
+    out.ro = await new Promise((res) => { const ro = new ResizeObserver((entries) => { res([entries[0].contentRect.width, entries[0].contentRect.height]); ro.disconnect(); }); ro.observe(vwvh); });
+    out.io = await new Promise((res) => { const io = new IntersectionObserver((entries) => { const e = entries[0]; res({ rootBounds: e.rootBounds ? [e.rootBounds.width, e.rootBounds.height] : null, ratio: e.intersectionRatio }); io.disconnect(); }); io.observe(document.getElementById('box')); });
+    out.events = window.__events;
+    return out;
+  };
+</script>
+</body></html>

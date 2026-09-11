@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import {BrowserRouter, Routes, Route, Navigate} from 'react-router';
 import './index.css'
 import { installMediaFallback } from './utils/mediaFallback.js';
+import { installDisplayScale } from './displayScale/installDisplayScale.js';
 import App from './App.jsx'
 import Protect from './pages/Components/protect.jsx';
 import AuthProvider from './Auth.jsx';
@@ -33,6 +34,12 @@ import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } 
 
 const removeMediaFallback = installMediaFallback({ document, backendUrl: import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL });
 if (import.meta.hot) import.meta.hot.dispose(removeMediaFallback);
+
+// Adaptive large-display scaling: fit the document root before the first frame
+// paints so a 4K/TV viewport never shows the unscaled interface first. Inert
+// (scale 1, no overrides) on every viewport up to and including 1920×1080.
+const removeDisplayScale = installDisplayScale();
+if (import.meta.hot) import.meta.hot.dispose(removeDisplayScale);
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

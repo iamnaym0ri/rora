@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { toLayoutLength, toLayoutRect } from "../../displayScale/displayScale.js";
 import roraLogo from "../../assets/RoraSM.png";
 import Galaxy from "./Galaxy.jsx";
 import LoginShowcase from "./LoginShowcase.jsx";
@@ -25,17 +26,19 @@ export default function LoginLayout({ children }) {
     const align = () => {
       reset();
       if (!window.matchMedia("(min-width: 900px) and (min-height: 601px)").matches) return;
-      const cardRect = form.getBoundingClientRect();
-      const imageRect = carousel.getBoundingClientRect();
-      const showcaseRect = showcase.getBoundingClientRect();
+      // Rects are viewport pixels; the custom properties below are layout
+      // lengths. Convert once so the fit survives large-display root zoom.
+      const cardRect = toLayoutRect(form.getBoundingClientRect());
+      const imageRect = toLayoutRect(carousel.getBoundingClientRect());
+      const showcaseRect = toLayoutRect(showcase.getBoundingClientRect());
       if (!cardRect.height || !imageRect.height) return;
 
       const cardMiddle = cardRect.top + cardRect.height / 2;
       const imageMiddle = imageRect.top + imageRect.height / 2;
       // Offset the extra height in the grid so the logo and form top stay put.
-      page.style.setProperty("--login-form-base-height", `${form.parentElement.getBoundingClientRect().height}px`);
+      page.style.setProperty("--login-form-base-height", `${toLayoutLength(form.parentElement.getBoundingClientRect().height)}px`);
       page.style.setProperty("--login-card-requested-growth", `${Math.max(0, 2 * (imageMiddle - cardMiddle))}px`);
-      const growth = form.getBoundingClientRect().height - cardRect.height;
+      const growth = toLayoutLength(form.getBoundingClientRect().height) - cardRect.height;
       // When growth is limited by the footer, shorten the preview from below.
       // Its compensating margin keeps the headline and image top in place.
       const trim = Math.max(0, 2 * (imageMiddle - cardMiddle) - growth);
