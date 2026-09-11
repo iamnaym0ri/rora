@@ -1,0 +1,4292 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, Ban, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";
+import toast from "react-hot-toast";
+import { useLocation, useNavigate } from "react-router";
+import axios from "../../axios.jsx";
+import { getVerseMeta, mergeVerseMetadata, resolveHeroAsset } from "../utils/verseVisuals.js";
+import { isComingSoonVerse } from "../utils/verseAvailability.js";
+import { useAuth } from "../../useAuth.js";
+import { useMain } from "../useMain.js";
+import { emitVerseEnter } from "../verses/verseEvents.js";
+import usePollingLoop from "./hooks/usePollingLoop.js";
+import useMessageScroll from "./hooks/useMessageScroll.js";
+import { subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
+import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";
+import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
+import {
+  buildLookIntoRows,
+  lookIntoVerseFontClass,
+  isImageMime,
+  isImageUrl,
+  makeComposerDraft,
+  messageMedia,
+  normalizeMessageMeta,
+  revokeComposerDraft,
+  threadAvatar,
+  toLookIntoMessage,
+  toMainMessage,
+  userLabel,
+} from "./lib/messageNormalize.js";
+import ThreadList from "./components/ThreadList.jsx";
+import LookIntoRail from "./components/LookIntoRail.jsx";
+import LookIntoNativeConversation from "./components/LookIntoNativeConversation.jsx";
+import MessageComposer from "./components/MessageComposer.jsx";
+import GifPickerModal from "./components/GifPickerModal.jsx";
+import CallBanner from "./components/CallBanner.jsx";
+import VcRoomOverlay from "./vc/VcRoomOverlay.jsx";
+import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";
+import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";
+import {
+  isNativeLookIntoTarget,
+  editLookIntoMessage,
+  deleteLookIntoMessage,
+  loadNativeLookIntoConversation,
+  LOOK_INTO_MEDIUM,
+  markNativeLookIntoRead,
+  sendNativeLookIntoReply,
+} from "./lib/lookIntoCommunication.js";
+import { useAttachmentAccess } from "../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
+import LoadingState from "../../components/LoadingState.jsx";
+import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
+import SharedPostCard from "./components/SharedPostCard.jsx";
+import SharedBoardCard from "./components/SharedBoardCard.jsx";
+import SharedPostDeepLinkPrompt from "./components/SharedPostDeepLinkPrompt.jsx";
+import JoinVerseModal from "./components/JoinVerseModal.jsx";
+import MessageRow from "../../components/threadActions/MessageRow.jsx";
+import ConversationMenu, { CloseDmConfirm } from "./components/ConversationMenu.jsx";
+import GroupCreateModal from "./components/GroupCreateModal.jsx";
+import GroupManageModal from "./components/GroupManageModal.jsx";
+import { useUserModeration } from "../moderation/userModerationContext.js";
+import { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";
+import ShareSheetModal from "../components/ShareSheetModal.jsx";
+import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
+import useMobileViewport from "../mobile/useMobileViewport.js";
+import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
+import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
+import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";
+
+const COMPOSER_MIN_HEIGHT = 40;
+const COMPOSER_MAX_HEIGHT = 176;
+const ACTIVE_POLL_MS = 4500;
+const LIST_POLL_MS = 15000;
+const BG_POLL_MS = 60000;
+
+function isGifAttachment(item) {
+  return String(item?.type || "").toLowerCase() === "gif";
+}
+
+function isMessagePhoneSwipeExcludedTarget(target) {
+  const node = target instanceof Element ? target : null;
+  if (!node) return false;
+  return !!node.closest([
+    "button",
+    "a",
+    "input",
+    "textarea",
+    "select",
+    "option",
+    "label",
+    "[contenteditable='true']",
+    "[data-message-carousel='true']",
+    ".shared-post-card-media",
+    ".shared-post-overlay-media",
+    ".shared-post-carousel-btn",
+    ".main-chat-media-grid",
+    ".main-chat-media-item",
+    ".main-message-composer",
+    ".main-mobile-sheet",
+  ].join(", "));
+}
+
+function normalizeGifPayload(gif) {
+  if (!gif || typeof gif !== "object") return null;
+  const providerId = String(gif.providerId || gif.id || "").trim();
+  const url = String(gif.url || "").trim();
+  if (!providerId || !url) return null;
+  const width = Number(gif.width);
+  const height = Number(gif.height);
+  return {
+    type: "gif",
+    provider: "giphy",
+    providerId,
+    url,
+    previewUrl: gif.previewUrl || null,
+    width: Number.isFinite(width) && width > 0 ? width : null,
+    height: Number.isFinite(height) && height > 0 ? height : null,
+  };
+}
+
+
+function linkifyMessage(text) {
+  const source = String(text || "");
+  if (!source) return null;
+  const regex = /(https?:\/\/[^\s]+)/g;
+  const nodes = [];
+  let lastIndex = 0;
+  let idx = 0;
+  let match = regex.exec(source);
+  while (match) {
+    const url = match[0];
+    const start = match.index;
+    if (start > lastIndex) nodes.push(source.slice(lastIndex, start));
+    nodes.push(
+      <a
+        key={`msg-link-${idx++}`}
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {url}
+      </a>
+    );
+    lastIndex = start + url.length;
+    match = regex.exec(source);
+  }
+  if (lastIndex < source.length) nodes.push(source.slice(lastIndex));
+  return nodes;
+}
+
+function DateSeparator({ label }) {
+  return (
+    <div className="main-chat-date-separator">
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function UnreadMarker() {
+  return (
+    <div className="main-chat-unread-marker">
+      <span>Unread messages</span>
+    </div>
+  );
+}
+
+function mergeById(rows = []) {
+  const map = new Map();
+  for (const row of rows) {
+    const key = row?.id ?? row?.messageId;
+    if (key == null) continue;
+    map.set(String(key), row);
+  }
+  return [...map.values()];
+}
+
+function firstTextId(...values) {
+  for (const value of values) {
+    if (value == null) continue;
+    const next = String(value).trim();
+    if (next) return next;
+  }
+  return "";
+}
+
+function buildCursor(createdAt, id) {
+  if (!createdAt || id == null) return null;
+  return `${createdAt}|${id}`;
+}
+
+function messageSnippet(text, hasAttachment = false) {
+  const base = String(text || "").trim();
+  if (base) return base.slice(0, 120);
+  return hasAttachment ? "[attachment]" : "[message]";
+}
+
+function isEmojiOnlyMessage(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return false;
+  const compact = raw.replace(/\s+/g, "");
+  if (!compact || compact.length > 12) return false;
+  return /^[\p{Extended_Pictographic}\uFE0F\u200D]+$/u.test(compact);
+}
+
+function isAestheticVerseLabel(value) {
+  return String(value || "").toLowerCase().includes("aesthetic");
+}
+
+function decorateVerseTitle(value) {
+  const clean = String(value || "").replace(/✨/g, "").trim();
+  if (!clean) return "✨ Aesthetic Verse ✨";
+  return `✨ ${clean} ✨`;
+}
+
+function normalizeVerseKey(value) {
+  const key = String(value || "").trim().toLowerCase();
+  return key === "aesthetic" ? "aesthetics" : key;
+}
+
+function firstNumberId(...values) {
+  for (const value of values) {
+    const next = Number(value);
+    if (Number.isFinite(next) && next > 0) return next;
+  }
+  return null;
+}
+
+function firstTextValue(...values) {
+  for (const value of values) {
+    if (value == null) continue;
+    const next = String(value).trim();
+    if (next) return next;
+  }
+  return "";
+}
+
+function resolveSharedPostId(sharedContent = {}) {
+  const navTarget = sharedContent?.navTarget || {};
+  const params = navTarget?.params || {};
+  return firstTextValue(
+    navTarget.postId,
+    navTarget.post_id,
+    params.postId,
+    params.post_id,
+    sharedContent.postId,
+    sharedContent.post_id,
+    sharedContent.contentId,
+    sharedContent.id
+  );
+}
+
+function resolveSharedPostVerseType(sharedContent = {}) {
+  const navTarget = sharedContent?.navTarget || {};
+  const params = navTarget?.params || {};
+  const explicit = normalizeVerseKey(firstTextValue(
+    navTarget.verseType,
+    navTarget.verseKey,
+    navTarget.verse_type,
+    navTarget.verse_key,
+    params.verseType,
+    params.verseKey,
+    params.verse_type,
+    params.verse_key,
+    sharedContent.verseType,
+    sharedContent.verseKey,
+    sharedContent.verse_type,
+    sharedContent.verse_key
+  ));
+  if (explicit) return explicit;
+  const contentType = String(sharedContent?.contentType || "").trim().toLowerCase();
+  if (contentType.endsWith("_post")) return normalizeVerseKey(contentType.slice(0, -"_post".length));
+  if (contentType === "verse-post" || contentType === "verse_post") {
+    return normalizeVerseKey(navTarget.verse || params.verse || "");
+  }
+  return "";
+}
+
+function resolveSharedPostVerseId(sharedContent = {}) {
+  const navTarget = sharedContent?.navTarget || {};
+  const params = navTarget?.params || {};
+  return firstNumberId(
+    navTarget.verseId,
+    navTarget.verse_id,
+    params.verseId,
+    params.verse_id,
+    sharedContent.verseId,
+    sharedContent.verse_id
+  );
+}
+
+function resolveSharedMainPostOwnerId(sharedContent = {}) {
+  const navTarget = sharedContent?.navTarget || {};
+  const params = navTarget?.params || {};
+  return firstNumberId(
+    navTarget.profileUserId,
+    navTarget.profile_user_id,
+    navTarget.userId,
+    navTarget.user_id,
+    params.profileUserId,
+    params.profile_user_id,
+    params.userId,
+    params.user_id,
+    sharedContent.profileUserId,
+    sharedContent.profile_user_id,
+    sharedContent.authorUserId,
+    sharedContent.author_user_id,
+    sharedContent.ownerUserId,
+    sharedContent.owner_user_id,
+    sharedContent.userId,
+    sharedContent.user_id
+  );
+}
+
+function resolveSharedPostKind(sharedContent = {}) {
+  const value = String(sharedContent?.postType || sharedContent?.contentType || "").trim().toLowerCase();
+  return value.includes("tweet") ? "tweet" : "post";
+}
+
+function titleCaseVerse(value) {
+  const key = normalizeVerseKey(value);
+  if (!key) return "Verse";
+  return key
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
+    .join(" ");
+}
+
+export default function MessagesSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
+  const { user } = useAuth();
+  const {
+    inboxFocusIntent,
+    clearInboxFocusIntent,
+    setVerseSettingsOpen,
+    openProfileForUser,
+    pushInboxFocusIntent,
+  } = useMain();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isPhone } = useMobileViewport();
+  const { openBlock, openReport } = useUserModeration();
+  const fileInputRef = useRef(null);
+  const composerInputRef = useRef(null);
+  const composerDraftsRef = useRef([]);
+  const pendingThreadIdRef = useRef(null);
+  const selectedThreadIdRef = useRef(null);
+  const callSessionRef = useRef(null);
+  const threadsRef = useRef([]);
+  const mainSinceCursorRef = useRef(null);
+  const lookIntoSinceCursorRef = useRef(null);
+  const lookIntoThreadRef = useRef(null);
+  const tabletActionPillRef = useRef(null);
+  const tabletCollapsedRailSwipeRef = useRef(null);
+  const restoredThreadIntentRef = useRef("");
+  const phoneNestedSheetTimerRef = useRef(null);
+
+  const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
+  const [threads, setThreads] = useState([]);
+  const [contacts, setContacts] = useState([]);
+  const [selectedThreadId, setSelectedThreadId] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [pagination, setPagination] = useState({ hasMore: false, nextBefore: null, nextSince: null, limit: 40 });
+  const [threadError, setThreadError] = useState("");
+  const [loadingThreads, setLoadingThreads] = useState(true);
+  const [loadingThread, setLoadingThread] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [editingMessageId, setEditingMessageId] = useState(null);
+  const [messageEditDraft, setMessageEditDraft] = useState("");
+  const [deleteConfirmMessageId, setDeleteConfirmMessageId] = useState(null);
+  const [mutatingMessageId, setMutatingMessageId] = useState(null);
+  const [selectedActionMessageId, setSelectedActionMessageId] = useState(null);
+
+  const [contactQuery, setContactQuery] = useState("");
+  const [startingDmId, setStartingDmId] = useState(null);
+  const [composerText, setComposerText] = useState("");
+  const [composerFiles, setComposerFiles] = useState([]);
+  const [composerReply, setComposerReply] = useState(null);
+  const [lookIntoReplyTargetSubaccountId, setLookIntoReplyTargetSubaccountId] = useState("");
+
+  const [lookInto, setLookInto] = useState([]);
+  const [loadingLookInto, setLoadingLookInto] = useState(true);
+  const [lookIntoThread, setLookIntoThread] = useState(null);
+  const [lookIntoMessages, setLookIntoMessages] = useState([]);
+  const [loadingLookIntoThread, setLoadingLookIntoThread] = useState(false);
+  const [lookIntoThreadError, setLookIntoThreadError] = useState("");
+  const [lookIntoSelfSubaccountId, setLookIntoSelfSubaccountId] = useState(null);
+  const [lookIntoSending, setLookIntoSending] = useState(false);
+  const [activeMode, setActiveMode] = useState("main");
+  const [leftRailTab, setLeftRailTab] = useState("dms");
+  const [isTabletMessagesLayout, setIsTabletMessagesLayout] = useState(false);
+
+  const openReportSubject = useCallback((subject) => openReport(subject), [openReport]);
+
+  // Saving is a fetch → blob → download, so it can fail (CORS, offline) and
+  // fall back to a tab. Saying which happened is the difference between "it
+  // saved" and "why did that open a tab".
+  const reportAttachmentSave = useCallback((result) => {
+    if (result?.ok) toast.success(`Saved ${result.filename}`);
+    else if (result?.reason === "fallback_tab") toast("Opened in a new tab — save it from there.");
+    else toast.error("Could not save that file.");
+  }, []);
+
+  const reportTextCopy = useCallback((ok) => {
+    if (ok) toast.success("Copied");
+    else toast.error("Could not copy that.");
+  }, []);
+  const [tabletRailExpanded, setTabletRailExpanded] = useState(false);
+  const [tabletCollapsedRailMode, setTabletCollapsedRailMode] = useState("dms");
+  const [tabletLookIntoVerseIndex, setTabletLookIntoVerseIndex] = useState(0);
+  const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
+
+  const [gifPickerOpen, setGifPickerOpen] = useState(false);
+  const [selectedGif, setSelectedGif] = useState(null);
+  const [gifAvailability, setGifAvailability] = useState({
+    checked: false,
+    status: "unknown",
+    message: "",
+    cooldownUntil: 0,
+  });
+  const gifAvailabilityRef = useRef({
+    checked: false,
+    status: "unknown",
+    message: "",
+    cooldownUntil: 0,
+  });
+
+  const [activeCall, setActiveCall] = useState(null);
+  const [callNotice, setCallNotice] = useState("");
+  const [callBusy, setCallBusy] = useState(false);
+  const [callSession, setCallSession] = useState(null);
+  const [lkSession, setLkSession] = useState({ wsUrl: "", token: "", roomName: "" });
+  const [vcOverlayOpen, setVcOverlayOpen] = useState(false);
+  const [uploadPercent, setUploadPercent] = useState(0);
+  const [attachmentsNotice, setAttachmentsNotice] = useState("");
+  const [mainUnreadMarkerMessageId, setMainUnreadMarkerMessageId] = useState(null);
+  const lookIntoAttachmentAccess = useAttachmentAccess({
+    verseId: activeMode === "lookInto" && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
+      ? Number(lookIntoThread?.verseId) || null
+      : null,
+  });
+
+  const [realtimeState, setRealtimeState] = useState("off");
+  const [realtimeFallback, setRealtimeFallback] = useState(false);
+  const [realtimeDetail, setRealtimeDetail] = useState("");
+  const [isHidden, setIsHidden] = useState(typeof document !== "undefined" ? document.hidden : false);
+  const realtimeEnabled = ["1", "true"].includes(
+    String(import.meta.env.VITE_RORA_REALTIME || "").trim().toLowerCase()
+  );
+  const showDevRealtimeLabel = String(import.meta.env.VITE_MAIN_MESSAGES_SHOW_REALTIME_LABEL || "").trim() === "1";
+
+  const [sharedPostDeepLinkPrompt, setSharedPostDeepLinkPrompt] = useState(null);
+  const [sharedPostDeepLinkBusy, setSharedPostDeepLinkBusy] = useState(false);
+  const [imageViewer, setImageViewer] = useState(null);
+  const [joinVerseModal, setJoinVerseModal] = useState(null);
+  const [forwardShareTarget, setForwardShareTarget] = useState(null);
+
+  // Group creation moved out of the rail into a dedicated overlay: it now
+  // carries a name, a picture, a description and a member picker, which the
+  // three-field inline panel had no room for.
+  const [groupCreateOpen, setGroupCreateOpen] = useState(false);
+  const [groupManageOpen, setGroupManageOpen] = useState(false);
+  const [closeDmConfirmOpen, setCloseDmConfirmOpen] = useState(false);
+  const [conversationActionBusy, setConversationActionBusy] = useState(false);
+
+  // Phase 3 phone stack: thread list <-> active thread, plus details sheet.
+  // Only consulted while the shell is in phone mode (<600px).
+  const [phoneThreadOpen, setPhoneThreadOpen] = useState(false);
+  const [phoneDetailsOpen, setPhoneDetailsOpen] = useState(false);
+  useBodyScrollLock(!!imageViewer);
+
+  const openImageAttachmentViewer = useCallback((item = {}) => {
+    const url = String(item?.url || "").trim();
+    if (!url) return;
+    setImageViewer({
+      url,
+      name: String(item?.name || "attachment").trim() || "attachment",
+    });
+  }, []);
+
+  const closeImageAttachmentViewer = useCallback(() => {
+    setImageViewer(null);
+  }, []);
+
+  useEffect(() => {
+    if (!imageViewer) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeImageAttachmentViewer();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [closeImageAttachmentViewer, imageViewer]);
+
+  const closePhoneThread = useCallback(() => {
+    setPhoneThreadOpen(false);
+    setPhoneDetailsOpen(false);
+  }, []);
+
+  const openPhoneNestedSheet = useCallback((openNext) => {
+    setPhoneDetailsOpen(false);
+    if (phoneNestedSheetTimerRef.current) window.clearTimeout(phoneNestedSheetTimerRef.current);
+    phoneNestedSheetTimerRef.current = window.setTimeout(() => {
+      phoneNestedSheetTimerRef.current = null;
+      openNext?.();
+    }, 210);
+  }, []);
+
+  useEffect(() => () => {
+    if (phoneNestedSheetTimerRef.current) window.clearTimeout(phoneNestedSheetTimerRef.current);
+  }, []);
+
+  const openProfileFromConversation = useCallback((userId) => {
+    const returnToken = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const previousState = location.state && typeof location.state === "object" ? location.state : {};
+    return openProfileForUser(userId, {
+      returnTo: {
+        section: "messages",
+        path: `${location.pathname || "/main/messages"}${location.search || ""}${location.hash || ""}`,
+        state: {
+          ...previousState,
+          messageThreadReturn: {
+            token: returnToken,
+            mode: activeMode,
+            threadId: activeMode === "main" ? selectedThreadId : (lookIntoThread?.threadId || null),
+            instanceKey: activeMode === "lookInto" ? (lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "") : "",
+            phoneThreadOpen: isPhone ? phoneThreadOpen : false,
+          },
+        },
+      },
+    });
+  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, openProfileForUser, phoneThreadOpen, selectedThreadId]);
+  const {
+    roomStatus,
+    participants: roomParticipants,
+    chatMessages: roomChatMessages,
+    mediaState,
+    canChat: roomCanChat,
+    lastError: roomError,
+    room: liveKitRoom,
+    connectRoom,
+    disconnectRoom,
+    toggleMic,
+    toggleCamera,
+    sendChat,
+    clearError: clearRoomError,
+  } = useLiveKitRoom();
+
+  useEffect(() => {
+    callSessionRef.current = callSession;
+  }, [callSession]);
+
+  useEffect(() => {
+    gifAvailabilityRef.current = gifAvailability;
+  }, [gifAvailability]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mediaQueryList = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
+    const syncLayout = () => setIsTabletMessagesLayout(mediaQueryList.matches);
+
+    syncLayout();
+
+    if (typeof mediaQueryList.addEventListener === "function") {
+      mediaQueryList.addEventListener("change", syncLayout);
+      return () => mediaQueryList.removeEventListener("change", syncLayout);
+    }
+
+    mediaQueryList.addListener(syncLayout);
+    return () => mediaQueryList.removeListener(syncLayout);
+  }, []);
+
+  useEffect(() => {
+    if (isTabletMessagesLayout) {
+      setTabletRailExpanded(false);
+      return;
+    }
+    setTabletActionsOpen(false);
+  }, [isTabletMessagesLayout]);
+
+  useEffect(() => {
+    if (!tabletActionsOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      const target = event?.target;
+      if (tabletActionPillRef.current?.contains(target)) return;
+      setTabletActionsOpen(false);
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [tabletActionsOpen]);
+
+  const formatRealtimeReason = useCallback((reason) => {
+    const key = String(reason || "").trim().toLowerCase();
+    if (key === "disabled") return "disabled flag: set VITE_RORA_REALTIME=1 and restart dev server";
+    if (key === "not_configured") return "missing VITE_BACKEND_URL or VITE_API_BASE_URL in frontend env";
+    if (key === "missing_thread_id") return "no active thread selected";
+    if (key === "channel_error") return "realtime channel error";
+    if (key === "timed_out") return "realtime channel timed out";
+    if (key === "closed") return "realtime channel closed";
+    if (key === "subscribed") return "gateway stream connected";
+    if (key === "connecting" || key === "joining") return "gateway stream connecting...";
+    if (!key) return "";
+    return key;
+  }, []);
+
+  useEffect(() => {
+    selectedThreadIdRef.current = selectedThreadId;
+  }, [selectedThreadId]);
+
+  useEffect(() => {
+    threadsRef.current = threads;
+  }, [threads]);
+
+  const loadMetadata = useCallback(async () => {
+    try {
+      const res = await axios.get("/rora/main/verses/metadata");
+      setMetaMap(mergeVerseMetadata(res.data?.metadata || {}));
+    } catch {
+      setMetaMap(mergeVerseMetadata());
+    }
+  }, []);
+
+  const loadContacts = useCallback(async (query = "") => {
+    try {
+      const res = await axios.get("/rora/main/messages/contacts", {
+        params: query.trim() ? { q: query.trim() } : {},
+      });
+      setContacts(res.data?.contacts || []);
+    } catch {
+      setContacts([]);
+    }
+  }, []);
+
+  const refreshThreads = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoadingThreads(true);
+    try {
+      const res = await axios.get("/rora/main/messages/threads");
+      const nextThreads = res.data?.threads || [];
+      setThreads(nextThreads);
+      const pendingThreadId = String(pendingThreadIdRef.current || "");
+      if (pendingThreadId) {
+        const matched = nextThreads.find((row) => String(row.id) === pendingThreadId);
+        if (matched) {
+          setSelectedThreadId(matched.id);
+          setActiveMode("main");
+          setLeftRailTab("dms");
+          pendingThreadIdRef.current = null;
+          return;
+        }
+      }
+
+      const currentSelectedThreadId = selectedThreadIdRef.current;
+      if (!currentSelectedThreadId && nextThreads.length > 0) {
+        setSelectedThreadId(nextThreads[0].id);
+      } else if (
+        currentSelectedThreadId &&
+        !nextThreads.some((row) => String(row.id) === String(currentSelectedThreadId)) &&
+        nextThreads.length > 0
+      ) {
+        setSelectedThreadId(nextThreads[0].id);
+      }
+    } catch (error) {
+      if (!silent) toast.error(error?.response?.data?.message || "Failed to load threads.");
+    } finally {
+      if (!silent) setLoadingThreads(false);
+    }
+  }, []);
+
+  const loadThread = useCallback(async (
+    threadId,
+    {
+      before = null,
+      appendOlder = false,
+      since = null,
+      silent = false,
+    } = {}
+  ) => {
+    if (!threadId) return [];
+    if (!silent) {
+      if (appendOlder) setLoadingOlder(true);
+      else if (!since) setLoadingThread(true);
+      if (!since) setThreadError("");
+    }
+
+    try {
+      const res = await axios.get(`/rora/main/messages/threads/${threadId}`, {
+        params: {
+          limit: 40,
+          ...(before ? { before } : {}),
+          ...(since ? { since } : {}),
+        },
+      });
+      const nextMessages = (res.data?.messages || []).map(toMainMessage);
+      setMessages((prev) => (
+        since
+          ? mergeById([...prev, ...nextMessages])
+          : appendOlder
+            ? mergeById([...nextMessages, ...prev])
+            : nextMessages
+      ));
+
+      const nextPagination = res.data?.pagination || { hasMore: false, nextBefore: null, limit: 40 };
+      setPagination((prev) => ({ ...prev, ...nextPagination }));
+
+      const newest = nextMessages[nextMessages.length - 1];
+      const nextSince = nextPagination?.nextSince || buildCursor(newest?.createdAt, newest?.id);
+      if (nextSince) {
+        mainSinceCursorRef.current = nextSince;
+      } else if (!since && nextMessages.length === 0) {
+        mainSinceCursorRef.current = null;
+      }
+
+      if (!appendOlder && !since) {
+        await axios.post(`/rora/main/messages/threads/${threadId}/read`);
+        setThreads((prev) => {
+          let changed = false;
+          const next = prev.map((row) => {
+            if (String(row.id) !== String(threadId)) return row;
+            if (Number(row.unreadCount || 0) === 0) return row;
+            changed = true;
+            return { ...row, unreadCount: 0 };
+          });
+          return changed ? next : prev;
+        });
+      }
+
+      if (newest) {
+        setThreads((prev) => {
+          let changed = false;
+          const next = prev.map((row) => {
+            if (String(row.id) !== String(threadId)) return row;
+            const nextUpdatedAt = newest.createdAt || row.updatedAt;
+            const shouldUpdate = (
+              String(row?.lastMessage?.id ?? "") !== String(newest.id ?? "") ||
+              String(row?.lastMessage?.senderId ?? "") !== String(newest.senderId ?? "") ||
+              String(row?.lastMessage?.body ?? "") !== String(newest.body ?? "") ||
+              String(row?.lastMessage?.createdAt ?? "") !== String(newest.createdAt ?? "") ||
+              String(row?.updatedAt ?? "") !== String(nextUpdatedAt ?? "")
+            );
+            if (!shouldUpdate) return row;
+            changed = true;
+            return {
+              ...row,
+              lastMessage: {
+                id: newest.id,
+                senderId: newest.senderId,
+                body: newest.body,
+                attachments: messageMedia(newest),
+                meta: newest.meta || {},
+                createdAt: newest.createdAt,
+              },
+              updatedAt: nextUpdatedAt,
+            };
+          });
+          return changed ? next : prev;
+        });
+      }
+      return nextMessages;
+    } catch (error) {
+      if (!since && !silent) {
+        setThreadError(error?.response?.data?.message || "Failed to load conversation.");
+      }
+      return [];
+    } finally {
+      if (!silent) {
+        if (appendOlder) setLoadingOlder(false);
+        else if (!since) setLoadingThread(false);
+      }
+    }
+  }, []);
+
+  const loadLookInto = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoadingLookInto(true);
+    try {
+      const res = await axios.get("/rora/main/messages/look-into");
+      setLookInto(res.data?.summaries || []);
+    } catch {
+      if (!silent) setLookInto([]);
+    } finally {
+      if (!silent) setLoadingLookInto(false);
+    }
+  }, []);
+
+  const markLookIntoRead = useCallback(async (target) => {
+    if (!target?.verseKey || !target?.threadId) return;
+    try {
+      if (isNativeLookIntoTarget(target)) {
+        if (target?.capabilities?.canMarkRead !== true) return;
+        await markNativeLookIntoRead(axios, target);
+      } else {
+        await axios.post("/rora/main/messages/look-into/read", {
+          verseKey: target.verseKey,
+          threadId: target.threadId,
+          // Phase 5: instance identity so the backend resolves the subaccount by
+          // (user_id, verse_id), never the shared aesthetic_club template key.
+          ...(target.verseId ? { verseId: target.verseId } : {}),
+        });
+      }
+      setLookInto((prev) => prev.map((summary) => {
+        const sameVerse = target.verseId
+          ? String(summary.verseId || "") === String(target.verseId)
+          : String(summary.verseKey) === String(target.verseKey);
+        if (!sameVerse) return summary;
+        const nextThreads = (summary.threads || []).map((thread) => (
+          String(thread.threadId) === String(target.threadId)
+            ? { ...thread, unreadCount: 0 }
+            : thread
+        ));
+        const nextTargets = (summary.targets || []).map((entry) => (
+          String(entry.targetId || entry.threadId) === String(target.targetId || target.threadId)
+            ? { ...entry, unreadCount: 0 }
+            : entry
+        ));
+        const oldThreadUnread = [
+          ...(summary.threads || []),
+          ...(summary.targets || []),
+        ].find((entry) => (
+          String(entry.targetId || entry.threadId) === String(target.targetId || target.threadId)
+        ))?.unreadCount || 0;
+        const nextUnread = Math.max(0, Number(summary.unreadCount || 0) - Number(oldThreadUnread || 0));
+        return {
+          ...summary,
+          threads: nextThreads,
+          targets: nextTargets,
+          unreadCount: nextUnread,
+          hasUnread: nextUnread > 0,
+        };
+      }));
+    } catch {
+      // no-op
+    }
+  }, []);
+
+  const loadLookIntoThread = useCallback(async (
+    target,
+    { since = null, silent = false, markReadOnLoad = false } = {}
+  ) => {
+    if (!target?.verseKey || !target?.threadId) return [];
+    if (!silent && !since) {
+      setLoadingLookIntoThread(true);
+      setLookIntoThreadError("");
+    }
+    try {
+      if (isNativeLookIntoTarget(target)) {
+        const native = await loadNativeLookIntoConversation(axios, target);
+        const rows = native.messages || [];
+        setLookIntoMessages(rows);
+        setLookIntoSelfSubaccountId(native.selfSubaccountId || target.selfSubaccountId || target.subaccountId || null);
+        lookIntoSinceCursorRef.current = null;
+        setLookIntoThread((prev) => ({
+          ...(prev || {}),
+          ...target,
+          nativeCapabilities: native.capabilities || null,
+          capabilities: {
+            ...(target.capabilities || {}),
+            ...(native.capabilities ? {
+              canReply: native.capabilities.canReply !== false && native.capabilities.canComment !== false,
+            } : {}),
+          },
+        }));
+        if (markReadOnLoad) await markLookIntoRead(target);
+        return rows;
+      }
+      const res = await axios.get("/rora/main/messages/look-into/thread", {
+        params: {
+          verseKey: target.verseKey,
+          threadId: target.threadId,
+          // Phase 5: instance identity for self-verse subaccount resolution.
+          ...(target.verseId ? { verseId: target.verseId } : {}),
+          limit: 50,
+          ...(since ? { since } : {}),
+        },
+      });
+      const rows = (res.data?.messages || []).map(toLookIntoMessage);
+      setLookIntoMessages((prev) => (
+        since ? mergeById([...prev, ...rows]) : rows
+      ));
+      setLookIntoSelfSubaccountId(res.data?.selfSubaccountId || null);
+      const nextCursor = res.data?.pagination?.nextCursor || buildCursor(rows[rows.length - 1]?.createdAt, rows[rows.length - 1]?.messageId);
+      if (nextCursor) {
+        lookIntoSinceCursorRef.current = nextCursor;
+      } else if (!since) {
+        lookIntoSinceCursorRef.current = null;
+      }
+      setLookIntoThread((prev) => ({
+        ...(prev || {}),
+        ...target,
+        thread: res.data?.thread || prev?.thread || null,
+        enterVerseUrl: res.data?.enterVerseUrl || target.enterVerseUrl || prev?.enterVerseUrl || null,
+      }));
+      if (markReadOnLoad) {
+        await markLookIntoRead(target);
+      }
+      return rows;
+    } catch (error) {
+      if (!since && !silent) {
+        setLookIntoThreadError(error?.response?.data?.error || "Failed to load Look Into thread.");
+      }
+      return [];
+    } finally {
+      if (!silent && !since) setLoadingLookIntoThread(false);
+    }
+  }, [markLookIntoRead]);
+
+  useEffect(() => {
+    lookIntoThreadRef.current = lookIntoThread;
+  }, [lookIntoThread]);
+
+  useEffect(() => {
+    try {
+      const pending = sessionStorage.getItem("main.messages.openThreadId");
+      if (pending) {
+        pendingThreadIdRef.current = pending;
+        setPhoneThreadOpen(true);
+        sessionStorage.removeItem("main.messages.openThreadId");
+      }
+    } catch {
+      // ignore storage failures
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!inboxFocusIntent) return;
+    if (String(inboxFocusIntent?.surface || "").toLowerCase() !== "messages") return;
+
+    const focusTarget = inboxFocusIntent?.focusTarget || {};
+    const navTarget = inboxFocusIntent?.navTarget || {};
+    const threadId = firstTextId(
+      String(focusTarget?.entityType || "").toLowerCase() === "thread" ? focusTarget?.entityId : null,
+      navTarget?.threadId,
+      navTarget?.thread_id
+    );
+    if (threadId) {
+      pendingThreadIdRef.current = threadId;
+      setPhoneThreadOpen(true);
+      setSelectedThreadId(threadId);
+      setActiveMode("main");
+      setLeftRailTab("dms");
+      try {
+        sessionStorage.setItem("main.messages.openThreadId", threadId);
+      } catch {
+        // ignore storage failures
+      }
+    }
+    clearInboxFocusIntent();
+  }, [clearInboxFocusIntent, inboxFocusIntent]);
+
+  useEffect(() => {
+    loadMetadata();
+    refreshThreads();
+    loadContacts("");
+    loadLookInto();
+  }, [loadContacts, loadLookInto, loadMetadata, refreshThreads]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadContacts(contactQuery);
+    }, 240);
+    return () => clearTimeout(timer);
+  }, [contactQuery, loadContacts]);
+
+  useEffect(() => {
+    if (activeMode !== "main") return;
+    if (!selectedThreadId) return;
+    const summary = (threadsRef.current || []).find((row) => String(row?.id) === String(selectedThreadId));
+    const unreadCount = Number(summary?.unreadCount || 0);
+    let cancelled = false;
+    loadThread(selectedThreadId, { before: null, appendOlder: false, since: null }).then((rows) => {
+      if (cancelled) return;
+      if (unreadCount > 0 && rows.length > 0) {
+        const idx = Math.max(0, rows.length - unreadCount);
+        setMainUnreadMarkerMessageId(rows[idx]?.id || null);
+      } else {
+        setMainUnreadMarkerMessageId(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeMode, selectedThreadId, loadThread]);
+
+  useEffect(() => {
+    composerDraftsRef.current = composerFiles;
+  }, [composerFiles]);
+
+  useEffect(() => (
+    () => {
+      composerDraftsRef.current.forEach(revokeComposerDraft);
+    }
+  ), []);
+
+  const activeConversationKey = useMemo(() => {
+    if (activeMode === "main") return `main:${selectedThreadId || ""}`;
+    return `lookInto:${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}`;
+  }, [activeMode, selectedThreadId, lookIntoThread?.verseKey, lookIntoThread?.threadId]);
+  const activeMessageCount = activeMode === "main" ? messages.length : lookIntoMessages.length;
+  const { bottomRef } = useMessageScroll({
+    dependencyKey: `${activeConversationKey}:${activeMessageCount}`,
+  });
+
+  const syncComposerHeight = useCallback(() => {
+    const field = composerInputRef.current;
+    if (!field) return;
+    field.style.height = `${COMPOSER_MIN_HEIGHT}px`;
+    const next = Math.min(field.scrollHeight, COMPOSER_MAX_HEIGHT);
+    field.style.height = `${Math.max(COMPOSER_MIN_HEIGHT, next)}px`;
+    field.style.overflowY = field.scrollHeight > COMPOSER_MAX_HEIGHT ? "auto" : "hidden";
+  }, []);
+
+  useEffect(() => {
+    syncComposerHeight();
+  }, [composerText, activeConversationKey, syncComposerHeight]);
+
+  useEffect(() => {
+    setComposerText("");
+    setSelectedGif(null);
+    setGifPickerOpen(false);
+    setUploadPercent(0);
+    setAttachmentsNotice("");
+    setComposerReply(null);
+    setEditingMessageId(null);
+    setMessageEditDraft("");
+    setDeleteConfirmMessageId(null);
+    setMutatingMessageId(null);
+    setLookIntoReplyTargetSubaccountId("");
+    setComposerFiles((prev) => {
+      prev.forEach(revokeComposerDraft);
+      return [];
+    });
+  }, [activeConversationKey]);
+
+  useEffect(() => {
+    const onVisibility = () => setIsHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  usePollingLoop(
+    () => {
+      refreshThreads({ silent: true });
+      loadLookInto({ silent: true });
+    },
+    {
+      enabled: true,
+      visibleMs: LIST_POLL_MS,
+      hiddenMs: BG_POLL_MS,
+    }
+  );
+
+  usePollingLoop(
+    () => {
+      if (activeMode === "main" && selectedThreadId) {
+        if (!mainSinceCursorRef.current) return;
+        loadThread(selectedThreadId, {
+          since: mainSinceCursorRef.current,
+          silent: true,
+        });
+        return;
+      }
+
+      if (activeMode === "lookInto" && lookIntoThread?.threadId && lookIntoThread?.verseKey) {
+        if (isNativeLookIntoTarget(lookIntoThread)) {
+          loadLookIntoThread(lookIntoThread, { silent: true });
+          return;
+        }
+        if (!lookIntoSinceCursorRef.current) return;
+        loadLookIntoThread(lookIntoThread, {
+          since: lookIntoSinceCursorRef.current,
+          silent: true,
+        });
+      }
+    },
+    {
+      enabled: (activeMode === "main" && !!selectedThreadId) || (activeMode === "lookInto" && !!lookIntoThread?.threadId),
+      visibleMs: ACTIVE_POLL_MS,
+      hiddenMs: BG_POLL_MS,
+    }
+  );
+
+  useEffect(() => {
+    if (activeMode !== "lookInto" || !lookIntoThread?.threadId) return;
+    const onFocus = () => {
+      markLookIntoRead(lookIntoThread);
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [activeMode, lookIntoThread, markLookIntoRead]);
+
+  const preflightGifProvider = useCallback(async () => {
+    const snapshot = gifAvailabilityRef.current;
+    const now = Date.now();
+    if (snapshot.status === "ready") return true;
+    if (snapshot.status === "unavailable") return false;
+    if (snapshot.status === "cooldown" && Number(snapshot.cooldownUntil || 0) > now) {
+      return false;
+    }
+
+    try {
+      await fetchGifTrending({
+        limit: 1,
+        rating: "pg",
+        media: "gif",
+      });
+      setGifAvailability({
+        checked: true,
+        status: "ready",
+        message: "",
+        cooldownUntil: 0,
+      });
+      return true;
+    } catch (error) {
+      const mapped = mapGifProviderError(error, "GIF search failed.");
+      if (mapped.code === "provider_not_configured" || mapped.code === "provider_disabled") {
+        setGifAvailability({
+          checked: true,
+          status: "unavailable",
+          message: "GIFs unavailable right now.",
+          cooldownUntil: 0,
+        });
+        return false;
+      }
+      if (mapped.code === "rate_limited") {
+        const cooldownMs = Number(mapped.cooldownMs || 10_000);
+        setGifAvailability({
+          checked: true,
+          status: "cooldown",
+          message: "Slow down.",
+          cooldownUntil: Date.now() + cooldownMs,
+        });
+        return false;
+      }
+      setGifAvailability((prev) => ({
+        ...prev,
+        checked: true,
+        status: prev.status === "ready" ? "ready" : "unknown",
+        message: mapped.message || "GIF search failed.",
+      }));
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!gifPickerOpen) return;
+    void preflightGifProvider();
+  }, [gifPickerOpen, preflightGifProvider]);
+
+  useEffect(() => {
+    if (gifAvailability.status !== "cooldown") return;
+    const remaining = Number(gifAvailability.cooldownUntil || 0) - Date.now();
+    if (remaining <= 0) {
+      setGifAvailability((prev) => (
+        prev.status === "cooldown"
+          ? { ...prev, status: "unknown", message: "", cooldownUntil: 0 }
+          : prev
+      ));
+      return;
+    }
+    const timer = setTimeout(() => {
+      setGifAvailability((prev) => (
+        prev.status === "cooldown"
+          ? { ...prev, status: "unknown", message: "", cooldownUntil: 0 }
+          : prev
+      ));
+    }, remaining);
+    return () => clearTimeout(timer);
+  }, [gifAvailability.cooldownUntil, gifAvailability.status]);
+
+  useEffect(() => {
+    if (!realtimeEnabled) {
+      setRealtimeState("off");
+      setRealtimeFallback(false);
+      setRealtimeDetail(formatRealtimeReason("disabled"));
+      return undefined;
+    }
+
+    // Recipe-native media use their own canonical stores. The existing realtime
+    // adapter subscribes only to Main/Verse DM tables, so native conversations
+    // truthfully advertise polling instead of subscribing with a fake thread id.
+    if (activeMode === "lookInto" && [LOOK_INTO_MEDIUM.CHANNEL, LOOK_INTO_MEDIUM.WORK_DISCUSSION].includes(lookIntoThread?.surfaceKind)) {
+      setRealtimeState("off");
+      setRealtimeFallback(true);
+      setRealtimeDetail("recipe polling");
+      return undefined;
+    }
+
+    const threadId = activeMode === "main" ? selectedThreadId : lookIntoThread?.threadId;
+    if (!threadId) {
+      setRealtimeState("off");
+      setRealtimeFallback(false);
+      setRealtimeDetail(formatRealtimeReason("missing_thread_id"));
+      return undefined;
+    }
+
+    setRealtimeState("connecting");
+    setRealtimeFallback(false);
+    setRealtimeDetail("subscribing...");
+
+    const mode = activeMode === "main" ? "main" : "lookInto";
+    const sub = subscribeToThreadInserts({
+      mode,
+      threadId: String(threadId),
+      onInsert: async (payload) => {
+        setRealtimeState("on");
+        setRealtimeFallback(false);
+        setRealtimeDetail(formatRealtimeReason("subscribed"));
+        if (mode === "main") {
+          const next = toMainMessage(payload?.new || {});
+          if (!next?.id) return;
+          setMessages((prev) => dedupeById([...prev, next]));
+          const nextCursor = buildCursor(next.createdAt, next.id);
+          if (nextCursor) mainSinceCursorRef.current = nextCursor;
+          setThreads((prev) => prev.map((row) => (
+            String(row.id) === String(threadId)
+              ? {
+                  ...row,
+                  lastMessage: {
+                    id: next.id,
+                    senderId: next.senderId,
+                    body: next.body,
+                    attachments: messageMedia(next),
+                    meta: next.meta || {},
+                    createdAt: next.createdAt,
+                  },
+                  updatedAt: next.createdAt || row.updatedAt,
+                }
+              : row
+          )));
+          return;
+        }
+
+        const target = lookIntoThreadRef.current;
+        if (!target?.verseKey || !target?.threadId) return;
+        await loadLookIntoThread(target, {
+          since: lookIntoSinceCursorRef.current,
+          silent: true,
+        });
+        loadLookInto({ silent: true });
+      },
+      onUpdate: async () => {
+        setRealtimeState("on");
+        setRealtimeFallback(false);
+        if (mode === "main") {
+          await loadThread(threadId, { silent: true });
+          refreshThreads({ silent: true });
+          return;
+        }
+        const target = lookIntoThreadRef.current;
+        if (!target?.verseKey || !target?.threadId) return;
+        await loadLookIntoThread(target, { silent: true });
+        loadLookInto({ silent: true });
+      },
+      onDelete: async () => {
+        setRealtimeState("on");
+        setRealtimeFallback(false);
+        if (mode === "main") {
+          await loadThread(threadId, { silent: true });
+          refreshThreads({ silent: true });
+          return;
+        }
+        const target = lookIntoThreadRef.current;
+        if (!target?.verseKey || !target?.threadId) return;
+        await loadLookIntoThread(target, { silent: true });
+        loadLookInto({ silent: true });
+      },
+      onStatus: (status) => {
+        const normalized = String(status || "").trim().toUpperCase();
+        if (normalized === "SUBSCRIBED") {
+          setRealtimeState("on");
+          setRealtimeFallback(false);
+          setRealtimeDetail(formatRealtimeReason("subscribed"));
+          return;
+        }
+        if (normalized === "CHANNEL_ERROR" || normalized === "TIMED_OUT" || normalized === "TOKEN_UNAVAILABLE" || normalized === "CLOSED") {
+          setRealtimeState("off");
+          setRealtimeFallback(true);
+          setRealtimeDetail(formatRealtimeReason(normalized));
+          return;
+        }
+        if (normalized === "CONNECTING" || normalized === "JOINING") {
+          setRealtimeState("connecting");
+          setRealtimeFallback(false);
+          setRealtimeDetail(formatRealtimeReason(normalized));
+        }
+      },
+    });
+
+    if (!sub.ok) {
+      setRealtimeState("off");
+      setRealtimeFallback(true);
+      setRealtimeDetail(formatRealtimeReason(sub.reason));
+    }
+    return () => sub.unsubscribe();
+  }, [activeMode, formatRealtimeReason, loadLookInto, loadLookIntoThread, loadThread, lookIntoThread?.surfaceKind, lookIntoThread?.threadId, realtimeEnabled, refreshThreads, selectedThreadId]);
+
+  const selectedThread = useMemo(
+    () => threads.find((row) => String(row.id) === String(selectedThreadId)) || null,
+    [threads, selectedThreadId]
+  );
+  const viewerDisplayName = String(
+    user?.displayName
+    || user?.display_name
+    || user?.name
+    || user?.username
+    || "Your"
+  ).trim() || "Your";
+  const selectedMainThreadName = selectedThread?.title || userLabel(selectedThread?.counterpart);
+  const selectedMainThreadAvatar = threadAvatar(selectedThread);
+  const selectedMainThreadHandle = selectedThread?.kind !== "group" && selectedThread?.counterpart?.username
+    ? `@${selectedThread.counterpart.username}`
+    : "";
+  const selectedMainThreadUserId = selectedThread?.kind !== "group"
+    ? firstNumberId(selectedThread?.counterpart?.id, selectedThread?.counterpart?.userId)
+    : null;
+  const selfHandle = user?.username ? `@${user.username}` : "";
+  const selectedParticipantProfiles = useMemo(() => new Map(
+    (selectedThread?.participantProfiles || []).map((profile) => [String(profile?.id), profile])
+  ), [selectedThread?.participantProfiles]);
+
+  const openForwardMainMessage = useCallback((message) => {
+    if (!message?.id || message.pending || !selectedThreadId) return;
+    const media = messageMedia(message);
+    const body = String(message.body || "").trim();
+    setForwardShareTarget({
+      type: "message-forward",
+      id: String(message.id),
+      title: "Forward message",
+      description: body && body !== "[attachment]" ? body.slice(0, 240) : "Forward this attachment in Rora.",
+      internalOnly: true,
+      preview: {
+        kind: "message",
+        text: body === "[attachment]" ? "" : body,
+        mediaUrls: media.map((item) => item?.url).filter(Boolean),
+      },
+      internalShare: {
+        mode: "message-forward",
+        sourceThreadId: selectedThreadId,
+        messageId: message.id,
+      },
+    });
+  }, [selectedThreadId]);
+
+  const joinedVerseKeys = useMemo(() => {
+    const rows = versePriorityContext?.joinedVerses || [];
+    return new Set(rows.map((row) => normalizeVerseKey(row?.verseType || row?.verseKey)).filter(Boolean));
+  }, [versePriorityContext?.joinedVerses]);
+  const joinedVerseIds = useMemo(() => new Set(
+    (versePriorityContext?.joinedVerses || [])
+      .map((row) => Number(row?.verseId || row?.verse_id))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  ), [versePriorityContext?.joinedVerses]);
+
+  const isUserInVerse = useCallback((verseType) => {
+    const key = normalizeVerseKey(verseType);
+    if (!key) return false;
+    return joinedVerseKeys.has(key);
+  }, [joinedVerseKeys]);
+
+  const isUserInSharedVerse = useCallback((shared = {}) => {
+    const verseId = resolveSharedPostVerseId(shared);
+    if (verseId && joinedVerseIds.has(Number(verseId))) return true;
+    return isUserInVerse(resolveSharedPostVerseType(shared));
+  }, [isUserInVerse, joinedVerseIds]);
+
+  const deepLinkToVersePost = useCallback(async ({ verseType, postId, verseId = null, sharedContent = null } = {}) => {
+    const verseKey = normalizeVerseKey(verseType);
+    const targetPostId = String(postId || "").trim();
+    if (!verseKey || !targetPostId) {
+      toast.error("Could not open this verse post.");
+      return;
+    }
+
+    try {
+      await Promise.race([
+        emitVerseEnter({
+          verseKey,
+          surface: "messages",
+          context: {
+            source: "dm_shared_post",
+            postId: targetPostId,
+          },
+        }),
+        new Promise((resolve) => setTimeout(resolve, 350)),
+      ]);
+    } catch {
+      // Do not block navigation on analytics/activity failures.
+    }
+
+    const routeState = {};
+    if (Number.isFinite(Number(verseId)) && Number(verseId) > 0) {
+      routeState.verseId = Number(verseId);
+    }
+    const exactPath = resolveSharedVerseContentPath(sharedContent || {});
+    navigate(exactPath || `/verse/${encodeURIComponent(verseKey)}/feed?focusPostId=${encodeURIComponent(targetPostId)}`, {
+      state: Object.keys(routeState).length ? routeState : undefined,
+    });
+  }, [navigate]);
+
+  const joinVerseForSharedPost = useCallback(async (verseType) => {
+    const verseKey = normalizeVerseKey(verseType);
+    if (!verseKey) return false;
+    const res = await axios.post("/rora/main/verses/join", { verseType: verseKey });
+    await refreshVersePriorityContext?.();
+    const alreadyJoined = res?.data?.alreadyJoined === true;
+    toast.success(alreadyJoined ? `Already joined ${titleCaseVerse(verseKey)} Verse.` : `Joined ${titleCaseVerse(verseKey)} Verse`);
+    return true;
+  }, [refreshVersePriorityContext]);
+
+  const deepLinkToBoard = useCallback((verseType, boardId) => {
+    if (!verseType || !boardId) return;
+    const path = `/verse/${encodeURIComponent(verseType)}?surface=boards&boardId=${encodeURIComponent(boardId)}`;
+    navigate(path);
+  }, [navigate]);
+
+  const handleBoardCardClick = useCallback((sharedContent, inVerse) => {
+    const navTarget = sharedContent?.navTarget || {};
+    const verseType = String(navTarget.verseType || sharedContent?.verseType || "").toLowerCase();
+    const boardId = String(navTarget.boardId || sharedContent?.contentId || "");
+    if (!verseType || !boardId) return;
+
+    if (inVerse) {
+      deepLinkToBoard(verseType, boardId);
+    } else {
+      setJoinVerseModal({ verseType, boardId });
+    }
+  }, [deepLinkToBoard]);
+
+  const handleJoinVerseFromBoard = useCallback(async () => {
+    if (!joinVerseModal) return;
+    const { verseType, boardId } = joinVerseModal;
+    try {
+      await axios.post("/rora/main/verses/join", { verseType: verseType.toLowerCase() });
+      toast.success(`Joined ${verseType.charAt(0).toUpperCase() + verseType.slice(1)} Verse`);
+      setJoinVerseModal(null);
+      deepLinkToBoard(verseType, boardId);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to join verse.");
+    }
+  }, [joinVerseModal, deepLinkToBoard]);
+
+  const deepLinkToMainPost = useCallback(async (sharedContent = {}) => {
+    const postId = resolveSharedPostId(sharedContent);
+    if (!postId) {
+      toast.error("Could not open this post.");
+      return;
+    }
+
+    let ownerUserId = resolveSharedMainPostOwnerId(sharedContent);
+    let postKind = resolveSharedPostKind(sharedContent);
+
+    if (!ownerUserId) {
+      try {
+        const res = await axios.get(`/rora/main/content/${encodeURIComponent(postId)}`);
+        ownerUserId = firstNumberId(res?.data?.author?.userId, res?.data?.authorUserId, res?.data?.userId);
+        postKind = resolveSharedPostKind({ ...sharedContent, postType: res?.data?.postType });
+      } catch {
+        // The content endpoint only resolves Main-native posts; verse posts are routed separately.
+      }
+    }
+
+    if (!ownerUserId) {
+      toast.error("Could not find the profile for this post.");
+      return;
+    }
+
+    pushInboxFocusIntent({
+      surface: "profile",
+      profileUserId: ownerUserId,
+      mode: "content",
+      navTarget: {
+        route: "profile",
+        userId: ownerUserId,
+        postId,
+        postType: postKind,
+        view: "content",
+      },
+      focusTarget: {
+        surface: "profile",
+        entityType: postKind,
+        entityId: postId,
+        action: "highlight",
+        view: "content",
+      },
+    });
+
+    const search = postKind === "post" ? `?post=${encodeURIComponent(postId)}` : "";
+    await openProfileForUser(ownerUserId, search ? { search } : undefined);
+  }, [openProfileForUser, pushInboxFocusIntent]);
+
+  const handleSharedPostOpen = useCallback(async (sharedContent) => {
+    if (String(sharedContent?.contentType || "").trim().toLowerCase() === "verse") {
+      const slug = String(
+        sharedContent?.verseSlug
+        || sharedContent?.navTarget?.slug
+        || sharedContent?.navTarget?.params?.slug
+        || ""
+      ).trim();
+      if (!slug) {
+        toast.error("Could not open this Verse preview.");
+        return;
+      }
+      navigate(buildVersePreviewPath(slug));
+      return;
+    }
+    const postId = resolveSharedPostId(sharedContent);
+    if (!postId) {
+      toast.error("Could not open this post.");
+      return;
+    }
+
+    const verseType = resolveSharedPostVerseType(sharedContent);
+    if (verseType) {
+      setSharedPostDeepLinkPrompt({
+        sharedContent,
+        verseType,
+        verseId: resolveSharedPostVerseId(sharedContent),
+        postId,
+      });
+      return;
+    }
+
+    await deepLinkToMainPost(sharedContent);
+  }, [deepLinkToMainPost, navigate]);
+
+  const confirmSharedPostDeepLink = useCallback(async ({ joinFirst = false } = {}) => {
+    if (!sharedPostDeepLinkPrompt || sharedPostDeepLinkBusy) return;
+    const { verseType, postId, verseId, sharedContent } = sharedPostDeepLinkPrompt;
+    setSharedPostDeepLinkBusy(true);
+    try {
+      if (joinFirst && !verseId) {
+        await joinVerseForSharedPost(verseType);
+      }
+      setSharedPostDeepLinkPrompt(null);
+      await deepLinkToVersePost({ verseType, postId, verseId, sharedContent });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to open this verse post.");
+    } finally {
+      setSharedPostDeepLinkBusy(false);
+    }
+  }, [deepLinkToVersePost, joinVerseForSharedPost, sharedPostDeepLinkBusy, sharedPostDeepLinkPrompt]);
+
+  const lookIntoRows = useMemo(
+    () => buildLookIntoRows(lookInto, metaMap, { defaultVerse: versePriorityContext?.defaultVerse }),
+    [lookInto, metaMap, versePriorityContext?.defaultVerse]
+  );
+  const groupedLookInto = useMemo(() => {
+    const map = new Map();
+    for (const row of lookIntoRows || []) {
+      // Phase 5: key by per-instance key so two self-verses sharing
+      // `aesthetic_club` stay as distinct Look Into groups (no collapse).
+      const key = String(row?.instanceKey || row?.verseKey || "unknown");
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(row);
+    }
+    return map;
+  }, [lookIntoRows]);
+  const collapsedDmTargets = useMemo(() => (
+    (threads || []).map((thread) => ({
+      id: String(thread?.id || ""),
+      label: thread?.title || userLabel(thread?.counterpart),
+      avatar: threadAvatar(thread),
+      threadId: thread?.id,
+    }))
+  ), [threads]);
+  const collapsedLookIntoVerseKeys = useMemo(() => {
+    const keys = Array.from(groupedLookInto.keys()).filter(Boolean);
+    const aestheticsIndex = keys.findIndex((value) => isAestheticVerseLabel(value));
+    if (aestheticsIndex <= 0) return keys;
+    const next = [...keys];
+    const [aesthetics] = next.splice(aestheticsIndex, 1);
+    return [aesthetics, ...next];
+  }, [groupedLookInto]);
+  const activeCollapsedLookIntoVerseKey = collapsedLookIntoVerseKeys[tabletLookIntoVerseIndex] || collapsedLookIntoVerseKeys[0] || "";
+  const collapsedLookIntoRows = useMemo(() => (
+    activeCollapsedLookIntoVerseKey ? (groupedLookInto.get(activeCollapsedLookIntoVerseKey) || []) : []
+  ), [activeCollapsedLookIntoVerseKey, groupedLookInto]);
+  // Phase 5: the collapsed-rail group key may be a per-instance key (`v:<verseId>`)
+  // for self-verses; resolve verse meta by the row's versetype, not the group key.
+  const activeCollapsedLookIntoVerseMeta = getVerseMeta(
+    collapsedLookIntoRows[0]?.verseKey || activeCollapsedLookIntoVerseKey,
+    metaMap
+  );
+  const collapsedLookIntoBackground = resolveHeroAsset(activeCollapsedLookIntoVerseMeta);
+
+  useEffect(() => {
+    if (collapsedLookIntoVerseKeys.length === 0) {
+      setTabletLookIntoVerseIndex(0);
+      return;
+    }
+    setTabletLookIntoVerseIndex((current) => Math.min(current, collapsedLookIntoVerseKeys.length - 1));
+  }, [collapsedLookIntoVerseKeys.length]);
+
+  const startDm = useCallback(async (contact) => {
+    try {
+      setStartingDmId(contact.id);
+      const res = await axios.post("/rora/main/messages/thread", {
+        kind: "dm",
+        targetUserId: contact.id,
+      });
+      const threadId = res.data?.thread?.id;
+      if (threadId) {
+        setPhoneThreadOpen(true);
+        setActiveMode("main");
+        setLeftRailTab("dms");
+        setSelectedThreadId(threadId);
+        await refreshThreads();
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not start DM.");
+    } finally {
+      setStartingDmId(null);
+    }
+  }, [refreshThreads]);
+
+  // Selecting the freshly created group is what makes the overlay feel like
+  // it built something, rather than dropping the user back on an unchanged
+  // rail to go find it.
+  // Closing is per-side. If the counterpart had already closed theirs, the
+  // server reports `purged` and the conversation is gone for good — say so,
+  // because that outcome is not reversible and the user chose only "close".
+  const closeSelectedDm = useCallback(async () => {
+    const threadId = selectedThreadIdRef.current;
+    if (!threadId) return;
+    setConversationActionBusy(true);
+    try {
+      const res = await axios.post(`/rora/main/messages/threads/${threadId}/close`);
+      setCloseDmConfirmOpen(false);
+      setSelectedThreadId(null);
+      setPhoneThreadOpen(false);
+      await refreshThreads();
+      toast.success(res.data?.purged
+        ? "Conversation closed and permanently deleted."
+        : "Conversation closed.");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not close this conversation.");
+    } finally {
+      setConversationActionBusy(false);
+    }
+  }, [refreshThreads]);
+
+  // Blocking severs the relationship, so the thread it was reached from is no
+  // longer a thing to sit inside. Restricting deliberately does not: the
+  // conversation stays open, it just stops ringing.
+  const handleBlockCounterpart = useCallback(async () => {
+    if (!selectedMainThreadUserId) return;
+    const result = await openBlock({
+      id: selectedMainThreadUserId,
+      username: selectedThread?.counterpart?.username,
+      name: selectedMainThreadName,
+    });
+    if (!result) return;
+    await refreshThreads();
+    if (result.action === "block") {
+      setSelectedThreadId(null);
+      setPhoneThreadOpen(false);
+    }
+  }, [openBlock, refreshThreads, selectedMainThreadName, selectedMainThreadUserId, selectedThread?.counterpart?.username]);
+
+  const handleReportCounterpart = useCallback(async () => {
+    if (!selectedMainThreadUserId) return;
+    await openReport({
+      subjectType: REPORT_SUBJECT_TYPES.USER,
+      subjectId: selectedMainThreadUserId,
+      userId: selectedMainThreadUserId,
+      originArchitecture: "main",
+      displayName: selectedThread?.counterpart?.username || selectedMainThreadName,
+      username: selectedThread?.counterpart?.username,
+    });
+  }, [openReport, selectedMainThreadName, selectedMainThreadUserId, selectedThread?.counterpart?.username]);
+
+  const handleLeftGroup = useCallback(async () => {
+    setGroupManageOpen(false);
+    setSelectedThreadId(null);
+    setPhoneThreadOpen(false);
+    await refreshThreads();
+    toast.success("You left the group.");
+  }, [refreshThreads]);
+
+  const handleGroupCreated = useCallback(async (threadId) => {
+    setGroupCreateOpen(false);
+    if (threadId) {
+      setPhoneThreadOpen(true);
+      setActiveMode("main");
+      setLeftRailTab("dms");
+      setSelectedThreadId(String(threadId));
+    }
+    await refreshThreads();
+  }, [refreshThreads]);
+
+  const openMainThread = useCallback((threadId) => {
+    if (!threadId) return;
+    setPhoneThreadOpen(true);
+    setActiveMode("main");
+    setLeftRailTab("dms");
+    setSelectedThreadId(threadId);
+    setLookIntoThread(null);
+    setLookIntoMessages([]);
+    lookIntoSinceCursorRef.current = null;
+    setMainUnreadMarkerMessageId(null);
+    setComposerReply(null);
+    setLookIntoReplyTargetSubaccountId("");
+  }, []);
+
+  const openLookIntoThread = useCallback(async (row, options = {}) => {
+    if (!row?.verseKey || !row?.threadId) return;
+    if (row?.capabilities?.canPreview === false) {
+      toast.error("This verse does not allow thread previews.");
+      return;
+    }
+    const preserveReplyTarget = options?.preserveReplyTarget === true;
+    const preferredReplyTargetId = options?.preferredReplyTargetId != null
+      ? String(options.preferredReplyTargetId).trim()
+      : null;
+    setActiveMode("lookInto");
+    setLeftRailTab("lookInto");
+    setSelectedThreadId(null);
+    setLookIntoThread(row);
+    lookIntoSinceCursorRef.current = null;
+    setComposerReply(null);
+    if (preferredReplyTargetId !== null) {
+      setLookIntoReplyTargetSubaccountId(preferredReplyTargetId);
+    } else if (!preserveReplyTarget) {
+      setLookIntoReplyTargetSubaccountId("");
+    }
+    await loadLookIntoThread(row, { since: null, markReadOnLoad: true });
+  }, [loadLookIntoThread]);
+
+  // Phone-only: opening a Look Into row from the list pushes the active-thread
+  // screen. Auto-open/tab-switch paths keep using openLookIntoThread directly
+  // so they stay on the list screen.
+  const openLookIntoThreadFromList = useCallback((row, options = {}) => {
+    setPhoneThreadOpen(true);
+    return openLookIntoThread(row, options);
+  }, [openLookIntoThread]);
+
+  // A profile is a detour from a conversation, not a reset of Messages. The
+  // return snapshot lives in router state so a real route transition restores
+  // the exact DM/Verse thread and the phone's list/thread layer.
+  useEffect(() => {
+    const intent = location.state?.messageThreadReturn;
+    const token = String(intent?.token || "");
+    if (!token || restoredThreadIntentRef.current === token) return;
+
+    if (intent.mode === "lookInto") {
+      const matchingRow = lookIntoRows.find((row) => (
+        String(row?.threadId || "") === String(intent.threadId || "")
+        && (!intent.instanceKey || String(row?.instanceKey || row?.verseKey || "") === String(intent.instanceKey))
+      ));
+      if (!matchingRow) return;
+      restoredThreadIntentRef.current = token;
+      setPhoneThreadOpen(intent.phoneThreadOpen === true);
+      void openLookIntoThread(matchingRow, { preserveReplyTarget: true });
+      return;
+    }
+
+    if (!intent.threadId) return;
+    restoredThreadIntentRef.current = token;
+    setActiveMode("main");
+    setLeftRailTab("dms");
+    setSelectedThreadId(intent.threadId);
+    setPhoneThreadOpen(intent.phoneThreadOpen === true);
+    setLookIntoThread(null);
+    setLookIntoMessages([]);
+  }, [location.state?.messageThreadReturn, lookIntoRows, openLookIntoThread]);
+
+  useEffect(() => {
+    setSelectedActionMessageId(null);
+  }, [activeMode, lookIntoThread?.threadId, selectedThreadId]);
+
+  useEffect(() => {
+    if (isPhone) return;
+    if (leftRailTab !== "lookInto" || activeMode !== "lookInto") return;
+    if (loadingLookInto) return;
+    if (lookIntoThread?.threadId) return;
+    const firstPreviewable = lookIntoRows.find((row) => row?.threadId && row?.capabilities?.canPreview !== false);
+    if (!firstPreviewable) return;
+    void openLookIntoThread(firstPreviewable);
+  }, [activeMode, isPhone, leftRailTab, loadingLookInto, lookIntoRows, lookIntoThread?.threadId, openLookIntoThread]);
+
+  const findFirstLookIntoRow = useCallback(() => (
+    (lookIntoRows || []).find((row) => row?.threadId && row?.capabilities?.canPreview !== false) || null
+  ), [lookIntoRows]);
+
+  const findLookIntoRowForTarget = useCallback((groupKeyRaw, targetIdRaw = "") => {
+    // groupKey is the per-instance Look Into key (`v:<verseId>` for self-verses,
+    // versetype for predefined) — matches groupedLookInto's keying.
+    const groupKey = String(groupKeyRaw || "").trim().toLowerCase();
+    if (!groupKey) return null;
+    const rows = groupedLookInto.get(groupKey) || [];
+    const openableRows = rows.filter((row) => row?.threadId && row?.capabilities?.canPreview !== false);
+    if (openableRows.length === 0) return null;
+    const targetId = String(targetIdRaw || "").trim();
+    if (!targetId) return openableRows[0];
+    return openableRows.find((row) => (
+      (row?.otherParties || []).some((party) => (
+        String(party?.subaccountId ?? party?.subAccountId ?? party?.id ?? "").trim() === targetId
+      ))
+    )) || openableRows[0];
+  }, [groupedLookInto]);
+
+  // Open a specific verse-DM by clicking a target inside the per-verse target
+  // dropdown. Finds the matching row for that subaccount and pushes it through
+  // the phone thread-open flow (so the back button returns to the list).
+  const openLookIntoThreadForTarget = useCallback((verseKey, targetId) => {
+    const row = findLookIntoRowForTarget(verseKey, targetId);
+    if (!row) return;
+    void openLookIntoThreadFromList(row, { preferredReplyTargetId: String(targetId || "") });
+  }, [findLookIntoRowForTarget, openLookIntoThreadFromList]);
+
+  const switchToDmRail = useCallback(() => {
+    setTabletCollapsedRailMode("dms");
+    const firstThreadId = threads?.[0]?.id || null;
+    setLeftRailTab("dms");
+    setActiveMode("main");
+    setSelectedThreadId(firstThreadId);
+    setLookIntoThread(null);
+    setLookIntoMessages([]);
+    lookIntoSinceCursorRef.current = null;
+    setMainUnreadMarkerMessageId(null);
+    setComposerReply(null);
+    setLookIntoReplyTargetSubaccountId("");
+  }, [threads]);
+
+  const switchToLookIntoRail = useCallback(() => {
+    setTabletCollapsedRailMode("lookInto");
+    setLeftRailTab("lookInto");
+    setActiveMode("lookInto");
+    setSelectedThreadId(null);
+    setMainUnreadMarkerMessageId(null);
+    if (isPhone) {
+      setLookIntoThread(null);
+      setLookIntoMessages([]);
+      lookIntoSinceCursorRef.current = null;
+      setComposerReply(null);
+      setLookIntoReplyTargetSubaccountId("");
+      return;
+    }
+    const firstPreviewable = findFirstLookIntoRow();
+    if (firstPreviewable) {
+      void openLookIntoThread(firstPreviewable, { preserveReplyTarget: false });
+      return;
+    }
+    setLookIntoThread(null);
+    setLookIntoMessages([]);
+    lookIntoSinceCursorRef.current = null;
+    setComposerReply(null);
+    setLookIntoReplyTargetSubaccountId("");
+  }, [findFirstLookIntoRow, isPhone, openLookIntoThread]);
+
+  const enterVerseMessaging = useCallback(async (target) => {
+    const row = target || lookIntoThread;
+    if (!row?.verseKey) return;
+    if (isComingSoonVerse(row.verseKey)) {
+      toast.error("Cant enter, in development", { id: "verse-unauthorized" });
+      return;
+    }
+    const params = new URLSearchParams();
+    const nativeChannel = row?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL;
+    const nativeDiscussion = row?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION;
+    const enterSurface = nativeChannel ? "channel" : (nativeDiscussion ? "discussion" : "messages");
+    if (nativeChannel) {
+      params.set("room", String(row.roomId));
+      params.set("channel", String(row.channelId));
+    } else if (nativeDiscussion) {
+      params.set("work", String(row.workId));
+    } else {
+      params.set("surface", "messaging");
+      if (row?.threadId) params.set("threadId", String(row.threadId));
+    }
+    try {
+      await Promise.race([
+        emitVerseEnter({
+          verseKey: row.verseKey,
+          surface: enterSurface,
+          context: {
+            threadId: row?.threadId ? String(row.threadId) : undefined,
+            roomId: nativeChannel ? Number(row.roomId) : undefined,
+            channelId: nativeChannel ? Number(row.channelId) : undefined,
+            workId: nativeDiscussion ? String(row.workId) : undefined,
+            mode: "lookInto",
+          },
+        }),
+        new Promise((resolve) => setTimeout(resolve, 350)),
+      ]);
+    } catch {
+      // Best effort; continue.
+    }
+    // Instance-aware routing for self-verses (channel_hub topic verses
+    // share template_key='aesthetic_club' across instances, so the legacy
+    // /verse/<verseKey> form would resolve to the wrong row). When the
+    // Look Into summary carries slug + verseId we navigate via slug so the
+    // backend resolveVerseIdByName() lands on the exact instance.
+    const slug = String(row?.slug || "").trim();
+    const isSelfVerse = slug && row?.isPredefined !== true;
+    const verseId = Number(row?.verseId);
+    const verseIdState = Number.isFinite(verseId) && verseId > 0
+      ? {
+          verseId,
+          ...(nativeChannel ? { roomId: Number(row.roomId), channelId: Number(row.channelId) } : {}),
+          ...(nativeDiscussion ? { workId: String(row.workId) } : {}),
+        }
+      : undefined;
+    if (isSelfVerse) {
+      const surface = String(row?.defaultSurface || "messages").trim() || "messages";
+      navigate(
+        `/verse/${encodeURIComponent(slug)}/${encodeURIComponent(surface)}?${params.toString()}`,
+        verseIdState ? { state: verseIdState } : undefined
+      );
+      return;
+    }
+    navigate(`/verse/${encodeURIComponent(row.verseKey)}?${params.toString()}`);
+  }, [lookIntoThread, navigate]);
+
+  const lookIntoCapabilities = lookIntoThread?.capabilities || {};
+  const lookIntoVerseComingSoon = isComingSoonVerse(lookIntoThread?.verseKey);
+  const composerCanReply = activeMode === "main" ? true : lookIntoCapabilities.canReply !== false;
+  const composerCanSendMedia = activeMode === "main" ? true : lookIntoCapabilities.canSendMedia !== false;
+  const composerUsesSingleNativeMedia = activeMode === "lookInto"
+    && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL;
+  const composerCanEnterVerse = activeMode === "main"
+    ? false
+    : (lookIntoCapabilities.canEnterVerse !== false && !lookIntoVerseComingSoon);
+  const activeSending = activeMode === "main" ? sending : lookIntoSending;
+  const gifCooldownActive = gifAvailability.status === "cooldown" && Number(gifAvailability.cooldownUntil || 0) > Date.now();
+  const gifEnabled = gifAvailability.status !== "unavailable" && !gifCooldownActive;
+  const gifStatusMessage = gifAvailability.status === "unavailable"
+    ? "GIFs unavailable right now."
+    : gifCooldownActive
+      ? "Slow down. GIF search is temporarily limited."
+      : (gifAvailability.status === "unknown" ? (gifAvailability.message || "") : "");
+  const canSendNow = composerCanReply && !activeSending && (
+    composerText.trim().length > 0 ||
+    composerFiles.length > 0 ||
+    !!selectedGif
+  );
+
+  const loadOlderMessages = useCallback(async () => {
+    if (activeMode !== "main") return;
+    if (!selectedThreadId || !pagination?.hasMore || !pagination?.nextBefore) return;
+    await loadThread(selectedThreadId, {
+      before: pagination.nextBefore,
+      appendOlder: true,
+    });
+  }, [activeMode, selectedThreadId, pagination, loadThread]);
+
+  const onPickComposerFiles = useCallback((event) => {
+    const picked = Array.from(event.target.files || []);
+    if (!picked.length) return;
+    if (!composerCanSendMedia) {
+      toast.error("Media sharing is disabled for this verse.");
+      event.target.value = "";
+      return;
+    }
+
+    const drafts = picked.map(makeComposerDraft).filter(Boolean);
+    setComposerFiles((prev) => {
+      const next = [...prev, ...drafts];
+      const limit = composerUsesSingleNativeMedia ? 1 : 4;
+      const clipped = next.slice(0, limit);
+      next.slice(limit).forEach(revokeComposerDraft);
+      return clipped;
+    });
+    if (composerUsesSingleNativeMedia) setSelectedGif(null);
+    event.target.value = "";
+  }, [composerCanSendMedia, composerUsesSingleNativeMedia]);
+
+  const removeComposerFile = useCallback((draftId) => {
+    setComposerFiles((prev) => {
+      const target = prev.find((row) => row.id === draftId);
+      if (target) revokeComposerDraft(target);
+      return prev.filter((row) => row.id !== draftId);
+    });
+  }, []);
+
+  const selectGif = useCallback((gif) => {
+    if (!composerCanSendMedia) {
+      toast.error("Media sharing is disabled for this verse.");
+      return;
+    }
+    const payload = normalizeGifPayload(gif);
+    if (!payload) {
+      toast.error("That GIF couldn’t be selected.");
+      return;
+    }
+    if (composerUsesSingleNativeMedia) {
+      setComposerFiles((prev) => {
+        prev.forEach(revokeComposerDraft);
+        return [];
+      });
+    }
+    setSelectedGif(payload);
+    setGifPickerOpen(false);
+  }, [composerCanSendMedia, composerUsesSingleNativeMedia]);
+
+  const removeSelectedGif = useCallback(() => setSelectedGif(null), []);
+
+  const clearComposerReply = useCallback(() => {
+    setComposerReply(null);
+  }, []);
+
+  const startReplyToMainMessage = useCallback((message) => {
+    if (!message?.id) return;
+    const mine = String(message.senderId) === String(user?.id);
+    const media = messageMedia(message);
+    const authorName = mine ? "You" : selectedMainThreadName;
+    const authorHandle = mine ? selfHandle : selectedMainThreadHandle;
+    setComposerReply({
+      mode: "main",
+      messageId: String(message.id),
+      authorName,
+      authorHandle,
+      snippet: messageSnippet(message.body, media.length > 0),
+    });
+  }, [selectedMainThreadHandle, selectedMainThreadName, selfHandle, user?.id]);
+
+  const startEditingMainMessage = useCallback((message) => {
+    if (!message?.id || message.pending) return;
+    setDeleteConfirmMessageId(null);
+    setEditingMessageId(String(message.id));
+    setMessageEditDraft(String(message.body || ""));
+  }, []);
+
+  const cancelEditingMainMessage = useCallback(() => {
+    setEditingMessageId(null);
+    setMessageEditDraft("");
+  }, []);
+
+  const saveMainMessageEdit = useCallback(async (message) => {
+    const body = String(messageEditDraft || "").trim();
+    if (!message?.id || !selectedThreadId || !body) return;
+    setMutatingMessageId(String(message.id));
+    try {
+      const res = await axios.patch(`/rora/main/messages/${message.id}`, {
+        threadId: selectedThreadId,
+        body,
+      });
+      const updated = toMainMessage(res.data?.payload || {});
+      setMessages((prev) => prev.map((row) => (
+        String(row.id) === String(message.id) ? { ...row, ...updated } : row
+      )));
+      setThreads((prev) => prev.map((row) => (
+        String(row.id) === String(selectedThreadId) && String(row.lastMessage?.id) === String(message.id)
+          ? { ...row, lastMessage: { ...row.lastMessage, body: updated.body, editedAt: updated.editedAt } }
+          : row
+      )));
+      setEditingMessageId(null);
+      setMessageEditDraft("");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not edit this message.");
+    } finally {
+      setMutatingMessageId(null);
+    }
+  }, [messageEditDraft, selectedThreadId]);
+
+  const unsendMainMessage = useCallback(async (message) => {
+    if (!message?.id || !selectedThreadId) return;
+    setMutatingMessageId(String(message.id));
+    try {
+      await axios.delete(`/rora/main/messages/${message.id}`, {
+        data: { threadId: selectedThreadId },
+      });
+      setMessages((prev) => prev.filter((row) => String(row.id) !== String(message.id)));
+      setComposerReply((prev) => (
+        prev?.mode === "main" && String(prev.messageId) === String(message.id) ? null : prev
+      ));
+      setDeleteConfirmMessageId(null);
+      if (String(editingMessageId) === String(message.id)) cancelEditingMainMessage();
+      await Promise.all([
+        loadThread(selectedThreadId, { silent: true }),
+        refreshThreads({ silent: true }),
+      ]);
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not unsend this message.");
+    } finally {
+      setMutatingMessageId(null);
+    }
+  }, [cancelEditingMainMessage, editingMessageId, loadThread, refreshThreads, selectedThreadId]);
+
+  const startReplyToLookIntoMessage = useCallback((message) => {
+    const messageId = message?.id || message?.messageId;
+    if (!messageId) return;
+    const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
+    const authorName = mine ? "You" : (message?.senderDisplayName || "Unknown");
+    const authorHandle = message?.senderHandle ? `@${message.senderHandle}` : "";
+    const media = messageMedia(message, "lookInto");
+    setComposerReply({
+      mode: "lookInto",
+      messageId: String(messageId),
+      authorName,
+      authorHandle,
+      snippet: messageSnippet(message.text, media.length > 0),
+      senderSubaccountId: message?.senderSubaccountId ?? null,
+      rootId: message?.rootId || null,
+    });
+    if (!mine && message?.senderSubaccountId != null) {
+      setLookIntoReplyTargetSubaccountId(String(message.senderSubaccountId));
+    }
+  }, [lookIntoSelfSubaccountId]);
+
+  const saveLookIntoMessageEdit = useCallback(async (message) => {
+    const target = lookIntoThreadRef.current;
+    const text = String(messageEditDraft || "").trim();
+    if (!target || !message?.id || !text) return;
+    setMutatingMessageId(String(message.id));
+    try {
+      await editLookIntoMessage(axios, target, message, text);
+      setEditingMessageId(null);
+      setMessageEditDraft("");
+      await loadLookIntoThread(target, { silent: true });
+      loadLookInto({ silent: true });
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not edit this message.");
+    } finally {
+      setMutatingMessageId(null);
+    }
+  }, [loadLookInto, loadLookIntoThread, messageEditDraft]);
+
+  const deleteActiveLookIntoMessage = useCallback(async (message) => {
+    const target = lookIntoThreadRef.current;
+    if (!target || !message?.id) return;
+    setMutatingMessageId(String(message.id));
+    try {
+      await deleteLookIntoMessage(axios, target, message);
+      setDeleteConfirmMessageId(null);
+      setEditingMessageId(null);
+      setMessageEditDraft("");
+      setComposerReply((prev) => (
+        prev?.mode === "lookInto" && String(prev.messageId) === String(message.id) ? null : prev
+      ));
+      await loadLookIntoThread(target, { silent: true });
+      loadLookInto({ silent: true });
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not delete this message.");
+    } finally {
+      setMutatingMessageId(null);
+    }
+  }, [loadLookInto, loadLookIntoThread]);
+
+  const sendMainMessage = useCallback(async () => {
+    const activeReply = composerReply?.mode === "main" ? composerReply : null;
+    const replyToMessageId = activeReply?.messageId || null;
+    const body = composerText.trim();
+    const pendingFiles = composerCanSendMedia ? composerFiles : [];
+    const gif = composerCanSendMedia ? normalizeGifPayload(selectedGif) : null;
+    if (!selectedThreadId || (!body && pendingFiles.length === 0 && !gif) || !user?.id) return;
+    setSending(true);
+    setUploadPercent(0);
+    setAttachmentsNotice("");
+
+    const optimisticId = `tmp_${Date.now()}`;
+    const optimisticAttachments = [
+      ...pendingFiles.map((row) => ({
+        name: row.name,
+        type: row.type,
+        url: row.previewUrl,
+        size: row.size,
+      })),
+      ...(gif ? [{
+        name: "GIF",
+        type: "gif",
+        url: gif.url,
+        provider: gif.provider,
+        providerId: gif.providerId,
+        previewUrl: gif.previewUrl || null,
+      }] : []),
+    ];
+    const optimistic = {
+      id: optimisticId,
+      threadId: selectedThreadId,
+      senderId: user.id,
+      body: body || "[attachment]",
+      createdAt: new Date().toISOString(),
+      pending: true,
+      meta: {
+        ...(optimisticAttachments.length > 0 ? { attachments: optimisticAttachments } : {}),
+        ...(replyToMessageId ? {
+          replyToMessageId,
+          replyToName: activeReply?.authorName || null,
+          replyToSnippet: activeReply?.snippet || null,
+        } : {}),
+      },
+    };
+    setMessages((prev) => [...prev, optimistic]);
+    setComposerText("");
+    setComposerFiles([]);
+    setSelectedGif(null);
+    setComposerReply(null);
+
+    try {
+      let res;
+      if (pendingFiles.length > 0 || gif) {
+        const form = new FormData();
+        form.append("threadId", String(selectedThreadId));
+        if (body) form.append("text", body);
+        if (replyToMessageId) form.append("replyToMessageId", String(replyToMessageId));
+        if (gif) form.append("gif", JSON.stringify(gif));
+        pendingFiles.forEach((draft) => form.append("attachments", draft.file, draft.name));
+        res = await axios.post("/rora/main/messages/send", form, {
+          onUploadProgress: (event) => {
+            if (!event?.total) return;
+            const percent = Math.max(1, Math.min(100, Math.round((event.loaded / event.total) * 100)));
+            setUploadPercent(percent);
+          },
+        });
+      } else {
+        res = await axios.post("/rora/main/messages/send", {
+          threadId: selectedThreadId,
+          text: body,
+          ...(replyToMessageId ? { replyToMessageId } : {}),
+        });
+      }
+
+      const payload = toMainMessage(res.data?.payload || {});
+      if (payload?.id) {
+        setMessages((prev) => prev.map((row) => (
+          String(row.id) === optimisticId
+            ? { ...payload, pending: false }
+            : row
+        )));
+        const nextCursor = buildCursor(payload.createdAt, payload.id);
+        if (nextCursor) mainSinceCursorRef.current = nextCursor;
+      } else {
+        setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
+      }
+      pendingFiles.forEach(revokeComposerDraft);
+      await refreshThreads({ silent: true });
+      setUploadPercent(0);
+    } catch (error) {
+      const errorCode = String(error?.response?.data?.code || "").trim().toLowerCase();
+      if (errorCode === "invalid_gif") {
+        toast.error("That GIF couldn’t be sent. Try another.");
+      } else {
+        toast.error(error?.response?.data?.message || "Failed to send message.");
+      }
+      setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
+      setComposerText(body);
+      setComposerFiles(pendingFiles);
+      if (errorCode !== "invalid_gif" && gif) setSelectedGif(gif);
+      if (activeReply) setComposerReply(activeReply);
+      setUploadPercent(0);
+    } finally {
+      setSending(false);
+    }
+  }, [
+    composerCanSendMedia,
+    composerFiles,
+    composerReply,
+    composerText,
+    refreshThreads,
+    selectedGif,
+    selectedThreadId,
+    user?.id,
+  ]);
+
+  const sendLookIntoMessage = useCallback(async () => {
+    const target = lookIntoThread;
+    if (!target?.verseKey || !target?.threadId) return;
+    if (!composerCanReply) return;
+    const activeReply = composerReply?.mode === "lookInto" ? composerReply : null;
+    const replyToMessageId = activeReply?.messageId || null;
+    const recipientSubaccountId = String(lookIntoReplyTargetSubaccountId || "").trim() || null;
+
+    const body = composerText.trim();
+    const pendingFiles = composerCanSendMedia ? composerFiles : [];
+    const gif = composerCanSendMedia ? normalizeGifPayload(selectedGif) : null;
+    if (!body && pendingFiles.length === 0 && !gif) return;
+
+    setLookIntoSending(true);
+    setUploadPercent(0);
+    const optimisticId = `tmp_lookinto_${Date.now()}`;
+    const optimisticAttachments = [
+      ...pendingFiles.map((row) => ({
+        name: row.name,
+        type: row.type,
+        url: row.previewUrl,
+        size: row.size,
+      })),
+      ...(gif ? [{
+        name: "GIF",
+        type: "gif",
+        url: gif.url,
+        provider: gif.provider,
+        providerId: gif.providerId,
+        previewUrl: gif.previewUrl || null,
+      }] : []),
+    ];
+
+    const optimistic = {
+      id: optimisticId,
+      messageId: optimisticId,
+      threadId: target.threadId,
+      senderSubaccountId: Number(lookIntoSelfSubaccountId || target.subaccountId || 0),
+      senderDisplayName: "You",
+      senderPfp: null,
+      text: body || (optimisticAttachments.length > 0 ? "[attachment]" : ""),
+      attachments: optimisticAttachments,
+      replyToMessageId,
+      ...(target.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION ? {
+        depth: activeReply ? 1 : 0,
+        rootId: activeReply?.rootId || activeReply?.messageId || optimisticId,
+      } : {}),
+      createdAt: new Date().toISOString(),
+      pending: true,
+    };
+
+    setLookIntoMessages((prev) => [...prev, optimistic]);
+    setComposerText("");
+    setComposerFiles([]);
+    setSelectedGif(null);
+    setComposerReply(null);
+
+    try {
+      if (isNativeLookIntoTarget(target)) {
+        await sendNativeLookIntoReply(axios, target, {
+          text: body,
+          files: pendingFiles,
+          gif,
+          reply: activeReply,
+          onUploadProgress: (event) => {
+            if (!event?.total) return;
+            const percent = Math.max(1, Math.min(100, Math.round((event.loaded / event.total) * 100)));
+            setUploadPercent(percent);
+          },
+        });
+        pendingFiles.forEach(revokeComposerDraft);
+        await loadLookIntoThread(target, { silent: true, markReadOnLoad: true });
+        await loadLookInto({ silent: true });
+        setUploadPercent(0);
+        return;
+      }
+      const form = new FormData();
+      form.append("verseKey", String(target.verseKey));
+      form.append("threadId", String(target.threadId));
+      // Phase 5: instance identity so the sender subaccount resolves by
+      // (user_id, verse_id); a self-verse send without it fails closed server-side.
+      if (target.verseId) form.append("verseId", String(target.verseId));
+      if (body) form.append("text", body);
+      if (replyToMessageId) form.append("replyToMessageId", String(replyToMessageId));
+      if (recipientSubaccountId) form.append("recipientSubaccountId", String(recipientSubaccountId));
+      if (gif) {
+        form.append("gif", JSON.stringify(gif));
+      }
+      pendingFiles.forEach((draft) => form.append("attachments", draft.file, draft.name));
+
+      const res = await axios.post("/rora/main/messages/look-into/send", form, {
+        onUploadProgress: (event) => {
+          if (!event?.total) return;
+          const percent = Math.max(1, Math.min(100, Math.round((event.loaded / event.total) * 100)));
+          setUploadPercent(percent);
+        },
+      });
+      const payload = toLookIntoMessage(res.data?.message || {});
+      if (payload?.id) {
+        setLookIntoMessages((prev) => prev.map((row) => (
+          String(row.id) === optimisticId
+            ? { ...payload, pending: false }
+            : row
+        )));
+        const nextCursor = buildCursor(payload.createdAt, payload.messageId || payload.id);
+        if (nextCursor) lookIntoSinceCursorRef.current = nextCursor;
+      } else {
+        setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
+      }
+
+      pendingFiles.forEach(revokeComposerDraft);
+      await markLookIntoRead(target);
+      await loadLookInto({ silent: true });
+      setUploadPercent(0);
+    } catch (error) {
+      const errorCode = String(error?.response?.data?.code || "").trim().toLowerCase();
+      if (errorCode === "invalid_gif") {
+        toast.error("That GIF couldn’t be sent. Try another.");
+      } else {
+        toast.error(error?.response?.data?.error || "Failed to send Look Into message.");
+      }
+      setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
+      setComposerText(body);
+      setComposerFiles(pendingFiles);
+      if (errorCode !== "invalid_gif") setSelectedGif(gif || null);
+      if (activeReply) setComposerReply(activeReply);
+      setUploadPercent(0);
+    } finally {
+      setLookIntoSending(false);
+    }
+  }, [
+    composerCanReply,
+    composerCanSendMedia,
+    composerFiles,
+    composerReply,
+    composerText,
+    loadLookInto,
+    loadLookIntoThread,
+    lookIntoReplyTargetSubaccountId,
+    lookIntoSelfSubaccountId,
+    lookIntoThread,
+    markLookIntoRead,
+    selectedGif,
+  ]);
+
+  const sendMessage = useCallback(async () => {
+    if (activeMode === "main") {
+      await sendMainMessage();
+      return;
+    }
+    await sendLookIntoMessage();
+  }, [activeMode, sendLookIntoMessage, sendMainMessage]);
+
+  const activeLookIntoIsDirectMessage = activeMode === "lookInto"
+    && (lookIntoThread?.surfaceKind || LOOK_INTO_MEDIUM.DIRECT_MESSAGE) === LOOK_INTO_MEDIUM.DIRECT_MESSAGE;
+  const activeCallThreadId = activeMode === "main"
+    ? (selectedThreadId ? String(selectedThreadId) : null)
+    : (activeLookIntoIsDirectMessage && lookIntoThread?.threadId ? String(lookIntoThread.threadId) : null);
+
+  const buildCallScopeParams = useCallback(() => {
+    if (activeMode === "main") return { scope: "main" };
+    const verseKey = String(lookIntoThread?.verseKey || "").trim();
+    if (!verseKey) return null;
+    return { scope: "verse", verseKey };
+  }, [activeMode, lookIntoThread?.verseKey]);
+
+  const clearVcRoomState = useCallback((closeOverlay = true) => {
+    disconnectRoom();
+    callSessionRef.current = null;
+    setCallSession(null);
+    setLkSession({ wsUrl: "", token: "", roomName: "" });
+    clearRoomError();
+    if (closeOverlay) setVcOverlayOpen(false);
+  }, [clearRoomError, disconnectRoom]);
+
+  const connectToTokenRoom = useCallback(async (payload, fallbackSession = null, { camEnabled = false } = {}) => {
+    const tokenStatus = String(payload?.status || "").trim().toLowerCase();
+    if (tokenStatus === "provider_not_configured") {
+      setCallNotice(noticeFromTokenStatus(tokenStatus, "Voice provider not configured."));
+      return { ok: false, status: tokenStatus };
+    }
+    if (tokenStatus !== "ready") {
+      const notice = noticeFromTokenStatus(tokenStatus, "Voice room is not ready.");
+      setCallNotice(notice);
+      return { ok: false, status: tokenStatus };
+    }
+
+    const wsUrl = String(payload?.wsUrl || "").trim();
+    const token = String(payload?.token || "").trim();
+    const roomName = String(payload?.roomName || "").trim();
+    if (!wsUrl || !token) {
+      setCallNotice("Voice room credentials are missing.");
+      return { ok: false, status: "missing_credentials" };
+    }
+
+    const sessionShape = payload?.session || fallbackSession || null;
+    if (sessionShape) {
+      setCallSession((prev) => ({
+        ...(prev || {}),
+        ...sessionShape,
+        id: sessionShape.id ?? prev?.id ?? null,
+      }));
+    }
+    setLkSession({ wsUrl, token, roomName });
+    setVcOverlayOpen(true);
+
+    const connected = await connectRoom({
+      wsUrl,
+      token,
+      roomName,
+      micEnabled: true,
+      camEnabled: !!camEnabled,
+    });
+    if (!connected?.ok) {
+      setCallNotice("Voice room connection failed. Retry from the room overlay.");
+      return { ok: false, status: "connect_failed" };
+    }
+    setCallNotice(camEnabled ? "Connected to video room." : "Connected to voice room.");
+    return { ok: true, status: tokenStatus };
+  }, [connectRoom]);
+
+  const acquireTokenAndConnect = useCallback(async (sessionId, scopeParams, fallbackSession = null, { camEnabled = false } = {}) => {
+    const tokenRes = await axios.post("/rora/main/calls/token", {
+      sessionId,
+      ...(scopeParams || {}),
+    });
+    return connectToTokenRoom(tokenRes.data || {}, fallbackSession, { camEnabled });
+  }, [connectToTokenRoom]);
+
+  const refreshActiveCall = useCallback(async (threadId = activeCallThreadId, { silent = false } = {}) => {
+    if (!threadId) {
+      setActiveCall(null);
+      return null;
+    }
+    const scopeParams = buildCallScopeParams();
+    if (!scopeParams) {
+      setActiveCall(null);
+      return null;
+    }
+    try {
+      const res = await axios.get("/rora/main/calls/active", {
+        params: {
+          threadId: String(threadId),
+          ...scopeParams,
+        },
+      });
+      const next = res.data?.activeCall || null;
+      setActiveCall(next);
+      if (!next && callSessionRef.current?.id) {
+        clearVcRoomState(false);
+        setCallNotice("Call ended.");
+      }
+      return next;
+    } catch (error) {
+      if (!silent) {
+        const failure = normalizeCallFailure(error, "Failed to load call status.");
+        setCallNotice(failure.message);
+        toast.error(failure.message);
+      }
+      return null;
+    }
+  }, [activeCallThreadId, buildCallScopeParams, clearVcRoomState]);
+
+  useEffect(() => {
+    if (!activeCallThreadId) {
+      setActiveCall(null);
+      setCallNotice("");
+      clearVcRoomState(false);
+      return undefined;
+    }
+    refreshActiveCall(activeCallThreadId, { silent: true });
+    const timer = setInterval(() => {
+      refreshActiveCall(activeCallThreadId, { silent: true });
+    }, isHidden ? BG_POLL_MS : LIST_POLL_MS);
+    return () => clearInterval(timer);
+  }, [activeCallThreadId, clearVcRoomState, isHidden, refreshActiveCall]);
+
+  const startCall = useCallback(async ({ camEnabled = false } = {}) => {
+    if (!activeCallThreadId) return;
+    const scopeParams = buildCallScopeParams();
+    if (!scopeParams) {
+      toast.error("Select a verse thread before starting a call.");
+      return;
+    }
+
+    setCallBusy(true);
+    setCallNotice("");
+    try {
+      const created = await axios.post("/rora/main/calls/create", {
+        ...scopeParams,
+        threadId: String(activeCallThreadId),
+        mode: "vc",
+      });
+      const sessionId = created.data?.session?.id;
+      if (!sessionId) throw new Error("Call session not created");
+
+      setCallSession(created.data?.session || { id: sessionId, ...scopeParams, thread_id: String(activeCallThreadId) });
+
+      await axios.post("/rora/main/calls/join", { sessionId, ...scopeParams });
+      await acquireTokenAndConnect(sessionId, scopeParams, created.data?.session || null, { camEnabled });
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+    } catch (error) {
+      const failure = normalizeCallFailure(error, "Failed to start call.");
+      setCallNotice(failure.message);
+      toast.error(failure.message);
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+    } finally {
+      setCallBusy(false);
+    }
+  }, [acquireTokenAndConnect, activeCallThreadId, buildCallScopeParams, refreshActiveCall]);
+
+  const joinCall = useCallback(async ({ camEnabled = false } = {}) => {
+    if ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id) {
+      setVcOverlayOpen(true);
+      return;
+    }
+    if (!activeCall?.id) return;
+    const scopeParams = buildCallScopeParams();
+    if (!scopeParams) {
+      toast.error("Select a verse thread before joining a call.");
+      return;
+    }
+    setCallBusy(true);
+    setCallNotice("");
+    try {
+      await axios.post("/rora/main/calls/join", {
+        sessionId: activeCall.id,
+        ...scopeParams,
+      });
+      setCallSession(activeCall);
+      await acquireTokenAndConnect(activeCall.id, scopeParams, activeCall, { camEnabled });
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+    } catch (error) {
+      const failure = normalizeCallFailure(error, "Failed to join call.");
+      setCallNotice(failure.message);
+      toast.error(failure.message);
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+    } finally {
+      setCallBusy(false);
+    }
+  }, [
+    acquireTokenAndConnect,
+    activeCall,
+    activeCallThreadId,
+    buildCallScopeParams,
+    callSession?.id,
+    refreshActiveCall,
+    roomStatus,
+  ]);
+
+  // Single entry-point: tap voice/video. If a call exists join it; otherwise start one.
+  const handleVoiceCallClick = useCallback(() => {
+    if (activeCall?.id || ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id)) {
+      void joinCall({ camEnabled: false });
+      return;
+    }
+    void startCall({ camEnabled: false });
+  }, [activeCall?.id, callSession?.id, joinCall, roomStatus, startCall]);
+
+  const handleVideoCallClick = useCallback(() => {
+    if (activeCall?.id || ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id)) {
+      void joinCall({ camEnabled: true });
+      return;
+    }
+    void startCall({ camEnabled: true });
+  }, [activeCall?.id, callSession?.id, joinCall, roomStatus, startCall]);
+
+  const leaveCurrentCall = useCallback(async () => {
+    const scopeParams = buildCallScopeParams();
+    const sessionId = activeCall?.id || callSession?.id;
+    clearRoomError();
+    setCallBusy(true);
+    setCallNotice("");
+
+    try {
+      if (sessionId) {
+        await axios.post("/rora/main/calls/leave", {
+          sessionId,
+          ...(scopeParams || {}),
+        });
+      }
+      clearVcRoomState(true);
+      setCallNotice("Left call.");
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+      toast.success("Left call.");
+    } catch (error) {
+      const failure = normalizeCallFailure(error, "Failed to leave call.");
+      if (failure.code === "not_participant") {
+        clearVcRoomState(true);
+        await refreshActiveCall(activeCallThreadId, { silent: true });
+        setCallNotice(failure.message);
+      } else {
+        setCallNotice(failure.message);
+        toast.error(failure.message);
+      }
+    } finally {
+      setCallBusy(false);
+    }
+  }, [
+    activeCall?.id,
+    activeCallThreadId,
+    buildCallScopeParams,
+    callSession?.id,
+    clearRoomError,
+    clearVcRoomState,
+    refreshActiveCall,
+  ]);
+
+  const cancelCall = useCallback(async () => {
+    const scopeParams = buildCallScopeParams();
+    const sessionId = activeCall?.id || callSession?.id;
+    if (!sessionId) return;
+    setCallBusy(true);
+    setCallNotice("");
+    try {
+      const response = await axios.post("/rora/main/calls/end", {
+        sessionId,
+        ...(scopeParams || {}),
+      });
+      clearVcRoomState(true);
+      if (response.data?.providerRoomClosed === false) {
+        toast("Call ended. Other devices may take a moment to disconnect.");
+      } else {
+        toast.success("Call ended.");
+      }
+      setCallNotice("Call ended.");
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+    } catch (error) {
+      const failure = normalizeCallFailure(error, "Failed to end call.");
+      if (failure.code === "not_host") {
+        setCallNotice("Only the host can end the call.");
+        toast.error("Only the host can end the call.");
+      } else {
+        setCallNotice(failure.message);
+        toast.error(failure.message);
+      }
+    } finally {
+      setCallBusy(false);
+    }
+  }, [
+    activeCall?.id,
+    activeCallThreadId,
+    buildCallScopeParams,
+    callSession?.id,
+    clearVcRoomState,
+    refreshActiveCall,
+  ]);
+
+  const retryCallConnection = useCallback(async () => {
+    const scopeParams = buildCallScopeParams();
+    const sessionId = activeCall?.id || callSession?.id;
+    if (!sessionId) return;
+    setCallBusy(true);
+    setCallNotice("");
+    clearRoomError();
+    try {
+      const tokenRes = await axios.post("/rora/main/calls/token", {
+        sessionId,
+        ...(scopeParams || {}),
+      });
+      const result = await connectToTokenRoom(tokenRes.data || {}, callSession || activeCall || null);
+      if (!result?.ok && result?.status === "provider_not_configured") {
+        setVcOverlayOpen(false);
+      }
+    } catch (error) {
+      const failure = normalizeCallFailure(error, "Failed to reconnect call.");
+      setCallNotice(failure.message);
+      toast.error(failure.message);
+    } finally {
+      setCallBusy(false);
+    }
+  }, [
+    activeCall,
+    buildCallScopeParams,
+    callSession,
+    clearRoomError,
+    connectToTokenRoom,
+  ]);
+
+  const closeVcOverlay = useCallback(() => {
+    setVcOverlayOpen(false);
+  }, []);
+
+  const requestEscOverlayClose = useCallback(() => {
+    const shouldPrompt = roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error";
+    if (!shouldPrompt) {
+      setVcOverlayOpen(false);
+      return;
+    }
+    const shouldLeave = window.confirm("Leave call?");
+    if (shouldLeave) {
+      void leaveCurrentCall();
+      return;
+    }
+    setVcOverlayOpen(false);
+  }, [leaveCurrentCall, roomStatus]);
+
+  useEffect(() => {
+    if (!roomError) return;
+    setCallNotice(roomError);
+  }, [roomError]);
+
+  const activeLookIntoVerseMeta = getVerseMeta(lookIntoThread?.verseKey, metaMap);
+  const activeLookIntoFontClass = lookIntoVerseFontClass(
+    lookIntoThread || {},
+    activeLookIntoVerseMeta?.fontClass,
+  );
+  const activeLookIntoFontStyle = lookIntoThread?.nativeFontFamily
+    ? { fontFamily: lookIntoThread.nativeFontFamily }
+    : undefined;
+  const activeLookIntoGroupRows = useMemo(() => {
+    // Phase 5: select the active instance's group (`v:<verseId>` for self-verses)
+    // so reply targets come only from THIS self-verse, not its siblings.
+    const groupKey = String(lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "").trim().toLowerCase();
+    if (!groupKey) return [];
+    return groupedLookInto.get(groupKey) || [];
+  }, [groupedLookInto, lookIntoThread?.instanceKey, lookIntoThread?.verseKey]);
+  const lookIntoReplyTargets = useMemo(() => {
+    const entries = new Map();
+    const maybePush = (idRaw, labelRaw, handleRaw = "", pfpRaw = "") => {
+      if (idRaw == null) return;
+      const id = String(idRaw).trim();
+      if (!id) return;
+      if (String(lookIntoSelfSubaccountId || "") === id) return;
+      const label = String(labelRaw || "").trim() || (handleRaw ? `@${handleRaw}` : `User ${id}`);
+      const handle = String(handleRaw || "").trim();
+      const pfp = String(pfpRaw || "").trim();
+      entries.set(id, {
+        id,
+        label: handle ? `${label} (@${handle})` : label,
+        shortLabel: label,
+        handle: handle ? `@${handle}` : "",
+        pfp,
+      });
+    };
+
+    for (const row of activeLookIntoGroupRows || []) {
+      for (const party of row?.otherParties || []) {
+        maybePush(
+          party?.subaccountId ?? party?.subAccountId ?? party?.id,
+          party?.displayName || party?.name || party?.username,
+          party?.username,
+          party?.pfp || party?.profilePicture || party?.avatar || ""
+        );
+      }
+    }
+
+    for (const party of lookIntoThread?.otherParties || []) {
+      maybePush(
+        party?.subaccountId ?? party?.subAccountId ?? party?.id,
+        party?.displayName || party?.name || party?.username,
+        party?.username,
+        party?.pfp || party?.profilePicture || party?.avatar || ""
+      );
+    }
+
+    for (const row of lookIntoMessages || []) {
+      maybePush(
+        row?.senderSubaccountId,
+        row?.senderDisplayName,
+        row?.senderHandle || "",
+        row?.senderPfp || ""
+      );
+    }
+
+    return [...entries.values()];
+  }, [activeLookIntoGroupRows, lookIntoMessages, lookIntoSelfSubaccountId, lookIntoThread?.otherParties]);
+  useEffect(() => {
+    if (activeMode !== "lookInto") return;
+    const activeTarget = String(lookIntoReplyTargetSubaccountId || "");
+    if (activeTarget && lookIntoReplyTargets.some((row) => String(row.id) === activeTarget)) return;
+    if (lookIntoReplyTargets.length === 1) {
+      setLookIntoReplyTargetSubaccountId(String(lookIntoReplyTargets[0].id));
+      return;
+    }
+  }, [activeMode, lookIntoReplyTargetSubaccountId, lookIntoReplyTargets]);
+  const activeLookIntoSelectedTarget = useMemo(() => {
+    const normalizeParty = (party) => {
+      if (!party || typeof party !== "object") return null;
+      const id = String(
+        party?.subaccountId
+        ?? party?.subAccountId
+        ?? party?.id
+        ?? ""
+      ).trim();
+      const shortLabel = String(
+        party?.displayName
+        || party?.name
+        || party?.username
+        || (id ? `User ${id}` : "")
+      ).trim();
+      return {
+        id,
+        shortLabel: shortLabel || "Look Into",
+        handle: party?.username ? `@${party.username}` : "",
+        pfp: String(party?.pfp || party?.profilePicture || party?.avatar || "").trim(),
+      };
+    };
+
+    const explicit = String(lookIntoReplyTargetSubaccountId || "").trim();
+    const threadParties = Array.isArray(lookIntoThread?.otherParties) ? lookIntoThread.otherParties : [];
+    if (explicit) {
+      const matchingThreadParty = threadParties.find((party) => (
+        String(party?.subaccountId ?? party?.subAccountId ?? party?.id ?? "").trim() === explicit
+      ));
+      const normalizedThreadParty = normalizeParty(matchingThreadParty);
+      if (normalizedThreadParty) return normalizedThreadParty;
+
+      const matchingTarget = lookIntoReplyTargets.find((row) => String(row.id) === explicit) || null;
+      if (matchingTarget) return matchingTarget;
+
+      const matchingSender = lookIntoMessages.find((row) => String(row?.senderSubaccountId || "").trim() === explicit);
+      if (matchingSender) {
+        return {
+          id: explicit,
+          shortLabel: String(matchingSender.senderDisplayName || `User ${explicit}`).trim(),
+          handle: String(matchingSender.senderHandle || "").trim(),
+          pfp: String(matchingSender.senderPfp || "").trim(),
+        };
+      }
+    }
+
+    const normalizedFirstThreadParty = normalizeParty(threadParties[0]);
+    if (normalizedFirstThreadParty) return normalizedFirstThreadParty;
+    return lookIntoReplyTargets[0] || null;
+  }, [lookIntoMessages, lookIntoReplyTargetSubaccountId, lookIntoReplyTargets, lookIntoThread?.otherParties]);
+  const activeLookIntoNative = isNativeLookIntoTarget(lookIntoThread);
+  const activeLookIntoHeaderAvatar = String(
+    (!activeLookIntoNative ? activeLookIntoSelectedTarget?.pfp : "")
+    || lookIntoThread?.otherParties?.[0]?.pfp
+    || lookIntoThread?.otherParties?.[0]?.profilePicture
+    || lookIntoThread?.otherParties?.[0]?.avatar
+    || lookIntoThread?.iconUrl
+    || ""
+  ).trim();
+  const activeLookIntoHeaderName = String(
+    (activeLookIntoNative ? lookIntoThread?.title : activeLookIntoSelectedTarget?.shortLabel)
+    || lookIntoThread?.otherParties?.[0]?.displayName
+    || lookIntoThread?.title
+    || lookIntoThread?.thread?.title
+    || activeLookIntoVerseMeta?.displayName
+    || "Look Into"
+  ).trim() || "Look Into";
+  const activeLookIntoNativeHeader = activeLookIntoNative
+    ? (lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
+      ? `${lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || "Verse"} / #${lookIntoThread?.title || "channel"}`
+      : `${lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || "Verse"}.${lookIntoThread?.title || "work"}`)
+    : "";
+  const handleLookIntoReplyTargetChange = useCallback((nextTargetIdRaw) => {
+    const nextTargetId = String(nextTargetIdRaw || "").trim();
+    setLookIntoReplyTargetSubaccountId(nextTargetId);
+    const nextRow = findLookIntoRowForTarget(lookIntoThread?.instanceKey || lookIntoThread?.verseKey, nextTargetId);
+    if (!nextRow) return;
+    if (
+      String(nextRow.threadId || "") === String(lookIntoThread?.threadId || "")
+      && String(nextRow.instanceKey || nextRow.verseKey || "") === String(lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "")
+    ) {
+      return;
+    }
+    void openLookIntoThread(nextRow, {
+      preserveReplyTarget: true,
+      preferredReplyTargetId: nextTargetId,
+    });
+  }, [findLookIntoRowForTarget, lookIntoThread?.threadId, lookIntoThread?.instanceKey, lookIntoThread?.verseKey, openLookIntoThread]);
+  const activeReplyContext = (
+    composerReply && (
+      (activeMode === "main" && composerReply.mode === "main") ||
+      (activeMode === "lookInto" && composerReply.mode === "lookInto")
+    )
+  ) ? composerReply : null;
+  const showComposer = activeMode === "main" ? !!selectedThreadId : !!lookIntoThread?.threadId;
+  const composerPlaceholder = activeLookIntoNative
+    ? (lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
+      ? `Message #${lookIntoThread?.title || "channel"}`
+      : "Add to this work's discussion")
+    : "";
+  // Phone stack screen: active-thread view is shown only when the user pushed
+  // into a thread AND there is a conversation to render. Otherwise the phone
+  // shows the thread list. Desktop/tablet ignore this entirely.
+  const phoneThreadScreen = isPhone && phoneThreadOpen && showComposer;
+  const panelConversationTitle = activeMode === "main"
+    ? (selectedMainThreadName || "No thread")
+    : (() => {
+      const base = (activeLookIntoNative ? lookIntoThread?.title : activeLookIntoSelectedTarget?.shortLabel)
+        || lookIntoThread?.title || lookIntoThread?.thread?.title || "Look Into";
+      const aestheticVerse = isAestheticVerseLabel(lookIntoThread?.verseKey || lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName);
+      return aestheticVerse && isAestheticVerseLabel(base)
+        ? decorateVerseTitle(base)
+        : base;
+    })();
+  const panelConversationMeta = activeMode === "main"
+    ? (selectedThread?.counterpart?.username ? `@${selectedThread.counterpart.username}` : "")
+    : (lookIntoThread?.verseName || lookIntoThread?.verseKey || "");
+  const panelRealtimeStatus = activeLookIntoNative
+    ? "Recipe polling"
+    : (!realtimeEnabled
+      ? "Disabled"
+      : (realtimeState === "on"
+        ? "Connected"
+        : (realtimeState === "connecting"
+          ? "Connecting"
+          : (realtimeFallback ? "Polling fallback" : "Offline"))));
+  const panelRealtimeTone = panelRealtimeStatus === "Connected"
+    ? "is-good"
+    : (panelRealtimeStatus === "Connecting" ? "is-warn" : "is-muted");
+  const panelCallStatus = roomStatus === "connected"
+    ? "connected"
+    : (activeCall?.status || "No active call");
+  const panelParticipants = roomParticipants.length > 0
+    ? `${roomParticipants.length} in call`
+    : (activeCall?.participantCount ? `${activeCall.participantCount} in call` : "0 participants");
+  const panelRoomName = lkSession.roomName || activeCall?.provider_room_id || "n/a";
+  const panelRailLabel = leftRailTab === "dms" ? "DM rail active" : "Look Into rail active";
+  const hostUserId = activeCall?.creator_user_id ?? callSession?.creator_user_id;
+  const hostSubaccountId = activeCall?.creator_subaccount_id ?? callSession?.creator_subaccount_id;
+  const callCreatedByMe = !!(activeCall?.id || callSession?.id) && (
+    String(hostUserId || "") === String(user?.id || "")
+    || String(hostSubaccountId || "") === String(lookIntoSelfSubaccountId || "")
+  );
+  const hasRoomHandle = (roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && !!callSession?.id;
+  const vcCallTitle = activeMode === "main"
+    ? (selectedMainThreadName ? `Voice Call - ${selectedMainThreadName}` : "Voice Call")
+    : (lookIntoThread?.title ? `Voice Call - ${lookIntoThread.title}` : "Voice Call");
+  const vcProfilesByIdentity = useMemo(() => {
+    const profiles = {};
+    const add = (kind, idRaw, profile) => {
+      const id = String(idRaw || "").trim();
+      if (!id || !profile) return;
+      profiles[`${kind}:${id}`] = profile;
+      profiles[id] = profile;
+    };
+
+    if (activeMode === "main") {
+      add("user", user?.id, {
+        ...user,
+        displayName: viewerDisplayName,
+      });
+      for (const profile of selectedThread?.participantProfiles || []) {
+        add("user", profile?.id ?? profile?.userId, profile);
+      }
+      add(
+        "user",
+        selectedThread?.counterpart?.id ?? selectedThread?.counterpart?.userId,
+        selectedThread?.counterpart,
+      );
+      return profiles;
+    }
+
+    add("sub", lookIntoSelfSubaccountId, {
+      ...user,
+      displayName: viewerDisplayName,
+    });
+    for (const row of activeLookIntoGroupRows || []) {
+      for (const party of row?.otherParties || []) {
+        add("sub", party?.subaccountId ?? party?.subAccountId ?? party?.id, party);
+      }
+    }
+    for (const party of lookIntoThread?.otherParties || []) {
+      add("sub", party?.subaccountId ?? party?.subAccountId ?? party?.id, party);
+    }
+    return profiles;
+  }, [
+    activeLookIntoGroupRows,
+    activeMode,
+    lookIntoSelfSubaccountId,
+    lookIntoThread?.otherParties,
+    selectedThread?.counterpart,
+    selectedThread?.participantProfiles,
+    user,
+    viewerDisplayName,
+  ]);
+  const vcBackdropUrl = activeMode === "main"
+    ? firstTextValue(
+      selectedThread?.meta?.bannerUrl,
+      selectedThread?.meta?.backgroundUrl,
+      selectedThread?.counterpart?.banner,
+      selectedThread?.counterpart?.bannerPicture,
+      selectedThread?.counterpart?.backgroundImage,
+      selectedMainThreadAvatar,
+      user?.banner,
+    )
+    : firstTextValue(
+      lookIntoThread?.banner,
+      lookIntoThread?.bannerUrl,
+      lookIntoThread?.backgroundImage,
+      activeLookIntoSelectedTarget?.banner,
+      activeLookIntoHeaderAvatar,
+      resolveHeroAsset(activeLookIntoVerseMeta),
+    );
+  const tabletCollapsedRailTitle = tabletCollapsedRailMode === "lookInto" ? "LI" : "DM's";
+  const tabletCollapsedTargets = tabletCollapsedRailMode === "lookInto" ? collapsedLookIntoRows : collapsedDmTargets;
+
+  const toggleTabletCollapsedMode = useCallback(() => {
+    if (tabletCollapsedRailMode === "lookInto") {
+      switchToDmRail();
+      return;
+    }
+    switchToLookIntoRail();
+  }, [switchToDmRail, switchToLookIntoRail, tabletCollapsedRailMode]);
+
+  const selectTabletCollapsedTarget = useCallback((target) => {
+    if (tabletCollapsedRailMode === "lookInto") {
+      if (!target?.threadId || target?.capabilities?.canPreview === false) return;
+      void openLookIntoThread(target);
+      return;
+    }
+    if (!target?.threadId) return;
+    openMainThread(target.threadId);
+  }, [openLookIntoThread, openMainThread, tabletCollapsedRailMode]);
+
+  const cycleTabletLookIntoVerse = useCallback((direction) => {
+    setTabletLookIntoVerseIndex((current) => {
+      const total = collapsedLookIntoVerseKeys.length;
+      if (total <= 1) return current;
+      return (current + direction + total) % total;
+    });
+  }, [collapsedLookIntoVerseKeys.length]);
+
+  const onTabletRailTouchStart = useCallback((event) => {
+    if (tabletCollapsedRailMode !== "lookInto") return;
+    const touch = event.touches?.[0];
+    if (!touch) return;
+    tabletCollapsedRailSwipeRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+    };
+  }, [tabletCollapsedRailMode]);
+
+  const onTabletRailTouchEnd = useCallback((event) => {
+    if (tabletCollapsedRailMode !== "lookInto") return;
+    const start = tabletCollapsedRailSwipeRef.current;
+    tabletCollapsedRailSwipeRef.current = null;
+    const touch = event.changedTouches?.[0];
+    if (!start || !touch) return;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 36 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    cycleTabletLookIntoVerse(deltaX < 0 ? 1 : -1);
+  }, [cycleTabletLookIntoVerse, tabletCollapsedRailMode]);
+
+  // Phone-only horizontal swipe nav. Shared start ref (touches are sequential).
+  const phoneSwipeRef = useRef(null);
+  const onPhoneSwipeStart = useCallback((event) => {
+    if (!isPhone) return;
+    if (isMessagePhoneSwipeExcludedTarget(event.target)) {
+      phoneSwipeRef.current = null;
+      return;
+    }
+    const touch = event.touches?.[0];
+    if (!touch) return;
+    phoneSwipeRef.current = { x: touch.clientX, y: touch.clientY };
+  }, [isPhone]);
+  const readPhoneSwipe = (event) => {
+    const start = phoneSwipeRef.current;
+    phoneSwipeRef.current = null;
+    const touch = event.changedTouches?.[0];
+    if (!start || !touch) return null;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    // Horizontal-dominant gesture only, so vertical list scroll is untouched.
+    if (Math.abs(deltaX) < 60 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.3) return null;
+    return deltaX;
+  };
+  // List screen: DMs → swipe right → Look Into; Look Into → swipe left → DMs.
+  const onPhoneListSwipeEnd = useCallback((event) => {
+    if (!isPhone) return;
+    const deltaX = readPhoneSwipe(event);
+    if (deltaX == null) return;
+    if (leftRailTab === "dms" && deltaX > 0) switchToLookIntoRail();
+    else if (leftRailTab === "lookInto" && deltaX < 0) switchToDmRail();
+  }, [isPhone, leftRailTab, switchToDmRail, switchToLookIntoRail]);
+  // Chat screen: swipe left → back to whichever list the chat came from.
+  const onPhoneThreadSwipeEnd = useCallback((event) => {
+    if (!isPhone || !phoneThreadOpen) return;
+    const deltaX = readPhoneSwipe(event);
+    if (deltaX == null) return;
+    if (deltaX < 0) closePhoneThread();
+  }, [closePhoneThread, isPhone, phoneThreadOpen]);
+
+  return (
+    <section className={`main-section main-messages-section${isPhone ? " is-phone-messages" : ""}`} data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}>
+      <div className="main-messages-layout">
+        <div
+          className={`main-messaging-core${isTabletMessagesLayout ? " is-tablet-layout" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-rail-expanded" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-rail-collapsed" : ""}`}
+          data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}
+        >
+          <aside
+            className={`main-messages-left${isTabletMessagesLayout ? " is-tablet-rail" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-collapsed" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-expanded" : ""}`}
+            data-collapsed-mode={tabletCollapsedRailMode}
+            data-verse-key={tabletCollapsedRailMode === "lookInto" ? activeCollapsedLookIntoVerseKey : ""}
+            onTouchStart={isPhone ? onPhoneSwipeStart : undefined}
+            onTouchEnd={isPhone ? onPhoneListSwipeEnd : undefined}
+          >
+            {isTabletMessagesLayout && !tabletRailExpanded ? (
+              <div
+                className="main-messages-tablet-rail"
+                onTouchStart={onTabletRailTouchStart}
+                onTouchEnd={onTabletRailTouchEnd}
+              >
+                {tabletCollapsedRailMode === "lookInto" && collapsedLookIntoBackground ? (
+                  <span
+                    className="main-messages-tablet-rail-bg"
+                    aria-hidden="true"
+                    style={{ backgroundImage: `url("${collapsedLookIntoBackground}")` }}
+                  />
+                ) : null}
+                <button
+                  type="button"
+                  className="main-messages-tablet-mode-toggle"
+                  onClick={toggleTabletCollapsedMode}
+                >
+                  {tabletCollapsedRailTitle}
+                </button>
+                <div className="main-messages-tablet-avatar-stack">
+                  {tabletCollapsedTargets.length > 0 ? tabletCollapsedTargets.map((target, index) => {
+                    const avatar = tabletCollapsedRailMode === "lookInto"
+                      ? (target?.otherParties?.[0]?.pfp || target?.otherParties?.[0]?.profilePicture || target?.otherParties?.[0]?.avatar || target?.iconUrl || "")
+                      : target?.avatar;
+                    const label = tabletCollapsedRailMode === "lookInto"
+                      ? (target?.otherParties?.[0]?.displayName || target?.title || target?.verseName || `Thread ${index + 1}`)
+                      : target?.label;
+                    const selected = tabletCollapsedRailMode === "lookInto"
+                      ? (activeMode === "lookInto" && String(lookIntoThread?.threadId || "") === String(target?.threadId || "") && String(lookIntoThread?.verseKey || "") === String(target?.verseKey || ""))
+                      : (activeMode === "main" && String(selectedThreadId || "") === String(target?.threadId || ""));
+                    return (
+                      <button
+                        key={`tablet-target-${tabletCollapsedRailMode}-${target?.threadId || target?.id || index}`}
+                        type="button"
+                        className={`main-messages-tablet-avatar-btn${selected ? " is-selected" : ""}`}
+                        onClick={() => selectTabletCollapsedTarget(target)}
+                        aria-label={label}
+                        title={label}
+                      >
+                        {avatar ? (
+                          <img src={avatar} alt={label} className="main-thread-avatar" referrerPolicy="no-referrer" />
+                        ) : (
+                          <span className="main-thread-avatar is-fallback">
+                            {String((label || "U").charAt(0)).toUpperCase()}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  }) : (
+                    <span className="main-messages-tablet-empty">
+                      {tabletCollapsedRailMode === "lookInto" ? "No verse chats" : "No DMs"}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="main-messages-tablet-rail-toggle"
+                  onClick={() => setTabletRailExpanded(true)}
+                  aria-label="Expand messages rail"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            ) : (
+              <>
+                {isTabletMessagesLayout ? (
+                  <button
+                    type="button"
+                    className="main-messages-tablet-rail-toggle is-expanded"
+                    onClick={() => setTabletRailExpanded(false)}
+                    aria-label="Collapse messages rail"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                ) : null}
+                <div className="main-message-rail-tabs" data-active-tab={leftRailTab}>
+                  <button
+                    type="button"
+                    className={leftRailTab === "dms" ? "is-active" : ""}
+                    onClick={switchToDmRail}
+                    aria-label={`Direct messages, ${threads.length} open`}
+                  >
+                    <span>Direct messages</span>
+                    <span className="main-message-rail-count" aria-hidden="true">{threads.length}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={leftRailTab === "lookInto" ? "is-active" : ""}
+                    onClick={switchToLookIntoRail}
+                  >
+                    Look Into
+                  </button>
+                </div>
+
+                {leftRailTab === "dms" ? (
+                  <ThreadList
+                    loadingThreads={loadingThreads}
+                    threads={threads}
+                    viewerDisplayName={viewerDisplayName}
+                    selectedThreadId={activeMode === "main" ? selectedThreadId : null}
+                    onSelectThread={openMainThread}
+                    onOpenProfile={(profile) => {
+                      const profileUserId = firstNumberId(profile?.id, profile?.userId);
+                      if (profileUserId) void openProfileForUser(profileUserId);
+                    }}
+                    contactQuery={contactQuery}
+                    onChangeContactQuery={setContactQuery}
+                    contacts={contacts}
+                    onStartDm={startDm}
+                    startingDmId={startingDmId}
+                    onCreateGroup={() => setGroupCreateOpen(true)}
+                  />
+                ) : (
+                  <LookIntoRail
+                    loading={loadingLookInto}
+                    groupedRows={groupedLookInto}
+                    activeKey={activeMode === "lookInto" ? `${lookIntoThread?.instanceKey || lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
+                    activeThread={activeMode === "lookInto" ? lookIntoThread : null}
+                    onOpenThread={openLookIntoThreadFromList}
+                    onOpenForTarget={openLookIntoThreadForTarget}
+                    onEnterVerse={enterVerseMessaging}
+                    replyTargets={activeMode === "lookInto" ? lookIntoReplyTargets : []}
+                    activeSelectedTarget={activeMode === "lookInto" ? activeLookIntoSelectedTarget : null}
+                    replyTargetSubaccountId={lookIntoReplyTargetSubaccountId}
+                    onChangeReplyTarget={handleLookIntoReplyTargetChange}
+                    requireTargetSelection={isPhone}
+                  />
+                )}
+              </>
+            )}
+          </aside>
+
+          <div
+            className="main-messages-center"
+            onTouchStart={isPhone ? onPhoneSwipeStart : undefined}
+            onTouchEnd={isPhone ? onPhoneThreadSwipeEnd : undefined}
+          >
+            {!showComposer ? (
+              <div className="main-empty-state">
+                <p>Select a conversation to start chatting or make some friends :)</p>
+              </div>
+            ) : (
+              <>
+                <header className={`main-chat-head${activeMode === "lookInto" ? " is-look-into-chat" : ""}`}>
+                  {isPhone ? (
+                    <button
+                      type="button"
+                      className="main-messages-mobile-back"
+                      onClick={closePhoneThread}
+                      aria-label="Back to conversations"
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
+                  ) : null}
+                  <div className="main-chat-head-main">
+                    {activeMode === "main" ? (
+                      <>
+                        {selectedMainThreadAvatar ? <img src={selectedMainThreadAvatar} alt={selectedMainThreadName} className="main-thread-avatar main-chat-head-avatar" referrerPolicy="no-referrer" /> : null}
+                        {selectedMainThreadUserId ? (
+                          <button
+                            type="button"
+                            className="main-chat-head-profile-link"
+                            onClick={() => void openProfileFromConversation(selectedMainThreadUserId)}
+                          >
+                            {selectedMainThreadName}
+                          </button>
+                        ) : (
+                          <h3>{selectedMainThreadName}</h3>
+                        )}
+                      </>
+                    ) : (
+                      <div className={`main-look-into-head-copy${activeLookIntoNative ? " is-native-medium" : ""}`}>
+                        {activeLookIntoNative ? (
+                          <div className="main-chat-head-meta-copy is-native-medium">
+                            <h3 className={activeLookIntoFontClass} style={activeLookIntoFontStyle}>{activeLookIntoNativeHeader}</h3>
+                          </div>
+                        ) : (
+                          <>
+                        {activeLookIntoHeaderAvatar ? (
+                          <img
+                            src={activeLookIntoHeaderAvatar}
+                            alt={activeLookIntoHeaderName}
+                            className="main-thread-avatar main-chat-head-avatar"
+                            referrerPolicy="no-referrer"
+                          />
+                        ) : (
+                          <span className="main-thread-avatar main-chat-head-avatar is-fallback">
+                            {String((activeLookIntoHeaderName || "U").charAt(0)).toUpperCase()}
+                          </span>
+                        )}
+                        <div className="main-chat-head-meta-copy">
+                          <h3>{activeLookIntoHeaderName}</h3>
+                          <p className={activeLookIntoFontClass} style={activeLookIntoFontStyle}>
+                            {lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || lookIntoThread?.verseKey}
+                          </p>
+                        </div>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className={`main-chat-head-right${activeMode === "lookInto" ? " is-look-into-only" : ""}`}>
+                    {isPhone ? (
+                      <button
+                        type="button"
+                        className="main-messages-mobile-detail-btn"
+                        onClick={() => setPhoneDetailsOpen(true)}
+                        aria-label="Conversation details"
+                      >
+                        <Info size={16} />
+                      </button>
+                    ) : null}
+                    {activeMode === "lookInto" && (composerCanEnterVerse || lookIntoVerseComingSoon) ? (
+                      <button
+                        type="button"
+                        className="main-inline-btn main-enter-verse-btn"
+                        onClick={() => enterVerseMessaging()}
+                      >
+                        {lookIntoVerseComingSoon ? "Coming soon" : <>Enter Verse <ArrowUpRight size={13} /></>}
+                      </button>
+                    ) : null}
+                    {activeMode === "main" ? (
+                      <div className="main-vc-ready main-vc-ready-inline">
+                        {(roomParticipants.length > 0 || activeCall?.participantCount) ? (
+                          <p>{roomParticipants.length > 0 ? `${roomParticipants.length} in call` : `${activeCall.participantCount} in call`}</p>
+                        ) : null}
+                        <div className="main-vc-actions">
+                          {!isPhone ? (
+                            <ConversationMenu
+                              kind={selectedThread?.kind === "group" ? "group" : "dm"}
+                              displayName={selectedMainThreadName}
+                              disabled={conversationActionBusy}
+                              onCloseDm={() => setCloseDmConfirmOpen(true)}
+                              onOpenGroup={() => setGroupManageOpen(true)}
+                              onLeaveGroup={() => setGroupManageOpen(true)}
+                              onBlock={() => void handleBlockCounterpart()}
+                              onReport={() => void handleReportCounterpart()}
+                            />
+                          ) : null}
+                          <button
+                            type="button"
+                            className="main-vc-icon-btn"
+                            onClick={handleVoiceCallClick}
+                            disabled={callBusy || !activeCallThreadId}
+                            aria-label={activeCall?.id || hasRoomHandle ? "Join voice call" : "Start voice call"}
+                            title={activeCall?.id || hasRoomHandle ? "Join voice call" : "Start voice call"}
+                          >
+                            <Phone size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            className="main-vc-icon-btn"
+                            onClick={handleVideoCallClick}
+                            disabled={callBusy || !activeCallThreadId}
+                            aria-label={activeCall?.id || hasRoomHandle ? "Join video call" : "Start video call"}
+                            title={activeCall?.id || hasRoomHandle ? "Join video call" : "Start video call"}
+                          >
+                            <Video size={16} />
+                          </button>
+                          {callCreatedByMe ? (
+                            <button
+                              type="button"
+                              className="main-vc-icon-btn is-danger"
+                              onClick={cancelCall}
+                              disabled={callBusy || (!activeCall?.id && !callSession?.id)}
+                              aria-label="End call"
+                              title="End call"
+                            >
+                              <PhoneOff size={16} />
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                </header>
+
+                <CallBanner
+                  callNotice={callNotice}
+                  realtimeState={realtimeState}
+                  realtimeEnabled={realtimeEnabled}
+                  realtimeFallback={realtimeFallback}
+                  realtimeDetail={realtimeDetail}
+                  showDevRealtimeLabel={showDevRealtimeLabel}
+                />
+
+                <div
+                  className={`main-chat-body${activeMode === "lookInto" && activeLookIntoNative ? " is-native-look-into" : ""}`}
+                  onClick={(event) => {
+                    if (!isPhone) return;
+                    const target = event.target instanceof Element ? event.target : null;
+                    if (target?.closest(".main-chat-row, .main-native-message")) return;
+                    setSelectedActionMessageId(null);
+                  }}
+                >
+                  {activeMode === "main" && pagination?.hasMore ? (
+                    <button type="button" className="main-inline-btn" onClick={loadOlderMessages} disabled={loadingOlder}>
+                      {loadingOlder ? "Loading..." : "Load older messages"}
+                    </button>
+                  ) : null}
+                  {(activeMode === "main" ? loadingThread : loadingLookIntoThread) ? (
+                    <div className="main-empty-state">
+                      <LoadingState />
+                    </div>
+                  ) : (activeMode === "main" ? threadError : lookIntoThreadError) ? (
+                    <div className="main-empty-state is-error">
+                      <p>{activeMode === "main" ? threadError : lookIntoThreadError}</p>
+                    </div>
+                  ) : activeMode === "lookInto" && activeLookIntoNative ? (
+                    <LookIntoNativeConversation
+                      target={lookIntoThread}
+                      messages={lookIntoMessages}
+                      isPhone={isPhone}
+                      selectedActionMessageId={selectedActionMessageId}
+                      onSelectedActionMessageChange={setSelectedActionMessageId}
+                      selfSubaccountId={lookIntoSelfSubaccountId}
+                      selfAvatar={user?.pfp || user?.profilePicture || user?.avatar || ""}
+                      onReply={startReplyToLookIntoMessage}
+                      onOpenImage={openImageAttachmentViewer}
+                      attachmentAccess={lookIntoAttachmentAccess}
+                      renderText={linkifyMessage}
+                      editingMessageId={editingMessageId}
+                      editDraft={messageEditDraft}
+                      deleteConfirmMessageId={deleteConfirmMessageId}
+                      mutatingMessageId={mutatingMessageId}
+                      onStartEdit={(message) => {
+                        setDeleteConfirmMessageId(null);
+                        setEditingMessageId(String(message.id));
+                        setMessageEditDraft(String(message.text || ""));
+                      }}
+                      onEditDraftChange={setMessageEditDraft}
+                      onCancelEdit={cancelEditingMainMessage}
+                      onSaveEdit={saveLookIntoMessageEdit}
+                      onRequestDelete={(message) => {
+                        cancelEditingMainMessage();
+                        setDeleteConfirmMessageId(String(message.id));
+                      }}
+                      onCancelDelete={() => setDeleteConfirmMessageId(null)}
+                      onConfirmDelete={deleteActiveLookIntoMessage}
+                    />
+                  ) : (activeMode === "main" ? messages.length === 0 : lookIntoMessages.length === 0) ? (
+                    <div className="main-chat-empty-center">
+                      <p>No messages yet.</p>
+                    </div>
+                  ) : (
+                    activeMode === "main"
+                      ? (() => {
+                        let prevDateKey = "";
+                        return messages.map((message) => {
+                          const mine = String(message.senderId) === String(user?.id);
+                          const senderProfile = selectedParticipantProfiles.get(String(message.senderId)) || null;
+                          const media = messageMedia(message);
+                          const messageMeta = normalizeMessageMeta(message?.meta);
+                          const replyId = messageMeta.replyToMessageId || messageMeta.replyToId || null;
+                          const replyTarget = replyId
+                            ? messages.find((row) => String(row.id) === String(replyId))
+                            : null;
+                          const replySenderProfile = replyTarget
+                            ? selectedParticipantProfiles.get(String(replyTarget.senderId)) || null
+                            : null;
+                          const replyName = messageMeta.replyToName
+                            || (replyTarget
+                              ? (String(replyTarget.senderId) === String(user?.id)
+                                ? "You"
+                                : (replySenderProfile?.name || replySenderProfile?.username || selectedMainThreadName))
+                              : "Message");
+                          const replySnippetRaw = messageMeta.replyToSnippet || replyTarget?.body || "";
+                          const replySnippet = String(replySnippetRaw || "").trim() || "Reply";
+                          const hideBody = String(message.body || "").trim() === "[attachment]" && media.length > 0;
+                          const editableText = mine
+                            && !message.pending
+                            && media.length === 0
+                            && String(messageMeta.type || "").toLowerCase() !== "shared_content"
+                            && String(message.body || "").trim()
+                            && String(message.body || "").trim() !== "[attachment]";
+                          const isEditing = String(editingMessageId || "") === String(message.id);
+                          const isDeleteConfirming = String(deleteConfirmMessageId || "") === String(message.id);
+                          const isMutating = String(mutatingMessageId || "") === String(message.id);
+                          const displayName = mine ? "You" : (senderProfile?.name || senderProfile?.username || selectedMainThreadName);
+                          const displayHandle = mine ? selfHandle : (senderProfile?.username ? `@${senderProfile.username}` : selectedMainThreadHandle);
+                          const displayAvatar = mine
+                            ? (user?.pfp || user?.profilePicture || user?.avatar || "")
+                            : (senderProfile?.pfp || selectedMainThreadAvatar);
+
+                          const dateKey = dateKeyFromIso(message.createdAt);
+                          const showDate = !!dateKey && dateKey !== prevDateKey;
+                          if (showDate) prevDateKey = dateKey;
+
+                          return (
+                            <div key={`wrap-${message.id}`}>
+                              {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
+                              {mainUnreadMarkerMessageId && String(mainUnreadMarkerMessageId) === String(message.id) ? <UnreadMarker /> : null}
+                              <MessageRow
+                                as="article"
+                                className={`main-chat-row${mine ? " is-self" : ""}`}
+                                selectable={isPhone}
+                                selected={isPhone && String(selectedActionMessageId || "") === String(message.id)}
+                                onSelectedChange={(next) => setSelectedActionMessageId(next ? String(message.id) : null)}
+                                canReply={!message.pending}
+                                hideReply={isPhone}
+                                canForward={!message.pending}
+                                canEdit={Boolean(editableText && !isEditing)}
+                                canDelete={mine && !message.pending}
+                                messageText={hideBody ? "" : message.body}
+                                attachments={media}
+                                reportSubject={mine || message.pending ? null : {
+                                  subjectType: REPORT_SUBJECT_TYPES.MAIN_DM_MESSAGE,
+                                  subjectId: message.id,
+                                  originArchitecture: "main",
+                                  displayName,
+                                }}
+                                onReport={openReportSubject}
+                                confirmingDelete={isDeleteConfirming}
+                                busy={isMutating}
+                                deleteLabel="Unsend for everyone"
+                                onForward={() => openForwardMainMessage(message)}
+                                onReply={() => startReplyToMainMessage(message)}
+                                onEdit={() => startEditingMainMessage(message)}
+                                onSave={reportAttachmentSave}
+                                onCopy={reportTextCopy}
+                                onRequestDelete={() => {
+                                  cancelEditingMainMessage();
+                                  setDeleteConfirmMessageId(String(message.id));
+                                }}
+                                onConfirmDelete={() => void unsendMainMessage(message)}
+                                onCancelDelete={() => setDeleteConfirmMessageId(null)}
+                              >
+                                {mine ? (
+                                  displayAvatar ? (
+                                    <img src={displayAvatar} alt={displayName} className="main-chat-row-avatar" referrerPolicy="no-referrer" />
+                                  ) : (
+                                    <span className="main-chat-row-avatar is-fallback">
+                                      {String((displayName || "U").charAt(0)).toUpperCase()}
+                                    </span>
+                                  )
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="main-chat-row-avatar-link"
+                                    onClick={() => void openProfileFromConversation(message.senderId)}
+                                    aria-label={`Open ${displayName}'s profile`}
+                                  >
+                                    {displayAvatar ? (
+                                      <img src={displayAvatar} alt="" className="main-chat-row-avatar" referrerPolicy="no-referrer" />
+                                    ) : (
+                                      <span className="main-chat-row-avatar is-fallback">
+                                        {String((displayName || "U").charAt(0)).toUpperCase()}
+                                      </span>
+                                    )}
+                                  </button>
+                                )}
+                                <div className="main-chat-row-body">
+                                  <div className="main-chat-row-meta">
+                                    {mine ? (
+                                      <>
+                                        <span className="main-chat-row-name">{displayName}</span>
+                                        {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
+                                      </>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        className="main-chat-row-profile-link"
+                                        onClick={() => void openProfileFromConversation(message.senderId)}
+                                      >
+                                        <span className="main-chat-row-name">{displayName}</span>
+                                        {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
+                                      </button>
+                                    )}
+                                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatMessageTime(message.createdAt)}</span>
+                                    {isPhone && !message.pending ? (
+                                      <button type="button" className="main-chat-row-reply" onClick={() => startReplyToMainMessage(message)}>Reply</button>
+                                    ) : null}
+                                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
+                                    {messageMeta.forwarded ? <span className="main-chat-row-edited">Forwarded</span> : null}
+                                  </div>
+                                {replyId ? (
+                                  <div className="main-chat-reply-preview">
+                                    <div className="main-chat-reply-preview-line" />
+                                    <div className="main-chat-reply-preview-copy">
+                                      <strong>{replyName}</strong>
+                                      <span>{replySnippet.slice(0, 120)}</span>
+                                    </div>
+                                  </div>
+                                ) : null}
+                                {isEditing ? (
+                                  <form
+                                    className="main-chat-inline-edit"
+                                    onSubmit={(event) => {
+                                      event.preventDefault();
+                                      void saveMainMessageEdit(message);
+                                    }}
+                                  >
+                                    <textarea
+                                      value={messageEditDraft}
+                                      onChange={(event) => setMessageEditDraft(event.target.value)}
+                                      rows={2}
+                                      maxLength={4000}
+                                      autoFocus
+                                      aria-label="Edit message"
+                                    />
+                                    <div className="main-chat-inline-edit-actions">
+                                      <button type="submit" disabled={isMutating || !String(messageEditDraft || "").trim()}>
+                                        {isMutating ? "Saving..." : "Save edit"}
+                                      </button>
+                                      <button type="button" onClick={cancelEditingMainMessage} disabled={isMutating}>Cancel</button>
+                                    </div>
+                                  </form>
+                                ) : messageMeta.type === "shared_content" && messageMeta.sharedContent ? (
+                                  String(messageMeta.sharedContent.contentType || "").toLowerCase() === "tracker" ? (
+                                    /* Foundation card — the dedicated tracker-share UI pass can
+                                       replace this with a richer SharedTrackerCard. Reads the
+                                       tracker meta the backend attaches (trackerLabel / trackerStatus
+                                       / ownerName / accent). */
+                                    <div
+                                      className="main-chat-shared-tracker-card"
+                                      style={messageMeta.sharedContent.accent ? { "--shared-tracker-accent": messageMeta.sharedContent.accent } : undefined}
+                                    >
+                                      <div className="main-chat-shared-tracker-head">
+                                        {/^(https?:|data:|blob:)/i.test(String(messageMeta.sharedContent.ownerPfp || "")) ? (
+                                          <img
+                                            src={messageMeta.sharedContent.ownerPfp}
+                                            alt=""
+                                            className="main-chat-shared-tracker-avatar"
+                                          />
+                                        ) : (
+                                          <span className="main-chat-shared-tracker-avatar is-fallback" aria-hidden="true">
+                                            {String(messageMeta.sharedContent.ownerName || messageMeta.sharedContent.trackerLabel || "R").charAt(0).toUpperCase()}
+                                          </span>
+                                        )}
+                                        <div className="main-chat-shared-tracker-copy">
+                                          <span className="main-chat-shared-tracker-kicker">
+                                            {(messageMeta.sharedContent.ownerName || (mine ? "your" : selectedMainThreadName))} · aesthetic tracker
+                                          </span>
+                                          <strong className="main-chat-shared-tracker-label">
+                                            {messageMeta.sharedContent.trackerLabel || "Still forming"}
+                                          </strong>
+                                          {messageMeta.sharedContent.trackerStatus ? (
+                                            <small className="main-chat-shared-tracker-status">{messageMeta.sharedContent.trackerStatus}</small>
+                                          ) : null}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ) : String(messageMeta.sharedContent.contentType || "").toLowerCase() === "board" ? (
+                                    <SharedBoardCard
+                                      sharedContent={messageMeta.sharedContent}
+                                      senderDisplayName={mine ? "your" : selectedMainThreadName}
+                                      isInVerse={isUserInVerse(
+                                        messageMeta.sharedContent?.navTarget?.verseType || messageMeta.sharedContent?.verseType
+                                      )}
+                                      onRequestJoinVerse={() => handleBoardCardClick(messageMeta.sharedContent, false)}
+                                      onDeepLinkToBoard={() => handleBoardCardClick(messageMeta.sharedContent, true)}
+                                    />
+                                  ) : (
+                                    <SharedPostCard
+                                      sharedContent={messageMeta.sharedContent}
+                                      messageBody={message.body}
+                                      createdAt={message.createdAt}
+                                      pending={message.pending}
+                                      onOpenPost={() => handleSharedPostOpen(messageMeta.sharedContent)}
+                                    />
+                                  )
+                                ) : (
+                                  <>
+                                    {media.length > 0 ? (
+                                      <div className="main-chat-media">
+                                        {media.map((item, idx) => {
+                                          const imageLike = isGifAttachment(item) || isImageMime(item?.type) || isImageUrl(item?.url);
+                                          const key = `${message.id}-m-${idx}`;
+                                          if (imageLike && item?.url) {
+                                            return (
+                                              <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
+                                                <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+                                              </button>
+                                            );
+                                          }
+                                          if (item?.url) {
+                                            return (
+                                              <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-file">
+                                                <FileText size={14} />
+                                                <span>{item?.name || "attachment"}</span>
+                                              </a>
+                                            );
+                                          }
+                                          return (
+                                            <span key={key} className="main-chat-attachment-link is-file">
+                                              <FileText size={14} />
+                                              <span>{item?.name || "attachment"}</span>
+                                            </span>
+                                          );
+                                        })}
+                                      </div>
+                                    ) : null}
+                                    {message.body && !hideBody ? (
+                                      <p className={`main-chat-text${isEmojiOnlyMessage(message.body) ? " is-emoji-only" : ""}`}>
+                                        {linkifyMessage(message.body)}
+                                      </p>
+                                    ) : null}
+                                  </>
+                                )}
+                                </div>
+                              </MessageRow>
+                            </div>
+                          );
+                        });
+                      })()
+                      : (() => {
+                        let prevDateKey = "";
+                        return lookIntoMessages.map((message) => {
+                          const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
+                          const media = messageMedia(message, "lookInto");
+                          const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
+                          const messageId = message.id || message.messageId;
+                          const canEdit = mine && !message.pending && media.length === 0 && String(message.text || "").trim();
+                          const isEditing = String(editingMessageId || "") === String(messageId);
+                          const isDeleteConfirming = String(deleteConfirmMessageId || "") === String(messageId);
+                          const isMutating = String(mutatingMessageId || "") === String(messageId);
+                          const replyId = message.replyToMessageId || null;
+                          const replyTarget = replyId
+                            ? lookIntoMessages.find((row) => String(row.id || row.messageId) === String(replyId))
+                            : null;
+                          const replyName = replyTarget
+                            ? (String(replyTarget.senderSubaccountId) === String(lookIntoSelfSubaccountId) ? "You" : (replyTarget.senderDisplayName || "Unknown"))
+                            : "Message";
+                          const replySnippet = messageSnippet(replyTarget?.text, !!(replyTarget && messageMedia(replyTarget, "lookInto").length > 0));
+                          const displayName = mine ? "You" : (message.senderDisplayName || "Unknown");
+                          const displayHandle = mine ? selfHandle : "";
+                          const displayAvatar = message.senderPfp || (mine ? (user?.pfp || user?.profilePicture || user?.avatar || "") : "");
+
+                          const dateKey = dateKeyFromIso(message.createdAt);
+                          const showDate = !!dateKey && dateKey !== prevDateKey;
+                          if (showDate) prevDateKey = dateKey;
+
+                          return (
+                            <div key={`wrap-${message.id || message.messageId}`}>
+                              {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
+                              <MessageRow
+                                as="article"
+                                className={`main-chat-row${mine ? " is-self" : ""}`}
+                                selectable={isPhone}
+                                selected={isPhone && String(selectedActionMessageId || "") === String(messageId)}
+                                onSelectedChange={(next) => setSelectedActionMessageId(next ? String(messageId) : null)}
+                                canReply={!message.pending}
+                                hideReply={isPhone}
+                                canEdit={Boolean(canEdit && !isEditing)}
+                                canDelete={mine && !message.pending}
+                                messageText={hideBody ? "" : message.text}
+                                attachments={media}
+                                reportSubject={mine || message.pending ? null : {
+                                  subjectType: REPORT_SUBJECT_TYPES.VERSE_DM_MESSAGE,
+                                  subjectId: messageId,
+                                  originArchitecture: "verse",
+                                  verseType: lookIntoThread?.verseKey || null,
+                                  displayName,
+                                }}
+                                onReport={openReportSubject}
+                                confirmingDelete={isDeleteConfirming}
+                                busy={isMutating}
+                                deleteLabel="Delete message"
+                                onReply={() => startReplyToLookIntoMessage(message)}
+                                onSave={reportAttachmentSave}
+                                onCopy={reportTextCopy}
+                                onEdit={() => {
+                                  setDeleteConfirmMessageId(null);
+                                  setEditingMessageId(String(messageId));
+                                  setMessageEditDraft(String(message.text || ""));
+                                }}
+                                onRequestDelete={() => {
+                                  cancelEditingMainMessage();
+                                  setDeleteConfirmMessageId(String(messageId));
+                                }}
+                                onConfirmDelete={() => void deleteActiveLookIntoMessage(message)}
+                                onCancelDelete={() => setDeleteConfirmMessageId(null)}
+                              >
+                                {displayAvatar ? (
+                                  <img src={displayAvatar} alt={displayName} className="main-chat-row-avatar" referrerPolicy="no-referrer" />
+                                ) : (
+                                  <span className="main-chat-row-avatar is-fallback">
+                                    {String((displayName || "U").charAt(0)).toUpperCase()}
+                                  </span>
+                                )}
+                                <div className="main-chat-row-body">
+                                  <div className="main-chat-row-meta">
+                                    <span className="main-chat-row-name">{displayName}</span>
+                                    {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
+                                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatMessageTime(message.createdAt)}</span>
+                                    {isPhone && !message.pending ? (
+                                      <button type="button" className="main-chat-row-reply" onClick={() => startReplyToLookIntoMessage(message)}>Reply</button>
+                                    ) : null}
+                                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
+                                  </div>
+                                {replyId ? (
+                                  <div className="main-chat-reply-preview">
+                                    <div className="main-chat-reply-preview-line" />
+                                    <div className="main-chat-reply-preview-copy">
+                                      <strong>{replyName}</strong>
+                                      <span>{replySnippet}</span>
+                                    </div>
+                                  </div>
+                                ) : null}
+                                {isEditing ? (
+                                  <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); void saveLookIntoMessageEdit(message); }}>
+                                    <textarea value={messageEditDraft} onChange={(event) => setMessageEditDraft(event.target.value)} rows={2} maxLength={5000} autoFocus />
+                                    <div className="main-chat-inline-edit-actions"><button type="submit" disabled={isMutating || !messageEditDraft.trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" onClick={cancelEditingMainMessage}>Cancel</button></div>
+                                  </form>
+                                ) : <>
+                                {media.length > 0 ? (
+                                  <div className="main-chat-media">
+                                    {media.map((item, idx) => {
+                                      const imageLike = isGifAttachment(item) || isImageMime(item?.type) || isImageUrl(item?.url);
+                                      const key = `${message.id || message.messageId}-m-${idx}`;
+                                      if (imageLike && item?.url) {
+                                        return (
+                                          <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
+                                            <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+                                          </button>
+                                        );
+                                      }
+                                      if (item?.url) {
+                                        return (
+                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-file">
+                                            <FileText size={14} />
+                                            <span>{item?.name || "attachment"}</span>
+                                          </a>
+                                        );
+                                      }
+                                      return (
+                                        <span key={key} className="main-chat-attachment-link is-file">
+                                          <FileText size={14} />
+                                          <span>{item?.name || "attachment"}</span>
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                ) : null}
+                                {message.text && !hideBody ? (
+                                  <p className={`main-chat-text${isEmojiOnlyMessage(message.text) ? " is-emoji-only" : ""}`}>
+                                    {linkifyMessage(message.text)}
+                                  </p>
+                                ) : null}
+                                </>}
+                                </div>
+                              </MessageRow>
+                            </div>
+                          );
+                        });
+                      })()
+                  )}
+                  <div ref={bottomRef} />
+                </div>
+
+                <MessageComposer
+                  activeMode={activeMode}
+                  composerCanReply={composerCanReply}
+                  composerCanSendMedia={composerCanSendMedia}
+                  activeSending={activeSending}
+                  canSendNow={canSendNow}
+                  replyContext={activeReplyContext}
+                  onClearReply={clearComposerReply}
+                  composerText={composerText}
+                  onChangeComposerText={setComposerText}
+                  onSend={sendMessage}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      sendMessage();
+                    }
+                  }}
+                  fileInputRef={fileInputRef}
+                  composerInputRef={composerInputRef}
+                  onPickComposerFiles={onPickComposerFiles}
+                  onRemoveComposerFile={removeComposerFile}
+                  composerFiles={composerFiles}
+                  uploadPercent={uploadPercent}
+                  gifEnabled={gifEnabled}
+                  selectedGif={selectedGif}
+                  onRemoveSelectedGif={removeSelectedGif}
+                  onToggleGifPicker={() => setGifPickerOpen((prev) => !prev)}
+                  attachmentsNotice={attachmentsNotice}
+                  gifStatusMessage={gifStatusMessage}
+                  placeholder={composerPlaceholder}
+                />
+              </>
+            )}
+          </div>
+        </div>
+
+        {!isTabletMessagesLayout ? (
+          <aside className="main-look-into main-messages-side-panel">
+            <div className="main-section-head main-thread-inspector-head">
+              <h3>Messages Meta</h3>
+              <p>Useful metadata for this conversation</p>
+            </div>
+
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Conversation</p>
+              <h4
+                className={activeMode === "lookInto" ? activeLookIntoFontClass : ""}
+                style={activeMode === "lookInto" ? activeLookIntoFontStyle : undefined}
+              >
+                {panelConversationTitle}
+              </h4>
+              <small>{panelConversationMeta}</small>
+            </div>
+
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Messaging Status</p>
+              <div className="main-thread-detail-stat">
+                <span>Replies</span>
+                <strong className={composerCanReply ? "is-good" : "is-muted"}>
+                  {composerCanReply ? "Enabled" : "Blocked"}
+                </strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Media Uploads</span>
+                <strong className={composerCanSendMedia ? "is-good" : "is-muted"}>
+                  {composerCanSendMedia ? "Enabled" : "Blocked"}
+                </strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Realtime</span>
+                <strong className={panelRealtimeTone}>{panelRealtimeStatus}</strong>
+              </div>
+            </div>
+
+            {!activeLookIntoNative ? (
+              <div className="main-thread-detail-card">
+                <p className="main-thread-detail-title">Call State</p>
+                <div className="main-thread-detail-stat">
+                  <span>Status</span>
+                  <strong>{panelCallStatus}</strong>
+                </div>
+                <div className="main-thread-detail-stat">
+                  <span>Participants</span>
+                  <strong>{panelParticipants}</strong>
+                </div>
+                <div className="main-thread-detail-stat">
+                  <span>Room</span>
+                  <strong className="is-muted">{panelRoomName}</strong>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Rail Mode</p>
+              <p className="main-thread-detail-muted">{panelRailLabel}</p>
+              <div className="main-thread-rail-switch">
+                <button
+                  type="button"
+                  className={leftRailTab === "dms" ? "is-active" : ""}
+                  onClick={switchToDmRail}
+                >
+                  DM Rail
+                </button>
+                <button
+                  type="button"
+                  className={leftRailTab === "lookInto" ? "is-active" : ""}
+                  onClick={switchToLookIntoRail}
+                >
+                  Look Into Rail
+                </button>
+              </div>
+            </div>
+          </aside>
+        ) : null}
+      </div>
+
+      {isTabletMessagesLayout ? (
+        <div
+          ref={tabletActionPillRef}
+          className={`main-messages-tablet-actions-shell${tabletActionsOpen ? " is-open" : ""}`}
+        >
+          <div className={`main-messages-tablet-actions-panel${tabletActionsOpen ? " is-open" : ""}`} aria-hidden={!tabletActionsOpen}>
+            <>
+              <button
+                type="button"
+                className="main-messages-tablet-actions-close"
+                onClick={() => setTabletActionsOpen(false)}
+                aria-label="Close messages actions"
+              >
+                <ChevronRight size={16} />
+              </button>
+              <div className="main-messages-tablet-actions-pill" role="menu" aria-label="Messages tablet actions">
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setVerseSettingsOpen((value) => !value);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Verse settings"
+                  title="Verse settings"
+                >
+                  <Settings2 size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    navigate("/settings");
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Main settings"
+                  title="Main settings"
+                >
+                  <Settings size={16} />
+                </button>
+                <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
+              </div>
+            </>
+          </div>
+          <button
+            type="button"
+            className={`main-messages-tablet-actions-fab${tabletActionsOpen ? " is-hidden" : ""}`}
+            onClick={() => setTabletActionsOpen(true)}
+            aria-label="Open messages actions"
+          >
+            <ChevronLeft size={18} />
+          </button>
+        </div>
+      ) : null}
+
+      <VcRoomOverlay
+        open={vcOverlayOpen}
+        busy={callBusy}
+        canEnd={callCreatedByMe}
+        room={liveKitRoom}
+        roomStatus={roomStatus}
+        participants={roomParticipants}
+        mediaState={mediaState}
+        chatMessages={roomChatMessages}
+        canChat={roomCanChat}
+        callTitle={vcCallTitle}
+        profilesByIdentity={vcProfilesByIdentity}
+        backdropUrl={vcBackdropUrl}
+        errorMessage={roomError}
+        showRetry={roomStatus === "error"}
+        onRetry={() => void retryCallConnection()}
+        onClose={closeVcOverlay}
+        onEscRequestClose={requestEscOverlayClose}
+        onLeave={() => void leaveCurrentCall()}
+        onEnd={() => void cancelCall()}
+        onToggleMic={() => void toggleMic()}
+        onToggleCam={() => void toggleCamera()}
+        onSendChat={(text) => sendChat(text)}
+      />
+
+      <GifPickerModal
+        open={gifPickerOpen}
+        onClose={() => setGifPickerOpen(false)}
+        enabled={gifEnabled}
+        unavailableMessage={gifAvailability.message}
+        cooldownUntil={gifAvailability.cooldownUntil}
+        onSelect={selectGif}
+      />
+
+      <ShareSheetModal
+        open={!!forwardShareTarget}
+        target={forwardShareTarget}
+        onClose={() => setForwardShareTarget(null)}
+      />
+
+      <SharedPostDeepLinkPrompt
+        open={!!sharedPostDeepLinkPrompt}
+        verseType={sharedPostDeepLinkPrompt?.verseType || ""}
+        isMember={isUserInSharedVerse(sharedPostDeepLinkPrompt?.sharedContent)}
+        canAutoJoin={!sharedPostDeepLinkPrompt?.verseId}
+        busy={sharedPostDeepLinkBusy}
+        onConfirm={() => confirmSharedPostDeepLink()}
+        onJoinAndOpen={() => confirmSharedPostDeepLink({ joinFirst: true })}
+        onClose={() => {
+          if (!sharedPostDeepLinkBusy) setSharedPostDeepLinkPrompt(null);
+        }}
+      />
+
+      {imageViewer ? (
+        <div className="main-chat-image-viewer" role="dialog" aria-modal="true" aria-label="Image attachment full view">
+          <button
+            type="button"
+            className="main-chat-image-viewer-back"
+            onClick={closeImageAttachmentViewer}
+            aria-label="Back to conversation"
+            title="Back"
+          >
+            <ChevronLeft size={19} />
+          </button>
+          <img src={imageViewer.url} alt={imageViewer.name || "attachment"} referrerPolicy="no-referrer" />
+        </div>
+      ) : null}
+
+      <JoinVerseModal
+        open={!!joinVerseModal}
+        verseType={joinVerseModal?.verseType || ""}
+        onJoin={handleJoinVerseFromBoard}
+        onClose={() => setJoinVerseModal(null)}
+      />
+
+      <GroupCreateModal
+        open={groupCreateOpen}
+        contacts={contacts}
+        onClose={() => setGroupCreateOpen(false)}
+        onCreated={handleGroupCreated}
+      />
+
+      <GroupManageModal
+        open={groupManageOpen && selectedThread?.kind === "group"}
+        mobileMode={isPhone}
+        threadId={selectedThreadId}
+        viewerId={user?.id}
+        onClose={() => setGroupManageOpen(false)}
+        onLeft={handleLeftGroup}
+        onChanged={() => void refreshThreads({ silent: true })}
+      />
+
+      <CloseDmConfirm
+        open={closeDmConfirmOpen}
+        mobileMode={isPhone}
+        displayName={selectedMainThreadName}
+        busy={conversationActionBusy}
+        onCancel={() => setCloseDmConfirmOpen(false)}
+        onConfirm={() => void closeSelectedDm()}
+      />
+
+      {isPhone ? (
+        <MobileBottomSheet
+          open={phoneDetailsOpen && showComposer}
+          className="main-messages-conversation-sheet"
+          title="Conversation"
+          kicker="Details"
+          onClose={() => setPhoneDetailsOpen(false)}
+          labelledBy="main-messages-mobile-detail-title"
+        >
+          <div className="main-messages-mobile-detail-sheet">
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Conversation</p>
+              <h4
+                className={activeMode === "lookInto" ? activeLookIntoFontClass : ""}
+                style={activeMode === "lookInto" ? activeLookIntoFontStyle : undefined}
+              >
+                {panelConversationTitle}
+              </h4>
+              <small>{panelConversationMeta}</small>
+            </div>
+
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Messaging Status</p>
+              <div className="main-thread-detail-stat">
+                <span>Replies</span>
+                <strong className={composerCanReply ? "is-good" : "is-muted"}>
+                  {composerCanReply ? "Enabled" : "Blocked"}
+                </strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Media Uploads</span>
+                <strong className={composerCanSendMedia ? "is-good" : "is-muted"}>
+                  {composerCanSendMedia ? "Enabled" : "Blocked"}
+                </strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Realtime</span>
+                <strong className={panelRealtimeTone}>{panelRealtimeStatus}</strong>
+              </div>
+            </div>
+
+            {!activeLookIntoNative ? (
+              <div className="main-thread-detail-card">
+                <p className="main-thread-detail-title">Call State</p>
+                <div className="main-thread-detail-stat">
+                  <span>Status</span>
+                  <strong>{panelCallStatus}</strong>
+                </div>
+                <div className="main-thread-detail-stat">
+                  <span>Participants</span>
+                  <strong>{panelParticipants}</strong>
+                </div>
+                <div className="main-thread-detail-stat">
+                  <span>Room</span>
+                  <strong className="is-muted">{panelRoomName}</strong>
+                </div>
+              </div>
+            ) : null}
+
+            {activeMode === "lookInto" && (composerCanEnterVerse || lookIntoVerseComingSoon) ? (
+              <button
+                type="button"
+                className="main-inline-btn main-messages-mobile-detail-enter"
+                onClick={() => {
+                  setPhoneDetailsOpen(false);
+                  enterVerseMessaging();
+                }}
+              >
+                {lookIntoVerseComingSoon ? "Coming soon" : <>Enter Verse <ArrowUpRight size={14} /></>}
+              </button>
+            ) : null}
+
+            {/* The phone has no room for the header ellipsis, so this sheet IS
+                the conversation menu on a phone. Same four decisions, same
+                handlers — not a reduced set, because "block" and "report" are
+                exactly the things a phone user is most likely to need. */}
+            {activeMode === "main" && selectedThread ? (
+              <div className="main-group-actions main-messages-mobile-detail-actions">
+                {selectedThread.kind === "group" ? (
+                  <button
+                    type="button"
+                    className="main-group-action"
+                    onClick={() => openPhoneNestedSheet(() => setGroupManageOpen(true))}
+                  >
+                    <Users size={14} aria-hidden="true" /> Group details
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="main-group-action"
+                      disabled={conversationActionBusy}
+                      onClick={() => openPhoneNestedSheet(() => setCloseDmConfirmOpen(true))}
+                    >
+                      <MessageSquareOff size={14} aria-hidden="true" /> Close DM with {selectedMainThreadName}
+                    </button>
+                    <button
+                      type="button"
+                      className="main-group-action"
+                      onClick={() => openPhoneNestedSheet(() => void handleBlockCounterpart())}
+                    >
+                      <Ban size={14} aria-hidden="true" /> Block {selectedMainThreadName}
+                    </button>
+                    <button
+                      type="button"
+                      className="main-group-action is-danger"
+                      onClick={() => openPhoneNestedSheet(() => void handleReportCounterpart())}
+                    >
+                      <Flag size={14} aria-hidden="true" /> Report this user
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </MobileBottomSheet>
+      ) : null}
+    </section>
+  );
+}

@@ -1,0 +1,127 @@
+{
+  "/register?next=%2Fmain%2Fverses": {
+    "status": 200,
+    "url": "https://rorasocial.com/register?next=%2Fmain%2Fverses",
+    "headings": [
+      "Create Account"
+    ],
+    "links": [
+      {
+        "text": "Log in",
+        "href": "/login?next=%2Fmain%2Fverses"
+      }
+    ],
+    "hasPassword": 2
+  },
+  "/login?next=%2Fmain%2Fverses": {
+    "status": 200,
+    "url": "https://rorasocial.com/login?next=%2Fmain%2Fverses",
+    "headings": [
+      "Log in"
+    ],
+    "links": [
+      {
+        "text": "Forgot password?",
+        "href": "/forgot-password"
+      },
+      {
+        "text": "Create an account",
+        "href": "/register?next=%2Fmain%2Fverses"
+      }
+    ],
+    "hasPassword": 1
+  },
+  "/login?next=%2Fverse%2Faesthetics%2Ffeed": {
+    "status": 200,
+    "url": "https://rorasocial.com/login?next=%2Fverse%2Faesthetics%2Ffeed",
+    "headings": [
+      "Log in"
+    ],
+    "links": [
+      {
+        "text": "Forgot password?",
+        "href": "/forgot-password"
+      },
+      {
+        "text": "Create an account",
+        "href": "/register?next=%2Fverse%2Faesthetics%2Ffeed"
+      }
+    ],
+    "hasPassword": 1
+  },
+  "/terms": {
+    "status": 200,
+    "url": "https://rorasocial.com/terms",
+    "headings": [
+      "Terms of Service",
+      "1. Acceptance of Terms",
+      "2. Eligibility",
+      "3. Accounts and Security",
+      "4. User Content",
+      "5. Community Rules and Prohibited Conduct",
+      "6. Messaging, Calls, and Real-Time Features",
+      "7. Third-Party Services",
+      "8. Privacy",
+      "9. Beta Disclaimer",
+      "10. Termination",
+      "11. Disclaimers",
+      "12. Limitation of Liability",
+      "13. Changes to these Terms",
+      "14. Contact"
+    ],
+    "links": [
+      {
+        "text": "rora.social77@gmail.com",
+        "href": "mailto:rora.social77@gmail.com"
+      },
+      {
+        "text": "Open Privacy Policy",
+        "href": "/privacy"
+      },
+      {
+        "text": "Back",
+        "href": "/register"
+      }
+    ],
+    "hasPassword": 0
+  },
+  "/privacy": {
+    "status": 200,
+    "url": "https://rorasocial.com/privacy",
+    "headings": [
+      "Privacy Policy",
+      "1. Overview",
+      "2. Information We Collect",
+      "3. How We Use Information",
+      "4. How We Share Information",
+      "5. Third-Party Content and Embedded Media",
+      "6. Cookies and Similar Technologies",
+      "7. Data Retention",
+      "8. Security",
+      "9. Your Choices and Rights",
+      "10. Children's Privacy",
+      "11. Changes to this Policy",
+      "12. Contact"
+    ],
+    "links": [
+      {
+        "text": "rora.social77@gmail.com",
+        "href": "mailto:rora.social77@gmail.com"
+      },
+      {
+        "text": "Open Terms of Service",
+        "href": "/terms"
+      },
+      {
+        "text": "Back",
+        "href": "/register"
+      }
+    ],
+    "hasPassword": 0
+  },
+  "stripeInteraction": {
+    "action": "Clicked the billing product specimen",
+    "outcome": "An expanded Billing detail scene displayed pricing controls, a usage meter, and a matching invoice.",
+    "capture": "stripe-interaction.jpg"
+  }
+}

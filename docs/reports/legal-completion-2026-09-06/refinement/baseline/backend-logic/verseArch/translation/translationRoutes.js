@@ -1,0 +1,569 @@
+// Translation Layer V2 — the one route, now recipe-agnostic.
+//
+// `POST /verses/generate` — a description in, a live, configured Verse out. The
+// RECIPE is chosen by the description, not by the caller: which of the three
+// creatable kinds a person meant is itself a translation problem.
+//
+// Authority posture is identical to `/verses/create`: `requireAuth`, and the
+// authenticated user is the owner of everything created. There is no service
+// actor anywhere in this layer, and this route is the only entry point to it.
+// `/verses/create` itself is untouched — this route runs BESIDE it and calls it.
+//
+// Order matters here and is deliberate. The two cheap gates — slug availability
+// and identity-text moderation — run BEFORE the model is called, because a
+// generation costs real money and several seconds, and both of those failures
+// are certain to recur no matter what the model writes.
+
+import express from "express";
+
+import requireAuth from "../../middlewares/requireAuth.js";
+import { uploadVerseGeneration } from "../../middlewares/multer.js";
+import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import { logger } from "../../shared/logger.js";
+import { moderateVerseIdentityField } from "../../moderationArch/moderationHooks.js";
+import * as verseModel from "../verseModel.js";
+import { SELF_VERSE_TEMPLATE_KEY } from "./core/choiceSpace.mjs";
+import { DESCRIPTION_INPUT_MAX, IDENTITY_BOUNDS } from "./core/planSchema.mjs";
+import { PLANNER_ERROR, generatePlan } from "./core/planner.mjs";
+import { ModelProviderError, modelProvider } from "./core/modelProvider.mjs";
+import { createLedger } from "../../intelligenceArch/index.mjs";
+import { RESOLVER_STEP, resolvePlan } from "./core/resolver.mjs";
+import { describeRepair } from "./core/presentationRepair.mjs";
+import { adapterFor, recipeIds } from "./core/registry.mjs";
+import { declareRoute } from "../configCore/routeCapabilityRegistry.js";
+import { discardVerse, DISCARD_ORIGIN } from "../lifecycle/verseLifecycleService.js";
+import * as verseResourceService from "../resources/verseResourceService.js";
+import { updateVerseAdminConfig } from "../verseService.js";
+import { callHandler } from "./core/requestBridge.mjs";
+
+export const VERSE_GENERATE_PATH = "/generate";
+
+// Declared like the other newer verse-scoped routers. `auth_only` is the exact
+// truth: generation needs an authenticated user and nothing more, because the
+// Verse it creates does not exist yet and so has no owner to check against.
+// Every authority AFTER creation (Design Studio, Work publication, curator) is
+// owner-gated by its own service against the user this route hands it.
+declareRoute({ method: "POST", path: VERSE_GENERATE_PATH, classification: "auth_only" });
+
+// Generation is expensive in money and in seconds, and every success provisions
+// a real Verse plus recipe resources. The limit is deliberately tight.
+const GENERATE_WINDOW_SECONDS = 3600;
+const GENERATE_LIMIT_PER_WINDOW = 10;
+
+export const GENERATE_ERROR = Object.freeze({
+  INVALID_REQUEST: "invalid_request",
+  NAME_REQUIRED: "name_required",
+  SLUG_INVALID: "slug_invalid",
+  SLUG_TAKEN: "slug_taken",
+  PRIVACY_INVALID: "privacy_invalid",
+  DESCRIPTION_REQUIRED: "description_required",
+  DESCRIPTION_TOO_LONG: "description_too_long",
+  MODERATION_FAILED: "moderation_failed",
+  GENERATION_UNAVAILABLE: "generation_unavailable",
+  GENERATION_FAILED: "generation_failed",
+  VALIDATION_FAILED: "validation_failed",
+  // F — the two honest non-generating answers. Both are 422 and both preserve
+  // the description so the user edits rather than retypes.
+  DESCRIPTION_NEEDS_DETAIL: "description_needs_detail",
+  DESCRIPTION_OUT_OF_SCOPE: "description_out_of_scope",
+  CREATE_FAILED: "create_failed",
+  APPLY_FAILED: "apply_failed",
+  SEEDING_FAILED: "seeding_failed",
+  INTERNAL: "internal_error",
+});
+
+// Which public error class each resolver step maps to. The blueprint asks these
+// to be distinguishable, because they mean different things to the person
+// waiting: "pick another name", "try again", and "an operator needs to look".
+// Which public error class each resolver step maps to. Core owns only two step
+// keys; every other key belongs to an adapter and is a SEEDING failure by
+// definition — "something after the Verse was made and dressed did not work".
+const STEP_ERROR = Object.freeze({
+  [RESOLVER_STEP.CREATE]: GENERATE_ERROR.CREATE_FAILED,
+  [RESOLVER_STEP.PRESENTATION]: GENERATE_ERROR.APPLY_FAILED,
+});
+
+function errorClassForStep(step) {
+  return STEP_ERROR[step] || GENERATE_ERROR.SEEDING_FAILED;
+}
+
+const router = express.Router();
+
+function rateLimit(prefix, windowSec, limit) {
+  return async (req, res, next) => {
+    const userId = req.session?.user?.id || req.user?.id;
+    if (!userId) return next();
+    const { allowed } = await rateLimitKeyed({ key: `${prefix}:${userId}`, windowSec, limit });
+    if (!allowed) {
+      return res.status(429).json({
+        code: "rate_limited",
+        error: "You have generated several Verses recently. Try again later.",
+      });
+    }
+    return next();
+  };
+}
+
+function fail(res, status, code, error, extra = {}) {
+  return res.status(status).json({ ok: false, code, error, ...extra });
+}
+
+function normalizeImagePosition(value) {
+  const match = String(value || "").trim().match(
+    /^(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%$/,
+  );
+  if (!match) return "50.0% 50.0%";
+  const clamp = (entry) => Math.max(0, Math.min(100, Number(entry))).toFixed(1);
+  return `${clamp(match[1])}% ${clamp(match[2])}%`;
+}
+
+async function applyCreationVisuals({ actor, verseId, files, body }) {
+  const heroFile = files?.heroImage?.[0] || null;
+  const backgroundFile = files?.backgroundImage?.[0] || null;
+  const searchFile = files?.searchImage?.[0] || null;
+  if (!heroFile && !backgroundFile && !searchFile) return { ok: true, applied: false };
+
+  const verse = await verseModel.fetchVerseById(verseId);
+  if (!verse) return { ok: false, error: "The new Verse could not be prepared for its images." };
+  const showcase = {
+    ...(verse.builder_config?.showcase && typeof verse.builder_config.showcase === "object"
+      ? verse.builder_config.showcase
+      : {}),
+  };
+
+  for (const [kind, file] of [
+    ["hero", heroFile],
+    ["background", backgroundFile],
+    ["search", searchFile],
+  ]) {
+    if (!file) continue;
+    const created = await verseResourceService.createResource(
+      { verseId, userId: actor.id },
+      {
+        resource_type: "image",
+        title: kind === "hero"
+          ? "Verse hero image"
+          : kind === "background"
+            ? "Verse background image"
+            : "Verse search image",
+        visibility: verse.visibility === "public" ? "public" : "members",
+        metadata: { authority: "verse_creation_visual", visualSlot: kind },
+      },
+      file,
+    );
+    const publicUrl = created?.resource?.storage?.publicUrl || (created?.resource?.id ? `/verses/${verseId}/resources/${created.resource.id}/content` : null);
+    if (!created?.ok || !publicUrl) {
+      return { ok: false, error: `The ${kind} image could not be stored.` };
+    }
+    if (kind === "hero") {
+      showcase.heroImageUrl = publicUrl;
+      showcase.heroImagePosition = normalizeImagePosition(body?.heroImagePosition);
+    } else if (kind === "background") {
+      showcase.backgroundImageUrl = publicUrl;
+      showcase.backgroundImagePosition = normalizeImagePosition(body?.backgroundImagePosition);
+    } else {
+      // This is the existing universal Verse discovery/search slot. Despite the
+      // historical name it accepts either a still image or an animated GIF.
+      showcase.browseAnimationUrl = publicUrl;
+    }
+  }
+
+  const patched = await callHandler(updateVerseAdminConfig, {
+    user: actor,
+    params: { id: String(verseId) },
+    body: { builder_config: { showcase } },
+  });
+  if (patched.status < 200 || patched.status >= 300) {
+    return { ok: false, error: patched.body?.error || "The Verse images could not be applied." };
+  }
+  return {
+    ok: true,
+    applied: true,
+    showcase: {
+      heroImageUrl: showcase.heroImageUrl || null,
+      backgroundImageUrl: showcase.backgroundImageUrl || null,
+      browseAnimationUrl: showcase.browseAnimationUrl || null,
+      heroImagePosition: showcase.heroImagePosition || null,
+      backgroundImagePosition: showcase.backgroundImagePosition || null,
+    },
+  };
+}
+
+/**
+ * Validate the four human inputs. These are the ONLY fields a caller supplies,
+ * and none of them are ever model-authored.
+ */
+function readIdentity(body) {
+  if (!body || typeof body !== "object") {
+    return { error: [400, GENERATE_ERROR.INVALID_REQUEST, "A request body is required."] };
+  }
+
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!name) {
+    return { error: [400, GENERATE_ERROR.NAME_REQUIRED, "Give the Verse a name."] };
+  }
+  if (name.length > IDENTITY_BOUNDS.name) {
+    return {
+      error: [400, GENERATE_ERROR.NAME_REQUIRED,
+        `Keep the name under ${IDENTITY_BOUNDS.name} characters.`],
+    };
+  }
+
+  const slug = typeof body.slug === "string" ? body.slug.trim().toLowerCase() : "";
+  if (!slug || slug.length < 2 || slug.length > IDENTITY_BOUNDS.slug
+    || !IDENTITY_BOUNDS.slugPattern.test(slug)) {
+    return {
+      error: [400, GENERATE_ERROR.SLUG_INVALID,
+        "The address may use lowercase letters, numbers and hyphens only."],
+    };
+  }
+
+  // Privacy is a genuine consequential decision and is never inferred, never
+  // defaulted from the description, and never model-authored.
+  const privacy = body.privacy;
+  if (!["invite_only", "unlisted", "public"].includes(privacy)) {
+    return { error: [400, GENERATE_ERROR.PRIVACY_INVALID, "Choose who can see this Verse."] };
+  }
+
+  const description = typeof body.description === "string" ? body.description.trim() : "";
+  if (!description) {
+    return {
+      error: [400, GENERATE_ERROR.DESCRIPTION_REQUIRED, "Describe the archive you want."],
+    };
+  }
+  if (description.length > DESCRIPTION_INPUT_MAX) {
+    return {
+      error: [400, GENERATE_ERROR.DESCRIPTION_TOO_LONG,
+        `Keep the description under ${DESCRIPTION_INPUT_MAX} characters.`],
+    };
+  }
+
+  return { identity: { name, slug, privacy }, description };
+}
+
+/**
+ * What was chosen, in language a person can read. Deliberately a projection
+ * rather than the catalog objects themselves: a preset carries its full entry
+ * list, which is implementation detail the result screen has no use for.
+ */
+function describeChoices(choiceSpace, plan, adapter) {
+  const layout = choiceSpace.layouts.find((entry) => entry.id === plan.structure.layoutId);
+  const preset = choiceSpace.presets.find(
+    (entry) => entry.presetKey === plan.presentation.presetKey,
+  );
+  return {
+    recipe: adapter
+      ? {
+        id: adapter.id,
+        label: adapter.label,
+        reason: adapter.classification?.ownerReason || adapter.classification?.summary || "",
+      }
+      : null,
+    layout: layout
+      ? { id: layout.id, label: layout.label, summary: layout.summary }
+      : null,
+    preset: preset
+      ? { presetKey: preset.presetKey, label: preset.label, description: preset.description }
+      : null,
+  };
+}
+
+router.post(
+  VERSE_GENERATE_PATH,
+  requireAuth,
+  rateLimit("vgen", GENERATE_WINDOW_SECONDS, GENERATE_LIMIT_PER_WINDOW),
+  uploadVerseGeneration.fields([
+    { name: "heroImage", maxCount: 1 },
+    { name: "backgroundImage", maxCount: 1 },
+    { name: "searchImage", maxCount: 1 },
+  ]),
+  async (req, res) => {
+    const actor = req.user;
+    if (!actor?.id) {
+      return fail(res, 401, "unauthorized", "Authentication required.");
+    }
+
+    const parsed = readIdentity(req.body);
+    if (parsed.error) return fail(res, ...parsed.error);
+    const { identity, description } = parsed;
+
+    // A4 — reroll. The caller names the Verse the previous attempt produced and
+    // it is DISCARDED before this generation starts. Owner-gated inside the
+    // lifecycle authority, so naming someone else's Verse changes nothing.
+    // Failure to discard is logged and never blocks the new generation: the
+    // person asked for a new Verse, not for a cleanup.
+    const replacesVerseId = Number(req.body?.replacesVerseId);
+    const hasReplacement = Number.isFinite(replacesVerseId) && replacesVerseId > 0;
+
+    try {
+      // Gate 0 — is generation configured at all? Answer before doing work.
+      if (!modelProvider.isConfigured()) {
+        return fail(res, 503, GENERATE_ERROR.GENERATION_UNAVAILABLE,
+          "Verse generation is not available right now.");
+      }
+
+      // Gate 1 — slug availability. The cheapest certain failure, and the same
+      // check `createVerseInstance` performs. Running it first means a taken
+      // address costs nothing.
+      if (await verseModel.fetchVerseBySlug(identity.slug)) {
+        return fail(res, 409, GENERATE_ERROR.SLUG_TAKEN,
+          "That address is already taken. Choose another.");
+      }
+
+      // Gate 2 — identity-text moderation, through the existing authority.
+      // `createVerseInstance` will run this again on the full builder config;
+      // running it here on the two human-authored fields avoids paying for a
+      // generation that creation would then refuse.
+      const moderationTrace = `${actor.id}:${identity.slug}`;
+      for (const [field, value] of [["name", identity.name], ["slug", identity.slug]]) {
+        const verdict = await moderateVerseIdentityField({
+          field,
+          value,
+          ownerUserId: actor.id,
+          verseType: SELF_VERSE_TEMPLATE_KEY,
+          verseId: null,
+          traceKey: moderationTrace,
+          metadataSnapshot: { slug: identity.slug, name: identity.name },
+        });
+        if (verdict?.blocked) {
+          return fail(res, 400, GENERATE_ERROR.MODERATION_FAILED,
+            "That name or address did not pass our community guidelines.", { field });
+        }
+      }
+
+      // Gate 3 — the recipe hint.
+      //
+      // The recipe is chosen BY THE DESCRIPTION. `recipeHint` is the blueprint's
+      // sanctioned fallback (D3) and is the only way a caller can influence it:
+      // an unknown value is refused rather than silently ignored, because a
+      // silently ignored hint is worse than no hint.
+      //
+      // THIS IS A CHEAP GATE AND MUST STAY ABOVE THE DISCARD. It used to sit
+      // just before generatePlan, below the reroll cleanup — so an unrecognised
+      // hint discarded the Verse the person was still looking at and then
+      // returned 400 with nothing created, no replacement, and no compensating
+      // restore. The gate below already states the rule this broke: a rejected
+      // request must never destroy the Verse it was meant to replace.
+      const recipeHint = typeof req.body?.recipeHint === "string" ? req.body.recipeHint.trim() : "";
+      if (recipeHint && !adapterFor(recipeHint)) {
+        return fail(res, 400, GENERATE_ERROR.INVALID_REQUEST,
+          "That is not a kind of Verse this platform makes.", { known: recipeIds() });
+      }
+
+      // Gate 4 — reroll cleanup. Runs AFTER the cheap gates so a rejected slug,
+      // name or recipe hint never destroys the Verse the person is still
+      // looking at, and BEFORE any model spend so a successful reroll never
+      // leaves two Verses.
+      if (hasReplacement) {
+        const discarded = await discardVerse({
+          verseId: replacesVerseId,
+          actorUserId: actor.id,
+          origin: DISCARD_ORIGIN.REROLL,
+          detail: `replaced by ${identity.slug}`,
+        });
+        if (!discarded.ok) {
+          logger.warn(
+            { userId: actor.id, verseId: replacesVerseId, code: discarded.code, where: "translation.reroll" },
+            "Could not discard the Verse being rerolled — continuing with generation",
+          );
+        }
+      }
+
+      // ONE RUN PER GENERATION.
+      //
+      // Without this every call opened its own implicit run, so a four-call
+      // generation landed as four unrelated runs and "cost per accepted Verse"
+      // could not be computed at all — the ledger held the attempts but nothing
+      // said which ones belonged to the same request.
+      //
+      // Non-fatal, like everything else in the accounting path: a null run id
+      // costs correlation, never the Verse.
+      const intelligenceRun = await ledger.openRun({
+        workload: "translation",
+        user_id: actor.id,
+        recipe_id: recipeHint || null,
+        replaces_verse_id: hasReplacement ? replacesVerseId : null,
+        logical_call_count: 0,
+        physical_attempt_count: 0,
+      });
+
+      let planResult;
+      try {
+        planResult = await generatePlan({
+          description,
+          recipeId: recipeHint || null,
+          run: intelligenceRun ? { runId: intelligenceRun } : null,
+        });
+      } catch (error) {
+        await completeIntelligenceRun(intelligenceRun, "rejected", planResult);
+        if (error instanceof ModelProviderError) {
+          logger.warn(
+            { code: error.code, userId: actor.id, where: "translation.generate" },
+            "Verse generation provider failed",
+          );
+          return fail(res, error.retryable ? 503 : 400,
+            GENERATE_ERROR.GENERATION_FAILED, error.message);
+        }
+        throw error;
+      }
+      if (!planResult.ok) {
+        // Rejected, but the attempts were still paid for — a run that closes as
+        // `rejected` is exactly how "cost per ACCEPTED Verse" stays honest.
+        await completeIntelligenceRun(intelligenceRun, "rejected", planResult);
+        // A plan that will not validate is a generation failure the caller can
+        // act on by rewording — it is not a server fault.
+        logger.info(
+          {
+            userId: actor.id,
+            code: planResult.code,
+            sufficiency: planResult.telemetry?.sufficiency || null,
+            errorCodes: (planResult.errors || []).map((entry) => entry.code),
+            where: "translation.generate",
+          },
+          "Generated plan rejected",
+        );
+        // F6 — a refusal is not a form-validation error. It says what is
+        // missing or what Rora makes, it hands back the description so the user
+        // can edit rather than retype, and where it asked a question it names
+        // the one thing it needs.
+        if (planResult.code === PLANNER_ERROR.DESCRIPTION_NEEDS_DETAIL) {
+          return fail(res, 422, GENERATE_ERROR.DESCRIPTION_NEEDS_DETAIL, planResult.message,
+            { missing: planResult.detail?.missing || null, description });
+        }
+        if (planResult.code === PLANNER_ERROR.DESCRIPTION_OUT_OF_SCOPE) {
+          return fail(res, 422, GENERATE_ERROR.DESCRIPTION_OUT_OF_SCOPE, planResult.message,
+            { needs: planResult.detail?.needs || null, description });
+        }
+        return fail(res, 422, GENERATE_ERROR.VALIDATION_FAILED, planResult.message);
+      }
+
+      // ---- Resolve -------------------------------------------------------
+      // The planner returns the adapter it classified into, along with the
+      // choice space the plan was actually validated against. Re-deriving either
+      // here would risk resolving a plan against a different world than the one
+      // that judged it.
+      const resolved = await resolvePlan({
+        plan: planResult.plan,
+        identity,
+        actor,
+        adapter: planResult.adapter,
+        choiceSpace: planResult.choiceSpace,
+      });
+
+      if (!resolved.ok) {
+        if (resolved.code === "slug_taken") {
+          return fail(res, 409, GENERATE_ERROR.SLUG_TAKEN,
+            "That address is already taken. Choose another.");
+        }
+        if (resolved.code === "moderation_failed") {
+          return fail(res, 400, GENERATE_ERROR.MODERATION_FAILED, resolved.message);
+        }
+        // A Verse id here means the failure produced a Verse. Since A4 the
+        // resolver discards it before returning, so the honest log line depends
+        // on whether that cleanup actually worked — "manual cleanup required" is
+        // now the exception, not the rule.
+        logger.error(
+          {
+            userId: actor.id,
+            step: resolved.step,
+            code: resolved.code,
+            verseId: resolved.verseId,
+            discarded: resolved.discarded === true,
+            discardError: resolved.discardError || null,
+            where: "translation.resolve",
+          },
+          !resolved.verseId
+            ? "Verse generation failed before creation"
+            : resolved.discarded
+              ? "Verse generation failed after creation — the created Verse was discarded"
+              : "Verse generation failed after creation and could NOT be discarded — manual cleanup required",
+        );
+        return fail(
+          res,
+          502,
+          errorClassForStep(resolved.step),
+          resolved.message,
+          { step: resolved.step, verseId: resolved.verseId, discarded: resolved.discarded === true },
+        );
+      }
+
+      const visuals = await applyCreationVisuals({
+        actor,
+        verseId: resolved.verseId,
+        files: req.files,
+        body: req.body,
+      });
+      if (!visuals.ok) {
+        const discarded = await discardVerse({
+          verseId: resolved.verseId,
+          actorUserId: actor.id,
+          origin: DISCARD_ORIGIN.GENERATION_FAILURE,
+          detail: "creation visual application failed",
+        });
+        logger.error(
+          {
+            userId: actor.id,
+            verseId: resolved.verseId,
+            discarded: discarded.ok === true,
+            where: "translation.visuals",
+          },
+          "Verse generation visual application failed",
+        );
+        return fail(res, 502, GENERATE_ERROR.APPLY_FAILED, visuals.error, {
+          verseId: resolved.verseId,
+          discarded: discarded.ok === true,
+        });
+      }
+
+      logger.info(
+        {
+          userId: actor.id,
+          verseId: resolved.verseId,
+          layoutId: planResult.plan.structure.layoutId,
+          presetKey: planResult.plan.presentation.presetKey,
+          overrideCount: planResult.plan.presentation.overrides.length,
+          scaffoldCount: resolved.summary.scaffold.length,
+          recipeId: planResult.adapter.id,
+          model: planResult.telemetry.model,
+          attempts: planResult.telemetry.attempts,
+          // A3: a repaired Verse is legible in the log as one. A rising rate
+          // here means the model is choosing worse, not that repair is working.
+          repairCount: (resolved.summary?.presentation?.repairs || []).length,
+          where: "translation.generate",
+        },
+        "Verse generated",
+      );
+
+      // The Verse id is only knowable now, which is why the run carries it as a
+      // late backfill rather than opening with it.
+      await completeIntelligenceRun(intelligenceRun, "accepted", planResult, resolved.verseId);
+
+      return res.status(201).json({
+        ok: true,
+        verseId: resolved.verseId,
+        slug: resolved.slug,
+        navigateTo: resolved.navigateTo,
+        summary: resolved.summary,
+        // Returned so the result screen can show what was chosen, in the
+        // caller's own words rather than as identifiers.
+        plan: planResult.plan,
+        recipeId: planResult.adapter.id,
+        recipeLabel: planResult.adapter.label,
+        choices: describeChoices(planResult.choiceSpace, planResult.plan, planResult.adapter),
+        // A3 — never hide the adjustment. Where a colour was moved to keep it
+        // readable, say so in one plain line and let the owner change it in
+        // Design Studio.
+        adjustments: (resolved.summary?.presentation?.repairs || []).map(describeRepair),
+        visuals: visuals.showcase || null,
+      });
+    } catch (error) {
+      logger.error(
+        { err: error, userId: actor.id, where: "translation.generate" },
+        "Verse generation request failed",
+      );
+      return fail(res, 500, GENERATE_ERROR.INTERNAL, "Verse generation failed.");
+    }
+  },
+);
+
+export default router;

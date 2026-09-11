@@ -1,0 +1,564 @@
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
+import { RefreshCw, Trash2, X } from "lucide-react";
+import MainInboxItem from "./MainInboxItem.jsx";
+import { INBOX_FILTER_TABS } from "../inbox/inboxEventRegistry.js";
+import { getInboxDateGroupLabel } from "../inbox/inboxTime.js";
+
+const ROW_EXIT_MS = 220;
+const MOBILE_INBOX_MAX_HEIGHT_RATIO = 0.72;
+
+function waitForRowExit() {
+  return new Promise((resolve) => window.setTimeout(resolve, ROW_EXIT_MS));
+}
+
+function buildSkeletonRows(count = 5) {
+  return Array.from({ length: count }, (_, idx) => ({
+    key: `skeleton-${idx}`,
+  }));
+}
+
+const EMPTY_COPY = {
+  all: {
+    title: "You're caught up.",
+    subtitle: "New activity will appear here.",
+  },
+  unread: {
+    title: "No unread items.",
+    subtitle: "You've reviewed everything in your inbox.",
+  },
+  requests: {
+    title: "No pending requests.",
+    subtitle: "Friend requests and verse invites appear here.",
+  },
+  social: {
+    title: "No social updates.",
+    subtitle: "Accepted requests and social activity will appear here.",
+  },
+  content: {
+    title: "No content activity.",
+    subtitle: "Likes, comments, and replies will appear here.",
+  },
+  mentions: {
+    title: "No mentions yet.",
+    subtitle: "When mention events are available, you'll see them here.",
+  },
+};
+
+function buildTimelineRows(events = []) {
+  const rows = [];
+  let currentGroup = "";
+
+  for (const event of events) {
+    const group = getInboxDateGroupLabel(event?.created_at);
+    if (group !== currentGroup) {
+      currentGroup = group;
+      rows.push({
+        kind: "separator",
+        key: `sep-${group}-${event?.id || rows.length}`,
+        label: group,
+      });
+    }
+    rows.push({
+      kind: "event",
+      key: `event-${event?.id || rows.length}`,
+      event,
+    });
+  }
+
+  return rows;
+}
+
+export default function MainInboxOverlay({
+  open,
+  anchorRef,
+  onClose,
+  filter,
+  onFilterChange,
+  unreadCount = 0,
+  events = [],
+  loading = false,
+  loadingMore = false,
+  hasMore = false,
+  error = "",
+  pendingById = {},
+  onRefresh,
+  onLoadMore,
+  onOpenEvent,
+  onMarkRead,
+  onDismiss,
+  onDismissBatch,
+  onAction,
+  onOpenActor,
+  onMarkAllRead,
+  mobileMode = false,
+}) {
+  const panelRef = useRef(null);
+  const contentRef = useRef(null);
+  const mobileDragRef = useRef(null);
+  const [position, setPosition] = useState(() => (
+    mobileMode && typeof window !== "undefined"
+      ? {
+          top: 0,
+          left: 0,
+          width: window.innerWidth,
+          maxHeight: Math.floor(window.innerHeight * MOBILE_INBOX_MAX_HEIGHT_RATIO),
+        }
+      : {
+          top: 84,
+          left: 20,
+          width: 608,
+          maxHeight: 620,
+        }
+  ));
+  const [rendered, setRendered] = useState(open);
+  const [visible, setVisible] = useState(false);
+  const [panelHeight, setPanelHeight] = useState(null);
+  const [mobileDragY, setMobileDragY] = useState(0);
+  const [mobileDragging, setMobileDragging] = useState(false);
+
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [dismissingIds, setDismissingIds] = useState(new Set());
+  const dismissingIdsRef = useRef(new Set());
+
+  const setRowsDismissing = useCallback((eventIds, dismissing) => {
+    const next = new Set(dismissingIdsRef.current);
+    for (const eventId of eventIds) {
+      const key = String(eventId);
+      if (dismissing) next.add(key);
+      else next.delete(key);
+    }
+    dismissingIdsRef.current = next;
+    setDismissingIds(next);
+  }, []);
+
+  useEffect(() => {
+    let firstFrame = 0;
+    let secondFrame = 0;
+    let closeTimer = 0;
+
+    if (open) {
+      setRendered(true);
+      setMobileDragY(0);
+      setMobileDragging(false);
+      mobileDragRef.current = null;
+      firstFrame = window.requestAnimationFrame(() => {
+        secondFrame = window.requestAnimationFrame(() => setVisible(true));
+      });
+    } else {
+      setVisible(false);
+      closeTimer = window.setTimeout(() => setRendered(false), 300);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+      window.clearTimeout(closeTimer);
+    };
+  }, [open]);
+
+  // Exit select mode when overlay closes or events change drastically
+  useEffect(() => {
+    if (!open) {
+      setSelectMode(false);
+      setSelectedIds(new Set());
+    }
+  }, [open]);
+
+  const toggleSelectMode = useCallback(() => {
+    setSelectMode((prev) => {
+      if (prev) setSelectedIds(new Set());
+      return !prev;
+    });
+  }, []);
+
+  const toggleSelected = useCallback((eventId) => {
+    const key = String(eventId);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const selectAll = useCallback(() => {
+    setSelectedIds(new Set(events.map((e) => String(e.id))));
+  }, [events]);
+
+  const deselectAll = useCallback(() => {
+    setSelectedIds(new Set());
+  }, []);
+
+  const deleteSelected = useCallback(async () => {
+    if (!selectedIds.size) return;
+    const ids = Array.from(selectedIds).map(Number).filter(Number.isFinite);
+    if (!ids.length) return;
+    const keys = ids.map(String);
+    if (keys.some((key) => dismissingIdsRef.current.has(key))) return;
+
+    setRowsDismissing(keys, true);
+    await waitForRowExit();
+    setSelectedIds(new Set());
+    setSelectMode(false);
+    try {
+      await onDismissBatch?.(ids);
+    } finally {
+      setRowsDismissing(keys, false);
+    }
+  }, [onDismissBatch, selectedIds, setRowsDismissing]);
+
+  const dismissWithMotion = useCallback(async (event) => {
+    const key = String(event?.id || "");
+    if (!key || dismissingIdsRef.current.has(key)) return false;
+
+    setRowsDismissing([key], true);
+    await waitForRowExit();
+    try {
+      return await onDismiss?.(event);
+    } finally {
+      setRowsDismissing([key], false);
+    }
+  }, [onDismiss, setRowsDismissing]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const recalc = () => {
+      if (mobileMode) {
+        setPosition({
+          top: 0,
+          left: 0,
+          width: window.innerWidth,
+          maxHeight: Math.floor(window.innerHeight * MOBILE_INBOX_MAX_HEIGHT_RATIO),
+        });
+        return;
+      }
+
+      const anchor = anchorRef?.current;
+      const rect = anchor?.getBoundingClientRect?.();
+      const desiredWidth = Math.min(608, Math.max(360, window.innerWidth - 24));
+      const width = window.innerWidth < 640 ? Math.min(window.innerWidth - 18, 608) : desiredWidth;
+      const top = rect ? rect.bottom + 10 : 84;
+      let left = rect ? rect.right - width : window.innerWidth - width - 20;
+      left = Math.max(10, Math.min(left, window.innerWidth - width - 10));
+      const maxHeight = Math.max(280, Math.min(680, window.innerHeight - top - 12));
+      setPosition({ top, left, width, maxHeight });
+    };
+
+    recalc();
+    window.addEventListener("resize", recalc);
+    window.addEventListener("scroll", recalc, true);
+    return () => {
+      window.removeEventListener("resize", recalc);
+      window.removeEventListener("scroll", recalc, true);
+    };
+  }, [anchorRef, mobileMode, open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const onDocClick = (event) => {
+      const target = event.target;
+      const withinPanel = panelRef.current?.contains(target);
+      const withinAnchor = anchorRef?.current?.contains(target);
+      if (!withinPanel && !withinAnchor) {
+        onClose?.();
+      }
+    };
+
+    const onDocKey = (event) => {
+      if (event.key === "Escape") {
+        onClose?.();
+      }
+    };
+
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onDocKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onDocKey);
+    };
+  }, [anchorRef, onClose, open]);
+
+  useLayoutEffect(() => {
+    if (!rendered) return undefined;
+
+    const content = contentRef.current;
+    if (!content) return undefined;
+
+    let measurementFrame = 0;
+    const measure = () => {
+      window.cancelAnimationFrame(measurementFrame);
+      measurementFrame = window.requestAnimationFrame(() => {
+        const naturalHeight = Math.ceil(content.scrollHeight);
+        const nextHeight = Math.min(position.maxHeight, naturalHeight);
+        setPanelHeight((current) => (
+          current == null || Math.abs(current - nextHeight) > 1 ? nextHeight : current
+        ));
+      });
+    };
+
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(content);
+    window.addEventListener("resize", measure);
+
+    return () => {
+      window.cancelAnimationFrame(measurementFrame);
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [position.maxHeight, rendered]);
+
+  if (!rendered) return null;
+
+  const emptyCopy = EMPTY_COPY[filter] || EMPTY_COPY.all;
+  const timelineRows = buildTimelineRows(events);
+  const allSelected = events.length > 0 && selectedIds.size === events.length;
+  const mobileSwipeHandlers = mobileMode ? {
+    onTouchStart: (event) => {
+      const clientY = event.touches[0]?.clientY ?? 0;
+      mobileDragRef.current = {
+        startY: clientY,
+        lastY: clientY,
+        startedAt: performance.now(),
+        lastAt: performance.now(),
+      };
+      setMobileDragging(true);
+    },
+    onTouchMove: (event) => {
+      if (!mobileDragRef.current) return;
+      const clientY = event.touches[0]?.clientY ?? mobileDragRef.current.lastY;
+      mobileDragRef.current.lastY = clientY;
+      mobileDragRef.current.lastAt = performance.now();
+      const delta = clientY - mobileDragRef.current.startY;
+      setMobileDragY(delta < 0 ? delta : delta * 0.16);
+    },
+    onTouchEnd: () => {
+      if (!mobileDragRef.current) return;
+      const delta = mobileDragRef.current.lastY - mobileDragRef.current.startY;
+      const elapsed = Math.max(1, mobileDragRef.current.lastAt - mobileDragRef.current.startedAt);
+      const dismissDistance = -delta;
+      mobileDragRef.current = null;
+      setMobileDragging(false);
+      setMobileDragY(0);
+      if (dismissDistance > 82 || (dismissDistance > 26 && dismissDistance / elapsed > 0.58)) {
+        onClose?.();
+      }
+    },
+    onTouchCancel: () => {
+      mobileDragRef.current = null;
+      setMobileDragging(false);
+      setMobileDragY(0);
+    },
+  } : {};
+
+  return (
+    <>
+      {mobileMode ? (
+        <button
+          type="button"
+          className={`main-inbox-mobile-scrim${visible ? " is-visible" : ""}`}
+          aria-label="Close inbox"
+          tabIndex={-1}
+          onMouseDown={(event) => event.stopPropagation()}
+          onClick={onClose}
+        />
+      ) : null}
+      <aside
+        id="main-inbox-overlay"
+        className={`main-inbox-overlay${mobileMode ? " is-mobile-sheet" : ""}${visible ? " is-visible" : ""}`}
+        style={{
+          "--main-inbox-max-height": `${position.maxHeight}px`,
+          ...(panelHeight != null ? { height: `${panelHeight}px` } : {}),
+          ...(mobileMode && mobileDragY ? {
+            transform: `translate3d(0, ${mobileDragY}px, 0)`,
+            transition: mobileDragging ? "none" : undefined,
+          } : {}),
+          ...(mobileMode ? {} : {
+            top: `${position.top}px`,
+            left: `${position.left}px`,
+            width: `${position.width}px`,
+            maxHeight: `${position.maxHeight}px`,
+          }),
+        }}
+        ref={panelRef}
+        aria-label="Main inbox"
+        aria-hidden={!open}
+      >
+      <div className="main-inbox-surface" ref={contentRef}>
+        <header className="main-inbox-header">
+          <div className="main-inbox-title">
+            <h3>Inbox</h3>
+            <p className="main-inbox-kicker">Rora Main</p>
+          </div>
+          <div className="main-inbox-head-actions">
+            {mobileMode ? (
+              <button
+                type="button"
+                className="main-inline-btn main-inbox-mark-read"
+                onClick={onMarkAllRead}
+                disabled={unreadCount <= 0}
+              >
+                Mark all read
+              </button>
+            ) : null}
+            {events.length > 0 ? (
+              <button
+                type="button"
+                className={`main-icon-btn is-delete-toggle${selectMode ? " is-active" : ""}`}
+                title={selectMode ? "Cancel selection" : "Select items"}
+                aria-label={selectMode ? "Cancel selection" : "Select items"}
+                onClick={toggleSelectMode}
+              >
+                <Trash2 size={14} />
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="main-icon-btn"
+              title="Refresh inbox"
+              aria-label="Refresh inbox"
+              onClick={onRefresh}
+              disabled={loading}
+            >
+              <RefreshCw size={14} />
+            </button>
+            <button
+              type="button"
+              className="main-icon-btn is-close"
+              title="Close inbox"
+              aria-label="Close inbox"
+              onClick={onClose}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </header>
+
+        {selectMode ? (
+          <div className="main-inbox-select-bar">
+            <span className="main-inbox-select-count">
+              {selectedIds.size} selected
+            </span>
+            <div className="main-inbox-select-actions">
+              <button
+                type="button"
+                className="main-inline-btn"
+                onClick={allSelected ? deselectAll : selectAll}
+              >
+                {allSelected ? "Deselect all" : "Select all"}
+              </button>
+              <button
+                type="button"
+                className="main-inline-btn is-danger"
+                disabled={!selectedIds.size}
+                onClick={deleteSelected}
+              >
+                Delete selected
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="main-inbox-toolbar">
+            <div className="main-inbox-tabs" role="tablist" aria-label="Inbox filters">
+              {INBOX_FILTER_TABS.map((tab) => {
+                const active = filter === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    className={`main-inbox-tab${active ? " is-active" : ""}`}
+                    onClick={() => onFilterChange?.(tab.key)}
+                    role="tab"
+                    aria-selected={active}
+                  >
+                    {tab.label}
+                    {tab.key === "unread" ? (
+                      <span>{unreadCount > 99 ? "99+" : unreadCount}</span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+
+            {!mobileMode ? (
+              <button
+                type="button"
+                className="main-inline-btn main-inbox-mark-read"
+                onClick={onMarkAllRead}
+                disabled={unreadCount <= 0}
+              >
+                Mark all read
+              </button>
+            ) : null}
+          </div>
+        )}
+
+        <div key={filter} className="main-inbox-list">
+          {loading ? (
+            <div className="main-inbox-skeleton-list">
+              {buildSkeletonRows().map((row) => (
+                <div key={row.key} className="main-inbox-skeleton-row" />
+              ))}
+            </div>
+          ) : error ? (
+            <div className="main-empty-state is-error">
+              <p>{error}</p>
+              <button type="button" onClick={onRefresh}>Retry</button>
+            </div>
+          ) : events.length === 0 ? (
+            <div className="main-inbox-empty">
+              <p>{emptyCopy.title}</p>
+              <span>{emptyCopy.subtitle}</span>
+            </div>
+          ) : (
+            timelineRows.map((row) => (
+              row.kind === "separator" ? (
+                <p key={row.key} className="main-inbox-date-separator">{row.label}</p>
+              ) : (
+                <div
+                  key={`inbox-${row.event.id}`}
+                  className={`main-inbox-row-slot${dismissingIds.has(String(row.event.id)) ? " is-dismissing" : ""}`}
+                >
+                  <div className="main-inbox-row-motion-inner">
+                    <MainInboxItem
+                      event={row.event}
+                      pending={!!pendingById[String(row.event.id)]}
+                      dismissing={dismissingIds.has(String(row.event.id))}
+                      selectMode={selectMode}
+                      selected={selectedIds.has(String(row.event.id))}
+                      onToggleSelect={toggleSelected}
+                      onOpen={onOpenEvent}
+                      onMarkRead={onMarkRead}
+                      onDismiss={dismissWithMotion}
+                      onAction={onAction}
+                      onOpenActor={onOpenActor}
+                    />
+                  </div>
+                </div>
+              )
+            ))
+          )}
+        </div>
+
+        {!loading && !error && events.length > 0 && hasMore ? (
+          <footer className="main-inbox-footer">
+            <button type="button" className="main-inline-btn" onClick={onLoadMore} disabled={loadingMore}>
+              {loadingMore ? "Loading..." : "Load more"}
+            </button>
+          </footer>
+        ) : null}
+      </div>
+        {mobileMode ? (
+          <span
+            className="main-inbox-mobile-swipe-handle"
+            aria-hidden="true"
+            {...mobileSwipeHandlers}
+          />
+        ) : null}
+      </aside>
+    </>
+  );
+}

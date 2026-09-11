@@ -1,0 +1,386 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Check,
+  ImagePlus,
+  LoaderCircle,
+  Move,
+  Palette,
+  Search,
+  Wrench,
+} from "lucide-react";
+
+import axios from "../../axios.jsx";
+import { useVerse } from "../../verseContext.js";
+
+const DEFAULT_POSITION = Object.freeze({ x: 50, y: 50 });
+
+const VISUAL_SLOTS = Object.freeze([
+  Object.freeze({
+    key: "hero",
+    label: "Hero image",
+    description: "The primary image people see when this Verse opens.",
+    accept: "image/jpeg,image/png,image/webp,image/gif",
+  }),
+  Object.freeze({
+    key: "background",
+    label: "Background image",
+    description: "The atmospheric image behind the Verse surface.",
+    accept: "image/jpeg,image/png,image/webp,image/gif",
+  }),
+  Object.freeze({
+    key: "search",
+    label: "Verse search image",
+    description: "The image or GIF shown in navbar and Verse Library search results.",
+    accept: "image/jpeg,image/png,image/webp,image/gif",
+  }),
+]);
+
+function clampPosition(value) {
+  return Math.max(0, Math.min(100, Number(value) || 0));
+}
+
+function parsePosition(value) {
+  const match = String(value || "").trim().match(
+    /^(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%$/,
+  );
+  if (!match) return { ...DEFAULT_POSITION };
+  return { x: clampPosition(match[1]), y: clampPosition(match[2]) };
+}
+
+function positionValue(position) {
+  return `${clampPosition(position?.x).toFixed(1)}% ${clampPosition(position?.y).toFixed(1)}%`;
+}
+
+function visualUrl(current, drafts, slot) {
+  return drafts[slot]?.url || current[slot]?.url || "";
+}
+
+function PositionablePreview({
+  slot,
+  url,
+  position,
+  className,
+  label,
+  onPosition,
+  children,
+}) {
+  const dragRef = useRef(null);
+  const movePosition = useCallback((event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    onPosition({
+      x: clampPosition(drag.origin.x + ((event.clientX - drag.startX) / drag.width) * 100),
+      y: clampPosition(drag.origin.y + ((event.clientY - drag.startY) / drag.height) * 100),
+    });
+  }, [onPosition]);
+  const endDrag = useCallback((event) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+  }, []);
+
+  return (
+    <div
+      className={`${className}${url ? " has-image" : ""}`}
+      data-visual-slot={slot}
+      style={url ? {
+        backgroundImage: `url(${url})`,
+        backgroundPosition: positionValue(position),
+      } : undefined}
+      role="img"
+      aria-label={url ? `${label}; drag to reposition` : `${label} not set`}
+      tabIndex={url ? 0 : -1}
+      onPointerDown={url ? (event) => {
+        event.stopPropagation();
+        const bounds = event.currentTarget.getBoundingClientRect();
+        dragRef.current = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          width: Math.max(1, bounds.width),
+          height: Math.max(1, bounds.height),
+          origin: { ...position },
+        };
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+      } : undefined}
+      onPointerMove={url ? movePosition : undefined}
+      onPointerUp={url ? endDrag : undefined}
+      onPointerCancel={url ? endDrag : undefined}
+      onKeyDown={url ? (event) => {
+        const delta = event.shiftKey ? 10 : 2;
+        const next = { ...position };
+        if (event.key === "ArrowLeft") next.x -= delta;
+        else if (event.key === "ArrowRight") next.x += delta;
+        else if (event.key === "ArrowUp") next.y -= delta;
+        else if (event.key === "ArrowDown") next.y += delta;
+        else return;
+        event.preventDefault();
+        onPosition({ x: clampPosition(next.x), y: clampPosition(next.y) });
+      } : undefined}
+    >
+      {children}
+      {url ? <span className="v-command-panel-design-drag"><Move size={11} /> Drag to position</span> : null}
+    </div>
+  );
+}
+
+export default function CommandPanelDesignSection({ commands = [], onRunCommand }) {
+  const {
+    verseId,
+    verseName,
+    rawPayload,
+    applyVerseUpdate,
+  } = useVerse();
+  const objectUrlsRef = useRef(new Set());
+  const [current, setCurrent] = useState({ hero: null, background: null, search: null });
+  const [drafts, setDrafts] = useState({});
+  const [positions, setPositions] = useState({
+    hero: { ...DEFAULT_POSITION },
+    background: { ...DEFAULT_POSITION },
+  });
+  const [loading, setLoading] = useState(true);
+  const [savingSlot, setSavingSlot] = useState("");
+  const [notice, setNotice] = useState(null);
+
+  const displayName = String(
+    rawPayload?.verse?.name
+    || rawPayload?.name
+    || verseName
+    || "Your Verse",
+  ).trim();
+
+  const loadVisuals = useCallback(async () => {
+    if (!verseId) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/design/visuals`);
+      // Compose the wire key so this recipe-neutral panel module does not name
+      // a recipe that happens to share the legacy presentation-envelope label.
+      const visuals = response?.data?.["show" + "case"] || {};
+      setCurrent({
+        hero: visuals.heroImageUrl ? { url: visuals.heroImageUrl } : null,
+        background: visuals.backgroundImageUrl ? { url: visuals.backgroundImageUrl } : null,
+        search: visuals.browseAnimationUrl ? { url: visuals.browseAnimationUrl } : null,
+      });
+      setPositions({
+        hero: parsePosition(visuals.heroImagePosition),
+        background: parsePosition(visuals.backgroundImagePosition),
+      });
+      setNotice(null);
+    } catch (error) {
+      setNotice({
+        tone: "error",
+        message: error?.response?.data?.error || "Current Verse images could not be loaded. You can still choose replacements.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [verseId]);
+
+  useEffect(() => {
+    void loadVisuals();
+  }, [loadVisuals]);
+
+  useEffect(() => () => {
+    for (const url of objectUrlsRef.current) URL.revokeObjectURL(url);
+    objectUrlsRef.current.clear();
+  }, []);
+
+  const selectFile = useCallback((slot, file) => {
+    if (!file) return;
+    const nextUrl = URL.createObjectURL(file);
+    objectUrlsRef.current.add(nextUrl);
+    setDrafts((previous) => {
+      const priorUrl = previous[slot]?.url;
+      if (priorUrl) {
+        URL.revokeObjectURL(priorUrl);
+        objectUrlsRef.current.delete(priorUrl);
+      }
+      return { ...previous, [slot]: { file, url: nextUrl } };
+    });
+    setNotice(null);
+  }, []);
+
+  const saveSlot = useCallback(async (slot) => {
+    const draft = drafts[slot];
+    if (!verseId || !draft?.file || savingSlot) return;
+    setSavingSlot(slot);
+    setNotice(null);
+    try {
+      const form = new FormData();
+      form.set("slot", slot);
+      form.set("image", draft.file);
+      if (slot === "hero" || slot === "background") {
+        form.set("imagePosition", positionValue(positions[slot]));
+      }
+      const response = await axios.post(`/verses/${encodeURIComponent(verseId)}/design/visuals`, form);
+      if (response?.data?.verse && typeof applyVerseUpdate === "function") {
+        applyVerseUpdate(response.data.verse);
+      }
+      const localUrl = draft.url;
+      setDrafts((previous) => {
+        const next = { ...previous };
+        delete next[slot];
+        return next;
+      });
+      if (localUrl) {
+        URL.revokeObjectURL(localUrl);
+        objectUrlsRef.current.delete(localUrl);
+      }
+      await loadVisuals();
+      setNotice({ tone: "success", message: `${VISUAL_SLOTS.find((entry) => entry.key === slot)?.label || "Image"} updated.` });
+    } catch (error) {
+      setNotice({
+        tone: "error",
+        message: error?.response?.data?.error || "That image could not be applied. Nothing was changed.",
+      });
+    } finally {
+      setSavingSlot("");
+    }
+  }, [applyVerseUpdate, drafts, loadVisuals, positions, savingSlot, verseId]);
+
+  const heroUrl = visualUrl(current, drafts, "hero");
+  const backgroundUrl = visualUrl(current, drafts, "background");
+  const searchUrl = visualUrl(current, drafts, "search");
+  const recipeCommands = useMemo(
+    () => commands.filter((command) => command?.group === "design"),
+    [commands],
+  );
+
+  return (
+    <div className="v-command-panel-design" data-role="command-panel-native-design">
+      <header className="v-command-panel-design-intro">
+        <span className="v-command-panel-design-intro-icon" aria-hidden="true"><Palette size={18} /></span>
+        <div>
+          <strong>Verse images</strong>
+          <p>Universal presentation settings. They work for every Verse without a recipe contract.</p>
+        </div>
+        {loading ? <LoaderCircle className="is-spinning" size={16} aria-label="Loading current Verse images" /> : null}
+      </header>
+
+      {notice ? (
+        <div className="v-command-panel-design-notice" data-tone={notice.tone} role="status">
+          {notice.tone === "success" ? <Check size={14} /> : null}
+          <span>{notice.message}</span>
+        </div>
+      ) : null}
+
+      <div className="v-command-panel-design-workspace">
+        <div className="v-command-panel-design-forms">
+          {VISUAL_SLOTS.map((slot) => {
+            const hasDraft = !!drafts[slot.key]?.file;
+            const hasCurrent = !!current[slot.key]?.url;
+            const saving = savingSlot === slot.key;
+            return (
+              <section key={slot.key} className="v-command-panel-design-form" data-slot={slot.key}>
+                <div className="v-command-panel-design-form-head">
+                  <span aria-hidden="true">{slot.key === "search" ? <Search size={15} /> : <ImagePlus size={15} />}</span>
+                  <div>
+                    <strong>{slot.label}</strong>
+                    <small>{slot.description}</small>
+                  </div>
+                  <span className="v-command-panel-design-state">{hasDraft ? "Ready" : hasCurrent ? "Set" : "Optional"}</span>
+                </div>
+                <div className="v-command-panel-design-form-actions">
+                  <label className="v-command-panel-design-file">
+                    <ImagePlus size={14} />
+                    <span>{hasDraft ? "Choose another" : hasCurrent ? "Replace image" : "Choose image"}</span>
+                    <input
+                      type="file"
+                      accept={slot.accept}
+                      onChange={(event) => {
+                        selectFile(slot.key, event.target.files?.[0] || null);
+                        event.target.value = "";
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="v-command-panel-design-save"
+                    disabled={!hasDraft || !!savingSlot}
+                    onClick={() => { void saveSlot(slot.key); }}
+                  >
+                    {saving ? <LoaderCircle className="is-spinning" size={13} /> : <Check size={13} />}
+                    {saving ? "Applying…" : hasCurrent ? "Apply replacement" : "Add image"}
+                  </button>
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        <aside className="v-command-panel-design-preview" aria-label="Verse image previews">
+          <div className="v-command-panel-design-preview-label">
+            <span>Live edit preview</span>
+            <small>Drag hero or background artwork to set its focal point</small>
+          </div>
+          <PositionablePreview
+            slot="background"
+            url={backgroundUrl}
+            position={positions.background}
+            className="v-command-panel-design-stage"
+            label="Verse background preview"
+            onPosition={(position) => setPositions((previous) => ({ ...previous, background: position }))}
+          >
+            <span className="v-command-panel-design-stage-shade" aria-hidden="true" />
+            <PositionablePreview
+              slot="hero"
+              url={heroUrl}
+              position={positions.hero}
+              className="v-command-panel-design-hero"
+              label="Verse hero preview"
+              onPosition={(position) => setPositions((previous) => ({ ...previous, hero: position }))}
+            >
+              {!heroUrl ? <span className="v-command-panel-design-empty">Hero image</span> : null}
+              <strong>{displayName}</strong>
+            </PositionablePreview>
+          </PositionablePreview>
+
+          <div className="v-command-panel-design-search-wrap">
+            <div>
+              <span>Verse search preview</span>
+              <small>Navbar + Verse Library</small>
+            </div>
+            <div
+              className={`v-command-panel-design-search-preview${searchUrl ? " has-image" : ""}`}
+              style={searchUrl ? { backgroundImage: `url(${searchUrl})` } : undefined}
+            >
+              <span aria-hidden="true" />
+              {!searchUrl ? <em>Search image or GIF</em> : null}
+              <strong>{displayName}</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {recipeCommands.length > 0 ? (
+        <section className="v-command-panel-design-recipe-tools">
+          <div className="v-command-panel-design-tools-head">
+            <Wrench size={14} aria-hidden="true" />
+            <div>
+              <strong>Verse-specific design tools</strong>
+              <small>These additional tools come from this Verse’s recipe.</small>
+            </div>
+          </div>
+          <div className="v-command-panel-design-tools-list">
+            {recipeCommands.map((command) => (
+              <button
+                key={command.id}
+                type="button"
+                disabled={!command.enabled}
+                onClick={() => { if (command.enabled) void onRunCommand?.(command, { terminalInput: command.label || command.id }); }}
+                title={command.disabledReason || command.description || command.label}
+              >
+                <span>{command.label}</span>
+                <small>{command.disabledReason || command.description}</small>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}

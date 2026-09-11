@@ -1,0 +1,708 @@
+/**
+ * Main Content Service
+ *
+ * V1 canonical endpoints for Main-native content (posts + tweets).
+ * All responses conform to mainContentContract shapes.
+ *
+ * Endpoints:
+ *   POST   /rora/main/content/create
+ *   GET    /rora/main/content/list
+ *   POST   /rora/main/content/delete-batch
+ *   DELETE /rora/main/content/:postId
+ *   GET    /rora/main/content/:postId
+ *   POST   /rora/main/content/:postId/like
+ *   GET    /rora/main/content/:postId/interactions
+ *   POST   /rora/main/content/:postId/interaction
+ *   GET    /rora/main/content/:postId/likes
+ */
+
+import * as model from "../models/mainContentModel.js";
+import {
+  toMainContentRow,
+  toInteractionRow,
+  buildCursor,
+  MEDIA_POLICY,
+  getAllowedMimes,
+  CONTENT_POLICY_DEFAULTS,
+  resolveContentPolicy,
+  extractMentionUsernames,
+  resolveVideoMeta,
+} from "../contracts/mainContentContract.js";
+import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
+import { emitPostLiked, emitPostUnliked, emitCommentCreated, emitMentionsFromText } from "./inboxService.js";
+import { resolveUsernames } from "../models/identityModel.js";
+import { emitPostedMainContent } from "./friendActivityService.js";
+import {
+  moderateMainPost,
+  moderateComment,
+  filterPosts,
+  filterSinglePost,
+  filterComments,
+} from "../../moderationArch/moderationHooks.js";
+import { logger } from "../../shared/logger.js";
+import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
+import { deleteResourceObject } from "../../shared/resourceStorage.js";
+
+// ─── Helpers ────────────────────────────────────────────────────
+
+function buildAuthorInfo(userId, userMap, profileMap) {
+  const u = userMap[userId];
+  const p = profileMap[userId];
+  return {
+    userId,
+    username: u?.username || "user",
+    displayName: u?.name || u?.username || "user",
+    // Projected: this is the same URL-only profile column, and it reaches the
+    // browser on every post. `resolveProfilePicture` is not used here because
+    // this contract returns "" for absent rather than the enforced default.
+    pfp: projectMediaUrl(p?.profile_picture || ""),
+    // OVERLAY-RESOLVED: `mainContentModel.resolveAuthors` runs every profile
+    // row through `getEffectiveProfileVisibilityMany` before it reaches here,
+    // so this key carries the resolved answer rather than the profile row's own
+    // (which is a legacy fallback, absent on every live row). Reading it raw
+    // from a profile that has NOT been through that overlay reports "public"
+    // for a user who chose otherwise in Settings.
+    profileVisibility: p?.privacy_settings?.profileVisibility || "public",
+  };
+}
+
+// ─── Media Policy Validation ────────────────────────────────────
+
+function validateMediaPolicy(files) {
+  if (!files || files.length === 0) return null;
+
+  if (files.length > MEDIA_POLICY.maxFiles) {
+    return `Media policy: too many files (max ${MEDIA_POLICY.maxFiles})`;
+  }
+
+  const allowed = getAllowedMimes();
+  let totalSize = 0;
+
+  for (const file of files) {
+    const mime = String(file.mimetype || "").toLowerCase();
+    if (!allowed.has(mime)) {
+      return `Media policy: unsupported file type "${mime}". Allowed: image/jpeg, image/png, image/webp, video/mp4, video/webm, video/quicktime`;
+    }
+
+    const isVideo = mime.startsWith("video/");
+    const maxSize = isVideo ? MEDIA_POLICY.maxFileSizeVideo : MEDIA_POLICY.maxFileSizeImage;
+    if (file.size > maxSize) {
+      const limitMB = Math.round(maxSize / (1024 * 1024));
+      return `Media policy: file "${file.originalname}" exceeds ${limitMB}MB limit`;
+    }
+
+    totalSize += file.size;
+  }
+
+  if (totalSize > MEDIA_POLICY.maxTotalSize) {
+    const limitMB = Math.round(MEDIA_POLICY.maxTotalSize / (1024 * 1024));
+    return `Media policy: total upload size exceeds ${limitMB}MB limit`;
+  }
+
+  return null;
+}
+
+async function cleanupOwnedMainContentMedia(rows, userId) {
+  const prefix = `shell/posts/${String(userId)}/`;
+  const expectedBucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
+  const objects = (rows || []).flatMap((row) => {
+    let metadata = row?.metadata;
+    if (typeof metadata === "string") {
+      try { metadata = JSON.parse(metadata); } catch { metadata = {}; }
+    }
+    return Array.isArray(metadata?.storageObjects) ? metadata.storageObjects : [];
+  }).filter((item) => (
+    item?.bucket === expectedBucket
+    && typeof item?.objectKey === "string"
+    && item.objectKey.startsWith(prefix)
+  ));
+  await Promise.allSettled(objects.map((item) => deleteResourceObject({
+    bucket: item.bucket,
+    objectKey: item.objectKey,
+  })));
+}
+
+// ─── Create ─────────────────────────────────────────────────────
+
+/**
+ * POST /rora/main/content/create
+ * Accepts multipart form-data (media files) + JSON fields.
+ */
+export async function createContent(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const {
+      postType, textContent, caption, hashtags, visibility, blocks,
+      allowLikes, allowComments, replyPermission,
+    } = req.body;
+
+    if (!postType || (postType !== "post" && postType !== "tweet")) {
+      return res.status(400).json({ error: "postType must be 'post' or 'tweet'" });
+    }
+
+    if (postType === "tweet" && (!textContent || !String(textContent).trim())) {
+      return res.status(400).json({ error: "Tweet requires textContent" });
+    }
+
+    // Media policy enforcement
+    const uploadedFiles = Array.isArray(req.files) ? req.files : [];
+    const mediaPolicyError = validateMediaPolicy(uploadedFiles);
+    if (mediaPolicyError) {
+      return res.status(400).json({ error: mediaPolicyError });
+    }
+
+    // Upload media files
+    const urls = [];
+    const storageObjects = [];
+    for (const file of uploadedFiles) {
+      const up = await uploadToBucket({ file, folder: `shell/posts/${userId}` });
+      urls.push(up.publicUrl);
+      if (up.objectKey) {
+        storageObjects.push({
+          bucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
+          objectKey: up.objectKey,
+        });
+      }
+    }
+
+    const mediaPayload = urls.length > 0 ? { visualMedia: urls, caption: caption || null } : null;
+
+    const hashtagArray =
+      typeof hashtags === "string" && hashtags.trim().length > 0
+        ? hashtags.split(/\s+/).filter((t) => t.startsWith("#")).map((t) => t.toLowerCase())
+        : Array.isArray(hashtags) ? hashtags : null;
+
+    // Parse blocks (edit metadata)
+    let parsedBlocks = null;
+    if (blocks) {
+      try { parsedBlocks = typeof blocks === "string" ? JSON.parse(blocks) : blocks; } catch { parsedBlocks = null; }
+    }
+
+    // Build content policy
+    const contentPolicy = {
+      allowLikes: parseBool(allowLikes, CONTENT_POLICY_DEFAULTS.allowLikes),
+      allowComments: parseBool(allowComments, CONTENT_POLICY_DEFAULTS.allowComments),
+      replyPermission: ["everyone", "friends", "mentioned_only", "nobody"].includes(replyPermission)
+        ? replyPermission
+        : CONTENT_POLICY_DEFAULTS.replyPermission,
+    };
+
+    // Build metadata
+    const metadata = {};
+    if (parsedBlocks) metadata.blocks = parsedBlocks;
+    metadata.contentPolicy = contentPolicy;
+    if (storageObjects.length) metadata.storageObjects = storageObjects;
+
+    // Parse and resolve mentions
+    const mentionSource = postType === "tweet" ? textContent : caption;
+    const mentionUsernames = extractMentionUsernames(mentionSource);
+    let resolvedMentions = [];
+    if (mentionUsernames.length > 0) {
+      try {
+        // identityModel's resolver is case-insensitive; the mainContentModel
+        // one it replaces matched exact lowercase and so never resolved the
+        // 11-of-40 accounts with a mixed-case username.
+        resolvedMentions = await resolveUsernames(mentionUsernames);
+      } catch {
+        // Non-critical: store empty if resolution fails
+      }
+    }
+
+    const row = await model.createContent({
+      userId,
+      postType,
+      textContent: textContent || null,
+      caption: caption || null,
+      media: mediaPayload,
+      hashtags: hashtagArray,
+      visibility: visibility || "public",
+      metadata,
+      mentions: resolvedMentions,
+    });
+
+    const user = req.session.user;
+    const author = {
+      userId,
+      username: user.username,
+      displayName: user.name || user.username,
+      pfp: user.pfp || "",
+      profileVisibility: "public",
+    };
+
+    // ── Write-time moderation ──
+    const modResult = await moderateMainPost(row);
+    if (modResult.blocked) {
+      // Content was auto-removed or quarantined — still return 201
+      // but the read filter will hide it from other users
+      logger.warn(
+        { context: "mainContent.createContent", postId: row.id, visibility: modResult.decision?.visibility || null },
+        "Created content was blocked by moderation"
+      );
+    }
+
+    const contentRow = toMainContentRow(row, author, false);
+
+    // Emit mention inbox events (fire-and-forget)
+    emitMentionsFromText({
+      text: String(mentionSource || ""),
+      mentionerId: userId,
+      mentionerUsername: user.username,
+      mentionerPfp: user.pfp,
+      postId: row.id,
+      postType: row.post_type,
+    }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Post mention fan-out failed'));
+
+    // Fire-and-forget: fan-out to friends
+    emitPostedMainContent(userId, row.id, postType);
+
+    return res.status(201).json(contentRow);
+  } catch (err) {
+    logger.error({ err, context: "mainContent.createContent" }, "Failed to create content");
+    return res.status(500).json({ error: "Failed to create content" });
+  }
+}
+
+// ─── List ───────────────────────────────────────────────────────
+
+/**
+ * GET /rora/main/content/list?limit=&before=&since=&authorUserId=&type=
+ * Returns { items: MainContentRow[], hasMore, nextCursor }
+ */
+export async function listContent(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const limit = Math.max(1, Math.min(parseInt(req.query.limit) || 20, 80));
+    const before = req.query.before || null;
+    const since = req.query.since || null;
+    const authorUserId = req.query.authorUserId ? parseInt(req.query.authorUserId) : null;
+    const type = req.query.type || null;
+
+    const { rows, hasMore } = await model.listContent({ limit, before, since, authorUserId, type });
+
+    if (rows.length === 0) {
+      return res.json({ items: [], hasMore: false, nextCursor: null });
+    }
+
+    // Batch resolve authors
+    const authorIds = [...new Set(rows.map((r) => r.user_id))];
+    const { userMap, profileMap } = await model.resolveAuthors(authorIds);
+
+    // Batch check liked-by-me
+    const postIds = rows.map((r) => r.id);
+    const likedSet = await model.checkLikedBatch(postIds, userId);
+
+    const rawItems = rows.map((row) => {
+      const author = buildAuthorInfo(row.user_id, userMap, profileMap);
+      return toMainContentRow(row, author, likedSet.has(row.id));
+    });
+
+    // ── Read-time moderation filter ──
+    const items = await filterPosts(rawItems, userId);
+
+    const nextCursor = hasMore ? items[items.length - 1]?.cursor || null : null;
+
+    return res.json({ items, hasMore, nextCursor });
+  } catch (err) {
+    logger.error({ err, context: "mainContent.listContent" }, "Failed to list content");
+    return res.status(500).json({ error: "Failed to list content" });
+  }
+}
+
+// ─── Single ─────────────────────────────────────────────────────
+
+/**
+ * GET /rora/main/content/:postId
+ * Returns a single MainContentRow.
+ */
+export async function getContent(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const postId = parseInt(req.params.postId);
+    if (!postId) return res.status(400).json({ error: "Missing postId" });
+
+    const row = await model.getContentById(postId);
+    if (!row) return res.status(404).json({ error: "Content not found" });
+
+    const { userMap, profileMap } = await model.resolveAuthors([row.user_id]);
+    const author = buildAuthorInfo(row.user_id, userMap, profileMap);
+    const likedSet = await model.checkLikedBatch([postId], userId);
+
+    const contentRow = toMainContentRow(row, author, likedSet.has(postId));
+
+    // ── Read-time moderation filter ──
+    const filtered = await filterSinglePost(contentRow, userId);
+    if (!filtered) return res.status(404).json({ error: "Content not found" });
+
+    return res.json(filtered);
+  } catch (err) {
+    logger.error({ err, context: "mainContent.getContent" }, "Failed to get content");
+    return res.status(500).json({ error: "Failed to get content" });
+  }
+}
+
+// ─── Delete ─────────────────────────────────────────────────────
+
+/**
+ * DELETE /rora/main/content/:postId
+ * Returns { deleted, postId }
+ */
+export async function deleteContent(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const postId = parseInt(req.params.postId, 10);
+    if (!Number.isFinite(postId) || postId <= 0) {
+      return res.status(400).json({ error: "Missing postId" });
+    }
+
+    const deletedRows = await model.deleteOwnedMainContent([postId], userId);
+    if (!deletedRows || deletedRows.length !== 1) {
+      return res.status(404).json({ error: "Content not found" });
+    }
+
+    await cleanupOwnedMainContentMedia(deletedRows, userId);
+
+    return res.json({ deleted: true, postId });
+  } catch (err) {
+    logger.error({ err, context: "mainContent.deleteContent" }, "Failed to delete content");
+    return res.status(500).json({ error: "Failed to delete content" });
+  }
+}
+
+/**
+ * POST /rora/main/content/delete-batch
+ * Body: { postIds: number[] }
+ * Returns { deleted, postIds, count }
+ */
+export async function deleteContentBatch(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const postIds = Array.isArray(req.body?.postIds)
+      ? req.body.postIds.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0)
+      : [];
+
+    if (!postIds.length) {
+      return res.status(400).json({ error: "postIds required" });
+    }
+
+    const deletedRows = await model.deleteOwnedMainContent(postIds, userId);
+    if (!deletedRows || deletedRows.length !== postIds.length) {
+      return res.status(404).json({ error: "Content not found" });
+    }
+
+    await cleanupOwnedMainContentMedia(deletedRows, userId);
+
+    return res.json({
+      deleted: true,
+      postIds,
+      count: postIds.length,
+    });
+  } catch (err) {
+    logger.error({ err, context: "mainContent.deleteContentBatch" }, "Failed to batch delete content");
+    return res.status(500).json({ error: "Failed to delete content" });
+  }
+}
+
+// ─── Like Toggle ────────────────────────────────────────────────
+
+/**
+ * POST /rora/main/content/:postId/like
+ * Returns { liked, likeCount }
+ */
+export async function toggleLike(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const postId = parseInt(req.params.postId);
+    if (!postId) return res.status(400).json({ error: "Missing postId" });
+
+    // Enforcement: check allowLikes
+    const postData = await model.getContentWithMeta(postId);
+    if (!postData) return res.status(404).json({ error: "Content not found" });
+
+    const policy = resolveContentPolicy(postData.metadata);
+    if (!policy.allowLikes) {
+      return res.status(403).json({ error: "Likes disabled" });
+    }
+
+    const result = await model.toggleLike({ postId, userId });
+
+    // Inbox event (fire-and-forget)
+    try {
+      if (postData.user_id !== userId) {
+        const user = req.session.user;
+        if (result.liked) {
+          emitPostLiked({
+            likerId: userId,
+            likerUsername: user.username,
+            likerPfp: user.pfp,
+            postId,
+            postType: postData.post_type,
+            postAuthorId: postData.user_id,
+          }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
+        } else {
+          emitPostUnliked({ likerId: userId, postId }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
+        }
+      }
+    } catch {
+      // Non-critical
+    }
+
+    return res.json({ liked: result.liked, likeCount: result.like_count });
+  } catch (err) {
+    logger.error({ err, context: "mainContent.toggleLike" }, "Failed to toggle like");
+    return res.status(500).json({ error: "Failed to toggle like" });
+  }
+}
+
+// ─── Get Interactions ───────────────────────────────────────────
+
+/**
+ * GET /rora/main/content/:postId/interactions
+ * Returns { interactions: InteractionRow[] }
+ */
+export async function getInteractions(req, res) {
+  try {
+    const postId = parseInt(req.params.postId);
+    if (!postId) return res.status(400).json({ error: "Missing postId" });
+
+    const rows = await model.getInteractions(postId);
+    if (rows.length === 0) return res.json({ interactions: [] });
+
+    const userIds = [...new Set(rows.map((r) => r.user_id))];
+    const { userMap, profileMap } = await model.resolveAuthors(userIds);
+
+    const rawInteractions = rows.map((row) => {
+      const info = buildAuthorInfo(row.user_id, userMap, profileMap);
+      return toInteractionRow(row, info);
+    });
+
+    // ── Read-time moderation filter ──
+    const interactions = await filterComments(rawInteractions, req.session.user.id);
+
+    return res.json({ interactions });
+  } catch (err) {
+    logger.error({ err, context: "mainContent.getInteractions" }, "Failed to fetch interactions");
+    return res.status(500).json({ error: "Failed to fetch interactions" });
+  }
+}
+
+// ─── Create Interaction ─────────────────────────────────────────
+
+/**
+ * POST /rora/main/content/:postId/interaction
+ * Body: { text, parent_comment_id? }
+ * Returns { interaction: InteractionRow }
+ */
+export async function createInteraction(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const postId = parseInt(req.params.postId);
+    const { text, parent_comment_id: parentCommentId = null } = req.body;
+
+    if (!text || !String(text).trim()) {
+      return res.status(400).json({ error: "Comment text required" });
+    }
+
+    // Enforcement: check allowComments + replyPermission
+    const postData = await model.getContentWithMeta(postId);
+    if (!postData) return res.status(404).json({ error: "Content not found" });
+
+    const policy = resolveContentPolicy(postData.metadata);
+
+    if (!policy.allowComments) {
+      return res.status(403).json({ error: "Comments disabled" });
+    }
+
+    // Reply permission enforcement for tweets
+    if (postData.post_type === "tweet" && postData.user_id !== userId) {
+      const perm = policy.replyPermission;
+
+      if (perm === "nobody") {
+        return res.status(403).json({ error: "Replies disabled for this tweet" });
+      }
+
+      if (perm === "friends") {
+        const isFriend = await model.areFriends(postData.user_id, userId);
+        if (!isFriend) {
+          return res.status(403).json({ error: "Only friends can reply to this tweet" });
+        }
+      }
+
+      if (perm === "mentioned_only") {
+        const mentions = Array.isArray(postData.mentions) ? postData.mentions : [];
+        const isMentioned = mentions.some((m) => m.userId === userId);
+        if (!isMentioned) {
+          return res.status(403).json({ error: "Only mentioned users can reply to this tweet" });
+        }
+      }
+    }
+
+    const comment = await model.createInteraction({
+      postId,
+      userId,
+      text,
+      parentCommentId,
+    });
+
+    // ── Write-time moderation for comment ──
+    moderateComment({ ...comment, user_id: userId, post_id: postId }, "main").catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+
+    const user = req.session.user;
+    const userInfo = {
+      userId,
+      username: user.username,
+      displayName: user.name || user.username,
+      pfp: user.pfp || "",
+      profileVisibility: "public",
+    };
+
+    // Inbox event (fire-and-forget)
+    try {
+      if (postData.user_id !== userId) {
+        emitCommentCreated({
+          commenterId: userId,
+          commenterUsername: user.username,
+          commenterPfp: user.pfp,
+          postId,
+          postType: postData.post_type,
+          postAuthorId: postData.user_id,
+          commentId: comment.id,
+          commentPreview: String(text).trim(),
+          parentCommentId: parentCommentId || null,
+        }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
+      }
+    } catch {
+      // Non-critical
+    }
+
+    // Mention fan-out (fire-and-forget). The post author is skipped: they
+    // already received the comment event above, so "@author nice post" is one
+    // card, not two. The shared helper also resolves handles case-insensitively.
+    emitMentionsFromText({
+      text: String(text).trim(),
+      mentionerId: userId,
+      mentionerUsername: user.username,
+      mentionerPfp: user.pfp,
+      skipUserIds: [postData.user_id],
+      postId,
+      postType: postData.post_type,
+      commentId: comment.id,
+      parentCommentId: parentCommentId || null,
+    }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Comment mention fan-out failed'));
+
+    return res.status(201).json({ interaction: toInteractionRow(comment, userInfo) });
+  } catch (err) {
+    logger.error({ err, context: "mainContent.createInteraction" }, "Failed to create comment");
+    return res.status(500).json({ error: "Failed to create comment" });
+  }
+}
+
+async function mutateInteraction(req, res, operation) {
+  const userId = Number(req.session?.user?.id || req.user?.id);
+  const postId = Number(req.params.postId);
+  const commentId = Number(req.params.commentId);
+  if (!Number.isSafeInteger(postId) || postId <= 0 || !Number.isSafeInteger(commentId) || commentId <= 0) {
+    return res.status(400).json({ error: "Invalid comment target" });
+  }
+
+  try {
+    const post = await model.getContentWithMeta(postId);
+    if (!post) return res.status(404).json({ error: "Comment not found" });
+
+    const mutation = await mutateOwnedComment({
+      commentId,
+      postId,
+      userId,
+      operation,
+      text: operation === "edit" ? req.body.text : null,
+    });
+    if (mutation.outcome === "not_found") {
+      return res.status(404).json({ error: "Comment not found" });
+    }
+    if (mutation.outcome === "invalid_text") {
+      return res.status(400).json({ error: "Comment text required" });
+    }
+
+    if (operation === "delete") {
+      return res.json({ deleted: true, commentId });
+    }
+
+    moderateComment(mutation.result, post.verse_type ? "verse" : "main").catch((error) => logger.error(
+      { err: error, context: "mainContent.editInteraction.moderation", commentId },
+      "Moderation hook failed after comment edit"
+    ));
+    const user = req.session.user;
+    return res.json({
+      interaction: toInteractionRow(mutation.result, {
+        userId,
+        username: user.username,
+        displayName: user.name || user.username,
+        pfp: user.pfp || "",
+        profileVisibility: "public",
+      }),
+    });
+  } catch (err) {
+    logger.error(
+      { err, context: `mainContent.${operation}Interaction`, postId, commentId },
+      `Failed to ${operation} comment`
+    );
+    return res.status(500).json({ error: `Failed to ${operation} comment` });
+  }
+}
+
+export function editInteraction(req, res) {
+  return mutateInteraction(req, res, "edit");
+}
+
+export function deleteInteraction(req, res) {
+  return mutateInteraction(req, res, "delete");
+}
+
+// ─── Get Like Actors ────────────────────────────────────────────
+
+/**
+ * GET /rora/main/content/:postId/likes
+ * Returns { likes: LikeActorRow[] }
+ */
+export async function getLikeActors(req, res) {
+  try {
+    const postId = parseInt(req.params.postId);
+    if (!postId) return res.status(400).json({ error: "Missing postId" });
+
+    const likeRows = await model.getLikeActors(postId);
+    if (likeRows.length === 0) return res.json({ likes: [] });
+
+    const userIds = [...new Set(likeRows.map((r) => Number(r.user_id)).filter((id) => Number.isFinite(id)))];
+    const { userMap, profileMap } = await model.resolveAuthors(userIds);
+
+    const likes = likeRows
+      .map((row) => {
+        const uid = Number(row.user_id);
+        const u = userMap[uid];
+        if (!u) return null;
+        const p = profileMap[uid] || {};
+        return {
+          userId: uid,
+          username: u.username || "user",
+          displayName: u.name || u.username || "user",
+          profilePicture: p.profile_picture || "",
+          profileVisibility: "public",
+          likedAt: row.created_at || null,
+        };
+      })
+      .filter(Boolean);
+
+    return res.json({ likes });
+  } catch (err) {
+    logger.error({ err, context: "mainContent.getLikeActors" }, "Failed to fetch likes");
+    return res.status(500).json({ error: "Failed to fetch likes" });
+  }
+}
+
+// ─── Internal ───────────────────────────────────────────────────
+
+function parseBool(value, defaultValue) {
+  if (value === true || value === "true") return true;
+  if (value === false || value === "false") return false;
+  return defaultValue;
+}

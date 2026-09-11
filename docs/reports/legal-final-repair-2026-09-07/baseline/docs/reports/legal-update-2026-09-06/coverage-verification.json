@@ -1,0 +1,16 @@
+{
+  "flows": 32,
+  "oldClaims": 127,
+  "paragraphs": 142,
+  "sentences": 459,
+  "findings": 21,
+  "browserFamilies": 22,
+  "retentionRules": 13,
+  "recipients": 25,
+  "unresolvedFields": 0,
+  "inventorySha256": "71d455580ee223e192d4cd952ccf9cb59b1bccaddaa31ca51137f9fe9128f2fe",
+  "statesUsed": [
+    "Completion candidate; local implementation and release dependencies are separately evidenced"
+  ],
+  "conclusion": "Structural coverage complete. This check proves linkage/completeness, not legal correctness, deployment or operational closure."
+}

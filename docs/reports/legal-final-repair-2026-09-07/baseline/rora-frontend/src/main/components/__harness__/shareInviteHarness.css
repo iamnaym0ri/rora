@@ -1,0 +1,17 @@
+/* FIXTURE-ONLY harness chrome. Nothing here styles the sheet under test. */
+.ssih-stage { min-height: 100dvh; background: #0a0a0c; color: #eaedf3;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.ssih-controls { position: fixed; top: 16px; left: 16px; z-index: 5; width: 300px;
+  display: grid; gap: 10px; padding: 14px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.12); background: #151516; font-size: 13px; }
+.ssih-controls h1 { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(255,255,255,.55); font-family: ui-monospace, monospace; }
+.ssih-controls label { display: grid; gap: 4px; }
+.ssih-controls label span { font-size: 11px; color: rgba(255,255,255,.55); }
+.ssih-controls select, .ssih-controls button { font: inherit; padding: 6px 8px; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.2); background: #1a1a1c; color: #eaedf3; cursor: pointer; }
+.ssih-log { display: grid; gap: 4px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 8px; }
+.ssih-log strong { font-size: 11px; color: rgba(255,255,255,.55); font-weight: 500; }
+.ssih-log code, .ssih-log em { font-size: 10.5px; font-family: ui-monospace, monospace;
+  color: #84d6a4; overflow-wrap: anywhere; }
+.ssih-log em { color: rgba(255,255,255,.4); }

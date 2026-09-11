@@ -1,0 +1,432 @@
+/* ============================================================================
+   CATALOGUE CABINET — showcase.layout.cabinet.v1
+
+   Topology: an archive front-matter MASTHEAD with a provenance line, a
+   horizontal DESTINATION STRIP directly beneath it, a standing left INDEX
+   column of series/medium/year facets plus a materials index and an artist
+   provenance card, and a catalogue canvas of aspect-honest RECORDS with one
+   restrained lead band. Opening a work turns the canvas into an inspection desk
+   while the index stays put.
+
+   Scroll ownership: `.sc-canvas` is the single vertical owner of the
+   destination, `.sc-index` scrolls its own column, and the strip/filter bars are
+   bounded horizontal scrollers. No element hides an axis that carries content.
+
+   Design Studio: the masthead, strip, index and sheet are the `home_rail`
+   surface; their entries are `rail_sections`; the canvas and records are
+   `wall_canvas`; and the three heading roles reach the masthead identity, the
+   catalogue heading and the Featuring/lead-record titles.
+   ========================================================================== */
+.sw .sc-root {
+  --sc-index: 260px;
+  --sc-gut: 32px;
+  --sc-thumb: 140px;
+  --sc-cols: 2;
+  flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--wall);
+}
+@media (max-width: 1399.98px) { .sw .sc-root { --sc-index: 240px; --sc-gut: 28px; --sc-thumb: 130px; } }
+@media (max-width: 1199.98px) { .sw .sc-root { --sc-index: 224px; --sc-gut: 24px; --sc-thumb: 120px; --sc-cols: 1; } }
+@media (max-width: 999.98px)  { .sw .sc-root { --sc-index: 0px;   --sc-gut: 22px; --sc-thumb: 118px; --sc-cols: 1; } }
+@media (max-width: 699.98px)  { .sw .sc-root { --sc-gut: 16px; --sc-thumb: 104px; } }
+@media (max-width: 359.98px)  { .sw .sc-root { --sc-gut: 14px; --sc-thumb: 92px; } }
+
+/* ── masthead: the identity facing its provenance line ────────────────────
+   Two columns, not a stack: the title alone on the left at full size, and the
+   provenance line (artist · counts · statement) opposite it on the far right.
+   The kicker that used to sit above the title is gone — it repeated the Verse
+   name and the layout's own category at a reader already looking at both, and
+   cost the identity a line to do it. Below 900px the two columns become one, and
+   the provenance goes back to left alignment there: a full-width line pinned
+   right faces nothing. */
+.sw .sc-mast {
+  /* home_rail surface */
+  --tx: var(--swz-rail-ink, #ecebe6);
+  --dim: var(--swz-rail-dim, rgba(236,235,230,0.70));
+  --faint: var(--swz-rail-faint, rgba(236,235,230,0.53));
+  --line: var(--swz-rail-line, rgba(233,231,226,0.085));
+  --lineS: var(--swz-rail-line-strong, rgba(233,231,226,0.17));
+  flex: none; display: flex; align-items: flex-end; gap: 18px 28px; flex-wrap: wrap;
+  padding: 18px var(--sc-gut) 15px; border-bottom: 1px solid var(--lineS);
+  background: var(--swz-rail-bg, var(--panel)); position: relative; z-index: 10;
+}
+.sw .sc-mast-id { min-width: 0; flex: 1 1 320px; }
+/* The side column GROWS rather than sizing to its content. Sized to content it
+   wrapped onto its own line at the mid bands and then right-aligned inside a box
+   that was only as wide as one line of provenance — so the metadata came to rest
+   at an arbitrary x in the middle of the band instead of on either edge. */
+.sw .sc-mast-side { min-width: 0; flex: 1 1 300px; display: flex; flex-direction: column;
+  align-items: flex-end; gap: 10px; }
+.sw .sc-prov .sep { width: 2.5px; height: 2.5px; border-radius: 50%; background: currentColor; opacity: .6; flex: none; }
+.sw h1.sc-title { margin: 0; font-family: var(--swz-verse-title-font, var(--gal));
+  color: var(--swz-verse-title-color, var(--tx)); font-weight: 500;
+  font-size: min(clamp(34px,4.1vw,60px), 64px); line-height: .96; letter-spacing: -.016em; overflow-wrap: break-word; }
+.sw .sc-prov { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap;
+  max-width: min(78ch, 100%); text-align: right;
+  color: var(--dim); font: 9.5px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.sw .sc-prov .stmt { text-transform: none; letter-spacing: .04em; }
+.sw .sc-prov-artist { width: auto; padding: 0 2px; border: 0; background: none; cursor: pointer; color: var(--tx);
+  font: inherit; letter-spacing: .1em; text-transform: uppercase; text-decoration: underline;
+  text-decoration-color: var(--steelLn); text-underline-offset: 3px; }
+.sw .sc-mast-actions:not(:empty) { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+/* One column: nothing is opposite the provenance any more, so it aligns with
+   the identity above it instead of hanging off the far edge alone. */
+@media (max-width: 899.98px) {
+  .sw .sc-mast-side { flex-basis: 100%; align-items: flex-start; }
+  .sw .sc-prov { justify-content: flex-start; text-align: left; }
+  .sw .sc-mast-actions:not(:empty) { justify-content: flex-start; }
+}
+
+/* ── the destination strip: primary navigation topology ──────────────────── */
+.sw .sc-strip {
+  --tx: var(--swz-rail-ink, #ecebe6);
+  --faint: var(--swz-rail-faint, rgba(236,235,230,0.53));
+  --line: var(--swz-rail-line, rgba(233,231,226,0.085));
+  --lineS: var(--swz-rail-line-strong, rgba(233,231,226,0.17));
+  flex: none; display: flex; align-items: center; gap: 4px; min-height: 54px; padding: 7px var(--sc-gut);
+  border-bottom: 1px solid var(--lineS); background: var(--swz-rail-bg, var(--panel));
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; position: relative; z-index: 9;
+}
+.sw .sc-strip::-webkit-scrollbar { display: none; }
+/* The selected destination is marked by a mark that SURROUNDS the whole control.
+   A bottom-only rule on a control that already carries an 8px radius drew a
+   curve that dipped past the strip's own edge and sat under the label rather
+   than around it, which is what made a strip whose boxes DO start on the title's
+   left edge look indented. A full border plus a tint marks the same state on the
+   control's real outline, so the first tab's left edge is the alignment the
+   reader sees — and the state is never carried by colour alone (border, tint and
+   weight all change together). */
+.sw .sc-tab { width: auto; flex: none; display: inline-flex; align-items: center; gap: 9px;
+  min-height: 40px; padding: 0 14px; border: 1px solid transparent; border-radius: 10px;
+  background: none; cursor: pointer; color: var(--swz-section-faint, var(--faint));
+  font-family: var(--swz-section-title-font, var(--nav)); font-weight: 500; font-size: 14px;
+  transition: background var(--sw-motion) var(--sw-ease), border-color var(--sw-motion) var(--sw-ease); }
+.sw .sc-tab .ic { display: inline-flex; color: var(--steel); }
+.sw .sc-tab .ct { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; opacity: .85; }
+.sw .sc-tab:hover { color: var(--swz-section-title-color, var(--tx)); border-color: var(--line); background: var(--elev); }
+.sw .sc-tab[aria-current="page"] { color: var(--swz-section-title-color, var(--tx));
+  border-color: var(--dotLn); background: var(--dotSoft); font-weight: 700; }
+.sw .sc-tab[aria-current="page"] .ic { color: var(--dot); }
+@media (prefers-reduced-motion: reduce) { .sw .sc-tab { transition: none; } }
+.sw .sc-sp { margin-left: auto; }
+.sw .sc-indexbtn { flex: none; align-self: center; margin-left: 6px; }
+
+/* the persisting facet coordinate stays visible outside the sheet */
+.sw .sc-filterbar { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px var(--sc-gut);
+  border-bottom: 1px solid var(--line); background: var(--wall); overflow-x: auto; scrollbar-width: none; }
+.sw .sc-filterbar::-webkit-scrollbar { display: none; }
+
+/* ── body: standing index column + catalogue canvas ───────────────────────── */
+.sw .sc-body { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--sc-index) minmax(0,1fr); position: relative; }
+@media (max-width: 999.98px) { .sw .sc-body { grid-template-columns: minmax(0,1fr); } }
+.sw .sc-index {
+  --tx: var(--swz-rail-ink, #ecebe6);
+  --dim: var(--swz-rail-dim, rgba(236,235,230,0.70));
+  --faint: var(--swz-rail-faint, rgba(236,235,230,0.53));
+  --line: var(--swz-rail-line, rgba(233,231,226,0.085));
+  --lineS: var(--swz-rail-line-strong, rgba(233,231,226,0.17));
+  min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column;
+  border-right: 1px solid var(--line); background: var(--swz-rail-bg, var(--panel)); padding: 16px 14px 20px;
+}
+.sw .sc-index-content { display: flex; flex-direction: column; gap: 18px; }
+/* The column's own body takes the slack so the provenance foot can stand at the
+   bottom of the RAIL rather than immediately under the last empty register. In
+   the compact sheet there is no slack to take and the card simply follows the
+   registers, which is the right order there. */
+.sw .sc-index > .sc-index-content { flex: 1 1 auto; }
+.sw .sc-index .sc-idxfoot { margin-top: auto; }
+.sw .sc-index-content .grp { display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  color: var(--faint); font: 9px/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.sw .sc-index-content .grp .n { margin-left: auto; color: var(--dim); }
+/* The accent at 9px mono is small text: use the lighter accent ink so the
+   Featured/lead marker clears 4.5:1 on the panel, exactly as canonical does for
+   its own plate marker. */
+.sw .sc-lead .sw-seldot, .sw .sc-rec .sw-seldot { color: var(--sw-accent-ink); }
+.sw .sc-facetlist { display: flex; flex-direction: column; gap: 2px; }
+.sw .sc-facet, .sw .sc-index-row { position: relative; width: 100%; display: flex; align-items: center; gap: 9px;
+  min-height: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: none; text-align: left;
+  color: var(--swz-rail-dim, var(--dim)); font: 13.5px var(--nav); }
+.sw .sc-facet { cursor: pointer; }
+.sw .sc-facet .n, .sw .sc-index-row .n { margin-left: auto; font: 10px var(--mono); color: var(--faint); }
+.sw .sc-facet:hover { background: var(--swz-section-bg, var(--elev)); color: var(--swz-section-title-color, var(--tx)); }
+.sw .sc-facet[aria-pressed="true"] { background: var(--swz-section-bg, var(--elev));
+  color: var(--swz-section-title-color, var(--tx)); font-weight: 600; }
+.sw .sc-facet[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px;
+  width: 2px; border-radius: 2px; background: var(--dot); }
+.sw .sc-facet[aria-pressed="true"] .n { color: var(--dot); }
+.sw .sc-facetnote { margin: 8px 2px 0; color: var(--faint); font: 9px/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.sw .sc-facetnote.warn { color: var(--warn, #d9a05b); }
+.sw .sc-yearrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw .sc-yearchip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--dim); font: 12.5px var(--nav); }
+.sw .sc-yearchip .ct { color: var(--faint); font: 9px var(--mono); }
+.sw .sc-idxmat { width: 100%; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 2px;
+  border: 0; border-bottom: 1px solid var(--lineXS); background: none; cursor: pointer; text-align: left; color: var(--dim); }
+.sw .sc-idxmat:last-of-type { border-bottom: 0; }
+.sw .sc-idxmat .ic { flex: none; display: inline-flex; color: var(--steel); }
+.sw .sc-idxmat .t { flex: 1; min-width: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw .sc-idxmat:hover .t { color: var(--tx); }
+/* ── the index's registers, and the foot that is never one ────────────────── */
+.sw .sc-idxregisters { display: flex; flex-direction: column; gap: 18px; }
+/* Nothing is recorded in ANY register the viewer can see: one border around the
+   whole stack says that once, instead of leaving four separately-bounded
+   absences reading as four unrelated problems. */
+.sw .sc-idxregisters[data-empty="true"] { gap: 16px; padding: 12px 12px 14px;
+  border: 1px solid var(--lineS); border-radius: var(--sw-panel-radius, 14px); background: var(--wall); }
+.sw .sc-idxvoid { margin: 0 0 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  color: var(--faint); font: 8.5px/1.4 var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+/* One marker for every empty register, bounded so each absence is its own
+   object under the heading that names it. Sentence-case serif, not the mono caps
+   the register HEADINGS use: caps set the register's name, prose states what is
+   in it — and a two-line sentence in tracked 9px uppercase is a wall of letters,
+   which is half of why the column read as noise. */
+.sw .sc-idxempty { margin: 0; padding: 9px 11px; border: 1px dashed var(--lineS); border-radius: 9px;
+  background: none; color: var(--faint); font: 300 12.5px/1.5 var(--serif); font-style: italic; }
+.sw .sc-idxempty[data-tone="warn"] { border-style: solid; border-color: currentColor; color: var(--warn, #d9a05b); }
+.sw .sc-idxregisters[data-empty="true"] .sc-idxempty { border-color: var(--line); }
+
+.sw .sc-idxfoot { padding-top: 18px; border-top: 1px solid var(--lineS); }
+.sw .sc-idxcard { padding: 12px 13px; border-radius: var(--sw-panel-radius, 14px);
+  border: 1px solid var(--swz-section-line, var(--line)); background: var(--swz-section-bg, var(--elev)); }
+.sw .sc-idxcard .who { display: flex; align-items: center; gap: 11px; margin-bottom: 9px; }
+.sw .sc-idxcard .who .av { width: 38px; height: 38px; border-radius: 50%; flex: none; overflow: hidden;
+  display: grid; place-items: center; background: var(--steelSoft); color: var(--steel); font: 600 16px var(--disp); }
+.sw .sc-idxcard .who .av img { width: 100%; height: 100%; object-fit: cover; }
+.sw .sc-idxcard .who .tx { min-width: 0; display: grid; gap: 1px; }
+.sw .sc-idxcard .who .grp { margin: 0; }
+.sw .sc-idxcard .who .nm { font: 600 15px var(--nav); color: var(--swz-section-title-color, var(--tx)); }
+.sw .sc-idxcard p { margin: 0; color: var(--swz-section-dim, var(--dim)); font: 300 12.5px/1.55 var(--serif);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.sw .sc-idxcard p.absent { font-style: italic; color: var(--faint); }
+.sw .sc-idxcard .sw-alink { margin-top: 10px; }
+
+/* ── the catalogue canvas: the sole ordinary vertical scroller ────────────── */
+.sw .sc-canvas { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--wall); }
+.sw .sc-pad { padding: clamp(26px,2.2vw,42px) var(--sc-gut) 52px; max-width: 1500px; }
+.sw .sc-cathd { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.sw .sc-cathd .tx { min-width: 0; }
+.sw .sc-cathd h2 { margin: 0; font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(28px,3.2vw,44px); line-height: 1.02; letter-spacing: -.012em; overflow-wrap: break-word; }
+.sw .sc-cathd p { margin: 8px 0 0; max-width: 60ch; color: var(--dim); font: 300 14.5px/1.6 var(--serif); }
+.sw .sc-setupslot { margin-bottom: 20px; }
+.sw .sc-sortline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+  padding: 10px 0 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  color: var(--faint); font: 9.5px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.sw .sc-sortline .sep { width: 2.5px; height: 2.5px; border-radius: 50%; background: currentColor; opacity: .6; }
+.sw .sc-sortline .active { color: var(--tx); }
+
+/* the lead record: marked, bounded — never the whole canvas */
+.sw .sc-featuring { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.sw h3.sc-featuring-title { margin: 0; font-family: var(--swz-featuring-title-font, var(--gal));
+  color: var(--swz-featuring-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(22px,2.4vw,32px); line-height: 1.02; letter-spacing: -.012em; text-transform: none; }
+.sw .sc-featuring .ct { color: var(--faint); font: 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.sw .sc-lead { display: grid; grid-template-columns: minmax(220px,.9fr) minmax(0,1.1fr); gap: 24px; align-items: stretch;
+  margin-bottom: 26px; padding: 18px; border: 1px solid var(--lineS); border-left: 2px solid var(--dot);
+  border-radius: var(--sw-panel-radius, 14px); background: var(--panel); }
+.sw .sc-lead .art { position: relative; min-height: 190px; border: 1px solid var(--line); border-radius: 4px;
+  overflow: hidden; background: #0a0a0c; box-shadow: 0 22px 44px -26px rgba(0,0,0,.9); }
+.sw .sc-lead .art .sw-alt-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sw .sc-lead .art .open { position: absolute; inset: 0; width: 100%; border: 0; background: none; cursor: pointer; }
+.sw .sc-lead .art .open:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.sw .sc-lead .body { min-width: 0; display: flex; flex-direction: column; gap: 11px; }
+.sw h3.sc-lead-title { margin: 0; font-family: var(--swz-featuring-title-font, var(--gal));
+  color: var(--swz-featuring-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(22px,2.4vw,32px); line-height: 1.04; letter-spacing: -.018em; overflow-wrap: break-word; }
+.sw .sc-lead .stmt { margin: 0; max-width: 56ch; color: var(--dim); font: 300 14.5px/1.6 var(--serif);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.sw .sc-leadfacts { display: grid; grid-template-columns: repeat(auto-fit,minmax(104px,1fr)); gap: 12px 18px; margin: 0; }
+.sw .sc-leadfacts dt { margin-bottom: 3px; color: var(--faint); font: 8.5px var(--mono); letter-spacing: .15em; text-transform: uppercase; }
+.sw .sc-leadfacts dd { margin: 0; color: var(--tx); font: 13.5px var(--nav); }
+.sw .sc-lead .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+
+/* the RECORDS — aspect-honest plate + structured provenance, not a card grid */
+.sw .sc-records { display: grid; grid-template-columns: repeat(var(--sc-cols), minmax(0,1fr)); gap: 14px 20px; }
+.sw .sc-rec { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 16px; align-items: start;
+  width: 100%; padding: 12px 12px 14px; border: 1px solid transparent; border-bottom: 1px solid var(--line);
+  border-radius: 10px; background: none; color: inherit; text-align: left;
+  transition: background var(--sw-motion) var(--sw-ease), border-color var(--sw-motion) var(--sw-ease); }
+.sw .sc-rec:hover, .sw .sc-rec:focus-within { background: var(--panel); border-color: var(--line); }
+.sw .sc-rec .plate { position: relative; flex: none; padding: 0; overflow: hidden; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 3px; background: #0a0a0c; box-shadow: 0 14px 28px -20px rgba(0,0,0,.85);
+  height: var(--sc-thumb); width: clamp(72px, calc(var(--sc-thumb) * var(--sc-ar, 1.3)), 230px); }
+.sw .sc-rec .plate:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 2px; }
+.sw .sc-rec-open { width: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  text-align: left; cursor: pointer; }
+.sw .sc-rec-open:hover { color: var(--steel); }
+.sw .sc-rec-open:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 3px; }
+.sw .sc-rec .plate .sw-alt-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sw .sc-rec .body { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.sw .sc-rec .tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sw .sc-rec .tags .sw-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--lineS); color: var(--faint); font: 9px/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.sw .sc-rec .tags .sw-chip.warn { color: var(--warn, #d9a05b); border-color: currentColor; }
+.sw .sc-rec h3.t { margin: 0; color: var(--tx); font: 600 17px/1.16 var(--disp); letter-spacing: -.018em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
+.sw .sc-rec .excerpt { color: var(--dim); font: 300 13px/1.5 var(--serif);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.sw .sc-rec .meta { display: grid; grid-template-columns: repeat(auto-fit,minmax(88px,auto)); gap: 6px 18px; margin: 2px 0 0; }
+.sw .sc-rec .meta div { min-width: 0; }
+.sw .sc-rec .meta dt { color: var(--faint); font: 8px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.sw .sc-rec .meta dd { margin: 0; color: var(--dim); font: 12.5px var(--nav); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw .sc-rec .meta dd.series { color: var(--steel); }
+
+/* series as a facet register (never an entity) */
+.sw .sc-register { border-top: 1px solid var(--line); }
+.sw .sc-grouprow { width: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 16px; align-items: center;
+  min-height: 44px; padding: 14px 6px; border: 0; border-bottom: 1px solid var(--line); background: none;
+  color: inherit; text-align: left; cursor: pointer; }
+.sw .sc-grouprow:hover { background: var(--panel); }
+.sw .sc-grouprow .tx { min-width: 0; display: flex; flex-direction: column; }
+.sw .sc-grouprow .nm { color: var(--tx); font: 26px/1.06 var(--gal); }
+.sw .sc-grouprow .sub { margin-top: 6px; color: var(--faint); font: 9.5px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.sw .sc-thumbs { display: flex; gap: 6px; align-items: center; }
+.sw .sc-thumbs > span { position: relative; width: 46px; height: 34px; flex: none; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 3px; background: #0a0a0c; }
+.sw .sc-thumbs .sw-alt-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* a 46×34 register thumbnail has no room for the tombstone's note — the icon
+   alone carries it, and nothing overflows the plate */
+.sw .sc-thumbs .sw-alt-art .ph { gap: 0; padding: 2px; }
+.sw .sc-thumbs .sw-alt-art .ph svg { width: 12px; height: 12px; }
+.sw .sc-thumbs .sw-alt-art .ph > span { display: none; }
+@media (max-width: 699.98px) {
+  .sw .sc-grouprow { grid-template-columns: minmax(0,1fr); }
+  .sw .sc-thumbs { display: none; }
+}
+
+/* ── the inspection desk (work detail) ────────────────────────────────────── */
+.sw .sc-desk { padding: 0; }
+.sw .sc-deskbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  padding: 12px var(--sc-gut); border-bottom: 1px solid var(--line); background: var(--wall); }
+.sw .sc-deskbar .steel { color: var(--steel); }
+.sw .sc-deskbody { padding: 22px var(--sc-gut) 46px; }
+.sw .sc-deskbody .sw-wv-grid { grid-template-columns: minmax(0,1.15fr) minmax(320px,1fr); gap: 32px; }
+@media (max-width: 1199.98px) { .sw .sc-deskbody .sw-wv-grid { grid-template-columns: minmax(0,1fr) minmax(280px,.95fr); gap: 24px; } }
+@media (max-width: 999.98px)  { .sw .sc-deskbody .sw-wv-grid { grid-template-columns: minmax(0,1fr); gap: 22px; } }
+
+/* ── the index & filters sheet (compact bands only) ───────────────────────── */
+.sw .sc-index-sheet {
+  --tx: var(--swz-rail-ink, #ecebe6);
+  --dim: var(--swz-rail-dim, rgba(236,235,230,0.70));
+  --faint: var(--swz-rail-faint, rgba(236,235,230,0.53));
+  --line: var(--swz-rail-line, rgba(233,231,226,0.085));
+  --lineS: var(--swz-rail-line-strong, rgba(233,231,226,0.17));
+  background: var(--swz-rail-bg, var(--panel));
+}
+.sw .sc-index-sheet .sw-note-head { font-family: var(--swz-rail-title-font, var(--gal)); font-weight: 500; font-size: 22px; }
+.sw .sc-sheet-body { padding: 14px 14px 22px; }
+
+@media (max-width: 999.98px) {
+  .sw .sc-lead { grid-template-columns: minmax(0,1.15fr) minmax(230px,.85fr); }
+}
+@media (max-width: 699.98px) {
+  .sw .sc-mast { padding-top: 12px; padding-bottom: 10px; gap: 10px 12px; }
+  .sw h1.sc-title { font-size: 34px; }
+  .sw .sc-strip { min-height: 50px; padding-top: 5px; padding-bottom: 5px; }
+  .sw .sc-lead { grid-template-columns: minmax(0,1fr); gap: 16px; padding: 14px; }
+  .sw .sc-rec { grid-template-columns: minmax(0,1fr); }
+  .sw .sc-rec .plate { width: 100%; height: auto; aspect-ratio: var(--sc-ar, 1.3); }
+}
+
+/* ============================================================================
+   EMPTY-STATE SYSTEM — the catalogue before its first accession
+
+   An empty Cabinet keeps every piece of its front matter: the provenance
+   masthead, the destination strip, the standing index with its (stated-empty)
+   registers, the catalogue heading and the sort line. What carries the absence is
+   the RECORD'S OWN SHAPE drawn unfilled — the column headings a catalogue
+   carries, then ruled record slots whose value cells are explicitly blank.
+
+   No accession number, title, date, thumbnail or selectable filter is invented.
+   Every rule derives from `--line`/`--lineS`/`--faint`, which alias
+   `--swz-wall-*`, so the sheet repaints under every preset in both polarities.
+   ========================================================================== */
+
+/* the front matter and the sheet share the canvas rather than leaving one small
+   card in a wide, empty page */
+.sw .sc-empty { display: grid; grid-template-columns: minmax(0,36ch) minmax(0,1fr);
+  gap: clamp(24px,2.6vw,46px); align-items: start; }
+@media (max-width: 1199.98px) { .sw .sc-empty { grid-template-columns: minmax(0,1fr); gap: 22px; } }
+
+.sw .sc-eb .h { font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(23px, 2.1vw, 32px); line-height: 1.04; letter-spacing: -.012em; }
+.sw .sc-eb .p { font-size: 14.5px; max-width: 42ch; }
+/* `--faint`, never the accent: `--sw-accent-ink` is tuned for the graphite wall
+   and reads at 2.5:1 on the light presets, and a state distinguished by colour
+   alone is not distinguished. */
+.sw .sc-eb .lbl { color: var(--faint); }
+
+/* ── the unfilled sheet ───────────────────────────────────────────────────── */
+.sw .sc-sheet { min-width: 0; border-top: 1px solid var(--lineS); }
+.sw .sc-sheet-hd, .sw .sc-sheet-rule {
+  display: grid; grid-template-columns: var(--sc-thumb) minmax(0,1fr) minmax(64px,88px) minmax(48px,68px);
+  gap: 16px; align-items: center; padding: 11px 4px; border-bottom: 1px solid var(--line); }
+.sw .sc-sheet-hd { padding: 8px 4px; color: var(--faint);
+  font: 8.5px/1.4 var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+.sw .sc-sheet-rule { min-height: calc(var(--sc-thumb) * 0.62); }
+/* An unfilled PLATE: a hairline frame with the inset rule a mounted plate would
+   carry, and no fill dense enough to read as a picture that failed to load. */
+.sw .sc-sheet-rule .plate { height: calc(var(--sc-thumb) * 0.5); width: 100%; border: 1px solid var(--line);
+  border-radius: 3px; background: none;
+  box-shadow: inset 0 0 0 5px var(--elev), inset 0 0 0 6px var(--line); }
+.sw .sc-sheet-rule .lines { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sw .sc-sheet-rule .lines .l1, .sw .sc-sheet-rule .lines .l2 { height: 1px; background: var(--line); }
+.sw .sc-sheet-rule .lines .l1 { width: 62%; }
+.sw .sc-sheet-rule .lines .l2 { width: 38%; }
+.sw .sc-sheet-rule .v { color: var(--faint); font: 12px/1 var(--mono); }
+/* the Series register variant: no plate column, one ruled name line */
+.sw .sc-sheet.register .sc-sheet-hd, .sw .sc-sheet.register .sc-sheet-rule {
+  grid-template-columns: minmax(0,1fr) minmax(56px,80px) minmax(56px,88px); }
+.sw .sc-sheet.register .sc-sheet-rule { min-height: 56px; }
+@media (max-width: 699.98px) {
+  /* a phone sheet is a compact archival strip, never a screen-high block */
+  .sw .sc-sheet-hd, .sw .sc-sheet-rule { grid-template-columns: 56px minmax(0,1fr) minmax(40px,56px);
+    gap: 12px; padding: 9px 2px; }
+  .sw .sc-sheet-hd span:last-child, .sw .sc-sheet-rule .v:last-child { display: none; }
+  .sw .sc-sheet-rule { min-height: 52px; }
+  .sw .sc-sheet-rule .plate { height: 40px; }
+  .sw .sc-sheet.register .sc-sheet-hd, .sw .sc-sheet.register .sc-sheet-rule {
+    grid-template-columns: minmax(0,1fr) minmax(40px,56px); }
+}
+
+/* Short frames — the 200%-zoom target is 720×450 — compact the catalogue's front
+   matter so the one authorized action still lands above the fold. Nothing is
+   removed; the rhythm tightens. */
+@media (max-height: 560px) {
+  /* The front matter grew when the identity took the kicker's line; on a short
+     frame it gives that back so the one authorized action still clears the fold. */
+  .sw .sc-mast { padding-top: 10px; padding-bottom: 9px; gap: 8px 20px; }
+  .sw h1.sc-title { font-size: clamp(26px, 3vw, 34px); }
+  .sw .sc-strip { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
+  .sw .sc-tab { min-height: 38px; }
+  .sw .sc-index { padding-top: 12px; }
+  .sw .sc-idxfoot { padding-top: 12px; }
+  .sw .sc-root .sc-pad { padding-top: 16px; padding-bottom: 28px; }
+  .sw .sc-cathd { margin-bottom: 10px; }
+  .sw .sc-sortline { margin-bottom: 12px; padding: 6px 0 8px; }
+  .sw .sc-empty { gap: 16px; }
+  .sw .sc-eb { gap: 14px; }
+  .sw .sc-eb .say { gap: 8px; }
+  .sw .sc-eb .h { font-size: clamp(20px, 2vw, 26px); }
+  .sw .sc-setupslot { margin-bottom: 12px; }
+}
+
+/* ── the shared surfaces that still reach this root ───────────────────────── */
+/* Materials, About and the work-not-available posture render the canonical
+   `.sw-empty` panel. Inside the Cabinet it becomes ruled archival front matter;
+   the Home Rail's own panel is untouched because this never applies outside
+   `.sc-root`. */
+.sw .sc-root .sw-empty { border: 0; border-top: 1px solid var(--lineS); border-radius: 0;
+  padding: 22px 0 0; text-align: left; background: none; }
+.sw .sc-root .sw-empty .ei { display: none; }
+.sw .sc-root .sw-empty h2, .sw .sc-root .sw-empty h3 { font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx)); font-weight: 500; font-size: clamp(22px,2vw,30px);
+  line-height: 1.04; letter-spacing: -.012em; }
+.sw .sc-root .sw-empty p { margin-left: 0; margin-right: 0; font-size: 14.5px; }
+.sw .sc-root .sw-empty .acts { justify-content: flex-start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sw .sc-rec { transition: none; }
+}

@@ -1,0 +1,493 @@
+/* Channel Hub Switchboard — primary stage (Phase 4A-R3A). ISOLATED `.sbw`. */
+
+.sbw-stage {
+  display: flex; flex-direction: column;
+  min-height: 0; min-width: 0; flex: 1 1 auto;
+  background: var(--sbw-stage);
+}
+
+/* ── Floor home (first entry / no channel) ─────────────────────────────── */
+.sbw-stage-floor { align-items: center; justify-content: center; padding: 32px; }
+.sbw-floor-home { max-width: 52ch; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.sbw-floor-kicker {
+  font-family: var(--sbw-font-mono); font-size: 10px; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--sbw-text-mute); margin: 0;
+}
+.sbw-floor-title {
+  font-family: var(--sbw-font-domain);
+  font-weight: 500;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: var(--sbw-text);
+  margin: 0;
+}
+.sbw-floor-descriptor { font-size: 14px; color: var(--sbw-text-dim); margin: 0; }
+.sbw-floor-guide { font-size: 13.5px; color: var(--sbw-text-mute); margin: 0; line-height: 1.6; }
+.sbw-floor-guide-ribbon { display: none; }
+.sbw-floor-actions { margin-top: 8px; }
+
+/* ── Channel masthead ──────────────────────────────────────────────────── */
+.sbw-stage-mast {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--sbw-line);
+  background: linear-gradient(180deg, #121212, var(--sbw-stage));
+}
+.sbw-stage-mast-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sbw-stage-mast-glyph { display: inline-flex; color: var(--sbw-ember); flex: 0 0 auto; }
+.sbw-stage-mast-titles { min-width: 0; }
+.sbw-stage-mast-name {
+  font-family: var(--sbw-font-identity); font-weight: 600; font-size: 18px; margin: 0; color: var(--sbw-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch;
+}
+.sbw-stage-mast-topic { margin: 1px 0 0; font-size: 12px; color: var(--sbw-text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60ch; }
+.sbw-stage-mast-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+/* The People / Material / Refer triggers moved to the domain mast's context
+ * island (switchboard.mast.css). The stage masthead states identity only. */
+
+/* ── Message list ──────────────────────────────────────────────────────── */
+.sbw-stage-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.sbw-msglist {
+  flex: 1 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  list-style: none;
+  margin: 0;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.sbw-msglist-empty {
+  flex: 1 1 auto;
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  text-align: center;
+}
+.sbw-stage-empty-line { margin: 0; color: var(--sbw-text-mute); font-size: 13px; }
+
+.sbw-msg { display: flex; gap: 12px; padding: 6px 0; background: transparent; border: 0; }
+.sbw-msg-grouped { padding-top: 1px; }
+.sbw-msg-gutter { flex: 0 0 auto; width: 42px; display: flex; justify-content: center; }
+.sbw-msg-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sbw-msg-meta { display: flex; align-items: baseline; gap: 8px; }
+.sbw-msg-author { font-family: var(--sbw-font-identity); font-weight: 600; font-size: 13px; color: var(--sbw-text); }
+.sbw-msg-time { font-family: var(--sbw-font-mono); font-size: 9.5px; color: var(--sbw-text-faint); letter-spacing: 0.03em; }
+/* IMMUTABLE. A member's own words render in the recipe's canonical, highly
+ * legible message face — never in the owner-selectable interface face. The
+ * declaration is explicit rather than inherited precisely so retargeting
+ * `--sbw-font-ui` can never reach it (contract invariant
+ * `messageBodyTypography.immutable`). */
+.sbw-msg-text { font-family: var(--sbw-font-body); font-size: 13.5px; line-height: 1.55; color: var(--sbw-text-dim); overflow-wrap: anywhere; white-space: pre-wrap; }
+.sbw-msg-edited { color: var(--sbw-text-faint); font-family: var(--sbw-font-mono); font-size: 9.5px; font-style: italic; }
+.sbw-msg-own,
+.sbw-msg-edit { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 3px; color: var(--sbw-text-faint); font-family: var(--sbw-font-mono); font-size: 9.5px; }
+.sbw-msg-own button,
+.sbw-msg-edit button { display: inline-flex; align-items: center; gap: 3px; border: 0; padding: 0; background: transparent; color: var(--sbw-text-mute); font: inherit; cursor: pointer; }
+.sbw-msg-own button:hover,
+.sbw-msg-edit button:hover { color: var(--sbw-text); }
+.sbw-msg-own button.is-danger { color: var(--sbw-danger); }
+.sbw-msg-own button:disabled,
+.sbw-msg-edit button:disabled { opacity: 0.55; cursor: wait; }
+.sbw-msg-edit { width: min(100%, 560px); padding: 6px 8px; border: 1px solid var(--sbw-line); border-radius: 5px; background: var(--sbw-elevated); }
+.sbw-msg-edit input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--sbw-text); font-family: var(--sbw-font-body); font-size: 13px; }
+.sbw-msg-mutation-error { color: var(--sbw-danger); font-family: var(--sbw-font-mono); font-size: 9.5px; }
+.sbw-msg-grouped .sbw-msg-body { margin-left: 0; }
+
+.sbw-msg-attach {
+  margin-top: 4px; display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 10px; border-radius: var(--sbw-r-sm);
+  border: 1px solid rgba(154, 160, 236, 0.22); background: rgba(154, 160, 236, 0.07);
+  width: fit-content;
+}
+.sbw-msg-attach-glyph { width: 18px; height: 18px; border-radius: 4px; background: rgba(154, 160, 236, 0.28); }
+.sbw-msg-attach-label { font-size: 11.5px; color: var(--sbw-iris); }
+
+.sbw-msg-tomb { padding: 6px 0; color: var(--sbw-text-faint); align-items: center; }
+.sbw-msg-tomb-text { font-style: italic; font-size: 12.5px; }
+
+/* ── Composer frame ────────────────────────────────────────────────────── */
+.sbw-stage-foot { flex: 0 0 auto; padding: 10px 18px 8px; border-top: 1px solid var(--sbw-line); background: var(--sbw-stage); }
+.sbw-composer { display: flex; flex-direction: column; gap: 8px; }
+.sbw-composer-row { display: flex; align-items: center; gap: 8px; }
+.sbw-composer-field { position: relative; flex: 1 1 auto; min-width: 0; }
+/* The field's edge is a HAIRLINE, not a highlight. A strong border here read as
+ * a permanently-focused control — the accent every design preset binds to
+ * `--sbw-line-strong` made the composer the loudest object on the stage, louder
+ * than the conversation above it. 10% of the interface ink states the edge and
+ * nothing more; `color-mix` keeps it derived from the preset's own ink, so it
+ * stays correct in both polarities instead of being a hardcoded white wash.
+ * Focus is still stated — by `:focus-within` below, which is when a highlight
+ * actually means something. */
+.sbw-composer-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px; max-height: 160px; resize: none;
+  /* Right padding clears the send control that now sits inside the field. */
+  padding: 15px 60px 15px 102px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--sbw-text) 10%, transparent);
+  background: var(--sbw-panel); color: var(--sbw-text);
+  font-family: var(--sbw-font-ui); font-size: 13.5px; line-height: 1.5;
+}
+.sbw-composer-input:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--sbw-ember) 55%, transparent);
+}
+.sbw-composer-tools {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transform: translateY(-50%);
+}
+.sbw-composer-input::placeholder { color: var(--sbw-text-faint); }
+.sbw-composer-input:disabled { background: var(--sbw-sunken); color: var(--sbw-text-faint); cursor: not-allowed; }
+/* ── the composer's three round controls ───────────────────────────────────
+ * Every selector here is qualified by `.sbw-composer-field` ON PURPOSE, and it
+ * is not decoration. The alternative Channel Hub layouts reset their buttons
+ * with `.chx :where(button) { width: auto; background: none; … }` — a ZERO-
+ * specificity `:where()` inside one class, so the whole rule weighs the same as
+ * a bare `.sbw-composer-send`. That reset's own stylesheet loads after this one,
+ * so on a tie it won, and inside `.chx-rail` / `.chx-map` these controls lost
+ * their width and their fill: the send "button" rendered as a bare arrow with no
+ * disc at all, and the attach/GIF buttons collapsed to their icons. Two classes
+ * clear the reset in every host without weakening it for the layouts' own rules,
+ * which is what it was written to protect. */
+.sbw-composer-field .sbw-composer-attach-btn,
+.sbw-composer-field .sbw-composer-gif-btn,
+.sbw-composer-field .sbw-composer-send {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid var(--sbw-line-strong);
+  background: var(--sbw-elevated); color: var(--sbw-text-dim); cursor: pointer;
+}
+.sbw-composer-field .sbw-composer-attach-btn,
+.sbw-composer-field .sbw-composer-gif-btn { width: 34px; height: 34px; }
+/* Send sits INSIDE the field, centred on its own vertical axis and pinned to the
+ * inline end — a filled accent disc, so it reads as a circle at a glance rather
+ * than as a bare glyph the way a wash-on-wash fill did under the mint presets. */
+.sbw-composer-field .sbw-composer-send {
+  position: absolute;
+  inset-inline-end: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px; height: 38px;
+  background: var(--sbw-ember);
+  border-color: transparent;
+  color: var(--sbw-bg);
+}
+.sbw-composer-field .sbw-composer-send:hover:not(:disabled) { filter: brightness(1.08); }
+.sbw-composer-field .sbw-composer-attach-btn:hover:not(:disabled),
+.sbw-composer-field .sbw-composer-gif-btn:hover:not(:disabled) {
+  color: var(--sbw-text);
+  border-color: var(--sbw-line-strong);
+}
+.sbw-composer-field .sbw-composer-send:disabled,
+.sbw-composer-field .sbw-composer-attach-btn:disabled,
+.sbw-composer-field .sbw-composer-gif-btn:disabled {
+  opacity: 0.45; cursor: not-allowed; color: var(--sbw-text-faint);
+  background: var(--sbw-sunken); border-color: var(--sbw-line);
+}
+/* An unavailable Send is still a DISC. Dimming the accent to the sunken fill
+ * left a bare glyph floating in the field — the control lost its shape at
+ * exactly the moment a reader is asking what shape it is. A muted fill and a
+ * hairline ring keep it legible as a button while stating that it is inert;
+ * the accent, which is what says "this will send", is what goes away. */
+.sbw-composer-field .sbw-composer-send:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--sbw-text) 7%, transparent);
+  border-color: color-mix(in srgb, var(--sbw-text) 13%, transparent);
+}
+.sbw-composer-note { margin: 0; font-size: 11.5px; color: var(--sbw-text-mute); }
+
+/* The established Main GIF picker is reused here, with Switchboard-scoped
+ * surface tokens so the recipe remains self-contained in focused harnesses. */
+.sbw-composer .main-gif-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px 20px 104px;
+  background: rgba(0, 0, 0, 0.62);
+}
+.sbw-composer .main-gif-modal-card {
+  width: min(760px, 92vw);
+  max-height: min(72vh, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: 14px;
+  background: rgba(12, 12, 13, 0.98);
+  color: var(--sbw-text);
+  box-shadow: var(--sbw-shadow-lift);
+}
+.sbw-composer .main-gif-modal-card header,
+.sbw-composer .main-gif-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sbw-composer .main-gif-modal-card header h4 {
+  margin: 0;
+  font-family: var(--sbw-font-identity);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sbw-composer .main-gif-close-btn {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--sbw-line);
+  border-radius: 50%;
+  background: var(--sbw-elevated);
+}
+.sbw-composer .main-gif-modal-card > input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: 10px;
+  outline: none;
+  background: var(--sbw-sunken);
+  color: var(--sbw-text);
+}
+.sbw-composer .main-gif-modal-card > input:focus {
+  border-color: var(--sbw-ember-dim);
+  box-shadow: 0 0 0 1px var(--sbw-ember-wash);
+}
+.sbw-composer .main-gif-grid {
+  min-height: 180px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 8px;
+  padding-right: 4px;
+}
+.sbw-composer .main-gif-tile {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--sbw-line);
+  border-radius: 10px;
+  background: var(--sbw-sunken);
+  cursor: pointer;
+}
+.sbw-composer .main-gif-tile:hover { border-color: var(--sbw-line-strong); }
+.sbw-composer .main-gif-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 94px;
+  object-fit: cover;
+}
+.sbw-composer .main-empty-state {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  color: var(--sbw-text-mute);
+  text-align: center;
+}
+.sbw-composer .main-empty-state p { margin: 0; }
+.sbw-composer .main-inline-btn {
+  padding: 7px 12px;
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-sm);
+  background: var(--sbw-elevated);
+  color: var(--sbw-text-dim);
+}
+.sbw-composer .main-gif-modal-foot small {
+  color: var(--sbw-text-mute);
+  font-family: var(--sbw-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sbw-composer-failed {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 12px; border-radius: var(--sbw-r-sm);
+  border: 1px solid rgba(224, 97, 110, 0.3); background: var(--sbw-danger-wash);
+}
+.sbw-composer-failed-tag {
+  font-family: var(--sbw-font-mono); font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--sbw-danger);
+}
+.sbw-composer-failed-body { font-size: 12px; color: var(--sbw-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; }
+.sbw-composer-retry { margin-left: auto; font-size: 11px; color: var(--sbw-text-mute); }
+
+/* ------------------------------------------------------------------ */
+/* R4B — composer attachment chip, staging progress, pending overlay, */
+/* and canonical message attachment. Expresses the frozen states with */
+/* the accepted dark-neutral + restrained ember identity.             */
+/* ------------------------------------------------------------------ */
+
+.sbw-attach-chip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; margin-bottom: 8px;
+  border: 1px solid var(--sbw-line); border-radius: var(--sbw-r-sm);
+  background: var(--sbw-sunken);
+}
+.sbw-attach-chip-media {
+  flex-shrink: 0; font-family: var(--sbw-font-mono); font-size: 9px; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--sbw-text-mute);
+  padding: 3px 6px; border: 1px solid var(--sbw-line); border-radius: 4px;
+}
+.sbw-attach-chip-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.sbw-attach-chip-name {
+  font-size: 12.5px; color: var(--sbw-text); font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sbw-attach-chip-meta { display: flex; gap: 8px; align-items: center; font-size: 10.5px; color: var(--sbw-text-dim); }
+.sbw-attach-chip-size { font-family: var(--sbw-font-mono); color: var(--sbw-text-faint); }
+.sbw-attach-chip-status { font-weight: 500; }
+.sbw-attach-status-ready { color: var(--sbw-ember); }
+.sbw-attach-status-failed_retryable, .sbw-attach-status-failed_terminal { color: var(--sbw-danger); }
+.sbw-attach-chip-progress {
+  display: block; height: 3px; border-radius: 2px; overflow: hidden;
+  background: var(--sbw-line); margin-top: 2px;
+}
+.sbw-attach-chip-bar { display: block; height: 100%; background: var(--sbw-ember); transition: width 160ms var(--sbw-ease); }
+.sbw-attach-chip-bar-indeterminate { width: 40%; animation: sbw-indeterminate 1.1s infinite var(--sbw-ease); }
+@keyframes sbw-indeterminate { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
+.sbw-attach-chip-error { font-size: 10.5px; color: var(--sbw-danger); }
+.sbw-attach-chip-retry, .sbw-attach-chip-remove {
+  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; min-width: 26px; border-radius: var(--sbw-r-sm);
+  border: 1px solid var(--sbw-line); background: transparent; color: var(--sbw-text-dim); cursor: pointer;
+}
+.sbw-attach-chip-retry:hover, .sbw-attach-chip-remove:hover { color: var(--sbw-text); border-color: var(--sbw-line-strong); }
+.sbw-attach-chip-retry svg, .sbw-attach-chip-remove svg { flex-shrink: 0; }
+
+/* Single pending / reconciling overlay — visually related to the stream, */
+/* never inserted into the canonical ChatBlock history.                    */
+.sbw-stage-pending {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 0 16px 6px; padding: 6px 12px;
+  border: 1px dashed var(--sbw-line-strong); border-radius: var(--sbw-r-sm);
+  background: var(--sbw-elevated); font-size: 12px; color: var(--sbw-text-dim);
+}
+.sbw-stage-pending-body { color: var(--sbw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+.sbw-stage-pending-status { font-family: var(--sbw-font-mono); font-size: 10px; color: var(--sbw-text-mute); }
+.sbw-stage-pending-warning { border-color: rgba(224, 97, 110, 0.4); }
+
+/* Canonical committed attachment on a message (authorized Open only). */
+.sbw-msg-attach {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 4px;
+  padding: 6px 10px; border: 1px solid var(--sbw-line); border-radius: var(--sbw-r-sm);
+  background: var(--sbw-sunken); max-width: 420px;
+}
+.sbw-msg-attach-glyph {
+  flex-shrink: 0; width: auto; height: auto; line-height: 1.1; white-space: nowrap;
+  font-family: var(--sbw-font-mono); font-size: 8.5px; font-weight: 700;
+  letter-spacing: 0.03em; text-transform: uppercase; color: var(--sbw-text-mute);
+  padding: 3px 5px; border: 1px solid var(--sbw-line); border-radius: 4px; background: transparent;
+}
+.sbw-msg-attach-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sbw-msg-attach-name { font-size: 12.5px; color: var(--sbw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbw-msg-attach-meta { display: flex; gap: 8px; font-size: 10px; color: var(--sbw-text-dim); font-family: var(--sbw-font-mono); }
+.sbw-msg-attach-open {
+  flex-shrink: 0; font-size: 11px; font-weight: 600; padding: 4px 10px;
+  border: 1px solid var(--sbw-ember-dim); border-radius: var(--sbw-r-sm);
+  background: var(--sbw-ember-wash); color: var(--sbw-ember); cursor: pointer;
+}
+.sbw-msg-attach-open:disabled { opacity: 0.6; cursor: default; }
+.sbw-msg-attach-error { font-size: 10.5px; color: var(--sbw-danger); }
+
+/* Canonical message media follows Main's restrained inline treatment. Image
+ * previews use local blob URLs produced by the authorized access owner; file
+ * rows remain one compact, readable field rather than a nested card stack. */
+.sbw-msg-media {
+  margin-top: 7px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--sbw-line);
+  border-radius: 10px;
+  background: var(--sbw-sunken);
+  color: var(--sbw-text);
+}
+.sbw-msg-media-image {
+  display: inline-block;
+  width: auto;
+  min-width: min(210px, 100%);
+  max-width: min(100%, 460px);
+  padding: 0;
+  overflow: hidden;
+  appearance: none;
+  cursor: pointer;
+  text-align: left;
+}
+.sbw-msg-media-image img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+}
+.sbw-msg-media-file {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: min(100%, 32rem);
+  padding: 8px 10px;
+  font: inherit;
+  text-align: left;
+  appearance: none;
+}
+button.sbw-msg-media-file { cursor: pointer; }
+.sbw-msg-file-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sbw-msg-file-status {
+  font-family: var(--sbw-font-mono);
+  font-size: 9.5px;
+  color: var(--sbw-text-mute);
+}
+.sbw-msg-media-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 320px);
+  min-height: 72px;
+  padding: 12px;
+}
+.sbw-msg-media-label { flex: 1 1 auto; font-size: 12px; color: var(--sbw-text-mute); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sbw-attach-chip-bar-indeterminate { animation: none; }
+  .sbw-attach-chip-bar { transition: none; }
+}
+
+/* R4B cert fixes: failure message live-region wrapper (Retry sits outside it) */
+/* and the local attachment-rejection note.                                    */
+.sbw-composer-failed-msg { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sbw-composer-attach-reject { margin: 6px 0 0; font-size: 11.5px; color: var(--sbw-danger); }

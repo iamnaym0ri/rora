@@ -1,0 +1,2182 @@
+import express from "express";
+import { upload, uploadChat } from "../middlewares/multer.js";
+import requireAuth from "../middlewares/requireAuth.js";
+import checkHeaders from "../middlewares/checkHeaders.js";
+import { rateLimitKeyed } from "../shared/rateLimit.js";
+import { projectMediaDeep } from "../mediaArch/mediaProjection.js";
+
+// Rate limit middleware factory
+function rateLimit(prefix, windowSec, limit) {
+  return async (req, res, next) => {
+    const userId = req.session?.user?.id || req.user?.id;
+    if (!userId) return next();
+    const { allowed } = await rateLimitKeyed({ key: `${prefix}:${userId}`, windowSec, limit });
+    if (!allowed) return res.status(429).json({ error: "Too many requests" });
+    next();
+  };
+}
+
+async function isDormantAccount(userId) {
+  try {
+    return Boolean(await accountLifecycleModel.findActiveDeactivation(Number(userId)));
+  } catch (error) {
+    const code = String(error?.code || "").toUpperCase();
+    const message = String(error?.message || "").toLowerCase();
+    if (code === "42P01" || code === "PGRST205" || message.includes("account_deactivation_requests")) return false;
+    throw error;
+  }
+}
+
+// Domain services
+import * as identity from "./services/identityService.js";
+import * as social from "./services/socialService.js";
+import * as feed from "./services/feedService.js";
+import * as messaging from "./services/messagingService.js";
+import * as settings from "./services/settingsService.js";
+import * as accountSecurity from "./services/accountSecurityService.js";
+import * as accountDeletion from "./services/accountDeletionService.js";
+import * as accountLifecycle from "./services/accountLifecycleService.js";
+import * as accountLifecycleModel from "./models/accountLifecycleModel.js";
+import * as verseOwnership from "./services/verseOwnershipService.js";
+import * as legalConsent from "./services/legalConsentService.js";
+import * as backerAds from "./services/backerAdsService.js";
+import * as verseHub from "./services/verseHubService.js";
+import * as inbox from "./services/inboxService.js";
+
+// Foundation services (redesign prep)
+import * as verseLike from "./services/verseLikeService.js";
+import * as lookInto from "./services/lookIntoService.js";
+import * as contentDelivery from "./services/contentDeliveryService.js";
+import { resolveInstanceSettingFlags } from "./services/feedInstancePlan.js";
+import * as savedContent from "./services/savedContentService.js";
+import * as friendsCorner from "./services/friendsCornerService.js";
+import * as feedInteraction from "./services/feedInteractionService.js";
+import * as profileVerseLibrary from "./services/profileVerseLibraryService.js";
+import * as verseJoinRequest from "./services/verseJoinRequestService.js";
+
+// V1 Main Content Domain
+import * as mainContent from "./services/mainContentService.js";
+
+// V1 Recommender event ingestion
+import * as verseEvent from "./services/verseEventService.js";
+
+// Zod validation
+import { validate } from "../middlewares/validate.js";
+import { registerSchema } from "./schemas/registerSchema.js";
+import { loginSchema } from "./schemas/loginSchema.js";
+import { createContentSchema } from "./schemas/createContentSchema.js";
+import { sendMessageSchema } from "./schemas/sendMessageSchema.js";
+import {
+  mainMessageEditSchema,
+  mainMessageDeleteSchema,
+  mainMessageForwardSchema,
+} from "./schemas/mainMessageMutationSchema.js";
+import { friendRequestSchema } from "./schemas/friendRequestSchema.js";
+import { createSubaccountSchema } from "./schemas/createSubaccountSchema.js";
+import { updateProfileSchema } from "./schemas/updateProfileSchema.js";
+import { signupStartSchema } from "./schemas/signupStartSchema.js";
+import { signupVerifyEmailSchema } from "./schemas/signupVerifyEmailSchema.js";
+import { signupCompleteProfileSchema } from "./schemas/signupCompleteProfileSchema.js";
+import { oauthCompleteProfileSchema } from "./schemas/oauthCompleteProfileSchema.js";
+import { completeBirthdaySchema } from "./schemas/birthdaySchema.js";
+import { completeBirthday } from "./services/birthdayService.js";
+import { disconnectProviderSchema } from "./schemas/disconnectProviderSchema.js";
+import { legacyUploadSchema } from "./schemas/legacyUploadSchema.js";
+import { verseHubEventSchema } from "./schemas/verseHubEventSchema.js";
+import { createInteractionSchema } from "./schemas/createInteractionSchema.js";
+import { createInteractionV2Schema } from "./schemas/createInteractionV2Schema.js";
+import { commentEditSchema } from "./schemas/commentMutationSchema.js";
+import { deleteContentBatchSchema } from "./schemas/deleteContentBatchSchema.js";
+import { shareContentSchema } from "./schemas/shareContentSchema.js";
+import { externalShareSchema } from "./schemas/externalShareSchema.js";
+import { profileVerseCommentSchema } from "./schemas/profileVerseCommentSchema.js";
+import { profileVerseCommentEditSchema } from "./schemas/profileVerseCommentMutationSchema.js";
+import { profileVersePublicationSchema } from "./schemas/profileVersePublicationSchema.js";
+import { verseJoinRequestSchema } from "./schemas/verseJoinRequestSchema.js";
+import { createThreadSchema } from "./schemas/createThreadSchema.js";
+import { sendLookIntoMessageSchema } from "./schemas/sendLookIntoMessageSchema.js";
+import { replyVerseDmSchema } from "./schemas/replyVerseDmSchema.js";
+import { joinVerseSchema } from "./schemas/joinVerseSchema.js";
+import { linkConnectorSchema } from "./schemas/linkConnectorSchema.js";
+import { unlinkConnectorSchema } from "./schemas/unlinkConnectorSchema.js";
+import { cockpitDefaultSchema } from "./schemas/cockpitDefaultSchema.js";
+import { cockpitPinSchema } from "./schemas/cockpitPinSchema.js";
+import { cockpitDeactivateSchema } from "./schemas/cockpitDeactivateSchema.js";
+import { cockpitReactivateSchema } from "./schemas/cockpitReactivateSchema.js";
+import { cockpitSlotsSchema } from "./schemas/cockpitSlotsSchema.js";
+import { cockpitBackerBadgeSchema } from "./schemas/cockpitBackerBadgeSchema.js";
+import { backerRedeemSchema } from "./schemas/backerRedeemSchema.js";
+import { redeemClaimCode, redeemBackerClaim } from "./contracts/backerClaimCode.js";
+import { resolveSignupMode, resolveWaitlistUrl } from "./contracts/systemSettings.js";
+import { presenceStatusSchema } from "./schemas/presenceStatusSchema.js";
+import { presenceBatchSchema } from "./schemas/presenceBatchSchema.js";
+import { createCallSchema } from "./schemas/createCallSchema.js";
+import { callSessionSchema } from "./schemas/callSessionSchema.js";
+import { pullUserSchema } from "./schemas/pullUserSchema.js";
+import { notificationsSchema } from "./schemas/notificationsSchema.js";
+import { updateTagSchema } from "./schemas/updateTagSchema.js";
+import { removeSchema } from "./schemas/removeSchema.js";
+import { cancelFriendRequestSchema } from "./schemas/cancelFriendRequestSchema.js";
+import { inboxReadSchema } from "./schemas/inboxReadSchema.js";
+import { inboxDismissSchema } from "./schemas/inboxDismissSchema.js";
+import { inboxDismissBatchSchema } from "./schemas/inboxDismissBatchSchema.js";
+import { inboxActionSchema } from "./schemas/inboxActionSchema.js";
+import { updateSettingsSchema } from "./schemas/updateSettingsSchema.js";
+import { changeUsernameSchema } from "./schemas/changeUsernameSchema.js";
+import { requestEmailChangeSchema } from "./schemas/requestEmailChangeSchema.js";
+import { confirmEmailChangeSchema } from "./schemas/confirmEmailChangeSchema.js";
+import {
+  changePasswordSchema,
+  requestPasswordResetSchema,
+  confirmPasswordResetSchema,
+  twoFactorCodeSchema,
+  disableTwoFactorSchema,
+  requestDeletionSchema,
+  requestDeactivationSchema,
+  transferVerseSchema,
+  transferVersesSchema,
+} from "./schemas/accountSecuritySchemas.js";
+
+// Overview & bridge services (overview/message foundation pass)
+import * as overview from "./services/overviewService.js";
+import * as verseBridge from "./services/verseBridgeService.js";
+import * as subaccountContent from "./services/subaccountContentService.js";
+import * as calls from "./services/callService.js";
+
+// Profile Display Bar services
+import * as verseActivity from "./services/verseActivityService.js";
+import * as friendActivity from "./services/friendActivityService.js";
+import { withEffectiveActivityPrivacy } from "./services/profileActivityPrivacyService.js";
+import * as spotifyConnector from "./services/spotifyConnectorService.js";
+
+// GIF Proxy
+import * as gifProxy from "./services/gifProxyService.js";
+
+// Auth Onboarding (OAuth + Email Verification)
+import * as authOnboarding from "./services/authOnboardingService.js";
+import passport from "./services/passportSetup.js";
+
+// Contract services (direct contract endpoints)
+import * as cockpit from "./contracts/subaccountCockpit.js";
+import * as presence from "./contracts/presenceContract.js";
+import * as connectors from "./contracts/connectorContract.js";
+import { getAllVerseMetadata, getVerseMetadata, getBrowsableVerses, getBrowseStats, getAllBrowseStats, bumpCacheBuster } from "./contracts/verseMetadataRegistry.js";
+import { resolveVerseVisuals } from "../shared/storageUrl.js";
+import { getPanelsForVerse, getRegisteredVerseKeys } from "./contracts/statePanelRegistry.js";
+import {
+  buildAggregatedProfile,
+  getViewerRelation,
+  isFieldVisible,
+  projectProfileFriendIdsForViewer,
+} from "./contracts/profilePrivacy.js";
+import { resolveProfilePicture } from "./contracts/profileDefaults.js";
+import { validateSessionUser } from "./contracts/sessionGuard.js";
+import * as verseRootSettings from "./services/verseRootSettingsService.js";
+import * as blockService from "./services/blockService.js";
+import * as blockModel from "./models/blockModel.js";
+import { canViewUserProfile, buildRedactedProfile } from "./contracts/profileVisibility.js";
+import * as identityModel from "./models/identityModel.js";
+import { appendQueryParams, resolveFrontendRedirectTarget } from "./contracts/oauthRedirects.js";
+import { supabase } from "../shared/db.js";
+import { logger } from "../shared/logger.js";
+import { sanitizePostgrestValue } from "../shared/sanitizePostgrest.js";
+import { setVerseMuted } from "./services/verseMembershipPayloadService.js";
+import { containmentRouterGate } from "../verseSupportArch/verseContainmentGate.js";
+import { ACCESS_CLASS } from "../verseSupportArch/verseAccessRegistry.js";
+
+const router = express.Router();
+
+// ══ VERSE PLATFORM CONTAINMENT, ON THE MAIN PRODUCT SHELL ══════════════════
+//
+// The second of the three gated mounts. `/rora/main` carries the routes that
+// reach a specific Verse by id — join requests, ownership transfer, the profile
+// Verse library, membership payloads, the overview cockpit — and until the
+// closure pass none of them consulted containment at all.
+//
+// Classified `direct_entry`: blocks at `quarantined`, allows under
+// `restricted`, because a restriction stops Rora ADMITTING people and does not
+// stop the people already there. The admission paths on this mount — join,
+// join-request, discovery, search — carry their own call-site gates at their
+// own classes, which block at both states.
+//
+// Path shapes: `/verses/:verseId/...` and `/profile/verses/:verseId/...`, plus
+// the query/body `verseId` the shell posts on its event and mute endpoints.
+router.use(containmentRouterGate({
+  accessClass: ACCESS_CLASS.DIRECT_ENTRY,
+  pathPrefixes: ["verses", "profile/verses"],
+}));
+const OAUTH_INTENT_MAX_AGE_MS = 15 * 60 * 1000;
+
+// The two screens an OAuth round trip can come back to. Kept as functions
+// because the env is read at call time, not at module load.
+function oauthErrorBase() {
+  return resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_ERROR_URL, "/login");
+}
+function oauthConnectBase() {
+  return resolveFrontendRedirectTarget(process.env.OAUTH_CONNECT_RETURN_URL, "/settings");
+}
+
+// `routeProvider` is the provider whose callback route we are actually in.
+// It must win over the session snapshot: the snapshot reflects the last start
+// this browser made, which on a stale or forged callback is a DIFFERENT
+// provider — and naming the wrong service in an auth error is worse than
+// naming none.
+function oauthFailureRedirect(req, code, bucket = "passport_failure", routeProvider = "") {
+  const base = oauthErrorBase();
+  const snapshot = req?.session?.oauthIntent || {};
+  const debugRequested = snapshot?.debugRequested === true || normalizeFlag(req?.query?.oauth_debug, false);
+  const trace = String(snapshot?.trace || req?.query?.trace || "").trim();
+  return appendQueryParams(base, {
+    error: code,
+    ...((routeProvider || snapshot?.provider)
+      ? { provider: String(routeProvider || snapshot.provider) }
+      : {}),
+    ...(debugRequested ? { oauth_trace: trace || "missing", oauth_bucket: bucket } : {}),
+  });
+}
+
+// Linking starts on the settings screen, so every linking outcome has to land
+// back there. This used to resolve to OAUTH_REDIRECT_SUCCESS_URL ("/app"),
+// which dropped people somewhere they never asked to be.
+function oauthConnectFailureRedirect(req, code, bucket = "connect_passport_failure", routeProvider = "") {
+  const base = oauthConnectBase();
+  const snapshot = req?.session?.oauthIntent || {};
+  const debugRequested = snapshot?.debugRequested === true || normalizeFlag(req?.query?.oauth_debug, false);
+  const trace = String(snapshot?.trace || req?.query?.trace || "").trim();
+  return appendQueryParams(base, {
+    error: code,
+    ...((routeProvider || snapshot?.provider)
+      ? { provider: String(routeProvider || snapshot.provider) }
+      : {}),
+    ...(debugRequested ? { oauth_trace: trace || "missing", oauth_bucket: bucket } : {}),
+  });
+}
+
+// Kept in step with normalizeOAuthIntent in authOnboardingService.js — the
+// callback reads the same vocabulary back out of the session.
+function normalizeOAuthIntent(value) {
+  const clean = String(value || "").trim().toLowerCase();
+  if (clean === "login" || clean === "signup" || clean === "connect") return clean;
+  return "";
+}
+
+function normalizeFlag(value, fallback = false) {
+  const clean = String(value ?? "").trim().toLowerCase();
+  if (!clean) return fallback;
+  if (["1", "true", "yes", "on"].includes(clean)) return true;
+  if (["0", "false", "no", "off"].includes(clean)) return false;
+  return fallback;
+}
+
+function createOAuthTraceId() {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function normalizeOAuthNextPath(value) {
+  // Mirrors the validator in authOnboardingService.normalizeNextPath. The
+  // value is later resolved against the frontend origin allowlist before
+  // any redirect happens.
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (raw.length > 512) return "";
+  if (/^\s*javascript:/i.test(raw)) return "";
+  if (/^\s*data:/i.test(raw)) return "";
+  return raw;
+}
+
+function stashOAuthIntent(req, provider, forcedIntent = "") {
+  // `forcedIntent` is how the connect routes declare themselves. It is never
+  // read from the query string, so a crafted ?intent=connect on a login start
+  // cannot turn a sign-in into a silent account link.
+  const intent = normalizeOAuthIntent(forcedIntent) || normalizeOAuthIntent(req.query?.intent);
+  const providerKey = String(provider || "").trim().toLowerCase();
+  const debugRequested = normalizeFlag(req.query?.oauth_debug, false);
+  const trace = String(req.query?.trace || "").trim() || createOAuthTraceId();
+  const next = normalizeOAuthNextPath(req.query?.next);
+  if (!req?.session || !intent) return Promise.resolve();
+
+  req.session.oauthIntent = {
+    provider: providerKey,
+    intent,
+    createdAt: Date.now(),
+    maxAgeMs: OAUTH_INTENT_MAX_AGE_MS,
+    trace,
+    debugRequested,
+    next,
+  };
+
+  logger.info(
+    {
+      trace,
+      provider: providerKey,
+      intent,
+      debugRequested,
+      sessionId: req.sessionID || "none",
+      origin: req.headers?.origin || "",
+    },
+    "OAuth start",
+  );
+
+  if (typeof req.session.save !== "function") return Promise.resolve();
+  return new Promise((resolve) => {
+    req.session.save(() => resolve());
+  });
+}
+
+/**
+ * Persist the session before redirecting to the provider, even when there is
+ * no intent to stash. Passport's CSRF `state` also lives in the session, and
+ * it has to be on disk before the 302 leaves or the callback cannot verify it.
+ */
+function persistSessionBeforeRedirect(req) {
+  if (!req?.session || typeof req.session.save !== "function") return Promise.resolve();
+  return new Promise((resolve) => {
+    req.session.save(() => resolve());
+  });
+}
+
+/**
+ * A start route for a provider that may not be configured.
+ *
+ * Without this, hitting /auth/google/start on a backend with no Google
+ * credentials throws "Unknown authentication strategy" out of passport and
+ * renders a 500 HTML page — no message, no way back. Now it lands on the
+ * login screen with a code the SPA has copy for.
+ */
+/**
+ * `requireAuth` answers with a JSON 401, which is right for fetch callers and
+ * wrong for a browser navigation — the person would be staring at raw JSON on
+ * a blank page. Connect start is a top-level navigation, so it redirects.
+ */
+async function requireAuthForRedirect(req, res, next) {
+  const auth = await validateSessionUser(req, res, { useCache: true });
+  if (auth.ok) return next();
+  return res.redirect(appendQueryParams(oauthErrorBase(), {
+    error: "connect_requires_login",
+  }));
+}
+
+function requireStrategy(provider, resolveBase) {
+  return (req, res, next) => {
+    if (typeof passport._strategy === "function" && passport._strategy(provider)) return next();
+    logger.error(
+      { provider, context: "oauth.requireStrategy" },
+      "OAuth start blocked: strategy is not registered (missing client id/secret?)",
+    );
+    return res.redirect(appendQueryParams(resolveBase(), {
+      error: "oauth_provider_unavailable",
+      provider,
+    }));
+  };
+}
+
+function beginOAuth(provider, strategy, options = {}, forcedIntent = "") {
+  return async (req, res, next) => {
+    await stashOAuthIntent(req, provider, forcedIntent);
+    await persistSessionBeforeRedirect(req);
+    // NOTE: CSRF `state` is configured on the Strategy in passportSetup.js, not
+    // here — passport-oauth2 picks its state store in the constructor, and an
+    // `state: true` passed to authenticate() is read as a literal state VALUE
+    // and silently does nothing useful.
+    return passport.authenticate(strategy, {
+      session: false,
+      ...options,
+    })(req, res, next);
+  };
+}
+
+/**
+ * Turn a passport failure into something a person can act on.
+ *
+ * `failureRedirect` collapses every cause into one code, so a cancelled
+ * sign-in, an expired security check and a provider outage all read as
+ * "sign-in failed". They need different sentences, because they need
+ * different actions.
+ */
+function classifyOAuthFailure(provider, err, info, req) {
+  const providerError = String(req?.query?.error || "").trim().toLowerCase();
+  if (providerError === "access_denied" || providerError === "user_cancelled_login") {
+    return "oauth_cancelled";
+  }
+  if (providerError) return "oauth_provider_refused";
+
+  const text = `${err?.message || ""} ${err?.name || ""} ${info?.message || ""}`.toLowerCase();
+  if (text.includes("state")) return "oauth_state_mismatch";
+  if (text.includes("econnrefused") || text.includes("etimedout") || text.includes("enotfound")
+    || text.includes("socket") || text.includes("network")) {
+    return "oauth_provider_unreachable";
+  }
+  if (text.includes("failed to obtain access token") || text.includes("tokenerror")) {
+    return "oauth_token_exchange_failed";
+  }
+  if (text.includes("failed to fetch user profile") || text.includes("userinfo")) {
+    return "oauth_profile_unavailable";
+  }
+  return `${provider}_failed`;
+}
+
+/**
+ * Callback handler with a custom passport callback, so failures can be
+ * classified rather than funnelled through a single failureRedirect.
+ */
+function oauthCallback(provider, { onFailure, onSuccess }) {
+  return (req, res, next) => {
+    passport.authenticate(provider, { session: false }, async (err, user, info) => {
+      if (err || !user) {
+        const code = classifyOAuthFailure(provider, err, info, req);
+        logger.warn(
+          {
+            context: "oauth.callbackFailure",
+            provider,
+            code,
+            providerError: String(req?.query?.error || "") || null,
+            reason: String(err?.message || info?.message || "unknown"),
+            trace: String(req.session?.oauthIntent?.trace || "") || "missing",
+          },
+          "OAuth callback failed",
+        );
+        return res.redirect(onFailure(req, code));
+      }
+      try {
+        return await onSuccess(req, res, user);
+      } catch (handlerErr) {
+        logger.error({ err: handlerErr, provider, context: "oauth.callbackHandler" }, "OAuth callback handler threw");
+        return res.redirect(onFailure(req, "oauth_failed"));
+      }
+    })(req, res, next);
+  };
+}
+
+function logOAuthCallbackEntry(provider) {
+  return (req, _res, next) => {
+    const snapshot = req.session?.oauthIntent || null;
+    const trace = String(snapshot?.trace || req.query?.trace || "").trim() || "missing";
+    const debugRequested = snapshot?.debugRequested === true;
+    const intent = normalizeOAuthIntent(snapshot?.intent || req.query?.intent);
+    const sessionUserId = Number(req.session?.user?.id) || null;
+    const hasCode = Boolean(String(req.query?.code || "").trim());
+    const hasState = Boolean(String(req.query?.state || "").trim());
+
+    logger.info(
+      {
+        trace,
+        provider,
+        intent: intent || "none",
+        debugRequested,
+        hasCode,
+        hasState,
+        sessionId: req.sessionID || "none",
+        sessionUserId,
+      },
+      "OAuth callback entry",
+    );
+    next();
+  };
+}
+
+const PROFILE_USER_SELECT = "id, username, name, is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source";
+
+async function resolveProfileFriendProjection({ profileUserId, viewerUserId, profileFriendIds = [] }) {
+  const ownerId = Number(profileUserId);
+  const viewerId = Number(viewerUserId);
+  if (viewerId === ownerId) {
+    return projectProfileFriendIdsForViewer({
+      profileUserId: ownerId,
+      viewerUserId: viewerId,
+      profileFriendIds,
+      viewerFriendIds: profileFriendIds,
+    });
+  }
+  if (!Number.isInteger(viewerId) || viewerId <= 0) return [];
+
+  const { data: viewerFriendRows, error } = await supabase
+    .from("friends")
+    .select("friend_id")
+    .eq("user_id", viewerId);
+  if (error) throw error;
+
+  return projectProfileFriendIdsForViewer({
+    profileUserId: ownerId,
+    viewerUserId: viewerId,
+    profileFriendIds,
+    viewerFriendIds: (viewerFriendRows || []).map((row) => row.friend_id),
+  });
+}
+
+async function buildPublicProfilePayload(profileUserId, {
+  contentLimit = 24,
+  contentBefore = null,
+} = {}) {
+  const numericProfileUserId = Number(profileUserId);
+  if (!Number.isFinite(numericProfileUserId) || numericProfileUserId <= 0) {
+    return { ok: false, status: 400, error: "Invalid profile user." };
+  }
+
+  const [{ data: user, error: userErr }, { data: profile }, { data: friendRows }] = await Promise.all([
+    supabase
+      .from("rora")
+      .select(PROFILE_USER_SELECT)
+      .eq("id", numericProfileUserId)
+      .maybeSingle(),
+    supabase
+      .from("user_profiles")
+      .select("*")
+      .eq("user_id", numericProfileUserId)
+      .maybeSingle(),
+    supabase
+      .from("friends")
+      .select("friend_id")
+      .eq("user_id", numericProfileUserId),
+  ]);
+
+  if (userErr || !user) {
+    return { ok: false, status: 404, error: "Profile not found" };
+  }
+
+  const visibilityResult = await canViewUserProfile(
+    null,
+    numericProfileUserId,
+    profile?.privacy_settings || {},
+  );
+  if (!visibilityResult?.allowed) {
+    return { ok: false, status: 403, error: "Profile unavailable", canonicalUsername: user.username };
+  }
+
+  const privacy = profile?.privacy_settings || {};
+  const friendIds = (friendRows || [])
+    .map((row) => Number(row.friend_id))
+    .filter((id) => Number.isFinite(id) && id > 0);
+  const projectedFriendIds = await resolveProfileFriendProjection({
+    profileUserId: numericProfileUserId,
+    viewerUserId: null,
+    profileFriendIds: friendIds,
+  });
+  const viewerRelation = getViewerRelation(null, numericProfileUserId, friendIds);
+  const { profile: effectiveProfile } = await withEffectiveActivityPrivacy(numericProfileUserId, profile || {});
+  const effectivePrivacy = effectiveProfile.privacy_settings || {};
+  const publicCanSee = (key) => isFieldVisible(key, viewerRelation, effectivePrivacy, { viewerUserId: null });
+
+  const { count: verseCount } = await supabase
+    .from("verse_sub_accounts")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", numericProfileUserId)
+    .is("deactivated_at", null);
+
+  let friendsForAggregation = [];
+  if (String(privacy.friend_list_visibility || "").trim().toLowerCase() === "public" && projectedFriendIds.length > 0) {
+    const [{ data: friendUsers }, { data: friendProfiles }] = await Promise.all([
+      supabase
+        .from("rora")
+        .select("id, username, name")
+        .in("id", projectedFriendIds),
+      supabase
+        .from("user_profiles")
+        .select("user_id, profile_picture")
+        .in("user_id", projectedFriendIds),
+    ]);
+
+    const friendUserMap = Object.fromEntries((friendUsers || []).map((row) => [Number(row.id), row]));
+    const friendPfpMap = Object.fromEntries((friendProfiles || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
+    friendsForAggregation = projectedFriendIds.map((id) => ({
+      friend_id: id,
+      username: friendUserMap[id]?.username || "Unknown",
+      display_name: friendUserMap[id]?.name || friendUserMap[id]?.username || "Unknown",
+      profile_picture: friendPfpMap[id] || null,
+    }));
+  }
+
+  const [verseLibrary, verseActivityData, friendsActivityData] = await Promise.all([
+    profileVerseLibrary.fetchProfileVerseLibrary({
+      ownerUserId: numericProfileUserId,
+      viewerUserId: null,
+      viewerRelation,
+      limit: contentLimit,
+      before: contentBefore,
+    }),
+    publicCanSee("verse_activity_visibility")
+      ? verseActivity.getProfileVerseActivity(numericProfileUserId, { viewerUserId: null }).catch(() => null)
+      : Promise.resolve(null),
+    publicCanSee("friends_activity_visibility")
+      ? friendActivity.getFriendActivityStream(numericProfileUserId, { viewerUserId: null, limit: 20 }).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+
+  const aggregated = buildAggregatedProfile({
+    user,
+    profile: effectiveProfile,
+    viewerRelation,
+    viewerUserId: null,
+    counts: {
+      verseCount: verseCount || 0,
+      subaccountCount: verseCount || 0,
+      contentCount: verseLibrary.totalCount,
+    },
+    friends: friendsForAggregation,
+    verseActivity: verseActivityData,
+    friendsActivity: friendsActivityData,
+  });
+
+  aggregated.viewerRelation = viewerRelation;
+  aggregated.content = {
+    mode: "content",
+    contentModel: "profile_verse_library_v1",
+    items: verseLibrary.items,
+    hasMore: verseLibrary.hasMore,
+    nextCursor: verseLibrary.nextCursor,
+  };
+
+  return {
+    ok: true,
+    userId: numericProfileUserId,
+    canonicalUsername: user.username,
+    aggregated,
+  };
+}
+
+// ─── Identity ────────────────────────────────────────────────────────
+
+router.post("/register", async (req, res, next) => {
+  const ip = String(req.ip || req.headers?.["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  const { allowed } = await rateLimitKeyed({ key: `register:${ip}`, windowSec: 3600, limit: 5 });
+  if (!allowed) return res.status(429).json({ error: "Too many requests" });
+  next();
+}, validate(registerSchema), identity.register);
+router.post("/login", validate(loginSchema), identity.login);
+router.post("/createSubaccount", checkHeaders, validate(createSubaccountSchema), identity.createSubaccount);
+// /pullUser is for internal search lookups. The canonical profile resolver is GET /profile/resolve/:username.
+router.post("/pullUser", requireAuth, validate(pullUserSchema), identity.searchUser);
+// ══ CLOSURE PHASE — FRONTEND ERROR INTAKE ══════════════════════════════════
+//
+// Closes Phase 3's `frontend.main: frontend.error_stream`. The product frontend
+// runs on Vercel in a browser; nothing this backend can poll knows whether it
+// is throwing, so it reports.
+//
+// FOUR guards, and the first is the one that matters most:
+//
+//   1. `requireAuth`. An UNAUTHENTICATED intake would be an open write endpoint
+//      on the platform's operational store — a spam surface that any script
+//      could fill. Errors thrown before a session exists are lost, and that is
+//      the right trade: an anonymous visitor's stack trace is not worth an
+//      unauthenticated writer.
+//   2. a hard rate limit, per account.
+//   3. the model accepts four scalar fields and has nowhere to put a token, a
+//      cookie, a stack or user content.
+//   4. the message is sanitized and truncated SERVER-SIDE, so a caller cannot
+//      opt out of it.
+//
+// Always 202. A browser can do nothing useful with a telemetry failure, and
+// telling it about one just produces a second error to report.
+router.post("/platform/client-errors", requireAuth, rateLimit("client-error", 60, 20), async (req, res) => {
+  try {
+    const { clientErrorModel } = await import("../observerArch/clientErrorModel.js");
+    await clientErrorModel.record({
+      surface: req.body?.surface,
+      errorClass: req.body?.errorClass,
+      message: req.body?.message,
+      releaseId: req.body?.releaseId,
+    });
+  } catch {
+    // Deliberately silent. `record` already logs; a throw here would turn an
+    // observability aid into a 500 in the product.
+  }
+  return res.status(202).json({ accepted: true });
+});
+
+router.get("/users/search", requireAuth, rateLimit("user-search", 60, 120), identity.searchUsers);
+router.post("/updateProfile", requireAuth, upload.fields([
+  { name: "pfp", maxCount: 1 },
+  { name: "banner", maxCount: 1 },
+  { name: "background", maxCount: 1 },
+]), validate(updateProfileSchema), identity.updateProfile);
+
+router.post("/account/change-username", requireAuth, validate(changeUsernameSchema), identity.changeUsername);
+router.get("/account/username-cooldown", requireAuth, identity.getUsernameCooldown);
+router.post("/account/change-email", requireAuth, validate(requestEmailChangeSchema), identity.requestEmailChange);
+router.post("/account/confirm-email", requireAuth, validate(confirmEmailChangeSchema), identity.confirmEmailChange);
+
+// ─── Account security: sessions + password ───────────────────────────
+// Sessions live in the Postgres `session` table. Deleting a row IS the
+// revocation — express-session reads the store on every request.
+router.get("/account/sessions", requireAuth, accountSecurity.listSessions);
+router.delete("/account/sessions/:sessionId", requireAuth, accountSecurity.revokeSession);
+router.post("/account/sessions/revoke-others", requireAuth, accountSecurity.revokeOtherSessions);
+
+router.post(
+  "/account/change-password",
+  requireAuth,
+  validate(changePasswordSchema),
+  accountSecurity.changePassword,
+);
+
+// Password reset is the one account route that CANNOT require auth — it exists
+// for people who are locked out. Both steps are rate-limited by email+IP, and
+// the request step answers identically whether or not the account exists.
+router.post(
+  "/auth/password/forgot",
+  validate(requestPasswordResetSchema),
+  accountSecurity.requestPasswordReset,
+);
+router.post(
+  "/auth/password/reset",
+  validate(confirmPasswordResetSchema),
+  accountSecurity.confirmPasswordReset,
+);
+
+// ─── Two-factor authentication ───────────────────────────────────────
+// The flag lives in settings but is `serviceOwned`, so it can ONLY change
+// through these verified flows — never through a plain settings PATCH.
+router.post("/account/2fa/enable", requireAuth, accountSecurity.startTwoFactorEnrollment);
+router.post("/account/2fa/confirm", requireAuth, validate(twoFactorCodeSchema), accountSecurity.confirmTwoFactorEnrollment);
+router.post("/account/2fa/disable", requireAuth, validate(disableTwoFactorSchema), accountSecurity.disableTwoFactor);
+
+// Unauthenticated by necessity: the caller has given a correct password but is
+// not signed in yet. The pending challenge lives in their session, so the user
+// id is never taken from the request body.
+router.post("/auth/2fa/verify", validate(twoFactorCodeSchema), accountSecurity.verifyTwoFactorLogin);
+
+// ─── Verse ownership transfer ────────────────────────────────────────
+// The only way for an owner to leave a Verse other people are still using,
+// which makes it a precondition of account deletion rather than a convenience.
+router.get("/verses/:verseId/transfer-candidates", requireAuth, verseOwnership.listTransferCandidates);
+router.post("/verses/:verseId/transfer", requireAuth, validate(transferVerseSchema), verseOwnership.transferVerseOwnership);
+router.post(
+  "/verses/ownership-transfers",
+  requireAuth,
+  rateLimit("verse-ownership-transfer", 60, 10),
+  validate(transferVersesSchema),
+  verseOwnership.requestVerseOwnershipTransfers,
+);
+
+// ─── Account deletion ────────────────────────────────────────────────
+// Nothing is destroyed at request time. The hold is a real window in which the
+// owner — and the members of any Verse being erased — can act.
+router.get("/account/deletion", requireAuth, accountDeletion.getDeletionStatus);
+router.post("/account/deletion", requireAuth, validate(requestDeletionSchema), accountDeletion.requestDeletion);
+router.delete("/account/deletion", requireAuth, accountDeletion.cancelDeletion);
+router.post("/account/deactivation", requireAuth, validate(requestDeactivationSchema), accountLifecycle.requestDeactivation);
+
+router.get("/me", async (req, res) => {
+  const oauthDebug = normalizeFlag(process.env.OAUTH_DEBUG, false)
+    || normalizeFlag(process.env.OAUTH_TRIPWIRE_ENABLED, false);
+
+  if (oauthDebug) {
+    logger.info(
+      {
+        host: req.headers.host || "none",
+        origin: req.headers.origin || "none",
+        referer: String(req.headers.referer || "none").slice(0, 120),
+        cookiePresent: Boolean(req.headers.cookie),
+        sessionId: req.sessionID || "none",
+        hasUser: Boolean(req.session?.user),
+      },
+      "/me tripwire",
+    );
+  }
+
+  const auth = await validateSessionUser(req, res, { useCache: false });
+  if (!auth.ok) {
+    const code = auth.reason === "missing_account" ? "session_user_missing" : "not_authenticated";
+    const message = auth.reason === "missing_account"
+      ? "Your account no longer exists. Please sign in again."
+      : "Not authenticated";
+    return res.status(401).json({ message, code });
+  }
+  res.status(200).json(projectMediaDeep({ user: req.session.user }));
+});
+
+router.post("/logout", (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie("connect.sid");
+    res.status(200).json({ message: "Successfully logged out :)" });
+  });
+});
+
+// ─── Public Appeal Submission (no auth — user is banned) ─────────────
+
+router.post("/appeal/submit", async (req, res) => {
+  const ip = String(req.ip || req.headers?.["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  const { allowed } = await rateLimitKeyed({ key: `appeal:${ip}`, windowSec: 3600, limit: 3 });
+  if (!allowed) return res.status(429).json({ error: "Too many appeal attempts. Try again later." });
+
+  try {
+    const { identifier, password, statement } = req.body;
+    if (!identifier || !password || !statement) {
+      return res.status(400).json({ error: "All fields are required." });
+    }
+    if (String(statement).trim().length < 20) {
+      return res.status(400).json({ error: "Appeal statement must be at least 20 characters." });
+    }
+
+    // Verify identity
+    const { default: bcrypt } = await import("bcrypt");
+    const { findUserByIdentifier } = await import("./models/identityModel.js");
+    const foundUser = await findUserByIdentifier(String(identifier).trim());
+    if (!foundUser || !foundUser.password) {
+      return res.status(401).json({ error: "Invalid credentials." });
+    }
+    const match = await bcrypt.compare(String(password), foundUser.password);
+    if (!match) {
+      return res.status(401).json({ error: "Invalid credentials." });
+    }
+
+    // Verify they are actually suspended (not permanently banned)
+    const { supabase } = await import("../shared/db.js");
+    const { data: modState } = await supabase
+      .from("moderation_subject_state")
+      .select("visibility_state, metadata")
+      .eq("subject_type", "user_profile")
+      .eq("subject_id", String(foundUser.id))
+      .maybeSingle();
+
+    if (!modState || modState.visibility_state !== "removed") {
+      return res.status(400).json({ error: "Your account is not currently suspended." });
+    }
+    const meta = modState.metadata || {};
+    if (meta.ban_type === "permanent") {
+      return res.status(403).json({ error: "Permanent bans are not eligible for appeal." });
+    }
+
+    // Check for existing open appeal
+    const { data: existingAppeal } = await supabase
+      .from("appeal_submissions")
+      .select("id, status")
+      .eq("subject_type", "user_profile")
+      .eq("subject_id", String(foundUser.id))
+      .in("status", ["open", "under_review"])
+      .maybeSingle();
+
+    if (existingAppeal) {
+      return res.status(409).json({ error: "You already have a pending appeal. Please wait for a response." });
+    }
+
+    // Submit appeal
+    const { data: appeal, error: appealErr } = await supabase
+      .from("appeal_submissions")
+      .insert({
+        appellant_user_id: foundUser.id,
+        subject_type: "user_profile",
+        subject_id: String(foundUser.id),
+        appellant_statement: String(statement).trim(),
+        status: "open",
+      })
+      .select("id")
+      .single();
+
+    if (appealErr) throw appealErr;
+
+    return res.status(201).json({ submitted: true, appealId: appeal.id });
+  } catch (err) {
+    logger.error({ err, context: "publicAppeal" }, "Appeal submission failed");
+    return res.status(500).json({ error: "Unable to submit appeal right now." });
+  }
+});
+
+// ─── Auth Onboarding (OAuth + Email Verification) ───────────────────
+
+// Public config — lets the frontend decide whether to show the waitlist modal
+// before any signup form is rendered. Unauthenticated; returns only safe values.
+router.get("/auth/signup/mode", async (_req, res) => {
+  res.set("Cache-Control", "no-store, max-age=0");
+  const [mode, waitlistUrl] = await Promise.all([
+    resolveSignupMode(),
+    resolveWaitlistUrl(),
+  ]);
+  return res.status(200).json({ mode, waitlistUrl });
+});
+
+// Email/password 3-step signup
+router.post("/auth/signup/start", validate(signupStartSchema), authOnboarding.signupStart);
+router.post("/auth/signup/verify-email", validate(signupVerifyEmailSchema), authOnboarding.signupVerifyEmail);
+router.post("/auth/signup/complete-profile", validate(signupCompleteProfileSchema), authOnboarding.signupCompleteProfile);
+
+// OAuth complete profile (username setup after OAuth redirect)
+router.post("/auth/oauth/complete-profile", validate(oauthCompleteProfileSchema), authOnboarding.oauthCompleteProfile);
+router.post("/auth/complete-birthday", requireAuth, rateLimit("birthday", 300, 10), validate(completeBirthdaySchema), completeBirthday);
+
+router.get("/auth/oauth/tripwire", (req, res) => {
+  const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
+  if (isProduction) {
+    return res.status(404).json({ message: "Not found." });
+  }
+
+  const enabled = normalizeFlag(process.env.OAUTH_TRIPWIRE_ENABLED, normalizeFlag(process.env.OAUTH_DEBUG, false));
+  if (!enabled) {
+    return res.status(404).json({ message: "Tripwire endpoint disabled." });
+  }
+
+  return res.status(200).json({
+    sessionId: req.sessionID || null,
+    oauthIntent: req.session?.oauthIntent || null,
+    oauthLast: req.session?.oauthLast || null,
+    user: req.session?.user ? {
+      id: req.session.user.id,
+      username: req.session.user.username,
+    } : null,
+    now: new Date().toISOString(),
+  });
+});
+
+// ─── OAuth: sign in / sign up ────────────────────────────────────────
+//
+// Both providers share ONE callback per provider. The connect flow rides the
+// same callback with `intent=connect` stashed in the session, because
+// passport-oauth2 resolves `options.callbackURL || this._callbackURL` and the
+// old dedicated /auth/connect/:provider/callback routes never passed an
+// override — so they could never fire, and account linking has never worked.
+// Routing intent through the session fixes it without a second redirect URI
+// in the Google and Discord consoles.
+
+// Signing in asks for the minimum. Linking asks for more, because linking is
+// what populates the connector card — and a permission prompt is far easier to
+// justify on a button that says "Connect Discord" than on one that says
+// "Continue with Discord".
+const OAUTH_SCOPES = {
+  login: {
+    google: ["profile", "email"],
+    discord: ["identify", "email"],
+  },
+  connect: {
+    google: ["profile", "email"],
+    discord: ["identify", "email", "connections"],
+  },
+};
+
+for (const provider of ["google", "discord"]) {
+  router.get(
+    `/auth/${provider}/start`,
+    requireStrategy(provider, oauthErrorBase),
+    beginOAuth(provider, provider, { scope: OAUTH_SCOPES.login[provider] }),
+  );
+
+  router.get(
+    `/auth/${provider}/callback`,
+    logOAuthCallbackEntry(provider),
+    oauthCallback(provider, {
+      // A failure has to land where the person STARTED. Someone who pressed
+      // Connect in Settings and then cancelled at the provider is still signed
+      // in — dropping them on the login screen reads as "you've been logged
+      // out". The intent is still in the session here; it is consumed later,
+      // inside handleOAuthCallback.
+      onFailure: (req, code) => (
+        req.session?.oauthIntent?.intent === "connect"
+          ? oauthConnectFailureRedirect(req, code, `${provider}_connect_passport_failure`, provider)
+          : oauthFailureRedirect(req, code, `${provider}_passport_failure`, provider)
+      ),
+      onSuccess: (req, res, user) => authOnboarding.handleOAuthCallback(req, res, user),
+    }),
+  );
+
+  // Account linking start. `requireAuth` first: linking is meaningless without
+  // a signed-in account to link TO, and failing here — before the provider
+  // round trip — is a far clearer error than failing after it.
+  router.get(
+    `/auth/connect/${provider}/start`,
+    requireAuthForRedirect,
+    requireStrategy(provider, oauthConnectBase),
+    beginOAuth(provider, provider, { scope: OAUTH_SCOPES.connect[provider] }, "connect"),
+  );
+}
+
+// Unlinking a provider. POST rather than DELETE because it carries a password
+// in the body, and a reauthenticated write is not a plain resource deletion.
+router.post(
+  "/auth/connect/:provider/disconnect",
+  requireAuth,
+  validate(disconnectProviderSchema),
+  authOnboarding.disconnectProvider,
+);
+router.get("/auth/connect/status", requireAuth, authOnboarding.getConnectStatus);
+
+// ─── Social (Friends + Notifications) ────────────────────────────────
+
+router.post("/notifications", requireAuth, validate(notificationsSchema), social.notifications);
+router.get("/newNotifications", requireAuth, social.newNotification);
+router.get("/previousFrndReq", requireAuth, social.previousFriendRqst);
+router.post("/updateTag", requireAuth, validate(updateTagSchema), social.updateReqTag);
+router.post("/friendsList", requireAuth, rateLimit("friend", 300, 20), validate(friendRequestSchema), social.newFriend);
+router.get("/friends", requireAuth, social.friends);
+router.post("/remove", requireAuth, validate(removeSchema), social.removeFr);
+router.post("/friend-request/cancel", requireAuth, validate(cancelFriendRequestSchema), social.cancelFriendRequest);
+
+// ─── Inbox (New notification system) ────────────────────────────────
+
+router.get("/inbox", requireAuth, inbox.getInbox);
+router.get("/inbox/unread-count", requireAuth, inbox.getUnreadCount);
+router.post("/inbox/read", requireAuth, rateLimit("inbox", 60, 30), validate(inboxReadSchema), inbox.markRead);
+router.post("/inbox/read-all", requireAuth, rateLimit("inbox", 60, 30), inbox.markAllRead);
+router.post("/inbox/dismiss", requireAuth, rateLimit("inbox", 60, 30), validate(inboxDismissSchema), inbox.dismissInboxEvent);
+router.post("/inbox/dismiss-batch", requireAuth, rateLimit("inbox", 60, 30), validate(inboxDismissBatchSchema), inbox.dismissBatch);
+router.post("/inbox/action", requireAuth, rateLimit("inbox", 60, 30), validate(inboxActionSchema), inbox.handleInboxAction);
+
+// ─── Main Content V1 (Canonical) ────────────────────────────────────
+
+router.post("/content/create", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(createContentSchema), mainContent.createContent);
+router.get("/content/list", requireAuth, mainContent.listContent);
+router.post("/content/delete-batch", requireAuth, rateLimit("delete-batch", 60, 5), validate(deleteContentBatchSchema), mainContent.deleteContentBatch);
+router.delete("/content/:postId", requireAuth, rateLimit("delete", 60, 20), mainContent.deleteContent);
+router.get("/content/:postId", requireAuth, mainContent.getContent);
+router.post("/content/:postId/like", requireAuth, mainContent.toggleLike);
+router.get("/content/:postId/interactions", requireAuth, mainContent.getInteractions);
+router.post("/content/:postId/interaction", requireAuth, validate(createInteractionSchema), mainContent.createInteraction);
+router.patch("/content/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
+router.delete("/content/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
+router.get("/content/:postId/likes", requireAuth, mainContent.getLikeActors);
+
+// ─── Feed Legacy (DEPRECATED — use /content/* above) ────────────────
+// These routes are kept temporarily for backward compatibility.
+// They now delegate to mainContentService internally for like/interaction/likes.
+// Target removal: next major pass after all consumers migrate.
+
+router.post("/upload", requireAuth, upload.array("media"), validate(legacyUploadSchema), feed.post);
+router.get("/posts", requireAuth, feed.fetchPosts);
+router.get("/posts/:postId/interactions", requireAuth, mainContent.getInteractions);
+router.get("/posts/:postId/likes", requireAuth, mainContent.getLikeActors);
+router.post("/posts/:postId/interaction", requireAuth, validate(createInteractionSchema), mainContent.createInteraction);
+router.patch("/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
+router.delete("/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
+router.post("/posts/:postId/like", requireAuth, mainContent.toggleLike);
+
+// ─── Feed V2 (Subaccount-Aware Interactions) ────────────────────────
+
+router.post("/feed/posts/:postId/like", requireAuth, feedInteraction.toggleLikeV2);
+router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
+router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
+router.patch("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
+router.delete("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
+router.post("/feed/share", requireAuth, validate(shareContentSchema), feedInteraction.shareContent);
+router.post("/feed/share/external", requireAuth, validate(externalShareSchema), feedInteraction.trackExternalShare);
+
+// Profile Verse library engagement. These act on a concrete self-Verse
+// instance; access is rechecked by the service for every request.
+router.get("/profile/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-read", 60, 60), profileVerseLibrary.listComments);
+router.post("/profile/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-write", 60, 20), validate(profileVerseCommentSchema), profileVerseLibrary.createComment);
+router.patch("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), validate(profileVerseCommentEditSchema), profileVerseLibrary.editComment);
+router.delete("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), profileVerseLibrary.deleteComment);
+router.post("/profile/verses/:verseId/like", requireAuth, rateLimit("profile-verse-like", 60, 60), profileVerseLibrary.toggleLike);
+router.patch("/profile/verses/:verseId/publication", requireAuth, rateLimit("profile-verse-publication", 60, 20), validate(profileVersePublicationSchema), profileVerseLibrary.updatePublication);
+
+// Request-to-join for invite-only self-Verses. The owner's decision runs
+// through /inbox/action (an actionable verse_join_requested event), so there
+// is no approve/decline route here — one decision path, one authority check.
+router.get("/verses/:verseId/join-request", requireAuth, verseJoinRequest.getMyJoinRequest);
+router.post("/verses/:verseId/join-request", requireAuth, rateLimit("verse-join-request", 3600, 10), validate(verseJoinRequestSchema), verseJoinRequest.createJoinRequest);
+router.delete("/verses/:verseId/join-request", requireAuth, rateLimit("verse-join-request-cancel", 60, 20), verseJoinRequest.cancelJoinRequest);
+router.get("/verses/:verseId/join-requests", requireAuth, verseJoinRequest.listJoinRequests);
+
+// ─── Messaging (Foundation) ──────────────────────────────────────────
+
+router.get("/messages/contacts", requireAuth, messaging.getContacts);
+router.get("/messages/threads", requireAuth, messaging.getThreads);
+router.get("/messages/unread-summary", requireAuth, messaging.getUnreadSummary);
+router.get("/messages/threads/:threadId", requireAuth, messaging.getThread);
+router.post("/messages/thread", requireAuth, validate(createThreadSchema), messaging.createThread);
+router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), uploadChat.array("attachments", 4), validate(sendMessageSchema), messaging.sendMessage);
+router.post("/messages/forward", requireAuth, rateLimit("msg", 60, 30), validate(mainMessageForwardSchema), messaging.forwardMessage);
+router.patch("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageEditSchema), messaging.editMessage);
+router.delete("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageDeleteSchema), messaging.deleteMessage);
+router.post("/messages/threads/:threadId/read", requireAuth, messaging.markThreadRead);
+router.post("/messages/read", requireAuth, messaging.markThreadRead);
+
+// Per-side closure. Closing hides the thread from the caller's rail only; the
+// thread is destroyed outright once every seat on it is closed.
+router.post("/messages/threads/:threadId/close", requireAuth, rateLimit("msg-thread", 60, 20), messaging.closeThread);
+router.post("/messages/threads/:threadId/open", requireAuth, rateLimit("msg-thread", 60, 20), messaging.reopenThread);
+
+// Group threads. `createGroup` and `updateGroup` are multipart because both
+// carry the group picture; the rest are plain JSON.
+router.post("/messages/group", requireAuth, rateLimit("msg-group", 300, 10), uploadChat.single("avatar"), messaging.createGroup);
+router.get("/messages/threads/:threadId/group", requireAuth, messaging.getGroupDetail);
+router.patch("/messages/threads/:threadId/group", requireAuth, rateLimit("msg-group", 60, 20), uploadChat.single("avatar"), messaging.updateGroup);
+router.post("/messages/threads/:threadId/members", requireAuth, rateLimit("msg-group", 60, 20), messaging.inviteGroupMembers);
+router.post("/messages/threads/:threadId/members/:memberId/role", requireAuth, rateLimit("msg-group", 60, 20), messaging.setGroupMemberRole);
+router.post("/messages/threads/:threadId/transfer", requireAuth, rateLimit("msg-group", 60, 10), messaging.transferGroupOwnership);
+router.post("/messages/threads/:threadId/leave", requireAuth, rateLimit("msg-group", 60, 10), messaging.leaveGroup);
+
+// ─── Settings (Foundation) ───────────────────────────────────────────
+
+router.get("/settings", requireAuth, settings.getSettings);
+router.patch("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
+router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
+router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
+router.get("/legal/consent-status", requireAuth, legalConsent.getConsentStatus);
+router.post("/legal/accept", requireAuth, legalConsent.acceptLegalDocuments);
+
+// Backer ads preference (Kickstarter backer privilege)
+router.get("/ads/preference", requireAuth, backerAds.getAdsPreference);
+router.post("/ads/preference", requireAuth, backerAds.setAdsPreference);
+
+// ─── Block List (Safety) ─────────────────────────────────────────────
+
+router.get("/settings/blocks", requireAuth, blockService.getBlocks);
+router.post("/settings/blocks", requireAuth, blockService.addBlock);
+router.delete("/settings/blocks/:targetUserId", requireAuth, blockService.removeBlock);
+// What relation the caller holds toward one person. The global block/restrict
+// modal opens from anywhere and has to know before it renders.
+router.get("/settings/blocks/relation/:targetUserId", requireAuth, blockService.getRelation);
+
+// ─── Verse Hub (Foundation) ──────────────────────────────────────────
+
+router.get("/overview", requireAuth, verseHub.getOverview);
+router.get("/verses/hub", requireAuth, verseHub.getVerseHub);
+router.get("/verses/joined", requireAuth, verseHub.getJoinedVerses);
+router.post("/verses/join", requireAuth, rateLimit("vjoin", 60, 5), validate(joinVerseSchema), verseHub.joinVerse);
+router.post("/verses/feedback", requireAuth, verseHub.recordFeedback);
+router.get("/verses/subaccounts", requireAuth, verseHub.getSubaccountPanel);
+router.post("/verses/subaccounts/default", requireAuth, verseHub.setDefaultVerse);
+router.post("/verses/subaccounts/pin", requireAuth, verseHub.updatePinnedVerse);
+router.post("/verses/favourite", requireAuth, verseHub.toggleFavouriteVerse);
+router.post("/verses/leave", requireAuth, verseHub.leaveVerse);
+router.get("/verses/recommendations", requireAuth, verseHub.getRecommendations);
+router.get("/verses/directory", requireAuth, verseHub.getVerseDirectory);
+router.get("/verses/search", requireAuth, verseHub.searchVerses);
+
+// ─── Verse Root Settings ────────────────────────────────────────────
+
+router.get("/verses/settings-root", requireAuth, verseRootSettings.getVerseRootSettings);
+router.patch("/verses/settings-root", requireAuth, verseRootSettings.patchVerseRootSettings);
+
+// ─── Lightweight Joined List (Gear Drawer) ──────────────────────────
+
+router.get("/verses/joined-list", requireAuth, async (req, res) => {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    // PHASE 10B-A2 Task 6 — instance-aware joined list. Each row carries
+    // `verseId`, `subaccountId`, `slug`, and the manifest's `defaultSurface`
+    // so the frontend can thread verseId to default/pin/favourite setters
+    // and route entries to the archetype's declared landing surface.
+    const [{ getJoinedMemberships }, { getSettingsRow }] = await Promise.all([
+      import("./models/verseHubModel.js"),
+      import("./models/settingsModel.js"),
+    ]);
+
+    const [memberships, settingsRow] = await Promise.all([
+      getJoinedMemberships(userId),
+      getSettingsRow(userId),
+    ]);
+
+    const settings = settingsRow?.settings || {};
+    const defaultVerse = String(settings?.verses?.defaultVerse || "").trim().toLowerCase() || null;
+    const pinned = Array.isArray(settings?.platform?.quickSwitchPinnedVerses)
+      ? settings.platform.quickSwitchPinnedVerses.map((v) => String(v).trim().toLowerCase()).filter(Boolean)
+      : [];
+    const favourites = Array.isArray(settings?.verses?.favouriteVerses)
+      ? settings.verses.favouriteVerses.map((v) => String(v).trim().toLowerCase()).filter(Boolean)
+      : [];
+
+    const dedupeIds = (values) => Array.from(new Set(
+      (Array.isArray(values) ? values : [])
+        .map((v) => Number(v))
+        .filter((n) => Number.isFinite(n) && n > 0)
+    ));
+    const defaultVerseId = Number(settings?.verses?.defaultVerseId);
+    const defaultVerseIdValue = Number.isFinite(defaultVerseId) && defaultVerseId > 0 ? defaultVerseId : null;
+    const pinnedIds = dedupeIds(settings?.platform?.quickSwitchPinnedVerseIds);
+    const favouriteIds = dedupeIds(settings?.verses?.favouriteVerseIds);
+    const favouriteVerseOrder = Array.isArray(settings?.verses?.favouriteVerseOrder)
+      ? settings.verses.favouriteVerseOrder.map((value) => String(value || "").trim().toLowerCase()).filter(Boolean)
+      : [];
+
+    // PHASE 3 — instance-native settings isolation. A self-verse (non
+    // predefined, carries a verseId) resolves default/pin/favourite ONLY from
+    // the verseId lists, never from the shared `aesthetic_club` versetype key —
+    // otherwise pinning one self-verse would mark every sibling self-verse
+    // pinned too. Predefined verses keep legacy key matching. The rule lives in
+    // a pure, contract-tested helper so the backend and the Phase 3 contract
+    // share one definition.
+    const joined = (memberships || [])
+      .map((m) => {
+        const flags = resolveInstanceSettingFlags(
+          { verseId: m.verseId, versetype: m.versetype, isPredefined: m.isPredefined === true },
+          {
+            defaultVerse,
+            defaultVerseId: defaultVerseIdValue,
+            pinnedKeys: pinned,
+            pinnedIds,
+            favouriteKeys: favourites,
+            favouriteIds,
+          },
+        );
+        return {
+          verseKey:       m.versetype,
+          verseId:        m.verseId,
+          subaccountId:   m.subaccountId,
+          slug:           m.slug,
+          name:           m.name,
+          isPredefined:   m.isPredefined === true,
+          defaultSurface: m.defaultSurface,
+          archetype:      m.archetype,
+          recipeKey:      m.recipeKey || null,
+          joinedAt:       m.joinedAt,
+          isDefault:      flags.isDefault,
+          isPinned:       flags.isPinned,
+          isFavourite:    flags.isFavourite,
+        };
+      })
+      .filter((r) => r.verseKey);
+
+    return res.status(200).json({
+      joined,
+      defaultVerse,
+      defaultVerseId: defaultVerseIdValue,
+      pinned,
+      pinnedVerseIds: pinnedIds,
+      favourites,
+      favouriteVerseIds: favouriteIds,
+      favouriteVerseOrder,
+    });
+  } catch (error) {
+    logger.error({ err: error, context: "verses.joined-list" }, "Failed to fetch joined verse list");
+    return res.status(500).json({ message: "Failed to fetch joined list" });
+  }
+});
+
+// ─── Verse Event Ingestion (V1 Recommender) ─────────────────────────
+
+router.post("/verses/event", requireAuth, rateLimit("vevt-main", 60, 120), validate(verseHubEventSchema), async (req, res) => {
+  const userId = req.user?.id || req.session?.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const { verseKey, eventType, surface, context } = req.body;
+  if (!verseKey || !eventType) {
+    return res.status(400).json({ message: "verseKey and eventType are required" });
+  }
+
+  try {
+    const result = await verseEvent.recordEvent(userId, { verseKey, eventType, surface, context });
+    return res.status(200).json({ message: "Event recorded", ...result });
+  } catch (error) {
+    const msg = String(error?.message || "").toLowerCase();
+    if (msg.includes("invalid") || msg.includes("unknown") || msg.includes("disabled") || msg.includes("required")) {
+      return res.status(400).json({ message: error.message });
+    }
+    logger.error({ err: error, context: "verses.event" }, "Failed to record verse event");
+    return res.status(500).json({ message: "Failed to record verse event" });
+  }
+});
+
+// ─── Saved Content ──────────────────────────────────────────────────
+
+router.post("/saved/toggle", requireAuth, rateLimit("saved", 60, 30), savedContent.toggleSave);
+router.get("/saved", requireAuth, savedContent.getSavedContent);
+router.get("/saved/check", requireAuth, savedContent.checkSaved);
+
+// ─── Friends Corner ─────────────────────────────────────────────────
+
+router.get("/friends-corner", requireAuth, friendsCorner.getFriendsCorner);
+router.get("/friends-corner/:friendId/verses", requireAuth, friendsCorner.getFriendVerses);
+router.get("/friends-corner/:friendId/posts", requireAuth, friendsCorner.getFriendPosts);
+router.post("/friends-corner/:friendId/seen", requireAuth, rateLimit("fcorner", 60, 30), friendsCorner.markFriendSeen);
+
+// ─── Joined-Verse Feed (Content Packet Delivery) ────────────────────
+
+router.get("/feed/joined-verses", requireAuth, contentDelivery.getJoinedVerseFeed);
+
+// ─── Look Into (Verse Message Summaries + Full Thread Mode) ─────────
+
+router.get("/messages/look-into", requireAuth, lookInto.getLookIntoSummaries);
+router.get("/messages/look-into/thread", requireAuth, lookInto.getLookIntoThread);
+router.post("/messages/look-into/send", requireAuth, uploadChat.array("attachments", 4), validate(sendLookIntoMessageSchema), lookInto.sendLookIntoMessage);
+router.post("/messages/look-into/read", requireAuth, lookInto.markLookIntoRead);
+
+// ─── Verse Likes (Popularity + Recommendation Signal) ───────────────
+
+router.post("/verses/like", requireAuth, verseLike.toggleVerseLike);
+router.get("/verses/likes", requireAuth, verseLike.getUserVerseLikes);
+
+// ─── Verse Metadata Registry ────────────────────────────────────────
+
+router.get("/verses/metadata", requireAuth, async (req, res) => {
+  try {
+    const all = await getAllVerseMetadata();
+    return res.json({ metadata: Object.fromEntries(all) });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch verse metadata" });
+  }
+});
+
+router.get("/verses/metadata/:verseKey", requireAuth, async (req, res) => {
+  try {
+    const meta = await getVerseMetadata(req.params.verseKey);
+    if (!meta) return res.status(404).json({ error: "Verse not found" });
+    return res.json({ metadata: meta });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch verse metadata" });
+  }
+});
+
+router.get("/verses/browse", requireAuth, async (req, res) => {
+  try {
+    const browsable = await getBrowsableVerses();
+    return res.json({ verses: browsable });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch browsable verses" });
+  }
+});
+
+router.get("/verses/browse-stats", requireAuth, async (req, res) => {
+  try {
+    const stats = await getAllBrowseStats();
+    return res.json({ stats });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch browse stats" });
+  }
+});
+
+router.get("/verses/browse-stats/:verseKey", requireAuth, async (req, res) => {
+  try {
+    const stats = await getBrowseStats(req.params.verseKey);
+    if (!stats) return res.status(404).json({ error: "Verse not found" });
+    return res.json(stats);
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch verse browse stats" });
+  }
+});
+
+// ─── Verse Visual Cache Buster ───────────────────────────────────────
+
+router.patch("/verses/metadata/:verseKey/assets/cache-buster", requireAuth, async (req, res) => {
+  try {
+    const { verseKey } = req.params;
+    const { bump, set } = req.body || {};
+
+    const result = await bumpCacheBuster(verseKey, { bump, set });
+    const visuals = resolveVerseVisuals(result.assets);
+
+    return res.json({
+      verseKey,
+      cacheBuster: result.cacheBuster,
+      heroUrl: visuals.heroUrl,
+      backgroundUrl: visuals.backgroundUrl,
+    });
+  } catch (err) {
+    if (err.message?.includes("not found")) {
+      return res.status(404).json({ error: err.message });
+    }
+    logger.error({ err, context: "cache-buster" }, "Failed to bump verse visual cache buster");
+    return res.status(500).json({ error: "Failed to bump cache buster" });
+  }
+});
+
+// ─── Subaccount Cockpit ─────────────────────────────────────────────
+
+router.get("/cockpit", requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    const data = await cockpit.buildCockpitData(userId);
+    return res.json(projectMediaDeep(data));
+  } catch (err) {
+    logger.error({ err, context: "cockpit" }, "Failed to build cockpit data");
+    return res.status(500).json({ error: "Failed to build cockpit data" });
+  }
+});
+
+router.post("/cockpit/default", requireAuth, rateLimit("cockpit", 60, 30), validate(cockpitDefaultSchema), async (req, res) => {
+  try {
+    await cockpit.setDefault(req.session.user.id, req.body.subaccountId);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to set default" });
+  }
+});
+
+router.post("/cockpit/pin", requireAuth, rateLimit("cockpit", 60, 30), validate(cockpitPinSchema), async (req, res) => {
+  try {
+    const pinned = await cockpit.togglePin(req.session.user.id, req.body.subaccountId);
+    return res.json({ pinned });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to toggle pin" });
+  }
+});
+
+router.post("/cockpit/deactivate", requireAuth, rateLimit("cockpit", 60, 30), validate(cockpitDeactivateSchema), async (req, res) => {
+  try {
+    await cockpit.deactivateSubaccount(req.session.user.id, req.body.subaccountId, {
+      duration: req.body.duration,
+      reason: req.body.reason,
+    });
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to deactivate subaccount" });
+  }
+});
+
+router.post("/cockpit/reactivate", requireAuth, rateLimit("cockpit", 60, 30), validate(cockpitReactivateSchema), async (req, res) => {
+  try {
+    await cockpit.reactivateSubaccount(req.session.user.id, req.body.subaccountId);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to reactivate subaccount" });
+  }
+});
+
+router.post("/cockpit/slots", requireAuth, rateLimit("cockpit", 60, 30), validate(cockpitSlotsSchema), async (req, res) => {
+  try {
+    await cockpit.updateSlotOrder(req.session.user.id, req.body.slotMap);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to update slot order" });
+  }
+});
+
+router.post("/cockpit/backer-badge", requireAuth, rateLimit("cockpit", 60, 30), validate(cockpitBackerBadgeSchema), async (req, res) => {
+  try {
+    const result = await cockpit.setBackerBadgeVisibility(
+      req.session.user.id,
+      req.body.subaccountId,
+      req.body.showBackerBadge
+    );
+    return res.json({ success: true, ...result });
+  } catch (err) {
+    if (Number(err?.status) === 400) {
+      return res.status(400).json({
+        error: err?.message || "Backer badge is not available for this account",
+        code: err?.code || "backer_badge_unavailable",
+      });
+    }
+    return res.status(500).json({ error: "Failed to update backer badge visibility" });
+  }
+});
+
+router.post("/cockpit/backer-badge/redeem", requireAuth, rateLimit("backer_redeem", 15 * 60, 10), validate(backerRedeemSchema), async (req, res) => {
+  try {
+    const result = await redeemBackerClaim(req.body.backerCode, req.session.user.id);
+    if (!result.ok) {
+      const status = result.code === "already_backer" || result.code === "backer_badge_cap_reached" ? 409 : 400;
+      return res.status(status).json({ error: result.message, code: result.code });
+    }
+
+    // Update session with new backer state
+    req.session.user = {
+      ...req.session.user,
+      isBacker: true,
+      backerBadgeTier: result.grantValues?.backer_badge_tier || "kickstarter_gradient",
+    };
+
+    // Persist session so backer state survives across requests
+    if (typeof req.session.save === "function") {
+      await new Promise((resolve) => req.session.save(() => resolve()));
+    }
+
+    return res.json({
+      success: true,
+      isBacker: true,
+      backerBadgeTier: result.grantValues?.backer_badge_tier || "kickstarter_gradient",
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to redeem backer code" });
+  }
+});
+
+// ─── Per-Verse State Panel Registry ─────────────────────────────────
+
+router.get("/panels/:verseKey", requireAuth, (req, res) => {
+  const panels = getPanelsForVerse(req.params.verseKey);
+  return res.json({ panels });
+});
+
+router.get("/panels", requireAuth, (req, res) => {
+  const verseKeys = getRegisteredVerseKeys();
+  const registry = {};
+  for (const key of verseKeys) {
+    registry[key] = getPanelsForVerse(key);
+  }
+  return res.json({ registry });
+});
+
+// ─── Presence ───────────────────────────────────────────────────────
+
+router.post("/presence/heartbeat", requireAuth, rateLimit("presence", 60, 30), async (req, res) => {
+  try {
+    await presence.heartbeat(req.session.user.id);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to update presence" });
+  }
+});
+
+router.post("/presence/status", requireAuth, rateLimit("presence", 60, 30), validate(presenceStatusSchema), async (req, res) => {
+  try {
+    await presence.setStatus(req.session.user.id, req.body.status, req.body.customStatus);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+router.get("/presence/:userId", requireAuth, async (req, res) => {
+  try {
+    const data = await presence.getPresence(parseInt(req.params.userId), req.session.user.id);
+    return res.json(data);
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to get presence" });
+  }
+});
+
+router.post("/presence/batch", requireAuth, validate(presenceBatchSchema), async (req, res) => {
+  try {
+    const map = await presence.getPresenceBatch(req.body.userIds || [], req.session.user.id);
+    return res.json({ presences: Object.fromEntries(map) });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to get presence batch" });
+  }
+});
+
+// ─── Connectors ─────────────────────────────────────────────────────
+
+router.get("/connectors", requireAuth, async (req, res) => {
+  try {
+    const data = await connectors.getUserConnectors(req.session.user.id);
+    // `cards` is the rendered shape the profile connector card consumes, built
+    // here so the self view and the viewer view (in /profile/:username/activity)
+    // cannot drift apart. `unlockedTileKeys` is what a linked Discord's verified
+    // connections light up — see collectUnlockedTileKeys.
+    const cards = data.map((row) => connectors.buildConnectorCardView(row)).filter(Boolean);
+    return res.json({
+      connectors: data,
+      cards,
+      unlockedTileKeys: connectors.collectUnlockedTileKeys(cards),
+    });
+  } catch (err) {
+    logger.error({ err, context: "connectors.list" }, "Failed to fetch connectors");
+    return res.status(500).json({ error: "Failed to fetch connectors" });
+  }
+});
+
+router.post("/connectors/link", requireAuth, rateLimit("connector", 60, 30), validate(linkConnectorSchema), async (req, res) => {
+  try {
+    await connectors.linkConnector(req.session.user.id, req.body);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to link connector" });
+  }
+});
+
+router.post("/connectors/unlink", requireAuth, validate(unlinkConnectorSchema), async (req, res) => {
+  try {
+    await connectors.unlinkConnector(req.session.user.id, req.body.connectorType, req.body.connectorKey);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to unlink connector" });
+  }
+});
+
+router.get("/connectors/activity", requireAuth, async (req, res) => {
+  try {
+    const data = await connectors.getRecentActivity(req.session.user.id, parseInt(req.query.limit) || 10);
+    return res.json({ activity: data, slots: connectors.buildActivitySlots(data) });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch connector activity" });
+  }
+});
+
+router.get("/connectors/catalog", requireAuth, (req, res) => {
+  return res.json({ catalog: connectors.CONNECTOR_CATALOG });
+});
+
+// ─── Spotify OAuth ──────────────────────────────────────────────────
+
+router.get("/connectors/spotify/start", requireAuth, spotifyConnector.startSpotifyOAuth);
+router.get("/connectors/spotify/callback", requireAuth, spotifyConnector.handleSpotifyCallback);
+router.post("/connectors/spotify/disconnect", requireAuth, spotifyConnector.disconnectSpotify);
+
+// ─── Profile Resolver (username-first, canonical URL support) ────────
+
+router.get("/profile/public/resolve/:username", async (req, res) => {
+  try {
+    const rawUsername = String(req.params.username || "").trim();
+    if (!rawUsername) {
+      return res.status(400).json({ error: "Username is required" });
+    }
+
+    const resolved = await identityModel.resolveCanonicalUsername(rawUsername);
+    if (!resolved) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+    if (await isDormantAccount(resolved.userId)) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+
+    const payload = await buildPublicProfilePayload(resolved.userId, { contentLimit: 1 });
+    if (!payload?.ok) {
+      return res.status(Number(payload?.status || 500)).json({ error: payload?.error || "Failed to resolve profile" });
+    }
+
+    return res.status(200).json({
+      userId: payload.userId,
+      username: rawUsername,
+      canonicalUsername: payload.canonicalUsername,
+      isPrivate: false,
+      profile: payload.aggregated,
+      verses: [],
+      isOwnProfile: false,
+    });
+  } catch (err) {
+    logger.error({ err, context: "profile.publicResolve" }, "Failed to resolve public profile by username");
+    return res.status(500).json({ error: "Failed to resolve profile" });
+  }
+});
+
+router.get("/profile/public/:userId", async (req, res) => {
+  try {
+    if (await isDormantAccount(req.params.userId)) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+    const payload = await buildPublicProfilePayload(req.params.userId, {
+      contentLimit: Math.max(10, Math.min(parseInt(req.query.contentLimit) || 24, 80)),
+      contentBefore: req.query.contentBefore || null,
+    });
+
+    if (!payload?.ok) {
+      return res.status(Number(payload?.status || 500)).json({ error: payload?.error || "Failed to build profile" });
+    }
+
+    return res.json(payload.aggregated);
+  } catch (err) {
+    logger.error({ err, context: "profile.publicAggregate" }, "Failed to build public aggregated profile");
+    return res.status(500).json({ error: "Failed to build profile" });
+  }
+});
+
+router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 10), async (req, res) => {
+  try {
+    const viewerUserId = req.session.user.id;
+    const rawUsername = String(req.params.username || "").trim();
+
+    if (!rawUsername) {
+      return res.status(400).json({ error: "Username is required" });
+    }
+
+    // Resolve username to canonical form (case-insensitive)
+    const resolved = await identityModel.resolveCanonicalUsername(rawUsername);
+    if (!resolved) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+
+    const { userId: profileUserId, canonicalUsername } = resolved;
+    const isOwnProfile = Number(viewerUserId) === Number(profileUserId);
+    if (!isOwnProfile && await isDormantAccount(profileUserId)) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+
+    // Block check
+    if (!isOwnProfile) {
+      try {
+        const blocked = await blockModel.isBlocked(viewerUserId, profileUserId);
+        if (blocked) {
+          return res.status(403).json({ error: "Profile unavailable" });
+        }
+      } catch {
+        return res.status(403).json({ error: "Profile unavailable" });
+      }
+    }
+
+    // Fetch core user + profile + friends
+    const [{ data: user, error: userErr }, { data: profile }, { data: friendRows }] = await Promise.all([
+      supabase.from("rora").select(PROFILE_USER_SELECT).eq("id", profileUserId).maybeSingle(),
+      supabase.from("user_profiles").select("*").eq("user_id", profileUserId).maybeSingle(),
+      supabase.from("friends").select("friend_id").eq("user_id", profileUserId),
+    ]);
+
+    if (userErr || !user) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+
+    const friendIds = (friendRows || []).map((f) => Number(f.friend_id)).filter((id) => Number.isFinite(id));
+    const viewerRelation = getViewerRelation(viewerUserId, profileUserId, friendIds);
+    const { profile: effectiveProfile } = await withEffectiveActivityPrivacy(profileUserId, profile || {});
+
+    // Privacy check — return limited data for private profiles
+    if (!isOwnProfile) {
+      try {
+        const { allowed } = await canViewUserProfile(
+          viewerUserId,
+          profileUserId,
+          (profile || {}).privacy_settings || {},
+        );
+        if (!allowed) {
+          return res.status(200).json({
+            userId: profileUserId,
+            username: rawUsername,
+            canonicalUsername,
+            isPrivate: true,
+            profile: {
+              core: {
+                userId: profileUserId,
+                username: canonicalUsername,
+                profilePicture: resolveProfilePicture((profile || {}).profile_picture),
+                // The effective profile carries the resolved visibility. Reading
+                // the raw row here used to report "private" for everyone, since
+                // the key exists on no profile row.
+                profileVisibility: effectiveProfile.privacy_settings?.profileVisibility,
+              },
+            },
+            verses: [],
+            isOwnProfile: false,
+          });
+        }
+      } catch {
+        return res.status(500).json({ error: "Unable to verify profile access" });
+      }
+    }
+
+    const projectedFriendIds = await resolveProfileFriendProjection({
+      profileUserId,
+      viewerUserId,
+      profileFriendIds: friendIds,
+    });
+
+    // Build full aggregated profile
+    const [
+      { count: verseCount },
+      { count: contentCount },
+      presenceData,
+      verseRowsResult,
+    ] = await Promise.all([
+      supabase.from("verse_sub_accounts").select("*", { count: "exact", head: true }).eq("user_id", profileUserId).is("deactivated_at", null),
+      supabase.from("rora_posts").select("*", { count: "exact", head: true }).eq("user_id", profileUserId).is("verse_type", null),
+      presence.getPresence(profileUserId, viewerUserId),
+      supabase.from("verse_sub_accounts").select("versetype, last_active_at").eq("user_id", profileUserId).is("deactivated_at", null),
+    ]);
+
+    // Friend enrichment
+    let friendsForAggregation = [];
+    if (projectedFriendIds.length > 0) {
+      const [{ data: fu }, { data: fp }] = await Promise.all([
+        supabase.from("rora").select("id, username, name").in("id", projectedFriendIds),
+        supabase.from("user_profiles").select("user_id, profile_picture").in("user_id", projectedFriendIds),
+      ]);
+      const friendUserMap = Object.fromEntries((fu || []).map((row) => [Number(row.id), row]));
+      const friendPfpMap = Object.fromEntries((fp || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
+      friendsForAggregation = projectedFriendIds.map((id) => ({
+        friend_id: id,
+        username: friendUserMap[id]?.username || "Unknown",
+        display_name: friendUserMap[id]?.name || friendUserMap[id]?.username || "Unknown",
+        profile_picture: friendPfpMap[id] || null,
+      }));
+    }
+
+    const aggregated = buildAggregatedProfile({
+      user,
+      profile: effectiveProfile,
+      viewerRelation,
+      viewerUserId,
+      counts: { verseCount: verseCount || 0, subaccountCount: verseCount || 0, contentCount: contentCount || 0 },
+      friends: friendsForAggregation,
+      presence: presenceData,
+    });
+
+    // Verse list for the profile
+    const verses = (verseRowsResult?.data || []).map((row) => ({
+      verseKey: String(row.versetype || "").trim().toLowerCase(),
+      lastActiveAt: row.last_active_at || null,
+    }));
+
+    return res.status(200).json({
+      userId: profileUserId,
+      username: rawUsername,
+      canonicalUsername,
+      isPrivate: false,
+      profile: aggregated,
+      verses,
+      isOwnProfile,
+    });
+  } catch (err) {
+    logger.error({ err, context: "profile.resolve" }, "Failed to resolve profile by username");
+    return res.status(500).json({ error: "Failed to resolve profile" });
+  }
+});
+
+// ─── Profile (Aggregated + Privacy) ─────────────────────────────────
+
+router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async (req, res) => {
+  try {
+    const viewerUserId = req.session.user.id;
+    const profileUserId = parseInt(req.params.userId);
+    if (Number(viewerUserId) !== Number(profileUserId) && await isDormantAccount(profileUserId)) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+
+    // Block check: return 403 if blocked
+    if (viewerUserId !== profileUserId) {
+      try {
+        const blocked = await blockModel.isBlocked(viewerUserId, profileUserId);
+        if (blocked) {
+          return res.status(403).json({ error: "Profile not available" });
+        }
+      } catch {
+        // Fail-closed: if block check fails, deny access
+        return res.status(500).json({ error: "Unable to verify profile access" });
+      }
+
+      // Profile visibility check
+      try {
+        const { allowed } = await canViewUserProfile(viewerUserId, profileUserId);
+        if (!allowed) {
+          return res.status(403).json({
+            error: "This profile is not available",
+            profile: buildRedactedProfile(profileUserId),
+          });
+        }
+      } catch {
+        // Fail-closed: if visibility check fails, deny access
+        return res.status(500).json({ error: "Unable to verify profile access" });
+      }
+    }
+
+    const contentLimit = Math.max(10, Math.min(parseInt(req.query.contentLimit) || 30, 80));
+    const contentBefore = req.query.contentBefore || null;
+    const savedLimit = Math.max(10, Math.min(parseInt(req.query.savedLimit) || 30, 80));
+    const savedBefore = req.query.savedBefore || null;
+
+    const [{ data: user, error: userErr }, { data: profile }, { data: friendRows }] = await Promise.all([
+      supabase
+        .from("rora")
+        .select(PROFILE_USER_SELECT)
+        .eq("id", profileUserId)
+        .maybeSingle(),
+      supabase
+        .from("user_profiles")
+        .select("*")
+        .eq("user_id", profileUserId)
+        .maybeSingle(),
+      supabase
+        .from("friends")
+        .select("friend_id")
+        .eq("user_id", profileUserId),
+    ]);
+
+    if (userErr || !user) return res.status(404).json({ error: "User not found" });
+
+    const friendIds = (friendRows || []).map((f) => Number(f.friend_id)).filter((id) => Number.isFinite(id));
+    const viewerRelation = getViewerRelation(viewerUserId, profileUserId, friendIds);
+    const projectedFriendIds = await resolveProfileFriendProjection({
+      profileUserId,
+      viewerUserId,
+      profileFriendIds: friendIds,
+    });
+    const { profile: effectiveProfile } = await withEffectiveActivityPrivacy(profileUserId, profile || {});
+    const effectivePrivacy = effectiveProfile.privacy_settings || {};
+    const visible = (key) => isFieldVisible(key, viewerRelation, effectivePrivacy, { viewerUserId });
+
+    const [
+      { count: verseCount },
+      presenceData,
+      friendPresenceMap,
+      connectorActivityRows,
+      verseRowsResult,
+      newVerseActivityData,
+      newFriendsActivityData,
+    ] = await Promise.all([
+      supabase
+        .from("verse_sub_accounts")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", profileUserId)
+        .is("deactivated_at", null),
+      presence.getPresence(profileUserId, viewerUserId),
+      presence.getPresenceBatch(projectedFriendIds, viewerUserId),
+      connectors.getRecentActivity(profileUserId, 10),
+      supabase
+        .from("verse_sub_accounts")
+        .select("versetype, last_active_at")
+        .eq("user_id", profileUserId)
+        .is("deactivated_at", null),
+      // New: real event-based verse activity (Card 1)
+      visible("verse_activity_visibility")
+        ? verseActivity.getProfileVerseActivity(profileUserId, { viewerUserId }).catch(() => null)
+        : Promise.resolve(null),
+      visible("friends_activity_visibility")
+        ? friendActivity.getFriendActivityStream(profileUserId, { viewerUserId, limit: 20 }).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+
+    let friendUsers = [];
+    let friendProfiles = [];
+    if (projectedFriendIds.length > 0) {
+      const [{ data: fu }, { data: fp }] = await Promise.all([
+        supabase
+          .from("rora")
+          .select("id, username, name")
+          .in("id", projectedFriendIds),
+        supabase
+          .from("user_profiles")
+          .select("user_id, profile_picture")
+          .in("user_id", projectedFriendIds),
+      ]);
+      friendUsers = fu || [];
+      friendProfiles = fp || [];
+    }
+
+    const friendUserMap = Object.fromEntries((friendUsers || []).map((row) => [Number(row.id), row]));
+    const friendPfpMap = Object.fromEntries((friendProfiles || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
+
+    const friendsForAggregation = projectedFriendIds.map((id) => ({
+      friend_id: id,
+      username: friendUserMap[id]?.username || "Unknown",
+      display_name: friendUserMap[id]?.name || friendUserMap[id]?.username || "Unknown",
+      profile_picture: friendPfpMap[id] || null,
+      presence_status: friendPresenceMap.get(id)?.status || "offline",
+    }));
+
+    // Legacy verse activity (from subaccount rows) — kept for backcompat
+    const verseGrouped = {};
+    for (const row of verseRowsResult?.data || []) {
+      const key = String(row.versetype || "").trim().toLowerCase();
+      if (!key) continue;
+      if (!verseGrouped[key]) {
+        verseGrouped[key] = {
+          verseKey: key,
+          eventCount: 0,
+          lastEventAt: null,
+        };
+      }
+      verseGrouped[key].eventCount += 1;
+      const stamp = row.last_active_at || null;
+      if (stamp && (!verseGrouped[key].lastEventAt || stamp > verseGrouped[key].lastEventAt)) {
+        verseGrouped[key].lastEventAt = stamp;
+      }
+    }
+    const verseActivityLegacy = {
+      recentActivity: Object.values(verseGrouped)
+        .sort((a, b) => String(b.lastEventAt || "").localeCompare(String(a.lastEventAt || "")))
+        .slice(0, 8),
+    };
+
+    // New: real event-based verse activity (or fallback to legacy)
+    const verseActivityPayload = newVerseActivityData;
+
+    const connectorActivity = {
+      recentActivity: (connectorActivityRows || []).slice(0, 8).map((row) => ({
+        connectorKey: row.connector_key,
+        connectorType: row.connector_type,
+        summary: row.summary || row.activity_type || "Activity update",
+        occurredAt: row.occurred_at,
+        detail: row.detail || null,
+      })),
+    };
+
+    // Main posts/tweets are no longer the Profile activity model. Only the
+    // Verse-system fan-out stream is rendered in this window.
+    const friendsActivityLegacy = null;
+    const friendsActivityPayload = newFriendsActivityData;
+
+    const verseLibrary = await profileVerseLibrary.fetchProfileVerseLibrary({
+      ownerUserId: profileUserId,
+      viewerUserId,
+      viewerRelation,
+      limit: contentLimit,
+      before: contentBefore,
+    });
+
+    const aggregated = buildAggregatedProfile({
+      user,
+      profile: effectiveProfile,
+      viewerRelation,
+      viewerUserId,
+      counts: {
+        verseCount: verseCount || 0,
+        subaccountCount: verseCount || 0,
+        contentCount: verseLibrary.totalCount,
+      },
+      friends: friendsForAggregation,
+      presence: presenceData,
+      verseActivity: verseActivityPayload,
+      connectorActivity,
+      friendsActivity: friendsActivityPayload,
+    });
+
+    // Add legacy + new activity fields for backcompat migration (section 6)
+    if (aggregated.activity) {
+      aggregated.activity.verseActivityLegacy = verseActivityLegacy;
+      aggregated.activity.friendsActivityLegacy = friendsActivityLegacy;
+    }
+
+    aggregated.viewerRelation = viewerRelation;
+    aggregated.content = {
+      mode: "content",
+      contentModel: "profile_verse_library_v1",
+      items: verseLibrary.items,
+      hasMore: verseLibrary.hasMore,
+      nextCursor: verseLibrary.nextCursor,
+    };
+
+    if (aggregated.savedContent) {
+      const saved = await savedContent.getSavedContentForProfile(profileUserId, {
+        limit: savedLimit,
+        before: savedBefore,
+      });
+      aggregated.savedContent = {
+        mode: "saved",
+        items: saved.items || [],
+        hasMore: !!saved.hasMore,
+        nextCursor: (saved.items || []).length > 0 ? saved.items[saved.items.length - 1].savedAt : null,
+      };
+    }
+
+    return res.json(aggregated);
+  } catch (err) {
+    logger.error({ err, context: "profile.aggregate" }, "Failed to build aggregated profile");
+    return res.status(500).json({ error: "Failed to build profile" });
+  }
+});
+
+// ─── Profile Activity (Lightweight) ─────────────────────────────────
+
+router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
+  try {
+    const viewerUserId = req.session.user.id;
+    const profileUserId = parseInt(req.params.userId);
+
+    // Block check
+    if (viewerUserId !== profileUserId) {
+      try {
+        const blocked = await blockModel.isBlocked(viewerUserId, profileUserId);
+        if (blocked) return res.status(403).json({ error: "Profile not available" });
+      } catch {
+        return res.status(500).json({ error: "Unable to verify profile access" });
+      }
+
+      try {
+        const { allowed } = await canViewUserProfile(viewerUserId, profileUserId);
+        if (!allowed) return res.status(403).json({ error: "Profile not available" });
+      } catch {
+        return res.status(500).json({ error: "Unable to verify profile access" });
+      }
+    }
+
+    // Determine viewer relation for privacy gating
+    const { data: friendRows } = await supabase
+      .from("friends")
+      .select("friend_id")
+      .eq("user_id", profileUserId);
+    const friendIds = (friendRows || []).map((f) => Number(f.friend_id)).filter(Number.isFinite);
+    const viewerRelation = getViewerRelation(viewerUserId, profileUserId, friendIds);
+
+    // Load profile privacy settings
+    const { data: profileRow } = await supabase
+      .from("user_profiles")
+      .select("privacy_settings")
+      .eq("user_id", profileUserId)
+      .maybeSingle();
+    const { profile: effectiveProfile } = await withEffectiveActivityPrivacy(profileUserId, {
+      privacy_settings: profileRow?.privacy_settings || {},
+    });
+    const privacy = effectiveProfile.privacy_settings || {};
+    const visible = (key) => isFieldVisible(key, viewerRelation, privacy, { viewerUserId });
+
+    // Load activity data in parallel (only what privacy allows)
+    const [verseActivityData, connectorActivityRows, friendsActivityData, linkedConnectorRows] = await Promise.all([
+      visible("verse_activity_visibility")
+        ? verseActivity.getProfileVerseActivity(profileUserId, { viewerUserId }).catch(() => null)
+        : Promise.resolve(null),
+      visible("connector_activity_visibility")
+        ? connectors.getRecentActivity(profileUserId, 10).catch(() => [])
+        : Promise.resolve([]),
+      visible("friends_activity_visibility")
+        ? friendActivity.getFriendActivityStream(profileUserId, { viewerUserId, limit: 20 }).catch(() => null)
+        : Promise.resolve(null),
+      // Linked connectors have their OWN visibility key, separate from
+      // connector ACTIVITY. Which accounts you have linked is identity, and
+      // showing it to other people is the entire point, so it defaults public.
+      // What a connector reports you doing — Spotify listening history — is
+      // behaviour, and keeps its own self-by-default key.
+      visible("linked_accounts_visibility")
+        ? connectors.getUserConnectors(profileUserId).catch(() => [])
+        : Promise.resolve([]),
+    ]);
+
+    const activity = {};
+    if (verseActivityData) activity.verseActivity = verseActivityData;
+
+    const connectorCards = (linkedConnectorRows || [])
+      .map((row) => connectors.buildConnectorCardView(row))
+      .filter(Boolean);
+    if (connectorCards.length > 0) {
+      activity.linkedConnectors = {
+        cards: connectorCards,
+        unlockedTileKeys: connectors.collectUnlockedTileKeys(connectorCards),
+      };
+    }
+    if (connectorActivityRows.length > 0) {
+      activity.connectorActivity = {
+        recentActivity: connectorActivityRows.slice(0, 8).map((row) => ({
+          connectorKey: row.connector_key,
+          connectorType: row.connector_type,
+          summary: row.summary || row.activity_type || "Activity update",
+          occurredAt: row.occurred_at,
+          detail: row.detail || null,
+        })),
+      };
+    }
+    if (friendsActivityData) activity.friendsActivity = friendsActivityData;
+
+    return res.json({ activity, viewerRelation });
+  } catch (err) {
+    logger.error({ err, context: "profile.activity" }, "Failed to load profile activity");
+    return res.status(500).json({ error: "Failed to load activity" });
+  }
+});
+
+// ─── Overview Polling (Aggregated) ──────────────────────────────────
+
+router.get("/overview/poll", requireAuth, overview.getOverviewPoll);
+
+// Per-VERSE mute, from the Overview's membership widget. Rate-limited with the
+// cockpit bucket because it is the same kind of small, user-scoped preference
+// write as pin/default.
+router.post("/overview/verse-mute", requireAuth, rateLimit("cockpit", 60, 30), async (req, res) => {
+  try {
+    const verseId = Number(req.body?.verseId);
+    if (!Number.isFinite(verseId) || verseId <= 0) {
+      return res.status(400).json({ error: "verseId is required" });
+    }
+    const result = await setVerseMuted({
+      userId: req.session.user.id,
+      verseId,
+      muted: req.body?.muted === true,
+    });
+    return res.json(result);
+  } catch (err) {
+    const status = Number(err?.status) || 500;
+    if (status === 500) {
+      logger.error({ err, context: "overview.verseMute" }, "Failed to set verse mute");
+    }
+    return res.status(status).json({ error: err?.message || "Failed to update mute" });
+  }
+});
+router.get("/overview/panel-data/:verseKey/:panelKey", requireAuth, overview.getPanelDataDirect);
+
+// ─── Per-Verse Subaccount Content Browsing ─────────────────────────
+
+router.get("/overview/subaccount/:subaccountId/content", requireAuth, subaccountContent.getSubaccountContent);
+router.get("/overview/subaccount/:subaccountId/profile", requireAuth, subaccountContent.getSubaccountProfile);
+
+// ─── Verse Message Bridge (Reply from Main) ────────────────────────
+
+router.post("/messages/verse-reply", requireAuth, validate(replyVerseDmSchema), verseBridge.replyToVerseDm);
+router.get("/messages/verse-thread/:threadId", requireAuth, verseBridge.getVerseThreadPreview);
+
+// ─── Calls (VC Foundation) ───────────────────────────────────────────
+
+router.post("/calls/create", requireAuth, validate(createCallSchema), calls.createCall);
+router.post("/calls/join", requireAuth, validate(callSessionSchema), calls.joinCall);
+router.post("/calls/token", requireAuth, validate(callSessionSchema), calls.getCallToken);
+router.post("/calls/end", requireAuth, validate(callSessionSchema), calls.endCall);
+router.post("/calls/leave", requireAuth, validate(callSessionSchema), calls.leaveCall);
+router.get("/calls/active", requireAuth, calls.getActiveCall);
+router.post("/calls/webhook", calls.handleWebhook);
+
+// ─── GIF Proxy ──────────────────────────────────────────────────────
+
+router.get("/gifs/search", requireAuth, gifProxy.searchGifs);
+router.get("/gifs/trending", requireAuth, gifProxy.trendingGifs);
+router.get("/gifs/:id", requireAuth, gifProxy.getGifById);
+
+// ─── Health ──────────────────────────────────────────────────────────
+
+router.get("/test", (req, res) => {
+  return res.status(200).json({ message: "Hi rora⭐" });
+});
+
+export default router;

@@ -1,0 +1,606 @@
+// READER — focused Reader View (editorial_journal.reader, Phase 3).
+//
+// Presentational, recipe-shared. Renders a single Reader work from the
+// normalized work shape (readerWork.normalizeWork): masthead topic, italic
+// display title, serif abstract/deck, body-lite, source label, and the
+// attached Reference Shelf items (Mode B — the full paper/PDF lives in
+// Resource Core, linked through metadata.reader.resourceIds). It NEVER renders
+// likes / comment counts / repost chrome — Reader is a reading room, not a
+// social feed.
+//
+// Used by:
+//   - ReaderArchiveBlock (internal full-surface view, onBack → archive)
+//   - VerseReaderBlock    (OPEN_VERSE_READER modal, onBack → close overlay)
+//
+// Access control stays with Resource Core: this component only shows resource
+// titles/types and calls `onOpenResource(resource)` — the parent fetches a
+// fresh signed/public access link at open time. No signed URL is rendered here.
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeft, Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
+  Newspaper, Quote, Lock, Users,
+  PenLine, Archive, RotateCcw, Loader2, Bookmark, ChevronLeft, ChevronRight,
+  MessageCircle, Send, Trash2, User,
+} from "lucide-react";
+import { formatWorkDate, readingMinutes } from "./readerWork.js";
+import { readerPresenceCopy } from "./readerRuntimeModel.js";
+
+const TYPE_ICON = {
+  pdf: FileText,
+  file: File,
+  link: Link2,
+  text: Newspaper,
+  image: ImageIcon,
+};
+
+function resourceType(resource) {
+  return String(resource?.resource_type || resource?.resourceType || "file").toLowerCase();
+}
+
+function VisibilityTag({ visibility }) {
+  const v = String(visibility || "public").toLowerCase();
+  if (v === "owner_only" || v === "private") {
+    return <span className="rd-vis private"><Lock size={12} strokeWidth={1.8} aria-hidden="true" /> Private</span>;
+  }
+  if (v === "members" || v === "followers") {
+    return <span className="rd-vis members"><Users size={12} strokeWidth={1.8} aria-hidden="true" /> Members</span>;
+  }
+  return null;
+}
+
+function ResourceRow({ resource, onOpen }) {
+  const type = resourceType(resource);
+  const Icon = TYPE_ICON[type] || File;
+  const title = String(resource?.title || resource?.label || "Reference").trim();
+  const desc = String(resource?.description || "").trim();
+  return (
+    <button type="button" className="rd-ref" aria-label={desc ? `${title} — ${desc}` : title}
+      onClick={() => onOpen && onOpen(resource)}>
+      <span className={`ic ${type}`} aria-hidden="true"><Icon size={18} strokeWidth={1.7} /></span>
+      <span className="info">
+        <span className="t">{title}</span>
+        <span className="d">{desc || type.toUpperCase()}</span>
+      </span>
+      <span className="act">
+        <VisibilityTag visibility={resource?.visibility} />
+        <span className="rd-ref-open">Open</span><ExternalLink size={14} strokeWidth={1.7} aria-hidden="true" />
+      </span>
+    </button>
+  );
+}
+
+function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onEdit, onDelete, busy }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(String(entry?.text || ""));
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const Wrapper = reply ? "article" : "div";
+  return (
+    <Wrapper className={reply ? "rd-reply" : "rd-thread-content"}>
+      <header>
+        {entry.author?.subaccountId && onOpenProfile ? (
+          <button type="button" className="rd-profile-link" onClick={() => onOpenProfile(entry.author.subaccountId)}>
+            {!reply ? <User size={12} aria-hidden="true" /> : null} {entry.author.displayName}
+          </button>
+        ) : <span>Former member</span>}
+        <span>{formatWorkDate(entry.createdAt)}{entry.editedAt ? " · edited" : ""}</span>
+      </header>
+      {editing ? (
+        <form className="rd-comment-edit" onSubmit={async (event) => { event.preventDefault(); if (await onEdit?.(entry.id, draft)) setEditing(false); }}>
+          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} autoFocus />
+          <div><button type="submit" className="rd-alink" disabled={busy || !draft.trim()}>Save edit</button><button type="button" className="rd-alink" onClick={() => { setEditing(false); setDraft(entry.text); }}>Cancel</button></div>
+        </form>
+      ) : <p>{entry.text}</p>}
+      <div className="rd-comment-actions">
+        {!reply ? <button type="button" className="rd-alink" onClick={() => onReply?.(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
+        {entry.canManage && !editing ? <button type="button" className="rd-alink" onClick={() => { setConfirmDelete(false); setDraft(entry.text); setEditing(true); }}>Edit</button> : null}
+        {entry.canManage ? (
+          confirmDelete
+            ? <><button type="button" className="rd-alink danger" disabled={busy} onClick={() => onDelete?.(entry.id)}>Confirm delete</button><button type="button" className="rd-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>
+            : <button type="button" className="rd-alink danger" onClick={() => { setEditing(false); setConfirmDelete(true); }}>Delete</button>
+        ) : null}
+      </div>
+    </Wrapper>
+  );
+}
+
+export default function ReaderView({
+  work,
+  resources = [],
+  resourcesLoading = false,
+  onBack,
+  onShare,
+  onOpenResource,
+  paperMode = false,
+  onTogglePaper,
+  onEdit,
+  onArchive,
+  onRestore,
+  onDelete,
+  mutationPending = false,
+  onOpenProfile,
+  onToggleSave,
+  savePending = false,
+  discussion,
+  onDiscussionChange,
+  onDiscussionSubmit,
+  onDiscussionReply,
+  onDiscussionMore,
+  onDiscussionEdit,
+  onDiscussionDelete,
+  backLabel = "Back to archive",
+}) {
+  const bodyParas = useMemo(() => {
+    const raw = String(work?.body || "").trim();
+    if (!raw) return [];
+    return raw.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  }, [work?.body]);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageCount, setPageCount] = useState(1);
+  const [focusMode, setFocusMode] = useState(false);
+  const articleRef = useRef(null);
+  const bodyRef = useRef(null);
+  const focusCloseRef = useRef(null);
+  const focusTriggerRef = useRef(null);
+  // Paging bookkeeping that must NOT re-run effects: the settle timer and the
+  // page the reader is currently resting on.
+  const settleRef = useRef(0);
+  const pageRef = useRef(0);
+  // The gesture handlers are native, non-passive listeners bound once per body,
+  // so they must not close over `pageCount` — they read it here instead.
+  const pageCountRef = useRef(1);
+  useEffect(() => { pageRef.current = pageIndex; }, [pageIndex]);
+  useEffect(() => { pageCountRef.current = pageCount; }, [pageCount]);
+  useEffect(() => { setPageIndex(0); setFocusMode(false); }, [work?.id]);
+
+  const reducedMotion = () =>
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+
+  // ONE page stride for every caller. The paged body is a fixed-height CSS
+  // multicolumn scroller, so a page is exactly one column box plus one gap —
+  // the scroller carries no inline padding of its own (the document page's
+  // margins live on the `.rd-rv-page` wrapper) precisely so this stays true.
+  const metrics = useCallback(() => {
+    const body = bodyRef.current;
+    if (!body) return { stride: 1, count: 1, max: 0 };
+    const gap = Number.parseFloat(window.getComputedStyle(body).columnGap) || 0;
+    // `getBoundingClientRect().width`, NOT `clientWidth`: `clientWidth` is
+    // rounded to an integer, and the sheet's own padding is a `clamp()` of a
+    // viewport unit, so the column box is very often fractional. Rounding it
+    // costs up to a pixel PER PAGE and accumulates — a seven-page work drifted
+    // 3px off its own stride and the last pages sat visibly off-register. The
+    // deck has no scrollbar gutter and the scroller carries no padding or
+    // border, so the border box IS the column box, exactly.
+    const width = body.getBoundingClientRect().width || body.clientWidth;
+    const stride = Math.max(1, width + gap);
+    const count = Math.max(1, Math.round((body.scrollWidth + gap) / stride));
+    return { stride, count, max: Math.max(0, body.scrollWidth - width) };
+  }, []);
+
+  const measurePages = useCallback(() => {
+    setPageCount(metrics().count);
+  }, [metrics]);
+
+  // Scroll to an EXACT page stride. Every programmatic move in the component
+  // goes through here so no caller can invent its own arithmetic and land the
+  // viewport between two pages.
+  const scrollToPage = useCallback((next, smooth = true) => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const { stride, count, max } = metrics();
+    const bounded = Math.max(0, Math.min(count - 1, Number(next) || 0));
+    body.scrollTo({
+      left: Math.min(max, bounded * stride),
+      behavior: smooth && !reducedMotion() ? "smooth" : "auto",
+    });
+    setPageIndex(bounded);
+  }, [metrics]);
+
+  const goToPage = useCallback((next) => scrollToPage(next, true), [scrollToPage]);
+
+  // The settle. Now that the deck's overflow is `hidden`, no GESTURE can leave
+  // the viewport between two pages — but the offset can still drift off a stride
+  // for reasons the reader never asked for: a reflow, a font swapping in late,
+  // an anchor scroll from `focus()` inside the body, or a caller writing
+  // `scrollLeft` directly. This quantizes any such offset back to a whole page.
+  // It is idempotent — the correcting scroll fires more scroll events, but the
+  // next settle already finds an exact position and does nothing, so it
+  // converges rather than oscillating.
+  const settleToNearestPage = useCallback(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const { stride, count, max } = metrics();
+    const nearest = Math.max(0, Math.min(count - 1, Math.round(body.scrollLeft / stride)));
+    const exact = Math.min(max, nearest * stride);
+    setPageIndex(nearest);
+    if (Math.abs(body.scrollLeft - exact) > 0.5) {
+      body.scrollTo({ left: exact, behavior: reducedMotion() ? "auto" : "smooth" });
+    }
+  }, [metrics]);
+
+  // Arming the settle on EVENT SILENCE alone is wrong: a browser that stalls
+  // for longer than the debounce window mid-scroll emits no scroll event, the
+  // timer fires against a position the viewport is still travelling through,
+  // and the reader is yanked back to the page they just left. The window
+  // therefore closes on POSITION stillness — if the offset moved while the
+  // timer was pending, the gap was a stall and the settle re-arms.
+  const armSettle = useCallback(() => {
+    window.clearTimeout(settleRef.current);
+    const armedAt = bodyRef.current ? bodyRef.current.scrollLeft : 0;
+    settleRef.current = window.setTimeout(() => {
+      const body = bodyRef.current;
+      if (!body) return;
+      if (Math.abs(body.scrollLeft - armedAt) > 0.5) { armSettle(); return; }
+      settleToNearestPage();
+    }, 130);
+  }, [settleToNearestPage]);
+
+  const onBodyScroll = useCallback((event) => {
+    const body = event.currentTarget;
+    const { stride, count } = metrics();
+    // The indicator follows the viewport live; the snap only happens on settle.
+    setPageIndex(Math.max(0, Math.min(count - 1, Math.round(body.scrollLeft / stride))));
+    armSettle();
+  }, [armSettle, metrics]);
+
+  useEffect(() => () => window.clearTimeout(settleRef.current), []);
+
+  useLayoutEffect(() => {
+    measurePages();
+    const body = bodyRef.current;
+    if (!body || typeof ResizeObserver === "undefined") return undefined;
+    // A reflow changes the stride, so the SAME page number now lives at a
+    // different offset. Re-anchoring here is what keeps a resize from leaving
+    // the reader halfway between two pages.
+    const observer = new ResizeObserver(() => {
+      measurePages();
+      const { stride, count, max } = metrics();
+      const bounded = Math.max(0, Math.min(count - 1, pageRef.current));
+      const exact = Math.min(max, bounded * stride);
+      if (Math.abs(body.scrollLeft - exact) > 0.5) body.scrollTo({ left: exact, behavior: "auto" });
+    });
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, [bodyParas, focusMode, measurePages, metrics]);
+
+  /** The one guard every gesture shares: is there a page in this direction? */
+  const pageInDirection = useCallback((direction) => {
+    const next = pageRef.current + direction;
+    if (next < 0 || next > pageCountRef.current - 1) return null;
+    return next;
+  }, []);
+
+  // Wheel-to-page has to be a NATIVE non-passive listener: React routes
+  // `onWheel` through a passive root listener, so `preventDefault()` inside a
+  // JSX handler is ignored and the vertical wheel kept scrolling the archive
+  // instead of turning the page.
+  //
+  // One gesture turns exactly ONE page. It used to add the raw delta to
+  // `scrollLeft`, which is what made the surface a free scroller: a trackpad
+  // flick left the reader mid-spread until the settle timer pulled them back.
+  // The cooldown is what keeps a single flick — which fires a long inertial tail
+  // of events — from flipping through the whole work.
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return undefined;
+    let readyAt = 0;
+    const onWheel = (event) => {
+      if (body.scrollWidth <= body.clientWidth) return;
+      const primary = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      if (Math.abs(primary) < 2) return;
+      const next = pageInDirection(primary > 0 ? 1 : -1);
+      // At either end the gesture belongs to the archive again, so it is left
+      // alone rather than swallowed against a wall.
+      if (next === null) return;
+      event.preventDefault();
+      const now = event.timeStamp || Date.now();
+      if (now < readyAt) return;
+      readyAt = now + 460;
+      goToPage(next);
+    };
+    body.addEventListener("wheel", onWheel, { passive: false });
+    return () => body.removeEventListener("wheel", onWheel);
+  }, [bodyParas, goToPage, pageInDirection]);
+
+  // Touch: a deliberate horizontal swipe turns one page. Anything else — and in
+  // particular any gesture with more vertical travel than horizontal — passes
+  // straight through to the archive, which is why the listeners are passive and
+  // the CSS declares `touch-action: pan-y`.
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return undefined;
+    let origin = null;
+    const onStart = (event) => {
+      origin = event.touches.length === 1
+        ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+        : null;
+    };
+    const onEnd = (event) => {
+      const start = origin;
+      origin = null;
+      const touch = event.changedTouches && event.changedTouches[0];
+      if (!start || !touch || body.scrollWidth <= body.clientWidth) return;
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+      const next = pageInDirection(dx < 0 ? 1 : -1);
+      if (next !== null) goToPage(next);
+    };
+    body.addEventListener("touchstart", onStart, { passive: true });
+    body.addEventListener("touchend", onEnd, { passive: true });
+    body.addEventListener("touchcancel", onEnd, { passive: true });
+    return () => {
+      body.removeEventListener("touchstart", onStart);
+      body.removeEventListener("touchend", onEnd);
+      body.removeEventListener("touchcancel", onEnd);
+    };
+  }, [bodyParas, goToPage, pageInDirection]);
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape" && focusMode) {
+        event.preventDefault(); setFocusMode(false); return;
+      }
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) return;
+      const body = bodyRef.current;
+      if (!body || pageCount <= 1) return;
+      // Page keys only turn pages while the reading surface is the active
+      // context. Otherwise Reader would swallow Page Up / Page Down for the
+      // whole document whenever a work happened to be open.
+      const active = document.activeElement;
+      const engaged = focusMode || body.contains(active) || articleRef.current?.contains(active);
+      if (!engaged) return;
+      if (event.key === "ArrowRight" || event.key === "PageDown") {
+        if (pageIndex < pageCount - 1) { event.preventDefault(); goToPage(pageIndex + 1); }
+      } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        if (pageIndex > 0) { event.preventDefault(); goToPage(pageIndex - 1); }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focusMode, goToPage, pageCount, pageIndex]);
+
+  useEffect(() => {
+    if (!focusMode || !articleRef.current) return undefined;
+    const article = articleRef.current;
+    const changed = [];
+    let branch = article;
+    while (branch.parentElement && branch.parentElement !== document.body) {
+      for (const sibling of branch.parentElement.children) {
+        if (sibling === branch || !(sibling instanceof HTMLElement)) continue;
+        changed.push([sibling, sibling.inert]);
+        sibling.inert = true;
+      }
+      branch = branch.parentElement;
+    }
+    focusCloseRef.current?.focus();
+    return () => {
+      changed.forEach(([element, previous]) => { element.inert = previous; });
+      if (focusTriggerRef.current?.isConnected) focusTriggerRef.current.focus();
+    };
+  }, [focusMode]);
+
+  if (!work) return null;
+
+  const published = formatWorkDate(work.publishedAt);
+  const mins = readingMinutes(work);
+  const attached = Array.isArray(resources) ? resources : [];
+  const filePublishedWork = bodyParas.length === 0 && attached.some((resource) =>
+    ["pdf", "file", "image"].includes(resourceType(resource)));
+  const presenceCopy = readerPresenceCopy(work.presence);
+
+  return (
+    <article ref={articleRef} className={`rd-readerview${paperMode ? " paper" : ""}${focusMode ? " focus" : ""}`}
+      data-role="reader-view" role={focusMode ? "dialog" : undefined} aria-modal={focusMode || undefined}
+      aria-label={focusMode ? `Focused reading: ${work.title}` : undefined}>
+      {/* Header row 1 — the work's identity and its controls share ONE band:
+          the title block leads and the control cluster trails it. The controls
+          stay FIRST in the DOM (reading order is unchanged from before; the
+          visual swap is `order` on the flex row), which is also what lets Focus
+          collapse this wrapper to `display: contents` and get the bar back as a
+          direct, stickyable child of the scrolling layer. */}
+      <div className="rd-rv-topline">
+        {/* In Focus this bar becomes the layer's own safe top toolbar (sticky,
+            inside the focus inset) so the exit control is reachable at every
+            scroll depth rather than only at the top of the reading surface. */}
+        <div className="rd-rv-bar" data-role="reader-view-bar">
+          <button type="button" className="rd-rv-back" data-role="reader-back" onClick={() => onBack && onBack()}>
+            <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" /> {backLabel}
+          </button>
+          <span className="sp" />
+          {work.archivedAt ? <span className="rd-vis private rd-rv-archived">
+            <Archive size={12} strokeWidth={1.8} aria-hidden="true" /> Archived
+          </span> : null}
+          {onTogglePaper ? (
+            <div className="rd-seg sm" role="group" aria-label="Reading mode">
+              <button type="button" className={paperMode ? "" : "on"} aria-pressed={!paperMode}
+                onClick={() => onTogglePaper(false)}>Ink</button>
+              <button type="button" className={paperMode ? "on" : ""} aria-pressed={paperMode}
+                onClick={() => onTogglePaper(true)}>Paper</button>
+            </div>
+          ) : null}
+          <button ref={focusCloseRef} type="button" className={`rd-ghostbtn${focusMode ? " on" : ""}`}
+            data-role="reader-focus-toggle" aria-pressed={focusMode} onClick={(event) => {
+              if (!focusMode) focusTriggerRef.current = event.currentTarget;
+              setFocusMode((value) => !value);
+            }}>
+            <BookOpen size={14} aria-hidden="true" /> {focusMode ? "Close focus" : "Focus"}
+          </button>
+          {onToggleSave && !work.archivedAt ? (
+            <button type="button" className="rd-ghostbtn" onClick={() => onToggleSave(work)}
+              disabled={savePending} aria-busy={savePending || undefined}>
+              {savePending ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" />
+                : <Bookmark size={14} fill={work.saved ? "currentColor" : "none"} aria-hidden="true" />}
+              {work.saved ? "Saved" : "Save"}
+            </button>
+          ) : null}
+          {onShare ? (
+            <button type="button" className="rd-ghostbtn" onClick={() => onShare(work)}>
+              <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
+            </button>
+          ) : null}
+          {onEdit && !work.archivedAt ? (
+            <button type="button" className="rd-ghostbtn" onClick={() => onEdit(work)} disabled={mutationPending}>
+              <PenLine size={14} strokeWidth={1.8} aria-hidden="true" /> Edit
+            </button>
+          ) : null}
+          {onArchive && !work.archivedAt ? (
+            <button type="button" className="rd-ghostbtn" onClick={() => onArchive(work)}
+              disabled={mutationPending} aria-busy={mutationPending || undefined}>
+              {mutationPending ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : <Archive size={14} strokeWidth={1.8} aria-hidden="true" />}
+              {mutationPending ? "Working…" : "Archive"}
+            </button>
+          ) : null}
+          {onRestore && work.archivedAt ? (
+            <button type="button" className="rd-ghostbtn" onClick={() => onRestore(work)}
+              disabled={mutationPending} aria-busy={mutationPending || undefined}>
+              {mutationPending ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : <RotateCcw size={14} strokeWidth={1.8} aria-hidden="true" />}
+              {mutationPending ? "Working…" : "Restore"}
+            </button>
+          ) : null}
+          {onDelete ? (
+            <button type="button" className="rd-ghostbtn danger" onClick={() => onDelete(work)} disabled={mutationPending}>
+              <Trash2 size={14} strokeWidth={1.8} aria-hidden="true" /> Delete
+            </button>
+          ) : null}
+        </div>
+
+        <header className="rd-rv-head">
+          {work.topic ? <div className="topic">{work.topic}</div> : null}
+          <h1>{work.title}</h1>
+          {/* The byline rule: the work's own standfirst on the left, who and
+              when on the right, sharing ONE ruled row. They were two stacked
+              bands, which spent a whole row of the surface on a single line of
+              13px metadata and pushed the document page that much further down.
+              Both are still their own elements, so neither loses its role. */}
+          <div className="rd-rv-byline">
+            {work.excerpt ? <p className="deck">{work.excerpt}</p> : null}
+            {/* The page controls belong on this row, not on a strip floating over
+                the sheet: as a bottom-sticky footer they painted across the
+                middle of the document with the rest of the page still visible
+                below them, which read as a rendering fault rather than as a
+                toolbar — most obviously in Focus, where the layer is taller than
+                the viewport. Centred here they sit between the standfirst and
+                the byline and never overlap the page at all. */}
+            {bodyParas.length && pageCount > 1 ? (
+              <nav className="rd-page-turner" aria-label="Work pages">
+                <button type="button" className="rd-btn sm" disabled={pageIndex === 0}
+                  onClick={() => goToPage(pageIndex - 1)}>
+                  <ChevronLeft size={14} aria-hidden="true" /> Previous page
+                </button>
+                <span aria-live="polite">Page {pageIndex + 1} of {pageCount}</span>
+                <button type="button" className="rd-btn sm" disabled={pageIndex === pageCount - 1}
+                  onClick={() => goToPage(pageIndex + 1)}>
+                  Next page <ChevronRight size={14} aria-hidden="true" />
+                </button>
+              </nav>
+            ) : null}
+            <div className="rd-rv-meta">
+              <span className="au">
+                <BookOpen size={14} strokeWidth={1.8} aria-hidden="true" />
+                {work.author?.subaccountId && onOpenProfile ? (
+                  <button type="button" className="nm rd-profile-link" onClick={() => onOpenProfile(work.author.subaccountId)}>
+                    {work.author?.name || "Curator"}
+                  </button>
+                ) : <span className="nm">{work.author?.name || "Curator"}</span>}
+              </span>
+              {published ? <span>{published}</span> : null}
+              <span>{mins} min read</span>
+              <VisibilityTag visibility={work.visibility} />
+              {presenceCopy ? (
+                <span className="rd-presence">
+                  <Users size={13} aria-hidden="true" /> {presenceCopy}
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </header>
+      </div>
+
+      {/* Mode B: the post carries an abstract/summary + body-lite; the full
+          paper/PDF lives in the Reference Shelf below. When there's no body
+          text we still show the abstract as the article surface. */}
+      {bodyParas.length ? (
+        // The document page. `.rd-rv-page` is the bounded canvas and owns the
+        // page margins; `.rd-rv-body` inside it is the padding-free multicolumn
+        // scroller, which is what keeps one page exactly one column stride. The
+        // article body is still ONE semantic element — pages are a layout of
+        // this text, never a copy of it.
+        <div className="rd-rv-page" data-role="reader-page">
+          <div ref={bodyRef} className="rd-rv-body rd-paged" tabIndex={0}
+            aria-label="Work text" onScroll={onBodyScroll}>
+            {bodyParas.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          </div>
+        </div>
+      ) : work.excerpt ? (
+        <div className="rd-rv-abstract">{work.excerpt}</div>
+      ) : (
+        <div className="rd-rv-body"><p>{filePublishedWork
+          ? "This work was published as a file. Open the full work below."
+          : "This work is a reference entry. Its sources and files are listed below."}</p></div>
+      )}
+
+      {(attached.length > 0 || resourcesLoading) ? (
+        <section className="rd-rv-related" data-role="reader-view-resources">
+          <div className="rd-sec"><h2>{filePublishedWork ? "Work file" : "Attached references"}</h2></div>
+          {resourcesLoading && attached.length === 0 ? (
+            <div className="rd-state">Loading references…</div>
+          ) : (
+            attached.map((r) => (
+              <ResourceRow key={r.id || r.resource_id} resource={r} onOpen={onOpenResource} />
+            ))
+          )}
+        </section>
+      ) : null}
+
+      {work.sourceLabel ? (
+        <div className="rd-rv-source">
+          <Quote size={15} strokeWidth={1.7} aria-hidden="true" />
+          <span>{work.sourceLabel}</span>
+        </div>
+      ) : null}
+
+      {work.discussionEnabled && !work.archivedAt ? (
+        <section className="rd-discussion" data-role="reader-discussion">
+          <div className="rd-sec"><h2>Discussion</h2><span className="ct">{work.discussion?.total || 0}</span></div>
+          {discussion?.replyTo ? (
+            <div className="rd-replying">Replying to {discussion.replyTo.author?.displayName || "a reader"}
+              <button type="button" className="rd-alink" onClick={() => onDiscussionReply?.(null)}>Cancel</button>
+            </div>
+          ) : null}
+          <div className="rd-comment-compose">
+            <label className="rd-sr" htmlFor="rd-discussion-text">Add to the discussion</label>
+            <textarea id="rd-discussion-text" maxLength={2000} value={discussion?.text || ""}
+              placeholder="Write a thoughtful response…" onChange={(event) => onDiscussionChange?.(event.target.value)} />
+            <button type="button" className="rd-btn primary" disabled={discussion?.busy || !String(discussion?.text || "").trim()}
+              onClick={onDiscussionSubmit}>
+              {discussion?.busy ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
+              {discussion?.busy ? "Publishing…" : "Publish"}
+            </button>
+          </div>
+          {discussion?.error ? <p className="rd-cmsg" role="alert">{discussion.error}</p> : null}
+          {discussion?.loading && !discussion?.threads?.length ? <div className="rd-state">Loading discussion…</div> : null}
+          {!discussion?.loading && !discussion?.error && !(discussion?.threads || []).length
+            ? <p className="rd-muted">No responses yet.</p> : null}
+          <div className="rd-threads">
+            {(discussion?.threads || []).map((thread) => (
+              <article className="rd-thread" key={thread.id}>
+                <ReaderDiscussionEntry entry={thread} onOpenProfile={onOpenProfile} onReply={onDiscussionReply}
+                  onEdit={onDiscussionEdit} onDelete={onDiscussionDelete} busy={discussion?.busy} />
+                {(thread.replies || []).map((reply) => (
+                  <ReaderDiscussionEntry key={reply.id} entry={reply} reply onOpenProfile={onOpenProfile}
+                    onEdit={onDiscussionEdit} onDelete={onDiscussionDelete} busy={discussion?.busy} />
+                ))}
+              </article>
+            ))}
+          </div>
+          {discussion?.cursor ? (
+            <button type="button" className="rd-btn" disabled={discussion.loading} onClick={onDiscussionMore}>
+              {discussion.loading ? "Loading…" : "Load earlier discussion"}
+            </button>
+          ) : null}
+        </section>
+      ) : null}
+    </article>
+  );
+}

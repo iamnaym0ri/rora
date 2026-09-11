@@ -1,0 +1,234 @@
+[
+  {
+    "name": "main",
+    "source": "docs/brand images/01-main-feed-desktop.png",
+    "crop": null,
+    "width": 1600,
+    "height": 1000,
+    "bytes": 76302,
+    "shipped": true,
+    "sourceSha256": "a6c944e93eef6b08d2a95f1335a1bbc3d4ebafafa0b0ebb0c0e6b90c0e319730",
+    "webpSha256": "a9733b62cbb28763fb939d12e5fc63fdbc7ff986691510878b0973313c5adf19"
+  },
+  {
+    "name": "reader",
+    "source": "docs/brand images/11-reader-quiet-machines-desktop.png",
+    "crop": null,
+    "width": 1600,
+    "height": 1000,
+    "bytes": 66988,
+    "shipped": true,
+    "sourceSha256": "ac531c034fd63cfeab809fad992e2d01c0f76cd94f02e11bcb16496051569bea",
+    "webpSha256": "be5007454ec08746ea6b5279922710a4d8b9ffccaeec108936e04f0ac3c2c595"
+  },
+  {
+    "name": "publisher",
+    "source": "docs/brand images/12-reader-publisher-desktop.png",
+    "crop": null,
+    "width": 1600,
+    "height": 1000,
+    "bytes": 41308,
+    "shipped": true,
+    "sourceSha256": "3f2e51ee4ce478f387a37be71c4d65ae7e792d02c335210d48d60474d30b1d7c",
+    "webpSha256": "7e6409efa7f14bb4f5c03b446a6f16320ccecbc0e46b50961b1e3747e30e92d1"
+  },
+  {
+    "name": "showcase",
+    "source": "docs/brand images/13-showcase-wall-desktop.png",
+    "crop": null,
+    "width": 1600,
+    "height": 1000,
+    "bytes": 50256,
+    "shipped": true,
+    "sourceSha256": "842f5c696366425e8339197ce2d0499f64996c0938e893195adab1398767842b",
+    "webpSha256": "a0d71de330571505b2547e7ece46c6b283b5c4fc29514d2a3e3e6e0d1d8c28f2"
+  },
+  {
+    "name": "rooms",
+    "source": "docs/brand images/14-community-room-network-desktop.png",
+    "crop": null,
+    "width": 1600,
+    "height": 1000,
+    "bytes": 20040,
+    "shipped": true,
+    "sourceSha256": "82c009d82cc286b2975fc7a68d13564097d3325290abfaf91d0d2599b75ee39e",
+    "webpSha256": "2f207b1bdb6d64e25d950f4e34a17238b9c08c7b90745f125a97d25e93a3b325"
+  },
+  {
+    "name": "studio",
+    "source": "docs/brand images/15-design-studio-desktop.png",
+    "crop": null,
+    "width": 1600,
+    "height": 1000,
+    "bytes": 79690,
+    "shipped": true,
+    "sourceSha256": "ad4fa6c8ba194bcf0a6aa15209d5a5f34002920adf7452310ffe50b94a5c0637",
+    "webpSha256": "4524d1661401591c04f8a323f430f57122820713a908b818109356e70e1dbc0c"
+  },
+  {
+    "name": "command",
+    "source": "docs/brand images/16-verse-command-panel-desktop.png",
+    "crop": null,
+    "width": 1600,
+    "height": 1000,
+    "bytes": 43056,
+    "shipped": false,
+    "sourceSha256": "38ce9e84a7f96e54c8e8c712a2d0f652b23cad7d5fa1393d92ca2ad75440ac4f"
+  },
+  {
+    "name": "overview",
+    "source": "docs/brand images/02-main-overview-desktop.png",
+    "crop": null,
+    "width": 1600,
+    "height": 1000,
+    "bytes": 78108,
+    "shipped": true,
+    "sourceSha256": "e4662729749b71ed4469035ea76075753476702002cb5ac78e01e73a8a9bdd77",
+    "webpSha256": "c39ab63bad59249b61a7dbfa572a685b7fc414b4a91bf62da87c89a8cfe1794b"
+  },
+  {
+    "name": "aesthetics",
+    "source": "docs/brand images/06-aesthetics-feed-desktop.png",
+    "crop": null,
+    "width": 1600,
+    "height": 1000,
+    "bytes": 133862,
+    "shipped": true,
+    "sourceSha256": "2d4e038d10e8b70380b9deb3d141b35ec63d86252214efcd97f00d4307de7bc1",
+    "webpSha256": "66f434aa849deb932f2b43d8cd64a44be20e30d90f82ef0ad56f5f1a46938b57"
+  },
+  {
+    "name": "explore",
+    "source": "docs/brand images/07-aesthetics-explore-desktop.png",
+    "crop": null,
+    "width": 1600,
+    "height": 1000,
+    "bytes": 168578,
+    "shipped": true,
+    "sourceSha256": "2d07d24209f3ba74446c886babd2b6f155a867004c77f75313a56c172885e9c3",
+    "webpSha256": "51dbaf8f674d83720635dd1cad711f24878373f8fab1f65cb1bb7db981e504f8"
+  },
+  {
+    "name": "phone-feed",
+    "source": "docs/brand images/18-aesthetics-feed-mobile.png",
+    "crop": null,
+    "width": 650,
+    "height": 1409,
+    "bytes": 108536,
+    "shipped": true,
+    "sourceSha256": "f77c528a42836ec90dc73dbfa2758c82c1f909424334aa2d82f3855b6a3b7488",
+    "webpSha256": "0da2b7da6bf3cb818fc70bb4a0faf5bc9e33f79e5f4c8f58fb4d5f49ce4d323b"
+  },
+  {
+    "name": "phone-explore",
+    "source": "docs/brand images/19-aesthetics-explore-mobile.png",
+    "crop": null,
+    "width": 650,
+    "height": 1409,
+    "bytes": 73732,
+    "shipped": true,
+    "sourceSha256": "a4d1f28a2e10df4538a72fa6ef17fec6f220f3dd5bc38a080ab9187ae7cebb4a",
+    "webpSha256": "b3154dba339431d4f8f8fc09cfd3d9af77a16212823cbd7daf8e006c836fac35"
+  },
+  {
+    "name": "phone-profile",
+    "source": "docs/brand images/20-aesthetics-profile-mobile.png",
+    "crop": null,
+    "width": 650,
+    "height": 1409,
+    "bytes": 117666,
+    "shipped": true,
+    "sourceSha256": "01597bec44536001b82ec7aff84a089698a70337d735c05ed2a4b3a727427e73",
+    "webpSha256": "b71167eba18b52754ca01878bcbd70e7a7b8f00bfe907a64d9767de7d445595c"
+  },
+  {
+    "name": "phone-main",
+    "source": "docs/brand images/17-main-feed-mobile.png",
+    "crop": null,
+    "width": 650,
+    "height": 1409,
+    "bytes": 46852,
+    "shipped": false,
+    "sourceSha256": "832735430a0857f3da23359c89491b90d0cf4623a3927aa169e2887967b2ad6e"
+  },
+  {
+    "name": "portrait-blue",
+    "source": "docs/brand images/06-aesthetics-feed-desktop.png",
+    "crop": [
+      1580,
+      414,
+      788,
+      982
+    ],
+    "width": 788,
+    "height": 982,
+    "bytes": 55328,
+    "shipped": true,
+    "sourceSha256": "2d4e038d10e8b70380b9deb3d141b35ec63d86252214efcd97f00d4307de7bc1",
+    "webpSha256": "ac925e59d0fa0f372e694faea47193fc8b25735044782f0dd1bdbaa708273486"
+  },
+  {
+    "name": "portrait-alley",
+    "source": "docs/brand images/06-aesthetics-feed-desktop.png",
+    "crop": [
+      750,
+      420,
+      780,
+      990
+    ],
+    "width": 780,
+    "height": 990,
+    "bytes": 35950,
+    "shipped": true,
+    "sourceSha256": "2d4e038d10e8b70380b9deb3d141b35ec63d86252214efcd97f00d4307de7bc1",
+    "webpSha256": "057073b8a94b653efd0675331095614209e03e626f2a2c100ddfff7718936650"
+  },
+  {
+    "name": "portrait-light",
+    "source": "docs/brand images/10-aesthetics-post-focus-mobile.png",
+    "crop": [
+      10,
+      116,
+      835,
+      853
+    ],
+    "width": 700,
+    "height": 715,
+    "bytes": 30706,
+    "shipped": true,
+    "sourceSha256": "30c46822cb21791108dd4a81ed54f0c1baacd1592d4a127bcbc59b18ebbacd81",
+    "webpSha256": "6f26d4b5aa38ccab8302edbe041936c6986945be58b9fb7c36d3f5d30524ee69"
+  },
+  {
+    "name": "main-detail",
+    "source": "docs/brand images/01-main-feed-desktop.png",
+    "crop": [
+      40,
+      175,
+      2020,
+      1630
+    ],
+    "width": 1100,
+    "height": 888,
+    "bytes": 60986,
+    "shipped": true,
+    "sourceSha256": "a6c944e93eef6b08d2a95f1335a1bbc3d4ebafafa0b0ebb0c0e6b90c0e319730",
+    "webpSha256": "4d79ce5edffa3bb479aba160ea0bb2288f60320876f72f5713566249b7445fc4"
+  },
+  {
+    "name": "reader-detail",
+    "source": "docs/brand images/11-reader-quiet-machines-desktop.png",
+    "crop": [
+      610,
+      20,
+      1840,
+      1690
+    ],
+    "width": 900,
+    "height": 827,
+    "bytes": 30844,
+    "shipped": true,
+    "sourceSha256": "ac531c034fd63cfeab809fad992e2d01c0f76cd94f02e11bcb16496051569bea",
+    "webpSha256": "056aba55004da0d0bab0b49d3521f62e79686f2d96533f8d5152d602787c03cc"
+  }
+]

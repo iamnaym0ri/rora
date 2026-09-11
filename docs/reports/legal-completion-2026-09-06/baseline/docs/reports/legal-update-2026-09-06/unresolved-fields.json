@@ -1,0 +1,468 @@
+[
+  {
+    "field": "operator.legal_name",
+    "paragraphs": [
+      "P1.1",
+      "T1.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "operator.business_address",
+    "paragraphs": [
+      "P1.1",
+      "T1.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "operator.monitored_privacy_email",
+    "paragraphs": [
+      "P1.1",
+      "P11.5",
+      "P14.3"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-05",
+      "Q-06",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "privacy.approved_purpose_basis_schedule",
+    "paragraphs": [
+      "P5.3"
+    ],
+    "decisionIds": [
+      "Q-02",
+      "Q-05",
+      "Q-07"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "vendors.approved_ai_schedule",
+    "paragraphs": [
+      "P7.6"
+    ],
+    "decisionIds": [
+      "Q-03",
+      "Q-05",
+      "Q-07"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "vendors.contracting_entities_and_roles",
+    "paragraphs": [
+      "P8.6"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-03",
+      "Q-04"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "vendors.processing_countries",
+    "paragraphs": [
+      "P8.6"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-03",
+      "Q-04"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "vendors.transfer_mechanisms_and_safeguard_request_route",
+    "paragraphs": [
+      "P8.6"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-03",
+      "Q-04"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "privacy.approved_storage_schedule_and_choices",
+    "paragraphs": [
+      "P9.5"
+    ],
+    "decisionIds": [
+      "Q-02",
+      "Q-05"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "privacy.signal_handling",
+    "paragraphs": [
+      "P9.5"
+    ],
+    "decisionIds": [
+      "Q-02",
+      "Q-05"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "retention.category_periods_or_criteria",
+    "paragraphs": [
+      "P10.6"
+    ],
+    "decisionIds": [
+      "Q-04",
+      "Q-06",
+      "Q-07"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "retention.backup_and_restore_rules",
+    "paragraphs": [
+      "P10.6"
+    ],
+    "decisionIds": [
+      "Q-04",
+      "Q-06",
+      "Q-07"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "retention.legal_hold_review_rules",
+    "paragraphs": [
+      "P10.6"
+    ],
+    "decisionIds": [
+      "Q-04",
+      "Q-06",
+      "Q-07"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "privacy.regional_rights_and_authority_details",
+    "paragraphs": [
+      "P11.4"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-05",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "operations.incident_contact_and_roles",
+    "paragraphs": [
+      "P12.4"
+    ],
+    "decisionIds": [
+      "Q-03",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "age.approved_rule_and_markets",
+    "paragraphs": [
+      "P13.3"
+    ],
+    "decisionIds": [
+      "Q-02",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "age.rejected_and_existing_account_procedure",
+    "paragraphs": [
+      "P13.3"
+    ],
+    "decisionIds": [
+      "Q-02",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "age.correction_route",
+    "paragraphs": [
+      "P13.3"
+    ],
+    "decisionIds": [
+      "Q-02",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "release.privacy_effective_date",
+    "paragraphs": [
+      "P14.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-06",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "release.privacy_version",
+    "paragraphs": [
+      "P14.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-06",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "operator.publishable_postal_address",
+    "paragraphs": [
+      "P14.3",
+      "T1.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-06",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "privacy.required_regional_contacts",
+    "paragraphs": [
+      "P14.3"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-06",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "release.terms_effective_date",
+    "paragraphs": [
+      "T1.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "release.terms_version",
+    "paragraphs": [
+      "T1.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "operator.monitored_legal_email",
+    "paragraphs": [
+      "T1.1",
+      "T20.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-07",
+      "Q-08",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "age.regional_terms",
+    "paragraphs": [
+      "T2.1"
+    ],
+    "decisionIds": [
+      "Q-02",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "content.approved_continuity_rule",
+    "paragraphs": [
+      "T6.5"
+    ],
+    "decisionIds": [
+      "Q-04",
+      "Q-07"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "community.adult_content_rule",
+    "paragraphs": [
+      "T9.14"
+    ],
+    "decisionIds": [
+      "Q-02",
+      "Q-06",
+      "Q-07"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "operator.monitored_safety_email",
+    "paragraphs": [
+      "T11.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "operations.review_route_and_scope",
+    "paragraphs": [
+      "T11.3"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "copyright.designated_agent_and_contact",
+    "paragraphs": [
+      "T12.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "operations.intimate_image_removal_route",
+    "paragraphs": [
+      "T13.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "operations.child_safety_route",
+    "paragraphs": [
+      "T13.3"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "operations.urgent_safety_contact",
+    "paragraphs": [
+      "T13.4"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-06"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "commercial.existing_backer_and_other_commitments",
+    "paragraphs": [
+      "T18.1"
+    ],
+    "decisionIds": [
+      "Q-02",
+      "Q-08"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "legal.approved_liability_position",
+    "paragraphs": [
+      "T19.3"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-08"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "legal.governing_law_and_venue",
+    "paragraphs": [
+      "T20.1"
+    ],
+    "decisionIds": [
+      "Q-01",
+      "Q-02",
+      "Q-07",
+      "Q-08"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  },
+  {
+    "field": "release.notice_assent_and_exit_plan",
+    "paragraphs": [
+      "T21.3"
+    ],
+    "decisionIds": [
+      "Q-06",
+      "Q-07",
+      "Q-09"
+    ],
+    "state": "Unresolved; cannot yet support the proposed claim"
+  }
+]

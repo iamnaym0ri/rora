@@ -1,0 +1,4139 @@
+[
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-1",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "acceptance-of-terms",
+    "oldText": "These Terms of Service govern your access to and use of Rora, including the website, apps, and related features such as posting, messaging, voice/video calling, and verses (sub-experiences).",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Account completion checkbox and current-version status exist; passive visitor assent is not technically evidenced. Calls are capability-gated. No automatic acceptance of every processing purpose follows.",
+    "newSections": [
+      "T1",
+      "T21"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T1.1",
+      "T1.2",
+      "T1.3",
+      "T21.1",
+      "T21.2",
+      "T21.3"
+    ],
+    "oldEvidenceIds": [
+      "E-consent",
+      "E-signup",
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-2",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "acceptance-of-terms",
+    "oldText": "By creating an account, accessing, or using the service, you agree to these Terms. If you do not agree, do not use the service.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Account completion checkbox and current-version status exist; passive visitor assent is not technically evidenced. Calls are capability-gated. No automatic acceptance of every processing purpose follows.",
+    "newSections": [
+      "T1",
+      "T21"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T1.1",
+      "T1.2",
+      "T1.3",
+      "T21.1",
+      "T21.2",
+      "T21.3"
+    ],
+    "oldEvidenceIds": [
+      "E-consent",
+      "E-signup",
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-3",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "eligibility",
+    "oldText": "You must be at least 16 years old to use the service. If you are under 18, you represent that you have permission from a parent or legal guardian where required by law.",
+    "reconDisposition": "Product/process capability missing; wording alone cannot implement it",
+    "reconActualPractice": "Terms minimum16; current final schemas validate exact DOB, server pending signup precedes age gate; no guardian permission/age assurance flow. Availability/market exclusions outside repo.",
+    "newSections": [
+      "T2"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T2.1",
+      "T2.2",
+      "T2.3"
+    ],
+    "oldEvidenceIds": [
+      "E-birthday",
+      "E-guard",
+      "E-signup",
+      "E-birthdayreport"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-4",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "eligibility",
+    "oldText": "You may not use the service if you are prohibited from doing so under applicable law.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Terms minimum16; current final schemas validate exact DOB, server pending signup precedes age gate; no guardian permission/age assurance flow. Availability/market exclusions outside repo.",
+    "newSections": [
+      "T2"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T2.1",
+      "T2.2",
+      "T2.3"
+    ],
+    "oldEvidenceIds": [
+      "E-birthday",
+      "E-guard",
+      "E-signup",
+      "E-birthdayreport"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-5",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "accounts-and-security",
+    "oldText": "You are responsible for your account and for maintaining the confidentiality of your credentials. You agree to provide accurate information, keep it up to date, and not impersonate others.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "newSections": [
+      "T3"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T3.1",
+      "T3.2",
+      "T3.3"
+    ],
+    "oldEvidenceIds": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-6",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "accounts-and-security",
+    "oldText": "Do not share your password.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "newSections": [
+      "T3"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T3.1",
+      "T3.2",
+      "T3.3"
+    ],
+    "oldEvidenceIds": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-7",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "accounts-and-security",
+    "oldText": "Notify us promptly if you suspect unauthorized access.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "newSections": [
+      "T3"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T3.1",
+      "T3.2",
+      "T3.3"
+    ],
+    "oldEvidenceIds": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-8",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "accounts-and-security",
+    "oldText": "We may suspend accounts that appear compromised or used abusively.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "newSections": [
+      "T3"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T3.1",
+      "T3.2",
+      "T3.3"
+    ],
+    "oldEvidenceIds": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-9",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "user-content",
+    "oldText": "The service lets you create and share content, including text, images, videos, audio, GIFs, messages, and profile information.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "newSections": [
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8",
+      "T16"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T5.1",
+      "T5.2",
+      "T5.3",
+      "T6.1",
+      "T6.2",
+      "T6.3",
+      "T6.4",
+      "T6.5",
+      "T7.1",
+      "T7.2",
+      "T7.3",
+      "T8.1",
+      "T8.2",
+      "T8.3",
+      "T16.1",
+      "T16.2",
+      "T16.3",
+      "T16.4"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-10",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "user-content",
+    "oldText": "You retain ownership of your user content. However, you grant Rora a worldwide, non-exclusive, royalty-free license to host, store, reproduce, modify (for formatting/technical purposes), and display your content to operate and improve the service.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "newSections": [
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8",
+      "T16"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T5.1",
+      "T5.2",
+      "T5.3",
+      "T6.1",
+      "T6.2",
+      "T6.3",
+      "T6.4",
+      "T6.5",
+      "T7.1",
+      "T7.2",
+      "T7.3",
+      "T8.1",
+      "T8.2",
+      "T8.3",
+      "T16.1",
+      "T16.2",
+      "T16.3",
+      "T16.4"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-11",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "user-content",
+    "oldText": "You are responsible for your content and represent that you have all rights needed to post it.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "newSections": [
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8",
+      "T16"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T5.1",
+      "T5.2",
+      "T5.3",
+      "T6.1",
+      "T6.2",
+      "T6.3",
+      "T6.4",
+      "T6.5",
+      "T7.1",
+      "T7.2",
+      "T7.3",
+      "T8.1",
+      "T8.2",
+      "T8.3",
+      "T16.1",
+      "T16.2",
+      "T16.3",
+      "T16.4"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-12",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Prohibited conduct includes:",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-13",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Harassment, hate speech, threats, or incitement of violence.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-14",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Illegal content, sexual content involving minors, or non-consensual sexual content.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-15",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Doxxing, stalking, or sharing personal information without consent.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-16",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Spamming, scraping, or attempts to overload the service.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-17",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Uploading malware or attempting to exploit security vulnerabilities.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-18",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Circumventing blocks, privacy settings, or access controls.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-19",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "We may remove content, restrict features, or suspend/terminate accounts for violations.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-20",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "messaging-calls-and-real-time-features",
+    "oldText": "Rora may provide real-time features such as direct messages and voice/video calling. Availability may vary and features may be disabled or rate-limited to protect users and system stability.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Messages/realtime persist/process data; calls require provider configuration. Private content accessible to scoped systems/staff; public Main attachment discrepancy. Technical connection data exists but legal basis cannot be inferred from contractual consent wording.",
+    "newSections": [
+      "T4",
+      "T14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T14.1",
+      "T14.2",
+      "T14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-messages",
+      "E-calls",
+      "E-realtime",
+      "E-subjects"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-21",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "messaging-calls-and-real-time-features",
+    "oldText": "You consent to collection and processing of technical data required to deliver real-time features (for example, connection metadata and call session identifiers).",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Messages/realtime persist/process data; calls require provider configuration. Private content accessible to scoped systems/staff; public Main attachment discrepancy. Technical connection data exists but legal basis cannot be inferred from contractual consent wording.",
+    "newSections": [
+      "T4",
+      "T14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T14.1",
+      "T14.2",
+      "T14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-messages",
+      "E-calls",
+      "E-realtime",
+      "E-subjects"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-22",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "third-party-services",
+    "oldText": "Some features may rely on third-party services (for example OAuth providers, GIF providers, email delivery, or real-time media infrastructure). Your use of those services may be subject to their own terms and privacy policies.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Providers used or conditionally available include more than OAuth/GIF/email/media: AI, hosted embeddings/CDN and optional connectors. Responsibility disclaimer is a legal choice.",
+    "newSections": [
+      "T7",
+      "T14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T7.1",
+      "T7.2",
+      "T7.3",
+      "T14.1",
+      "T14.2",
+      "T14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-giphy",
+      "E-passport",
+      "E-runtime",
+      "E-infra"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-23",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "third-party-services",
+    "oldText": "We are not responsible for third-party services, outages, or API changes.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Providers used or conditionally available include more than OAuth/GIF/email/media: AI, hosted embeddings/CDN and optional connectors. Responsibility disclaimer is a legal choice.",
+    "newSections": [
+      "T7",
+      "T14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T7.1",
+      "T7.2",
+      "T7.3",
+      "T14.1",
+      "T14.2",
+      "T14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-giphy",
+      "E-passport",
+      "E-runtime",
+      "E-infra"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-24",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "privacy",
+    "oldText": "Our Privacy Policy explains how we collect, use, and share information. By using the service, you agree to the Privacy Policy.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Policy links and separate acceptedPrivacyVersion timestamp exist, but one combined checkbox; acceptance is not proof every processing operation uses consent.",
+    "newSections": [
+      "T1"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T1.1",
+      "T1.2",
+      "T1.3"
+    ],
+    "oldEvidenceIds": [
+      "E-consent",
+      "E-versions",
+      "E-privacy"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-25",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "beta-disclaimer",
+    "oldText": "The service is in beta. Features may change, break, or be removed at any time. We do not guarantee uninterrupted availability or that data will never be lost.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Beta availability/failure/deprecation and lifecycle paths exist; local backup exhortation is not an implemented personal-data export or promised platform backup service.",
+    "newSections": [
+      "T15"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T15.1",
+      "T15.2",
+      "T15.3"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-translation",
+      "E-verse"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-26",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "beta-disclaimer",
+    "oldText": "Please keep backups of anything important.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Beta availability/failure/deprecation and lifecycle paths exist; local backup exhortation is not an implemented personal-data export or promised platform backup service.",
+    "newSections": [
+      "T15"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T15.1",
+      "T15.2",
+      "T15.3"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-translation",
+      "E-verse"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-27",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "termination",
+    "oldText": "You may stop using the service at any time. We may suspend or terminate access if we reasonably believe you violated these Terms, created risk or legal exposure, or used the service abusively.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Stop use, suspension/ban and self-service deletion are different.30day hold, owner blockers/force dormancy, retained communities/copies and appeal eligibility matter.",
+    "newSections": [
+      "T16",
+      "T17"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T16.1",
+      "T16.2",
+      "T16.3",
+      "T16.4",
+      "T17.1",
+      "T17.2",
+      "T17.3"
+    ],
+    "oldEvidenceIds": [
+      "E-delete",
+      "E-guard",
+      "E-appeals"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-28",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "disclaimers",
+    "oldText": "THE SERVICE IS PROVIDED \"AS IS\" AND \"AS AVAILABLE.\" TO THE MAXIMUM EXTENT PERMITTED BY LAW, RORA DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "newSections": [
+      "T19"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T19.1",
+      "T19.2",
+      "T19.3"
+    ],
+    "oldEvidenceIds": [
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-29",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "limitation-of-liability",
+    "oldText": "TO THE MAXIMUM EXTENT PERMITTED BY LAW, RORA WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS, DATA, OR GOODWILL, ARISING FROM OR RELATED TO YOUR USE OF THE SERVICE.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "newSections": [
+      "T19",
+      "T20"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T19.1",
+      "T19.2",
+      "T19.3",
+      "T20.1",
+      "T20.2",
+      "T20.3",
+      "T20.4",
+      "T20.5"
+    ],
+    "oldEvidenceIds": [
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-30",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "limitation-of-liability",
+    "oldText": "IN NO EVENT WILL RORA'S TOTAL LIABILITY EXCEED THE GREATER OF (A) $100 USD OR (B) THE AMOUNT YOU PAID TO RORA (IF ANY) IN THE 12 MONTHS BEFORE THE EVENT GIVING RISE TO LIABILITY.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "newSections": [
+      "T19",
+      "T20"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T19.1",
+      "T19.2",
+      "T19.3",
+      "T20.1",
+      "T20.2",
+      "T20.3",
+      "T20.4",
+      "T20.5"
+    ],
+    "oldEvidenceIds": [
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-31",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "changes-to-these-terms",
+    "oldText": "We may update these Terms from time to time. If changes are material, we will provide reasonable notice (for example, in-app notice). Your continued use after changes means you accept the updated Terms.",
+    "reconDisposition": "Product/process capability missing; wording alone cannot implement it",
+    "reconActualPractice": "Version comparison and UI reacceptance can require acknowledgment; no append-only policy/acceptance history or comprehensive material-change outbound notice process established.",
+    "newSections": [
+      "T21"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T21.1",
+      "T21.2",
+      "T21.3"
+    ],
+    "oldEvidenceIds": [
+      "E-versions",
+      "E-consent"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-working_tree-32",
+    "oldDocument": "DOC-terms-working_tree",
+    "oldSection": "contact",
+    "oldText": "Questions about these Terms? Contact: rora-contact@rorasocial.com.",
+    "reconDisposition": "Outside-repo fact or operator decision required",
+    "reconActualPractice": "Working business-domain mailbox differs from historical deployed personal-domain contact (redacted in packet). Mailbox owner, monitoring and legal entity unverified.",
+    "newSections": [
+      "T1",
+      "T11",
+      "T12",
+      "T13",
+      "T20"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T1.1",
+      "T1.2",
+      "T1.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4",
+      "T20.1",
+      "T20.2",
+      "T20.3",
+      "T20.4",
+      "T20.5"
+    ],
+    "oldEvidenceIds": [
+      "E-browser",
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-1",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "",
+    "oldText": "Rora Main",
+    "reconDisposition": "Nonmaterial UI chrome",
+    "reconActualPractice": "Application title, not policy claim.",
+    "newSections": [
+      "T1"
+    ],
+    "mappingMethod": "Flow-based mapping for extraction without section metadata; retain original text for review",
+    "newParagraphIds": [
+      "T1.1",
+      "T1.2",
+      "T1.3"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-privacy"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-2",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "acceptance-of-terms",
+    "oldText": "These Terms of Service govern your access to and use of Rora, including the website, apps, and related features such as posting, messaging, voice/video calling, and verses (sub-experiences).",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Account completion checkbox and current-version status exist; passive visitor assent is not technically evidenced. Calls are capability-gated. No automatic acceptance of every processing purpose follows.",
+    "newSections": [
+      "T1",
+      "T21"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T1.1",
+      "T1.2",
+      "T1.3",
+      "T21.1",
+      "T21.2",
+      "T21.3"
+    ],
+    "oldEvidenceIds": [
+      "E-consent",
+      "E-signup",
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-3",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "acceptance-of-terms",
+    "oldText": "By creating an account, accessing, or using the service, you agree to these Terms. If you do not agree, do not use the service.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Account completion checkbox and current-version status exist; passive visitor assent is not technically evidenced. Calls are capability-gated. No automatic acceptance of every processing purpose follows.",
+    "newSections": [
+      "T1",
+      "T21"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T1.1",
+      "T1.2",
+      "T1.3",
+      "T21.1",
+      "T21.2",
+      "T21.3"
+    ],
+    "oldEvidenceIds": [
+      "E-consent",
+      "E-signup",
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-4",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "eligibility",
+    "oldText": "You must be at least 16 years old to use the service. If you are under 18, you represent that you have permission from a parent or legal guardian where required by law.",
+    "reconDisposition": "Product/process capability missing; wording alone cannot implement it",
+    "reconActualPractice": "Terms minimum16; current final schemas validate exact DOB, server pending signup precedes age gate; no guardian permission/age assurance flow. Availability/market exclusions outside repo.",
+    "newSections": [
+      "T2"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T2.1",
+      "T2.2",
+      "T2.3"
+    ],
+    "oldEvidenceIds": [
+      "E-birthday",
+      "E-guard",
+      "E-signup",
+      "E-birthdayreport"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-5",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "eligibility",
+    "oldText": "You may not use the service if you are prohibited from doing so under applicable law.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Terms minimum16; current final schemas validate exact DOB, server pending signup precedes age gate; no guardian permission/age assurance flow. Availability/market exclusions outside repo.",
+    "newSections": [
+      "T2"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T2.1",
+      "T2.2",
+      "T2.3"
+    ],
+    "oldEvidenceIds": [
+      "E-birthday",
+      "E-guard",
+      "E-signup",
+      "E-birthdayreport"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-6",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "accounts-and-security",
+    "oldText": "You are responsible for your account and for maintaining the confidentiality of your credentials. You agree to provide accurate information, keep it up to date, and not impersonate others.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "newSections": [
+      "T3"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T3.1",
+      "T3.2",
+      "T3.3"
+    ],
+    "oldEvidenceIds": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-7",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "accounts-and-security",
+    "oldText": "Do not share your password.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "newSections": [
+      "T3"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T3.1",
+      "T3.2",
+      "T3.3"
+    ],
+    "oldEvidenceIds": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-8",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "accounts-and-security",
+    "oldText": "Notify us promptly if you suspect unauthorized access.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "newSections": [
+      "T3"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T3.1",
+      "T3.2",
+      "T3.3"
+    ],
+    "oldEvidenceIds": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-9",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "accounts-and-security",
+    "oldText": "We may suspend accounts that appear compromised or used abusively.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Passwords, identity edits, session revocation and moderation restrictions exist. Accurate/nonimpersonating details and nonsharing are user obligations, not verified compliance.",
+    "newSections": [
+      "T3"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T3.1",
+      "T3.2",
+      "T3.3"
+    ],
+    "oldEvidenceIds": [
+      "E-security",
+      "E-identity",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-10",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "user-content",
+    "oldText": "The service lets you create and share content, including text, images, videos, audio, GIFs, messages, and profile information.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "newSections": [
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8",
+      "T16"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T5.1",
+      "T5.2",
+      "T5.3",
+      "T6.1",
+      "T6.2",
+      "T6.3",
+      "T6.4",
+      "T6.5",
+      "T7.1",
+      "T7.2",
+      "T7.3",
+      "T8.1",
+      "T8.2",
+      "T8.3",
+      "T16.1",
+      "T16.2",
+      "T16.3",
+      "T16.4"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-11",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "user-content",
+    "oldText": "You retain ownership of your user content. However, you grant Rora a worldwide, non-exclusive, royalty-free license to host, store, reproduce, modify (for formatting/technical purposes), and display your content to operate and improve the service.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "newSections": [
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8",
+      "T16"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T5.1",
+      "T5.2",
+      "T5.3",
+      "T6.1",
+      "T6.2",
+      "T6.3",
+      "T6.4",
+      "T6.5",
+      "T7.1",
+      "T7.2",
+      "T7.3",
+      "T8.1",
+      "T8.2",
+      "T8.3",
+      "T16.1",
+      "T16.2",
+      "T16.3",
+      "T16.4"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-12",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "user-content",
+    "oldText": "You are responsible for your content and represent that you have all rights needed to post it.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Users author/upload content; typed works, generated scaffold, hosted originals, moderation and derived vectors exist. Code does not determine legal ownership, license duration/scope or source-license sufficiency.",
+    "newSections": [
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8",
+      "T16"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T5.1",
+      "T5.2",
+      "T5.3",
+      "T6.1",
+      "T6.2",
+      "T6.3",
+      "T6.4",
+      "T6.5",
+      "T7.1",
+      "T7.2",
+      "T7.3",
+      "T8.1",
+      "T8.2",
+      "T8.3",
+      "T16.1",
+      "T16.2",
+      "T16.3",
+      "T16.4"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-verse",
+      "E-upload",
+      "E-planner"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-13",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Prohibited conduct includes:",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-14",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Harassment, hate speech, threats, or incitement of violence.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-15",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Illegal content, sexual content involving minors, or non-consensual sexual content.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-16",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Doxxing, stalking, or sharing personal information without consent.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-17",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Spamming, scraping, or attempts to overload the service.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-18",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Uploading malware or attempting to exploit security vulnerabilities.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-19",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "Circumventing blocks, privacy settings, or access controls.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-20",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "community-rules-and-prohibited-conduct",
+    "oldText": "We may remove content, restrict features, or suspend/terminate accounts for violations.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Report categories/patterns/scoped moderation and sanctions implement parts of conduct rules; no proof of complete prevention/detection. Appeals and authority differ by action. Copyright report category is not a complete legal notice process.",
+    "newSections": [
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T9.1",
+      "T9.2",
+      "T9.3",
+      "T9.4",
+      "T9.5",
+      "T9.6",
+      "T9.7",
+      "T9.8",
+      "T9.9",
+      "T9.10",
+      "T9.11",
+      "T9.12",
+      "T9.13",
+      "T9.14",
+      "T10.1",
+      "T10.2",
+      "T10.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-reports",
+      "E-appeals",
+      "E-guard"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-21",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "messaging-calls-and-real-time-features",
+    "oldText": "Rora may provide real-time features such as direct messages and voice/video calling. Availability may vary and features may be disabled or rate-limited to protect users and system stability.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Messages/realtime persist/process data; calls require provider configuration. Private content accessible to scoped systems/staff; public Main attachment discrepancy. Technical connection data exists but legal basis cannot be inferred from contractual consent wording.",
+    "newSections": [
+      "T4",
+      "T14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T14.1",
+      "T14.2",
+      "T14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-messages",
+      "E-calls",
+      "E-realtime",
+      "E-subjects"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-22",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "messaging-calls-and-real-time-features",
+    "oldText": "You consent to collection and processing of technical data required to deliver real-time features (for example, connection metadata and call session identifiers).",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Messages/realtime persist/process data; calls require provider configuration. Private content accessible to scoped systems/staff; public Main attachment discrepancy. Technical connection data exists but legal basis cannot be inferred from contractual consent wording.",
+    "newSections": [
+      "T4",
+      "T14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T14.1",
+      "T14.2",
+      "T14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-messages",
+      "E-calls",
+      "E-realtime",
+      "E-subjects"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-23",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "third-party-services",
+    "oldText": "Some features may rely on third-party services (for example OAuth providers, GIF providers, email delivery, or real-time media infrastructure). Your use of those services may be subject to their own terms and privacy policies.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Providers used or conditionally available include more than OAuth/GIF/email/media: AI, hosted embeddings/CDN and optional connectors. Responsibility disclaimer is a legal choice.",
+    "newSections": [
+      "T7",
+      "T14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T7.1",
+      "T7.2",
+      "T7.3",
+      "T14.1",
+      "T14.2",
+      "T14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-giphy",
+      "E-passport",
+      "E-runtime",
+      "E-infra"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-24",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "third-party-services",
+    "oldText": "We are not responsible for third-party services, outages, or API changes.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Providers used or conditionally available include more than OAuth/GIF/email/media: AI, hosted embeddings/CDN and optional connectors. Responsibility disclaimer is a legal choice.",
+    "newSections": [
+      "T7",
+      "T14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T7.1",
+      "T7.2",
+      "T7.3",
+      "T14.1",
+      "T14.2",
+      "T14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-giphy",
+      "E-passport",
+      "E-runtime",
+      "E-infra"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-25",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "privacy",
+    "oldText": "Our Privacy Policy explains how we collect, use, and share information. By using the service, you agree to the Privacy Policy.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Policy links and separate acceptedPrivacyVersion timestamp exist, but one combined checkbox; acceptance is not proof every processing operation uses consent.",
+    "newSections": [
+      "T1"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T1.1",
+      "T1.2",
+      "T1.3"
+    ],
+    "oldEvidenceIds": [
+      "E-consent",
+      "E-versions",
+      "E-privacy"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-26",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "beta-disclaimer",
+    "oldText": "The service is in beta. Features may change, break, or be removed at any time. We do not guarantee uninterrupted availability or that data will never be lost.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Beta availability/failure/deprecation and lifecycle paths exist; local backup exhortation is not an implemented personal-data export or promised platform backup service.",
+    "newSections": [
+      "T15"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T15.1",
+      "T15.2",
+      "T15.3"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-translation",
+      "E-verse"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-27",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "beta-disclaimer",
+    "oldText": "Please keep backups of anything important.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "Beta availability/failure/deprecation and lifecycle paths exist; local backup exhortation is not an implemented personal-data export or promised platform backup service.",
+    "newSections": [
+      "T15"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T15.1",
+      "T15.2",
+      "T15.3"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-translation",
+      "E-verse"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-28",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "termination",
+    "oldText": "You may stop using the service at any time. We may suspend or terminate access if we reasonably believe you violated these Terms, created risk or legal exposure, or used the service abusively.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Stop use, suspension/ban and self-service deletion are different.30day hold, owner blockers/force dormancy, retained communities/copies and appeal eligibility matter.",
+    "newSections": [
+      "T16",
+      "T17"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T16.1",
+      "T16.2",
+      "T16.3",
+      "T16.4",
+      "T17.1",
+      "T17.2",
+      "T17.3"
+    ],
+    "oldEvidenceIds": [
+      "E-delete",
+      "E-guard",
+      "E-appeals"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-29",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "disclaimers",
+    "oldText": "THE SERVICE IS PROVIDED \"AS IS\" AND \"AS AVAILABLE.\" TO THE MAXIMUM EXTENT PERMITTED BY LAW, RORA DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "newSections": [
+      "T19"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T19.1",
+      "T19.2",
+      "T19.3"
+    ],
+    "oldEvidenceIds": [
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-30",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "limitation-of-liability",
+    "oldText": "TO THE MAXIMUM EXTENT PERMITTED BY LAW, RORA WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS, DATA, OR GOODWILL, ARISING FROM OR RELATED TO YOUR USE OF THE SERVICE.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "newSections": [
+      "T19",
+      "T20"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T19.1",
+      "T19.2",
+      "T19.3",
+      "T20.1",
+      "T20.2",
+      "T20.3",
+      "T20.4",
+      "T20.5"
+    ],
+    "oldEvidenceIds": [
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-31",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "limitation-of-liability",
+    "oldText": "IN NO EVENT WILL RORA'S TOTAL LIABILITY EXCEED THE GREATER OF (A) $100 USD OR (B) THE AMOUNT YOU PAID TO RORA (IF ANY) IN THE 12 MONTHS BEFORE THE EVENT GIVING RISE TO LIABILITY.",
+    "reconDisposition": "Legal applicability or clause choice requiring research/review",
+    "reconActualPractice": "As-is/warranty exclusions and liability cap greater of USD100 or12months paid are existing drafted provisions. No technical evidence establishes enforceability or business suitability.",
+    "newSections": [
+      "T19",
+      "T20"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T19.1",
+      "T19.2",
+      "T19.3",
+      "T20.1",
+      "T20.2",
+      "T20.3",
+      "T20.4",
+      "T20.5"
+    ],
+    "oldEvidenceIds": [
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-32",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "changes-to-these-terms",
+    "oldText": "We may update these Terms from time to time. If changes are material, we will provide reasonable notice (for example, in-app notice). Your continued use after changes means you accept the updated Terms.",
+    "reconDisposition": "Product/process capability missing; wording alone cannot implement it",
+    "reconActualPractice": "Version comparison and UI reacceptance can require acknowledgment; no append-only policy/acceptance history or comprehensive material-change outbound notice process established.",
+    "newSections": [
+      "T21"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T21.1",
+      "T21.2",
+      "T21.3"
+    ],
+    "oldEvidenceIds": [
+      "E-versions",
+      "E-consent"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-terms-committed_head-33",
+    "oldDocument": "DOC-terms-committed_head",
+    "oldSection": "contact",
+    "oldText": "Questions about these Terms? Contact: [historical personal-domain public contact redacted].",
+    "reconDisposition": "Outside-repo fact or operator decision required",
+    "reconActualPractice": "Working business-domain mailbox differs from historical deployed personal-domain contact (redacted in packet). Mailbox owner, monitoring and legal entity unverified.",
+    "newSections": [
+      "T1",
+      "T11",
+      "T12",
+      "T13",
+      "T20"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "T1.1",
+      "T1.2",
+      "T1.3",
+      "T11.1",
+      "T11.2",
+      "T11.3",
+      "T11.4",
+      "T12.1",
+      "T12.2",
+      "T12.3",
+      "T12.4",
+      "T12.5",
+      "T13.1",
+      "T13.2",
+      "T13.3",
+      "T13.4",
+      "T20.1",
+      "T20.2",
+      "T20.3",
+      "T20.4",
+      "T20.5"
+    ],
+    "oldEvidenceIds": [
+      "E-browser",
+      "E-terms"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-1",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "overview",
+    "oldText": "This Privacy Policy explains how Rora collects, uses, and shares information when you use the service. We aim to minimize unnecessary data collection and reduce data leakage from embedded third-party media where feasible.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Minimization/media-leakage language is qualified intent; server raw originals, public DM bytes and remote browser requests prevent broad assurances. Organizational minimization assessment outside code.",
+    "newSections": [
+      "P1"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P1.1",
+      "P1.2",
+      "P1.3",
+      "P1.4"
+    ],
+    "oldEvidenceIds": [
+      "E-privacy",
+      "E-upload",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-2",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "information-we-collect",
+    "oldText": "Account information: email, username, display name, date of birth, and authentication identifiers. Your date of birth is not displayed on your public profile.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Local clause adds exact DOB and nonpublic intent; server keeps pending hashes/codes/OAuth and account identity. Committed/deployed clause omits DOB.",
+    "newSections": [
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4"
+    ],
+    "oldEvidenceIds": [
+      "E-signup",
+      "E-birthday",
+      "E-db"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-3",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "information-we-collect",
+    "oldText": "Profile information: profile photo, banner/background images, and bio if provided.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Profiles/personas/linked accounts/relationships/settings and visibility defaults exceed photo/banner/bio examples.",
+    "newSections": [
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4"
+    ],
+    "oldEvidenceIds": [
+      "E-profiles",
+      "E-identity"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-4",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "information-we-collect",
+    "oldText": "Content you create: posts, messages, attachments, and related metadata.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Content includes typed works, resources, comments, reports and information about nonusers; bodies/media accessible to automated moderation/staff by scope.",
+    "newSections": [
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4"
+    ],
+    "oldEvidenceIds": [
+      "E-subjects",
+      "E-verse",
+      "E-messages"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-5",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "information-we-collect",
+    "oldText": "Usage/device data: logs for security/debugging and basic device/browser data.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Linked impressions/interactions/search queries, taste vectors/labels and operational AI exceed basic logs/device description; logs may retain full headers/query.",
+    "newSections": [
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4"
+    ],
+    "oldEvidenceIds": [
+      "E-verse",
+      "E-events",
+      "E-observer",
+      "E-server",
+      "E-synthetic"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-6",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "information-we-collect",
+    "oldText": "Cookies: session cookies and security cookies (for example CSRF protection).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Session/XSRF plus local/session draft tokens, searches, composer and navigation state need a similar-technologies inventory.",
+    "newSections": [
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4"
+    ],
+    "oldEvidenceIds": [
+      "E-register",
+      "E-server",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-7",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-use-information",
+    "oldText": "Provide and operate the service (account access, content delivery, messaging).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Core operation supported; recommendation/semantic profiling, AI creation/naming, moderation and optional connector purposes materially omitted.",
+    "newSections": [
+      "P5",
+      "P7",
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P5.1",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P7.1",
+      "P7.2",
+      "P7.3",
+      "P7.4",
+      "P7.5",
+      "P7.6",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-planner",
+      "E-events",
+      "E-verse",
+      "E-embed"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-8",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-use-information",
+    "oldText": "Secure the service (fraud prevention, abuse detection, and rate limiting).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Anti-abuse/rate/code/auth/moderation exist; automated safety decisions and staff evidence use need explanation.",
+    "newSections": [
+      "P5",
+      "P7",
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P5.1",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P7.1",
+      "P7.2",
+      "P7.3",
+      "P7.4",
+      "P7.5",
+      "P7.6",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-security",
+      "E-ratelimit"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-9",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-use-information",
+    "oldText": "Check that you meet Rora’s minimum age requirement.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Current exact-date validation supports stated use at final completion; deployment/global/pre-account limits remain.",
+    "newSections": [
+      "P5",
+      "P7",
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P5.1",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P7.1",
+      "P7.2",
+      "P7.3",
+      "P7.4",
+      "P7.5",
+      "P7.6",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-birthday",
+      "E-guard",
+      "E-birthdayreport"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-10",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-use-information",
+    "oldText": "Improve performance and reliability (monitoring and debugging).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Telemetry/probes and routed AI infrastructure diagnosis support purpose; provider transfer and retention omitted.",
+    "newSections": [
+      "P5",
+      "P7",
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P5.1",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P7.1",
+      "P7.2",
+      "P7.3",
+      "P7.4",
+      "P7.5",
+      "P7.6",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-observer",
+      "E-observerai",
+      "E-runtime"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-11",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-use-information",
+    "oldText": "Send transactional emails (verification codes and security notices).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Verification/security sender exists; live selected mode log; optional opt-in count digest and waitlist contact intentions separate.",
+    "newSections": [
+      "P5",
+      "P7",
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P5.1",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P7.1",
+      "P7.2",
+      "P7.3",
+      "P7.4",
+      "P7.5",
+      "P7.6",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-email",
+      "E-digest",
+      "E-runtime"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-12",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-share-information",
+    "oldText": "We share information only as needed to operate the service, including with service providers that help us run Rora.",
+    "reconDisposition": "Outside-repo fact or operator decision required",
+    "reconActualPractice": "Operational providers include AI and fonts/remote media; necessity for each disclosure is an operator/legal assessment, not established by existence of an integration.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-runtime",
+      "E-provider",
+      "E-observer",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-13",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-share-information",
+    "oldText": "Infrastructure/hosting providers (application, database, and storage).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "OVH self-hosted data, Railway workers/app, Vercel, Cloudflare/Tailscale roles; old managed/backup copies. Contracted regions unknown.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-infra",
+      "E-db"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-14",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-share-information",
+    "oldText": "Email delivery providers for verification and security emails.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Resend path exists, selected mode log; provider tracking/bounce/retention and live config unresolved.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-email",
+      "E-runtime"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-15",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-share-information",
+    "oldText": "OAuth providers when you choose those sign-in methods.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Optional Google/Discord scopes; connector imports and profile privacy require detail.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-passport",
+      "E-spotify"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-16",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-share-information",
+    "oldText": "Real-time communications providers for voice/video features.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "LiveKit capability; current deployed account/host enablement unknown.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-calls",
+      "E-synthetic"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-17",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-share-information",
+    "oldText": "GIF providers when you search for GIFs.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Giphy server search proxy; selected media URLs load remotely; Tenor metadata accepted does not prove active search provider.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-giphy"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-18",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "how-we-share-information",
+    "oldText": "We may also share information if required by law, or to protect the rights, safety, and security of Rora and its users.",
+    "reconDisposition": "Outside-repo fact or operator decision required",
+    "reconActualPractice": "No disclosure-to-authority/legal-request workflow or actual disclosures inspected. Safety data/case records exist.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-reports",
+      "E-feedback"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-19",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "third-party-content-and-embedded-media",
+    "oldText": "Some user content may include links or embedded media hosted by third parties. When media is loaded directly from third-party domains, that third party may receive your IP address and request metadata.",
+    "reconDisposition": "Supported and adequately described",
+    "reconActualPractice": "Direct remote media/fonts expose browser request metadata; some search/backend/media gateway proxy paths exist. Proxy does not cover every image/provider or remove originals metadata.",
+    "newSections": [
+      "P4",
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4",
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-giphy",
+      "E-upload",
+      "E-browser",
+      "E-embed"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-20",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "third-party-content-and-embedded-media",
+    "oldText": "Where feasible, we route certain discovery requests through our backend to reduce exposure.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Direct remote media/fonts expose browser request metadata; some search/backend/media gateway proxy paths exist. Proxy does not cover every image/provider or remove originals metadata.",
+    "newSections": [
+      "P4",
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4",
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-giphy",
+      "E-upload",
+      "E-browser",
+      "E-embed"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-21",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "cookies-and-similar-technologies",
+    "oldText": "We use cookies to keep you signed in and protect your account and the service. Session cookies are typically required for core functionality.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Authentication/security cookies supported; complete local/session/history inventory includes sensitive draft data and behavior caches. Browser settings can break login but do not erase server events.",
+    "newSections": [
+      "P9"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P9.1",
+      "P9.2",
+      "P9.3",
+      "P9.4",
+      "P9.5"
+    ],
+    "oldEvidenceIds": [
+      "E-server",
+      "E-register",
+      "E-oauthui",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-22",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "cookies-and-similar-technologies",
+    "oldText": "You can control cookies through browser settings, but disabling cookies may break login and other features.",
+    "reconDisposition": "Supported and adequately described",
+    "reconActualPractice": "Authentication/security cookies supported; complete local/session/history inventory includes sensitive draft data and behavior caches. Browser settings can break login but do not erase server events.",
+    "newSections": [
+      "P9"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P9.1",
+      "P9.2",
+      "P9.3",
+      "P9.4",
+      "P9.5"
+    ],
+    "oldEvidenceIds": [
+      "E-server",
+      "E-register",
+      "E-oauthui",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-23",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "data-retention",
+    "oldText": "We retain information as long as needed to provide the service and comply with legal obligations. We may delete or anonymize data when it is no longer needed.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Category-specific configured lifetimes differ; some jobs observed, others schedule unknown; raw histories/buckets/audit/migration/backup copies lack demonstrated universal purge. Nulled references are not proven anonymous.",
+    "newSections": [
+      "P10"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P10.1",
+      "P10.2",
+      "P10.3",
+      "P10.4",
+      "P10.5",
+      "P10.6"
+    ],
+    "oldEvidenceIds": [
+      "E-server",
+      "E-runtime",
+      "E-manifest",
+      "E-infra"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-24",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "data-retention",
+    "oldText": "Beta note: certain event logs and activity streams may be retained for limited periods based on operational needs.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Category-specific configured lifetimes differ; some jobs observed, others schedule unknown; raw histories/buckets/audit/migration/backup copies lack demonstrated universal purge. Nulled references are not proven anonymous.",
+    "newSections": [
+      "P10"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P10.1",
+      "P10.2",
+      "P10.3",
+      "P10.4",
+      "P10.5",
+      "P10.6"
+    ],
+    "oldEvidenceIds": [
+      "E-server",
+      "E-runtime",
+      "E-manifest",
+      "E-infra"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-25",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "security",
+    "oldText": "We use reasonable security measures including HTTPS, access controls, and monitoring. However, no system is 100% secure.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "HTTPS/access checks/RLS/monitoring implemented; service-role/operator access remains. At-rest encryption and E2EE not proven; public attachment/log risks require action. Reasonableness is not certified.",
+    "newSections": [
+      "P12"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P12.1",
+      "P12.2",
+      "P12.3",
+      "P12.4"
+    ],
+    "oldEvidenceIds": [
+      "E-server",
+      "E-privsession",
+      "E-infra",
+      "E-synthetic"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-26",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "your-choices-and-rights",
+    "oldText": "You can update profile information in the app.",
+    "reconDisposition": "Supported and adequately described",
+    "reconActualPractice": "Ordinary profile edits supported; exact-DOB correction absent from null-only completion.",
+    "newSections": [
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-identity",
+      "E-profiles",
+      "E-birthdayservice"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-27",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "your-choices-and-rights",
+    "oldText": "You can request account deletion by contacting us (beta: manual processing).",
+    "reconDisposition": "Contradicted or materially overstated",
+    "reconActualPractice": "Self-service request/hold/cancel with owner blockers and force dormancy now exists; manual-only beta description is stale and full erasure unproven.",
+    "newSections": [
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-delete",
+      "E-privacy"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-28",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "your-choices-and-rights",
+    "oldText": "Depending on your location, you may have rights to access, correct, or delete personal data.",
+    "reconDisposition": "Product/process capability missing; wording alone cannot implement it",
+    "reconActualPractice": "Location-dependent rights are a legal question; comprehensive access/export/correction/objection case process not found. Contact route alone does not implement statutory handling.",
+    "newSections": [
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-feedback",
+      "E-delete"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-29",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "children-s-privacy",
+    "oldText": "The service is not intended for children under 16. We do not knowingly collect personal information from children under 16. If you believe a child provided personal information, contact us and we will take steps to delete it.",
+    "reconDisposition": "Outside-repo fact or operator decision required",
+    "reconActualPractice": "Audience intent under16 excluded in Terms; self-declared final DOB checks current tree only. Pre-age pending collection and waitlist lack hard age check; no automatic underage report/erasure procedure proved.",
+    "newSections": [
+      "P2",
+      "P13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P13.1",
+      "P13.2",
+      "P13.3"
+    ],
+    "oldEvidenceIds": [
+      "E-signup",
+      "E-guard",
+      "E-birthday",
+      "E-birthdayreport"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-30",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "changes-to-this-policy",
+    "oldText": "We may update this Privacy Policy over time. We will update the \"Last updated\" date and provide notice in-app if changes are material.",
+    "reconDisposition": "Product/process capability missing; wording alone cannot implement it",
+    "reconActualPractice": "Date/version and in-app comparison exist; rendered production remains old; material notification/reacceptance/history is not complete universal evidence.",
+    "newSections": [
+      "P14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P14.1",
+      "P14.2",
+      "P14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-versions",
+      "E-consent",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-working_tree-31",
+    "oldDocument": "DOC-privacy-working_tree",
+    "oldSection": "contact",
+    "oldText": "Privacy questions? Contact: rora-contact@rorasocial.com.",
+    "reconDisposition": "Outside-repo fact or operator decision required",
+    "reconActualPractice": "Working business contact differs from deployed historical personal contact. Mailbox monitoring/legal operator facts unresolved.",
+    "newSections": [
+      "P1",
+      "P11",
+      "P14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P1.1",
+      "P1.2",
+      "P1.3",
+      "P1.4",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6",
+      "P14.1",
+      "P14.2",
+      "P14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-privacy",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-1",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "",
+    "oldText": "Rora Main",
+    "reconDisposition": "Nonmaterial UI chrome",
+    "reconActualPractice": "Application title, not policy claim.",
+    "newSections": [
+      "P1",
+      "P3",
+      "P9"
+    ],
+    "mappingMethod": "Flow-based mapping for extraction without section metadata; retain original text for review",
+    "newParagraphIds": [
+      "P1.1",
+      "P1.2",
+      "P1.3",
+      "P1.4",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P9.1",
+      "P9.2",
+      "P9.3",
+      "P9.4",
+      "P9.5"
+    ],
+    "oldEvidenceIds": [
+      "E-terms",
+      "E-privacy"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-2",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "overview",
+    "oldText": "This Privacy Policy explains how Rora collects, uses, and shares information when you use the service. We aim to minimize unnecessary data collection and reduce data leakage from embedded third-party media where feasible.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Minimization/media-leakage language is qualified intent; server raw originals, public DM bytes and remote browser requests prevent broad assurances. Organizational minimization assessment outside code.",
+    "newSections": [
+      "P1"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P1.1",
+      "P1.2",
+      "P1.3",
+      "P1.4"
+    ],
+    "oldEvidenceIds": [
+      "E-privacy",
+      "E-upload",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-3",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "information-we-collect",
+    "oldText": "Account information: email, username, display name, and authentication identifiers.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Local clause adds exact DOB and nonpublic intent; server keeps pending hashes/codes/OAuth and account identity. Committed/deployed clause omits DOB.",
+    "newSections": [
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4"
+    ],
+    "oldEvidenceIds": [
+      "E-signup",
+      "E-birthday",
+      "E-db"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-4",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "information-we-collect",
+    "oldText": "Profile information: profile photo, banner/background images, and bio if provided.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Profiles/personas/linked accounts/relationships/settings and visibility defaults exceed photo/banner/bio examples.",
+    "newSections": [
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4"
+    ],
+    "oldEvidenceIds": [
+      "E-profiles",
+      "E-identity"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-5",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "information-we-collect",
+    "oldText": "Content you create: posts, messages, attachments, and related metadata.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Content includes typed works, resources, comments, reports and information about nonusers; bodies/media accessible to automated moderation/staff by scope.",
+    "newSections": [
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4"
+    ],
+    "oldEvidenceIds": [
+      "E-subjects",
+      "E-verse",
+      "E-messages"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-6",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "information-we-collect",
+    "oldText": "Usage/device data: logs for security/debugging and basic device/browser data.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Linked impressions/interactions/search queries, taste vectors/labels and operational AI exceed basic logs/device description; logs may retain full headers/query.",
+    "newSections": [
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4"
+    ],
+    "oldEvidenceIds": [
+      "E-verse",
+      "E-events",
+      "E-observer",
+      "E-server",
+      "E-synthetic"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-7",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "information-we-collect",
+    "oldText": "Cookies: session cookies and security cookies (for example CSRF protection).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Session/XSRF plus local/session draft tokens, searches, composer and navigation state need a similar-technologies inventory.",
+    "newSections": [
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P3.4",
+      "P3.5",
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4"
+    ],
+    "oldEvidenceIds": [
+      "E-register",
+      "E-server",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-8",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-use-information",
+    "oldText": "Provide and operate the service (account access, content delivery, messaging).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Core operation supported; recommendation/semantic profiling, AI creation/naming, moderation and optional connector purposes materially omitted.",
+    "newSections": [
+      "P5",
+      "P7",
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P5.1",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P7.1",
+      "P7.2",
+      "P7.3",
+      "P7.4",
+      "P7.5",
+      "P7.6",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-planner",
+      "E-events",
+      "E-verse",
+      "E-embed"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-9",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-use-information",
+    "oldText": "Secure the service (fraud prevention, abuse detection, and rate limiting).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Anti-abuse/rate/code/auth/moderation exist; automated safety decisions and staff evidence use need explanation.",
+    "newSections": [
+      "P5",
+      "P7",
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P5.1",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P7.1",
+      "P7.2",
+      "P7.3",
+      "P7.4",
+      "P7.5",
+      "P7.6",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-moderation",
+      "E-security",
+      "E-ratelimit"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-10",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-use-information",
+    "oldText": "Improve performance and reliability (monitoring and debugging).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Telemetry/probes and routed AI infrastructure diagnosis support purpose; provider transfer and retention omitted.",
+    "newSections": [
+      "P5",
+      "P7",
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P5.1",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P7.1",
+      "P7.2",
+      "P7.3",
+      "P7.4",
+      "P7.5",
+      "P7.6",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-observer",
+      "E-observerai",
+      "E-runtime"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-11",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-use-information",
+    "oldText": "Send transactional emails (verification codes and security notices).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Verification/security sender exists; live selected mode log; optional opt-in count digest and waitlist contact intentions separate.",
+    "newSections": [
+      "P5",
+      "P7",
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P5.1",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P7.1",
+      "P7.2",
+      "P7.3",
+      "P7.4",
+      "P7.5",
+      "P7.6",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-email",
+      "E-digest",
+      "E-runtime"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-12",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-share-information",
+    "oldText": "We share information only as needed to operate the service, including with service providers that help us run Rora.",
+    "reconDisposition": "Outside-repo fact or operator decision required",
+    "reconActualPractice": "Operational providers include AI and fonts/remote media; necessity for each disclosure is an operator/legal assessment, not established by existence of an integration.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-runtime",
+      "E-provider",
+      "E-observer",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-13",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-share-information",
+    "oldText": "Infrastructure/hosting providers (application, database, and storage).",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "OVH self-hosted data, Railway workers/app, Vercel, Cloudflare/Tailscale roles; old managed/backup copies. Contracted regions unknown.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-infra",
+      "E-db"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-14",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-share-information",
+    "oldText": "Email delivery providers for verification and security emails.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Resend path exists, selected mode log; provider tracking/bounce/retention and live config unresolved.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-email",
+      "E-runtime"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-15",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-share-information",
+    "oldText": "OAuth providers when you choose those sign-in methods.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Optional Google/Discord scopes; connector imports and profile privacy require detail.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-passport",
+      "E-spotify"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-16",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-share-information",
+    "oldText": "Real-time communications providers for voice/video features.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "LiveKit capability; current deployed account/host enablement unknown.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-calls",
+      "E-synthetic"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-17",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-share-information",
+    "oldText": "GIF providers when you search for GIFs.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Giphy server search proxy; selected media URLs load remotely; Tenor metadata accepted does not prove active search provider.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-giphy"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-18",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "how-we-share-information",
+    "oldText": "We may also share information if required by law, or to protect the rights, safety, and security of Rora and its users.",
+    "reconDisposition": "Outside-repo fact or operator decision required",
+    "reconActualPractice": "No disclosure-to-authority/legal-request workflow or actual disclosures inspected. Safety data/case records exist.",
+    "newSections": [
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-reports",
+      "E-feedback"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-19",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "third-party-content-and-embedded-media",
+    "oldText": "Some user content may include links or embedded media hosted by third parties. When media is loaded directly from third-party domains, that third party may receive your IP address and request metadata.",
+    "reconDisposition": "Supported and adequately described",
+    "reconActualPractice": "Direct remote media/fonts expose browser request metadata; some search/backend/media gateway proxy paths exist. Proxy does not cover every image/provider or remove originals metadata.",
+    "newSections": [
+      "P4",
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4",
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-giphy",
+      "E-upload",
+      "E-browser",
+      "E-embed"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-20",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "third-party-content-and-embedded-media",
+    "oldText": "Where feasible, we route certain discovery requests through our backend to reduce exposure.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Direct remote media/fonts expose browser request metadata; some search/backend/media gateway proxy paths exist. Proxy does not cover every image/provider or remove originals metadata.",
+    "newSections": [
+      "P4",
+      "P6",
+      "P8"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P4.1",
+      "P4.2",
+      "P4.3",
+      "P4.4",
+      "P6.1",
+      "P6.2",
+      "P6.3",
+      "P6.4",
+      "P6.5",
+      "P6.6",
+      "P8.1",
+      "P8.2",
+      "P8.3",
+      "P8.4",
+      "P8.5",
+      "P8.6"
+    ],
+    "oldEvidenceIds": [
+      "E-giphy",
+      "E-upload",
+      "E-browser",
+      "E-embed"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-21",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "cookies-and-similar-technologies",
+    "oldText": "We use cookies to keep you signed in and protect your account and the service. Session cookies are typically required for core functionality.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Authentication/security cookies supported; complete local/session/history inventory includes sensitive draft data and behavior caches. Browser settings can break login but do not erase server events.",
+    "newSections": [
+      "P9"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P9.1",
+      "P9.2",
+      "P9.3",
+      "P9.4",
+      "P9.5"
+    ],
+    "oldEvidenceIds": [
+      "E-server",
+      "E-register",
+      "E-oauthui",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-22",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "cookies-and-similar-technologies",
+    "oldText": "You can control cookies through browser settings, but disabling cookies may break login and other features.",
+    "reconDisposition": "Supported and adequately described",
+    "reconActualPractice": "Authentication/security cookies supported; complete local/session/history inventory includes sensitive draft data and behavior caches. Browser settings can break login but do not erase server events.",
+    "newSections": [
+      "P9"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P9.1",
+      "P9.2",
+      "P9.3",
+      "P9.4",
+      "P9.5"
+    ],
+    "oldEvidenceIds": [
+      "E-server",
+      "E-register",
+      "E-oauthui",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-23",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "data-retention",
+    "oldText": "We retain information as long as needed to provide the service and comply with legal obligations. We may delete or anonymize data when it is no longer needed.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Category-specific configured lifetimes differ; some jobs observed, others schedule unknown; raw histories/buckets/audit/migration/backup copies lack demonstrated universal purge. Nulled references are not proven anonymous.",
+    "newSections": [
+      "P10"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P10.1",
+      "P10.2",
+      "P10.3",
+      "P10.4",
+      "P10.5",
+      "P10.6"
+    ],
+    "oldEvidenceIds": [
+      "E-server",
+      "E-runtime",
+      "E-manifest",
+      "E-infra"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-24",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "data-retention",
+    "oldText": "Beta note: certain event logs and activity streams may be retained for limited periods based on operational needs.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "Category-specific configured lifetimes differ; some jobs observed, others schedule unknown; raw histories/buckets/audit/migration/backup copies lack demonstrated universal purge. Nulled references are not proven anonymous.",
+    "newSections": [
+      "P10"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P10.1",
+      "P10.2",
+      "P10.3",
+      "P10.4",
+      "P10.5",
+      "P10.6"
+    ],
+    "oldEvidenceIds": [
+      "E-server",
+      "E-runtime",
+      "E-manifest",
+      "E-infra"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-25",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "security",
+    "oldText": "We use reasonable security measures including HTTPS, access controls, and monitoring. However, no system is 100% secure.",
+    "reconDisposition": "Supported but incompletely described",
+    "reconActualPractice": "HTTPS/access checks/RLS/monitoring implemented; service-role/operator access remains. At-rest encryption and E2EE not proven; public attachment/log risks require action. Reasonableness is not certified.",
+    "newSections": [
+      "P12"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P12.1",
+      "P12.2",
+      "P12.3",
+      "P12.4"
+    ],
+    "oldEvidenceIds": [
+      "E-server",
+      "E-privsession",
+      "E-infra",
+      "E-synthetic"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-26",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "your-choices-and-rights",
+    "oldText": "You can update profile information in the app.",
+    "reconDisposition": "Supported and adequately described",
+    "reconActualPractice": "Ordinary profile edits supported; exact-DOB correction absent from null-only completion.",
+    "newSections": [
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-identity",
+      "E-profiles",
+      "E-birthdayservice"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-27",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "your-choices-and-rights",
+    "oldText": "You can request account deletion by contacting us (beta: manual processing).",
+    "reconDisposition": "Contradicted or materially overstated",
+    "reconActualPractice": "Self-service request/hold/cancel with owner blockers and force dormancy now exists; manual-only beta description is stale and full erasure unproven.",
+    "newSections": [
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-delete",
+      "E-privacy"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-28",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "your-choices-and-rights",
+    "oldText": "Depending on your location, you may have rights to access, correct, or delete personal data.",
+    "reconDisposition": "Product/process capability missing; wording alone cannot implement it",
+    "reconActualPractice": "Location-dependent rights are a legal question; comprehensive access/export/correction/objection case process not found. Contact route alone does not implement statutory handling.",
+    "newSections": [
+      "P11"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6"
+    ],
+    "oldEvidenceIds": [
+      "E-feedback",
+      "E-delete"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-29",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "children-s-privacy",
+    "oldText": "The service is not intended for children under 16. We do not knowingly collect personal information from children under 16. If you believe a child provided personal information, contact us and we will take steps to delete it.",
+    "reconDisposition": "Outside-repo fact or operator decision required",
+    "reconActualPractice": "Audience intent under16 excluded in Terms; self-declared final DOB checks current tree only. Pre-age pending collection and waitlist lack hard age check; no automatic underage report/erasure procedure proved.",
+    "newSections": [
+      "P2",
+      "P13"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P2.5",
+      "P13.1",
+      "P13.2",
+      "P13.3"
+    ],
+    "oldEvidenceIds": [
+      "E-signup",
+      "E-guard",
+      "E-birthday",
+      "E-birthdayreport"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-30",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "changes-to-this-policy",
+    "oldText": "We may update this Privacy Policy over time. We will update the \"Last updated\" date and provide notice in-app if changes are material.",
+    "reconDisposition": "Product/process capability missing; wording alone cannot implement it",
+    "reconActualPractice": "Date/version and in-app comparison exist; rendered production remains old; material notification/reacceptance/history is not complete universal evidence.",
+    "newSections": [
+      "P14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P14.1",
+      "P14.2",
+      "P14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-versions",
+      "E-consent",
+      "E-browser"
+    ]
+  },
+  {
+    "oldClaimId": "CLAIM-privacy-committed_head-31",
+    "oldDocument": "DOC-privacy-committed_head",
+    "oldSection": "contact",
+    "oldText": "Privacy questions? Contact: [historical personal-domain public contact redacted].",
+    "reconDisposition": "Outside-repo fact or operator decision required",
+    "reconActualPractice": "Working business contact differs from deployed historical personal contact. Mailbox monitoring/legal operator facts unresolved.",
+    "newSections": [
+      "P1",
+      "P11",
+      "P14"
+    ],
+    "mappingMethod": "Named old section",
+    "newParagraphIds": [
+      "P1.1",
+      "P1.2",
+      "P1.3",
+      "P1.4",
+      "P11.1",
+      "P11.2",
+      "P11.3",
+      "P11.4",
+      "P11.5",
+      "P11.6",
+      "P14.1",
+      "P14.2",
+      "P14.3"
+    ],
+    "oldEvidenceIds": [
+      "E-privacy",
+      "E-browser"
+    ]
+  }
+]

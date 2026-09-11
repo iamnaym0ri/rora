@@ -1,0 +1,64 @@
+import InfoLink from "../legal/InfoLink.jsx";
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import axios from "../../axios.jsx";
+import { useAuth } from "../../useAuth.js";
+import { normalizeNextPath } from "../../main/utils/authNext.js";
+import SignupLayout from "./SignupLayout.jsx";
+import BirthdayFields from "./BirthdayFields.jsx";
+import { birthDateInputError } from "./birthdayPolicy.js";
+
+export default function BirthdayCompletion() {
+  const { user, setAuthedUser, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [birthDate, setBirthDate] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [reviewRequired, setReviewRequired] = useState(user?.eligibilityReviewRequired === true);
+  const [leaving, setLeaving] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (busy || leaving || reviewRequired) return;
+    const invalid = birthDateInputError(birthDate);
+    if (invalid) { setError(invalid); return; }
+    setBusy(true);
+    setError("");
+    try {
+      const { data } = await axios.post("/rora/main/auth/complete-birthday", { birthDate });
+      if (data?.birthdayRequired !== false) throw new Error("incomplete response");
+      setAuthedUser({ ...user, birthdayRequired: false }, "birthday-complete");
+      if (/^\/(?:login|register(?:\/complete)?)?\/?$/.test(location.pathname)) {
+        const next = normalizeNextPath(new URLSearchParams(location.search).get("next"), "/app");
+        navigate(next || "/app", { replace: true });
+      }
+    } catch (failure) {
+      if (failure.response?.data?.code === "eligibility_review_required") setReviewRequired(true);
+      setError(failure.response?.data?.details?.find(detail => detail.path === "birthDate")?.message
+        || failure.response?.data?.message || "We couldn't save your birthday. Please try again.");
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <SignupLayout>
+      <div className="auth-entry-card">
+        <div className="auth-entry-header">
+          <p className="auth-entry-kicker">One last detail</p>
+          <h1>When’s your birthday?</h1>
+          <p>Welcome back{user?.name ? `, ${user.name}` : ""}. Add your birthday to finish setting up your account and continue to Rora.</p>
+        </div>
+        {reviewRequired ? <p role="alert">Your account eligibility needs review. <InfoLink to="/contact#privacy-requests">Contact us about your birthday</InfoLink>. Your account stays restricted while we review it.</p> : <form noValidate className="auth-entry-form" onSubmit={submit}>
+          <BirthdayFields value={birthDate} onChange={value => { setBirthDate(value); setError(""); }} error={error} disabled={busy || leaving} />
+          <button type="submit" className="auth-entry-submit" disabled={busy || leaving}>{busy ? "Saving your birthday…" : "Save and continue"}</button>
+        </form>}
+        <button type="button" className="signup-text-button" disabled={busy || leaving} onClick={async () => {
+          setLeaving(true);
+          try { await logout(); navigate("/login", { replace: true }); }
+          catch { setError("We couldn't log you out. Please try again."); }
+          finally { setLeaving(false); }
+        }}>{leaving ? "Logging out…" : "Log out"}</button>
+      </div>
+    </SignupLayout>
+  );
+}

@@ -1,0 +1,666 @@
+[
+  {
+    "name": "baseline",
+    "url": "http://127.0.0.1:4177/",
+    "title": "Rora — Create a social world for your people.",
+    "headings": [
+      "Create social worlds, not just communities.",
+      "One platform. Many different worlds.",
+      "A ready-to-use social world. Shaped around your niche.",
+      "Every community forced into the same shape. Until now.",
+      "There's a Verse for your exact thing.",
+      "One engine. Infinite shapes.",
+      "Your Verse is ready in minutes.",
+      "Common questions.",
+      "Build the space your people have been missing."
+    ],
+    "buttons": [],
+    "animations": {
+      "css": 0,
+      "video": []
+    }
+  },
+  {
+    "name": "fable",
+    "url": "file:///home/iamnaym0ri/projects/rora/docs/parking.html",
+    "title": "Rora — A place of your own, in the shape it needs",
+    "headings": [
+      "A place of your own, in the shape it actually needs.",
+      "Describe it. Rora prepares it. You fill it.",
+      "Rearrange it. Refinish it. Same place.",
+      "Give your people somewhere to arrive.",
+      "The Aesthetic Verse, Rora's own place — in beta.",
+      "What Rora does, and what it doesn't.",
+      "Describe the place. Rora prepares it. You fill it."
+    ],
+    "buttons": [
+      {
+        "text": "ROOM NETWORK\nSpoke & Frame\nRooms, channels and conversation — a community that talks.",
+        "aria": null
+      },
+      {
+        "text": "READER\nThe Salt Line\nWorks, topics and a reference shelf — a place that publishes.",
+        "aria": null
+      },
+      {
+        "text": "SHOWCASE WALL\nOne Kitchen\nFramed works, statements and series — a place that shows.",
+        "aria": null
+      },
+      {
+        "text": "1\nDescribe\nThe real form: name, address, who can enter, images, description.",
+        "aria": null
+      },
+      {
+        "text": "2\nAssembling\nRora chooses the kind, a layout and a finish, and writes the framing.",
+        "aria": null
+      },
+      {
+        "text": "3\nReady — and empty\nStructure and names are there. No content yet, on purpose.",
+        "aria": null
+      },
+      {
+        "text": "4\nYour first work\nYou publish. Only now does the place hold something.",
+        "aria": null
+      },
+      {
+        "text": "▶ Play the example",
+        "aria": null
+      },
+      {
+        "text": "Reset",
+        "aria": null
+      },
+      {
+        "text": "▦ Assemble my Verse",
+        "aria": null
+      },
+      {
+        "text": "Ink Archive",
+        "aria": null
+      },
+      {
+        "text": "Reading Room",
+        "aria": null
+      },
+      {
+        "text": "Broadsheet",
+        "aria": null
+      },
+      {
+        "text": "Recipe default",
+        "aria": null
+      },
+      {
+        "text": "Ivory Dossier",
+        "aria": null
+      },
+      {
+        "text": "Ember Study",
+        "aria": null
+      },
+      {
+        "text": "Scholarly Slate",
+        "aria": null
+      },
+      {
+        "text": "Field Notes",
+        "aria": null
+      },
+      {
+        "text": "Reset to what Rora chose",
+        "aria": null
+      }
+    ],
+    "animations": {
+      "css": 1,
+      "video": []
+    }
+  },
+  {
+    "name": "patreon",
+    "url": "https://www.patreon.com/",
+    "title": "Where Creator Communities Thrive — Patreon",
+    "headings": [
+      "Where podcasts grow",
+      "Your wildest creative reality",
+      "Your newsletter Your rules",
+      "Make it making art",
+      "From you to your crew",
+      "Your house Your rules",
+      "Creator is now a career",
+      "Speak volumes",
+      "Creativity poweredby fandom",
+      "Complete creative control",
+      "Creators. Fans. Nothing in between.",
+      "Turning passions into businesses",
+      "Choose your language",
+      "Choose your region",
+      "Choose your currency"
+    ],
+    "buttons": [
+      {
+        "text": "Creators",
+        "aria": null
+      },
+      {
+        "text": "Features",
+        "aria": null
+      },
+      {
+        "text": "Pricing",
+        "aria": null
+      },
+      {
+        "text": "Resources",
+        "aria": null
+      },
+      {
+        "text": "Open menu",
+        "aria": null
+      },
+      {
+        "text": "Close",
+        "aria": null
+      },
+      {
+        "text": "Close",
+        "aria": null
+      },
+      {
+        "text": "Close",
+        "aria": null
+      },
+      {
+        "text": "Creators",
+        "aria": null
+      },
+      {
+        "text": "Features",
+        "aria": null
+      },
+      {
+        "text": "Resources",
+        "aria": null
+      },
+      {
+        "text": "Back",
+        "aria": null
+      },
+      {
+        "text": "Close",
+        "aria": null
+      },
+      {
+        "text": "Back",
+        "aria": null
+      },
+      {
+        "text": "Close",
+        "aria": null
+      },
+      {
+        "text": "Back",
+        "aria": null
+      },
+      {
+        "text": "Close",
+        "aria": null
+      },
+      {
+        "text": "Back",
+        "aria": null
+      },
+      {
+        "text": "Close",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": "Scroll down to next section"
+      },
+      {
+        "text": "English (United States) (en-US)",
+        "aria": null
+      },
+      {
+        "text": "English (United States) (en-US)",
+        "aria": null
+      },
+      {
+        "text": "United States",
+        "aria": null
+      },
+      {
+        "text": "United States",
+        "aria": null
+      },
+      {
+        "text": "USD",
+        "aria": null
+      },
+      {
+        "text": "US Dollars",
+        "aria": null
+      },
+      {
+        "text": "Save & Update",
+        "aria": null
+      },
+      {
+        "text": "Cancel",
+        "aria": null
+      }
+    ],
+    "animations": {
+      "css": 0,
+      "video": [
+        {
+          "autoplay": false,
+          "paused": false,
+          "ready": 4
+        },
+        {
+          "autoplay": false,
+          "paused": true,
+          "ready": 0
+        },
+        {
+          "autoplay": false,
+          "paused": true,
+          "ready": 0
+        },
+        {
+          "autoplay": false,
+          "paused": true,
+          "ready": 4
+        }
+      ]
+    }
+  },
+  {
+    "name": "apple",
+    "url": "https://www.apple.com/mac-mini/",
+    "title": "Mac mini - Apple",
+    "headings": [
+      "Shop",
+      "Quick Links",
+      "Shop Special Stores",
+      "Explore Mac",
+      "Shop Mac",
+      "More from Mac",
+      "Explore iPad",
+      "Shop iPad",
+      "More from iPad",
+      "Explore iPhone",
+      "Shop iPhone",
+      "More from iPhone",
+      "Explore Watch",
+      "Shop Watch",
+      "More from Watch",
+      "Explore Vision",
+      "Shop Vision",
+      "More from Vision",
+      "Explore AirPods",
+      "Shop AirPods",
+      "More from AirPods",
+      "Explore TV & Home",
+      "Shop TV & Home",
+      "More from TV & Home",
+      "Explore Entertainment",
+      "Support",
+      "Shop by Product",
+      "Shop by Category",
+      "More to Explore",
+      "Explore Support",
+      "Get Help",
+      "Helpful Topics",
+      "Quick Links",
+      "Mac mini",
+      "Get the highlights.",
+      "Design",
+      "Lifestyle",
+      "Performance",
+      "AI",
+      "macOS",
+      "Mac + iPhone",
+      "Accessories",
+      "There’s never been a better time to upgrade.",
+      "Why Apple is the best place to buy Mac.",
+      "Which desktop is right for you?",
+      "Mac mini and the environment.",
+      "Our values lead the way.",
+      "Mac",
+      "Apple Footer",
+      "Performance",
+      "Ways to Buy",
+      "Apple Trade In",
+      "Education",
+      "Customize Your Mac",
+      "Delivery and Pickup",
+      "Guided Video Shopping",
+      "Personal Setup",
+      "Apple Store App"
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "aria": "Main menu"
+      },
+      {
+        "text": "",
+        "aria": "Store menu"
+      },
+      {
+        "text": "",
+        "aria": "Mac menu"
+      },
+      {
+        "text": "",
+        "aria": "iPad menu"
+      },
+      {
+        "text": "",
+        "aria": "iPhone menu"
+      },
+      {
+        "text": "",
+        "aria": "Watch menu"
+      },
+      {
+        "text": "",
+        "aria": "Vision menu"
+      },
+      {
+        "text": "",
+        "aria": "AirPods menu"
+      },
+      {
+        "text": "",
+        "aria": "TV and Home menu"
+      },
+      {
+        "text": "",
+        "aria": "Entertainment menu"
+      },
+      {
+        "text": "",
+        "aria": "Accessories menu"
+      },
+      {
+        "text": "",
+        "aria": "Support menu"
+      },
+      {
+        "text": "",
+        "aria": "Clear search"
+      },
+      {
+        "text": "",
+        "aria": "Submit search"
+      },
+      {
+        "text": "",
+        "aria": "Menu"
+      },
+      {
+        "text": "",
+        "aria": "Pause Highlights gallery, Mac mini"
+      },
+      {
+        "text": "Check out M6 and M5 Pro",
+        "aria": null
+      },
+      {
+        "text": "Productivity",
+        "aria": null
+      },
+      {
+        "text": "Creativity",
+        "aria": null
+      },
+      {
+        "text": "STEM",
+        "aria": null
+      },
+      {
+        "text": "Gaming",
+        "aria": null
+      },
+      {
+        "text": "Coding",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": "Previous, performance gallery"
+      },
+      {
+        "text": "",
+        "aria": "Next, performance gallery"
+      },
+      {
+        "text": "Agentic AI",
+        "aria": null
+      },
+      {
+        "text": "AI apps on Mac",
+        "aria": null
+      },
+      {
+        "text": "AI features in apps",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": "Previous, AI"
+      },
+      {
+        "text": "",
+        "aria": "Next, AI"
+      },
+      {
+        "text": "iPhone Mirroring",
+        "aria": null
+      }
+    ],
+    "animations": {
+      "css": 18,
+      "video": [
+        {
+          "autoplay": false,
+          "paused": false,
+          "ready": 4
+        },
+        {
+          "autoplay": false,
+          "paused": true,
+          "ready": 4
+        },
+        {
+          "autoplay": false,
+          "paused": true,
+          "ready": 0
+        },
+        {
+          "autoplay": false,
+          "paused": true,
+          "ready": 0
+        },
+        {
+          "autoplay": false,
+          "paused": true,
+          "ready": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "apple-creativity-click",
+    "selected": "true"
+  },
+  {
+    "name": "stripe",
+    "url": "https://stripe.com/",
+    "title": "Stripe | Financial Infrastructure to Grow Your Revenue",
+    "headings": [
+      "Financial infrastructure to grow your revenue. Accept payments, offer financial services, and implement custom revenue models—from your first transaction to your billionth.",
+      "Financial infrastructure to grow your revenue. Accept payments, offer financial services, and implement custom revenue models—from your first transaction to your billionth.",
+      "Flexible solutions for every business model.",
+      "The backbone of global commerce",
+      "Powering businesses of all sizes.",
+      "Reliable, extensible infrastructure for every stack.",
+      "What’s happening"
+    ],
+    "buttons": [
+      {
+        "text": "Products",
+        "aria": null
+      },
+      {
+        "text": "Solutions",
+        "aria": null
+      },
+      {
+        "text": "Developers",
+        "aria": null
+      },
+      {
+        "text": "Resources",
+        "aria": null
+      },
+      {
+        "text": "Back",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": "Toggle navigation menu"
+      },
+      {
+        "text": "Accept and optimize payments globally—online and in person\nPay Roastery\nCartsy bezahlen\nShowflix に支払う\nPay Roastery\n$5.46\n€26.89\n¥5,000\n$5.46\nTap, insert, or swipe to pay\nZum Bezahlen Karte auflegen, einführen oder durchziehen\nタップ、挿入、またはスワイプして支払う\nTap, insert, or swipe to pay\nMocha Latte\n$5.50\nLoyalty (10% off)\n-$0.55\nTax\n$0.51\nTotal\n$5.46\nDeluxe-Hemd\n€22.60\nVAT\n€4.29\nSumme\n€26.89\nギフトカード\n¥5,000\n合計\n¥5,000\nMocha Latte\n$5.50\nLoyalty (10% off)\n-$0.55\nTax\n$0.51\nTotal\n$5.46\nContinue\nWeiter\n続行\nContinue\nroastery.com/checkout\ncartsy.com/checkout\nshowflixapp.com/checkout\nroastery.com/checkout\nEmail\nE-Mail\nメールアドレス\nEmail\njane.diaz@stripe.com\ndamian.michelfelder@example.com\ntaro.yamada@example.com\njane.diaz@stripe.com\nor\noder\nまたは\nor\nPayment method\nZahlungsmethode\n支払い方法\nPayment method\nCard\nKarte\nカード\nCard\nカード番号\n有効期限\nセキュリティコード\nKlarna\nZahlen Sie jetzt oder in 4 zinsfreien Raten zu je €50.28.\nAffirm\nPay now or in 4 interest-free payments of $40.73.\nCash App\nCrypto\nPayPay\nFamilyMart\nRechnung\nUS bank account\nContinue\nWeiter\n続行\nContinue\nOrder summary\nZusammenfassung der Bestellung\n注文概要\nOrder summary\nElectric Kettle with Temperature Control\n$150.00\nUnverzichtbarer Hoodie\nMarineblau\nMittel\n€41.70\nストリーミング月次サブスクリプション\n¥1,886\nElectric Kettle with Temperature Control\n$150.00\nSubtotal\nZwischensumme\n小計\nSubtotal\n$150.00\n€41.70\n¥1,886\n$150.00\nTax\nVAT\nJCT\nTax\n$15.38\n€7.92\n¥189.00\n$15.38\nShipping\nVersand\n消費税\nShipping\nFree\nTotal\nSumme\n合計\nTotal\n$165.38\n€49.62\n¥2,075.00\n$165.38",
+        "aria": null
+      },
+      {
+        "text": "Enable any billing model\nPro Plan\nBilled monthly\nTokens\n$0.01 per 1,000 units\nUsage meter\nTokens used in the last 30 days\n1,500,000,000",
+        "aria": null
+      },
+      {
+        "text": "Monetize through agentic commerce\nI’m refreshing my wardrobe. Can you recommend some cozy, comfortable basics in size M?\nAbsolutely. Here are a few comfy essentials that pair well and could be a good starting point:\nDeluxe Shirt\nEssential Hoodie\nBlue - Medium\nNavy - Medium\n$26.00\n$48.00\nCartsy\nCartsy\nBuy now",
+        "aria": null
+      },
+      {
+        "text": "Create a card issuing program",
+        "aria": null
+      },
+      {
+        "text": "Access borderless money movement with stablecoins and crypto",
+        "aria": null
+      },
+      {
+        "text": "Embed payments in your platform",
+        "aria": null
+      },
+      {
+        "text": "135+",
+        "aria": null
+      },
+      {
+        "text": "$1.9T",
+        "aria": null
+      },
+      {
+        "text": "99.999%",
+        "aria": null
+      },
+      {
+        "text": "200M+",
+        "aria": null
+      },
+      {
+        "text": "Hertz unifies commerce with Stripe.",
+        "aria": null
+      },
+      {
+        "text": "URBN consolidates $5 billion in online and in-store revenue onto Stripe.",
+        "aria": null
+      },
+      {
+        "text": "Instacart powers online grocery delivery with Stripe.",
+        "aria": null
+      },
+      {
+        "text": "Le Monde improves local and international payments with Stripe.",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": "Previous customer story"
+      },
+      {
+        "text": "",
+        "aria": "Next customer story"
+      },
+      {
+        "text": "",
+        "aria": "Show testimonial from Mindbody"
+      },
+      {
+        "text": "",
+        "aria": "Show testimonial from Jobber"
+      },
+      {
+        "text": "",
+        "aria": "Show testimonial from Substack"
+      },
+      {
+        "text": "",
+        "aria": "Show testimonial from Lightspeed"
+      },
+      {
+        "text": "",
+        "aria": "Previous slide"
+      },
+      {
+        "text": "",
+        "aria": "Next slide"
+      },
+      {
+        "text": "United States(English)",
+        "aria": "United States. Choose your country"
+      }
+    ],
+    "animations": {
+      "css": 1,
+      "video": []
+    }
+  },
+  {
+    "name": "live-landing",
+    "url": "https://landing.rorasocial.com/",
+    "title": "Rora — Create a social world for your people.",
+    "headings": [
+      "Create social worlds, not just communities.",
+      "One platform. Many different worlds.",
+      "A ready-to-use social world. Shaped around your niche.",
+      "Every community forced into the same shape. Until now.",
+      "There's a Verse for your exact thing.",
+      "One engine. Infinite shapes.",
+      "Your Verse is ready in minutes.",
+      "Common questions.",
+      "Build the space your people have been missing."
+    ],
+    "buttons": [],
+    "animations": {
+      "css": 0,
+      "video": []
+    }
+  }
+]

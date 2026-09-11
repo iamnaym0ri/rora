@@ -1,0 +1,26 @@
+[
+  {
+    "state": "default",
+    "violations": []
+  },
+  {
+    "state": "gallery",
+    "violations": []
+  },
+  {
+    "state": "room",
+    "violations": []
+  },
+  {
+    "state": "reader",
+    "violations": []
+  },
+  {
+    "state": "paper-studio",
+    "violations": []
+  },
+  {
+    "state": "mobile",
+    "violations": []
+  }
+]

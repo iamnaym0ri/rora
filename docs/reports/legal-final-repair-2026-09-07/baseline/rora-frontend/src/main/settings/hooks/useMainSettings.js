@@ -1,0 +1,490 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
+import axios from "../../../axios.jsx";
+import {
+  buildDefaultSettings,
+  buildSectionPatch,
+  buildVerseToken,
+  collectLocalValidationErrors,
+  computeDirtySections,
+  decomposeVerseTokens,
+  getFieldDefinition,
+  normalizeSettings,
+  sanitizeFieldValue,
+  validateFieldValue,
+} from "../settingsRegistry.js";
+
+const DEFAULT_META = {
+  source: "unknown",
+  updatedAt: null,
+  version: null,
+};
+
+function deepClone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function titleCaseVerse(value) {
+  const clean = String(value || "").trim().toLowerCase();
+  if (!clean) return "Verse";
+  return clean
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
+    .join(" ");
+}
+
+function dedupeErrors(entries) {
+  const seen = new Set();
+  return entries.filter((entry) => {
+    const token = `${entry.source || "server"}|${entry.section || ""}|${entry.keyPath || ""}|${entry.message || ""}`;
+    if (seen.has(token)) return false;
+    seen.add(token);
+    return true;
+  });
+}
+
+function normalizeErrorLine(line, fallbackSection = "") {
+  if (line && typeof line === "object") {
+    return {
+      source: "server",
+      section: String(line.section || fallbackSection || "").trim(),
+      keyPath: String(line.keyPath || line.path || "").trim(),
+      message: String(line.message || line.error || "Settings update failed.").trim(),
+    };
+  }
+
+  const text = String(line || "").trim() || "Settings update failed.";
+  let section = fallbackSection;
+  let keyPath = "";
+
+  const typedValueMatch = text.match(/^([a-z0-9_]+)\.([a-z0-9_]+):\s*(.+)$/i);
+  if (typedValueMatch) {
+    section = typedValueMatch[1];
+    keyPath = `${typedValueMatch[1]}.${typedValueMatch[2]}`;
+    return {
+      source: "server",
+      section,
+      keyPath,
+      message: typedValueMatch[3],
+    };
+  }
+
+  const unknownKeyMatch = text.match(/Unknown key '([^']+)' in section '([^']+)'/i);
+  if (unknownKeyMatch) {
+    section = unknownKeyMatch[2];
+    keyPath = `${section}.${unknownKeyMatch[1]}`;
+    return {
+      source: "server",
+      section,
+      keyPath,
+      message: text,
+    };
+  }
+
+  const unknownSectionMatch = text.match(/Unknown settings section: '([^']+)'/i);
+  if (unknownSectionMatch) {
+    section = unknownSectionMatch[1];
+    return {
+      source: "server",
+      section,
+      keyPath,
+      message: text,
+    };
+  }
+
+  return {
+    source: "server",
+    section,
+    keyPath,
+    message: text,
+  };
+}
+
+function parseApiErrors(error, fallbackSection = "") {
+  const data = error?.response?.data || {};
+  const messages = [];
+
+  if (Array.isArray(data?.errors) && data.errors.length > 0) {
+    for (const line of data.errors) {
+      messages.push(normalizeErrorLine(line, fallbackSection));
+    }
+  } else if (typeof data?.message === "string" && data.message.trim()) {
+    messages.push(normalizeErrorLine(data.message, fallbackSection));
+  } else if (error?.message) {
+    messages.push(normalizeErrorLine(error.message, fallbackSection));
+  } else {
+    messages.push(normalizeErrorLine("Settings update failed.", fallbackSection));
+  }
+
+  return dedupeErrors(messages);
+}
+
+function buildMetadataLabelMap(metadataPayload) {
+  if (!metadataPayload || typeof metadataPayload !== "object") {
+    return new Map();
+  }
+
+  const map = new Map();
+  for (const [key, row] of Object.entries(metadataPayload)) {
+    const verseKey = String(row?.verseKey || row?.verseType || key || "").trim().toLowerCase();
+    if (!verseKey) continue;
+    const label = String(row?.displayName || row?.title || "").trim();
+    map.set(verseKey, label || titleCaseVerse(verseKey));
+  }
+
+  return map;
+}
+
+/**
+ * One option per joined VERSE, not per archetype.
+ *
+ * The previous build deduped by versetype, so a user's 37 self-verses
+ * collapsed into a single option labelled "Aesthetic Club" — and the per-Verse
+ * name was thrown away, because it looked for `row.title` while
+ * `/verses/joined-list` returns `row.name`.
+ */
+function buildVerseOptions(joinedRows, metadataMap) {
+  const rows = Array.isArray(joinedRows) ? joinedRows : [];
+  const options = [];
+  const seenTokens = new Set();
+
+  for (const row of rows) {
+    const verseKey = String(
+      row?.verseKey
+      || row?.verseType
+      || row?.versetype
+      || row?.verse_key
+      || ""
+    ).trim().toLowerCase();
+    const verseIdRaw = Number(row?.verseId ?? row?.verse_id);
+    const verseId = Number.isInteger(verseIdRaw) && verseIdRaw > 0 ? verseIdRaw : null;
+    const isPredefined = row?.isPredefined === true;
+    if (!verseKey && !verseId) continue;
+
+    const token = buildVerseToken({ verseKey, verseId, isPredefined });
+    if (!token || seenTokens.has(token)) continue;
+    seenTokens.add(token);
+
+    const label = String(row?.name || row?.title || "").trim()
+      || metadataMap.get(verseKey)
+      || titleCaseVerse(verseKey);
+
+    options.push({
+      token,
+      value: token,
+      label,
+      verseKey,
+      verseId,
+      isPredefined,
+      slug: String(row?.slug || "").trim() || null,
+    });
+  }
+
+  options.sort((left, right) => left.label.localeCompare(right.label));
+  return options;
+}
+
+async function sendSectionPatch(sectionKey, patch) {
+  const payloadLegacy = { section: sectionKey, updates: patch };
+  const payloadObject = { [sectionKey]: patch };
+
+  const shouldTryObjectShape = (error) => {
+    const status = Number(error?.response?.status || 0);
+    const message = String(error?.response?.data?.message || "").trim().toLowerCase();
+    return (
+      status === 404
+      || status === 405
+      || (status === 400 && message.includes("missing settings updates"))
+    );
+  };
+
+  const shouldTryPost = (error) => {
+    const status = Number(error?.response?.status || 0);
+    return status === 404 || status === 405;
+  };
+
+  try {
+    return await axios.patch("/rora/main/settings", payloadLegacy);
+  } catch (legacyError) {
+    if (shouldTryObjectShape(legacyError)) {
+      try {
+        return await axios.patch("/rora/main/settings", payloadObject);
+      } catch (objectError) {
+        if (shouldTryPost(objectError)) {
+          return axios.post("/rora/main/settings", payloadObject);
+        }
+        throw objectError;
+      }
+    }
+
+    if (shouldTryPost(legacyError)) {
+      try {
+        return await axios.post("/rora/main/settings", payloadLegacy);
+      } catch (legacyPostError) {
+        if (shouldTryObjectShape(legacyPostError)) {
+          return axios.post("/rora/main/settings", payloadObject);
+        }
+        throw legacyPostError;
+      }
+    }
+
+    throw legacyError;
+  }
+}
+
+async function fetchJoinedVerseRows() {
+  try {
+    const joinedListRes = await axios.get("/rora/main/verses/joined-list");
+    if (Array.isArray(joinedListRes.data?.joined)) return joinedListRes.data.joined;
+  } catch (joinedListError) {
+    const status = Number(joinedListError?.response?.status || 0);
+    if (status !== 404 && status !== 405) {
+      throw joinedListError;
+    }
+  }
+
+  try {
+    const joinedRes = await axios.get("/rora/main/verses/joined");
+    return Array.isArray(joinedRes.data?.subaccounts) ? joinedRes.data.subaccounts : [];
+  } catch (joinedError) {
+    const status = Number(joinedError?.response?.status || 0);
+    if (status !== 404 && status !== 405) {
+      throw joinedError;
+    }
+  }
+
+  const hubRes = await axios.get("/rora/main/verses/hub");
+  return Array.isArray(hubRes.data?.joined) ? hubRes.data.joined : [];
+}
+
+export default function useMainSettings({ user } = {}) {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [serverSettings, setServerSettings] = useState(() => buildDefaultSettings(user));
+  const [draftSettings, setDraftSettings] = useState(() => buildDefaultSettings(user));
+  const [dirtySections, setDirtySections] = useState(() => new Set());
+  const [errors, setErrors] = useState([]);
+  const [meta, setMeta] = useState(DEFAULT_META);
+  const [lastSavedAt, setLastSavedAt] = useState(null);
+  const [verseOptions, setVerseOptions] = useState([]);
+
+  const loadSettings = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+
+    try {
+      const [settingsResult, joinedResult, metadataResult] = await Promise.allSettled([
+        axios.get("/rora/main/settings"),
+        fetchJoinedVerseRows(),
+        axios.get("/rora/main/verses/metadata"),
+      ]);
+
+      if (settingsResult.status !== "fulfilled") {
+        throw settingsResult.reason;
+      }
+
+      const responseSettings = settingsResult.value?.data?.settings || {};
+      const normalized = normalizeSettings(responseSettings, user);
+
+      setServerSettings(normalized);
+      setDraftSettings(deepClone(normalized));
+      setDirtySections(new Set());
+      setErrors([]);
+
+      const nextMeta = {
+        source: settingsResult.value?.data?.meta?.source || DEFAULT_META.source,
+        updatedAt: settingsResult.value?.data?.meta?.updatedAt || null,
+        version:
+          settingsResult.value?.data?.meta?.version
+          || responseSettings?.settings_version
+          || normalized?.settings_version
+          || null,
+      };
+
+      setMeta(nextMeta);
+      setLastSavedAt(nextMeta.updatedAt || null);
+
+      const metadataMap = metadataResult.status === "fulfilled"
+        ? buildMetadataLabelMap(metadataResult.value?.data?.metadata)
+        : new Map();
+
+      const options = joinedResult.status === "fulfilled"
+        ? buildVerseOptions(joinedResult.value || [], metadataMap)
+        : [];
+
+      setVerseOptions(options);
+    } catch (error) {
+      setLoadError(error?.response?.data?.message || "Failed to load settings.");
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
+
+  const setFieldValue = useCallback((sectionKey, fieldKey, nextValue) => {
+    const field = getFieldDefinition(sectionKey, fieldKey);
+    if (!field) return;
+
+    const keyPath = `${sectionKey}.${fieldKey}`;
+    const normalizedValue = sanitizeFieldValue(field, nextValue);
+    const message = validateFieldValue(field, normalizedValue);
+
+    setErrors((prev) => {
+      const next = prev.filter((entry) => entry.keyPath !== keyPath);
+      if (!message) return next;
+      return [...next, { source: "local", section: sectionKey, keyPath, message }];
+    });
+
+    setDraftSettings((prev) => {
+      const nextDraft = {
+        ...(prev || {}),
+        [sectionKey]: {
+          ...(prev?.[sectionKey] || {}),
+          [fieldKey]: normalizedValue,
+        },
+      };
+
+      setDirtySections(computeDirtySections(nextDraft, serverSettings));
+      return nextDraft;
+    });
+  }, [serverSettings]);
+
+  /**
+   * Write a verse setting's BOTH coordinates from one control.
+   *
+   * `keyField` holds versetype keys (what governs a predefined verse);
+   * `idField` holds verse ids (what governs a self-verse). Writing only one of
+   * them is what made Default/Pinned/Favourite Verse inert for every
+   * self-verse, and what let the archetype chip stand in for 36 siblings.
+   */
+  const setVerseSelection = useCallback((sectionKey, keyField, tokens) => {
+    const field = getFieldDefinition(sectionKey, keyField);
+    const idField = field?.idCompanion;
+    if (!field || !idField) return;
+
+    const isSingle = field.type !== "array";
+    const tokenList = Array.isArray(tokens) ? tokens : (tokens ? [tokens] : []);
+    const { keys, ids } = decomposeVerseTokens(tokenList, verseOptions);
+
+    const nextKey = isSingle ? (keys[0] ?? null) : keys;
+    const nextId = isSingle ? (ids[0] ?? null) : ids;
+
+    setErrors((prev) => prev.filter(
+      (entry) => entry.keyPath !== `${sectionKey}.${keyField}` && entry.keyPath !== `${sectionKey}.${idField}`,
+    ));
+
+    setDraftSettings((prev) => {
+      const nextDraft = {
+        ...(prev || {}),
+        [sectionKey]: {
+          ...(prev?.[sectionKey] || {}),
+          [keyField]: nextKey,
+          [idField]: nextId,
+        },
+      };
+      setDirtySections(computeDirtySections(nextDraft, serverSettings));
+      return nextDraft;
+    });
+  }, [serverSettings, verseOptions]);
+
+  const discardChanges = useCallback(() => {
+    setDraftSettings(deepClone(serverSettings));
+    setDirtySections(new Set());
+    setErrors([]);
+  }, [serverSettings]);
+
+  const saveChanges = useCallback(async () => {
+    if (!draftSettings || dirtySections.size === 0) {
+      return true;
+    }
+
+    const dirtyList = [...dirtySections];
+    const localValidationErrors = collectLocalValidationErrors(draftSettings, dirtyList);
+    if (localValidationErrors.length > 0) {
+      setErrors((prev) => {
+        const serverOnly = prev.filter((entry) => entry.source === "server");
+        return dedupeErrors([...serverOnly, ...localValidationErrors]);
+      });
+      toast.error("Fix highlighted settings before saving.");
+      return false;
+    }
+
+    setSaving(true);
+    setErrors((prev) => prev.filter((entry) => entry.source === "local"));
+
+    let nextServer = deepClone(serverSettings);
+    let nextMeta = { ...meta };
+    const apiErrors = [];
+
+    try {
+      for (const sectionKey of dirtyList) {
+        const sectionPatch = buildSectionPatch(sectionKey, draftSettings, nextServer);
+        if (Object.keys(sectionPatch).length === 0) continue;
+
+        try {
+          const response = await sendSectionPatch(sectionKey, sectionPatch);
+          const responseSettings = response?.data?.settings || nextServer;
+          nextServer = normalizeSettings(responseSettings, user);
+
+          nextMeta = {
+            source: response?.data?.meta?.source || nextMeta.source,
+            updatedAt: response?.data?.meta?.updatedAt || nextMeta.updatedAt,
+            version: response?.data?.meta?.version || nextServer?.settings_version || nextMeta.version,
+          };
+        } catch (error) {
+          apiErrors.push(...parseApiErrors(error, sectionKey));
+        }
+      }
+
+      setServerSettings(nextServer);
+      setMeta(nextMeta);
+      if (nextMeta.updatedAt) {
+        setLastSavedAt(nextMeta.updatedAt);
+      }
+
+      setDirtySections(computeDirtySections(draftSettings, nextServer));
+
+      if (apiErrors.length > 0) {
+        setErrors((prev) => {
+          const local = prev.filter((entry) => entry.source === "local");
+          return dedupeErrors([...local, ...apiErrors]);
+        });
+        const genericServerError = apiErrors.find((entry) => !entry?.keyPath && entry?.message);
+        toast.error(genericServerError?.message || "Some settings were rejected.");
+        return false;
+      }
+
+      setErrors([]);
+      toast.success("Saved");
+      return true;
+    } finally {
+      setSaving(false);
+    }
+  }, [dirtySections, draftSettings, meta, serverSettings, user]);
+
+  const hasDirty = useMemo(() => dirtySections.size > 0, [dirtySections]);
+
+  return {
+    loading,
+    saving,
+    loadError,
+    errors,
+    meta,
+    lastSavedAt,
+    serverSettings,
+    draftSettings,
+    dirtySections,
+    hasDirty,
+    verseOptions,
+    setFieldValue,
+    setVerseSelection,
+    discardChanges,
+    saveChanges,
+    reload: loadSettings,
+  };
+}

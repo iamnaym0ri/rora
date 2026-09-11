@@ -1,0 +1,564 @@
+/* Channel Hub — Alternative B: COMMUNITY MAP. NEW_LAYOUT_CSS only.
+ * ISOLATED under `.chx-map`; every value resolves from channelHubLayoutTokens.css.
+ *
+ * BANDS (the root's OWN inline size — mirrors channelHubLayoutBands.js):
+ *   b1 >= 1360   map column 352 + summoned card; context REPLACES the column
+ *   b2 1200–1359 map column 320, same swap
+ *   b3 980–1199  the map compresses to 92px room towers; context is a modal
+ *   b4 700–979   the card is summoned over the ground with a visible 10px seam
+ *   b5 620–699   the same at a smaller measure — the 200% ZOOM band
+ *   b6 < 620     Floor-first; opening a channel pushes the stage full-frame
+ *   b7 <= 360    display steps down; terrace headers stack; chips compress
+ */
+
+.chxm { flex-direction: column; }
+
+/* ── R1 · the ground plane ─────────────────────────────────────────────────*/
+.chxm-ground {
+  flex: 1;
+  min-height: 0;
+  background: var(--chx-bg);
+}
+.chxm-groundwrap { max-width: 1240px; margin: 0 auto; padding: 0 26px 34px; width: 100%; }
+/* The inline-end gutter is the slot reserved for the GLOBAL Command puck (P-4).
+ * This layout's identity scrolls with the map, so the header — and, once the
+ * stage is summoned, the card mast, the map-column head and the channel strip —
+ * each keep that corner clear instead of letting the puck land on a control. */
+.chxm-header { padding: 30px var(--chx-launcher-gutter) 20px 0; }
+.chxm-groundstatus { margin: 0 0 16px; }
+
+/* R2 · the Verse display scrolls WITH the map: it is content, not chrome.
+ * `flex-direction` is declared explicitly: the shared identity base stacks in a
+ * COLUMN, and inheriting that here would make `align-items: flex-end` align the
+ * title to the right edge instead of sitting it beside the utilities. */
+.chx-map .chx-identity[data-placement="ground"] {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.chx-map .chx-identity[data-placement="ground"] .chx-identity-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.chx-map .chx-identity[data-placement="ground"] .chx-identity-name {
+  font-size: clamp(40px, 3.6vw, 54px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.chx-map .chx-identity[data-placement="ground"] .chx-identity-descriptor {
+  font-size: 14px;
+  max-width: 520px;
+  margin: 9px 0 0;
+}
+.chx-map .chx-identity[data-placement="ground"] .chx-identity-actions { margin-left: auto; }
+
+/* ── R4 · room terraces ────────────────────────────────────────────────────*/
+.chxm-terraces { display: block; }
+.chxm-terrace {
+  border-top: 1px solid var(--chx-line);
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 20px;
+  padding: 18px 0 22px;
+}
+.chxm-signage { position: sticky; top: 0; align-self: start; }
+.chxm-signage-name {
+  font-family: var(--chx-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--chx-tx2);
+  line-height: 1.5;
+  margin: 0;
+}
+.chxm-signage-meta {
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--chx-tx3);
+  margin: 9px 0 0;
+  display: grid;
+  gap: 3px;
+}
+.chxm-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
+  gap: 12px;
+  align-content: start;
+}
+.chxm-groundfoot { display: flex; align-items: center; gap: 10px; padding-top: 18px; flex-wrap: wrap; }
+
+/* First entry keeps the map's spatial grammar: copy is a legend beside an
+ * unoccupied compass, and generated terraces remain visible as suggestions. */
+.chxm-first {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .62fr);
+  gap: clamp(24px, 4vw, 56px); align-items: center; margin: 0 0 24px;
+  padding: clamp(24px, 3vw, 38px); border: 1px solid var(--chx-line);
+  background: var(--chx-panel);
+}
+.chxm-first-copy h2 {
+  max-width: 15ch; margin: 9px 0 13px; color: var(--chx-tx);
+  font: 500 clamp(32px, 3.4vw, 48px)/1 var(--chx-verse-font); letter-spacing: -.025em;
+}
+.chxm-first-copy > p:not(.chx-sig) {
+  max-width: 50ch; margin: 0 0 20px; color: var(--chx-tx2); font-size: 14px; line-height: 1.62;
+}
+.chxm-first .chxm-setup { min-height: 44px; }
+.chxm-first-compass {
+  position: relative; min-height: 240px; border: 1px solid var(--chx-line); border-radius: 50%;
+  background: radial-gradient(circle at center, var(--chx-em-wash) 0 2px, transparent 3px);
+}
+.chxm-first-compass > span {
+  position: absolute; border: 1px solid var(--chx-line); border-radius: 50%; inset: 15%;
+}
+.chxm-first-compass > span:nth-child(2) { inset: 31%; }
+.chxm-first-compass > span:nth-child(3) { inset: 45%; border-color: var(--chx-em-line); }
+.chxm-first-compass::before,
+.chxm-first-compass::after {
+  content: ""; position: absolute; background: var(--chx-line); left: 50%; top: 8%; bottom: 8%; width: 1px;
+}
+.chxm-first-compass::after { left: 8%; right: 8%; top: 50%; bottom: auto; width: auto; height: 1px; }
+.chxm-first-compass > i {
+  position: absolute; left: 68%; top: 27%; width: 10px; height: 10px; border-radius: 50%;
+  border: 1px solid var(--chx-em); background: var(--chx-bg);
+}
+@container chx (max-width: 619.98px) {
+  .chxm-first { grid-template-columns: minmax(0, 1fr); padding: 22px 18px; }
+  .chxm-first-compass { min-height: 180px; }
+}
+
+/* Terrace card */
+.chx-map .chx-node-wrap[data-variant="card"],
+.chx-map .chx-node-wrap[data-variant="mini"] { position: relative; display: block; }
+.chx-map .chx-node[data-variant="card"],
+.chx-map .chx-node[data-variant="mini"] {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  border: 1px solid var(--chx-line);
+  border-radius: var(--chx-r4);
+  background: var(--chx-card);
+  padding: 12px 13px;
+  text-align: left;
+  min-width: 0;
+  transition: border-color var(--chx-t1) var(--chx-ease), background-color var(--chx-t1) var(--chx-ease);
+}
+/* Space for the mark-read control is reserved ONLY when there is one. */
+.chx-map .chx-node-wrap[data-unread="true"] .chx-node[data-variant="card"],
+.chx-map .chx-node-wrap[data-unread="true"] .chx-node[data-variant="mini"] { padding-inline-end: 52px; }
+.chx-map .chx-node[data-variant="card"]:hover,
+.chx-map .chx-node[data-variant="mini"]:hover {
+  border-color: var(--chx-line-strong);
+  background: var(--chx-card-hover);
+}
+.chx-map .chx-node[data-variant="card"].is-selected,
+.chx-map .chx-node[data-variant="mini"].is-selected {
+  border-color: var(--chx-em-line);
+  background: var(--chx-card-selected);
+  box-shadow: inset 0 0 0 1px var(--chx-em-line);
+}
+.chx-map .chx-node[data-variant="card"].is-unread,
+.chx-map .chx-node[data-variant="mini"].is-unread { border-color: var(--chx-line-strong); }
+.chx-map .chx-node-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.chx-map .chx-node-name {
+  font-family: var(--chx-id);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+.chx-map .chx-node.is-unread .chx-node-name { font-weight: 700; }
+.chx-map .chx-node-topic {
+  font-size: 11.5px;
+  color: var(--chx-tx2);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  /* A fixed floor so a terrace of cards stays an even grid whatever the topics
+     are; a long topic clamps rather than stretching its row. */
+  min-height: 34px;
+}
+.chx-map .chx-node-foot { display: flex; align-items: center; gap: 8px; margin-top: 1px; min-height: 14px; }
+.chx-map .chx-node-time { font-family: var(--chx-mono); font-size: 9px; color: var(--chx-tx3); margin-left: auto; }
+.chx-map .chx-node-unread { position: absolute; top: 12px; inset-inline-end: 12px; }
+.chx-map .chx-node-locked {
+  border: 1px dashed var(--chx-line);
+  border-radius: var(--chx-r4);
+  padding: 12px 13px;
+  display: flex;
+  align-items: center;
+  min-height: 84px;
+}
+.chx-map .chx-node-locked-inner { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chx-map .chx-node-locked-label { font-size: 12.5px; color: var(--chx-tx3); }
+
+.chxm-skel-sign { display: block; width: 120px; height: 11px; }
+.chxm-skel-card { display: block; height: 96px; border-radius: var(--chx-r4); }
+
+/* ── R3 · map column + summoned card ───────────────────────────────────────*/
+.chxm-split { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 12px; }
+.chxm-mapcol {
+  width: 352px;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.chxm-mapcol-head { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 2px 9px; }
+.chxm-mapcol-verse {
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--chx-tx3);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chxm-mapcol-head .chxm-self { margin-left: auto; }
+.chxm-rooms {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 0 2px 10px;
+  scrollbar-width: none;
+}
+.chxm-rooms::-webkit-scrollbar { display: none; }
+.chxm-roomtab { flex: none; }
+.chxm-minicards {
+  list-style: none;
+  margin: 0;
+  flex: 1;
+  min-height: 0;
+  padding: 0 2px 4px;
+  display: grid;
+  gap: 9px;
+  align-content: start;
+}
+.chx-map .chx-node[data-variant="mini"] { gap: 5px; padding: 10px 12px; border-radius: var(--chx-r3); }
+.chx-map .chx-node[data-variant="mini"] .chx-node-topic { -webkit-line-clamp: 1; line-clamp: 1; min-height: 0; }
+.chxm-minifoot { list-style: none; }
+
+/* R10 · the workbench REPLACES the map column, so the card never resizes. */
+.chxm-workbench {
+  width: 352px;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--chx-panel);
+  border: 1px solid var(--chx-line);
+  border-radius: var(--chx-r4);
+  overflow: hidden;
+}
+.chxm-workbench-head { flex: none; padding: 9px 12px 0; }
+
+/* R3b · room towers */
+.chxm-towers {
+  width: 92px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 0;
+  align-items: center;
+  min-height: 0;
+  overflow-y: auto;
+}
+.chxm-tower {
+  width: 76px;
+  border: 1px solid var(--chx-line);
+  border-radius: var(--chx-r3);
+  background: var(--chx-panel);
+  padding: 8px 6px;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  position: relative;
+  flex: none;
+}
+.chxm-tower:hover { border-color: var(--chx-line-strong); }
+.chxm-tower.is-on { border-color: var(--chx-em-line); background: var(--chx-em-wash); }
+.chxm-tower-glyph {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  border: 1.5px solid var(--chx-tx2);
+}
+.chxm-tower-label {
+  font-family: var(--chx-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--chx-tx3);
+  text-align: center;
+  line-height: 1.3;
+  max-width: 100%;
+  overflow: hidden;
+}
+.chxm-tower-mark { position: absolute; top: -5px; inset-inline-end: -4px; }
+
+/* ── R7 · the summoned stage card ──────────────────────────────────────────*/
+.chxm-card {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--chx-stage);
+  border: 1px solid var(--chx-line-strong);
+  border-radius: var(--chx-r4);
+  box-shadow: var(--chx-shadow);
+  overflow: hidden;
+  position: relative;
+}
+.chxm-summon {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  /* The 10px seam: the ground stays visible above the card so the conversation
+     reads as summoned ABOVE the community, never as a different screen. */
+  top: 10px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  animation: chxm-summon-in var(--chx-t2) var(--chx-ease) both;
+}
+.chxm-summon .chxm-card { border-radius: var(--chx-r4) var(--chx-r4) 0 0; border-bottom: none; }
+@keyframes chxm-summon-in {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* R5 · the channel strip */
+.chxm-strip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px var(--chx-launcher-gutter) 8px 12px;
+  border-bottom: 1px solid var(--chx-line-soft);
+  background: var(--chx-panel);
+}
+.chxm-stripscroll {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chxm-stripscroll::-webkit-scrollbar { display: none; }
+.chx-map .chx-node-wrap[data-variant="chip"] { position: relative; flex: none; }
+.chx-map .chx-node[data-variant="chip"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  border: 1px solid var(--chx-line);
+  border-radius: var(--chx-rp);
+  padding: 6px 11px;
+  min-height: 32px;
+  font-size: 12.5px;
+  color: var(--chx-tx2);
+  white-space: nowrap;
+}
+.chx-map .chx-node[data-variant="chip"]:hover { color: var(--chx-tx); border-color: var(--chx-line-strong); }
+.chx-map .chx-node[data-variant="chip"].is-selected {
+  color: var(--chx-tx);
+  border-color: var(--chx-em-line);
+  background: var(--chx-em-wash);
+}
+.chx-map .chx-node[data-variant="chip"] .chx-node-name {
+  font-family: var(--chx-id);
+  font-weight: 600;
+  font-size: 12.5px;
+  flex: none;
+}
+.chx-map .chx-node-wrap[data-variant="chip"] .chx-node-unread {
+  position: static;
+  margin-inline-start: -4px;
+}
+
+/* R7b · card mast */
+.chxm-cardmast {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px var(--chx-launcher-gutter) 12px 20px;
+  border-bottom: 1px solid var(--chx-line-soft);
+  background: var(--chx-panel);
+}
+.chxm-cardmast-identity { min-width: 0; flex: 1; }
+.chxm-cardmast-name {
+  font-family: var(--chx-channel-font);
+  color: var(--chx-channel-color);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* The glyph never leaves the name it belongs to; a long name WRAPS rather than
+   truncating, which is the rule this layout's mast follows. */
+.chxm-cardmast-name > span { min-width: 0; overflow-wrap: anywhere; }
+.chxm-cardmast-topic { font-size: 12px; color: var(--chx-tx2); margin: 3px 0 0; text-wrap: pretty; }
+.chxm-cardmast-meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.chxm-cardmast-kind {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chx-tx3);
+}
+
+/* R8 · the ONE message scroller; R9 · the ONE composer. */
+.chxm-cardstatus { flex: none; padding: 10px 20px 0; }
+.chxm-cardstatus > * { max-width: 780px; margin: 0 auto; }
+.chxm-scroll { flex: 1; min-height: 0; padding: 0 20px; }
+.chxm-measure { max-width: 780px; margin: 0 auto; width: 100%; }
+.chxm-composer { flex: none; padding: 8px 20px 14px; }
+.chxm-card .sbw-stage-pending { margin: 0 20px; }
+
+/* ── Overlays ──────────────────────────────────────────────────────────────*/
+/* Centred with auto margins rather than `left: 50% + translateX(-50%)`.
+ * A transform-centred absolute box still contributes its UNTRANSFORMED right
+ * edge to the scrollable overflow region, so the shell became programmatically
+ * scrollable and the browser shifted the whole layout sideways the moment focus
+ * moved into the dialog. Auto margins centre the same box with no phantom
+ * overflow at all. */
+.chxm-roommap {
+  top: 6%;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(760px, 92%);
+  max-height: 84%;
+}
+.chxm-roommap-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--chx-line);
+}
+.chxm-roommap-head .chx-btn { margin-left: auto; }
+.chxm-roommap-cards { padding: 14px; min-height: 0; }
+.chxm-ctxdialog {
+  top: 8%;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(420px, 92%);
+  height: 78%;
+}
+.chxm-ctxsheet { z-index: 41; }
+
+/* ══ BANDS ════════════════════════════════════════════════════════════════ */
+
+/* b2 · 1200–1359 */
+@container chx (max-width: 1359.98px) {
+  .chxm-mapcol,
+  .chxm-workbench { width: 320px; }
+  .chxm-groundwrap { padding: 0 20px 30px; }
+}
+
+/* b3 · 980–1199 — towers, tighter cards */
+@container chx (max-width: 1199.98px) {
+  .chxm-split { padding: 10px; }
+  .chxm-cards { grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); }
+}
+
+/* b4/b5 · 620–979 — the card is summoned over the ground; terrace signage
+ * becomes an inline header row. b5 is the 200% ZOOM band and keeps this TABLET
+ * composition deliberately. */
+@container chx (max-width: 979.98px) {
+  .chxm-groundwrap { padding: 0 16px 26px; }
+  .chxm-header { padding: 22px 0 16px; }
+  .chxm-terrace { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 0 18px; }
+  .chxm-signage {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .chxm-signage-meta { margin: 0 0 0 auto; display: flex; gap: 10px; }
+  .chxm-measure,
+  .chxm-cardstatus > * { max-width: none; }
+}
+
+/* b6 · < 620 — Floor-first; the stage pushes full-frame. */
+@container chx (max-width: 619.98px) {
+  .chxm-groundwrap { padding: 0 14px 22px; }
+  .chxm-header { padding: 18px 0 14px; }
+  .chx-map .chx-identity[data-placement="ground"] .chx-identity-name { font-size: 34px; }
+  .chx-map .chx-identity[data-placement="ground"] .chx-identity-actions { margin-left: 0; width: 100%; }
+  .chxm-terrace { gap: 10px; padding: 13px 0 16px; }
+  .chxm-cards { grid-template-columns: minmax(0, 1fr); }
+  .chxm-summon { top: 0; }
+  .chxm-summon .chxm-card { border: none; border-radius: 0; box-shadow: none; }
+  .chxm-cardmast { padding: 11px var(--chx-launcher-gutter) 10px 14px; flex-wrap: wrap; }
+  .chxm-cardmast-meta { margin-left: 0; justify-content: flex-start; }
+  .chxm-scroll { padding: 0 14px; }
+  .chxm-composer { padding: 8px 12px 12px; }
+  .chxm-cardstatus { padding: 8px 12px 0; }
+  .chxm-card .sbw-stage-pending { margin-inline: 12px; }
+}
+
+/* b7 · <= 360 */
+@container chx (max-width: 360px) {
+  .chx-map .chx-identity[data-placement="ground"] .chx-identity-name { font-size: 29px; }
+  .chxm-cardmast-name { font-size: 16px; }
+  .chx-map .chx-node[data-variant="chip"] { padding: 6px 9px; }
+  .chx-map .chx-node[data-variant="chip"] .chx-node-name { font-size: 12px; }
+}
+
+/* ── Coarse pointer ───────────────────────────────────────────────────────
+ * Attribute-qualified so it outranks the per-variant density rules above; a
+ * chip's 32px fine-pointer height must not survive on touch. */
+@media (hover: none) and (pointer: coarse) {
+  .chx-map .chx-node[data-variant],
+  .chxm-tower,
+  .chxm-roomtab,
+  .chxm-back { min-height: var(--chx-touch); }
+  /* The mark-read control keeps its pill LOOK but grows an honest hit area. */
+  .chx-map .chx-node-unread {
+    min-width: var(--chx-touch);
+    min-height: var(--chx-touch);
+    display: grid;
+    place-items: center;
+    top: 0;
+    inset-inline-end: 0;
+  }
+}

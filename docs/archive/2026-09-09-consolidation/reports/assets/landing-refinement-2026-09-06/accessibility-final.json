@@ -1,0 +1,66 @@
+{
+ "tool": "@axe-core/playwright 4.12.1",
+ "tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21aa"
+ ],
+ "app": "http://localhost:4180/",
+ "states": [
+  {
+   "state": "desktop default",
+   "violations": 0,
+   "passes": 28,
+   "details": []
+  },
+  {
+   "state": "gallery dialog",
+   "violations": 1,
+   "passes": 14,
+   "details": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "help": "Elements must meet minimum color contrast ratio thresholds"
+    }
+   ]
+  },
+  {
+   "state": "room dialog after hello",
+   "violations": 0,
+   "passes": 13,
+   "details": []
+  },
+  {
+   "state": "reader story",
+   "violations": 0,
+   "passes": 13,
+   "details": []
+  },
+  {
+   "state": "paper archive owner studio",
+   "violations": 0,
+   "passes": 28,
+   "details": []
+  },
+  {
+   "state": "member view",
+   "violations": 0,
+   "passes": 28,
+   "details": []
+  },
+  {
+   "state": "main arrived",
+   "violations": 0,
+   "passes": 28,
+   "details": []
+  },
+  {
+   "state": "mobile default",
+   "violations": 0,
+   "passes": 28,
+   "details": []
+  }
+ ]
+}

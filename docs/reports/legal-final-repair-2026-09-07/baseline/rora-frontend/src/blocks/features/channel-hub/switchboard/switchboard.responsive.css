@@ -1,0 +1,527 @@
+/* Channel Hub Switchboard — responsive recomposition (Phase 4A-R3A).
+ *
+ * Owned by the shell's OWN inline size via container queries — not a JS viewport
+ * check — so the RESPONSIVE_MATRIX holds wherever the shell is embedded and at
+ * 200% zoom (which halves the effective CSS px width and adopts the phone
+ * composition). Component state only sets [data-phone-view], [data-context] and
+ * [data-context-phase].
+ *
+ * Bands (shell inline-size):
+ *   >= 1300   full desktop; the context island docks as a third column.
+ *   1000–1299 wall + stage; context island FLOATS over the stage; compact header.
+ *   620–999   wall → live ribbon; stage primary; context = bottom sheet.
+ *   < 620     phone: bar + chip strip + floor/stage sequential + sheets + Exit.
+ */
+
+/* Context island default = a floating island over the stage (never a permanent
+ * member rail). It is inset on every side so it reads as detached. */
+.sbw-context {
+  position: absolute;
+  top: var(--sbw-island-inset);
+  right: var(--sbw-island-inset);
+  bottom: var(--sbw-island-inset);
+  /* The complementary pane keeps its own bounded measure when the shell is too
+   * narrow to give it a column of its own. */
+  width: min(var(--sbw-context-w), 88%);
+  z-index: 20;
+  box-shadow: var(--sbw-shadow-lift);
+}
+
+/* ── Open / close choreography ─────────────────────────────────────────────
+ * The shell keeps the pane mounted through [data-context-phase="closing"], so
+ * the island can leave under its own animation while the stage reclaims the
+ * width it vacates. */
+.sbw-shell[data-context-phase="open"] .sbw-context {
+  animation: sbw-island-in var(--sbw-motion) var(--sbw-ease) both;
+}
+.sbw-shell[data-context-phase="closing"] .sbw-context {
+  animation: sbw-island-out var(--sbw-motion) var(--sbw-ease) both;
+  pointer-events: none;
+}
+
+@keyframes sbw-island-in {
+  from { opacity: 0; transform: translateX(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sbw-island-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(14px) scale(0.985); }
+}
+
+/* ── >= 768: one mast row — identity and context island side by side ──────
+ * The identity band stops where the island starts instead of running edge to
+ * edge, and the launcher slot moves from the band's end inset to the gap
+ * between the two. The matching puck anchor lives in
+ * selfVerseCommandLauncher.css under the SAME boundaries.
+ *
+ * This used to begin at 1000px, which left every tablet width stacking the
+ * island UNDERNEATH the Verse title — two bands of chrome above the content on
+ * exactly the viewports with the least vertical room to spare, and a title that
+ * appeared to jump up the page whenever channel scope was lost. Tablet has the
+ * horizontal room for the row; what it does not have is desktop's 365px island,
+ * so the band below narrows the island rather than abandoning the composition.
+ *
+ * 768 and not 620. Below 768 the identity band cannot hold a complete Verse name
+ * beside a usable island — the name needed a third line, and 620–767 is also
+ * where a 1280 desktop lands at 200% zoom, a band whose whole design intent is
+ * the compact composition. Those widths keep the stacked mast deliberately, as
+ * phone does: the island stretches the full width because there is no dock
+ * column beneath it to align to. */
+@container sbw (min-width: 768px) {
+  .sbw-mast {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sbw-mast-launcher-gutter, 82px);
+    padding: var(--sbw-island-inset) var(--sbw-island-inset) var(--sbw-island-inset) 0;
+  }
+  .sbw-mast-lead { padding-inline-end: 0; }
+  .sbw-ctxisland { align-self: center; margin-inline-end: 0; }
+}
+
+
+/* ── >= 1300: dock the context island as a real third column when open ──── */
+@container sbw (min-width: 1300px) {
+  /* The track is always present and animates between 0 and its full width, so
+   * the stage grows and shrinks smoothly. A track-COUNT change would not
+   * interpolate, which is exactly why the closed state is `0px` and not a
+   * removed track. */
+  .sbw-body {
+    grid-template-columns: var(--sbw-wall-w) minmax(0, 1fr) 0px;
+    grid-template-areas: "wall stage context";
+    transition: grid-template-columns var(--sbw-motion) var(--sbw-ease);
+  }
+  .sbw-shell[data-context]:not([data-context="none"]) .sbw-body {
+    /* Inset on BOTH sides of the island: the stage surface (and the masthead
+       rule that ends with it) must stop well before the island, or the two read
+       as one framed container rather than two separate surfaces. */
+    grid-template-columns:
+      var(--sbw-wall-w)
+      minmax(0, 1fr)
+      calc(var(--sbw-context-w) + var(--sbw-island-inset) * 2);
+  }
+  .sbw-shell[data-context]:not([data-context="none"]) .sbw-body::after {
+    right: calc(var(--sbw-context-w) + var(--sbw-island-inset) * 2);
+  }
+  .sbw-shell[data-context-phase="open"] .sbw-context,
+  .sbw-shell[data-context-phase="closing"] .sbw-context {
+    position: relative;
+    grid-area: context;
+    inset: auto;
+    width: auto;
+    /* The island keeps its natural width while the track collapses, so closing
+       reads as a slide-out rather than a reflow of its contents. */
+    min-width: var(--sbw-context-w);
+    margin: var(--sbw-island-gap) var(--sbw-island-inset) var(--sbw-island-inset);
+    box-shadow: var(--sbw-shadow-lift);
+  }
+  .sbw-shell[data-context-phase="closing"] .sbw-body { overflow: hidden; }
+}
+
+/* ── Modal expression ──────────────────────────────────────────────────────
+ * Below 1300 the context pane is no longer a docked column: it overlays the
+ * working surface, takes `role="dialog"`/`aria-modal`, and SwitchboardContextPane
+ * makes the mast/wall/ribbon/stage `inert`. That inertness was previously
+ * invisible — the whole background stayed fully lit while it silently stopped
+ * responding to both pointer and keyboard. A restrained scrim states the same
+ * fact visually.
+ *
+ * It is painted by the mast's and the body's OWN pseudo-elements (both are
+ * already positioned), so no node is added, no element moves, and no region
+ * changes owner. It sits under the pane (z-index 20 docked / 40 sheet). */
+@container sbw (max-width: 1299.98px) {
+  .sbw-mast-descriptor { display: none; }
+
+  .sbw-shell[data-context-phase="open"] .sbw-body::before,
+  .sbw-shell[data-context-phase="closing"] .sbw-body::before,
+  .sbw-shell[data-context-phase="open"] .sbw-mast::after,
+  .sbw-shell[data-context-phase="closing"] .sbw-mast::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 19;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.52);
+    animation: sbw-scrim-in var(--sbw-motion) var(--sbw-ease) both;
+  }
+  .sbw-shell[data-context-phase="closing"] .sbw-body::before,
+  .sbw-shell[data-context-phase="closing"] .sbw-mast::after {
+    animation-name: sbw-scrim-out;
+  }
+}
+
+@keyframes sbw-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sbw-scrim-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ── <= 1279: tablet landscape shares the desktop composition, not its mast
+ * crowding. At 1024 the single-row mast carries identity + the `/ channel`
+ * breadcrumb + presence + Invite alongside a 365px context island and the 82px
+ * Command-puck gutter, which left the Verse name truncated mid-word — the one
+ * thing the domain serif exists not to do.
+ *
+ * The breadcrumb is the redundant element here: the stage masthead names the
+ * open channel in full and the context island titles itself with the same name,
+ * so dropping it costs no information. This mirrors the existing compact-header
+ * behaviour (`.sbw-mast-descriptor` at <= 1299) one step further down.
+ *
+ * The boundary is 1279.98 so BOTH canonical desktop captures (1440 and 1280)
+ * remain byte-identical. */
+@container sbw (max-width: 1279.98px) {
+  .sbw-mast { --sbw-domain-size: clamp(30px, 3.4cqi, 40px); }
+  .sbw-mast-context { display: none; }
+}
+
+/* ── 620–999: tablet — wall becomes the live ribbon, stage primary ─────── */
+@container sbw (max-width: 999.98px) {
+  /* The domain serif keeps its identity ROLE: at 768 the desktop floor of 40px
+     truncated the Verse name mid-word. Declared on `.sbw-mast` (a descendant)
+     rather than `.sbw`: an element is never its own query container, so a
+     `@container sbw` rule cannot restyle the shell that defines the container. */
+  .sbw-mast { --sbw-domain-size: clamp(30px, 4.4cqi, 36px); }
+
+  .sbw-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr); /* auto ribbon + filling stage; no stretch gap */
+    grid-template-areas: "ribbon" "stage";
+  }
+  .sbw-ribbon { display: flex; grid-area: ribbon; }
+  .sbw-wall { display: none; }
+  .sbw-stagewrap { grid-area: stage; }
+  .sbw-context { width: min(420px, 92%); }
+
+  /* The startup skeleton must describe the composition it is loading INTO.
+     It kept promising a 332px vertical wall that this band never renders. */
+  .sbw-skeleton { grid-template-columns: minmax(0, 1fr); }
+  .sbw-skel-wall { display: none; }
+}
+
+/* At this band the wall is absent and the ribbon is the truthful navigation
+   owner. Phone returns to a real Floor view, so it keeps the canonical wall
+   wording rather than inheriting this tablet-only copy. */
+@container sbw (min-width: 620px) and (max-width: 999.98px) {
+  .sbw-floor-guide-wall { display: none; }
+  .sbw-floor-guide-ribbon { display: inline; }
+}
+
+/* ── 768–999: the tablet mast row's own geometry ─────────────────────────── */
+@container sbw (min-width: 768px) and (max-width: 999.98px) {
+  /* ── The tablet mast row's own geometry ─────────────────────────────────
+   * Fixed numbers, not a fluid width, because the global Command puck is
+   * `position: fixed` and cannot read a container-relative value — a fluid
+   * island here would leave the puck anchored to nothing.
+   * `--sbw-control-island-w` and `--sbw-mast-launcher-gutter` are the two the
+   * puck's offsets are derived from, so selfVerseCommandLauncher.css MUST be
+   * changed together with them.
+   *
+   * This block sits after the `max-width: 999.98px` band on purpose: it
+   * re-points `--sbw-domain-size`, and at equal specificity the later rule is
+   * the one that wins. */
+  .sbw-mast {
+    /* 320, not the desktop 365 and not a tighter 300. At 300 the widest label
+       ("Material") ellipsed to "Mate…", which is a worse outcome than the
+       stacked mast this band replaced — a control group whose controls cannot
+       be read is not a control group. 320 is the width at which all three
+       labels survive the tighter rhythm below. */
+    --sbw-control-island-w: 320px;
+    --sbw-mast-launcher-gutter: 66px;
+    --sbw-domain-size: clamp(29px, 4cqi, 34px);
+  }
+
+  /* Three labels and a dismiss inside 320px need the tighter rhythm. */
+  .sbw-ctxisland { padding: 10px 11px 11px; }
+  .sbw-ctxisland-tools { gap: 5px; }
+  .sbw-ctxtoggle { padding: 0 6px; gap: 4px; font-size: 11px; }
+
+  /* The name now SHARES the row instead of owning it, so it WRAPS rather than
+     ellipsing — the identity stays complete, which is the whole reason the
+     domain serif exists. This is the same treatment the phone band already
+     applies for the same reason, one band earlier.
+     Bounded to two lines, so the mast height stays deterministic: two lines of
+     this clamp is ~64px against a 54px lead floor and a ~75px island, all of
+     which still fit inside the 124px mast the Command puck is anchored to. */
+  .sbw-mast-name {
+    white-space: normal;
+    max-width: none;
+    line-height: 1.06;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sbw-mast-titles { gap: 2px; }
+}
+
+/* ── 768–899: the tight end of the tablet row ─────────────────────────────
+ * The island is a fixed 320px across the whole tablet band (the Command puck is
+ * `position: fixed` and needs one anchor), so at 768 the identity side runs out
+ * of room and the Verse name needs a third line.
+ *
+ * The two things that yield are the ones whose meaning survives elsewhere: the
+ * presence WORD (the live dot and the count stay, and People states it in full)
+ * and the Invite LABEL (the button keeps its icon and its aria-label). Neither
+ * is a fact being removed — it is the same compaction the phone band already
+ * performs, and it buys back the ~100px the identity needs to stay complete.
+ * By 900 the row has the width to carry both again. */
+@container sbw (min-width: 768px) and (max-width: 899.98px) {
+  .sbw-mast-presence-word { display: none; }
+  .sbw-mast-invite .sbw-control-label { display: none; }
+  .sbw-mast-invite { padding: 0 9px; }
+  .sbw-mast-lead { gap: 10px; padding-left: 14px; }
+}
+
+/* ── < 620: phone — sequential floor/stage, chip strip, bottom sheets ──── */
+@container sbw (max-width: 619.98px) {
+  /* The identity anchor, not a fixed measurement: at the desktop floor of 40px
+     the Verse name rendered as "Fixture Vers…" on a 390px shell, which destroys
+     exactly the role the domain serif exists to carry. */
+  .sbw-mast { --sbw-domain-size: clamp(24px, 7.2cqi, 30px); }
+
+  /* A phone cannot fit a real Verse name on one line at any size that still
+     reads as the domain serif, so the identity WRAPS rather than ellipsing to a
+     dozen glyphs. Bounded to two lines: complete identity, deterministic mast
+     height. The desktop single-line treatment is unchanged. */
+  .sbw-mast-name {
+    white-space: normal;
+    max-width: none;
+    line-height: 1.04;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sbw-mast-titles { gap: 2px; }
+
+  /* Narrower launcher gutter on phone — the global puck is 44px there. */
+  .sbw-mast-lead { padding: 0 var(--sbw-mast-launcher-gutter-phone, 68px) 0 12px; gap: 10px; }
+  .sbw-mast-context { display: none; }
+  .sbw-mast-presence-word { display: none; }
+  .sbw-mast-invite .sbw-control-label { display: none; }
+
+  /* The island stretches across the mast on phone: there is no dock column
+     beneath it to align with, and full-width keeps every trigger tappable. */
+  .sbw-ctxisland {
+    width: auto;
+    align-self: stretch;
+    margin-inline: var(--sbw-island-inset);
+    max-width: none;
+  }
+
+  /* The third row is the network-status row. `SwitchboardStatus` is rendered
+     INSIDE `.sbw-stagewrap` (its owning region — unchanged), but the phone Floor
+     hid that whole wrapper, so a stale / offline / recoverable-error / typed-
+     denial state became completely invisible while browsing the Floor: the
+     reader saw an empty or frozen wall with no explanation. The wrapper now
+     collapses to its status row on the Floor instead of disappearing. It is a
+     zero-height auto row whenever no status is rendered. */
+  .sbw-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr); /* ribbon + status + filling main */
+    grid-template-areas: "ribbon" "status" "main";
+  }
+  .sbw-ribbon { display: flex; grid-area: ribbon; }
+
+  /* Both floor (wall) and stage occupy the single main cell; [data-phone-view]
+     picks which one shows. Never a squeezed desktop rail. */
+  .sbw-wall, .sbw-stagewrap { grid-area: main; min-width: 0; }
+  .sbw-wall { border-right: none; }
+
+  .sbw-shell[data-phone-view="floor"] .sbw-wall { display: flex; }
+  .sbw-shell[data-phone-view="floor"] .sbw-stagewrap {
+    display: flex;
+    grid-area: status;
+    overflow: visible;
+  }
+  /* Only the stage itself leaves; the status it carries stays truthful. */
+  .sbw-shell[data-phone-view="floor"] .sbw-stagewrap .sbw-stage { display: none; }
+  .sbw-shell[data-phone-view="channel"] .sbw-wall { display: none; }
+  .sbw-shell[data-phone-view="channel"] .sbw-stagewrap { display: flex; }
+
+  /* Context surfaces become detached bottom sheets, preserving the same
+     12px all-corner island treatment as the desktop pane.
+
+     `absolute`, not `fixed`: a fixed sheet is laid out against the viewport, so
+     it escaped the Switchboard shell entirely wherever the shell is embedded
+     (measured 872px wide inside a 390px shell). `absolute` anchors it to
+     `.sbw-body`, keeping the same bottom-sheet architecture, the same modality
+     (focusContainment.isModalPosition accepts absolute AND fixed) and the same
+     inset treatment, while it can no longer overrun its own recipe. */
+  .sbw-context {
+    position: absolute;
+    inset: auto var(--sbw-island-inset) var(--sbw-island-inset);
+    top: auto;
+    width: auto;
+    max-height: 82%;
+    border-radius: 12px;
+    z-index: 40;
+  }
+  .sbw-shell[data-context-phase="open"] .sbw-context {
+    animation-name: sbw-sheet-in;
+  }
+  .sbw-shell[data-context-phase="closing"] .sbw-context {
+    animation-name: sbw-sheet-out;
+  }
+
+  .sbw-stage-mast { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+  .sbw-msglist { padding: 12px; }
+  .sbw-stage-foot { padding: 10px 12px 8px; }
+
+  /* Same correction as the tablet band: the skeleton must describe the phone
+     composition, not a 332px wall beside a 58px sliver of stage (which also
+     overflowed the shell at 320). The phone shows exactly ONE of the two, and
+     [data-phone-view] already says which one is about to arrive. */
+  .sbw-skeleton { grid-template-columns: minmax(0, 1fr); }
+  .sbw-skel-wall { border-right: none; }
+  /* Re-enables the wall skeleton the 999.98px band switched off: on phone the
+     Floor IS the wall, so that is the shape that is actually arriving. */
+  .sbw-shell[data-phone-view="floor"] .sbw-skel-wall { display: flex; }
+  .sbw-shell[data-phone-view="floor"] .sbw-skel-stage { display: none; }
+  .sbw-shell[data-phone-view="channel"] .sbw-skel-wall { display: none; }
+}
+
+@keyframes sbw-sheet-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sbw-sheet-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(18px); }
+}
+
+/* ── <= 360: smallest phone — protect against horizontal overflow ──────── */
+@container sbw (max-width: 360px) {
+  .sbw-mast-presence { display: none; }
+  .sbw-ctxisland-tools { gap: 4px; }
+  .sbw-ctxtoggle-label { display: none; }
+  .sbw-ctxtoggle { padding: 0 9px; min-width: 40px; justify-content: center; }
+  /* A 42px gutter for a 32px avatar starves the message measure on a 320px
+     shell; the desktop rhythm is preserved, just not its absolute inset. */
+  .sbw-msg { gap: 9px; }
+  .sbw-msg-gutter { width: 34px; }
+}
+
+/* ── Nested scroll containment ─────────────────────────────────────────────
+ * The Switchboard owns four scroll regions. Without containment a flick that
+ * reaches the end of one chains into the host page — on touch that reads as the
+ * whole Verse jumping while you were reading a channel. Behaviour only: nothing
+ * here is visible, so the desktop baseline is unaffected. */
+.sbw-wall-scroll,
+.sbw-stage-scroll,
+.sbw-context-body {
+  overscroll-behavior: contain;
+}
+
+/* ── Coarse-pointer (touch) adaptation ─────────────────────────────────────
+ * Gated on the INPUT DEVICE, not on width, so:
+ *   · every fine-pointer desktop value stays byte-identical to the accepted
+ *     baseline (Chromium desktop reports `hover: hover` / `pointer: fine`);
+ *   · a 1024 tablet gets the touch floor even though its composition is the
+ *     desktop one.
+ *
+ * The floor is the accepted 44px
+ * (docs/self-verse-design/.../channel_hub_blueprint_v1.md).
+ *
+ * Controls whose canonical geometry cannot grow without moving the desktop
+ * design (the composer's in-field tools, the island dismiss, the unread marker)
+ * keep their exact painted size and gain an INVISIBLE hit area instead. */
+@media (hover: none) and (pointer: coarse) {
+  /* Primary navigation. */
+  .sbw-ribbon-floor,
+  .sbw-ribbon-chip,
+  .sbw-ribbon-locked {
+    min-height: var(--sbw-touch-min);
+    height: var(--sbw-touch-min);
+  }
+
+  /* Context triggers + their dismiss. */
+  .sbw-ctxtoggle { height: var(--sbw-touch-min); }
+  .sbw-ctxisland-dismiss { min-width: var(--sbw-touch-min); min-height: var(--sbw-touch-min); }
+  .sbw-context-close { width: var(--sbw-touch-min); height: var(--sbw-touch-min); }
+
+  /* Member surfaces. The People row already clears the floor through its own
+     padding; the here-now chip is the smaller of the two profile triggers and
+     is raised to meet it. */
+  .sbw-people-active-btn { min-height: var(--sbw-touch-min); }
+
+  /* Mast + wall controls. */
+  .sbw-mast-invite { height: var(--sbw-touch-min); }
+  .sbw-control-chip { height: var(--sbw-touch-min); padding: 0 14px; }
+  .sbw-control-button { height: var(--sbw-touch-min); }
+  .sbw-room-toggle { min-height: var(--sbw-touch-min); }
+  .sbw-ctx-more-btn { min-height: var(--sbw-touch-min); }
+  .sbw-ctx-retry { min-height: 38px; }
+
+  /* Composer: Send moved INSIDE the field and shrank to 38px to sit there, so it
+     no longer clears the floor on its own — it is grown here, and the field's
+     trailing inset grows with it so the two never overlap. The two in-field
+     tools still cannot grow: the field's 102px lead inset is tuned to their
+     painted size, and growing them would either crush the placeholder measure at
+     320 or push the tools out of the field. They keep their look and gain the
+     hit area instead. */
+  .sbw-composer-field .sbw-composer-send { width: 44px; height: 44px; }
+  .sbw-composer-input { padding-right: 67px; }
+  .sbw-composer-attach-btn,
+  .sbw-composer-gif-btn {
+    position: relative;
+  }
+  .sbw-composer-attach-btn::after,
+  .sbw-composer-gif-btn::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+  }
+
+  /* The unread marker is a real MARK_READ control on the card's leading corner.
+     It grows to a 28px pill plus an 8px hit ring (44x44) and the card's head row
+     yields the matching corner, so the expanded area can never reach across the
+     channel name and swallow a tap meant for the card itself. */
+  .sbw-node-unread { min-width: 28px; height: 28px; }
+  .sbw-node-unread::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 99px;
+  }
+  .sbw-node-wrap[data-unread="true"] .sbw-node-head { padding-left: 34px; }
+
+  /* iOS Safari force-zooms the whole page when a focused field is under 16px.
+     The composer was 13.5px, so opening the keyboard rescaled the Verse. */
+  .sbw-composer-input { font-size: 16px; }
+
+  /* Press feedback. The whole recipe expressed interaction through `:hover`
+     only, so on touch every control was visually inert between "resting" and
+     "the view changed". These are the same tokens the hover states use. */
+  .sbw-node:active,
+  .sbw-ribbon-chip:active,
+  .sbw-ribbon-floor:active,
+  .sbw-ctxtoggle:active,
+  .sbw-people-btn:active,
+  .sbw-people-active-btn:active,
+  .sbw-material-btn:active,
+  .sbw-refer-btn:active {
+    background: var(--sbw-elevated);
+    border-color: var(--sbw-line-strong);
+  }
+  .sbw-ribbon-chip-active:active,
+  .sbw-ribbon-floor.sbw-ribbon-chip-active:active,
+  .sbw-ctxtoggle-active:active {
+    background: rgba(240, 122, 75, 0.2);
+    border-color: var(--sbw-ember-dim);
+  }
+  .sbw-composer-send:active:not(:disabled),
+  .sbw-composer-attach-btn:active:not(:disabled),
+  .sbw-composer-gif-btn:active:not(:disabled),
+  .sbw-context-close:active,
+  .sbw-ctxisland-dismiss:active:not(:disabled),
+  .sbw-control-button:active,
+  .sbw-control-chip:active,
+  .sbw-mast-invite:active,
+  .sbw-node-unread:active {
+    filter: brightness(1.25);
+  }
+}

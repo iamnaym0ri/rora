@@ -1,0 +1,65 @@
+{
+  "packet": "docs/reports/mobile-security-recon-2026-09-11",
+  "brief": "docs/parking.md (Rora — security, mobile readiness and system maturity recon, prepared September 11, 2026)",
+  "generatedAt": "2026-09-11T06:30:00Z",
+  "workstation": {
+    "path": "/home/iamnaym0ri/projects/rora",
+    "os": "Linux 6.18 WSL2 (x86_64)",
+    "node": "v24.14.1",
+    "python": "3.12.3",
+    "playwright": "1.58.2 (chromium-1208, webkit-2248 installed)",
+    "nativeToolchain": { "xcodebuild": "absent", "java": "absent", "androidSdk": "absent", "adb": "absent", "gradle": "absent", "cocoapods": "absent", "docker": "present" },
+    "resourcesAtStart": { "ramMb": 7909, "freeMb": 1696, "swapUsedMb": 1796, "load1m": 0.36, "diskFreeGb": 892 }
+  },
+  "source": {
+    "branch": "main",
+    "head": "d92adaf28a7c4baa21b57fd67a7948edabdc5294",
+    "headDate": "2026-09-10T16:51:18-07:00",
+    "lastKnownOriginMain": "d92adaf2 (git fetch blocked: passphrase SSH key, no agent)",
+    "workingTree": "11 dirty paths at start (docs/parking*.md, docs report asset dirs); no source files",
+    "trackedFiles": 4418,
+    "packages": {
+      "backend-logic": { "runtime": "node 22.x on Railway", "framework": "express 5.1, helmet 8, express-session + connect-pg-simple, passport (google-oauth20, discord-auth), zod 4, multer 2.3, pg 8.17, ioredis 5, @supabase/supabase-js 2.91, livekit-server-sdk 2.15, openai 7, @anthropic-ai/sdk 0.117, pino 10" },
+      "rora-frontend": { "framework": "react 19.2.7, react-router 8.3, vite 6.4.3; deps axios, livekit-client, lucide-react, ogl, react-hot-toast", "source": "994 files, 747 JS/JSX (~192k LOC), 55 CSS" },
+      "rora-admin-portal": { "framework": "react 19 + react-router-dom 7.13, built into backend-logic/priv-portal-dist (tracked)" },
+      "rora-landing": "vite static", "rora-waitlist": "vite static",
+      "embed-worker": { "runtime": "python 3.11 FastAPI/uvicorn, psycopg, torch/open_clip (lazy)", "loc": 2039 }
+    }
+  },
+  "deployments": {
+    "api": { "url": "https://api.rorasocial.com", "host": "Railway (rora-production-94a0.up.railway.app, also directly reachable)", "edge": "Cloudflare proxied", "deployedSha": "9bf902736719a6d8946dcc09b3126889532f0972", "deployedShaDate": "2026-09-10T14:40:47-07:00", "relationToHead": "5 commits behind HEAD; all 5 touch rora-frontend/src or docs only", "healthAt": "2026-09-11T00:45:52Z", "health": { "status": "ok", "supabase": "healthy", "sessionStore": "healthy", "redis": "healthy" }, "variantLayerFlags": { "routesEnabled": true, "idFirstEnabled": true, "authorityAwareWriters": true, "canonicalProviderEnabled": true, "realtimeInvalidationEnabled": true, "eventPollerEnabled": true, "driftJobEnabled": true, "phase3Maintenance": false, "canonicalBuilderConfigFrozenByDb": true, "legacyRuntimeLaneAvailable": true }, "realtimeGateway": "enabled (authenticated /rora/realtime/v1/health at 2026-09-11T05:5xZ: enabled=true, connectionsOpened=63)" },
+    "web": { "url": "https://rorasocial.com", "host": "Vercel (project rora, root rora-frontend/)", "servedBundle": "/assets/index-D8KdJtO4.js (3,680,693 bytes) + vendor-DDikMVgC.js + index-BAZb50v3.css", "versionEvidence": "bundle contains class names introduced in commits 92d4d0ee..d92adaf2 → at HEAD", "inlinedFlags": { "VITE_RORA_REALTIME": "1", "VITE_VARIANT_CONFIG_CORE_ROUTES": "1", "VITE_MAIN_MESSAGES_SHOW_REALTIME_LABEL": "0" }, "pwa": { "manifest": "absent (SPA fallback HTML)", "serviceWorker": "absent", "appleAppSiteAssociation": "absent", "assetlinks": "absent" } },
+    "landing": { "url": "https://landing.rorasocial.com", "host": "Vercel" },
+    "waitlist": { "url": "https://join.rorasocial.com", "host": "Vercel" },
+    "adminPortal": { "url": "https://api.rorasocial.com/p/<PRIV_PORTAL_TOKEN>/ (concealed)", "host": "served by backend from priv-portal-dist" },
+    "worker": { "url": "https://adorable-analysis-production.up.railway.app", "host": "Railway", "health": { "ok": true, "has_db": true, "model_loaded": false, "emb_version": 1 }, "auth": "Bearer token enforced (401 without, 403 with wrong)", "unauthenticated": ["/health", "/debug/imports", "/debug/sys"] },
+    "dataPlane": { "host": "OVH VPS vps-b16b28cb (rora-data-vps, tailnet 100.115.119.16)", "reachability": "tailnet only; public IPv4 ports 22/80/443/53/5432/6543/8000 closed (probe 2026-09-11T01:05Z); ufw allows tailscale0 only", "services": "12 docker containers healthy for 10 days (supabase-db Postgres 17.6, storage, auth, rest, realtime, pooler :6543, envoy :8000, imgproxy, studio, meta, edge-functions, rora-private-dns)", "listeners": "tailnet :53 :6543 :8000, loopback :6543 :8000, sshd :22", "disk": "96 GB total, 13 GB used", "ram": "11.6 GB", "dbVolume": "401 MB", "storageVolume": "219 MB" },
+    "redis": { "host": "redis.railway.internal (Railway)" },
+    "cloudflare": { "zone": "rorasocial.com (Free)", "proxied": ["api.rorasocial.com"], "cacheRules": "infra/cloudflare/cache-rules.json (bypass api except /media/v1/o/ GET|HEAD)", "observed": "cf-cache-status MISS→HIT on public media; s-maxage 300 (3600 with ?v=)" },
+    "email": { "provider": "Resend API (roraArch/services/emailSender.js)" },
+    "aiProviders": { "openai": "configured (RORA_INTELLIGENCE_* / OPENAI_API_KEY present locally)", "anthropic": "configured (ANTHROPIC_API_KEY present locally)", "modelPolicy": "intelligenceArch/policy/modelPolicy.mjs" },
+    "calls": { "provider": "LiveKit (livekit-server-sdk)", "configured": "no LIVEKIT_* variables in local env; production state unverified" }
+  },
+  "database": {
+    "engine": "PostgreSQL 17.6",
+    "publicTables": 222, "rlsEnabledTables": 221, "policies": 162,
+    "usingTruePolicies": ["user_profiles.authenticated_select (SELECT, authenticated)", "waitlist_signups 'allow public insert' (INSERT, anon)"],
+    "anonTableGrants": 84, "authenticatedTableGrants": 89,
+    "publicExecutableFunctions": 187,
+    "storageBuckets": { "rora-media": { "public": false, "sizeLimit": 52428800, "mime": ["image/*", "video/mp4", "video/webm"], "objects": 454 }, "channel-hub-attachments": { "public": false, "sizeLimit": 52428800, "objects": 8 }, "rora-resource-private": { "public": false, "sizeLimit": 15728640, "objects": 4 } },
+    "migrationLedger": { "table": "rora_legal_migrations", "rows": 29, "latest": "2026-09-10T18:15:24Z" },
+    "aggregates": { "accounts": 40, "accountsNullBirthDate": 38, "emailVerified": 37, "activeLast30d": 0, "lastLogin": "2026-06-17", "sessions": 76, "verses": { "active": 55, "invite_only": 43, "unlisted": 6, "public": 6, "discarded": 12, "archived": 1 }, "posts": { "public": 3274, "private": 18 }, "memberships": { "owner": 60, "member": 48, "mod": 0 }, "userBlocks": 0, "contentReports": 0, "verseModerationReports": 0, "appeals": 0, "bugReports": 4, "feedback": 2, "accountDeletionRequests": 0, "moderationMediaJobs": 0, "mediaDeliveryReviews": 8, "copyrightRestrictionsActive": 0, "liveAdminSessions": 0, "lastPlatformHeartbeat": "2026-09-03T19:35Z", "legalAcceptanceEvents": 2 },
+    "walArchiving": "archive_mode=off, wal_level=logical"
+  },
+  "legal": {
+    "current": { "terms": "terms:2026-03-12:0fd2e027afe65b6a", "privacy": "privacy:2026-09-05:067c5d437baa43d7" },
+    "upcoming": { "terms": "terms:2026-09-08.r5:d8976c930f732319", "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8", "state": "not in effect; release.json activationAllowed=false" },
+    "dbCurrent": "matches catalog (legal_current_documents, legacy_cutoff 2026-09-07T16:51Z)"
+  },
+  "accessGaps": [
+    "Vercel API token scoped to a different team (403) — Vercel env var names not read",
+    "Railway token is not a project token — Railway env var names not read; flags inferred from /health and live behaviour only",
+    "git fetch blocked (passphrase SSH, no agent) — origin state taken from last fetch",
+    "Cloudflare zone settings not re-read (helper has no read-only CLI); observed edge behaviour used instead"
+  ]
+}

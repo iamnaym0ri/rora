@@ -1,0 +1,268 @@
+[
+  {
+    "width": 1440,
+    "height": 1000,
+    "step": "account",
+    "fields": [
+      {
+        "id": "signup-email",
+        "radius": "16px"
+      },
+      {
+        "id": "signup-password",
+        "radius": "16px"
+      },
+      {
+        "id": "signup-confirm-password",
+        "radius": "16px"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "Sign up with Google",
+        "radius": "16px",
+        "height": 40
+      },
+      {
+        "text": "Sign up with Discord",
+        "radius": "16px",
+        "height": 40
+      },
+      {
+        "text": "Continue",
+        "radius": "16px",
+        "height": 40
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "width": 1440,
+    "height": 1000,
+    "step": "profile",
+    "fields": [
+      {
+        "id": "oauth-complete-username",
+        "radius": "16px"
+      },
+      {
+        "id": "oauth-complete-name",
+        "radius": "16px"
+      },
+      {
+        "id": "oauth-complete-backer-key",
+        "radius": "16px"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "Continue",
+        "radius": "16px",
+        "height": 40
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "width": 1440,
+    "height": 1000,
+    "step": "birthday",
+    "fields": [
+      {
+        "id": "Birth month",
+        "radius": "16px"
+      },
+      {
+        "id": "Birth day",
+        "radius": "16px"
+      },
+      {
+        "id": "Birth year",
+        "radius": "16px"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "Create account and join Rora",
+        "radius": "16px",
+        "height": 40
+      },
+      {
+        "text": "Back",
+        "radius": "16px",
+        "height": 40
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "width": 834,
+    "height": 1194,
+    "step": "account",
+    "fields": [
+      {
+        "id": "signup-email",
+        "radius": "16px"
+      },
+      {
+        "id": "signup-password",
+        "radius": "16px"
+      },
+      {
+        "id": "signup-confirm-password",
+        "radius": "16px"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "Sign up with Google",
+        "radius": "16px",
+        "height": 40
+      },
+      {
+        "text": "Sign up with Discord",
+        "radius": "16px",
+        "height": 40
+      },
+      {
+        "text": "Continue",
+        "radius": "16px",
+        "height": 40
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "step": "account",
+    "fields": [
+      {
+        "id": "signup-email",
+        "radius": "16px"
+      },
+      {
+        "id": "signup-password",
+        "radius": "16px"
+      },
+      {
+        "id": "signup-confirm-password",
+        "radius": "16px"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "Sign up with Google",
+        "radius": "16px",
+        "height": 40
+      },
+      {
+        "text": "Sign up with Discord",
+        "radius": "16px",
+        "height": 40
+      },
+      {
+        "text": "Continue",
+        "radius": "16px",
+        "height": 40
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "step": "account",
+    "fields": [
+      {
+        "id": "signup-email",
+        "radius": "16px"
+      },
+      {
+        "id": "signup-password",
+        "radius": "16px"
+      },
+      {
+        "id": "signup-confirm-password",
+        "radius": "16px"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "Sign up with Google",
+        "radius": "16px",
+        "height": 36
+      },
+      {
+        "text": "Sign up with Discord",
+        "radius": "16px",
+        "height": 36
+      },
+      {
+        "text": "Continue",
+        "radius": "16px",
+        "height": 36
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "step": "profile",
+    "fields": [
+      {
+        "id": "oauth-complete-username",
+        "radius": "16px"
+      },
+      {
+        "id": "oauth-complete-name",
+        "radius": "16px"
+      },
+      {
+        "id": "oauth-complete-backer-key",
+        "radius": "16px"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "Continue",
+        "radius": "16px",
+        "height": 36
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "step": "birthday",
+    "fields": [
+      {
+        "id": "Birth month",
+        "radius": "16px"
+      },
+      {
+        "id": "Birth day",
+        "radius": "16px"
+      },
+      {
+        "id": "Birth year",
+        "radius": "16px"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "Create account and join Rora",
+        "radius": "16px",
+        "height": 36
+      },
+      {
+        "text": "Back",
+        "radius": "16px",
+        "height": 36
+      }
+    ],
+    "overflow": false
+  }
+]

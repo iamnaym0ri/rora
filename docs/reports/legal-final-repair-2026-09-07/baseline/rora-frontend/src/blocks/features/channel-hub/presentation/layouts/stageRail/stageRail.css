@@ -1,0 +1,770 @@
+/* Channel Hub — Alternative A: STAGE RAIL. NEW_LAYOUT_CSS only.
+ * ISOLATED under `.chx-rail`; every colour, face, radius and duration resolves
+ * from channelHubLayoutTokens.css. No literal is introduced here, and no
+ * canonical `.sbw-*` layout selector is copied.
+ *
+ * BANDS (the root's OWN inline size — never the viewport, so 200% zoom and any
+ * embedding are correct). These boundaries mirror channelHubLayoutBands.js and
+ * are asserted against it by contract:
+ *   b1 >= 1360   spine + rail + stage + context DOCKED as a third region
+ *   b2 1200–1359 spine + rail + stage + context as a modal panel
+ *   b3 980–1199  rail 248 -> 220, gutters 22 -> 18; nothing is dropped
+ *   b4 700–979   rail leaves the flow and becomes a summoned 288 drawer
+ *   b5 620–699   identical composition at a smaller measure — the 200% ZOOM
+ *                band, deliberately NOT the phone band
+ *   b6 < 620     phone: spine and rail both leave, 56px dock bar, sheets
+ *   b7 <= 360    icon-first compression; accessible names retained
+ */
+
+.chxr {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+/* ── R1 · Domain spine — SUMMONED BANDS ONLY (b4–b5) ───────────────────────
+ * Where the navigator rail is in the flow the spine is not rendered at all: its
+ * crest repeated the Verse name the rail prints in words immediately beside it,
+ * and the Floor control now stands opposite that name inside the rail. What was
+ * left was a 56px column holding nothing, so the rail takes the width back.
+ * At b4–b5 the rail is a summoned drawer and this is its only opener. */
+.chxr-spine {
+  width: 56px;
+  flex: none;
+  background: var(--chx-sunk);
+  border-right: 1px solid var(--chx-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  /* 9px of inset so a focus ring has clearance at the shell edge. */
+  padding: 10px 9px 12px;
+  z-index: 6;
+}
+.chxr-spine-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--chx-r2);
+  display: grid;
+  place-items: center;
+  color: var(--chx-tx3);
+  flex: none;
+  position: relative;
+  transition: color var(--chx-t1) var(--chx-ease), background-color var(--chx-t1) var(--chx-ease);
+}
+.chxr-spine-btn:hover { color: var(--chx-tx); background: var(--chx-hov); }
+.chxr-spine-btn.is-on {
+  color: var(--chx-em);
+  background: var(--chx-em-wash);
+  box-shadow: inset 2px 0 0 var(--chx-em);
+}
+.chxr-spine-mark { position: absolute; top: -2px; right: -6px; transform: scale(0.85); }
+.chxr-spine-fill { flex: 1; }
+
+/* ── R3 · Navigator rail ───────────────────────────────────────────────────*/
+/* 304 = the rail's own 248 plus the 56 the retired spine gave back. */
+.chxr-nav {
+  width: 304px;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  background: var(--chx-wall);
+  border-right: 1px solid var(--chx-line);
+  display: flex;
+  flex-direction: column;
+}
+.chxr-idblock {
+  flex: none;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid var(--chx-line-soft);
+}
+/* Title on the left, the Floor control facing it on the right. A grid rather
+   than a flex row so the title's own column can shrink to zero and wrap while
+   the control keeps its intrinsic size, and so the actions row below still
+   spans the full block. */
+.chx-rail .chx-identity[data-placement="edge"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 10px;
+}
+.chx-rail .chx-identity[data-placement="edge"] .chx-identity-titles { grid-column: 1; grid-row: 1; }
+.chx-rail .chx-identity[data-placement="edge"] .chx-identity-aside { grid-column: 2; grid-row: 1; }
+.chx-rail .chx-identity[data-placement="edge"] .chx-identity-actions { grid-column: 1 / -1; }
+.chx-rail .chx-identity[data-placement="edge"] .chx-identity-name {
+  font-size: 30px;
+  line-height: 1.04;
+  letter-spacing: -0.018em;
+}
+@container chx (max-width: 1199.98px) {
+  .chx-rail .chx-identity[data-placement="edge"] .chx-identity-name { font-size: 27px; }
+}
+
+/* The Floor control in its relocated home. Same affordance as the spine button
+   it replaces — square target, accent when it is the open view — sized to sit
+   on the title's cap height rather than tower over it. */
+.chxr-idfloor {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: var(--chx-r2);
+  display: grid;
+  place-items: center;
+  color: var(--chx-tx3);
+  transition: color var(--chx-t1) var(--chx-ease), background-color var(--chx-t1) var(--chx-ease);
+}
+.chxr-idfloor:hover { color: var(--chx-tx); background: var(--chx-hov); }
+.chxr-idfloor.is-on {
+  color: var(--chx-em);
+  background: var(--chx-em-wash);
+  box-shadow: inset 0 0 0 1px var(--chx-em-line);
+}
+.chxr-idfloor-mark { position: absolute; top: -2px; right: -6px; transform: scale(0.85); }
+/* It only ever renders at >= 980px, which a tablet in landscape reaches, so it
+   carries the same touch floor every other control in this root does. */
+@media (pointer: coarse) {
+  .chxr-idfloor { width: var(--chx-touch); height: var(--chx-touch); }
+}
+.chxr-filter {
+  flex: none;
+  margin: 10px 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--chx-line);
+  border-radius: var(--chx-r2);
+  padding: 5px 9px;
+  background: var(--chx-sunk);
+  color: var(--chx-tx3);
+}
+.chxr-filter:focus-within { border-color: var(--chx-em-line); }
+.chxr-filter-input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--chx-tx);
+  font-family: var(--chx-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  padding: 3px 0;
+}
+.chxr-filter-input::placeholder { color: var(--chx-tx3); }
+.chxr-nav-suggestion {
+  flex: none; margin: 8px 14px 0; color: var(--chx-tx3);
+  font: 8.5px/1.5 var(--chx-mono); letter-spacing: .11em; text-transform: uppercase;
+}
+
+.chxr-navscroll { flex: 1; min-height: 0; padding: 8px 8px 14px; }
+.chxr-nav-empty {
+  margin: 10px 6px;
+  font-size: 12px;
+  color: var(--chx-tx2);
+  text-wrap: pretty;
+}
+.chxr-room { margin-top: 10px; }
+.chxr-room:first-child { margin-top: 2px; }
+.chxr-room-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 5px 6px;
+  border-radius: var(--chx-r1);
+}
+.chxr-room-toggle:hover { background: var(--chx-hov); }
+.chxr-room-name {
+  font-family: var(--chx-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--chx-tx3);
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chxr-room-count {
+  font-family: var(--chx-mono);
+  font-size: 9px;
+  color: var(--chx-tx3);
+  flex: none;
+  white-space: nowrap;
+}
+.chxr-room-count[data-unread="true"] { color: var(--chx-em); }
+.chxr-room-chevron {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--chx-tx3);
+  transition: transform var(--chx-t1) var(--chx-ease);
+}
+.chxr-room-chevron[data-collapsed="true"] { transform: rotate(-90deg); }
+.chxr-room-list { list-style: none; margin: 0; padding: 0; }
+
+/* ── R4 · Compact channel rows ─────────────────────────────────────────────*/
+.chx-rail .chx-node-wrap { position: relative; display: block; }
+.chx-rail .chx-node[data-variant="row"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: var(--chx-r2);
+  color: var(--chx-tx2);
+  font-size: 13px;
+  transition: color var(--chx-t1) var(--chx-ease), background-color var(--chx-t1) var(--chx-ease);
+}
+/* Space for the mark-read control is reserved ONLY when there is one, so a read
+   channel is not padded around an absent button. */
+.chx-rail .chx-node-wrap[data-unread="true"] .chx-node[data-variant="row"] { padding-inline-end: 46px; }
+.chx-rail .chx-node[data-variant="row"]:hover { background: var(--chx-hov); color: var(--chx-tx); }
+.chx-rail .chx-node[data-variant="row"].is-selected {
+  color: var(--chx-tx);
+  background: var(--chx-card-selected);
+  box-shadow: inset 2px 0 0 var(--chx-em);
+}
+.chx-rail .chx-node[data-variant="row"].is-unread { color: var(--chx-tx); }
+.chx-rail .chx-node[data-variant="row"].is-unread .chx-node-name { font-weight: 700; }
+.chx-rail .chx-node-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.chx-rail .chx-node-name {
+  font-family: var(--chx-id);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+.chx-rail .chx-node-foot { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.chx-rail .chx-node-unread {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 8px;
+  transform: translateY(-50%);
+  border-radius: var(--chx-r1);
+}
+.chx-rail .chx-node-locked {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+  min-height: 32px;
+}
+.chx-rail .chx-node-locked-inner { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.chx-rail .chx-node-locked-label {
+  font-size: 12.5px;
+  color: var(--chx-tx3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chxr-navfoot {
+  flex: none;
+  border-top: 1px solid var(--chx-line-soft);
+  padding: 9px 12px;
+  display: flex;
+}
+.chxr-self {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 8px;
+  font-family: var(--chx-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--chx-tx2);
+  border: 1px solid var(--chx-line);
+  border-radius: var(--chx-r2);
+  padding: 6px 9px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.chxr-self:hover { color: var(--chx-tx); border-color: var(--chx-line-strong); background: var(--chx-hov); }
+
+/* ── R7 · Stage column ─────────────────────────────────────────────────────*/
+.chxr-stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--chx-stage);
+}
+
+/* R1b · Orientation strip — 34px, belongs to the stage, not to the window. */
+.chxr-orient {
+  flex: none;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* The inline-end gutter is the slot reserved for the GLOBAL Command puck
+   * (P-4). This layout has no mast to reserve it in, so the orientation strip
+   * does — the context triggers stop where the puck begins. */
+  padding: 0 var(--chx-launcher-gutter) 0 14px;
+  border-bottom: 1px solid var(--chx-line-soft);
+  background: var(--chx-bg);
+}
+/* When context is docked it owns the shell's inline-end corner, so it reserves
+ * the same slot in its own head rather than letting the puck land on Close. */
+.chx-rail .chxr-dock .sbw-context-head { padding-inline-end: var(--chx-launcher-gutter); }
+.chxr-crumb {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  color: var(--chx-tx3);
+  min-width: 0;
+  text-transform: uppercase;
+}
+.chxr-crumb > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chxr-crumb-verse { color: var(--chx-tx2); }
+.chxr-crumb-current { color: var(--chx-em); }
+.chxr-orient .chx-ctxtriggers { margin-left: auto; flex: none; }
+
+.chx-ctxtriggers { display: flex; align-items: center; gap: 5px; }
+.chx-ctxtriggers[data-compact="true"] .chx-ctxtrigger-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.chx-ctxtrigger { position: relative; }
+
+/* R7b · Stage mast */
+.chxr-mast {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 22px 11px;
+}
+.chxr-mast-identity { min-width: 0; flex: 1; }
+.chxr-mast-name {
+  font-family: var(--chx-channel-font);
+  color: var(--chx-channel-color);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.chxr-mast-name > span { overflow-wrap: anywhere; }
+.chxr-mast-topic {
+  font-size: 12px;
+  color: var(--chx-tx2);
+  margin: 3px 0 0;
+  text-wrap: pretty;
+}
+.chxr-mast-meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.chxr-mast-kind {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chx-tx3);
+}
+
+/* R8 · the ONE message scroller, and R9 · the ONE composer. */
+.chxr-status { flex: none; padding: 10px 22px 0; }
+.chxr-status > * { max-width: var(--chx-measure); margin: 0 auto; }
+.chxr-scroll { flex: 1; min-height: 0; padding: 0 22px; }
+.chxr-measure { max-width: var(--chx-measure); margin: 0 auto; width: 100%; }
+.chxr-composer { flex: none; padding: 8px 22px 16px; }
+.chxr-stage .sbw-stage-pending { margin: 0 22px; }
+
+/* R6 · Floor as a destination INSIDE the stage canvas. The Verse display is
+ * large HERE — the same identity role the rail carries at 23px, at the scale a
+ * destination deserves. */
+.chxr-floor { flex: 1; min-height: 0; }
+.chxr-floor-wrap { max-width: 1000px; margin: 0 auto; padding: 34px 22px 30px; }
+.chx-rail .chx-identity[data-placement="ground"] .chx-identity-name {
+  font-size: clamp(38px, 3.4vw, 52px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.chx-rail .chx-identity[data-placement="ground"] .chx-identity-descriptor {
+  font-size: 14px;
+  max-width: 560px;
+  margin-top: 8px;
+}
+.chx-rail .chx-identity[data-placement="ground"] .chx-identity-actions { margin-top: 14px; }
+.chxr-floor-status { margin-top: 18px; }
+.chxr-floor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  gap: 16px;
+  margin-top: 26px;
+  align-items: start;
+}
+.chxr-floor-card {
+  border: 1px solid var(--chx-line);
+  border-radius: var(--chx-r4);
+  background: var(--chx-panel);
+  padding: 14px 16px;
+}
+.chxr-floor-card h3 { margin: 0 0 10px; font-weight: 500; }
+.chxr-floor-sub { margin-top: 16px !important; }
+.chxr-floor-here {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--chx-tx2);
+  margin: 0;
+}
+.chxr-floor-rooms { list-style: none; margin: 0; padding: 0; }
+.chxr-floor-rooms li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+}
+.chxr-floor-room-name {
+  font-family: var(--chx-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--chx-tx2);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chxr-floor-room-count { font-size: 9px; color: var(--chx-tx3); flex: none; }
+.chxr-floor-create,
+.chxr-floor-setup { margin-top: 12px; }
+
+/* First entry is a stage with an open line, not two empty dashboard cards. */
+.chxr-first {
+  display: grid; grid-template-columns: minmax(260px, .9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 4vw, 52px); align-items: center; margin-top: 28px;
+  padding: clamp(24px, 3vw, 40px); border: 1px solid var(--chx-line);
+  background: var(--chx-panel);
+}
+.chxr-first-runway {
+  position: relative; min-height: 270px; overflow: hidden;
+  border: 1px solid var(--chx-line); background: var(--chx-sunk);
+}
+.chxr-first-runway > span {
+  position: absolute; left: 10%; right: 10%; height: 1px; background: var(--chx-line);
+}
+.chxr-first-runway > span:nth-child(1) { top: 27%; }
+.chxr-first-runway > span:nth-child(2) { top: 50%; }
+.chxr-first-runway > span:nth-child(3) { top: 73%; }
+.chxr-first-runway > i {
+  position: absolute; left: 16%; top: 17%; bottom: 17%; width: 26%;
+  border: 1px solid var(--chx-line-strong); border-left: 3px solid var(--chx-em); background: var(--chx-bg);
+}
+.chxr-first-runway::after {
+  content: ""; position: absolute; right: 16%; top: 35%; width: 24%; height: 30%;
+  border: 1px solid var(--chx-line); background: var(--chx-bg);
+}
+.chxr-first-copy h2 {
+  max-width: 14ch; margin: 9px 0 13px; color: var(--chx-tx);
+  font: 500 clamp(31px, 3.3vw, 46px)/1.02 var(--chx-verse-font); letter-spacing: -.022em;
+}
+.chxr-first-copy > p:not(.chx-sig) {
+  max-width: 46ch; margin: 0 0 20px; color: var(--chx-tx2); font-size: 14px; line-height: 1.62;
+}
+.chxr-first-routes { margin: 0 0 18px; padding-top: 12px; border-top: 1px solid var(--chx-line); }
+.chxr-first-routes > span { color: var(--chx-tx3); font: 8.5px/1.5 var(--chx-mono); letter-spacing: .12em; text-transform: uppercase; }
+.chxr-first-routes ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.chxr-first-routes li {
+  border: 1px solid var(--chx-line); border-radius: var(--chx-r2); padding: 5px 9px;
+  color: var(--chx-tx2); font: 9.5px/1.3 var(--chx-mono); letter-spacing: .06em;
+}
+.chxr-first .chxr-floor-setup { min-height: 44px; }
+
+.chxr-digest { list-style: none; margin: 0; padding: 0; }
+.chxr-digest-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 9px;
+  margin: 0 -9px;
+  width: calc(100% + 18px);
+  border-radius: var(--chx-r2);
+}
+.chxr-digest-row:hover { background: var(--chx-hov); }
+/* A long channel name ellipsises here rather than pushing the topic out of the
+   card; the full name stays in the row's own title/accessible text. */
+.chxr-digest-name {
+  font-family: var(--chx-id);
+  font-size: 13.5px;
+  font-weight: 600;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chxr-digest-topic {
+  font-size: 11.5px;
+  color: var(--chx-tx3);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.chxr-digest-time { font-size: 9px; color: var(--chx-tx3); flex: none; }
+.chxr-digest-empty { margin: 2px 0 0; font-size: 12px; color: var(--chx-tx3); }
+
+/* ── R10 · Context ─────────────────────────────────────────────────────────
+ * Docked: an ADJACENT, non-modal complementary region. The stage narrows; no
+ * scrim, no inertness, no trap, and no re-request. */
+.chxr-dock {
+  width: 336px;
+  flex: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--chx-panel);
+  border-left: 1px solid var(--chx-line);
+}
+/* Modal panel, inset in the stage. */
+.chxr-ctxpanel {
+  position: absolute;
+  top: 44px;
+  inset-inline-end: 14px;
+  bottom: 14px;
+  width: 336px;
+  max-width: calc(100% - 28px);
+  background: var(--chx-elev);
+  border: 1px solid var(--chx-line-strong);
+  border-radius: var(--chx-r4);
+  box-shadow: var(--chx-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 41;
+  animation: chx-rise var(--chx-t2) var(--chx-ease) both;
+}
+.chxr-ctxsheet { padding-bottom: 0; }
+
+/* ── R5 · Summoned navigator ───────────────────────────────────────────────*/
+.chxr-drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 288px;
+  max-width: 86%;
+  background: var(--chx-wall);
+  border-inline-end: 1px solid var(--chx-line-strong);
+  box-shadow: var(--chx-shadow);
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  animation: chxr-drawer-in var(--chx-t2) var(--chx-ease) both;
+}
+@keyframes chxr-drawer-in {
+  from { transform: translateX(-10px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.chxr-navsheet { z-index: 42; }
+.chxr-drawer-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--chx-line);
+}
+.chxr-drawer-head .chx-btn { margin-left: auto; }
+.chxr-drawer-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── R5b · Phone dock bar ──────────────────────────────────────────────────*/
+.chxr-bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 56px;
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--chx-line);
+  background: var(--chx-sunk);
+  z-index: 8;
+}
+.chxr-bar-btn {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--chx-tx3);
+  position: relative;
+}
+.chxr-bar-label {
+  font-family: var(--chx-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* The self entry is a control descriptor, so it arrives as `.sbw-control`; it
+   still has to read as one of the four dock-bar items. */
+.chxr-bar-self { border: none; background: none; }
+.chxr-bar-self .sbw-control-label {
+  font-family: var(--chx-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.chxr-bar-btn.is-on { color: var(--chx-em); }
+.chxr-bar-btn.is-on::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 2px;
+  background: var(--chx-em);
+}
+.chxr-bar-mark { position: absolute; top: 6px; inset-inline-end: calc(50% - 24px); }
+
+/* ── Skeleton ──────────────────────────────────────────────────────────────*/
+.chxr-skeleton { flex: 1; min-height: 0; padding: 18px 22px; display: grid; gap: 12px; align-content: start; }
+.chxr-skel-mast { height: 22px; width: 42%; }
+.chxr-skel-row { display: flex; gap: 11px; align-items: center; }
+.chxr-skel-avatar { width: 30px; height: 30px; border-radius: var(--chx-r2); flex: none; }
+.chxr-skel-line { height: 12px; flex: 1; }
+.chxr-skel-composer { height: 44px; margin-top: auto; }
+
+/* ══ BANDS ════════════════════════════════════════════════════════════════ */
+
+/* b3 · 980–1199 — the rail narrows and the gutters tighten. Nothing is lost. */
+@container chx (max-width: 1199.98px) {
+  /* 276 = the band's own 220 plus the same 56 the spine gave back. */
+  .chxr-nav { width: 276px; }
+  .chxr-mast { padding-inline: 18px; }
+  .chxr-scroll,
+  .chxr-composer,
+  .chxr-status { padding-inline: 18px; }
+  .chxr-stage .sbw-stage-pending { margin-inline: 18px; }
+  .chxr-floor-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* b4/b5 · 620–979 — the rail has left the flow; the stage is full width.
+ * b5 is the 200% ZOOM band and keeps this TABLET architecture deliberately. */
+@container chx (max-width: 979.98px) {
+  .chxr-mast { padding: 11px 16px 9px; }
+  .chxr-scroll,
+  .chxr-composer,
+  .chxr-status { padding-inline: 16px; }
+  .chxr-stage .sbw-stage-pending { margin-inline: 16px; }
+  .chxr-measure,
+  .chxr-status > * { max-width: none; }
+  .chxr-floor-wrap { padding: 26px 16px 24px; }
+  .chxr-first { grid-template-columns: minmax(0, 1fr); }
+  .chxr-first-runway { min-height: 190px; }
+}
+
+/* b6 · < 620 — phone. The conversation stays mounted; everything else is
+ * summoned. The dock bar is an absolutely positioned band, so the stage keeps
+ * its own scroll and the sheets stay inside the Hub shell. */
+@container chx (max-width: 619.98px) {
+  .chxr-stage { padding-bottom: 56px; }
+  .chxr-orient { min-height: auto; padding: 8px 12px; flex-wrap: wrap; gap: 6px; }
+  .chxr-mast { padding: 10px 14px 8px; flex-wrap: wrap; }
+  .chxr-mast-meta { margin-left: 0; justify-content: flex-start; }
+  .chxr-scroll { padding-inline: 14px; }
+  .chxr-composer { padding: 8px 12px 10px; }
+  .chxr-status { padding: 8px 12px 0; }
+  .chxr-stage .sbw-stage-pending { margin-inline: 12px; }
+  .chxr-floor-wrap { padding: 20px 14px 24px; }
+  .chxr-floor-grid { grid-template-columns: minmax(0, 1fr); }
+  .chxr-navsheet,
+  .chxr-ctxsheet { bottom: 56px; max-height: calc(82% - 56px); }
+}
+
+/* b7 · <= 360 — icon-first compression. Every accessible name is retained. */
+@container chx (max-width: 360px) {
+  .chxr-mast-name { font-size: 16px; }
+  /* Icon-first. Every accessible name is retained — the self entry's label is a
+     control-descriptor label (`.sbw-control-label`), so it is named here too or
+     it would be the one item still showing words. */
+  .chxr-bar-label,
+  .chxr-bar-self .sbw-control-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .chxr-bar-mark { inset-inline-end: calc(50% - 18px); }
+}
+
+/* ── Coarse pointer ───────────────────────────────────────────────────────
+ * The 32px rows expand to the 44px floor. This is exactly why the rail is 248
+ * rather than narrower: the row still holds glyph, name, signage and mark at
+ * touch density without truncating earlier. */
+@media (hover: none) and (pointer: coarse) {
+  .chx-rail .chx-node[data-variant="row"],
+  .chxr-room-toggle,
+  .chxr-digest-row,
+  .chxr-spine-btn,
+  .chxr-self { min-height: var(--chx-touch); }
+  .chxr-spine-btn { width: var(--chx-touch); }
+  .chxr-spine { width: 62px; }
+  /* The mark-read control keeps its pill LOOK but grows an honest hit area. */
+  .chx-rail .chx-node-unread {
+    min-width: var(--chx-touch);
+    min-height: var(--chx-touch);
+    display: grid;
+    place-items: center;
+    inset-inline-end: 0;
+  }
+  .chx-rail .chx-node-wrap[data-unread="true"] .chx-node[data-variant="row"] { padding-inline-end: 52px; }
+}

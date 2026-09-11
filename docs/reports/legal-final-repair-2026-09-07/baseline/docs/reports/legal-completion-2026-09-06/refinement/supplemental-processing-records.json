@@ -1,0 +1,48 @@
+[
+  {
+    "id": "REF-signup-eligibility",
+    "flows": [
+      "FL-signup",
+      "FL-oauth",
+      "FL-age"
+    ],
+    "store": "signup_eligibility_decisions",
+    "data": "SHA-256 session key, session-keyed HMAC of eligible DOB, decision, bound pending token, expiry; rejected decision has no DOB hash/email/provider record",
+    "purpose": "neutral eligibility and same-session retry resistance",
+    "retention": "eligible 30 minutes; rejected 24 hours; expiry respected on reads and pruning RPC deletes expired rows",
+    "access": "service role; no anonymous/authenticated direct access",
+    "proof": "signupEligibilityPgProof.mjs",
+    "deployment": "prepared only"
+  },
+  {
+    "id": "REF-account-eligibility",
+    "flows": [
+      "FL-age",
+      "FL-moderation",
+      "FL-deletion"
+    ],
+    "store": "rora eligibility_review_* columns and existing closure plan snapshot",
+    "data": "review flag/reason/time/reference; case pointer for confirmed closure; full DOB stays private on account",
+    "purpose": "restrict use, investigated corrections and underage enforcement",
+    "retention": "active review followed by corrected-account or distinct closure lifecycle; narrow case records separately reviewed",
+    "access": "server/operator; session only receives booleans, not date/reason/reference",
+    "proof": "signupEligibilityModel.test.mjs, legalAuthBoundary.test.mjs, legalCompletionPgProof.mjs",
+    "deployment": "prepared only"
+  },
+  {
+    "id": "REF-owner-case-index",
+    "flows": [
+      "FL-support",
+      "FL-moderation",
+      "FL-age",
+      "FL-deletion"
+    ],
+    "store": "owner-selected restricted directory outside repository",
+    "data": "reference/category/receipt/deadline/responder/verification/action/closure and evidence pointers",
+    "purpose": "requests, removal, corrections, review and outcome tracking",
+    "retention": "active case; on closure remove unnecessary evidence and assign purpose-specific future review; no universal case TTL",
+    "access": "owner-only 0700 directory / 0600 index; encryption and real access arrangement remain operational requirements",
+    "proof": "legalCaseWorkflow.test.mjs captured transport only",
+    "deployment": "synthetic drill, no real mailbox"
+  }
+]

@@ -1,0 +1,203 @@
+// RORA REALTIME GATEWAY — SEMANTIC EMITTERS
+// ============================================================================
+// The API domain services call after a write. One function per semantic flow,
+// named for the product event rather than for the table that changed.
+//
+// TWO RULES GOVERN EVERY FUNCTION HERE.
+//
+// 1. NOTHING THROWS. A realtime emission is an optimisation on top of a write
+//    that has already succeeded and is already readable over HTTP. If the bus is
+//    down, the flag is off, or a caller passes something malformed, the emitter
+//    returns 0 and the product is unaffected. A `sendMessage` must never fail
+//    because a notification could not be delivered.
+//
+// 2. DOORBELL BY DEFAULT. Nine of the ten flows emit no payload at all — the
+//    client is told which topic changed and rereads from the endpoint that is
+//    authoritative anyway. This is not a shortcut: it is what makes the gateway
+//    safe to drop events from under backpressure, and it means a realtime bug
+//    can never show a viewer data they are not entitled to, because the
+//    authoritative read applies the same privacy filters it always did.
+//
+//    The single exception is an inbound message on an open Main thread, where
+//    the round trip is the product's core latency. Even there the payload is a
+//    Rora application message — never a Postgres row, never a table's column
+//    names, and with its media already projected onto the Media Gateway.
+
+import { logger } from "../shared/logger.js";
+import { projectMediaDeep } from "../mediaArch/mediaProjection.js";
+import { EVENT, TOPIC, buildTopic, realtimeEnabled } from "./realtimeContract.js";
+import { emit } from "./realtimeBus.js";
+import { verseChatScopeKey } from "./realtimeTopics.js";
+
+function safeEmit(payload) {
+  if (!realtimeEnabled()) return 0;
+  try {
+    return emit(payload);
+  } catch (error) {
+    logger.debug({ err: error, topic: payload?.topic }, "[realtime] emit failed");
+    return 0;
+  }
+}
+
+// ─── Self-scoped doorbells ───────────────────────────────────────────────────
+// These three topics carry no parameter, so `audienceUserId` is the only thing
+// that keeps one account's event off another account's stream. It is required,
+// and the hub refuses to fan out a self-scoped topic without it.
+
+/** Something landed in this account's inbox. The badge rereads the count. */
+export function emitInboxChanged(userId) {
+  if (!userId) return 0;
+  return safeEmit({ topic: TOPIC.INBOX, event: EVENT.INBOX_CHANGED, audienceUserId: userId });
+}
+
+/**
+ * This account has an unread message somewhere.
+ *
+ * Deliberately content-free even though the underlying row carries `source` and
+ * `thread_id`: the only consumer discards both and rereads
+ * `/messages/unread-summary`, because a signal row can be deduped against an
+ * existing idempotency key and write nothing at all. Trusting the event would
+ * drift the badge away from the truth.
+ */
+export function emitMessagesUnreadChanged(userIds) {
+  const list = Array.isArray(userIds) ? userIds : [userIds];
+  let delivered = 0;
+  for (const userId of list) {
+    if (!userId) continue;
+    delivered += safeEmit({
+      topic: TOPIC.MESSAGES_UNREAD,
+      event: EVENT.MESSAGES_UNREAD_CHANGED,
+      audienceUserId: userId,
+    });
+  }
+  return delivered;
+}
+
+/**
+ * This account's own activity feed changed.
+ *
+ * A doorbell, and that is a strengthening rather than a port. The browser
+ * currently subscribes to `friend_activity_events`, `connector_activity` and
+ * `user_verse_activity_events` with NO server-side filter, scoped only by RLS,
+ * and renders the raw rows. The authoritative read applies the real privacy
+ * filter — friendship, block lists, per-field visibility — so routing through it
+ * means the gateway can never fan out an actor's row to a viewer the HTTP path
+ * would have hidden it from.
+ */
+export function emitProfileActivityChanged(userId) {
+  if (!userId) return 0;
+  return safeEmit({
+    topic: TOPIC.PROFILE_ACTIVITY,
+    event: EVENT.PROFILE_ACTIVITY_CHANGED,
+    audienceUserId: userId,
+  });
+}
+
+// ─── Threads ─────────────────────────────────────────────────────────────────
+
+/**
+ * The Rora application message contract.
+ *
+ * Shaped from a `main_messages` row into the vocabulary the client already
+ * consumes, with media projected. No column name, no table name and no storage
+ * reference survives the boundary.
+ */
+export function shapeThreadMessage(row) {
+  if (!row || typeof row !== "object") return null;
+  const id = row.id ?? row.message_id ?? null;
+  if (id == null) return null;
+  return {
+    id: String(id),
+    threadId: String(row.thread_id ?? row.threadId ?? ""),
+    // `main_messages` names it `sender_id`; the other two spellings are the
+    // shapes a forwarded/normalized row can arrive in.
+    senderId: row.sender_id ?? row.sender_user_id ?? row.senderId ?? null,
+    body: row.body ?? null,
+    meta: projectMediaDeep(row.meta ?? null),
+    attachments: projectMediaDeep(row.attachments ?? null),
+    createdAt: row.created_at ?? row.createdAt ?? null,
+    editedAt: row.edited_at ?? row.editedAt ?? null,
+  };
+}
+
+/**
+ * A new message on a Main thread — the one CONTENT flow.
+ *
+ * The topic is the thread, and every subscriber to it has already been proved a
+ * participant, so no per-recipient audience filter is needed. A subscription
+ * that stops being valid is dropped by the hub's re-authorization sweep.
+ */
+export function emitMainThreadMessage({ threadId }) {
+  // A subscription proves membership at subscription time, not the current
+  // author lifecycle. Use the existing invalidation event so the HTTP read
+  // rechecks deletion, moderation and audience before returning any body.
+  return emitMainThreadChanged({ threadId });
+}
+
+/** A Main thread changed in a way the client must reread (edit, delete, read state). */
+export function emitMainThreadChanged({ threadId }) {
+  if (!threadId) return 0;
+  const topic = buildTopic(TOPIC.MESSAGES_THREAD, threadId);
+  return topic ? safeEmit({ topic, event: EVENT.MESSAGES_THREAD_CHANGED }) : 0;
+}
+
+/**
+ * A Look Into / Verse DM thread changed.
+ *
+ * A doorbell even for a new message, because the client already refetches
+ * incrementally from a cursor here and that path is the authoritative one; it
+ * also applies the Verse-bound sender projection, which a raw row would not.
+ */
+export function emitLookIntoThreadChanged({ threadId }) {
+  if (!threadId) return 0;
+  const topic = buildTopic(TOPIC.LOOKINTO_THREAD, threadId);
+  return topic ? safeEmit({ topic, event: EVENT.MESSAGES_THREAD_CHANGED }) : 0;
+}
+
+// ─── Verse-scoped doorbells ──────────────────────────────────────────────────
+
+/**
+ * An owner's Verse configuration was invalidated.
+ *
+ * Content-free by contract. The existing Supabase broadcast carries only a
+ * protocol version, a revision and a freshness token behind a strict allowlist
+ * that throws rather than leak, and the client only compares revisions before
+ * refetching. The gateway keeps exactly that discipline: a revision is a
+ * staleness marker, not configuration.
+ */
+export function emitVerseConfigInvalidated({ verseId, configRevision = null }) {
+  if (!verseId) return 0;
+  const topic = buildTopic(TOPIC.VERSE_CONFIG, verseId);
+  if (!topic) return 0;
+  const revision = Number(configRevision);
+  return safeEmit({
+    topic,
+    event: EVENT.VERSE_CONFIG_INVALIDATED,
+    data: { configRevision: Number.isFinite(revision) ? revision : null },
+  });
+}
+
+/** A Verse chat scope has new or changed messages. */
+export function emitVerseChatChanged({ verseId, roomId = null, channelId = null }) {
+  const scope = verseChatScopeKey({ roomId, channelId });
+  if (!verseId || !scope) return 0;
+  const topic = buildTopic(TOPIC.VERSE_CHAT, verseId, scope);
+  return topic ? safeEmit({ topic, event: EVENT.VERSE_CHAT_CHANGED }) : 0;
+}
+
+/**
+ * A Verse chat scope's presence changed.
+ *
+ * A doorbell, and it must stay one. Presence has no TTL column — a member is
+ * "active" because `last_seen_at` falls inside a 60-second read window, and the
+ * authoritative endpoint additionally re-filters every identity through current
+ * membership because the presence table has no `verse_id` to constrain it. An
+ * event that carried a user list would therefore be wrong the moment it was
+ * sent, and would never expire anyone.
+ */
+export function emitVersePresenceChanged({ verseId, roomId = null, channelId = null }) {
+  const scope = verseChatScopeKey({ roomId, channelId });
+  if (!verseId || !scope) return 0;
+  const topic = buildTopic(TOPIC.VERSE_PRESENCE, verseId, scope);
+  return topic ? safeEmit({ topic, event: EVENT.VERSE_PRESENCE_CHANGED }) : 0;
+}

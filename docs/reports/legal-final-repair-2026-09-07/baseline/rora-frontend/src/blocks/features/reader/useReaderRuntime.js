@@ -1,0 +1,1417 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import axios from "../../../axios.jsx";
+import { createVerseResourcesClient, resourceErrorInfo } from "../../../api/verseResourcesCore.js";
+import {
+  generateIdempotencyKey,
+  structuredConfigRoutesEnabled,
+  submitOwnerConfigMutation,
+} from "../../../verses/configCore/ownerConfigMutationAdapter.js";
+import {
+  createRecipeRuntimeGeneration,
+  registerRecipeRuntimeActions,
+} from "../../../commands/recipeRuntimeActionRegistry.js";
+import { normalizeWork, normalizeWorks, slugifyTopic } from "./readerWork.js";
+import {
+  deriveReaderSetupState,
+  createReaderRequestCoordinator,
+  draftFingerprint,
+  draftForWork,
+  isReaderHistoryState,
+  mergeReaderPages,
+  nextHistoryState,
+  parseReaderUrl,
+  readerDependencyState,
+  readerErrorMessage,
+  readerArchiveShareUrl,
+  writeReaderUrl,
+} from "./readerRuntimeModel.js";
+
+const draftCache = new Map();
+
+// Mirrors READER_CURATOR_BOUNDS on the server. The client bound is a courtesy
+// so an owner is told before they submit; the server remains the authority and
+// rejects anything past it regardless of what the client allowed.
+export const READER_CURATOR_LIMITS = Object.freeze({
+  displayName: 80,
+  bio: 400,
+  links: 5,
+  linkLabel: 48,
+});
+
+function errorMessage(err, fallback) {
+  return readerErrorMessage(err, fallback);
+}
+
+function managedReaderAvatar(value) {
+  if (!value?.resourceId || value.renditionKey !== "avatar.sq") return null;
+  return { resourceId: String(value.resourceId), renditionKey: "avatar.sq" };
+}
+
+function resourceVisibilityForWork(visibility) {
+  if (visibility === "public") return "public";
+  if (visibility === "private") return "owner_only";
+  return "members";
+}
+
+function resourceTypeForWorkFile(file) {
+  const mime = String(file?.type || "").toLowerCase();
+  if (mime === "application/pdf") return "pdf";
+  if (mime.startsWith("image/")) return "image";
+  return "file";
+}
+
+function viewerCanManageResources(viewer) {
+  // Resource Core's canonical shape is `canManage`; older Reader fixtures and
+  // transitional payloads used `viewerCanManage`. Read both, write neither.
+  return viewer?.canManage === true || viewer?.viewerCanManage === true;
+}
+
+export default function useReaderRuntime({ verseId, verseType, manifest, emitIntent }) {
+  const generationRef = useRef({ verseId: null, value: null });
+  if (generationRef.current.verseId !== String(verseId)) {
+    generationRef.current = {
+      verseId: String(verseId),
+      value: createRecipeRuntimeGeneration(),
+    };
+  }
+  const generation = generationRef.current.value;
+  const resourceClient = useMemo(() => createVerseResourcesClient(axios), []);
+  const [runtime, setRuntime] = useState(null);
+  const [works, setWorks] = useState([]);
+  const [archivedWorks, setArchivedWorks] = useState([]);
+  const [savedWorks, setSavedWorks] = useState([]);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [archivedCursor, setArchivedCursor] = useState(null);
+  const [archivedPaging, setArchivedPaging] = useState(false);
+  const [resources, setResources] = useState([]);
+  const [resourceCursor, setResourceCursor] = useState(null);
+  const [resourcesPaging, setResourcesPaging] = useState(false);
+  const [resourceCapabilities, setResourceCapabilities] = useState({ canManageReferences: false });
+  const [nav, setNav] = useState(() => parseReaderUrl(typeof window === "undefined" ? "" : window.location.search));
+  const [activeWork, setActiveWork] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [paging, setPaging] = useState(false);
+  // Reader has three independent asynchronous dependencies. They fail
+  // independently so one outage can never erase the archive identity or the
+  // content that did arrive.
+  const [error, setError] = useState("");
+  const [worksError, setWorksError] = useState("");
+  const [resourcesError, setResourcesError] = useState("");
+  const [loaded, setLoaded] = useState({ runtime: false, works: false, resources: false, archived: false });
+  const [notice, setNotice] = useState(null);
+  const [pending, setPending] = useState({});
+  const [compose, setCompose] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [draftBaseline, setDraftBaseline] = useState("");
+  const [draftError, setDraftError] = useState("");
+  const [discard, setDiscard] = useState(null);
+  const [confirmAction, setConfirmAction] = useState(null);
+  const [identityEditor, setIdentityEditor] = useState(null);
+  const [curatorEditor, setCuratorEditor] = useState(null);
+  const [profileOverlay, setProfileOverlay] = useState(null);
+  const [discussion, setDiscussion] = useState({ workId: null, threads: [], cursor: null, loading: false, error: "", text: "", replyTo: null, busy: false });
+  const [textNote, setTextNote] = useState(null);
+  const [toast, setToast] = useState("");
+  const [setupVisible, setSetupVisible] = useState(true);
+  const [shareCompleted, setShareCompleted] = useState(false);
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine !== false);
+  const requestRef = useRef(null);
+  if (!requestRef.current) requestRef.current = createReaderRequestCoordinator();
+  const mutationKeys = useRef(new Map());
+  const identityKey = useRef(null);
+  const toastTimer = useRef(null);
+  const mounted = useRef(true);
+  // React state updates are asynchronous, so a second click can land before
+  // `pending` re-renders. The in-flight set is the duplicate-submission fence.
+  const inFlight = useRef(new Set());
+
+  const dirty = Boolean(draft && draftFingerprint(draft) !== draftBaseline);
+
+  const raiseNotice = useCallback((message, tone = "error") => {
+    if (!message) return;
+    setNotice({ tone, message: String(message) });
+  }, []);
+  const clearNotice = useCallback(() => setNotice(null), []);
+
+  const showToast = useCallback((message) => {
+    setToast(String(message || ""));
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(""), 2600);
+  }, []);
+
+  const topicPresets = useMemo(() => {
+    const direct = manifest?.recipe?.starterStructure?.readerTopics;
+    const variant = manifest?.recipe?.variant?.readerTopics;
+    return [...new Set([...(Array.isArray(direct) ? direct : []), ...(Array.isArray(variant) ? variant : [])]
+      .map((item) => String(item || "").trim()).filter(Boolean))];
+  }, [manifest]);
+
+  const capabilities = useMemo(() => ({
+    canManageWorks: runtime?.capabilities?.canManageWorks === true,
+    canEditArchiveIdentity: runtime?.capabilities?.canEditArchiveIdentity === true,
+      canEditCuratorProfile: runtime?.capabilities?.canEditCuratorProfile === true,
+    canEditNotes: runtime?.capabilities?.canEditNotes === true,
+    canEditFavourites: runtime?.capabilities?.canEditFavourites === true,
+    canEditOwnProfile: runtime?.capabilities?.canEditOwnProfile === true,
+    canManageReferences: resourceCapabilities.canManageReferences === true,
+    canShare: runtime?.capabilities?.canShare !== false,
+  }), [runtime, resourceCapabilities]);
+
+  const applyUrl = useCallback((next, { replace = false } = {}) => {
+    if (typeof window === "undefined") return;
+    const normalized = {
+      section: next.section || "archive",
+      topic: next.topic || "all",
+      workId: next.workId || null,
+      invalid: false,
+    };
+    // Claim the entry Reader is standing on before pushing a new one, so that
+    // going back from the first Reader entry lands on a Reader entry rather
+    // than on the Verse's Back-seal guard.
+    if (!replace && !isReaderHistoryState(window.history.state)) {
+      window.history.replaceState(nextHistoryState(window.history.state, true), "", `${window.location.pathname}${window.location.search}${window.location.hash}`);
+    }
+    const target = writeReaderUrl(window.location.href, normalized);
+    window.history[replace ? "replaceState" : "pushState"](nextHistoryState(window.history.state, replace), "", target);
+    setNav(normalized);
+  }, []);
+
+  const requestTransition = useCallback((run, reason = "Leave the editor?") => {
+    if (!dirty) { run(); return true; }
+    setDiscard({ reason, run });
+    return false;
+  }, [dirty]);
+
+  const confirmDiscard = useCallback(() => {
+    const run = discard?.run;
+    setDiscard(null);
+    setCompose(null);
+    setDraft(null);
+    setDraftBaseline("");
+    setDraftError("");
+    draftCache.delete(String(verseId));
+    if (typeof run === "function") run();
+  }, [discard, verseId]);
+
+  const cancelDiscard = useCallback(() => setDiscard(null), []);
+
+  const fetchWork = useCallback(async (workId, signal) => {
+    const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(workId)}`, { signal });
+    return normalizeWork(response.data?.work);
+  }, [verseId]);
+
+  const refreshResources = useCallback(async (signal) => {
+    try {
+      const output = await resourceClient.listResources(verseId, { scope_type: "verse", limit: 24 }, signal ? { signal } : undefined);
+      if (!mounted.current) return [];
+      const next = Array.isArray(output?.resources) ? output.resources : [];
+      setResources(next);
+      setResourceCursor(output?.nextCursor || null);
+      setResourceCapabilities({ canManageReferences: viewerCanManageResources(output?.viewer) });
+      setResourcesError("");
+      setLoaded((value) => ({ ...value, resources: true }));
+      return next;
+    } catch (err) {
+      // A reference outage never removes references that already arrived.
+      if (err?.code !== "ERR_CANCELED" && mounted.current) {
+        setResourcesError(errorMessage(err, "The reference shelf could not be loaded."));
+      }
+      return [];
+    }
+  }, [resourceClient, verseId]);
+
+  const load = useCallback(async () => {
+    if (!verseId) return;
+    const ticket = requestRef.current.begin();
+    const { controller } = ticket;
+    setLoading(true);
+    // Each dependency clears only its own failure; known content survives until
+    // its own replacement arrives.
+    setError("");
+    setWorksError("");
+    setResourcesError("");
+    const [runtimeSettled, worksSettled, resourceSettled] = await Promise.allSettled([
+      axios.get(`/verses/${encodeURIComponent(verseId)}/reader/runtime`, { signal: controller.signal }),
+      axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, {
+        params: { lifecycle: "active", limit: 24 }, signal: controller.signal,
+      }),
+      resourceClient.listResources(
+        verseId,
+        { scope_type: "verse", limit: 24 },
+        { signal: controller.signal },
+      ),
+    ]);
+    if (!mounted.current || !requestRef.current.isCurrent(ticket)) return;
+
+    let nextRuntime = null;
+    if (runtimeSettled.status === "fulfilled") {
+      nextRuntime = runtimeSettled.value.data?.runtime || null;
+      setRuntime(nextRuntime);
+      setLoaded((value) => ({ ...value, runtime: true }));
+    } else if (runtimeSettled.reason?.code !== "ERR_CANCELED") {
+      setError(errorMessage(runtimeSettled.reason, "This archive could not be opened."));
+    }
+
+    let nextWorks = [];
+    if (worksSettled.status === "fulfilled") {
+      nextWorks = normalizeWorks(worksSettled.value.data?.works || []);
+      setWorks(nextWorks);
+      setNextCursor(worksSettled.value.data?.nextCursor || null);
+      setLoaded((value) => ({ ...value, works: true }));
+    } else if (worksSettled.reason?.code !== "ERR_CANCELED") {
+      setWorksError(errorMessage(worksSettled.reason, "The works index could not be loaded."));
+    }
+
+    if (resourceSettled.status === "fulfilled") {
+      const output = resourceSettled.value;
+      setResources(Array.isArray(output?.resources) ? output.resources : []);
+      setResourceCursor(output?.nextCursor || null);
+      setResourceCapabilities({ canManageReferences: viewerCanManageResources(output?.viewer) });
+      setLoaded((value) => ({ ...value, resources: true }));
+    } else if (resourceSettled.reason?.code !== "ERR_CANCELED") {
+      setResourcesError(errorMessage(resourceSettled.reason, "The reference shelf could not be loaded."));
+    }
+
+    if (nextRuntime?.capabilities?.canManageWorks) {
+      try {
+        const archivedResponse = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, {
+          params: { lifecycle: "archived", limit: 24 }, signal: controller.signal,
+        });
+        if (!mounted.current || !requestRef.current.isCurrent(ticket)) return;
+        setArchivedWorks(normalizeWorks(archivedResponse.data?.works || []));
+        setArchivedCursor(archivedResponse.data?.nextCursor || null);
+        setLoaded((value) => ({ ...value, archived: true }));
+      } catch (archivedError) {
+        if (archivedError?.code !== "ERR_CANCELED" && mounted.current) {
+          setWorksError((current) => current || errorMessage(archivedError, "Archived works could not be loaded."));
+        }
+      }
+    } else {
+      setArchivedWorks([]);
+      setArchivedCursor(null);
+      setLoaded((value) => ({ ...value, archived: true }));
+    }
+
+    const desiredWork = parseReaderUrl(window.location.search).workId;
+    if (desiredWork) {
+      const local = nextWorks.find((work) => work.id === desiredWork);
+      if (local) setActiveWork(local);
+      else {
+        try {
+          const opened = await fetchWork(desiredWork, controller.signal);
+          if (mounted.current && requestRef.current.isCurrent(ticket)) setActiveWork(opened);
+        } catch (workError) {
+          if (workError?.code !== "ERR_CANCELED" && mounted.current) {
+            // A denied, missing, cross-Verse, or archived-for-non-owner work
+            // yields one indistinguishable outcome and never paints stale body.
+            setActiveWork(null);
+            applyUrl({ ...parseReaderUrl(window.location.search), workId: null }, { replace: true });
+            raiseNotice("That work is not available.");
+          }
+        }
+      }
+    }
+    if (mounted.current && requestRef.current.isCurrent(ticket)) setLoading(false);
+  }, [applyUrl, fetchWork, raiseNotice, resourceClient, verseId]);
+
+  useEffect(() => {
+    mounted.current = true;
+    void load();
+    return () => {
+      mounted.current = false;
+      requestRef.current.abort();
+      window.clearTimeout(toastTimer.current);
+      if (draft && dirty) draftCache.set(String(verseId), { compose, draft, baseline: draftBaseline });
+    };
+    // The runtime generation is intentionally keyed only by the exact Verse.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verseId]);
+
+  useEffect(() => {
+    const cached = draftCache.get(String(verseId));
+    if (cached) {
+      setCompose(cached.compose);
+      setDraft(cached.draft);
+      setDraftBaseline(cached.baseline);
+    }
+  }, [verseId]);
+
+  useEffect(() => {
+    if (draft && dirty) draftCache.set(String(verseId), { compose, draft, baseline: draftBaseline });
+  }, [compose, dirty, draft, draftBaseline, verseId]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const target = parseReaderUrl(window.location.search);
+      requestTransition(() => {
+        setNav(target);
+        if (!target.workId) setActiveWork(null);
+        else {
+          const local = works.find((work) => work.id === target.workId)
+            || archivedWorks.find((work) => work.id === target.workId);
+          if (local) setActiveWork(local);
+          else void fetchWork(target.workId).then(setActiveWork).catch(() => {
+            setActiveWork(null);
+            applyUrl({ ...target, workId: null }, { replace: true });
+            setError("That work is unavailable.");
+          });
+        }
+      }, "Discard this draft and follow browser navigation?");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [applyUrl, archivedWorks, fetchWork, requestTransition, works]);
+
+  useEffect(() => {
+    const beforeUnload = (event) => {
+      if (!dirty) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const onlineHandler = () => setOnline(true);
+    const offlineHandler = () => setOnline(false);
+    window.addEventListener("beforeunload", beforeUnload);
+    window.addEventListener("online", onlineHandler);
+    window.addEventListener("offline", offlineHandler);
+    return () => {
+      window.removeEventListener("beforeunload", beforeUnload);
+      window.removeEventListener("online", onlineHandler);
+      window.removeEventListener("offline", offlineHandler);
+    };
+  }, [dirty]);
+
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const interceptRouteLink = (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = event.target?.closest?.("a[href]");
+      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      const destination = new URL(anchor.href, window.location.href);
+      if (destination.origin !== window.location.origin || destination.href === window.location.href) return;
+      event.preventDefault();
+      requestTransition(() => window.location.assign(destination.href), "Discard this draft and leave the Reader?");
+    };
+    document.addEventListener("click", interceptRouteLink, true);
+    return () => document.removeEventListener("click", interceptRouteLink, true);
+  }, [dirty, requestTransition]);
+
+  const openWork = useCallback((work) => requestTransition(() => {
+    setCompose(null);
+    setActiveWork(work);
+    applyUrl({ section: nav.section, topic: nav.topic, workId: work?.id });
+  }, "Discard this draft and open another work?"), [applyUrl, nav, requestTransition]);
+
+  const closeWork = useCallback(() => requestTransition(() => {
+    setActiveWork(null);
+    applyUrl({ section: nav.section, topic: nav.topic, workId: null });
+  }), [applyUrl, nav, requestTransition]);
+
+  const setSection = useCallback((section) => requestTransition(() => {
+    setActiveWork(null);
+    applyUrl({ section, topic: nav.topic, workId: null });
+  }, "Discard this draft and change section?"), [applyUrl, nav.topic, requestTransition]);
+
+  const setTopic = useCallback((topic) => requestTransition(() => {
+    applyUrl({ section: "archive", topic, workId: null });
+  }, "Discard this draft and change topic?"), [applyUrl, requestTransition]);
+
+  const beginCompose = useCallback((work = null) => {
+    if (!capabilities.canManageWorks) return false;
+    const start = () => {
+      const nextDraft = draftForWork(work);
+      setCompose({ mode: work ? "edit" : "create", work: work || null });
+      setDraft(nextDraft);
+      setDraftBaseline(draftFingerprint(nextDraft));
+      setDraftError("");
+    };
+    if (compose && dirty) return requestTransition(start, "Discard this draft and start another work?");
+    start();
+    return true;
+  }, [capabilities.canManageWorks, compose, dirty, requestTransition]);
+
+  const closeCompose = useCallback(() => requestTransition(() => {
+    setCompose(null); setDraft(null); setDraftBaseline(""); setDraftError("");
+    draftCache.delete(String(verseId));
+  }), [requestTransition, verseId]);
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape" && compose && !discard && !confirmAction) closeCompose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [closeCompose, compose, confirmAction, discard]);
+
+  const replaceWork = useCallback((work) => {
+    if (!work) return;
+    setWorks((current) => current.map((item) => item.id === work.id ? work : item).filter((item) => !item.archivedAt));
+    setArchivedWorks((current) => current.map((item) => item.id === work.id ? work : item).filter((item) => item.archivedAt));
+    setActiveWork((current) => current?.id === work.id ? work : current);
+  }, []);
+
+  const saveDraft = useCallback(async () => {
+    if (!compose || !draft || pending.save || inFlight.current.has("save")) return;
+    if (!online) { setDraftError("You are offline. Your draft is still here."); return; }
+    const title = String(draft.title || "").trim().slice(0, 200);
+    if (!title) { setDraftError("A title is required."); return; }
+    inFlight.current.add("save");
+    setPending((value) => ({ ...value, save: true }));
+    setDraftError("");
+    let effectiveDraft = draft;
+    let uploadedWorkFile = false;
+    try {
+      // The work and its file retain separate canonical records: first create a
+      // protected Resource Core item, then put that same-verse id in Reader
+      // metadata. If publication later fails, the uploaded resource remains
+      // selected in the preserved draft, so Retry never uploads duplicate bytes.
+      if (effectiveDraft.workFile) {
+        const currentIds = [...new Set((effectiveDraft.resourceIds || []).map(String))];
+        if (currentIds.length >= 50) {
+          setDraftError("This work already has the maximum of 50 attached references. Remove one before uploading a work file.");
+          return;
+        }
+        let output;
+        try {
+          output = await resourceClient.uploadResource(verseId, {
+            resource_type: resourceTypeForWorkFile(effectiveDraft.workFile),
+            title: String(effectiveDraft.workFile.name || title).trim().slice(0, 200),
+            description: `Full work file for “${title}”.`,
+            visibility: resourceVisibilityForWork(effectiveDraft.visibility),
+            scope_type: "verse",
+            file: effectiveDraft.workFile,
+          });
+        } catch (uploadError) {
+          setDraftError(resourceErrorInfo(uploadError).message);
+          return;
+        }
+        const created = output?.resource;
+        if (!created?.id) {
+          setDraftError("The file upload did not return a usable reference. Your draft was kept; try again.");
+          return;
+        }
+        uploadedWorkFile = true;
+        effectiveDraft = {
+          ...effectiveDraft,
+          workFile: null,
+          workFileError: "",
+          workFileNote: "The file is uploaded and attached to this draft.",
+          resourceIds: [...currentIds, String(created.id)],
+        };
+        setDraft(effectiveDraft);
+        setResources((current) => [created, ...current.filter((resource) => String(resource?.id) !== String(created.id))]);
+        setLoaded((value) => ({ ...value, resources: true }));
+        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
+      }
+
+      const topic = String(effectiveDraft.topic || "").trim().slice(0, 80);
+      const reader = {
+        title,
+        excerpt: String(effectiveDraft.excerpt || "").trim().slice(0, 1200),
+        topic,
+        topicKey: topic ? slugifyTopic(topic) : "",
+        sourceLabel: String(effectiveDraft.sourceLabel || "").trim().slice(0, 120),
+        resourceIds: (effectiveDraft.resourceIds || []).map(String).slice(0, 50),
+      };
+      let saved;
+      if (compose.mode === "edit") {
+        const retryCoordinate = `edit:${compose.work.id}:${compose.work.updatedAt}:${draftFingerprint(effectiveDraft)}`;
+        if (!mutationKeys.current.has(retryCoordinate)) mutationKeys.current.set(retryCoordinate, generateIdempotencyKey());
+        const response = await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(compose.work.id)}`, {
+          expectedUpdatedAt: compose.work.updatedAt,
+          idempotencyKey: mutationKeys.current.get(retryCoordinate),
+          changes: {
+            body: String(effectiveDraft.body || "").trim().slice(0, 250000),
+            visibility: effectiveDraft.visibility,
+            reader,
+          },
+        });
+        saved = normalizeWork(response.data?.work);
+        mutationKeys.current.delete(retryCoordinate);
+        replaceWork(saved);
+      } else {
+        const form = new FormData();
+        form.append("meta", JSON.stringify({
+          verseId, verseType,
+          caption: String(effectiveDraft.body || "").trim().slice(0, 250000),
+          visibility: effectiveDraft.visibility,
+          hashtags: [], contentFamily: "text_only", layoutFamily: "column", focusMode: "reader",
+          reader: { kind: "work", ...reader, discussionEnabled: effectiveDraft.discussionEnabled === true },
+        }));
+        const response = await axios.post("/verses/aesthetic/posts/create", form, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        const id = response.data?.postId || response.data?.id || response.data?.post?.id;
+        saved = id ? await fetchWork(id) : null;
+        if (saved) setWorks((current) => mergeReaderPages([saved], current));
+      }
+      setCompose(null); setDraft(null); setDraftBaseline("");
+      draftCache.delete(String(verseId));
+      if (saved) {
+        setActiveWork(saved);
+        applyUrl({ section: "archive", topic: nav.topic, workId: saved.id }, { replace: true });
+      }
+      raiseNotice(compose.mode === "edit" ? "Changes saved." : "Work published.", "success");
+    } catch (err) {
+      // Rejection, conflict, and dependency failure all keep the draft.
+      setDraftError(errorMessage(err, uploadedWorkFile
+        ? "The file was uploaded and remains attached, but this work could not be saved. Your draft was kept."
+        : "This work could not be saved. Your draft was kept."));
+    } finally {
+      inFlight.current.delete("save");
+      if (mounted.current) setPending((value) => ({ ...value, save: false }));
+    }
+  }, [applyUrl, compose, draft, draftBaseline, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, resourceClient, verseId, verseType]);
+
+  const mutateWork = useCallback(async (work, operation, extra = {}) => {
+    if (!work || !capabilities.canManageWorks) return;
+    const pendingKey = `${work.id}:${operation}`;
+    if (pending[pendingKey] || inFlight.current.has(pendingKey)) return;
+    if (!online) { raiseNotice("You are offline. This change was not sent."); return; }
+    const semantic = JSON.stringify(extra);
+    const retryCoordinate = `${operation}:${work.id}:${work.updatedAt}:${semantic}`;
+    if (!mutationKeys.current.has(retryCoordinate)) mutationKeys.current.set(retryCoordinate, generateIdempotencyKey());
+    inFlight.current.add(pendingKey);
+    setPending((value) => ({ ...value, [pendingKey]: true }));
+    setNotice(null);
+    try {
+      const response = await axios.post(
+        `/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(work.id)}/${operation}`,
+        { expectedUpdatedAt: work.updatedAt, idempotencyKey: mutationKeys.current.get(retryCoordinate), ...extra },
+      );
+      mutationKeys.current.delete(retryCoordinate);
+      const saved = normalizeWork(response.data?.work);
+      if (operation === "archive") {
+        setWorks((current) => current.filter((item) => item.id !== work.id));
+        setArchivedWorks((current) => mergeReaderPages([saved], current));
+        if (activeWork?.id === work.id) closeWork();
+        raiseNotice("Work archived. It can be restored from Archived.", "success");
+      } else if (operation === "restore") {
+        setArchivedWorks((current) => current.filter((item) => item.id !== work.id));
+        setWorks((current) => mergeReaderPages([saved], current));
+        raiseNotice("Work restored to the published archive.", "success");
+      } else {
+        replaceWork(saved);
+        if (operation === "feature") {
+          raiseNotice(saved.featured ? "Work featured." : "Work unfeatured.", "success");
+        }
+      }
+    } catch (err) {
+      // A rejected action never blanks the archive: the failure is scoped to
+      // the action, and everything already loaded stays on screen.
+      raiseNotice(errorMessage(err, "That change could not be applied."));
+      if (Number(err?.response?.status) === 403) void load();
+    } finally {
+      inFlight.current.delete(pendingKey);
+      if (mounted.current) setPending((value) => ({ ...value, [pendingKey]: false }));
+    }
+  }, [activeWork?.id, capabilities.canManageWorks, closeWork, load, online, pending, raiseNotice, replaceWork, verseId]);
+
+  const featureWork = useCallback((work) => mutateWork(work, "feature", { featured: !work.featured }), [mutateWork]);
+  const requestArchive = useCallback((work) => setConfirmAction({
+    title: `Archive “${work.title}”?`,
+    message: "It will leave the published archive, be unfeatured, and remain available to restore.",
+    confirmLabel: "Archive work",
+    run: () => mutateWork(work, "archive"),
+  }), [mutateWork]);
+  const requestRestore = useCallback((work) => setConfirmAction({
+    title: `Restore “${work.title}”?`,
+    message: "Current visibility, Reader metadata, and attached references will be revalidated before it returns.",
+    confirmLabel: "Restore work",
+    run: () => mutateWork(work, "restore"),
+  }), [mutateWork]);
+  const deleteWork = useCallback(async (work) => {
+    if (!work || !capabilities.canManageWorks) return;
+    const pendingKey = `${work.id}:delete`;
+    if (pending[pendingKey] || inFlight.current.has(pendingKey)) return;
+    if (!online) { raiseNotice("You are offline. This deletion was not sent."); return; }
+    inFlight.current.add(pendingKey);
+    setPending((value) => ({ ...value, [pendingKey]: true }));
+    setNotice(null);
+    try {
+      await axios.delete(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(work.id)}`, {
+        data: { expectedUpdatedAt: work.updatedAt },
+      });
+      setWorks((current) => current.filter((item) => item.id !== work.id));
+      setArchivedWorks((current) => current.filter((item) => item.id !== work.id));
+      setSavedWorks((current) => current.filter((item) => item.id !== work.id));
+      if (activeWork?.id === work.id) closeWork();
+      raiseNotice("Work permanently deleted.", "success");
+    } catch (err) {
+      raiseNotice(errorMessage(err, "This work could not be deleted."));
+      if (Number(err?.response?.status) === 409) void load();
+    } finally {
+      inFlight.current.delete(pendingKey);
+      if (mounted.current) setPending((value) => ({ ...value, [pendingKey]: false }));
+    }
+  }, [activeWork?.id, capabilities.canManageWorks, closeWork, load, online, pending, raiseNotice, verseId]);
+  const requestDelete = useCallback((work) => setConfirmAction({
+    title: `Delete “${work.title}” permanently?`,
+    message: "This removes the work, its discussion, saves, and activity. It cannot be restored.",
+    confirmLabel: "Delete permanently",
+    danger: true,
+    run: () => deleteWork(work),
+  }), [deleteWork]);
+  const acceptConfirm = useCallback(() => {
+    const run = confirmAction?.run; setConfirmAction(null); if (run) void run();
+  }, [confirmAction]);
+
+  const loadMore = useCallback(async () => {
+    if (!nextCursor || paging || inFlight.current.has("page:works")) return;
+    inFlight.current.add("page:works");
+    setPaging(true);
+    const pageGeneration = requestRef.current.generation();
+    try {
+      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, {
+        params: { lifecycle: "active", limit: 24, cursor: nextCursor },
+      });
+      if (!mounted.current || requestRef.current.generation() !== pageGeneration) return;
+      setWorks((current) => mergeReaderPages(current, normalizeWorks(response.data?.works || [])));
+      setNextCursor(response.data?.nextCursor || null);
+    } catch (err) {
+      if (mounted.current) raiseNotice(errorMessage(err, "More works could not be loaded."));
+    } finally {
+      inFlight.current.delete("page:works");
+      if (mounted.current && requestRef.current.generation() === pageGeneration) setPaging(false);
+    }
+  }, [nextCursor, paging, raiseNotice, verseId]);
+
+  const loadMoreArchived = useCallback(async () => {
+    if (!archivedCursor || archivedPaging || !capabilities.canManageWorks || inFlight.current.has("page:archived")) return;
+    inFlight.current.add("page:archived");
+    setArchivedPaging(true);
+    const pageGeneration = requestRef.current.generation();
+    try {
+      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, {
+        params: { lifecycle: "archived", limit: 24, cursor: archivedCursor },
+      });
+      if (!mounted.current || requestRef.current.generation() !== pageGeneration) return;
+      setArchivedWorks((current) => mergeReaderPages(current, normalizeWorks(response.data?.works || [])));
+      setArchivedCursor(response.data?.nextCursor || null);
+    } catch (err) {
+      if (mounted.current) raiseNotice(errorMessage(err, "More archived works could not be loaded."));
+    } finally {
+      inFlight.current.delete("page:archived");
+      if (mounted.current && requestRef.current.generation() === pageGeneration) setArchivedPaging(false);
+    }
+  }, [archivedCursor, archivedPaging, capabilities.canManageWorks, raiseNotice, verseId]);
+
+  const loadMoreResources = useCallback(async () => {
+    if (!resourceCursor || resourcesPaging || inFlight.current.has("page:resources")) return;
+    inFlight.current.add("page:resources");
+    setResourcesPaging(true);
+    const pageGeneration = requestRef.current.generation();
+    try {
+      const output = await resourceClient.listResources(verseId, {
+        scope_type: "verse", limit: 24, cursor: resourceCursor,
+      });
+      if (!mounted.current || requestRef.current.generation() !== pageGeneration) return;
+      setResources((current) => mergeReaderPages(current, output?.resources || []));
+      setResourceCursor(output?.nextCursor || null);
+    } catch (err) {
+      if (mounted.current) raiseNotice(errorMessage(err, "More references could not be loaded."));
+    } finally {
+      inFlight.current.delete("page:resources");
+      if (mounted.current && requestRef.current.generation() === pageGeneration) setResourcesPaging(false);
+    }
+  }, [raiseNotice, resourceClient, resourceCursor, resourcesPaging, verseId]);
+
+  // Scoped retries: one failed dependency is retried on its own, without
+  // discarding the content that other dependencies already delivered.
+  const retryWorks = useCallback(async () => {
+    if (inFlight.current.has("retry:works")) return;
+    inFlight.current.add("retry:works");
+    setPending((value) => ({ ...value, retryWorks: true }));
+    try {
+      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, {
+        params: { lifecycle: "active", limit: 24 },
+      });
+      if (!mounted.current) return;
+      setWorks(normalizeWorks(response.data?.works || []));
+      setNextCursor(response.data?.nextCursor || null);
+      setWorksError("");
+      setLoaded((value) => ({ ...value, works: true }));
+    } catch (err) {
+      if (mounted.current) setWorksError(errorMessage(err, "The works index could not be loaded."));
+    } finally {
+      inFlight.current.delete("retry:works");
+      if (mounted.current) setPending((value) => ({ ...value, retryWorks: false }));
+    }
+  }, [verseId]);
+
+  const retryResources = useCallback(async () => {
+    if (inFlight.current.has("retry:resources")) return;
+    inFlight.current.add("retry:resources");
+    setPending((value) => ({ ...value, retryResources: true }));
+    try {
+      await refreshResources();
+    } finally {
+      inFlight.current.delete("retry:resources");
+      if (mounted.current) setPending((value) => ({ ...value, retryResources: false }));
+    }
+  }, [refreshResources]);
+
+  const retryAll = useCallback(async () => {
+    if (inFlight.current.has("retry:all")) return;
+    inFlight.current.add("retry:all");
+    setPending((value) => ({ ...value, retryAll: true }));
+    try {
+      await load();
+    } finally {
+      inFlight.current.delete("retry:all");
+      if (mounted.current) setPending((value) => ({ ...value, retryAll: false }));
+    }
+  }, [load]);
+
+  const openAddReference = useCallback(() => requestTransition(() => {
+    setActiveWork(null);
+    applyUrl({ section: "references", topic: nav.topic, workId: null });
+    emitIntent?.({ type: "OPEN_COMMAND_PANEL", from: "ReaderRuntimeModel", payload: { initialSection: "resources", resourceAction: "create" } });
+  }, "Discard this draft and open Resource creation?"), [applyUrl, emitIntent, nav.topic, requestTransition]);
+
+  const shareArchive = useCallback(async () => {
+    if (typeof window === "undefined") return false;
+    const path = readerArchiveShareUrl(window.location.href);
+    const url = `${window.location.origin}${path}`;
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ title: runtime?.identity?.title || "Reader archive", url });
+        showToast("Archive shared");
+      } else {
+        await navigator.clipboard.writeText(url);
+        showToast("Archive link copied");
+      }
+      setShareCompleted(true);
+      return true;
+    } catch (err) {
+      if (err?.name === "AbortError") return false;
+      raiseNotice("The archive link could not be copied. Copy it from your browser's address bar instead.");
+      return false;
+    }
+  }, [raiseNotice, runtime?.identity?.title, showToast]);
+
+  const shareWork = useCallback((work) => {
+    if (String(work?.visibility || "") !== "public") {
+      raiseNotice("Only public works can be shared."); return;
+    }
+    emitIntent?.({ type: "SHARE_POST", from: "ReaderRuntimeModel", payload: {
+      postId: work.id, post: work.rawPost, verseType, recipeKey: "reader", title: work.title, text: work.excerpt,
+    } });
+  }, [emitIntent, raiseNotice, verseType]);
+
+  const openResource = useCallback(async (resource) => {
+    if (!resource) return;
+    const type = String(resource.resource_type || resource.resourceType || "file").toLowerCase();
+    if (type === "link") {
+      const url = resource.url || resource.link;
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+      else showToast("This link has no URL.");
+      return;
+    }
+    if (type === "text") {
+      setTextNote({ title: resource.title || "Note", body: resource?.metadata?.body || resource.description || "(empty note)" });
+      return;
+    }
+    try {
+      const output = await resourceClient.getResourceAccess(verseId, resource.id);
+      const url = output?.access?.url;
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+      else showToast("This reference has no accessible file.");
+    } catch {
+      showToast("You do not have access to this reference.");
+    }
+  }, [resourceClient, showToast, verseId]);
+
+  const openIdentityEditor = useCallback(() => {
+    if (!capabilities.canEditArchiveIdentity) return;
+    setIdentityEditor({
+      title: runtime?.identity?.title || "",
+      description: runtime?.identity?.description || "",
+      notes: (runtime?.identity?.notes || []).map((note) => ({ id: note.id, text: note.text })),
+      error: "", busy: false,
+    });
+  }, [capabilities.canEditArchiveIdentity, runtime]);
+
+  // Edit archive identity writes the ARCHIVE DISPLAY NAME and the archive
+  // description — never `name`. The official Verse name is canonical Verse
+  // identity and stays with the Command/Verse identity path, so renaming the
+  // archive can no longer rename the Verse (owner direction §3.3).
+  const saveIdentity = useCallback(async () => {
+    if (!identityEditor || identityEditor.busy) return;
+    const title = String(identityEditor.title || "").trim().slice(0, 120);
+    const description = String(identityEditor.description || "").trim().slice(0, 300);
+    if (!title) { setIdentityEditor((value) => ({ ...value, error: "An archive display name is required." })); return; }
+    setIdentityEditor((value) => ({ ...value, busy: true, error: "" }));
+    try {
+      if (!identityKey.current) identityKey.current = generateIdempotencyKey();
+      const configPromise = structuredConfigRoutesEnabled()
+        ? submitOwnerConfigMutation({
+          verseId,
+          operations: [
+            { key: "reader", value: { displayName: title } },
+            { key: "tagline", value: description },
+          ],
+          idempotencyKey: identityKey.current,
+        })
+        : axios.patch(`/verses/${encodeURIComponent(verseId)}/admin/config`, {
+          builder_config: { reader: { displayName: title }, tagline: description },
+          idempotencyKey: identityKey.current,
+        });
+      const notes = (identityEditor.notes || []).map((note) => ({ id: note.id || null, text: String(note.text || "").trim() })).filter((note) => note.text);
+      const [configResult, notesResult] = await Promise.all([
+        configPromise,
+        axios.put(`/verses/${encodeURIComponent(verseId)}/reader/notes`, { notes }),
+      ]);
+      void configResult;
+      identityKey.current = null;
+      setRuntime((value) => ({ ...value, identity: {
+        ...value.identity, title, description, notes: notesResult.data?.notes || value.identity?.notes || [],
+      } }));
+      setIdentityEditor(null);
+    } catch (err) {
+      setIdentityEditor((value) => ({ ...value, busy: false, error: errorMessage(err, "Could not update archive identity.") }));
+    }
+  }, [identityEditor, verseId]);
+
+  const uploadReaderAvatar = useCallback(async (file) => {
+    if (!file) throw new Error("Choose an image to upload.");
+    const body = new FormData();
+    body.append("file", file);
+    body.append("idempotencyKey", generateIdempotencyKey());
+    const response = await axios.post(
+      `/verses/${encodeURIComponent(verseId)}/reader/profile/media`,
+      body,
+    );
+    const descriptor = response.data?.descriptor;
+    if (!managedReaderAvatar(descriptor)) throw new Error("The uploaded profile image was unavailable.");
+    return descriptor;
+  }, [verseId]);
+
+  const discardReaderAvatar = useCallback(async (resourceId) => {
+    const id = String(resourceId || "").trim();
+    if (!id) return;
+    try {
+      await axios.delete(`/verses/${encodeURIComponent(verseId)}/reader/profile/media/${encodeURIComponent(id)}`);
+    } catch {
+      // Best-effort cleanup only. The upload remains staged and can be retried
+      // later without changing authoritative profile data.
+    }
+  }, [verseId]);
+
+  // ── Curator profile (identity + bio + links) ────────────────────────────
+  // Profile CONTENT on the owner's own Verse-scoped subaccount, with its own
+  // authority and its own editor. Deliberately not folded into archive identity
+  // even though the two actions sit near each other in the UI.
+  const openCuratorEditor = useCallback(() => {
+    if (!capabilities.canEditCuratorProfile) return;
+    const current = runtime?.identity?.curator || {};
+    setCuratorEditor({
+      displayName: String(current.displayName || ""),
+      avatar: current.avatar || null,
+      avatarChanged: false,
+      stagedAvatarResourceId: null,
+      avatarBusy: false,
+      bio: String(current.bio || ""),
+      links: (Array.isArray(current.links) ? current.links : []).map((link) => ({
+        label: String(link?.label || ""), url: String(link?.url || ""),
+      })),
+      favouriteWorkIds: Array.isArray(current.favouriteWorkIds) ? [...current.favouriteWorkIds] : [],
+      error: "", busy: false,
+    });
+  }, [capabilities.canEditCuratorProfile, runtime]);
+
+  const closeCuratorEditor = useCallback(() => {
+    const staged = curatorEditor?.stagedAvatarResourceId;
+    setCuratorEditor(null);
+    if (staged) void discardReaderAvatar(staged);
+  }, [curatorEditor?.stagedAvatarResourceId, discardReaderAvatar]);
+
+  const selectCuratorAvatar = useCallback(async (file) => {
+    if (!curatorEditor || curatorEditor.avatarBusy || curatorEditor.busy) return;
+    const priorStaged = curatorEditor.stagedAvatarResourceId;
+    setCuratorEditor((value) => value ? { ...value, avatarBusy: true, error: "" } : value);
+    try {
+      const avatar = await uploadReaderAvatar(file);
+      if (priorStaged && priorStaged !== avatar.resourceId) void discardReaderAvatar(priorStaged);
+      setCuratorEditor((value) => value ? {
+        ...value,
+        avatar,
+        avatarChanged: true,
+        stagedAvatarResourceId: avatar.resourceId,
+        avatarBusy: false,
+      } : value);
+    } catch (err) {
+      setCuratorEditor((value) => value ? {
+        ...value,
+        avatarBusy: false,
+        error: errorMessage(err, "Could not upload that profile picture."),
+      } : value);
+    }
+  }, [curatorEditor, discardReaderAvatar, uploadReaderAvatar]);
+
+  const removeCuratorAvatar = useCallback(() => {
+    const staged = curatorEditor?.stagedAvatarResourceId;
+    setCuratorEditor((value) => value ? {
+      ...value,
+      avatar: null,
+      avatarChanged: true,
+      stagedAvatarResourceId: null,
+      error: "",
+    } : value);
+    if (staged) void discardReaderAvatar(staged);
+  }, [curatorEditor?.stagedAvatarResourceId, discardReaderAvatar]);
+
+  const saveCuratorProfile = useCallback(async () => {
+    if (!curatorEditor || curatorEditor.busy) return;
+    const displayName = String(curatorEditor.displayName || "").trim();
+    if (!displayName || displayName.length > READER_CURATOR_LIMITS.displayName) {
+      setCuratorEditor((value) => ({ ...value, error: "A shorter display name is required." }));
+      return;
+    }
+    const bio = String(curatorEditor.bio || "").trim();
+    if (bio.length > READER_CURATOR_LIMITS.bio) {
+      setCuratorEditor((value) => ({ ...value, error: `Keep the biography under ${READER_CURATOR_LIMITS.bio} characters.` }));
+      return;
+    }
+    // An entry with a label but no address is a half-filled row, not an
+    // instruction to drop it silently.
+    const rows = (curatorEditor.links || []).filter((link) =>
+      String(link?.label || "").trim() || String(link?.url || "").trim());
+    if (rows.some((link) => !String(link.url || "").trim())) {
+      setCuratorEditor((value) => ({ ...value, error: "Every link needs a web address." }));
+      return;
+    }
+    if (rows.length > READER_CURATOR_LIMITS.links) {
+      setCuratorEditor((value) => ({ ...value, error: `You can show up to ${READER_CURATOR_LIMITS.links} links.` }));
+      return;
+    }
+    setCuratorEditor((value) => ({ ...value, busy: true, error: "" }));
+    try {
+      const [response, favouritesResponse] = await Promise.all([
+        axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/curator/me`, {
+          displayName,
+          bio,
+          links: rows.map((link) => ({
+            label: String(link.label || "").trim().slice(0, READER_CURATOR_LIMITS.linkLabel),
+            url: String(link.url || "").trim(),
+          })),
+          ...(curatorEditor.avatarChanged
+            ? { avatar: managedReaderAvatar(curatorEditor.avatar) }
+            : {}),
+        }),
+        axios.put(`/verses/${encodeURIComponent(verseId)}/reader/curator/favourites`, {
+          workIds: (curatorEditor.favouriteWorkIds || []).slice(0, 3),
+        }),
+      ]);
+      const curator = response.data?.curator || null;
+      if (curator) {
+        curator.favouriteWorkIds = favouritesResponse.data?.favouriteWorkIds || [];
+        setRuntime((value) => {
+          if (!value) return value;
+          const sameViewer = String(value.viewer?.subaccountId || "") === String(curator.subaccountId || "");
+          return {
+            ...value,
+            identity: { ...value.identity, curator },
+            ...(sameViewer ? { viewer: {
+              ...value.viewer,
+              displayName: curator.displayName,
+              avatar: curator.avatar,
+              bio: curator.bio,
+              links: curator.links,
+            } } : {}),
+          };
+        });
+      }
+      setCuratorEditor(null);
+      raiseNotice("Curator profile saved.", "success");
+    } catch (err) {
+      setCuratorEditor((value) => ({
+        ...value, busy: false, error: errorMessage(err, "Could not update the curator profile."),
+      }));
+    }
+  }, [curatorEditor, raiseNotice, verseId]);
+
+  const loadSavedWorks = useCallback(async () => {
+    try {
+      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/saved`, { params: { limit: 48 } });
+      if (mounted.current) setSavedWorks(normalizeWorks(response.data?.works || []));
+    } catch (err) {
+      if (mounted.current) raiseNotice(errorMessage(err, "Saved works could not be loaded."));
+    }
+  }, [raiseNotice, verseId]);
+
+  useEffect(() => {
+    if (nav.section === "saved") void loadSavedWorks();
+  }, [loadSavedWorks, nav.section]);
+
+  const toggleSave = useCallback(async (work) => {
+    if (!work || inFlight.current.has(`save-work:${work.id}`)) return;
+    const key = `save-work:${work.id}`;
+    inFlight.current.add(key);
+    setPending((value) => ({ ...value, [key]: true }));
+    try {
+      const nextSaved = !work.saved;
+      await axios.put(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(work.id)}/save`, { saved: nextSaved });
+      const patchSaved = (item) => item.id === work.id ? { ...item, saved: nextSaved } : item;
+      setWorks((current) => current.map(patchSaved));
+      setSavedWorks((current) => nextSaved
+        ? mergeReaderPages([{ ...work, saved: true }], current)
+        : current.filter((item) => item.id !== work.id));
+      setActiveWork((current) => current?.id === work.id ? { ...current, saved: nextSaved } : current);
+      showToast(nextSaved ? "Work saved" : "Work removed from saved");
+    } catch (err) {
+      raiseNotice(errorMessage(err, "That saved-work change could not be applied."));
+    } finally {
+      inFlight.current.delete(key);
+      if (mounted.current) setPending((value) => ({ ...value, [key]: false }));
+    }
+  }, [raiseNotice, showToast, verseId]);
+
+  const openProfile = useCallback(async (subaccountId) => {
+    if (!subaccountId) return;
+    setProfileOverlay({ loading: true, error: "", profile: null, canEdit: false, editing: false, draft: null, busy: false });
+    try {
+      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/profiles/${encodeURIComponent(subaccountId)}`);
+      const profile = response.data?.profile || null;
+      if (mounted.current) setProfileOverlay({
+        loading: false, error: "", profile, canEdit: response.data?.canEdit === true,
+        editing: false, draft: null, busy: false,
+      });
+    } catch (err) {
+      if (mounted.current) setProfileOverlay((value) => ({ ...value, loading: false, error: errorMessage(err, "That profile is unavailable.") }));
+    }
+  }, [verseId]);
+
+  const editOpenProfile = useCallback(() => {
+    setProfileOverlay((value) => value?.canEdit ? {
+      ...value, editing: true,
+      draft: {
+        displayName: value.profile?.displayName || "",
+        avatar: value.profile?.avatar || null,
+        avatarChanged: false,
+        stagedAvatarResourceId: null,
+        avatarBusy: false,
+        bio: value.profile?.bio || "",
+        links: (value.profile?.links || []).map((link) => ({ ...link })),
+      },
+    } : value);
+  }, []);
+
+  const selectOpenProfileAvatar = useCallback(async (file) => {
+    if (!profileOverlay?.editing || profileOverlay?.draft?.avatarBusy || profileOverlay.busy) return;
+    const priorStaged = profileOverlay.draft?.stagedAvatarResourceId;
+    setProfileOverlay((value) => value?.editing ? {
+      ...value,
+      error: "",
+      draft: { ...value.draft, avatarBusy: true },
+    } : value);
+    try {
+      const avatar = await uploadReaderAvatar(file);
+      if (priorStaged && priorStaged !== avatar.resourceId) void discardReaderAvatar(priorStaged);
+      setProfileOverlay((value) => value?.editing ? {
+        ...value,
+        draft: {
+          ...value.draft,
+          avatar,
+          avatarChanged: true,
+          stagedAvatarResourceId: avatar.resourceId,
+          avatarBusy: false,
+        },
+      } : value);
+    } catch (err) {
+      setProfileOverlay((value) => value?.editing ? {
+        ...value,
+        error: errorMessage(err, "Could not upload that profile picture."),
+        draft: { ...value.draft, avatarBusy: false },
+      } : value);
+    }
+  }, [discardReaderAvatar, profileOverlay, uploadReaderAvatar]);
+
+  const removeOpenProfileAvatar = useCallback(() => {
+    const staged = profileOverlay?.draft?.stagedAvatarResourceId;
+    setProfileOverlay((value) => value?.editing ? {
+      ...value,
+      error: "",
+      draft: {
+        ...value.draft,
+        avatar: null,
+        avatarChanged: true,
+        stagedAvatarResourceId: null,
+      },
+    } : value);
+    if (staged) void discardReaderAvatar(staged);
+  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
+
+  const cancelOpenProfileEdit = useCallback(() => {
+    const staged = profileOverlay?.draft?.stagedAvatarResourceId;
+    setProfileOverlay((value) => value ? { ...value, editing: false, draft: null, error: "" } : value);
+    if (staged) void discardReaderAvatar(staged);
+  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
+
+  const closeProfile = useCallback(() => {
+    const staged = profileOverlay?.draft?.stagedAvatarResourceId;
+    setProfileOverlay(null);
+    if (staged) void discardReaderAvatar(staged);
+  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
+
+  const saveOpenProfile = useCallback(async () => {
+    if (!profileOverlay?.editing || profileOverlay.busy) return;
+    const displayName = String(profileOverlay.draft?.displayName || "").trim();
+    if (!displayName || displayName.length > 80) {
+      setProfileOverlay((value) => ({ ...value, error: "A shorter display name is required." }));
+      return;
+    }
+    setProfileOverlay((value) => ({ ...value, busy: true, error: "" }));
+    try {
+      const payload = {
+        displayName,
+        bio: String(profileOverlay.draft.bio || ""),
+        links: (profileOverlay.draft.links || []).filter((link) => String(link.url || "").trim()).map((link) => ({
+          label: String(link.label || "").trim(), url: String(link.url || "").trim(),
+        })),
+        ...(profileOverlay.draft.avatarChanged
+          ? { avatar: managedReaderAvatar(profileOverlay.draft.avatar) }
+          : {}),
+      };
+      const response = await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/profiles/me`, payload);
+      const profile = response.data?.profile;
+      setProfileOverlay((value) => ({
+        ...value,
+        busy: false,
+        editing: false,
+        draft: null,
+        profile: { ...profile, savedWorks: value.profile?.savedWorks || [] },
+      }));
+      setRuntime((value) => {
+        if (!value) return value;
+        const sameCurator = String(value.identity?.curator?.subaccountId || "") === String(profile?.subaccountId || "");
+        return {
+          ...value,
+          viewer: profile,
+          ...(sameCurator ? { identity: { ...value.identity, curator: {
+              ...value.identity.curator,
+              displayName: profile.displayName,
+              avatar: profile.avatar,
+              bio: profile.bio,
+              links: profile.links,
+            } } } : {}),
+        };
+      });
+      showToast("Profile saved");
+    } catch (err) {
+      setProfileOverlay((value) => ({ ...value, busy: false, error: errorMessage(err, "Profile could not be saved.") }));
+    }
+  }, [profileOverlay, showToast, verseId]);
+
+  const openProfileSavedWork = useCallback(async (workId) => {
+    const id = String(workId || "");
+    if (!id) return;
+    setProfileOverlay(null);
+    const local = works.find((work) => work.id === id)
+      || savedWorks.find((work) => work.id === id);
+    if (local) {
+      openWork(local);
+      return;
+    }
+    try {
+      const work = await fetchWork(id);
+      openWork(work);
+    } catch (err) {
+      raiseNotice(errorMessage(err, "That saved work is unavailable."));
+    }
+  }, [fetchWork, openWork, raiseNotice, savedWorks, works]);
+
+  const fetchDiscussion = useCallback(async (workId, cursor = null, append = false) => {
+    if (!workId) return;
+    setDiscussion((value) => ({ ...value, workId: String(workId), loading: true, error: "" }));
+    try {
+      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(workId)}/discussion`, {
+        params: { limit: 10, ...(cursor ? { cursor } : {}) },
+      });
+      if (!mounted.current) return;
+      setDiscussion((value) => ({
+        ...value, workId: String(workId), loading: false,
+        threads: append ? [...value.threads, ...(response.data?.threads || [])] : (response.data?.threads || []),
+        cursor: response.data?.nextCursor || null,
+      }));
+    } catch (err) {
+      if (mounted.current) setDiscussion((value) => ({ ...value, loading: false, error: errorMessage(err, "Discussion could not be loaded.") }));
+    }
+  }, [verseId]);
+
+  const postDiscussion = useCallback(async () => {
+    if (!activeWork?.id || discussion.busy || !String(discussion.text || "").trim()) return;
+    setDiscussion((value) => ({ ...value, busy: true, error: "" }));
+    try {
+      await axios.post(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(activeWork.id)}/discussion`, {
+        text: String(discussion.text).trim(),
+        ...(discussion.replyTo ? { parentId: discussion.replyTo.id } : {}),
+      });
+      setDiscussion((value) => ({ ...value, text: "", replyTo: null, busy: false }));
+      await fetchDiscussion(activeWork.id);
+    } catch (err) {
+      setDiscussion((value) => ({ ...value, busy: false, error: errorMessage(err, "Comment could not be published.") }));
+    }
+  }, [activeWork?.id, discussion.busy, discussion.replyTo, discussion.text, fetchDiscussion, verseId]);
+
+  const editDiscussionComment = useCallback(async (commentId, text) => {
+    if (!activeWork?.id || !commentId || discussion.busy) return false;
+    setDiscussion((value) => ({ ...value, busy: true, error: "" }));
+    try {
+      await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(activeWork.id)}/discussion/${encodeURIComponent(commentId)}`, {
+        text: String(text || "").trim(),
+      });
+      await fetchDiscussion(activeWork.id);
+      setDiscussion((value) => ({ ...value, busy: false }));
+      return true;
+    } catch (err) {
+      setDiscussion((value) => ({ ...value, busy: false, error: errorMessage(err, "Comment could not be edited.") }));
+      return false;
+    }
+  }, [activeWork?.id, discussion.busy, fetchDiscussion, verseId]);
+
+  const deleteDiscussionComment = useCallback(async (commentId) => {
+    if (!activeWork?.id || !commentId || discussion.busy) return false;
+    setDiscussion((value) => ({ ...value, busy: true, error: "" }));
+    try {
+      await axios.delete(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(activeWork.id)}/discussion/${encodeURIComponent(commentId)}`);
+      await fetchDiscussion(activeWork.id);
+      setDiscussion((value) => ({ ...value, busy: false, replyTo: String(value.replyTo?.id || "") === String(commentId) ? null : value.replyTo }));
+      return true;
+    } catch (err) {
+      setDiscussion((value) => ({ ...value, busy: false, error: errorMessage(err, "Comment could not be deleted.") }));
+      return false;
+    }
+  }, [activeWork?.id, discussion.busy, fetchDiscussion, verseId]);
+
+  useEffect(() => {
+    if (!activeWork?.id || activeWork.discussionEnabled !== true || activeWork.archivedAt) {
+      setDiscussion({ workId: null, threads: [], cursor: null, loading: false, error: "", text: "", replyTo: null, busy: false });
+      return;
+    }
+    void fetchDiscussion(activeWork.id);
+  }, [activeWork?.archivedAt, activeWork?.discussionEnabled, activeWork?.id, fetchDiscussion]);
+
+  useEffect(() => {
+    if (!activeWork?.id || activeWork.archivedAt) return undefined;
+    let stopped = false;
+    const heartbeat = async () => {
+      if (stopped || document.visibilityState === "hidden") return;
+      try {
+        const response = await axios.post(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(activeWork.id)}/presence`, {});
+        const presence = response.data?.presence;
+        if (presence && mounted.current) setActiveWork((current) => current?.id === activeWork.id ? { ...current, presence } : current);
+      } catch { /* presence is supplementary; the work stays readable */ }
+    };
+    void heartbeat();
+    const timer = window.setInterval(heartbeat, 25000);
+    const onVisibility = () => { if (document.visibilityState === "visible") void heartbeat(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { stopped = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibility); };
+  }, [activeWork?.archivedAt, activeWork?.id, verseId]);
+
+  useEffect(() => {
+    if (activeWork || compose || nav.section !== "archive") return undefined;
+    const refreshSignals = async () => {
+      if (document.visibilityState === "hidden") return;
+      try {
+        const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, { params: { lifecycle: "active", limit: 48 } });
+        const incoming = new Map(normalizeWorks(response.data?.works || []).map((work) => [work.id, work]));
+        if (mounted.current) setWorks((current) => current.map((work) => incoming.has(work.id)
+          ? { ...work, presence: incoming.get(work.id).presence, discussion: incoming.get(work.id).discussion, saved: incoming.get(work.id).saved }
+          : work));
+      } catch { /* supplementary signal refresh is non-destructive */ }
+    };
+    const timer = window.setInterval(refreshSignals, 30000);
+    return () => window.clearInterval(timer);
+  }, [activeWork, compose, nav.section, verseId]);
+
+  const setupTasks = useMemo(() => deriveReaderSetupState({
+    tasks: manifest?.recipe?.firstRunTasks,
+    description: runtime?.identity?.description,
+    works,
+    resources,
+    shareCompleted,
+  }), [manifest, resources, runtime?.identity?.description, shareCompleted, works]);
+
+  const activateSetupTask = useCallback((task) => {
+    if (!task || task.done) return;
+    switch (task.key) {
+      case "add-archive-description": openIdentityEditor(); break;
+      case "choose-topics": beginCompose(null); break;
+      case "publish-first-work": beginCompose(null); break;
+      case "add-first-reference": openAddReference(); break;
+      case "feature-work": setSection("archive"); break;
+      case "share-reader": void shareArchive(); break;
+      default: break;
+    }
+  }, [beginCompose, openAddReference, openIdentityEditor, setSection, shareArchive]);
+
+  useEffect(() => registerRecipeRuntimeActions({
+    recipeKey: "reader",
+    verseId,
+    generation,
+    actions: {
+      "new-work": () => beginCompose(null),
+      "open-references": () => setSection("references"),
+      "add-reference": openAddReference,
+      "edit-profile": openIdentityEditor,
+      "edit-curator": () => { setSection("curator"); openCuratorEditor(); },
+      "open-curator": () => setSection("curator"),
+      "share-archive": () => { void shareArchive(); },
+      "view-setup": () => { setSection("archive"); setSetupVisible(true); },
+    },
+  }), [beginCompose, generation, openAddReference, openCuratorEditor, openIdentityEditor, setSection, shareArchive, verseId]);
+
+  // A success confirmation is transient; a failure stays until the reader
+  // dismisses it or a newer result replaces it.
+  useEffect(() => {
+    if (notice?.tone !== "success") return undefined;
+    const timer = window.setTimeout(() => setNotice((current) => (current === notice ? null : current)), 4200);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
+    const onResourcesChanged = () => { void refreshResources(); };
+    window.addEventListener("rora:resource-changed", onResourcesChanged);
+    return () => window.removeEventListener("rora:resource-changed", onResourcesChanged);
+  }, [refreshResources]);
+
+  // One truthful description per asynchronous dependency, derived rather than
+  // guessed from an emptiness check.
+  const dependencies = useMemo(() => ({
+    runtime: readerDependencyState({ loading, loaded: loaded.runtime, error, count: runtime ? 1 : 0 }),
+    works: readerDependencyState({ loading, loaded: loaded.works, error: worksError, count: works.length }),
+    archived: readerDependencyState({ loading, loaded: loaded.archived, error: worksError, count: archivedWorks.length }),
+    resources: readerDependencyState({ loading, loaded: loaded.resources, error: resourcesError, count: resources.length }),
+  }), [archivedWorks.length, error, loaded, loading, resources.length, resourcesError, runtime, works.length, worksError]);
+
+  return {
+    server: {
+      runtime, works, archivedWorks, savedWorks, resources, loading, paging, nextCursor,
+      archivedCursor, archivedPaging, resourceCursor, resourcesPaging,
+      error, worksError, resourcesError, dependencies, online,
+    },
+    semantic: { capabilities, topicPresets, setupTasks },
+    presentation: {
+      nav, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
+      identityEditor, curatorEditor, profileOverlay, discussion, setupVisible, textNote, toast, notice,
+    },
+    actions: {
+      load, loadMore, loadMoreArchived, loadMoreResources, retryWorks, retryResources, retryAll,
+      setSection, setTopic, openWork, closeWork, beginCompose, closeCompose,
+      setDraft, saveDraft, featureWork, requestArchive, requestRestore, requestDelete,
+      confirmDiscard, cancelDiscard, acceptConfirm, cancelConfirm: () => setConfirmAction(null),
+      setIdentityEditor, openIdentityEditor, saveIdentity,
+      setCuratorEditor, openCuratorEditor, closeCuratorEditor, selectCuratorAvatar, removeCuratorAvatar, saveCuratorProfile,
+      loadSavedWorks, toggleSave,
+      openProfile, closeProfile, setProfileOverlay,
+      editOpenProfile, selectOpenProfileAvatar, removeOpenProfileAvatar, cancelOpenProfileEdit,
+      saveOpenProfile, openProfileSavedWork,
+      setDiscussion, fetchDiscussion, postDiscussion, editDiscussionComment, deleteDiscussionComment,
+      setSetupVisible, activateSetupTask, refreshResources, openAddReference, shareArchive, shareWork,
+      openResource, closeTextNote: () => setTextNote(null), showToast,
+      raiseNotice, clearNotice, clearError: () => setError(""),
+    },
+  };
+}

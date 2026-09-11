@@ -1,0 +1,201 @@
+// RORA REALTIME GATEWAY — FROZEN PUBLIC CONTRACT
+// ============================================================================
+// The browser's entire realtime vocabulary. Everything here is what Codex
+// migrates against, so it changes by explicit decision and never as a side
+// effect of an implementation edit.
+//
+// The governing rule, inherited from the Media Gateway: the browser talks to
+// Rora, and Rora talks to the infrastructure. A browser must never need to know
+//
+//     the Supabase Realtime hostname, the anon key, a Supabase JWT,
+//     a Postgres table name, or the private data-plane host
+//
+// in order to learn that something changed.
+//
+// TRANSPORT: Server-Sent Events, plus ordinary HTTP for subscription changes.
+//
+// That is a deliberate choice over WebSocket, on three grounds:
+//
+//   1. Security. A WebSocket `upgrade` bypasses the ENTIRE Express middleware
+//      chain — helmet, CORS, the CSRF double-submit guard, `sessionTimeout` and
+//      `emergencyMiddleware` all fail to run. Every one of those would have had
+//      to be re-implemented by hand at the upgrade boundary. SSE is plain HTTP,
+//      so the hardened boundary applies by construction, and a subscription
+//      change is a POST that carries the existing CSRF token — strictly more
+//      protection than the current Supabase socket has.
+//   2. Shape. Browser realtime is receive-only today: nine subscription call
+//      sites, one broadcast receive, and ZERO client sends. That is exactly what
+//      SSE is. A bidirectional need later is served by SSE + HTTP mutations,
+//      which is the shape this contract already has.
+//   3. Deployment. `ws` is present in node_modules only through `vitest`, a
+//      devDependency. A production `npm ci --omit=dev` would not install it, so
+//      building the gateway on it would be a latent crash.
+//
+// One stream per tab carries every topic that tab is subscribed to, matching the
+// single multiplexed socket the Supabase client uses today.
+
+export const REALTIME_PROTOCOL_VERSION = 1;
+
+export const REALTIME_ROUTE_MOUNT = "/rora/realtime";
+export const REALTIME_STREAM_PATH = "/v1/stream";
+export const REALTIME_SUBSCRIBE_PATH = "/v1/subscriptions";
+export const REALTIME_HEALTH_PATH = "/v1/health";
+
+// ─── Frames ──────────────────────────────────────────────────────────────────
+// SSE named events. `ev` is the only one that carries product meaning; the rest
+// are connection lifecycle.
+export const FRAME = Object.freeze({
+  READY: "ready",       // { protocolVersion, connectionId, heartbeatSeconds, limits }
+  EVENT: "ev",          // { topic, event, at, data? }
+  SUBSCRIBED: "subscribed",   // { topics: [...], refused: [{ topic, code }] }
+  RESYNC: "resync",     // { topic, reason } — "you may have missed something; reread"
+  ERROR: "error",       // { code, message }
+  HEARTBEAT: "hb",      // {} — also keeps proxies from idling the connection out
+});
+
+// ─── Semantic events ─────────────────────────────────────────────────────────
+// Product vocabulary. No table name is a public contract; `verse_chat_messages`
+// is `verse.chat.changed` and nothing in the browser needs to know otherwise.
+export const EVENT = Object.freeze({
+  INBOX_CHANGED: "inbox.changed",
+  MESSAGES_UNREAD_CHANGED: "messages.unread.changed",
+  MESSAGES_THREAD_CHANGED: "messages.thread.changed",
+  MESSAGES_THREAD_MESSAGE: "messages.thread.message",
+  PROFILE_ACTIVITY_CHANGED: "profile.activity.changed",
+  VERSE_CONFIG_INVALIDATED: "verse.config.invalidated",
+  VERSE_CHAT_CHANGED: "verse.chat.changed",
+  VERSE_PRESENCE_CHANGED: "verse.presence.changed",
+});
+
+// ─── Payload discipline ──────────────────────────────────────────────────────
+// A DOORBELL says "something changed, reread from the authoritative endpoint".
+// CONTENT carries an application object the UI may render directly.
+//
+// Nine of the ten flows are doorbells, and that is not laziness — it is the
+// property that makes the whole gateway safe to drop events from. A dropped
+// doorbell costs one refetch; a dropped content frame would cost correctness.
+//
+// Only ONE flow carries content: an inbound message on an open Main thread,
+// where the extra round trip is the product's core latency. Even there the
+// payload is a Rora application message, never a Postgres row.
+export const PAYLOAD_KIND = Object.freeze({ DOORBELL: "doorbell", CONTENT: "content" });
+
+// ─── Topic grammar ───────────────────────────────────────────────────────────
+// `<flow>` or `<flow>:<param>[:<param>]`. Flow names are semantic; parameters
+// are identities the caller already possesses (a thread it is in, a Verse it is
+// looking at). Nothing here is a capability: possession of a topic string grants
+// nothing, because every subscription is authorized against live domain state.
+export const TOPIC = Object.freeze({
+  INBOX: "inbox",
+  MESSAGES_UNREAD: "messages.unread",
+  MESSAGES_THREAD: "messages.thread",
+  LOOKINTO_THREAD: "lookinto.thread",
+  PROFILE_ACTIVITY: "profile.activity",
+  VERSE_CONFIG: "verse.config",
+  VERSE_CHAT: "verse.chat",
+  VERSE_PRESENCE: "verse.presence",
+});
+
+const TOPIC_SHAPES = Object.freeze({
+  [TOPIC.INBOX]: 0,
+  [TOPIC.MESSAGES_UNREAD]: 0,
+  [TOPIC.PROFILE_ACTIVITY]: 0,
+  [TOPIC.MESSAGES_THREAD]: 1,
+  [TOPIC.LOOKINTO_THREAD]: 1,   // <threadId> — thread membership needs no Verse
+  [TOPIC.VERSE_CONFIG]: 1,
+  [TOPIC.VERSE_CHAT]: 2,        // <verseId>:<scopeKey>
+  [TOPIC.VERSE_PRESENCE]: 2,    // <verseId>:<scopeKey>
+});
+
+const PARAM_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
+export const MAX_TOPIC_LENGTH = 320;
+
+/**
+ * Parse a topic string into `{ flow, params }`, or null.
+ *
+ * Strict by construction: an unknown flow, a wrong parameter count, an empty
+ * parameter or a character outside the allowlist is refused here, before any
+ * authorization code sees it. A caller can therefore never smuggle a filter, a
+ * table name or a path through a topic.
+ */
+export function parseTopic(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw || raw.length > MAX_TOPIC_LENGTH) return null;
+
+  const firstColon = raw.indexOf(":");
+  const flow = firstColon < 0 ? raw : raw.slice(0, firstColon);
+  const expected = TOPIC_SHAPES[flow];
+  if (expected === undefined) return null;
+
+  if (expected === 0) return firstColon < 0 ? { flow, params: [], topic: raw } : null;
+  if (firstColon < 0) return null;
+
+  const params = raw.slice(firstColon + 1).split(":");
+  if (params.length !== expected) return null;
+  for (const param of params) {
+    if (!PARAM_RE.test(param)) return null;
+  }
+  return { flow, params, topic: raw };
+}
+
+/** Build a canonical topic string. The single minting path, server and client. */
+export function buildTopic(flow, ...params) {
+  const expected = TOPIC_SHAPES[flow];
+  if (expected === undefined || params.length !== expected) return null;
+  const parts = params.map((p) => String(p ?? "").trim());
+  if (parts.some((p) => !PARAM_RE.test(p))) return null;
+  return expected === 0 ? flow : `${flow}:${parts.join(":")}`;
+}
+
+// ─── Refusal vocabulary ──────────────────────────────────────────────────────
+// A refused subscription says why only in terms the caller already knows.
+// `FORBIDDEN` covers both "you may not" and "it does not exist" so a topic
+// cannot be used to enumerate threads, Verses, rooms or channels.
+export const SUB_ERROR = Object.freeze({
+  INVALID_TOPIC: "invalid_topic",
+  FORBIDDEN: "forbidden",
+  LIMIT_EXCEEDED: "limit_exceeded",
+  UNAVAILABLE: "unavailable",
+});
+
+export const STREAM_ERROR = Object.freeze({
+  UNAUTHENTICATED: "unauthenticated",
+  UNKNOWN_CONNECTION: "unknown_connection",
+  CONNECTION_LIMIT: "connection_limit",
+  ORIGIN_REFUSED: "origin_refused",
+});
+
+// ─── Bounds ──────────────────────────────────────────────────────────────────
+// Every one of these exists so an abandoned tab, a slow client or a hostile one
+// costs a fixed, known amount of memory and CPU.
+function bounded(name, fallback, min, max) {
+  const raw = Number(process.env[name]);
+  if (!Number.isFinite(raw)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(raw)));
+}
+
+export function realtimeLimits() {
+  return Object.freeze({
+    // Topics one stream may hold. A busy tab needs inbox + unread + activity +
+    // one thread + one Verse chat + presence + config ≈ 7.
+    maxTopicsPerConnection: bounded("RORA_REALTIME_MAX_TOPICS", 48, 4, 512),
+    // Streams one account may hold. Several tabs is ordinary; a hundred is not.
+    maxConnectionsPerUser: bounded("RORA_REALTIME_MAX_CONNECTIONS_PER_USER", 8, 1, 64),
+    // Streams this instance will hold at all.
+    maxConnections: bounded("RORA_REALTIME_MAX_CONNECTIONS", 5000, 16, 100_000),
+    // Frames buffered for one slow client before the connection is told to
+    // resync instead. Small on purpose: nine of ten flows are doorbells, so
+    // dropping and asking for a reread is both cheap and correct.
+    maxQueuedFrames: bounded("RORA_REALTIME_MAX_QUEUED_FRAMES", 64, 8, 1024),
+    heartbeatSeconds: bounded("RORA_REALTIME_HEARTBEAT_SECONDS", 25, 5, 120),
+    // A stream is closed after this long so a load balancer never has to, and so
+    // a rolling deploy drains predictably. The browser reconnects on its own.
+    maxConnectionSeconds: bounded("RORA_REALTIME_MAX_CONNECTION_SECONDS", 900, 60, 3600),
+  });
+}
+
+/** Is the gateway switched on? Off by default — this phase ships behind a flag. */
+export function realtimeEnabled() {
+  const raw = String(process.env.RORA_REALTIME_ENABLED || "").trim().toLowerCase();
+  return raw === "1" || raw === "true" || raw === "yes" || raw === "on";
+}

@@ -1,0 +1,106 @@
+[
+  {
+    "width": 1920,
+    "height": 950,
+    "buttons": [
+      {
+        "text": "Log in",
+        "radius": "16px",
+        "height": 40,
+        "background": "rgba(255, 255, 255, 0.04)"
+      },
+      {
+        "text": "Continue with Google",
+        "radius": "16px",
+        "height": 40,
+        "background": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Continue with Discord",
+        "radius": "16px",
+        "height": 40,
+        "background": "rgb(88, 101, 242)"
+      }
+    ],
+    "keyboardFocusWorks": true,
+    "overflow": false
+  },
+  {
+    "width": 834,
+    "height": 1194,
+    "buttons": [
+      {
+        "text": "Log in",
+        "radius": "16px",
+        "height": 40,
+        "background": "rgba(255, 255, 255, 0.04)"
+      },
+      {
+        "text": "Continue with Google",
+        "radius": "16px",
+        "height": 40,
+        "background": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Continue with Discord",
+        "radius": "16px",
+        "height": 40,
+        "background": "rgb(88, 101, 242)"
+      }
+    ],
+    "keyboardFocusWorks": true,
+    "overflow": false
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "buttons": [
+      {
+        "text": "Log in",
+        "radius": "16px",
+        "height": 40,
+        "background": "rgba(255, 255, 255, 0.04)"
+      },
+      {
+        "text": "Continue with Google",
+        "radius": "16px",
+        "height": 40,
+        "background": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Continue with Discord",
+        "radius": "16px",
+        "height": 40,
+        "background": "rgb(88, 101, 242)"
+      }
+    ],
+    "keyboardFocusWorks": true,
+    "overflow": false
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "buttons": [
+      {
+        "text": "Log in",
+        "radius": "16px",
+        "height": 36,
+        "background": "rgba(255, 255, 255, 0.04)"
+      },
+      {
+        "text": "Continue with Google",
+        "radius": "16px",
+        "height": 36,
+        "background": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Continue with Discord",
+        "radius": "16px",
+        "height": 36,
+        "background": "rgb(88, 101, 242)"
+      }
+    ],
+    "keyboardFocusWorks": true,
+    "overflow": false
+  }
+]

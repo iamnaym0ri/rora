@@ -1,0 +1,204 @@
+{
+ "app": "vite preview of rora-landing/dist at http://localhost:4180/",
+ "tours": {
+  "desktop": {
+   "viewport": [
+    1440,
+    1000
+   ],
+   "pageErrors": [],
+   "failedRequests": [],
+   "horizontalOverflowPx": 0,
+   "fontsLoaded": [
+    "Space/normal",
+    "Cormorant/normal",
+    "Cormorant/italic",
+    "Pacifico/normal",
+    "Spectral/normal"
+   ],
+   "sections": [
+    {
+     "cls": "opening",
+     "h": 820
+    },
+    {
+     "cls": "places-section",
+     "h": 859
+    },
+    {
+     "cls": "make-section",
+     "h": 1724
+    },
+    {
+     "cls": "gallery-status",
+     "h": 35
+    },
+    {
+     "cls": "connected-section",
+     "h": 1737
+    },
+    {
+     "cls": "aesthetic-section",
+     "h": 938
+    },
+    {
+     "cls": "closing-section",
+     "h": 698
+    },
+    {
+     "cls": "site-footer",
+     "h": 622
+    }
+   ],
+   "frames": 56
+  },
+  "mobile": {
+   "viewport": [
+    390,
+    844
+   ],
+   "pageErrors": [],
+   "failedRequests": [],
+   "horizontalOverflowPx": 0,
+   "fontsLoaded": [
+    "Space/normal",
+    "Cormorant/normal",
+    "Cormorant/italic",
+    "Pacifico/normal",
+    "Spectral/normal"
+   ],
+   "sections": [
+    {
+     "cls": "opening",
+     "h": 1110
+    },
+    {
+     "cls": "places-section",
+     "h": 1715
+    },
+    {
+     "cls": "make-section",
+     "h": 3885
+    },
+    {
+     "cls": "gallery-status",
+     "h": 54
+    },
+    {
+     "cls": "connected-section",
+     "h": 2701
+    },
+    {
+     "cls": "aesthetic-section",
+     "h": 1530
+    },
+    {
+     "cls": "closing-section",
+     "h": 1122
+    },
+    {
+     "cls": "site-footer",
+     "h": 332
+    }
+   ],
+   "frames": 56
+  },
+  "tablet": {
+   "viewport": [
+    768,
+    1024
+   ],
+   "pageErrors": [],
+   "failedRequests": [],
+   "horizontalOverflowPx": 0,
+   "fontsLoaded": [
+    "Space/normal",
+    "Cormorant/normal",
+    "Cormorant/italic",
+    "Pacifico/normal",
+    "Spectral/normal"
+   ],
+   "sections": [
+    {
+     "cls": "opening",
+     "h": 1130
+    },
+    {
+     "cls": "places-section",
+     "h": 682
+    },
+    {
+     "cls": "make-section",
+     "h": 2814
+    },
+    {
+     "cls": "gallery-status",
+     "h": 35
+    },
+    {
+     "cls": "connected-section",
+     "h": 2572
+    },
+    {
+     "cls": "aesthetic-section",
+     "h": 1346
+    },
+    {
+     "cls": "closing-section",
+     "h": 1062
+    },
+    {
+     "cls": "site-footer",
+     "h": 464
+    }
+   ],
+   "frames": 56
+  }
+ },
+ "sectionPasses": {
+  "1920x1080": {
+   "overflowPx": 0
+  },
+  "1024x900": {
+   "overflowPx": 0
+  },
+  "768x1024": {
+   "overflowPx": 0
+  },
+  "390x844": {
+   "overflowPx": 0
+  },
+  "360x780": {
+   "overflowPx": 0
+  }
+ },
+ "behaviorSuite": {
+  "command": "npx playwright test (port 4179 config, same spec)",
+  "result": "12 passed",
+  "note": "port 4178 was held by a second dev server another session started, so the same spec ran through an alternate config on 4179"
+ },
+ "build": {
+  "js": "257.12 kB (79.28 kB gzip)",
+  "css": "88.32 kB (18.09 kB gzip)",
+  "previous": {
+   "js": "242.03 kB (74.42 kB gzip)",
+   "css": "73.93 kB (15.38 kB gzip)"
+  }
+ },
+ "recording": {
+  "file": "landing-refined-interactions.webm",
+  "viewport": [
+   1440,
+   1000
+  ],
+  "approxSeconds": 48
+ },
+ "followUp": {
+  "date": "2026-09-06",
+  "answerReserve": "opening any of the six answers moves the footer by at most 0.17 px at 1440, 768 and 390 (measured)",
+  "logo": "vector Logo fitted numerically to rora-frontend/src/assets/1.png (identical to rora-logo.png): star 0.916 IoU, wordmark 0.853 IoU at 6x; gradient stops sampled from the file; footer mark min(47vw, 560px)",
+  "pageThrough": "whole page paged viewport by viewport at 390 (15 frames) and 768 (11 frames) on the built app; the beta visual now flows under the copy on narrow screens",
+  "pink": "text and geometry pink on dark scenes retinted to the logo star's hue (--pink #dc2a82, --pink-deep #cf1b74); fills keep --pink-fill #ef91c2; axe re-run unchanged",
+  "oneWayHome": "interaction reworked 2026-09-07: 'See it on Main' / 'Find it in Messages' shows the item arriving on its own, then the primary action becomes the way back in ('Open Soft Focus' / 'Open Side Notes' / 'Enter After Hours'); the Main card's Open Verse / Enter is a real control; 'Watch it again' replays"
+ }
+}

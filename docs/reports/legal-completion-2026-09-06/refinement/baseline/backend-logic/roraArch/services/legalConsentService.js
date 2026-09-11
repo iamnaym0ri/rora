@@ -1,0 +1,173 @@
+import { getAccountLifecycle } from "../models/lifecycleVisibility.js";
+import { supabase } from "../../shared/db.js";
+import { legalCatalog, validateShownLegal } from "../contracts/legalCatalog.js";
+import * as settingsModel from "../models/settingsModel.js";
+import { buildDefaults } from "../contracts/mainSettingsSchema.js";
+import {
+  buildLegalStatusFromSettings,
+} from "../contracts/legalPolicy.js";
+import { validateSessionUser } from "../contracts/sessionGuard.js";
+import { logger } from "../../shared/logger.js";
+
+function clone(value) {
+  if (!value || typeof value !== "object") return {};
+  return JSON.parse(JSON.stringify(value));
+}
+
+function deepMerge(base, patch) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return base;
+  const out = { ...(base || {}) };
+  for (const [key, value] of Object.entries(patch)) {
+    if (
+      value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      out[key] &&
+      typeof out[key] === "object" &&
+      !Array.isArray(out[key])
+    ) {
+      out[key] = deepMerge(out[key], value);
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+function buildUserDefaultsContext(user = null, userId = null) {
+  if (user && typeof user === "object") {
+    return {
+      id: Number(user.id || userId || 0) || null,
+      username: user.username || null,
+      email: user.email || null,
+      name: user.name || null,
+    };
+  }
+  return {
+    id: Number(userId || 0) || null,
+    username: null,
+    email: null,
+    name: null,
+  };
+}
+
+async function loadResolvedSettings(userId, user = null) {
+  const defaults = buildDefaults(buildUserDefaultsContext(user, userId));
+  const row = await settingsModel.getSettingsRow(userId);
+  const stored = clone(row?.settings || {});
+  const merged = deepMerge(defaults, stored);
+  return {
+    defaults,
+    row,
+    merged,
+  };
+}
+
+export async function persistLegalAcceptanceForUser(userId, user = null, body = {}, action = "existing_user") {
+  const shown = validateShownLegal(body);
+  const { data, error } = await supabase.rpc("accept_legal_documents_v2", {
+    p_user_id: Number(userId), p_key: shown.idempotencyKey,
+    p_terms_id: shown.terms.id, p_terms_hash: shown.terms.sha256,
+    p_privacy_id: shown.privacy.id, p_privacy_hash: shown.privacy.sha256,
+    p_action: action, p_agree_terms: body.acceptedTerms === true, p_ack_privacy: body.acceptedPrivacy === true,
+  });
+  if (error) throw error;
+  if (!data?.[0]?.id) throw Object.assign(new Error("Acceptance was not persisted"), { code: "legal_write_failed" });
+  return data[0];
+}
+
+export async function getLegalStatusForUser(userId, user = null) {
+  const { merged } = await loadResolvedSettings(userId, user);
+  const legacy = buildLegalStatusFromSettings(merged);
+  const { data: current, error: catalogError } = await supabase.from("legal_current_documents").select("*").eq("singleton", true).single();
+  if (catalogError) throw catalogError;
+  // Never unlock against a deployed catalog which this reader cannot display.
+  if (current.terms_id !== legalCatalog.current.terms || current.privacy_id !== legalCatalog.current.privacy) {
+    throw Object.assign(new Error("Reload Rora to review the current legal documents."), { code: "legal_version_stale" });
+  }
+  const { data: events, error } = await supabase.from("legal_acceptance_events").select("id,terms_id,privacy_id,accepted_at,action")
+    .eq("user_id", userId).order("accepted_at", { ascending: false }).limit(100);
+  if (error) throw error;
+  const accepted = (events || []).find((event) => event.terms_id === current.terms_id && event.privacy_id === current.privacy_id);
+  if (accepted) return { ...legacy,
+    acceptedAll: true, evidence: "presented_document_event", history: events,
+    acceptedTerms: { version: legalCatalog.documents[current.terms_id].version, acceptedAt: accepted.accepted_at, isCurrent: true },
+    acceptedPrivacy: { version: legalCatalog.documents[current.privacy_id].version, acceptedAt: accepted.accepted_at, isCurrent: true },
+  };
+  const { data: account, error: accountError } = await supabase.from("rora").select("created_at").eq("id", userId).single();
+  if (accountError) throw accountError;
+  const preexisting = account?.created_at && new Date(account.created_at) < new Date(current.legacy_cutoff);
+  // Historical settings retain their limited provenance. They are not converted
+  // into fabricated shown-document events or accepted for new registrations.
+  return { ...legacy, acceptedAll: Boolean(preexisting && legacy.acceptedAll),
+    acceptedTerms: { ...legacy.acceptedTerms, isCurrent: Boolean(preexisting && legacy.acceptedTerms.isCurrent) },
+    acceptedPrivacy: { ...legacy.acceptedPrivacy, isCurrent: Boolean(preexisting && legacy.acceptedPrivacy.isCurrent) },
+    evidence: preexisting ? "legacy_version_stamp_unverified_presentation" : "none", history: events || [] };
+}
+
+export function getPublicLegalCatalog(req, res) {
+  res.set("Cache-Control", "no-store").json(legalCatalog);
+}
+
+export async function getConsentStatus(req, res) {
+  const auth = await validateSessionUser(req, res, { useCache: false, allowOnLookupFailure: false });
+  if (!auth.ok) {
+    if (auth.reason === "lookup_failed") {
+      return res.status(503).json({
+        message: "Unable to verify your account right now. Please try again.",
+        code: "session_validation_failed",
+      });
+    }
+
+    const code = auth.reason === "missing_account" ? "session_user_missing" : "unauthorized";
+    const message = auth.reason === "missing_account"
+      ? "Your account no longer exists. Please sign in again."
+      : "Unauthorized";
+    return res.status(401).json({ message, code });
+  }
+
+  const userId = Number(auth.user?.id || 0);
+
+  try {
+    return res.status(200).json({ ...await getLegalStatusForUser(userId, req.user || req.session?.user || null), pendingDeletion: await getAccountLifecycle(userId) });
+  } catch (error) {
+    logger.error({ err: error, context: "getConsentStatus" }, "Failed to fetch legal consent status");
+    return res.status(500).json({ message: "Failed to fetch legal consent status." });
+  }
+}
+
+export async function acceptLegalDocuments(req, res) {
+  const auth = await validateSessionUser(req, res, { useCache: false, allowOnLookupFailure: false });
+  if (!auth.ok) {
+    if (auth.reason === "lookup_failed") {
+      return res.status(503).json({
+        message: "Unable to verify your account right now. Please try again.",
+        code: "session_validation_failed",
+      });
+    }
+
+    const code = auth.reason === "missing_account" ? "session_user_missing" : "unauthorized";
+    const message = auth.reason === "missing_account"
+      ? "Your account no longer exists. Please sign in again."
+      : "Unauthorized";
+    return res.status(401).json({ message, code });
+  }
+
+  const userId = Number(auth.user?.id || 0);
+
+  try {
+    await persistLegalAcceptanceForUser(userId, req.user || req.session?.user || null, req.body);
+    return res.status(200).json({
+      message: "Legal documents accepted.",
+      ...await getLegalStatusForUser(userId, req.user || req.session?.user || null),
+      pendingDeletion: await getAccountLifecycle(userId),
+    });
+  } catch (error) {
+    const code = String(error?.code || error?.message || "");
+    if (error?.status || /legal_(?:version_stale|replay_conflict|not_accepted)/.test(code)) {
+      return res.status(error?.status || 409).json({ code: /replay/.test(code) ? "legal_replay_conflict" : "legal_version_stale", message: error?.status ? error.message : "Reload and review the legal documents before trying again." });
+    }
+    logger.error({ err: error, context: "acceptLegalDocuments" }, "Failed to save legal consent");
+    return res.status(500).json({ message: "Failed to save legal consent." });
+  }
+}

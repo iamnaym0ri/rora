@@ -1,0 +1,352 @@
+{
+  "C-acca27befcaf": {
+    "id": "C-acca27befcaf",
+    "path": "backend-logic/shared/mediaUpload.js",
+    "current_sha256": "7a579ed92d2a5359bb09123382285722cebb22606c3f96d52c696d6dedb02909",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-73ff59c4c87c": {
+    "id": "C-73ff59c4c87c",
+    "path": "backend-logic/mediaArch/ownedMedia.js",
+    "current_sha256": "f8a0e8f5df28f9b7b6ddcd3ba48faca2da30f7c1bbae598ad3665662548c59ef",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-483ce33aa728": {
+    "id": "C-483ce33aa728",
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_media_authority.sql",
+    "current_sha256": "6a27f50f5b3a94ff5a1745bf3ec460bcee85c14832b59a95214ebcf6b3ba7222",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-a793bec32ec0": {
+    "id": "C-a793bec32ec0",
+    "path": "backend-logic/server.js",
+    "current_sha256": "4277ae8dc2a78816834d62d0430e0a130462343e1769f429095ad69c72a84abc",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-2b5b14a09c72": {
+    "id": "C-2b5b14a09c72",
+    "path": "backend-logic/shared/logPrivacy.js",
+    "current_sha256": "7c0f9c7fb20ec6330d1aae667ae4bd9e4602d9a30b4dafa53103f38759434177",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-e084dc52e569": {
+    "id": "C-e084dc52e569",
+    "path": "backend-logic/shared/logger.js",
+    "current_sha256": "574186958d12d648bb6d6bde6505db0f23f0f51af7671f30d4eb3130a157ae0c",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-5305a510b391": {
+    "id": "C-5305a510b391",
+    "path": "backend-logic/roraArch/services/emailSender.js",
+    "current_sha256": "ba1fa8acddc011b868f30bbdc36de6edcbd023327ba3ab8d79993f67448736da",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-bdb0cee32924": {
+    "id": "C-bdb0cee32924",
+    "path": "embed-worker/rora_embed_worker.py",
+    "current_sha256": "c76da68926520b152502cef5cfc494bfc46f78f2b0d39c2e9ce29365d93ec03b",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-d069baf04e9d": {
+    "id": "C-d069baf04e9d",
+    "path": "backend-logic/verseArch/verseService.js",
+    "current_sha256": "f3a8978d029e24aef9377d24f556e7da19ef2fbf8b21f2fc1428767d46c08698",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-cfbe6cc4652b": {
+    "id": "C-cfbe6cc4652b",
+    "path": "backend-logic/verseArch/verseModel.js",
+    "current_sha256": "5ddfbc6408f7dc3d89e5441dd76fbb3d27c629f09c7254159ae0d772e907eec7",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-a57666956e9d": {
+    "id": "C-a57666956e9d",
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_learning_controls.sql",
+    "current_sha256": "f6e81145dbf6c2eb0c94da0c45177f9ef69ee605ab55742dc68c07484a0edb6d",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-72a065b1a88f": {
+    "id": "C-72a065b1a88f",
+    "path": "backend-logic/roraArch/services/recommendationService.js",
+    "current_sha256": "23a9520320259f10095ea0aa20838b81c761b09bc8a3ddfca015ba8126231130",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-94c9613cd44e": {
+    "id": "C-94c9613cd44e",
+    "path": "backend-logic/scripts/computeDailyStats.js",
+    "current_sha256": "d36bedcbe13bac9aca24ff47a53e7677bf4a5de02bb29e7e1879773f9041eb14",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-f8685eeff5d8": {
+    "id": "C-f8685eeff5d8",
+    "path": "backend-logic/verseArch/contracts/verseSettingsDeclaration.js",
+    "current_sha256": "e7eaad39ba0b8d433b277a89fbe4f4b9b24d84b2c46fac4c3086707fe74c9056",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-484e4030f025": {
+    "id": "C-484e4030f025",
+    "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+    "current_sha256": "a878cafbbd48f61d555ba4f17543b52396dcb1b6325219f73127127e97875dd1",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-4226abdaa23a": {
+    "id": "C-4226abdaa23a",
+    "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+    "current_sha256": "0831490ba2a58b39ec1a9a753dedb039c96b976ae4b2fecd046e3c56166d5348",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-58df12ce2ecb": {
+    "id": "C-58df12ce2ecb",
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_purge_authority.sql",
+    "current_sha256": "0e7c798612dfe556a8ebdcaa067caa2de2503d3ed7e30b483e238247c8432782",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-41a1e3e8e2e1": {
+    "id": "C-41a1e3e8e2e1",
+    "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+    "current_sha256": "411c0aab6052591c910b88120f9df28c0056da40b6867c8b39ec838cd773f0c3",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-c98fd1e2c37a": {
+    "id": "C-c98fd1e2c37a",
+    "path": "backend-logic/roraArch/services/accountCleanupService.js",
+    "current_sha256": "f01f59189e9fa54efa5284e6642331e53a28defade98426f8fc932d975a50d15",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-03555ad40fe6": {
+    "id": "C-03555ad40fe6",
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_account_lifecycle.sql",
+    "current_sha256": "ed86a22f982f8ce96c015e1ceb1943d32fd160d94376f664f2c88e3ff8c6af2b",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-a54e6f5b10de": {
+    "id": "C-a54e6f5b10de",
+    "path": "backend-logic/roraArch/services/accountDeletionService.js",
+    "current_sha256": "26c3418e926599ea8ecaa4455c782156b946b4e912b4a7f37324854e94df8128",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-97bfcefa9733": {
+    "id": "C-97bfcefa9733",
+    "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+    "current_sha256": "e4825292d3c7c0904f198c0f76a9c2dbfb3e042c01f2e2d1e806c1870260d0e4",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-b97060ff270b": {
+    "id": "C-b97060ff270b",
+    "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+    "current_sha256": "6e36ca3a50b68060ffdc483ad9d543db56099d200118f6191eb29b6631e6415d",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-d9f43c76cf38": {
+    "id": "C-d9f43c76cf38",
+    "path": "backend-logic/middlewares/requireAuth.js",
+    "current_sha256": "d70eb9a8f2bf75b1bbf53305eb49c7920da6c71161afccfdeb1c645f6b73b961",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-01300e5b312c": {
+    "id": "C-01300e5b312c",
+    "path": "backend-logic/roraArch/services/authOnboardingService.js",
+    "current_sha256": "39d388be8ec277250354c292ddc815aeacd7837676e06f4ad5ec35401eebafa6",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-0027e4c53771": {
+    "id": "C-0027e4c53771",
+    "path": "rora-frontend/src/Auth.jsx",
+    "current_sha256": "18cac643edec4243d7a545f5177c1a3c63743ed9a2c97969883253304de722c4",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-d30f455e4ae8": {
+    "id": "C-d30f455e4ae8",
+    "path": "rora-frontend/src/pages/Contact.jsx",
+    "current_sha256": "452e39fc5677fa27845dcdbace897d94ea84a8215125f9b1202262662747cce8",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-26634592e81a": {
+    "id": "C-26634592e81a",
+    "path": "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs",
+    "current_sha256": "97cc76dc40991a0d8109aa1c01bcc089dcb1b28637c443c16ea99138b5055e7f",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-2c678d0e28e4": {
+    "id": "C-2c678d0e28e4",
+    "path": "backend-logic/intelligenceArch/invoke.mjs",
+    "current_sha256": "2f36488964a416deed5b91e92e46d07c6d2f1abf33801f0fd09dce39ad7945e9",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-cafe3c12a089": {
+    "id": "C-cafe3c12a089",
+    "path": "backend-logic/intelligenceArch/execute.mjs",
+    "current_sha256": "f082ec2cf1a0c19ba4ffa8501b9b1744c9b4d554d4d10aa93cd559376942e8ee",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-abdebfec7566": {
+    "id": "C-abdebfec7566",
+    "path": "backend-logic/roraArch/services/legalConsentService.js",
+    "current_sha256": "93f3f484c78a7242204b29f5f9b11f437483d2f600ec3981a74b5f990557a0ab",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-b487f92b6046": {
+    "id": "C-b487f92b6046",
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_assent_authority.sql",
+    "current_sha256": "dd09bd84812aa97a6f9d285319af7ec15cc6fa31526238e31b8d8751c24c2c45",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-cc18521233bf": {
+    "id": "C-cc18521233bf",
+    "path": "shared/legal/catalog.json",
+    "current_sha256": "4c964905e7741ee657e55982dd6d4f5cfd72f078bea04ad72816e841e60c8761",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-70fc2cc13927": {
+    "id": "C-70fc2cc13927",
+    "path": "docs/reports/legal-completion-2026-09-06/operating-pack.md",
+    "current_sha256": "f3387ccc70fa94d689746e24495e7bb1c51889a9dafb5b5f990ffa0b3b6b6da3",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-74b83c1a6841": {
+    "id": "C-74b83c1a6841",
+    "path": "rora-frontend/src/pages/Register.jsx",
+    "current_sha256": "208e015f4f6e9a2257148dae955e85a04ac6d2039bc0dc14c16c1ac407e1fc5c",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-292fa8c94f14": {
+    "id": "C-292fa8c94f14",
+    "path": "rora-frontend/src/pages/RegisterComplete.jsx",
+    "current_sha256": "73b4c2b0ded4f5f4cda3d6b96d99442d9e832d2da190d3bc09fa79dc1995f0c0",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-3e293ebeabd3": {
+    "id": "C-3e293ebeabd3",
+    "path": "backend-logic/verseArch/translation/translationRoutes.js",
+    "current_sha256": "8df93859f382b686692d12c80f5352ce0f6b39417e98800a9339e9524a1f4cba",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-ae0fd4539654": {
+    "id": "C-ae0fd4539654",
+    "path": "backend-logic/shared/resourceStorage.js",
+    "current_sha256": "6f980e79200eeed7052166f9d9f38cccaaf7a7d71b12cea340df6e1d6e2585c7",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-5371b074aad1": {
+    "id": "C-5371b074aad1",
+    "path": "backend-logic/verseArch/resources/verseResourceModel.js",
+    "current_sha256": "9d29d1486c5fd7c8ee499eac019a3a713e113c168e0001668a807a96985758f1",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-24ab72444fd5": {
+    "id": "C-24ab72444fd5",
+    "path": "docs/reports/legal-update-2026-09-06/completion-overrides.py",
+    "current_sha256": "d4b13c7439123acfa506f0f4d5bc7dfea72fa37ce5ce9b23082ef89b06a1813a",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-1c4b70e0137f": {
+    "id": "C-1c4b70e0137f",
+    "path": "docs/reports/privacy-tos-recon-2026-09-06/runtime-facts.json",
+    "current_sha256": "213f132edb301b7174f9a0cf2a4dc6199af87477c72c3bd037ceef8f5474a636",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-1af8bc2b5f14": {
+    "id": "C-1af8bc2b5f14",
+    "path": "backend-logic/scripts/sql/2026-09-06_legal_retention.sql",
+    "current_sha256": "c6b0484619e91062985dc4139d1a4d2f75923fdf8f07eac77353bf2e3f2cb5cd",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-5ad717edb8d7": {
+    "id": "C-5ad717edb8d7",
+    "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+    "current_sha256": "1ef25f1f8345a09f25d16f0e045da30efa44939909213609c7663997d8e10bd9",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-46fb8a250443": {
+    "id": "C-46fb8a250443",
+    "path": "docs/reports/privacy-tos-recon-2026-09-06/rora-data-processing-inventory.json",
+    "current_sha256": "71d455580ee223e192d4cd952ccf9cb59b1bccaddaa31ca51137f9fe9128f2fe",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-777755a8b906": {
+    "id": "C-777755a8b906",
+    "path": "backend-logic/observerArch/contextBuilder.js",
+    "current_sha256": "b38596eb9e5e75ebcc472ff6254022a64b97776992996ddf53c657719687770b",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-cace66ddfd87": {
+    "id": "C-cace66ddfd87",
+    "path": "rora-landing/src/components/experience/Opening.jsx",
+    "current_sha256": "91b41e7ca28732b915e309674ea8ae271c48290f818115b4cf5b9a81e05f6109",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-55b04c2a6d39": {
+    "id": "C-55b04c2a6d39",
+    "path": "rora-landing/src/components/experience/Connected.jsx",
+    "current_sha256": "8a7945d44444019e6c2244988af1832dd03fca6340a01ad7306177f6a4e46a0e",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-0889aa0b7346": {
+    "id": "C-0889aa0b7346",
+    "path": "aestheticBuilder/discoverEmergentSeeds.js",
+    "current_sha256": "9fa59c8c7839db8ccf1eb51c0b6e2993c2b2582269a1306b39d82608ff29221b",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-34e912557299": {
+    "id": "C-34e912557299",
+    "path": "backend-logic/verseArch/aestheticNaming/aestheticNamingService.js",
+    "current_sha256": "0e0aff7d1729690a69393f3fbd282197f4cc08d00be91a38ef3a8093ee53a62e",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  },
+  "C-2e9f2379c0fb": {
+    "id": "C-2e9f2379c0fb",
+    "path": "docs/reports/legal-completion-2026-09-06/official-source-checks.md",
+    "current_sha256": "32975cafc1436cd8f88122a1029fa37e69baad3c392ded6d2eb10e79722b2fad",
+    "environment": "local completion working tree",
+    "evidence_strength": "Source/prepared SQL or supplied owner decision; test scope named separately"
+  }
+}

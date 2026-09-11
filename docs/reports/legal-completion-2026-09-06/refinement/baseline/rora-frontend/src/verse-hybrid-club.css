@@ -1,0 +1,1281 @@
+/* HYBRID CLUB — Hearth / Open Hours single-room recipe surface.
+ *
+ * FINAL UI BLUEPRINT REALIGNMENT (post-Phase-6). Re-aligned to the authoritative
+ * design spec (docs/designSpecs.html): a full-bleed, pure-black, fused recipe
+ * surface with an integrated topbar — NOT a centered column of grey proof
+ * cards. The room reads as one immersive platform; the block runtime stays
+ * internally modular but visually disappears.
+ *
+ * Design language (from the spec token layer): pure-black canvas, near-black
+ * panels (#0b0b0e / #13131a), hairline white lines (0.08–0.16α), Cormorant
+ * italic for room names & prompts, JetBrains-mono kickers, a single recipe
+ * accent that flows from the Design Primitive (`--rora-accent`) and is tinted
+ * by Ambient mood (`--hc-ambient-*`). Every color falls back to a token so a
+ * variant palette / owner override / mood re-skins the room with no edits.
+ *
+ * Scoped to `[data-navigation-skin="single-room"]` so it can NEVER bleed into
+ * Channel Hub or predefined Verses.
+ */
+
+/* ── Full-bleed shell: drop the stack max-width cap + padding so the recipe
+ *    owns the whole route surface, and remove the generic grey identity banner
+ *    (the lounge renders its own integrated topbar instead). ─────────────── */
+[data-navigation-skin="single-room"] .layout-stack {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+[data-navigation-skin="single-room"] .block-verseIdentity {
+  display: none !important;
+}
+
+[data-navigation-skin="single-room"] .v-hc-lounge {
+  /* local recipe tokens — near-black canvas; accent flows from the variant /
+     owner override / ambient mood so the room stays fully customizable. */
+  --hc-canvas: var(--rora-bg-base, #000000);
+  --hc-panel: #0b0b0e;
+  --hc-elev: #13131a;
+  --hc-line: var(--rora-rail-border, rgba(255, 255, 255, 0.08));
+  --hc-line-strong: rgba(255, 255, 255, 0.16);
+  --hc-text: var(--rora-text-base, #f4f4f7);
+  --hc-dim: rgba(244, 244, 247, 0.62);
+  --hc-faint: rgba(244, 244, 247, 0.4);
+  --hc-accent: var(--hc-ambient-accent, var(--rora-accent, #e8a24a));
+  --hc-accent-soft: var(--hc-ambient-surface, var(--rora-accent-soft, rgba(232, 162, 74, 0.16)));
+  --hc-radius: 16px;
+  --hc-pad: 20px;
+  --hc-font: var(--rora-font-body, "Inter", system-ui, sans-serif);
+  --hc-mono: var(--rora-font-mono, "JetBrains Mono", ui-monospace, Menlo, monospace);
+  --hc-italic: var(--rora-font-display, "Cormorant Garamond", Georgia, serif);
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  background: var(--hc-canvas);
+  color: var(--hc-text);
+  font-family: var(--hc-font);
+}
+
+/* ── Integrated recipe topbar (design-spec MockTop) ─────────────────────── */
+[data-navigation-skin="single-room"] .v-hc-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px clamp(16px, 3vw, 26px);
+  /* Reserve a left gutter so the global command launcher (a fixed puck pinned
+     top-left) never sits on top of the room's versemark / name. */
+  padding-left: calc(env(safe-area-inset-left, 0px) + 58px);
+  border-bottom: 1px solid var(--hc-line);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--hc-accent) 6%, var(--hc-canvas)), var(--hc-canvas));
+}
+[data-navigation-skin="single-room"] .v-hc-mark {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-family: var(--hc-italic);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--rora-bg-base, #000);
+  background: var(--hc-accent);
+}
+[data-navigation-skin="single-room"] .v-hc-topbar-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+[data-navigation-skin="single-room"] .v-hc-room-name {
+  font-family: var(--hc-italic);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-navigation-skin="single-room"] .v-hc-topbar-mono {
+  font-family: var(--hc-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hc-faint);
+  margin-top: 2px;
+}
+[data-navigation-skin="single-room"] .v-hc-topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+[data-navigation-skin="single-room"] .v-hc-here {
+  font-size: 11.5px;
+  color: var(--hc-dim);
+  white-space: nowrap;
+}
+[data-navigation-skin="single-room"] .v-hc-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--hc-accent);
+  background: var(--hc-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--hc-accent) 45%, transparent);
+}
+[data-navigation-skin="single-room"] .v-hc-streak-pill svg { flex-shrink: 0; }
+[data-navigation-skin="single-room"] .v-hc-topbar-invite { padding: 8px 14px; }
+
+/* ── Ambient mood band — full-bleed, felt on entry, tints tokens ───────── */
+[data-navigation-skin="single-room"] .v-hc-mood {
+  padding: 18px clamp(16px, 3vw, 26px);
+  border-bottom: 1px solid var(--hc-line);
+  background:
+    radial-gradient(120% 180% at 0% 0%, var(--hc-ambient-glow, transparent), transparent 60%),
+    linear-gradient(135deg, var(--hc-accent-soft) 0%, transparent 70%);
+  transition: background 240ms ease;
+}
+[data-navigation-skin="single-room"] .v-hc-mood[data-live="true"] {
+  border-bottom-color: color-mix(in srgb, var(--hc-accent) 30%, var(--hc-line));
+}
+[data-navigation-skin="single-room"] .v-hc-mood-label {
+  font-family: var(--hc-italic);
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1.2;
+}
+[data-navigation-skin="single-room"] .v-hc-mood-label em {
+  font-style: italic;
+  color: var(--hc-accent);
+}
+[data-navigation-skin="single-room"] .v-hc-mood-sub {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--hc-faint);
+}
+[data-navigation-skin="single-room"] .v-hc-mood-set-btn {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  width: auto;
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: var(--hc-accent);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--hc-accent) 40%, transparent);
+}
+[data-navigation-skin="single-room"] .v-hc-mood-form {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+[data-navigation-skin="single-room"] .v-hc-mood-form-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+[data-navigation-skin="single-room"] .v-hc-mood-warmth {
+  display: inline-flex;
+  align-items: center;
+}
+[data-navigation-skin="single-room"] .v-hc-mood-warmth input[type="range"] {
+  width: 96px;
+  accent-color: var(--hc-accent);
+}
+
+/* ── Room body — multi-column, fused. The two recipes share one grid:
+ *    a wide main column + a ~220px side rail. ─────────────────────────── */
+[data-navigation-skin="single-room"] .v-hc-room-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 260px);
+  align-items: start;
+  gap: 16px;
+  padding: clamp(14px, 2.2vw, 22px);
+  padding-left: max(clamp(14px, 2.2vw, 22px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(14px, 2.2vw, 22px), env(safe-area-inset-right, 0px));
+}
+[data-navigation-skin="single-room"] .v-hc-room-main,
+[data-navigation-skin="single-room"] .v-hc-room-side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── Surface primitives ────────────────────────────────────────────────
+ *   .v-hc-card  — a fused, near-black feature card (hairline border).
+ *   .v-hc-stage — the prominent prompt / ritual stage (accent-washed).
+ *   .v-hc-block — a borderless grouping (rails, lists, support).
+ *   .v-hc-section — legacy alias kept rendering as a fused card. */
+[data-navigation-skin="single-room"] .v-hc-card,
+[data-navigation-skin="single-room"] .v-hc-section {
+  background: var(--hc-panel);
+  border: 1px solid var(--hc-line);
+  border-radius: var(--hc-radius);
+  padding: 16px 18px;
+}
+[data-navigation-skin="single-room"] .v-hc-block {
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+}
+[data-navigation-skin="single-room"] .v-hc-stage {
+  background:
+    radial-gradient(140% 150% at 100% 0%, var(--hc-accent-soft), transparent 58%),
+    var(--hc-elev);
+  border: 1px solid var(--hc-line);
+  border-radius: var(--hc-radius);
+  padding: 18px;
+}
+[data-navigation-skin="single-room"] .v-hc-room-side .v-hc-card,
+[data-navigation-skin="single-room"] .v-hc-room-side .v-hc-section { padding: 14px; }
+
+[data-navigation-skin="single-room"] .v-hc-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+/* Mono kicker (design-spec section label). Both the new `.v-hc-kicker` and the
+ * legacy `.v-hc-section-title` render identically so unconverted sections stay
+ * coherent. */
+[data-navigation-skin="single-room"] .v-hc-kicker,
+[data-navigation-skin="single-room"] .v-hc-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--hc-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hc-faint);
+}
+[data-navigation-skin="single-room"] .v-hc-kicker svg,
+[data-navigation-skin="single-room"] .v-hc-section-title svg { flex-shrink: 0; opacity: 0.8; }
+[data-navigation-skin="single-room"] .v-hc-kicker[data-live="true"],
+[data-navigation-skin="single-room"] .v-hc-section-title[data-live="true"] { color: var(--hc-accent); }
+
+/* Phase tags demoted to quiet metadata (counts, timezones) — no debug pills. */
+[data-navigation-skin="single-room"] .v-hc-phase-tag {
+  font-family: var(--hc-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hc-faint);
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+[data-navigation-skin="single-room"] .v-hc-phase-tag[data-live="true"] { color: var(--hc-dim); }
+
+/* ── Presence row + traces ─────────────────────────────────────────────── */
+[data-navigation-skin="single-room"] .v-hc-presence {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+[data-navigation-skin="single-room"] .v-hc-presence-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: var(--hc-elev);
+  border: 1px solid var(--hc-line);
+  font-size: 12.5px;
+}
+[data-navigation-skin="single-room"] .v-hc-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rora-bg-base, #000);
+  background: var(--hc-accent);
+}
+[data-navigation-skin="single-room"] .v-hc-presence-role {
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--hc-faint);
+  text-transform: uppercase;
+}
+
+[data-navigation-skin="single-room"] .v-hc-placeholder-body {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--hc-dim);
+}
+[data-navigation-skin="single-room"] .v-hc-seed-hint {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--hc-line);
+  font-size: 13px;
+  color: var(--hc-dim);
+}
+[data-navigation-skin="single-room"] .v-hc-seed-hint b { color: var(--hc-accent); font-weight: 600; }
+
+/* ── Setup checklist ───────────────────────────────────────────────────── */
+[data-navigation-skin="single-room"] .v-hc-setup-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-navigation-skin="single-room"] .v-hc-setup-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hc-line);
+}
+[data-navigation-skin="single-room"] .v-hc-setup-item:first-child { border-top: none; }
+[data-navigation-skin="single-room"] .v-hc-setup-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  margin-top: 2px;
+  border: 1.5px solid var(--hc-line-strong);
+  flex-shrink: 0;
+}
+[data-navigation-skin="single-room"] .v-hc-setup-text { flex: 1; min-width: 0; }
+[data-navigation-skin="single-room"] .v-hc-setup-label { font-size: 13px; font-weight: 500; }
+[data-navigation-skin="single-room"] .v-hc-setup-hint  { font-size: 12px; color: var(--hc-faint); margin-top: 1px; }
+[data-navigation-skin="single-room"] .v-hc-setup-box[data-complete="true"] {
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--rora-bg-base, #000);
+  background: var(--hc-accent);
+  border-color: transparent;
+}
+[data-navigation-skin="single-room"] .v-hc-setup-item[data-complete="true"] .v-hc-setup-label {
+  color: var(--hc-faint);
+  text-decoration: line-through;
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────────── */
+[data-navigation-skin="single-room"] .v-hc-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+[data-navigation-skin="single-room"] .v-hc-btn {
+  appearance: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  width: auto;
+  padding: 9px 15px;
+  border-radius: 11px;
+  border: 1px solid var(--hc-line-strong);
+  background: var(--hc-elev);
+  color: var(--hc-text);
+}
+[data-navigation-skin="single-room"] .v-hc-btn svg { flex-shrink: 0; }
+[data-navigation-skin="single-room"] .v-hc-btn:hover:not(:disabled),
+[data-navigation-skin="single-room"] .v-hc-btn:focus-visible {
+  border-color: color-mix(in srgb, var(--hc-accent) 50%, transparent);
+  outline: none;
+}
+[data-navigation-skin="single-room"] .v-hc-btn.primary {
+  background: var(--hc-accent);
+  color: var(--rora-bg-base, #000);
+  border-color: transparent;
+}
+[data-navigation-skin="single-room"] .v-hc-btn.compact { padding: 5px 8px; border-radius: 8px; font-size: 11.5px; }
+[data-navigation-skin="single-room"] .v-hc-btn.danger { color: #ffb4a9; border-color: color-mix(in srgb, #ff7b70 45%, transparent); }
+[data-navigation-skin="single-room"] .v-hc-btn:disabled,
+[data-navigation-skin="single-room"] .v-hc-icon-btn:disabled { cursor: not-allowed; opacity: 0.48; }
+
+/* ── Prompt / ritual card ──────────────────────────────────────────────── */
+[data-navigation-skin="single-room"] .v-hc-prompt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+[data-navigation-skin="single-room"] .v-hc-prompt-text {
+  font-family: var(--hc-italic);
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.25;
+}
+[data-navigation-skin="single-room"] .v-hc-prompt-empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+[data-navigation-skin="single-room"] .v-hc-prompt-respond {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+[data-navigation-skin="single-room"] .v-hc-prompt-input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  color: var(--hc-text);
+  background: var(--hc-canvas);
+  border: 1px solid var(--hc-line);
+}
+[data-navigation-skin="single-room"] .v-hc-prompt-input:focus-visible {
+  outline: none;
+  border-color: var(--hc-accent);
+}
+[data-navigation-skin="single-room"] .v-hc-prompt-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+[data-navigation-skin="single-room"] .v-hc-option-btn {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  width: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--hc-text);
+  background: var(--hc-elev);
+  border: 1px solid var(--hc-line);
+}
+[data-navigation-skin="single-room"] .v-hc-option-btn[data-active="true"] {
+  color: var(--rora-bg-base, #000);
+  background: var(--hc-accent);
+  border-color: transparent;
+  font-weight: 600;
+}
+[data-navigation-skin="single-room"] .v-hc-your-answer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--hc-dim); }
+[data-navigation-skin="single-room"] .v-hc-edited-mark { font: inherit; font-size: 0.82em; color: var(--hc-faint); }
+[data-navigation-skin="single-room"] .v-hc-inline-edit { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+[data-navigation-skin="single-room"] .v-hc-inline-edit .v-hc-prompt-input { min-width: 0; }
+[data-navigation-skin="single-room"] .v-hc-inline-edit.is-drop { align-items: stretch; flex-direction: column; }
+[data-navigation-skin="single-room"] .v-hc-prompt-meta { font-size: 11.5px; color: var(--hc-faint); }
+
+/* Response stream */
+[data-navigation-skin="single-room"] .v-hc-response-stream {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-navigation-skin="single-room"] .v-hc-response-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--hc-canvas);
+  border: 1px solid var(--hc-line);
+}
+[data-navigation-skin="single-room"] .v-hc-response-row[data-own="true"] {
+  border-color: color-mix(in srgb, var(--hc-accent) 40%, transparent);
+}
+[data-navigation-skin="single-room"] .v-hc-response-value {
+  font-family: var(--hc-italic);
+  font-style: italic;
+  font-size: 15px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-navigation-skin="single-room"] .v-hc-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+[data-navigation-skin="single-room"] .v-hc-icon-btn {
+  appearance: none;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  color: var(--hc-text);
+  background: transparent;
+  border: 1px solid var(--hc-line);
+  opacity: 0.78;
+}
+[data-navigation-skin="single-room"] .v-hc-icon-btn:hover:not(:disabled),
+[data-navigation-skin="single-room"] .v-hc-icon-btn:focus-visible {
+  opacity: 1;
+  color: var(--hc-accent);
+  border-color: color-mix(in srgb, var(--hc-accent) 45%, transparent);
+  outline: none;
+}
+[data-navigation-skin="single-room"] .v-hc-react-btn {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  width: auto;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--hc-text);
+  background: transparent;
+  border: 1px solid var(--hc-line);
+  opacity: 0.75;
+}
+[data-navigation-skin="single-room"] .v-hc-react-btn[data-reacted="true"] {
+  color: var(--hc-accent);
+  border-color: color-mix(in srgb, var(--hc-accent) 50%, transparent);
+  opacity: 1;
+}
+
+/* Owner starter + suggestions */
+[data-navigation-skin="single-room"] .v-hc-owner-starter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+[data-navigation-skin="single-room"] .v-hc-suggested-label { font-size: 12px; color: var(--hc-faint); margin-bottom: 6px; }
+[data-navigation-skin="single-room"] .v-hc-suggested-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+[data-navigation-skin="single-room"] .v-hc-suggested-chip {
+  appearance: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 12.5px;
+  width: auto;
+  text-align: left;
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: var(--hc-text);
+  background: var(--hc-elev);
+  border: 1px solid var(--hc-line);
+}
+[data-navigation-skin="single-room"] .v-hc-suggested-chip[data-active="true"] {
+  color: var(--rora-bg-base, #000);
+  background: var(--hc-accent);
+  border-color: transparent;
+}
+[data-navigation-skin="single-room"] .v-hc-suggested-wrap { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Skeleton + a11y helper */
+[data-navigation-skin="single-room"] .v-hc-skeleton {
+  background: linear-gradient(90deg, var(--hc-elev) 0%, var(--hc-line-strong) 50%, var(--hc-elev) 100%);
+  background-size: 200% 100%;
+  animation: v-hc-shimmer 1.3s ease-in-out infinite;
+  border-radius: 8px;
+}
+[data-navigation-skin="single-room"] .v-hc-skeleton-line { height: 14px; margin-bottom: 8px; }
+[data-navigation-skin="single-room"] .v-hc-visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+@keyframes v-hc-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-navigation-skin="single-room"] .v-hc-skeleton { animation: none; }
+}
+
+/* ── Presence traces ───────────────────────────────────────────────────── */
+[data-navigation-skin="single-room"] .v-hc-trace-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+[data-navigation-skin="single-room"] .v-hc-trace-quick {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+[data-navigation-skin="single-room"] .v-hc-trace-quick .v-hc-btn { width: auto; }
+[data-navigation-skin="single-room"] .v-hc-trace-stream {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+[data-navigation-skin="single-room"] .v-hc-trace-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 2px;
+  font-size: 12.5px;
+  opacity: 0.92;
+}
+[data-navigation-skin="single-room"] .v-hc-trace-item:nth-child(n + 4) { opacity: 0.72; }
+[data-navigation-skin="single-room"] .v-hc-trace-item:nth-child(n + 7) { opacity: 0.55; }
+[data-navigation-skin="single-room"] .v-hc-trace-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--hc-accent);
+  opacity: 0.7;
+}
+[data-navigation-skin="single-room"] .v-hc-trace-item[data-own="true"] .v-hc-trace-text { color: var(--hc-accent); }
+[data-navigation-skin="single-room"] .v-hc-trace-text { min-width: 0; overflow-wrap: anywhere; }
+[data-navigation-skin="single-room"] .v-hc-trace-featured { margin-left: auto; flex-shrink: 0; color: var(--hc-accent); font-size: 12px; }
+[data-navigation-skin="single-room"] [data-role="trace-empty"] { margin-top: 8px; font-size: 13px; color: var(--hc-faint); }
+
+/* ── Pinned drop ───────────────────────────────────────────────────────── */
+[data-navigation-skin="single-room"] .v-hc-pinned-drop {
+  background:
+    radial-gradient(120% 130% at 0% 0%, var(--hc-accent-soft), transparent 60%),
+    var(--hc-elev);
+}
+[data-navigation-skin="single-room"] .v-hc-pin-context { font-size: 12.5px; line-height: 1.45; color: var(--hc-faint); margin-bottom: 6px; overflow-wrap: anywhere; }
+[data-navigation-skin="single-room"] .v-hc-pin-body {
+  font-family: var(--hc-italic);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.35;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+[data-navigation-skin="single-room"] .v-hc-pin-link,
+[data-navigation-skin="single-room"] .v-hc-drop-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--hc-accent);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+[data-navigation-skin="single-room"] .v-hc-pin-link { font-size: 13px; margin-right: 8px; }
+
+/* ── Soft composer + drops ─────────────────────────────────────────────── */
+[data-navigation-skin="single-room"] .v-hc-kind-toggle {
+  display: inline-flex;
+  align-self: flex-start;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--hc-line);
+  margin-top: 4px;
+}
+[data-navigation-skin="single-room"] .v-hc-kind-btn {
+  appearance: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 13px;
+  color: var(--hc-dim);
+  background: transparent;
+  border: 0;
+}
+[data-navigation-skin="single-room"] .v-hc-kind-btn[data-active="true"] {
+  color: var(--rora-bg-base, #000);
+  background: var(--hc-accent);
+}
+[data-navigation-skin="single-room"] .v-hc-soft-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 10px;
+}
+[data-navigation-skin="single-room"] .v-hc-soft-form input[type="url"] { grid-column: 1 / -1; }
+[data-navigation-skin="single-room"] .v-hc-inline-error { margin-top: 8px; font-size: 12px; color: #ffb4a9; }
+[data-navigation-skin="single-room"] .v-hc-drop-stream {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-navigation-skin="single-room"] .v-hc-drop-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 0;
+  border-top: 1px solid var(--hc-line);
+}
+[data-navigation-skin="single-room"] .v-hc-drop-item:first-child { border-top: 0; padding-top: 0; }
+[data-navigation-skin="single-room"] .v-hc-drop-icon {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  color: var(--hc-accent);
+  background: var(--hc-accent-soft);
+}
+[data-navigation-skin="single-room"] .v-hc-drop-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+[data-navigation-skin="single-room"] .v-hc-drop-title { font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere; }
+[data-navigation-skin="single-room"] .v-hc-drop-url { font-size: 11.5px; opacity: 0.72; }
+
+/* ── Host Steward ──────────────────────────────────────────────────────── */
+[data-navigation-skin="single-room"] .v-hc-host-steward { position: sticky; top: 12px; }
+[data-navigation-skin="single-room"] .v-hc-health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+[data-navigation-skin="single-room"] .v-hc-health-grid span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 7px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  background: var(--hc-canvas);
+  border: 1px solid var(--hc-line);
+}
+[data-navigation-skin="single-room"] .v-hc-health-grid span[data-on="true"] { color: var(--hc-accent); }
+[data-navigation-skin="single-room"] .v-hc-health-grid span[data-on="false"] { opacity: 0.52; }
+[data-navigation-skin="single-room"] .v-hc-steward-setup {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+[data-navigation-skin="single-room"] .v-hc-steward-setup li { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--hc-dim); }
+[data-navigation-skin="single-room"] .v-hc-steward-setup li[data-complete="true"] { color: var(--hc-text); }
+[data-navigation-skin="single-room"] .v-hc-mini-check {
+  width: 15px;
+  height: 15px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 5px;
+  color: var(--rora-bg-base, #000);
+  background: var(--hc-accent);
+  font-size: 10px;
+  font-weight: 800;
+}
+[data-navigation-skin="single-room"] .v-hc-steward-setup li[data-complete="false"] .v-hc-mini-check {
+  background: transparent;
+  border: 1px solid var(--hc-line-strong);
+}
+[data-navigation-skin="single-room"] .v-hc-support-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+[data-navigation-skin="single-room"] .v-hc-support-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--hc-faint);
+  overflow-wrap: anywhere;
+}
+[data-navigation-skin="single-room"] .v-hc-support-chip svg { flex-shrink: 0; margin-top: 1px; }
+[data-navigation-skin="single-room"] .v-hc-support-chip[data-state="enabled"] { color: var(--hc-dim); }
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  OPEN HOURS — twilight / indigo, time/ritual-driven. Accent flows from the
+ *  variant tokens (#9aa6f5); these rules add the ritual countdown, This-Week
+ *  strip, archive, streak. Scoped to the open_hours recipe so the warm Hearth
+ *  room is never touched.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+/* Open Hours defaults the recipe accent to twilight indigo (the warm ember
+ * default belongs to Hearth). Accent still flows from `--rora-accent` so an
+ * owner override re-tints the whole room. Scoped to data-recipe=open_hours. */
+[data-navigation-skin="single-room"] .v-hc-lounge[data-recipe="open_hours"] {
+  --hc-accent: var(--hc-ambient-accent, var(--rora-accent, #9aa6f5));
+  --hc-accent-soft: var(--hc-ambient-surface, var(--rora-accent-soft, rgba(154, 166, 245, 0.16)));
+}
+
+[data-navigation-skin="single-room"] .v-hc-ritual-stage[data-live="true"] {
+  border-color: color-mix(in srgb, var(--hc-accent) 40%, var(--hc-line));
+}
+[data-navigation-skin="single-room"] .v-hc-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  color: var(--hc-accent);
+  background: var(--hc-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--hc-accent) 40%, transparent);
+}
+[data-navigation-skin="single-room"] .v-hc-countdown[data-state="closed"] {
+  color: var(--hc-faint);
+  background: transparent;
+  border-color: var(--hc-line);
+}
+
+/* This-Week schedule strip */
+[data-navigation-skin="single-room"] .v-hc-week-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+  gap: 8px;
+}
+[data-navigation-skin="single-room"] .v-hc-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 11px;
+  background: var(--hc-canvas);
+  border: 1px solid var(--hc-line);
+  font-size: 11px;
+}
+[data-navigation-skin="single-room"] .v-hc-week-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hc-line-strong);
+}
+[data-navigation-skin="single-room"] .v-hc-week-day[data-status="live"] {
+  border-color: color-mix(in srgb, var(--hc-accent) 50%, transparent);
+  background: var(--hc-accent-soft);
+}
+[data-navigation-skin="single-room"] .v-hc-week-day[data-status="live"] .v-hc-week-dot {
+  background: var(--hc-accent);
+  box-shadow: 0 0 0 3px var(--hc-accent-soft);
+}
+[data-navigation-skin="single-room"] .v-hc-week-day[data-status="closed"] { opacity: 0.6; }
+[data-navigation-skin="single-room"] .v-hc-week-day[data-status="skipped"] .v-hc-week-dot,
+[data-navigation-skin="single-room"] .v-hc-week-day[data-status="paused"] .v-hc-week-dot {
+  background: transparent;
+  border: 1px dashed var(--hc-faint);
+}
+[data-navigation-skin="single-room"] .v-hc-week-name { font-weight: 600; }
+[data-navigation-skin="single-room"] .v-hc-week-status { text-transform: uppercase; letter-spacing: 0.04em; font-size: 9px; color: var(--hc-faint); }
+[data-navigation-skin="single-room"] .v-hc-week-count { font-size: 10px; font-weight: 700; color: var(--hc-accent); }
+
+/* Owner cadence controls + create form */
+[data-navigation-skin="single-room"] .v-hc-cadence-meta { font-size: 13px; color: var(--hc-dim); margin-bottom: 10px; }
+[data-navigation-skin="single-room"] .v-hc-cadence-form { display: flex; flex-direction: column; gap: 10px; }
+[data-navigation-skin="single-room"] .v-hc-cadence-form-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+[data-navigation-skin="single-room"] .v-hc-time-input { width: auto; flex: 0 0 auto; }
+[data-navigation-skin="single-room"] .v-hc-cadence-hint { font-size: 12px; color: var(--hc-faint); }
+[data-navigation-skin="single-room"] .v-hc-cadence-controls .v-hc-actions { flex-wrap: wrap; }
+
+/* Open Hours GA — Featured, Streak, Broadcast, Archive */
+[data-navigation-skin="single-room"] .v-hc-oh-featured[data-state="live"] {
+  background:
+    linear-gradient(135deg, var(--hc-accent-soft), transparent 70%),
+    var(--hc-elev);
+  border-color: color-mix(in srgb, var(--hc-accent) 35%, var(--hc-line));
+}
+[data-navigation-skin="single-room"] .v-hc-featured-copy {
+  font-family: var(--hc-italic);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  margin-bottom: 6px;
+}
+[data-navigation-skin="single-room"] .v-hc-oh-streak {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+}
+[data-navigation-skin="single-room"] .v-hc-oh-streak .v-hc-section-head { grid-column: 1 / -1; }
+[data-navigation-skin="single-room"] .v-hc-streak-number {
+  width: 56px;
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--rora-bg-base, #000);
+  background: var(--hc-accent);
+}
+[data-navigation-skin="single-room"] .v-hc-streak-number span { display: block; font-size: 24px; font-weight: 800; line-height: 1; }
+[data-navigation-skin="single-room"] .v-hc-streak-number small { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; opacity: 0.7; }
+[data-navigation-skin="single-room"] .v-hc-oh-streak[data-state="quiet"] .v-hc-streak-number,
+[data-navigation-skin="single-room"] .v-hc-oh-streak[data-state="resting"] .v-hc-streak-number {
+  color: var(--hc-text);
+  background: var(--hc-canvas);
+  border: 1px solid var(--hc-line);
+}
+[data-navigation-skin="single-room"] .v-hc-oh-broadcast { border-style: dashed; }
+[data-navigation-skin="single-room"] .v-hc-oh-archive {
+  border-color: color-mix(in srgb, var(--hc-accent) 16%, var(--hc-line));
+}
+[data-navigation-skin="single-room"] .v-hc-archive-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+[data-navigation-skin="single-room"] .v-hc-archive-item {
+  padding: 10px 0;
+  border-top: 1px solid var(--hc-line);
+}
+[data-navigation-skin="single-room"] .v-hc-archive-item:first-child { border-top: 0; padding-top: 0; }
+[data-navigation-skin="single-room"] .v-hc-archive-title {
+  font-family: var(--hc-italic);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+[data-navigation-skin="single-room"] .v-hc-archive-featured,
+[data-navigation-skin="single-room"] .v-hc-archive-sample {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+[data-navigation-skin="single-room"] .v-hc-archive-featured { align-items: center; color: var(--hc-accent); font-size: 13px; overflow-wrap: anywhere; }
+[data-navigation-skin="single-room"] .v-hc-archive-sample span {
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--hc-canvas);
+  border: 1px solid var(--hc-line);
+  overflow-wrap: anywhere;
+}
+
+/* ── Tablet ────────────────────────────────────────────────────────────── */
+@media (max-width: 980px) {
+  [data-navigation-skin="single-room"] .v-hc-room-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 230px);
+    gap: 14px;
+  }
+}
+
+/* ── Mobile: one column, compact room ──────────────────────────────────── */
+@media (max-width: 640px) {
+  [data-navigation-skin="single-room"] .v-hc-room-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 14px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  }
+  [data-navigation-skin="single-room"] .v-hc-host-steward { position: static; }
+  [data-navigation-skin="single-room"] .v-hc-mood-label { font-size: 22px; }
+  [data-navigation-skin="single-room"] .v-hc-prompt-text { font-size: 19px; }
+  [data-navigation-skin="single-room"] .v-hc-room-name { font-size: 17px; }
+  [data-navigation-skin="single-room"] .v-hc-prompt-respond { flex-wrap: wrap; }
+  [data-navigation-skin="single-room"] .v-hc-soft-form { grid-template-columns: 1fr; }
+  [data-navigation-skin="single-room"] .v-hc-soft-form .v-hc-btn { width: 100%; }
+  [data-navigation-skin="single-room"] .v-hc-week-row { grid-template-columns: repeat(4, 1fr); }
+  [data-navigation-skin="single-room"] .v-hc-oh-streak { grid-template-columns: 1fr; }
+  [data-navigation-skin="single-room"] .v-hc-streak-number { width: 100%; min-height: 48px; grid-template-columns: auto auto; justify-content: center; gap: 8px; }
+  [data-navigation-skin="single-room"] .v-hc-topbar-mono { display: none; }
+}
+
+/* ── HC-R2 recipe resource materials (Open Hours + Hearth) ─────────────────
+ * Compact, host-curated shelf shared by the recipe runtime adapters. Inherits
+ * the fused-card look from `.v-hc-section`; the Hearth variant ([data-variant=
+ * "hearth"]) is softened so it never competes with drops/pins/presence. */
+[data-navigation-skin="single-room"] .v-hc-resources { padding: 0; overflow: hidden; }
+[data-navigation-skin="single-room"] .v-hc-resources[data-variant="hearth"] {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--hc-accent) 14%, var(--hc-line));
+}
+[data-navigation-skin="single-room"] .v-hc-resources-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+}
+[data-navigation-skin="single-room"] .v-hc-resources-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--hc-text);
+  text-align: left;
+}
+[data-navigation-skin="single-room"] .v-hc-resources-toggle svg { flex-shrink: 0; color: var(--hc-accent); }
+[data-navigation-skin="single-room"] .v-hc-resources-kicker {
+  font-family: var(--hc-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hc-faint);
+}
+[data-navigation-skin="single-room"] .v-hc-resources-title {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-navigation-skin="single-room"] .v-hc-resources-count {
+  font-family: var(--hc-mono);
+  font-size: 11px;
+  color: var(--hc-faint);
+  background: var(--hc-elev);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+[data-navigation-skin="single-room"] .v-hc-resources-chev {
+  margin-left: auto;
+  color: var(--hc-faint);
+  transition: transform 0.16s ease;
+}
+[data-navigation-skin="single-room"] .v-hc-resources-chev.is-open { transform: rotate(180deg); }
+[data-navigation-skin="single-room"] .v-hc-resources-headactions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+[data-navigation-skin="single-room"] .v-hc-resources-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--hc-accent) 45%, transparent);
+  background: var(--hc-accent-soft);
+  color: var(--hc-accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+[data-navigation-skin="single-room"] .v-hc-resources-iconbtn.ghost {
+  background: transparent;
+  border-color: var(--hc-line);
+  color: var(--hc-dim);
+}
+[data-navigation-skin="single-room"] .v-hc-resources-iconbtn svg { flex-shrink: 0; }
+[data-navigation-skin="single-room"] .v-hc-resources-iconbtn:disabled { opacity: 0.5; cursor: default; }
+
+[data-navigation-skin="single-room"] .v-hc-resources-body {
+  border-top: 1px solid var(--hc-line);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+[data-navigation-skin="single-room"] .v-hc-resources-state,
+[data-navigation-skin="single-room"] .v-hc-resources-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--hc-dim);
+}
+[data-navigation-skin="single-room"] .v-hc-resources-empty button,
+[data-navigation-skin="single-room"] .v-hc-resources-state button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--hc-line);
+  background: var(--hc-elev);
+  color: var(--hc-text);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+[data-navigation-skin="single-room"] .v-hc-resources-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-navigation-skin="single-room"] .v-hc-resource-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--hc-line);
+  background: var(--hc-elev);
+}
+[data-navigation-skin="single-room"] .v-hc-resources[data-variant="hearth"] .v-hc-resource-card {
+  background: color-mix(in srgb, var(--hc-accent) 5%, var(--hc-panel));
+}
+[data-navigation-skin="single-room"] .v-hc-resource-card-icon { color: var(--hc-accent); flex-shrink: 0; margin-top: 1px; }
+[data-navigation-skin="single-room"] .v-hc-resource-card-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+[data-navigation-skin="single-room"] .v-hc-resource-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--hc-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-navigation-skin="single-room"] .v-hc-resource-card-title svg { flex-shrink: 0; color: var(--hc-faint); }
+[data-navigation-skin="single-room"] .v-hc-resource-card-title:disabled { cursor: default; color: var(--hc-dim); }
+[data-navigation-skin="single-room"] .v-hc-resource-card-meta { display: flex; flex-wrap: wrap; gap: 5px; }
+[data-navigation-skin="single-room"] .v-hc-resource-tag {
+  font-family: var(--hc-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--hc-faint);
+  border: 1px solid var(--hc-line);
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+[data-navigation-skin="single-room"] .v-hc-resource-tag.is-file[data-access-mode="private"] {
+  color: var(--hc-accent);
+  border-color: color-mix(in srgb, var(--hc-accent) 40%, transparent);
+}
+[data-navigation-skin="single-room"] .v-hc-resource-card-sub { font-size: 11.5px; color: var(--hc-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-navigation-skin="single-room"] .v-hc-resource-card-body { font-size: 12.5px; color: var(--hc-dim); margin: 2px 0 0; white-space: pre-wrap; }
+[data-navigation-skin="single-room"] .v-hc-resource-card-actions { display: inline-flex; gap: 4px; flex-shrink: 0; }
+[data-navigation-skin="single-room"] .v-hc-resource-card-report,
+[data-navigation-skin="single-room"] .v-hc-resource-card-detach {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--hc-line);
+  background: transparent;
+  color: var(--hc-faint);
+  cursor: pointer;
+}
+[data-navigation-skin="single-room"] .v-hc-resource-card-report:hover { color: var(--hc-text); }
+[data-navigation-skin="single-room"] .v-hc-resource-card-detach:hover { color: #ff6b6b; border-color: color-mix(in srgb, #ff6b6b 40%, transparent); }
+
+[data-navigation-skin="single-room"] .v-hc-resources-filewarn {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--hc-faint);
+  border-top: 1px dashed var(--hc-line);
+  padding-top: 8px;
+}
+
+[data-navigation-skin="single-room"] .v-hc-resources-attach {
+  border: 1px solid var(--hc-line);
+  border-radius: 11px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--hc-panel);
+}
+[data-navigation-skin="single-room"] .v-hc-resources-attach-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+[data-navigation-skin="single-room"] .v-hc-resources-attach-tabs { display: inline-flex; gap: 4px; }
+[data-navigation-skin="single-room"] .v-hc-resources-attach-tabs button {
+  width: auto;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--hc-line);
+  background: transparent;
+  color: var(--hc-dim);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+[data-navigation-skin="single-room"] .v-hc-resources-attach-tabs button.is-active {
+  color: var(--hc-accent);
+  border-color: color-mix(in srgb, var(--hc-accent) 45%, transparent);
+  background: var(--hc-accent-soft);
+}
+[data-navigation-skin="single-room"] .v-hc-resources-attach-library { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+[data-navigation-skin="single-room"] .v-hc-resources-attach-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--hc-line);
+  background: var(--hc-elev);
+  color: var(--hc-text);
+  cursor: pointer;
+  text-align: left;
+}
+[data-navigation-skin="single-room"] .v-hc-resources-attach-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+[data-navigation-skin="single-room"] .v-hc-resources-attach-row-main strong { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-navigation-skin="single-room"] .v-hc-resources-attach-row-main span { font-size: 10.5px; color: var(--hc-faint); }
+[data-navigation-skin="single-room"] .v-hc-resources-attach-row-add { color: var(--hc-accent); flex-shrink: 0; }
+[data-navigation-skin="single-room"] .v-hc-resources-attach-form { display: flex; flex-direction: column; gap: 7px; }
+[data-navigation-skin="single-room"] .v-hc-resources-attach-input {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--hc-line);
+  background: var(--hc-canvas);
+  color: var(--hc-text);
+  font-size: 12.5px;
+}
+[data-navigation-skin="single-room"] .v-hc-resources-attach-form .v-hc-resources-iconbtn { justify-content: center; width: 100%; }
+[data-navigation-skin="single-room"] .v-hc-resources-error { font-size: 12px; color: #ff8a8a; }

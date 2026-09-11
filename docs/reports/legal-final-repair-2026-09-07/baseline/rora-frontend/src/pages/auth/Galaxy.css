@@ -1,0 +1,26 @@
+.galaxy-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: #000;
+}
+
+/* A quiet static field also covers devices without WebGL. */
+.galaxy-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 19% 22%, #e449a8 70%, transparent),
+    radial-gradient(1px 1px at 76% 71%, #aa78be 70%, transparent),
+    radial-gradient(1px 1px at 43% 53%, #f2c4e3 70%, transparent);
+  background-size: 251px 263px, 347px 317px, 419px 367px;
+  opacity: .65;
+}
+
+.galaxy-container canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}

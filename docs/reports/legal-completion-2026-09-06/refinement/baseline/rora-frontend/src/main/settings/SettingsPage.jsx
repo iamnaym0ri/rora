@@ -1,0 +1,1126 @@
+import InfoLink from "../../pages/legal/InfoLink.jsx";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ExternalLink, LogOut, RefreshCcw } from "lucide-react";
+import toast from "react-hot-toast";
+import { useLocation, useNavigate } from "react-router";
+import { useAuth } from "../../useAuth.js";
+import axios from "../../axios.jsx";
+import SettingsChipsInput from "./components/SettingsChipsInput.jsx";
+import SettingsErrorBanner from "./components/SettingsErrorBanner.jsx";
+import SettingsFooterBar from "./components/SettingsFooterBar.jsx";
+import SettingsLayout from "./components/SettingsLayout.jsx";
+import SettingsRail from "./components/SettingsRail.jsx";
+import SettingsRow from "./components/SettingsRow.jsx";
+import SettingsProviderRow from "./components/SettingsProviderRow.jsx";
+import SettingsSectionCard from "./components/SettingsSectionCard.jsx";
+import SettingsSelect from "./components/SettingsSelect.jsx";
+import SettingsSupportSection from "./components/SettingsSupportSection.jsx";
+import SettingsSessionSection from "./components/SettingsSessionSection.jsx";
+import SettingsDangerZone from "./components/SettingsDangerZone.jsx";
+import SettingsTextInput from "./components/SettingsTextInput.jsx";
+import SettingsToggle from "./components/SettingsToggle.jsx";
+import SettingsEmailDigest from "./components/SettingsEmailDigest.jsx";
+import SettingsEmailInput from "./components/SettingsEmailInput.jsx";
+import SettingsUsernameInput from "./components/SettingsUsernameInput.jsx";
+import SettingsVerseInstanceSelect from "./components/SettingsVerseInstanceSelect.jsx";
+import SettingsUserAllowlist from "./components/SettingsUserAllowlist.jsx";
+import useMainSettings from "./hooks/useMainSettings.js";
+import { describeOAuthError, describeConnectSuccess } from "../utils/oauthErrorCopy.js";
+import LoadingState from "../../components/LoadingState.jsx";
+import {
+  composeVerseTokens,
+  getRenderableSections,
+  getSectionDefinitions,
+  shouldRenderField,
+  STORED_ONLY_POLICY,
+} from "./settingsRegistry.js";
+import { buildBackendUrl } from "../utils/backendUrl.js";
+import { AUTH_PROVIDER_FLAGS } from "../utils/authProviders.js";
+import useMobileViewport from "../mobile/useMobileViewport.js";
+import "../main.css";
+
+/**
+ * OAuth verification checklist:
+ * - Login/Register OAuth buttons must use `/rora/main/auth/{provider}/start`.
+ * - Settings connect buttons must use `/rora/main/auth/connect/{provider}/start`.
+ * - Backend OAUTH_REDIRECT_* envs should be absolute frontend URLs.
+ * - Frontend backend origin (VITE_BACKEND_URL) must match callback backend origin.
+ */
+const CONNECTED_ACCOUNTS_SECTION = {
+  key: "connectedAccounts",
+  label: "Connected Accounts",
+};
+
+const BACKER_BADGE_SECTION = {
+  key: "backerBadge",
+  label: "Backer Badge",
+};
+
+const BACKER_PRIVILEGES_SECTION = {
+  key: "backerPrivileges",
+  label: "Backer Privileges",
+};
+
+const LEGAL_SECTION = {
+  key: "legal",
+  label: "Legal",
+};
+
+const SUPPORT_SECTION = {
+  key: "support",
+  label: "Support",
+};
+
+const SESSION_SECTION = {
+  key: "session",
+  label: "Sessions & Password",
+};
+
+const DANGER_SECTION = {
+  key: "danger",
+  label: "Account Lifecycle",
+};
+
+function formatTime(value) {
+  if (!value) return "Never";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Never";
+  return date.toLocaleString();
+}
+
+function buildBadges(field) {
+  const badges = [];
+  if (field.enforced) {
+    badges.push({ variant: "enforced", label: "Enforced" });
+  }
+  if (field.uiPreference) {
+    badges.push({ variant: "ui", label: "UI preference" });
+  }
+  if (field.readOnly) {
+    badges.push({ variant: "muted", label: "Read only" });
+  }
+  return badges;
+}
+
+export default function SettingsPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout, refreshUser } = useAuth();
+  const { isPhone } = useMobileViewport();
+  const renderableSections = useMemo(() => getRenderableSections(), []);
+  const {
+    loading,
+    saving,
+    loadError,
+    errors,
+    meta,
+    lastSavedAt,
+    draftSettings,
+    dirtySections,
+    hasDirty,
+    verseOptions,
+    setFieldValue,
+    setVerseSelection,
+    discardChanges,
+    saveChanges,
+    reload,
+  } = useMainSettings({ user });
+
+  const railSections = useMemo(
+    () => [
+      ...renderableSections.map((section) => ({ key: section.key, label: section.label })),
+      BACKER_BADGE_SECTION,
+      ...(user?.isBacker ? [BACKER_PRIVILEGES_SECTION] : []),
+      SUPPORT_SECTION,
+      LEGAL_SECTION,
+      CONNECTED_ACCOUNTS_SECTION,
+      SESSION_SECTION,
+      DANGER_SECTION,
+    ],
+    [renderableSections, user?.isBacker]
+  );
+  const [activeSection, setActiveSection] = useState(railSections[0]?.key || "account");
+  const [phoneSectionKey, setPhoneSectionKey] = useState("");
+  const [backerCode, setBackerCode] = useState("");
+  const [backerRedeemStatus, setBackerRedeemStatus] = useState(""); // "", "loading", "success", "error"
+  const [backerRedeemMessage, setBackerRedeemMessage] = useState("");
+  const [backerAdsSaving, setBackerAdsSaving] = useState(false);
+  const [backerAdsDisabled, setBackerAdsDisabled] = useState(Boolean(user?.backerAdsDisabled));
+  const [connectingProvider, setConnectingProvider] = useState("");
+  const [disconnectingProvider, setDisconnectingProvider] = useState("");
+  // Set right after a successful link, so the visibility question is asked at
+  // the one moment the person is actually thinking about this connection.
+  const [justConnected, setJustConnected] = useState("");
+  const [visibilitySaving, setVisibilitySaving] = useState(false);
+  const [linkedAccounts, setLinkedAccounts] = useState(() => ({
+    google: { connected: false, connectedAt: null, email: null },
+    discord: { connected: false, connectedAt: null, email: null },
+  }));
+  const [loadingLinkedAccounts, setLoadingLinkedAccounts] = useState(false);
+  const [refreshingLinkedAccounts, setRefreshingLinkedAccounts] = useState(false);
+  const [linkedAccountsNotice, setLinkedAccountsNotice] = useState(
+    "Connected account status is synced from server state."
+  );
+
+  // The audience for linked accounts. Defaults public — which accounts you have
+  // connected is identity, and the whole point of showing it is that other
+  // people can see it. Behaviour (Spotify listening) keeps its own self-by-
+  // default key, `connectorActivityVisibility`.
+  const linkedAccountsVisibility = String(
+    draftSettings?.privacy?.linkedAccountsVisibility || "public"
+  ).toLowerCase();
+
+  const setLinkedAccountsVisibility = useCallback(async (value) => {
+    if (visibilitySaving) return;
+    setVisibilitySaving(true);
+    try {
+      await axios.patch("/rora/main/settings", {
+        section: "privacy",
+        updates: { linkedAccountsVisibility: value },
+      });
+      await reload();
+      toast.success(
+        value === "public"
+          ? "Linked accounts are visible on your profile."
+          : value === "friends"
+            ? "Only your friends can see your linked accounts."
+            : "Your linked accounts are private.",
+      );
+      setJustConnected("");
+    } catch (err) {
+      toast.error(
+        String(err?.response?.data?.message || "Couldn't update that. Try again."),
+      );
+    } finally {
+      setVisibilitySaving(false);
+    }
+  }, [reload, visibilitySaving]);
+
+  const sectionRefs = useRef(new Map());
+  const contentScrollerRef = useRef(null);
+
+  const registerSectionRef = useCallback((sectionKey, node) => {
+    if (node) {
+      sectionRefs.current.set(sectionKey, node);
+      return;
+    }
+    sectionRefs.current.delete(sectionKey);
+  }, []);
+
+  const selectSettingsSection = useCallback((sectionKey) => {
+    setActiveSection(sectionKey);
+    if (isPhone) {
+      setPhoneSectionKey(sectionKey);
+      return;
+    }
+
+    const node = sectionRefs.current.get(sectionKey);
+    if (!node) return;
+    node.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [isPhone]);
+
+  // Deep link: /settings?section=connectedAccounts opens straight on that
+  // section. The profile's "Connect Discord" button sends people here, and
+  // dropping them at the top of a long settings page to hunt for the control
+  // would waste the redirect.
+  //
+  // Runs once per section value, and strips the param afterwards so a later
+  // manual navigation isn't yanked back to the same place.
+  const consumedSectionDeepLink = useRef("");
+  useEffect(() => {
+    const params = new URLSearchParams(location.search || "");
+    const requested = String(params.get("section") || "").trim();
+    if (!requested) return;
+    if (consumedSectionDeepLink.current === requested) return;
+    if (!railSections.some((section) => section.key === requested)) return;
+
+    consumedSectionDeepLink.current = requested;
+    selectSettingsSection(requested);
+
+    params.delete("section");
+    const nextSearch = params.toString();
+    navigate(
+      { pathname: location.pathname, search: nextSearch ? `?${nextSearch}` : "" },
+      { replace: true }
+    );
+  }, [location.pathname, location.search, navigate, railSections, selectSettingsSection]);
+
+  useEffect(() => {
+    if (!isPhone && phoneSectionKey) {
+      setPhoneSectionKey("");
+    }
+  }, [isPhone, phoneSectionKey]);
+
+  useEffect(() => {
+    if (!isPhone) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      const body = contentScrollerRef.current?.closest?.(".main-settings-body");
+      body?.scrollTo?.({ top: 0, behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isPhone, phoneSectionKey]);
+
+  useEffect(() => {
+    if (railSections.some((section) => section.key === activeSection)) return;
+    const fallback = railSections[0]?.key || "account";
+    setActiveSection(fallback);
+    setPhoneSectionKey("");
+  }, [activeSection, railSections]);
+
+  useEffect(() => {
+    if (isPhone) return undefined;
+    if (typeof window === "undefined" || typeof window.IntersectionObserver !== "function") {
+      return undefined;
+    }
+
+    const observer = new window.IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top);
+        if (visible.length === 0) return;
+
+        const sectionKey = visible[0].target.getAttribute("data-settings-section");
+        if (sectionKey) setActiveSection(sectionKey);
+      },
+      {
+        root: contentScrollerRef.current || null,
+        rootMargin: "-18% 0px -65% 0px",
+        threshold: [0.12, 0.3, 0.55],
+      }
+    );
+
+    for (const node of sectionRefs.current.values()) {
+      observer.observe(node);
+    }
+
+    return () => observer.disconnect();
+  }, [isPhone, loading, loadError, railSections.length]);
+
+  const applyLinkedProviderSnapshot = useCallback((providers) => {
+    const source = providers && typeof providers === "object" ? providers : {};
+    setLinkedAccounts({
+      google: {
+        connected: source?.google?.connected === true,
+        connectedAt: source?.google?.connectedAt || null,
+        email: source?.google?.email || null,
+      },
+      discord: {
+        connected: source?.discord?.connected === true,
+        connectedAt: source?.discord?.connectedAt || null,
+        email: source?.discord?.email || null,
+      },
+    });
+  }, []);
+
+  const loadConnectedAccounts = useCallback(async () => {
+    setLoadingLinkedAccounts(true);
+    try {
+      const response = await axios.get("/rora/main/auth/connect/status");
+      applyLinkedProviderSnapshot(response?.data?.providers || {});
+      return true;
+    } catch (error) {
+      const message = error?.response?.data?.message || "Failed to fetch connected accounts.";
+      setLinkedAccountsNotice(message);
+      return false;
+    } finally {
+      setLoadingLinkedAccounts(false);
+    }
+  }, [applyLinkedProviderSnapshot]);
+
+  useEffect(() => {
+    void loadConnectedAccounts();
+  }, [loadConnectedAccounts]);
+
+  // Account linking comes back here as a redirect. Every outcome the backend
+  // can produce gets a sentence — before this, only two `*_link_failed` codes
+  // were mapped and everything else (including the flow succeeding on a second
+  // press, and the provider account belonging to someone else) landed silently.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const connected = String(params.get("connected") || "").trim().toLowerCase();
+    const error = String(params.get("error") || "").trim().toLowerCase();
+    const already = String(params.get("already") || "").trim() === "1";
+    const provider = String(params.get("provider") || "").trim().toLowerCase();
+
+    if (!connected && !error) return;
+
+    if (connected === "google" || connected === "discord") {
+      const copy = describeConnectSuccess(connected, already);
+      setLinkedAccountsNotice(copy.message);
+      if (already) {
+        toast(copy.title, { id: "connect-already" });
+      } else {
+        toast.success(copy.title, { id: "connect-success" });
+      }
+      if (typeof refreshUser === "function") {
+        void refreshUser({ clearOnError: false, source: "settings" });
+      }
+      void loadConnectedAccounts();
+      // Only ask on a genuinely new link. Pressing Connect on something already
+      // connected returns `already=1`, and re-asking then would be nagging.
+      if (!already) setJustConnected(connected);
+    }
+
+    if (error) {
+      const copy = describeOAuthError(error, provider);
+      if (copy) {
+        setLinkedAccountsNotice(copy.message);
+        if (copy.variant === "is-error") {
+          toast.error(copy.title, { id: `connect-${copy.code}` });
+        } else {
+          toast(copy.title, { id: `connect-${copy.code}` });
+        }
+      }
+      // Re-read the real state either way: a failed link tells us nothing about
+      // what IS connected, and a stale panel is its own kind of wrong answer.
+      void loadConnectedAccounts();
+    }
+
+    params.delete("connected");
+    params.delete("error");
+    params.delete("already");
+    params.delete("provider");
+    const nextSearch = params.toString();
+    navigate(
+      {
+        pathname: location.pathname,
+        search: nextSearch ? `?${nextSearch}` : "",
+      },
+      { replace: true }
+    );
+  }, [location.pathname, location.search, navigate, refreshUser, loadConnectedAccounts]);
+
+  const startProviderLink = useCallback((provider) => {
+    const cleanProvider = String(provider || "").trim().toLowerCase();
+    if (!cleanProvider) return;
+    setConnectingProvider(cleanProvider);
+    window.location.href = buildBackendUrl(`/rora/main/auth/connect/${cleanProvider}/start`);
+  }, []);
+
+  const disconnectProviderLink = useCallback(async (provider, password) => {
+    const cleanProvider = String(provider || "").trim().toLowerCase();
+    if (!cleanProvider || disconnectingProvider) return { ok: false, message: "Try again in a moment." };
+
+    setDisconnectingProvider(cleanProvider);
+    try {
+      const res = await axios.post(
+        `/rora/main/auth/connect/${cleanProvider}/disconnect`,
+        { password },
+      );
+      const message = res?.data?.message || "Account disconnected.";
+      setLinkedAccountsNotice(message);
+      toast.success(message);
+      await loadConnectedAccounts();
+      if (typeof refreshUser === "function") {
+        void refreshUser({ clearOnError: false, source: "settings" });
+      }
+      return { ok: true };
+    } catch (err) {
+      // Surfaced inline rather than as a toast: the useful cases here are
+      // "wrong password" and "you never had one", and both need to be read
+      // right next to the field.
+      return {
+        ok: false,
+        message: String(
+          err?.response?.data?.message
+          || err?.response?.data?.error
+          || "Couldn't disconnect that account. Try again.",
+        ),
+      };
+    } finally {
+      setDisconnectingProvider("");
+    }
+  }, [disconnectingProvider, loadConnectedAccounts, refreshUser]);
+
+  const refreshConnectedAccounts = useCallback(async () => {
+    if (refreshingLinkedAccounts || loadingLinkedAccounts) return;
+    setRefreshingLinkedAccounts(true);
+    try {
+      if (typeof refreshUser === "function") {
+        await refreshUser({ clearOnError: false, source: "settings" });
+      }
+      const ok = await loadConnectedAccounts();
+      if (ok) {
+        toast.success("Connected account status refreshed.");
+      } else {
+        toast.error("Failed to refresh connected account status.");
+      }
+    } catch {
+      toast.error("Failed to refresh session.");
+    } finally {
+      setRefreshingLinkedAccounts(false);
+    }
+  }, [refreshUser, refreshingLinkedAccounts, loadingLinkedAccounts, loadConnectedAccounts]);
+
+  const enforcementSummary = useMemo(() => {
+    const allSections = getSectionDefinitions();
+    let renderedFields = 0;
+    let enforcedFields = 0;
+    let hiddenStoredOnly = 0;
+
+    for (const section of allSections) {
+      for (const field of section.fields) {
+        const visible = shouldRenderField(field);
+        if (visible) {
+          renderedFields += 1;
+          if (field.enforced) enforcedFields += 1;
+          continue;
+        }
+        if (field.comingSoon) hiddenStoredOnly += 1;
+      }
+    }
+
+    return {
+      renderedFields,
+      enforcedFields,
+      hiddenStoredOnly,
+    };
+  }, []);
+
+  const errorByKeyPath = useMemo(() => {
+    const map = new Map();
+    for (const entry of errors) {
+      if (!entry?.keyPath || map.has(entry.keyPath)) continue;
+      map.set(entry.keyPath, entry.message);
+    }
+    return map;
+  }, [errors]);
+
+  const settingsVersion = meta.version || draftSettings?.settings_version || null;
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+      toast.error("Logout failed");
+    }
+  }, [logout, navigate]);
+
+  const handleAccountSnapshotRefresh = useCallback(async () => {
+    if (typeof refreshUser === "function") {
+      await refreshUser({ clearOnError: false, source: "settings" });
+    }
+    await reload();
+  }, [refreshUser, reload]);
+
+  const handleSaveChanges = useCallback(async () => {
+    const accountWasDirty = dirtySections.has("account");
+    const saved = await saveChanges();
+    if (!saved || !accountWasDirty) return;
+    await handleAccountSnapshotRefresh();
+  }, [dirtySections, saveChanges, handleAccountSnapshotRefresh]);
+
+  const renderFieldControl = useCallback((section, field, value) => {
+    const disabled = saving;
+
+    if (field.control === "toggle") {
+      return (
+        <SettingsToggle
+          checked={Boolean(value)}
+          disabled={disabled || field.readOnly}
+          ariaLabel={field.label}
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "emailDigest") {
+      return (
+        <SettingsEmailDigest
+          value={value}
+          disabled={disabled || field.readOnly}
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "select") {
+      return (
+        <SettingsSelect
+          value={value ?? ""}
+          disabled={disabled || field.readOnly}
+          options={field.options || []}
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    // A verse setting stores two coordinates — versetype keys for predefined
+    // verses, verse ids for self-verses. One control writes both.
+    if (field.control === "verseRef" || field.control === "verseRefList") {
+      const multiple = field.control === "verseRefList";
+      const tokens = composeVerseTokens(
+        {
+          keys: multiple ? value : (value ? [value] : []),
+          ids: (() => {
+            const companion = draftSettings?.[section.key]?.[field.idCompanion];
+            if (multiple) return Array.isArray(companion) ? companion : [];
+            return companion ? [companion] : [];
+          })(),
+        },
+        verseOptions,
+      );
+
+      return (
+        <SettingsVerseInstanceSelect
+          values={multiple ? tokens : (tokens[0] || "")}
+          options={verseOptions}
+          multiple={multiple}
+          emptyLabel="No default verse"
+          disabled={disabled || field.readOnly}
+          onChange={(next) => setVerseSelection(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "chips") {
+      return (
+        <SettingsChipsInput
+          values={Array.isArray(value) ? value : []}
+          disabled={disabled || field.readOnly}
+          placeholder="Type verse key, press Enter"
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "username") {
+      return (
+        <SettingsUsernameInput
+          value={value ?? ""}
+          disabled={disabled}
+          onUpdated={handleAccountSnapshotRefresh}
+        />
+      );
+    }
+
+    if (field.control === "email") {
+      return (
+        <SettingsEmailInput
+          value={value ?? ""}
+          disabled={disabled}
+          onUpdated={handleAccountSnapshotRefresh}
+        />
+      );
+    }
+
+
+    if (field.control === "userAllowlist") {
+      return (
+        <SettingsUserAllowlist
+          values={Array.isArray(value) ? value : []}
+          disabled={disabled || field.readOnly}
+          currentUserId={user?.id}
+          maxItems={field.maxItems || 50}
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    return (
+      <SettingsTextInput
+        value={value ?? ""}
+        disabled={disabled}
+        readOnly={field.readOnly}
+        onChange={(next) => setFieldValue(section.key, field.key, next)}
+      />
+    );
+  }, [saving, setFieldValue, verseOptions, handleAccountSnapshotRefresh, user?.id]);
+
+  useEffect(() => {
+    setBackerAdsDisabled(Boolean(user?.backerAdsDisabled));
+  }, [user?.backerAdsDisabled]);
+
+  const handleToggleBackerAds = useCallback(async (nextValue) => {
+    if (backerAdsSaving) return;
+    const next = Boolean(nextValue);
+    setBackerAdsSaving(true);
+    setBackerAdsDisabled(next);
+    try {
+      await axios.post("/rora/main/ads/preference", { backerAdsDisabled: next });
+      if (typeof refreshUser === "function") {
+        await refreshUser({ clearOnError: false, source: "settings-ads" });
+      }
+      toast.success(next ? "Ads hidden for your account." : "Ads re-enabled.");
+    } catch (err) {
+      setBackerAdsDisabled(!next);
+      const msg = err?.response?.data?.message || "Failed to update ad preference.";
+      toast.error(msg);
+    } finally {
+      setBackerAdsSaving(false);
+    }
+  }, [backerAdsSaving, refreshUser]);
+
+  const handleRedeemBackerCode = useCallback(async () => {
+    const code = backerCode.trim();
+    if (!code) return;
+    setBackerRedeemStatus("loading");
+    setBackerRedeemMessage("");
+    try {
+      await axios.post("/rora/main/cockpit/backer-badge/redeem", { backerCode: code });
+      setBackerRedeemStatus("success");
+      setBackerRedeemMessage("Backer badge claimed successfully!");
+      setBackerCode("");
+      toast.success("Backer badge claimed!");
+      if (typeof refreshUser === "function") {
+        await refreshUser({ clearOnError: false, source: "settings" });
+      }
+    } catch (err) {
+      setBackerRedeemStatus("error");
+      const msg = err?.response?.data?.error || "Failed to redeem backer code.";
+      setBackerRedeemMessage(msg);
+    }
+  }, [backerCode, refreshUser]);
+
+  const handleBackToPrevious = useCallback(() => {
+    if (isPhone && phoneSectionKey) {
+      setPhoneSectionKey("");
+      return;
+    }
+
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+
+    const fallbackPath = String(location.state?.settingsReturnTo || "").trim();
+    if (fallbackPath) {
+      navigate(fallbackPath, { replace: true });
+      return;
+    }
+
+    navigate("/app", { replace: true });
+  }, [isPhone, location.state?.settingsReturnTo, navigate, phoneSectionKey]);
+
+  const phoneSectionTitle = useMemo(() => (
+    railSections.find((section) => section.key === phoneSectionKey)?.label || "Settings"
+  ), [phoneSectionKey, railSections]);
+
+  const shouldRenderSection = useCallback((sectionKey) => (
+    !isPhone || phoneSectionKey === sectionKey
+  ), [isPhone, phoneSectionKey]);
+
+  const header = (
+    <div className="main-settings-head">
+      <div className="main-settings-head-left">
+        <button
+          type="button"
+          className="main-circle-btn main-settings-back-btn"
+          aria-label={isPhone && phoneSectionKey ? "Back to settings" : "Back to Main"}
+          onClick={handleBackToPrevious}
+        >
+          <ArrowLeft size={18} />
+        </button>
+
+        <div>
+          <h1 className="main-settings-page-title">{isPhone && phoneSectionKey ? phoneSectionTitle : "Settings"}</h1>
+          <p className="main-settings-page-subtitle">
+            Main account controls aligned with the current validation schema.
+          </p>
+        </div>
+      </div>
+
+      <div className="main-settings-head-status">
+        <p>Last update: {formatTime(lastSavedAt)}</p>
+      </div>
+    </div>
+  );
+
+  const statusCard = (
+    <div className="main-settings-status-card">
+      <h3>Status</h3>
+      <p>
+        <span>Schema version</span>
+        <strong>{settingsVersion || "n/a"}</strong>
+      </p>
+      <p>
+        <span>Rendered controls</span>
+        <strong>{enforcementSummary.renderedFields}</strong>
+      </p>
+      <p>
+        <span>Enforced controls</span>
+        <strong>{enforcementSummary.enforcedFields}</strong>
+      </p>
+      <p>
+        <span>Stored-only hidden</span>
+        <strong>{enforcementSummary.hiddenStoredOnly}</strong>
+      </p>
+      <small>
+        Policy: {STORED_ONLY_POLICY === "hide" ? "stored-only settings are hidden" : "stored-only settings are visible"}.
+      </small>
+    </div>
+  );
+
+  const content = (
+    <>
+      {loading ? (
+        <div className="main-settings-state-card">
+          <LoadingState />
+        </div>
+      ) : loadError ? (
+        <div className="main-settings-state-card is-error">
+          <p>{loadError}</p>
+          <button type="button" className="main-settings-retry-btn" onClick={() => reload()}>
+            Retry
+          </button>
+        </div>
+      ) : (
+        <>
+          <SettingsErrorBanner errors={errors} />
+
+          {renderableSections.filter((section) => shouldRenderSection(section.key)).map((section) => (
+            <SettingsSectionCard
+              key={section.key}
+              id={`settings-${section.key}`}
+              sectionKey={section.key}
+              title={section.label}
+              description={section.description}
+              innerRef={(node) => registerSectionRef(section.key, node)}
+            >
+              {section.fields.map((field) => {
+                if (field.visibleWhen) {
+                  const controllingValue = draftSettings?.[section.key]?.[field.visibleWhen.key];
+                  if (controllingValue !== field.visibleWhen.equals) return null;
+                }
+                const keyPath = `${section.key}.${field.key}`;
+                const value = draftSettings?.[section.key]?.[field.key];
+                const fieldError = errorByKeyPath.get(keyPath) || "";
+                const badges = buildBadges(field);
+
+                let helper = field.helperText || "";
+                if (field.joinedOnly && verseOptions.length === 0) {
+                  helper = "Join a verse to configure this.";
+                }
+                if (field.key === "recommendVerses" && value === false) {
+                  helper = "Recommendations will be hidden in Verse Hub.";
+                }
+
+                return (
+                  <SettingsRow
+                    key={keyPath}
+                    label={field.label}
+                    description={field.description}
+                    helper={helper}
+                    badges={badges}
+                    error={fieldError}
+                  >
+                    {renderFieldControl(section, field, value)}
+                  </SettingsRow>
+                );
+              })}
+            </SettingsSectionCard>
+          ))}
+
+          {shouldRenderSection(BACKER_BADGE_SECTION.key) ? (
+            <SettingsSectionCard
+              id="settings-backer-badge"
+              sectionKey={BACKER_BADGE_SECTION.key}
+              title="Backer Badge"
+              description={user?.isBacker
+                ? "Your account has the early backer badge."
+                : "Redeem a backer code to claim the early supporter badge."}
+              innerRef={(node) => registerSectionRef(BACKER_BADGE_SECTION.key, node)}
+            >
+              {user?.isBacker ? (
+                <SettingsRow
+                  label="Status"
+                  description="Your backer badge is active and displayed across your profiles."
+                >
+                  <span className="main-settings-connected-status is-on">Active</span>
+                </SettingsRow>
+              ) : (
+                <SettingsRow
+                  label="Claim Code"
+                  description="Enter your unique backer code from your Kickstarter reward."
+                  error={backerRedeemStatus === "error" ? backerRedeemMessage : ""}
+                  helper={backerRedeemStatus === "success" ? backerRedeemMessage : ""}
+                >
+                  <div className="main-settings-connected-control">
+                    <input
+                      type="text"
+                      className="main-settings-text-input"
+                      placeholder="Enter backer code"
+                      value={backerCode}
+                      disabled={backerRedeemStatus === "loading"}
+                      onChange={(e) => {
+                        setBackerCode(e.target.value);
+                        if (backerRedeemStatus) {
+                          setBackerRedeemStatus("");
+                          setBackerRedeemMessage("");
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleRedeemBackerCode();
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="main-settings-connected-btn"
+                      disabled={!backerCode.trim() || backerRedeemStatus === "loading"}
+                      onClick={handleRedeemBackerCode}
+                    >
+                      {backerRedeemStatus === "loading" ? "Claiming..." : "Claim"}
+                    </button>
+                  </div>
+                </SettingsRow>
+              )}
+            </SettingsSectionCard>
+          ) : null}
+
+          {user?.isBacker && shouldRenderSection(BACKER_PRIVILEGES_SECTION.key) ? (
+            <SettingsSectionCard
+              id="settings-backer-privileges"
+              sectionKey={BACKER_PRIVILEGES_SECTION.key}
+              title="Backer Privileges"
+              description="Perks reserved for early Kickstarter backers. These privileges stay with your account permanently."
+              eyebrow="Founding Backer"
+              variant="premium"
+              innerRef={(node) => registerSectionRef(BACKER_PRIVILEGES_SECTION.key, node)}
+            >
+              <SettingsRow
+                label="Hide ads"
+                description="Turn off all ad surfaces across Rora. Available only to verified Kickstarter backers."
+                helper={backerAdsDisabled ? "Ad surfaces are suppressed account-wide." : "Ad surfaces render normally."}
+              >
+                <label className="main-settings-connected-control">
+                  <input
+                    type="checkbox"
+                    checked={backerAdsDisabled}
+                    disabled={backerAdsSaving}
+                    onChange={(event) => handleToggleBackerAds(event.target.checked)}
+                  />
+                  <span>{backerAdsDisabled ? "Ads hidden" : "Ads enabled"}</span>
+                </label>
+              </SettingsRow>
+            </SettingsSectionCard>
+          ) : null}
+
+          {shouldRenderSection(SUPPORT_SECTION.key) ? (
+            <SettingsSupportSection
+              innerRef={(node) => registerSectionRef(SUPPORT_SECTION.key, node)}
+            />
+          ) : null}
+
+          {shouldRenderSection(LEGAL_SECTION.key) ? (
+            <SettingsSectionCard
+              id="settings-legal"
+              sectionKey={LEGAL_SECTION.key}
+              title="Legal"
+              description="Review our latest policy documents."
+              innerRef={(node) => registerSectionRef(LEGAL_SECTION.key, node)}
+            >
+              <p className="main-settings-connected-note">
+                Review a policy and return here to continue editing your settings.
+              </p>
+
+              <SettingsRow
+                label="Terms of Service"
+                description="Service rules, account responsibilities, and usage terms."
+              >
+                <InfoLink className="main-settings-connected-btn main-settings-legal-link" to="/terms">
+                  <ExternalLink size={14} />
+                  <span>Open Terms</span>
+                </InfoLink>
+              </SettingsRow>
+
+              <SettingsRow
+                label="Privacy Policy"
+                description="How account data is collected, used, and safeguarded."
+              >
+                <InfoLink className="main-settings-connected-btn main-settings-legal-link" to="/privacy">
+                  <ExternalLink size={14} />
+                  <span>Open Privacy</span>
+                </InfoLink>
+              </SettingsRow>
+            </SettingsSectionCard>
+          ) : null}
+
+          {shouldRenderSection(CONNECTED_ACCOUNTS_SECTION.key) ? (
+            <SettingsSectionCard
+              id="settings-connected-accounts"
+              sectionKey={CONNECTED_ACCOUNTS_SECTION.key}
+              title="Connected Accounts"
+              description={AUTH_PROVIDER_FLAGS.google
+                ? "Link Google or Discord for one-click account access."
+                : "Link Discord for one-click account access."}
+              innerRef={(node) => registerSectionRef(CONNECTED_ACCOUNTS_SECTION.key, node)}
+            >
+              <p className="main-settings-connected-note">{linkedAccountsNotice}</p>
+
+              {/* Asked at connect time, once, on a genuinely new link. This is
+                  the moment the person is thinking about this connection — a
+                  privacy control they have to go hunting for later is one they
+                  will never find. */}
+              {justConnected ? (
+                <div className="main-settings-connect-prompt">
+                  <p className="main-settings-connect-prompt-title">
+                    {justConnected === "google" ? "Google" : "Discord"} connected — who should see it?
+                  </p>
+                  <p className="main-settings-connect-prompt-body">
+                    Your linked accounts show on your profile: how long you've been on
+                    {justConnected === "google" ? " Google" : " Discord"}, and any accounts it has
+                    verified for you. That's what tells people you're a real person rather than a
+                    throwaway. You can change this any time.
+                  </p>
+                  <div className="main-settings-connect-prompt-actions">
+                    <button
+                      type="button"
+                      className="main-settings-connect-prompt-primary"
+                      onClick={() => setLinkedAccountsVisibility("public")}
+                      disabled={visibilitySaving}
+                    >
+                      Show on my profile
+                    </button>
+                    <button
+                      type="button"
+                      className="main-settings-connect-prompt-secondary"
+                      onClick={() => setLinkedAccountsVisibility("friends")}
+                      disabled={visibilitySaving}
+                    >
+                      Friends only
+                    </button>
+                    <button
+                      type="button"
+                      className="main-settings-connect-prompt-secondary"
+                      onClick={() => setLinkedAccountsVisibility("self")}
+                      disabled={visibilitySaving}
+                    >
+                      Keep it private
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              <SettingsRow
+                label="Show linked accounts on your profile"
+                description={
+                  linkedAccountsVisibility === "public"
+                    ? "Anyone viewing your profile can see which accounts you've connected."
+                    : linkedAccountsVisibility === "friends"
+                      ? "Only your friends can see which accounts you've connected."
+                      : "Only you can see which accounts you've connected."
+                }
+              >
+                <div className="main-settings-provider-cell">
+                  <SettingsToggle
+                    ariaLabel="Show linked accounts on your profile"
+                    checked={linkedAccountsVisibility !== "self"}
+                    disabled={visibilitySaving}
+                    onChange={(next) => setLinkedAccountsVisibility(next ? "public" : "self")}
+                  />
+                  {/* The toggle covers the two ends. "Friends" is a real stored
+                      value, so name it rather than letting the toggle imply
+                      it's simply "on". */}
+                  {linkedAccountsVisibility === "friends" ? (
+                    <p className="main-settings-connected-meta"><span>Currently: friends only</span></p>
+                  ) : null}
+                </div>
+              </SettingsRow>
+
+              {AUTH_PROVIDER_FLAGS.google ? (
+                <SettingsProviderRow
+                  provider="google"
+                  label="Google"
+                  description="Use your Google account to sign in."
+                  connected={linkedAccounts.google.connected}
+                  connectedAt={linkedAccounts.google.connectedAt}
+                  email={linkedAccounts.google.email}
+                  connecting={connectingProvider === "google"}
+                  disconnecting={disconnectingProvider === "google"}
+                  disabled={refreshingLinkedAccounts || loadingLinkedAccounts}
+                  onConnect={startProviderLink}
+                  onDisconnect={disconnectProviderLink}
+                />
+              ) : null}
+
+              <SettingsProviderRow
+                provider="discord"
+                label="Discord"
+                description="Use your Discord account to sign in."
+                connected={linkedAccounts.discord.connected}
+                connectedAt={linkedAccounts.discord.connectedAt}
+                email={linkedAccounts.discord.email}
+                connecting={connectingProvider === "discord"}
+                disconnecting={disconnectingProvider === "discord"}
+                disabled={refreshingLinkedAccounts || loadingLinkedAccounts}
+                onConnect={startProviderLink}
+                onDisconnect={disconnectProviderLink}
+              />
+
+              <SettingsRow
+                label="Refresh status"
+                description="Fetches provider link status from the auth identity table."
+              >
+                <button
+                  type="button"
+                  className="main-settings-connected-refresh"
+                  onClick={refreshConnectedAccounts}
+                  disabled={refreshingLinkedAccounts || loadingLinkedAccounts || !!connectingProvider}
+                >
+                  <RefreshCcw size={14} />
+                  <span>{refreshingLinkedAccounts || loadingLinkedAccounts ? "Refreshing..." : "Refresh"}</span>
+                </button>
+              </SettingsRow>
+            </SettingsSectionCard>
+          ) : null}
+
+          {shouldRenderSection(SESSION_SECTION.key) ? (
+            <SettingsSessionSection
+              sectionKey={SESSION_SECTION.key}
+              innerRef={(node) => registerSectionRef(SESSION_SECTION.key, node)}
+              disabled={saving}
+              onLogout={handleLogout}
+              twoFactorEnabled={draftSettings?.account?.twoFactorEnabled === true}
+              onTwoFactorChanged={() => { void reload(); }}
+            />
+          ) : null}
+
+          {shouldRenderSection(DANGER_SECTION.key) ? (
+            <SettingsDangerZone
+              sectionKey={DANGER_SECTION.key}
+              innerRef={(node) => registerSectionRef(DANGER_SECTION.key, node)}
+            />
+          ) : null}
+        </>
+      )}
+    </>
+  );
+
+  const phoneSettingsDetailOpen = isPhone && !!phoneSectionKey;
+
+  return (
+    <SettingsLayout
+      rootClassName={isPhone ? `is-phone-settings${phoneSettingsDetailOpen ? " is-phone-settings-detail" : ""}` : ""}
+      contentScrollerRef={contentScrollerRef}
+      header={header}
+      rail={phoneSettingsDetailOpen ? null : (
+        <SettingsRail
+          sections={railSections}
+          activeSection={isPhone ? "" : activeSection}
+          onSelect={selectSettingsSection}
+        />
+      )}
+      status={statusCard}
+      footer={(
+        <SettingsFooterBar
+          visible={hasDirty}
+          saving={saving}
+          dirtyCount={dirtySections.size}
+          onDiscard={discardChanges}
+          onSave={() => {
+            void handleSaveChanges();
+          }}
+        />
+      )}
+    >
+      {content}
+    </SettingsLayout>
+  );
+}

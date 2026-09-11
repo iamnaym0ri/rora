@@ -1,0 +1,5 @@
+import { z } from "zod";
+
+export const profileVerseCommentEditSchema = z.object({
+  body: z.string().trim().min(1).max(2000),
+}).strict();

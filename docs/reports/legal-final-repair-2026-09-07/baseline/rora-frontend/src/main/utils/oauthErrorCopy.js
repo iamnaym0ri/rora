@@ -1,0 +1,218 @@
+/**
+ * One vocabulary for every way an OAuth round trip can end.
+ *
+ * Sign-in, sign-up and account linking all come back as a `?error=` (or
+ * `?connected=`) on a redirect, and before this file each screen mapped a
+ * handful of codes on its own and silently ignored the rest. A person who hit
+ * an unmapped code — `oauth_email_match_needs_link` was the common one — landed
+ * on the login page with the query string stripped and NO message at all.
+ *
+ * On an auth surface that is the worst possible outcome: the product looks
+ * broken and the person has no idea what to do next. So the rule here is that
+ * every code the backend can emit has a sentence, and every sentence names the
+ * next action.
+ *
+ * Codes are emitted by:
+ *   - backend-logic/roraArch/services/authOnboardingService.js
+ *   - backend-logic/roraArch/mainController.js (classifyOAuthFailure)
+ *
+ * Keep this file and those two in step — `oauthErrorCopy.contract.mjs` fails
+ * the build if a backend code has no entry here.
+ */
+
+export const OAUTH_PROVIDER_LABELS = {
+  google: "Google",
+  discord: "Discord",
+};
+
+export function providerLabel(provider) {
+  const key = String(provider || "").trim().toLowerCase();
+  return OAUTH_PROVIDER_LABELS[key] || "your provider";
+}
+
+/**
+ * Every code the backend can put in `?error=`.
+ *
+ * Each entry is a function of the provider label so the copy can name the
+ * actual service rather than saying "the provider".
+ *
+ *   variant  — "is-error" for something that went wrong, "is-warning" for a
+ *              refusal that is working as intended.
+ *   action   — what the screen should offer. Screens that cannot offer it just
+ *              show the message.
+ */
+const CODES = {
+  eligibility_review_required: () => ({ title: "Birthday review needed", message: "We cannot continue this registration. Contact rora-contact@rorasocial.com if the birthday was entered incorrectly.", variant: "is-warning", action: "contact" }),
+  eligibility_required: () => ({ title: "Enter your birthday", message: "Return to Create account and enter your birthday before continuing.", variant: "is-warning", action: "signup" }),
+  eligibility_changed: () => ({ title: "Birthday review needed", message: "Your birthday does not match this registration. Contact us to correct a mistake.", variant: "is-warning", action: "contact" }),
+  eligibility_session_required: () => ({ title: "Return to registration", message: "Use the browser where you began registration, with session cookies enabled.", variant: "is-warning", action: "signup" }),
+  eligibility_unavailable: () => ({ title: "Birthday check unavailable", message: "We cannot check your birthday right now. Please try again later.", variant: "is-error", action: "retry" }),
+  account_deactivated: () => ({ title: "Account unavailable", message: "Your account is deactivated. Sign in to review its status, or contact us for help.", variant: "is-warning", action: "password_login" }),
+  // ── Refusals that are the system working correctly ──────────────────
+  oauth_email_match_needs_link: (p) => ({
+    title: `That email already has a Rora account`,
+    message: `An account already uses the email on your ${p}. For your security we won't link them automatically — sign in with your password, then connect ${p} from Settings.`,
+    variant: "is-warning",
+    action: "password_login",
+  }),
+  oauth_not_linked: (p) => ({
+    title: `This ${p} account isn't linked yet`,
+    message: `No Rora account is connected to this ${p} account. Sign in with your password and connect ${p} in Settings, or create a new account with ${p}.`,
+    variant: "is-warning",
+    action: "link_or_signup",
+  }),
+  provider_not_linked: (p) => CODES.oauth_not_linked(p),
+  oauth_already_signed_in: (p) => ({
+    title: "You're already signed in",
+    message: `You're signed in already, so we didn't start a new account. To add ${p} to this account, use Connect below.`,
+    variant: "is-warning",
+    action: "connect",
+  }),
+  signup_waitlist_only: () => ({
+    title: "New signups are paused",
+    message: "Rora isn't open for new accounts right now. Join the waitlist and we'll let you know the moment it reopens.",
+    variant: "is-warning",
+    action: "waitlist",
+  }),
+
+  // ── The person stopped, or the provider stopped them ────────────────
+  oauth_cancelled: (p) => ({
+    title: "Sign-in cancelled",
+    message: `You cancelled before ${p} finished. Nothing was changed — you can try again whenever you're ready.`,
+    variant: "is-warning",
+    action: "retry",
+  }),
+  oauth_provider_refused: (p) => ({
+    title: `${p} declined the request`,
+    message: `${p} refused to complete sign-in. That usually means permission was denied, or the ${p} account has a restriction on it. Try again, or use your email and password.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+
+  // ── Something in the round trip broke ───────────────────────────────
+  oauth_state_mismatch: (p) => ({
+    title: "That sign-in link expired",
+    message: `The security check on your ${p} sign-in didn't match, usually because the link sat too long or was opened in a different browser. Start again from this page.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  oauth_provider_unreachable: (p) => ({
+    title: `Couldn't reach ${p}`,
+    message: `We couldn't get a response from ${p}. This is on their side or the network, not your account. Try again in a moment.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  oauth_token_exchange_failed: (p) => ({
+    title: `${p} sign-in didn't complete`,
+    message: `${p} approved you but the final handshake failed. Try again — if it keeps happening, use your email and password and let us know.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  oauth_profile_unavailable: (p) => ({
+    title: `Couldn't read your ${p} profile`,
+    message: `${p} signed you in but wouldn't share your profile. Check that you allowed email access, then try again.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  oauth_provider_unavailable: (p) => ({
+    title: `${p} sign-in is unavailable`,
+    message: `${p} sign-in isn't switched on right now. Use your email and password, or another provider.`,
+    variant: "is-error",
+    action: "password_login",
+  }),
+  session_missing: (p) => ({
+    title: "Your session didn't stick",
+    message: `${p} signed you in but the session didn't survive the redirect. This is usually a browser blocking cookies. Try again, and allow cookies for Rora if you're in private browsing.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  oauth_failed: (p) => ({
+    title: `${p} sign-in failed`,
+    message: `Something went wrong partway through. Try again — if it keeps happening, sign in with your email and password.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  google_failed: () => CODES.oauth_failed("Google"),
+  discord_failed: () => CODES.oauth_failed("Discord"),
+  not_authenticated: () => ({
+    title: "Please sign in first",
+    message: "That action needs you to be signed in.",
+    variant: "is-warning",
+    action: "retry",
+  }),
+
+  // ── Account linking ─────────────────────────────────────────────────
+  connect_requires_login: () => ({
+    title: "Sign in to connect an account",
+    message: "You need to be signed in before you can link a provider. Sign in, then try again from Settings.",
+    variant: "is-warning",
+    action: "retry",
+  }),
+  connect_session_lost: (p) => ({
+    title: "You were signed out mid-way",
+    message: `Your session ended while ${p} was confirming, so nothing was linked. Sign in and try connecting again.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  connect_taken_by_other_account: (p) => ({
+    title: `That ${p} account is already in use`,
+    message: `This ${p} account is linked to a different Rora account. Disconnect it there first, or link a different ${p} account.`,
+    variant: "is-error",
+    action: "none",
+  }),
+  connect_other_account_of_same_provider: (p) => ({
+    title: `You already have ${p} connected`,
+    message: `This account is already linked to a different ${p} account. Disconnect that one before linking a new one.`,
+    variant: "is-warning",
+    action: "none",
+  }),
+  connect_failed: (p) => ({
+    title: `Couldn't connect ${p}`,
+    message: `Something went wrong while linking your ${p} account. Nothing was changed — try again.`,
+    variant: "is-error",
+    action: "retry",
+  }),
+  google_link_failed: () => CODES.connect_failed("Google"),
+  discord_link_failed: () => CODES.connect_failed("Discord"),
+};
+
+/** Every code this module knows. Used by the contract test. */
+export const KNOWN_OAUTH_ERROR_CODES = Object.keys(CODES);
+
+/**
+ * Resolve a code into displayable copy.
+ *
+ * An unknown code still gets a real sentence rather than silence — if the
+ * backend ever adds one we haven't mapped, the person still learns that
+ * something failed and what to do, and the code is shown so it can be reported.
+ */
+export function describeOAuthError(code, provider) {
+  const key = String(code || "").trim().toLowerCase();
+  if (!key) return null;
+
+  const label = providerLabel(provider);
+  const build = CODES[key];
+  if (build) {
+    return { code: key, provider: String(provider || "").trim().toLowerCase(), ...build(label) };
+  }
+
+  return {
+    code: key,
+    provider: String(provider || "").trim().toLowerCase(),
+    title: "Sign-in didn't complete",
+    message: `Something went wrong and we couldn't finish. Try again, or sign in with your email and password. (Reference: ${key})`,
+    variant: "is-error",
+    action: "retry",
+  };
+}
+
+/**
+ * Copy for a successful link, including the "you already had this" case —
+ * pressing Connect twice is not an error and shouldn't read like one.
+ */
+export function describeConnectSuccess(provider, alreadyConnected = false) {
+  const label = providerLabel(provider);
+  return alreadyConnected
+    ? { title: `${label} was already connected`, message: `This account is already linked to that ${label} account. Nothing changed.`, variant: "is-info" }
+    : { title: `${label} connected`, message: `You can now sign in to Rora with ${label}.`, variant: "is-success" };
+}

@@ -1,0 +1,12 @@
+-- Publish verse_chat_presence for realtime.
+--
+-- The "Active" list in a chat room polled /verses/chat/active every 3 seconds
+-- per viewer per open room, regardless of whether anyone came or went. Presence
+-- rows are written by a heartbeat, so a postgres_changes subscription reports
+-- the change directly.
+--
+-- Without this line the client would still subscribe successfully and report
+-- SUBSCRIBED, then receive nothing — and because the client slows its poll once
+-- realtime is live, the Active list would refresh every 30s instead of every 3s.
+-- A subscription to an unpublished table is worse than no subscription at all.
+alter publication supabase_realtime add table verse_chat_presence;

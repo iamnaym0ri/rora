@@ -1,0 +1,506 @@
+[
+  {
+    "path": "backend-logic/middlewares/requireAuth.js",
+    "beforeSha256": "d70eb9a8f2bf75b1bbf53305eb49c7920da6c71161afccfdeb1c645f6b73b961",
+    "afterSha256": "f2fbf9dec6c7e28dc4f22211f8e948a679e3f9a7006616f37d0e400231ec642a",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/privPortalRouteAllowlist.js",
+    "beforeSha256": "864c9f2b59f305f61ff38756185a37acaf498574ee8d078ae5f8aebb25601499",
+    "afterSha256": "4b044671499a1911f05f99e3778322501341207e67b136fcd8450ce5074fb700",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+    "beforeSha256": "bfbc8863a63b4221d26e6afa5724f033b988a68a8c51998e095acbcc73780062",
+    "afterSha256": "bf81b763f7d6432fe21d47d073e64e70c9a5ef83c81ba4268fd84af1f2a479cb",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "beforeSha256": "bd13cb2477927780a1ca5bb4666f52ebc0329b0b9798488d8fdd6475447e844a",
+    "afterSha256": "817b06bc9bbfaa3d0856ec9117f9bb5a6aad705d3ff51aaf886d45b7c73456dd",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/birthdayPolicy.js",
+    "beforeSha256": "9e1884dc50604f424af58520e6896635d02357e44437103d8389c7f825e33a4e",
+    "afterSha256": "89bcf1239d562499d7b13a20294715f8a19b25385b6d6f11e4335e4917c47935",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/legalCatalog.js",
+    "beforeSha256": "cf4c456456a21f9e2f1f6d32bb15d6c081e6ce77c2a37fe39f48678a1fca8814",
+    "afterSha256": "745480c3ca6a35a9c6f239cd08131cc44be0a455474f3e3b8b8c39f15f9310a5",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/legalPolicy.js",
+    "beforeSha256": "4629342f83abe1814c62b1e2840935dcf9e0550ca7e7305fc7b73ad7cddb1b7e",
+    "afterSha256": "17ddc9619d307b9f6e738e35f58cb747f03aa15107025c0f71bf6f24f407d4dd",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/sessionGuard.js",
+    "beforeSha256": "804c2239d065c82e8478ed3c50344664a576b0c36c2c239757832ab7188ad731",
+    "afterSha256": "70b6ae18be7bd49ea9ad63f47b5508a16d0767fcc050ad6cdf7525aacaeead7f",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/contracts/sessionUser.js",
+    "beforeSha256": "53e35120b6acc0d2a3808814cb4def0ba82295f0b3c3ae28738f869a5c7e176e",
+    "afterSha256": "2121ff039cbe63989362a48b7f3bd01b4b8f79b482ce3f1ed67f52bc2c88a3e1",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/mainController.js",
+    "beforeSha256": "454d657aa06502b8db29fe8a5f8f079539998196f50f08bde747284abeaf263a",
+    "afterSha256": "28ebb191fd3a941afa333a28136994933197a06c70b528a8ec63d88e4a917ff9",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/models/authOnboardingModel.js",
+    "beforeSha256": "9427cb9a29afa673689d0933df3ad3207ab62d577c0932e9d1c91bdde902e77c",
+    "afterSha256": "38772888ec7f95fd169bb609b09921b22484e483ed5ae9f4da303ee5bffa9894",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/models/signupEligibilityModel.js",
+    "beforeSha256": null,
+    "afterSha256": "699974f4a237daa8040fe7472ff2452bf47227454b70c8ccc101dfa9fe6e89a1",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "backend-logic/roraArch/schemas/birthdaySchema.js",
+    "beforeSha256": "0aaf2afd60f30d2c17510f38c8a31127779f51713c9e7ba9deb6fa0db50940de",
+    "afterSha256": "3414783aa4179e7bae4fb76be9654b49a1bce7ab80402b210a0190cb43540dce",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+    "beforeSha256": "e4825292d3c7c0904f198c0f76a9c2dbfb3e042c01f2e2d1e806c1870260d0e4",
+    "afterSha256": "a35fef5b01b56074dcca8b35a371ee7cc270adae8fbc6ecf5757d768fae13ed0",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/services/authOnboardingService.js",
+    "beforeSha256": "39d388be8ec277250354c292ddc815aeacd7837676e06f4ad5ec35401eebafa6",
+    "afterSha256": "0ab143875c8d980564ab881bc1730654ea7460494c3241afbd040981b853ee9a",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/services/birthdayService.js",
+    "beforeSha256": "1f5cdd5012ad3f6d313dbb7df831b26aaae8dff6353343585b2476cf3687286f",
+    "afterSha256": "89b3847374a3794967ce33e1b8cc9e4d365a7262c61f3cba77ea4156f699e6c0",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/services/identityService.js",
+    "beforeSha256": "348bd0f6e2fd7850182db8940975d96eb88dfbe9e41481ad5389c3d85b1d25ed",
+    "afterSha256": "1a3a2d878700a833b43325c2139257024fccdddd0e04ff8dc20a8afa06da8b3c",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/services/legalConsentService.js",
+    "beforeSha256": "93f3f484c78a7242204b29f5f9b11f437483d2f600ec3981a74b5f990557a0ab",
+    "afterSha256": "142c1f50b28f6514066abf1dcbae029f72712892d0f7a1c07eba5468724a5364",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/roraArch/services/signupEligibilityService.js",
+    "beforeSha256": null,
+    "afterSha256": "75c02aa04aeb14d136522b0a977f86812e21ea912e797d87f1fd22a40955090d",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "backend-logic/scripts/sql/2026-09-07_legal_eligibility.sql",
+    "beforeSha256": null,
+    "afterSha256": "69a0d8e70aaf8c2430a0b05f8b0e8762c38f6995e44b610c8f684ae7337b6df0",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "backend-logic/shared/legalCaseWorkflow.js",
+    "beforeSha256": null,
+    "afterSha256": "f2e8bec65c6fe295b61f255197bb6b49410bfd9c1a717e335061cf52bd13d8ff",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "backend-logic/shared/logPrivacy.js",
+    "beforeSha256": "7c0f9c7fb20ec6330d1aae667ae4bd9e4602d9a30b4dafa53103f38759434177",
+    "afterSha256": "07907f6f4b4e9b3ccb6286f4df953af91cf33a35ad344f7b2c6a75e900ca4f58",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/shared/mediaUpload.js",
+    "beforeSha256": "7a579ed92d2a5359bb09123382285722cebb22606c3f96d52c696d6dedb02909",
+    "afterSha256": "61a770287b13a1a74c83a975ba81b0ccefc6c35b3614a8e9e09d71f4cd0c60f9",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/tests/authOAuthContract.mjs",
+    "beforeSha256": "2bee48d9b9785c56b86abcf382da40d75a0cbc9c40a6c3a84619bbc71c37f8e8",
+    "afterSha256": "42198f2a4b923988678e5d6ab54a396f381ae362b2bee6299e6ac91df8931c43",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/tests/birthdayCompletion.test.mjs",
+    "beforeSha256": "51a3bbf31c2d919be7b60ac5de8afe777b3a4e71688265d187fea02a2fc17bd7",
+    "afterSha256": "44b0c7d4aeaed6c5fcb36052161de11ba49dd41da9b0c09c251d4f8e41cc4b3a",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/tests/birthdayPolicy.test.mjs",
+    "beforeSha256": "29daada2bbfd6a87a72bf096901186c5c441ca33bf388041dd02dbb3274e7e57",
+    "afterSha256": "541b7c4e13174676df6e8cd4fc5a7d49801c24c14a2801e07951228fca1d0b8f",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/tests/legalAuthBoundary.test.mjs",
+    "beforeSha256": "32918814edb2be5e10086a1f620a1b5837d2b76abaee6468967e09a159f871e2",
+    "afterSha256": "ab8b6112e52680f9d537b466dec3ee5d83f303193151374ed514c5c550a458d1",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/tests/legalCaseWorkflow.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "ef9d18577561bcef94f1a74ed4f263b6073491a10a4b4549f86c0868b056cd68",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "backend-logic/tests/legalCompletion.test.mjs",
+    "beforeSha256": "9cdbe4705c58555eeb5d89cbab359b9ac5c8e3214c6de358fa07c265add4dece",
+    "afterSha256": "6faf2e53defb5d1be96d775565858be90b3ff331d2b76857254a9b38d170afa1",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/tests/legalCompletionPgProof.mjs",
+    "beforeSha256": "7d80557b2a6287122892770d4a175e71645d620d8fc32bf34e458d7c2a4a7966",
+    "afterSha256": "7f5a6de5a797fb64bfccc0ca8068eb760c7f63e0262822422c1e85ac4b569a83",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/tests/logPrivacy.test.mjs",
+    "beforeSha256": "e5d96d5997c335cb402d66309a54570e1449377fec81c69ef266f0229eb81b05",
+    "afterSha256": "7392e9e1b67c2709007aca27ab3889fd73b7b8caf17c3e87354c19ac8244dd58",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/tests/noExternalServices.mjs",
+    "beforeSha256": null,
+    "afterSha256": "b8c2fccd75a285a78a729fb19b4ea7605bd8454e5d7c9bb49e3627a5ba600ba2",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "backend-logic/tests/privilegeListContracts.test.mjs",
+    "beforeSha256": "7758b48f79634bf7c6626265e03e988edb8604b40afd1fec7bb5ea33095fea2e",
+    "afterSha256": "6aefd53df64823f7cff08610359b13fc4e24b0eaee1b5cf1c4c0d4d982cb1ce1",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/tests/signupBirthday.test.mjs",
+    "beforeSha256": "684f0555f72619d18bf794fe5c2f61e37c58b442a204ad1991b10919419b6217",
+    "afterSha256": "3a2e13638895ca3ca6b1ea2bdfd5b4d7f510fc4921d3d17b5a2a8ce349514eed",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "backend-logic/tests/signupEligibility.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "715cb83ce1d1c02b94ad8d107daa7f8693e0292aa8f2198791b5d7dc8d72b45f",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "backend-logic/tests/signupEligibilityModel.test.mjs",
+    "beforeSha256": null,
+    "afterSha256": "2ad698d793a6f05e9f0e1132ae195785af290e0c1748046eb644fd9474dd503f",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "backend-logic/tests/signupEligibilityPgProof.mjs",
+    "beforeSha256": null,
+    "afterSha256": "b7a0e430535ed674c9a10a946ed9e66dfcab6cf641be9d21070d0f615b347097",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/build-completion-diff.py",
+    "beforeSha256": "0da348d8fe54c7c13cfc860c5a7c6c70fae60eb5b7e6b11c66f655663a3a357f",
+    "afterSha256": "fbd02f04176212bb3116dea4b43e9e374dcf9dfabb64e674d4ff9f5ab2b29929",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/build-completion-register.py",
+    "beforeSha256": "6f9941b097dfd7d2df9efe101f4f75c25eaf471ca716cadd5f4cb323b61ab309",
+    "afterSha256": "300230faaae1053ccf56d2e6818d5f4ccff8d81912d29af40b0d8f7c5c58ce41",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/build-legal-catalog.py",
+    "beforeSha256": "99ae2175485d6fe8c1d20289b74ff4c6798ebe8968c94fab798afb78dfcd11af",
+    "afterSha256": "ee4a749492dae186bc11464c038e38c61c7ce520b4e6349c14275142302f6a6e",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/canonical-candidate.json",
+    "beforeSha256": "307362cb0da443c9fc8c2d0af418bfee36622329fa26997442c47a0cbef3916f",
+    "afterSha256": "077d7fb08c7eede2736f886909aa5a1b1312a06dfbe0f96147829afa1606dd45",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/completion-report.md",
+    "beforeSha256": "c9f1d673e96422b12a97261b8276c052e26eecd0b16d33ad4858b3d87d9ee750",
+    "afterSha256": "4facdfa1abf420f3a0f7ae212a8e27078e26b5a3fe36ee40983f1565f1527874",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/evidence-checkpoint.json",
+    "beforeSha256": "31ba33a1996b9e44870ecbc2e1f51298a56407256ae5cfd7794e5385bccf6e3f",
+    "afterSha256": "707e4832e644ea59c51853d0f4bca47f4e70fbfa9c92caa2dc42e53fc768b479",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/finding-dispositions.json",
+    "beforeSha256": "ff922ab770c030dd16529bc29d21d52e3297f0dec624f193d9c918268d1af436",
+    "afterSha256": "84c78e82e95e90fe562932bd94771e9ab93f377f68bd04cc54180a5e28a8f1d9",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/operating-pack.md",
+    "beforeSha256": "f3387ccc70fa94d689746e24495e7bb1c51889a9dafb5b5f990ffa0b3b6b6da3",
+    "afterSha256": "2b81dbaf1724a912f66bcf8f92f1de7966c9c9ad7e519a559a180c4927b887ea",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/owner-decisions.md",
+    "beforeSha256": "520e5f2d256b7999b843a1610dfd6e8b2dbf0313c961e316a4d07155e620b461",
+    "afterSha256": "1e15070fb34225fc0227ddafcef900ed547cd44765e9a40fb228808eefdf3a22",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/package-checks.json",
+    "beforeSha256": "31fa5a19c65530a5da07bbc7a2cf52d72b1dcf6a7f82a8cd1478b2286ce8a9fe",
+    "afterSha256": "d62febcce09cac7d7eb91a9e18f6a8207d6af68bc51930bda4a9afa0e8fe83a2",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/build-report.py",
+    "beforeSha256": null,
+    "afterSha256": "57aa4846d0bb0da82c1c5805203150161e1119d043b89467a6244cc7735a4517",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/child-access-review.md",
+    "beforeSha256": null,
+    "afterSha256": "fc75c962ecb4c27f1318d56c9e5815349ac248937e03ea1c1f09c80b4e61a315",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/owner-operations.md",
+    "beforeSha256": null,
+    "afterSha256": "998b1e14449d1c5be6eb7e58d419be635075d8e379e28839918788aef14781d9",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/prepare-release.py",
+    "beforeSha256": null,
+    "afterSha256": "249532c2070d0b1abbba23d18b09c625493d69f15daa0308507bc0febf0aec2f",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/release-runbook.md",
+    "beforeSha256": null,
+    "afterSha256": "2067a27e3e9f012679b1eed5e8752f0b8cd1395e9e5b1f253f2597471016bc9f",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/report.md",
+    "beforeSha256": null,
+    "afterSha256": "f93cfa3fae264dd215a8f25f36a16bbb012b7bf6db20bd2d5da2cde2404307f9",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/refinement/verification.md",
+    "beforeSha256": null,
+    "afterSha256": "8c2f7de216c696e3c19729b4ad82356a0805a7da76431536f63c43cf68940beb",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/release-plan.md",
+    "beforeSha256": "080cd1e4f644b1542c62b5c95551f6928065ce986c398b079292320f56e97e22",
+    "afterSha256": "54027b4178658e1cb75424c5220f2a14699a8c4f93f0f67b865f453672020609",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/remediation-register.md",
+    "beforeSha256": "93459ca199509f8a5533fbbc685fcdc0f6d4ae2ec7de4a3b2186237d49a25531",
+    "afterSha256": "c92ea8918b0021549c5f1a729ed14d14becfbcb90b567e365209c778804e8ddb",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/source-changes.json",
+    "beforeSha256": "eb1247a615f53d67bb2c824e41a66dc71b3b134bffd900d75aad0420eadcf218",
+    "afterSha256": "7480d39560e37e9204f0960e1698625a4310b5d70e4d417e534edbc0f4042962",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-completion-2026-09-06/verification.md",
+    "beforeSha256": "3a26ec853246a28767e3964ac1696d182e0858f38795a4d39a8d2aa5f6705575",
+    "afterSha256": "5c2fed0c1662ccdea63d3729aab985dc7b353c60182efe3b69209da4b266ef82",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/build-drafts.py",
+    "beforeSha256": "43f5e082aecf0396777d67eebf9e06838ccf05bf597b56f9b02ee0f49f864640",
+    "afterSha256": "b5c818794ddad6d9e1ef98a5be38e10eb842b9d695c3749cdc085627d1a42817",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/completion-overrides.py",
+    "beforeSha256": "d4b13c7439123acfa506f0f4d5bc7dfea72fa37ce5ce9b23082ef89b06a1813a",
+    "afterSha256": "5eb5b60900d6da569f10593e522ca3cf9b65970de02353b0d23da6b63404ae5a",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/coverage-verification.json",
+    "beforeSha256": "1645628fad3d2be0fee84f07f58c838af3a180b1800c2dfa453d091605b7a2d5",
+    "afterSha256": "98a8eb74770888541f4ffbab4aaadb09ad260d04d69ec031a5a3f0cb23e53f8f",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/finding-coverage.json",
+    "beforeSha256": "af78773d107fb91c1417dd8ac97ef988618f4bfc7157849f682074c27aca22a8",
+    "afterSha256": "443cf5ff02f0fd2eca66172f2356942b12560d663a5d7d6ecf2c6a8b7c8167a0",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/flow-coverage.json",
+    "beforeSha256": "d9f5583766085205124f3cfdaeff3718efdce2c99ce0a5b1519b13b982b099a8",
+    "afterSha256": "174a13fdc639cc604049336d86d2370ccd2930a931005cb356b509700db9e1c4",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/old-to-new-claims.json",
+    "beforeSha256": "b0e2da288fa01fb950825f9009aabc6c706aef0c46446e79f74333271481420a",
+    "afterSha256": "5677247ae9d4f22ef01003e1bca7f58cda40b3de6cf29b4add15778522035f85",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "docs/reports/legal-update-2026-09-06/sentence-evidence-map.json",
+    "beforeSha256": "8d37222ce458a7274453a28ec6dda09c7265c315006d1e346ad3a2531771527b",
+    "afterSha256": "39db01864e5f1f420b2a2d432c498e49ac248069f54210ecc98aee5342d67470",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/scripts/verifyLegalReleasePreview.mjs",
+    "beforeSha256": null,
+    "afterSha256": "ef2f65186b8d33f8e6b12b09d08cbedc636e4fe09250763d79f033c154e5edbf",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+    "beforeSha256": "78502f635c22205f04f80f62df3a81fc2c62fc349907971f7d7310dd017b11ce",
+    "afterSha256": "5e2512b89ce1378f04946776d525ae99a56b81e06bf653e640883a82c49b9963",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "beforeSha256": "1f7d8ae3058fc91e10d904376c9d1d61ef3dff65b79533919bb632c4d5a13add",
+    "afterSha256": "ee2adc73e859da783f3f2037e20a54c28f5bcff52843de22453c25c5a7e7e574",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/Contact.jsx",
+    "beforeSha256": "6400ddd22402b343ea2426fa3f7e78b4b641ce0661854255a62ad3f665f772d2",
+    "afterSha256": "2a6b0d05f362125cacc5961bfec6f2a7200922690d8768dece1d65417240b01f",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/Register.jsx",
+    "beforeSha256": "1948d8b27640e0aa8e1299a05af6b5cab113d1dc88ebe769792fc8fb898b64b2",
+    "afterSha256": "a540e6a3d0e8b6b479674752837424e006aff4eed348ee5c21bd21a3099ce111",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/RegisterComplete.jsx",
+    "beforeSha256": "4851df138598b974fb3a14095683b24bd380efcb6d26ad9e88359e3eba42a7cf",
+    "afterSha256": "604b237723c59f74c617724c7457418d3b43e281b7320794397fc78c63451347",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+    "beforeSha256": "7e00fe2f7e37ed2492bb834b1d1c02a18db382c22aa1c540b3d62855509e71ca",
+    "afterSha256": "e11185649deabe4e7f82927d4a4e05d0a204cdf49e29ceb8bcc8d80bd17eb217",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+    "beforeSha256": "bd3204461fa35a5c698b1fd0d5f720a17bd20a1239a4035c9130bbafdca1e785",
+    "afterSha256": "f1834135fecf732004047d0507b4d08b11a5b4bbbc174741adfc426464c5fefc",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/birthdayPolicy.js",
+    "beforeSha256": "ecab5c163170f25511c746d4af95cfbb5e7858e8de64ece0279c782c05fc485b",
+    "afterSha256": "29f19372e68ca1e656c61331e2ec06fe4a55b1ac3b2eb322a14345ed9857f238",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/auth/screenBirthday.js",
+    "beforeSha256": null,
+    "afterSha256": "e4c4b06848b3966de0a4be7bde1959b68593775bbcdfb716a5a8bac230066f42",
+    "baseline": "new refinement artifact"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+    "beforeSha256": "1ef25f1f8345a09f25d16f0e045da30efa44939909213609c7663997d8e10bd9",
+    "afterSha256": "7957933dcdc4983808780f11e9c95e7832e744a76b05f5e0273b299ba3e60f3a",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/LegalHistory.jsx",
+    "beforeSha256": "5c306fcf98aa7088592756aa9aa6f5a8887cc562e89b85387da74b221b396c43",
+    "afterSha256": "d58cdb2640715e3f64d102e3aa32a412975100e188d5565a5c1488e50aea958b",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/review/drafts.json",
+    "beforeSha256": "f023e474ab2d30d21fe68370bedb1f9b91ce8c2549d5e0b724e4b3e4ee2b0c80",
+    "afterSha256": "fdc689666453abd7c4510917e535bdeb1529aa49edddb58ed66f42c337a8e89a",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/tests/visual/auth-uuid-compatibility.spec.ts",
+    "beforeSha256": "7f02ef3a378c955f391f5b1f117606f75c35d84ac4a65ac47f8e1ac459fe1ca5",
+    "afterSha256": "55109e7408d3908dc282f5fa12bc4e401d309cd18e5da32542cfe5c69b0f04dd",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/tests/visual/helpers.ts",
+    "beforeSha256": "884d5dd481a2e0cec4df00272bff3f238fe66065e3bf2b9de8a91cbc47745c6f",
+    "afterSha256": "72356409aa8a7b85b1fea946fb8647adbd56fb90c4278083eb425ce58e00ab8c",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/tests/visual/legal-update.spec.ts",
+    "beforeSha256": "abe0d3c639f3f698721427bb7a295e52296c46263d66acb87ef7a60c32c605c9",
+    "afterSha256": "6cfc955b4c546a73f5d5ead26c396abcc46348dfc5a6ffbd97585c89a8c0d528",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/tests/visual/signup-redesign.spec.ts",
+    "beforeSha256": "1bee04fa53a658dc9a23270cdf2bcd5cacf0d1f3a1ff8e5b87fc78e057c7ec84",
+    "afterSha256": "43baafa1a373fd381f5f8388a435ed65930fa9b0a64af6080b4c80293fd77f51",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "rora-frontend/vite.config.js",
+    "beforeSha256": "9ccafe38376d2cf3a03bc6e568d18eca435ac417a051544b6570f24b83a1e358",
+    "afterSha256": "0b6940e0d8dabf4a0ab8929b322a776f3eb5bb9304ce981adb22763b91e8e49e",
+    "baseline": "dirty checkout at task start"
+  },
+  {
+    "path": "shared/auth/birthdayPolicy.js",
+    "beforeSha256": null,
+    "afterSha256": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
+    "baseline": "new refinement artifact"
+  }
+]

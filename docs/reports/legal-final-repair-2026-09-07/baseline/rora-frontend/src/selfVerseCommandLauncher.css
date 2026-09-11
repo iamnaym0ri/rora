@@ -1,0 +1,273 @@
+/* FINAL UI REALIGNMENT — Global self-verse Command Launcher.
+ *
+ * A compact, draggable, collapsible floating button. Global to every
+ * self-verse (NOT scoped to a recipe / navigation skin). The default is the
+ * final control-plane standard: a top-right circular terminal puck with dark
+ * blurred glass. position:fixed so it never pushes layout down.
+ */
+
+.rora-cmd-launcher {
+  position: fixed;
+  z-index: 220; /* above the room runtime; below the command-panel overlay */
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* Safe-area-aware top-right default when no dragged position is persisted. */
+  top: calc(env(safe-area-inset-top, 0px) + 74px);
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: rora-cmd-launcher-drift 7.5s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.rora-cmd-launcher[data-dragging="true"] {
+  cursor: grabbing;
+  animation: none;
+}
+
+.rora-cmd-launcher__button {
+  appearance: none;
+  cursor: grab;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 16px 42px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(18px) saturate(128%);
+  -webkit-backdrop-filter: blur(18px) saturate(128%);
+  transition: background 140ms ease, border-color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+}
+.rora-cmd-launcher[data-dragging="true"] .rora-cmd-launcher__button {
+  cursor: grabbing;
+  transform: scale(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 52px rgba(0, 0, 0, 0.6);
+}
+.rora-cmd-launcher__button:hover,
+.rora-cmd-launcher__button:focus-visible {
+  background: rgba(0, 0, 0, 0.72);
+  border-color: rgba(255, 255, 255, 0.34);
+  outline: none;
+}
+.rora-cmd-launcher__button:focus-visible {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.82),
+    0 16px 42px rgba(0, 0, 0, 0.48);
+}
+
+.rora-cmd-launcher__glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: rgba(255, 255, 255, 0.92);
+  animation: rora-cmd-launcher-glyph 8.6s ease-in-out infinite;
+}
+
+.rora-cmd-launcher__label {
+  white-space: nowrap;
+}
+
+.rora-cmd-launcher__kbd {
+  font-family: var(--rora-font-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-size: 10px;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 5px;
+  color: var(--rora-text-base, #f4f4f7);
+  opacity: 0.6;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--rora-rail-border, rgba(255, 255, 255, 0.12));
+}
+
+/* Collapsed: icon-only puck. */
+.rora-cmd-launcher[data-collapsed="true"] .rora-cmd-launcher__button {
+  width: 48px;
+  min-width: 48px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.rora-cmd-launcher__collapse {
+  appearance: none;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--rora-text-base, #f4f4f7);
+  opacity: 0.55;
+  background: var(--rora-bg-elevated, rgba(20, 20, 28, 0.82));
+  border: 1px solid var(--rora-rail-border, rgba(255, 255, 255, 0.14));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: opacity 140ms ease;
+}
+.rora-cmd-launcher__collapse:hover,
+.rora-cmd-launcher__collapse:focus-visible {
+  opacity: 1;
+  outline: none;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .rora-cmd-launcher {
+  top: calc(env(safe-area-inset-top, 0px) + 112px);
+}
+
+/* Switchboard presentation — its domain mast reserves a slot for this puck
+ * (switchboard.mast.css / switchboard.tokens.css) so the global launcher lands
+ * inside the mast, where the recipe's removed Command button used to sit. Must
+ * follow the four_region_chat rule above: same specificity, later wins.
+ *
+ * Stacked mast (< 768px): the slot is the identity band's end inset, so the
+ * puck sits at the band's top-right. */
+.verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+}
+
+/* Single-row mast: the slot is the gap BETWEEN the identity band and the
+ * context island, so the puck moves left of the island rather than on top of
+ * its controls, and centres in the taller mast.
+ *
+ * The offsets are the Switchboard's own geometry, resolved here because a
+ * position:fixed element cannot read `--sbw-*` (they are scoped to `.sbw`):
+ *   right = island inset (14) + control-island width + half the free gap
+ *   top   = (mast height 124 - puck 48) / 2
+ * Changing --sbw-island-inset, --sbw-control-island-w or
+ * --sbw-mast-launcher-gutter means changing these with them.
+ *
+ * Tablet (768–999): island 320, gutter 66 → right = 14 + 320 + 9 = 343. */
+@media (min-width: 768px) {
+  .verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
+    top: calc(env(safe-area-inset-top, 0px) + 38px);
+    right: calc(env(safe-area-inset-right, 0px) + 343px);
+  }
+}
+
+/* Desktop (>= 1000): island 365, gutter 82 → right = 14 + 365 + 17 = 396. */
+@media (min-width: 1000px) {
+  .verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
+    right: calc(env(safe-area-inset-right, 0px) + 396px);
+  }
+}
+
+/* ── Channel Hub ALTERNATIVE layouts (P-4) ─────────────────────────────────
+ * Neither alternative renders an entry point for this launcher — it stays the
+ * one globally injected puck, with unchanged behaviour, ownership, eligibility
+ * and access logic. What changes is only where it lands, because neither layout
+ * has the canonical 124px mast whose island the rules above are measured
+ * against.
+ *
+ * The anchor is the top inline-end corner of the shell in BOTH alternatives,
+ * and each layout keeps that corner clear with its own reserved gutter
+ * (`--chx-launcher-gutter`, mirrored in channelHubLauncherGeometry.js). These
+ * rules carry one more attribute than the canonical rules above, so they win on
+ * specificity wherever they apply and the canonical anchor is left byte-identical
+ * — production stamps the canonical key, so no live Verse is affected today.
+ *
+ * Declared after the `min-width` media rules above so they also override the
+ * canonical tablet/desktop island offsets. */
+.verse-surface[data-channel-hub-presentation="switchboard"][data-channel-hub-layout="stage_forward_rail"] .rora-cmd-launcher,
+.verse-surface[data-channel-hub-presentation="switchboard"][data-channel-hub-layout="community_map"] .rora-cmd-launcher {
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+}
+
+@media (max-width: 640px) {
+  .verse-surface[data-channel-hub-presentation="switchboard"][data-channel-hub-layout="stage_forward_rail"] .rora-cmd-launcher,
+  .verse-surface[data-channel-hub-presentation="switchboard"][data-channel-hub-layout="community_map"] .rora-cmd-launcher {
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+  }
+}
+
+@keyframes rora-cmd-launcher-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  24% {
+    transform: translate3d(-1px, -3px, 0) rotate(-0.2deg);
+  }
+  52% {
+    transform: translate3d(1px, -1px, 0) rotate(0.18deg);
+  }
+  76% {
+    transform: translate3d(0, 2px, 0) rotate(-0.12deg);
+  }
+}
+
+@keyframes rora-cmd-launcher-glyph {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.92;
+  }
+  48% {
+    transform: translateY(-1px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rora-cmd-launcher,
+  .rora-cmd-launcher__glyph {
+    animation: none;
+  }
+  .rora-cmd-launcher__button { transition: none; }
+}
+
+/* Phones: keep it compact and safe-area aware at the same top-right anchor. */
+@media (max-width: 640px) {
+  .rora-cmd-launcher {
+    top: calc(env(safe-area-inset-top, 0px) + 64px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+  }
+  .verse-surface[data-region-policy="four_region_chat"] .rora-cmd-launcher {
+    top: calc(env(safe-area-inset-top, 0px) + 68px);
+  }
+  .rora-cmd-launcher__button {
+    min-width: 44px;
+    height: 44px;
+    font-size: 10px;
+    padding: 0 12px;
+  }
+  .rora-cmd-launcher[data-collapsed="true"] .rora-cmd-launcher__button {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
+  .rora-cmd-launcher__kbd { display: none; }
+}
+
+/* Stacked-mast Switchboard: the slot is the identity band's end inset.
+ * The boundary is 767.98 rather than the 640 used for the puck's own sizing,
+ * because THIS value has to agree with the Switchboard's mast composition —
+ * which flips to the single row at a 768px shell. Anywhere the mast is already
+ * a row, the puck must already be in the row's gap; anchoring it top-right
+ * there would drop it straight onto the island's controls. */
+@media (max-width: 767.98px) {
+  .verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+  }
+}

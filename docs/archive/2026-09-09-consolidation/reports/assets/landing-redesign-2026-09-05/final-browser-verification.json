@@ -1,0 +1,180 @@
+{
+  "errors": [],
+  "badResponses": [],
+  "heroMotion": {
+    "before": "matrix(0.987286, 0.158953, -0.158953, 0.987286, 0, 10.8882)",
+    "after": "matrix(0.985131, 0.171805, -0.171805, 0.985131, 0, 17.9814)",
+    "changed": true
+  },
+  "mainTransition": {
+    "before": {
+      "x": 83.74496459960938,
+      "y": 236.0380096435547,
+      "width": 400.97882080078125,
+      "height": 337.20521545410156
+    },
+    "after": {
+      "x": 617.03125,
+      "y": 398.640625,
+      "width": 705.78125,
+      "height": 266
+    }
+  },
+  "initialMetrics": {
+    "lcp": 216,
+    "cls": 0.06610972644193673,
+    "longTasks": [
+      68
+    ],
+    "resources": [
+      {
+        "name": "space-grotesk-latin.woff2",
+        "bytes": 22588,
+        "decoded": 22288
+      },
+      {
+        "name": "index-C7skKz0D.js",
+        "bytes": 74718,
+        "decoded": 242026
+      },
+      {
+        "name": "index-T6BS0GBC.css",
+        "bytes": 15682,
+        "decoded": 73926
+      },
+      {
+        "name": "pacifico-latin.woff2",
+        "bytes": 32580,
+        "decoded": 32280
+      },
+      {
+        "name": "cormorant-italic-latin.woff2",
+        "bytes": 39560,
+        "decoded": 39260
+      },
+      {
+        "name": "cormorant-latin.woff2",
+        "bytes": 37940,
+        "decoded": 37640
+      },
+      {
+        "name": "portrait-blue.webp",
+        "bytes": 55628,
+        "decoded": 55328
+      },
+      {
+        "name": "reader-detail.webp",
+        "bytes": 31144,
+        "decoded": 30844
+      },
+      {
+        "name": "main-detail.webp",
+        "bytes": 61286,
+        "decoded": 60986
+      },
+      {
+        "name": "phone-profile.webp",
+        "bytes": 117966,
+        "decoded": 117666
+      },
+      {
+        "name": "portrait-alley.webp",
+        "bytes": 36250,
+        "decoded": 35950
+      }
+    ],
+    "navigation": {
+      "name": "http://127.0.0.1:4180/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 44.19999999925494,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentEncoding": "gzip",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.29999999701976776,
+      "domainLookupStart": 1.199999999254942,
+      "domainLookupEnd": 1.199999999254942,
+      "connectStart": 1.199999999254942,
+      "secureConnectionStart": 0,
+      "connectEnd": 1.5,
+      "requestStart": 1.5999999977648258,
+      "responseStart": 4,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 4,
+      "responseEnd": 5.399999998509884,
+      "transferSize": 1083,
+      "encodedBodySize": 783,
+      "decodedBodySize": 1820,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 12.899999998509884,
+      "domContentLoadedEventStart": 43.399999998509884,
+      "domContentLoadedEventEnd": 43.5,
+      "domComplete": 44.19999999925494,
+      "loadEventStart": 44.19999999925494,
+      "loadEventEnd": 44.19999999925494,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    }
+  },
+  "responsive": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "documentWidth": 1440,
+      "missingLoadedImages": [],
+      "clippedHeadings": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "missingLoadedImages": [],
+      "clippedHeadings": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "documentWidth": 768,
+      "missingLoadedImages": [],
+      "clippedHeadings": []
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "documentWidth": 360,
+      "missingLoadedImages": [],
+      "clippedHeadings": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "missingLoadedImages": [],
+      "clippedHeadings": []
+    }
+  ],
+  "words": {
+    "primaryNarrativeWords": 230,
+    "text": "A SOCIAL WORLD, A LITTLE MORE YOURS\n\nYour people.\nYour place.\n\nYour kind of different.\n\nA social home for your people, your words, and your work. Find a place—or make one.\n\nFind your place\nTake a look MANY WAYS TO BELONG\n\nCome on\nin.\n\nA Verse is your own place on Rora—for conversation, writing, or visual work. ROOM FOR YOUR NEXT LITTLE OBSESSION\n\nAn idea.\nThen a place.\n\nDescribe what you have in mind.\nRora sets up the space.\nYou bring it to life.\n\nTry it. It’s your turn. Pick a layout. Find your finish. Keep your point of view.\n\nInside the real Design Studio ALL YOUR LITTLE WORLDS\n\nDifferent places.\nOne way home.\n\nMain keeps your people and places close.\nYour posts, the work you joined for, and a way back in. All you.\nIn your own way.\n\nOne account, a profile for each place.\nChoose the name, image, and bio that fit. A RORA-MADE VERSE · BETA\n\nFollow\nyour curiosity.\n\nA little visual rabbit hole.\nA whole lot of “that’s so me.”\n\nExplore the Aesthetic Verse’s seeded image library, save to boards, and watch your taste take shape.\n\nExplore the Aesthetic Verse\nLog in to enter THERE’S ROOM FOR YOUR KIND OF DIFFERENT.\n\nYour next\nfavorite place.\n\nFind it. Make it. Make yourself at home.\n\nGet started with Rora\nCreate an account, then explore or make a Verse."
+  },
+  "measurementConditions": "Built Vite preview on localhost:4180; Chromium desktop, normal CPU, no network throttle. Lab observation only; not field Core Web Vitals."
+}

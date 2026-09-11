@@ -1,0 +1,55 @@
+.rora-loading-state {
+  width: 100%;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.rora-loading-state--full {
+  width: 100vw;
+  min-height: 100vh;
+  background: #000000;
+}
+
+.rora-loading-state--compact {
+  min-height: 0;
+  padding: 6px 0;
+  gap: 8px;
+}
+
+.rora-loading-state--compact .rora-loading-state__spinner {
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
+}
+
+.rora-loading-state--compact .rora-loading-state__label {
+  font-size: 0.72rem;
+}
+
+.rora-loading-state__spinner {
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  border: 3px solid rgba(255, 255, 255, 0.22);
+  border-top-color: #ffffff;
+  animation: rora-loading-spin 0.9s linear infinite;
+}
+
+.rora-loading-state__label {
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+@keyframes rora-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

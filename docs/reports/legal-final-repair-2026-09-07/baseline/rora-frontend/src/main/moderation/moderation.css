@@ -1,0 +1,368 @@
+/*
+ * Global block / restrict / report modals.
+ *
+ * Scoped under `.rora-mod-*` rather than `.main-*` because these mount ABOVE
+ * the router and render over the Verse runtime too, where the `.main-` cascade
+ * is not present and `verse.css` is. Every rule below is self-contained for
+ * that reason — including the box-sizing reset, which neither root guarantees.
+ */
+
+.rora-mod-overlay,
+.rora-mod-overlay * {
+  box-sizing: border-box;
+}
+
+.rora-mod-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 5, 10, .74);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: inherit;
+  animation: rora-mod-fade .16s ease both;
+}
+
+@keyframes rora-mod-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.rora-mod-card {
+  width: min(460px, 100%);
+  max-height: min(88dvh, 760px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: linear-gradient(180deg, rgba(13, 14, 18, .99), rgba(6, 6, 9, .99));
+  box-shadow: 0 30px 76px rgba(0, 0, 0, .58);
+  color: rgba(235, 241, 250, .94);
+  overflow: hidden;
+  animation: rora-mod-rise .2s cubic-bezier(.32, .72, 0, 1) both;
+}
+
+.rora-mod-card.is-report { width: min(520px, 100%); }
+
+@keyframes rora-mod-rise {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.rora-mod-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.rora-mod-head-copy h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+
+.rora-mod-head-copy p {
+  margin: 3px 0 0;
+  font-size: .8rem;
+  color: rgba(196, 208, 226, .7);
+}
+
+/*
+ * `.main-shell-root button { width: auto }` (0,1,1) outweighs a single class,
+ * and the group overlays reuse this shell from inside the Main root. Every
+ * button here is qualified by `.rora-mod-card` so its size survives that.
+ */
+.rora-mod-card .rora-mod-close {
+  flex: 0 0 30px;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  /* `index.css` sets `button { padding: 0.6em 1.2em }` globally. With
+     `box-sizing: border-box` a box cannot be narrower than its own padding, so
+     a 30px width silently became 40.4px and the icon's content box collapsed
+     to ZERO — a visible button with an invisible X in it. Stating padding is
+     what actually makes the size hold. */
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .04);
+  color: rgba(226, 234, 246, .8);
+  cursor: pointer;
+}
+
+/* lucide renders a single <svg> as the sole child of an inline-flex control,
+   which Chromium collapses to 0 width unless it is told not to shrink. */
+.rora-mod-card .rora-mod-close > svg { flex: 0 0 auto; }
+.rora-mod-card .rora-mod-close:hover:not(:disabled) { background: rgba(255, 255, 255, .09); }
+.rora-mod-card .rora-mod-close:disabled { opacity: .5; cursor: not-allowed; }
+
+.rora-mod-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px 18px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.rora-mod-lede {
+  margin: 0;
+  font-size: .84rem;
+  color: rgba(206, 217, 233, .82);
+}
+
+/* ── Block vs restrict ─────────────────────────────────────────────── */
+
+.rora-mod-choice {
+  display: grid;
+  gap: 8px;
+}
+
+.rora-mod-card .rora-mod-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .03);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .14s ease, background .14s ease;
+}
+
+.rora-mod-option:hover:not(:disabled) { background: rgba(255, 255, 255, .06); }
+.rora-mod-option.is-on {
+  border-color: rgba(255, 255, 255, .34);
+  background: rgba(255, 255, 255, .08);
+}
+.rora-mod-option:disabled { opacity: .55; cursor: not-allowed; }
+
+.rora-mod-option-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.rora-mod-option-copy strong { font-size: .88rem; font-weight: 620; }
+.rora-mod-option-copy small { font-size: .75rem; color: rgba(196, 208, 226, .7); }
+
+.rora-mod-option-state {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: .66rem;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 130, .38);
+  color: rgba(255, 214, 130, .92);
+}
+
+.rora-mod-consequences {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.rora-mod-consequences li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: .81rem;
+  line-height: 1.45;
+  color: rgba(206, 217, 233, .84);
+}
+
+.rora-mod-consequences svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: rgba(150, 214, 178, .8);
+}
+
+/* ── Report reasons ────────────────────────────────────────────────── */
+
+.rora-mod-reasons {
+  display: grid;
+  gap: 5px;
+}
+
+.rora-mod-card .rora-mod-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rora-mod-reason:hover:not(:disabled) { background: rgba(255, 255, 255, .05); }
+.rora-mod-reason.is-on {
+  border-color: rgba(255, 255, 255, .26);
+  background: rgba(255, 255, 255, .08);
+}
+.rora-mod-reason:disabled { opacity: .55; cursor: not-allowed; }
+
+.rora-mod-reason-dot {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .3);
+}
+
+.rora-mod-reason.is-on .rora-mod-reason-dot {
+  border-color: rgba(255, 255, 255, .9);
+  box-shadow: inset 0 0 0 3.5px rgba(9, 10, 13, 1), inset 0 0 0 9px rgba(255, 255, 255, .92);
+}
+
+.rora-mod-reason-copy { display: grid; gap: 1px; min-width: 0; }
+.rora-mod-reason-copy strong { font-size: .845rem; font-weight: 580; }
+.rora-mod-reason-copy small { font-size: .74rem; line-height: 1.4; color: rgba(196, 208, 226, .66); }
+
+/* ── Shared bits ───────────────────────────────────────────────────── */
+
+.rora-mod-field { display: grid; gap: 6px; }
+.rora-mod-field > span { font-size: .78rem; color: rgba(206, 217, 233, .8); }
+
+.rora-mod-field textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 74px;
+  padding: 10px 11px;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .04);
+  color: inherit;
+  font: inherit;
+  font-size: .83rem;
+  line-height: 1.45;
+}
+
+.rora-mod-field textarea:focus-visible {
+  outline: none;
+  border-color: rgba(255, 255, 255, .38);
+}
+
+.rora-mod-count {
+  justify-self: end;
+  font-size: .68rem;
+  color: rgba(180, 192, 212, .55);
+}
+
+.rora-mod-note,
+.rora-mod-done {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .04);
+  font-size: .79rem;
+  line-height: 1.5;
+  color: rgba(206, 217, 233, .84);
+}
+
+.rora-mod-note svg,
+.rora-mod-done svg { flex: 0 0 auto; margin-top: 2px; }
+
+.rora-mod-note.is-urgent {
+  border-color: rgba(255, 178, 120, .34);
+  background: rgba(255, 150, 90, .09);
+  color: rgba(255, 214, 186, .92);
+}
+
+.rora-mod-done { align-items: center; }
+.rora-mod-done svg { color: rgba(150, 214, 178, .9); margin-top: 0; }
+
+.rora-mod-error {
+  margin: 0;
+  font-size: .79rem;
+  color: rgba(255, 152, 160, .94);
+}
+
+.rora-mod-foot {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 13px 20px 16px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+}
+
+.rora-mod-card .rora-mod-btn {
+  padding: 9px 15px;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .04);
+  color: rgba(232, 239, 249, .9);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 560;
+  cursor: pointer;
+  width: auto;
+}
+
+.rora-mod-card .rora-mod-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .09); }
+.rora-mod-card .rora-mod-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.rora-mod-card .rora-mod-btn.is-primary {
+  border-color: rgba(255, 255, 255, .3);
+  background: rgba(255, 255, 255, .93);
+  color: rgba(10, 11, 15, .96);
+}
+
+.rora-mod-card .rora-mod-btn.is-primary:hover:not(:disabled) { background: #fff; }
+
+.rora-mod-card .rora-mod-btn.is-primary.is-danger {
+  border-color: rgba(255, 122, 132, .5);
+  background: rgba(214, 62, 76, .96);
+  color: rgba(255, 245, 246, .98);
+}
+
+.rora-mod-card .rora-mod-btn.is-primary.is-danger:hover:not(:disabled) { background: rgba(232, 72, 86, 1); }
+
+/* Phone: the modal becomes a bottom sheet, like every other Rora overlay. */
+@media (max-width: 599.98px) {
+  .rora-mod-overlay {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .rora-mod-card,
+  .rora-mod-card.is-report {
+    width: 100%;
+    max-width: 100%;
+    max-height: min(86dvh, calc(100dvh - 40px));
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .rora-mod-foot { flex-direction: column-reverse; }
+  .rora-mod-card .rora-mod-btn { width: 100%; text-align: center; }
+}

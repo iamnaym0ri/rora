@@ -1,0 +1,28 @@
+{
+  "coverage": {
+    "flows": 32,
+    "oldClaims": 127,
+    "paragraphs": 151,
+    "sentences": 446,
+    "findings": 21,
+    "browserFamilies": 22,
+    "retentionRules": 13,
+    "recipients": 25,
+    "unresolvedFields": 38,
+    "inventorySha256": "71d455580ee223e192d4cd952ccf9cb59b1bccaddaa31ca51137f9fe9128f2fe",
+    "statesUsed": [
+      "Unresolved; cannot yet support the proposed claim",
+      "Verified current behavior"
+    ],
+    "conclusion": "Structural coverage complete. This check proves linkage/completeness, not legal correctness, deployment or operational closure."
+  },
+  "sourceFilesChanged": 19,
+  "canonicalBodiesAndBackendVersionsUnchanged": true,
+  "archiveProvenanceHashesVerified": 4,
+  "productionTextAssetsChecked": 64,
+  "internalDraftsExcludedFromProductionBundle": true,
+  "evidenceReferencesResolved": true,
+  "previewMatchesDrafts": true,
+  "sourcePatch": "implementation.patch",
+  "limitation": "Checks establish local structural coverage and bundle separation, not legal sufficiency, deployed behavior, vendor settings or acceptance history."
+}

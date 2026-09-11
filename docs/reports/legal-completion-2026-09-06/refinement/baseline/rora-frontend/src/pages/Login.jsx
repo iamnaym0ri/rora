@@ -1,0 +1,693 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
+import { Eye, EyeOff } from "lucide-react";
+import toast from "react-hot-toast";
+import { useAuth } from "../useAuth.js";
+import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
+import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
+import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
+import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
+import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
+import LoginLayout from "./auth/LoginLayout.jsx";
+import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
+import { getCachedSignupAvailability, loadSignupAvailability } from "./auth/signupAvailability.js";
+import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
+
+/**
+ * OAuth debug findings snapshot (2026-03-11):
+ * - Bucket A: login intent with Discord email mismatch can be misread as signup flow.
+ * - Bucket C: session handoff after redirect can miss on first read.
+ * - This screen now guards both with explicit banners + actionable CTAs.
+ */
+
+const ENABLE_OAUTH_TRIPWIRE = String(import.meta.env.VITE_OAUTH_TRIPWIRE || "1").trim() === "1";
+const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
+
+function normalizeOAuthProvider(value) {
+  const clean = String(value || "").trim().toLowerCase();
+  if (clean === "google" || clean === "discord") return clean;
+  return "";
+}
+
+function providerLabel(provider) {
+  return oauthProviderLabel(provider);
+}
+
+function inferOauthProvider(payload, fallbackProvider = "") {
+  const directProvider = normalizeOAuthProvider(payload.provider || payload.via);
+  if (directProvider) return directProvider;
+
+  const errorCode = String(payload.error || "").trim().toLowerCase();
+  if (errorCode.startsWith("google")) return "google";
+  if (errorCode.startsWith("discord")) return "discord";
+
+  // Deliberately NOT defaulting to Discord any more. With Google live, a wrong
+  // guess puts the wrong service's name in an error the person is trying to
+  // act on; an unnamed provider is better than a misnamed one.
+  return normalizeOAuthProvider(fallbackProvider);
+}
+
+function parseOAuthParams(search) {
+  const params = new URLSearchParams(search || "");
+  return {
+    error: String(params.get("error") || "").trim().toLowerCase(),
+    provider: String(params.get("provider") || "").trim().toLowerCase(),
+    via: String(params.get("via") || "").trim().toLowerCase(),
+    token: String(params.get("token") || "").trim(),
+    connected: String(params.get("connected") || "").trim().toLowerCase(),
+    oauthTrace: String(params.get("oauth_trace") || "").trim(),
+    oauthBucket: String(params.get("oauth_bucket") || "").trim().toLowerCase(),
+  };
+}
+
+function stripOAuthQuery(search) {
+  const params = new URLSearchParams(search || "");
+  let changed = false;
+  for (const key of STRIP_QUERY_KEYS) {
+    if (!params.has(key)) continue;
+    params.delete(key);
+    changed = true;
+  }
+  if (!changed) return null;
+  const next = params.toString();
+  return next ? `?${next}` : "";
+}
+
+function hasOAuthPayload(payload) {
+  return Boolean(payload.error || payload.provider || payload.via || payload.token || payload.connected || payload.oauthTrace || payload.oauthBucket);
+}
+
+function sessionQueryNotice(search) {
+  const params = new URLSearchParams(search || "");
+  const code = String(params.get("session") || "").trim().toLowerCase();
+  if (code === "expired") return "Your session expired due to inactivity. Please log in again.";
+  if (code === "true") return "Please log in to continue.";
+  return "";
+}
+
+function isAuthRoutePath(pathname = "") {
+  const normalized = String(pathname || "").trim().toLowerCase();
+  if (!normalized) return false;
+  if (normalized === "/") return true;
+  return /^\/(?:login|register(?:\/complete)?|appeal)(?:[/?#]|$)/i.test(normalized);
+}
+
+function resolvePostAuthPath(rawValue) {
+  const normalized = normalizeNextPath(rawValue, "");
+  if (!normalized) return "";
+  return isAuthRoutePath(normalized) ? "" : normalized;
+}
+
+/**
+ * Turn an OAuth redirect payload into something the person can read and act on.
+ *
+ * This used to hand-roll five codes and return null for everything else, which
+ * meant the most common Google outcome — `oauth_email_match_needs_link`, hit by
+ * anyone whose Google address already has a Rora account — produced no message
+ * at all. The copy now lives in one shared module and covers every code the
+ * backend can emit, with an explicit fallback so an unmapped code still speaks.
+ */
+function mapOauthNotice(payload, fallbackProvider = "") {
+  const provider = inferOauthProvider(payload, fallbackProvider);
+  const providerName = providerLabel(provider);
+
+  // Not an error: a half-finished signup that just needs a username.
+  if (payload.token && payload.via) {
+    return {
+      code: "needs_complete",
+      title: "Finish setting up your account",
+      message: `Your ${providerName} signup just needs a username before you can sign in.`,
+      token: payload.token,
+      via: payload.via,
+      provider,
+      variant: "is-warning",
+    };
+  }
+
+  if (!payload.error) return null;
+  return describeOAuthError(payload.error, provider);
+}
+
+export default function Login() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { login, verifyTwoFactor } = useAuth();
+
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState("");
+  const [oauthNotice, setOauthNotice] = useState(null);
+  const [suggestedProviders, setSuggestedProviders] = useState([]);
+  const [lastOauthDebug, setLastOauthDebug] = useState(null);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [signupAvailability, setSignupAvailability] = useState(() => getCachedSignupAvailability());
+  const [signupGateOpen, setSignupGateOpen] = useState(false);
+  const [signupGateChecking, setSignupGateChecking] = useState(false);
+  const [errors, setErrors] = useState({
+    identifier: "",
+    password: "",
+    form: "",
+  });
+
+  const identifierRef = useRef(null);
+  const passwordRef = useRef(null);
+
+  const sessionNotice = useMemo(() => sessionQueryNotice(location.search), [location.search]);
+  const requestedNextPath = useMemo(() => {
+    const params = new URLSearchParams(location.search || "");
+    return normalizeNextPath(params.get("next"), "");
+  }, [location.search]);
+  const nextPath = useMemo(() => resolvePostAuthPath(requestedNextPath), [requestedNextPath]);
+  const oauthDiagnostics = useMemo(() => ({
+    backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
+    frontendOrigin: typeof window !== "undefined" ? String(window.location?.origin || "(unknown)") : "(unknown)",
+  }), []);
+  const visibleProviders = useMemo(() => {
+    const providers = [];
+    if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
+    if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
+    return providers;
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    loadSignupAvailability().then((payload) => {
+      if (cancelled) return;
+      setSignupAvailability(payload);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const parsed = parseOAuthParams(location.search);
+    const pending = getPendingOAuthIntent();
+    if (!hasOAuthPayload(parsed)) {
+      // Only show pending_unknown when there's an unexpired pending marker
+      if (pending?.intent === "login" && !sessionNotice) {
+        setOauthNotice((current) => current || {
+          code: "pending_unknown",
+          title: "OAuth returned without details",
+          message: "Tripwire: no callback error/bucket parameters were returned. Check backend tripwire endpoint and logs.",
+          variant: "is-warning",
+        });
+      }
+      return;
+    }
+
+    // Real OAuth payload received — clear the pending marker so it doesn't
+    // produce a stale pending_unknown notice after URL stripping
+    clearPendingOAuthIntent();
+
+    const debugPayload = {
+      href: typeof window !== "undefined" ? window.location.href : "",
+      params: parsed,
+      backendUrl: oauthDiagnostics.backendOrigin,
+      frontendOrigin: oauthDiagnostics.frontendOrigin,
+    };
+    setLastOauthDebug(debugPayload);
+    if (import.meta.env.DEV) {
+      console.info("[oauth-debug]", debugPayload);
+    }
+
+    const connectedProvider = normalizeOAuthProvider(parsed.connected);
+    if (connectedProvider) {
+      toast.success(`${providerLabel(connectedProvider)} connected.`);
+    }
+
+    const mapped = mapOauthNotice(parsed, pending?.provider || "");
+    if (mapped) setOauthNotice(mapped);
+
+    const stripped = stripOAuthQuery(location.search);
+    if (stripped !== null) {
+      navigate(
+        { pathname: location.pathname, search: stripped },
+        { replace: true }
+      );
+    }
+  }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin, sessionNotice]);
+
+  useEffect(() => {
+    if (!requestedNextPath || nextPath) return;
+
+    const params = new URLSearchParams(location.search || "");
+    if (!params.has("next")) return;
+    params.delete("next");
+    const search = params.toString();
+
+    navigate(
+      { pathname: location.pathname, search: search ? `?${search}` : "" },
+      { replace: true }
+    );
+  }, [location.pathname, location.search, navigate, nextPath, requestedNextPath]);
+
+  useEffect(() => {
+    if (!oauthNotice?.message) return;
+
+    const toastId = `oauth-login-${oauthNotice.code || "notice"}`;
+    if (oauthNotice.variant === "is-error") {
+      toast.error(oauthNotice.message, { id: toastId });
+    } else {
+      toast(oauthNotice.message, { id: toastId });
+    }
+
+    if (import.meta.env.DEV) {
+      console.warn("[oauth-guard][login] notice", {
+        code: oauthNotice.code || "unknown",
+        variant: oauthNotice.variant || "is-warning",
+        message: oauthNotice.message,
+        provider: oauthNotice.provider || null,
+        params: lastOauthDebug?.params || null,
+      });
+    }
+  }, [oauthNotice, lastOauthDebug]);
+
+  const clearFieldError = (field) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      return { ...prev, [field]: "" };
+    });
+  };
+
+  const focusPasswordLogin = () => {
+    setSignupGateOpen(false);
+    identifierRef.current?.focus();
+    passwordRef.current?.focus();
+  };
+
+  const resolveSignupAvailability = async () => {
+    const payload = await loadSignupAvailability();
+    setSignupAvailability(payload);
+    return payload;
+  };
+
+  const beginSignupFlow = async ({ provider = "" } = {}) => {
+    if (signupGateChecking) return;
+
+    setSignupGateChecking(true);
+    try {
+      const availability = await resolveSignupAvailability();
+      if (availability.mode === "waitlist_only") {
+        setSignupGateOpen(true);
+        return;
+      }
+
+      if (provider) {
+        startOAuth(provider, "signup");
+        return;
+      }
+
+      navigate(withNextQuery("/register", nextPath));
+    } finally {
+      setSignupGateChecking(false);
+    }
+  };
+
+  const startOAuth = (provider, intent = "login") => {
+    const cleanProvider = String(provider || "").trim().toLowerCase();
+    const cleanIntent = String(intent || "").trim().toLowerCase();
+    if (!cleanProvider) return;
+
+    setOauthBusy(cleanProvider);
+    const pending = setPendingOAuthIntent({
+      provider: cleanProvider,
+      intent: cleanIntent || "login",
+      next: nextPath,
+    });
+    const query = new URLSearchParams({ intent: cleanIntent || "login" });
+    if (pending?.trace) {
+      query.set("trace", pending.trace);
+    }
+    if (nextPath) {
+      query.set("next", nextPath);
+    }
+    if (ENABLE_OAUTH_TRIPWIRE) {
+      query.set("oauth_debug", "1");
+    }
+    const url = buildBackendUrl(`/rora/main/auth/${cleanProvider}/start?${query.toString()}`);
+    window.location.href = url;
+  };
+
+  // No Discord default: with Google live, guessing puts the wrong service name
+  // into an error the person is trying to act on.
+  const oauthNoticeProvider = normalizeOAuthProvider(oauthNotice?.provider);
+  const oauthNoticeProviderLabel = providerLabel(oauthNoticeProvider);
+
+  // ── Two-factor challenge ──
+  // A correct password with 2FA on returns a challenge instead of a session.
+  const [twoFactorPending, setTwoFactorPending] = useState(false);
+  const [twoFactorCode, setTwoFactorCode] = useState("");
+
+  const handleTwoFactorSubmit = async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+    if (twoFactorCode.trim().length !== 6) {
+      setErrors((prev) => ({ ...prev, form: "Enter the 6-digit code from your email." }));
+      return;
+    }
+
+    setSubmitting(true);
+    setErrors({ identifier: "", password: "", form: "" });
+    try {
+      await verifyTwoFactor(twoFactorCode.trim(), "login");
+      navigate(nextPath || "/app", { replace: true });
+    } catch (error) {
+      const code = String(error?.response?.data?.code || "");
+      // An expired or missing challenge means the password step must be redone —
+      // dropping back is clearer than leaving them on a code box that cannot work.
+      if (code === "challenge_expired" || code === "no_challenge") {
+        setTwoFactorPending(false);
+        setTwoFactorCode("");
+        setPassword("");
+      }
+      setErrors((prev) => ({
+        ...prev,
+        form: String(error?.response?.data?.message || "That code did not work."),
+      }));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleLoginSubmit = async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+
+    setSubmitting(true);
+    setErrors({ identifier: "", password: "", form: "" });
+
+    try {
+      const submittedIdentifier = String(identifier || "").trim();
+      const result = await login(submittedIdentifier, password, "login");
+      if (result?.twoFactorRequired) {
+        setTwoFactorPending(true);
+        setTwoFactorCode("");
+        return;
+      }
+      navigate(nextPath || "/app", { replace: true });
+    } catch (error) {
+      const status = Number(error?.response?.status || 0);
+      const code = String(error?.response?.data?.code || "");
+      const message = String(error?.response?.data?.message || "Unable to log in right now.");
+      // Which providers this account can actually sign in with, when the server
+      // knows. Drives the inline CTA below the form.
+      const providers = Array.isArray(error?.response?.data?.providers)
+        ? error.response.data.providers.filter((p) => p === "google" || p === "discord")
+        : [];
+
+      if (code === "account_banned") {
+        setErrors((prev) => ({ ...prev, form: "Your account has been permanently banned." }));
+      } else if (code === "account_suspended") {
+        const until = error?.response?.data?.suspended_until;
+        const formattedDate = until ? new Date(until).toLocaleDateString() : "a future date";
+        setErrors((prev) => ({
+          ...prev,
+          form: `Your account has been suspended until ${formattedDate}. You may submit an appeal.`,
+          _suspended: true,
+        }));
+      } else if (status === 404 || code === "account_not_found") {
+        // Server copy names the likely causes (typo, different email, signed up
+        // with a provider); it is more useful than anything we can say here.
+        setErrors((prev) => ({ ...prev, identifier: message }));
+      } else if (code === "password_login_unavailable") {
+        // This account has no password anyone has ever seen — it was created
+        // through a provider. Show the provider buttons right here instead of
+        // leaving them to hunt for them.
+        setErrors((prev) => ({ ...prev, form: message }));
+        setSuggestedProviders(providers);
+      } else if (status === 401) {
+        setErrors((prev) => ({ ...prev, password: message }));
+        setSuggestedProviders(providers);
+      } else {
+        setErrors((prev) => ({ ...prev, form: message }));
+        toast.error(message);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <LoginLayout>
+      <div className="auth-entry-card">
+        <div className="auth-entry-header">
+          <p className="auth-entry-kicker">Rora Main</p>
+          <h1>Log in</h1>
+          <p>Use your account to continue to Main.</p>
+        </div>
+
+        {sessionNotice ? <p className="auth-entry-session-note">{sessionNotice}</p> : null}
+        {oauthNotice ? (
+          <div className={`auth-entry-alert ${oauthNotice.variant}`}>
+            <p><strong>{oauthNotice.title}</strong></p>
+            <p>{oauthNotice.message}</p>
+          </div>
+        ) : null}
+        {errors.form ? (
+          <div className="auth-entry-alert is-error">
+            <p>{errors.form}</p>
+            {errors._suspended ? (
+              <Link to="/appeal" className="auth-entry-appeal-link">Submit an appeal</Link>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* When the server tells us how this account actually signs in, put
+            that button here rather than describing it. Someone who created
+            their account with Google should not have to work out that the
+            answer is further down the page. */}
+        {suggestedProviders.length > 0 ? (
+          <div className="auth-entry-inline-actions">
+            {suggestedProviders.map((provider) => (
+              <button
+                key={`suggested-${provider}`}
+                type="button"
+                className="auth-entry-secondary-btn"
+                onClick={() => startOAuth(provider, "login")}
+                disabled={oauthBusy === provider}
+              >
+                {`Continue with ${providerLabel(provider)}`}
+              </button>
+            ))}
+            <Link to="/forgot-password" className="auth-entry-secondary-btn">
+              Set a password instead
+            </Link>
+          </div>
+        ) : null}
+
+        {oauthNotice ? (
+          <div className="auth-entry-inline-actions">
+            {/* Actions come from the notice's `action`, not its code, so every
+                retryable failure offers a retry rather than only the handful of
+                codes that happened to be spelled out here. */}
+            {oauthNotice.action === "retry" && oauthNoticeProvider ? (
+              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider, "login")}>
+                {`Try ${oauthNoticeProviderLabel} again`}
+              </button>
+            ) : null}
+            {oauthNotice.action === "retry" || oauthNotice.action === "password_login" ? (
+              <button type="button" className="auth-entry-secondary-btn" onClick={focusPasswordLogin}>
+                Sign in with password
+              </button>
+            ) : null}
+            {oauthNotice.action === "link_or_signup" ? (
+              <button type="button" className="auth-entry-secondary-btn" onClick={focusPasswordLogin}>
+                Sign in with password
+              </button>
+            ) : null}
+            {oauthNotice.action === "link_or_signup" && oauthNoticeProvider ? (
+              <button
+                type="button"
+                className="auth-entry-secondary-btn"
+                onClick={() => beginSignupFlow({ provider: oauthNoticeProvider })}
+              >
+                {signupGateChecking ? "Checking signup..." : `Create account with ${oauthNoticeProviderLabel}`}
+              </button>
+            ) : null}
+            {oauthNotice.action === "waitlist" ? (
+              <Link className="auth-entry-secondary-btn" to="/register">
+                Join the waitlist
+              </Link>
+            ) : null}
+            {oauthNotice.code === "needs_complete" ? (
+              <button
+                type="button"
+                className="auth-entry-secondary-btn"
+                onClick={() => navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(oauthNotice.token)}&via=${encodeURIComponent(oauthNotice.via)}`, nextPath))}
+              >
+                Continue signup
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {twoFactorPending ? (
+          <form className="auth-entry-form" onSubmit={handleTwoFactorSubmit}>
+            <p className="auth-entry-footer-copy">
+              We emailed you a 6-digit code. Enter it to finish signing in.
+            </p>
+
+            <div className="auth-entry-field">
+              <label htmlFor="login-2fa-code">Verification code</label>
+              <input
+                id="login-2fa-code"
+                inputMode="numeric"
+                maxLength={6}
+                autoFocus
+                autoComplete="one-time-code"
+                value={twoFactorCode}
+                className={errors.form ? "is-error" : ""}
+                onChange={(event) => {
+                  setTwoFactorCode(event.target.value.replace(/\D/g, ""));
+                  setErrors((prev) => ({ ...prev, form: "" }));
+                }}
+                required
+              />
+              {errors.form ? <p className="auth-entry-field-error">{errors.form}</p> : null}
+            </div>
+
+            <button type="submit" className="auth-entry-submit" disabled={submitting}>
+              {submitting ? (
+                <>
+                  <span className="auth-entry-inline-spinner" aria-hidden="true" />
+                  Verifying...
+                </>
+              ) : "Verify and sign in"}
+            </button>
+
+            <button
+              type="button"
+              className="auth-entry-secondary-btn"
+              disabled={submitting}
+              onClick={() => {
+                setTwoFactorPending(false);
+                setTwoFactorCode("");
+                setPassword("");
+                setErrors({ identifier: "", password: "", form: "" });
+              }}
+            >
+              Start over
+            </button>
+          </form>
+        ) : (
+        <form className="auth-entry-form" onSubmit={handleLoginSubmit}>
+          <div className="auth-entry-field">
+            <label htmlFor="login-identifier">Email or Username</label>
+            <input
+              ref={identifierRef}
+              id="login-identifier"
+              type="text"
+              className={errors.identifier ? "is-error" : ""}
+              value={identifier}
+              onChange={(event) => {
+                setIdentifier(event.target.value);
+                clearFieldError("identifier");
+              }}
+              autoComplete="username"
+              required
+            />
+            {errors.identifier ? <p className="auth-entry-field-error">{errors.identifier}</p> : null}
+          </div>
+
+          <div className="auth-entry-field">
+            <label htmlFor="login-password">Password</label>
+            <div className="auth-entry-password-shell">
+              <input
+                ref={passwordRef}
+                id="login-password"
+                type={passwordVisible ? "text" : "password"}
+                className={errors.password ? "is-error" : ""}
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  clearFieldError("password");
+                }}
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                className="auth-entry-password-toggle"
+                onClick={() => setPasswordVisible((prev) => !prev)}
+                aria-label={passwordVisible ? "Hide password" : "Show password"}
+                aria-pressed={passwordVisible}
+                title={passwordVisible ? "Hide password" : "Show password"}
+              >
+                {passwordVisible ? <EyeOff size={15} strokeWidth={2} /> : <Eye size={15} strokeWidth={2} />}
+              </button>
+            </div>
+            {errors.password ? <p className="auth-entry-field-error">{errors.password}</p> : null}
+            <div className="auth-entry-password-footer">
+              <Link to="/forgot-password" className="auth-entry-link">Forgot password?</Link>
+            </div>
+          </div>
+
+          <button type="submit" className="auth-entry-submit" disabled={submitting}>
+            {submitting ? (
+              <>
+                <span className="auth-entry-inline-spinner" aria-hidden="true" />
+                Logging in...
+              </>
+            ) : "Log in"}
+          </button>
+        </form>
+        )}
+
+        {!twoFactorPending && visibleProviders.length > 0 ? (
+          <>
+            <div className="auth-entry-separator" role="separator" aria-label="Or continue with">
+              <span>or</span>
+            </div>
+            <div className="auth-entry-oauth-grid">
+              {visibleProviders.map((provider) => (
+                <button
+                  key={provider}
+                  type="button"
+                  className={`auth-entry-oauth-btn is-${provider}`}
+                  onClick={() => startOAuth(provider, "login")}
+                  disabled={oauthBusy === provider}
+                >
+                  {oauthBusy === provider ? (
+                    <>
+                      <span className="auth-entry-inline-spinner" aria-hidden="true" />
+                      Redirecting...
+                    </>
+                  ) : (
+                    <>
+                      <OAuthProviderIcon provider={provider} />
+                      Continue with {provider === "discord" ? "Discord" : "Google"}
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : null}
+
+        <p className="auth-entry-footer-copy">
+          New to Rora?{" "}
+          <Link
+            to={withNextQuery("/register", nextPath)}
+            onClick={async (event) => {
+              event.preventDefault();
+              await beginSignupFlow();
+            }}
+          >
+            {signupGateChecking ? "Checking signup..." : "Create an account"}
+          </Link>
+        </p>
+      </div>
+
+      {signupGateOpen ? (
+        <SignupClosedOverlay
+          waitlistUrl={signupAvailability?.waitlistUrl}
+          onSecondaryClick={focusPasswordLogin}
+        />
+      ) : null}
+    </LoginLayout>
+  );
+}

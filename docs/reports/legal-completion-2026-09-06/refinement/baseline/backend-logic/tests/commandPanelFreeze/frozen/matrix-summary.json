@@ -1,0 +1,186 @@
+{
+  "note": "Axis definitions and case counts. Contexts themselves are generated on demand, never stored — storing 3,024 contexts would freeze fixture data instead of the axes that produce it.",
+  "axes": {
+    "recipeLayoutPairs": [
+      {
+        "recipeKey": "channel_hub",
+        "layoutId": "channel_hub.layout.switchboard.v1",
+        "canonical": true
+      },
+      {
+        "recipeKey": "channel_hub",
+        "layoutId": "channel_hub.layout.stage_forward_rail.v1",
+        "canonical": false
+      },
+      {
+        "recipeKey": "channel_hub",
+        "layoutId": "channel_hub.layout.community_map.v1",
+        "canonical": false
+      },
+      {
+        "recipeKey": "reader",
+        "layoutId": "reader.layout.ink_archive.v1",
+        "canonical": true
+      },
+      {
+        "recipeKey": "reader",
+        "layoutId": "reader.layout.reading_room.v1",
+        "canonical": false
+      },
+      {
+        "recipeKey": "reader",
+        "layoutId": "reader.layout.broadsheet.v1",
+        "canonical": false
+      },
+      {
+        "recipeKey": "showcase_wall",
+        "layoutId": "showcase.layout.homeRail.v1",
+        "canonical": true
+      },
+      {
+        "recipeKey": "showcase_wall",
+        "layoutId": "showcase.layout.promenade.v1",
+        "canonical": false
+      },
+      {
+        "recipeKey": "showcase_wall",
+        "layoutId": "showcase.layout.cabinet.v1",
+        "canonical": false
+      }
+    ],
+    "roleInputs": [
+      {
+        "key": "owner",
+        "value": "owner",
+        "kind": "canonical",
+        "rank": null
+      },
+      {
+        "key": "admin",
+        "value": "admin",
+        "kind": "withdrawn",
+        "rank": null
+      },
+      {
+        "key": "cohost",
+        "value": "cohost",
+        "kind": "withdrawn",
+        "rank": null
+      },
+      {
+        "key": "co_host",
+        "value": "co_host",
+        "kind": "withdrawn",
+        "rank": null
+      },
+      {
+        "key": "co-host",
+        "value": "co-host",
+        "kind": "withdrawn",
+        "rank": null
+      },
+      {
+        "key": "host",
+        "value": "host",
+        "kind": "withdrawn",
+        "rank": null
+      },
+      {
+        "key": "steward",
+        "value": "steward",
+        "kind": "withdrawn",
+        "rank": null
+      },
+      {
+        "key": "mod",
+        "value": "mod",
+        "kind": "canonical",
+        "rank": null
+      },
+      {
+        "key": "moderator",
+        "value": "moderator",
+        "kind": "alias",
+        "rank": null
+      },
+      {
+        "key": "member",
+        "value": "member",
+        "kind": "canonical",
+        "rank": null
+      },
+      {
+        "key": "guest",
+        "value": "guest",
+        "kind": "alias",
+        "rank": null
+      },
+      {
+        "key": "visitor",
+        "value": "visitor",
+        "kind": "alias",
+        "rank": null
+      },
+      {
+        "key": "unknown_string",
+        "value": "curator_emeritus",
+        "kind": "unranked",
+        "rank": null
+      },
+      {
+        "key": "missing",
+        "value": null,
+        "kind": "absent",
+        "rank": null
+      }
+    ],
+    "lifecycle": [
+      "active",
+      "archived",
+      "discarded"
+    ],
+    "designAuthority": [
+      "testing",
+      "sealed",
+      "suspended",
+      "absent"
+    ],
+    "panelEnabled": [
+      true,
+      false
+    ]
+  },
+  "full": {
+    "declaredProduct": 3024,
+    "generated": 3024,
+    "mountable": 1008,
+    "excluded": 2016
+  },
+  "fast": {
+    "declaredProduct": 216,
+    "generated": 216,
+    "mountable": 72,
+    "excluded": 144
+  },
+  "exclusionReasons": [
+    "lifecycle=archived does not mount a Verse runtime; expected result is route exclusion, not command parity",
+    "lifecycle=discarded does not mount a Verse runtime; expected result is route exclusion, not command parity"
+  ],
+  "boundaryLanes": [
+    {
+      "id": "boundary/predefined/no-recipe",
+      "lane": "predefined",
+      "note": "No recipe key and not a self-Verse: member and resource providers are skipped; the Cmd/Ctrl+K listener is still unconditional."
+    },
+    {
+      "id": "boundary/predefined/panel-disabled",
+      "lane": "predefined",
+      "note": "Manifest explicitly disables the panel; getVerseCommands must return []."
+    },
+    {
+      "id": "boundary/pinned-legacy/builder-config-fallback",
+      "lane": "pinned-legacy",
+      "note": "No manifest recipe; archetype resolves through builder_config. Lifecycle refuses archive/restore until recovery."
+    }
+  ]
+}

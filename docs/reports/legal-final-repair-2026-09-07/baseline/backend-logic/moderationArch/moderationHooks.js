@@ -1,0 +1,432 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: shared core (canonical boundary-aware example)
+// Policy: Cleanly branches on `is_predefined` to gate moderation behavior between predefined and self-verse paths. This is the reference pattern for shared-core boundary awareness — see lines around 91–104.
+// Future-phase repair: none anticipated; later phases adding boundary-aware shared code should follow this pattern.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
+/**
+ * Moderation Hooks — Integration Layer
+ *
+ * Provides write-time and read-time hooks that existing services call.
+ * This file is the bridge between the moderation engine and the rest
+ * of the codebase. Both Main and Verse services import from here.
+import { queueForMediaReview } from "./moderation/asyncMediaReview.js";
+ *
+ * Write-time: called after content is persisted, evaluates and applies decision.
+ * Read-time: called before returning content to the client, filters by visibility.
+ */
+
+import * as decisionService from "./moderation/decisionService.js";
+import * as readFilter from "./moderation/readFilter.js";
+import * as normalizer from "./moderation/subjectNormalizer.js";
+import { logger } from "../shared/logger.js";
+import { supabase } from "../shared/db.js";
+import { isVerseModerationAssistEnabled } from "../verseArch/verseGovernance.js";
+import {
+  VISIBILITY_STATES,
+  DECISION_STATES,
+  SUBJECT_TYPES,
+  ORIGIN_ARCH,
+} from "./shared/contracts.js";
+
+const VERSE_MODERATION_CACHE_TTL_MS = 30_000;
+const verseInternalModerationCache = new Map();
+
+function normalizeVerseId(value) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function buildWriteModerationResult(decision, extra = {}) {
+  return {
+    blocked: decision.visibility !== VISIBILITY_STATES.VISIBLE,
+    decision,
+    ...extra,
+  };
+}
+
+async function runWriteModeration(subject, options = {}) {
+  const decision = await decisionService.moderateAtWriteTime(subject, options);
+
+  // Text is decided synchronously; media cannot be. An image needs a network
+  // round trip to a vision service, and blocking a member's send on that would
+  // make every post with a picture feel broken.
+  //
+  // So media is queued here and reviewed after the fact — the message goes out,
+  // and a violation is removed once the scan returns rather than never. Before
+  // this call existed, `queueForMediaReview` was implemented but invoked by
+  // nothing, so the async half of moderation was inert.
+  //
+  // Deliberately not awaited: a queue outage must not fail the send.
+  queueForMediaReview(subject).catch(() => {});
+
+  return buildWriteModerationResult(decision);
+}
+
+async function loadVerseInternalModerationState(verseId) {
+  const normalizedVerseId = normalizeVerseId(verseId);
+  if (normalizedVerseId == null) return null;
+
+  const cached = verseInternalModerationCache.get(normalizedVerseId);
+  const now = Date.now();
+  if (cached && now - cached.loadedAt < VERSE_MODERATION_CACHE_TTL_MS) {
+    return cached.value;
+  }
+
+  const { data, error } = await supabase
+    .from("verses")
+    .select("verse_id, is_predefined, governance")
+    .eq("verse_id", normalizedVerseId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  verseInternalModerationCache.set(normalizedVerseId, {
+    loadedAt: now,
+    value: data || null,
+  });
+
+  return data || null;
+}
+
+async function getVerseInternalModerationGate({ verseId = null } = {}) {
+  const normalizedVerseId = normalizeVerseId(verseId);
+  if (normalizedVerseId == null) {
+    return {
+      shouldModerate: true,
+      reason: "legacy_or_predefined",
+      verseId: null,
+    };
+  }
+
+  const verse = await loadVerseInternalModerationState(normalizedVerseId);
+  if (!verse) {
+    return {
+      shouldModerate: true,
+      reason: "verse_missing",
+      verseId: normalizedVerseId,
+    };
+  }
+
+  if (verse.is_predefined === true) {
+    return {
+      shouldModerate: true,
+      reason: "predefined",
+      verseId: normalizedVerseId,
+    };
+  }
+
+  const assistEnabled = isVerseModerationAssistEnabled(verse.governance);
+  return {
+    shouldModerate: assistEnabled,
+    reason: assistEnabled ? "owner_enabled" : "owner_disabled",
+    verseId: normalizedVerseId,
+  };
+}
+
+export function invalidateVerseInternalModerationCache(verseId = null) {
+  const normalizedVerseId = normalizeVerseId(verseId);
+  if (normalizedVerseId == null) {
+    verseInternalModerationCache.clear();
+    return;
+  }
+  verseInternalModerationCache.delete(normalizedVerseId);
+}
+
+export async function moderateVerseInternalContent(contentKind, row, opts = {}) {
+  try {
+    const subject = normalizer.normalize(contentKind, row, opts);
+    const gate = await getVerseInternalModerationGate({
+      verseId: opts.verseId ?? row?.verse_id ?? row?.verseId ?? null,
+    });
+
+    if (!gate.shouldModerate) {
+      const floorResult = await runWriteModeration(subject, {
+        platformFloorOnly: true,
+        skipCleanBaseline: true,
+      });
+      return {
+        ...floorResult,
+        skipped: true,
+        platformFloorOnly: true,
+        gate,
+      };
+    }
+
+    return await runWriteModeration(subject);
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateVerseInternalContent", contentKind }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+// Write-Time Hooks
+
+/**
+ * Moderate a Main post after persistence.
+ * Returns the decision. If removed/quarantined, caller should adjust response.
+ *
+ * @param {Object} row - The persisted rora_posts row
+ * @returns {Promise<{ blocked: boolean, decision: Object }>}
+ */
+export async function moderateMainPost(row) {
+  try {
+    const subject = normalizer.normalizeMainPost(row);
+    return await runWriteModeration(subject);
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateMainPost" }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+/**
+ * Moderate a Verse post after persistence.
+ */
+export async function moderateVersePost(row, opts = {}) {
+  return moderateVerseInternalContent("verse_post", row, {
+    ...opts,
+    verseType: opts.verseType || row?.verse_type || null,
+  });
+}
+
+/**
+ * Moderate a comment after persistence.
+ */
+export async function moderateComment(row, originArch = "main") {
+  try {
+    const subject = normalizer.normalizeComment(row, originArch);
+    return await runWriteModeration(subject);
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateComment" }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+/**
+ * Moderate a Main DM message after persistence.
+ */
+export async function moderateMainDm(row) {
+  try {
+    const subject = normalizer.normalizeMainDm(row);
+    return await runWriteModeration(subject);
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateMainDm" }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+/**
+ * Moderate a Verse DM message after persistence.
+ */
+export async function moderateVerseDm(row, verseType) {
+  try {
+    const subject = normalizer.normalizeVerseDm(row, verseType);
+    return await runWriteModeration(subject);
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateVerseDm" }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+/**
+ * Moderate a Verse chat message after persistence.
+ */
+export async function moderateVerseChatMessage(row, verseTypeOrOpts = null, maybeOpts = {}) {
+  const opts = typeof verseTypeOrOpts === "object" && verseTypeOrOpts !== null
+    ? verseTypeOrOpts
+    : maybeOpts;
+  const verseType = typeof verseTypeOrOpts === "string"
+    ? verseTypeOrOpts
+    : opts.verseType || null;
+
+  return moderateVerseInternalContent("verse_chat", row, {
+    ...opts,
+    verseType,
+  });
+}
+
+/**
+ * Moderate shared model writes (sharedModels.js).
+ * Called after createVersePost, createInteraction, etc.
+ */
+export async function moderateSharedContent(contentKind, row, opts = {}) {
+  try {
+    const isVerseInternalContent =
+      contentKind === "verse_post"
+      || (contentKind === "comment" && String(opts.originArch || "").trim().toLowerCase() === "verse");
+
+    if (isVerseInternalContent) {
+      return await moderateVerseInternalContent(contentKind, row, opts);
+    }
+
+    const subject = normalizer.normalize(contentKind, row, opts);
+    return await runWriteModeration(subject);
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateSharedContent" }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+/**
+ * Moderate a user profile update (Main).
+ */
+export async function moderateUserProfile({ userId, textPayload, mediaPayload, metadataSnapshot }) {
+  try {
+    const subject = normalizer.normalizeUserProfile(userId, {
+      ...metadataSnapshot,
+      _textPayload: textPayload,
+      _mediaPayload: mediaPayload,
+    });
+    return await runWriteModeration(subject);
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateUserProfile" }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+/**
+ * Moderate a verse subaccount profile update.
+ */
+export async function moderateVerseProfile({ userId, subaccountId, verseType, textPayload, mediaPayload, metadataSnapshot }) {
+  try {
+    const subject = normalizer.normalizeVerseProfile({
+      user_id: userId,
+      id: subaccountId,
+      versetype: verseType,
+      profiledata: metadataSnapshot,
+      _textPayload: textPayload,
+      _mediaPayload: mediaPayload,
+    });
+    return await runWriteModeration(subject);
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateVerseProfile" }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+/**
+ * Moderate verse identity/config text before persisting verse updates.
+ * Uses the existing write-time moderation engine and verse-profile subject type
+ * so decisions and audit state follow the same moderation path as other writes.
+ */
+export async function moderateVerseIdentityField({
+  field,
+  value,
+  ownerUserId,
+  verseType,
+  verseId = null,
+  traceKey = null,
+  metadataSnapshot = {},
+}) {
+  try {
+    const text = String(value || "").trim();
+    if (!text) {
+      return { blocked: false, decision: { decision: DECISION_STATES.CLEAN, visibility: VISIBILITY_STATES.VISIBLE } };
+    }
+
+    const stableKey =
+      String(verseId || "").trim()
+      || String(traceKey || "").trim()
+      || String(ownerUserId || "").trim()
+      || "unknown";
+
+    const subject = {
+      subject_type: SUBJECT_TYPES.VERSE_PROFILE,
+      subject_id: `verse_identity:${stableKey}:${String(field || "field").trim().toLowerCase()}`,
+      origin_architecture: ORIGIN_ARCH.VERSE,
+      verse_type: verseType || null,
+      user_id: Number(ownerUserId) || null,
+      verse_subaccount_id: null,
+      content_kind: "profile",
+      text_payload: text,
+      media_payload: null,
+      metadata_snapshot: {
+        field: String(field || "").trim().toLowerCase(),
+        verse_id: verseId ?? null,
+        trace_key: traceKey || null,
+        ...metadataSnapshot,
+      },
+      created_at: new Date().toISOString(),
+    };
+
+    const result = await runWriteModeration(subject);
+    return {
+      ...result,
+      blocked:
+        result.decision?.visibility !== VISIBILITY_STATES.VISIBLE
+        || result.decision?.decision !== DECISION_STATES.CLEAN,
+    };
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateVerseIdentityField" }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+// ─── Read-Time Hooks ────────────────────────────────────────────────
+
+/**
+ * Filter a list of posts for a regular user.
+ */
+export async function filterPosts(posts, viewerUserId) {
+  return readFilter.filterContentList(posts, {
+    subjectType: SUBJECT_TYPES.POST,
+    viewerUserId,
+  });
+}
+
+/**
+ * Filter a single post for a regular user.
+ */
+export async function filterSinglePost(post, viewerUserId) {
+  return readFilter.filterSingleItem(post, {
+    subjectType: SUBJECT_TYPES.POST,
+    viewerUserId,
+  });
+}
+
+/**
+ * Filter a list of comments for a regular user.
+ */
+export async function filterComments(comments, viewerUserId) {
+  return readFilter.filterContentList(comments, {
+    subjectType: SUBJECT_TYPES.COMMENT,
+    viewerUserId,
+  });
+}
+
+/**
+ * Filter messages for a regular user.
+ */
+export async function filterMainMessages(messages, viewerUserId) {
+  return readFilter.filterContentList(messages, {
+    subjectType: SUBJECT_TYPES.MAIN_DM_MESSAGE,
+    viewerUserId,
+  });
+}
+
+/**
+ * Filter verse DM messages.
+ */
+export async function filterVerseDmMessages(messages, viewerUserId) {
+  return readFilter.filterContentList(messages, {
+    subjectType: SUBJECT_TYPES.VERSE_DM_MESSAGE,
+    viewerUserId,
+  });
+}
+
+/**
+ * Filter verse chat messages.
+ */
+export async function filterVerseChatMessages(messages, viewerUserId) {
+  return readFilter.filterContentList(messages, {
+    subjectType: SUBJECT_TYPES.VERSE_CHAT_MESSAGE,
+    viewerUserId,
+  });
+}
+
+/**
+ * Annotate content packets for the joined-verse feed.
+ */
+export async function annotatePacketsForFeed(packets, viewerUserId) {
+  return readFilter.annotateContentPackets(packets, { viewerUserId });
+}

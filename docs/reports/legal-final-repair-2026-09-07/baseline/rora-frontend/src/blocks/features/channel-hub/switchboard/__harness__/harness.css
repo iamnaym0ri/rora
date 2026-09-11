@@ -1,0 +1,77 @@
+/* Channel Hub Switchboard — FIXTURE-ONLY harness chrome (Phase 4A-R3A).
+ * TEST-ONLY styling for the fixture viewer shell — deliberately OUTSIDE the
+ * `.sbw` product namespace so it is visibly not the product UI. */
+
+.sbwh {
+  min-height: 100vh;
+  background: #06070a;
+  color: #cdd3de;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.sbwh-watermark {
+  position: fixed;
+  top: 8px; right: 12px;
+  z-index: 1000;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #e0616e;
+  background: rgba(224, 97, 110, 0.08);
+  border: 1px solid rgba(224, 97, 110, 0.3);
+  border-radius: 6px;
+  padding: 4px 9px;
+  pointer-events: none;
+}
+
+.sbwh-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 10px 16px;
+  background: #0b0d12; border-bottom: 1px solid #20242e;
+  flex-wrap: wrap;
+}
+.sbwh-bar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.sbwh-brand { font-size: 12px; color: #f07a4b; letter-spacing: 0.02em; }
+.sbwh-field { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #8a91a0; }
+.sbwh-field select {
+  background: #13161c; color: #eaedf3; border: 1px solid #2c313d;
+  border-radius: 6px; padding: 5px 8px; font-family: "IBM Plex Mono", monospace; font-size: 11px;
+  max-width: 340px;
+}
+.sbwh-meta { font-size: 11px; color: #6c7486; }
+
+.sbwh-stage {
+  flex: 1 1 auto;
+  padding: 26px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  overflow: auto;
+}
+.sbwh-frame-meta { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: #6c7486; }
+.sbwh-frame-meta code { color: #9aa0ec; }
+
+.sbwh-frame {
+  flex: 0 0 auto;
+  border: 1px solid #2c313d;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+  background: #0a0b0e;
+}
+
+.sbwh-reference {
+  max-width: 560px; padding: 22px;
+  border: 1px dashed #2c313d; border-radius: 12px; background: #0b0d12;
+}
+.sbwh-reference-tag { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: #dcab5e; letter-spacing: 0.1em; margin: 0 0 10px; }
+.sbwh-reference-note { font-size: 13px; color: #a3abba; margin: 0 0 10px; line-height: 1.6; }
+.sbwh-reference ul { margin: 0; padding-left: 18px; color: #6c7486; font-size: 12px; }
+
+.sbwh-log {
+  border-top: 1px solid #20242e; background: #0b0d12;
+  padding: 10px 16px; max-height: 160px; overflow: auto;
+}
+.sbwh-log-title { font-size: 11px; color: #8a91a0; margin: 0 0 6px; }
+.sbwh-log ol { margin: 0; padding-left: 18px; font-family: "IBM Plex Mono", monospace; font-size: 11px; color: #a3abba; }
+.sbwh-log code { color: #84d6a4; }

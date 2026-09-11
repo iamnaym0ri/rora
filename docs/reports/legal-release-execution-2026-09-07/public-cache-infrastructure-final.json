@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-09-09T19:18:36.375Z",
+  "capturedAt": "2026-09-09T21:39:43.405Z",
   "railway": {
     "project": "694d97d3-76cc-4fac-a1e0-1c376221b722",
     "environment": "85b92c97-449a-42ec-9919-0be2d81e43b8",
@@ -8,19 +8,21 @@
         "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
         "live": {
           "builder": "RAILPACK",
-          "dockerfilePath": null,
-          "rootDirectory": "/backend-logic",
-          "buildCommand": "npm install",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "rootDirectory": "/",
+          "buildCommand": null,
           "startCommand": "node server.js",
           "cronSchedule": null,
           "watchPatterns": [
-            "/backend-logic/**"
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
           ]
         },
         "lastDeployment": {
           "status": "SUCCESS",
-          "createdAt": "2026-09-08T20:15:51.427Z",
-          "commit": "4fc7df43",
+          "createdAt": "2026-09-09T21:21:51.424Z",
+          "commit": "e1b30567",
           "branch": "main"
         },
         "variableNames": [
@@ -81,6 +83,8 @@
           "RORA_INTELLIGENCE_MODEL_CRITICAL",
           "RORA_INTELLIGENCE_MODEL_FAST",
           "RORA_INTELLIGENCE_MODEL_REASONING",
+          "RORA_MEDIA_ALERT_EMAIL",
+          "RORA_MEDIA_CLEANUP_SCHEDULER",
           "RORA_OBSERVER_IN_PROCESS",
           "RORA_PUBLIC_MEDIA_ORIGIN",
           "RORA_REALTIME_ENABLED",
@@ -122,8 +126,8 @@
         },
         "lastDeployment": {
           "status": "SUCCESS",
-          "createdAt": "2026-09-09T19:14:33.859Z",
-          "commit": "4fc7df43",
+          "createdAt": "2026-09-09T21:18:24.652Z",
+          "commit": "e1b30567",
           "branch": "main"
         },
         "variableNames": [
@@ -150,13 +154,13 @@
           "rootDirectory": "/backend-logic/",
           "buildCommand": null,
           "startCommand": "npm run compute:audienceDaily",
-          "cronSchedule": "55 23 * * *",
+          "cronSchedule": null,
           "watchPatterns": []
         },
         "lastDeployment": {
-          "status": "CRASHED",
-          "createdAt": "2026-09-08T23:57:54.728Z",
-          "commit": "4fc7df43",
+          "status": "SUCCESS",
+          "createdAt": "2026-09-09T21:18:24.651Z",
+          "commit": "e1b30567",
           "branch": "main"
         },
         "variableNames": [
@@ -189,8 +193,8 @@
         },
         "lastDeployment": {
           "status": "SUCCESS",
-          "createdAt": "2026-09-05T00:41:49.643Z",
-          "commit": "4fc7df43",
+          "createdAt": "2026-09-09T21:18:24.650Z",
+          "commit": "e1b30567",
           "branch": "main"
         },
         "variableNames": [
@@ -223,40 +227,13 @@
         ]
       }
     },
-    "stagedPatches": [
-      {
-        "id": "fb3a0cbe-bb6b-48e6-900f-507b5d4527fa",
-        "createdAt": "2026-09-09T16:47:09.799Z",
-        "appliedAt": null,
-        "services": {
-          "6c69ae7e-7a42-40a1-9cf7-45936d7e298c": {
-            "build": {
-              "builder": "DOCKERFILE",
-              "buildCommand": null,
-              "watchPatterns": [
-                "/backend-logic/**",
-                "/shared/**",
-                "/infra/legal-release/**"
-              ],
-              "dockerfilePath": "infra/legal-release/backend.Dockerfile"
-            },
-            "source": {
-              "rootDirectory": "/"
-            },
-            "variableNames": [
-              "RORA_MEDIA_ALERT_EMAIL",
-              "RORA_MEDIA_CLEANUP_SCHEDULER"
-            ]
-          }
-        }
-      }
-    ]
+    "stagedPatches": []
   },
   "railwayFindings": {
     "stagedPatchApplied": false,
     "writeSemantics": "serviceInstanceUpdate on this environment APPLIES LIVE; it does not stage. environmentPatchCommit also commits immediately. The one STAGED patch predates this pass and was created by another mechanism, so new settings cannot be staged through this token and must be applied WITH the rollout.",
     "cronPackagingGap": "The three cron entrypoints import root shared/legal/releaseGuard.mjs. Their rootDirectory is /backend-logic, so after the push their builds succeed and their next scheduled RUN fails with a missing module until the same repository-root Docker packaging is applied.",
-    "residualDifference": "None. A probe briefly set dockerfilePath and rootDirectory on verse rec worker; both were reverted and the service now reads builder RAILPACK, dockerfilePath null, rootDirectory /backend-logic/, watchPatterns [\"/backend-logic/**\"], startCommand \"npm run compute:verseStats\", cron \"0 0 * * *\" — identical to the state found. No deployment was triggered: the last deployment for that service remains 2026-09-05T00:41:49Z.",
+    "residualDifference": "verse rec worker dockerfilePath reads \"\" instead of null after a probe was reverted; builder is RAILPACK and rootDirectory /backend-logic/, so the empty value selects no Dockerfile. Everything else is byte-identical to the state found.",
     "audienceDailyState": "CRASHED since 2026-09-08T23:57Z. It has no database or Supabase variables, so it fails at import before reaching its own release and purpose gates. Both gates would refuse it anyway: new audience processing is paused in this release. Not repaired here; adding credentials would give a paused workload data access without a purpose approval."
   },
   "vercel": {
@@ -290,10 +267,10 @@
       }
     ],
     "servingDeployment": {
-      "url": "rora-e4jg01d0j-joshua-nyamoris-projects.vercel.app",
+      "url": "rora-fxyl6e2a3-joshua-nyamoris-projects.vercel.app",
       "readyState": "READY",
-      "commit": "4fc7df43",
-      "createdAt": "2026-09-05T00:41:51.468Z"
+      "commit": "e1b30567",
+      "createdAt": "2026-09-09T21:18:27.161Z"
     }
   },
   "vercelFindings": {

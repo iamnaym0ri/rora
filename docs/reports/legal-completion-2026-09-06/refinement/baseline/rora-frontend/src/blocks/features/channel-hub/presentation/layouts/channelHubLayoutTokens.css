@@ -1,0 +1,293 @@
+/* Channel Hub alternative layouts — shared semantic token + primitive bridge.
+ * ISOLATED under `.chx`. Consumed by BOTH alternative roots; contains NO layout.
+ *
+ * WHAT THIS FILE IS FOR
+ * ---------------------
+ * 1. It resolves the recipe's existing Design Studio projection — the same
+ *    bounded `--chdz-*` map `switchboard.design.css` consumes — into the
+ *    semantic `--chx-*` vocabulary the two alternative layouts are written in.
+ *    NO NEW MUTABLE VALUE IS INTRODUCED. Every declaration falls back to the
+ *    role's own accepted literal, so an UNBOUND Verse renders the alternatives
+ *    exactly as designed, and a BOUND Verse repaints them through the very same
+ *    fourteen coordinates that repaint the canonical Switchboard.
+ *
+ * 2. It re-points the `--sbw-*` tokens the SHARED Switchboard components read
+ *    (message list, composer, attachment chips, context views, status, control
+ *    descriptors, avatars/presence/policy bits) at that same semantic
+ *    vocabulary. That is why the alternatives can reuse those components
+ *    verbatim without being placed under `.sbw` ancestry: the components travel
+ *    with their own component CSS, and their tokens are supplied here.
+ *
+ * RESPONSIVE AUTHORITY
+ * --------------------
+ * `wide` is the layout root's own inline size >= 1280px, the SAME boundary
+ * switchboard.design.css uses, so one owner-set wide/compact value means the
+ * same thing in all three layouts. The root element defines the container and is
+ * therefore never restyled from inside its own query — the tokens live on
+ * `.chx-shell`, which every layout root renders as its single child.
+ */
+
+.chx {
+  /* Recomposition is owned by the root's OWN inline size, never the viewport,
+   * so the layouts are correct wherever the Verse shell embeds them and at 200%
+   * zoom. `useChannelHubLayoutBand` measures the same element for the semantic
+   * (modality-bearing) decisions CSS cannot express. */
+  container-type: inline-size;
+  container-name: chx;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.chx-shell {
+  /* ── Type roles (unchanged vocabulary; A-01 retargets the interface face) ── */
+  --chx-disp: "Cormorant Garamond", "Times New Roman", serif;
+  --chx-id: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --chx-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --chx-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Menlo", monospace;
+  --chx-ui: var(--chdz-ui-font, var(--chx-body));
+  --chx-verse-font: var(--chdz-verse-title-font, var(--chx-disp));
+  --chx-verse-color: var(--chdz-verse-title-color, var(--chx-tx));
+  --chx-channel-font: var(--chdz-channel-title-font, var(--chx-id));
+  --chx-channel-color: var(--chdz-channel-title-color, var(--chx-tx));
+
+  /* ── Radii / motion (fixed presentation, never owner-mutable) ───────────── */
+  --chx-r1: 5px;
+  --chx-r2: 8px;
+  --chx-r3: 11px;
+  --chx-r4: 14px;
+  --chx-rp: 999px;
+  --chx-t1: 150ms;
+  --chx-t2: 200ms;
+  --chx-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --chx-touch: 44px;
+
+  /* ── Compact beds (the default; the wide query below re-points them) ─────
+   * Mirrors switchboard.design.css C-01: one owner solid for the outer shell
+   * and the active channel bed, with the Floor bed kept separate. */
+  --chx-bg: var(--chdz-c-bg, #0c0c0d);
+  --chx-wall: var(--chdz-c-wall, #0e0e0f);
+  --chx-stage: var(--chdz-c-bg, #101011);
+  --chx-panel: var(--chdz-c-panel, #151516);
+  --chx-elev: var(--chdz-c-elevated, #1a1a1c);
+  --chx-sunk: var(--chdz-c-sunken, #080809);
+  --chx-tx: var(--chdz-c-text, #eaedf3);
+  --chx-tx2: var(--chdz-c-text-dim, #a3abba);
+  --chx-tx3: var(--chdz-c-text-faint, #878ea1);
+  --chx-tx4: var(--chdz-c-text-mute, #9298ab);
+  --chx-line: var(--chdz-c-line, #252527);
+  --chx-line-soft: var(--chdz-c-line-soft, #1c1c1e);
+  --chx-line-strong: var(--chdz-c-line-strong, #333336);
+  --chx-frame: var(--chdz-c-frame, rgba(255, 255, 255, 0.12));
+  --chx-em: var(--chdz-c-accent, var(--sbw-runtime-accent, var(--rora-accent, #f07a4b)));
+  --chx-em-dim: var(--chdz-c-accent-dim, #7a4433);
+  --chx-em-wash: var(--chdz-c-accent-wash, rgba(240, 122, 75, 0.12));
+  --chx-live: var(--chdz-c-live, #84d6a4);
+  --chx-gold: var(--chdz-c-gold, #dcab5e);
+  --chx-rose: var(--chdz-c-rose, #d0708a);
+  --chx-iris: var(--chdz-c-iris, #9aa0ec);
+  --chx-danger: var(--chdz-c-danger, #e0616e);
+  /* The unread MARK is a FILLED alert carrying its own ink. It is projected as
+   * a two-sided pair (fill held to the non-text distinction floor, ink then
+   * re-derived against that fill), exactly as the canonical pill is. */
+  --chx-un: var(--chdz-c-unread, #e0616e);
+  --chx-un-ink: var(--chdz-c-unread-ink, #1a0c0f);
+  --chx-island: var(--chdz-island, var(--chx-panel));
+
+  /* ── Derived, never owner-set ───────────────────────────────────────────── */
+  --chx-em-line: color-mix(in srgb, var(--chx-em) 42%, transparent);
+  --chx-live-w: color-mix(in srgb, var(--chx-live) 13%, transparent);
+  --chx-gold-w: color-mix(in srgb, var(--chx-gold) 13%, transparent);
+  --chx-rose-w: color-mix(in srgb, var(--chx-rose) 13%, transparent);
+  --chx-iris-w: color-mix(in srgb, var(--chx-iris) 13%, transparent);
+  --chx-danger-w: color-mix(in srgb, var(--chx-danger) 13%, transparent);
+  --chx-hov: color-mix(in srgb, var(--chx-tx) 5%, transparent);
+  --chx-hov2: color-mix(in srgb, var(--chx-tx) 8%, transparent);
+  --chx-tile: color-mix(in srgb, var(--chx-tx) 14%, var(--chx-panel));
+  --chx-scrim: rgba(4, 4, 5, 0.66);
+  --chx-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+  --chx-shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.02) inset,
+    0 8px 24px -12px rgba(0, 0, 0, 0.7);
+  --chx-focus: 0 0 0 2px var(--chx-bg), 0 0 0 4px var(--chx-em);
+
+  /* ── Measures ───────────────────────────────────────────────────────────── */
+  --chx-measure: 820px;
+
+  /* The slot each alternative keeps clear at its top inline-end corner for the
+   * GLOBALLY injected Command launcher (blueprint P-4). The layout never renders
+   * that puck; it only refuses to put its own chrome underneath it. Mirrored by
+   * CHANNEL_HUB_LAUNCHER_GUTTER in channelHubLauncherGeometry.js. */
+  --chx-launcher-gutter: 82px;
+
+  /* ── Bridge: the SHARED Switchboard components' own token names ──────────
+   * The message list, composer, attachment chips, context views, status rows,
+   * control descriptors and avatar/presence/policy bits are reused verbatim.
+   * They read `--sbw-*`; those names resolve here, from the same semantics, so
+   * one Design Studio value paints all three layouts identically. */
+  --sbw-bg: var(--chx-bg);
+  --sbw-wall: var(--chx-wall);
+  --sbw-stage: var(--chx-stage);
+  --sbw-panel: var(--chx-panel);
+  --sbw-elevated: var(--chx-elev);
+  --sbw-sunken: var(--chx-sunk);
+  --sbw-line: var(--chx-line);
+  --sbw-line-soft: var(--chx-line-soft);
+  --sbw-line-strong: var(--chx-line-strong);
+  --sbw-workspace-frame: var(--chx-frame);
+  --sbw-text: var(--chx-tx);
+  --sbw-text-dim: var(--chx-tx2);
+  --sbw-text-mute: var(--chx-tx4);
+  --sbw-text-faint: var(--chx-tx3);
+  --sbw-ember: var(--chx-em);
+  --sbw-ember-dim: var(--chx-em-dim);
+  --sbw-ember-wash: var(--chx-em-wash);
+  --sbw-live: var(--chx-live);
+  --sbw-live-wash: var(--chx-live-w);
+  --sbw-gold: var(--chx-gold);
+  --sbw-rose: var(--chx-rose);
+  --sbw-iris: var(--chx-iris);
+  --sbw-danger: var(--chx-danger);
+  --sbw-danger-wash: var(--chx-danger-w);
+  --sbw-unread: var(--chx-un);
+  --sbw-unread-ink: var(--chx-un-ink);
+  --sbw-font-identity: var(--chx-id);
+  --sbw-font-domain: var(--chx-disp);
+  --sbw-font-body: var(--chx-body);
+  --sbw-font-mono: var(--chx-mono);
+  --sbw-font-ui: var(--chx-ui);
+  --sbw-r-xs: var(--chx-r1);
+  --sbw-r-sm: var(--chx-r2);
+  --sbw-r-md: var(--chx-r3);
+  --sbw-r-lg: var(--chx-r4);
+  --sbw-r-pill: var(--chx-rp);
+  --sbw-shadow: var(--chx-shadow-soft);
+  --sbw-shadow-lift: var(--chx-shadow);
+  --sbw-focus: var(--chx-focus);
+  --sbw-motion-fast: var(--chx-t1);
+  --sbw-motion: var(--chx-t2);
+  --sbw-ease: var(--chx-ease);
+  --sbw-touch-min: var(--chx-touch);
+  --sbw-stage-measure: var(--chx-measure);
+  --sbw-island-inset: 14px;
+  --sbw-context-w: 100%;
+
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: var(--chx-bg);
+  color: var(--chx-tx);
+  font-family: var(--chx-ui);
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  position: relative;
+}
+
+/* ── Wide (root inline-size >= 1280px) — the W-01…W-07 coordinates ──────────
+ * Identical boundary and identical coordinates to switchboard.design.css, so a
+ * wide-desktop value cannot leak onto a tablet or a phone in any layout. */
+@container chx (min-width: 1280px) {
+  .chx-shell {
+    --chx-bg: var(--chdz-w-hub-color, var(--chdz-w-hub, #0c0c0d));
+    --chx-wall: var(--chdz-w-floor-color, var(--chdz-w-floor, #0e0e0f));
+    --chx-stage: var(--chdz-w-stage-color, var(--chdz-w-stage, #101011));
+    --chx-panel: var(--chdz-w-panel, #151516);
+    --chx-elev: var(--chdz-w-elevated, #1a1a1c);
+    --chx-sunk: var(--chdz-w-sunken, #080809);
+    --chx-tx: var(--chdz-w-text, #eaedf3);
+    --chx-tx2: var(--chdz-w-text-dim, #a3abba);
+    --chx-tx3: var(--chdz-w-text-faint, #878ea1);
+    --chx-tx4: var(--chdz-w-text-mute, #9298ab);
+    --chx-line: var(--chdz-w-line, #252527);
+    --chx-line-soft: var(--chdz-w-line-soft, #1c1c1e);
+    --chx-line-strong: var(--chdz-w-line-strong, #333336);
+    --chx-frame: var(--chdz-w-frame, rgba(255, 255, 255, 0.12));
+    --chx-em: var(--chdz-w-accent, var(--sbw-runtime-accent, var(--rora-accent, #f07a4b)));
+    --chx-em-dim: var(--chdz-w-accent-dim, #7a4433);
+    --chx-em-wash: var(--chdz-w-accent-wash, rgba(240, 122, 75, 0.12));
+    --chx-live: var(--chdz-w-live, #84d6a4);
+    --chx-gold: var(--chdz-w-gold, #dcab5e);
+    --chx-rose: var(--chdz-w-rose, #d0708a);
+    --chx-iris: var(--chdz-w-iris, #9aa0ec);
+    --chx-danger: var(--chdz-w-danger, #e0616e);
+    --chx-un: var(--chdz-w-unread, #e0616e);
+    --chx-un-ink: var(--chdz-w-unread-ink, #1a0c0f);
+  }
+
+  /* W-04 — the channel-card bed, with hover and selection DERIVED from it by
+   * the same fixed recipe rule the canonical wall uses. */
+  .chx-shell {
+    --chx-card: var(--chdz-w-card, var(--chx-wall));
+    --chx-card-hover: var(--chdz-w-card-hover, var(--chx-panel));
+    --chx-card-selected: var(--chdz-w-card-selected, var(--chx-em-wash));
+  }
+
+  /* W-05 / W-06 / W-07 — the channel name on a navigator node. */
+  .chx-node-name {
+    font-family: var(--chdz-w-card-title-font, var(--chx-id));
+    font-size: var(--chdz-w-card-title-size, 14px);
+    color: var(--chdz-w-card-title-color, var(--chx-tx));
+  }
+}
+
+/* Compact card bed — no W-property is declared here and a wide gradient is
+ * never sampled into a compact colour; each is derived from the one approved
+ * compact background. */
+@container chx (max-width: 1279.98px) {
+  .chx-shell {
+    --chx-card: var(--chx-wall);
+    --chx-card-hover: var(--chx-panel);
+    --chx-card-selected: var(--chdz-c-card-selected, var(--chx-em-wash));
+  }
+}
+
+/* ── Shared-component placement corrections ────────────────────────────────
+ * `switchboard.responsive.css` gives `.sbw-context` an UNCONDITIONED floating
+ * geometry, because in the canonical arrangement the pane is always an island
+ * over the stage. The alternative layouts place the same component
+ * SEMANTICALLY (docked workbench / modal dialog / bottom sheet), so the base
+ * geometry is neutralized inside a `chx` root and the layout owns placement.
+ * Nothing else about the component changes. */
+.chx .sbw-context.sbw-context-placed {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  z-index: auto;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  background: var(--chx-island);
+  display: flex;
+  flex-direction: column;
+  animation: none;
+}
+.chx .sbw-context.sbw-context-placed .sbw-context-body {
+  flex: 1;
+  min-height: 0;
+}
+
+/* On phones the puck is 44px rather than 48px and sits at a tighter inset. */
+@container chx (max-width: 619.98px) {
+  .chx-shell { --chx-launcher-gutter: 68px; }
+}
+
+/* Reduced motion is immediate/static across both alternative layouts. */
+@media (prefers-reduced-motion: reduce) {
+  .chx,
+  .chx *,
+  .chx::before,
+  .chx::after,
+  .chx *::before,
+  .chx *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

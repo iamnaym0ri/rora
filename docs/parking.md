@@ -1,698 +1,601 @@
-Claude Opus Analysis Brief — Rora Intelligence Cost/Model Right-Sizing + End-to-End Product Proof
+Rora — security, mobile readiness and system maturity recon
 
-Re-evaluate Translation, Observer escalation, Naming, and real Verse creation from actual production behavior
+Execution brief for Fable · Prepared September 11, 2026
 
-Executor: Claude Opus
-Mode: Read + measured analysis + bounded live verification
-Primary goal: Determine whether Rora is using more model intelligence and spend than the actual workloads require, then prove the full Self-Verse creation path works end to end.
+1. Assignment and intended outcome
 
-This is not a redesign of Intelligence Core.
+Walk Rora’s actual repository, accessible deployed services and user journeys. Produce an evidence-based assessment of its present security, the maturity of its systems, and the work required to release a credible Rora app on iOS and Android.
 
-The Intelligence Core architecture is now production-green. This task is about right-sizing the models and escalation policy running through it.
+The owner reports that Rora is stable and open for beta. Establish what the evidence supports, what needs attention now, and what becomes necessary when native apps are introduced. This report will be reviewed before a separate implementation brief and revised estimate are prepared.
 
-Do not assume the currently active model choices are optimal merely because they passed compatibility tests.
+Answer these questions directly:
 
-0. Mission
+How well does the current platform protect accounts, private conversations, Verse boundaries, media and administrative powers?
 
-Rora is still early-stage. The priority is:
+Which systems are dependable today, which work mainly on the happy path, and which remain unverified?
 
-correctness
-→ speed
-→ low cost
-→ escalation only when needed
+How much of the existing frontend and backend can be reused for a good phone app?
 
-The operator's concern is that the current production routes may be overpowered for the actual work.
+What would prevent Apple or Google submission, separately, and what evidence supports each conclusion?
 
-Current effective shape to verify from production, not assume:
+What is the smallest credible mobile beta, what would full feature parity add, and what would each route cost in engineering effort and elapsed time?
 
-Translation       → currently OpenAI deep tier
-Aesthetic Naming  → OpenAI fast/vision tier
-Observer          → Anthropic fast → balanced → deep tiers
+Which repairs should happen before further web-beta growth, which belong in mobile development, and which can reasonably wait?
 
-The questions are:
+This assignment is reconnaissance. Complete the investigation and report; product repairs, migrations, deployments, store submissions and policy amendments belong to the next phase. Preserve Rora’s current design and working functionality.
 
-What does Translation actually ask the model to do?
+The assessment should be thorough enough to support implementation without another broad recon. Use concrete findings and bounded follow-ups. A clean scanner report, a successful build or a long list of tests does not establish overall security or guarantee store acceptance.
 
-How much reasoning does it genuinely require?
+2. Rora context to preserve and verify
 
-Which cheaper/faster model preserves the same accepted Verse result quality?
+Product and operator
 
-Does Observer merely sweep every five minutes, or does it actually spend money every five minutes?
+Rora is a social platform organized around Verses: distinct social environments within one platform. Its users can encounter different content structures, community roles, audiences and interaction patterns while retaining a platform account. Inspect the actual implementations of Main/Feed, discovery, profiles/personas, posts, boards, conversations, media, Verse creation/configuration, Resource Core, ChannelHub, moderation and administration.
 
-Does Observer escalate only when the cheap tier cannot confidently resolve the problem?
+Inventory every implemented Verse recipe/archetype and its enabled state. Determine how predefined, user-created and legacy Verses differ. Trace the Command Panel, builder/configuration contracts, ownership and membership rules. Check whether creation-time permission choices are immutable and which later configuration changes are permitted. Names in historical reports are discovery leads; current source and runtime determine the inventory.
 
-Can a real user create a Verse end to end right now through the production system?
+Settled owner context:
 
-Are Translation and Aesthetic Naming both genuinely working in the user-facing creation path?
+Joshua Nyamori operates Rora personally from Texas, publicly as naym0ri. Contact: rora-contact@rorasocial.com. Rora is a free beta with worldwide intent. Company formation, new commercial features and new providers are outside this assignment.
 
-Produce evidence, not intuition.
+The current minimum age is 16, based on self-declared birthday eligibility. That is not independent age verification or proof that someone is an adult. Future 13+ access and explicit-content expansion require separate decisions; inventory what is actually enabled today.
 
-1. Do not begin with model names
+Ordinary account deletion is intended to hide the account’s content immediately, allow 30-day recovery, then complete deletion subject to the stated narrow retention exceptions. A transferred Verse continues under its new owner; otherwise it is archived with member notification. Verify the actual behavior, including urgent removal paths and what counts as recovery.
 
-First inspect the actual workload.
+Ordinary user uploads should publish without a manual copyright investigation. Public media should benefit from CDN caching. Private audiences, moderation restrictions, deletion and cache invalidation must remain effective.
 
-For Translation, reconstruct the exact information flow from the user request to provider invocation.
+There are real accounts, including dormant accounts, and beta onboarding is starting. Treat the deployment as a live service.
 
-Document, in plain language:
+The owner has confirmed contact-email delivery. Do not reopen the old email drill or infer a staffed support schedule. Assess the available operating controls and identify any concrete store requirement they do not satisfy.
 
-what the user gives Rora
-what deterministic code has already derived before the model call
-what choices/options the model is shown
-what schema it must return
-what freedom the model has
-what decisions are genuinely ambiguous
-what downstream validation catches
-what happens if it chooses badly
+Infrastructure and evidence history
 
-The operator's hypothesis is:
+The intended architecture is a frontend that obtains application data through https://api.rorasocial.com, with privileged database/storage operations behind the backend. Historical reports mention Railway, Vercel, Cloudflare, Redis, Node maintenance tasks, a Python worker and self-hosted Supabase-compatible database/storage. Establish their actual locations, connections and responsibilities now.
 
-Rora already does most of the hard work. Translation may primarily be selecting/matching from constrained choices and filling a tightly bounded structured object rather than performing open-ended deep reasoning.
+Start from the canonical repository, historically /home/iamnaym0ri/projects/rora. Resolve the actual path, branch, HEAD and working-tree state. The separate legal-release checkout was part of earlier integration work; do not create another repository copy or assume that checkout is authoritative.
 
-Test that hypothesis against the code.
+Use these public entry points where relevant:
 
-Do not call the workload "simple" or "complex" before inspecting the actual prompts, schemas, candidate sets, validators and retry behavior.
+Rora application
 
-2. Translation workload decomposition
+Rora API
 
-Break Translation into its actual call roles:
+Landing
 
-translation.recipe
-translation.structure
-translation.framing
-translation.overrides
+Privacy, Terms, Contact
 
-For each role determine:
+Discover the actual admin and worker endpoints from approved configuration; do not guess and scan subdomains.
 
-input size
-number of candidate choices
-schema complexity
-semantic ambiguity
-amount of free-form generation
-amount of deterministic validation afterward
-whether reasoning is actually needed
-cost of a wrong answer
-whether a retry can recover
-typical latency
-current production model
+Read the latest deployment, legal, admin, private-data-plane and media reports selectively. In particular, the September 10 user-media repair reported:
 
-Then assign each one a measured complexity class:
+Historical observation
 
-LOOKUP / MATCH
-CLASSIFICATION
-BOUNDED STRUCTURED SELECTION
-LIGHT SYNTHESIS
-MODERATE REASONING
-DEEP REASONING
+What this recon must establish now
 
-Do not force all Translation calls onto one model if the work clearly differs by role.
+User-owned uploads were already exempt from the independent/operator copyright gate.
 
-3. Translation model-right-sizing experiment
+Preserve this distinction when diagnosing delivery. A missing technical record and a copyright restriction are different conditions.
 
-The current deep model is the baseline, not the winner by default.
+Durable upload staging, exact server-issued aliases and parent finalization were added.
 
-Build a bounded evaluation using real planner inputs and real schemas.
+Confirm the deployed multipart handlers, database contracts and all callers actually use the intended lifecycle.
 
-At minimum compare the registered models that can actually serve the Translation contract:
+New public URLs use /media/v1/o/…; local new code reached the deployed CDN successfully.
 
-OpenAI:
-- gpt-5.4-nano-2026-03-17
-- gpt-5.4-mini-2026-03-17
-- gpt-5.5-2026-04-23
+Validate the current serving build and current upload path; local execution against live infrastructure was not proof that those handlers were deployed.
 
-Anthropic controls where useful:
-- claude-haiku-4-5-20251001
-- claude-sonnet-5
+Durable removal purged tested aliases; browser TTL was reported as zero, edge TTLs as 300/3600 seconds.
 
-Do not use models that have not passed the required schema/capability proof.
+Read current policy and configuration, then test bounded representative cases. Do not carry old timings forward without verification.
 
-Evaluation corpus
+Five operator-supplied replacements have narrowly scoped unverified-source exceptions expiring in September 2027.
 
-Use a representative corpus, not six handpicked easy prompts.
+Record any current operational dependency on those exceptions. Do not extend them, infer source rights or generalize them to user uploads.
 
-Include:
+Aesthetic screens were verified; Tech/Car screens encountered a frontend availability gate.
 
-obvious recipe mappings
-near-boundary recipe cases
-ambiguous descriptions
-short descriptions
-long descriptions
-messy natural language
-multi-intent requests
-edge cases that previously caused retries
-all active recipe families
+Determine whether this is intentional availability, stale evidence or a current user-facing defect.
 
-Prefer an existing test/evaluation corpus if available.
+Source was committed, compatible migrations applied, but application deployment remained pending at report time.
 
-If the repo lacks one, construct a bounded review set and label it clearly as a temporary evaluation corpus.
+Reconcile present source, serving versions and migration ledger. Old pending counts are not current facts.
 
-Do not write production Verses during the model bakeoff itself.
+The Python worker previously crashed. Check its current operation without assuming it remains broken. Likewise, a Supabase library name or stale hosted-project environment variable does not prove production still uses a retired database. Distinguish an active connection, a still-reachable historical media URL and unused configuration.
 
-4. Translation success criteria
+3. Execution boundaries and resource discipline
 
-Measure accepted final plan quality, not whether the API returned JSON.
+Authorized investigation
 
-For every configuration record:
+Read relevant source, schemas, dependency manifests, configuration structure, existing tests and sanitized logs. Inspect accessible deployment metadata and provider settings using existing scoped access. Exercise public read paths gently. Run meaningful, non-destructive tests against isolated/local or established staging fixtures.
 
-correct recipe
-valid structure
-valid framing
-valid overrides
-validation retry rate
-failed run rate
-calls per accepted Verse
-latency per call role
-total run latency
-input/output tokens
-cost per physical attempt
-cost per accepted Verse
+Repository additions are limited to the recon packet and small supporting test/reproduction files in its scoped directory. Keep sensitive evidence in a restricted, ignored location and reference a redacted counterpart from the report. No automatic commit or push is requested for this recon.
 
-Where quality cannot be mechanically determined, perform blinded side-by-side judgement against the current production baseline.
+Production state-changing tests require an already authorized synthetic fixture and an established safe test path. Otherwise reproduce the behavior in isolation and clearly state that production behavior remains unverified. Existing general deployment credentials do not authorize probing real users’ private content.
 
-The key metric is:
+Leave production code, data, migrations, CDN/DNS rules, origin access, secrets, feature flags and legal selections unchanged. Do not send real emails, notifications or messages, run paid model calls, submit store forms, bulk-download media or manufacture public content. Prevent local test harnesses from accidentally loading production write credentials or contacting real recipients.
 
-cheapest/fastest model that preserves acceptable final Verse quality
+If an exploitable high-impact defect appears, provide a prompt, sanitized interim finding with the smallest sufficient reproduction. Stop further probing of that dangerous path and continue unrelated safe work. Avoid collecting someone else’s private data merely to strengthen evidence.
 
-Not:
+Keep the machine responsive
 
-cheapest API call
+Heavy disk reads have previously disrupted the owner’s SSH sessions. Apply these limits throughout:
 
-A cheap model that causes retries or worse plans is not cheap.
+Inspect available memory, disk space and load with lightweight commands. Use existing dependencies and tools where practical.
 
-5. Challenge the current "deep recipe" conclusion
+Work subsystem by subsystem. Start with targeted rg --files and rg searches; read relevant files in manageable slices, generally 100–300 lines. Exclude dependency directories, generated builds, large media, caches, archives and Git objects from ordinary source searches.
 
-The previous small bakeoff found weaker recipe classification agreement:
+Run one expensive operation at a time. Keep test workers and browser concurrency at one by default. Never overlap a build, large database operation, dependency install, filesystem scan and browser suite.
 
-Anthropic fast: 5/6
-OpenAI fast:    4/6
+Use bounded requests and command timeouts. Cap console output; save concise results instead of dumping source trees or complete logs into the chat.
 
-That was enough to reject immediate retiering, but six examples are not enough to permanently justify GPT-5.5 for the highest-volume production path.
+Avoid repository copies, recursive whole-tree hashing, full database exports, model downloads, repeated package installations and unnecessary Docker rebuilds. A full native toolchain installation is not needed merely to report that it is absent.
 
-Re-test translation.recipe on a materially larger and more representative corpus.
+Check resource pressure between phases. Pause the expensive operation or reduce its scope if responsiveness deteriorates. Preserve progress; do not delete shared caches or Docker images to reclaim space automatically.
 
-Specifically determine whether:
+Maintain progress.md: completed chunk, key findings, next chunk and unresolved access. Give a short progress update at phase boundaries and during long-running work. Explain any unavoidable heavy command before running it.
 
-GPT-5.4 Mini
+Use existing evidence to avoid repeating expensive checks whose code and environment are unchanged. Where resource limits prevent a meaningful test, record the specific missing proof and the smallest later test that would resolve it.
 
-is a better middle ground than both Nano and GPT-5.5.
+4. Establish the real baseline first
 
-The operator does not require maximal intelligence.
+Produce a compact architecture and deployment map before judging maturity.
 
-The requirement is:
+For each application, service, worker and data store, record its purpose, source entry point, deployed version evidence, host, exposure, authentication mechanism, dependencies, sensitive data categories and owner/operator control. Distinguish public configuration identifiers from actual secrets.
 
-reliable constrained selection
-moderate intelligence
-fast response
-low cost
+Trace at least these flows from UI entry to authorization, storage, derived data, delivery and cleanup:
 
-If Mini matches GPT-5.5 closely enough on real recipe decisions, prefer the cheaper/faster route.
+Signup and login, including Google OAuth and birthday/eligibility handling.
 
-If GPT-5.5 remains materially better, keep it and show the evidence.
+Finding, entering, joining and leaving a Verse.
 
-6. Per-role routing is allowed
+Creating/configuring a Verse, changing roles, transferring ownership and archiving.
 
-Do not assume all four Translation roles should share one tier.
+Publishing and editing a post with media; changing its audience; removing it.
 
-Possible outcome to test, not assume:
+Sending a private attachment, including Main/Verse conversations and LookInto where enabled.
 
-recipe      → Mini
-structure   → Mini or Nano
-overrides   → Nano or Mini
-framing     → Mini
+Resource/ChannelHub creation, attachment access and cross-Verse references.
 
-or another measured mix.
+Search/discovery, personalized results and realtime subscriptions.
 
-framing may require more synthesis than recipe selection.
-overrides may be nearly pure constrained selection.
-structure may sit somewhere between.
+Reporting, blocking, moderator action and platform-admin action.
 
-Use evidence.
+Account closure, recovery, final deletion and controlled-copy cleanup.
 
-The Intelligence Core exists specifically so routing can differ by workload.callRole without rewriting the planner.
+Show trust boundaries and privileged actors in a small diagram. Document where identity and permission are checked on the server, where caches intervene, and where jobs can outlive the user action. Frontend visibility rules and private networking are useful controls but are not substitutes for object-level authorization.
 
-7. Speed matters
+Reconcile source versus deployment with actual evidence: serving aliases, build/commit metadata where available, API versions, worker versions and migration identities. Do not label an unapplied migration a defect until its deployment dependency is understood. Do not apply it during recon.
 
-For user-facing Verse creation, latency is a first-class requirement.
+Inventory backend route families, realtime events, upload handlers, scheduled jobs, admin actions and provider integrations. This inventory sets the coverage denominator: identify what you examined, what you sampled and what you could not assess.
 
-Measure:
+5. Security assessment
 
-p50
-p95
-full Verse-generation wall time
-slowest call role
-retry contribution
+Use OWASP ASVS, stable v5.0.0, OWASP API Security Top 10, 2023, OWASP MASVS and MASTG as references. Pin the versions and applicable control IDs you actually use. Apply risk-appropriate web/API controls, with particular attention to private social data and privileged actions. Use mobile guidance for native components that exist and for requirements that a future app introduces. This is not a claim of certification or a mandate to implement every resilience control.
 
-The operator does not want a "smartest possible model" if users are staring at a loading state while it overthinks a constrained choice.
+A. Threat model and abuse cases
 
-Produce a final recommendation balancing:
+Consider anonymous attackers, malicious normal accounts, a compromised account, a malicious Verse owner/moderator, an abusive uploader, a compromised service credential and untrusted external content. Identify the assets each could reach and the boundaries that should stop them.
 
-quality
-latency
-cost
+Prioritize account takeover, cross-Verse/private-data exposure, unauthorized moderation, durable public exposure after removal, stored content executing code, infrastructure-secret exposure, and cheap requests that trigger expensive work. Review both direct API calls and chained actions across services.
 
-with quality as a hard floor rather than the only optimization target.
+B. Authentication, sessions and eligibility
 
-8. Observer economics — distinguish sweep cadence from paid-call cadence
+Trace password and OAuth login, registration completion, email verification/change, password reset, account linking, session refresh, logout and account restriction. Check token signature/issuer/audience validation, expiry, refresh reuse handling where applicable, redirect allowlists, OAuth state/nonce/PKCE, session fixation, cookie settings, CSRF boundaries and CORS.
 
-The Observer scheduler may wake every five minutes.
+Test whether an attacker can link someone else’s identity, bypass a partially completed signup, continue after suspension or use a revoked session. Assess rate controls and user-enumeration exposure without brute force. Check reauthentication around account deletion, credential changes and high-impact admin actions.
 
-That does not mean it should spend provider tokens every five minutes.
+Trace the 16+ boundary through normal signup, OAuth completion, legacy accounts, correction and underage-review flows. Missing or malformed birthdays must not silently mean eligible. Check whether eligibility and legal-gate states are enforced by the backend. Separate Terms agreement from Privacy acknowledgment and identify which document versions were actually shown and recorded.
 
-Prove the actual behavior.
+C. Verse and resource authorization — highest-priority product boundary
 
-Over a bounded observation window inspect:
+Create a permission matrix for the roles that actually exist: anonymous, outsider, invited/pending member, member, moderator, owner, platform administrator, removed/banned member and restricted/deleted account. Include service identities separately.
 
-number of scheduler sweeps
-number of anomalies inspected
-number of anomalies newly confirmed
-number of provider calls
-number of fast-tier calls
-number of balanced-tier calls
-number of critical-tier calls
-total Observer spend
+For each material resource family, identify read, list/search, create, update, delete, export, share/invite and moderation authorities. Test representative allowed and forbidden combinations in isolated fixtures. Include:
 
-Answer plainly:
+Substituting another Verse’s, account’s, post’s, persona’s, resource’s or attachment’s identifier.
 
-If nothing meaningful is wrong, can Observer run for hours while making zero paid intelligence calls?
+Mass assignment of ownership, audience, role, status and builder/configuration fields.
 
-If not, explain why.
+Direct API access when a feature, action or entire Verse is hidden in the UI.
 
-9. Observer cheapest-first policy
+Private Verse membership changes during an active session or realtime subscription.
 
-The desired policy is:
+Invite leakage, reuse, expiry and attempts to join with the wrong account.
 
-deterministic checks first
-↓
-weakest useful model
-↓
-only escalate if evidence justifies it
-↓
-medium model
-↓
-only genuinely difficult/high-risk cases
-↓
-deep model
+Permission changes introduced through mutable layouts, modules or recipe configuration.
 
-The expensive tier must be exceptional, not routine.
+Main/Feed cards, discovery results, counts, previews, notifications and search indexes revealing restricted content.
 
-Inspect the actual escalation conditions.
+Cross-Verse Resource/ChannelHub references, copied/shared content and multiple publications referencing the same physical bytes.
 
-Determine:
+Owner handover, archive/recovery, account deletion and surviving members’ rights.
 
-What causes FAST?
-What causes REASONING?
-What causes CRITICAL?
-Can a fast result terminate analysis?
-Does low confidence alone escalate?
-Can one anomaly cascade through all tiers unnecessarily?
-Are severity and uncertainty being conflated?
-Are deterministic rules capable of resolving cases before LLM spend?
+Platform moderation overriding an owner’s choices, and an owner attempting to reverse a platform restriction.
 
-10. Observer spend concern
+Map authorization at both the API and database/storage layers where applicable. Determine whether privileged database clients bypass row-level policies and which server checks then become essential. Identify divergent implementations that are meant to enforce the same rule.
 
-The previous system report found that a very small number of critical Observer calls consumed disproportionate cost.
+D. Uploads, delivery, CDN and removal
 
-Treat that as a real optimization target.
+Trace the complete lifecycle for every upload family: uploader identity, intended parent and audience, reserved object, bytes, size/type/hash checks, exact URL/alias registration, publication finalization, retries and abandoned-stage cleanup.
 
-Quantify:
+Use innocuous fixtures to examine interrupted uploads, duplicate retries, parent-save failure, ownership mismatch, missing registration, replaced images, orphan cleanup and user-visible errors. In particular, verify that a failed attachment cannot appear to have been successfully sent.
 
-cost per fast analysis
-cost per reasoning analysis
-cost per critical analysis
-percentage of analyses reaching each tier
-percentage of Observer spend by tier
+Audit current public caching and private delivery separately. Check cache keys, authorization-sensitive responses, raw-origin routes, canonical/legacy aliases, query variants, transformed media, redirects and relevant GET/HEAD/Range/conditional behavior. Establish whether the CDN can serve a previously public copy after its current use becomes restricted. Test revocation from a warmed cache only through safe fixtures.
 
-Then answer:
+Follow audience changes, post removal, moderator restrictions, account closure and expiry through durable purge jobs and storage cleanup. Verify retries, leases, completion criteria, exhausted failures and operator visibility. Check that removing one challenged publication does not improperly expose or erase another legitimate use of shared bytes.
 
-Is the current Observer using the right models for an early-stage Rora with modest traffic?
+Assess file handling: type validation, active SVG/HTML, rich previews, path traversal, unsafe filenames, image metadata exposure, size/dimension limits and costly processing. Inspect URL import/preview fetches for SSRF, unsafe redirects and internal-address access using controlled local targets.
 
-For this stage, prefer the weakest model that can reliably perform each tier.
+Preserve the intended delivery model: technical integrity and audience checks protect uploads; ordinary user media does not require invented licensing approval. Operator/seed source review is a separate concern. Recommendations should repair a demonstrated cache or authorization flaw without automatically disabling all public CDN caching.
 
-A possible structure to test:
+E. Content rendering and configurable experiences
 
-FAST       → cheapest reliable model
-REASONING  → moderate model
-CRITICAL   → strong model only when genuinely necessary
+Inspect rich text, Markdown, profiles, messages, embeds, links and Verse configuration for stored/reflected/DOM injection. Follow sanitization through storage and every renderer, including admin views. Review HTML, script, CSS and iframe capabilities that user or owner configuration can actually supply.
 
-Do not remove the critical tier merely to save money. Make it rare.
+Check database/command/template injection and unsafe parsing where input crosses those boundaries. For a possible WebView-based app, identify content that could reach a privileged native bridge, navigate the main WebView to an untrusted origin or invoke unrestricted plugins. An existing browser XSS may have greater consequences inside a native shell.
 
-11. Consider cross-provider Observer efficiency if justified
+F. Realtime, queues, AI and resource abuse
 
-Observer currently stays Anthropic by design.
+Inspect subscription and publication authorization, private channel naming, reconnects, session expiry and revocation after membership changes. Check whether presence, typing indicators and event payloads reveal private activity.
 
-Do not change that automatically.
+For the Python worker and Node/background jobs, inspect job provenance, credentials, queue acknowledgement, idempotency, leases, retries, dead-letter/error handling and actual recent completion evidence. Diagnose any present health issue from evidence rather than repeating the old crash report.
 
-But if the architecture already supports both providers and a registered cheaper model has proven the Observer schema, quantify whether an alternative fast tier would materially reduce cost without harming detection quality.
+Assess limits on signup, messages, invites, search, uploads, media transforms and any model/embedding workload. Examine user-controlled work amplification, expensive queries, queue starvation and missing pagination. Use source, bounded samples and existing metrics; conduct no production load attack.
 
-This is analysis first.
+Where AI features actually exist, identify data sent to providers, tool permissions and prompt-injection exposure. A text recommendation must not become an unrestricted administrative command. Keep disabled or unreviewed workloads classified as disabled; this recon does not enable them.
 
-Do not activate a provider change without a separate explicit recommendation and operator approval.
+G. Administration, infrastructure and supply chain
 
-12. Aesthetic Naming
+Check server-enforced admin roles, privileged sessions, sensitive exports, moderation commands, impersonation if present, audit integrity and high-impact action confirmation. Verify what a Verse moderator can see compared with a platform administrator. Assess administrative MFA and scoped credentials in proportion to their power.
 
-Naming currently uses a cheap vision-capable OpenAI model.
+Review secrets handling in source, ignored local configuration, CI, logs, public bundles and source maps. Report secret class, exposure and affected component without reproducing values. Classify public client IDs accurately. Verify relevant ingress/firewall/private-network rules, TLS, container permissions, service-role reach, storage exposure and provider token scope where access permits.
 
-Verify rather than redesign unless evidence shows a problem.
+Check dependency advisories against actual pinned versions and runtime reachability. Separate development-only findings from exploitable shipped dependencies. Record evidence and a candidate fix; run no automatic dependency upgrade.
 
-Check:
+Inspect release packaging, migration ordering, deploy/rollback compatibility, scheduled maintenance, environment drift and the relationship between source and built artifacts. Identify whether mobile clients that remain installed for months can safely coexist with future backend changes.
 
-real image reaches provider
-valid title/subtitle/tags returned
-fallback remains intact
-latency acceptable
-per-call cost small
+Review backup schedules, restore evidence, retention and restricted copies. A configured backup is not evidence of a successful restore. Use existing restore proofs or a small isolated fixture; do not restore production or export its private database.
 
-If the current Naming model is already cheap, fast and reliable, say:
+6. Mobile conversion and phone experience
 
-KEEP CURRENT NAMING ROUTE
+Architecture options and actual reuse
 
-Do not optimize something that is already appropriately sized merely to make the report look busy.
+Inventory the frontend framework, routing, build output, browser APIs, DOM-heavy components, service worker/PWA support and any existing native projects. Examine the lockfiles and configuration rather than assuming a framework from old reports.
 
-13. Real end-to-end Verse creation proof
+Compare these routes against Rora’s actual implementation:
 
-After model analysis, test the actual production creation path with a safe test/operator account.
+Route
 
-This is not a provider contract test.
+Required analysis
 
-Perform what a real user does:
+Capacitor with the existing web UI
 
-submit Verse description
-↓
-Translation runs through Intelligence Core
-↓
-recipe selected
-↓
-structure generated
-↓
-framing generated
-↓
-overrides generated if applicable
-↓
-validation passes
-↓
-Verse persists
-↓
-creation API returns success
-↓
-Verse can be fetched/opened
+Identify reusable screens and logic, required plugins, mobile performance constraints, authentication/storage changes and native integration work. Inspect how bundled UI and remote content would be separated. Capacitor documentation.
 
-Verify:
+React Native / Expo
 
-created Verse exists in production
-recipe is correct
-builder_config/config persisted correctly
-runtime can render/open it
-no silent fallback changed semantics
-ledger contains all paid attempts
-pricing exists for each attempt
-routing revision is correct
-no accounting gap
+Identify reusable API clients, models and logic separately from screens that rely on the DOM/CSS and need reconstruction. Estimate that reconstruction explicitly. React Native core components.
 
-Use an explicitly disposable test Verse.
+Existing web/PWA install path
 
-Clean up only through an existing safe product/admin deletion flow if one exists and auditability permits it.
+Establish whether an installable web experience is already available and useful while store apps are built. Explain its limitations for the requested iOS/Android store outcome; it is not a substitute verdict for both stores.
 
-Do not manually delete immutable intelligence evidence.
+Recommend one route, explain the decisive evidence, and state what would change the recommendation. Include fully native Swift/Kotlin only if a concrete Rora requirement justifies investigating that larger route. Do not begin a framework migration or scaffold a new app during recon.
 
-14. Test more than one Verse
+Assess one Rora app containing its Verse experiences. Determine whether those experiences are configured content/components or actually downloaded executable mini-apps. Do not equate a separate social environment with a separate executable app.
 
-One happy path is not enough.
+Native integration work
 
-Create a small bounded set covering materially different recipes.
+For every item below, mark reusable, adaptation needed, new component, not needed for first mobile beta, or unverified, with source evidence and an effort dependency:
 
-At minimum:
+Authentication using the appropriate native SDK/system authentication session, callback routing, account linking and logout. Google OAuth disallows embedded user-agent authorization; assess current integration against its native-app guidance. Completing web branding verification does not validate native OAuth clients.
 
-one obvious/simple Verse
-one visually/content-heavy Verse
-one community/interaction-oriented Verse
-one ambiguous description that tests classification
+Token and credential storage, Keychain/Keystore integration, WebView storage/cookie behavior, logs, backups and removal on logout/account change. Document any proposed plugin’s maintenance and security implications.
 
-The purpose is not mass load.
+Deep links, Universal Links/App Links, invitation links, email confirmation/reset links and notification destinations. Validate destinations and permissions after opening the app.
 
-The purpose is to prove:
+Photos, camera, files, sharing and download flows. Identify the smallest permissions needed, denied-permission behavior, unsupported formats and interrupted upload handling.
 
-different recipe paths
-→ Intelligence Core
-→ actual persisted Verse
-→ actual runtime
+Push delivery through APNs/FCM or a justified existing provider: token registration, multiple devices, logout/revocation, audience changes, payload privacy and foreground/background behavior. Distinguish current web notifications from native push readiness.
 
-all still work.
+Sleep/resume, process termination, network loss, reconnect, retries, draft recovery and background execution limits. Persist only what is needed; assess draft/media privacy on shared devices.
 
-15. End-to-end Aesthetic Naming proof
+API version compatibility, minimum supported client behavior, safe forced-update handling when genuinely needed, and release rollback with old apps still installed.
 
-Where the real product flow naturally invokes Aesthetic Naming, test it end to end as well.
+App identity, signing, entitlements, package/bundle IDs, build configuration, secrets, release channels and crash reporting. List available macOS/Xcode, Android and physical-device resources. Record missing tooling without downloading it automatically. Capacitor environment guidance.
 
-If it is not naturally triggered by Verse creation, call the actual production Naming endpoint through its normal authenticated service path.
+Certificate pinning, device attestation and root/jailbreak detection require a specific threat and maintenance justification; they are not automatic MVP prerequisites. Backend authorization must remain sound when a caller uses an unofficial client.
 
-Prove:
+Usability, accessibility and performance
 
-security token accepted
-image accessible
-OpenAI called
-result valid
-product consumer accepts result
-ledger/pricing correct
+Walk the actual mobile web experience and any existing native build. Evaluate navigation, Android back behavior, iOS gestures, safe areas, keyboard/composer interaction, focus, internal scrolling, image viewers, menus, sheets and empty/error/loading states. Inspect long content, long Verse names, large text and reduced motion.
 
-16. Do not destroy current production routing during analysis
+Check accessible labels, focus order, contrast, touch targets and screen-reader behavior with available tools. Use physical devices where available for real keyboard, screen-reader and lifecycle observations; label browser emulation precisely.
 
-Use the paid-evaluation/route-override harness where possible.
+Measure a small representative set of page loads, image-heavy feeds, conversations and editors. Record device/browser, network profile, dataset, cold/warm state and measurement method. Explain startup, rendering, memory and bandwidth findings. A desktop Lighthouse run or resized browser is not native performance evidence. If no native binary exists, native cold start, battery use and OS lifecycle remain future validation work.
 
-Do not casually change active revision 2 while benchmarking.
+Define two concrete scopes: first credible mobile beta and full current-web parity. Preserve essential account, Verse, posting, messaging, report/block and deletion journeys. Explain whether complex configuration/admin tools can remain on the web initially without leaving misleading or broken app controls. UI recommendations must be tied to observed phone behavior, not a wholesale Rora redesign.
 
-If a temporary routing revision is necessary:
+7. Apple and Google requirement assessment
 
-preview
-activate explicitly
-run bounded test
-rollback immediately
-verify effective route restored
+Build separate platform matrices. For every requirement record the official source, section/title, checked date, any effective date, applicability to Rora, current evidence, gap, release stage, responsible party and closure proof. Distinguish platform policy from law, engineering judgment and optional best practice.
 
-Root-gated flow only.
+The references below were checked while preparing this brief. Recheck them when executing and before eventual submission. Store approval remains a reviewer decision. “Apple is stricter” is not an adequate comparative assessment.
 
-No direct SQL routing changes.
+Apple
 
-17. Required final recommendation
+Area
 
-Produce a simple proposed routing table:
+Assessment direction and primary source
 
-Workload / Role
+User-generated content
 
-Current
+Assess objectionable-content filtering, reports, user blocking and contact under 1.2; review creator-content treatment where relevant. Review Guidelines.
 
-Recommended
+Substance and completeness
 
-Why
+Assess 4.2 minimum functionality and 2.1 completeness against the actual proposed app and reviewer journey. A wrapper technology alone does not decide acceptance. Review Guidelines.
 
-translation.recipe
+Login
 
-...
+Determine applicability of 4.8 and an equivalent privacy-preserving login option where required. Explain the practical Sign in with Apple work and any genuine exception. Review Guidelines.
 
-...
+Dynamic Verse experiences
 
-quality/cost/latency
+Assess 2.5.2/4.7 only against actual code-loading capabilities; identify review-sensitive behavior. Review Guidelines.
 
-translation.structure
+Content scope
 
-...
+Assess current content and discovery against 1.1/1.2. NSFW labels do not independently establish eligibility. Separate future expansion. Review Guidelines.
 
-...
+Account deletion
 
-...
+Trace an accessible in-app initiation flow and actual deletion, including shared content and any Sign in with Apple token revocation. Evaluate Rora’s recovery period and completion messaging. A deactivation-only or ordinary email-only substitute is insufficient. Account deletion guidance.
 
-translation.framing
+Privacy declarations
 
-...
+Map actual mobile data and SDK collection to App Privacy disclosures; identify tracking/permission implications only where applicable. App Privacy details.
 
-...
+SDK manifests
 
-...
+Check required privacy manifests, required-reason APIs and relevant SDK signatures. Capacitor is explicitly on Apple’s listed SDK page; a hybrid app still needs this review. SDK requirements.
 
-translation.overrides
+Build and rating requirements
 
-...
+At preparation, uploads require Xcode 26+ with the applicable 26 SDK, effective April 28, 2026. Check current requirements, updated age-rating questions and store-region disclosures for the intended submission. The build SDK is distinct from the oldest supported iOS version. Requirements.
 
-...
+Enrollment and review access
 
-...
+Identify actual developer-account status, seller identity, signing access and reviewer access arrangements. Use a reviewer fixture, not a production backdoor. Record genuine owner actions. Enrollment.
 
-aesthetic_naming.name
+Google Play
 
-...
+Area
 
-...
+Assessment direction and primary source
 
-...
+User-generated content
 
-observability.fast
+Assess accepted user rules, ongoing moderation, in-app reporting and blocking across public content and direct interactions. Inspect incidental-content controls only if relevant. UGC policy.
 
-...
+Social-app child safety
 
-...
+Assess published standards, in-app feedback, action on known abuse material, applicable reporting processes and an actual child-safety contact. Google states its Social/Dating policy applies even when minors are excluded; a 16+ gate does not settle this assessment. Child Safety Standards.
 
-...
+Data Safety
 
-observability.reasoning
+Map actual app/SDK collection, sharing, purposes and security practices to declarations. Reconcile statements with source and enabled provider settings. Data Safety guidance.
 
-...
+Account deletion
 
-...
+Assess the in-app deletion path and required external web request route, including discoverability and actual processing. Reuse existing Rora capabilities where they satisfy the requirement. Account deletion guidance.
 
-...
+Target API
 
-observability.critical
+At preparation, new phone apps/updates must target Android 16/API 36+, effective August 31, 2026. Recheck the applicable deadline and platform exceptions; target API and minimum supported Android version are different. Target API requirements.
 
-...
+Native-library compatibility
 
-...
+Inventory packaged native libraries, including transitive SDKs, and assess relevant 16 KB page-size compatibility. Mark absent packages as prospective work. Android guidance.
 
-...
+Testing and production access
 
-For each recommendation show only:
+Establish developer-account type/date. The cited policy requires affected new personal accounts to complete a closed test with 12 continuously opted-in testers for 14 days before applying for production access. Separate testing/review calendar time from coding. Testing requirements.
 
-quality result
-p50/p95 latency
-cost per accepted unit
-relative saving versus current
+Enrollment and device verification
 
-Do not bury the operator in token-field trivia.
+Record actual account/enrollment status, identity verification, signing and any required physical-device verification. Play Console registration.
 
-18. Decision categories
+Also inspect current official requirements for the actual permissions, photo/file access, content ratings, app access, SDKs and distribution choices discovered. Obtain the specific policy source for any additional claimed blocker. Free beta does not require adding a billing system; billing, ads, subscriptions or creator payments belong in the matrix only if enabled or part of the proposed first app scope.
 
-Every route must end in one:
+Moderation and document-to-behavior fit
 
-KEEP
-DOWN-TIER
-UP-TIER
-SPLIT BY CALL ROLE
-NEEDS MORE EVIDENCE
+Trace a report from each relevant content/user surface through operator intake, evidence, action and review. Verify that blocking and bans affect the corresponding feed, conversation, mention, invitation and notification paths according to their defined semantics. Distinguish platform enforcement from Verse-level moderation.
 
-The default should be the smallest model that clears the quality floor.
+Inspect filtering mechanisms and their actual coverage, not merely a Terms prohibition. Determine the smallest effective set of controls needed for the current content and store scope. This is separate from copyright pre-clearance; avoid recommending a manual ownership investigation for every ordinary upload.
 
-19. Implementation rule
+Read the currently selected Terms/Privacy/Contact material and their version evidence. Identify concrete inconsistencies with actual collection, audiences, deletion, media handling and new mobile SDKs. Prepared or approved documents are not necessarily live. Recommend targeted changes only where a material mismatch exists; do not restart the historical legal project or invent operator facts.
 
-This task is primarily analysis and proof.
+List operational requirements that code cannot prove, with their exact applicability and missing evidence. Do not assume a promised response schedule, legal appointment or future support team. Store-specific identity/contact requirements should be surfaced early, separately from backend defects.
 
-After the report:
+8. System maturity and ability to operate the beta
 
-You MAY prepare a draft routing revision with the recommended model changes.
+Assess each discovered major subsystem, including auth, Verse lifecycle/permissions, posts/feed/search, messaging/realtime, media/CDN, resources, moderation/admin, legal/account lifecycle, worker jobs, deployment and recovery.
 
-Do not activate it without operator approval.
+For each, describe:
 
-Do not alter pricing architecture.
+Completeness of the intended user journey and consistency of its data contracts.
 
-Do not redesign Intelligence Core.
+Authorization and abuse controls, with the strongest available evidence.
 
-Do not change schemas simply to accommodate a weaker model.
+Failure handling, retry behavior, idempotency and recovery from partial work.
 
-Do not weaken validation to make a cheaper model "pass."
+Observability: actionable errors, bounded logs, current metrics, failed queues and operator commands.
 
-If the cheapest model fails the existing contract, the model loses.
+Test quality and reproducibility, including important negative cases.
 
-20. Report artifact
+Deployment/version compatibility, rollback and dependence on undocumented manual steps.
 
-Write:
+Performance limits and operating costs supported by actual measurements or configuration.
 
-docs/reports/intelligence-core/model-rightsizing-and-e2e-verification.md
+Remaining single points of failure and consequences for users.
 
-Required sections:
+Use this maturity rubric per subsystem, with confidence stated separately:
 
-Executive Verdict
+Level
 
-What Translation Actually Does
+Meaning
 
-Complexity by Translation Call Role
+0 — Absent
 
-Translation Evaluation Corpus
+Required capability is not implemented.
 
-Translation Model Comparison
+1 — Fragile
 
-Cost per Accepted Verse
+Some paths exist; material success or failure behavior is incomplete or inconsistent.
 
-Latency Comparison
+2 — Functional
 
-Recommended Translation Routing
+Core behavior works, but important recovery, security or operational proof is limited.
 
-Observer Sweep vs Paid-Call Behavior
+3 — Repeatable
 
-Observer Escalation Analysis
+Relevant behavior and failures are tested, deployment is reproducible, and operator actions are documented and usable.
 
-Observer Cost by Tier
+4 — Operationally demonstrated
 
-Recommended Observer Policy
+Current operating evidence demonstrates the assessed controls and recovery paths in a representative environment. This is not a scale certification.
 
-Naming Verification
+Not assessed
 
-Real End-to-End Verse Creation Proof
+Evidence is insufficient; do not score this as an established failure.
 
-Multi-Recipe Creation Proof
+Explain the weakest consequential dimension rather than averaging it away. Keep security severity separate from maturity. One proven private-data leak outweighs many polished screens.
 
-Ledger / Pricing / Routing Verification
+For growth, use explicitly labeled scenarios such as the first 100, 1,000 and 10,000 active users only if useful. State assumed concurrency, posting/media behavior, storage and egress. Identify likely bottlenecks from evidence; do not claim capacity from account counts or conduct production stress tests. Record unknown recovery time/data-loss limits rather than inventing RTO/RPO promises.
 
-Final Recommended Routing Table
+9. Bounded validation plan
 
-Expected Monthly Cost Direction at Early-Stage Traffic
+Use existing fixtures/harnesses where safe. Record which changes would invalidate historical evidence. Inventory coverage across all systems, then concentrate new execution on important boundaries and unresolved risks.
 
-Remaining Unknowns
+At minimum, attempt these representative journeys in an appropriate test environment:
 
-Exact Operator Action, if any
+Eligible signup/login and return login; ineligible/missing birthday; expired/revoked session.
 
-21. Keep the final explanation simple
+Public Verse access versus outsider/private Verse denial; join/invite and later removal.
 
-The operator explicitly does not want a giant code-level dump.
+Owner/member/moderator/admin attempts at the same sensitive action, including direct API requests.
 
-The final executive summary should answer in plain English:
+Public post with a fresh upload; retry/interruption; replacement; warm-cache access; restriction/removal and denied former URLs.
 
-Is GPT-5.5 overkill for Translation?
-What should replace it, if anything?
-How much faster?
-How much cheaper?
-What quality is lost, if any?
+Private attachment access by sender/recipient versus outsider, including its raw-origin route where safely testable.
 
-Does Observer spend money every five minutes?
-What actually triggers paid calls?
-Is escalation appropriately rare?
-Which tier is too expensive, if any?
+Cross-Verse resource access and two legitimate references to shared bytes; restriction of one use.
 
-Can a user create a Verse successfully right now?
-Did different recipe types work?
-Is Naming working?
-Did every provider call get accounted and priced?
+Realtime reconnect after a role, membership or session change.
 
-22. Stop conditions
+Report/block/enforcement and their user-visible effects, using synthetic targets and captured notification transport.
 
-If production Verse creation fails:
+Account deletion/recovery/final-cleanup behavior through isolated lifecycle fixtures; no production clock acceleration.
 
-STOP OPTIMIZATION
-E2E_CREATION_REGRESSION
+Phone navigation, keyboard/media handling and available offline/resume paths; native-only portions marked untested if no app exists.
 
-Fix/identify the user-facing regression before model-right-sizing continues.
+For each test record environment, fixture, inputs, expected/actual result, relevant code version, minimal evidence and cleanup outcome. A mocked provider, accelerated clock or browser-only run must be labeled. Avoid using numerical test totals as the headline conclusion.
 
-If the cheaper model cannot preserve quality:
+If an existing test fails because the harness is obsolete, distinguish that from a product defect. If you add a small reproduction harness, isolate its environment and keep it useful for the later repair agent. Stop expanding testing once the concrete question is resolved.
 
-KEEP CURRENT ROUTE
+10. Findings and estimation contract
 
-Do not force a downgrade.
+Give each finding a stable ID and these fields:
 
-If Observer is making provider calls on every scheduler sweep with no meaningful anomaly:
+Field
 
-OBSERVER_SPEND_POLICY_REGRESSION
+Required content
 
-Treat as an important defect.
+Classification
 
-23. Final verdict
+Confirmed defect, missing capability, design risk, operational unknown, store requirement, or optional improvement.
 
-End with one of:
+Scope
 
-MODEL_RIGHTSIZING_GREEN
-E2E_VERSE_CREATION_GREEN
+Subsystem, affected roles/data, web/iOS/Android, and current versus proposed capability.
 
-plus the recommended routing revision,
+Evidence
 
-or:
+File/symbol and relevant lines; commit/working-tree state; environment and UTC time; sanitized runtime result when available.
 
-MODEL_RIGHTSIZING_BLOCKED
+Failure or gap
 
-with the exact reason.
+Expected behavior, actual behavior, preconditions and minimal reproduction.
 
-The goal is not to make Rora use weak models.
+Assessment
 
-The goal is to make Rora use exactly as much intelligence as each task actually requires, and not one expensive token more.
+Impact, exploitability/likelihood, severity rationale, confidence and verification limits.
+
+Release priority
+
+Current beta, mobile internal beta, Apple submission, Google submission, or later growth; explain why.
+
+Remediation
+
+Smallest adequate fix, meaningful alternatives, dependencies and compatibility risks.
+
+Closure
+
+Exact test or external fact that would resolve it.
+
+Estimate
+
+Low/likely/high engineering effort; external waiting time and owner-only action separately.
+
+Use Critical/High/Medium/Low/Informational severity with explanations. Separate a confirmed exploit from a suspicious source pattern. A library advisory must be tied to version and plausible reachability. Missing access is an unknown; an unbuilt native feature is not automatically a defect in the web beta.
+
+Produce bottom-up estimates for the recommended mobile route and the strongest alternative. Identify shared backend work once, then iOS-specific, Android-specific and shared frontend work. Split the estimate into security/reliability repairs, integration, phone UX, moderation/store gaps, testing, packaging and submission preparation.
+
+Report engineer-days and elapsed-time assumptions separately. State assumptions about one owner working with agents, available devices/Mac access and parallel work. Calendar requirements, account enrollment, external review and real device testing do not disappear because code is generated quickly. Distinguish first installable proof, credible tester beta, submission-ready release and full feature parity.
+
+Earlier conversational estimates were preliminary. Re-estimate from findings without anchoring to them. If a major unknown prevents a reliable range, identify the smallest bounded technical experiment that would reduce uncertainty and estimate that experiment separately.
+
+11. Deliverables
+
+Create one dated packet under the canonical repository’s existing report convention, for example docs/reports/mobile-security-recon-YYYY-MM-DD/. Verify that reports are not included in a public application build or static deployment.
+
+Provide:
+
+report.md — a readable main report. Start with a one-page decision summary, followed by architecture, security, system maturity, mobile-route comparison, separate store verdicts, phased work and estimates. Include what is already strong. Put detailed evidence in linked appendices rather than repeating it.
+
+findings.json — the finding records specified above, including positive/closed observations where useful and explicit unknowns.
+
+coverage.md — subsystem/route-family inventory, role/resource permission matrix, inspected versus sampled areas, executed tests and important omissions. Include the Rora-specific lifecycle results.
+
+store-readiness.md — Apple/Google matrices with current primary sources, applicability and exact missing proofs. Include mobile data/SDK disclosure deltas.
+
+estimates.csv — task ID, related findings, phase, architecture route, shared/iOS/Android scope, dependencies, low/likely/high engineer-days, calendar wait, confidence and owner action.
+
+evidence/ and progress.md — small redacted receipts, targeted screenshots/diagrams and execution checkpoints. Include a baseline manifest identifying source/deployments and the environment of each proof. Keep raw secrets, personal data and exploitable credential material out of the packet and Git.
+
+Additional files are appropriate only when they improve review or reproduction. Avoid hundreds of near-duplicate reports, whole-tree snapshots or another codebase copy. Give exact totals where they describe coverage; do not require arbitrary numbers of findings or screenshots.
+
+12. Completion criteria and final response
+
+Finish all useful investigation possible with available access. Resolve contradictions between historical reports, present code and runtime where evidence allows. If something is unavailable, complete the rest and give the smallest precise follow-up; do not end early with a broad questionnaire.
+
+The report must allow the next reviewer to answer, independently:
+
+Is there a demonstrated issue needing attention in the current live beta?
+
+Is the private-data/Verse permission model sound in the examined scope, and what remains untested?
+
+Does the current media lifecycle permit normal public uploads while protecting private/restricted content and completing removals?
+
+Which mobile architecture best fits this codebase and why?
+
+What must be built or adapted for a credible iOS/Android experience?
+
+What specifically prevents Apple submission, Google submission or dependable operation today?
+
+What is the realistic work range, dependency order and irreducible owner/external involvement?
+
+End with a concise owner-facing summary: overall verdict with confidence, strongest existing systems, the few most consequential findings, recommended mobile route, estimated work ranges and links to the packet. State exactly what was examined and what remains unverified.
+
+Complete the recon; leave implementation choices reviewable. The next brief will turn this evidence into a scoped repair and mobile-development plan. Do not call Rora universally secure, legally airtight or guaranteed to pass either store.

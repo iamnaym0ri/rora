@@ -1,0 +1,359 @@
+{
+ "ranAt": "2026-09-11T05:19:01.058Z",
+ "note": "Established E2E account; verse slugs withheld; no content created.",
+ "results": [
+  {
+   "label": "anon /me",
+   "status": 401,
+   "ms": 236,
+   "size": 58,
+   "body": {
+    "code": "not_authenticated"
+   }
+  },
+  {
+   "label": "anon /rora/main/settings",
+   "status": 401,
+   "ms": 473,
+   "size": 48,
+   "body": {
+    "code": "unauthorized"
+   }
+  },
+  {
+   "label": "anon /verses/mine",
+   "status": 401,
+   "ms": 126,
+   "size": 48,
+   "body": {
+    "code": "unauthorized"
+   }
+  },
+  {
+   "label": "anon realtime health",
+   "status": 401,
+   "ms": 164,
+   "size": 48,
+   "body": {
+    "message": "Unauthorized",
+    "code": "unauthorized"
+   }
+  },
+  {
+   "label": "anon POST report (csrf only)",
+   "status": 401,
+   "ms": 245,
+   "size": 48,
+   "body": {
+    "code": "unauthorized"
+   }
+  },
+  {
+   "label": "login",
+   "status": 200,
+   "ms": 601,
+   "size": 705,
+   "body": {
+    "successful": true,
+    "hasUser": true,
+    "userId": 28
+   }
+  },
+  {
+   "label": "me",
+   "status": 200,
+   "ms": 204,
+   "size": 685,
+   "body": {
+    "id": 28,
+    "keys": [
+     "user"
+    ]
+   }
+  },
+  {
+   "label": "legal consent-status",
+   "status": 200,
+   "ms": 393,
+   "size": 590,
+   "body": {
+    "acceptedAll": true,
+    "evidence": "presented_document_event"
+   }
+  },
+  {
+   "label": "realtime health (session)",
+   "status": 200,
+   "ms": 357,
+   "size": 713,
+   "body": {
+    "ok": true,
+    "enabled": true,
+    "protocolVersion": 1,
+    "gateway": {
+     "connections": 0,
+     "distinctUsers": 0,
+     "distinctTopics": 0,
+     "subscriptionsByFlow": {},
+     "counters": {
+      "connectionsOpened": 63,
+      "connectionsClosed": 63,
+      "subscriptionsGranted": 130,
+      "subscriptionsRefused": 0,
+      "subscriptionsRevoked": 0,
+      "eventsDelivered": 18,
+      "eventsDropped": 0,
+      "resyncsSent": 0,
+      "slowClients": 0,
+      "authoritySweeps": 127
+     },
+     "limits": {
+      "maxTopicsPerConnection": 48,
+      "maxConnectionsPerUser": 8,
+      "maxConnections": 5000,
+      "maxQueuedFrames": 64,
+      "heartbeatSeconds": 25,
+      "maxConnectionSeconds": 900
+     }
+    },
+    "bus": {
+     "instanceId": "77e66bd3-8cad-40c0-91cb-1216fe38ca99",
+     "configured": true,
+     "ready": true,
+     "multiInstance": true,
+     "counters": {
+      "published": 63,
+      "received": 63,
+      "publishFailures": 0
+     },
+     "lastError": null
+    }
+   }
+  },
+  {
+   "label": "realtime subscribe (session)",
+   "status": 409,
+   "ms": 356,
+   "size": 40,
+   "body": {
+    "code": "unknown_connection",
+    "ok": false
+   }
+  },
+  {
+   "label": "resolve invite_only verse (slug withheld)",
+   "status": 200,
+   "ms": 217,
+   "size": 57,
+   "body": {
+    "hasId": true
+   }
+  },
+  {
+   "label": "  feed as non-member",
+   "status": 404,
+   "ms": 517,
+   "size": 45,
+   "body": {
+    "code": "No subaccount found for verseType",
+    "keys": [
+     "error"
+    ]
+   }
+  },
+  {
+   "label": "  showcase runtime as non-member",
+   "status": 404,
+   "ms": 438,
+   "size": 70,
+   "body": {
+    "code": "SHOWCASE_NOT_FOUND"
+   }
+  },
+  {
+   "label": "  reader works as non-member",
+   "status": 404,
+   "ms": 348,
+   "size": 66,
+   "body": {
+    "code": "READER_NOT_FOUND"
+   }
+  },
+  {
+   "label": "  resources as non-member",
+   "status": 200,
+   "ms": 334,
+   "size": 122,
+   "body": {}
+  },
+  {
+   "label": "  invites list as non-owner",
+   "status": 403,
+   "ms": 372,
+   "size": 114,
+   "body": {
+    "code": "You do not have permission to manage invites for this verse"
+   }
+  },
+  {
+   "label": "  admin overview as non-owner",
+   "status": 403,
+   "ms": 379,
+   "size": 124,
+   "body": {
+    "code": "NOT_VERSE_OWNER"
+   }
+  },
+  {
+   "label": "  moderation reports as non-member",
+   "status": 403,
+   "ms": 341,
+   "size": 81,
+   "body": {
+    "code": "Not a member of this verse"
+   }
+  },
+  {
+   "label": "  PATCH admin/config dryRun as non-owner",
+   "status": 403,
+   "ms": 404,
+   "size": 124,
+   "body": {
+    "code": "NOT_VERSE_OWNER"
+   }
+  },
+  {
+   "label": "resolve invite_only verse (slug withheld)",
+   "status": 200,
+   "ms": 213,
+   "size": 58,
+   "body": {
+    "hasId": true
+   }
+  },
+  {
+   "label": "  feed as non-member",
+   "status": 404,
+   "ms": 318,
+   "size": 45,
+   "body": {
+    "code": "No subaccount found for verseType",
+    "keys": [
+     "error"
+    ]
+   }
+  },
+  {
+   "label": "  showcase runtime as non-member",
+   "status": 404,
+   "ms": 348,
+   "size": 70,
+   "body": {
+    "code": "SHOWCASE_NOT_FOUND"
+   }
+  },
+  {
+   "label": "  reader works as non-member",
+   "status": 404,
+   "ms": 379,
+   "size": 66,
+   "body": {
+    "code": "READER_NOT_FOUND"
+   }
+  },
+  {
+   "label": "  resources as non-member",
+   "status": 200,
+   "ms": 380,
+   "size": 122,
+   "body": {}
+  },
+  {
+   "label": "  invites list as non-owner",
+   "status": 403,
+   "ms": 342,
+   "size": 114,
+   "body": {
+    "code": "You do not have permission to manage invites for this verse"
+   }
+  },
+  {
+   "label": "  admin overview as non-owner",
+   "status": 403,
+   "ms": 338,
+   "size": 124,
+   "body": {
+    "code": "NOT_VERSE_OWNER"
+   }
+  },
+  {
+   "label": "  moderation reports as non-member",
+   "status": 403,
+   "ms": 368,
+   "size": 81,
+   "body": {
+    "code": "Not a member of this verse"
+   }
+  },
+  {
+   "label": "  PATCH admin/config dryRun as non-owner",
+   "status": 403,
+   "ms": 369,
+   "size": 124,
+   "body": {
+    "code": "NOT_VERSE_OWNER"
+   }
+  },
+  {
+   "label": "profile/public of self",
+   "status": 200,
+   "ms": 424,
+   "size": 1130,
+   "body": {
+    "keys": [
+     "core",
+     "publicCounts",
+     "banner",
+     "viewerRelation",
+     "content"
+    ]
+   }
+  },
+  {
+   "label": "sessions list",
+   "status": 200,
+   "ms": 389,
+   "size": 15204,
+   "body": {
+    "count": 66
+   }
+  },
+  {
+   "label": "deletion status",
+   "status": 200,
+   "ms": 434,
+   "size": 4298,
+   "body": {
+    "pending": null
+   }
+  },
+  {
+   "label": "logout",
+   "status": 200,
+   "ms": 213,
+   "size": 40,
+   "body": {
+    "message": "Successfully logged out :)"
+   }
+  },
+  {
+   "label": "me after logout",
+   "status": 401,
+   "ms": 140,
+   "size": 58,
+   "body": {
+    "code": "not_authenticated"
+   }
+  }
+ ]
+}

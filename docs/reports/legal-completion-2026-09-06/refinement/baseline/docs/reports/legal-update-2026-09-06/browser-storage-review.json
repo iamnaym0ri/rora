@@ -1,0 +1,486 @@
+[
+  {
+    "id": "BS-session",
+    "name_or_pattern": "connect.sid",
+    "mechanism": "cookie",
+    "field_names_or_categories": "Opaque signed session ID",
+    "lifetime_and_clearing": "30days rolling; logout/revoke; DB prune15min",
+    "purpose_and_choice": "App session; HttpOnly, host-only path/, production Secure/SameSite=None; local override Lax",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-session",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-session"
+    ],
+    "proposedClassification": "Security/session candidate for necessary-purpose treatment; verify actual attributes, market and ancillary use.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-xsrf",
+    "name_or_pattern": "XSRF-TOKEN; legacy csrf_token read compatibility",
+    "mechanism": "cookie",
+    "field_names_or_categories": "CSRF token category",
+    "lifetime_and_clearing": "Session/no explicit expiry",
+    "purpose_and_choice": "Readable; path/; production Secure/SameSite=None. Observed on api.rorasocial.com before login; legacy read does not prove current write",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-xsrf",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-session"
+    ],
+    "proposedClassification": "Security/session candidate for necessary-purpose treatment; verify actual attributes, market and ancillary use.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-priv",
+    "name_or_pattern": "priv_session",
+    "mechanism": "cookie",
+    "field_names_or_categories": "Privileged session token",
+    "lifetime_and_clearing": "8h max; expiry/revoke",
+    "purpose_and_choice": "HttpOnly/Secure/SameSite=Strict; protected cookie path omitted to avoid administrative URL disclosure",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-priv",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-admin"
+    ],
+    "proposedClassification": "Security/session candidate for necessary-purpose treatment; verify actual attributes, market and ancillary use.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-lastvisit",
+    "name_or_pattern": "lastVisit",
+    "mechanism": "cookie",
+    "field_names_or_categories": "Timestamp",
+    "lifetime_and_clearing": "Session cookie; no expires",
+    "purpose_and_choice": "Legacy welcome recency; path/; writer does not set Secure/HttpOnly/SameSite; mounted reachability unresolved",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "legacy unresolved",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-lastvisit",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-visitor"
+    ],
+    "proposedClassification": "Requested interface/preference or resume state candidate; verify specific user request, duration and any secondary tracking purpose.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-registersession",
+    "name_or_pattern": "rora:signup:register:draft:v1",
+    "mechanism": "sessionStorage",
+    "field_names_or_categories": "step,signupToken,email,verificationCode,username,displayName,backerKey,legalAccepted,tokenExpired,statusText,skipStepNotice,updatedAt",
+    "lifetime_and_clearing": "Session returned before localTTL check; success/restart clear",
+    "purpose_and_choice": "Resume signup; password/DOB omitted",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-registersession",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-signup"
+    ],
+    "proposedClassification": "Register/OAuth completion drafts now remain in tab memory; legacy session/local draft keys are removed without migrating secrets. OAuth redirect intent has a separate purpose/expiry. Useful does not establish a legal exception.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-registerlocal",
+    "name_or_pattern": "rora:signup:register:draft-local:v1",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "Same signup fields, including signupToken and verificationCode",
+    "lifetime_and_clearing": "6h on fallback read; no background cleanup",
+    "purpose_and_choice": "Resume signup; not universally cleared by logout",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-registerlocal",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-signup"
+    ],
+    "proposedClassification": "Register/OAuth completion drafts now remain in tab memory; legacy session/local draft keys are removed without migrating secrets. OAuth redirect intent has a separate purpose/expiry. Useful does not establish a legal exception.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-oauthsession",
+    "name_or_pattern": "rora:signup:register-complete:draft:v1",
+    "mechanism": "sessionStorage",
+    "field_names_or_categories": "token,via,next,username,displayName,backerKey,legalAccepted,updatedAt",
+    "lifetime_and_clearing": "Session; success/restart clear; separate from localTTL",
+    "purpose_and_choice": "Resume OAuth completion; no DOB/password",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-oauthsession",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-oauth"
+    ],
+    "proposedClassification": "Register/OAuth completion drafts now remain in tab memory; legacy session/local draft keys are removed without migrating secrets. OAuth redirect intent has a separate purpose/expiry. Useful does not establish a legal exception.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-oauthlocal",
+    "name_or_pattern": "rora:signup:register-complete:draft-local:v1",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "Same OAuth completion fields",
+    "lifetime_and_clearing": "6h on fallback read",
+    "purpose_and_choice": "Resume OAuth; JS-readable token",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-oauthlocal",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-oauth"
+    ],
+    "proposedClassification": "Register/OAuth completion drafts now remain in tab memory; legacy session/local draft keys are removed without migrating secrets. OAuth redirect intent has a separate purpose/expiry. Useful does not establish a legal exception.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-oauthintent",
+    "name_or_pattern": "rora.oauth.pending; rora.oauth.trace",
+    "mechanism": "sessionStorage",
+    "field_names_or_categories": "provider,intent,createdAt,trace,next; trace string",
+    "lifetime_and_clearing": "Pending15min; trace flow-cleared, no independentTTL",
+    "purpose_and_choice": "OAuth return/correlation",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-oauthintent",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-oauth"
+    ],
+    "proposedClassification": "Register/OAuth completion drafts now remain in tab memory; legacy session/local draft keys are removed without migrating secrets. OAuth redirect intent has a separate purpose/expiry. Useful does not establish a legal exception.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-motion",
+    "name_or_pattern": "rora-landing-motion",
+    "mechanism": "sessionStorage",
+    "field_names_or_categories": "paused/running",
+    "lifetime_and_clearing": "Tab session",
+    "purpose_and_choice": "Landing motion setting; observed local",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-motion",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-visitor"
+    ],
+    "proposedClassification": "Requested interface/preference or resume state candidate; verify specific user request, duration and any secondary tracking purpose.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-impression",
+    "name_or_pattern": "rora.main.verses.impressions.v1",
+    "mechanism": "sessionStorage",
+    "field_names_or_categories": "Exposure IDs/keys and timestamps",
+    "lifetime_and_clearing": "10min dedup/read pruning; tab lifetime",
+    "purpose_and_choice": "Suppress repeated product impressions",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-impression",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-profile"
+    ],
+    "proposedClassification": "Activity/search/personalization purpose; assess consent, exception/objection and server linkage individually. Not blanket necessary.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-return",
+    "name_or_pattern": "rora.main.deepLinkOrigin; history.state roraDeepLinkReturn/roraDeepLinkRestore",
+    "mechanism": "sessionStorage/history",
+    "field_names_or_categories": "pathname,search,createdAt,scroll/navigation state",
+    "lifetime_and_clearing": "10min origin read check/consumption; history independent",
+    "purpose_and_choice": "Return navigation may retain query context",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-return",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-profile"
+    ],
+    "proposedClassification": "Requested interface/preference or resume state candidate; verify specific user request, duration and any secondary tracking purpose.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-thread",
+    "name_or_pattern": "main.messages.openThreadId",
+    "mechanism": "sessionStorage",
+    "field_names_or_categories": "Thread ID",
+    "lifetime_and_clearing": "Consumed on message navigation; otherwise tab",
+    "purpose_and_choice": "Open chosen conversation",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-thread",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-profile"
+    ],
+    "proposedClassification": "Requested interface/preference or resume state candidate; verify specific user request, duration and any secondary tracking purpose.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-mainsearch",
+    "name_or_pattern": "rora.main.recent-searches.v1:{userId}",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "Recent search text/target entries",
+    "lifetime_and_clearing": "Bounded list; no clockTTL established",
+    "purpose_and_choice": "Per-account local search convenience",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-mainsearch",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-profile"
+    ],
+    "proposedClassification": "Activity/search/personalization purpose; assess consent, exception/objection and server linkage individually. Not blanket necessary.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-likes",
+    "name_or_pattern": "rora.main.profile.likes.{userId}",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "Liked profile/publication IDs",
+    "lifetime_and_clearing": "NoTTL",
+    "purpose_and_choice": "Like UI cache",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-likes",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-profile"
+    ],
+    "proposedClassification": "Activity/search/personalization purpose; assess consent, exception/objection and server linkage individually. Not blanket necessary.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-tracker",
+    "name_or_pattern": "aesthetic:tracker-seen:{verseType}:{verseId|global}:{subAccId|self}",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "Core/evolution signature or seen marker",
+    "lifetime_and_clearing": "Until replaced/clear; noTTL",
+    "purpose_and_choice": "Aesthetic update display state",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-tracker",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-aesthetic"
+    ],
+    "proposedClassification": "Activity/search/personalization purpose; assess consent, exception/objection and server linkage individually. Not blanket necessary.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-launcher",
+    "name_or_pattern": "rora:selfVerseCmdLauncher:pos:v2; rora:selfVerseCmdLauncher:collapsed:v2",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "x/y; collapsed boolean",
+    "lifetime_and_clearing": "NoTTL",
+    "purpose_and_choice": "Command launcher UI",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-launcher",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-profile"
+    ],
+    "proposedClassification": "Requested interface/preference or resume state candidate; verify specific user request, duration and any secondary tracking purpose.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-postdraft",
+    "name_or_pattern": "rora:aesthetics:postDraft:{verseId}",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "Text/caption/tag/edit metadata envelope; file objects excluded",
+    "lifetime_and_clearing": "Until publish/delete/manual clear; noTTL",
+    "purpose_and_choice": "Resume composer; key not account-scoped",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-postdraft",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-aesthetic"
+    ],
+    "proposedClassification": "Requested interface/preference or resume state candidate; verify specific user request, duration and any secondary tracking purpose.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-setup",
+    "name_or_pattern": "rora.channel_hub.setup_tasks.{verseId|anon}",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "Task completion map",
+    "lifetime_and_clearing": "NoTTL",
+    "purpose_and_choice": "Owner setup convenience",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-setup",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-profile"
+    ],
+    "proposedClassification": "Requested interface/preference or resume state candidate; verify specific user request, duration and any secondary tracking purpose.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-versesearch",
+    "name_or_pattern": "rora:{verseType}:user-search-history; rora:{verseType}:tablet:user-history",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "Recent searched-user display/target entries; legacy fallback",
+    "lifetime_and_clearing": "NoTTL",
+    "purpose_and_choice": "Verse-type key not account-scoped",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-versesearch",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-aesthetic"
+    ],
+    "proposedClassification": "Activity/search/personalization purpose; assess consent, exception/objection and server linkage individually. Not blanket necessary.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-hubresume",
+    "name_or_pattern": "rora:channel-hub:v1:resume:u{userId}:v{verseId}",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "version,roomId,channelId",
+    "lifetime_and_clearing": "Replace/clear/version check; noTTL",
+    "purpose_and_choice": "Resume channel/room; separate composer contract memory-only",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-hubresume",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-versemsg"
+    ],
+    "proposedClassification": "Requested interface/preference or resume state candidate; verify specific user request, duration and any secondary tracking purpose.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  },
+  {
+    "id": "BS-appearance",
+    "name_or_pattern": "portal_pfp_{accountId}; portal_bg_{accountId}; portal_bg_opacity_{accountId}",
+    "mechanism": "localStorage",
+    "field_names_or_categories": "Locally cropped JPEG data URLs, opacity",
+    "lifetime_and_clearing": "Reset/clear; noTTL",
+    "purpose_and_choice": "Privileged root appearance, not product profile upload",
+    "domain_path_security": "Origin scoped and JS-readable unless cookie attributes above say otherwise; no universal logout clear established.",
+    "implementation_state": "active/exposed in source",
+    "environment": "current working tree; anonymous observations separately recorded",
+    "evidence_ids": [
+      "E-browser-appearance",
+      "E-browser"
+    ],
+    "processing_flow_ids": [
+      "FL-admin"
+    ],
+    "proposedClassification": "Requested interface/preference or resume state candidate; verify specific user request, duration and any secondary tracking purpose.",
+    "legalClassificationState": "Unresolved; cannot yet support the proposed claim",
+    "ownerDecision": "OWNER-2026-09-06; purpose/applicability review remains separate",
+    "privacySection": "P9"
+  }
+]

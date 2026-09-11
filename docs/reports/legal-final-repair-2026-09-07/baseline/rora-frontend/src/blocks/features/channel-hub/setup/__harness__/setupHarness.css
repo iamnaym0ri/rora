@@ -1,0 +1,33 @@
+/* FIXTURE-ONLY harness chrome. Never loaded by production: only
+   ChannelHubSetupHarnessApp imports it, and only the dev-server page mounts
+   that. Nothing here styles the component under test. */
+
+.chsh-stage { position: relative; min-height: 100dvh; background: #0c0c0d; color: #eaedf3;
+  font-family: "IBM Plex Sans", system-ui, sans-serif; overflow: hidden; }
+
+.chsh-launcher { position: fixed; top: 6px; right: 16px; width: 48px; height: 48px; z-index: 220;
+  border-radius: 50%; display: grid; place-items: center; font-size: 18px;
+  border: 1px solid rgba(255,255,255,0.18); background: rgba(18,18,20,0.8); color: #f07a4b; }
+
+.chsh-fauxchrome { position: absolute; inset: 0; display: grid;
+  grid-template-columns: 72px 220px minmax(0,1fr); }
+.chsh-rail { background: #0e0e0f; border-right: 1px solid #1c1c1e; }
+.chsh-channels { background: #101011; border-right: 1px solid #1c1c1e; }
+.chsh-stage-body { padding: 96px 32px; max-width: 60ch; color: #a3abba; line-height: 1.6; }
+.chsh-stage-body p:first-child { color: #eaedf3; font-family: "IBM Plex Mono", monospace; }
+
+.chsh-controls { position: fixed; top: 16px; right: 80px; z-index: 250; width: 320px;
+  display: grid; gap: 10px; padding: 14px; border-radius: 12px;
+  border: 1px solid #252527; background: #151516; font-size: 13px; }
+.chsh-controls h1 { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: #9298ab; font-family: "IBM Plex Mono", monospace; }
+.chsh-controls label { display: grid; gap: 4px; }
+.chsh-controls label span { font-size: 11px; color: #9298ab; }
+.chsh-controls select, .chsh-controls button { font: inherit; padding: 6px 8px; border-radius: 6px;
+  border: 1px solid #333336; background: #1a1a1c; color: #eaedf3; }
+.chsh-controls button { cursor: pointer; }
+.chsh-log { display: grid; gap: 4px; border-top: 1px solid #252527; padding-top: 8px; }
+.chsh-log strong { font-size: 11px; color: #9298ab; font-weight: 500; }
+.chsh-log code, .chsh-log em { font-size: 11px; font-family: "IBM Plex Mono", monospace; color: #84d6a4;
+  overflow-wrap: anywhere; }
+.chsh-log em { color: #6b7080; }

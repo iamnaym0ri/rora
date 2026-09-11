@@ -1,0 +1,250 @@
+[
+  {
+    "id": "LR-01",
+    "status": "Source/isolated controls verified; active release and operations pending",
+    "change": "P10, T16, Contact and Settings agree on 720-hour voluntary recovery, immediate hiding, explicit restore, archive/transfer and retries.",
+    "verification": "Lifecycle 8 proofs; completion PostgreSQL proofs; settings/recovery browser checks.",
+    "releaseConsequence": "Historical bytes/copy reviews and actual purge scheduling remain release gates.",
+    "productionVerified": false
+  },
+  {
+    "id": "LR-02",
+    "status": "Refined and locally contained; active publication pending",
+    "change": "P3/P7/P8 distinguish observations/inferences, personalization, stopping learning, reset, AI and external recipients. Existing unsafe optional workloads remain paused.",
+    "verification": "Learning/reset/post-reset stale-writer SQL checks; input boundary tests; preserved 32-flow evidence.",
+    "releaseConsequence": "Provider configuration/terms, historical retained signals and all runtime surfaces need deployment evidence; no uniform no-training promise.",
+    "productionVerified": false
+  },
+  {
+    "id": "LR-03",
+    "status": "Partially fixed; legacy delivery unresolved",
+    "change": "P6/P8 and T3/T4 distinguish Verse administration, public/unlisted/invite-only participation, conversation membership, Main publications and operator access. No E2EE or universal metadata-stripping claim.",
+    "verification": "Owned-media/Resource Core/private attachment SQL; resource contracts 131 and 29 assertions.",
+    "releaseConsequence": "Historical public origin/CDN, private visual/attachment adapters and cached copies require environment cutover. Do not call all audiences proven from UI tests.",
+    "productionVerified": false
+  },
+  {
+    "id": "LR-04",
+    "status": "Retention categories refined; selected cleanup locally proved",
+    "change": "P10 supplies account/DOB, temporary signup, content/conversation, inference, log, support and backup criteria; rights are actionable and distinct from recovery.",
+    "verification": "Actual expiry deletion in PostgreSQL; case deadlines/closure evidence; 13 original retention rules preserved.",
+    "releaseConsequence": "Production maintenance and category-specific providers/backups/holds remain unverified. No global expiry invented.",
+    "productionVerified": false
+  },
+  {
+    "id": "LR-05",
+    "status": "Blocked on indispensable publication fact",
+    "change": "Confirmed Joshua / naym0ri, Texas and the contact inbox consistently identify the known operator facts.",
+    "verification": "Owner instructions and exact P1/T1/Contact copy.",
+    "releaseConsequence": "Obtain a legally sufficient publishable name/address arrangement for the actual offering; do not invent a surname, entity or home address.",
+    "productionVerified": false
+  },
+  {
+    "id": "LR-06",
+    "status": "Local process/drill complete; real operation unverified",
+    "change": "Public routes, references, deadline handling, controlled evidence, response templates, reviewed underage restrictions and closure are concrete.",
+    "verification": "Synthetic case log/captured mail; reviewed report -> actual SQL restriction/closure; public/gated browser access.",
+    "releaseConsequence": "Actual inbox receipt/reply/spam monitoring, removal/copy capability and real absence cover remain release conditions.",
+    "productionVerified": false
+  },
+  {
+    "id": "LR-07",
+    "status": "Exact candidate refined; selection pending",
+    "change": "T6/T10/T11/T16/T17 narrow purpose/audience/duration, preserve contributors, and distinguish handover, closure and reconsideration.",
+    "verification": "legal-text.patch; archive/purge/other-author SQL; Contact links and public reader checks.",
+    "releaseConsequence": "Publish the coordinated wording only after the supporting operational gates pass; archive is not indefinite personal retention.",
+    "productionVerified": false
+  },
+  {
+    "id": "LR-08",
+    "status": "Concrete recommendation prepared; owner choice pending",
+    "change": "T19 keeps mandatory liability protections and no fixed consumer cap, with a qualified business-only greater-of-$100/prior-12-month-payments cap. T20/T21 avoid mandatory arbitration/county and blanket continued-use changes.",
+    "verification": "Exact old/new legal-text.patch; owner-decisions.md clause comparison; built canonical reader.",
+    "releaseConsequence": "Confirm this specific consumer-liability tradeoff or a focused revised clause, then publication timing. No enforceability guarantee.",
+    "productionVerified": false
+  },
+  {
+    "id": "AGE",
+    "status": "Implemented and locally verified; deployment pending",
+    "change": "16 remains fixed. Neutral calendar screen, eligible self-declaration, pre-credential decision, DB insert guard, missing/stored-invalid birthday handling, session retry resistance and operator-reviewed underage closure.",
+    "verification": "58 backend tests, 72 OAuth/auth assertions, 6 eligibility SQL proofs and integrated case/closure proofs.",
+    "releaseConsequence": "Deploy new SQL before auth code. Session-based rejection is not fingerprinting/identity verification. Apply local child obligations and distinct known-under-13 handling.",
+    "productionVerified": false
+  },
+  {
+    "id": "ASSENT-RELEASE",
+    "status": "Exact activation/rollback and built canonical preview prepared; not activated",
+    "change": "Immutable bytes/IDs, preserved history, non-upgrading legacy stamps, shown-pair records, stale/replay/failure gates and separate effective date.",
+    "verification": "Activation guard/stale/rollback PostgreSQL proof; 6 built canonical checks; legal acceptance/UUID browser cases.",
+    "releaseConsequence": "Keep current pair until publication facts/T19/operations are resolved. Current wording gaps are not closed by an unselected candidate.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-01",
+    "status": "Partially fixed; new unsupported paths contained",
+    "change": "Registered uploads require private origins; per-fetch Main/Verse DM membership and lifecycle checks; local message fallbacks removed; public-resource audience checked.",
+    "verification": "legalCompletionPgProof.mjs, verseResourcePrivateStorageContract.mjs",
+    "releaseConsequence": "Classify/rewrite historical objects and revoke public origin/CDN copies before enabling the new promise. Unsupported board/design/general-chat uploads remain unavailable; do not guess their audiences.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-02",
+    "status": "Fixed locally; historical copies require review",
+    "change": "Pino request/response/error serializers and recursive structured-field minimization remove raw requests, credentials and exception payloads. Log-mode email now fails honestly.",
+    "verification": "logPrivacy.test.mjs, legalWorkerPrivacy.test.py",
+    "releaseConsequence": "Rotate or erase existing sensitive logs under a justified retention rule; verify host/proxy/Python free-text sinks separately. This is not a universal PII anonymizer.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-03",
+    "status": "Named controls fixed locally; restart/co-occurrence contained; historical review remains",
+    "change": "Database gates protect legacy and self-Verse learning writes; search-history-off skips persistence; resets clear covered history/profiles and pause writers; fresh serving gates and snapshot rebuild prevent routine stale settings reuse. Pair derivation/serving paused. Reset markers cannot be cleared by stale settings or immediate re-enable; delayed tracker caches are stripped. Post-reset restart is unavailable and visibly disclosed.",
+    "verification": "legalCompletionPgProof.mjs",
+    "releaseConsequence": "Keep post-reset restart and pooled derivation disabled. Reopening needs a generation-aware worker protocol and new proofs; current tests reject clearing reset markers, rapid re-enable and stale tracker-cache writes. Reconcile historical pooled/legacy/browser copies; this local guard does not erase offline/provider copies.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-04",
+    "status": "Partially fixed; final completion fails closed",
+    "change": "Atomic database purge, classified account FKs, indirect cleanup, resource/registered-byte deletion and transferred-media fallbacks; copy review required before final identity removal. Other member replies preserved.",
+    "verification": "legalCompletionPgProof.mjs",
+    "releaseConsequence": "Complete separately held historical/local/channel/provider/backup copy inventory and actions or narrowly justified holds. Copy-review booleans require actual restricted evidence; a row alone is not proof. Full production schema constraints and adapters need staging proof.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-05",
+    "status": "Fixed local account transition/retry logic; persona rollout deferred",
+    "change": "Stable cleanup identity, one exact deadline, explicit restore, atomic lease claims, fenced steps, all-step finalizer and durable notice intents; scheduler guarded against overlap.",
+    "verification": "legalLifecyclePgProof.mjs, legalCompletion.test.mjs, legal-completion.spec.ts",
+    "releaseConsequence": "Activate only after dependent media/copy checks. Observe scheduler success/failure/lag and notice delivery in the release environment. The separate persona-only deletion worker retains its own unverified deployment schedule; no blanket closure claim.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-06",
+    "status": "Fixed locally; legal applicability remains",
+    "change": "Neutral server-first DOB checks, UTC database insert guard, closed legacy registration and durable reviewed holds. Reports alone do not confirm age; reviewed underage closure has no voluntary recovery delay. Self-declaration is not adult verification.",
+    "verification": "birthdayPolicy.test.mjs, signupBirthday.test.mjs, signupEligibility.test.mjs, signupEligibilityPgProof.mjs, legalCaseWorkflow.test.mjs, legalCompletionPgProof.mjs, legalAuthBoundary.test.mjs",
+    "releaseConsequence": "Run the regional children/access assessment. DOB is self-declared, not independently verified or sufficient assurance for future pornography access.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-07",
+    "status": "Disclosure fixed in candidate; optional AI contained",
+    "change": "Full AI/inference disclosure; image parts and naming/observability workloads rejected at common dispatch. User-requested text setup remains distinct.",
+    "verification": "legalCompletion.test.mjs",
+    "releaseConsequence": "Verify actual enabled provider/model/contract/retention/transfer settings; do not infer zero retention or all-provider exclusions from one option.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-08",
+    "status": "Fixed locally; activation requires coordinated rollout",
+    "change": "Shared immutable reader catalog and document hashes; append-only events; server stale/replay checks; failed persistence remains gated; legacy stamps keep limited provenance.",
+    "verification": "legalCompletionPgProof.mjs, legalCompletion.test.mjs",
+    "releaseConsequence": "Coordinate database current-pair and frontend/backend catalog release. Candidate is not current yet. Verify existing account creation timestamps before relying on legacy cutoff.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-09",
+    "status": "Public route and procedure fixed; operating delivery deferred",
+    "change": "Signed-out/gated/pending users and nonusers can request access, correction, erasure and appeal. Manual full-inventory process and limited export scope are explicit.",
+    "verification": "legalCaseWorkflow.test.mjs, legal-completion.spec.ts, legal-pages.spec.ts",
+    "releaseConsequence": "Owner must test actual inbox receipt/reply and carry out a synthetic full-scope rights case securely; no autonomous outgoing messages sent here.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-10",
+    "status": "Fixed locally for register/OAuth completion drafts",
+    "change": "Old local/session signup drafts are removed without migrating secrets. New form/verification state remains only in tab memory; policy navigation preserved.",
+    "verification": "legal-completion.spec.ts, legal-pages.spec.ts",
+    "releaseConsequence": "Reload starts over; close shared-device tabs. OAuth transient redirect intent and browser/account history have separate bounded controls, not a universal memory erasure claim.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-11",
+    "status": "Partially fixed; new origin enforcement contains exposure",
+    "change": "Creation resources inherit intended public/members visibility. Resource delivery checks active Verse/audience/lifecycle and private origins; public resources are explicitly classified.",
+    "verification": "legalCompletionPgProof.mjs, verseResourcePrivateStorageContract.mjs",
+    "releaseConsequence": "Review old creation images and derivative URLs before bucket/CDN cutover; test invite-only and audience transitions on staged assets. Private visual slot adapters may need release-specific fallback checks.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-12",
+    "status": "Contained by accurate disclosure; universal stripping deferred",
+    "change": "P6/P12 and contextual guidance state original files may retain metadata; no promise that every format has GPS/author fields stripped.",
+    "verification": "source review; operational limitation retained",
+    "releaseConsequence": "Universal stripping is excluded from the public promise. A later stripping feature needs format/orientation/derivative byte proofs across all upload entry points.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-13",
+    "status": "Audit mismatch; false delivery fixed locally",
+    "change": "Observed sender selection was log mode, not verified Resend delivery. Log mode now throws instead of returning sent:true; no message subjects logged.",
+    "verification": "source review; operational limitation retained",
+    "releaseConsequence": "Verify production sender mode, authorized domain and receipt/reply delivery using owner-approved synthetic email. Mailbox address confirmation is not delivery evidence.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-14",
+    "status": "Partially fixed; prepared retention execution",
+    "change": "Scheduled maintenance actually deletes expired pending signup/codes/sessions and AI retain_until rows and records success/failure counts. Other 13-rule inventory intervals retained with evidence distinctions.",
+    "verification": "legalCompletionPgProof.mjs, legalCompletion.test.mjs",
+    "releaseConsequence": "Deploy and observe each relevant worker separately. Persona/inbox/Observer/host logs/backups cannot inherit this proof. No global verified backup expiry exists.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-15",
+    "status": "Fixed candidate distinctions; scoped lifecycle verified",
+    "change": "Platform responsibilities, Verse administration, member copyright and support access are distinct; transfer preserves structure, not blanket copyright; body-free structural exceptions are narrow.",
+    "verification": "legalLifecyclePgProof.mjs, legalCompletionPgProof.mjs",
+    "releaseConsequence": "Operational access and retained evidence need the owner review/hold process; null actor columns are not proof all JSON is anonymous.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-16",
+    "status": "Fixed local provenance/contact; publication deferred",
+    "change": "One confirmed inbox, immutable source/observed history distinctions, full candidates and catalog-bound current pages. No date backdated.",
+    "verification": "legal-pages.spec.ts, legal-update.spec.ts",
+    "releaseConsequence": "Resolve adequate identity/contact publication, T19 and effective version; execute coordinated activation. Source capture and actual production wording remain distinct.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-17",
+    "status": "Candidate corrected; optional enablement bounded",
+    "change": "Free-today owner decision applied; optional connectors, calls, GIF/safety and legacy recipes distinguished by actual capability/configuration, not uniformly active.",
+    "verification": "source review; operational limitation retained",
+    "releaseConsequence": "Use the 25-recipient register for actual environment enablement. No payment, recording, advertising, support crew or permanent commercial benefit invented.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-18",
+    "status": "Operational AI contained; minimization fixed locally",
+    "change": "Observer AI receives numeric allowlisted summaries; common dispatch pauses observability workload. Structured logs omit raw exception/request contents.",
+    "verification": "legalCompletion.test.mjs, logPrivacy.test.mjs",
+    "releaseConsequence": "Existing diagnostic records, arbitrary string logs and host retention still require scoped review; minimization is not universal anonymization.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-19",
+    "status": "Fixed local copy; deployed mismatch remains historical",
+    "change": "Two landing fact phrases and Connected Feed copy now describe audience choice, joined Verse work and discovery signals; Fable layout/assets preserved.",
+    "verification": "source review; operational limitation retained",
+    "releaseConsequence": "Deploy the verified build before declaring the observed public mismatch resolved. Wording alone does not close F-03.",
+    "productionVerified": false
+  },
+  {
+    "id": "F-20",
+    "status": "Contained locally at selection and dispatch",
+    "change": "Naming disabled before sample selection/reuse; builder discovery paused; common invocation/execution rejects cached naming/image inputs. Worker checks fresh public eligibility and derivative SQL rejects hidden sources.",
+    "verification": "legalCompletion.test.mjs, legalCompletionPgProof.mjs",
+    "releaseConsequence": "Keep affected optional features paused; source-edit generation fencing and all historical derivative invalidation require evidence before reopening. No claim that actual private transmissions occurred.",
+    "productionVerified": false
+  },
+  {
+    "id": "L-01",
+    "status": "New unsupported AI source use contained; rights unresolved",
+    "change": "Seed AI queue claims, arbitrary image embedding API, naming and builder dispatch paused. Independent assets are not erased solely because a departing user referenced them.",
+    "verification": "legalCompletion.test.mjs",
+    "releaseConsequence": "Verify asset source/import/use dates and actual license/API permissions, attribution and any written AI/dataset permission. No infringement conclusion or blanket removal from recon alone; historical feature use needs review.",
+    "productionVerified": false
+  }
+]

@@ -1,0 +1,518 @@
+/**
+ * Account security — sessions and passwords.
+ *
+ * Two holes this closes, both found by the 2026-08-26 settings audit:
+ *
+ *   1. There was no way to see or end a session. The "Session" settings card
+ *      was a single Log Out button that ended only the session you were using.
+ *      Someone else signed into your account could not be removed.
+ *
+ *   2. There was NO password recovery anywhere in the product, and no way to
+ *      change a password either. A user who forgot theirs was locked out
+ *      permanently.
+ *
+ * They share one seam, which is why they live together: changing a password
+ * must end every other session, or the change accomplishes nothing against the
+ * person you changed it because of.
+ *
+ * Everything here reuses primitives that already existed — the generic
+ * `verification_codes` table (its `purpose` column had exactly one value
+ * before this), `emailSender`, `bcrypt`, and the keyed rate limiter.
+ */
+import bcrypt from "bcrypt";
+import crypto from "crypto";
+
+import * as sessionModel from "../models/sessionModel.js";
+import * as identityModel from "../models/identityModel.js";
+import * as authModel from "../models/authOnboardingModel.js";
+import { projectSessionRow } from "../contracts/sessionDevice.js";
+import { validatePassword } from "../contracts/usernamePolicy.js";
+import {
+  TWO_FACTOR_ENROLL_PURPOSE,
+  TWO_FACTOR_LOGIN_PURPOSE,
+  TWO_FACTOR_CODE_TTL_MS,
+  buildPendingChallenge,
+  checkPendingChallenge,
+} from "../contracts/twoFactor.js";
+import * as settingsModel from "../models/settingsModel.js";
+import { sendVerificationEmail } from "./emailSender.js";
+import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import { logger } from "../../shared/logger.js";
+
+export const PASSWORD_RESET_PURPOSE = "password_reset";
+
+const BCRYPT_ROUNDS = 10;
+const CODE_TTL_MS = 10 * 60 * 1000;
+
+function generateCode() {
+  return String(crypto.randomInt(100000, 999999));
+}
+
+function hashCode(code) {
+  return crypto.createHash("sha256").update(code).digest("hex");
+}
+
+function requireUserId(req, res) {
+  const userId = Number(req.session?.user?.id ?? req.user?.id);
+  if (!Number.isFinite(userId) || userId <= 0) {
+    res.status(401).json({ message: "Unauthorized" });
+    return null;
+  }
+  return userId;
+}
+
+// ─── Sessions ────────────────────────────────────────────────────────
+
+export async function listSessions(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  try {
+    const rows = await sessionModel.listSessionsForUser(userId);
+    return res.status(200).json({
+      sessions: rows.map((row) => projectSessionRow(row, req.sessionID)),
+      currentSessionId: req.sessionID,
+    });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "listSessions" }, "Failed to list sessions");
+    return res.status(500).json({ message: "Failed to load your sessions." });
+  }
+}
+
+export async function revokeSession(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  const sid = String(req.params?.sessionId || "").trim();
+  if (!sid) return res.status(400).json({ message: "Session id is required." });
+
+  // Ending the session you are using is Log Out, and it has its own route that
+  // also clears the cookie. Doing it here would leave the browser holding a
+  // cookie for a session that no longer exists.
+  if (sid === req.sessionID) {
+    return res.status(400).json({
+      message: "That is the session you are using. Use Log Out to end it.",
+      code: "cannot_revoke_current",
+    });
+  }
+
+  try {
+    const removed = await sessionModel.deleteSessionForUser(userId, sid);
+    if (!removed) {
+      return res.status(404).json({ message: "That session no longer exists.", code: "session_not_found" });
+    }
+    logger.info({ userId, context: "revokeSession" }, "Session revoked by owner");
+    return res.status(200).json({ message: "Session ended.", revoked: 1 });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "revokeSession" }, "Failed to revoke session");
+    return res.status(500).json({ message: "Failed to end that session." });
+  }
+}
+
+export async function revokeOtherSessions(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  try {
+    const revoked = await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]);
+    logger.info({ userId, revoked, context: "revokeOtherSessions" }, "Other sessions revoked by owner");
+    return res.status(200).json({
+      message: revoked === 1 ? "1 other session ended." : `${revoked} other sessions ended.`,
+      revoked,
+    });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "revokeOtherSessions" }, "Failed to revoke sessions");
+    return res.status(500).json({ message: "Failed to end your other sessions." });
+  }
+}
+
+// ─── Password change (signed in) ─────────────────────────────────────
+
+export async function changePassword(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  const currentPassword = String(req.body?.currentPassword || "");
+  const newPassword = String(req.body?.newPassword || "");
+
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ message: "Current and new password are required.", code: "missing_fields" });
+  }
+
+  const policy = validatePassword(newPassword);
+  if (!policy.valid) {
+    return res.status(400).json({ message: policy.message, code: policy.code });
+  }
+  if (currentPassword === newPassword) {
+    return res.status(400).json({ message: "That is already your password.", code: "same_password" });
+  }
+
+  const { allowed } = await rateLimitKeyed({ key: `password_change:${userId}`, windowSec: 900, limit: 5 });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many attempts. Try again later.", code: "rate_limited" });
+  }
+
+  try {
+    const user = await identityModel.findUserByIdentifier(String(userId));
+    if (!user) return res.status(404).json({ message: "Account not found." });
+
+    // An OAuth-only account has no password to compare against. Telling the
+    // person that is more useful than a generic "incorrect password".
+    if (!user.password) {
+      return res.status(400).json({
+        message: "This account signs in with Google or Discord and has no password to change.",
+        code: "password_login_unavailable",
+      });
+    }
+
+    const match = await bcrypt.compare(currentPassword, user.password);
+    if (!match) {
+      return res.status(401).json({ message: "Current password is incorrect.", code: "invalid_credentials" });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    await identityModel.updatePassword(userId, passwordHash);
+
+    // The whole point. A password change that leaves other sessions alive does
+    // not remove whoever you changed it because of.
+    const revoked = await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]);
+
+    logger.info({ userId, revoked, context: "changePassword" }, "Password changed; other sessions revoked");
+    return res.status(200).json({ message: "Password updated.", revokedSessions: revoked });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "changePassword" }, "Failed to change password");
+    return res.status(500).json({ message: "Failed to change your password." });
+  }
+}
+
+// ─── Password reset (signed out) ─────────────────────────────────────
+
+/**
+ * Step 1 — request a code.
+ *
+ * Always answers the same way whether or not the address has an account.
+ * Anything else turns this endpoint into an account-existence oracle. (The
+ * login route DOES distinguish, which is a separate pre-existing decision; a
+ * reset form is the more attractive target because it needs no password.)
+ */
+export async function requestPasswordReset(req, res) {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  const genericResponse = {
+    message: "If that email has an account, a reset code is on its way.",
+  };
+
+  if (!email) {
+    return res.status(400).json({ message: "Email is required.", code: "missing_fields" });
+  }
+
+  const ip = String(req.ip || req.headers?.["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  const { allowed } = await rateLimitKeyed({
+    key: `password_reset_request:${email}:${ip}`,
+    windowSec: 900,
+    limit: 5,
+  });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many requests. Try again later.", code: "rate_limited" });
+  }
+
+  try {
+    const user = await identityModel.findUser(email);
+
+    // No account, or an OAuth-only account with no password to reset. Both
+    // answer identically to the caller; only the log differs.
+    if (!user || !user.password) {
+      logger.info({ context: "requestPasswordReset", outcome: "no_eligible_account" }, "Password reset requested");
+      return res.status(200).json(genericResponse);
+    }
+
+    const code = generateCode();
+    await authModel.expireActiveVerificationCodes(email, PASSWORD_RESET_PURPOSE);
+    await authModel.createVerificationCode({
+      email,
+      purpose: PASSWORD_RESET_PURPOSE,
+      codeHash: hashCode(code),
+      expiresAt: new Date(Date.now() + CODE_TTL_MS).toISOString(),
+    });
+
+    await sendVerificationEmail({ to: email, code, purpose: PASSWORD_RESET_PURPOSE });
+    logger.info({ userId: user.id, context: "requestPasswordReset" }, "Password reset code sent");
+    return res.status(200).json(genericResponse);
+  } catch (error) {
+    logger.error({ err: error, context: "requestPasswordReset" }, "Failed to send password reset code");
+    // Still generic — a 500 that only fires for real accounts is the same
+    // oracle by another route.
+    return res.status(200).json(genericResponse);
+  }
+}
+
+/**
+ * Step 2 — submit the code and the new password.
+ */
+export async function confirmPasswordReset(req, res) {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  const code = String(req.body?.code || "").trim();
+  const newPassword = String(req.body?.newPassword || "");
+
+  if (!email || !code || code.length !== 6 || !newPassword) {
+    return res.status(400).json({ message: "Email, 6-digit code and new password are required.", code: "missing_fields" });
+  }
+
+  const policy = validatePassword(newPassword);
+  if (!policy.valid) {
+    return res.status(400).json({ message: policy.message, code: policy.code });
+  }
+
+  const ip = String(req.ip || req.headers?.["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  const { allowed } = await rateLimitKeyed({
+    key: `password_reset_confirm:${email}:${ip}`,
+    windowSec: 900,
+    limit: 10,
+  });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many attempts. Try again later.", code: "rate_limited" });
+  }
+
+  try {
+    const activeCode = await authModel.getActiveVerificationCode(email, PASSWORD_RESET_PURPOSE);
+    if (!activeCode) {
+      return res.status(400).json({ message: "No active reset code. Request a new one.", code: "code_expired" });
+    }
+    if (new Date(activeCode.expires_at) < new Date()) {
+      return res.status(400).json({ message: "Reset code expired. Request a new one.", code: "code_expired" });
+    }
+
+    const updated = await authModel.incrementAndGetVerification(activeCode.id);
+    if (updated.attempts > (updated.max_attempts || 8)) {
+      return res.status(429).json({ message: "Too many failed attempts. Request a new code.", code: "rate_limited" });
+    }
+
+    if (hashCode(code) !== activeCode.code_hash) {
+      return res.status(400).json({ message: "Invalid reset code.", code: "invalid_code" });
+    }
+
+    const user = await identityModel.findUser(email);
+    if (!user || !user.password) {
+      // The code was valid but the account changed underneath it.
+      return res.status(400).json({ message: "This account cannot reset a password.", code: "password_login_unavailable" });
+    }
+
+    await authModel.consumeVerificationCode(activeCode.id);
+
+    const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    await identityModel.updatePassword(user.id, passwordHash);
+
+    // A reset is always a recovery action — end EVERY session, including any
+    // the person doing the reset may still hold. They sign in fresh.
+    const revoked = await sessionModel.deleteOtherSessionsForUser(user.id, []);
+
+    logger.info({ userId: user.id, revoked, context: "confirmPasswordReset" }, "Password reset; all sessions revoked");
+    return res.status(200).json({ message: "Password reset. Sign in with your new password." });
+  } catch (error) {
+    logger.error({ err: error, context: "confirmPasswordReset" }, "Failed to reset password");
+    return res.status(500).json({ message: "Failed to reset your password." });
+  }
+}
+
+
+// ─── Two-factor authentication ───────────────────────────────────────
+
+/**
+ * Shared code check. Consumes on success so a code is single-use.
+ *
+ * @returns {Promise<{ ok: boolean, status: number, body: object }>}
+ */
+async function consumeCodeOrFail(email, purpose, code) {
+  const active = await authModel.getActiveVerificationCode(email, purpose);
+  if (!active) {
+    return { ok: false, status: 400, body: { message: "No active code. Request a new one.", code: "code_expired" } };
+  }
+  if (new Date(active.expires_at) < new Date()) {
+    return { ok: false, status: 400, body: { message: "Code expired. Request a new one.", code: "code_expired" } };
+  }
+
+  const updated = await authModel.incrementAndGetVerification(active.id);
+  if (updated.attempts > (updated.max_attempts || 8)) {
+    return { ok: false, status: 429, body: { message: "Too many failed attempts. Request a new code.", code: "rate_limited" } };
+  }
+  if (hashCode(code) !== active.code_hash) {
+    return { ok: false, status: 400, body: { message: "Invalid code.", code: "invalid_code" } };
+  }
+
+  await authModel.consumeVerificationCode(active.id);
+  return { ok: true, status: 200, body: null };
+}
+
+async function issueCode(email, purpose) {
+  const code = generateCode();
+  await authModel.expireActiveVerificationCodes(email, purpose);
+  await authModel.createVerificationCode({
+    email,
+    purpose,
+    codeHash: hashCode(code),
+    expiresAt: new Date(Date.now() + TWO_FACTOR_CODE_TTL_MS).toISOString(),
+  });
+  await sendVerificationEmail({ to: email, code, purpose });
+}
+
+/** Write the flag. It is serviceOwned, so this is the ONLY way it changes. */
+async function setTwoFactorFlag(userId, enabled) {
+  const row = await settingsModel.getSettingsRow(userId);
+  const settings = row?.settings || {};
+  await settingsModel.upsertSettingsRow(userId, {
+    ...settings,
+    account: { ...(settings.account || {}), twoFactorEnabled: enabled === true },
+  });
+}
+
+/**
+ * Step 1 of enrolment — prove the address actually reaches them.
+ *
+ * Turning on a second factor you cannot receive is a self-lockout, so the code
+ * goes out BEFORE the flag flips, not after.
+ */
+export async function startTwoFactorEnrollment(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  const email = String(req.session?.user?.email || req.user?.email || "").trim().toLowerCase();
+  if (!email) {
+    return res.status(400).json({ message: "Your account has no email address.", code: "no_email" });
+  }
+
+  const { allowed } = await rateLimitKeyed({ key: `2fa_enroll:${userId}`, windowSec: 900, limit: 5 });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many requests. Try again later.", code: "rate_limited" });
+  }
+
+  try {
+    await issueCode(email, TWO_FACTOR_ENROLL_PURPOSE);
+    return res.status(200).json({ message: "Verification code sent to your email." });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "startTwoFactorEnrollment" }, "Failed to send 2FA enrolment code");
+    return res.status(500).json({ message: "Could not send a verification code." });
+  }
+}
+
+/** Step 2 of enrolment — the code proves delivery, so the flag can flip. */
+export async function confirmTwoFactorEnrollment(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  const code = String(req.body?.code || "").trim();
+  const email = String(req.session?.user?.email || req.user?.email || "").trim().toLowerCase();
+  if (!code || code.length !== 6 || !email) {
+    return res.status(400).json({ message: "A 6-digit code is required.", code: "missing_fields" });
+  }
+
+  const { allowed } = await rateLimitKeyed({ key: `2fa_confirm:${userId}`, windowSec: 900, limit: 10 });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many attempts. Try again later.", code: "rate_limited" });
+  }
+
+  try {
+    const result = await consumeCodeOrFail(email, TWO_FACTOR_ENROLL_PURPOSE, code);
+    if (!result.ok) return res.status(result.status).json(result.body);
+
+    await setTwoFactorFlag(userId, true);
+    logger.info({ userId, context: "twoFactor" }, "Two-factor enabled");
+    return res.status(200).json({ message: "Two-factor authentication is on.", twoFactorEnabled: true });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "confirmTwoFactorEnrollment" }, "Failed to enable 2FA");
+    return res.status(500).json({ message: "Could not turn on two-factor authentication." });
+  }
+}
+
+/**
+ * Turning it OFF requires the password.
+ *
+ * Without that, someone sitting at an unlocked, already-signed-in browser could
+ * remove the factor that was meant to stop exactly that.
+ */
+export async function disableTwoFactor(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  const password = String(req.body?.password || "");
+  if (!password) {
+    return res.status(400).json({ message: "Your password is required.", code: "missing_fields" });
+  }
+
+  const { allowed } = await rateLimitKeyed({ key: `2fa_disable:${userId}`, windowSec: 900, limit: 5 });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many attempts. Try again later.", code: "rate_limited" });
+  }
+
+  try {
+    const user = await identityModel.findUserByIdentifier(String(userId));
+    if (!user?.password) {
+      return res.status(400).json({ message: "This account has no password.", code: "password_login_unavailable" });
+    }
+    if (!(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ message: "Password is incorrect.", code: "invalid_credentials" });
+    }
+
+    await setTwoFactorFlag(userId, false);
+    logger.info({ userId, context: "twoFactor" }, "Two-factor disabled");
+    return res.status(200).json({ message: "Two-factor authentication is off.", twoFactorEnabled: false });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "disableTwoFactor" }, "Failed to disable 2FA");
+    return res.status(500).json({ message: "Could not turn off two-factor authentication." });
+  }
+}
+
+/**
+ * Called by `login` once the password is correct and 2FA is on.
+ *
+ * Stores the pending challenge in the session and emails the code. NO session
+ * user is set — the caller is not signed in until `verifyTwoFactorLogin`.
+ */
+export async function beginTwoFactorChallenge(req, { userId, email }) {
+  req.session.pendingTwoFactor = buildPendingChallenge({ userId, email });
+  await issueCode(String(email).trim().toLowerCase(), TWO_FACTOR_LOGIN_PURPOSE);
+}
+
+/**
+ * Step 2 of login. The user id comes from the SESSION, never from the client.
+ */
+export async function verifyTwoFactorLogin(req, res) {
+  const code = String(req.body?.code || "").trim();
+  if (!code || code.length !== 6) {
+    return res.status(400).json({ message: "A 6-digit code is required.", code: "missing_fields" });
+  }
+
+  const pending = req.session?.pendingTwoFactor;
+  const challenge = checkPendingChallenge(pending);
+  if (!challenge.valid) {
+    return res.status(401).json({
+      message: challenge.reason === "challenge_expired"
+        ? "That sign-in attempt expired. Log in again."
+        : "No sign-in attempt is in progress. Log in again.",
+      code: challenge.reason,
+    });
+  }
+
+  const ip = String(req.ip || req.headers?.["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  const { allowed } = await rateLimitKeyed({ key: `2fa_login:${pending.userId}:${ip}`, windowSec: 900, limit: 10 });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many attempts. Try again later.", code: "rate_limited" });
+  }
+
+  try {
+    const result = await consumeCodeOrFail(pending.email, TWO_FACTOR_LOGIN_PURPOSE, code);
+    if (!result.ok) return res.status(result.status).json(result.body);
+
+    // Hand back to identity to build and establish the real session. Keeping
+    // session construction in ONE place stops this path drifting from `login`.
+    const { establishSessionForUserId } = await import("./identityService.js");
+    const sessionUser = await establishSessionForUserId(req, pending.userId);
+    if (!sessionUser) {
+      return res.status(404).json({ message: "Account not found.", code: "account_not_found" });
+    }
+
+    logger.info({ userId: pending.userId, context: "twoFactor" }, "Two-factor login completed");
+    return res.status(200).json({ message: "Login Successful", user: sessionUser, successful: true });
+  } catch (error) {
+    logger.error({ err: error, context: "verifyTwoFactorLogin" }, "Two-factor login failed");
+    return res.status(500).json({ message: "Could not complete sign-in." });
+  }
+}

@@ -1,0 +1,85 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Toaster } from 'react-hot-toast';
+import {BrowserRouter, Routes, Route, Navigate} from 'react-router';
+import './index.css'
+import App from './App.jsx'
+import Protect from './pages/Components/protect.jsx';
+import AuthProvider from './Auth.jsx';
+import UserModerationProvider from './main/moderation/UserModerationProvider.jsx';
+import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
+import RegisterComplete from './pages/RegisterComplete.jsx';
+import TermsOfService from './pages/TermsOfService.jsx';
+import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
+import Contact from './pages/Contact.jsx';
+import InfoRouteHost from './pages/legal/InfoRouteHost.jsx';
+import LegalHistory from './pages/legal/LegalHistory.jsx';
+import Appeal from './pages/Appeal.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import Settings from './pages/Settings.jsx';
+import VerseSettings from './pages/VerseSettings.jsx';
+import VerseNav from './verseNav.jsx';
+import SpotifyConnectorCallback from './pages/SpotifyConnectorCallback.jsx';
+import InviteAcceptPage from './pages/InviteAcceptPage.jsx';
+import ShareLandingPage from './pages/ShareLandingPage.jsx';
+import VersePreviewRoute from './pages/VersePreviewRoute.jsx';
+import ShowcasePublicPage from './pages/ShowcasePublicPage.jsx';
+import ProfileRouteEntry from './pages/ProfileRouteEntry.jsx';
+import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
+import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+       <AuthProvider>
+          {/* Block/restrict and report mount ABOVE the router: both decisions
+              are reachable from Rora Main and from inside a Verse runtime, and
+              a modal owned by either would unmount when the other took the
+              screen. */}
+          <UserModerationProvider>
+          <Toaster toastOptions={{ duration: 4000 }} />
+          <InfoRouteHost>
+          <Routes>
+            <Route path='/' element={<Login />} />
+            <Route path='/login' element={<Login />} />
+            <Route path='/register' element={<Register />} />
+            <Route path='/register/complete' element={<RegisterComplete />} />
+            <Route path='/terms' element={<TermsOfService />} />
+            <Route path='/privacy' element={<PrivacyPolicy />} />
+            <Route path='/contact' element={<Contact />} />
+            <Route path='/legal/history' element={<LegalHistory />} />
+            <Route path='/appeal' element={<Appeal />} />
+            <Route path='/join/:token' element={<InviteAcceptPage />} />
+            <Route path='/s/:type/:id/:slug?' element={<ShareLandingPage />} />
+            <Route path='/main/:verseName/preview' element={<VersePreviewRoute />} />
+            {/* Public Showcase wall. Deliberately outside <Protect>: a public
+                gallery must be readable without an account, a membership, or a
+                manufactured Verse subaccount. The backend projection is the
+                authority and returns public content only. */}
+            <Route path='/showcase/:verseSlug' element={<ShowcasePublicPage />} />
+            <Route path="/profile/:username" element={<ProfileRouteEntry />} />
+            <Route path='/app' element={<Navigate to="/main/feed" replace />} />
+            <Route path='/forgot-password' element={<ForgotPassword />} />
+            <Route path='/settings' element={<Protect><Settings /></Protect>} />
+            <Route path='/verse-settings' element={<Protect><VerseSettings /></Protect>} />
+            <Route path='/connectors/spotify/callback' element={<Protect><SpotifyConnectorCallback /></Protect>} />
+            <Route path="/verse/:verseName/*" element={<Protect><VerseNav /></Protect>} />
+            <Route element={<Protect><App /></Protect>}>
+              <Route path="/main">
+                <Route index element={<Navigate to="feed" replace />} />
+                <Route path="feed" element={<MainFeedRoute />} />
+              <Route path="messages" element={<MainMessagesRoute />} />
+              <Route path="verses" element={<MainVersesRoute />} />
+              <Route path="overview" element={<MainOverviewRoute />} />
+            </Route>
+              <Route path="/profile" element={<OwnProfileRedirect />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/main/feed" replace />} />
+          </Routes>
+          </InfoRouteHost>
+          </UserModerationProvider>
+        </AuthProvider>
+    </BrowserRouter>
+  </StrictMode>,
+);

@@ -1,0 +1,194 @@
+/**
+ * Moderation Controller — Public Endpoints
+ *
+ * Exposes report submission, bug reports, feedback, and appeals
+ * to regular authenticated users.
+ * Mounted at /rora/main/moderation on the main Express app.
+ */
+
+import { Router } from "express";
+import requireAuth from "../middlewares/requireAuth.js";
+import * as reportingService from "./moderation/reportingService.js";
+import * as bugReportService from "./bugReport/bugReportService.js";
+import * as feedbackService from "./feedback/feedbackService.js";
+import * as appealService from "./appeals/appealService.js";
+import { rateLimitKeyed } from "../shared/rateLimit.js";
+import { validate } from "../middlewares/validate.js";
+import { reportSchema } from "../roraArch/schemas/reportSchema.js";
+import { bugReportSchema } from "../roraArch/schemas/bugReportSchema.js";
+import { feedbackSchema } from "../roraArch/schemas/feedbackSchema.js";
+import { appealSchema } from "../roraArch/schemas/appealSchema.js";
+import { logger } from "../shared/logger.js";
+
+function rateLimit(prefix, windowSec, limit) {
+  return async (req, res, next) => {
+    const userId = req.session?.user?.id || req.user?.id;
+    if (!userId) return next();
+    const { allowed } = await rateLimitKeyed({ key: `${prefix}:${userId}`, windowSec, limit });
+    if (!allowed) return res.status(429).json({ error: "Too many requests" });
+    next();
+  };
+}
+
+const router = Router();
+
+/**
+ * POST /rora/main/moderation/report
+ * Submit a content report.
+ *
+ * Body: {
+ *   subject_type, subject_id, origin_architecture,
+ *   verse_type?, reason_code, details?
+ * }
+ */
+router.post("/report", requireAuth, rateLimit("report", 300, 10), validate(reportSchema), async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    const {
+      subject_type: subjectType,
+      subject_id: subjectId,
+      origin_architecture: originArchitecture,
+      verse_type: verseType,
+      reason_code: reasonCode,
+      details,
+      subaccount_id: subaccountId,
+    } = req.body;
+
+    if (!subjectType || !subjectId || !originArchitecture || !reasonCode) {
+      return res.status(400).json({ error: "Missing required fields: subject_type, subject_id, origin_architecture, reason_code" });
+    }
+
+    const { report, autoActioned } = await reportingService.submitReport({
+      reporterUserId: userId,
+      reporterSubaccountId: subaccountId || null,
+      subjectType,
+      subjectId: String(subjectId),
+      originArchitecture,
+      verseType: verseType || null,
+      reasonCode,
+      details: details || null,
+    });
+
+    return res.status(201).json({
+      reportId: report.id,
+      status: report.status,
+      autoActioned,
+    });
+  } catch (err) {
+    if (err.status === 400 || err.status === 409) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    logger.error({ err, context: "moderationController.report" }, "Failed to submit report");
+    return res.status(500).json({ error: "Failed to submit report" });
+  }
+});
+
+// ─── Bug Report (public) ────────────────────────────────────────────
+
+router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5), validate(bugReportSchema), async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    const {
+      title,
+      description,
+      category,
+      steps_to_reproduce: stepsToReproduce,
+      affected_area: affectedArea,
+      verse_type: verseType,
+      origin_architecture: originArchitecture,
+    } = req.body;
+
+    if (!title || !description || !category) {
+      return res.status(400).json({ error: "Missing required fields: title, description, category" });
+    }
+
+    const { report, severity } = await bugReportService.submitBugReport({
+      reporterUserId: userId,
+      title,
+      description,
+      category,
+      stepsToReproduce,
+      affectedArea,
+      verseType,
+      originArchitecture,
+    });
+
+    // Generic response — don't reveal severity classification to user
+    return res.status(201).json({
+      reportId: report.id,
+      message: "Bug report received. Thank you for helping improve Rora.",
+    });
+  } catch (err) {
+    if (err.status === 400) return res.status(400).json({ error: err.message });
+    logger.error({ err, context: "moderationController.bugReport" }, "Failed to submit bug report");
+    return res.status(500).json({ error: "Failed to submit bug report" });
+  }
+});
+
+// ─── Feedback (public) ──────────────────────────────────────────────
+
+router.post("/feedback", requireAuth, rateLimit("feedback", 3600, 10), validate(feedbackSchema), async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    const {
+      category,
+      subject,
+      body,
+      verse_type: verseType,
+      origin_architecture: originArchitecture,
+    } = req.body;
+
+    if (!category || !subject || !body) {
+      return res.status(400).json({ error: "Missing required fields: category, subject, body" });
+    }
+
+    const feedback = await feedbackService.submitFeedback({
+      reporterUserId: userId,
+      category,
+      subject,
+      body,
+      verseType,
+      originArchitecture,
+    });
+
+    return res.status(201).json({ feedbackId: feedback.id });
+  } catch (err) {
+    if (err.status === 400) return res.status(400).json({ error: err.message });
+    logger.error({ err, context: "moderationController.feedback" }, "Failed to submit feedback");
+    return res.status(500).json({ error: "Failed to submit feedback" });
+  }
+});
+
+// ─── Appeal (public) ────────────────────────────────────────────────
+
+router.post("/appeal", requireAuth, rateLimit("appeal", 3600, 3), validate(appealSchema), async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    const {
+      subject_type: subjectType,
+      subject_id: subjectId,
+      appellant_statement: appellantStatement,
+      subaccount_id: subaccountId,
+    } = req.body;
+
+    if (!subjectType || !subjectId || !appellantStatement) {
+      return res.status(400).json({ error: "Missing required fields: subject_type, subject_id, appellant_statement" });
+    }
+
+    const appeal = await appealService.submitAppeal({
+      appellantUserId: userId,
+      appellantSubaccountId: subaccountId || null,
+      subjectType,
+      subjectId: String(subjectId),
+      appellantStatement,
+    });
+
+    return res.status(201).json({ appealId: appeal.id });
+  } catch (err) {
+    if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });
+    logger.error({ err, context: "moderationController.appeal" }, "Failed to submit appeal");
+    return res.status(500).json({ error: "Failed to submit appeal" });
+  }
+});
+
+export default router;

@@ -1,0 +1,428 @@
+import express from "express";
+
+import requireAuth from "../../middlewares/requireAuth.js";
+import optionalAuth from "../../middlewares/optionalAuth.js";
+import { uploadResource } from "../../middlewares/multer.js";
+import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import { CORP } from "../../mediaArch/mediaContract.js";
+import { sendMediaFailure, streamStorageObject } from "../../mediaArch/storageObjectStream.js";
+import { logger } from "../../shared/logger.js";
+import {
+  ShowcaseRuntimeError,
+  createShowcaseDiscussionComment,
+  createShowcaseWork,
+  deleteShowcaseWork,
+  discardShowcaseWorkImage,
+  getPublicShowcaseWall,
+  getPublicShowcaseWork,
+  getPublicShowcaseWorkImageTarget,
+  getShowcaseRuntimeProjection,
+  getShowcaseWork,
+  getShowcaseWorkImageTarget,
+  listShowcaseDiscussion,
+  mutateShowcaseDiscussionComment,
+  listShowcaseWorks,
+  recordShowcaseWorkView,
+  mutateShowcaseWork,
+  resolveShowcaseRuntimeAuthority,
+  resolveShowcaseShare,
+  uploadShowcaseWorkImage,
+} from "./showcaseRuntimeService.js";
+
+const router = express.Router();
+
+function rateLimit(prefix, windowSec, limit) {
+  return async (req, res, next) => {
+    const userId = req.user?.id ?? req.session?.user?.id;
+    if (!userId) return next();
+    const { allowed } = await rateLimitKeyed({ key: `${prefix}:${userId}`, windowSec, limit });
+    if (!allowed) return res.status(429).json({ ok: false, error: "Too many requests", code: "RATE_LIMITED" });
+    return next();
+  };
+}
+
+// Anonymous public reads are rate limited by client address rather than user id,
+// since a public visitor has no account to key against.
+function publicRateLimit(prefix, windowSec, limit) {
+  return async (req, res, next) => {
+    const key = req.user?.id ? `u:${req.user.id}` : `a:${req.ip || "unknown"}`;
+    const { allowed } = await rateLimitKeyed({ key: `${prefix}:${key}`, windowSec, limit });
+    if (!allowed) return res.status(429).json({ ok: false, error: "Too many requests", code: "RATE_LIMITED" });
+    return next();
+  };
+}
+
+function sendFailure(res, err, context) {
+  if (err instanceof ShowcaseRuntimeError) {
+    return res.status(err.httpStatus).json({
+      ok: false,
+      error: err.message,
+      code: err.code,
+      ...(err.details ? { details: err.details } : {}),
+    });
+  }
+  logger.error({ err, context }, "Showcase runtime request failed");
+  return res.status(500).json({ ok: false, error: "Showcase request failed.", code: "SHOWCASE_INTERNAL_ERROR" });
+}
+
+// A resolved image is redirected to, never proxied and never cached by a shared
+// cache: the URL behind the gate is short-lived and viewer-scoped.
+/**
+ * Serve the bytes of a Work image the gate has just authorised.
+ *
+ * This used to be a 302 to the Storage URL, which meant the browser learned the
+ * private Storage host and — for a private object — received a signed URL: a
+ * bearer credential that outlived the visibility check that produced it, worked
+ * from anywhere, and kept working for its whole TTL after the Work was hidden.
+ * The bytes are now streamed through Rora instead, so the visibility decision
+ * and the byte delivery are the same request.
+ *
+ * The two headers below are preserved exactly as they were, and for the same
+ * reasons. Helmet's global `same-origin` CORP would block an <img> on the app
+ * origin from using this response at all — the app and API are sibling origins
+ * in production — and the gate has already re-proved the Work's visibility, so
+ * the authorised response is explicitly embeddable.
+ */
+async function streamImageAccess(req, res, result, { publicScope }, deps = {}) {
+  const stream = deps.streamStorageObject || streamStorageObject;
+  res.set("Cache-Control", publicScope ? "private, max-age=60" : "private, no-store");
+  res.set("Cross-Origin-Resource-Policy", "cross-origin");
+  try {
+    await stream({
+      req,
+      res,
+      bucket: result.target.bucket,
+      objectKey: result.target.objectKey,
+      // The gate's own policy wins; the streamer must not substitute a public
+      // media policy for a Work whose visibility is the authority.
+      cacheControl: publicScope ? "private, max-age=60" : "private, no-store",
+      corp: CORP.PUBLIC,
+      contentType: result.target.mimeType || undefined,
+      // Work images render inline on a wall. No disposition, exactly as before.
+      disposition: null,
+    });
+  } catch (error) {
+    sendMediaFailure(res, error);
+  }
+}
+
+// ── Public boundary ──────────────────────────────────────────────────────────
+//
+// Declared FIRST and under a literal `/showcase/public` prefix so it can never
+// be shadowed by, or shadow, the `/:id/showcase/*` authenticated routes below.
+// `optionalAuth` means a signed-in visitor is recognised but nothing requires a
+// session, a membership or a Verse subaccount to read public work.
+
+router.get("/showcase/public/:slug/wall", optionalAuth, publicRateLimit("showcase-public", 60, 60), async (req, res) => {
+  try {
+    const wall = await getPublicShowcaseWall({
+      slug: req.params.slug,
+      limit: req.query.limit,
+      cursor: req.query.cursor,
+      series: req.query.series,
+    });
+    res.set("Cache-Control", "public, max-age=30");
+    return res.json({ ok: true, ...wall });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.public.wall");
+  }
+});
+
+router.get("/showcase/public/:slug/works/:workId", optionalAuth, publicRateLimit("showcase-public", 60, 60), async (req, res) => {
+  try {
+    const result = await getPublicShowcaseWork({ slug: req.params.slug, workId: req.params.workId });
+    res.set("Cache-Control", "public, max-age=30");
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.public.work");
+  }
+});
+
+const publicWorkImage = [
+  optionalAuth,
+  publicRateLimit("showcase-public-media", 60, 240),
+  async (req, res) => {
+    try {
+      const result = await getPublicShowcaseWorkImageTarget({ slug: req.params.slug, workId: req.params.workId });
+      return await streamImageAccess(req, res, result, { publicScope: true });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.public.work.image");
+    }
+  },
+];
+router.get("/showcase/public/:slug/works/:workId/image", ...publicWorkImage);
+// HEAD is registered explicitly so a metadata request is not answered by
+// pulling the whole object across the private plane.
+router.head("/showcase/public/:slug/works/:workId/image", ...publicWorkImage);
+
+// ── Authenticated boundary ───────────────────────────────────────────────────
+
+router.get("/:id/showcase/runtime", requireAuth, rateLimit("showcase-read", 60, 120), async (req, res) => {
+  try {
+    const runtime = await getShowcaseRuntimeProjection({ verseId: req.params.id, userId: req.user?.id });
+    res.set("Cache-Control", "private, no-store");
+    return res.json({ ok: true, runtime });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.runtime");
+  }
+});
+
+router.get("/:id/showcase/works", requireAuth, rateLimit("showcase-read", 60, 120), async (req, res) => {
+  try {
+    const context = await resolveShowcaseRuntimeAuthority({ verseId: req.params.id, userId: req.user?.id });
+    const result = await listShowcaseWorks(context, {
+      series: req.query.series,
+      limit: req.query.limit,
+      cursor: req.query.cursor,
+    });
+    res.set("Cache-Control", "private, no-store");
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.list");
+  }
+});
+
+router.get("/:id/showcase/works/:workId", requireAuth, rateLimit("showcase-read", 60, 120), async (req, res) => {
+  try {
+    const context = await resolveShowcaseRuntimeAuthority({ verseId: req.params.id, userId: req.user?.id });
+    const work = await getShowcaseWork(context, req.params.workId);
+    res.set("Cache-Control", "private, no-store");
+    return res.json({ ok: true, work });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.get");
+  }
+});
+
+const memberWorkImage = [
+  requireAuth,
+  rateLimit("showcase-media", 60, 240),
+  async (req, res) => {
+    try {
+      const context = await resolveShowcaseRuntimeAuthority({ verseId: req.params.id, userId: req.user?.id });
+      const result = await getShowcaseWorkImageTarget(context, req.params.workId);
+      return await streamImageAccess(req, res, result, { publicScope: false });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.works.image");
+    }
+  },
+];
+router.get("/:id/showcase/works/:workId/image", ...memberWorkImage);
+router.head("/:id/showcase/works/:workId/image", ...memberWorkImage);
+
+router.post("/:id/showcase/works", requireAuth, rateLimit("showcase-write", 60, 20), async (req, res) => {
+  try {
+    const result = await createShowcaseWork({ verseId: req.params.id, userId: req.user?.id, body: req.body });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.create");
+  }
+});
+
+router.patch("/:id/showcase/works/:workId", requireAuth, rateLimit("showcase-write", 60, 20), async (req, res) => {
+  try {
+    const result = await mutateShowcaseWork({
+      verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+      operation: "edit", body: req.body,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.edit");
+  }
+});
+
+router.delete("/:id/showcase/works/:workId", requireAuth, rateLimit("showcase-write", 60, 12), async (req, res) => {
+  try {
+    const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+    if (keys.length !== 1 || keys[0] !== "expectedUpdatedAt") {
+      throw new ShowcaseRuntimeError("SHOWCASE_MUTATION_INVALID", "Invalid delete request.", 400);
+    }
+    const result = await deleteShowcaseWork({
+      verseId: req.params.id,
+      userId: req.user?.id,
+      workId: req.params.workId,
+      expectedUpdatedAt: req.body.expectedUpdatedAt,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.delete");
+  }
+});
+
+router.post("/:id/showcase/works/:workId/feature", requireAuth, rateLimit("showcase-write", 60, 30), async (req, res) => {
+  try {
+    const result = await mutateShowcaseWork({
+      verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+      operation: "feature", body: req.body,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.feature");
+  }
+});
+
+// Main Work media intake. `uploadResource` already bounds this to ONE file, a
+// 12MB ceiling and Resource Core's image MIME allowlist, which is what closes
+// the old "ten files, video types accepted" gap on the generic post route.
+router.post(
+  "/:id/showcase/media",
+  requireAuth,
+  rateLimit("showcase-media-write", 60, 30),
+  uploadResource.single("file"),
+  async (req, res) => {
+    try {
+      const result = await uploadShowcaseWorkImage({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        file: req.file || null,
+        idempotencyKey: req.body?.idempotencyKey,
+      });
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.media.upload");
+    }
+  },
+);
+
+router.delete("/:id/showcase/media/:resourceId", requireAuth, rateLimit("showcase-media-write", 60, 30), async (req, res) => {
+  try {
+    const result = await discardShowcaseWorkImage({
+      verseId: req.params.id, userId: req.user?.id, resourceId: req.params.resourceId,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.media.discard");
+  }
+});
+
+// Share is a server action, not an acknowledgement: it returns the canonical
+// link AND states whether that link is genuinely publicly readable. The setup
+// task is persisted here, as the outcome of producing a real link.
+router.post("/:id/showcase/share", requireAuth, rateLimit("showcase-write", 60, 30), async (req, res) => {
+  try {
+    const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+    if (keys.some((key) => !new Set(["target", "workId"]).has(key))) {
+      throw new ShowcaseRuntimeError("SHOWCASE_SHARE_INVALID", "Invalid share request.", 400);
+    }
+    const result = await resolveShowcaseShare({
+      verseId: req.params.id,
+      userId: req.user?.id,
+      target: req.body?.target || "wall",
+      workId: req.body?.workId ?? null,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.share");
+  }
+});
+
+// A view is an explicit, rate-limited write. It is deliberately NOT folded into
+// the read routes: opening a list must never move a counter.
+router.post(
+  "/:id/showcase/works/:workId/view",
+  requireAuth,
+  rateLimit("showcase-view", 60, 120),
+  async (req, res) => {
+    try {
+      const result = await recordShowcaseWorkView({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        workId: req.params.workId,
+      });
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.work.view");
+    }
+  },
+);
+
+// ── Work discussion ──────────────────────────────────────────────────────────
+//
+// Both routes are `requireAuth`: the shared discussion authority has no
+// anonymous read primitive, so a public wall exposes no thread rather than a
+// guessed one. The Work id is a PATH parameter, so a request can only ever
+// address a discussion inside the Verse it named, and the service re-proves the
+// viewer may read that Work before either call touches a comment row.
+router.get(
+  "/:id/showcase/works/:workId/discussion",
+  requireAuth,
+  rateLimit("showcase-read", 60, 120),
+  async (req, res) => {
+    try {
+      const result = await listShowcaseDiscussion({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        workId: req.params.workId,
+        limit: req.query?.limit,
+        cursor: req.query?.cursor,
+      });
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.discussion.list");
+    }
+  },
+);
+
+router.post(
+  "/:id/showcase/works/:workId/discussion",
+  requireAuth,
+  rateLimit("showcase-comment", 60, 20),
+  async (req, res) => {
+    try {
+      const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+      if (keys.some((key) => !new Set(["text", "parentId"]).has(key))) {
+        throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_INVALID", "Invalid comment request.", 400);
+      }
+      const result = await createShowcaseDiscussionComment({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        workId: req.params.workId,
+        text: req.body?.text,
+        parentId: req.body?.parentId ?? null,
+      });
+      return res.status(201).json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.discussion.create");
+    }
+  },
+);
+
+router.patch(
+  "/:id/showcase/works/:workId/discussion/:commentId",
+  requireAuth,
+  rateLimit("showcase-comment-mutate", 60, 30),
+  async (req, res) => {
+    try {
+      const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+      if (keys.length !== 1 || keys[0] !== "text") {
+        throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_INVALID", "Invalid comment request.", 400);
+      }
+      const result = await mutateShowcaseDiscussionComment({
+        verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+        commentId: req.params.commentId, operation: "edit", text: req.body?.text,
+      });
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.discussion.edit");
+    }
+  },
+);
+
+router.delete(
+  "/:id/showcase/works/:workId/discussion/:commentId",
+  requireAuth,
+  rateLimit("showcase-comment-mutate", 60, 30),
+  async (req, res) => {
+    try {
+      const result = await mutateShowcaseDiscussionComment({
+        verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+        commentId: req.params.commentId, operation: "delete",
+      });
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.discussion.delete");
+    }
+  },
+);
+
+export default router;
+export const __test = Object.freeze({ streamImageAccess });

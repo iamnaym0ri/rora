@@ -1,0 +1,366 @@
+import { ChevronLeft } from "lucide-react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import toast from "react-hot-toast";
+import axios from "../../axios.jsx";
+import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
+import {
+  buildAffectedAreaLabel,
+  buildBugTitle,
+  buildFeedbackSubject,
+  getSupportOriginLabel,
+  inferDefaultOriginFromSection,
+} from "./supportConfig.js";
+import {
+  BugReportPanel,
+  FeedbackPanel,
+  SupportMenuPanel,
+  SupportSuccessPanel,
+} from "./SupportPanels.jsx";
+
+const MainSupportContext = createContext(null);
+
+const DESKTOP_SUPPORT_MEDIA_QUERY = "(min-width: 1100px) and (hover: hover) and (pointer: fine)";
+
+function createBugForm(originArchitecture) {
+  return {
+    originArchitecture,
+    verseType: "",
+    areaKey: "",
+    areaDetail: "",
+    category: "feature_broken",
+    description: "",
+    stepsToReproduce: "",
+  };
+}
+
+function createFeedbackForm(originArchitecture) {
+  return {
+    originArchitecture,
+    verseType: "",
+    body: "",
+    rating: 0,
+  };
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function buildFeedbackBody(form) {
+  const header = [
+    `Surface: ${getSupportOriginLabel(form.originArchitecture, form.verseType)}`,
+    `Rating: ${form.rating}/5`,
+  ];
+
+  return `${header.join("\n")}\n\n${form.body.trim()}`;
+}
+
+function buildBugDescription(form) {
+  const notes = [
+    `Surface: ${getSupportOriginLabel(form.originArchitecture, form.verseType)}`,
+    `Area: ${buildAffectedAreaLabel(form)}`,
+    form.stepsToReproduce.trim() ? `Steps to reproduce:\n${form.stepsToReproduce.trim()}` : "",
+  ].filter(Boolean);
+
+  return `${form.description.trim()}\n\n${notes.join("\n\n")}`;
+}
+
+function DesktopSupportRail({
+  menuOpen,
+  onToggleMenu,
+  onOpenFeedback,
+  onOpenBugReport,
+}) {
+  const regionRef = useRef(null);
+  const handleRef = useRef(null);
+  const shellRef = useRef(null);
+  const dragRef = useRef({
+    active: false,
+    pointerId: null,
+    startY: 0,
+    moved: false,
+  });
+  const [anchorY, setAnchorY] = useState(0.5);
+
+  useEffect(() => {
+    function handleOutsidePointer(event) {
+      if (!menuOpen) return;
+      const target = event?.target;
+      if (shellRef.current?.contains(target)) return;
+      onToggleMenu(false);
+    }
+
+    window.addEventListener("pointerdown", handleOutsidePointer);
+    return () => window.removeEventListener("pointerdown", handleOutsidePointer);
+  }, [menuOpen, onToggleMenu]);
+
+  const setAnchorFromClientY = useCallback((clientY) => {
+    const region = regionRef.current?.getBoundingClientRect();
+    const handleHeight = handleRef.current?.offsetHeight || 60;
+    if (!region || !region.height) return;
+    const usableHeight = Math.max(1, region.height - handleHeight);
+    const raw = (clientY - region.top - (handleHeight / 2)) / usableHeight;
+    setAnchorY(clamp(raw, 0, 1));
+  }, []);
+
+  useEffect(() => {
+    function handlePointerMove(event) {
+      if (!dragRef.current.active) return;
+      if (Math.abs(event.clientY - dragRef.current.startY) > 4) {
+        dragRef.current.moved = true;
+      }
+      setAnchorFromClientY(event.clientY);
+    }
+
+    function handlePointerUp() {
+      if (!dragRef.current.active) return;
+      const wasTap = !dragRef.current.moved;
+      if (dragRef.current.pointerId != null) {
+        handleRef.current?.releasePointerCapture?.(dragRef.current.pointerId);
+      }
+      dragRef.current.active = false;
+      dragRef.current.pointerId = null;
+      dragRef.current.moved = false;
+
+      if (wasTap) {
+        onToggleMenu((current) => !current);
+      }
+    }
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, [onToggleMenu, setAnchorFromClientY]);
+
+  return (
+    <div ref={shellRef} className="main-support-rail" aria-hidden="false">
+      <div ref={regionRef} className="main-support-rail__region">
+        <div className="main-support-rail__anchor" style={{ top: `${anchorY * 100}%` }}>
+          <button
+            ref={handleRef}
+            type="button"
+            className={`main-support-rail__handle${menuOpen ? " is-open" : ""}`}
+            aria-label={menuOpen ? "Close support actions" : "Open support actions"}
+            onPointerDown={(event) => {
+              dragRef.current.active = true;
+              dragRef.current.pointerId = event.pointerId;
+              dragRef.current.startY = event.clientY;
+              dragRef.current.moved = false;
+              event.currentTarget.setPointerCapture?.(event.pointerId);
+            }}
+          >
+            <span className="main-support-rail__pulse" aria-hidden="true" />
+            <ChevronLeft size={20} />
+          </button>
+
+          <div className={`main-support-rail__menu${menuOpen ? " is-open" : ""}`} aria-hidden={!menuOpen}>
+            <SupportMenuPanel
+              onOpenFeedback={onOpenFeedback}
+              onOpenBugReport={onOpenBugReport}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function MainSupportProvider({ activeSection, children }) {
+  const defaultOrigin = inferDefaultOriginFromSection(activeSection);
+  const [desktopEligible, setDesktopEligible] = useState(false);
+  const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
+  const [modalKind, setModalKind] = useState("");
+  const [modalStage, setModalStage] = useState("form");
+  const [submitting, setSubmitting] = useState(false);
+  const [bugForm, setBugForm] = useState(() => createBugForm(defaultOrigin));
+  const [feedbackForm, setFeedbackForm] = useState(() => createFeedbackForm(defaultOrigin));
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mediaQueryList = window.matchMedia(DESKTOP_SUPPORT_MEDIA_QUERY);
+    const syncDesktopMode = () => setDesktopEligible(mediaQueryList.matches);
+
+    syncDesktopMode();
+    mediaQueryList.addEventListener("change", syncDesktopMode);
+    return () => mediaQueryList.removeEventListener("change", syncDesktopMode);
+  }, []);
+
+  useEffect(() => {
+    if (modalKind) return;
+    setBugForm(createBugForm(defaultOrigin));
+    setFeedbackForm(createFeedbackForm(defaultOrigin));
+  }, [defaultOrigin, modalKind]);
+
+  const closeModal = useCallback(() => {
+    if (submitting) return;
+    setModalKind("");
+    setModalStage("form");
+  }, [submitting]);
+
+  const openFeedback = useCallback((nextOrigin = defaultOrigin) => {
+    setFeedbackForm(createFeedbackForm(nextOrigin));
+    setModalKind("feedback");
+    setModalStage("form");
+    setDesktopMenuOpen(false);
+  }, [defaultOrigin]);
+
+  const openBugReport = useCallback((nextOrigin = defaultOrigin) => {
+    setBugForm(createBugForm(nextOrigin));
+    setModalKind("bug");
+    setModalStage("form");
+    setDesktopMenuOpen(false);
+  }, [defaultOrigin]);
+
+  const submitFeedback = useCallback(async (event) => {
+    event.preventDefault();
+    if (!feedbackForm.rating || !feedbackForm.body.trim()) {
+      toast.error("Add a rating and a short note first.");
+      return;
+    }
+    if (feedbackForm.originArchitecture === "verse" && !feedbackForm.verseType) {
+      toast.error("Pick the verse first.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await axios.post("/rora/main/moderation/feedback", {
+        category: "experience_feedback",
+        subject: buildFeedbackSubject(feedbackForm),
+        body: buildFeedbackBody(feedbackForm),
+        origin_architecture: feedbackForm.originArchitecture,
+        verse_type: feedbackForm.originArchitecture === "verse" ? feedbackForm.verseType : undefined,
+      }, { withCredentials: true });
+
+      setModalStage("success");
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }, [feedbackForm]);
+
+  const submitBugReport = useCallback(async (event) => {
+    event.preventDefault();
+    if (!bugForm.description.trim() || !bugForm.category || !bugForm.areaKey) {
+      toast.error("Tell us where it happened and what went wrong.");
+      return;
+    }
+    if (bugForm.originArchitecture === "verse" && !bugForm.verseType) {
+      toast.error("Pick the verse first.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await axios.post("/rora/main/moderation/bug-report", {
+        title: buildBugTitle(bugForm),
+        description: buildBugDescription(bugForm),
+        category: bugForm.category,
+        affected_area: buildAffectedAreaLabel(bugForm),
+        steps_to_reproduce: bugForm.stepsToReproduce.trim() || undefined,
+        origin_architecture: bugForm.originArchitecture,
+        verse_type: bugForm.originArchitecture === "verse" ? bugForm.verseType : undefined,
+      }, { withCredentials: true });
+
+      setModalStage("success");
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }, [bugForm]);
+
+  const contextValue = useMemo(() => ({
+    openFeedback,
+    openBugReport,
+  }), [openBugReport, openFeedback]);
+
+  const showDesktopRail = desktopEligible && activeSection !== "messages";
+  const supportTitle = modalKind === "bug" ? "Report a bug" : "Send feedback";
+  const supportSubtitle = modalKind === "bug"
+    ? "A guided report so you do not have to over-explain the routing."
+    : "Tell us what you think, rate the feel, and keep it direct.";
+
+  return (
+    <MainSupportContext.Provider value={contextValue}>
+      {children}
+
+      {showDesktopRail ? (
+        <DesktopSupportRail
+          menuOpen={desktopMenuOpen}
+          onToggleMenu={setDesktopMenuOpen}
+          onOpenFeedback={() => openFeedback(defaultOrigin)}
+          onOpenBugReport={() => openBugReport(defaultOrigin)}
+        />
+      ) : null}
+
+      <MainSurfaceModal
+        open={Boolean(modalKind)}
+        title={supportTitle}
+        subtitle={supportSubtitle}
+        onClose={closeModal}
+        overlayClassName="main-support-modal-overlay"
+        cardClassName="main-support-modal-card"
+        bodyClassName="main-support-modal-body"
+      >
+        {modalKind === "feedback" && modalStage === "form" ? (
+          <FeedbackPanel
+            form={feedbackForm}
+            setForm={setFeedbackForm}
+            submitting={submitting}
+            onSubmit={submitFeedback}
+          />
+        ) : null}
+
+        {modalKind === "bug" && modalStage === "form" ? (
+          <BugReportPanel
+            form={bugForm}
+            setForm={setBugForm}
+            submitting={submitting}
+            onSubmit={submitBugReport}
+          />
+        ) : null}
+
+        {modalKind === "feedback" && modalStage === "success" ? (
+          <SupportSuccessPanel
+            kind="feedback"
+            title="Thank you."
+            body="We have your thoughts. That kind of direct signal helps shape what Rora becomes next."
+            onClose={closeModal}
+            onSwitch={() => openBugReport(feedbackForm.originArchitecture)}
+          />
+        ) : null}
+
+        {modalKind === "bug" && modalStage === "success" ? (
+          <SupportSuccessPanel
+            kind="bug"
+            title="Thanks for reporting it."
+            body="Your report is in. Routing and severity stay internal, so you can stay focused on describing the problem."
+            onClose={closeModal}
+            onSwitch={() => openFeedback(bugForm.originArchitecture)}
+          />
+        ) : null}
+      </MainSurfaceModal>
+    </MainSupportContext.Provider>
+  );
+}
+
+export function useMainSupport() {
+  const context = useContext(MainSupportContext);
+  if (!context) {
+    throw new Error("useMainSupport must be used within MainSupportProvider");
+  }
+  return context;
+}

@@ -1,0 +1,274 @@
+import { useMemo } from "react";
+import { CommandPanelControlSurface } from "./commandPanelControlSurface.jsx";
+
+function CommandButton({ command, onRunCommand }) {
+  if (!command) {
+    return (
+      <div className="v-command-panel-control-missing" data-value-state="unavailable">
+        Declared command is unavailable in this manifest.
+      </div>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={`v-command-panel-control-command${command.enabled ? "" : " is-disabled"}`}
+      data-command-id={command.id}
+      data-tone={command.danger ? "danger" : undefined}
+      data-enabled={command.enabled ? "true" : "false"}
+      disabled={!command.enabled}
+      title={command.disabledReason || command.description || command.label}
+      onClick={() => { void onRunCommand?.(command); }}
+    >
+      <span>{command.label}</span>
+      <small>{command.disabledReason || command.description || "Opens where this lives."}</small>
+    </button>
+  );
+}
+
+/**
+ * SHEET ELIMINATION. Renders the controls declared for ONE platform section.
+ *
+ * Two things changed and both are additive. The section is now a parameter,
+ * defaulting to `recipe`, because a control may declare which section it
+ * belongs to; and a command that carries a declared surface renders as that
+ * surface instead of as a button.
+ *
+ * The suppression is the part that matters: a commandId with a surface is
+ * removed from the button list, so no command both renders a form here and
+ * offers a row that hands off somewhere else. A command with no surface is
+ * untouched — the same `CommandButton` it has always been.
+ */
+export function CommandPanelRecipeControlsSection({
+  controls = [],
+  commands = [],
+  onRunCommand = null,
+  section = "recipe",
+  optionSources = [],
+  onSurfaceResult = null,
+  onRefresh = null,
+}) {
+  const commandById = useMemo(
+    () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.id, command])),
+    [commands],
+  );
+  const sectionControls = useMemo(
+    () => (Array.isArray(controls) ? controls : []).filter(
+      (control) => (control.section || "recipe") === section,
+    ),
+    [controls, section],
+  );
+
+  return (
+    <div className="v-command-panel-controls" data-role="command-panel-recipe-controls" data-section={section}>
+      <div className="v-command-panel-insights-note">
+        Controls are declared by this Verse&apos;s recipe. Content authoring stays in the recipe surface; these rows open or focus it.
+      </div>
+      {sectionControls.length === 0 ? (
+        <div className="v-command-panel-empty">This kind of Verse doesn’t add any extra controls here.</div>
+      ) : sectionControls.map((control) => {
+        const surfaceByCommandId = new Map(
+          (Array.isArray(control.surfaces) ? control.surfaces : []).map((surface) => [surface.commandId, surface]),
+        );
+        const buttonIds = control.commandIds.filter((commandId) => !surfaceByCommandId.has(commandId));
+        return (
+          <section key={control.key} className="v-command-panel-control-group" data-control-key={control.key}>
+            <div className="v-command-panel-insights-subhead">{control.label}</div>
+            {control.commandIds
+              .filter((commandId) => surfaceByCommandId.has(commandId))
+              .map((commandId) => (
+                <CommandPanelControlSurface
+                  // Keyed on the command, so a parent rerender does not remount
+                  // the surface and discard a half-typed form.
+                  key={`surface-${commandId}`}
+                  surface={surfaceByCommandId.get(commandId)}
+                  command={commandById.get(commandId) || null}
+                  sources={optionSources}
+                  onResult={onSurfaceResult}
+                  onRefresh={onRefresh}
+                />
+              ))}
+            {buttonIds.length > 0 && (
+              <div className="v-command-panel-control-commands">
+                {buttonIds.map((commandId) => (
+                  <CommandButton
+                    key={commandId}
+                    command={commandById.get(commandId) || null}
+                    onRunCommand={onRunCommand}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function setupTasks(rawPayload, verseManifest) {
+  const runtime = rawPayload?.verse?.firstRunTasks;
+  if (Array.isArray(runtime) && runtime.length) return runtime;
+  const manifest = verseManifest?.recipe?.firstRunTasks;
+  return Array.isArray(manifest) ? manifest : [];
+}
+
+function commandForSetupTask(task, commandsByIntent, commandsById) {
+  // A DECLARED id beats a matched intent, and this ordering is the fix rather
+  // than a preference. `OPEN_COMMAND_PANEL` is carried by eleven rows in a
+  // Channel Hub; a Map keyed on intent keeps whichever of them it saw last, so
+  // "Add a channel of your own" resolved to whatever row happened to be built
+  // after it. A step that names its own row cannot be resolved to a different
+  // one. A task compiled before the field existed carries no id and falls
+  // through to the intent match exactly as it did before.
+  const declared = task?.commandId ? commandsById.get(task.commandId) : null;
+  if (declared) return declared;
+
+  const direct = commandsByIntent.get(task?.intent);
+  if (direct) return direct;
+
+  // Channel Hub moved invitations into the Members section while historical
+  // compiled first-run tasks still carry the legacy sheet intent. Resolve the
+  // stable public command id so old and newly compiled Verses use the inline
+  // form without rewriting their stored setup task contract.
+  if (task?.intent === "OPEN_INVITE_SHEET") {
+    return commandsById.get("comms:invite") || null;
+  }
+  return null;
+}
+
+/**
+ * Which steps are finished, from BOTH answers the Verse has.
+ *
+ * `setup_tasks` is a record of clicks. `setup_progress` is the server's reading
+ * of what the Verse actually contains — added because a click record alone
+ * calls a step undone forever if the owner did the work without using the row
+ * that marks it, which is most of the time. Neither is folded into the other:
+ * the panel is not allowed to know what a step MEANS, only whether some
+ * authority said it was done.
+ *
+ * A key present in `setup_progress` with `done: false` still counts as done if
+ * the click record says so — an observer exists to catch work the record
+ * missed, never to un-finish something the owner already ticked.
+ */
+function completedTaskKeys(recipeState) {
+  const keys = new Set();
+  for (const row of Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : []) {
+    const key = row?.task_key || row?.taskKey || row?.key;
+    if (key && (row?.completed_at != null || row?.completedAt != null || row?.done === true)) keys.add(key);
+  }
+  for (const row of Array.isArray(recipeState?.setup_progress) ? recipeState.setup_progress : []) {
+    if (row?.key && row?.done === true) keys.add(row.key);
+  }
+  return keys;
+}
+
+function pinLabel(pin) {
+  return pin?.label || pin?.title || pin?.content || pin?.message || `Pin ${pin?.id || ""}`.trim();
+}
+
+export function CommandPanelSetupSection({
+  rawPayload,
+  verseManifest,
+  recipeState,
+  commands = [],
+  onRunCommand = null,
+}) {
+  const tasks = useMemo(() => setupTasks(rawPayload, verseManifest), [rawPayload, verseManifest]);
+  const done = useMemo(() => completedTaskKeys(recipeState), [recipeState]);
+  const commandByIntent = useMemo(
+    () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.intent, command])),
+    [commands],
+  );
+  const commandById = useMemo(
+    () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.id, command])),
+    [commands],
+  );
+  const setupCommands = useMemo(
+    () => (Array.isArray(commands) ? commands : []).filter((command) => command.group === "setup"),
+    [commands],
+  );
+  const inviteCommand = useMemo(
+    () => (Array.isArray(commands) ? commands : []).find((command) => {
+      const text = `${command?.id || ""} ${command?.intent || ""} ${command?.label || ""}`.toLowerCase();
+      return text.includes("invite") && command?.enabled;
+    }) || null,
+    [commands],
+  );
+  const pins = Array.isArray(recipeState?.pins) ? recipeState.pins : [];
+
+  return (
+    <div className="v-command-panel-setup" data-role="command-panel-setup">
+      <section className="v-command-panel-control-group">
+        <div className="v-command-panel-insights-subhead">Getting set up</div>
+        <div className="v-command-panel-insights-note">
+          Steps are checked off only after they are completed.
+        </div>
+        {tasks.length === 0 ? (
+          <div className="v-command-panel-empty">No set-up steps for this kind of Verse.</div>
+        ) : (
+          <ul className="v-command-panel-setup-tasks">
+            {tasks.map((task) => {
+              const isDone = task?.done === true || done.has(task?.key);
+              const taskCommand = commandForSetupTask(task, commandByIntent, commandById);
+              return (
+                <li key={task.key} data-task-state={isDone ? "done" : "not_done"}>
+                  <span className={`v-command-panel-setup-state is-${isDone ? "done" : "pending"}`}>
+                    {isDone ? "Done" : "To do"}
+                  </span>
+                  <span className="v-command-panel-setup-task-copy">
+                    <strong>{task.label || task.title || task.key}</strong>
+                    {task.hint && <small>{task.hint}</small>}
+                  </span>
+                  {/* The step's own destination, and it honours the command's
+                      own enabled state. Offering "Open" on a row whose command
+                      cannot run (`Pick a channel first`) spends a click to
+                      learn something the row already knows — the reason moves
+                      into the title so the operator reads it before clicking. */}
+                  {!isDone && taskCommand && (
+                    <button
+                      type="button"
+                      data-role="command-panel-setup-open"
+                      data-command-id={taskCommand.id}
+                      disabled={taskCommand.enabled === false}
+                      title={taskCommand.disabledReason || taskCommand.description || taskCommand.label}
+                      onClick={() => { void onRunCommand?.(taskCommand); }}
+                    >
+                      Open
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {setupCommands.map((command) => (
+          <CommandButton key={command.id} command={command} onRunCommand={onRunCommand} />
+        ))}
+      </section>
+
+      <section className="v-command-panel-control-group" data-role="command-panel-setup-pins">
+        <div className="v-command-panel-insights-subhead">Pins</div>
+        <div className="v-command-panel-insights-note">Where things are pinned in this Verse.</div>
+        {pins.length === 0 ? (
+          <div className="v-command-panel-empty">Nothing is pinned here yet.</div>
+        ) : (
+          <ul className="v-command-panel-setup-list">
+            {pins.map((pin) => <li key={pin.id || `${pin.channel_id}:${pinLabel(pin)}`}>{pinLabel(pin)}</li>)}
+          </ul>
+        )}
+      </section>
+
+      <section className="v-command-panel-control-group" data-role="command-panel-setup-invites">
+        <div className="v-command-panel-insights-subhead">Invites</div>
+        {inviteCommand ? (
+          <CommandButton command={inviteCommand} onRunCommand={onRunCommand} />
+        ) : (
+          <div className="v-command-panel-insights-note">
+            Invitations cannot be managed here, and the invite list is unavailable.
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

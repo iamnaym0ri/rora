@@ -1,0 +1,757 @@
+{
+ "ranAt": "2026-09-11T05:23:09.599Z",
+ "engine": "Chromium 1208 headless (Playwright 1.58.2), iPhone 14 / Pixel 7 emulation profiles; NOT a physical device or WebKit",
+ "network": "workstation broadband, no throttling",
+ "account": "established E2E account; no content created",
+ "results": [
+  {
+   "label": "public login cold",
+   "url": "https://rorasocial.com/login",
+   "status": 200,
+   "wallMs": 3476,
+   "ttfb": 384,
+   "dcl": 971,
+   "load": 973,
+   "fcp": 1052,
+   "resources": 18,
+   "transferBytes": 3185451,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/login",
+   "requests": 30,
+   "transferBytesHeader": 1688025,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "consoleErrorCount": 1,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 13,
+    "under24px": 5,
+    "unlabeled": 0
+   },
+   "axe": {
+    "violations": 0,
+    "byImpact": {},
+    "top": []
+   },
+   "screenshot": "public-login-cold.jpg"
+  },
+  {
+   "label": "public login warm",
+   "url": "https://rorasocial.com/login",
+   "status": 200,
+   "wallMs": 2754,
+   "ttfb": 57,
+   "dcl": 240,
+   "load": 252,
+   "fcp": 280,
+   "resources": 19,
+   "transferBytes": 12331,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/login",
+   "requests": 20,
+   "transferBytesHeader": 25337,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "consoleErrorCount": 1,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 13,
+    "under24px": 5,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": null
+  },
+  {
+   "label": "public register",
+   "url": "https://rorasocial.com/register",
+   "status": 200,
+   "wallMs": 2733,
+   "ttfb": 51,
+   "dcl": 225,
+   "load": 226,
+   "fcp": 280,
+   "resources": 17,
+   "transferBytes": 1200,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/register",
+   "requests": 28,
+   "transferBytesHeader": 25298,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "consoleErrorCount": 1,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 16,
+    "under24px": 2,
+    "unlabeled": 0
+   },
+   "axe": {
+    "violations": 0,
+    "byImpact": {},
+    "top": []
+   },
+   "screenshot": "public-register.jpg"
+  },
+  {
+   "label": "public terms",
+   "url": "https://rorasocial.com/terms",
+   "status": 200,
+   "wallMs": 2755,
+   "ttfb": 55,
+   "dcl": 242,
+   "load": 252,
+   "fcp": 280,
+   "resources": 17,
+   "transferBytes": 12031,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/terms",
+   "requests": 18,
+   "transferBytesHeader": 25298,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "consoleErrorCount": 1,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 9,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "public-terms.jpg"
+  },
+  {
+   "label": "public privacy",
+   "url": "https://rorasocial.com/privacy",
+   "status": 200,
+   "wallMs": 2711,
+   "ttfb": 56,
+   "dcl": 209,
+   "load": 209,
+   "fcp": 232,
+   "resources": 17,
+   "transferBytes": 1200,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/privacy",
+   "requests": 18,
+   "transferBytesHeader": 25298,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "consoleErrorCount": 1,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 9,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "public-privacy.jpg"
+  },
+  {
+   "label": "public contact",
+   "url": "https://rorasocial.com/contact",
+   "status": 200,
+   "wallMs": 2676,
+   "ttfb": 47,
+   "dcl": 173,
+   "load": 173,
+   "fcp": 216,
+   "resources": 16,
+   "transferBytes": 1200,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/contact",
+   "requests": 27,
+   "transferBytesHeader": 25298,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "consoleErrorCount": 1,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 9,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": {
+    "violations": 0,
+    "byImpact": {},
+    "top": []
+   },
+   "screenshot": "public-contact.jpg"
+  },
+  {
+   "label": "public forgot-password",
+   "url": "https://rorasocial.com/forgot-password",
+   "status": 200,
+   "wallMs": 2848,
+   "ttfb": 70,
+   "dcl": 324,
+   "load": 345,
+   "fcp": 668,
+   "resources": 16,
+   "transferBytes": 12031,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/forgot-password",
+   "requests": 17,
+   "transferBytesHeader": 25298,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "consoleErrorCount": 1,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 3,
+    "under24px": 1,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "public-forgot-password.jpg"
+  },
+  {
+   "label": "public invalid invite",
+   "url": "https://rorasocial.com/join/not-a-real-token",
+   "status": 200,
+   "wallMs": 2690,
+   "ttfb": 64,
+   "dcl": 185,
+   "load": 186,
+   "fcp": 200,
+   "resources": 16,
+   "transferBytes": 900,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/join/not-a-real-token",
+   "requests": 17,
+   "transferBytesHeader": 25298,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "consoleErrorCount": 2,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 1,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "public-invalid-invite.jpg"
+  },
+  {
+   "label": "public share landing",
+   "url": "https://rorasocial.com/s/post/1",
+   "status": 200,
+   "wallMs": 2695,
+   "ttfb": 54,
+   "dcl": 192,
+   "load": 193,
+   "fcp": 216,
+   "resources": 16,
+   "transferBytes": 900,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/s/post/1",
+   "requests": 17,
+   "transferBytesHeader": 25298,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "consoleErrorCount": 2,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 2,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "public-share-landing.jpg"
+  },
+  {
+   "label": "public verse preview",
+   "url": "https://rorasocial.com/main/<public-slug>/preview",
+   "status": 200,
+   "wallMs": 2764,
+   "ttfb": 75,
+   "dcl": 259,
+   "load": 260,
+   "fcp": 268,
+   "resources": 17,
+   "transferBytes": 900,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/main/food-medicine/preview",
+   "requests": 29,
+   "transferBytesHeader": 638035,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "consoleErrorCount": 1,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 4,
+    "under24px": 1,
+    "unlabeled": 0
+   },
+   "axe": {
+    "violations": 0,
+    "byImpact": {},
+    "top": []
+   },
+   "screenshot": "public-verse-preview.jpg"
+  },
+  {
+   "label": "public appeal",
+   "url": "https://rorasocial.com/appeal",
+   "status": 200,
+   "wallMs": 2760,
+   "ttfb": 66,
+   "dcl": 258,
+   "load": 258,
+   "fcp": 276,
+   "resources": 17,
+   "transferBytes": 19194,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/appeal",
+   "requests": 18,
+   "transferBytesHeader": 144941,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "consoleErrorCount": 1,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 2,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "public-appeal.jpg"
+  },
+  {
+   "label": "auth feed cold",
+   "url": "https://rorasocial.com/main/feed",
+   "status": 200,
+   "wallMs": 5551,
+   "ttfb": 54,
+   "dcl": 202,
+   "load": 203,
+   "fcp": 232,
+   "resources": 38,
+   "transferBytes": 9037,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/main/feed",
+   "requests": 54,
+   "transferBytesHeader": 1598104,
+   "consoleErrors": [],
+   "consoleErrorCount": 0,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 11,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": {
+    "violations": 0,
+    "byImpact": {},
+    "top": []
+   },
+   "screenshot": "auth-feed-cold.jpg"
+  },
+  {
+   "label": "auth feed warm",
+   "url": "https://rorasocial.com/main/feed",
+   "status": 200,
+   "wallMs": 3317,
+   "ttfb": 55,
+   "dcl": 315,
+   "load": 315,
+   "fcp": 324,
+   "resources": 40,
+   "transferBytes": 12031,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/main/feed",
+   "requests": 42,
+   "transferBytesHeader": 826844,
+   "consoleErrors": [],
+   "consoleErrorCount": 0,
+   "failedRequests": [
+    "https://api.rorasocial.com/rora/realtime/v1/stream?topics=inbox"
+   ],
+   "targets": {
+    "interactive": 11,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": null
+  },
+  {
+   "label": "auth verses hub",
+   "url": "https://rorasocial.com/main/verses",
+   "status": 200,
+   "wallMs": 4259,
+   "ttfb": 63,
+   "dcl": 254,
+   "load": 255,
+   "fcp": 280,
+   "resources": 41,
+   "transferBytes": 1200,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/main/verses",
+   "requests": 53,
+   "transferBytesHeader": 639006,
+   "consoleErrors": [],
+   "consoleErrorCount": 0,
+   "failedRequests": [
+    "https://api.rorasocial.com/rora/realtime/v1/stream?topics=inbox"
+   ],
+   "targets": {
+    "interactive": 18,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": {
+    "violations": 1,
+    "byImpact": {
+     "serious": 3
+    },
+    "top": [
+     "aria-prohibited-attr(serious,3)"
+    ]
+   },
+   "screenshot": "auth-verses-hub.jpg"
+  },
+  {
+   "label": "auth messages",
+   "url": "https://rorasocial.com/main/messages",
+   "status": 200,
+   "wallMs": 4239,
+   "ttfb": 57,
+   "dcl": 221,
+   "load": 235,
+   "fcp": 248,
+   "resources": 43,
+   "transferBytes": 12031,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/main/messages",
+   "requests": 47,
+   "transferBytesHeader": 266372,
+   "consoleErrors": [],
+   "consoleErrorCount": 0,
+   "failedRequests": [
+    "https://api.rorasocial.com/rora/realtime/v1/stream?topics=inbox"
+   ],
+   "targets": {
+    "interactive": 17,
+    "under24px": 2,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "auth-messages.jpg"
+  },
+  {
+   "label": "auth overview",
+   "url": "https://rorasocial.com/main/overview",
+   "status": 200,
+   "wallMs": 4176,
+   "ttfb": 48,
+   "dcl": 173,
+   "load": 174,
+   "fcp": 180,
+   "resources": 50,
+   "transferBytes": 1200,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/main/overview",
+   "requests": 52,
+   "transferBytesHeader": 2198727,
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin",
+    "Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin",
+    "Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin",
+    "Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin"
+   ],
+   "consoleErrorCount": 4,
+   "failedRequests": [
+    "https://api.rorasocial.com/rora/main/messages/threads/66?limit=40",
+    "https://api.rorasocial.com/rora/realtime/v1/stream?topics=inbox",
+    "https://api.rorasocial.com/rora/main/messages/threads/66/read",
+    "https://api.rorasocial.com/media/delivery-status/hE3FliCdyUswbgKmdigAUPPJHcGvGCADCW6RcPygecsw9pWM6VvBF8zCdcSOx2PZeKXFRsS"
+   ],
+   "targets": {
+    "interactive": 51,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "auth-overview.jpg"
+  },
+  {
+   "label": "auth settings",
+   "url": "https://rorasocial.com/settings",
+   "status": 200,
+   "wallMs": 3255,
+   "ttfb": 52,
+   "dcl": 253,
+   "load": 253,
+   "fcp": 268,
+   "resources": 33,
+   "transferBytes": 900,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/settings",
+   "requests": 44,
+   "transferBytesHeader": 465072,
+   "consoleErrors": [],
+   "consoleErrorCount": 0,
+   "failedRequests": [
+    "https://api.rorasocial.com/rora/main/overview/poll?selectedSubId=1&selectedPanelKey=profile",
+    "https://api.rorasocial.com/rora/realtime/v1/stream?topics=inbox"
+   ],
+   "targets": {
+    "interactive": 13,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": {
+    "violations": 0,
+    "byImpact": {},
+    "top": []
+   },
+   "screenshot": "auth-settings.jpg"
+  },
+  {
+   "label": "auth own profile",
+   "url": "https://rorasocial.com/profile",
+   "status": 200,
+   "wallMs": 4271,
+   "ttfb": 56,
+   "dcl": 268,
+   "load": 269,
+   "fcp": 276,
+   "resources": 77,
+   "transferBytes": 12031,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/profile/iamnaym0ri",
+   "requests": 79,
+   "transferBytesHeader": 802635,
+   "consoleErrors": [],
+   "consoleErrorCount": 0,
+   "failedRequests": [
+    "https://api.rorasocial.com/rora/realtime/v1/stream?topics=inbox"
+   ],
+   "targets": {
+    "interactive": 25,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "auth-own-profile.jpg"
+  },
+  {
+   "label": "auth verse preview",
+   "url": "https://rorasocial.com/main/<public-slug>/preview",
+   "status": 200,
+   "wallMs": 3219,
+   "ttfb": 55,
+   "dcl": 217,
+   "load": 217,
+   "fcp": 228,
+   "resources": 42,
+   "transferBytes": 1200,
+   "jsHeapMB": 12,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/main/food-medicine/preview",
+   "requests": 44,
+   "transferBytesHeader": 558516,
+   "consoleErrors": [],
+   "consoleErrorCount": 0,
+   "failedRequests": [
+    "https://api.rorasocial.com/rora/realtime/v1/stream?topics=inbox"
+   ],
+   "targets": {
+    "interactive": 11,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "auth-verse-preview.jpg"
+  },
+  {
+   "label": "messages composer present",
+   "present": true
+  },
+  {
+   "label": "android feed",
+   "url": "https://rorasocial.com/main/feed",
+   "status": 200,
+   "wallMs": 4859,
+   "ttfb": 248,
+   "dcl": 856,
+   "load": 857,
+   "fcp": 880,
+   "resources": 36,
+   "transferBytes": 1530300,
+   "jsHeapMB": 14,
+   "docScrollW": 412,
+   "innerW": 412,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/main/feed",
+   "requests": 43,
+   "transferBytesHeader": 1631330,
+   "consoleErrors": [],
+   "consoleErrorCount": 0,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 11,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "android-feed.jpg"
+  },
+  {
+   "label": "android verses hub",
+   "url": "https://rorasocial.com/main/verses",
+   "status": 200,
+   "wallMs": 3718,
+   "ttfb": 67,
+   "dcl": 215,
+   "load": 216,
+   "fcp": 260,
+   "resources": 40,
+   "transferBytes": 1200,
+   "jsHeapMB": 14,
+   "docScrollW": 412,
+   "innerW": 412,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/main/verses",
+   "requests": 42,
+   "transferBytesHeader": 618902,
+   "consoleErrors": [],
+   "consoleErrorCount": 0,
+   "failedRequests": [
+    "https://api.rorasocial.com/rora/realtime/v1/stream?topics=inbox"
+   ],
+   "targets": {
+    "interactive": 23,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "android-verses-hub.jpg"
+  },
+  {
+   "label": "android back from verses hub",
+   "landedOn": "/main/feed"
+  },
+  {
+   "label": "large-text feed",
+   "url": "https://rorasocial.com/main/feed",
+   "status": 200,
+   "wallMs": 4097,
+   "ttfb": 176,
+   "dcl": 580,
+   "load": 595,
+   "fcp": 616,
+   "resources": 34,
+   "transferBytes": 1530300,
+   "jsHeapMB": 14,
+   "docScrollW": 390,
+   "innerW": 390,
+   "hScroll": false,
+   "title": "Rora",
+   "path": "/main/feed",
+   "requests": 41,
+   "transferBytesHeader": 968867,
+   "consoleErrors": [],
+   "consoleErrorCount": 0,
+   "failedRequests": [],
+   "targets": {
+    "interactive": 11,
+    "under24px": 0,
+    "unlabeled": 0
+   },
+   "axe": null,
+   "screenshot": "large-text-feed.jpg"
+  }
+ ]
+}

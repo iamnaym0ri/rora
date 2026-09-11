@@ -1,0 +1,503 @@
+/* ============================================================================
+   EXHIBITION PROMENADE — showcase.layout.promenade.v1
+
+   Topology: a 56px LINTEL is the only standing chrome; navigation is a SUMMONED
+   labelled Rooms sheet. The first viewport is one cinematic work BLEEDING
+   across the stage with the wall text beside it, and the body of work is a
+   bounded horizontal PROMENADE of aspect-honest panels hung from a picture rail
+   along the foot of the stage. Opening a work replaces the stage in place and
+   keeps the promenade as neighbouring context.
+
+   Scroll ownership: the stage is BOUNDED (the wall-text column is its only
+   vertical scroller); every room is one ordinary vertical canvas; the promenade
+   and works tracks are bounded horizontal scrollers. No element hides an axis
+   that carries content.
+
+   Design Studio: this root maps ROLES, not literals. The lintel, the phone bar
+   and the Rooms sheet are the `home_rail` surface; their entries are
+   `rail_sections`; the canvas is `wall_canvas`; and the three heading roles
+   reach the wall title, the Works/Series headings and the Featured title.
+   ========================================================================== */
+.sw .sp-root {
+  --sp-lintel: 56px;
+  --sp-text: 400px;
+  --sp-prom-h: 196px;
+  --sp-gut: 34px;
+  --sp-big-h: clamp(190px, calc(100dvh - 290px), 560px);
+  flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--wall);
+}
+@media (max-width: 1399.98px) { .sw .sp-root { --sp-text: 360px; --sp-prom-h: 186px; --sp-gut: 30px; } }
+@media (max-width: 1199.98px) { .sw .sp-root { --sp-text: 320px; --sp-prom-h: 172px; --sp-gut: 26px; } }
+@media (max-width: 999.98px)  { .sw .sp-root { --sp-prom-h: 158px; --sp-gut: 24px; } }
+@media (max-width: 699.98px)  { .sw .sp-root { --sp-lintel: 52px; --sp-prom-h: 136px; --sp-gut: 16px;
+  --sp-big-h: clamp(190px, calc(100dvh - 330px), 560px); } }
+@media (max-width: 359.98px)  { .sw .sp-root { --sp-prom-h: 120px; --sp-gut: 14px; } }
+/* short frames — the documented 200%-zoom target is 720x450 */
+@media (max-height: 470px)    { .sw .sp-root { --sp-prom-h: 126px; } }
+
+/* ── the lintel: rooms summoner · trail · owner tools · launcher reserve ──── */
+.sw .sp-lintel {
+  /* home_rail surface */
+  --tx: var(--swz-rail-ink, #ecebe6);
+  --dim: var(--swz-rail-dim, rgba(236,235,230,0.70));
+  --faint: var(--swz-rail-faint, rgba(236,235,230,0.53));
+  --line: var(--swz-rail-line, rgba(233,231,226,0.085));
+  --lineS: var(--swz-rail-line-strong, rgba(233,231,226,0.17));
+  flex: none; height: var(--sp-lintel); display: flex; align-items: center; gap: 12px;
+  padding: 0 14px; border-bottom: 1px solid var(--lineS);
+  background: var(--swz-rail-bg, var(--panel)); position: relative; z-index: 10;
+}
+.sw .sp-trail { min-width: 0; display: flex; align-items: center; gap: 9px; color: var(--faint);
+  font: 10px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw .sp-trail b { flex: none; font-family: var(--swz-rail-title-font, var(--gal)); font-weight: 500; font-size: 17px;
+  letter-spacing: 0; text-transform: none; color: var(--tx); }
+.sw .sp-trail .sep { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .55; flex: none; }
+.sw .sp-trail .room, .sw .sp-trail .work { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sw .sp-trail .work { color: var(--dim); }
+.sw .sp-sp { margin-left: auto; }
+.sw .sp-rooms-button, .sw .sp-phone-rooms {
+  width: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 36px; padding: 0 13px; border-radius: 999px; cursor: pointer;
+  /* rail_sections surface */
+  border: 1px solid var(--swz-section-line, var(--line));
+  background: var(--swz-section-bg, var(--elev));
+  color: var(--swz-section-title-color, var(--tx));
+  font-family: var(--swz-section-title-font, var(--nav)); font-weight: 600; font-size: 12px; line-height: 1;
+}
+.sw .sp-rooms-button:hover, .sw .sp-phone-rooms:hover { border-color: var(--swz-section-line-strong, var(--lineS)); }
+.sw .sp-rooms-button .n { font-family: var(--mono); font-size: 10px; color: var(--faint); }
+.sw .sp-tool { width: auto; flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 34px;
+  padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--dim);
+  font: 600 12px/1 var(--nav); cursor: pointer; }
+.sw .sp-tool.icon { padding: 0; width: 34px; justify-content: center; }
+.sw .sp-tool:hover { color: var(--tx); border-color: var(--lineS); }
+
+/* ── the layout-owned setup band ──────────────────────────────────────────── */
+.sw .sp-setupband { flex: none; padding: 10px var(--sp-gut); border-bottom: 1px solid var(--line);
+  background: var(--panel); position: relative; z-index: 9; }
+
+/* ── the wall: bounded stage + pinned promenade ───────────────────────────── */
+.sw .sp-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sw .sp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.sw .sp-stage { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--sp-text) minmax(0,1fr);
+  position: relative; overflow: hidden; }
+.sw .sp-stackscroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; background: var(--wall); }
+
+.sw .sp-walltext { min-width: 0; display: flex; flex-direction: column; gap: 14px;
+  padding: 26px var(--sp-gut) 22px; overflow-y: auto; overscroll-behavior: contain;
+  border-right: 1px solid var(--line); background: var(--wall); }
+.sw .sp-root[data-stacked="true"] .sp-walltext { overflow: visible; border-right: 0; flex: none; }
+.sw .sp-ident { display: flex; flex-direction: column; gap: 10px; }
+.sw .sp-kicker { color: var(--sw-accent-ink); font: 10px/1.3 var(--mono); letter-spacing: .18em;
+  text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw .sp-verse-title { margin: 0; font-family: var(--swz-verse-title-font, var(--gal));
+  color: var(--swz-verse-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(34px, 4.4vw, 72px); line-height: .94; letter-spacing: -.014em; overflow-wrap: break-word; }
+.sw .sp-ident p { margin: 0; color: var(--dim); font: 300 clamp(15px,1.2vw,18px)/1.58 var(--serif); }
+.sw .sp-root[data-stacked="true"] .sp-ident p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+.sw .sp-sig { width: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+  padding: 6px 0; background: none; border: 0; color: inherit; cursor: pointer; text-align: left; }
+.sw .sp-sig .av { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--steelSoft); color: var(--steel); font: 600 14px var(--disp); box-shadow: 0 0 0 1px var(--line); }
+.sw .sp-sig .tx { display: flex; flex-direction: column; min-width: 0; }
+.sw .sp-sig .lbl { color: var(--faint); font: 8.5px/1.3 var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+.sw .sp-sig .nm { color: var(--tx); font: 19px/1.1 var(--gal); }
+.sw .sp-sig:hover .nm { color: var(--steel); }
+
+.sw .sp-featbody { display: flex; flex-direction: column; gap: 12px; }
+/* small-text accent: the lighter ink clears 4.5:1 where `--dot` does not */
+.sw .sp-featbody .sw-seldot, .sw .sp-big .sw-seldot { color: var(--sw-accent-ink); }
+.sw .sp-feat-title { margin: 0; font-family: var(--swz-featuring-title-font, var(--gal));
+  color: var(--swz-featuring-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(26px,2.4vw,40px); line-height: 1; letter-spacing: -.02em; overflow-wrap: break-word; }
+.sw .sp-feat-stmt { margin: 0; max-width: 46ch; color: var(--dim); font: 300 15px/1.6 var(--serif);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.sw .sp-plaqline { color: var(--faint); font: 10px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.sw .sp-featacts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.sw .sp-artpane { position: relative; min-width: 0; overflow: hidden; background: #08080a; }
+.sw .sp-artpane .sw-alt-art { position: absolute; inset: 0; width: 100%; height: 100%; background: #08080a; }
+.sw .sp-artpane .wash { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(8,8,10,.68) 0%, rgba(8,8,10,.16) 34%, transparent 66%); }
+.sw .sp-artopen { position: absolute; inset: 0; width: 100%; border: 0; background: none; cursor: pointer; z-index: 1; }
+.sw .sp-artopen:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.sw .sp-artempty { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 10px;
+  padding: 24px; text-align: center; color: var(--faint); font: italic 15px/1.5 var(--serif); }
+.sw .sp-root[data-stacked="true"] .sp-artpane { flex: none; height: clamp(240px, 46vh, 420px); }
+.sw .sp-root[data-phone="true"] .sp-artpane { height: clamp(200px, 42vh, 388px); }
+.sw .sp-root[data-stacked="true"] .sp-artpane .wash {
+  background: linear-gradient(0deg, rgba(8,8,10,.72) 0%, rgba(8,8,10,.10) 46%, transparent 72%); }
+
+/* ── the promenade: aspect-honest panels hung from a picture rail ─────────── */
+.sw .sp-prom { flex: none; height: var(--sp-prom-h); border-top: 1px solid var(--line);
+  background: var(--panel); position: relative; z-index: 4; display: flex; flex-direction: column; }
+.sw .sp-picture-rail { position: absolute; inset: 0 0 auto; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lineS) 5%, var(--lineS) 95%, transparent); }
+.sw .sp-promhd { flex: none; display: flex; align-items: center; gap: 12px; min-height: 40px;
+  padding: 0 var(--sp-gut); color: var(--faint); font: 9px/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.sw .sp-promhd .sp-lk { width: auto; display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 2px;
+  border: 0; background: none; color: var(--sw-accent-ink); font: 9px/1 var(--mono); letter-spacing: .14em;
+  text-transform: uppercase; cursor: pointer; }
+.sw .sp-track { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 14px;
+  padding: 0 var(--sp-gut) 10px; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x proximity; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.sw .sp-track::-webkit-scrollbar { height: 7px; }
+.sw .sp-track::-webkit-scrollbar-thumb { background: var(--lineS); border-radius: 7px; }
+.sw .sp-track:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: -3px; }
+.sw .sp-panel { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0;
+  background: none; color: inherit; cursor: pointer; text-align: left; scroll-snap-align: start;
+  width: clamp(84px, calc((var(--sp-prom-h) - 72px) * var(--sp-ar, 1.28)), 360px); }
+.sw .sp-panel .sw-alt-art { flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 16px 34px -20px rgba(0,0,0,.85);
+  transition: border-color var(--sw-motion) var(--sw-ease), transform var(--sw-motion) var(--sw-ease); }
+.sw .sp-panel:hover .sw-alt-art { border-color: var(--steelLn); transform: translateY(-2px); }
+.sw .sp-panel:focus-visible { outline: none; }
+.sw .sp-panel:focus-visible .sw-alt-art { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 3px; }
+.sw .sp-panel[aria-current="true"] .sw-alt-art { border-color: var(--dot); box-shadow: 0 0 0 1px var(--dot), 0 18px 36px -20px rgba(0,0,0,.9); }
+.sw .sp-panel { position: relative; }
+/* The unavailable-media tombstone must fit the SHORTEST band's art box (48px at
+   320px wide) rather than overflow it — a clipped placeholder is still lost
+   content as far as the F0 floor is concerned. */
+.sw .sp-panel .sw-alt-art .ph { gap: 4px; padding: 5px; font-size: 8px; letter-spacing: .06em; }
+.sw .sp-panel .sw-alt-art .ph svg { width: 14px; height: 14px; }
+.sw .sp-panel .sw-alt-art .ph > span { display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; overflow: hidden; }
+@media (max-width: 359.98px) {
+  .sw .sp-panel .sw-alt-art .ph > span { -webkit-line-clamp: 1; }
+}
+.sw .sp-cap { flex: none; display: flex; align-items: center; gap: 6px; max-width: 100%;
+  color: var(--faint); font: 9px/1.3 var(--mono); letter-spacing: .06em; }
+.sw .sp-cap .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw .sp-cap .d { width: 6px; height: 6px; border-radius: 50%; background: var(--dot); flex: none; }
+.sw .sp-panel[aria-current="true"] .sp-cap { color: var(--tx); }
+
+/* ── a destination room: one ordinary vertical canvas ─────────────────────── */
+.sw .sp-room-canvas { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--wall); }
+.sw .sp-pad { padding: clamp(26px,2.2vw,42px) var(--sp-gut) 46px; max-width: 1560px; margin: 0 auto; }
+.sw .sp-roomhd { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+  padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.sw .sp-roomhd .tx { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.sw .sp-roomhd h1 { margin: 0; font-family: var(--swz-works-destination-font, var(--disp));
+  color: var(--swz-works-destination-color, var(--tx)); font-weight: 600;
+  font-size: clamp(34px,4.6vw,62px); line-height: .98; letter-spacing: -.03em; overflow-wrap: break-word; }
+.sw .sp-roomhd h1.sp-verse-title { font-family: var(--swz-verse-title-font, var(--gal));
+  color: var(--swz-verse-title-color, var(--tx)); font-weight: 500; letter-spacing: -.014em; }
+.sw .sp-roomhd h1.sp-works-title, .sw .sp-roomhd h1.sp-room-title {
+  font-family: var(--swz-works-title-font, var(--gal)); color: var(--swz-works-title-color, var(--tx));
+  font-weight: 500; letter-spacing: -.012em; }
+.sw .sp-roomhd p { margin: 0; max-width: 56ch; color: var(--dim); font: 300 15px/1.6 var(--serif); }
+/* the collection label above the empty board — a small mono label in the design,
+   not a display heading, even though it is structurally an h2 */
+.sw .sp-collh { margin: 0 0 12px; color: var(--faint); font: 10px/1.4 var(--mono);
+  letter-spacing: .18em; text-transform: uppercase; }
+
+.sw .sp-chiprow { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw .sp-root[data-phone="true"] .sp-chiprow { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.sw .sp-activefacet { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px;
+  color: var(--dim); font: 13px var(--nav); }
+.sw .sp-activefacet strong { color: var(--tx); }
+
+/* ── the Works room: the same panels given the whole room ─────────────────── */
+.sw .sp-galleryscroll { flex: 1; min-height: 0; display: flex; flex-direction: column;
+  overflow-y: auto; overflow-x: hidden; background: var(--wall); }
+.sw .sp-roomhead { flex: none; padding: 16px var(--sp-gut) 0; }
+.sw .sp-roomhead .sp-roomhd { margin-bottom: 12px; padding-bottom: 12px; }
+.sw .sp-bigtrack { flex: 1; min-height: 220px; display: flex; align-items: stretch; gap: 26px;
+  padding: 18px var(--sp-gut) 22px; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.sw .sp-bigtrack::-webkit-scrollbar { height: 9px; }
+.sw .sp-bigtrack::-webkit-scrollbar-thumb { background: var(--lineS); border-radius: 9px; }
+.sw .sp-bigtrack:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: -3px; }
+.sw .sp-big { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 0; border: 0;
+  background: none; color: inherit; cursor: pointer; text-align: left; scroll-snap-align: center;
+  width: clamp(200px, calc(var(--sp-big-h) * var(--sp-ar, 1.28)), 900px); }
+.sw .sp-big .sw-alt-art { flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 30px 60px -28px rgba(0,0,0,.9); transition: border-color var(--sw-motion) var(--sw-ease), transform var(--sw-motion) var(--sw-ease); }
+.sw .sp-big:hover .sw-alt-art { border-color: var(--steelLn); transform: translateY(-3px); }
+.sw .sp-big:focus-visible { outline: none; }
+.sw .sp-big:focus-visible .sw-alt-art { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 4px; }
+.sw .sp-big .plaq { flex: none; display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+.sw .sp-big .plaq .tags { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sw .sp-big .plaq .sw-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--lineS); color: var(--faint); font: 9px/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.sw .sp-big .plaq .t { color: var(--tx); font: 600 17px/1.2 var(--disp); letter-spacing: -.015em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.sw .sp-big .plaqline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  color: var(--faint); font: 10px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.sw .sp-big .plaqline .sep { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .55; }
+.sw .sp-big .plaqline .views { display: inline-flex; align-items: center; gap: 4px; }
+.sw .sp-rail { flex: none; height: 1px; margin: 0 var(--sp-gut);
+  background: linear-gradient(90deg, transparent, var(--lineS) 8%, var(--lineS) 92%, transparent); }
+.sw .sp-position { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px var(--sp-gut) 0;
+  color: var(--faint); font: 9px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+
+/* ── Series rooms: arched doorways you walk into ──────────────────────────── */
+.sw .sp-doorways { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 10px; overscroll-behavior-x: contain; }
+.sw .sp-door { flex: none; width: 248px; display: flex; flex-direction: column; gap: 12px; padding: 0;
+  border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
+.sw .sp-root[data-phone="true"] .sp-door { width: 200px; }
+.sw .sp-door .portal { position: relative; aspect-ratio: 3/4; overflow: hidden; border: 1px solid var(--lineS);
+  border-radius: 120px 120px 8px 8px; background: #0a0a0c;
+  box-shadow: inset 0 0 90px rgba(0,0,0,.8), 0 26px 50px -30px rgba(0,0,0,.9); }
+.sw .sp-door .portal .sw-alt-art { position: absolute; inset: 0; width: 100%; height: 100%; background: none; }
+.sw .sp-door .portal .sw-alt-art img { opacity: .92; }
+.sw .sp-door .portal > .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); }
+.sw .sp-door .portal .cnt { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+  background: rgba(6,6,9,.8); color: #fff; font: 10px/1 var(--mono); }
+.sw .sp-door:hover .portal { border-color: var(--steelLn); }
+.sw .sp-door:focus-visible { outline: none; }
+.sw .sp-door:focus-visible .portal { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 3px; }
+.sw .sp-door .nm { color: var(--tx); font: 22px/1.1 var(--gal); }
+.sw .sp-door .ct { color: var(--faint); font: 9.5px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+
+/* ── work detail on the stage ─────────────────────────────────────────────── */
+.sw .sp-room-canvas .sw-wv-grid { grid-template-columns: minmax(0,1.55fr) minmax(300px,.95fr); gap: 34px; }
+@media (max-width: 1199.98px) {
+  .sw .sp-room-canvas .sw-wv-grid { grid-template-columns: minmax(0,1.35fr) minmax(260px,1fr); gap: 26px; }
+}
+@media (max-width: 999.98px) {
+  .sw .sp-room-canvas .sw-wv-grid { grid-template-columns: minmax(0,1fr); gap: 24px; }
+}
+
+/* ── the phone bar: ONE labelled summoner + the now-showing caption ───────── */
+.sw .sp-phone-bar {
+  --tx: var(--swz-rail-ink, #ecebe6);
+  --faint: var(--swz-rail-faint, rgba(236,235,230,0.53));
+  --line: var(--swz-rail-line, rgba(233,231,226,0.085));
+  flex: none; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 12px;
+  border-top: 1px solid var(--line); background: var(--swz-compact-rail-bg, var(--swz-rail-bg, var(--panel)));
+  position: relative; z-index: 8;
+}
+.sw .sp-now { min-width: 0; display: flex; flex-direction: column; }
+.sw .sp-now .l { color: var(--faint); font: 8px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.sw .sp-now .t { color: var(--tx); font: 600 13px/1.3 var(--disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── the summoned Rooms sheet ─────────────────────────────────────────────── */
+.sw .sp-rooms-sheet {
+  --tx: var(--swz-rail-ink, #ecebe6);
+  --dim: var(--swz-rail-dim, rgba(236,235,230,0.70));
+  --faint: var(--swz-rail-faint, rgba(236,235,230,0.53));
+  --line: var(--swz-rail-line, rgba(233,231,226,0.085));
+  --lineS: var(--swz-rail-line-strong, rgba(233,231,226,0.17));
+  background: var(--swz-rail-bg, var(--panel));
+}
+.sw .sp-rooms-sheet .sw-note-head { font-family: var(--swz-rail-title-font, var(--gal)); font-weight: 500; font-size: 22px; }
+.sw .sp-sheet-body { padding: 12px 12px 18px; display: flex; flex-direction: column; gap: 12px; }
+.sw .sp-room-nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.sw .sp-room-nav button { width: 100%; min-height: 68px; padding: 12px; display: flex; gap: 12px; align-items: center;
+  text-align: left; cursor: pointer; border-radius: 12px;
+  border: 1px solid var(--swz-section-line, var(--line));
+  background: var(--swz-section-bg, var(--elev));
+  color: var(--swz-section-dim, var(--dim)); }
+.sw .sp-room-nav button:hover { border-color: var(--swz-section-line-strong, var(--lineS));
+  background: var(--swz-section-elevated, var(--elev2)); }
+.sw .sp-room-nav button[aria-current="page"] { border-color: var(--dot); background: var(--swz-section-elevated, var(--elev2)); }
+.sw .sp-room-nav .ic { flex: none; color: var(--steel); }
+.sw .sp-room-nav .tx { display: grid; gap: 2px; min-width: 0; }
+.sw .sp-room-nav strong { font-family: var(--swz-section-title-font, var(--nav)); font-weight: 600; font-size: 14px;
+  color: var(--swz-section-title-color, var(--tx)); }
+.sw .sp-room-nav small { color: var(--faint); font: 10px/1.3 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw .sp-sheet-grp { color: var(--faint); font: 9px/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.sw .sp-sheet-facets { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw .sp-sheet-tools { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+@media (max-width: 999.98px) {
+  .sw .sp-stage { grid-template-columns: minmax(0,1fr); }
+  .sw .sp-room-nav { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 699.98px) {
+  .sw .sp-room-nav, .sw .sp-doorways { grid-template-columns: 1fr; }
+  .sw .sp-pad { padding-left: var(--sp-gut); padding-right: var(--sp-gut); }
+  .sw .sp-verse-title { font-size: clamp(32px, 11vw, 46px); }
+}
+
+/* ============================================================================
+   EMPTY-STATE SYSTEM — the hall before the hanging
+
+   An empty Promenade keeps the whole layout: lintel, trail, bounded stage, wall
+   text, picture rail and promenade band. What changes is that the art pane holds
+   PREPARED ARCHITECTURE instead of a work — a rail, empty frames at numbered
+   hanging positions, and the floor light beneath them — and the band holds
+   hanging positions instead of panels.
+
+   Every mark below derives from the wall's own `--line`/`--lineS`/`--faint`
+   roles, which alias `--swz-wall-*`, so a light Design Studio preset repaints
+   the empty hall exactly as it repaints the populated stage. Nothing here is a
+   hardcoded colour, nothing takes a pointer, and everything decorative is
+   `aria-hidden` in the markup.
+   ========================================================================== */
+
+/* the stage gives the explanation real breadth when there is no art to promise */
+.sw .sp-stage[data-empty="true"] { grid-template-columns: minmax(0,0.94fr) minmax(0,1.06fr); }
+@media (max-width: 999.98px) { .sw .sp-stage[data-empty="true"] { grid-template-columns: minmax(0,1fr); } }
+.sw .sp-artpane[data-empty="true"] { background: var(--wall); }
+/* Stacked bands put the words FIRST — there is no art promise to keep, so the
+   sequence becomes identity → explanation → architecture → navigation band. */
+/* Sized so the whole prepared hall lands INSIDE the stacked scroller's first
+   view rather than being cut in half by the pinned promenade band below it. */
+.sw .sp-root[data-stacked="true"] .sp-artpane[data-empty="true"] { height: clamp(180px, 26vh, 300px); }
+.sw .sp-root[data-phone="true"] .sp-artpane[data-empty="true"] { height: clamp(140px, 20vh, 200px); }
+
+/* ── the prepared hall ────────────────────────────────────────────────────── */
+.sw .sp-hall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* PAINT COMES FROM ROLES, NOT LITERALS. Every wash below is built from the
+   wall's own `--line` / `--lineS` / `--panel` / `--elev` tokens, which alias
+   `--swz-wall-*`, so the prepared hall repaints with the preset instead of
+   staying a light-ink film that disappears on a white canvas. Only the drop
+   shadows stay literal black, because a shadow is a shadow in both polarities. */
+.sw .sp-hall .light { position: absolute; inset: 0;
+  background:
+    radial-gradient(118% 82% at 50% -12%, var(--lineS), transparent 62%),
+    linear-gradient(180deg, transparent 42%, var(--line) 100%); }
+.sw .sp-hall .rail { position: absolute; left: 7%; right: 7%; top: 21%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lineS) 7%, var(--lineS) 93%, transparent); }
+/* The frames HANG: the rail is the top of this strip, the floor is its foot, and
+   each frame's wire stretches between them. That is what keeps a tall pane from
+   opening a void between the frames and the floor — the wall above the rail is
+   wall, exactly as in a real hall, and the pictures always sit at eye level just
+   above the floor line. */
+.sw .sp-hall .hang { position: absolute; left: 7%; right: 7%; top: 21%; bottom: 20%;
+  display: flex; align-items: stretch; justify-content: center; gap: clamp(14px, 2.4vw, 40px); }
+/* `height: 100%` is load-bearing: it is what makes the frame's height DEFINITE,
+   which is what lets the matte's `min()` resolve at all. `flex: 0 1 auto` with
+   `min-width: 0` is the shrink path that makes horizontal overflow impossible on
+   a pane too narrow for the ratio set. */
+.sw .sp-hall .frame { position: relative; flex: 0 1 auto; min-width: 0; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.sw .sp-hall .wire { flex: 1 1 auto; width: 1px; min-height: var(--sp-wire, 22px); background: var(--lineS); }
+/* SIZING, and why it is a `min()` of two axes.
+ *
+ * An `aspect-ratio` box needs a DEFINITE size on one axis before it can derive
+ * the other, which is what `height: 100%` on `.frame` above provides — without
+ * it this `min()` is indefinite and every frame collapses to a hairline. The
+ * height is then capped by BOTH the strip it hangs in and a `vmin` ceiling, so
+ * the derived widths cannot grow without bound on a tall, narrow pane; the
+ * ceiling rises as the frame count falls. Whatever the two caps still miss is
+ * absorbed by the shrink path on `.frame` plus `max-width` here, so no ratio set
+ * can overrun the pane at any target.
+ */
+.sw .sp-hall { --sp-mh: 22vmin; }
+.sw .sp-hall[data-count="1"] { --sp-mh: 40vmin; }
+.sw .sp-hall[data-count="2"] { --sp-mh: 30vmin; }
+.sw .sp-hall[data-count="4"] { --sp-mh: 18vmin; }
+.sw .sp-hall .matte { flex: none; width: auto; aspect-ratio: var(--sp-hf, 1); max-width: 100%;
+  height: min(calc(100% - var(--sp-wire, 22px) - 26px), var(--sp-mh));
+  border: 1px solid var(--lineS); border-radius: 2px;
+  background: var(--panel) linear-gradient(158deg, var(--lineS), transparent 62%);
+  box-shadow: 0 20px 40px -26px rgba(0,0,0,.55), inset 0 0 0 5px var(--elev),
+    inset 0 0 0 6px var(--line); }
+.sw .sp-hall .pos { flex: none; margin-top: 8px; color: var(--faint);
+  font: 9px/1 var(--mono); letter-spacing: .22em; }
+/* the floor: a lit plane the frames stand against, not an unlit remainder */
+.sw .sp-hall .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 18%;
+  border-top: 1px solid var(--lineS);
+  background: var(--panel)
+    radial-gradient(80% 130% at 50% 0%, var(--lineS), transparent 70%); }
+/* short frames (the 200%-zoom target) and phones give the hanging strip more of
+   the pane and shorten the wire, rather than squeezing the frames away */
+@media (max-height: 470px) {
+  .sw .sp-hall { --sp-wire: 12px; }
+  .sw .sp-hall .hang { top: 20%; bottom: 18%; gap: 14px; }
+  .sw .sp-hall .pos { margin-top: 5px; }
+}
+@media (max-width: 699.98px) {
+  .sw .sp-hall { --sp-wire: 14px; }
+  .sw .sp-hall .hang { top: 21%; bottom: 21%; gap: 18px; }
+}
+
+/* one closed doorway — the Series destination's own architecture, drawn empty */
+.sw .sp-hall.doorway { position: relative; inset: auto; min-height: clamp(230px, 34vh, 380px); }
+.sw .sp-hall.doorway .portal { position: absolute; left: 50%; bottom: 24%; transform: translateX(-50%);
+  width: min(58%, 220px); aspect-ratio: 3/4; border: 1px solid var(--lineS);
+  border-radius: 120px 120px 4px 4px; overflow: hidden;
+  background: var(--panel) linear-gradient(180deg, var(--line), transparent 74%);
+  box-shadow: inset 0 0 80px -20px rgba(0,0,0,.45), 0 26px 50px -32px rgba(0,0,0,.55); }
+.sw .sp-hall.doorway .portal .inner { position: absolute; inset: 13% 15% 0; border: 1px solid var(--line);
+  border-bottom: 0; border-radius: 92px 92px 0 0; }
+
+/* ── the promenade band in its VACANT posture ─────────────────────────────── */
+/* The band header is the only sentence in this region, so it takes `--dim`
+   rather than the shared `--faint`: at 9px mono, `--faint` measures 4.35–4.4:1
+   on the lightest presets, just under the floor. The populated band keeps its
+   own inherited ink — this is scoped to the vacant posture alone. */
+.sw .sp-vacant .sp-promhd { color: var(--dim); }
+.sw .sp-vacant .sp-slots { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 14px;
+  padding: 0 var(--sp-gut) 12px; overflow: hidden; }
+.sw .sp-slot { position: relative; flex: none; display: flex; flex-direction: column; align-items: center;
+  width: clamp(60px, calc((var(--sp-prom-h) - 76px) * var(--sp-ar, 1.28)), 220px); }
+.sw .sp-slot .hook { flex: none; width: 1px; height: 10px; background: var(--lineS); }
+/* An empty POSITION, never a placeholder card: a hairline outline with an inset
+   rule where a matte would sit, and no fill worth mistaking for content. */
+.sw .sp-slot .box { flex: 1; min-height: 0; width: 100%; border: 1px solid var(--line); border-radius: 3px;
+  background: none; box-shadow: inset 0 0 0 5px var(--elev), inset 0 0 0 6px var(--line); }
+
+/* ── the honest board, in the Promenade's voice ───────────────────────────── */
+.sw .sp-eb { gap: 18px; padding-top: 4px; }
+.sw .sp-eb .h { font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(25px, 2.3vw, 38px); line-height: 1.02; letter-spacing: -.014em; }
+/* The state label is `--faint`, never the accent. `--sw-accent-ink` is tuned for
+   this wall's graphite and drops to 2.5:1 on the light presets, and a state that
+   is announced by colour alone is not announced at all — the words and
+   `data-empty-state` carry the distinction. */
+.sw .sp-eb .lbl { color: var(--faint); }
+
+/* The Works/Series rooms: the board and the architecture share the room, and the
+   composition takes the room's remaining height exactly as the populated
+   `.sp-bigtrack` does — otherwise a tall canvas trails off into blank page below
+   a short board. */
+.sw .sp-emptyroom { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0,34ch) minmax(0,1fr);
+  gap: clamp(26px, 3vw, 54px); align-items: stretch;
+  padding: clamp(22px,2vw,36px) var(--sp-gut) 40px; max-width: 1560px; margin: 0 auto; width: 100%; }
+.sw .sp-emptyroom > .sp-hall { position: relative; inset: auto; align-self: stretch;
+  min-height: clamp(200px, 30vh, 420px); border-left: 1px solid var(--line); }
+/* The Series destination already sits inside `.sp-pad`, so it must not pay the
+   gutter twice — and its pad becomes a column that fills the canvas, so the
+   doorway composition reaches the foot of the room instead of stopping halfway
+   down a tall desktop frame. */
+.sw .sp-pad > .sp-emptyroom { padding: 0; max-width: none; }
+.sw .sp-room-canvas:has(> .sp-pad > .sp-emptyroom) > .sp-pad {
+  min-height: 100%; display: flex; flex-direction: column; }
+.sw .sp-eb.wide .p { max-width: 44ch; }
+@media (max-width: 999.98px) {
+  .sw .sp-emptyroom { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .sw .sp-emptyroom > .sp-hall { min-height: clamp(180px, 26vh, 300px); border-left: 0;
+    border-top: 1px solid var(--line); }
+}
+@media (max-height: 470px) {
+  .sw .sp-emptyroom > .sp-hall, .sw .sp-hall.doorway { min-height: 160px; }
+}
+
+/* ── no lead work, but the collection exists ──────────────────────────────── */
+.sw .sp-nofeat { display: flex; flex-direction: column; gap: 11px;
+  padding: 15px 0 0; border-top: 1px solid var(--line); }
+.sw .sp-nofeat .sw-lbl { display: inline-flex; align-items: center; gap: 6px; color: var(--faint); }
+.sw .sp-nofeat h2 { margin: 0; font-family: var(--swz-featuring-title-font, var(--gal));
+  color: var(--swz-featuring-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(22px,2vw,32px); line-height: 1.04; letter-spacing: -.016em; }
+.sw .sp-nofeat p { margin: 0; max-width: 46ch; color: var(--dim); font: 300 14.5px/1.6 var(--serif); }
+.sw .sp-nofeat .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ── the shared surfaces that still reach this root ───────────────────────── */
+/* Materials, About and the work-not-available posture render the canonical
+   `.sw-empty` panel. Inside the Promenade it takes the hall's grammar — a ruled
+   plaque, left-aligned, no dashed rectangle — while the Home Rail's own panel is
+   untouched because this selector never applies outside `.sp-root`. */
+.sw .sp-root .sw-empty { border: 0; border-top: 1px solid var(--lineS); border-radius: 0;
+  padding: 26px 0 0; text-align: left; background: none; }
+.sw .sp-root .sw-empty .ei { margin: 0 0 16px; border-radius: 0; border: 0; border-left: 1px solid var(--lineS);
+  width: auto; height: auto; padding: 0 0 0 14px; justify-items: start; background: none; color: var(--faint); }
+.sw .sp-root .sw-empty h2, .sw .sp-root .sw-empty h3 { font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx)); font-weight: 500; font-size: clamp(23px,2vw,32px);
+  line-height: 1.04; letter-spacing: -.014em; }
+.sw .sp-root .sw-empty p { margin-left: 0; margin-right: 0; }
+.sw .sp-root .sw-empty .acts { justify-content: flex-start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sw .sp-panel:hover .sw-alt-art, .sw .sp-big:hover .sw-alt-art { transform: none; }
+  .sw .sp-panel .sw-alt-art, .sw .sp-big .sw-alt-art { transition: none; }
+}

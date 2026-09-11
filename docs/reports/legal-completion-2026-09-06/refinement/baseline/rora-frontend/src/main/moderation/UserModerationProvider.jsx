@@ -1,0 +1,95 @@
+import { useCallback, useMemo, useRef, useState } from "react";
+import { UserModerationContext } from "./userModerationContext.js";
+import BlockUserModal from "./BlockUserModal.jsx";
+import ReportUserModal from "./ReportUserModal.jsx";
+import { REPORT_SUBJECT_TYPES } from "./reportCatalog.js";
+import "./moderation.css";
+
+/**
+ * Mounts the block/restrict and report modals once, above the router.
+ *
+ * Above the router deliberately: the same two decisions are reachable from
+ * Rora Main and from inside a Verse runtime, and a modal owned by either one
+ * would unmount mid-flight when the other took over the screen.
+ *
+ * Only ONE of the two is open at a time. They are mutually exclusive
+ * decisions, and stacking them would put two `aria-modal` dialogs in the tree
+ * with no defined focus owner.
+ */
+export default function UserModerationProvider({ children }) {
+  const [blockTarget, setBlockTarget] = useState(null);
+  const [reportSubject, setReportSubject] = useState(null);
+
+  // Each open call gets its resolver so the caller can await the outcome.
+  // Held in a ref rather than state: settling a promise is not a render.
+  const blockResolver = useRef(null);
+  const reportResolver = useRef(null);
+
+  const settle = (ref, value) => {
+    const resolve = ref.current;
+    ref.current = null;
+    resolve?.(value);
+  };
+
+  const openBlock = useCallback((target) => {
+    const id = Number(target?.id ?? target?.userId);
+    if (!Number.isFinite(id) || id <= 0) return Promise.resolve(null);
+    settle(blockResolver, null); // a second open supersedes the first
+    setReportSubject(null);
+    setBlockTarget({
+      id,
+      username: target?.username || null,
+      name: target?.name || target?.displayName || null,
+    });
+    return new Promise((resolve) => { blockResolver.current = resolve; });
+  }, []);
+
+  const openReport = useCallback((subject) => {
+    const subjectType = subject?.subjectType || REPORT_SUBJECT_TYPES.USER;
+    const subjectId = subject?.subjectId ?? subject?.id ?? subject?.userId;
+    if (subjectId == null || String(subjectId).trim() === "") return Promise.resolve(null);
+    settle(reportResolver, null);
+    setBlockTarget(null);
+    setReportSubject({
+      subjectType,
+      subjectId: String(subjectId),
+      originArchitecture: subject?.originArchitecture || "main",
+      verseType: subject?.verseType || null,
+      subaccountId: subject?.subaccountId || null,
+      displayName: subject?.displayName || subject?.name || null,
+      username: subject?.username || null,
+      userId: subject?.userId ?? (subjectType === REPORT_SUBJECT_TYPES.USER ? subjectId : null),
+    });
+    return new Promise((resolve) => { reportResolver.current = resolve; });
+  }, []);
+
+  const value = useMemo(() => ({ openBlock, openReport, available: true }), [openBlock, openReport]);
+
+  return (
+    <UserModerationContext.Provider value={value}>
+      {children}
+      {blockTarget ? (
+        <BlockUserModal
+          target={blockTarget}
+          onResolved={(result) => settle(blockResolver, result)}
+          onClose={() => {
+            // Closing without acting resolves null. A caller awaiting the
+            // outcome must not hang because the user changed their mind.
+            settle(blockResolver, null);
+            setBlockTarget(null);
+          }}
+        />
+      ) : null}
+      {reportSubject ? (
+        <ReportUserModal
+          subject={reportSubject}
+          onResolved={(result) => settle(reportResolver, result)}
+          onClose={() => {
+            settle(reportResolver, null);
+            setReportSubject(null);
+          }}
+        />
+      ) : null}
+    </UserModerationContext.Provider>
+  );
+}

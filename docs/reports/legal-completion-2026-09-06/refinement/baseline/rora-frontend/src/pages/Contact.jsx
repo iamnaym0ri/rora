@@ -1,0 +1,62 @@
+import { ArrowUpRight } from "lucide-react";
+import LegalDocument from "./legal/LegalDocument.jsx";
+import InfoLink from "./legal/InfoLink.jsx";
+const email = 'rora-contact@rorasocial.com';
+const sections = [
+  {
+    id: "help",
+    title: "Help, reports and requests",
+    body: <>
+        <p>Rora’s operator, naym0ri, personally handles this inbox. You can contact us without an account, while your account is restricted, or without access to a Verse.</p>
+        <p><a className="contact-email" href={`mailto:${email}`}>{email} <ArrowUpRight size={19} aria-hidden="true" /></a></p>
+        <p>Include the relevant account, Verse or content link, what happened, and the help you need. For review of a decision, include its reference if available. Do not send passwords, verification codes or illegal images.</p>
+        <p>If someone is in immediate danger, contact local emergency services. Rora is not an emergency response service and does not provide round-the-clock support.</p>
+    </>,
+  },
+  {
+    id: "intimate-image-removal",
+    title: "Remove an intimate image shared without consent",
+    body: <>
+        <p>If an intimate photo or video depicts you and was shared without your consent, you or your authorized representative can request its removal. This includes digitally altered or AI-generated imagery. You do not need a Rora account or ownership of the copyright.</p>
+        <p>Email <a href={`mailto:${email}?subject=Intimate%20image%20removal%20request`}>{email}</a> with the subject “Intimate image removal request” and include:</p>
+        <ul>
+          <li>Your electronic or physical signature. Typing your name as your signature is acceptable.</li>
+          <li>The image or video’s location on Rora and enough information to identify it, such as a post, message or Verse link. Do not attach the imagery.</li>
+          <li>A brief statement that you have a good-faith belief it was shared without the depicted individual’s consent, with relevant information supporting that belief.</li>
+          <li>A safe way to contact you. If you represent the depicted person, identify that relationship and your authority to act.</li>
+        </ul>
+        <p>For a valid request covered by the TAKE IT DOWN Act, we will remove the reported material within 48 hours and make reasonable efforts to find and remove known identical copies within that period. You do not have to locate the copies yourself. We will provide a request reference and explain the action taken or any information needed to complete the request.</p>
+        <p>Incomplete requests can still be considered under Rora’s safety rules. Tell us if contacting you in a particular way could put you at risk.</p>
+    </>,
+  },
+  {
+    id: "privacy-requests",
+    title: "Privacy, account and birthday requests",
+    body: <>
+        <p>Email with the subject “Privacy request” and explain whether you seek access, a copy, correction, deletion, restriction, portability, or an objection to a particular use. Give only enough information to locate the relevant account or material. You can ask on behalf of someone else where the law permits it.</p>
+        <p>We may need proportionate evidence of identity or authority before disclosing or changing information. Do not send identity documents unless we explain why they are needed and agree a suitable way to provide them. We will explain a refusal and how to challenge it; applicable rights to contact a regulator remain available.</p>
+        <p>For an incorrect birthday, use the subject “Birthday correction.” Explain the mistake and the correct date. A correction is reviewed by the operator; it cannot be used to evade the age requirement. If the deletion recovery period would interfere with a legal erasure request, say so in your request.</p>
+    </>,
+  },
+  {
+    id: "copyright",
+    title: "Copyright and other safety reports",
+    body: <>
+        <p>For copyright concerns, identify the protected work, the allegedly infringing material and its location, your contact details and authority to act. Include your signature, a good-faith statement that the use is not authorized by the rights holder, its agent or law, and a statement under penalty of perjury that the information is accurate and you are authorized to act. Consider lawful quotation, fair use and other applicable exceptions.</p>
+        <p>This inbox also accepts ordinary intellectual-property complaints. Its publication does not claim that a DMCA agent registration has been completed. For a removal you believe was mistaken, include the decision reference and your explanation; we will explain any applicable counter-notice procedure and its disclosure requirements.</p>
+        <p>For harassment, threats, fraud, privacy violations or child-exploitation concerns, identify the material and the safety issue. Do not download, forward or email child sexual abuse material. Give its location instead. We may restrict material urgently and preserve or report evidence where law requires.</p>
+    </>,
+  },
+  {
+    id: "policies",
+    title: "Policies, in one place",
+    body: <ul>
+      <li><InfoLink to="/privacy">Privacy Policy</InfoLink></li>
+      <li><InfoLink to="/terms">Terms of Service</InfoLink></li>
+    </ul>,
+  },
+];
+
+export default function Contact() {
+  return <LegalDocument title="Contact us" sections={sections} />;
+}

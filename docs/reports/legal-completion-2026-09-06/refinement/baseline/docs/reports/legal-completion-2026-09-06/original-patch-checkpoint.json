@@ -1,0 +1,5 @@
+{
+  "path": "docs/reports/legal-update-2026-09-06/implementation.patch",
+  "sha256": "2035a5e80cac8e69b918940b561994e87de801b9ca98fe09b68ba71048cd0a92",
+  "provenance": "Late completion checkpoint. Initial snapshot omitted .patch files; original generator was not run and original patch has not been rewritten in this pass. This is not a task-start hash."
+}

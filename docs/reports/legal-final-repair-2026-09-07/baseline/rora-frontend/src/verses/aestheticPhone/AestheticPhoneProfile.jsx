@@ -1,0 +1,1574 @@
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  Activity,
+  ArrowLeft,
+  Bell,
+  Bookmark,
+  Grid3X3,
+  Heart,
+  Lock,
+  MessageCircle,
+  Pencil,
+  Settings,
+  Share2,
+  Sparkles,
+  UserPlus,
+} from "lucide-react";
+import axios from "../../axios.jsx";
+import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
+import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import AestheticPhoneBoardCover from "./AestheticPhoneBoardCover.jsx";
+import {
+  buildProfileIdentity,
+  extractMediaList,
+  formatCount,
+  normalizeBoard,
+  normalizePost,
+} from "./aestheticPhoneUtils.js";
+import { useTrackerChangeIndicator } from "../aestheticTrackerSignal.js";
+import { buildTrackerTagModel, readTrackerSnapshot } from "../aestheticTrackerTag.js";
+
+const PROFILE_TABS = ["posts", "boards", "saved"];
+const PROFILE_VIEWER_PORTAL_SELECTOR =
+  '.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-shell';
+const PROFILE_VIEWER_FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+function isCanceledRequest(error, signal) {
+  return Boolean(
+    signal?.aborted ||
+    error?.code === "ERR_CANCELED" ||
+    error?.name === "CanceledError" ||
+    error?.name === "AbortError"
+  );
+}
+
+function abortCommentRequests(requests) {
+  requests.forEach((request) => request?.controller?.abort?.());
+  requests.clear();
+}
+
+function profileTabCountLabel(tab, counts = {}) {
+  const count = formatCount(counts[tab] || 0);
+  if (tab === "saved") return `Saved (${count})`;
+  if (tab === "boards") return `Boards (${count})`;
+  return `Posts (${count})`;
+}
+
+function readPrivacy(payload) {
+  const privacy = payload?.user?.privacy || {};
+  return {
+    accountPrivate: privacy.accountPrivate === true,
+    canViewPrivateContent: privacy.canViewPrivateContent !== false,
+    canViewCanvas: privacy.canViewCanvas !== false,
+    requestPendingOutgoing: privacy.requestPendingOutgoing === true || payload?.requestPendingOutgoing === true,
+  };
+}
+
+function readRowsFromPayload(payload, keys = []) {
+  for (const key of keys) {
+    const rows = payload?.[key];
+    if (Array.isArray(rows)) return rows;
+  }
+  return [];
+}
+
+function normalizeSavedPostRow(row) {
+  const source = row?.post || row;
+  const post = normalizePost(source);
+  if (!post.id) return null;
+  const boardTitle =
+    row?.boardTitle ||
+    row?.board_title ||
+    row?.board?.name ||
+    row?.board?.title ||
+    source?.boardTitle ||
+    source?.board_title ||
+    "";
+  return boardTitle ? { ...post, boardTitle: String(boardTitle) } : post;
+}
+
+export default function AestheticPhoneProfile({
+  subAccId = null,
+  mode = "own",
+  onOpenScreen,
+  onOpenActivity,
+  onOpenBoardsDetail,
+  onClose,
+  initialTab = "posts",
+}) {
+  const {
+    emitIntent,
+    routeState,
+    userSubAccount,
+    verseSettings,
+    patchUserSubAccount,
+  } = useVerse();
+  const runtime = useVerseRuntime();
+  const resolvedVerseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype) || "aesthetics";
+  const resolvedVerseId = runtime.verseId;
+  const targetSubAccId = subAccId || runtime.subaccountId || userSubAccount?.id || null;
+  const isLayer = mode === "other";
+
+  const [activeTab, setActiveTab] = useState(PROFILE_TABS.includes(initialTab) ? initialTab : "posts");
+  const [profilePayload, setProfilePayload] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState("");
+  const [posts, setPosts] = useState([]);
+  const [postsLoading, setPostsLoading] = useState(false);
+  const [postsError, setPostsError] = useState("");
+  const [boards, setBoards] = useState([]);
+  const [boardsLoading, setBoardsLoading] = useState(false);
+  const [boardsError, setBoardsError] = useState("");
+  const [savedPosts, setSavedPosts] = useState([]);
+  const [savedLoading, setSavedLoading] = useState(false);
+  const [savedError, setSavedError] = useState("");
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [requestPending, setRequestPending] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
+  const [messageBusy, setMessageBusy] = useState(false);
+  const [dmThreadId, setDmThreadId] = useState(null);
+  const [profileViewer, setProfileViewer] = useState(null);
+  const [commentsOpenByPostId, setCommentsOpenByPostId] = useState({});
+  const [commentsByPostId, setCommentsByPostId] = useState({});
+  const [commentsLoadingByPostId, setCommentsLoadingByPostId] = useState({});
+  const [commentsErrorByPostId, setCommentsErrorByPostId] = useState({});
+  const [profilePayloadKey, setProfilePayloadKey] = useState("");
+  const profileViewerHistoryRef = useRef(false);
+  const profileRequestRef = useRef({ sequence: 0, controller: null });
+  const contentRequestRef = useRef({ sequence: 0, controller: null });
+  const commentRequestsRef = useRef(new Map());
+  const profilePayloadKeyRef = useRef("");
+  const tabRefs = useRef([]);
+  const tabIdPrefix = useId().replace(/:/g, "");
+  const profileContextKey = `${resolvedVerseType}:${resolvedVerseId || ""}:${targetSubAccId || ""}`;
+  const profileContextRef = useRef(profileContextKey);
+  profileContextRef.current = profileContextKey;
+
+  useEffect(() => {
+    setActiveTab(PROFILE_TABS.includes(initialTab) ? initialTab : "posts");
+  }, [initialTab, targetSubAccId]);
+
+  const loadProfile = useCallback(async ({ preserve = true } = {}) => {
+    const requestKey = profileContextKey;
+    const previousRequest = profileRequestRef.current;
+    previousRequest.controller?.abort?.();
+    const controller = new AbortController();
+    const sequence = previousRequest.sequence + 1;
+    profileRequestRef.current = { sequence, controller };
+    const isCurrentRequest = () => (
+      profileContextRef.current === requestKey &&
+      profileRequestRef.current.sequence === sequence &&
+      !controller.signal.aborted
+    );
+
+    if (!targetSubAccId) {
+      profilePayloadKeyRef.current = "";
+      setProfilePayload(null);
+      setProfilePayloadKey("");
+      setProfileLoading(false);
+      setProfileError("Profile target is missing.");
+      return;
+    }
+
+    const hasMatchingPayload = profilePayloadKeyRef.current === requestKey;
+    if (!preserve || !hasMatchingPayload) {
+      profilePayloadKeyRef.current = "";
+      setProfilePayload(null);
+      setProfilePayloadKey("");
+    }
+    setProfileLoading(true);
+    setProfileError("");
+    try {
+      const response = await axios.get(`/verses/users/subacc/${targetSubAccId}`, {
+        params: { verseType: resolvedVerseType, verseId: resolvedVerseId },
+        signal: controller.signal,
+      });
+      if (!isCurrentRequest()) return;
+      const payload = response.data || null;
+      profilePayloadKeyRef.current = requestKey;
+      setProfilePayload(payload);
+      setProfilePayloadKey(requestKey);
+      setIsFollowing(Boolean(payload?.isFollowing));
+      setRequestPending(Boolean(payload?.requestPendingOutgoing || payload?.user?.privacy?.requestPendingOutgoing));
+      setDmThreadId(payload?.dmThreadId || payload?.threadId || null);
+    } catch (error) {
+      if (!isCurrentRequest() || isCanceledRequest(error, controller.signal)) return;
+      if (!hasMatchingPayload) {
+        profilePayloadKeyRef.current = "";
+        setProfilePayload(null);
+        setProfilePayloadKey("");
+      }
+      setProfileError(error?.response?.data?.error || "Failed to load profile.");
+    } finally {
+      if (isCurrentRequest()) setProfileLoading(false);
+    }
+  }, [profileContextKey, resolvedVerseId, resolvedVerseType, targetSubAccId]);
+
+  useEffect(() => {
+    const commentRequests = commentRequestsRef.current;
+    contentRequestRef.current.controller?.abort?.();
+    abortCommentRequests(commentRequests);
+    profilePayloadKeyRef.current = "";
+    setProfilePayload(null);
+    setProfilePayloadKey("");
+    setProfileError("");
+    setPosts([]);
+    setBoards([]);
+    setSavedPosts([]);
+    setPostsError("");
+    setBoardsError("");
+    setSavedError("");
+    setPostsLoading(false);
+    setBoardsLoading(false);
+    setSavedLoading(false);
+    setIsFollowing(false);
+    setRequestPending(false);
+    setDmThreadId(null);
+    setFollowBusy(false);
+    setMessageBusy(false);
+    profileViewerHistoryRef.current = false;
+    setProfileViewer(null);
+    setCommentsOpenByPostId({});
+    setCommentsByPostId({});
+    setCommentsLoadingByPostId({});
+    setCommentsErrorByPostId({});
+    void loadProfile({ preserve: false });
+
+    return () => {
+      profileRequestRef.current.controller?.abort?.();
+      contentRequestRef.current.controller?.abort?.();
+      abortCommentRequests(commentRequests);
+    };
+  }, [loadProfile, profileContextKey]);
+
+  const profileReady = Boolean(profilePayload && profilePayloadKey === profileContextKey);
+  const viewerId = profileReady
+    ? (profilePayload?.me?.id || runtime.subaccountId || userSubAccount?.id || null)
+    : (runtime.subaccountId || userSubAccount?.id || null);
+  const profileSubAccId = profileReady ? (profilePayload?.user?.id || targetSubAccId || null) : null;
+  const isSelf = profileSubAccId != null && viewerId != null && String(profileSubAccId) === String(viewerId);
+
+  const identity = useMemo(() => (
+    buildProfileIdentity({
+      payload: profileReady ? profilePayload : null,
+      userSubAccount: isSelf ? userSubAccount : null,
+      verseSettings: isSelf ? verseSettings : null,
+    })
+  ), [isSelf, profilePayload, profileReady, userSubAccount, verseSettings]);
+  const privacy = readPrivacy(profilePayload);
+
+  // Banner "core aesthetic" tag, derived from the viewer's own cached tracker
+  // snapshot. Only the viewer's snapshot is cached client-side, so this is
+  // gated to the own-profile banner (which is the only place the tag renders).
+  const trackerTag = useMemo(
+    () => buildTrackerTagModel(readTrackerSnapshot(userSubAccount)),
+    [userSubAccount]
+  );
+
+  // Tracker "your aesthetic shifted" indicator — shared signal so desktop,
+  // tablet, and mobile agree on what counts as a change. Reads the cached
+  // snapshot off the viewer's own subaccount (no extra request).
+  const { hasChange: trackerHasChange, markSeen: markTrackerSeen } = useTrackerChangeIndicator({
+    userSubAccount,
+    verseType: resolvedVerseType,
+    verseId: resolvedVerseId,
+    enabled: isSelf,
+  });
+
+  const openTracker = useCallback(() => {
+    markTrackerSeen();
+    onOpenScreen?.("tracker");
+  }, [markTrackerSeen, onOpenScreen]);
+  const privateBlocked =
+    !isSelf &&
+    (privacy.canViewPrivateContent === false || privacy.canViewCanvas === false);
+
+  const contentContextKey = profileReady && profileSubAccId
+    ? `${profileContextKey}:${profileSubAccId}:${privateBlocked ? "blocked" : "open"}`
+    : "";
+
+  const loadContent = useCallback(async (onlyResource = null) => {
+    const resources = ["posts", "boards", "saved"];
+    const requestedResources = resources.includes(onlyResource) ? [onlyResource] : resources;
+    const previousRequest = contentRequestRef.current;
+    previousRequest.controller?.abort?.();
+    const controller = new AbortController();
+    const sequence = previousRequest.sequence + 1;
+    contentRequestRef.current = { sequence, controller };
+    const requestKey = contentContextKey;
+    const isCurrentRequest = () => (
+      Boolean(requestKey) &&
+      profileContextRef.current === profileContextKey &&
+      contentRequestRef.current.sequence === sequence &&
+      !controller.signal.aborted
+    );
+
+    if (!requestKey || privateBlocked) {
+      setPosts([]);
+      setBoards([]);
+      setSavedPosts([]);
+      setPostsLoading(false);
+      setBoardsLoading(false);
+      setSavedLoading(false);
+      return;
+    }
+
+    setPostsLoading(requestedResources.includes("posts"));
+    setBoardsLoading(requestedResources.includes("boards"));
+    setSavedLoading(requestedResources.includes("saved"));
+    if (requestedResources.includes("posts")) {
+      setPostsError("");
+    }
+    if (requestedResources.includes("boards")) {
+      setBoardsError("");
+    }
+    if (requestedResources.includes("saved")) {
+      setSavedError("");
+    }
+
+    const requests = requestedResources.map((resource) => {
+      if (resource === "posts") {
+        return axios.get(`/verses/users/subacc/${profileSubAccId}/posts`, {
+          params: { verseType: resolvedVerseType, verseId: resolvedVerseId, limit: 72 },
+          signal: controller.signal,
+        });
+      }
+      if (resource === "boards") {
+        return axios.get("/verses/boards", {
+          params: {
+            verseType: resolvedVerseType,
+            verseId: resolvedVerseId,
+            subAccId: profileSubAccId,
+            previewPerBoard: 4,
+            limit: 80,
+          },
+          signal: controller.signal,
+        });
+      }
+      return axios.get(`/verses/users/subacc/${profileSubAccId}/saved`, {
+        params: { verseType: resolvedVerseType, verseId: resolvedVerseId, limit: 120 },
+        signal: controller.signal,
+      });
+    });
+
+    const results = await Promise.allSettled(requests);
+    if (!isCurrentRequest()) return;
+
+    requestedResources.forEach((resource, index) => {
+      const result = results[index];
+      if (result.status === "fulfilled") {
+        if (resource === "posts") {
+          const rows = Array.isArray(result.value?.data?.posts) ? result.value.data.posts : [];
+          setPosts(rows.map(normalizePost).filter((post) => post.id));
+        } else if (resource === "boards") {
+          const rows = Array.isArray(result.value?.data?.boards) ? result.value.data.boards : [];
+          setBoards(rows.map(normalizeBoard).filter((board) => board.id));
+        } else {
+          const rows = readRowsFromPayload(result.value?.data || {}, ["savedPosts", "posts", "saved"]);
+          setSavedPosts(rows.map(normalizeSavedPostRow).filter(Boolean));
+        }
+        return;
+      }
+
+      if (isCanceledRequest(result.reason, controller.signal)) return;
+      const message = result.reason?.response?.data?.error;
+      if (resource === "posts") setPostsError(message || "Could not load posts.");
+      if (resource === "boards") setBoardsError(message || "Could not load boards.");
+      if (resource === "saved") setSavedError(message || "Could not load saved posts.");
+    });
+
+    if (!isCurrentRequest()) return;
+    if (requestedResources.includes("posts")) setPostsLoading(false);
+    if (requestedResources.includes("boards")) setBoardsLoading(false);
+    if (requestedResources.includes("saved")) setSavedLoading(false);
+  }, [contentContextKey, privateBlocked, profileContextKey, profileSubAccId, resolvedVerseId, resolvedVerseType]);
+
+  useEffect(() => {
+    if (contentContextKey) void loadContent();
+  }, [contentContextKey, loadContent, routeState?.boardMutationNonce, routeState?.profileBoardsNonce]);
+
+  const boardPreviewSavedItems = useMemo(() => {
+    const seen = new Set();
+    const rows = [];
+    boards.forEach((board) => {
+      board.items.forEach((item) => {
+        const post = normalizePost(item?.post || item);
+        if (!post.id || seen.has(String(post.id))) return;
+        seen.add(String(post.id));
+        rows.push({ ...post, boardTitle: board.title });
+      });
+    });
+    return rows;
+  }, [boards]);
+  const savedItems = savedPosts.length ? savedPosts : boardPreviewSavedItems;
+  const savedGridError = savedError;
+
+  const tabCounts = useMemo(() => ({
+    posts: posts.length,
+    boards: boards.length,
+    saved: savedItems.length,
+  }), [boards.length, posts.length, savedItems.length]);
+
+  const openPost = useCallback((post, sourceItems = posts) => {
+    if (!post?.id) return;
+    const items = Array.isArray(sourceItems) && sourceItems.length ? sourceItems : [post];
+    const postKey = String(post.id);
+    const clicked = items.find((item) => String(item?.id || "") === postKey) || post;
+    const ordered = [
+      clicked,
+      ...items.filter((item) => String(item?.id || "") !== postKey),
+    ];
+    setCommentsOpenByPostId({});
+    setProfileViewer({
+      postId: post.id,
+      items: ordered,
+      source: isSelf ? "own_profile" : "other_profile",
+    });
+    if (typeof window !== "undefined" && !profileViewerHistoryRef.current) {
+      window.history.pushState(
+        { ...(window.history.state || {}), avProfilePostViewer: true },
+        "",
+        window.location.href
+      );
+      profileViewerHistoryRef.current = true;
+    }
+  }, [isSelf, posts]);
+
+  const closeProfileViewer = useCallback(() => {
+    if (typeof window !== "undefined" && profileViewerHistoryRef.current && window.history.state?.avProfilePostViewer) {
+      window.history.back();
+      return;
+    }
+    profileViewerHistoryRef.current = false;
+    setProfileViewer(null);
+    setCommentsOpenByPostId({});
+  }, []);
+
+  useEffect(() => {
+    if (!profileViewer) return undefined;
+    const closeNow = () => {
+      profileViewerHistoryRef.current = false;
+      setProfileViewer(null);
+      setCommentsOpenByPostId({});
+    };
+    const onPopState = () => closeNow();
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+    };
+  }, [profileViewer]);
+
+  const loadProfilePostComments = useCallback(async (postId, { force = false } = {}) => {
+    const key = String(postId || "");
+    if (!key) return;
+    const hasCachedComments = Object.prototype.hasOwnProperty.call(commentsByPostId, key);
+    const previousRequest = commentRequestsRef.current.get(key);
+    if ((!force && hasCachedComments) || (!force && previousRequest)) return;
+    previousRequest?.controller?.abort?.();
+    const controller = new AbortController();
+    const sequence = (previousRequest?.sequence || 0) + 1;
+    const requestContextKey = profileContextKey;
+    commentRequestsRef.current.set(key, { sequence, controller });
+    const isCurrentRequest = () => {
+      const current = commentRequestsRef.current.get(key);
+      return (
+        profileContextRef.current === requestContextKey &&
+        current?.sequence === sequence &&
+        !controller.signal.aborted
+      );
+    };
+
+    setCommentsLoadingByPostId((prev) => ({ ...prev, [key]: true }));
+    setCommentsErrorByPostId((prev) => ({ ...prev, [key]: "" }));
+    try {
+      const response = await axios.get(`/verses/posts/${key}/comments`, {
+        params: { verseType: resolvedVerseType, verseId: resolvedVerseId },
+        signal: controller.signal,
+      });
+      if (!isCurrentRequest()) return;
+      const data = response.data || {};
+      const rows = Array.isArray(data.comments)
+        ? data.comments
+        : Array.isArray(data.items)
+          ? data.items
+          : [];
+      setCommentsByPostId((prev) => ({ ...prev, [key]: rows }));
+    } catch (error) {
+      if (!isCurrentRequest() || isCanceledRequest(error, controller.signal)) return;
+      setCommentsErrorByPostId((prev) => ({
+        ...prev,
+        [key]: error?.response?.data?.error || "Could not load comments.",
+      }));
+    } finally {
+      if (isCurrentRequest()) {
+        commentRequestsRef.current.delete(key);
+        setCommentsLoadingByPostId((prev) => ({ ...prev, [key]: false }));
+      }
+    }
+  }, [commentsByPostId, profileContextKey, resolvedVerseId, resolvedVerseType]);
+
+  const toggleProfilePostComments = useCallback((postId) => {
+    const key = String(postId || "");
+    if (!key) return;
+    setCommentsOpenByPostId((prev) => {
+      const nextOpen = !prev[key];
+      if (nextOpen) void loadProfilePostComments(key);
+      return { ...prev, [key]: nextOpen };
+    });
+  }, [loadProfilePostComments]);
+
+  const retryProfilePostComments = useCallback((postId) => {
+    void loadProfilePostComments(postId, { force: true });
+  }, [loadProfilePostComments]);
+
+  const handleProfileTabKeyDown = useCallback((event, index) => {
+    let nextIndex = null;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % PROFILE_TABS.length;
+    if (event.key === "ArrowLeft") nextIndex = (index - 1 + PROFILE_TABS.length) % PROFILE_TABS.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = PROFILE_TABS.length - 1;
+    if (nextIndex == null) return;
+    event.preventDefault();
+    setActiveTab(PROFILE_TABS[nextIndex]);
+    tabRefs.current[nextIndex]?.focus?.();
+  }, []);
+
+  const editPost = useCallback((event, post) => {
+    event?.stopPropagation?.();
+    if (!post?.id || !isSelf) return;
+    emitIntent({
+      type: "OPEN_POST_MODAL",
+      from: "AestheticPhoneProfile",
+      payload: { mode: "edit", postId: post.id, verseType: resolvedVerseType },
+      meta: { source: "phone_profile_grid" },
+    });
+  }, [emitIntent, isSelf, resolvedVerseType]);
+
+  const shareProfilePost = useCallback((post) => {
+    const postId = String(post?.id || "").trim();
+    if (!postId) return;
+    emitIntent({
+      type: "SHARE_POST",
+      from: "AestheticPhoneProfile",
+      payload: {
+        postId,
+        post,
+        text: post?.text || post?.raw?.caption || "",
+        thumbnailUrl: Array.isArray(post?.mediaUrls) ? post.mediaUrls[0] : (post?.media || post?.mediaUrl || null),
+        verseType: resolvedVerseType,
+      },
+      meta: { source: "phone_profile_post_viewer" },
+    });
+  }, [emitIntent, resolvedVerseType]);
+
+  const openMessage = useCallback(async () => {
+    if (!profileSubAccId || isSelf || messageBusy) return;
+    if (dmThreadId) {
+      emitIntent({
+        type: "OPEN_DM_THREAD",
+        from: "AestheticPhoneProfile",
+        payload: { threadId: dmThreadId, label: identity.displayName, verseType: resolvedVerseType, verseId: resolvedVerseId },
+      });
+      return;
+    }
+
+    setMessageBusy(true);
+    try {
+      const response = await axios.post("/verses/dm/thread", {
+        verseType: resolvedVerseType,
+        verseId: resolvedVerseId,
+        participantSubAccIds: [profileSubAccId],
+        isGroup: false,
+      });
+      const threadId = response.data?.thread?.id;
+      if (threadId) {
+        setDmThreadId(threadId);
+        emitIntent({
+          type: "OPEN_DM_THREAD",
+          from: "AestheticPhoneProfile",
+          payload: { threadId, label: identity.displayName, verseType: resolvedVerseType, verseId: resolvedVerseId },
+        });
+      }
+    } catch {
+      // The existing DM thread endpoint is authoritative; failed creates leave the UI unchanged.
+    } finally {
+      setMessageBusy(false);
+    }
+  }, [dmThreadId, emitIntent, identity.displayName, isSelf, messageBusy, profileSubAccId, resolvedVerseId, resolvedVerseType]);
+
+  const toggleFollow = useCallback(async () => {
+    if (!profileSubAccId || isSelf || followBusy) return;
+    const previousFollowing = isFollowing;
+    const previousPending = requestPending;
+    const optimisticFollowing = previousFollowing ? false : !privacy.accountPrivate;
+    const optimisticPending = previousFollowing ? false : privacy.accountPrivate;
+    setIsFollowing(optimisticFollowing);
+    setRequestPending(optimisticPending);
+    setFollowBusy(true);
+    try {
+      const response = await axios.post("/verses/users/follow/toggle", {
+        verseType: resolvedVerseType,
+        verseId: resolvedVerseId,
+        targetSubAccId: profileSubAccId,
+      });
+      const payload = response.data || {};
+      const hasFollowing =
+        Object.prototype.hasOwnProperty.call(payload, "isFollowing") ||
+        Object.prototype.hasOwnProperty.call(payload, "following") ||
+        Object.prototype.hasOwnProperty.call(payload, "is_following");
+      const hasPending =
+        Object.prototype.hasOwnProperty.call(payload, "requestPending") ||
+        Object.prototype.hasOwnProperty.call(payload, "request_pending");
+      const nextFollowing = hasFollowing
+        ? Boolean(payload.isFollowing ?? payload.following ?? payload.is_following)
+        : optimisticFollowing;
+      const nextPending = hasPending
+        ? Boolean(payload.requestPending ?? payload.request_pending)
+        : optimisticPending;
+      setIsFollowing(nextFollowing);
+      setRequestPending(nextPending);
+      if (payload?.me?.acc_settings && typeof patchUserSubAccount === "function") {
+        patchUserSubAccount((prev) => ({
+          ...(prev || {}),
+          acc_settings: {
+            ...((prev || {}).acc_settings || {}),
+            ...payload.me.acc_settings,
+          },
+        }));
+      }
+    } catch {
+      setIsFollowing(previousFollowing);
+      setRequestPending(previousPending);
+    } finally {
+      setFollowBusy(false);
+    }
+  }, [
+    followBusy,
+    isFollowing,
+    isSelf,
+    patchUserSubAccount,
+    privacy.accountPrivate,
+    profileSubAccId,
+    requestPending,
+    resolvedVerseId,
+    resolvedVerseType,
+  ]);
+
+  const headerActions = isSelf ? (
+    <div className="av-phone-profile__actions">
+      <button type="button" onClick={() => onOpenScreen?.("settings", { section: "identity" })}>
+        <Pencil size={16} />
+        Edit
+      </button>
+    </div>
+  ) : (
+    <div className="av-phone-profile__actions">
+      <button type="button" disabled={followBusy} onClick={toggleFollow} data-follow-state={requestPending ? "pending" : isFollowing ? "following" : "follow"}>
+        <UserPlus size={16} />
+        {requestPending ? "Requested" : isFollowing ? "Following" : "Follow"}
+      </button>
+      <button type="button" disabled={messageBusy || privateBlocked} onClick={openMessage}>
+        <MessageCircle size={16} />
+        Message
+      </button>
+    </div>
+  );
+
+  const sectionClass = [
+    "av-phone-profile",
+    isLayer ? "av-phone-profile--layer" : "",
+    privateBlocked ? "is-private-blocked" : "",
+  ].filter(Boolean).join(" ");
+
+  return (
+    <section
+      className={sectionClass}
+      data-role={isLayer ? "phone-profile-stack" : "phone-profile"}
+      data-profile-mode={isSelf ? "own" : "other"}
+      data-private-blocked={privateBlocked ? "true" : "false"}
+    >
+      {isLayer ? (
+        <header className="av-phone-fullroute__bar">
+          <button
+            type="button"
+            className="av-phone-fullroute__icon av-phone-fullroute__icon--profileBack"
+            onClick={onClose}
+            aria-label="Back to previous screen"
+          >
+            <ArrowLeft size={20} />
+          </button>
+          <span>Profile</span>
+          <span aria-hidden="true" />
+        </header>
+      ) : null}
+
+      {profileLoading && !profileReady ? (
+        <ProfileState kind="loading" title="Loading profile." />
+      ) : null}
+
+      {!profileLoading && profileError && !profileReady ? (
+        <ProfileState
+          kind="error"
+          title="Profile could not load."
+          body={profileError}
+          onRetry={() => loadProfile({ preserve: false })}
+        />
+      ) : null}
+
+      {profileReady ? (
+        <>
+          {profileError ? (
+            <ProfileInlineState
+              message={`${profileError} Showing the last profile we loaded.`}
+              onRetry={() => loadProfile({ preserve: true })}
+              role="alert"
+            />
+          ) : null}
+          {profileLoading ? (
+            <p className="av-phone-profile__refreshing" role="status">Refreshing profile…</p>
+          ) : null}
+          <div className="av-phone-profile__hero" data-role="profile-collage-banner">
+            {identity.banner ? (
+              <img src={identity.banner} alt={`${identity.displayName}'s profile banner`} draggable={false} />
+            ) : null}
+            <div className="av-phone-profile__heroTexture" aria-hidden="true" />
+            {!isLayer ? (
+              // A "window" into the tracker: it wears the same verse palette the
+              // phone tracker does (gold accents + cream label), so the tag and
+              // the tracker read as the same surface. The aesthetic NAME is the
+              // only variable — color is intentionally the tracker's, not the
+              // per-aesthetic snapshot accent.
+              <span
+                className="av-phone-profile__vibe av-phone-profile__vibe--banner"
+                data-role="profile-banner-vibe"
+                data-tracker-status={trackerTag?.status || undefined}
+              >
+                <Sparkles size={13} />
+                {privacy.accountPrivate && isSelf ? (
+                  "private account"
+                ) : trackerTag ? (
+                  <>
+                    <span className="av-phone-profile__vibeLabel">{trackerTag.text}</span>
+                    {trackerTag.showStatus ? (
+                      <em className="av-phone-profile__vibeStatus">{trackerTag.statusLabel}</em>
+                    ) : null}
+                  </>
+                ) : (
+                  identity.vibe
+                )}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="av-phone-profile__identity">
+            <div className="av-phone-profile__avatar" data-role="profile-avatar-overlap">
+              {identity.avatar ? (
+                <img src={identity.avatar} alt={`${identity.displayName}'s profile picture`} draggable={false} />
+              ) : <span aria-hidden="true">{identity.displayName.slice(0, 1)}</span>}
+            </div>
+            <div className="av-phone-profile__nameBlock">
+              <h2>{identity.displayName}</h2>
+              <p>@{identity.username}</p>
+            </div>
+            {isSelf ? headerActions : null}
+          </div>
+
+          {identity.bio ? <p className="av-phone-profile__bio">{identity.bio}</p> : null}
+
+          {!isSelf ? headerActions : null}
+
+          <div className="av-phone-profile__stats" data-role="profile-stats">
+            <span data-stat="followers"><b>{formatCount(identity.followersCount)}</b><em>followers</em></span>
+            <span data-stat="following"><b>{formatCount(identity.followingCount)}</b><em>following</em></span>
+          </div>
+
+          {isSelf ? (
+            <div className="av-phone-profile__rail" data-role="profile-quick-rail">
+              <button
+                type="button"
+                onClick={openTracker}
+                data-rail="tracker"
+                data-has-change={trackerHasChange ? "true" : "false"}
+                aria-label={trackerHasChange ? "Tracker — your aesthetic shifted" : undefined}
+              >
+                <span className="av-phone-rail-icon">
+                  <Activity size={18} />
+                  {trackerHasChange ? (
+                    <span
+                      className="av-phone-tracker-pulse"
+                      data-role="tracker-change-indicator"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </span>
+                Tracker
+              </button>
+              <button type="button" onClick={onOpenActivity} data-rail="activity"><Bell size={18} />Activity</button>
+              <button type="button" onClick={() => onOpenScreen?.("boards")} data-rail="boards"><Grid3X3 size={18} />Boards</button>
+              <button type="button" onClick={() => onOpenScreen?.("settings", { section: "identity" })} data-rail="settings"><Settings size={18} />Settings</button>
+            </div>
+          ) : null}
+
+          <div
+            className="av-phone-profile__tabs"
+            data-role="profile-tabs"
+            role="tablist"
+            aria-label={`${identity.displayName}'s profile content`}
+          >
+            {PROFILE_TABS.map((tab, index) => (
+              <button
+                key={tab}
+                ref={(node) => {
+                  tabRefs.current[index] = node;
+                }}
+                type="button"
+                id={`${tabIdPrefix}-${tab}-tab`}
+                role="tab"
+                aria-selected={activeTab === tab}
+                aria-controls={`${tabIdPrefix}-${tab}-panel`}
+                tabIndex={activeTab === tab ? 0 : -1}
+                data-active={activeTab === tab ? "true" : "false"}
+                onClick={() => setActiveTab(tab)}
+                onKeyDown={(event) => handleProfileTabKeyDown(event, index)}
+              >
+                {profileTabCountLabel(tab, tabCounts)}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="av-phone-profile__tabPanel"
+            id={`${tabIdPrefix}-${activeTab}-panel`}
+            role="tabpanel"
+            aria-labelledby={`${tabIdPrefix}-${activeTab}-tab`}
+            tabIndex={0}
+          >
+            {privateBlocked ? (
+              <div className="av-phone-profile__private" data-role="profile-private-state">
+                <Lock size={22} />
+                <h3>This profile is restricted.</h3>
+                <p>Posts, boards, and saved items stay hidden until access is granted.</p>
+                {requestPending ? <span>Follow request pending</span> : null}
+              </div>
+            ) : null}
+
+            {!privateBlocked && activeTab === "posts" ? (
+              <ProfileGrid
+                items={posts}
+                loading={postsLoading}
+                error={postsError}
+                empty={isSelf
+                  ? "Your first post lives here once you ship it from Compose."
+                  : "Nothing posted on this profile yet."}
+                isSelf={isSelf}
+                onOpenPost={openPost}
+                onEditPost={editPost}
+                onRetry={() => loadContent("posts")}
+                role="profile-posts-grid"
+              />
+            ) : null}
+
+            {!privateBlocked && activeTab === "boards" ? (
+              <ProfileBoards
+                boards={boards}
+                loading={boardsLoading}
+                error={boardsError}
+                onRetry={() => loadContent("boards")}
+                onOpenBoard={(board) => onOpenBoardsDetail?.(board.id, {
+                  readOnly: !isSelf,
+                  subAccId: profileSubAccId,
+                  title: board.title,
+                })}
+              />
+            ) : null}
+
+            {!privateBlocked && activeTab === "saved" ? (
+              <ProfileGrid
+                items={savedItems}
+                loading={savedLoading}
+                error={savedGridError}
+                empty={isSelf ? "No saved posts yet." : "No public saved items."}
+                isSelf={false}
+                onOpenPost={openPost}
+                onRetry={() => loadContent("saved")}
+                role="profile-saved-grid"
+              />
+            ) : null}
+          </div>
+
+          {profileViewer ? (
+            <ProfilePostViewerPortal>
+              <ProfilePostScrollView
+                items={profileViewer.items}
+                identity={identity}
+                commentsOpenByPostId={commentsOpenByPostId}
+                commentsByPostId={commentsByPostId}
+                commentsLoadingByPostId={commentsLoadingByPostId}
+                commentsErrorByPostId={commentsErrorByPostId}
+                onClose={closeProfileViewer}
+                onToggleComments={toggleProfilePostComments}
+                onRetryComments={retryProfilePostComments}
+                onSharePost={shareProfilePost}
+              />
+            </ProfilePostViewerPortal>
+          ) : null}
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+export function AestheticPhoneProfileLayer({ onClose, onOpenBoardsDetail }) {
+  const { routeState } = useVerse();
+  const stack = routeState?.phoneProfileStack || {};
+  const subAccId = stack?.subAccId || stack?.id || null;
+  if (!subAccId) return null;
+  return (
+    <div className="av-phone-fullroute av-phone-fullroute--profile" data-role="phone-profile-fullroute">
+      <AestheticPhoneProfile
+        subAccId={subAccId}
+        mode="other"
+        initialTab={stack?.tab || "posts"}
+        onClose={onClose}
+        onOpenBoardsDetail={onOpenBoardsDetail}
+      />
+    </div>
+  );
+}
+
+function metricFromPost(post, keys = [], fallback = 0) {
+  for (const key of keys) {
+    const value = post?.[key] ?? post?.raw?.[key];
+    const next = Number(value);
+    if (Number.isFinite(next)) return Math.max(0, next);
+  }
+  return fallback;
+}
+
+function formatProfilePostDate(value) {
+  const date = new Date(value || "");
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function profilePostMedia(post) {
+  const decorate = (entries, source) => {
+    const sourceMedia = source?.media || source?.media_items || source?.attachments;
+    const sourceEntries = Array.isArray(sourceMedia) ? sourceMedia : [];
+    return entries.map((entry, index) => ({
+      ...entry,
+      alt: String(
+        sourceEntries[index]?.alt ||
+        sourceEntries[index]?.altText ||
+        sourceEntries[index]?.alt_text ||
+        sourceEntries[index]?.description ||
+        ""
+      ).trim(),
+    }));
+  };
+  const fromRaw = extractMediaList(post?.raw || null);
+  if (fromRaw.length) return decorate(fromRaw, post?.raw);
+  const fromPost = extractMediaList(post || null);
+  if (fromPost.length) return decorate(fromPost, post);
+  return post?.mediaUrl ? [{
+    url: post.mediaUrl,
+    type: post.mediaType || "",
+    alt: String(post?.alt || post?.altText || post?.raw?.alt || post?.raw?.altText || "").trim(),
+  }] : [];
+}
+
+function profilePostImageAlt(post, entry = {}, index = 0, count = 1) {
+  const explicit = String(entry?.alt || "").trim();
+  if (explicit) return explicit;
+  const caption = String(post?.text || post?.raw?.caption || post?.caption || "").trim();
+  const position = count > 1 ? ` (${index + 1} of ${count})` : "";
+  return caption ? `${caption}${position}` : `Profile post image${position}`;
+}
+
+function commentDisplayName(comment = {}) {
+  const profile = comment?.author?.profiledata || comment?.author || comment?.user || {};
+  return String(
+    profile.displayName ||
+    profile.name ||
+    comment?.displayName ||
+    comment?.display_name ||
+    profile.username ||
+    comment?.username ||
+    "User"
+  ).trim();
+}
+
+function commentUsername(comment = {}) {
+  const profile = comment?.author?.profiledata || comment?.author || comment?.user || {};
+  return String(
+    profile.username ||
+    comment?.username ||
+    comment?.authorUsername ||
+    comment?.author_username ||
+    "user"
+  ).replace(/^@+/, "").trim();
+}
+
+function commentAvatar(comment = {}) {
+  const profile = comment?.author?.profiledata || comment?.author || comment?.user || {};
+  return String(
+    profile.pfp ||
+    profile.profile_picture ||
+    profile.avatar ||
+    comment?.avatar ||
+    comment?.authorAvatar ||
+    ""
+  ).trim();
+}
+
+function commentText(comment = {}) {
+  return String(comment?.text_content || comment?.text || comment?.content || comment?.body || "Comment").trim();
+}
+
+function ProfilePostViewerPortal({ children }) {
+  if (typeof document === "undefined") return children;
+  const mountNode = document.querySelector(PROFILE_VIEWER_PORTAL_SELECTOR);
+  return mountNode ? createPortal(children, mountNode) : children;
+}
+
+function ProfilePostScrollView({
+  items,
+  identity,
+  commentsOpenByPostId,
+  commentsByPostId,
+  commentsLoadingByPostId,
+  commentsErrorByPostId,
+  onClose,
+  onToggleComments,
+  onRetryComments,
+  onSharePost,
+}) {
+  const viewerRef = useRef(null);
+  const backButtonRef = useRef(null);
+  const scrollRef = useRef(null);
+  const swipeRef = useRef(null);
+  const titleId = `${useId().replace(/:/g, "")}-profile-posts-title`;
+  const rows = Array.isArray(items) ? items.filter((item) => item?.id) : [];
+  const firstRowId = rows[0]?.id || "";
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || typeof document === "undefined") return undefined;
+    const restoreFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const runtimeRoot = viewer.parentElement;
+    const background = Array.from(runtimeRoot?.children || [])
+      .filter((node) => node !== viewer && !node.hasAttribute("data-av-sheet-surface"))
+      .map((node) => ({
+        node,
+        inert: Boolean(node.inert),
+        hadAriaHidden: node.hasAttribute("aria-hidden"),
+        ariaHidden: node.getAttribute("aria-hidden"),
+      }));
+    background.forEach(({ node }) => {
+      node.inert = true;
+      node.setAttribute("aria-hidden", "true");
+    });
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      backButtonRef.current?.focus?.({ preventScroll: true });
+    });
+    const onKeyDown = (event) => {
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose?.();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(viewer.querySelectorAll(PROFILE_VIEWER_FOCUSABLE_SELECTOR))
+        .filter((node) => node instanceof HTMLElement && node.getClientRects().length > 0);
+      if (!focusable.length) {
+        event.preventDefault();
+        viewer.focus({ preventScroll: true });
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus({ preventScroll: true });
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", onKeyDown);
+      background.forEach(({ node, inert, hadAriaHidden, ariaHidden }) => {
+        if (!node.isConnected) return;
+        node.inert = inert;
+        if (hadAriaHidden) node.setAttribute("aria-hidden", ariaHidden || "true");
+        else node.removeAttribute("aria-hidden");
+      });
+      if (restoreFocus?.isConnected) restoreFocus.focus({ preventScroll: true });
+    };
+  }, [onClose]);
+
+  useEffect(() => {
+    const node = scrollRef.current;
+    if (!node) return;
+    try {
+      node.scrollTo({ top: 0, behavior: "instant" });
+    } catch {
+      node.scrollTop = 0;
+    }
+  }, [firstRowId]);
+
+  const handlePointerDown = useCallback((event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const carousel = event.target?.closest?.(".av-phone-profile-post__carouselViewport") || null;
+    swipeRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      time: Date.now(),
+      carousel,
+      carouselScrollLeft: carousel?.scrollLeft || 0,
+    };
+  }, []);
+
+  const handlePointerUp = useCallback((event) => {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    const elapsed = Date.now() - start.time;
+    if (dx < 72 || Math.abs(dx) < Math.abs(dy) * 1.35 || elapsed > 900) return;
+    if (start.carousel && start.carouselScrollLeft > 4) return;
+    onClose?.();
+  }, [onClose]);
+
+  if (!rows.length) return null;
+
+  return (
+    <section
+      ref={viewerRef}
+      className="av-phone-profile-post-viewer"
+      data-role="profile-post-scroll-view"
+      data-av-profile-viewer="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={() => {
+        swipeRef.current = null;
+      }}
+    >
+      <header className="av-phone-profile-post-viewer__bar">
+        <button
+          ref={backButtonRef}
+          type="button"
+          className="av-phone-profile-post-viewer__back"
+          onClick={onClose}
+          aria-label="Back to profile"
+        >
+          <ArrowLeft size={19} />
+          <em>Profile</em>
+        </button>
+        <h2 id={titleId}>Posts</h2>
+        <span className="av-phone-profile-post-viewer__barSpacer" aria-hidden="true" />
+      </header>
+
+      <div ref={scrollRef} className="av-phone-profile-post-viewer__scroll" data-role="profile-post-scroll-container">
+        {rows.map((post, index) => {
+          const postId = String(post.id || `profile-post-${index}`);
+          const commentsOpen = !!commentsOpenByPostId[postId];
+          const comments = Array.isArray(commentsByPostId[postId]) ? commentsByPostId[postId] : [];
+          const commentsLoading = !!commentsLoadingByPostId[postId];
+          const commentsError = commentsErrorByPostId[postId] || "";
+          const commentCount = Math.max(
+            metricFromPost(post, ["commentCount", "comment_count", "comments"], 0),
+            comments.length
+          );
+          const likeCount = metricFromPost(post, ["likeCount", "like_count", "likes"], 0);
+          const saveCount = metricFromPost(post, ["saveCount", "save_count", "saves"], 0);
+          const caption = post.text || post.raw?.caption || "";
+          // Subaccount posts come back without author identity (the
+          // /subacc/:id/posts endpoint selects post columns only), so
+          // normalizePost falls back to the "anon" sentinel. Every post in this
+          // viewer belongs to the profile we already loaded, so resolve the
+          // author from `identity` whenever the post's subaccount matches it
+          // (the avatar above already assumes this).
+          const postAuthorSubAccId = post.authorSubAccId ?? post.raw?.subAccId ?? post.raw?.verse_subaccount_id;
+          const isOwnerPost =
+            identity.subAccId != null &&
+            (postAuthorSubAccId == null || String(postAuthorSubAccId) === String(identity.subAccId));
+          const authorName = (isOwnerPost ? identity.displayName : post.authorName) || identity.displayName || "User";
+          const authorUsername = (isOwnerPost ? identity.username : post.authorUsername) || identity.username || "user";
+          const createdAt = post.raw?.createdAt || post.raw?.created_at || post.createdAt || post.created_at;
+
+          return (
+            <article
+              key={`profile-post-view-${postId}`}
+              className="av-phone-profile-post"
+              data-role="profile-post-view-item"
+              data-post-id={postId}
+            >
+              <header className="av-phone-profile-post__author">
+                <span className="av-phone-profile-post__avatar">
+                  {identity.avatar ? (
+                    <img src={identity.avatar} alt={`${authorName}'s profile picture`} />
+                  ) : <em aria-hidden="true">{authorName.slice(0, 1)}</em>}
+                </span>
+                <span className="av-phone-profile-post__authorText">
+                  <b>{authorName}</b>
+                  <em>@{authorUsername}{createdAt ? ` · ${formatProfilePostDate(createdAt)}` : ""}</em>
+                </span>
+              </header>
+
+              <ProfilePostNativeCarousel post={post} />
+
+              <div className="av-phone-profile-post__meta">
+                <div className="av-phone-profile-post__stats" data-role="profile-post-inline-stats">
+                  <span className="av-phone-profile-post__stat" aria-label={`${formatCount(likeCount)} likes`}>
+                    <Heart size={17} />
+                    {formatCount(likeCount)}
+                  </span>
+                  <span className="av-phone-profile-post__stat" aria-label={`${formatCount(commentCount)} comments`}>
+                    <MessageCircle size={17} />
+                    {formatCount(commentCount)}
+                  </span>
+                  <span className="av-phone-profile-post__stat" aria-label={`${formatCount(saveCount)} saves`}>
+                    <Bookmark size={17} />
+                    {formatCount(saveCount)}
+                  </span>
+                  <button type="button" aria-label="Share" onClick={() => onSharePost?.(post)}>
+                    <Share2 size={17} />
+                    Share
+                  </button>
+                </div>
+
+                {caption ? <p className="av-phone-profile-post__caption">{caption}</p> : null}
+
+                <button
+                  type="button"
+                  className="av-phone-profile-post__commentsToggle"
+                  data-open={commentsOpen ? "true" : "false"}
+                  onClick={() => onToggleComments?.(postId)}
+                >
+                  {commentsOpen ? "Hide comments" : `View comments${commentCount ? ` (${formatCount(commentCount)})` : ""}`}
+                </button>
+
+                {commentsOpen ? (
+                  <ProfilePostComments
+                    comments={comments}
+                    loading={commentsLoading}
+                    error={commentsError}
+                    onRetry={() => onRetryComments?.(postId)}
+                  />
+                ) : null}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function ProfilePostNativeCarousel({ post }) {
+  const viewportRef = useRef(null);
+  const media = useMemo(() => profilePostMedia(post), [post]);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    setActive(0);
+    if (viewportRef.current) viewportRef.current.scrollLeft = 0;
+  }, [post?.id]);
+
+  const onScroll = useCallback(() => {
+    const node = viewportRef.current;
+    if (!node || media.length <= 1) return;
+    const width = node.clientWidth || 1;
+    const next = Math.max(0, Math.min(media.length - 1, Math.round(node.scrollLeft / width)));
+    setActive((prev) => (prev === next ? prev : next));
+  }, [media.length]);
+
+  const goTo = useCallback((index) => {
+    const node = viewportRef.current;
+    if (!node) return;
+    const next = Math.max(0, Math.min(media.length - 1, index));
+    try {
+      node.scrollTo({ left: next * (node.clientWidth || 1), behavior: "smooth" });
+    } catch {
+      node.scrollLeft = next * (node.clientWidth || 1);
+    }
+    setActive(next);
+  }, [media.length]);
+
+  if (!media.length) {
+    return (
+      <div className="av-phone-profile-post__media is-empty" data-role="profile-post-carousel">
+        <span>Media unavailable</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="av-phone-profile-post__media" data-role="profile-post-carousel" data-count={media.length}>
+      <div
+        ref={viewportRef}
+        className="av-phone-profile-post__carouselViewport"
+        onScroll={onScroll}
+      >
+        <div className="av-phone-profile-post__carouselTrack">
+          {media.map((entry, index) => {
+            const isVideo = String(entry.type || "").toLowerCase().startsWith("video");
+            return (
+              <div key={`profile-post-media-${post?.id || "post"}-${index}`} className="av-phone-profile-post__slide">
+                {isVideo ? (
+                  <video src={entry.url} controls playsInline preload="metadata" />
+                ) : (
+                  <img
+                    src={entry.url}
+                    alt={profilePostImageAlt(post, entry, index, media.length)}
+                    loading="lazy"
+                    draggable={false}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {media.length > 1 ? (
+        <div className="av-phone-profile-post__dots" aria-label="Post media">
+          {media.map((_, index) => (
+            <button
+              key={`profile-post-dot-${post?.id || "post"}-${index}`}
+              type="button"
+              data-active={active === index ? "true" : "false"}
+              onClick={() => goTo(index)}
+              aria-label={`Show media ${index + 1}`}
+              aria-current={active === index ? "true" : undefined}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ProfilePostComments({ comments, loading, error, onRetry }) {
+  if (loading && !comments.length) return <p className="av-phone-profile-post__commentsHint">Loading comments…</p>;
+  if (error && !comments.length) {
+    return (
+      <ProfileInlineState message={error} onRetry={onRetry} role="alert" compact />
+    );
+  }
+  if (!comments.length) return <p className="av-phone-profile-post__commentsHint">No comments yet.</p>;
+  return (
+    <div
+      className="av-phone-profile-post__comments"
+      data-role="profile-post-comments"
+      aria-busy={loading ? "true" : "false"}
+    >
+      {error ? (
+        <ProfileInlineState
+          message={`${error} Showing the last comments we loaded.`}
+          onRetry={onRetry}
+          role="alert"
+          compact
+        />
+      ) : null}
+      {loading ? <p className="av-phone-profile-post__commentsHint" role="status">Refreshing comments…</p> : null}
+      {comments.map((comment, index) => {
+        const name = commentDisplayName(comment);
+        const username = commentUsername(comment);
+        const avatar = commentAvatar(comment);
+        return (
+          <article key={`profile-post-comment-${comment?.id || index}`} className="av-phone-profile-post__comment">
+            <span className="av-phone-profile-post__commentAvatar">
+              {avatar ? <img src={avatar} alt={`${name}'s profile picture`} /> : <em aria-hidden="true">{name.slice(0, 1)}</em>}
+            </span>
+            <span>
+              <b>{name}</b>
+              <em>@{username}</em>
+              <p>{commentText(comment)}</p>
+            </span>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+function ProfileState({ kind, title, body = "", onRetry }) {
+  return (
+    <div className="av-phone-state" data-state={kind}>
+      <h3>{title}</h3>
+      {body ? <p>{body}</p> : null}
+      {onRetry ? <button type="button" onClick={onRetry}>Retry</button> : null}
+    </div>
+  );
+}
+
+function ProfileInlineState({ message, onRetry, role = "status", compact = false }) {
+  return (
+    <div
+      className={`av-phone-profile__inlineState${compact ? " is-compact" : ""}`}
+      role={role}
+    >
+      <span>{message}</span>
+      {onRetry ? <button type="button" onClick={onRetry}>Retry</button> : null}
+    </div>
+  );
+}
+
+function ProfileGrid({
+  items,
+  loading,
+  error,
+  empty,
+  isSelf,
+  onOpenPost,
+  onEditPost,
+  onRetry,
+  role,
+}) {
+  if (loading && !items.length) {
+    return (
+      <div className="av-phone-profile-grid is-loading" data-role={role} aria-busy="true">
+        {Array.from({ length: 9 }).map((_, index) => <span key={index} />)}
+      </div>
+    );
+  }
+  if (error && !items.length) {
+    return (
+      <div className="av-phone-profile__empty" data-state="error">
+        <h4>Could not load this collection.</h4>
+        <p>{error}</p>
+        {onRetry ? <button type="button" onClick={onRetry}>Retry</button> : null}
+      </div>
+    );
+  }
+  if (!items.length) {
+    return <div className="av-phone-profile__empty" data-state="empty">{empty}</div>;
+  }
+  return (
+    <div
+      className="av-phone-profile-grid"
+      data-role={role}
+      aria-busy={loading ? "true" : "false"}
+    >
+      {error ? (
+        <ProfileInlineState
+          message={`${error} Available items remain visible while you retry.`}
+          onRetry={onRetry}
+          role="alert"
+          compact
+        />
+      ) : null}
+      {loading ? <p className="av-phone-profile__refreshing" role="status">Refreshing…</p> : null}
+      {items.map((post, index) => {
+        const mediaEntry = profilePostMedia(post)[0] || {};
+        const caption = String(post?.text || post?.raw?.caption || post?.caption || "").trim();
+        const openLabel = caption ? `Open post: ${caption}` : `Open profile post ${index + 1}`;
+        return (
+          <article key={`${post.id}-${index}`} className="av-phone-profile-grid__item">
+            <button
+              type="button"
+              className="av-phone-profile-grid__open"
+              data-role="profile-post-open"
+              aria-label={openLabel}
+              onClick={() => onOpenPost?.(post, items)}
+            >
+              {post.mediaUrl ? (
+                <img
+                  src={post.mediaUrl}
+                  alt={profilePostImageAlt(post, mediaEntry, 0, 1)}
+                  loading="lazy"
+                  draggable={false}
+                />
+              ) : <span>{caption || "Post without media"}</span>}
+              {post.boardTitle ? <em>{post.boardTitle}</em> : null}
+            </button>
+            {isSelf && onEditPost ? (
+              <button
+                type="button"
+                className="av-phone-profile-grid__edit"
+                aria-label="Edit post"
+                aria-description={caption ? `Edit ${caption}` : `Edit profile post ${index + 1}`}
+                onClick={(event) => onEditPost(event, post)}
+              >
+                <Pencil size={13} />
+              </button>
+            ) : null}
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+function ProfileBoards({ boards, loading, error, onRetry, onOpenBoard }) {
+  if (loading && !boards.length) {
+    return (
+      <div className="av-phone-profile-boards is-loading" data-role="profile-boards-grid" aria-busy="true">
+        {Array.from({ length: 4 }).map((_, index) => <span key={index} />)}
+      </div>
+    );
+  }
+  if (error && !boards.length) {
+    return (
+      <div className="av-phone-profile__empty" data-state="error">
+        <h4>Could not load boards.</h4>
+        <p>{error}</p>
+        {onRetry ? <button type="button" onClick={onRetry}>Retry</button> : null}
+      </div>
+    );
+  }
+  if (!boards.length) {
+    return (
+      <div className="av-phone-profile__empty" data-state="empty">
+        <h4>No boards yet.</h4>
+        <p>Boards collect saved posts and references — build your first from a post&apos;s save sheet.</p>
+      </div>
+    );
+  }
+  return (
+    <div
+      className="av-phone-profile-boards"
+      data-role="profile-boards-grid"
+      aria-busy={loading ? "true" : "false"}
+    >
+      {error ? (
+        <ProfileInlineState
+          message={`${error} Showing the last boards we loaded.`}
+          onRetry={onRetry}
+          role="alert"
+          compact
+        />
+      ) : null}
+      {loading ? <p className="av-phone-profile__refreshing" role="status">Refreshing…</p> : null}
+      {boards.map((board) => (
+        <button key={board.id} type="button" className="av-phone-board-card" onClick={() => onOpenBoard?.(board)}>
+          <AestheticPhoneBoardCover board={board} />
+          <span className="av-phone-board-card__meta">
+            <b>{board.title}</b>
+            <em>{formatCount(board.itemCount)} items{board.isPrivate ? " · private" : ""}</em>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}

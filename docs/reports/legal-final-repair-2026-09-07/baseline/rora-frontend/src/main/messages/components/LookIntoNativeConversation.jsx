@@ -1,0 +1,276 @@
+import { useEffect } from "react";
+import { BookOpen, FileText, GalleryHorizontal, Hash, Image as ImageIcon, MessageCircle } from "lucide-react";
+import { dateKeyFromIso, formatDateHeading, formatMessageTime } from "../lib/cursorUtils.js";
+import { isImageMime, isImageUrl, messageMedia } from "../lib/messageNormalize.js";
+import { useAttachmentAccess } from "../../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
+import MessageRow from "../../../components/threadActions/MessageRow.jsx";
+import { useUserModeration } from "../../moderation/userModerationContext.js";
+import { REPORT_SUBJECT_TYPES } from "../../moderation/reportCatalog.js";
+
+function isGif(item) {
+  return String(item?.type || "").toLowerCase() === "gif";
+}
+
+function NativeSurfaceHeader({ target }) {
+  if (target?.surfaceKind === "channel") {
+    return (
+      <section className="main-native-conversation-context is-channel">
+        <span className="main-native-context-icon"><Hash size={19} /></span>
+        <div>
+          <span className="main-native-context-kicker">{target.roomName || "Channel Hub"}</span>
+          <h4># {target.title || "Channel"}</h4>
+          {target.subtitle ? <p>{target.subtitle}</p> : null}
+        </div>
+      </section>
+    );
+  }
+
+  const reader = target?.recipeKey === "reader";
+  const detail = target?.native || {};
+  return (
+    <section className={`main-native-conversation-context ${reader ? "is-reader" : "is-showcase"}`}>
+      <span className="main-native-context-icon">
+        {reader ? <BookOpen size={19} /> : <GalleryHorizontal size={19} />}
+      </span>
+      <div>
+        <span className="main-native-context-kicker">
+          {reader ? (detail.topic || detail.sourceLabel || "Reader work") : ([detail.medium, detail.year].filter(Boolean).join(" · ") || "Showcase work")}
+        </span>
+        <h4>{target.title || "Untitled work"}</h4>
+        {(reader ? detail.excerpt : detail.statement) ? (
+          <p>{reader ? detail.excerpt : detail.statement}</p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage }) {
+  const attachmentId = item?.attachmentId || item?.id;
+  const preview = attachmentAccess?.previewState?.[attachmentId] || { status: "idle" };
+  const accessReady = attachmentAccess?.ready === true;
+  const loadPreview = attachmentAccess?.loadAttachmentPreview;
+  const releasePreview = attachmentAccess?.releaseAttachmentPreview;
+
+  useEffect(() => {
+    if (accessReady && attachmentId && preview.status === "idle") {
+      loadPreview?.(messageId, attachmentId);
+    }
+  }, [accessReady, attachmentId, loadPreview, messageId, preview.status]);
+
+  useEffect(() => () => {
+    if (attachmentId) releasePreview?.(attachmentId);
+  }, [attachmentId, releasePreview]);
+
+  if (preview.status === "ready" && preview.objectUrl) {
+    return (
+      <button
+        type="button"
+        className="main-chat-attachment-link is-image"
+        onClick={() => onOpenImage?.({ ...item, url: preview.objectUrl })}
+      >
+        <img src={preview.objectUrl} alt={item?.name || "attachment"} />
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className="main-chat-attachment-link is-file"
+      disabled={preview.status === "loading"}
+      onClick={() => loadPreview?.(messageId, attachmentId)}
+    >
+      <ImageIcon size={14} />
+      <span>{preview.status === "loading" ? "Loading image…" : "Load image"}</span>
+    </button>
+  );
+}
+
+function NativeMedia({ message, onOpenImage, attachmentAccess }) {
+  const media = messageMedia(message, "lookInto");
+  if (!media.length) return null;
+  return (
+    <div className="main-chat-media">
+      {media.map((item, index) => {
+        const key = `${message.id || message.messageId}-native-${index}`;
+        const imageLike = isGif(item) || isImageMime(item?.type) || isImageUrl(item?.url);
+        if (imageLike && !item?.url && (item?.attachmentId || item?.id)) {
+          return (
+            <ProtectedNativeImage
+              key={key}
+              messageId={message.messageId || message.id}
+              item={item}
+              attachmentAccess={attachmentAccess}
+              onOpenImage={onOpenImage}
+            />
+          );
+        }
+        if (imageLike && item?.url) {
+          return (
+            <button
+              key={key}
+              type="button"
+              className="main-chat-attachment-link is-image"
+              onClick={() => onOpenImage?.(item)}
+            >
+              <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+            </button>
+          );
+        }
+        if (item?.url) {
+          return (
+            <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-file">
+              <FileText size={14} />
+              <span>{item?.name || "attachment"}</span>
+            </a>
+          );
+        }
+        if (item?.attachmentId || item?.id) {
+          const attachmentId = item.attachmentId || item.id;
+          const state = attachmentAccess?.accessState?.[attachmentId] || "idle";
+          return (
+            <button
+              key={key}
+              type="button"
+              className="main-chat-attachment-link is-file"
+              disabled={state === "loading"}
+              onClick={() => attachmentAccess?.openAttachment?.(message.messageId || message.id, attachmentId)}
+            >
+              <FileText size={14} />
+              <span>{state === "loading" ? "Opening…" : item?.name || "Open attachment"}</span>
+            </button>
+          );
+        }
+        return null;
+      })}
+    </div>
+  );
+}
+
+export default function LookIntoNativeConversation({
+  target,
+  messages = [],
+  isPhone = false,
+  selectedActionMessageId = null,
+  onSelectedActionMessageChange,
+  selfSubaccountId,
+  selfAvatar = "",
+  onReply,
+  onOpenImage,
+  renderText,
+  editingMessageId,
+  editDraft,
+  deleteConfirmMessageId,
+  mutatingMessageId,
+  onStartEdit,
+  onEditDraftChange,
+  onCancelEdit,
+  onSaveEdit,
+  onRequestDelete,
+  onCancelDelete,
+  onConfirmDelete,
+}) {
+  const discussion = target?.surfaceKind === "work_discussion";
+  const { openReport } = useUserModeration();
+  const attachmentAccess = useAttachmentAccess({
+    verseId: target?.surfaceKind === "channel" ? Number(target?.verseId) || null : null,
+  });
+  let previousDateKey = "";
+
+  return (
+    <div
+      className={`main-native-conversation is-${target?.surfaceKind || "unknown"} is-${target?.recipeKey || "recipe"}`}
+      style={{ "--look-accent": target?.accentColor || "#8ea0b9" }}
+    >
+      <NativeSurfaceHeader target={target} />
+      <div className="main-native-conversation-stream" aria-label={discussion ? "Work discussion" : "Channel messages"}>
+        {messages.length === 0 ? (
+          <div className="main-native-conversation-empty">
+            <MessageCircle size={19} />
+            <p>{discussion ? "No discussion replies yet." : "No channel messages yet."}</p>
+          </div>
+        ) : messages.map((message) => {
+          const id = message.id || message.messageId;
+          const mine = String(message.senderSubaccountId) === String(selfSubaccountId);
+          const name = mine ? "You" : (message.senderDisplayName || "Unknown");
+          const avatar = message.senderPfp || (mine ? selfAvatar : "");
+          const media = messageMedia(message, "lookInto");
+          const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
+          const canManage = mine && (!discussion || message.canManage === true);
+          const canEdit = canManage && !message.pending && media.length === 0 && String(message.text || "").trim();
+          const isEditing = String(editingMessageId || "") === String(id);
+          const isDeleteConfirming = String(deleteConfirmMessageId || "") === String(id);
+          const isMutating = String(mutatingMessageId || "") === String(id);
+          const dateKey = dateKeyFromIso(message.createdAt);
+          const showDate = !!dateKey && dateKey !== previousDateKey;
+          if (showDate) previousDateKey = dateKey;
+          return (
+            <div key={`native-${id}`} className="main-native-message-wrap">
+              {showDate ? (
+                <div className="main-chat-date-separator"><span>{formatDateHeading(message.createdAt)}</span></div>
+              ) : null}
+              <MessageRow
+                as="article"
+                className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}`}
+                selectable={isPhone}
+                selected={isPhone && String(selectedActionMessageId || "") === String(id)}
+                onSelectedChange={(next) => onSelectedActionMessageChange?.(next ? String(id) : null)}
+                canReply={target?.capabilities?.canReply !== false}
+                hideReply={isPhone}
+                canEdit={Boolean(canEdit && !isEditing)}
+                canDelete={canManage && !message.pending}
+                messageText={hideBody ? "" : message.text}
+                attachments={media}
+                reportSubject={mine || message.pending ? null : {
+                  subjectType: REPORT_SUBJECT_TYPES.VERSE_CHAT_MESSAGE,
+                  subjectId: id,
+                  originArchitecture: "verse",
+                  verseType: target?.verseKey || null,
+                  displayName: name,
+                }}
+                onReport={openReport}
+                confirmingDelete={isDeleteConfirming}
+                busy={isMutating}
+                deleteLabel="Delete message"
+                onReply={() => onReply?.(message)}
+                onEdit={() => onStartEdit?.(message)}
+                onRequestDelete={() => onRequestDelete?.(message)}
+                onConfirmDelete={() => onConfirmDelete?.(message)}
+                onCancelDelete={onCancelDelete}
+              >
+                {avatar ? (
+                  <img src={avatar} alt={name} className="main-chat-row-avatar" referrerPolicy="no-referrer" />
+                ) : (
+                  <span className="main-chat-row-avatar is-fallback">{String(name.charAt(0) || "U").toUpperCase()}</span>
+                )}
+                <div className="main-chat-row-body">
+                  <div className="main-chat-row-meta">
+                    <span className="main-chat-row-name">{name}</span>
+                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatMessageTime(message.createdAt)}</span>
+                    {isPhone && !message.pending && target?.capabilities?.canReply !== false ? (
+                      <button type="button" className="main-chat-row-reply" onClick={() => onReply?.(message)}>Reply</button>
+                    ) : null}
+                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
+                  </div>
+                  {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
+                  {isEditing ? (
+                    <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); onSaveEdit?.(message); }}>
+                      <textarea value={editDraft || ""} onChange={(event) => onEditDraftChange?.(event.target.value)} rows={2} maxLength={discussion ? 2000 : 5000} autoFocus />
+                      <div className="main-chat-inline-edit-actions"><button type="submit" disabled={isMutating || !String(editDraft || "").trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" onClick={onCancelEdit}>Cancel</button></div>
+                    </form>
+                  ) : (
+                    <>
+                      <NativeMedia message={message} onOpenImage={onOpenImage} attachmentAccess={attachmentAccess} />
+                      {message.text && !hideBody ? <p className="main-chat-text">{renderText ? renderText(message.text) : message.text}</p> : null}
+                    </>
+                  )}
+                </div>
+              </MessageRow>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

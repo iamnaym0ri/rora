@@ -1,0 +1,86 @@
+{
+  "images": 20,
+  "all_originals_unchanged": true,
+  "files": [
+    {
+      "file": "01-main-feed-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "02-main-overview-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "03-main-verse-hub-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "04-verse-library-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "05-main-profile-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "06-aesthetics-feed-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "07-aesthetics-explore-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "08-aesthetic-tracker-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "09-aesthetics-profile-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "10-aesthetics-post-focus-mobile.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "11-reader-quiet-machines-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "12-reader-publisher-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "13-showcase-wall-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "14-community-room-network-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "15-design-studio-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "16-verse-command-panel-desktop.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "17-main-feed-mobile.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "18-aesthetics-feed-mobile.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "19-aesthetics-explore-mobile.png",
+      "matches_original_capture": true
+    },
+    {
+      "file": "20-aesthetics-profile-mobile.png",
+      "matches_original_capture": true
+    }
+  ]
+}

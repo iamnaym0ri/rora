@@ -1,0 +1,27 @@
+{
+  "state": "prepared, blocked from activation",
+  "selectedNow": {
+    "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "intendedSelection": {
+    "terms": "terms:2026-09-07.r1:79e51545002ee966",
+    "privacy": "privacy:2026-09-07.r1:53a7fb0593085945"
+  },
+  "documentVersion": "2026-09-07.r1",
+  "effectiveDate": null,
+  "publicationDate": null,
+  "requirements": {
+    "publicationFacts": false,
+    "environmentOperations": false,
+    "liabilityClause": false
+  },
+  "activationAllowed": false,
+  "files": {
+    "catalog.next.json": "dcc86e363b9cdc0215ba5db4b660aa03f4ed4aff127b9ce21f6419ab28459dc0",
+    "activate.sql": "893441c941894e446a17bf123660d55378308b999ef7b84f564e366d136645d8",
+    "rollback.sql": "547769055fe5baba1a24b1b40cafeb580d7bcad63a0823f0cb7c891c305fee0b",
+    "catalog-activation.patch": "a5ba6c76e02d5892509132e60b083a0073febee14dd67a8c5e868ef3e3e36c89",
+    "catalog.rollback.json": "579f6529b3b6e0e73f908784832bdb8858fec28508bc3221ff1602385706ccf7"
+  }
+}

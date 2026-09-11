@@ -1,0 +1,63 @@
+import { useEffect, useRef } from "react";
+import { ArrowLeft } from "lucide-react";
+import { useLocation, useNavigate } from "react-router";
+import { useAuth } from "../../useAuth.js";
+import roraLogo from "../../assets/RoraSM.png";
+import InfoLink from "./InfoLink.jsx";
+import { infoFallback, infoOrigin } from "./infoNavigation.js";
+import "./legal-document.css";
+
+export default function InfoPageFrame({ title, updated, policyKey, children, documentNotice, className = "" }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const heading = useRef(null);
+  const scrollBody = useRef(null);
+  const { user, legalStatus, legalLoading, legalAccepting, legalError, acceptLegalPolicies } = useAuth();
+  const acceptance = legalStatus?.[policyKey === "terms" ? "acceptedTerms" : "acceptedPrivacy"];
+  const accepted = acceptance?.isCurrent;
+  const acceptedDate = acceptance?.acceptedAt ? new Date(acceptance.acceptedAt) : null;
+  const acceptedAt = acceptedDate && !Number.isNaN(acceptedDate.getTime()) ? acceptedDate.toLocaleString() : "";
+  const origin = infoOrigin(location);
+  function back() {
+    const distance = window.history.state?.idx - location.state?.infoReturnIndex;
+    if (origin && Number.isInteger(distance) && distance > 0) navigate(-distance);
+    else navigate(origin ? `${origin.pathname}${origin.search}${origin.hash}` : infoFallback(location, user ? "/app" : "/login"), { replace: true, state: origin?.state });
+  }
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    scrollBody.current?.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [title]);
+  return <div className={`info-page ${className}`}>
+    <header className="info-header">
+      <div className="info-brand-row">
+        <button type="button" className="info-back" onClick={back}><ArrowLeft size={17} aria-hidden="true" /> Back</button>
+        <img src={roraLogo} alt="Rora" className="info-logo" />
+      </div>
+      <nav className="info-page-links" aria-label="Policies and support">
+        {[['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy'], ['/legal/history', 'History'], ['/contact', 'Contact us']].map(([to, label]) =>
+          <InfoLink key={to} to={to} aria-current={location.pathname === to ? "page" : undefined}>{label}</InfoLink>)}
+      </nav>
+    </header>
+    <div className="info-scroll-body" ref={scrollBody}>
+    <div className="info-title-row">
+      <div><p className="info-eyebrow">Rora / {policyKey || className.includes("legal-reader") ? "Legal" : "Support"}</p><h1 ref={heading} tabIndex={-1}>{title}</h1></div>
+      {(updated || documentNotice) && <div className="info-document-meta">{updated && <p className="info-updated">Last updated {updated}</p>}{documentNotice && <div className="info-document-notice">{documentNotice}</div>}</div>}
+    </div>
+    {children}
+    <footer className="info-footer">
+      <p>© {new Date().getFullYear()} rorasocial</p>
+      <button type="button" className="info-back info-footer-back" aria-label="Return to previous page" onClick={back}><ArrowLeft size={17} aria-hidden="true" /> Back</button>
+      {user && policyKey && <div className="info-consent">
+        <p role="status">{legalLoading ? "Checking acknowledgment…" : accepted ? acceptedAt ? `${policyKey === "privacy" ? "Privacy acknowledgment recorded" : "Terms acceptance recorded"} on ${acceptedAt}` : "Your acknowledgment is recorded." : "No current acknowledgment is recorded."}</p>
+        {!accepted && <p>By selecting Accept and Continue, you agree to the Terms of Service and acknowledge the Privacy Policy. This does not give consent to every use of information.</p>}
+        {!accepted && <button type="button" className="info-action" disabled={legalLoading || legalAccepting} onClick={async () => {
+          const result = await acceptLegalPolicies();
+          if (result?.acceptedAll) back();
+        }}>{legalAccepting ? "Accepting…" : "Accept and Continue"}</button>}
+        {legalError && <p className="info-error" role="alert">{legalError}</p>}
+      </div>}
+    </footer>
+    </div>
+  </div>;
+}

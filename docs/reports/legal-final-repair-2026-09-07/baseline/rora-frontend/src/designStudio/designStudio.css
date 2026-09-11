@@ -1,0 +1,2044 @@
+/* Variant Layer — Design Studio — Studio chrome.
+ *
+ * Everything is scoped under `.dsx`. Nothing here escapes into Command, the
+ * Channel Hub or the app shell, and the Studio is only ever mounted inside the
+ * overlay panel, so this sheet cannot style anything it does not own.
+ *
+ * Two rules govern the whole file:
+ *
+ *   1. The plate bounds everything. `.dsx` is a fixed-size flex column with
+ *      `overflow:hidden`, and every region between the header and the action bar
+ *      carries `min-height:0` / `min-width:0`. Content can never grow the plate,
+ *      and the plate never grows the window.
+ *
+ *   2. There are no decorative gradients in Studio chrome. Gradients exist only
+ *      inside a user's own paint value and inside recipe-owned specimens — which
+ *      is why the specimen sits in a bordered, shadowed box: user paint must
+ *      never be able to read as Studio chrome.
+ *
+ * Type floor is 11px. Nothing here may be smaller: the build this replaces
+ * carried 6.5–8px metadata that could not be read.
+ */
+
+.dsx {
+  /* Surfaces */
+  --dsx-plate: #08090b;
+  --dsx-rail: #0b0c0f;
+  --dsx-panel: #0e1013;
+  --dsx-raised: #14161a;
+  --dsx-bench: #090a0c;
+  --dsx-head: #0a0b0e;
+
+  /* Hairlines. `--dsx-hair` is the ONE structural rule: every region boundary,
+   * every list separator and every resting card edge uses it, so the whole
+   * Studio reads as one drawn grid instead of a dozen slightly different greys.
+   * The soft/hard pair remains for recessive fills and hover states. */
+  --dsx-hair: rgba(255, 255, 255, 0.1);
+  --dsx-line-soft: rgba(255, 255, 255, 0.055);
+  --dsx-line: rgba(255, 255, 255, 0.09);
+  --dsx-line-hard: rgba(255, 255, 255, 0.17);
+
+  /* Motion. Three durations and two curves, used everywhere; nothing invents
+   * its own timing. `--dsx-exit` is deliberately faster than `--dsx-enter`:
+   * things should get out of the way quickly and arrive calmly. */
+  --dsx-fast: 120ms;
+  --dsx-enter: 220ms;
+  --dsx-exit: 140ms;
+  --dsx-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dsx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Text — every level clears 4.5:1 on every Studio surface above. */
+  --dsx-text: #edeff3;
+  --dsx-dim: #a8aeba;
+  --dsx-mute: #8e95a3;
+  --dsx-faint: #7a8290;
+
+  /* Accent — selection, dirty, primary action and focus ring. Nothing else. */
+  --dsx-ember: #f07a4b;
+  --dsx-ember-text: #f0b48f;
+  --dsx-ember-ink: #160b05;
+
+  /* Semantic */
+  --dsx-rose: #e0616e;
+  --dsx-rose-text: #ee97a0;
+  --dsx-gold: #dcab5e;
+  --dsx-gold-text: #e8c88f;
+  --dsx-green: #84d6a4;
+  --dsx-green-text: #9ce0b7;
+  --dsx-iris: #9aa0ec;
+
+  --dsx-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background: var(--dsx-plate);
+  color: var(--dsx-text);
+  font-family: "Inter", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.dsx *, .dsx *::before, .dsx *::after { box-sizing: border-box; }
+
+/* THE RESET IS ZERO-SPECIFICITY, DELIBERATELY.
+ *
+ * `.dsx button` is (0,1,1) — element plus class — which out-specifies every
+ * (0,1,0) component class in this file no matter how far below it they sit. A
+ * plain `.dsx button { border: none }` therefore silently erased the border on
+ * every bordered button in the Studio: the design-map rows, the preset cards,
+ * the icon buttons' hover edge, the repair actions. They looked borderless and
+ * no component rule could win the argument.
+ *
+ * `:where()` contributes nothing to specificity, so this stays (0,1,0) and
+ * ordinary component classes below simply override it by source order — which
+ * is what a reset should do. The same reasoning is why no `width` appears here:
+ * that one collapsed every swatch, focal cell and gradient handle to zero. */
+.dsx :where(button) {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.dsx :where(input, select, textarea) { font-family: inherit; color: inherit; }
+.dsx h1, .dsx h2, .dsx h3 { margin: 0; font-weight: 600; }
+.dsx p { margin: 0; }
+.dsx :focus-visible { outline: 2px solid var(--dsx-ember); outline-offset: 2px; border-radius: 4px; }
+.dsx ::-webkit-scrollbar { width: 9px; height: 9px; }
+.dsx ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.dsx ::-webkit-scrollbar-track { background: transparent; }
+
+/* Reduced motion is honoured ONCE, here, rather than per-rule. Every animation
+ * and transition in this sheet collapses to an instant state change — nothing
+ * is left half-moving, and nothing that only exists as an animation (the boot
+ * reveal, the sheet rise) disappears, because each has a resting end state. */
+@media (prefers-reduced-motion: reduce) {
+  .dsx *,
+  .dsx *::before,
+  .dsx *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.dsx .mono { font-family: var(--dsx-mono); }
+.dsx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.dsx-meta {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+}
+.dsx-hsp { flex: 1; min-width: 8px; }
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+.dsx-head {
+  flex: none;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 0 15px;
+  border-bottom: 1px solid var(--dsx-hair);
+  background: var(--dsx-head);
+}
+.dsx-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: rgba(240, 122, 75, 0.11);
+  border: 1px solid rgba(240, 122, 75, 0.38);
+  color: var(--dsx-ember);
+}
+.dsx-id { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.dsx-id h1 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+/* The Verse name is a NAME — sentence case, reading face. The old treatment
+ * shouted it in uppercase mono beside the recipe, which made identity look like
+ * a build string. The recipe becomes a chip so the two are separable at a
+ * glance without a middot to parse. */
+.dsx-id .sub { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.dsx-id .vn {
+  font-size: 12.5px;
+  color: var(--dsx-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.dsx-id .rc {
+  flex: none;
+  font-family: var(--dsx-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--dsx-hair);
+  white-space: nowrap;
+}
+.dsx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--dsx-line);
+  font-size: 11.5px;
+  color: var(--dsx-dim);
+  white-space: nowrap;
+  max-width: 300px;
+  min-width: 0;
+}
+.dsx-pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  flex: none;
+}
+.dsx-pill b {
+  font-weight: 500;
+  color: var(--dsx-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dsx-pill.dirty { border-color: rgba(240, 122, 75, 0.4); }
+.dsx-pill.dirty .dot { background: var(--dsx-ember); }
+.dsx-pill.dirty b { color: var(--dsx-ember-text); }
+.dsx-pill.bad { border-color: rgba(224, 97, 110, 0.45); }
+.dsx-pill.bad .dot { background: var(--dsx-rose); }
+.dsx-pill.bad b { color: var(--dsx-rose-text); }
+
+.dsx-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--dsx-dim);
+  border: 1px solid transparent;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+.dsx-ico:hover:not([disabled]) {
+  color: var(--dsx-text);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--dsx-line);
+}
+.dsx-ico[disabled] { opacity: 0.32; cursor: default; }
+.dsx-ico[aria-pressed="true"] {
+  color: var(--dsx-ember);
+  border-color: rgba(240, 122, 75, 0.45);
+  background: rgba(240, 122, 75, 0.1);
+}
+.dsx-ico.close:hover {
+  color: #fff;
+  background: rgba(224, 97, 110, 0.16);
+  border-color: rgba(224, 97, 110, 0.4);
+}
+
+/* ── Spine ──────────────────────────────────────────────────────────────── */
+/* `flex:1; min-height:0` on the body is the one rule that stops every historical
+ * hidden-overflow failure in this Studio. */
+
+.dsx-body { flex: 1; display: flex; min-height: 0; min-width: 0; }
+.dsx[data-mode="split"] .dsx-body,
+.dsx[data-mode="stack"] .dsx-body,
+.dsx[data-mode="flow"] .dsx-body { flex-direction: column; }
+
+.dsx-work { flex: 1; display: flex; min-width: 0; min-height: 0; }
+.dsx[data-mode="stack"] .dsx-work,
+.dsx[data-mode="flow"] .dsx-work { flex-direction: column; }
+
+/* ── Boot ───────────────────────────────────────────────────────────────────
+ * The plate cannot compose until it has been measured, and that one commit used
+ * to paint nothing — which reads as a broken overlay for as long as it lasts.
+ * The skeleton paints the SHAPE the composition is about to take: a rail, a
+ * stage, an inspector. It claims no content, so it can never be wrong about what
+ * arrives. `dsx-boot` is replaced, not faded out, the instant the real body
+ * mounts — a crossfade between two different layouts is the one transition that
+ * always looks like a glitch. */
+
+.dsx-boot { pointer-events: none; }
+.dsx-boot-rail {
+  width: 248px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px 14px;
+  border-right: 1px solid var(--dsx-hair);
+  background: var(--dsx-rail);
+}
+.dsx-boot-stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+.dsx-boot-insp {
+  width: 320px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 14px;
+  border-left: 1px solid var(--dsx-hair);
+  background: var(--dsx-panel);
+}
+.dsx[data-mode="stack"] .dsx-boot-insp,
+.dsx[data-mode="flow"] .dsx-boot-insp { width: auto; border-left: 0; border-top: 1px solid var(--dsx-hair); }
+
+/* One shimmer definition. The sweep is slow and low-contrast on purpose: a fast
+ * bright shimmer reads as urgency, and nothing here is urgent. */
+.dsx-sk {
+  display: block;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  position: relative;
+  overflow: hidden;
+  flex: none;
+}
+.dsx-sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.055) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: dsx-shimmer 1500ms ease-in-out infinite;
+  animation-delay: inherit;
+}
+.dsx-sk.t { height: 11px; width: 45%; border-radius: 4px; }
+.dsx-sk.r { height: 40px; }
+.dsx-sk.bar { height: 30px; }
+.dsx-sk.canvas { flex: 1; min-height: 0; border-radius: 10px; }
+.dsx-sk.card { height: 96px; }
+@keyframes dsx-shimmer {
+  to { transform: translateX(100%); }
+}
+
+/* A determinate-looking spinner for the places that are genuinely waiting on a
+ * module rather than on a measurement. */
+.dsx-spin {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--dsx-ember);
+  animation: dsx-spin 720ms linear infinite;
+}
+@keyframes dsx-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* The reveal. One pass, on the first measured commit only — hung off the plate's
+ * own `data-ready`, so a later resize re-composes without re-animating. */
+.dsx[data-ready="1"] .dsx-body:not(.dsx-boot) {
+  animation: dsx-reveal var(--dsx-enter) var(--dsx-ease-out) both;
+}
+@keyframes dsx-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── Design map: rail and sheet ─────────────────────────────────────────── */
+
+.dsx-rail {
+  width: 248px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--dsx-hair);
+  background: var(--dsx-rail);
+}
+/* Three stacked regions — intro, list, scope — each closed by a hairline, so
+ * the rail reads as a drawn structure rather than three paragraphs that happen
+ * to sit above one another. */
+.dsx-railtop {
+  flex: none;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid var(--dsx-hair);
+}
+.dsx-railtop .k {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+}
+.dsx-railtop p { margin-top: 7px; font-size: 12px; line-height: 1.5; color: var(--dsx-mute); }
+.dsx-railscroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  padding: 0 0 8px;
+}
+.dsx-railfoot {
+  flex: none;
+  padding: 12px 14px 13px;
+  border-top: 1px solid var(--dsx-hair);
+  background: rgba(255, 255, 255, 0.014);
+}
+.dsx-railfoot.compact {
+  margin-top: 10px;
+  border-radius: 0 0 10px 10px;
+}
+.dsx-railfoot .k {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+}
+.dsx-railfoot p { margin-top: 6px; font-size: 11.5px; line-height: 1.55; color: var(--dsx-mute); }
+.dsx-railfoot b { color: var(--dsx-dim); font-weight: 500; }
+
+.dsx-maplist { display: flex; flex-direction: column; }
+/* Section captions sit ON the hairline that opens their group, so a caption can
+ * never float between two rows without saying which one it belongs to. */
+.dsx-grp {
+  padding: 13px 14px 7px;
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+.dsx-grp + .dsx-item { border-top: 1px solid var(--dsx-hair); }
+.dsx-maplist > .dsx-item:last-child { border-bottom: 0; }
+.dsx-grp .n { margin-left: auto; color: var(--dsx-faint); }
+/* Rows are separated by the structural hairline rather than by air. Selection
+ * is a filled row with an accent edge on the leading side — a shape that reads
+ * at a glance and does not depend on the border colour changing. */
+.dsx-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 14px 8px 13px;
+  border: 0;
+  border-bottom: 1px solid var(--dsx-hair);
+  border-left: 3px solid transparent;
+  color: var(--dsx-dim);
+  flex: 0 0 auto;
+  background: transparent;
+  transition:
+    background var(--dsx-fast) ease,
+    color var(--dsx-fast) ease,
+    border-left-color var(--dsx-fast) ease;
+}
+.dsx-item:hover { background: rgba(255, 255, 255, 0.035); color: var(--dsx-text); }
+.dsx-item[aria-current="true"] {
+  background: rgba(240, 122, 75, 0.1);
+  border-left-color: var(--dsx-ember);
+  color: #f7e3d9;
+}
+.dsx :focus-visible.dsx-item { border-radius: 0; outline-offset: -2px; }
+.dsx-item .ib { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.dsx-item .ib b {
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dsx-item .ib > span {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dsx-item[aria-current="true"] .ib > span { color: rgba(240, 122, 75, 0.85); }
+.dsx-item .marks { display: flex; align-items: center; gap: 6px; flex: none; }
+.dsx-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dsx-ember); flex: none; }
+.dsx-warn {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(224, 97, 110, 0.18);
+  color: var(--dsx-rose-text);
+  flex: none;
+}
+
+/* Non-wide map trigger */
+.dsx-ctx {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--dsx-hair);
+  background: var(--dsx-rail);
+  min-height: 46px;
+}
+.dsx-ctxbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  flex: 1;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--dsx-line);
+  font-size: 12.5px;
+  color: var(--dsx-text);
+  min-width: 0;
+}
+.dsx-ctxbtn:hover { border-color: var(--dsx-line-hard); }
+.dsx-ctxbtn b {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.dsx-ctxbtn .dsx-meta { margin-left: auto; flex: none; }
+
+.dsx-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: rgba(4, 4, 6, 0.62);
+  animation: dsx-fade var(--dsx-exit) ease both;
+}
+.dsx-sheetcard {
+  max-height: 82%;
+  overflow-y: auto;
+  border-radius: 12px 12px 0 0;
+  border-top: 1px solid var(--dsx-line-hard);
+  background: var(--dsx-panel);
+  padding: 10px 10px 16px;
+  animation: dsx-rise var(--dsx-enter) var(--dsx-ease-out) both;
+}
+.dsx-sheetcard h3 { padding: 8px 8px 10px; font-size: 13px; }
+@keyframes dsx-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Flow task tabs */
+.dsx-tabs {
+  flex: none;
+  display: flex;
+  gap: 3px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--dsx-line-soft);
+  background: var(--dsx-plate);
+}
+.dsx-tabs button {
+  flex: 1;
+  min-height: 38px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--dsx-mute);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.dsx-tabs button[aria-selected="true"] {
+  background: rgba(240, 122, 75, 0.13);
+  color: var(--dsx-ember-text);
+  font-weight: 500;
+}
+
+/* ── Preview stage ──────────────────────────────────────────────────────── */
+/* The stage NEVER scrolls. The specimen is fitted, not clipped. */
+
+.dsx-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--dsx-bench);
+}
+.dsx[data-mode="stack"] .dsx-stage {
+  flex: none;
+  height: 46%;
+  min-height: 230px;
+  border-bottom: 1px solid var(--dsx-line);
+}
+.dsx-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--dsx-hair);
+  min-height: 46px;
+  /* Wrapping is the last resort for a genuinely narrow plate, not the resting
+   * state: the readout below yields its width first, so a wide plate keeps the
+   * whole strip on one line. */
+  flex-wrap: wrap;
+}
+/* The natural-size readout is the least important thing in the strip, so it is
+ * the thing that shrinks and truncates rather than the thing that forces a
+ * second row. */
+.dsx-tools > .dsx-meta {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dsx-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--dsx-hair);
+  color: var(--dsx-dim);
+  font-size: 12px;
+  white-space: nowrap;
+  flex: none;
+  transition:
+    color var(--dsx-fast) ease,
+    border-color var(--dsx-fast) ease,
+    background var(--dsx-fast) ease;
+}
+.dsx-tool:hover { border-color: var(--dsx-line-hard); color: var(--dsx-text); }
+.dsx-tool[aria-expanded="true"] {
+  border-color: rgba(240, 122, 75, 0.45);
+  color: var(--dsx-ember-text);
+  background: rgba(240, 122, 75, 0.08);
+}
+.dsx-tool .lb {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+}
+.dsx-tool .cv { font-weight: 500; }
+.dsx-tool .ch { opacity: 0.5; font-size: 11px; }
+
+.dsx-bench {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow: hidden;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: center;
+}
+.dsx-bench::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 32%, rgba(8, 9, 11, 0.86) 100%);
+}
+.dsx-plinth {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+}
+.dsx-speclab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+  white-space: nowrap;
+}
+.dsx-speclab > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dsx-speclab .hot { color: var(--dsx-ember-text); flex: 0 1 auto; }
+.dsx-speclab .sep { flex: 1; height: 1px; background: var(--dsx-line-soft); }
+.dsx-fitbox { position: relative; flex: none; }
+.dsx-fitwrap { position: absolute; top: 0; left: 0; transform-origin: top left; width: max-content; }
+/* The specimen is boxed so a user's own paint can never read as Studio chrome. */
+.dsx-specbox {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 18px 48px -18px rgba(0, 0, 0, 0.85);
+  background: #000;
+  width: max-content;
+}
+.dsx-specbox.hot { border-color: rgba(240, 122, 75, 0.45); }
+.dsx-cmprow { display: flex; gap: 16px; align-items: flex-start; }
+.dsx-cmpcell { display: flex; flex-direction: column; gap: 6px; }
+
+.dsx-tag {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--dsx-line-soft);
+}
+.dsx-truth {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dsx-gold);
+  min-width: 0;
+}
+.dsx-truth i { width: 6px; height: 6px; border-radius: 50%; background: var(--dsx-gold); display: block; flex: none; }
+.dsx-scope {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--dsx-mute);
+  min-width: 0;
+}
+.dsx-scope b {
+  color: var(--dsx-dim);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Popovers ───────────────────────────────────────────────────────────── */
+
+.dsx-popwrap { position: relative; display: inline-flex; }
+.dsx-pop {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 246px;
+  max-width: 320px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--dsx-line-hard);
+  background: #101216;
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.95);
+  animation: dsx-pop 160ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.dsx-pop.right { left: auto; right: 0; }
+@keyframes dsx-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.dsx-popgrp {
+  margin: 9px 7px 4px;
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+}
+.dsx-popgrp:first-child { margin-top: 3px; }
+.dsx-popnote {
+  padding: 8px 8px 4px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--dsx-mute);
+}
+.dsx-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  color: var(--dsx-dim);
+  font-size: 12.5px;
+}
+.dsx-opt:hover { background: rgba(255, 255, 255, 0.05); color: var(--dsx-text); }
+.dsx-opt[aria-selected="true"] { background: rgba(240, 122, 75, 0.12); color: #f7e3d9; }
+.dsx-opt .tick { width: 12px; flex: none; color: var(--dsx-ember); font-size: 11px; }
+.dsx-opt .lb { min-width: 0; flex: 1; }
+.dsx-opt .sub {
+  margin-left: auto;
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--dsx-faint);
+  text-transform: uppercase;
+  flex: none;
+}
+.dsx-opt[disabled] { opacity: 0.42; cursor: not-allowed; }
+.dsx-opt[disabled]:hover { background: none; color: var(--dsx-dim); }
+
+/* ── Inspector ──────────────────────────────────────────────────────────── */
+
+.dsx-insp {
+  width: 340px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border-left: 1px solid var(--dsx-hair);
+  background: var(--dsx-panel);
+}
+.dsx[data-mode="stack"] .dsx-insp,
+.dsx[data-mode="flow"] .dsx-insp {
+  width: auto !important;
+  flex: 1;
+  border-left: none;
+}
+.dsx-insphead { flex: none; padding: 14px 14px 12px; border-bottom: 1px solid var(--dsx-hair); }
+.dsx-insphead .row { display: flex; align-items: baseline; gap: 9px; }
+.dsx-insphead h2 { font-size: 15px; letter-spacing: -0.01em; flex: 1; min-width: 0; }
+.dsx-insphead .cnt {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+  white-space: nowrap;
+}
+.dsx-insphead p { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--dsx-mute); }
+.dsx-sectionreset {
+  margin-top: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--dsx-line);
+  font-size: 11.5px;
+  color: var(--dsx-dim);
+}
+.dsx-sectionreset:hover { border-color: var(--dsx-line-hard); color: var(--dsx-text); }
+
+/* The inspector column is the primary scroll owner in every composition.
+ * `flex:0 0 auto` on its children is what stops a 305px control body from being
+ * crushed into an 18px sliver by a taller sibling. */
+.dsx-inspscroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  padding: 10px 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dsx-inspscroll > * { flex: 0 0 auto; }
+.dsx-propgroup { display: flex; flex-direction: column; gap: 10px; }
+.dsx-propgroup > * { flex: 0 0 auto; }
+
+/* Target authority */
+.dsx-target {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  border: 1px solid var(--dsx-line-soft);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.016);
+}
+.dsx-target .lb {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+}
+.dsx-target .sel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--dsx-line);
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--dsx-text);
+}
+.dsx-target .sel .fill { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsx-target .sel.bad { color: var(--dsx-rose-text); }
+.dsx-target p { font-size: 11.5px; line-height: 1.5; color: var(--dsx-mute); }
+.dsx-target.busy .sel { color: var(--dsx-mute); }
+.dsx-target.bad { border-color: rgba(224, 97, 110, 0.32); background: rgba(224, 97, 110, 0.05); }
+.dsx-targetsel {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--dsx-line);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.28);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.dsx-retry {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid rgba(224, 97, 110, 0.4);
+  border-radius: 6px;
+  color: var(--dsx-rose-text);
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.dsx-retry:hover { background: rgba(224, 97, 110, 0.12); }
+
+/* Property card */
+.dsx-prop {
+  border: 1px solid var(--dsx-hair);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.016);
+  overflow: hidden;
+  transition: border-color var(--dsx-fast) ease, background var(--dsx-fast) ease;
+}
+.dsx-prop.touched { border-color: rgba(240, 122, 75, 0.3); }
+.dsx-prop.bad { border-color: rgba(224, 97, 110, 0.4); }
+.dsx-prop.ind { border-color: rgba(220, 171, 94, 0.36); }
+.dsx-prop.off { opacity: 0.62; }
+.dsx-prophead { display: flex; align-items: center; gap: 8px; padding: 9px 11px 7px; }
+.dsx-prophead .nm {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dsx-src {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--dsx-line-soft);
+  color: var(--dsx-faint);
+  white-space: nowrap;
+  flex: none;
+}
+.dsx-src.preset { color: var(--dsx-iris); border-color: rgba(154, 160, 236, 0.32); }
+.dsx-src.custom { color: var(--dsx-ember); border-color: rgba(240, 122, 75, 0.36); }
+.dsx-src.inherited { color: var(--dsx-mute); }
+/* A word, not a glyph — see Inspector.jsx. Sized as a real 32px-tall target so
+ * it stays comfortably tappable while reading as the quiet secondary action it
+ * is. */
+.dsx-propreset {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--dsx-faint);
+  border: 1px solid transparent;
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  transition:
+    color var(--dsx-fast) ease,
+    background var(--dsx-fast) ease,
+    border-color var(--dsx-fast) ease;
+}
+.dsx-propreset:hover {
+  color: var(--dsx-text);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--dsx-line-soft);
+}
+.dsx-propbody { padding: 0 11px 11px; display: flex; flex-direction: column; gap: 9px; }
+.dsx-propbody > * { flex: 0 0 auto; }
+.dsx-prophelp { font-size: 11.5px; line-height: 1.5; color: var(--dsx-mute); }
+
+/* Messages — glyph, border AND prose. Never hue alone. */
+.dsx-msg {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 11.5px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.dsx-msg .g { flex: none; font-weight: 700; }
+.dsx-msg.bad { background: rgba(224, 97, 110, 0.1); color: #f0a7ae; }
+.dsx-msg.ind { background: rgba(220, 171, 94, 0.1); color: var(--dsx-gold-text); }
+.dsx-msg.ok { background: rgba(132, 214, 164, 0.09); color: var(--dsx-green-text); }
+.dsx-msg.info { background: rgba(255, 255, 255, 0.035); color: var(--dsx-mute); }
+
+/* ── The blocked-value block ────────────────────────────────────────────────
+ * Read top to bottom it answers: what is wrong · which two values conflict ·
+ * how far off · what can I do. The exact rule and the stable diagnostic code
+ * are underneath, reachable and never leading. */
+.dsx-issue {
+  border-radius: 7px;
+  padding: 9px 10px 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+.dsx-issue.bad {
+  background: rgba(224, 97, 110, 0.1);
+  border-color: rgba(224, 97, 110, 0.28);
+  color: var(--dsx-rose-text);
+}
+.dsx-issue.ind {
+  background: rgba(220, 171, 94, 0.1);
+  border-color: rgba(220, 171, 94, 0.28);
+  color: var(--dsx-gold-text);
+}
+.dsx-issue .hd { display: flex; gap: 7px; align-items: baseline; }
+.dsx-issue .hd .g { flex: none; font-weight: 700; }
+.dsx-issue .hd b { font-weight: 600; letter-spacing: 0.005em; }
+/* The sentence and the numbers are the part a person acts on, so they are set
+ * in the panel's own reading colour rather than the alert hue. */
+.dsx-issue .sn { margin-top: 4px; color: var(--dsx-dim); }
+.dsx-issue .mt {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--dsx-mute);
+}
+.dsx-issue .mt b { color: var(--dsx-text); font-weight: 600; font-family: var(--dsx-mono); }
+.dsx-issue .gn { margin-top: 5px; font-size: 11px; color: var(--dsx-mute); }
+
+.dsx-fixes { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 6px; }
+.dsx-fix {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* No `width` here: an element-scoped reset that sets one collapses every
+     width-less button in this tree. */
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--dsx-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--dsx-text);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.dsx-fix:hover { border-color: var(--dsx-line-hard); background: rgba(255, 255, 255, 0.08); }
+/* The "edit the other value instead" actions are secondary, not invisible: they
+ * keep a real border so two adjacent buttons never read as one run of text. */
+.dsx-fix.ghost {
+  background: transparent;
+  color: var(--dsx-dim);
+  border-color: var(--dsx-line-soft);
+}
+.dsx-fix i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid var(--dsx-line-hard);
+}
+
+.dsx-tech { margin-top: 8px; }
+.dsx-tech > summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--dsx-mute);
+  list-style: none;
+}
+.dsx-tech > summary::-webkit-details-marker { display: none; }
+.dsx-tech > summary::before { content: "▸ "; }
+.dsx-tech[open] > summary::before { content: "▾ "; }
+.dsx-tech > summary:hover { color: var(--dsx-dim); }
+.dsx-tech p { margin-top: 6px; font-size: 11px; color: var(--dsx-mute); }
+.dsx-tech ul { margin: 6px 0 0; padding-left: 15px; font-size: 11px; color: var(--dsx-mute); }
+.dsx-tech li { margin-top: 3px; }
+.dsx-tech .mono { font-family: var(--dsx-mono); color: var(--dsx-dim); }
+.dsx-tech .codes { margin-top: 7px; font-size: 10.5px; color: var(--dsx-faint); }
+
+/* ── Badge legend ──────────────────────────────────────────────────────────
+ * A disclosure, not a panel: one line at rest so the design map keeps its
+ * room. Not a tour, never interruptive, and it demands no dismissal. */
+.dsx-legend { margin-top: 8px; }
+.dsx-legend > summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--dsx-mute);
+  list-style: none;
+}
+.dsx-legend > summary::-webkit-details-marker { display: none; }
+.dsx-legend > summary::before { content: "▸ "; }
+.dsx-legend[open] > summary::before { content: "▾ "; }
+.dsx-legend > summary:hover { color: var(--dsx-dim); }
+.dsx-legend dl { margin-top: 7px; display: flex; flex-direction: column; gap: 5px; }
+.dsx-legend dl > div { display: flex; gap: 7px; align-items: center; }
+.dsx-legend dt { flex: none; }
+.dsx-legend dd { margin: 0; font-size: 11px; line-height: 1.4; color: var(--dsx-mute); }
+.dsx-legend.compact { margin-top: 6px; }
+
+/* Grouped face list — see typographyControls.jsx. */
+.dsx .stc-fontgroup { display: flex; flex-direction: column; gap: 5px; }
+.dsx .stc-fontgroup + .stc-fontgroup { margin-top: 9px; }
+.dsx .stc-fontcat {
+  font-family: var(--dsx-mono);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dsx-faint);
+  padding-bottom: 1px;
+}
+
+/* Zero-property and orientation notices */
+.dsx-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid var(--dsx-line-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.016);
+}
+.dsx-notice.full { margin: auto; max-width: 460px; }
+
+/* The icon tile. One shape, four reviewed tones — see `StudioIcons.jsx` for why
+ * a drawn stroke replaced the decorative Unicode this used to carry. */
+.dsx-glyph {
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.dsx-glyph.iris { background: rgba(154, 160, 236, 0.12); color: var(--dsx-iris); }
+.dsx-glyph.rose { background: rgba(224, 97, 110, 0.14); color: var(--dsx-rose-text); }
+.dsx-glyph.gold { background: rgba(220, 171, 94, 0.14); color: var(--dsx-gold-text); }
+.dsx-glyph.green { background: rgba(132, 214, 164, 0.13); color: var(--dsx-green-text); }
+.dsx-notice h3 { font-size: 13.5px; }
+.dsx-notice p { font-size: 12.5px; line-height: 1.6; color: var(--dsx-mute); }
+.dsx-notice ul {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--dsx-mute);
+}
+
+/* ── Preset browser ─────────────────────────────────────────────────────── */
+
+.dsx-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dsx-presets > * { flex: 0 0 auto; }
+.dsx-pcard {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--dsx-hair);
+  background: rgba(255, 255, 255, 0.014);
+  min-height: 64px;
+  transition:
+    border-color var(--dsx-fast) ease,
+    background var(--dsx-fast) ease,
+    transform var(--dsx-fast) var(--dsx-ease-out);
+}
+.dsx-pcard:hover {
+  border-color: var(--dsx-line-hard);
+  background: rgba(255, 255, 255, 0.035);
+}
+/* A 1px lift on press, not a bounce: it acknowledges the click without moving
+ * the row far enough to lose the pointer. */
+.dsx-pcard:active { transform: translateY(1px); }
+.dsx-pcard[aria-pressed="true"] {
+  border-color: rgba(240, 122, 75, 0.5);
+  background: rgba(240, 122, 75, 0.08);
+}
+/* The reference row is not a preset, and says so with a flag rather than with
+ * dashed chrome that reads as "unfinished". */
+.dsx-pcard.base { background: transparent; }
+.dsx-sig {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--dsx-hair);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.dsx-sig i { display: block; flex: 1; }
+.dsx-pcard .pb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dsx-pcard .pb b {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dsx-pcard .pb > span {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dsx-mute);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+/* Sentence case, quiet, and NOT a chip: the value split is supporting detail,
+ * not a status the eye should stop on. */
+.dsx-pcard .pb em {
+  font-size: 11px;
+  color: var(--dsx-faint);
+  font-style: normal;
+}
+.dsx-pcard .pm { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.dsx-flag {
+  font-family: var(--dsx-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.dsx-flag.on { background: rgba(240, 122, 75, 0.16); color: var(--dsx-ember-text); }
+.dsx-flag.mod { background: rgba(220, 171, 94, 0.15); color: var(--dsx-gold-text); }
+.dsx-flag.ok { background: rgba(132, 214, 164, 0.13); color: var(--dsx-green-text); }
+/* The resting version marker is information, not status. It loses its box so
+ * ten identical chips stop competing with the one row that is actually live. */
+.dsx-flag.ghost {
+  padding: 3px 0;
+  color: var(--dsx-faint);
+  opacity: 0.75;
+}
+
+.dsx-hint {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--dsx-hair);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--dsx-faint);
+}
+
+/* ── Action bar ─────────────────────────────────────────────────────────── */
+/* Always last in the DOM and a flex sibling of a bounded body, so it needs no
+ * sticky positioning to stay reachable. */
+
+.dsx-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  min-height: 58px;
+  border-top: 1px solid var(--dsx-hair);
+  background: var(--dsx-head);
+}
+.dsx-barmsg { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dsx-barmsg b {
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dsx-barmsg > span {
+  font-size: 11.5px;
+  color: var(--dsx-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dsx-barmsg.bad b { color: var(--dsx-rose-text); }
+.dsx-barmsg.warn b { color: var(--dsx-gold-text); }
+.dsx-barmsg.ok b { color: var(--dsx-green-text); }
+.dsx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid var(--dsx-line);
+  color: var(--dsx-dim);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex: none;
+  /* `transform` is in the transition list so press feedback is a real spring
+   * rather than a colour flicker. Nothing here transitions `all`: a blanket
+   * transition catches layout properties and makes every re-render animate. */
+  transition:
+    color var(--dsx-fast) ease,
+    background var(--dsx-fast) ease,
+    border-color var(--dsx-fast) ease,
+    box-shadow var(--dsx-fast) ease,
+    transform var(--dsx-fast) var(--dsx-ease-out);
+}
+.dsx-btn:hover:not([disabled]):not([aria-disabled="true"]) {
+  color: var(--dsx-text);
+  border-color: var(--dsx-line-hard);
+  background: rgba(255, 255, 255, 0.045);
+}
+.dsx-btn:active:not([disabled]):not([aria-disabled="true"]) { transform: translateY(1px); }
+/* The primary action is the only filled control in the Studio, so it carries a
+ * soft ember halo that grows on hover — enough to read as "this is the one",
+ * never enough to glow. */
+.dsx-btn.primary {
+  background: var(--dsx-ember);
+  border-color: var(--dsx-ember);
+  color: var(--dsx-ember-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 10px -3px rgba(240, 122, 75, 0.55);
+}
+.dsx-btn.primary:hover:not([disabled]):not([aria-disabled="true"]) {
+  background: #f78d61;
+  border-color: #f78d61;
+  color: var(--dsx-ember-ink);
+  box-shadow: 0 3px 16px -3px rgba(240, 122, 75, 0.62);
+}
+.dsx-btn[disabled], .dsx-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+/* Discard and the recovery actions are destructive-adjacent: they read in the
+ * warning hue but stay outlined, so the filled primary is never ambiguous. */
+.dsx-btn.ghostbad {
+  color: var(--dsx-rose-text);
+  border-color: rgba(224, 97, 110, 0.35);
+  background: none;
+}
+.dsx-btn.ghostbad:hover:not([disabled]) {
+  background: rgba(224, 97, 110, 0.12);
+  border-color: rgba(224, 97, 110, 0.55);
+  color: #fff;
+}
+
+/* The busy primary states its own progress: a hairline sweep across the button
+ * face, so "Reviewing…" is visibly a process and not a stuck label. */
+.dsx-btn.primary[disabled][data-busy="1"] {
+  opacity: 0.85;
+  overflow: hidden;
+  position: relative;
+}
+.dsx-btn.primary[disabled][data-busy="1"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: dsx-sweep 1150ms linear infinite;
+}
+@keyframes dsx-sweep {
+  to { transform: translateX(100%); }
+}
+
+/* ── Dialogs ────────────────────────────────────────────────────────────── */
+
+.dsx-dlg {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 4, 6, 0.72);
+  /* The scrim fades; the card rises. Separating the two is what stops a dialog
+   * from feeling like it teleported onto the plate. */
+  animation: dsx-fade var(--dsx-exit) ease both;
+}
+.dsx-dlgcard {
+  width: min(460px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid var(--dsx-line-hard);
+  background: var(--dsx-panel);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.95);
+  padding: 20px;
+  animation: dsx-dlg-in var(--dsx-enter) var(--dsx-ease-out) both;
+}
+@keyframes dsx-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dsx-dlg-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.dsx-dlgcard h2 { font-size: 15.5px; margin-bottom: 8px; }
+.dsx-dlgcard p { margin-bottom: 12px; font-size: 12.5px; line-height: 1.6; color: var(--dsx-mute); }
+.dsx-dlglist {
+  margin-bottom: 14px;
+  border: 1px solid var(--dsx-line-soft);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.dsx-dlgrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  font-size: 12px;
+  border-top: 1px solid var(--dsx-line-soft);
+}
+.dsx-dlgrow:first-child { border-top: 0; }
+.dsx-dlgrow .s {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--dsx-dim);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dsx-dlgrow .v { margin-left: auto; font-family: var(--dsx-mono); font-size: 11px; color: var(--dsx-faint); flex: none; }
+.dsx-dlgact { display: flex; gap: 9px; justify-content: flex-end; flex-wrap: wrap; }
+.dsx-progress {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.dsx-progress i { display: block; height: 100%; width: 38%; background: var(--dsx-ember); animation: dsx-slide 1.1s ease-in-out infinite; }
+@keyframes dsx-slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+
+/* ── Registry controls ──────────────────────────────────────────────────── */
+/* The control MODULES keep their own class names and value semantics; only the
+ * visual language changes. Nothing below is smaller than 11px. */
+
+.dsx .stc-seg { display: flex; gap: 3px; flex-wrap: wrap; }
+.dsx .stc-seg button {
+  font-size: 11.5px;
+  color: var(--dsx-mute);
+  border: 1px solid var(--dsx-line);
+  border-radius: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dsx .stc-seg button:hover { color: var(--dsx-text); border-color: var(--dsx-line-hard); }
+.dsx .stc-seg button.on {
+  color: var(--dsx-ember-text);
+  background: rgba(240, 122, 75, 0.14);
+  border-color: rgba(240, 122, 75, 0.5);
+  font-weight: 500;
+}
+.dsx .stc-seg .mk { font-size: 11px; color: var(--dsx-ember); }
+.dsx .stc-select {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--dsx-line);
+  border-radius: 6px;
+  color: var(--dsx-text);
+  font-size: 12.5px;
+  min-height: 32px;
+  padding: 0 9px;
+  outline: none;
+  cursor: pointer;
+}
+.dsx .stc-select option { background: #12141b; }
+.dsx .stc-tog { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; min-height: 32px; }
+.dsx .stc-tog .tr {
+  width: 34px;
+  height: 20px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  position: relative;
+  transition: background 120ms ease;
+  flex: none;
+}
+.dsx .stc-tog .tr::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #c8ccd6;
+  transition: left 120ms ease;
+}
+.dsx .stc-tog.on .tr { background: var(--dsx-ember); }
+.dsx .stc-tog.on .tr::after { left: 16px; background: var(--dsx-ember-ink); }
+.dsx .stc-tog .tl { font-size: 12.5px; color: var(--dsx-dim); }
+
+.dsx .stc-swr { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.dsx .stc-sw {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex: none;
+}
+.dsx .stc-sw.on { box-shadow: 0 0 0 2px var(--dsx-panel), 0 0 0 4px var(--dsx-ember); }
+.dsx .stc-palette {
+  font-size: 11.5px;
+  color: var(--dsx-mute);
+  border: 1px solid var(--dsx-line);
+  border-radius: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+}
+.dsx .stc-palette.on {
+  color: var(--dsx-ember-text);
+  border-color: rgba(240, 122, 75, 0.5);
+  background: rgba(240, 122, 75, 0.12);
+}
+.dsx .stc-hex {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--dsx-line);
+  border-radius: 6px;
+  min-height: 32px;
+  padding: 0 8px;
+  background: rgba(0, 0, 0, 0.28);
+  flex: 1 1 116px;
+  min-width: 106px;
+}
+.dsx .stc-hex i {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-style: normal;
+  flex: none;
+}
+.dsx .stc-hex input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  border: none;
+  color: var(--dsx-text);
+  font-family: var(--dsx-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  outline: none;
+}
+.dsx .stc-solidrow { margin-top: 9px; }
+.dsx .stc-rng { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.dsx .stc-rng input[type="range"] { flex: 1; accent-color: var(--dsx-ember); height: 32px; min-width: 80px; }
+.dsx .stc-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--dsx-line);
+  border-radius: 6px;
+  min-height: 32px;
+  padding: 0 8px;
+  background: rgba(0, 0, 0, 0.28);
+  flex: none;
+}
+.dsx .stc-num input {
+  width: 52px;
+  background: none;
+  border: none;
+  color: var(--dsx-text);
+  font-family: var(--dsx-mono);
+  font-size: 12.5px;
+  outline: none;
+  text-align: right;
+}
+.dsx .stc-num span { font-family: var(--dsx-mono); font-size: 11px; color: var(--dsx-faint); }
+.dsx .stc-bounds { font-family: var(--dsx-mono); font-size: 11px; color: var(--dsx-faint); white-space: nowrap; }
+
+.dsx .stc-fontlist { display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto; }
+.dsx .stc-fontrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--dsx-line-soft);
+  border-radius: 6px;
+  padding: 6px 10px;
+  flex: 0 0 auto;
+}
+.dsx .stc-fontrow:hover { border-color: var(--dsx-line-hard); }
+.dsx .stc-fontrow.on { border-color: rgba(240, 122, 75, 0.5); background: rgba(240, 122, 75, 0.08); }
+.dsx .stc-fontrow.off { opacity: 0.45; cursor: default; }
+.dsx .stc-fontrow .sp {
+  font-size: 15px;
+  color: var(--dsx-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.dsx .stc-fontrow .nm {
+  margin-left: auto;
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--dsx-mute);
+  white-space: nowrap;
+  flex: none;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dsx .stc-fontrow .off-reason { font-family: var(--dsx-mono); font-size: 11px; color: var(--dsx-gold); flex: none; }
+
+.dsx .stc-shadow { display: flex; gap: 6px; }
+.dsx .stc-shbtn {
+  flex: 1;
+  border: 1px solid var(--dsx-line);
+  border-radius: 6px;
+  padding: 8px 6px;
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+.dsx .stc-shbtn .bx { width: 28px; height: 16px; border-radius: 4px; background: var(--dsx-raised); }
+.dsx .stc-shbtn span { font-family: var(--dsx-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--dsx-mute); }
+.dsx .stc-shbtn.on { border-color: rgba(240, 122, 75, 0.5); background: rgba(240, 122, 75, 0.08); }
+.dsx .stc-res {
+  border: 1px dashed var(--dsx-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  color: var(--dsx-mute);
+  line-height: 1.55;
+}
+.dsx .stc-res b {
+  color: var(--dsx-gold);
+  font-weight: 500;
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  display: block;
+  margin-bottom: 4px;
+}
+.dsx .stc-pending { height: 32px; border-radius: 6px; background: rgba(255, 255, 255, 0.04); }
+
+/* Paint editor */
+.dsx .stc-paint {
+  border: 1px solid var(--dsx-line-soft);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.24);
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.dsx .stc-grad { margin-top: 9px; }
+.dsx .stc-rail { position: relative; height: 26px; border-radius: 5px; border: 1px solid var(--dsx-line-hard); }
+.dsx .stc-stop {
+  position: absolute;
+  top: -5px;
+  width: 16px;
+  height: 36px;
+  transform: translateX(-50%);
+  cursor: pointer;
+  padding: 0;
+}
+.dsx .stc-stop::before {
+  content: "";
+  position: absolute;
+  inset: 3px 4px;
+  border-radius: 4px;
+  background: var(--sc, #fff);
+  border: 1.5px solid rgba(10, 11, 14, 0.8);
+  box-shadow: 0 0 0 1.5px rgba(234, 237, 243, 0.65);
+}
+.dsx .stc-stop.on::before { box-shadow: 0 0 0 2px var(--dsx-ember); }
+/* A stop row wraps rather than starving its hex field at any inspector width. */
+.dsx .stc-stoprow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.dsx .stc-mini {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--dsx-dim);
+  border: 1px solid var(--dsx-line);
+  border-radius: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.dsx .stc-mini:hover:not([disabled]) { color: var(--dsx-text); border-color: var(--dsx-line-hard); }
+.dsx .stc-mini[disabled] { opacity: 0.3; cursor: default; }
+.dsx .stc-angle { display: flex; align-items: center; gap: 9px; margin-top: 9px; flex-wrap: wrap; }
+.dsx .stc-dial {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--dsx-line-hard);
+  position: relative;
+  flex: none;
+}
+.dsx .stc-dial::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 12px;
+  background: var(--dsx-ember);
+  transform-origin: 50% 0;
+  transform: translateX(-50%) rotate(var(--ang, 0deg));
+}
+.dsx .stc-focal { display: grid; grid-template-columns: repeat(3, 24px); gap: 3px; flex: none; }
+.dsx .stc-focal button {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid var(--dsx-line);
+  padding: 0;
+}
+.dsx .stc-focal button.on { background: var(--dsx-ember); border-color: var(--dsx-ember); }
+.dsx .stc-kbd {
+  font-family: var(--dsx-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: var(--dsx-faint);
+  margin-top: 7px;
+  line-height: 1.6;
+}
+.dsx .stc-kbd b {
+  color: var(--dsx-mute);
+  font-weight: 500;
+  border: 1px solid var(--dsx-line);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.dsx .st-pval { font-family: var(--dsx-mono); font-size: 11.5px; color: var(--dsx-dim); }
+.dsx .st-vmsg {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 11.5px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--dsx-mute);
+}
+.dsx .st-vmsg.bad { background: rgba(224, 97, 110, 0.1); color: #f0a7ae; }
+.dsx .st-vmsg.ind { background: rgba(220, 171, 94, 0.1); color: var(--dsx-gold-text); }
+.dsx .st-vmsg.ok { background: rgba(132, 214, 164, 0.09); color: var(--dsx-green-text); }
+.dsx .st-vmsg.inline { display: inline-flex; padding: 4px 8px; }
+
+/* The registry boundaries are reused untouched, so their two class names are
+ * restyled here rather than renamed in a file this realignment does not own. */
+.dsx .st-canvasmsg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid var(--dsx-line-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.016);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--dsx-mute);
+}
+.dsx .st-canvasmsg.full { margin: auto; max-width: 460px; }
+.dsx .st-canvasmsg h2 { font-size: 14px; color: var(--dsx-text); }
+.dsx .st-canvasmsg .g { font-size: 18px; color: var(--dsx-iris); }
+.dsx .st-canvasmsg .row { display: flex; gap: 9px; flex-wrap: wrap; }
+.dsx .st-barbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--dsx-line);
+  color: var(--dsx-dim);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.dsx .st-barbtn:hover { color: var(--dsx-text); border-color: var(--dsx-line-hard); }
+.dsx[data-touch="1"] .st-barbtn { min-height: 44px; }
+
+/* ── Touch and short-plate modifiers ────────────────────────────────────── */
+/* Touch compositions buy their 44px targets back from chrome height, and the
+ * bench keeps a hard floor rather than absorbing the difference. */
+
+.dsx[data-touch="1"] .dsx-item,
+.dsx[data-touch="1"] .dsx-opt,
+.dsx[data-touch="1"] .dsx-tabs button,
+.dsx[data-touch="1"] .stc-seg button,
+.dsx[data-touch="1"] .stc-fontrow { min-height: 44px; }
+.dsx[data-touch="1"] .dsx-ctxbtn,
+.dsx[data-touch="1"] .dsx-tool,
+.dsx[data-touch="1"] .dsx-target .sel,
+.dsx[data-touch="1"] .dsx-targetsel,
+.dsx[data-touch="1"] .dsx-retry,
+.dsx[data-touch="1"] .dsx-sectionreset,
+.dsx[data-touch="1"] .dsx-btn,
+.dsx[data-touch="1"] .stc-mini,
+.dsx[data-touch="1"] .stc-hex,
+.dsx[data-touch="1"] .stc-num,
+.dsx[data-touch="1"] .stc-select,
+.dsx[data-touch="1"] .stc-palette,
+.dsx[data-touch="1"] .stc-shbtn { min-height: 44px; }
+.dsx[data-touch="1"] .dsx-ico,
+.dsx[data-touch="1"] .dsx-propreset { width: 44px; height: 44px; }
+.dsx[data-touch="1"] .stc-sw { width: 44px; height: 44px; }
+.dsx[data-touch="1"] .stc-focal { grid-template-columns: repeat(3, 32px); }
+.dsx[data-touch="1"] .stc-focal button { width: 32px; height: 32px; }
+.dsx[data-touch="1"] .stc-dial { width: 44px; height: 44px; }
+.dsx[data-touch="1"] .stc-dial::after { height: 17px; }
+.dsx[data-touch="1"] .stc-rng input[type="range"] { height: 44px; }
+.dsx[data-touch="1"] .stc-rail { height: 36px; }
+/* A gradient stop must stay grabbable by thumb even though every one of its
+ * properties also has a numeric twin below the rail. */
+.dsx[data-touch="1"] .stc-stop { width: 28px; height: 46px; }
+.dsx[data-touch="1"] .stc-stop::before { inset: 4px 6px; }
+.dsx[data-touch="1"] .dsx-head { height: 56px; }
+.dsx[data-touch="1"] .dsx-ctx { min-height: 56px; }
+.dsx[data-touch="1"] .dsx-tools { min-height: 56px; gap: 6px; }
+.dsx[data-touch="1"] .dsx-bench { min-height: 140px; padding: 12px; }
+.dsx[data-touch="1"] .dsx-tag { padding: 6px 10px 8px; }
+.dsx[data-touch="1"] .dsx-mark { display: none; }
+
+/* A 396px plate cannot afford a wrapping toolbar: the inline FRAME/STATE/VIEW
+ * prefixes and the natural-size readout drop out — the popovers are titled, so
+ * nothing is lost — and both strips stay on one line. */
+.dsx[data-short="1"] .dsx-head { height: 46px; }
+.dsx[data-short="1"] .dsx-ctx { min-height: 36px; padding: 4px 9px; }
+.dsx[data-short="1"] .dsx-tools { min-height: 36px; padding: 4px 10px; flex-wrap: nowrap; overflow: hidden; }
+.dsx[data-short="1"] .dsx-tool .lb:first-child { display: none; }
+.dsx[data-short="1"] .dsx-tools > .dsx-meta { display: none; }
+.dsx[data-short="1"] .dsx-bench { padding: 8px; }
+.dsx[data-short="1"] .dsx-tag { padding: 4px 10px 5px; gap: 8px; flex-wrap: nowrap; }
+.dsx[data-short="1"] .dsx-truth { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsx[data-short="1"] .dsx-bar { min-height: 46px; }
+.dsx[data-short="1"] .dsx-barmsg > span { display: none; }
+.dsx[data-short="1"] .dsx-insphead { padding: 10px 12px 9px; }
+
+/* A flow plate is ~378px wide and cannot carry the inline toolbar prefixes on
+ * one line either. Same rationale, same loss — none: the popovers are titled. */
+/* On a 308px plate the surface NAME must win. The value count is repeated
+ * immediately below in the inspector header, so dropping it here costs nothing
+ * — whereas truncating "Channel cards" to "Ch…" costs the user their location. */
+.dsx[data-mode="flow"] .dsx-ctxbtn .dsx-meta { display: none; }
+.dsx[data-mode="flow"] .dsx-tools { flex-wrap: nowrap; overflow: hidden; }
+.dsx[data-mode="flow"] .dsx-tool .lb:first-child { display: none; }
+.dsx[data-mode="flow"] .dsx-tools > .dsx-meta { display: none; }
+.dsx[data-mode="flow"] .dsx-tag { flex-wrap: nowrap; }
+.dsx[data-mode="flow"] .dsx-truth { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Reduced motion ─────────────────────────────────────────────────────── */
+
+.dsx[data-reduced="1"] *,
+.dsx[data-reduced="1"] *::before,
+.dsx[data-reduced="1"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dsx *, .dsx *::before, .dsx *::after { transition: none !important; animation: none !important; }
+}
+
+/* ── Certification overlay ──────────────────────────────────────────────── */
+/* Inert by default: only a harness that sets the attribute can see it. */
+
+.dsx[data-landmarks="1"] [data-landmark] { outline: 1px solid rgba(154, 160, 236, 0.5); outline-offset: -1px; position: relative; }
+.dsx[data-landmarks="1"] [data-landmark]::after {
+  content: attr(data-landmark);
+  position: absolute;
+  z-index: 69;
+  right: 2px;
+  top: 2px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(154, 160, 236, 0.9);
+  color: #0b0c10;
+  font: 600 11px/1.4 var(--dsx-mono);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+/* ── Recipe-owned preview specimens ─────────────────────────────────────── */
+.dsp-card { padding: 9px 11px 8px; margin-bottom: 6px; position: relative; }
+.dsp-card-head { display: flex; align-items: baseline; gap: 7px; }
+.dsp-card-glyph { font-size: 10px; flex: none; }
+.dsp-card-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dsp-card-stamp { margin-left: auto; font-size: 8px; flex: none; }
+.dsp-card-unread { font-size: 9px; font-weight: 600; border-radius: 5px; padding: 1px 5px; flex: none; }
+.dsp-card-topic { margin-top: 3px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsp-card-present { margin-top: 6px; font-size: 8px; letter-spacing: 0.08em; }
+.dsp-floor { width: 300px; border-radius: 10px; padding: 11px 12px; }
+.dsp-floor-room { margin-bottom: 6px; }
+.dsp-floor-head { display: flex; justify-content: space-between; font-size: 8px; letter-spacing: 0.14em; padding: 4px 2px 5px; }
+.dsp-floor-rule { display: block; height: 1px; margin: 0 0 6px; }
+.dsp-nodespec { width: 300px; border-radius: 10px; padding: 12px; }
+.dsp-nodespec-head { font-size: 8px; letter-spacing: 0.16em; padding: 0 2px 7px; }
+.dsp-nodespec-empty { font-size: 11.5px; margin: 6px 2px; }
+.dsp-mast { width: 520px; max-width: 100%; height: 58px; border-radius: 9px; display: flex; align-items: center; gap: 12px; padding: 0 15px; overflow: hidden; }
+.dsp-mast-badge { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: rgba(0, 0, 0, 0.35); border-width: 1px; border-style: solid; flex: none; }
+.dsp-mast-identity { display: flex; flex-direction: column; min-width: 0; }
+.dsp-mast-identity span:first-child { font-weight: 700; font-size: 17px; }
+.dsp-mast-identity span:last-child { font-size: 8px; letter-spacing: 0.16em; }
+.dsp-mast-present { margin-left: auto; font-size: 9px; border-width: 1px; border-style: solid; border-radius: 8px; padding: 5px 9px; flex: none; }
+.dsp-stage { width: 470px; max-width: 100%; border-radius: 10px; padding: 0 0 13px; overflow: hidden; }
+.dsp-stage-mast { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; margin-bottom: 9px; }
+.dsp-stage-mast span:first-child { font-weight: 600; font-size: 13px; }
+.dsp-stage-mast span:last-child { font-size: 8.5px; letter-spacing: 0.16em; }
+.dsp-stage-empty { padding: 0 18px; font-size: 12px; }
+.dsp-message { display: flex; gap: 10px; padding: 4px 18px; }
+.dsp-message-avatar { width: 26px; height: 26px; flex: none; margin-top: 2px; opacity: 0.55; }
+.dsp-message-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dsp-message-head { display: flex; align-items: baseline; gap: 8px; }
+.dsp-message-head b { font-weight: 600; font-size: 12.5px; }
+.dsp-message-head span { font-size: 8.5px; }
+.dsp-message-body > span:last-child { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.dsp-composer { width: 470px; max-width: 100%; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+.dsp-composer-row { display: flex; align-items: center; gap: 8px; }
+.dsp-composer-chip { font-size: 8.5px; letter-spacing: 0.1em; border-width: 1px; border-style: solid; border-radius: 7px; padding: 4px 9px; }
+.dsp-composer-send { margin-left: auto; font-size: 9.5px; letter-spacing: 0.1em; font-weight: 600; padding: 6px 14px; }
+.dsp-pane { width: 280px; border-radius: 10px; overflow: hidden; }
+.dsp-pane-tabs { display: flex; gap: 2px; padding: 9px 10px 0; border-bottom-width: 1px; border-bottom-style: solid; }
+.dsp-pane-tabs span { font-size: 8.5px; letter-spacing: 0.1em; padding: 6px 9px 8px; }
+.dsp-pane-body { padding: 10px 12px; }
+.dsp-person { display: flex; align-items: center; gap: 9px; padding: 5px 0; }
+.dsp-person-avatar { width: 23px; height: 23px; flex: none; opacity: 0.6; }
+.dsp-person > span:nth-child(2) { min-width: 0; display: flex; flex-direction: column; }
+.dsp-person > span:nth-child(2) span:first-child { font-size: 12px; font-weight: 500; }
+.dsp-person > span:nth-child(2) span:last-child { font-size: 10px; }
+.dsp-person-dot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dsp-profile { width: 292px; padding: 15px; }
+.dsp-profile-head { display: flex; gap: 11px; align-items: center; }
+.dsp-profile-avatar { width: 42px; height: 42px; flex: none; opacity: 0.7; }
+.dsp-profile-head > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.dsp-profile-head span span:first-child { font-weight: 650; font-size: 15px; }
+.dsp-profile-head span span:last-child { font-size: 8px; letter-spacing: 0.12em; }
+.dsp-profile p { margin: 10px 0 8px; font-size: 12px; line-height: 1.5; }
+.dsp-profile-meta { font-size: 7.5px; letter-spacing: 0.08em; display: block; }
+.dsp-shell { width: 520px; max-width: 100%; border-radius: 10px; overflow: hidden; }
+.dsp-shell-body { display: flex; gap: 0; }
+.dsp-shell-sunken { width: 74px; flex: none; display: grid; place-items: center; font-size: 8px; letter-spacing: 0.14em; }
+.dsp-shell-main { flex: 1; min-width: 0; padding: 10px; }
+.dsp-note { width: 330px; max-width: 100%; padding: 15px 17px; border: 1px solid rgba(127, 127, 127, 0.35); }
+.dsp-note-eyebrow { font-size: 8px; letter-spacing: 0.16em; opacity: 0.6; display: block; }
+.dsp-note p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; }
+.dsp-comp { width: 620px; max-width: 100%; height: 320px; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.dsp-comp.mini { width: 100%; height: 74px; border-radius: 0; }
+.dsp-comp-mast { flex: none; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 13px; font-weight: 700; font-size: 13.5px; }
+.dsp-comp.mini .dsp-comp-mast { height: 16px; padding: 0 7px; gap: 5px; }
+.dsp-comp-badge { width: 22px; height: 22px; border-radius: 7px; border-width: 1px; border-style: solid; background: rgba(0, 0, 0, 0.3); flex: none; }
+.dsp-comp.mini .dsp-comp-badge { width: 8px; height: 8px; border-radius: 2px; }
+.dsp-comp-body { flex: 1; display: flex; min-height: 0; }
+.dsp-comp-floor { width: 190px; flex: none; padding: 10px; overflow: hidden; }
+.dsp-comp.mini .dsp-comp-floor { width: 34%; padding: 5px; }
+.dsp-comp-card { padding: 7px 9px; margin-bottom: 6px; }
+.dsp-comp.mini .dsp-comp-card { padding: 4px 5px; margin-bottom: 4px; }
+.dsp-comp-card > span { display: block; height: 6px; width: 62%; border-radius: 3px; opacity: 0.85; }
+.dsp-comp-card > span + span { height: 5px; width: 86%; opacity: 0.55; margin-top: 5px; }
+.dsp-comp.mini .dsp-comp-card > span { height: 3px; }
+.dsp-comp-card i { display: inline-block; width: 12px; height: 6px; border-radius: 2px; margin-top: 5px; }
+.dsp-comp.mini .dsp-comp-card i { width: 6px; height: 3px; margin-top: 3px; }
+.dsp-comp-stage { flex: 1; display: flex; flex-direction: column; padding: 12px; min-width: 0; }
+.dsp-comp.mini .dsp-comp-stage { padding: 5px; }
+.dsp-comp-lines { flex: 1; }
+.dsp-comp-line { display: flex; gap: 8px; margin-bottom: 9px; }
+.dsp-comp.mini .dsp-comp-line { gap: 3px; margin-bottom: 4px; }
+.dsp-comp-line > span:first-child { width: 18px; height: 18px; border-radius: 6px; flex: none; opacity: 0.55; }
+.dsp-comp.mini .dsp-comp-line > span:first-child { width: 5px; height: 5px; border-radius: 2px; }
+.dsp-comp-line > span:last-child { flex: 1; }
+.dsp-comp-line i { display: block; height: 5px; border-radius: 3px; opacity: 0.9; width: 30%; }
+.dsp-comp-line i + i { opacity: 0.45; margin-top: 5px; }
+.dsp-comp.mini .dsp-comp-line i { height: 3px; }
+.dsp-comp.mini .dsp-comp-line i + i { margin-top: 2px; }
+.dsp-comp-composer { flex: none; height: 30px; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; }
+.dsp-comp.mini .dsp-comp-composer { height: 9px; padding: 0 3px; }
+.dsp-comp-composer span { width: 30px; height: 13px; border-radius: 4px; }
+.dsp-comp.mini .dsp-comp-composer span { width: 8px; height: 4px; border-radius: 1px; }

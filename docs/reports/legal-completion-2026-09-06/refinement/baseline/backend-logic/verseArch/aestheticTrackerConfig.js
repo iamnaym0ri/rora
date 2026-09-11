@@ -1,0 +1,120 @@
+export const TRACKER_CONFIG = {
+  version: 2,
+  freshnessMs: 1000 * 60 * 20, // 20 min snapshot freshness window
+  staleSoftMs: 1000 * 60 * 45, // show stale indicator after this
+  historyMaxPoints: 36,
+  minReadyInteractions: 18,
+  minReadyTasteKeys: 2,
+  minReadyConfidence: 0.34,
+  identity: {
+    topN: 4,
+    blendMaxItems: 3,
+    blendMinShare: 0.18,
+    blendMaxGapFromPrimary: 0.16,
+    confidencePrimaryWeight: 0.72,
+    confidenceMarginWeight: 0.48,
+  },
+  evolution: {
+    stableDelta: 0.08,
+    changingDelta: 0.2,
+  },
+  distinctiveness: {
+    populationSampleLimit: 220,
+    nearestNeighborK: 8,
+  },
+  recommendations: {
+    populationScanLimit: 260,
+    similarUsers: 6,
+    nearbyUsers: 6,
+    contrastUsers: 4,
+    nearbyMinSimilarity: 0.35,
+    nearbyMaxSimilarity: 0.7,
+    nearbyTargetSimilarity: 0.55,
+    boards: 10,
+    posts: 12,
+    postTasteWeight: 0.82,
+    postPopularityWeight: 0.18,
+  },
+  chatRouting: {
+    globalAliases: ["aesthetic-global", "aesthetics-global", "global"],
+    fallbackSuffix: "global",
+    assignedSuffix: "global",
+    minConfidence: 0.38,
+    // NOTE: this can never bind. Room assignment requires the core layer to be
+    // `ready`, and readiness itself demands v2.core.minReadyInteractions (18).
+    // A member with 15 interactions is refused a room by readiness before this
+    // number is ever consulted, so raising it has an effect and lowering it does
+    // not. Kept at 14 as a floor rather than deleted: if readiness is ever
+    // loosened, this is the gate that should still hold.
+    minInteractions: 14,
+    minClarityToSwitch: 0.08,
+    stickyConfidenceFloor: 0.3,
+    allowLatelyFallback: true,
+    latelyMinConfidence: 0.44,
+    latelyMinInteractions: 8,
+  },
+  v2: {
+    time: {
+      defaultTimeZone: "UTC",
+      coreCadenceHours: 48,
+      latelyCadenceHours: 24,
+      shortWindowDays: 10,
+      shortEventLimit: 240,
+      coreTimelineMaxPoints: 32,
+      latelyTimelineMaxPoints: 18,
+    },
+    core: {
+      minReadyInteractions: 18,
+      minReadyTasteKeys: 2,
+      minReadyConfidence: 0.34,
+      stableDelta: 0.07,
+      changingDelta: 0.17,
+      driftHintMin: 0.14,
+      driftFlipGuardClarity: 0.07,
+      driftFlipGuardConfidence: 0.35,
+    },
+    lately: {
+      minReadyInteractions: 5,
+      minReadyTasteKeys: 1,
+      minReadyConfidence: 0.2,
+      stableDelta: 0.14,
+      changingDelta: 0.34,
+      recencyHalfLifeHours: 30,
+      minimumSignalWeight: 0.025,
+      dailyMinEvents: 1,
+    },
+    relationship: {
+      alignedMinSimilarity: 0.62,
+      driftingMinSimilarity: 0.4,
+      divergingMaxSimilarity: 0.28,
+    },
+    widget: {
+      prioritizeCoreMilestones: true,
+      coreMilestoneTtlMs: 1000 * 60 * 60 * 18,
+    },
+    details: {
+      representativeImages: 3,
+      insightCards: 5,
+      latelyRecentPosts: 4,
+      corePeopleLimit: 3,
+      latelyPeopleLimit: 3,
+      coreBoardsLimit: 6,
+      latelyBoardsLimit: 6,
+      corePostsLimit: 8,
+      latelyPostsLimit: 8,
+      creatorsLimit: 6,
+    },
+    events: {
+      view: 0.08,
+      open: 0.12,
+      explore_pick: 0.18,
+      like: 0.26,
+      save: 0.3,
+      comment: 0.22,
+      search_submit: 0.16,
+      dwell: 0.1,
+      hide: -0.22,
+      default: 0.09,
+    },
+  },
+};

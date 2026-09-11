@@ -10,13 +10,13 @@
  * Provides write-time and read-time hooks that existing services call.
  * This file is the bridge between the moderation engine and the rest
  * of the codebase. Both Main and Verse services import from here.
-import { queueForMediaReview } from "./moderation/asyncMediaReview.js";
  *
  * Write-time: called after content is persisted, evaluates and applies decision.
  * Read-time: called before returning content to the client, filters by visibility.
  */
 
 import * as decisionService from "./moderation/decisionService.js";
+import { queueForMediaReview } from "./moderation/asyncMediaReview.js";
 import * as readFilter from "./moderation/readFilter.js";
 import * as normalizer from "./moderation/subjectNormalizer.js";
 import { logger } from "../shared/logger.js";

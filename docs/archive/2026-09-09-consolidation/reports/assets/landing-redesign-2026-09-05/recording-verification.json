@@ -1,0 +1,27 @@
+{
+  "bytes": 4351895,
+  "duration": 35.24,
+  "width": 1440,
+  "height": 1000,
+  "playedTo": 1.751765,
+  "frames": [
+    "recording-frame-2s.jpg",
+    "recording-frame-10s.jpg",
+    "recording-frame-20s.jpg",
+    "recording-frame-30s.jpg"
+  ],
+  "previews": [
+    {
+      "port": 4177,
+      "status": 200,
+      "title": "Rora — Your people. Your place.",
+      "headline": "Your people.\nYour place.\n\nYour kind of different."
+    },
+    {
+      "port": 4180,
+      "status": 200,
+      "title": "Rora — Your people. Your place.",
+      "headline": "Your people.\nYour place.\n\nYour kind of different."
+    }
+  ]
+}

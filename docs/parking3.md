@@ -1,1195 +1,229 @@
-Claude Opus Planning Brief — Rora Intelligence Core
+Rora admin portal — Opus reconnaissance brief
 
-Mission
+Prepared 6 September 2026. Executor: Claude Opus, working inside the Rora repository.
 
-Use the Codex deep-recon truth packet at docs/reports/intelligence-core/deep-recon-truth-packet.md as the evidence map, while independently inspecting the active repo as the runtime authority, to produce a concrete implementation plan for the new Rora Intelligence Core.
+1. Mission and outcome
 
-This pass is planning + targeted verification only.
+Perform a complete reconnaissance of the existing admin portal before its UI/UX and control-logic refinement. Produce an evidence-backed packet that another reviewer can use to write the actual repair execution brief. The same Opus agent will execute that later brief.
 
-Do not implement runtime code, install dependencies, create migrations, change provider configuration, call paid providers, deploy, or modify Admin behavior.
+The owner likes the current visual style. Preserve that direction while investigating why the portal is difficult to operate: excessive density, scattered controls, weak separation and labels, poor navigation/indexing/search, inadequate action shortcuts, unclear privilege boundaries, inconsistent hover/focus affordances, unreliable scrolling and title/header behavior, and excessive raw metadata where a chart, table or concise summary would communicate better. Identify where realtime updates would materially improve decisions.
 
-The plan will be reviewed against the Codex packet line by line before implementation begins.
+This pass is recon, not implementation. Inspect the whole portal and the important backend behavior it exposes. Do not start a redesign, repair runtime code, change permissions, introduce a new UI framework or declare that the existing systems are broken without evidence. Findings and recommendations are the output. The attached terminal screenshot contains the owner’s draft request; it is not a screenshot of the admin interface. Capture the actual interface yourself.
 
-1. Desired end state
+Rora remains an MVP. Recommend a coherent, polished operating surface that one owner can use now and additional authorized staff can understand later. Avoid replacing density with dozens of empty cards, removing necessary operational detail, or building speculative enterprise features.
 
-The target architecture is:
+2. Establish the current baseline
 
-Consumers
-│
-├── Translation / Self-Verse generation
-├── Aesthetic Naming
-├── Observability Intelligence
-└── future intelligence workloads
-        ↓
-Rora Intelligence Core
-│
-├── Normalized Invocation / Result / Error Contract
-├── Workload + Call-Role Routing Policy
-├── Model Policy
-├── Provider Registry
-├── Model / Capability Registry
-├── Provider Adapters
-│   ├── Anthropic
-│   ├── OpenAI
-│   └── future providers
-├── Provider / Route Health Truth
-├── Run + Call Usage Ledger
-├── Pricing Catalog / Historical Cost Accounting
-└── Admin Economics + Intelligence Operations Surface
-        ↓
-Provider SDKs / APIs
+Read AGENTS.md, current branch/HEAD, working-tree status and the relevant admin/control-plane reports. Record the date, environment, source revision and dirty-tree limitations. Preserve concurrent landing, legal, infrastructure and other work. Do not mistake an earlier report or a generated bundle for the current implementation.
 
-Initial production routing after certification:
+Starting points from earlier work, to verify against this checkout:
 
-translation / Self-Verse       -> OpenAI
-aesthetic naming               -> OpenAI
-observability intelligence     -> Anthropic
+rora-admin-portal/, especially routing, navigation, layout, screens, shared controls, styling, API clients, authorization helpers and src/lib/stepUp.js.
 
-The routing must be policy/configuration-driven, not hardcoded into business logic.
+Previously identified screens include Accounts, User Detail, Backer Codes, Reservations, Policy, Support Services, System, Readiness, Emergency and Transparency. Discover all current screens, hidden routes, tabs, drawers, dialogs and feature-gated sections; this list is not the inventory.
 
-Adding a future provider should ideally require only:
+backend-logic/moderationArch/privilege/, backend-logic/roraArch/services/adminOpsService.js, and backend-logic/verseArch/controlPlane/, including roraSupportCatalog.js and supportPolicyStore.js.
 
-new adapter
-provider/model/capability registration
-pricing data
-contract/live proof
-routing activation
+The reported built portal at backend-logic/priv-portal-dist/. Trace the actual build and serving path; prevent stale generated assets from distorting the browser audit.
 
-and should not require edits to planner business logic, Aesthetic Naming business rules, Observer escalation logic, or public API contracts.
+Existing privilege, route allowlist, step-up, realtime-control, audit durability, readiness, suppression and support-policy tests.
 
-The existing Verse Config Core is not the routing authority for this system. Intelligence is a sibling platform domain.
+Intelligence Core reports and its current admin economics, health and privilege surfaces. Earlier context reported phases 1–6 complete and Phase 7’s OpenAI adapter partially implemented but activation-blocked. Verify current status; do not activate providers or collapse Core-owned routing, retry, deadline or ledger boundaries into UI helpers.
 
-2. Starting truth from Codex — verify before adopting
+The existing program’s Phase 8 admin/control-plane plans, if still applicable. Identify overlap and architectural ownership; this recon does not complete that phase by itself.
 
-Codex classified the current state as:
+Prior reports describe distinct privileged sessions; Root/Admin/Support capability boundaries; strong step-up for destructive operations; Root-only emergency recovery; fail-closed moderation suppression; and observer advice without direct mutation authority. Treat these as constraints to locate and verify, not permissions to simplify away. Keep platform administration distinct from ordinary Verse ownership/moderation.
 
-Provider architecture readiness: PARTIAL_PROVIDER_ABSTRACTION
-Routing readiness:              ROUTING_AUTHORITY_NEEDS_DESIGN
-Usage/cost persistence:         DEDICATED_INTELLIGENCE_LEDGER_JUSTIFIED
-Admin readiness:                ADMIN_BACKEND_REUSABLE_UI_WORK_NEEDED
-Implementation risk:            MODERATE
+Run the portal locally using the actual documented setup, inspect it in a browser, and identify the services required to reproduce its behavior. Prefer synthetic accounts, fixtures and isolated test stores. Do not borrow a production identity or bypass authentication to obtain screenshots.
 
-The truth packet proposes a sibling Intelligence Core while temporarily preserving modelProvider.generateStructured(...) as a compatibility façade.
+Read-only applies to application/runtime state: recon documents, screenshots and isolated temporary test harnesses are allowed. Existing tests and local builds must not overwrite unrelated tracked output or trigger production writes, notifications, paid AI requests, worker runs or destructive maintenance. Inspect side effects before invoking an apparent diagnostic endpoint. If runtime access is unavailable, finish source analysis and document the exact missing prerequisite; never invent browser findings or represent mocks as live behavior.
 
-Do not merely repeat Codex. Independently verify any claim that materially affects architecture.
+3. Inventory every surface and trace real operator tasks
 
-3. Mandatory verification matrix before architecture planning
+Build the inventory from routes, navigation declarations and source discovery, then reconcile it with the rendered portal. Include orphaned pages, duplicate entry points, inaccessible sections, buried controls, disabled features and stale documentation links. Account for everything even when inspection is blocked by a legitimate permission boundary.
 
-Create a verification matrix:
+For each surface, record its purpose, route/location, entry points, intended operator, actual required capability, principal data sources, loading/update behavior, important actions, shared components and evidence status. Record which surfaces are currently absent or deliberately inactive rather than designing them into existence.
 
-Claim
-Codex evidence
-Opus active-repo verification
-Result: CONFIRMED / REFINED / REJECTED / UNKNOWN
-Planning consequence
+Walk representative tasks using available safe data. Include these where supported:
 
-At minimum verify:
+Find a user or Verse from a handle, ID, name or slug; understand its state; reach the relevant permitted action.
 
-Shared seam and workload inventory
+Find a moderation/report case, understand the evidence and scope, and reach the action or review history.
 
-Confirm exactly three active external generative workload families:
+Diagnose a failed operation or unhealthy subsystem; move from an alert/summary to the relevant run, cause and follow-up control.
 
-Self-Verse Translation
+Inspect a worker, queue, support service or automation policy and determine whether its configured state matches its effective state.
 
-Aesthetic Naming
+Understand an Intelligence run’s status, attempts, cost and outcome without confusing advice, a proposed operation and an executed change.
 
-Observer/control-plane interpretation
+Find and inspect a significant configuration control, understand who may use it, and preview the consequences safely.
 
-Confirm their real generateStructured call paths and search for any hidden provider call elsewhere.
+Follow an audit event back to actor, target and result, including account/Verse lifecycle operations if they are currently exposed.
 
-Current provider seam
+Record navigation steps, backtracking, misleading labels, unnecessary context changes and the information needed at each decision. Where measured, distinguish first-time discovery from a repeated task. Do not fabricate timing or require a destructive operation merely to complete a journey.
 
-Inspect backend-logic/verseArch/translation/core/modelProvider.mjs and verify:
+4. Audit the visual and interaction system
 
-Anthropic SDK ownership;
+Inspect every top-level section and representative nested states in the browser. Capture loading, empty, error, permission-limited and long-content cases through safe fixtures where needed. Audit actual data-heavy screens as well as polished default states.
 
-credential predicate;
+Area
 
-client caching;
+What the recon must establish
 
-request/content/schema mapping;
+Information hierarchy
 
-effort/model logic;
+What must be understood first, what supports a decision, and what belongs in optional detail. Identify repeated metadata, competing headings, excessive badges, missing grouping and identical styling for unequal importance.
 
-refusal/truncation/error normalization;
+Navigation and context
 
-returned usage;
+Whether the active section, object, environment and scope are obvious; whether deep links and browser Back restore useful context; where the user loses filters, selection or position.
 
-richer discarded usage and provider request IDs.
+Controls and affordances
 
-Self-Verse paid fanout
+Whether primary, secondary, destructive, selected, disabled and unavailable states are distinguishable. Check buttons that resemble labels, icon-only controls, low-contrast borders, hover, keyboard focus, pressed states and touch behavior. Color alone must not carry the distinction.
 
-Verify:
+Titles and headers
 
-4 calls without recipe hint / 3 with hint;
+Identify clipped/wrapped titles, redundant headings, wrong object names, inconsistent page/browser titles and missing context. Check whether sticky headers obscure content or actions and whether action bars collide at narrower widths or increased zoom.
 
-max validation path 7 / 6;
+Scrolling and containment
 
-structure + framing parallelism;
+Map the actual scroll owners: page, shell, sidebar, table, drawer, dialog and log. Identify overflow constraints, grid/flex sizing, sticky ancestors, double scrollbars, trapped wheel/keyboard input, scroll chaining, lost position and inaccessible bottom actions. Record the responsible components/CSS.
 
-1-call clarify/out-of-scope path;
+Tables and lists
 
-Promise.all sibling-success telemetry loss.
+Check readable columns, alignment, sorting, filters, pagination/virtualization, row actions, selection and empty/error states. Establish whether bulk selection means the visible page or all matching records. Distinguish row navigation from buttons within the row.
 
-Reroll lifecycle
+Detail surfaces
 
-Verify old Verse discard-before-spend, replacement identity availability, late new Verse ID, and existing audit limitations. This project should account for existing reroll behavior, not redesign the UX unless required by a core invariant.
+Check whether drawers/dialogs retain essential context, have predictable closing/focus behavior, and provide sufficient space for long content. Verify that tooltips and menus are not clipped by their containers.
 
-Aesthetic Naming
+Density and responsiveness
 
-Verify Anthropic-native image blocks, schema, one-call path, fallback semantics, timeout layering, active caller, and total telemetry discard.
+Evaluate spacing, line length, type scale, scanability, contrast and target sizes. Inspect a normal laptop viewport and a larger desktop, increased browser zoom, and a compact viewport for essential access. Record exact tested sizes; do not assume an entirely new mobile admin app is needed.
 
-Observer
+Feedback and accessibility
 
-Verify Anthropic-only dispatch, automatic scheduler, call budgets, schema optionality, post-call dedupe, success-only usage persistence, failure usage loss, unused concurrency setting, and health/config truth.
+Examine pending/success/failure states, meaningful labels, keyboard order, focus visibility, recoverable errors and reduced-motion behavior where animation exists. A successful request must not visually imply a completed job.
 
-Existing observability persistence
+Internal scrolling is not inherently wrong: logs, large tables and overlays may benefit from it. Recommend a deliberate scroll structure based on observed tasks rather than removing all internal scroll or making every panel independently scrollable.
 
-Sample and verify why platform_analyses, platform_observations, platform_process_runs, and verse_operational_events are not suitable canonical per-attempt financial ledgers.
+Extract the existing visual vocabulary—colors, typography, spacing, borders, radii, surfaces, icons and interaction treatments. Identify what to preserve, what is inconsistent and which shared primitives cause repeated problems. Do not use the public landing’s composition as an admin layout prescription.
 
-Admin architecture
+5. Determine how information should be presented
 
-Verify current control-plane router, privilege gates, root/admin inheritance, high-blast mutation patterns, Observability UI primitives, and absence of current economics/routing UI.
+For each dense area, map operator question → available data → appropriate presentation → useful action/detail. Compare concise status, table, chart, timeline, log and raw structured detail. Keep raw payloads accessible where they serve diagnosis, with redaction and deliberate expansion.
 
-Deployment/config
+Recommend charts only when the data supports a meaningful comparison or trend. Inspect available history, sampling intervals, units, denominators, aggregation, time zones, completeness and cost. Distinguish measured values from estimates, stale values from current ones, and missing data from zero. Do not propose fabricated historical charts from a latest-value endpoint.
 
-Inspect checked-in deployment/config surfaces. Mark external Railway/runtime facts OPERATOR VERIFY if they cannot be safely established. Never print secrets.
+For Intelligence economics, distinguish estimates, recorded usage, pricing revisions and any confirmed charges according to actual contracts. For readiness/health, trace what a green status proves and which dependencies are unmeasured. For queues and jobs, distinguish accepted, waiting, running, partially complete, failed and verified success.
 
-4. Core architecture requirements
+Produce a short presentation matrix with the current problem, recommended form, required data, existing endpoint/store, missing instrumentation and reason. Also identify metrics that should be removed from the default view or grouped into detail. More graphs are not automatically a better admin experience.
 
-These are requirements unless active repo evidence proves a better equivalent.
+6. Investigate indexing, search and commands separately
 
-Consumers speak Rora; adapters speak vendors
+The owner wants to locate information and perform routine work without hunting across the portal. Assess three connected capabilities:
 
-No consumer may emit Anthropic/OpenAI request blocks.
+Capability
 
-Consumer-facing inputs should be Rora-owned concepts:
+Required investigation
 
-instructions/system intent;
+Section/action index
 
-ordered text/image parts;
+A consistent taxonomy of screens, settings, operations and help; names/aliases an operator would actually search; discoverable entry points and deep links. Determine whether an existing registry can supply this without a second drifting source of truth.
 
-canonical schema;
+Record search
 
-reasoning intent;
+Which users, Verses, cases, jobs, runs, audit events or other actual entities need search; exact ID versus human-readable matching; available APIs, filtering, pagination, relevance and query cost. Inspect database/search indexes only for concrete supported queries. Separate navigation indexing from database indexing.
 
-max output budget;
+Command access
 
-workload/call role;
+Which tasks benefit from a keyboard-accessible command palette or contextual shortcuts; whether each command navigates, reads, copies, previews or mutates. Map it to the existing action contract and required capability. Distinguish genuinely useful commands from duplicate menu clutter.
 
-correlation context.
+Document candidate query/command examples drawn from real workflows. Include no-results, loading, failed searches, keyboard use and preserving context when opening a result. Assess whether global and local search should coexist and what each searches.
 
-Provider-native wire objects must terminate inside provider adapters.
+Search suggestions, counts, snippets and cached results must respect the same data/role boundaries as detail pages. Examine revocation, cross-Verse scope, private information in query logs/browser storage and accidental indexing of credentials or sensitive raw payloads. Avoid downloading the entire administrative dataset into the browser to implement global search.
 
-Provider SDK isolation
+Command shortcuts must reuse the same server authorization, target/scope validation, step-up, confirmation, audit and error handling as the normal action. A palette is not a new arbitrary shell, SQL console or autonomous AI mutation path. Evaluate feasibility; implement none of it during recon.
 
-Provider SDK imports should live only inside adapter modules, with tests preventing future leakage.
+7. Make privilege boundaries and control correctness explicit
 
-Workload is separate from provider/model
+Create a capability matrix based on actual authorization code. Show who can discover, inspect, preview and execute each important action; whether step-up is required; and the target scope. Include all actual role tiers, rather than guessing roles from labels. Separate a global action from a Verse-scoped one and a configuration preference from a policy enforced elsewhere.
 
-Consumers ask for a workload/call role. Routing resolves provider/model.
+Evaluate how the UI communicates current identity/role, environment, scope, authentication freshness, unavailable privileges and elevated actions. Identify where a badge, label, grouping or explanation would prevent mistakes without exposing restricted resources. Inspect direct endpoint enforcement as well as hidden/disabled controls; presentation is not authorization.
 
-Simultaneous split routing
+Inventory all mutation controls. Trace every destructive, privilege-changing, security-sensitive, costly, automation-related and globally scoped control from the UI to the real effect. Cover other major operations and representative shared read/filter controls. Each traced action needs:
 
-Architecture must support:
+The user-facing claim, target and intended outcome.
 
-Translation      -> OpenAI
-Aesthetic Naming -> OpenAI
-Observer         -> Anthropic
+UI handler and request contract; validation and capability/step-up checks.
 
-Product/security contracts remain stable
+Service, storage/config writer and any worker/job/provider involved.
 
-Avoid behavioral changes to:
+Whether the operation is immediate or asynchronous; what acknowledgement and completion actually mean.
 
-/verses/generate;
+The runtime consumer that uses the stored setting: scope, default, cache, restart/reload need and existing-work behavior. A saved value is not proof of an effective change.
 
-planner semantics;
+Errors, retries, duplicate clicks, stale inputs, concurrency, cancellation and partial success where relevant.
 
-plan validator;
+Audit/result evidence, subsequent UI refresh and any supported recovery path.
 
-resolver/recipe adapters;
+Source locations, existing test coverage and safe runtime verification status.
 
-Verse persistence;
+Look specifically for misleading success states, swallowed errors, wrong targets, silent no-ops, disconnected controls, defaults overwriting user input, and mismatches between configured and effective policy. Verify existing safety boundaries rather than adding convenience paths around them.
 
-Observer non-executable output;
+Use existing tests or focused isolated probes for consequential uncertainties. Do not create a broad new test suite in a recon pass. Classify conclusions precisely: observed in the stated environment, source-traced, test-demonstrated, or unverified/blocked. Passing a UI click test does not prove production side effects; a source concern is not automatically an observed incident.
 
-Aesthetic Naming fallback.
+8. Assess selective realtime updates
 
-Accounting is not creation authority
+Inventory existing fetch/poll/subscription behavior, event producers, transports, authorization, cleanup and shared caching. Identify repeated polling, duplicate subscriptions, leaks, stale panels and conflicting update paths. Trace the current browser-to-backend architecture; do not propose exposing the private database or internal infrastructure directly to the admin browser.
 
-A ledger failure must not turn successful product work into user-visible failure.
+For each promising surface—such as job progress, active incidents, worker/queue health, recent audit events or a running Intelligence operation—record:
 
-Unknown cost is not zero
+The operator decision improved by freshness and the required tolerance: immediate progress, seconds, minutes or manual refresh.
 
-Support explicit unpriced/incomplete/indeterminate states.
+Whether the source can already emit meaningful events and whether history/replay or only a snapshot exists.
 
-Historical economics must remain reproducible
+Current polling/subscription and observed resource cost, where measurable.
 
-A current price change cannot rewrite prior cost.
+A proportionate candidate: existing transport reuse, shared polling, server-sent events or WebSocket subscription, with the actual reason. Do not choose one stack for every screen in advance.
 
-No prompt/content ledger
+Server-side role/scope filtering, session expiry, privilege revocation, reconnect/resync, missed or duplicate events, ordering and fallback behavior.
 
-Do not persist prompts, descriptions, generated framing/raw structured output, image URLs/bytes, raw provider errors, credentials, auth/session material, or arbitrary metadata.
+UI treatment of last update, stale/disconnected/paused states, backpressure and bounded history. Updates must not steal focus, overwrite edits, reorder selected rows unexpectedly or drag someone away from the log entry they are reading.
 
-5. Design the normalized Intelligence Core contract
+Recommend where realtime is unnecessary. The report must identify the existing architectural fit and missing prerequisites; it must not turn every statistic into a live stream or invent infrastructure requirements without evidence.
 
-Do not blindly preserve the old signature. Define the smallest stable contract required by current workloads.
+9. Produce one usable recon packet
 
-Evaluate input concepts such as:
+Create a dated folder under docs/reports/, following the repository’s convention. Use one authoritative, self-contained main handoff:
 
-workload
-callRole
-instructions
-ordered content parts
-schema
-reasoning intent
-maxOutputTokens
-optional route/model override where allowed
-run/call correlation
-timeout/abort
-privacy/storage controls
+rora-admin-recon-handoff.md
 
-Define a normalized result with at least:
+It must contain:
 
-parsed
-provider
-model
-wallMs
-normalized outcome/finish
-provider request ID if permitted
-usage dimensions
-routing policy revision
-pricing status/cost coordinates
+A concise diagnosis: the most consequential usability problems, confirmed functional risks, existing strengths and what to preserve.
 
-Define a Rora-owned error taxonomy that can normalize:
+Baseline/setup/reproduction details, environment limitations and exact coverage: discovered surfaces/actions versus inspected/traced/tested ones, including every omission and why.
 
-unconfigured
-auth
-rate limit
-unavailable/network
-timeout
-refusal
-incomplete/truncated
-malformed/parse
-schema/capability
+The current navigation/layout/data-update architecture and relevant shared components. Use tables or a compact diagram where they clarify real relationships.
 
-Retryability must be separate from whether Rora automatically retries.
+Findings grouped by operator impact, with stable IDs, affected surfaces, reproduction, evidence, source locations, severity, confidence and recommended direction. Separate observed defects, design opportunities and missing evidence.
 
-Never expose SDK error objects.
+The capability/control conclusions, including any reported success that does not prove the intended effect.
 
-6. Workload and call-role vocabulary
+One recommended information architecture and interaction direction, grounded in the inventory. Map every existing feature to its proposed home; identify preserved, regrouped, exposed-on-demand and genuinely obsolete items. Do not discard features merely to simplify a screenshot.
 
-Create fixed enumerated workload/call-role identifiers suitable for routing, model selection, accounting, Admin grouping, and retries.
+The presentation, search/command and realtime opportunity matrices, including dependencies and explicit items to defer.
 
-Reconcile current reality including:
+Proposed repair phases ordered by dependency and user impact, with likely source files, scope boundaries, meaningful acceptance criteria and verification approach. State the first coherent improvement slice; the later execution brief will finalize the plan.
 
-translation:
-  recipe
-  structure
-  framing
-  overrides
-  retry roles
+Only indispensable unresolved questions. Resolve routine choices from the code and existing decisions; distinguish missing access from an owner product decision.
 
-aesthetic_naming:
-  naming
+Keep the complete route/action/capability inventory in a small structured appendix such as admin-inventory.json if it would overwhelm the main report. Define its fields and link records to the main finding IDs. The main handoff must explain the consequential conclusions without requiring the reader to parse a large JSON dump.
 
-observability:
-  fast
-  reasoning
-  critical
+Include screenshots/ with an index linking each capture to route, role, state, viewport, fixture/live designation and finding. Capture enough to account for all top-level sections and demonstrated shared problems; avoid hundreds of redundant images. Use paired states or a short recording for scroll/focus/realtime problems that a still image cannot prove. Redact sensitive data before including any capture.
 
-Codex found current callKind insufficient because structure and overrides share selection semantics and attempts are not explicit.
+For each repair phase, describe outcomes that can later be checked: locate a target/action without hunting, retain context through detail views, understand privileges before acting, distinguish queued from completed work, reach all controls with keyboard/scroll, and recognize stale data. Use measured baselines where available; do not invent performance targets or claim a usability study was performed.
 
-Do not create arbitrary per-recipe workloads unless evidence demonstrates a real need.
-
-7. Provider and capability registries
-
-Settle the boundary between static identity and runtime policy.
-
-Codex evidence favors:
-
-checked-in adapter/provider identities;
-
-conservative model/capability truth;
-
-durable enablement/routing policy overlay.
-
-Capability truth must cover current requirements:
-
-structured output;
-
-vision;
-
-supported reasoning effort levels;
-
-max output constraints;
-
-usage dimensions;
-
-refusal/incomplete semantics;
-
-storage control;
-
-timeout behavior;
-
-cached-input accounting.
-
-Capability validation must occur before spend.
-
-Avoid speculative tool/audio/web capabilities unless needed to express a verified current contract.
-
-8. Anthropic adapter extraction phase
-
-Plan a distinct behavior-preserving phase that:
-
-moves Anthropic client/wire/error/usage logic into an Anthropic adapter;
-
-keeps effective runtime behavior unchanged;
-
-keeps Anthropic active during equivalence certification;
-
-adds mocked adapter contract tests;
-
-proves existing planner/Naming/Observer contracts still pass.
-
-This must separate architecture-refactor bugs from OpenAI behavior differences.
-
-9. OpenAI adapter
-
-Plan support using the then-current official OpenAI Responses/Structured Outputs contract.
-
-Cover:
-
-instructions/system mapping;
-
-text input;
-
-neutral image_url → provider image mapping;
-
-strict structured output;
-
-refusal;
-
-incomplete/max-output;
-
-reasoning effort;
-
-usage and cached input;
-
-provider/model identity;
-
-provider request ID;
-
-store:false;
-
-safe metadata/safety identifier if used;
-
-timeout;
-
-normalized errors.
-
-Model-specific live proof is required before activation. Generic provider documentation is not enough.
-
-Do not choose target models in this planning pass unless current model capabilities/pricing are explicitly verified.
-
-10. Aesthetic Naming migration
-
-Initial desired provider: OpenAI.
-
-Plan:
-
-neutral ordered multimodal content;
-
-adapter-owned image mapping;
-
-no provider-native block construction in Naming;
-
-unchanged title/subtitle/tags validation;
-
-unchanged null/fallback behavior;
-
-central accounting retained even when product falls back;
-
-reconcile Intelligence Core timeout with the existing outer HTTP timeout.
-
-Do not add image-fetch/SSRF infrastructure unless real provider URL behavior requires it.
-
-Image URL accessibility is a live activation gate.
-
-11. Observer portability while retaining Anthropic
-
-Initial provider remains Anthropic.
-
-Still remove architectural Anthropic lock-in.
-
-Codex suggests a provider-neutral strict schema where optional semantics become required nullable fields. Verify that representation against current Anthropic behavior and the intended OpenAI structured-output subset before adopting it.
-
-Preserve:
-
-non-executable Observer results;
-
-escalation/call budgets;
-
-no implicit cheaper-tier fallback;
-
-scheduling behavior.
-
-Address the duplicate-spend-before-dedupe problem.
-
-Separate:
-
-analysis artifact caching/deduplication;
-
-append-only provider-attempt accounting.
-
-platform_analyses must not remain billing truth.
-
-12. Routing policy authority
-
-Codex found no existing shared scoped routing authority.
-
-Design a dedicated versioned Intelligence policy using the strongest verified Rora-native precedent.
-
-Strong candidate:
-
-checked-in provider/model/capability identities
-+
-DB-backed versioned/effective routing policy
-+
-environment bootstrap/emergency rollback
-
-The plan must specify:
-
-policy version;
-
-effective/activation semantics;
-
-audit;
-
-rollback;
-
-validation;
-
-capability preflight;
-
-startup behavior;
-
-unrouted provider behavior;
-
-routed-but-unconfigured behavior.
-
-Initial effective policy:
-
-translation.*        -> OpenAI
-aesthetic_naming.*   -> OpenAI
-observability.*      -> Anthropic
-
-Installed but unrouted providers must not make startup unhealthy merely because their credentials are absent.
-
-13. Model policy
-
-Resolve the difference between:
-
-Translation's direct per-kind models;
-
-Observer's logical fast/reasoning/critical tiers.
-
-Evaluate:
-
-workload/call role
-→ provider
-→ logical model policy/tier
-→ exact versioned model ID
-
-Snapshot the exact selected provider/model on each physical call.
-
-Do not introduce per-user arbitrary model routing.
-
-14. Dedicated run/call ledger
-
-Codex strongly justified a dedicated parent/child ledger. Design its exact semantics.
-
-Intelligence run
-
-One logical operation:
-
-Self-Verse generation;
-
-Aesthetic Naming operation;
-
-Observer analysis.
-
-Evaluate fields such as:
-
-run UUID;
-
-workload;
-
-actor/subject coordinate if permitted;
-
-authoritative recipe when known;
-
-replaced Verse;
-
-resulting Verse after creation;
-
-reroll correlation;
-
-start/end;
-
-run outcome;
-
-accepted/rejected/fallback;
-
-routing policy revision;
-
-call/retry counts;
-
-aggregate latency;
-
-aggregate usage/cost status.
-
-Intelligence call
-
-One physical provider attempt:
-
-call UUID;
-
-run UUID;
-
-workload/call role;
-
-attempt index;
-
-provider/model;
-
-capability/routing/model-policy revision;
-
-start/end/wall;
-
-normalized outcome;
-
-finish/error/retryability;
-
-provider request/response IDs if permitted;
-
-complete normalized usage;
-
-pricing revision;
-
-rate/currency snapshot;
-
-calculated cost;
-
-pricing status.
-
-Calls are append-only attempts. Do not semantic-input-dedupe them.
-
-Instrumentation idempotency and genuine repeated provider attempts are separate concepts.
-
-15. Correlation rules
-
-Create server-generated run IDs at workload boundaries and server-generated call IDs per physical invocation.
-
-Request IDs and provider IDs are secondary correlation, never the financial primary key.
-
-Handle late-known coordinates:
-
-recipe only authoritative after classification unless hinted;
-
-Verse ID only known after creation.
-
-Classification cost:
-
-successful/proceeding run may be backfilled to final recipe;
-
-clarify/out-of-scope/unresolved remains recipe-null.
-
-Plan safe late attachment of Verse/recipe coordinates.
-
-16. Accounting durability decision
-
-Codex could not fully settle this. You must.
-
-Constraints:
-
-accounting is non-fatal;
-
-every paid attempt should be captured whenever technically possible;
-
-same primary DB can fail;
-
-generic independent outbox was not found.
-
-Evaluate:
-
-awaited-but-nonfatal DB writes;
-
-async best effort;
-
-durable job queue adaptation;
-
-process/local spool;
-
-Railway Redis queue;
-
-provider reconciliation;
-
-minimal hybrid.
-
-Do not claim exactly-once accounting unless actually guaranteed.
-
-Specify:
-
-failure detection;
-
-accounting-gap state;
-
-retry/reconciliation;
-
-Admin visibility;
-
-latency impact;
-
-expected loss guarantee/SLA.
-
-17. Pricing catalog and historical cost
-
-Plan a versioned pricing catalog containing:
-
-provider;
-
-model;
-
-effective interval;
-
-currency;
-
-billable usage dimension;
-
-unit rate;
-
-revision identity;
-
-activation/audit.
-
-Historical calls must preserve enough rate truth to remain stable after pricing edits.
-
-Evaluate Codex's recommended combination:
-
-immutable pricing revision reference;
-
-per-call unit-rate/currency snapshot.
-
-Support provider-specific dimensions, not just input/output.
-
-Examples include:
-
-input;
-
-cached input;
-
-cache write if applicable;
-
-output;
-
-reasoning/thinking;
-
-service tier or other explicit provider billing categories.
-
-Use priced, unknown_model, usage_incomplete, etc. rather than $0 for unknowns.
-
-Exact rollout prices must come from authoritative provider documentation later.
-
-18. Central capture of all paid attempts
-
-The central invocation boundary must create accounting for every physical attempt, including:
-
-success;
-
-refusal;
-
-truncation;
-
-malformed output;
-
-validation retry;
-
-sibling parallel success when another call fails;
-
-Observer duplicate invocation;
-
-Naming fallback.
-
-Explicitly solve the current Promise.all sibling-loss bug: call persistence cannot depend on the parent aggregate promise resolving.
-
-19. Richer normalized usage
-
-Do not preserve only the current three fields if providers expose more billable detail.
-
-Design typed common usage fields and bounded provider-specific numeric extensions only where necessary.
-
-Evaluate:
-
-inputTokens
-cachedInputTokens
-cacheWriteTokens where applicable
-outputTokens
-reasoning/thinkingTokens
-serviceTier
-usage completeness/status
-
-Do not make an opaque JSON blob the only financial source.
-
-20. Admin intelligence/economics surface
-
-Reuse existing Admin/control-plane infrastructure.
-
-Plan root/admin read APIs for:
-
-total spend;
-
-spend by workload/provider/model;
-
-spend over time;
-
-average/median/p95 Self-Verse cost;
-
-p50/p95 latency;
-
-cost/latency by recipe;
-
-reroll rate/cost;
-
-retry rate;
-
-failed paid attempts;
-
-refusal/truncation/error rates;
-
-calls per accepted Verse;
-
-cost per accepted plan;
-
-current routing truth;
-
-provider/model distribution;
-
-configured/routed/reachable/capability health;
-
-unpriced calls;
-
-accounting gaps.
-
-Canonical truth is the raw ledger.
-
-Prefer Postgres aggregate/RPC/view for percentiles/time grouping and let the service shape bounded responses with explicit unavailable/unpriced states.
-
-Do not add maintained rollups before real volume/query evidence requires them.
-
-Identify which existing Admin components are reusable and which new chart/time-range primitives are actually required.
-
-21. Root/admin authority
-
-Initial desired split:
-
-root + admin:
-  read economics
-  read provider/workload health
-  read effective routing/model/pricing state
-
-root only:
-  enable/disable providers
-  mutate routing
-  mutate model policy
-  mutate pricing
-  activate/rollback policy revisions
-
-Use backend privilege gates as the security authority.
-
-Prefer distinct privilege actions over one broad mutation permission.
-
-Assess existing high-blast protections:
-
-typed confirmation;
-
-execution intent;
-
-step-up;
-
-privileged operation runs;
-
-security audit.
-
-Observer output must remain advisory/non-executable.
-
-22. Health architecture
-
-Replace current config-equals-health semantics.
-
-Distinguish:
-
-configured
-routed
-reachable
-recently healthy
-capability healthy
-workload-route healthy
-
-Examples:
-
-configured but unrouted provider = idle, not current;
-
-Naming routed to provider where vision fails = Naming degraded;
-
-text success but strict schema failure = route capability unhealthy;
-
-Anthropic healthy only for Observer = not Translation's current provider.
-
-Prefer recent real-call evidence over paid synthetic probes unless a safe no-cost mechanism is verified.
-
-Define staleness/unknown states.
-
-23. Provider request IDs and privacy
-
-Determine whether vendor request IDs may be retained and whether they should be visible only in root drill-down or remain backend-only.
-
-If vendor/security policy is unresolved, make support optional but do not persist until approved.
-
-Never expose provider IDs to ordinary users.
-
-24. DB migration plan
-
-If dedicated persistence is confirmed, plan a checked-in migration using current Rora conventions:
-
-UUID facts;
-
-timestamptz;
-
-typed query dimensions;
-
-bounded JSON only where appropriate;
-
-checks/indexes/comments;
-
-service-only RLS/grants;
-
-explicit retention/lifecycle.
-
-Plan:
-
-exact table responsibilities;
-
-indexes for Admin aggregates;
-
-FK/SET NULL decisions;
-
-retention;
-
-account/Verse deletion behavior;
-
-backend-only access;
-
-rollback/reversal conventions.
-
-Do not make ledger tables browser-readable.
-
-25. Compatibility façade
-
-Evaluate retaining:
-verseArch/translation/core/modelProvider.mjs
-
-as a temporary compatibility façade.
-
-If adopted:
-
-implementation moves entirely behind Intelligence Core;
-
-façade becomes provider-neutral;
-
-consumers migrate incrementally;
-
-isolation tests prevent new coupling;
-
-plan states whether façade is removed at final certification.
-
-26. Implementation phases
-
-Produce a phased plan at least as granular as:
-
-Targeted verification + architecture lock.
-
-Intelligence Core skeleton + normalized contracts.
-
-Anthropic adapter extraction with zero intended behavior change.
-
-Dedicated run/call accounting + pricing persistence.
-
-Versioned routing/model/capability policy with Anthropic still effective.
-
-Admin economics/read APIs + root policy controls.
-
-OpenAI adapter contract implementation.
-
-Aesthetic Naming neutral multimodal migration and OpenAI activation.
-
-Translation OpenAI paid matrix/evaluation.
-
-Translation OpenAI activation with rollback.
-
-Observer consumer migration to core while remaining Anthropic.
-
-Health/control-plane/system-registry truth cleanup.
-
-Final certification and third-provider extensibility proof.
-
-Reorder only when repo dependencies justify it.
-
-Accounting should preferably be live before the OpenAI bakeoff, so the evaluation itself creates durable comparative economics.
-
-For every phase include:
-
-files/modules touched;
-
-DB/config changes;
-
-tests;
-
-paid/live calls, if any;
-
-acceptance gate;
-
-rollback;
-
-what remains unchanged.
-
-27. OpenAI model bakeoff
-
-Do not prematurely choose models from memory.
-
-Plan a bounded paid evaluation against the current Anthropic route.
-
-Capture per configuration:
-
-provider;
-
-exact model;
-
-call role;
-
-schema validity;
-
-acceptance/quality;
-
-retries;
-
-refusal/truncation;
-
-p50/p95 latency;
-
-input/cached/output/reasoning tokens;
-
-cost per attempt;
-
-cost per accepted run.
-
-Avoid production shadow calls by default.
-
-Use a curated corpus/matrix.
-
-28. Non-goals
-
-Do not expand this phase into:
-
-landing/login reconstruction;
-
-general Admin redesign;
-
-Verse Config Core rewrite;
-
-planner redesign;
-
-recipe changes;
-
-reroll UX redesign;
-
-moderation redesign;
-
-tool/web/audio provider features;
-
-billing/subscription infrastructure.
-
-This is Intelligence infrastructure, economics, provider routing, and Admin operations.
-
-29. Recon traceability
-
-Every major plan decision must include:
-
-Plan decision
-Codex recon section/source
-Opus active-repo verification
-Why chosen
-What breaks if omitted
-
-This is mandatory because the next step is to validate the plan directly against the truth packet.
-
-30. Required plan artifact
-
-Write:
-
-docs/reports/intelligence-core/opus-implementation-plan.md
-
-Optionally create a separate:
-docs/reports/intelligence-core/opus-verification-matrix.md
-
-Only planning/report artifacts may be changed in this pass.
-
-31. Required plan structure
-
-Executive Summary
-
-Codex Packet Verification Matrix
-
-Confirmed Current Architecture
-
-Goals / Non-Goals
-
-Proposed Intelligence Core Module Map
-
-Normalized Invocation Contract
-
-Normalized Result / Error Contract
-
-Workload / Call-Role Vocabulary
-
-Provider Registry
-
-Model / Capability Registry
-
-Routing Policy Authority
-
-Model Policy
-
-Anthropic Adapter
-
-OpenAI Adapter
-
-Aesthetic Naming Migration
-
-Translation Migration
-
-Observer Migration / Portability
-
-Run / Call Ledger
-
-Correlation / Reroll / Recipe Attribution
-
-Accounting Durability
-
-Pricing Catalog / Historical Cost
-
-Admin Read Model / APIs
-
-Admin UI Surface
-
-Root/Admin Privileges / High-Blast Safeguards
-
-Health / Availability Model
-
-Security / Privacy / Retention
-
-DB Migration Plan
-
-Tests / Contract Verification
-
-Paid Live Evaluation
-
-Deployment / Secret / Environment Changes
-
-Rollout / Canary / Rollback
-
-Phase-by-Phase Build Order
-
-Per-Phase Acceptance Gates
-
-Implementation Blast Radius
-
-Risks / Failure Modes
-
-Decisions Deferred to Operator
-
-Third-Provider Extensibility Proof
-
-Recon Traceability Matrix
-
-Final Architecture Verdict
-
-32. High-risk claims that must remain explicit
-
-Codex listed these as requiring independent verification or operator confirmation. Do not silently assume them:
-
-exact OpenAI target model compatibility with every schema/vision/reasoning shape;
-
-Observer nullable strict-schema compatibility across both providers;
-
-OpenAI retention/storage behavior for Rora's account/features;
-
-current Anthropic model/pricing/caching dimensions;
-
-production incidence of Observer duplicate spend;
-
-live DB schema/RLS/index parity;
-
-ledger volume/query-plan behavior;
-
-Railway service topology/redeploy/rollback semantics;
-
-image URL reachability/lifetime/provider fetch rules;
-
-privacy/deletion policy for user/Verse correlations;
-
-acceptable accounting loss during DB outage;
-
-exact root actions needing step-up/typed approval;
-
-Naming production cadence;
-
-vendor request-ID retention policy.
-
-Mark unresolved items as OPERATOR VERIFY, LIVE PROOF REQUIRED, or POLICY DECISION, not as facts.
-
-33. Stop condition
-
-Finish with:
-
-PLAN COMPLETE
-IMPLEMENTATION NOT STARTED
-
-Do not:
-
-install OpenAI SDK;
-
-create or apply migrations;
-
-change environment variables;
-
-change routing;
-
-modify Admin code;
-
-call providers;
-
-deploy.
-
-34. Final pressure test
-
-End the plan by answering:
-
-If Rora adds a third intelligence provider six months from now, exactly which files/modules should need to change, and which current consumer/business-logic files should provably remain untouched?
-
-If adding provider #3 still requires changes to the Self-Verse planner, Aesthetic Naming business logic, Observer escalation logic, or Admin economics queries merely to support the adapter, the proposed architecture is not provider-neutral enough.
-
-Use Codex as the evidence map.
-Use the active repository as the authority.
-Challenge conflicts instead of smoothing them over.
-Design only what current workloads and near-term provider switching actually require.
+Conclude with the exact files produced, tests/probes actually run, current blockers and a compact handoff summary. Confirm that no application repair or deployment was performed. Stop after the completed recon packet. The next step is review of this evidence and a separate repair execution brief for you to implement.

@@ -60,6 +60,15 @@ export const PARITY_CLASS = Object.freeze({
 // payload and a fresh compile. They are excluded from the semantic comparison.
 const VOLATILE_KEY = /(^|_)(at|timestamp|generatedAt|compiledAt|updatedAt|createdAt|compiledRecipeHash)$/i;
 
+// The compiled payload also carries a verbatim echo of the compiler INPUT, for
+// readers that hold a `verses` row and would otherwise need a second query
+// (added with the canonical owner-surface read model). It is not behavior, and
+// the two parity lanes supply structurally different inputs on purpose, so it
+// is excluded from the B-vs-C neutrality verdict. See the use site for why
+// this cannot be folded into VOLATILE_KEY: that matches a key name ANYWHERE in
+// the tree, and this must exclude exactly one path.
+const NON_BEHAVIORAL_ECHO = "/manifest/builderSurface";
+
 function isPlainObject(v) {
   return v !== null && typeof v === "object" && !Array.isArray(v);
 }
@@ -179,7 +188,28 @@ export function computeVerseParity({
     throw err;
   }
 
-  const neutralityDiff = semanticDiffPaths(legacyProjection, canonicalProjection); // B vs C
+  // B vs C. `manifest.builderSurface` is excluded, and only here.
+  //
+  // That field is not compiled behavior — it is the compiler's INPUT, echoed
+  // verbatim into the payload so a reader holding a `verses` row can see the
+  // owner surface without a second query. The two lanes feed the compiler two
+  // deliberately different REPRESENTATIONS of the same configuration: B passes
+  // the raw `builder_config`, C passes `canonicalToCompilerInput(config)`,
+  // which normalizes and carries `mode` explicitly where the legacy column
+  // never had that key. So the echo differs by construction on every Verse,
+  // in every recipe, no matter how neutral the translation actually is —
+  // comparing it asks the input to equal its own normalization.
+  //
+  // Everything the compiler DERIVES from that input — routes, regions,
+  // features, layout, every prop a reader renders — is still compared in full,
+  // so a translation that genuinely changed behavior still fails the gate.
+  //
+  // Excluded from the NEUTRALITY verdict only. The stored-payload comparisons
+  // below keep the field, because a served payload that lacks the surface
+  // really will change when it is recompiled, and `served_will_change` is the
+  // honest classification of that.
+  const neutralityDiff = semanticDiffPaths(legacyProjection, canonicalProjection)
+    .filter((entry) => entry !== NON_BEHAVIORAL_ECHO && !entry.startsWith(`${NON_BEHAVIORAL_ECHO}/`));
   const bEqualsC = neutralityDiff.length === 0;
 
   // 5) Three-way with the STORED projection (A).

@@ -1,0 +1,996 @@
+[
+  {
+    "id": "REC-public",
+    "name": "Public visitors",
+    "data_categories": "Public profiles/posts/works and public-bucket media",
+    "routing_and_condition": "Public API/media references; a public object does not require membership",
+    "implementation_state": "active/exposed",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-media",
+      "FL-publishing",
+      "FL-creation"
+    ],
+    "evidence_ids": [
+      "E-db",
+      "E-infra",
+      "E-ledger",
+      "E-mediaauth",
+      "E-mediarouter",
+      "E-messages",
+      "E-multer",
+      "E-planner",
+      "E-provider",
+      "E-reader",
+      "E-resource",
+      "E-resourceservice",
+      "E-runtime",
+      "E-showcase",
+      "E-translation",
+      "E-upload",
+      "E-verse"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-members",
+    "name": "Friends and authorized participants",
+    "data_categories": "Audience-filtered profiles, messages, content/media and activity",
+    "routing_and_condition": "Relationship/thread/Verse/channel checks; prior downloads cannot be recalled",
+    "implementation_state": "active/exposed",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-profile",
+      "FL-mainmsg",
+      "FL-versemsg",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-db",
+      "E-digest",
+      "E-identity",
+      "E-mediaauth",
+      "E-mediareview",
+      "E-mediarouter",
+      "E-messages",
+      "E-privateattach",
+      "E-profiles",
+      "E-realtime",
+      "E-resource",
+      "E-runtime",
+      "E-server",
+      "E-settings",
+      "E-subjects",
+      "E-upload",
+      "E-verse"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-owners",
+    "name": "Verse owners/moderators",
+    "data_categories": "Scoped community content/member/config/moderation and support decisions",
+    "routing_and_condition": "Capability and membership checks; no blanket ownership of member IP or private data",
+    "implementation_state": "active/exposed",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-ownership",
+      "FL-publishing",
+      "FL-support",
+      "FL-moderation"
+    ],
+    "evidence_ids": [
+      "E-appeals",
+      "E-bugs",
+      "E-controlplane",
+      "E-db",
+      "E-delete",
+      "E-feedback",
+      "E-guard",
+      "E-mediareview",
+      "E-moderation",
+      "E-reader",
+      "E-reports",
+      "E-resourceservice",
+      "E-runtime",
+      "E-showcase",
+      "E-subjects",
+      "E-supportreads",
+      "E-translation",
+      "E-verse"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-operator",
+    "name": "Rora operator/staff/service processes",
+    "data_categories": "Database/storage/logs/support/moderation and operational data; technical host/service-role access",
+    "routing_and_condition": "Privileged sessions/tiers and host accounts; actual staff roster/manual practices unknown",
+    "implementation_state": "active/exposed",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-admin",
+      "FL-support",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-bugs",
+      "E-controlplane",
+      "E-db",
+      "E-feedback",
+      "E-infra",
+      "E-logger",
+      "E-observerai",
+      "E-opretention",
+      "E-privauth",
+      "E-privsession",
+      "E-ratelimit",
+      "E-runtime",
+      "E-server",
+      "E-supportreads"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-ovh",
+    "name": "OVH-hosted self-managed Supabase",
+    "data_categories": "PostgreSQL rows, objects, indexes, jobs, backups and service telemetry",
+    "routing_and_condition": "Server processing on documented OVH data plane over private bridge",
+    "implementation_state": "documented active, DB metadata directly observed",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-db",
+      "E-infra",
+      "E-logger",
+      "E-ratelimit",
+      "E-runtime",
+      "E-server"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-railway",
+    "name": "Railway application/worker hosting",
+    "data_categories": "API plaintext, inference images/text, credentials in protected runtime, logs and service/network metadata",
+    "routing_and_condition": "Backend, workers and private bridge hosting",
+    "implementation_state": "documented active; worker ledger corroborates work",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-embedding",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-db",
+      "E-embed",
+      "E-infra",
+      "E-logger",
+      "E-mediareview",
+      "E-ratelimit",
+      "E-runtime",
+      "E-server"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-vercel",
+    "name": "Vercel frontend hosting",
+    "data_categories": "Visitor request/asset metadata and builds",
+    "routing_and_condition": "Browser to app/landing/waitlist host",
+    "implementation_state": "HTTP/browser observation and deployment evidence",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-browser",
+      "E-infra",
+      "E-landing",
+      "E-motion",
+      "E-server"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-cloudflare",
+    "name": "Cloudflare DNS/edge/media and operational API",
+    "data_categories": "Media bytes/cache references, visitor request/network metadata; infra metrics",
+    "routing_and_condition": "Configured public media/CDN and monitoring; DNS alone does not prove every page is proxied",
+    "implementation_state": "documented media topology; no dashboard check",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-media",
+      "FL-infrastructure",
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-browser",
+      "E-db",
+      "E-infra",
+      "E-landing",
+      "E-logger",
+      "E-mediaauth",
+      "E-mediarouter",
+      "E-messages",
+      "E-motion",
+      "E-multer",
+      "E-ratelimit",
+      "E-resource",
+      "E-resourceservice",
+      "E-runtime",
+      "E-server",
+      "E-upload"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-tailscale",
+    "name": "Tailscale private networking",
+    "data_categories": "Service/device identity, connection/routing metadata; application bytes traverse tunnel",
+    "routing_and_condition": "Private Railway/OVH networking; management API/collector",
+    "implementation_state": "documented active topology",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-db",
+      "E-infra",
+      "E-logger",
+      "E-ratelimit",
+      "E-runtime",
+      "E-server"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-redis",
+    "name": "Redis runtime; hosting details require operator confirmation",
+    "data_categories": "rl:* counters may include raw email/IP/user/session; realtime pub/sub envelopes. Ranking/GIF caches are separately in process memory.",
+    "routing_and_condition": "Backend rate limits/cache/realtime; local URL configured; no key/value scan",
+    "implementation_state": "configured/source traced",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-session",
+      "FL-hubsignals",
+      "FL-infrastructure"
+    ],
+    "evidence_ids": [
+      "E-daily",
+      "E-db",
+      "E-email",
+      "E-events",
+      "E-infra",
+      "E-logger",
+      "E-ratelimit",
+      "E-recs",
+      "E-runtime",
+      "E-security",
+      "E-server",
+      "E-sessionguard",
+      "E-settings"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-resend",
+    "name": "Resend transactional email capability",
+    "data_categories": "Recipient/sender/subject/code/text/html and optional unread-count digests",
+    "routing_and_condition": "api.resend.com/emails when selected configured sender",
+    "implementation_state": "Live selected DB mode log; local key absent; deployed account needs confirmation",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-signup",
+      "FL-session",
+      "FL-presence"
+    ],
+    "evidence_ids": [
+      "E-authcleanup",
+      "E-authmodel",
+      "E-birthday",
+      "E-digest",
+      "E-email",
+      "E-ratelimit",
+      "E-register",
+      "E-runtime",
+      "E-security",
+      "E-server",
+      "E-sessionguard",
+      "E-settings",
+      "E-signup",
+      "E-verse"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-googleoauth",
+    "name": "Google sign-in",
+    "data_categories": "OAuth request/consent metadata; imported id/email/name/avatar",
+    "routing_and_condition": "Optional browser/provider/backend exchange; profile/email scopes",
+    "implementation_state": "source-exposed; provider console not inspected",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-oauth"
+    ],
+    "evidence_ids": [
+      "E-authmodel",
+      "E-oauthui",
+      "E-passport",
+      "E-signup"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-discord",
+    "name": "Discord login/link",
+    "data_categories": "identify/email and optionally connections; profile/avatar",
+    "routing_and_condition": "Optional OAuth and connector snapshot",
+    "implementation_state": "source-exposed; deployed scopes unverified",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-oauth",
+      "FL-connectors"
+    ],
+    "evidence_ids": [
+      "E-authmodel",
+      "E-oauthui",
+      "E-passport",
+      "E-profiles",
+      "E-signup",
+      "E-spotify",
+      "E-synthetic"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-googlefonts",
+    "name": "Google Fonts and font CDN",
+    "data_categories": "Browser IP, user-agent/referrer/request metadata",
+    "routing_and_condition": "Direct fonts.googleapis.com/fonts.gstatic.com",
+    "implementation_state": "Observed production app/landing/waitlist; current local landing self-hosts fonts",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-visitor"
+    ],
+    "evidence_ids": [
+      "E-browser",
+      "E-infra",
+      "E-landing",
+      "E-motion",
+      "E-server"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-openai",
+    "name": "OpenAI inference API",
+    "data_categories": "Text Verse briefs and schemas; naming representative image URLs/captions; usage/output",
+    "routing_and_condition": "Responses adapter store=false; DB-selected roles",
+    "implementation_state": "Active routing and aggregate successful ledger calls observed",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-creation",
+      "FL-seed",
+      "FL-aicost"
+    ],
+    "evidence_ids": [
+      "E-aimigration",
+      "E-anthropic",
+      "E-db",
+      "E-embed",
+      "E-intelligence",
+      "E-ledger",
+      "E-openai",
+      "E-planner",
+      "E-provider",
+      "E-resourceservice",
+      "E-runtime",
+      "E-translation",
+      "E-views",
+      "E-builder",
+      "E-naming"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-anthropic",
+    "name": "Anthropic inference API",
+    "data_categories": "Bounded credential-redacted operational/anomaly context and output/usage",
+    "routing_and_condition": "Messages adapter; current Observer roles",
+    "implementation_state": "Active routing and aggregate successful ledger calls observed",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-observer",
+      "FL-aicost"
+    ],
+    "evidence_ids": [
+      "E-aimigration",
+      "E-anthropic",
+      "E-intelligence",
+      "E-ledger",
+      "E-observer",
+      "E-observerai",
+      "E-observerredact",
+      "E-observerretention",
+      "E-openai",
+      "E-opretention",
+      "E-provider",
+      "E-runtime",
+      "E-server"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-vision",
+    "name": "Google Cloud Vision SafeSearch",
+    "data_categories": "imageUri/fetched image and request metadata; likelihood results",
+    "routing_and_condition": "Worker optional API; embed and moderation-queue failure handling differs",
+    "implementation_state": "Capability; deployed worker key/actual calls not proved",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-embedding",
+      "FL-moderation",
+      "FL-mainmsg"
+    ],
+    "evidence_ids": [
+      "E-appeals",
+      "E-db",
+      "E-embed",
+      "E-guard",
+      "E-mediaauth",
+      "E-mediareview",
+      "E-mediarouter",
+      "E-messages",
+      "E-moderation",
+      "E-reports",
+      "E-runtime",
+      "E-server",
+      "E-subjects",
+      "E-upload"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-embed",
+    "name": "Hosted Rora OpenCLIP embedding service",
+    "data_categories": "Text/images/URLs plus job/target identifiers and512dim vectors",
+    "routing_and_condition": "Pretrained model inference inside hosted worker, not user device",
+    "implementation_state": "Worker execution success observed",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-embedding",
+      "FL-aesthetic",
+      "FL-signals"
+    ],
+    "evidence_ids": [
+      "E-db",
+      "E-embed",
+      "E-mediareview",
+      "E-runtime",
+      "E-selfschema",
+      "E-selfsignal",
+      "E-server",
+      "E-verse",
+      "E-versemodel"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-pexels",
+    "name": "Pexels API and image CDN",
+    "data_categories": "Import search/source IDs; photos/creator/license metadata; browser requests if direct",
+    "routing_and_condition": "Seed import/source fetch and retained assets",
+    "implementation_state": "Established source provenance; current volume unqueried",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-seed",
+      "FL-external"
+    ],
+    "evidence_ids": [
+      "E-browser",
+      "E-db",
+      "E-embed",
+      "E-giphy",
+      "E-provider",
+      "E-runtime",
+      "E-upload"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-openverse",
+    "name": "Openverse adapter",
+    "data_categories": "Query, image/source/license/creator metadata",
+    "routing_and_condition": "Server import adapter",
+    "implementation_state": "Capability found; active import not proved",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-seed"
+    ],
+    "evidence_ids": [
+      "E-db",
+      "E-embed",
+      "E-provider",
+      "E-runtime"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-giphy",
+    "name": "Giphy API/media CDN",
+    "data_categories": "Search query/lang/rating/pagination; browser metadata on previews/media",
+    "routing_and_condition": "Authenticated backend search proxy then direct media URLs",
+    "implementation_state": "Capability, local key absent; authenticated production picker not exercised",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-external"
+    ],
+    "evidence_ids": [
+      "E-browser",
+      "E-giphy",
+      "E-upload"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-remotecontent",
+    "name": "User-selected external content/link hosts",
+    "data_categories": "Request network metadata and fetched source/creator information",
+    "routing_and_condition": "Browser, backend or worker depending path; arbitrary user-selected URLs",
+    "implementation_state": "Conditional; exhaustive arbitrary future hosts cannot be enumerated",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-external",
+      "FL-seed",
+      "FL-embedding"
+    ],
+    "evidence_ids": [
+      "E-browser",
+      "E-db",
+      "E-embed",
+      "E-giphy",
+      "E-mediareview",
+      "E-provider",
+      "E-runtime",
+      "E-upload"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-spotify",
+    "name": "Spotify optional connector",
+    "data_categories": "OAuth/profile/current and recent listening requests",
+    "routing_and_condition": "Scopes user-read-currently-playing/user-read-recently-played; encrypted retained tokens",
+    "implementation_state": "Local unconfigured; deployed enablement unknown",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-connectors"
+    ],
+    "evidence_ids": [
+      "E-passport",
+      "E-profiles",
+      "E-spotify",
+      "E-synthetic"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-livekit",
+    "name": "Configured LiveKit endpoint",
+    "data_categories": "Audio/video/room/participant/session/network data if joined",
+    "routing_and_condition": "Client/provider media with backend token/room/webhook calls",
+    "implementation_state": "Local unconfigured; deployed enablement/Cloud vs selfhost unknown",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-calls"
+    ],
+    "evidence_ids": [
+      "E-calls",
+      "E-synthetic"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  },
+  {
+    "id": "REC-oldsupabase",
+    "name": "Old managed Supabase project",
+    "data_categories": "Frozen older DB/storage copies and project metadata",
+    "routing_and_condition": "Historical production before OVH cutover",
+    "implementation_state": "Legacy retained per dated report; not current primary",
+    "location": "Contracted region/edge processing location not verified; user/staff locations also unknown. See system topology for documented host roles.",
+    "retention": "Provider logs, snapshots, settings and contractual retention unknown; Rora-side rules do not determine vendor retention.",
+    "legal_role": "Technical recipient; legal controller/processor/other classification deferred to research and contracts.",
+    "processing_flow_ids": [
+      "FL-infrastructure",
+      "FL-deletion"
+    ],
+    "evidence_ids": [
+      "E-accountcron",
+      "E-db",
+      "E-delete",
+      "E-deletemodel",
+      "E-infra",
+      "E-logger",
+      "E-manifest",
+      "E-ratelimit",
+      "E-runtime",
+      "E-server",
+      "E-synthetic"
+    ],
+    "contractConfirmation": "Unresolved; cannot yet support the proposed claim",
+    "requiredMetadata": [
+      "actual contracting entity/service",
+      "enabled feature and environment",
+      "data/purpose",
+      "legal role",
+      "countries/subprocessors",
+      "DPA/transfer safeguards",
+      "training/retention/deletion configuration",
+      "source rights where relevant",
+      "accountable reviewer and date"
+    ],
+    "ownerDecision": "Q-03",
+    "privacySection": "P8"
+  }
+]

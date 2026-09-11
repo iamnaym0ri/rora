@@ -1,0 +1,39 @@
+task_id,related_findings,phase,route,scope,dependencies,low_days,likely_days,high_days,calendar_wait,confidence,owner_action
+T-01,R-001,current-beta,shared,backend,none,0.5,1,2,none,high,decide preview posture per visibility
+T-02,R-002,current-beta,shared,backend,none,2,4,7,none,medium,confirm block semantics
+T-03,R-003,current-beta,shared,backend,none,1,2,4,none,high,set RORA_ACCOUNT_LIFECYCLE_SCHEDULER on Railway
+T-04,R-004,current-beta,shared,infra,off-host storage target,2,3,5,hours to provision storage,high,choose target; store credentials on host
+T-05,R-005,current-beta,shared,frontend,none,0.25,0.5,1,none,high,none
+T-06,R-007,mobile-internal-beta,shared,backend,none,2,3,5,none,medium,none
+T-07,R-010,current-beta,shared,backend,none,1,2,3,none,medium,none
+T-08,R-009,mobile-internal-beta,shared,backend,none,1,2,3,none,high,none
+T-09,R-015,apple-submission,shared,backend+worker,worker model loading,3,5,8,none,medium,define thresholds
+T-10,R-017,google-submission,shared,frontend+docs,none,0.5,1,2,none,high,name the contact; approve wording
+T-11,R-018,google-submission,shared,frontend,T-03,0.5,1,2,none,high,none
+T-12,R-014,current-beta,shared,legal+frontend,legal release guard,1,2,3,owner review days,medium,approve wording
+T-13,R-022,mobile-internal-beta,shared,backend+frontend,none,1,2,3,none,high,none
+T-14,R-016,apple-submission,shared+ios,backend+web,Apple enrollment,2,3,5,1-7 days enrollment,medium,enroll; create Services ID and key
+T-15,"R-012,R-013,R-025,R-029",current-beta,shared,backend+ops,none,1,1.5,2.5,none,high,perform operator side of the moderation drill
+T-16,R-033,mobile-internal-beta,shared,frontend,none,0.5,1,2,none,high,none
+T-20,"R-021,R-020",first-installable-proof,capacitor,spike,none,2,3,4,none,medium,none
+T-21,"R-020",first-installable-proof,capacitor,shared-app,T-20,3,5,8,none,medium,none
+T-22,R-021,mobile-internal-beta,capacitor,shared-app+backend,T-20;T-23,2,3,5,none,medium,add redirect URIs in Google/Discord consoles
+T-23,R-020,mobile-internal-beta,capacitor,shared-app+web,bundle ids,1,2,3,none,high,none
+T-24,new,mobile-internal-beta,capacitor,backend+ios+android,T-21;Apple/Google enrollment,4,6,10,none,medium,APNs key; Firebase project
+T-25,new,mobile-internal-beta,capacitor,shared-app,T-21,1,2,3,none,high,none
+T-26,new,mobile-internal-beta,capacitor,shared-app,T-21,2,3,5,none,medium,none
+T-27,R-020,mobile-internal-beta,capacitor,web,legal release guard fingerprints,3,5,8,none,medium,none
+T-28,R-024,mobile-internal-beta,capacitor,web,none,2,3,5,none,medium,none
+T-29,R-023,mobile-internal-beta,capacitor,shared-app+backend,T-13,1,2,3,none,high,decide on a provider (optional)
+T-30,"A6,A13,A14,A15",apple-submission,capacitor,ios,Mac with Xcode 26;T-14,2,3,5,App Review 1-3 days per round,medium,obtain Mac; questionnaires; screenshots
+T-31,"G6,G7,G8,G12",google-submission,capacitor,android,T-21,2,3,5,identity verification days,medium,questionnaires; screenshots
+T-32,"A6,G9",both-submissions,capacitor,qa,physical devices;testers,3,5,8,14 days closed test + review rounds,medium,recruit 12 testers; provide devices
+T-33,R-016,apple-submission,capacitor,ios,T-14,1,1.5,2,none,high,none
+T-34,R-022,mobile-internal-beta,capacitor,docs+backend,T-13,0.5,1,2,none,high,none
+T-40,alt,first-installable-proof,react-native,shared-app,none,3,5,8,none,low,none
+T-41,alt,mobile-internal-beta,react-native,screens-rebuild,T-40,25,40,60,none,low,none
+T-42,alt,full-parity,react-native,verse-runtime-rebuild,T-41,20,35,55,none,low,none
+T-43,alt,mobile-internal-beta,react-native,native-integration,T-40,6,9,14,none,low,same as T-22..T-26
+T-44,alt,both-submissions,react-native,packaging+qa,T-41,10,14,22,14 days closed test + review,low,same as T-30..T-32
+T-50,parity,full-parity,capacitor,web,T-27,6,10,16,none,low,none
+T-51,parity,full-parity,capacitor,web+backend,LiveKit configured,3,5,8,none,low,configure LiveKit or defer calls

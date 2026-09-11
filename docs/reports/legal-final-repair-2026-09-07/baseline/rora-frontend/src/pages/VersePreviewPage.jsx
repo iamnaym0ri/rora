@@ -1,0 +1,878 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: shared core (cleanly branched on `is_predefined`)
+// Policy: Public preview/router. Branches join action between `/rora/main/verses/join` (predefined) and `/verses/enter/${verse_id}` (self-verse) on `preview.verse.is_predefined`. Canonical example of frontend boundary awareness.
+// Future-phase repair: none anticipated.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import toast from "react-hot-toast";
+import { BookOpen, ChevronLeft, ChevronRight, Settings, Settings2, SquarePen, X } from "lucide-react";
+import axios from "../axios.jsx";
+import LoadingState from "../components/LoadingState.jsx";
+import { MainContext } from "../main/MainContext.jsx";
+import { useAuth } from "../useAuth.js";
+import { getCurrentClientPath, withNextQuery } from "../main/utils/authNext.js";
+import { MAIN_TABLET_MEDIA_QUERY } from "../main/utils/tabletMedia.js";
+import { getVerseMeta, normalizeVerseKey } from "../main/utils/verseVisuals.js";
+import { VERSE_RICH_DESCRIPTIONS } from "../main/contracts/verseMetadata.js";
+import { isComingSoonVerse } from "../main/utils/verseAvailability.js";
+import { resolveVersePreviewReturn } from "../main/utils/versePreviewRoute.js";
+import SupportQuickActionButtons from "../main/support/SupportQuickActionButtons.jsx";
+import useMobileViewport from "../main/mobile/useMobileViewport.js";
+import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
+import { MobileBottomSheet } from "../main/mobile/MobileOverlayPrimitives.jsx";
+import "../main/main.css";
+
+// Phone overlays must escape the section's `contain: layout paint` trap, so the
+// embedded preview's details sheet portals up to the shell root — same pattern
+// as the profile edit overlay / ShareSheetModal (see phone-overlay-fixed-trap).
+function PhoneOverlayPortal({ enabled, children }) {
+  if (!enabled || typeof document === "undefined") return children;
+  const mountNode =
+    document.querySelector(".main-shell-root.is-phone") ||
+    document.querySelector(".main-shell-root") ||
+    document.body;
+  return mountNode ? createPortal(children, mountNode) : children;
+}
+
+function formatCount(value) {
+  const next = Number(value || 0);
+  if (!Number.isFinite(next) || next <= 0) return "0";
+  return new Intl.NumberFormat().format(next);
+}
+
+function formatActivity(value) {
+  if (!value) return "No recent activity yet.";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Recent activity unavailable.";
+  return date.toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function formatProductLabel(value) {
+  return String(value || "unknown").replaceAll("_", " ");
+}
+
+function summarizePolicy(policy) {
+  const entries = Object.entries(policy || {}).slice(0, 3);
+  if (!entries.length) return "policy details unavailable";
+  return entries
+    .map(([key, value]) => {
+      const rendered = Array.isArray(value) ? value.join(", ") : typeof value === "boolean" ? (value ? "yes" : "no") : value == null ? "none" : String(value);
+      return `${key}: ${rendered}`;
+    })
+    .join("; ");
+}
+
+function resolvePreviewStats(payload) {
+  const stats = Array.isArray(payload?.showcase?.stats) ? payload.showcase.stats : [];
+  if (stats.length > 0) return stats;
+  return [
+    { id: "members", label: "Members", value: formatCount(payload?.stats?.memberCount) },
+    { id: "rooms", label: "Rooms", value: formatCount(payload?.stats?.roomCount) },
+    { id: "likes", label: "Public likes", value: formatCount(payload?.stats?.likeCount) },
+    { id: "activity", label: "Activity", value: formatActivity(payload?.stats?.lastActivityAt) },
+  ];
+}
+
+export default function VersePreviewPage({ embeddedShell = false }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { verseName } = useParams();
+  const [searchParams] = useSearchParams();
+  const { user } = useAuth();
+  // The invite that authorises entry, when the visitor arrived from
+  // `/join/:token`. It is the difference between an invite-only Verse showing a
+  // disabled "Invite required" button and showing a working one — the preview
+  // is readable to anyone, but its primary action had no way to admit them.
+  const inviteToken = String(searchParams.get("invite") || "").trim();
+  // Who sent them here. Carried into the JOIN, not claimed on arrival: a code
+  // claimed on arrival would credit everyone who opened the preview and left,
+  // which is a page view rather than a referral.
+  const referralCode = String(searchParams.get("ref") || "").trim();
+  const mainContext = useContext(MainContext);
+  const setVerseShellBackground = mainContext?.setVerseShellBackground;
+  const setVerseSettingsOpen = mainContext?.setVerseSettingsOpen;
+  const setComposerOpen = mainContext?.setComposerOpen;
+  const [loading, setLoading] = useState(true);
+  const [joining, setJoining] = useState(false);
+  // The viewer's standing join request on an invite-only Verse, if any.
+  // `null` = none, an object = pending. Loaded alongside the preview so the
+  // button opens in the right state rather than flipping after a beat.
+  const [joinRequest, setJoinRequest] = useState(null);
+  const [error, setError] = useState("");
+  const [previewPayload, setPreviewPayload] = useState(null);
+  const [isTabletLayout, setIsTabletLayout] = useState(false);
+  const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
+  const { isPhone } = useMobileViewport();
+  // Phone-only: the verse-details panel is a bottom sheet that covers the
+  // section nav when open (pure black, top z-index) and slides fully away when
+  // swiped down, leaving only the hero + nav. The book button reopens it.
+  const [previewDrawerOpen, setPreviewDrawerOpen] = useState(true);
+  const [previewRailPage, setPreviewRailPage] = useState("details");
+  // Real-modal contract for the STANDALONE (logged-out) render only — there the
+  // details panel is the bespoke drawer and needs its own scroll-lock. In the
+  // embedded render the shared MobileBottomSheet handles scroll-lock itself.
+  useBodyScrollLock(isPhone && !embeddedShell && previewDrawerOpen);
+  const tabletActionsRef = useRef(null);
+  const previewDrawerDragRef = useRef(null);
+  const previewSectionSwipeRef = useRef(null);
+
+  const returnFromPreview = useCallback(() => {
+    if (!embeddedShell && !location.state?.versePreviewOrigin && window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    const destination = resolveVersePreviewReturn(location.state);
+    navigate(destination.to, {
+      replace: destination.replace,
+      state: destination.state,
+    });
+  }, [embeddedShell, location.state, navigate]);
+
+  // Swipe DOWN on the drawer handle closes it (book button reopens).
+  const onPreviewDrawerTouchStart = useCallback((event) => {
+    previewDrawerDragRef.current = { y: event.touches?.[0]?.clientY ?? 0 };
+  }, []);
+  const onPreviewDrawerTouchEnd = useCallback((event) => {
+    const start = previewDrawerDragRef.current;
+    previewDrawerDragRef.current = null;
+    const touch = event.changedTouches?.[0];
+    if (!start || !touch) return;
+    const deltaY = touch.clientY - start.y;
+    if (deltaY > 64) setPreviewDrawerOpen(false);
+    else if (deltaY < -48) setPreviewDrawerOpen(true);
+  }, []);
+
+  // Swipe RIGHT anywhere on the preview returns to the surface that opened it.
+  const onPreviewSectionTouchStart = useCallback((event) => {
+    if (!isPhone) return;
+    const touch = event.touches?.[0];
+    if (!touch) return;
+    previewSectionSwipeRef.current = { x: touch.clientX, y: touch.clientY };
+  }, [isPhone]);
+  const onPreviewSectionTouchEnd = useCallback((event) => {
+    if (!isPhone) return;
+    const start = previewSectionSwipeRef.current;
+    previewSectionSwipeRef.current = null;
+    const touch = event.changedTouches?.[0];
+    if (!start || !touch) return;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (deltaX > 70 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3) returnFromPreview();
+  }, [isPhone, returnFromPreview]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mql = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
+    const sync = () => setIsTabletLayout(mql.matches);
+    sync();
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", sync);
+      return () => mql.removeEventListener("change", sync);
+    }
+    mql.addListener(sync);
+    return () => mql.removeListener(sync);
+  }, []);
+
+  const loadPreview = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await axios.get(`/verses/preview/${encodeURIComponent(String(verseName || "").trim())}`);
+      setPreviewPayload(response.data || null);
+    } catch (err) {
+      setError(err?.response?.data?.message || err?.response?.data?.error || "Could not load this verse preview.");
+      setPreviewPayload(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [verseName]);
+
+  useEffect(() => {
+    void loadPreview();
+  }, [loadPreview]);
+
+  // Load the viewer's standing join request only when the Verse actually needs
+  // one. Asking on every preview would be a request per card on a page that
+  // already makes one; asking on none would open the button in the wrong state.
+  useEffect(() => {
+    const verseId = previewPayload?.verse?.verse_id;
+    const needsRequest = String(previewPayload?.viewer?.cta || "").trim().toLowerCase() === "invite_required";
+    if (!verseId || !needsRequest || !user) {
+      setJoinRequest(null);
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await axios.get(
+          `/rora/main/verses/${encodeURIComponent(verseId)}/join-request`
+        );
+        if (!cancelled) setJoinRequest(response?.data?.request || null);
+      } catch {
+        // A failed lookup leaves the button on "Request access". Asking twice
+        // is answered with the existing row, so the worst case is harmless.
+        if (!cancelled) setJoinRequest(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [previewPayload?.verse?.verse_id, previewPayload?.viewer?.cta, user]);
+
+  useEffect(() => {
+    setPreviewRailPage("details");
+  }, [verseName]);
+
+  const preview = previewPayload;
+  const isDormant = String(preview?.verse?.status || "").trim().toLowerCase() === "dormant";
+  const dormantKind = String(preview?.lifecycle?.kind || "deactivation").trim().toLowerCase();
+  const dormantCopy = dormantKind === "deletion"
+    ? "The owner deleted or scheduled deletion of their account and may not return. This Verse and its data are being kept dormant. Members will be notified if it reopens."
+    : "The owner has gone dormant and will be back soon. This Verse is unavailable for now, and members will be notified when it reopens.";
+  const previewTitle = String(
+    preview?.showcase?.title
+    || preview?.verse?.name
+    || preview?.verse?.slug
+    || "Verse"
+  ).trim();
+  const previewTagline = String(preview?.showcase?.tagline || "").trim();
+  // Prefer the shared long-form description for predefined verses so this
+  // overlay matches the Verse Hub showcase card (both pull from
+  // VERSE_RICH_DESCRIPTIONS). Self/custom verses keep their own backend copy.
+  const previewVerseKey = normalizeVerseKey(
+    preview?.verse?.template_key || preview?.verse?.slug || verseName
+  );
+  const previewDescription = String(
+    (preview?.verse?.is_predefined ? VERSE_RICH_DESCRIPTIONS[previewVerseKey] : "")
+    || preview?.showcase?.description
+    || "No verse description yet"
+  ).trim();
+  const previewAuthor = preview?.author && typeof preview.author === "object" ? preview.author : null;
+  const backgroundImageUrl = String(
+    preview?.showcase?.backgroundImageUrl
+    || preview?.showcase?.heroImageUrl
+    || ""
+  ).trim();
+  const heroImageUrl = String(preview?.showcase?.heroImageUrl || "").trim();
+  const backgroundImagePosition = String(preview?.showcase?.backgroundImagePosition || "50% 50%").trim();
+  const heroImagePosition = String(preview?.showcase?.heroImagePosition || "50% 50%").trim();
+  const previewStats = useMemo(() => resolvePreviewStats(preview), [preview]);
+  const previewDefaultSurface = String(preview?.product?.defaultSurface || "feed").trim() || "feed";
+  const previewArchetype = String(preview?.product?.archetype || "").trim();
+  const previewStyleProfile = String(preview?.product?.styleProfile || "").trim();
+  const previewProduct = preview?.product || {};
+  const previewCapabilities = useMemo(() => (
+    Object.entries(previewProduct.capabilities || {})
+      .filter(([, value]) => value === true)
+      .map(([key]) => key)
+  ), [previewProduct.capabilities]);
+  const previewSupportServices = useMemo(
+    () => (Array.isArray(previewProduct.supportAttachment?.services) ? previewProduct.supportAttachment.services : []),
+    [previewProduct.supportAttachment?.services],
+  );
+  const attachedSupport = previewSupportServices.filter((service) => service.attached === true);
+  const requiredSupport = previewSupportServices.filter((service) => service.roraAuthority === "required");
+  const ownerSupport = previewSupportServices.filter((service) => ["toggle", "request", "configure"].includes(service.ownerInteraction));
+  const futureSupport = previewSupportServices.filter((service) => ["future", "unavailable"].includes(service.implementationStatus) || service.serviceState === "future" || service.serviceState === "unavailable");
+  const previewBehaviors = Array.isArray(previewProduct.behaviors) ? previewProduct.behaviors : [];
+  const previewRegionPolicy = previewProduct.regionPolicy || null;
+  const verseKey = previewVerseKey;
+  const verseMeta = getVerseMeta(verseKey);
+  const isAesthetic = verseKey === "aesthetic" || verseKey === "aesthetics";
+  const nativeTitle = isAesthetic ? `✨ ${previewTitle} ✨` : previewTitle;
+  const nativeTitleClassName = `${verseMeta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
+  const usesShellBackground = embeddedShell && typeof setVerseShellBackground === "function";
+  const isAuthedViewer = !!(user && preview?.viewer?.authenticated);
+  const comingSoon = isComingSoonVerse(verseKey);
+  const rawCta = isDormant ? "dormant" : comingSoon ? "coming_soon" : !isAuthedViewer ? "enter" : String(preview?.viewer?.cta || "enter").trim().toLowerCase();
+  // An invite token turns the one dead end this page has into an action. The
+  // server still decides whether the token is valid — this only stops the
+  // button from refusing before it has asked.
+  const ctaKind = rawCta === "invite_required" && inviteToken ? "accept_invite" : rawCta;
+  // An invite-only Verse is no longer a dead end. Without a token the primary
+  // action asks for one; once asked it holds "Requested" until the owner
+  // decides, and the decision arrives as an invitation in the inbox.
+  const hasPendingRequest = !!joinRequest;
+  const ctaLabel = isDormant
+    ? "Verse unavailable"
+    : comingSoon
+    ? "Coming soon"
+    : !isAuthedViewer
+      ? "Enter"
+      : ctaKind === "join"
+        ? "Join Verse"
+        : ctaKind === "accept_invite"
+          ? "Accept invite"
+          : ctaKind === "invite_required"
+            ? (hasPendingRequest ? "Requested" : "Request access")
+            : "Enter Verse";
+  // "Invite required" stays visible as the STATE; the button carries the
+  // action. Previously the two were the same disabled word and nothing moved.
+  const ctaCaption = isDormant
+    ? "This Verse is dormant."
+    : ctaKind === "invite_required"
+    ? (hasPendingRequest
+        ? "Invite requested — you will get an invitation in your inbox if approved."
+        : "Invite required")
+    : "";
+  // Only "Requested" and the non-actions are dead. `invite_required` itself is
+  // now the live Request-access button.
+  const ctaDisabled = joining || comingSoon || isDormant || (ctaKind === "invite_required" && hasPendingRequest);
+
+  const enterVerse = useCallback((slug, surface) => {
+    navigate(`/verse/${encodeURIComponent(slug)}/${surface || previewDefaultSurface}`);
+  }, [navigate, previewDefaultSurface]);
+
+  const handlePrimaryAction = useCallback(async () => {
+    if (!preview?.verse?.slug) return;
+    if (comingSoon || isDormant) return;
+
+    // Carry the destination through auth. This used to be a bare
+    // `navigate("/login")`, which drops whatever the visitor was looking at and
+    // lands them on the feed — the same deep-link hole `/join/:token` had. The
+    // current path (invite token and all) rides on `?next=`, which Login and
+    // Register both already honour.
+    if (!user) {
+      navigate(withNextQuery("/login", getCurrentClientPath()));
+      return;
+    }
+
+    // The invited arm. `POST /verses/join/:token` is the authority: it validates
+    // the token, records the use, and creates the membership — the same call the
+    // invite route makes, so an invite behaves identically wherever it is taken.
+    if (ctaKind === "accept_invite") {
+      setJoining(true);
+      try {
+        const response = await axios.post(`/verses/join/${encodeURIComponent(inviteToken)}`);
+        const joined = response?.data?.verse || null;
+        toast.success(`You are now a member of ${previewTitle}.`);
+        if (joined?.slug) {
+          enterVerse(joined.slug, null);
+          return;
+        }
+        await loadPreview();
+      } catch (err) {
+        toast.error(
+          err?.response?.data?.error
+          || err?.response?.data?.message
+          || "This invite could not be used."
+        );
+      } finally {
+        setJoining(false);
+      }
+      return;
+    }
+
+    if (ctaKind === "invite_required") {
+      if (hasPendingRequest) {
+        toast("Your request is still waiting on the owner.");
+        return;
+      }
+      setJoining(true);
+      try {
+        const response = await axios.post(
+          `/rora/main/verses/${encodeURIComponent(preview.verse.verse_id)}/join-request`,
+          {}
+        );
+        setJoinRequest(response?.data?.request || null);
+        toast.success(
+          response?.data?.alreadyPending
+            ? "You have already requested access to this Verse."
+            : `Request sent to the owner of ${previewTitle}.`
+        );
+      } catch (err) {
+        toast.error(
+          err?.response?.data?.error
+          || err?.response?.data?.message
+          || "Could not send your request."
+        );
+      } finally {
+        setJoining(false);
+      }
+      return;
+    }
+
+    if (ctaKind === "join") {
+      setJoining(true);
+      try {
+        if (preview?.verse?.is_predefined) {
+          const response = await axios.post("/rora/main/verses/join", {
+            verseType: preview.verse.template_key,
+          });
+          const alreadyJoined = response?.data?.alreadyJoined === true;
+          toast.success(
+            alreadyJoined
+              ? `Already joined ${previewTitle}.`
+              : `You are now a member of ${previewTitle}.`
+          );
+        } else {
+          await axios.post(`/verses/enter/${preview.verse.verse_id}`, {
+            verseName: preview.verse.slug,
+            // Ignored by the server unless it names a live code for THIS
+            // Verse and the joiner is not the referrer.
+            ...(referralCode ? { referralCode } : {}),
+          });
+          toast.success(`You are now a member of ${previewTitle}.`);
+        }
+        await loadPreview();
+      } catch (err) {
+        toast.error(err?.response?.data?.message || err?.response?.data?.error || "Failed to join verse.");
+      } finally {
+        setJoining(false);
+      }
+      return;
+    }
+
+    enterVerse(preview.verse.slug, previewDefaultSurface);
+  }, [comingSoon, ctaKind, enterVerse, hasPendingRequest, inviteToken, isDormant, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, referralCode, user]);
+
+  useEffect(() => {
+    if (!usesShellBackground) return undefined;
+    setVerseShellBackground(backgroundImageUrl || null);
+    return () => {
+      setVerseShellBackground(null);
+    };
+  }, [backgroundImageUrl, setVerseShellBackground, usesShellBackground]);
+
+  // Embedded phone render uses the shared MobileBottomSheet primitive (portaled
+  // to the shell root) so the details panel has the exact same render behaviour
+  // and UX as every other main bottom sheet. The standalone (logged-out) render
+  // has no `.main-shell-root` scope for that primitive's CSS, so it keeps the
+  // self-scoped bespoke drawer (which mirrors the same glass skin).
+  const usePhoneSheet = isPhone && embeddedShell;
+
+  const previewAuthorBlock = previewAuthor ? (
+    <section className="main-verse-preview-author" aria-label="Verse author">
+      {previewAuthor.avatarUrl ? (
+        <img src={previewAuthor.avatarUrl} alt="" loading="lazy" />
+      ) : (
+        <span className="main-verse-preview-authorAvatar" aria-hidden="true">
+          {String(previewAuthor.displayName || previewAuthor.username || "A").charAt(0).toUpperCase()}
+        </span>
+      )}
+      <div>
+        <small>Verse author</small>
+        {previewAuthor.username ? (
+          <button
+            type="button"
+            onClick={() => navigate(`/profile/${encodeURIComponent(previewAuthor.username)}`)}
+          >
+            {previewAuthor.displayName || previewAuthor.username}
+          </button>
+        ) : (
+          <strong>{previewAuthor.displayName || "Verse author"}</strong>
+        )}
+        {previewAuthor.description ? <p>{previewAuthor.description}</p> : null}
+      </div>
+    </section>
+  ) : null;
+
+  // Shared details body — used by both the desktop/standalone aside and the
+  // embedded phone bottom sheet. On phone the label + title are gated off
+  // because they live in the sheet/drawer header instead.
+  const previewInfoCard = (
+    <article className="main-myverses-showcaseInfoCard is-preview-page">
+      {!isPhone ? <span className="main-myverses-showcaseLabel">Verse details</span> : null}
+      <div className="main-myverses-showcaseInfoHead">
+        {!isPhone ? <h3 className={nativeTitleClassName}>{nativeTitle}</h3> : null}
+        {previewTagline ? <p>{previewTagline}</p> : null}
+      </div>
+      <p className="main-myverses-showcaseDescription">{previewDescription}</p>
+      {previewAuthorBlock}
+      {previewArchetype || previewStyleProfile ? (
+        <div className="main-myverses-showcaseStatsBlock">
+          <span className="main-myverses-showcaseSubLabel">Product posture</span>
+          <div className="main-myverses-showcaseStats">
+            {previewArchetype ? (
+              <p>
+                <span>Archetype</span>
+                <strong>{previewArchetype.replaceAll("_", " ")}</strong>
+              </p>
+            ) : null}
+            {previewStyleProfile ? (
+              <p>
+                <span>Style</span>
+                <strong>{previewStyleProfile.replaceAll("_", " ")}</strong>
+              </p>
+            ) : null}
+            <p>
+              <span>Home</span>
+              <strong>{previewDefaultSurface}</strong>
+            </p>
+          </div>
+        </div>
+      ) : null}
+      <div className="main-myverses-showcaseStatsBlock">
+        <span className="main-myverses-showcaseSubLabel">Stats</span>
+        <div className="main-myverses-showcaseStats">
+          {previewStats.map((row) => (
+            <p key={`${row.id}-${row.label}`}>
+              <span>{row.label}</span>
+              <strong>{row.value}</strong>
+            </p>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+
+  const previewProductCards = (
+    <>
+      <article className="main-verse-preview-productCard">
+        <span className="main-myverses-showcaseSubLabel">Domain structure</span>
+        <div className="main-myverses-showcaseStats">
+          <p><span>Block mode</span><strong>{formatProductLabel(previewProduct.blockMode)}</strong></p>
+          <p><span>Type</span><strong>{formatProductLabel(previewProduct.verseTypeLiteral)}</strong></p>
+          <p><span>Region policy</span><strong>{formatProductLabel(previewRegionPolicy?.layout || previewRegionPolicy?.id || previewRegionPolicy?.kind)}</strong></p>
+          <p><span>Surfaces</span><strong>{Array.isArray(previewProduct.surfaces) ? previewProduct.surfaces.length : 0}</strong></p>
+        </div>
+        <div className="main-verse-preview-chipRow">
+          {previewCapabilities.slice(0, 6).map((capability) => (
+            <span key={capability} className="main-verse-preview-chip">{formatProductLabel(capability)}</span>
+          ))}
+          {!previewCapabilities.length ? <span className="main-verse-preview-chip is-muted">No optional capabilities</span> : null}
+        </div>
+      </article>
+
+      <article className="main-verse-preview-productCard">
+        <span className="main-myverses-showcaseSubLabel">Rora support</span>
+        <div className="main-myverses-showcaseStats">
+          <p><span>Attached</span><strong>{attachedSupport.length}</strong></p>
+          <p><span>Required</span><strong>{requiredSupport.length}</strong></p>
+          <p><span>Owner-actionable</span><strong>{ownerSupport.length}</strong></p>
+          <p><span>Future/unavailable</span><strong>{futureSupport.length}</strong></p>
+        </div>
+        <div className="main-verse-preview-chipRow">
+          {attachedSupport.slice(0, 5).map((service) => (
+            <span key={service.id} className="main-verse-preview-chip">{service.label}</span>
+          ))}
+          {futureSupport.length ? <span className="main-verse-preview-chip is-muted">{futureSupport.length} future or unavailable</span> : null}
+        </div>
+      </article>
+
+      <article className="main-verse-preview-productCard">
+        <span className="main-myverses-showcaseSubLabel">Behavior posture</span>
+        <div className="main-verse-preview-behaviorList">
+          {previewBehaviors.slice(0, 6).map((behavior) => (
+            <p key={behavior.id}>
+              <strong>{formatProductLabel(behavior.id)}</strong>
+              <span>{summarizePolicy(behavior.policy)}</span>
+            </p>
+          ))}
+          {!previewBehaviors.length ? <p><strong>Unavailable</strong><span>No behavior catalog returned.</span></p> : null}
+        </div>
+      </article>
+
+      <article className="main-verse-preview-productCard">
+        <span className="main-myverses-showcaseSubLabel">Owner controls later</span>
+        <p className="main-myverses-showcaseDescription">
+          Owners can manage identity copy, default surface, capabilities, safe behavior policies, and Rora request surfaces from the control room. Rora-reserved support and future services remain view-only until the platform exposes them.
+        </p>
+      </article>
+    </>
+  );
+
+  const content = (
+    <section
+      className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}${isDormant ? " is-dormant" : ""}`}
+      onTouchStart={isPhone ? onPreviewSectionTouchStart : undefined}
+      onTouchEnd={isPhone ? onPreviewSectionTouchEnd : undefined}
+    >
+      {!usesShellBackground && backgroundImageUrl ? (
+        <div
+          className="main-verse-preview-viewportBg"
+          aria-hidden="true"
+          style={{ backgroundImage: `url(${backgroundImageUrl})`, backgroundPosition: backgroundImagePosition }}
+        />
+      ) : null}
+
+      <div className="main-section-head main-verse-hub-head is-preview-mode">
+        <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`}>{nativeTitle}</h2>
+        {isPhone ? (
+          <button
+            type="button"
+            className="main-verse-preview-details-toggle"
+            onClick={() => setPreviewDrawerOpen((v) => !v)}
+            aria-label={previewDrawerOpen ? "Hide verse details" : "Show verse details"}
+            aria-pressed={previewDrawerOpen}
+          >
+            <BookOpen size={18} />
+          </button>
+        ) : null}
+      </div>
+
+      {loading ? (
+        <div className="main-empty-state">
+          <LoadingState />
+        </div>
+      ) : error ? (
+        <div className="main-empty-state is-error">
+          <p>{error}</p>
+          <button type="button" onClick={() => void loadPreview()}>Retry</button>
+        </div>
+      ) : (
+        <div className="main-verse-preview-showcaseWrap">
+          <div className="main-myverses-panel main-verse-preview-panel">
+            <div className="main-myverses-group main-verse-preview-group">
+              <div className="main-myverses-showcaseGrid is-preview-page">
+                <div className="main-verse-hero-column is-owned-showcase is-preview-page">
+                  <div className="main-hero-shell">
+                    <article className="main-hero-box is-owned-showcase is-preview-page">
+                      {heroImageUrl ? (
+                        <span
+                          className="main-hero-media-layer is-current is-visible"
+                          style={{ backgroundImage: `url(${heroImageUrl})`, backgroundPosition: heroImagePosition }}
+                        />
+                      ) : null}
+                      <span className="main-myverses-showcaseHeroShade" />
+                      {isDormant ? (
+                        <div className="main-verse-preview-dormantNotice" role="status">
+                          <strong>{dormantKind === "deletion" ? "This Verse is dormant" : "The owner is taking a break"}</strong>
+                          <p>{dormantCopy}</p>
+                        </div>
+                      ) : null}
+                      <div className={`main-myverses-showcaseHeroOverlay${isTabletLayout ? "" : " is-preview-page"}`}>
+                        {isTabletLayout ? (
+                          <>
+                            <div className="main-hero-title-overlay main-myverses-tabletTitleOverlay">
+                              <h3 className={nativeTitleClassName}>{nativeTitle}</h3>
+                              <button
+                                type="button"
+                                className="main-enter-verse-btn main-myverses-overlayEnterBtn"
+                                onClick={() => void handlePrimaryAction()}
+                                disabled={ctaDisabled}
+                                title={ctaCaption || undefined}
+                              >
+                                {joining ? "Working..." : ctaLabel}
+                              </button>
+                              {ctaCaption ? (
+                                <p className="main-preview-cta-caption">{ctaCaption}</p>
+                              ) : null}
+                            </div>
+                            <aside className="main-hero-description-overlay main-myverses-tabletStatsOverlay">
+                              {previewTagline ? <p className="main-myverses-tabletTagline">{previewTagline}</p> : null}
+                              <p className="main-myverses-tabletDescription">{previewDescription}</p>
+                              {previewAuthorBlock}
+                              <div className="main-hero-description-stats main-myverses-tabletStatsList">
+                                {previewStats.map((row) => (
+                                  <p key={`${row.id}-${row.label}`}>
+                                    <span>{row.label}</span>
+                                    <strong>{row.value}</strong>
+                                  </p>
+                                ))}
+                              </div>
+                            </aside>
+                          </>
+                        ) : (
+                          <div className="main-myverses-showcaseHeroActionRow">
+                            <button
+                              type="button"
+                              className="main-enter-verse-btn main-myverses-overlayEnterBtn"
+                              onClick={() => void handlePrimaryAction()}
+                              disabled={ctaDisabled}
+                              title={ctaCaption || undefined}
+                            >
+                              {joining ? "Working..." : ctaLabel}
+                            </button>
+                            {ctaCaption ? (
+                              <p className="main-preview-cta-caption">{ctaCaption}</p>
+                            ) : null}
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  </div>
+                </div>
+
+                {/* Standalone (logged-out) phone: bespoke self-scoped drawer
+                    scrim. Embedded phone uses the MobileBottomSheet scrim. */}
+                {!isTabletLayout && isPhone && !embeddedShell && previewDrawerOpen ? (
+                  <div
+                    className="main-verse-preview-scrim"
+                    data-role="preview-drawer-scrim"
+                    aria-hidden="true"
+                    onClick={() => setPreviewDrawerOpen(false)}
+                  />
+                ) : null}
+                {/* Desktop/tablet rail + standalone-phone bespoke drawer. The
+                    embedded phone case renders the shared bottom sheet instead. */}
+                {!isTabletLayout && !usePhoneSheet ? (
+                  <aside className="main-myverses-showcaseRail is-preview-page" role={isPhone ? "dialog" : undefined} aria-modal={isPhone ? "true" : undefined} aria-label={isPhone ? `${previewTitle} details` : undefined}>
+                    {isPhone ? (
+                      <button
+                        type="button"
+                        className="main-verse-preview-drawer-handle"
+                        onClick={() => setPreviewDrawerOpen(false)}
+                        onTouchStart={onPreviewDrawerTouchStart}
+                        onTouchEnd={onPreviewDrawerTouchEnd}
+                        aria-expanded={previewDrawerOpen}
+                        aria-label="Hide verse details"
+                      >
+                        <span className="main-verse-preview-drawer-grip" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                    {isPhone ? (
+                      <header className="main-verse-preview-sheet-header">
+                        <div className="main-verse-preview-sheet-heading">
+                          <p className="main-verse-preview-sheet-kicker">Verse details</p>
+                          <h3 className={nativeTitleClassName}>{nativeTitle}</h3>
+                        </div>
+                        <button
+                          type="button"
+                          className="main-verse-preview-sheet-close"
+                          aria-label="Close verse details"
+                          onClick={() => setPreviewDrawerOpen(false)}
+                        >
+                          <X size={17} />
+                        </button>
+                      </header>
+                    ) : null}
+                    {isPhone ? previewInfoCard : (
+                      <div className="main-verse-preview-railFrame">
+                        <div
+                          key={previewRailPage}
+                          className={`main-verse-preview-railSlide${previewRailPage === "product" ? " is-product-page" : ""}`}
+                        >
+                          {previewRailPage === "details" ? previewInfoCard : (
+                            <div className="main-verse-preview-railProductPage">
+                              <header className="main-verse-preview-railProductHead">
+                                <span className="main-myverses-showcaseLabel">Product details</span>
+                                <h3>Structure &amp; controls</h3>
+                                <p>Domain behavior, support, and owner boundaries.</p>
+                              </header>
+                              <div className="main-verse-preview-productGrid is-rail-slide">
+                                {previewProductCards}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          className="main-verse-preview-railNav"
+                          onClick={() => setPreviewRailPage((page) => page === "details" ? "product" : "details")}
+                          aria-label={previewRailPage === "details" ? "Show structure and controls" : "Show verse details"}
+                          title={previewRailPage === "details" ? "Show structure and controls" : "Show verse details"}
+                        >
+                          {previewRailPage === "details" ? <ChevronRight size={19} /> : <ChevronLeft size={19} />}
+                        </button>
+                      </div>
+                    )}
+                  </aside>
+                ) : null}
+              </div>
+
+              {isTabletLayout || isPhone ? (
+                <div className="main-verse-preview-productGrid">
+                  {previewProductCards}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Embedded phone: the verse-details panel is the shared main bottom sheet
+          — identical open-from-bottom render behaviour + UX as every other
+          overlay (edit profile, friends, share). Portaled to the shell root so
+          it escapes the section's contain trap. */}
+      {usePhoneSheet && !loading && !error ? (
+        <PhoneOverlayPortal enabled>
+          <MobileBottomSheet
+            open={previewDrawerOpen}
+            title={nativeTitle}
+            kicker="Verse details"
+            swipeToClose
+            onClose={() => setPreviewDrawerOpen(false)}
+          >
+            {previewInfoCard}
+          </MobileBottomSheet>
+        </PhoneOverlayPortal>
+      ) : null}
+
+      {isTabletLayout ? (
+        <div
+          ref={tabletActionsRef}
+          className={`main-verses-tablet-actions-shell${tabletActionsOpen ? " is-open" : ""}`}
+        >
+          <div className={`main-verses-tablet-actions-panel${tabletActionsOpen ? " is-open" : ""}`} aria-hidden={!tabletActionsOpen}>
+            <button
+              type="button"
+              className="main-verses-tablet-actions-close"
+              onClick={() => setTabletActionsOpen(false)}
+              aria-label="Close actions"
+            >
+              <ChevronRight size={16} />
+            </button>
+            <div className="main-verses-tablet-actions-pill" role="menu" aria-label="Preview tablet actions">
+              {setComposerOpen ? (
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setComposerOpen(true);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Create on Main"
+                  title="Create on Main"
+                >
+                  <SquarePen size={15} />
+                </button>
+              ) : null}
+              {setVerseSettingsOpen ? (
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setVerseSettingsOpen((v) => !v);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Verse settings"
+                  title="Verse settings"
+                >
+                  <Settings2 size={16} />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="main-circle-btn"
+                onClick={() => {
+                  navigate("/settings");
+                  setTabletActionsOpen(false);
+                }}
+                aria-label="Main settings"
+                title="Main settings"
+              >
+                <Settings size={16} />
+              </button>
+              <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
+            </div>
+          </div>
+          <button
+            type="button"
+            className={`main-verses-tablet-actions-fab${tabletActionsOpen ? " is-hidden" : ""}`}
+            onClick={() => setTabletActionsOpen(true)}
+            aria-label="Open actions"
+          >
+            <ChevronLeft size={18} />
+          </button>
+        </div>
+      ) : null}
+    </section>
+  );
+
+  if (embeddedShell) {
+    return content;
+  }
+
+  return (
+    <div className="main-verse-preview-standalone">
+      {content}
+    </div>
+  );
+}

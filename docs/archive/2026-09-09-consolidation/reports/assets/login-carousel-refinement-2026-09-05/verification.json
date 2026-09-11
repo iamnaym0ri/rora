@@ -1,0 +1,101 @@
+{
+  "images": [
+    {
+      "title": "Verses",
+      "src": "http://127.0.0.1:4174/assets/verses-6fkRDvQJ.png",
+      "sha256": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+      "matchesSource": true
+    },
+    {
+      "title": "Feed",
+      "src": "http://127.0.0.1:4174/assets/feed-msBbOH2-.png",
+      "sha256": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+      "matchesSource": true
+    },
+    {
+      "title": "Messages",
+      "src": "http://127.0.0.1:4174/assets/messages-pOMm6UA2.png",
+      "sha256": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+      "matchesSource": true
+    },
+    {
+      "title": "Overview",
+      "src": "http://127.0.0.1:4174/assets/overview-BaVPC4ei.png",
+      "sha256": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+      "matchesSource": true
+    },
+    {
+      "title": "Profile",
+      "src": "http://127.0.0.1:4174/assets/profile-D4f79lfP.png",
+      "sha256": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+      "matchesSource": true
+    }
+  ],
+  "layouts": [
+    {
+      "label": "desktop-verses",
+      "metadataAboveImage": true,
+      "controlsGap": 4,
+      "controlsAboveFooter": true,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "label": "desktop-feed",
+      "metadataAboveImage": true,
+      "controlsGap": 4,
+      "controlsAboveFooter": true,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "label": "desktop-messages",
+      "metadataAboveImage": true,
+      "controlsGap": 4,
+      "controlsAboveFooter": true,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "label": "desktop-overview",
+      "metadataAboveImage": true,
+      "controlsGap": 4,
+      "controlsAboveFooter": true,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "label": "desktop-profile",
+      "metadataAboveImage": true,
+      "controlsGap": 4,
+      "controlsAboveFooter": true,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "label": "834x1194",
+      "metadataAboveImage": true,
+      "controlsGap": 4,
+      "controlsAboveFooter": true,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "label": "390x844",
+      "metadataAboveImage": true,
+      "controlsGap": 4,
+      "controlsAboveFooter": true,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "label": "320x568",
+      "metadataAboveImage": true,
+      "controlsGap": 4,
+      "controlsAboveFooter": true,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    }
+  ],
+  "errors": []
+}

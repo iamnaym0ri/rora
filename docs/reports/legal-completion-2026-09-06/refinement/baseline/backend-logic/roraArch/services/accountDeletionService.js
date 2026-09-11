@@ -1,0 +1,230 @@
+/**
+ * Account deletion — eligibility, the request, the cancel, and the sweep.
+ *
+ * The shape and the reasoning live in `contracts/accountDeletion.js`. This is
+ * the plumbing.
+ *
+ * One server-owned recovery deadline; request/restore/claim transitions are
+ * atomic SQL operations. User-owned Verses close during recovery. Cleanup
+ * retains a stable identity until every required step succeeds.
+ */
+import bcrypt from "bcrypt";
+
+import * as deletionModel from "../models/accountDeletionModel.js";
+import * as identityModel from "../models/identityModel.js";
+import * as sessionModel from "../models/sessionModel.js";
+import { loadOwnedVerseSummaries } from "./verseOwnershipService.js";
+import { supabase } from "../../shared/db.js";
+import {
+  DELETION_HOLD_DAYS,
+  assessDeletionEligibility,
+  daysRemaining,
+} from "../contracts/accountDeletion.js";
+import { coarsenAddress } from "../contracts/sessionDevice.js";
+import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import { logger } from "../../shared/logger.js";
+
+function requireUserId(req, res) {
+  const userId = Number(req.session?.user?.id ?? req.user?.id);
+  if (!Number.isFinite(userId) || userId <= 0) {
+    res.status(401).json({ message: "Unauthorized" });
+    return null;
+  }
+  return userId;
+}
+
+async function buildEligibility(userId) {
+  const owned = await loadOwnedVerseSummaries(userId);
+  return { ...assessDeletionEligibility(owned), ownedCount: owned.length, owned };
+}
+
+/**
+ * What deleting would mean, and what currently stops it.
+ */
+export async function getDeletionStatus(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  try {
+    const [eligibility, pending] = await Promise.all([
+      buildEligibility(userId),
+      deletionModel.findPendingRequest(userId),
+    ]);
+
+    return res.status(200).json({
+      holdDays: DELETION_HOLD_DAYS,
+      canDelete: true,
+      blockers: eligibility.blockers, // Retained for the separate deactivation/handover UI.
+      willErase: [],
+      willArchive: eligibility.owned,
+      pending: pending
+        ? {
+            status: pending.status,
+            requestedAt: pending.requested_at,
+            purgeAfter: pending.purge_after,
+            daysRemaining: daysRemaining(pending.purge_after),
+          }
+        : null,
+    });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "getDeletionStatus" }, "Failed to build deletion status");
+    return res.status(500).json({ message: "Could not check your account." });
+  }
+}
+
+/**
+ * Ask for deletion.
+ *
+ * Refused outright while any Verse blocks. The password is required because
+ * this is the single most destructive thing an account can do, and an unlocked
+ * browser should not be enough to start the clock.
+ */
+export async function requestDeletion(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  const password = String(req.body?.password || "");
+  const reason = String(req.body?.reason || "");
+  const additionalInfo = String(req.body?.additionalInfo || "").trim();
+  if (!password) {
+    return res.status(400).json({ message: "Your password is required.", code: "missing_fields" });
+  }
+
+  const { allowed } = await rateLimitKeyed({ key: `account_delete:${userId}`, windowSec: 900, limit: 5 });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many attempts. Try again later.", code: "rate_limited" });
+  }
+
+  try {
+    const existing = await deletionModel.findPendingRequest(userId);
+    if (existing) {
+      return res.status(409).json({
+        message: "Your account is already scheduled for deletion.",
+        code: "already_pending",
+        purgeAfter: existing.purge_after,
+      });
+    }
+
+    const user = await identityModel.findUserByIdentifier(String(userId));
+    if (!user?.password) {
+      return res.status(400).json({ message: "This account has no password.", code: "password_login_unavailable" });
+    }
+    if (!(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ message: "Password is incorrect.", code: "invalid_credentials" });
+    }
+
+    const request = await deletionModel.createRequest({
+      userId, requestedFrom: coarsenAddress(req.ip || req.headers?.["x-forwarded-for"]),
+      reason, additionalInfo,
+    });
+    // Notice intents committed with the request; retries use stable keys.
+    await deliverLifecycleNotices().catch((error) => {
+      logger.error({ err: error, context: "requestDeletion.notices" }, "Closure notices will be retried");
+    });
+
+    // Sign out everywhere else. A pending deletion should not be sitting live
+    // on a device the owner has forgotten about.
+    await sessionModel.deleteOtherSessionsForUser(userId, [req.sessionID]).catch((sessionError) => {
+      logger.warn({ err: sessionError, userId, context: "requestDeletion.sessions" }, "Deletion scheduled but other sessions could not be revoked");
+    });
+
+    logger.info({ userId, purgeAfter: request.purge_after, context: "requestDeletion" }, "Account deletion scheduled");
+    return res.status(200).json({
+      message: "Your content is hidden and your owned Verses are closed. You can explicitly restore your account before the deletion deadline.",
+      purgeAfter: request.purge_after, daysRemaining: daysRemaining(request.purge_after),
+      willErase: [], willArchive: request.plan_snapshot?.archivedVerseIds || [],
+    });
+  } catch (error) {
+    logger.error({ err: error, userId, context: "requestDeletion" }, "Failed to schedule deletion");
+    return res.status(500).json({ message: "Could not schedule deletion." });
+  }
+}
+
+/**
+ * Change your mind. Available for the whole hold, and it restores everything —
+ * nothing was destroyed, so there is nothing to rebuild.
+ */
+export async function cancelDeletion(req, res) {
+  const userId = requireUserId(req, res);
+  if (!userId) return undefined;
+
+  try {
+    const cancelled = await deletionModel.cancelRequest(userId);
+    if (!cancelled) {
+      return res.status(404).json({ message: "Your account is not scheduled for deletion.", code: "no_pending_request" });
+    }
+
+    await deliverLifecycleNotices().catch((error) => {
+      logger.error({ err: error, context: "cancelDeletion.notices" }, "Reopening notices will be retried");
+    });
+
+    logger.info({ userId, context: "cancelDeletion" }, "Account deletion cancelled");
+    return res.status(200).json({ message: "Deletion cancelled. Your account is active again." });
+  } catch (error) {
+    if (String(error?.message || "").includes("recovery_window_closed")) {
+      return res.status(409).json({ code: "recovery_window_closed", message: "The recovery deadline has passed. Contact rora-contact@rorasocial.com for help." });
+    }
+    logger.error({ err: error, userId, context: "cancelDeletion" }, "Failed to cancel deletion");
+    return res.status(500).json({ message: "Could not cancel deletion." });
+  }
+}
+
+// Notices are an outbox, not a best-effort side effect of a request transaction.
+export async function deliverLifecycleNotices() {
+  const { data, error } = await supabase.from("account_lifecycle_notices").select("*")
+    .is("delivered_at", null).order("request_id", { ascending: true }).order("event", { ascending: true }).limit(200);
+  if (error) throw error;
+  const { emitPlatformNotice } = await import("./inboxService.js");
+  for (const notice of data || []) {
+    await emitPlatformNotice({ recipientId: notice.recipient_id,
+      title: notice.event === "closed" ? "A Verse you joined has closed" : "A Verse you joined has reopened",
+      body: `Verse ${notice.verse_id} ${notice.event === "closed" ? "is closed to participation" : "is available again"}. For help or requests about your contributions, contact rora-contact@rorasocial.com.`,
+      targetType: "verse", targetId: notice.verse_id, navTarget: { route: "verse", id: notice.verse_id },
+      idempotencyKey: `lifecycle:${notice.request_id}:${notice.verse_id}:${notice.recipient_id}:${notice.event}`,
+    });
+    const { error: markError } = await supabase.from("account_lifecycle_notices").update({ delivered_at: new Date().toISOString() })
+      .eq("request_id", notice.request_id).eq("verse_id", notice.verse_id).eq("recipient_id", notice.recipient_id).eq("event", notice.event);
+    if (markError) throw markError;
+  }
+}
+
+export async function purgeAccount(request, { dryRun = false } = {}) {
+  if (dryRun) return { ok: true, dryRun: true, manifest: deletionModel.describeManifest() };
+  const claim = await deletionModel.claimPurge(request.id);
+  if (!claim) return { ok: false, skipped: true, reason: "not_due_or_claimed" };
+  const userId = Number(claim.cleanup_user_id);
+  const { runCleanupPrerequisites } = await import("./accountCleanupService.js");
+  try {
+    // Every external copy is dealt with before database pointers disappear.
+    await runCleanupPrerequisites(claim);
+    await deletionModel.purgeUserData(userId, { requestId: claim.id, token: claim.claim_token });
+    await deletionModel.recordStep(claim.id, claim.claim_token, "database");
+    await sessionModel.deleteOtherSessionsForUser(userId);
+    await deletionModel.recordStep(claim.id, claim.claim_token, "sessions");
+    await deletionModel.markPurged(claim.id, claim.claim_token);
+    return { ok: true };
+  } catch (error) {
+    logger.error({ err: error, requestId: claim.id, context: "purgeAccount" }, "Cleanup incomplete; content remains hidden and the claim will retry");
+    return { ok: false, reason: error?.code || "cleanup_incomplete" };
+  }
+}
+
+export async function runDeletionSweep({ dryRun = false } = {}) {
+  if (!dryRun) await deliverLifecycleNotices();
+  const due = await deletionModel.listDueRequests();
+  const summary = { due: due.length, purged: 0, inspected: 0, skipped: 0, failed: 0, details: [] };
+  for (const request of due) {
+    try {
+      const result = await purgeAccount(request, { dryRun });
+      if (result.dryRun) summary.inspected += 1;
+      else if (result.skipped) summary.skipped += 1;
+      else if (result.ok) summary.purged += 1;
+      else summary.failed += 1;
+      summary.details.push({ requestId: request.id, ...result });
+    } catch (error) {
+      summary.failed += 1;
+      logger.error({ err: error, requestId: request.id, context: "runDeletionSweep" }, "Purge failed");
+    }
+  }
+  return summary;
+}

@@ -1,0 +1,338 @@
+/* READER LAYOUT — "Reading Room" (reader.layout.reading_room.v1).
+ *
+ * Layout-owned geometry only. Every rule is scoped to `.rd-reading-room`, the
+ * class only `ReaderReadingRoomRoot` stamps, so nothing here can reach canonical
+ * output and nothing canonical can reach here. The token layer, the primitive
+ * vocabulary, the dialog/Focus/reading behaviour and the accessibility floors
+ * all come from `verse-reader.css`.
+ *
+ * Bands are declared as `data-b` on the root because the root recomposes against
+ * its OWN inline size (see `readerLayoutBands.js`), not the viewport — which is
+ * what makes the 640 CSS-px reflow at 200% zoom land on the phone composition
+ * deterministically. `readerLayoutBands.js` is the single source of truth for the
+ * boundaries: b1 ≥1360 · b2 ≥1180 · b3 ≥980 · b4 ≥700 · b5 ≥380 · b6 <380.
+ */
+
+/* ── The official Verse title ramp ────────────────────────────────────────
+ * Declared for THIS root, so the archive display name below stays a bounded
+ * multiple of the same ramp and the identity hierarchy holds by construction. */
+.rd.rd-reading-room { --rd-verse-title-size: clamp(30px, 3.1vw, 44px); }
+.rd.rd-reading-room[data-b="b3"] { --rd-verse-title-size: clamp(26px, 2.7vw, 37px); }
+.rd.rd-reading-room[data-b="b4"],
+.rd.rd-reading-room[data-b="b5"] { --rd-verse-title-size: 22px; }
+.rd.rd-reading-room[data-b="b6"] { --rd-verse-title-size: 20px; }
+
+/* ── Shell ────────────────────────────────────────────────────────────── */
+.rd-reading-room .ra-shell { flex: 1; min-height: 0; display: flex; min-width: 0; }
+
+/* ── The standing index (this layout's top_mast + destinations + topic_rail) ── */
+.rd-reading-room .ra-index {
+  width: 300px; flex: none;
+  display: flex; flex-direction: column; min-height: 0;
+  border-right: 1px solid var(--rd-line);
+  background: var(--rd-panel);
+  overflow: hidden;
+}
+.rd-reading-room[data-b="b2"] .ra-index { width: 276px; }
+.rd-reading-room[data-b="b3"] .ra-index { width: 238px; }
+.rd-reading-room .ra-ihead {
+  padding: 20px 20px 17px;
+  background: var(--rdz-mast-bg, var(--rd-panel));
+  border-bottom: 1px solid var(--rd-line);
+  flex: none; position: relative;
+}
+.rd-reading-room .ra-ihead .nm {
+  font-family: var(--rd-italic); font-style: italic; font-weight: 600;
+  font-size: var(--rd-verse-title-size); line-height: 1.01; letter-spacing: -.012em;
+  color: var(--rdz-verse-title, var(--rd-tx));
+  margin: 11px 0 0; display: block;
+  /* A legitimate long Verse name WRAPS inside the column rather than being
+     ellipsed away — the index head is a masthead, not a single-line pill. */
+  overflow-wrap: anywhere; max-width: 14ch;
+}
+.rd-reading-room .ra-iacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 17px; }
+.rd-reading-room .ra-iacts .rd-mastbtn { flex: 0 0 auto; }
+.rd-reading-room .ra-index-scroll {
+  flex: 1; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.rd-reading-room .ra-rooms { padding: 13px 11px 6px; display: grid; gap: 2px; flex: none; }
+.rd-reading-room .ra-rgrp {
+  font-family: var(--rd-mono); font-size: 8.5px; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--rd-faint); padding: 8px 11px 5px;
+}
+/* A ruled index entry: folio numeral, label, count. Selection is text + shape —
+ * `aria-current="page"`, a filled bed and a 2px folio marker — never colour
+ * alone, and the whole entry is one control. */
+.rd-reading-room .ra-ix {
+  position: relative;
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center; gap: 10px;
+  padding: 9px 11px; border: 1px solid transparent; border-radius: 9px;
+  background: none; cursor: pointer; text-align: left; width: 100%;
+  transition: background-color .14s, border-color .14s, color .14s;
+}
+.rd-reading-room .ra-ix i {
+  font-family: var(--rd-mono); font-style: normal; font-size: 9.5px;
+  color: var(--rd-faint); letter-spacing: .06em;
+}
+.rd-reading-room .ra-ix .lb {
+  font-size: 14px; color: var(--rd-dim);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+.rd-reading-room .ra-ix .ct {
+  font-family: var(--rd-mono); font-size: 9.5px; color: var(--rd-faint); flex: none;
+  display: inline-flex; align-items: center;
+}
+.rd-reading-room .ra-ix:hover { background: rgba(241, 236, 224, .05); }
+.rd-reading-room .ra-ix:hover .lb { color: var(--rd-tx); }
+.rd-reading-room .ra-ix.on { background: var(--rd-brass-soft); border-color: rgba(194, 163, 94, .34); }
+.rd-reading-room .ra-ix.on .lb { color: var(--rd-tx); font-weight: 600; }
+.rd-reading-room .ra-ix.on i { color: var(--rd-brass); }
+.rd-reading-room .ra-ix.on::before {
+  content: ""; position: absolute; left: -1px; top: 7px; bottom: 7px;
+  width: 2px; border-radius: 2px; background: var(--rd-brass);
+}
+.rd-reading-room .ra-ix.is-muted:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .rd-reading-room .ra-ix { transition: none; } }
+
+.rd-reading-room .ra-itopics { margin: 8px 11px 0; min-height: 0; }
+.rd-reading-room .ra-ifoot {
+  margin-top: auto; padding: 11px; border-top: 1px solid var(--rd-line); flex: none;
+}
+/* The index column CLIPS, so the authored ring is pulled inside it. */
+.rd-reading-room .ra-index :where(button, a):focus-visible { outline-offset: -2px; }
+
+/* ── The canvas: this layout's SOLE normal scroll owner ─────────────────── */
+.rd-reading-room .ra-canvas { min-width: 0; flex: 1; }
+.rd-reading-room .ra-page { padding: 30px 34px 96px; width: 100%; }
+.rd-reading-room[data-b="b3"] .ra-page { padding: 26px 26px 90px; }
+.rd-reading-room[data-b="b4"] .ra-page { padding: 22px 22px 96px; }
+.rd-reading-room[data-b="b5"] .ra-page { padding: 18px 16px 104px; }
+.rd-reading-room[data-b="b6"] .ra-page { padding: 15px 12px 100px; }
+
+.rd-reading-room .ra-spread {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 34px; align-items: start;
+}
+.rd-reading-room[data-b="b2"] .ra-spread { grid-template-columns: minmax(0, 1fr) 306px; gap: 28px; }
+.rd-reading-room[data-b="b3"] .ra-spread,
+.rd-reading-room[data-b="b4"] .ra-spread,
+.rd-reading-room[data-b="b5"] .ra-spread,
+.rd-reading-room[data-b="b6"] .ra-spread { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.rd-reading-room .ra-main { min-width: 0; }
+
+/* ── The persistent context column ─────────────────────────────────────── */
+.rd-reading-room .ra-ctx { min-width: 0; display: grid; gap: 16px; align-content: start; }
+.rd-reading-room[data-b="b3"] .ra-ctx,
+.rd-reading-room[data-b="b4"] .ra-ctx {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 38px;
+}
+.rd-reading-room[data-b="b3"] .ra-ctx > .ra-ctx-wide,
+.rd-reading-room[data-b="b4"] .ra-ctx > .ra-ctx-wide { grid-column: 1 / -1; }
+.rd-reading-room[data-b="b3"] .ra-ctx > .ra-ctxh,
+.rd-reading-room[data-b="b4"] .ra-ctx > .ra-ctxh { grid-column: 1 / -1; }
+.rd-reading-room[data-b="b5"] .ra-ctx,
+.rd-reading-room[data-b="b6"] .ra-ctx { margin-top: 34px; }
+.rd-reading-room .ra-ctxh {
+  font-family: var(--rd-mono); font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--rd-faint); display: flex; align-items: center; gap: 10px;
+}
+.rd-reading-room .ra-ctxh::after { content: ""; height: 1px; flex: 1; background: var(--rd-line); }
+/* The dossier stands in a narrow column, so the curator card stacks rather than
+   keeping its wide two-track composition. Content, actions and ownership are
+   unchanged — only the placement is. */
+.rd-reading-room .ra-ctx .rd-author { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; }
+.rd-reading-room .ra-ctx .rd-author .av { width: 64px; height: 64px; font-size: 26px; }
+.rd-reading-room .ra-ctx .rd-author .who .nm { font-size: 24px; }
+.rd-reading-room[data-b="b3"] .ra-ctx .rd-author,
+.rd-reading-room[data-b="b4"] .ra-ctx .rd-author { grid-template-columns: auto minmax(0, 1fr); }
+.rd-reading-room .ra-refrail { min-width: 0; display: grid; gap: 10px; }
+.rd-reading-room .ra-refrail .rd-alink { justify-self: start; }
+.rd-reading-room .ra-refrail .rd-sec { margin-bottom: 10px; }
+
+/* ── Archive identity band (archive_identity surface) ──────────────────── */
+.rd-reading-room .ra-idband {
+  padding-bottom: 20px; border-bottom: 1px solid var(--rd-line);
+  margin-bottom: 26px; position: relative;
+}
+.rd-reading-room .ra-idband h1 {
+  font-family: var(--rdz-archive-name-font, var(--rd-italic));
+  font-style: italic; font-weight: 600;
+  /* The SAME construction as canonical: one ramp × the bounded scale, so the
+     archive display name can never out-size the official Verse title. */
+  font-size: calc(var(--rd-verse-title-size) * var(--rd-archive-name-scale));
+  line-height: 1.06; letter-spacing: -.012em;
+  color: var(--rdz-archive-name-color, var(--rd-tx));
+  margin: 12px 0 11px; max-width: 30ch;
+}
+.rd-reading-room .ra-roomhead h1 { font-size: calc(var(--rd-verse-title-size) * .7); }
+.rd-reading-room .ra-desc {
+  font-family: var(--rd-serif); font-size: 17px; line-height: 1.5;
+  color: var(--rd-dim); max-width: 62ch; font-weight: 300; margin: 0;
+}
+.rd-reading-room[data-b="b5"] .ra-desc,
+.rd-reading-room[data-b="b6"] .ra-desc { font-size: 15.5px; }
+.rd-reading-room .ra-line {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: 13px; color: var(--rd-faint); margin: 14px 0 0;
+}
+.rd-reading-room .ra-line b { color: var(--rd-dim); font-weight: 500; }
+.rd-reading-room .ra-line .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--rd-faint); }
+.rd-reading-room .ra-line .ed { margin-left: auto; }
+
+/* ── Main-column sections ──────────────────────────────────────────────── */
+.rd-reading-room .ra-block { margin-bottom: 40px; position: relative; }
+.rd-reading-room .ra-block:last-child { margin-bottom: 0; }
+.rd-reading-room .ra-sec { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.rd-reading-room .ra-sec h2 {
+  font-family: var(--rd-italic); font-style: italic; font-weight: 600;
+  font-size: clamp(28px, 2.6vw, 34px); line-height: 1.05; letter-spacing: -.01em;
+  color: var(--rd-tx); margin: 0;
+}
+.rd-reading-room .ra-sec .ct {
+  font-family: var(--rd-mono); font-size: 10.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--rd-faint);
+}
+.rd-reading-room .ra-sec .ct.rf { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; }
+.rd-reading-room .ra-feat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rd-reading-room[data-b="b2"] .ra-feat,
+.rd-reading-room[data-b="b5"] .ra-feat,
+.rd-reading-room[data-b="b6"] .ra-feat { grid-template-columns: minmax(0, 1fr); }
+.rd-reading-room .ra-featempty { padding: 22px 20px; text-align: left; }
+.rd-reading-room .ra-featempty p { margin: 0; max-width: 62ch; }
+
+/* ── Reserved desk: the room before its first work ─────────────────────── */
+.rd-reading-room .ra-first {
+  display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 48px); align-items: center; margin: 0 0 42px;
+  padding: clamp(24px, 3vw, 38px); border: 1px solid var(--rd-line);
+  background: color-mix(in srgb, var(--rd-panel) 84%, transparent);
+}
+.rd-reading-room .ra-first-desk {
+  position: relative; min-height: 250px; border: 1px solid var(--rd-line-s);
+  background: linear-gradient(155deg, var(--rd-elev), var(--rd-panel)); overflow: hidden;
+}
+.rd-reading-room .ra-first-desk .lamp {
+  position: absolute; left: 50%; top: 15%; width: 1px; height: 29%; background: var(--rd-line-s);
+}
+.rd-reading-room .ra-first-desk .lamp::before {
+  content: ""; position: absolute; left: -40px; top: -1px; width: 80px; height: 32px;
+  border: 1px solid var(--rd-line-s); border-bottom: 0; border-radius: 60px 60px 0 0;
+}
+.rd-reading-room .ra-first-desk .blotter {
+  position: absolute; left: 11%; right: 11%; bottom: 11%; height: 37%;
+  border: 1px solid var(--rd-line); background: var(--rd-bg);
+}
+.rd-reading-room .ra-first-desk .page {
+  position: absolute; left: 25%; right: 25%; bottom: 17%; height: 27%;
+  border: 1px solid var(--rd-line-s); background: var(--rd-paper, var(--rd-bone));
+}
+.rd-reading-room .ra-first-copy h2 {
+  margin: 9px 0 12px; color: var(--rd-tx);
+  font: 600 italic clamp(29px, 3vw, 41px)/1.04 var(--rd-italic);
+}
+.rd-reading-room .ra-first-copy > p:not(.rd-first-label) {
+  max-width: 46ch; margin: 0 0 20px; color: var(--rd-dim); font: 300 15.5px/1.6 var(--rd-serif);
+}
+.rd-reading-room .ra-first-index { margin: 0 0 22px; border-top: 1px solid var(--rd-line); }
+.rd-reading-room .ra-first-index > span {
+  display: block; padding: 9px 0; color: var(--rd-faint);
+  font: 9px/1.5 var(--rd-mono); letter-spacing: .15em; text-transform: uppercase;
+}
+.rd-reading-room .ra-first-index ol { list-style: none; margin: 0; padding: 0; }
+.rd-reading-room .ra-first-index li {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px;
+  padding: 7px 0; border-top: 1px solid var(--rd-line-xs); color: var(--rd-dim); font: 14px/1.4 var(--rd-serif);
+}
+.rd-reading-room .ra-first-index i { color: var(--rd-brass); font: normal 9px/1.8 var(--rd-mono); }
+@media (max-width: 760px) {
+  .rd-reading-room .ra-first { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .rd-reading-room .ra-first-desk { min-height: 170px; }
+}
+.rd-reading-room .ra-shelfnote {
+  font-family: var(--rd-mono); font-size: 9.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--rd-faint); margin: 12px 0 0;
+}
+.rd-reading-room .ra-compactrail { margin-bottom: 18px; }
+.rd-reading-room .ra-room { min-width: 0; }
+
+/* ── Compact model: identity row + summoned index + bottom dock bar ─────── */
+.rd-reading-room .ra-topbar {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  /* Launcher reserve: a fixed 48px puck at `right: 16px`. */
+  padding: 12px 76px 12px 18px;
+  border-bottom: 1px solid var(--rd-line);
+  background: var(--rdz-mast-bg, var(--rd-panel));
+  min-height: 56px;
+}
+.rd-reading-room[data-b="b5"] .ra-topbar,
+.rd-reading-room[data-b="b6"] .ra-topbar {
+  /* Phone launcher footprint: a 44px puck at `right: 12px`. */
+  padding-right: 68px; padding-left: 14px;
+}
+.rd-reading-room .ra-topbar .nm {
+  font-family: var(--rd-italic); font-style: italic; font-weight: 600;
+  font-size: var(--rd-verse-title-size); line-height: 1.1;
+  color: var(--rdz-verse-title, var(--rd-tx));
+  min-width: 0; flex: 1 1 auto; margin: 0;
+  /* R-11 avoidance, structural: on the two phone bands this row carries NOTHING
+     else, so a legitimate long Verse name wraps instead of colliding with an
+     action rectangle. */
+  overflow-wrap: anywhere;
+}
+.rd-reading-room[data-b="b4"] .ra-topbar .nm {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rd-reading-room .ra-topacts { display: flex; align-items: center; gap: 8px; flex: none; }
+/* No control label may shrink into clipping. */
+.rd-reading-room .ra-topacts .rd-mastbtn { flex: 0 0 auto; }
+
+.rd-reading-room .ra-dockbar {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; border-top: 1px solid var(--rd-line);
+  background: var(--rdz-mast-bg, var(--rd-panel));
+}
+.rd-reading-room .ra-dockbar .rd-mastbtn { flex: 0 0 auto; min-width: 0; justify-content: center; }
+.rd-reading-room .ra-dock-where {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 7px;
+  font-family: var(--rd-mono); font-size: 9.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--rd-faint); overflow: hidden;
+}
+/* Ellipsis is allowed here and ONLY here: this is non-control metadata. */
+.rd-reading-room .ra-dock-where b {
+  color: var(--rd-bone); font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* The summoned index reuses the standing column's own vocabulary inside the
+   shared sheet, so nothing about it is a second implementation. The column's own
+   bounded scrollports are released here: inside a sheet the SHEET BODY is the
+   one scroll owner, so the index grows to its content instead of clipping it. */
+.rd-reading-room .ra-index-insheet {
+  width: 100%; height: auto; border-right: none; background: transparent; overflow: visible;
+}
+.rd-reading-room .ra-index-insheet .ra-index-scroll { overflow: visible; flex: none; }
+.rd-reading-room .ra-sheetacts { margin: 0 11px 4px; }
+.rd-note.rd-sheet.ra-sheet .rd-note-body { padding: 14px 0 18px; }
+.rd-note.rd-sheet.ra-sheet .rd-vtopics-list { max-height: none; overflow: visible; }
+
+/* ── Work / composer states keep the standing index ────────────────────── */
+.rd-reading-room .ra-readpad { padding: 0 0 30px; }
+.rd-reading-room .ra-draftstrip {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 14px; border: 1px solid rgba(194, 163, 94, .3); border-radius: 10px;
+  background: var(--rd-brass-soft); font-size: 12.5px; color: var(--rd-bone);
+  margin: 0 0 18px;
+}
+/* While a Focus layer exists every chrome row this layout owns is demoted, so
+   there is exactly one scroll owner and nothing behind the modal is reachable. */
+.rd-reading-room:has(.rd-readerview.focus) .ra-index,
+.rd-reading-room:has(.rd-readerview.focus) .ra-topbar,
+.rd-reading-room:has(.rd-readerview.focus) .ra-dockbar { z-index: 0; }
+
+/* ── Coarse-pointer floor for this layout's own controls ───────────────── */
+@media (max-width: 1024px) and (pointer: coarse), (max-width: 1024px) and (hover: none) {
+  .rd-reading-room .ra-ix,
+  .rd-reading-room .rd-vtx,
+  .rd-reading-room .rd-curmini { min-height: 44px; }
+}

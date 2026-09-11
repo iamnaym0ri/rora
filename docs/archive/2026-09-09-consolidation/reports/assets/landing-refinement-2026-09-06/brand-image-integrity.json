@@ -1,0 +1,127 @@
+{
+ "checkedAgainst": "docs/reports/assets/rora-brand-screenshots-2026-09-05/manifest.json (capture manifest SHA-256)",
+ "count": 20,
+ "allOriginalsUnchanged": true,
+ "files": [
+  {
+   "file": "docs/brand images/01-main-feed-desktop.png",
+   "expected": "a6c944e93eef6b08d2a95f1335a1bbc3d4ebafafa0b0ebb0c0e6b90c0e319730",
+   "actual": "a6c944e93eef6b08d2a95f1335a1bbc3d4ebafafa0b0ebb0c0e6b90c0e319730",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/02-main-overview-desktop.png",
+   "expected": "e4662729749b71ed4469035ea76075753476702002cb5ac78e01e73a8a9bdd77",
+   "actual": "e4662729749b71ed4469035ea76075753476702002cb5ac78e01e73a8a9bdd77",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/03-main-verse-hub-desktop.png",
+   "expected": "83f238d3a0a769feafb3a1aea613fd3f1b40d0b052d587a9914881e5803a516f",
+   "actual": "83f238d3a0a769feafb3a1aea613fd3f1b40d0b052d587a9914881e5803a516f",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/04-verse-library-desktop.png",
+   "expected": "a218f1b5ca70e6a7bb760325b89338e1b0e90eb53f0c2e34e2483bf324b0068f",
+   "actual": "a218f1b5ca70e6a7bb760325b89338e1b0e90eb53f0c2e34e2483bf324b0068f",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/05-main-profile-desktop.png",
+   "expected": "59ecc25d353f722db2cc967f0c5651afbfd6994f48c02915e6ce6d9203ad4b70",
+   "actual": "59ecc25d353f722db2cc967f0c5651afbfd6994f48c02915e6ce6d9203ad4b70",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/06-aesthetics-feed-desktop.png",
+   "expected": "2d4e038d10e8b70380b9deb3d141b35ec63d86252214efcd97f00d4307de7bc1",
+   "actual": "2d4e038d10e8b70380b9deb3d141b35ec63d86252214efcd97f00d4307de7bc1",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/07-aesthetics-explore-desktop.png",
+   "expected": "2d07d24209f3ba74446c886babd2b6f155a867004c77f75313a56c172885e9c3",
+   "actual": "2d07d24209f3ba74446c886babd2b6f155a867004c77f75313a56c172885e9c3",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/08-aesthetic-tracker-desktop.png",
+   "expected": "1a2fd7d6816f09b0d19ff984481d046f568abaf17b3e81acc20fa5528d90a336",
+   "actual": "1a2fd7d6816f09b0d19ff984481d046f568abaf17b3e81acc20fa5528d90a336",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/09-aesthetics-profile-desktop.png",
+   "expected": "5300c73ad9d4356a1ba087ad9b0fbf199019b830071f7eef8b08ed0e72cd26b7",
+   "actual": "5300c73ad9d4356a1ba087ad9b0fbf199019b830071f7eef8b08ed0e72cd26b7",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/10-aesthetics-post-focus-mobile.png",
+   "expected": "30c46822cb21791108dd4a81ed54f0c1baacd1592d4a127bcbc59b18ebbacd81",
+   "actual": "30c46822cb21791108dd4a81ed54f0c1baacd1592d4a127bcbc59b18ebbacd81",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/11-reader-quiet-machines-desktop.png",
+   "expected": "ac531c034fd63cfeab809fad992e2d01c0f76cd94f02e11bcb16496051569bea",
+   "actual": "ac531c034fd63cfeab809fad992e2d01c0f76cd94f02e11bcb16496051569bea",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/12-reader-publisher-desktop.png",
+   "expected": "3f2e51ee4ce478f387a37be71c4d65ae7e792d02c335210d48d60474d30b1d7c",
+   "actual": "3f2e51ee4ce478f387a37be71c4d65ae7e792d02c335210d48d60474d30b1d7c",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/13-showcase-wall-desktop.png",
+   "expected": "842f5c696366425e8339197ce2d0499f64996c0938e893195adab1398767842b",
+   "actual": "842f5c696366425e8339197ce2d0499f64996c0938e893195adab1398767842b",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/14-community-room-network-desktop.png",
+   "expected": "82c009d82cc286b2975fc7a68d13564097d3325290abfaf91d0d2599b75ee39e",
+   "actual": "82c009d82cc286b2975fc7a68d13564097d3325290abfaf91d0d2599b75ee39e",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/15-design-studio-desktop.png",
+   "expected": "ad4fa6c8ba194bcf0a6aa15209d5a5f34002920adf7452310ffe50b94a5c0637",
+   "actual": "ad4fa6c8ba194bcf0a6aa15209d5a5f34002920adf7452310ffe50b94a5c0637",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/16-verse-command-panel-desktop.png",
+   "expected": "38ce9e84a7f96e54c8e8c712a2d0f652b23cad7d5fa1393d92ca2ad75440ac4f",
+   "actual": "38ce9e84a7f96e54c8e8c712a2d0f652b23cad7d5fa1393d92ca2ad75440ac4f",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/17-main-feed-mobile.png",
+   "expected": "832735430a0857f3da23359c89491b90d0cf4623a3927aa169e2887967b2ad6e",
+   "actual": "832735430a0857f3da23359c89491b90d0cf4623a3927aa169e2887967b2ad6e",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/18-aesthetics-feed-mobile.png",
+   "expected": "f77c528a42836ec90dc73dbfa2758c82c1f909424334aa2d82f3855b6a3b7488",
+   "actual": "f77c528a42836ec90dc73dbfa2758c82c1f909424334aa2d82f3855b6a3b7488",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/19-aesthetics-explore-mobile.png",
+   "expected": "a4d1f28a2e10df4538a72fa6ef17fec6f220f3dd5bc38a080ab9187ae7cebb4a",
+   "actual": "a4d1f28a2e10df4538a72fa6ef17fec6f220f3dd5bc38a080ab9187ae7cebb4a",
+   "unchanged": true
+  },
+  {
+   "file": "docs/brand images/20-aesthetics-profile-mobile.png",
+   "expected": "01597bec44536001b82ec7aff84a089698a70337d735c05ed2a4b3a727427e73",
+   "actual": "01597bec44536001b82ec7aff84a089698a70337d735c05ed2a4b3a727427e73",
+   "unchanged": true
+  }
+ ]
+}

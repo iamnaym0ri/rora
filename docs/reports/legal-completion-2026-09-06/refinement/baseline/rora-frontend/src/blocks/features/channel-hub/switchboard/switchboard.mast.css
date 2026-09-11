@@ -1,0 +1,264 @@
+/* Channel Hub Switchboard — domain mast (Phase 4A-R3A). ISOLATED under `.sbw`. */
+
+/* BASE (compact shells) = two stacked bands: identity, then the context island
+ * below it. switchboard.responsive.css promotes this to a single row from
+ * 1000px up, where there is room for identity and island side by side.
+ *
+ * The mast always reserves a slot for the GLOBAL self-verse Command Launcher (a
+ * fixed puck owned by the Verse shell, not this recipe). Stacked, that slot is
+ * the identity band's end inset; in the single-row composition it is the gap
+ * between identity and island. selfVerseCommandLauncher.css anchors the puck to
+ * whichever slot is live — the two files must be changed together. */
+.sbw-mast {
+  flex: 0 0 auto;
+  /* border-box so --sbw-mast-h is the mast's real height. Without it the
+   * min-height applies to the content box and the padding + border land on top,
+   * which is what the global Command puck's vertical anchor is derived from. */
+  box-sizing: border-box;
+  min-height: var(--sbw-mast-h);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sbw-island-gap);
+  padding: 0 0 var(--sbw-island-inset);
+  background: var(--sbw-bg);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Owner-configured banner art is decorative mast atmosphere. It is fully
+ * legible at the top, then dissolves into the same near-black shell colour at
+ * the bottom so the image never ends on a hard horizontal seam. */
+.sbw-mast::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--sbw-bg) 18%, transparent) 42%, var(--sbw-bg) 100%),
+    var(--rora-banner-url, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.sbw-mast-lead {
+  /* Grows to fill the mast when no context island is present (the Floor), so
+   * identity stays optically centred instead of stranded above dead space. */
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--sbw-mast-lead-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 var(--sbw-mast-launcher-gutter, 82px) 0 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.sbw-mast-identity {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sbw-mast-titles { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sbw-mast-name {
+  font-family: var(--sbw-font-domain);
+  font-weight: 500;
+  /* Named responsive role (switchboard.tokens.css); re-pointed per band in
+   * switchboard.responsive.css. Desktop resolves to the accepted
+   * clamp(40px, 3.2vw, 50px). */
+  font-size: var(--sbw-domain-size);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--sbw-text);
+  margin: 0;
+  max-width: 34ch;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sbw-mast-descriptor {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--sbw-text-mute);
+  max-width: 46ch;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.sbw-mast-context {
+  display: inline-flex; align-items: baseline; gap: 10px;
+  margin-left: 10px;
+  color: var(--sbw-text-mute);
+  font-size: 16px;
+  line-height: 1.2;
+  min-width: 0;
+}
+.sbw-mast-context-sep { color: var(--sbw-text-faint); }
+.sbw-mast-context-label {
+  color: var(--sbw-text-dim);
+  font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch;
+}
+
+/* ── Actions ───────────────────────────────────────────────────────────── */
+.sbw-mast-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+
+.sbw-mast-presence {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 9px;
+  border-radius: var(--sbw-r-pill);
+  background: var(--sbw-live-wash);
+  border: 1px solid rgba(132, 214, 164, 0.24);
+  font-size: 11.5px; color: var(--sbw-text-dim);
+}
+.sbw-presence-live { color: var(--sbw-live); fill: var(--sbw-live); }
+.sbw-mast-presence-count { font-weight: 700; color: var(--sbw-live); }
+.sbw-mast-presence-word { color: var(--sbw-text-mute); }
+
+.sbw-mast-invite {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 12px;
+  border-radius: var(--sbw-r-sm);
+  border: 1px solid var(--sbw-line-strong);
+  background: var(--sbw-elevated);
+  color: var(--sbw-text-dim);
+  font-family: var(--sbw-font-ui); font-size: 12.5px; font-weight: 500;
+  cursor: pointer;
+  transition: background var(--sbw-motion) var(--sbw-ease), color var(--sbw-motion) var(--sbw-ease), border-color var(--sbw-motion) var(--sbw-ease);
+}
+.sbw-mast-invite:hover { color: var(--sbw-text); border-color: var(--sbw-ember-dim); background: #202020; }
+
+/* ── Context island ────────────────────────────────────────────────────────
+ * The mast-level head of the context stack: the channel it governs, then the
+ * controls that open (and dismiss) the dock island below it. It is right-
+ * aligned to the Verse title's vertical center on desktop. Its width is
+ * independent from the dock below so the control group can breathe without
+ * enlarging the complementary content pane. */
+.sbw-ctxisland {
+  flex: 0 0 auto;
+  align-self: flex-end;
+  /* The shell root does not impose global box-sizing. */
+  box-sizing: border-box;
+  width: var(--sbw-control-island-w);
+  max-width: calc(100% - var(--sbw-island-inset) * 2);
+  margin-inline-end: var(--sbw-island-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 13px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--sbw-line);
+  background: linear-gradient(180deg, #181818, #131313);
+  box-shadow: var(--sbw-shadow);
+  transition: border-color var(--sbw-motion) var(--sbw-ease);
+  position: relative;
+  z-index: 1;
+}
+.sbw-ctxisland[data-open="true"] { border-color: var(--sbw-ember-dim); }
+
+/* ── Island arrival / departure ────────────────────────────────────────────
+ * The island appears when a channel gains scope and leaves when it loses it.
+ * Both used to be a single frame: it popped in beside the Verse title and
+ * vanished the moment you returned to the Floor, which read as a glitch rather
+ * than as a control group that belongs to the channel you just opened.
+ *
+ * It travels along its own trailing edge — the direction it is anchored from —
+ * so the identity band beside it is never pushed or pulled. `.sbw-mast` already
+ * clips (`overflow: hidden`), so the motion is contained to the mast. Both
+ * keyframes are `both`-filled: an exiting island must hold its final frame for
+ * the whole 200ms it stays mounted, or it flashes back to full opacity on the
+ * last frame before React removes it.
+ *
+ * The reduced-motion collapse in switchboard.tokens.css shortens these to
+ * ~0ms, so the island still arrives and leaves — just instantly. */
+.sbw-ctxisland[data-phase="entering"] {
+  animation: sbw-ctxisland-in var(--sbw-motion) var(--sbw-ease) both;
+}
+.sbw-ctxisland[data-phase="leaving"] {
+  animation: sbw-ctxisland-out var(--sbw-motion) var(--sbw-ease) both;
+  pointer-events: none;
+}
+
+@keyframes sbw-ctxisland-in {
+  from { opacity: 0; transform: translateX(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sbw-ctxisland-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(12px) scale(0.98); }
+}
+
+.sbw-ctxisland-title {
+  margin: 0;
+  padding-inline: 2px;
+  font-family: var(--sbw-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sbw-text-mute);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sbw-ctxisland[data-open="true"] .sbw-ctxisland-title { color: var(--sbw-ember); }
+
+.sbw-ctxisland-tools { display: flex; align-items: center; gap: 7px; }
+
+/* The three concern triggers share the available row evenly. The wider island
+ * gives every label breathing room without changing the dock's own measure. */
+.sbw-ctxtoggle {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 34px; padding: 0 10px;
+  border-radius: var(--sbw-r-sm);
+  border: 1px solid var(--sbw-line);
+  background: var(--sbw-panel);
+  color: var(--sbw-text-dim);
+  font-family: var(--sbw-font-ui); font-size: 11.5px; font-weight: 500;
+  cursor: pointer;
+  transition: background var(--sbw-motion-fast) var(--sbw-ease),
+    color var(--sbw-motion-fast) var(--sbw-ease),
+    border-color var(--sbw-motion-fast) var(--sbw-ease);
+}
+.sbw-ctxtoggle:hover { color: var(--sbw-text); border-color: var(--sbw-line-strong); background: var(--sbw-elevated); }
+.sbw-ctxtoggle-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbw-ctxtoggle-active,
+.sbw-ctxtoggle-active:hover {
+  color: var(--sbw-ember);
+  border-color: var(--sbw-ember-dim);
+  background: var(--sbw-ember-wash);
+}
+
+.sbw-ctxisland-dismiss {
+  flex: 0 0 auto;
+  margin-inline-start: auto; /* always the trailing control, whatever slack remains */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  height: fit-content;
+  padding: 7px;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid var(--sbw-line);
+  background: var(--sbw-panel);
+  color: var(--sbw-text-mute);
+  cursor: pointer;
+  transition: background var(--sbw-motion-fast) var(--sbw-ease),
+    color var(--sbw-motion-fast) var(--sbw-ease),
+    border-color var(--sbw-motion-fast) var(--sbw-ease),
+    opacity var(--sbw-motion-fast) var(--sbw-ease);
+}
+.sbw-ctxisland-dismiss:hover:not(:disabled) {
+  color: var(--sbw-danger);
+  border-color: rgba(224, 97, 110, 0.55);
+  background: var(--sbw-danger-wash);
+}
+.sbw-ctxisland-dismiss:disabled {
+  opacity: 0.34;
+  cursor: default;
+}

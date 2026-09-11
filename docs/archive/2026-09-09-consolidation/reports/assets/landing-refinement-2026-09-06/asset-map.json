@@ -1,0 +1,78 @@
+{
+ "basedOn": "docs/reports/assets/landing-redesign-2026-09-05/asset-map.json",
+ "originalsUnchanged": true,
+ "derivatives": [
+  {
+   "name": "reader-mast",
+   "source": "docs/brand images/11-reader-quiet-machines-desktop.png",
+   "crop": [
+    0,
+    0,
+    1200,
+    1540
+   ],
+   "width": 720,
+   "height": 924,
+   "bytes": 34908,
+   "quality": 0.8,
+   "shipped": true,
+   "use": "Opening collage \u00b7 Reader piece (replaces reader-detail, whose center-column crop read as dark noise at collage size)",
+   "sourceSha256": "ac531c034fd63cfeab809fad992e2d01c0f76cd94f02e11bcb16496051569bea",
+   "webpSha256": "304f0ad18937619699747ebd313fbd5bc8ef15cb6c308c940e60c4af69815832",
+   "tool": "Chromium canvas encoder via Playwright (scratchpad crop.mjs); no native image dependency added"
+  },
+  {
+   "name": "reader-detail",
+   "source": "docs/brand images/11-reader-quiet-machines-desktop.png",
+   "crop": [
+    610,
+    20,
+    1840,
+    1690
+   ],
+   "width": 900,
+   "height": 827,
+   "bytes": 30844,
+   "shipped": false,
+   "note": "Retired in this pass; removed from public/images and dist. Provenance retained from the 2026-09-05 asset map."
+  }
+ ],
+ "fonts": [
+  {
+   "file": "rora-landing/public/fonts/spectral-latin.woff2",
+   "family": "Spectral",
+   "style": "normal",
+   "weight": 400,
+   "subset": "latin",
+   "bytes": 21696,
+   "sha256": "cf8daee3b83c1e662196c6e34e444bc41344d54bfeb4fb5351e197de6ce94539",
+   "source": "Google Fonts static latin subset (fonts.gstatic.com), fetched once at build-authoring time; served locally, no runtime request",
+   "license": "rora-landing/public/fonts/Spectral-OFL.txt",
+   "use": "Reader story body and Paper Archive titles \u2014 the actual Reader reading face and the Paper Archive preset's works/section face"
+  },
+  {
+   "file": "rora-landing/public/fonts/spectral-italic-latin.woff2",
+   "family": "Spectral",
+   "style": "italic",
+   "weight": 400,
+   "subset": "latin",
+   "bytes": 22712,
+   "sha256": "db397149a9f73fd6a41dd2fdf3314cf8a9daf0485134465cc268cac578766b71",
+   "source": "Google Fonts static latin subset (fonts.gstatic.com), fetched once at build-authoring time; served locally, no runtime request",
+   "license": "rora-landing/public/fonts/Spectral-OFL.txt",
+   "use": "Reader story body and Paper Archive titles \u2014 the actual Reader reading face and the Paper Archive preset's works/section face"
+  }
+ ],
+ "shipped": {
+  "webpImages": 17,
+  "webpBytes": 1232944,
+  "woff2Files": 6,
+  "woff2Bytes": 175876,
+  "previous": {
+   "webpImages": 17,
+   "webpBytes": 1228880,
+   "woff2Files": 4,
+   "woff2Bytes": 131468
+  }
+ }
+}

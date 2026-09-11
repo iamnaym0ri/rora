@@ -1,0 +1,20 @@
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: ".",
+  testMatch: "aestheticTracker.browser.spec.mjs",
+  timeout: 30_000,
+  fullyParallel: false,
+  retries: 0,
+  reporter: "list",
+  use: {
+    baseURL: "http://127.0.0.1:4178",
+    headless: true,
+  },
+  webServer: {
+    command: "npm run dev -- --host 127.0.0.1 --port 4178",
+    port: 4178,
+    reuseExistingServer: true,
+    timeout: 120_000,
+  },
+});

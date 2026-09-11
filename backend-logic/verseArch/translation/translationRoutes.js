@@ -87,6 +87,64 @@ function errorClassForStep(step) {
   return STEP_ERROR[step] || GENERATE_ERROR.SEEDING_FAILED;
 }
 
+// Accounting, opened lazily and exactly the way the Core opens it. Building the
+// ledger reaches for the database client, so constructing it at module scope
+// would do that at import time — before the process has finished configuring
+// itself. One instance per process, shared by every generation.
+let sharedLedger = null;
+function ledger() {
+  if (!sharedLedger) sharedLedger = createLedger();
+  return sharedLedger;
+}
+
+/**
+ * Close the run this request opened, on every terminal path.
+ *
+ * NON-FATAL BY CONSTRUCTION, like the rest of the accounting path: a run that
+ * does not close costs correlation, never the Verse. `completeRun` already
+ * swallows its own write failures; the try here covers the ledger CONSTRUCTION,
+ * which is the one step that can still throw.
+ *
+ * The rejected paths are closed too, deliberately. Attempts that failed
+ * validation were still paid for, and excluding them is exactly how a
+ * cost-per-accepted figure starts lying.
+ */
+async function completeIntelligenceRun(runId, outcome, planResult, verseId = null) {
+  if (!runId) return;
+  const telemetry = planResult?.telemetry || null;
+  const calls = Array.isArray(telemetry?.calls) ? telemetry.calls : [];
+  const wallMs = calls.reduce(
+    (sum, entry) => sum + (Number.isFinite(entry?.wallMs) ? entry.wallMs : 0),
+    0,
+  );
+  try {
+    await ledger().completeRun(runId, {
+      completed_at: new Date().toISOString(),
+      outcome,
+      // A late coordinate, and null is the honest answer more often than it
+      // looks: `telemetry.recipeId` is set only once classification actually
+      // resolves an adapter, which is the same rule the column documents — a
+      // clarify / out-of-scope / unresolved run names no recipe, because
+      // attributing it to one the user never accepted would be false.
+      recipe_id: telemetry?.recipeId || null,
+      // Only knowable at the end, which is why the run opens without it.
+      verse_id: Number.isFinite(verseId) && verseId > 0 ? verseId : null,
+      logical_call_count: calls.length,
+      // A FLOOR, not a measurement. `physical_attempt_count >= logical_call_count`
+      // is a live CHECK, and this route cannot see the retries the Core runs
+      // inside a single logical call — the authoritative per-attempt record is
+      // `intelligence_calls` under this run_id, which is where cost is computed.
+      physical_attempt_count: calls.length,
+      aggregate_wall_ms: calls.length ? Math.round(wallMs) : null,
+    });
+  } catch (error) {
+    logger.warn(
+      { err: error, runId, where: "translation.accounting" },
+      "Could not complete the intelligence run — the Verse is unaffected",
+    );
+  }
+}
+
 const router = express.Router();
 
 function rateLimit(prefix, windowSec, limit) {
@@ -295,6 +353,10 @@ router.post(
     const replacesVerseId = Number(req.body?.replacesVerseId);
     const hasReplacement = Number.isFinite(replacesVerseId) && replacesVerseId > 0;
 
+    // Declared out here so the outer catch can still close the run: a request
+    // that dies unexpectedly must not leave an open run behind.
+    let intelligenceRun = null;
+
     try {
       // Gate 0 — is generation configured at all? Answer before doing work.
       if (!modelProvider.isConfigured()) {
@@ -378,7 +440,7 @@ router.post(
       //
       // Non-fatal, like everything else in the accounting path: a null run id
       // costs correlation, never the Verse.
-      const intelligenceRun = await ledger.openRun({
+      intelligenceRun = await ledger().openRun({
         workload: "translation",
         user_id: actor.id,
         recipe_id: recipeHint || null,
@@ -478,6 +540,9 @@ router.post(
               ? "Verse generation failed after creation — the created Verse was discarded"
               : "Verse generation failed after creation and could NOT be discarded — manual cleanup required",
         );
+        // `abandoned`, not `rejected`: the plan was accepted and paid for, and
+        // it was resolution that failed. Either way it is not an accepted Verse.
+        await completeIntelligenceRun(intelligenceRun, "abandoned", planResult);
         return fail(
           res,
           502,
@@ -509,6 +574,7 @@ router.post(
           },
           "Verse generation visual application failed",
         );
+        await completeIntelligenceRun(intelligenceRun, "abandoned", planResult);
         return fail(res, 502, GENERATE_ERROR.APPLY_FAILED, visuals.error, {
           verseId: resolved.verseId,
           discarded: discarded.ok === true,
@@ -557,6 +623,11 @@ router.post(
         visuals: visuals.showcase || null,
       });
     } catch (error) {
+      // `planResult` is block-scoped inside the try and is deliberately not
+      // reached for here; an unexpected failure reports no counts rather than
+      // guessed ones. The attempts themselves are already ledgered under this
+      // run id by the Core.
+      await completeIntelligenceRun(intelligenceRun, "abandoned", null);
       logger.error(
         { err: error, userId: actor.id, where: "translation.generate" },
         "Verse generation request failed",
