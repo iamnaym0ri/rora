@@ -1,0 +1,117 @@
+{
+  "auditDate": "2026-09-12",
+  "baselineSha": "7d26fa1202f15da3fca3f024273b2eda8b88cf15",
+  "applicationDeployment": "not performed",
+  "database": {
+    "engine": "PostgreSQL 17.6",
+    "target": "verified private production database/postgres",
+    "ledgerId": "2026-09-12:hub-and-discord-contracts-v1",
+    "sha256": "0fda9c206a75b22ca074b8247bed56cb0f6d4e7dfd559d49ba8208d1a12da660",
+    "ledgerAppliedAt": "2026-09-12T19:24:13.409Z",
+    "applyReceiptAt": "2026-09-12T19:24:13.644Z",
+    "initialAttempt": "syntax error 42601; transaction rolled back before successful corrected application",
+    "selectedLegalIds": {
+      "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+      "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+    },
+    "deletionRequests": "no rows in bounded status aggregate",
+    "mediaProgress": {
+      "generation": 736,
+      "processedGeneration": 736
+    }
+  },
+  "deployedApi": {
+    "health": 200,
+    "reportedSha": "7d26fa1202f15da3fca3f024273b2eda8b88cf15",
+    "anonymousConnectionsStatus": 401,
+    "anonymousOwnedVerses": 401,
+    "discordLoginStart": {
+      "status": 302,
+      "providerHost": "discord.com",
+      "path": "/api/oauth2/authorize",
+      "scope": "identify email",
+      "statePresent": true,
+      "callback": "https://api.rorasocial.com/rora/main/auth/discord/callback"
+    }
+  },
+  "syntheticLiveProof": {
+    "inviteOnlyPreview": {
+      "status": 200,
+      "syntheticNameReturned": true,
+      "syntheticDescriptionReturned": true,
+      "privateMessagesRead": false
+    },
+    "ownerWithoutMembership": {
+      "ownedCount": 1,
+      "createdAt": "2020-01-02T00:00:00.000Z",
+      "favouritePersisted": true
+    },
+    "disconnect": {
+      "removedIdentities": 1,
+      "derivedSnapshotRemoved": true
+    },
+    "cleanup": "exact synthetic Verse and account deleted in finally"
+  },
+  "syntheticRollbackProof": {
+    "duplicateJoinKept2020Timestamp": true,
+    "deactivateThenRejoinAdvancedTimestamp": true,
+    "allFixtureWritesRolledBack": true
+  },
+  "host": {
+    "access": "established Tailscale SSH; ordinary SSH host-key failure was not bypassed",
+    "knownBackupDirectories": "September 3 pre/post-cutover snapshots only",
+    "systemTimers": "19 entries; no Rora backup timer",
+    "ubuntuCrontab": "none",
+    "rootOrOffHostSchedule": "unverified"
+  },
+  "localScheduler": {
+    "enabledRequested": true,
+    "returnedEnabled": false,
+    "blocked": true,
+    "reason": "legal_release_not_ready",
+    "sweepOrMaintenanceCalled": false
+  },
+  "providerConsole": "not available; no owner account unlinked; no real messages/notices sent",
+  "screenshots": "synthetic browser fixtures only; no production identities",
+  "implementationCommit": "0c39bd56cec0427ba4ab13e7950547778f02173c",
+  "localVerification": {
+    "nodeUnitAndTransport": {
+      "passed": 12
+    },
+    "backendConnectionAndPagination": {
+      "passed": 47
+    },
+    "hubSqlProofs": {
+      "passed": 9,
+      "engine": "PostgreSQL 18.4 disposable"
+    },
+    "browser": {
+      "scenariosPassed": 6,
+      "finalTargetedRegressionPassed": 2,
+      "providerTransport": "mocked"
+    },
+    "authOAuthContract": {
+      "passed": 72
+    },
+    "auditWorkflowTests": {
+      "passed": 28
+    },
+    "lifecycleSqlProofs": {
+      "passed": 8
+    },
+    "sourceBuild": {
+      "passed": true,
+      "privatePlaneForbiddenFindings": 0,
+      "bundleTextAssets": 66,
+      "bundleTextBytes": 6889285
+    },
+    "scopedLint": {
+      "errors": 0,
+      "baselineWarnings": 1
+    },
+    "baselineContractFailures": {
+      "settings": "74/76; same two failures against baseline source",
+      "selfVerseIdentity": "legacy inbox subAccCreation source assertion also fails at baseline"
+    }
+  }
+}
