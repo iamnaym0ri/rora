@@ -206,7 +206,9 @@ async function validateVerseInvariants(userId, sectionKey, patch) {
     throw new Error("verse membership ids unavailable; cannot validate instance-native verse settings");
   }
 
-  const checkIds = (values, label) => {
+  const ownedIdSet = new Set(versePatch?.favouriteVerseIds !== undefined
+    ? await verseHubModel.getOwnedActiveVerseIds(userId) : []);
+  const checkIds = (values, label, allowOwned = false) => {
     for (const value of Array.isArray(values) ? values : [values]) {
       if (value === null || value === undefined) continue;
       const id = Number(value);
@@ -214,7 +216,7 @@ async function validateVerseInvariants(userId, sectionKey, patch) {
         errors.push(`${label}: '${value}' is not a valid verse id`);
         continue;
       }
-      if (!joinedIdSet.has(id)) {
+      if (!joinedIdSet.has(id) && !(allowOwned && ownedIdSet.has(id))) {
         errors.push(`${label}: verse ${id} is not one of your joined verses`);
       }
     }
@@ -224,7 +226,7 @@ async function validateVerseInvariants(userId, sectionKey, patch) {
     checkIds(versePatch.defaultVerseId, "verses.defaultVerseId");
   }
   if (versePatch?.favouriteVerseIds !== undefined) {
-    checkIds(versePatch.favouriteVerseIds, "verses.favouriteVerseIds");
+    checkIds(versePatch.favouriteVerseIds, "verses.favouriteVerseIds", true);
   }
   if (platformPatch?.quickSwitchPinnedVerseIds !== undefined) {
     checkIds(platformPatch.quickSwitchPinnedVerseIds, "platform.quickSwitchPinnedVerseIds");

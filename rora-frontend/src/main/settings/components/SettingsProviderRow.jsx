@@ -17,6 +17,10 @@ export default function SettingsProviderRow({
   description,
   connected,
   connectedAt,
+  accountId,
+  loading = false,
+  statusError = "",
+  known = true,
   email,
   connecting,
   disconnecting,
@@ -67,7 +71,7 @@ export default function SettingsProviderRow({
       <div className="main-settings-provider-cell">
         <div className="main-settings-connected-control">
           <span className={`main-settings-connected-status${connected ? " is-on" : ""}`}>
-            {connected ? "Connected" : "Not connected"}
+            {loading ? "Checking…" : !known && statusError ? "Unavailable" : connected ? "Connected" : "Not connected"}
           </span>
 
           {connected ? (
@@ -92,9 +96,10 @@ export default function SettingsProviderRow({
           )}
         </div>
 
-        {connected && (email || connectedAt) ? (
+        {statusError ? <p className="main-settings-disconnect-error" role="alert">{statusError}{known ? " Showing the last saved status." : ""}</p> : null}
+        {connected && (email || accountId || connectedAt) ? (
           <p className="main-settings-connected-meta">
-            {email ? <span>{email}</span> : null}
+            {email ? <span>{email}</span> : accountId ? <span>{label} account {accountId}</span> : null}
             {connectedAt ? <span>Connected {new Date(connectedAt).toLocaleDateString()}</span> : null}
           </p>
         ) : null}

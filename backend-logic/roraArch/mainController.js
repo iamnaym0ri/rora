@@ -157,6 +157,7 @@ import * as gifProxy from "./services/gifProxyService.js";
 import * as authOnboarding from "./services/authOnboardingService.js";
 import { getOAuthLinkContext, cancelOAuthAccountLink } from "./services/oauthAccountLinkService.js";
 import passport from "./services/passportSetup.js";
+import { OAuthStateStore } from "./contracts/oauthStateStore.js";
 
 // Contract services (direct contract endpoints)
 import * as cockpit from "./contracts/subaccountCockpit.js";
@@ -304,6 +305,7 @@ function stashOAuthIntent(req, provider, forcedIntent = "") {
   req.session.oauthIntent = {
     provider: providerKey,
     intent,
+    initiatingUserId: intent === "connect" ? Number(req.session.user?.id) : null,
     createdAt: Date.now(),
     maxAgeMs: OAUTH_INTENT_MAX_AGE_MS,
     trace,
@@ -429,7 +431,15 @@ function oauthCallback(provider, { onFailure, onSuccess }) {
   return (req, res, next) => {
     passport.authenticate(provider, { session: false }, async (err, user, info) => {
       if (err || !user) {
-        const code = classifyOAuthFailure(provider, err, info, req);
+        let code = classifyOAuthFailure(provider, err, info, req);
+        // Passport exits early on provider denial, before its state store runs.
+        // Consume and check that attempt too; a cancellation cannot be replayed.
+        if (provider === "discord" && req.query?.error) {
+          const valid = await new Promise(resolve => {
+            new OAuthStateStore(provider).verify(req, req.query.state, (stateError, ok) => resolve(!stateError && ok));
+          });
+          if (!valid) code = "oauth_state_mismatch";
+        }
         logger.warn(
           {
             context: "oauth.callbackFailure",
@@ -1141,7 +1151,7 @@ router.post("/verses/feedback", requireAuth, verseHub.recordFeedback);
 router.get("/verses/subaccounts", requireAuth, verseHub.getSubaccountPanel);
 router.post("/verses/subaccounts/default", requireAuth, verseHub.setDefaultVerse);
 router.post("/verses/subaccounts/pin", requireAuth, verseHub.updatePinnedVerse);
-router.post("/verses/favourite", requireAuth, verseHub.toggleFavouriteVerse);
+router.post("/verses/favourite", requireAuth, rateLimit("verse-favourite", 60, 60), verseHub.toggleFavouriteVerse);
 router.post("/verses/leave", requireAuth, verseHub.leaveVerse);
 router.get("/verses/recommendations", requireAuth, verseHub.getRecommendations);
 router.get("/verses/directory", requireAuth, verseHub.getVerseDirectory);

@@ -87,3 +87,13 @@ export async function upsertSettingsRow(userId, settings) {
     source: "db",
   };
 }
+
+// Atomic DB operation preserves other settings and serializes concurrent tabs.
+export async function setVerseFavourite(userId, verseType, verseId, favourited) {
+  const { data, error } = await supabase.rpc("set_verse_favourite_v1", {
+    p_user_id: Number(userId), p_verse_type: verseType,
+    p_verse_id: verseId, p_favourited: favourited,
+  });
+  if (error) throw error;
+  return data;
+}

@@ -18,6 +18,7 @@
 // flow. The legacy manual Creator remains in the codebase, but is deliberately
 // not mounted from here.
 
+import { notifyVerseHubChanged } from "../api/verseHubInvalidation.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
@@ -317,6 +318,7 @@ export default function VerseGenerateFlow({ onClose }) {
         const attemptedSlug = slugOverride || slug;
         const { verseId, answered } = await findCreatedVerse(attemptedSlug);
         if (verseId) {
+          notifyVerseHubChanged();
           setRecovered({ slug: attemptedSlug, verseId });
         } else if (answered) {
           setError("We lost the connection before your Verse was confirmed, and it was not created. Try again.");

@@ -1,3 +1,4 @@
+import { VERSE_HUB_CHANGED } from "../api/verseHubInvalidation.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -1628,7 +1629,13 @@ function MainShellInner({ customStageContent = null }) {
     }
   }, [clearSearchUi, user?.id, user?.pfp, user?.username]);
 
+  const verseSettingsRequestRef = useRef(0);
+  const verseSettingsUserRef = useRef(user?.id);
+  verseSettingsUserRef.current = user?.id;
   const loadVerseSettings = useCallback(async ({ silent = false } = {}) => {
+    const request = ++verseSettingsRequestRef.current;
+    const actor = user?.id;
+    const isCurrent = () => request === verseSettingsRequestRef.current && actor === verseSettingsUserRef.current;
     if (!user?.id) {
       setVerseSettingsState({
         loading: false,
@@ -1746,6 +1753,7 @@ function MainShellInner({ customStageContent = null }) {
     };
 
     const applySuccessState = (joined, context) => {
+      if (!isCurrent()) return;
       setVerseSettingsState({
         loading: false,
         joined,
@@ -1755,6 +1763,7 @@ function MainShellInner({ customStageContent = null }) {
     };
 
     const applyFailureState = (message) => {
+      if (!isCurrent()) return;
       if (silent) {
         setVerseSettingsState((prev) => ({ ...prev, loading: false }));
         return;
@@ -1812,9 +1821,12 @@ function MainShellInner({ customStageContent = null }) {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!user?.id) return;
     void loadVerseSettings({ silent: true });
-  }, [loadVerseSettings, user?.id]);
+    const requests = verseSettingsRequestRef;
+    const refresh = () => { void loadVerseSettings({ silent: true }); };
+    window.addEventListener(VERSE_HUB_CHANGED, refresh);
+    return () => { requests.current++; window.removeEventListener(VERSE_HUB_CHANGED, refresh); };
+  }, [loadVerseSettings]);
 
   useEffect(() => {
     if (!verseSettingsOpen || !user?.id) return;

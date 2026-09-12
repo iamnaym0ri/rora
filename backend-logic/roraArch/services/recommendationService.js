@@ -625,6 +625,7 @@ export async function buildRecommendationSnapshot(userId) {
       const stats = userStatsMap.get(vt) || {};
       const lastUsedAt = stats.last_enter_at || row.created_at || null;
       const membership = membershipBySubaccountId.get(Number(row.id)) || {};
+      if (!membership.verseId && vt === "aesthetic_club") return null;
       const slug = String(membership.slug || "").trim();
       const isSelfVerse = slug && membership.isPredefined !== true;
       const routeKey = isSelfVerse ? slug : vt;
@@ -651,6 +652,7 @@ export async function buildRecommendationSnapshot(userId) {
           bio: profile.bio || null,
         },
         createdAt: row.created_at || null,
+        joinedAt: membership.joinedAt || null,
         lastUsedAt,
         isDefault: defaultVerse === vt,
         isPinned: pinSet.has(vt),
@@ -705,7 +707,7 @@ export async function buildRecommendationSnapshot(userId) {
         title: row.title,
         description: row.description || "",
         subaccountProfile: row.profile || {},
-        joinedAt: row.createdAt || null,
+        joinedAt: row.joinedAt || null,
       };
     })
     .sort((a, b) => {

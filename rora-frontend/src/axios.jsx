@@ -1,4 +1,5 @@
 import axios from "axios";
+import { changesVerseHub, notifyVerseHubChanged } from "./api/verseHubInvalidation.js";
 import toast from "react-hot-toast";
 import { createMediaDeliveryTracker } from './api/mediaDeliveryProgress.js';
 import {
@@ -173,6 +174,7 @@ axios.interceptors.request.use(async (config) => {
 
 axios.interceptors.response.use(
     res => {
+        if (changesVerseHub(res.config)) notifyVerseHubChanged();
         reportServiceRecovery(res);
         trackMediaDelivery(res.headers?.['x-rora-media-delivery']);
         return res;

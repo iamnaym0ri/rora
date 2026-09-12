@@ -32,7 +32,7 @@ import {
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
-import { linkDiscordConnector, refreshDiscordConnectorOnSignIn, unlinkConnector } from "../contracts/connectorContract.js";
+import { linkDiscordConnector, refreshDiscordConnectorOnSignIn } from "../contracts/connectorContract.js";
 import { describeProviders, isValidProvider } from "../contracts/oauthContracts.js";
 import { stageOAuthAccountLink } from "./oauthAccountLinkService.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
@@ -114,7 +114,7 @@ function consumeOAuthIntent(req, provider) {
   const queryTrace = String(req?.query?.trace || "").trim();
   const queryDebug = normalizeFlag(req?.query?.oauth_debug, false);
   const queryNext = normalizeNextPath(req?.query?.next);
-  if (queryIntent) {
+  if (queryIntent && !req?.session?.oauthIntent) {
     return {
       intent: queryIntent,
       trace: queryTrace,
@@ -162,6 +162,7 @@ function consumeOAuthIntent(req, provider) {
 
   return {
     intent: normalizeOAuthIntent(snapshot.intent),
+    initiatingUserId: snapshot.initiatingUserId,
     trace: String(snapshot.trace || queryTrace || "").trim(),
     debugRequested: snapshot.debugRequested === true || queryDebug,
     next: normalizeNextPath(snapshot.next) || queryNext,
@@ -359,9 +360,11 @@ export async function getConnectStatus(req, res) {
         connected: Boolean(row),
         connectedAt: row?.created_at || null,
         email: row?.email || null,
+        accountId: row?.provider_user_id || null,
       };
     }
 
+    res.set("Cache-Control", "no-store");
     return res.status(200).json({ providers });
   } catch (err) {
     logger.error({ err, context: "authOnboarding.getConnectStatus" }, "Failed to load connected account status");
@@ -1268,12 +1271,20 @@ export async function handleConnectCallback(req, res, profile, oauthContext = {}
     }), "connect_session_lost");
   }
 
+  if (Number(oauthContext.initiatingUserId) !== userId) {
+    return finish({ error: "oauth_state_mismatch" }, "connect_account_changed");
+  }
+
   try {
     const existing = await authModel.findOAuthIdentity(provider, providerUserId);
 
     // Already linked to THIS account — pressing Connect twice is not an error,
     // so report the true state rather than a failure.
     if (existing && Number(existing.user_id) === userId) {
+      if (profile.connectorSnapshot) {
+        try { await linkDiscordConnector(userId, profile.connectorSnapshot); }
+        catch (error) { logger.warn({ code: error?.code, context: "connect.connectorRefresh" }, "Linked identity retained; profile refresh unavailable"); }
+      }
       return await finish({ connected: provider, already: "1" }, "connect_already_mine");
     }
 
@@ -1442,21 +1453,8 @@ export async function disconnectProvider(req, res) {
       });
     }
 
-    // The profile connector is derived from the link, so it goes too. Leaving a
-    // Discord card on a profile whose Discord has just been unlinked would be
-    // showing something that is no longer true.
-    let connectorRemoved = false;
-    try {
-      await unlinkConnector(userId, "social", provider);
-      connectorRemoved = true;
-    } catch (connectorErr) {
-      logger.error(
-        { err: connectorErr, userId, provider, context: "authOnboarding.disconnect.connector" },
-        "Provider unlinked, but its profile connector could not be revoked",
-      );
-    }
-
-    logger.info({ userId, provider, connectorRemoved, context: "authOnboarding.disconnect" }, "Provider disconnected");
+    // The model removes the derived connector and identity atomically.
+    logger.info({ userId, provider, context: "authOnboarding.disconnect" }, "Provider disconnected");
     return res.status(200).json({
       message: `${describeProviders([provider])} disconnected. You can reconnect it any time.`,
       provider,

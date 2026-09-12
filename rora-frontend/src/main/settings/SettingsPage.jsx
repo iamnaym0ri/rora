@@ -158,7 +158,13 @@ export default function SettingsPage() {
     google: { connected: false, connectedAt: null, email: null },
     discord: { connected: false, connectedAt: null, email: null },
   }));
-  const [loadingLinkedAccounts, setLoadingLinkedAccounts] = useState(false);
+  const [loadingLinkedAccounts, setLoadingLinkedAccounts] = useState(true);
+  const [linkedAccountsError, setLinkedAccountsError] = useState("");
+  const [linkedAccountsLoaded, setLinkedAccountsLoaded] = useState(false);
+  const linkedRequestRef = useRef(0);
+  const pendingConnectionRef = useRef(null);
+  const linkedUserRef = useRef(user?.id);
+  linkedUserRef.current = user?.id;
   const [refreshingLinkedAccounts, setRefreshingLinkedAccounts] = useState(false);
   const [linkedAccountsNotice, setLinkedAccountsNotice] = useState(
     "Connected account status is synced from server state."
@@ -311,34 +317,78 @@ export default function SettingsPage() {
         connected: source?.discord?.connected === true,
         connectedAt: source?.discord?.connectedAt || null,
         email: source?.discord?.email || null,
+        accountId: source?.discord?.accountId || null,
       },
     });
   }, []);
 
   const loadConnectedAccounts = useCallback(async () => {
+    const request = ++linkedRequestRef.current;
+    const userId = user?.id;
+    const current = () => request === linkedRequestRef.current && userId === linkedUserRef.current;
+    if (!userId) return null;
     setLoadingLinkedAccounts(true);
+    setLinkedAccountsError("");
     try {
       const response = await axios.get("/rora/main/auth/connect/status");
-      applyLinkedProviderSnapshot(response?.data?.providers || {});
-      return true;
+      if (!current()) return null;
+      const providers = response?.data?.providers;
+      if (!providers || typeof providers.discord?.connected !== "boolean") throw new Error("invalid_connection_status");
+      applyLinkedProviderSnapshot(providers);
+      setLinkedAccountsLoaded(true);
+      return providers;
     } catch (error) {
-      const message = error?.response?.data?.message || "Failed to fetch connected accounts.";
-      setLinkedAccountsNotice(message);
-      return false;
+      if (current()) {
+        const message = error?.response?.data?.message || "Could not check connected accounts. Try Refresh.";
+        setLinkedAccountsError(message);
+        setLinkedAccountsNotice(message);
+      }
+      return null;
     } finally {
-      setLoadingLinkedAccounts(false);
+      if (current()) setLoadingLinkedAccounts(false);
     }
-  }, [applyLinkedProviderSnapshot]);
+  }, [user?.id, applyLinkedProviderSnapshot]);
 
   useEffect(() => {
+    applyLinkedProviderSnapshot({});
+    const requests = linkedRequestRef;
+    setLinkedAccountsLoaded(false);
+    setJustConnected(null);
+    pendingConnectionRef.current = null;
+    setConnectingProvider("");
     void loadConnectedAccounts();
-  }, [loadConnectedAccounts]);
+    const refresh = () => { void loadConnectedAccounts(); };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      requests.current++;
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [loadConnectedAccounts, applyLinkedProviderSnapshot]);
+
+  useEffect(() => {
+    const pending = pendingConnectionRef.current;
+    if (!pending || loadingLinkedAccounts || !linkedAccountsLoaded || linkedAccountsError
+      || pending.userId !== linkedUserRef.current) return;
+    pendingConnectionRef.current = null;
+    if (linkedAccounts[pending.provider]?.connected !== true) {
+      setLinkedAccountsNotice("The connection was not saved. Connect again to retry.");
+      return;
+    }
+    const copy = describeConnectSuccess(pending.provider, pending.already);
+    setLinkedAccountsNotice(copy.message);
+    if (pending.already) toast(copy.title, { id: "connect-already" });
+    else { toast.success(copy.title, { id: "connect-success" }); setJustConnected(pending.provider); }
+    if (typeof refreshUser === "function") void refreshUser({ clearOnError: false, source: "settings" });
+  }, [linkedAccounts, linkedAccountsLoaded, linkedAccountsError, loadingLinkedAccounts, refreshUser]);
 
   // Account linking comes back here as a redirect. Every outcome the backend
   // can produce gets a sentence — before this, only two `*_link_failed` codes
   // were mapped and everything else (including the flow succeeding on a second
   // press, and the provider account belonging to someone else) landed silently.
   useEffect(() => {
+    if (!user?.id) return;
     const params = new URLSearchParams(location.search);
     const connected = String(params.get("connected") || "").trim().toLowerCase();
     const error = String(params.get("error") || "").trim().toLowerCase();
@@ -348,20 +398,9 @@ export default function SettingsPage() {
     if (!connected && !error) return;
 
     if (connected === "google" || connected === "discord") {
-      const copy = describeConnectSuccess(connected, already);
-      setLinkedAccountsNotice(copy.message);
-      if (already) {
-        toast(copy.title, { id: "connect-already" });
-      } else {
-        toast.success(copy.title, { id: "connect-success" });
-      }
-      if (typeof refreshUser === "function") {
-        void refreshUser({ clearOnError: false, source: "settings" });
-      }
+      pendingConnectionRef.current = { provider: connected, already, userId: user.id };
+      setLinkedAccountsNotice("Checking the completed connection…");
       void loadConnectedAccounts();
-      // Only ask on a genuinely new link. Pressing Connect on something already
-      // connected returns `already=1`, and re-asking then would be nagging.
-      if (!already) setJustConnected(connected);
     }
 
     if (error) {
@@ -383,6 +422,9 @@ export default function SettingsPage() {
     params.delete("error");
     params.delete("already");
     params.delete("provider");
+    params.delete("trace");
+    params.delete("oauth_debug");
+    params.delete("intent");
     const nextSearch = params.toString();
     navigate(
       {
@@ -391,7 +433,7 @@ export default function SettingsPage() {
       },
       { replace: true }
     );
-  }, [location.pathname, location.search, navigate, refreshUser, loadConnectedAccounts]);
+  }, [user?.id, location.pathname, location.search, navigate, refreshUser, loadConnectedAccounts]);
 
   const startProviderLink = useCallback((provider) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
@@ -404,12 +446,17 @@ export default function SettingsPage() {
     const cleanProvider = String(provider || "").trim().toLowerCase();
     if (!cleanProvider || disconnectingProvider) return { ok: false, message: "Try again in a moment." };
 
+    const userId = linkedUserRef.current;
+    linkedRequestRef.current++;
     setDisconnectingProvider(cleanProvider);
     try {
       const res = await axios.post(
         `/rora/main/auth/connect/${cleanProvider}/disconnect`,
         { password },
       );
+      if (userId !== linkedUserRef.current) return { ok: false, message: "Account changed. Check the current connection." };
+      linkedRequestRef.current++;
+      setLinkedAccounts(current => ({ ...current, [cleanProvider]: { connected: false, connectedAt: null, email: null } }));
       const message = res?.data?.message || "Account disconnected.";
       setLinkedAccountsNotice(message);
       toast.success(message);
@@ -1048,12 +1095,15 @@ export default function SettingsPage() {
                   provider="google"
                   label="Google"
                   description="Use your Google account to sign in."
+                  loading={loadingLinkedAccounts && !linkedAccountsLoaded}
+                  statusError={linkedAccountsError}
+                  known={linkedAccountsLoaded}
                   connected={linkedAccounts.google.connected}
                   connectedAt={linkedAccounts.google.connectedAt}
                   email={linkedAccounts.google.email}
                   connecting={connectingProvider === "google"}
                   disconnecting={disconnectingProvider === "google"}
-                  disabled={refreshingLinkedAccounts || loadingLinkedAccounts}
+                  disabled={refreshingLinkedAccounts || loadingLinkedAccounts || !linkedAccountsLoaded}
                   onConnect={startProviderLink}
                   onDisconnect={disconnectProviderLink}
                 />
@@ -1063,12 +1113,16 @@ export default function SettingsPage() {
                 provider="discord"
                 label="Discord"
                 description="Use your Discord account to sign in."
+                loading={loadingLinkedAccounts && !linkedAccountsLoaded}
+                statusError={linkedAccountsError}
+                known={linkedAccountsLoaded}
+                accountId={linkedAccounts.discord.accountId}
                 connected={linkedAccounts.discord.connected}
                 connectedAt={linkedAccounts.discord.connectedAt}
                 email={linkedAccounts.discord.email}
                 connecting={connectingProvider === "discord"}
                 disconnecting={disconnectingProvider === "discord"}
-                disabled={refreshingLinkedAccounts || loadingLinkedAccounts}
+                disabled={refreshingLinkedAccounts || loadingLinkedAccounts || !linkedAccountsLoaded}
                 onConnect={startProviderLink}
                 onDisconnect={disconnectProviderLink}
               />

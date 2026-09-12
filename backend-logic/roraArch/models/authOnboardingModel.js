@@ -323,13 +323,9 @@ export async function listOAuthProviders(userId) {
  * attached to the right Rora account either.
  */
 export async function deleteOAuthIdentity(userId, provider) {
-  const { data, error } = await supabase
-    .from("oauth_identities")
-    .delete()
-    .eq("user_id", userId)
-    .eq("provider", provider)
-    .select();
-
+  const { data, error } = await supabase.rpc("disconnect_oauth_identity_v1", {
+    p_user_id: Number(userId), p_provider: provider,
+  });
   if (error) throw error;
-  return Array.isArray(data) ? data.length : 0;
+  return Number(data) || 0;
 }

@@ -830,7 +830,8 @@ check("SAFETY: disconnect is reauthenticated, and says how to recover", () => {
   assert.ok(/password_never_set/.test(fn),
     "someone who signed up via a provider needs the route out, not a retry prompt");
   assert.ok(/Forgot password/.test(fn), "and the message must name it");
-  assert.ok(/unlinkConnector\(userId, "social", provider\)/.test(fn),
+  assert.ok(/deleteOAuthIdentity\(userId, provider\)/.test(fn)
+    && authModelSrc.includes('disconnect_oauth_identity_v1'),
     "the profile connector is derived from the link and must go with it");
 });
 

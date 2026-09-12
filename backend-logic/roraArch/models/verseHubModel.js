@@ -55,14 +55,23 @@ function asIsoCutoff(days) {
   return new Date(Date.now() - safe * 86400 * 1000).toISOString();
 }
 
+async function allUserRows(query, orderColumn) {
+  const rows = [];
+  const pageSize = 250;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await query().order(orderColumn, { ascending: true }).range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if ((data || []).length < pageSize) return rows;
+  }
+}
+
 async function loadJoinedRowsFromVerseSubAccounts(userId) {
-  const { data, error } = await supabase
+  const data = await allUserRows(() => supabase
     .from("verse_sub_accounts")
     .select("id, user_id, versetype, profiledata, created_at, acc_settings, deactivated_at")
     .eq("user_id", userId)
-    .is("deactivated_at", null);
-
-  if (error) throw error;
+    .is("deactivated_at", null), "id");
   return (data || []).map((row) => ({
     id: row.id,
     user_id: row.user_id,
@@ -74,13 +83,11 @@ async function loadJoinedRowsFromVerseSubAccounts(userId) {
 }
 
 async function loadJoinedRowsFromSubAccounts(userId) {
-  const { data, error } = await supabase
+  const data = await allUserRows(() => supabase
     .from("sub_accounts")
     .select("id, user_id, versetype, profile_data, created_at, acc_settings")
     .eq("user_id", userId)
-    .is("deactivated_at", null);
-
-  if (error) throw error;
+    .is("deactivated_at", null), "id");
   return (data || []).map((row) => ({
     id: row.id,
     user_id: row.user_id,
@@ -147,7 +154,7 @@ export async function getJoinedVerseSubaccounts(userId) {
 // row shape with `verseId: null`.
 export async function getJoinedMemberships(userId) {
   try {
-    const { data, error } = await supabase
+    const data = await allUserRows(() => supabase
       .from("verse_memberships")
       .select(`
         verse_id,
@@ -172,14 +179,12 @@ export async function getJoinedMemberships(userId) {
         )
       `)
       .eq("user_id", userId)
-      .neq("status", "inactive");
-
-    if (error) throw error;
+      .eq("status", "active"), "verse_id");
 
     return (data || [])
       .filter((row) => {
         const sub = row.subaccount;
-        if (!sub) return false;
+        if (!sub || row.verse?.status !== "active") return false;
         if (sub.deactivated_at || sub.purged_at) return false;
         return true;
       })
@@ -228,7 +233,7 @@ export async function getJoinedMemberships(userId) {
       defaultSurface: null,
       archetype:      null,
       description:    null,
-      joinedAt:       row.created_at || null,
+      joinedAt:       null, // legacy table has no membership join timestamp
     }));
   }
 }
@@ -798,4 +803,10 @@ export async function getUsersByIds(userIds = []) {
     ...user,
     pfp: picByUser.get(Number(user.id)) || null,
   }));
+}
+
+export async function getOwnedActiveVerseIds(userId) {
+  const rows = await allUserRows(() => supabase.from("verses").select("verse_id")
+    .eq("owner_user_id", userId).eq("status", "active"), "verse_id");
+  return rows.map(row => Number(row.verse_id));
 }

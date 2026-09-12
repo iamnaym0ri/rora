@@ -22,7 +22,8 @@ import {
   resolveHeroAsset,
   titleCaseVerse,
 } from "../utils/verseVisuals.js";
-import { sortRowsByMainPriority } from "../utils/versePriority.js";
+import { sortVerseHubRows } from "../utils/verseHubOrder.js";
+import { VERSE_HUB_CHANGED, notifyVerseHubChanged } from "../../api/verseHubInvalidation.js";
 import { isComingSoonVerse } from "../utils/verseAvailability.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { resolveVerseEntryPath } from "../utils/verseEntryPath.js";
@@ -610,17 +611,32 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [phoneActions, setPhoneActions] = useState(null);
   useBodyScrollLock(isPhone && (!!phoneDetail || !!phoneActions));
 
+  const userIdRef = useRef(user?.id);
+  userIdRef.current = user?.id;
+  const ownedRequestRef = useRef(0);
+  const hubRequestRef = useRef(0);
+  const hubHydratedRef = useRef(false);
+  const favouritePendingRef = useRef(null);
+  const [myVersesError, setMyVersesError] = useState("");
   const fetchMyVerses = useCallback(async () => {
+    const request = ++ownedRequestRef.current;
+    const userId = user?.id;
+    const current = () => request === ownedRequestRef.current && userId === userIdRef.current;
+    if (!userId) return;
     setLoadingMyVerses(true);
+    setMyVersesError("");
     try {
       const res = await axios.get("/verses/mine", { params: { scope: "owned" } });
-      setMyVerses({ owned: Array.isArray(res.data?.owned) ? res.data.owned : [] });
-    } catch { /* silent */ }
-    setLoadingMyVerses(false);
-  }, []);
+      if (current()) setMyVerses({ owned: Array.isArray(res.data?.owned) ? res.data.owned : [] });
+    } catch (error) {
+      if (current()) setMyVersesError(error?.response?.data?.message || "Could not load your Verses. Try again.");
+    } finally {
+      if (current()) setLoadingMyVerses(false);
+    }
+  }, [user?.id]);
 
   useEffect(() => {
-    if (hubTab === "myVerses") fetchMyVerses();
+    if (hubTab === "myVerses") void fetchMyVerses();
   }, [hubTab, fetchMyVerses]);
 
   useEffect(() => {
@@ -663,10 +679,16 @@ export default function VersesSection({ versePriorityContext = null }) {
   }, [verseHubIntent, clearVerseHubIntent]);
 
   const loadHub = useCallback(async () => {
-    setLoadingHub(true);
+    if (favouritePendingRef.current?.userId === user?.id) return;
+    const request = ++hubRequestRef.current;
+    const userId = user?.id;
+    const current = () => request === hubRequestRef.current && userId === userIdRef.current;
+    if (!userId) return;
+    if (!hubHydratedRef.current) setLoadingHub(true);
     setHubError("");
     try {
       const res = await axios.get("/rora/main/verses/hub");
+      if (!current()) return;
       const nextHub = {
         joined: dedupeByVerse(res.data?.joined || []),
         recommended: dedupeByVerse(res.data?.recommended || []),
@@ -679,6 +701,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         hiddenRecommendations: dedupeByVerse(res.data?.hiddenRecommendations || []),
         settingsContext: res.data?.settingsContext || {},
       };
+      hubHydratedRef.current = true;
       setHub(nextHub);
       const recommendationRows = dedupeByVerse([
         ...(nextHub.recommended || []),
@@ -732,11 +755,11 @@ export default function VersesSection({ versePriorityContext = null }) {
       const nextFocus = pickFocus(nextHub);
       setFocusVerseKey((prev) => (hasRequestedFocus ? nextFocus : (prev || nextFocus)));
     } catch (error) {
-      setHubError(error?.response?.data?.message || "Failed to load Verse Hub.");
+      if (current()) setHubError(error?.response?.data?.message || "Failed to load Verse Hub.");
     } finally {
-      setLoadingHub(false);
+      if (current()) setLoadingHub(false);
     }
-  }, [pickFocus, verseHubIntent?.slug, verseHubIntent?.verseId, verseHubIntent?.verseKey]);
+  }, [user?.id, pickFocus, verseHubIntent?.slug, verseHubIntent?.verseId, verseHubIntent?.verseKey]);
 
   const loadBrowse = useCallback(async () => {
     setLoadingBrowse(true);
@@ -770,6 +793,32 @@ export default function VersesSection({ versePriorityContext = null }) {
       setLoadingBrowse(false);
     }
   }, [metaMap]);
+
+  useEffect(() => {
+    hubHydratedRef.current = false;
+    const requests = [ownedRequestRef, hubRequestRef];
+    setMyVerses({ owned: [] });
+    setHub({ joined: [], recommended: [], directory: [], trending: [], hiddenRecommendations: [], buckets: {}, settingsContext: {} });
+    setFavouritesSet(new Set());
+    setFavouriteOrder([]);
+    setUpdatingVerse("");
+    setOwnedIndex(0);
+    setFocusVerseKey("");
+    return () => { requests.forEach(counter => { counter.current++; }); };
+  }, [user?.id]);
+
+  useEffect(() => {
+    const refresh = () => { void fetchMyVerses(); void loadHub(); };
+    const visible = () => { if (document.visibilityState === "visible") refresh(); };
+    window.addEventListener(VERSE_HUB_CHANGED, refresh);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      window.removeEventListener(VERSE_HUB_CHANGED, refresh);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, [fetchMyVerses, loadHub]);
 
   useEffect(() => {
     loadMetadata();
@@ -892,6 +941,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       defaultVerse: normalizeVerseKey(versePriorityContext?.defaultVerse || hub.settingsContext?.defaultVerse),
       defaultVerseId: Number(versePriorityContext?.defaultVerseId || hub.settingsContext?.defaultVerseId) || null,
       pinnedVerses: mergeOrderedVerseKeys(contextPinned, hubPinned),
+      pinnedVerseIds: hub.settingsContext?.quickSwitchPinnedVerseIds || [],
       // This local set is hydrated from every read surface, then updated
       // optimistically. Treating it as authoritative prevents stale context
       // arrays from keeping an unfavourited card in the favourite group.
@@ -923,42 +973,12 @@ export default function VersesSection({ versePriorityContext = null }) {
   ]);
 
   const previewCarousel = useMemo(() => {
-    const source = dedupeByVerse([
-      ...(hub.joined || []),
-      ...(hub.directory || []),
-      ...recommendationEntries.map((entry) => entry.verse),
-    ]);
-    return sortRowsByMainPriority(source, {
-      defaultVerse: priorityConfig.defaultVerse,
-      defaultVerseId: priorityConfig.defaultVerseId,
-      pinnedVerses: priorityConfig.pinnedVerses,
-      favouriteVerses: priorityConfig.favouriteVerses,
-      favouriteVerseIds: priorityConfig.favouriteVerseIds,
-      favouriteOrder: priorityConfig.favouriteOrder,
-      keyOf: (row) => normalizeVerseKey(row?.verseType),
-      // Within each priority bucket, surface verses with hero artwork first
-      // so the carousel/feed reads like a curated streaming wall.
-      fallback: (left, right) => {
-        const leftMeta = getVerseMeta(normalizeVerseKey(left?.verseType), metaMap);
-        const rightMeta = getVerseMeta(normalizeVerseKey(right?.verseType), metaMap);
-        const leftHasHero = !!(leftMeta?.heroImageUrl || left?.image);
-        const rightHasHero = !!(rightMeta?.heroImageUrl || right?.image);
-        if (leftHasHero !== rightHasHero) return Number(rightHasHero) - Number(leftHasHero);
-        return 0;
-      },
+    return sortVerseHubRows(dedupeByVerse(hub.joined || []), {
+      ...priorityConfig,
+      query: verseBrowseSearch,
+      recency: "joined",
     });
-  }, [
-    hub.joined,
-    hub.directory,
-    metaMap,
-    recommendationEntries,
-    priorityConfig.defaultVerse,
-    priorityConfig.defaultVerseId,
-    priorityConfig.favouriteVerseIds,
-    priorityConfig.favouriteVerses,
-    priorityConfig.favouriteOrder,
-    priorityConfig.pinnedVerses,
-  ]);
+  }, [hub.joined, priorityConfig, verseBrowseSearch]);
 
   const focusVerse = useMemo(() => {
     return previewCarousel.find((row) => verseInstanceIdentity(row) === focusVerseKey) || previewCarousel[0] || null;
@@ -997,7 +1017,10 @@ export default function VersesSection({ versePriorityContext = null }) {
   const ownedCarousel = useMemo(() => {
     const ownedRows = Array.isArray(myVerses?.owned) ? [...myVerses.owned] : [];
     const showcases = ownedRows.map((row) => resolveOwnedShowcase(row));
-    return sortDefaultFavouriteAlphabetically(showcases, {
+    return sortVerseHubRows(showcases, {
+      query: verseBrowseSearch,
+      pinnedVerses: priorityConfig.pinnedVerses,
+      pinnedVerseIds: priorityConfig.pinnedVerseIds,
       defaultVerse: priorityConfig.defaultVerse,
       defaultVerseId: priorityConfig.defaultVerseId,
       favouriteVerses: [
@@ -1017,6 +1040,9 @@ export default function VersesSection({ versePriorityContext = null }) {
   }, [
     favouritesSet,
     myVerses?.owned,
+    verseBrowseSearch,
+    priorityConfig.pinnedVerses,
+    priorityConfig.pinnedVerseIds,
     priorityConfig.defaultVerse,
     priorityConfig.defaultVerseId,
     priorityConfig.favouriteVerseIds,
@@ -1450,7 +1476,11 @@ export default function VersesSection({ versePriorityContext = null }) {
     const hasVerseId = Number.isFinite(numericVerseId) && numericVerseId > 0;
     const preferenceKey = hasVerseId ? `verse:${numericVerseId}` : key;
     const pendingKey = `favourite:${preferenceKey}`;
-    if (updatingVerse === pendingKey) return;
+    const userId = userIdRef.current;
+    if (favouritePendingRef.current?.userId === userId) return;
+    const pending = { userId };
+    favouritePendingRef.current = pending;
+    hubRequestRef.current++; // fence a Hub read that predates this write
 
     const wasFavourite = favouritesSet.has(preferenceKey);
     const optimisticFavourite = !wasFavourite;
@@ -1471,6 +1501,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       } : row;
     };
     const applyLocalFavourite = (favourited, order) => {
+      if (userId !== userIdRef.current || favouritePendingRef.current !== pending) return;
       setFavouritesSet((current) => {
         const next = new Set(current);
         if (favourited) next.add(preferenceKey);
@@ -1497,8 +1528,11 @@ export default function VersesSection({ versePriorityContext = null }) {
     try {
       const res = await axios.post("/rora/main/verses/favourite", {
         verseType: key,
+        favourited: optimisticFavourite,
         ...(hasVerseId ? { verseId: numericVerseId } : {}),
       });
+      if (userId !== userIdRef.current) return;
+      hubRequestRef.current++;
       const isFav = !!res.data?.favourited;
       const serverOrder = Array.isArray(res.data?.favouriteVerseOrder)
         ? mergeFavouriteOrder(res.data.favouriteVerseOrder)
@@ -1508,12 +1542,19 @@ export default function VersesSection({ versePriorityContext = null }) {
       applyLocalFavourite(isFav, serverOrder);
       toast.success(isFav ? "Verse favourited" : "Verse unfavourited");
     } catch {
+      if (userId !== userIdRef.current) return;
       applyLocalFavourite(wasFavourite, previousOrder);
       toast.error("Could not update favourite.");
     } finally {
-      setUpdatingVerse("");
+      if (favouritePendingRef.current === pending) {
+        favouritePendingRef.current = null;
+        if (userId === userIdRef.current) {
+          setUpdatingVerse("");
+          notifyVerseHubChanged();
+        }
+      }
     }
-  }, [favouriteOrder, favouritesSet, updatingVerse]);
+  }, [favouriteOrder, favouritesSet]);
 
   const stepCarousel = useCallback((direction) => {
     if (verseBrowseMode) {
@@ -2384,7 +2425,11 @@ export default function VersesSection({ versePriorityContext = null }) {
       });
     };
 
-    const joinedPhoneRows = sortDefaultFavouriteAlphabetically(dedupeByVerse(hub.joined || []), {
+    const joinedPhoneRows = sortVerseHubRows(dedupeByVerse(hub.joined || []), {
+      query: verseBrowseSearch,
+      recency: "joined",
+      pinnedVerses: priorityConfig.pinnedVerses,
+      pinnedVerseIds: priorityConfig.pinnedVerseIds,
       defaultVerse: priorityConfig.defaultVerse,
       defaultVerseId: priorityConfig.defaultVerseId,
       favouriteVerses: [
@@ -2453,6 +2498,7 @@ export default function VersesSection({ versePriorityContext = null }) {
               content frozen). Remounting is cheap on phone (small lists) and
               guarantees the content matches `phoneVerseView` on every tap. */}
           <div key={phoneVerseView} className="main-verses-mobile-stage">
+            {phoneVerseView === "owned" && myVersesError ? <p role="alert">{myVersesError} <button type="button" onClick={fetchMyVerses}>Retry</button></p> : null}
             {hubError ? (
               <div className="main-empty-state is-error">
                 <p>{hubError}</p>
@@ -2769,6 +2815,7 @@ export default function VersesSection({ versePriorityContext = null }) {
 
       {hubTab === "myVerses" && !verseBrowseMode ? (
         <div className="main-myverses-panel">
+          {myVersesError ? <p role="alert">{myVersesError} <button type="button" onClick={fetchMyVerses}>Retry</button></p> : null}
           {loadingMyVerses ? (
             <div className="main-inline-loader is-verse-center"><LoadingState compact label="Loading your verses" /></div>
           ) : (
@@ -2850,6 +2897,17 @@ export default function VersesSection({ versePriorityContext = null }) {
                                 }}
                               />
                             ) : null}
+                            <button
+                              type="button"
+                              className={`main-hero-fav-btn${favouritesSet.has(`verse:${activeOwnedVerse.verse_id}`) ? " is-active" : ""}`}
+                              aria-label={`${favouritesSet.has(`verse:${activeOwnedVerse.verse_id}`) ? "Unfavourite" : "Favourite"} ${activeOwnedVerse.showcaseTitle}`}
+                              aria-pressed={favouritesSet.has(`verse:${activeOwnedVerse.verse_id}`)}
+                              disabled={updatingVerse.startsWith("favourite:")}
+                              onPointerDown={event => event.stopPropagation()}
+                              onClick={event => { event.stopPropagation(); void toggleFavourite(ownedVerseKey, activeOwnedVerse.verse_id); }}
+                            >
+                              <Star size={30} fill={favouritesSet.has(`verse:${activeOwnedVerse.verse_id}`) ? "currentColor" : "none"} />
+                            </button>
                             <span className="main-myverses-showcaseHeroShade" />
                             <div className="main-myverses-showcaseHeroOverlay">
                               {isTabletVersesLayout ? (
@@ -3089,6 +3147,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                   type="button"
                   className={`main-hero-fav-btn${activeFavourited ? " is-active" : ""}`}
                   onClick={() => toggleFavourite(activeVerseKey, activeFavouriteVerseId)}
+                  aria-pressed={activeFavourited}
                   aria-label={activeFavourited ? "Unfavourite verse" : "Favourite verse"}
                   title={activeFavourited ? "Unfavourite verse" : "Favourite verse"}
                 >

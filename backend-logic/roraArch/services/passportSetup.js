@@ -6,6 +6,7 @@
  */
 
 import passport from "passport";
+import { OAuthStateStore } from "../contracts/oauthStateStore.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { Strategy as DiscordStrategy } from "passport-discord-auth";
 import {
@@ -112,6 +113,7 @@ if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
         // Same as Google. passport-discord-auth spreads its options into the
         // passport-oauth2 constructor, so `state` reaches the same code path.
         state: true,
+        store: new OAuthStateStore("discord"),
       },
       // Five arguments, so passport hands us `params` — the token response,
       // which carries the scope Discord ACTUALLY granted. That is the only

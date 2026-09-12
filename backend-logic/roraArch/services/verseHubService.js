@@ -642,85 +642,22 @@ export async function toggleFavouriteVerse(req, res) {
 
   const verseType = normalizeVerseType(req.body?.verseType);
   if (!verseType) return res.status(400).json({ message: "verseType is required" });
-  // PHASE-10B Task 7: instance-aware favourite verse. When verseId is supplied,
-  // the favourite is keyed by verseId instead of (or alongside) versetype so
-  // two self-verses sharing a template can be favourited independently.
   const rawVerseId = req.body?.verseId;
-  const parsedVerseId = rawVerseId != null ? Number(rawVerseId) : null;
-  const numericVerseId = Number.isFinite(parsedVerseId) && parsedVerseId > 0 ? parsedVerseId : null;
-
+  const numericVerseId = rawVerseId == null ? null : Number(rawVerseId);
+  if ((rawVerseId != null && (!Number.isSafeInteger(numericVerseId) || numericVerseId <= 0))
+    || (req.body?.favourited !== undefined && typeof req.body.favourited !== "boolean")) {
+    return res.status(400).json({ message: "Invalid favourite preference" });
+  }
   try {
-    if (numericVerseId) {
-      const sub = await verseHubModel.findSubaccountByVerseId(userId, numericVerseId);
-      if (!sub || sub.deactivated_at) {
-        return res.status(400).json({ message: "Favourite verse must be one of your joined verses" });
-      }
-    } else {
-      const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
-      const joined = (joinedRows || []).some((row) => normalizeVerseType(row.versetype) === verseType);
-      if (!joined) {
-        return res.status(400).json({ message: "Favourite verse must be one of your joined verses" });
-      }
-    }
-
-    const row = await settingsModel.getSettingsRow(userId);
-    const settings = row?.settings && typeof row.settings === "object" ? row.settings : {};
-    const existing = listToLower(settings?.verses?.favouriteVerses || []);
-    const existingIds = dedupeNumericIds(settings?.verses?.favouriteVerseIds || []);
-    const existingOrder = normalizeFavouriteOrder(
-      settings?.verses?.favouriteVerseOrder,
-      existing,
-      existingIds,
-    );
-    const verseTypeSet = new Set(existing);
-    const verseIdSet = new Set(existingIds);
-
-    const favourited = numericVerseId
-      ? !verseIdSet.has(numericVerseId)
-      : !verseTypeSet.has(verseType);
-    const orderToken = favouriteOrderToken(verseType, numericVerseId);
-
-    if (favourited) {
-      verseTypeSet.add(verseType);
-      if (numericVerseId) verseIdSet.add(numericVerseId);
-    } else {
-      verseTypeSet.delete(verseType);
-      if (numericVerseId) verseIdSet.delete(numericVerseId);
-    }
-
-    const favouriteVerseOrder = favourited
-      ? [orderToken, ...existingOrder.filter((token) => token !== orderToken)]
-      : existingOrder.filter((token) => token !== orderToken);
-    const versesPatch = { favouriteVerses: [...verseTypeSet], favouriteVerseOrder };
-    if (numericVerseId || existingIds.length > 0) {
-      versesPatch.favouriteVerseIds = [...verseIdSet];
-    }
-
-    const saved = await updateUserSettings(userId, { verses: versesPatch });
-
-    // Invalidate recommendation cache immediately
+    const saved = await settingsModel.setVerseFavourite(userId, verseType, numericVerseId, req.body?.favourited ?? null);
     invalidateSnapshotCache(userId);
-
-    // V1: emit favourite signal
-    recordEventSafe(userId, {
-      verseKey: verseType,
-      eventType: favourited ? "like" : "unlike",
-      surface: "favourite",
-    });
-
     return res.status(200).json({
-      message: favourited ? "Verse favourited" : "Verse unfavourited",
-      favourited,
-      favouriteVerses: listToLower(saved?.verses?.favouriteVerses || []),
-      favouriteVerseIds: dedupeNumericIds(saved?.verses?.favouriteVerseIds || []),
-      favouriteVerseOrder: normalizeFavouriteOrder(
-        saved?.verses?.favouriteVerseOrder,
-        saved?.verses?.favouriteVerses,
-        saved?.verses?.favouriteVerseIds,
-      ),
+      message: saved.favourited ? "Verse favourited" : "Verse unfavourited",
+      ...saved,
     });
   } catch (error) {
-    logger.error({ err: error, context: 'toggleFavouriteVerse' }, 'Failed to toggle favourite verse');
+    if (error?.code === "42501") return res.status(403).json({ message: "Favourite verse must be an active Verse you own or have joined" });
+    logger.error({ err: error, context: 'toggleFavouriteVerse' }, 'Failed to update favourite verse');
     return res.status(500).json({ message: "Failed to update favourite verses" });
   }
 }
