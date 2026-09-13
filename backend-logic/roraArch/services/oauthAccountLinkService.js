@@ -1,4 +1,5 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import { resolveEmail } from "../contracts/protectedFields.js";
 import * as authModel from "../models/authOnboardingModel.js";
 import { checkPendingChallenge } from "../contracts/twoFactor.js";
 import { isValidProvider } from "../contracts/oauthContracts.js";
@@ -27,7 +28,7 @@ export function stageOAuthAccountLink(req, profile, userRow) {
   delete req.session.pendingOAuthLink;
   if (!isValidProvider(profile?.provider) || !profile?.providerUserId || profile.emailVerified !== true) return false;
   const email = normalizeEmail(profile.email);
-  if (!email || email !== normalizeEmail(userRow?.email) || !Number(userRow?.id)) return false;
+  if (!email || email !== normalizeEmail(resolveEmail({ row: userRow })) || !Number(userRow?.id)) return false;
   req.session.pendingOAuthLink = {
     userId: Number(userRow.id),
     provider: profile.provider,
@@ -85,7 +86,7 @@ export function confirmOAuthAccountLink(req, userRow, token) {
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
     throw linkError("oauth_link_invalid", "This connection request is no longer valid. Start again.", 400);
   }
-  if (Number(userRow.id) !== pending.userId || normalizeEmail(userRow.email) !== pending.email) {
+  if (Number(userRow.id) !== pending.userId || normalizeEmail(resolveEmail({ row: userRow })) !== pending.email) {
     throw linkError("oauth_link_account_mismatch", "Sign in to the Rora account with the matching email to connect this provider.");
   }
   pending.passwordConfirmed = true;
@@ -101,7 +102,7 @@ export async function completeOAuthAccountLink(req, userRow) {
   if (!validPending(pending)) {
     throw linkError("oauth_link_expired", "This connection request expired. Start with Google or Discord again.", 400);
   }
-  if (Number(userRow.id) !== pending.userId || normalizeEmail(userRow.email) !== pending.email) {
+  if (Number(userRow.id) !== pending.userId || normalizeEmail(resolveEmail({ row: userRow })) !== pending.email) {
     throw linkError("oauth_link_account_mismatch", "The account details changed. Start the connection again.");
   }
   const { userId, provider, providerUserId, email } = pending;

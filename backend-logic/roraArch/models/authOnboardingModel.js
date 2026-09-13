@@ -4,6 +4,22 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { birthdayColumns, emailColumns, emailIndex, emailIndexCandidates, normalizeEmail, protectedFieldsMode, sealEmail } from "../contracts/protectedFields.js";
+import { writeProtectedAccountFields } from "./identityModel.js";
+
+/** Sealed copy + index for a pending signup; the row is bound to its token rather than an id. */
+function pendingSignupProtectedColumns(address) {
+  const mode = protectedFieldsMode();
+  if (mode === "off" || !address) return {};
+  return { email_enc: sealEmail({ table: "pending_signups", id: "flow", email: address }), email_bidx: emailIndex(address) };
+}
+
+function oauthIdentityProtectedColumns(userId, provider, email) {
+  const address = normalizeEmail(email);
+  const mode = protectedFieldsMode();
+  if (mode === "off" || !address) return {};
+  return { email_enc: sealEmail({ table: "oauth_identities", id: `${userId}:${provider}`, email: address }), email_bidx: emailIndex(address) };
+}
 import {
   assertBackerBadgeGrantAllowed,
   normalizeBackerBadgeCapError,
@@ -21,11 +37,13 @@ export async function createPendingSignup({
   emailVerified = false,
   name = null,
 }) {
+  const address = normalizeEmail(email);
   const { data, error } = await supabase
     .from("pending_signups")
     .insert({
       flow,
-      email: email.trim().toLowerCase(),
+      email: address,
+      ...pendingSignupProtectedColumns(address),
       password_hash: passwordHash,
       provider,
       provider_user_id: providerUserId,
@@ -74,24 +92,46 @@ export async function deletePendingSignup(token) {
 
 // ─── Email Verification Codes ────────────────────────────────────────
 
+/**
+ * Address predicate for the verification-code table: the keyed blind index
+ * when protected fields are on (every configured key), else the plaintext
+ * column. Rows written before the index existed are still found through the
+ * plaintext branch until the backfill has indexed them.
+ */
+function codeAddressFilter(query, email) {
+  const address = normalizeEmail(email);
+  const mode = protectedFieldsMode();
+  if (mode === "sealed") return query.in("email_bidx", emailIndexCandidates(address));
+  if (mode === "dual") {
+    const tokens = emailIndexCandidates(address).map((token) => `email_bidx.eq.${token}`);
+    return query.or([...tokens, `email.eq.${address}`].join(","));
+  }
+  return query.ilike("email", address.replace(/[\\%_]/g, "\\$&"));
+}
+
 export async function expireActiveVerificationCodes(email, purpose) {
   // Mark all active (unconsumed, unexpired) codes as consumed so only new one is live
-  const { error } = await supabase
-    .from("email_verification_codes")
-    .update({ consumed_at: new Date().toISOString() })
-    .eq("purpose", purpose)
-    .ilike("email", email.trim().toLowerCase())
-    .is("consumed_at", null)
-    .gt("expires_at", new Date().toISOString());
+  const { error } = await codeAddressFilter(
+    supabase
+      .from("email_verification_codes")
+      .update({ consumed_at: new Date().toISOString() })
+      .eq("purpose", purpose)
+      .is("consumed_at", null)
+      .gt("expires_at", new Date().toISOString()),
+    email,
+  );
 
   if (error) throw error;
 }
 
 export async function createVerificationCode({ email, purpose, codeHash, expiresAt }) {
+  const address = normalizeEmail(email);
+  const mode = protectedFieldsMode();
   const { data, error } = await supabase
     .from("email_verification_codes")
     .insert({
-      email: email.trim().toLowerCase(),
+      email: address,
+      ...(mode === "off" ? {} : { email_bidx: emailIndex(address) }),
       purpose,
       code_hash: codeHash,
       expires_at: expiresAt,
@@ -104,13 +144,15 @@ export async function createVerificationCode({ email, purpose, codeHash, expires
 }
 
 export async function getActiveVerificationCode(email, purpose) {
-  const { data, error } = await supabase
-    .from("email_verification_codes")
-    .select("*")
-    .ilike("email", email.trim().toLowerCase())
-    .eq("purpose", purpose)
-    .is("consumed_at", null)
-    .gt("expires_at", new Date().toISOString())
+  const { data, error } = await codeAddressFilter(
+    supabase
+      .from("email_verification_codes")
+      .select("*")
+      .eq("purpose", purpose)
+      .is("consumed_at", null)
+      .gt("expires_at", new Date().toISOString()),
+    email,
+  )
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -178,6 +220,7 @@ export async function createOAuthIdentity({ userId, provider, providerUserId, em
       provider,
       provider_user_id: providerUserId,
       email: email || null,
+      ...oauthIdentityProtectedColumns(userId, provider, email),
     })
     .select()
     .single();
@@ -224,31 +267,44 @@ export async function insertUser({ username, passwordHash, name, email, emailVer
     await assertBackerBadgeGrantAllowed();
   }
 
+  const address = normalizeEmail(email);
+  const mode = protectedFieldsMode();
+  // In sealed mode the plaintext never touches the table: the row is created
+  // with a provisional context, then rebound to its id. The BEFORE INSERT
+  // trigger (step 2) enforces the age from the derivatives.
+  const provisional = mode === "sealed"
+    ? { email: null, ...emailColumns({ id: "new", email: address, mode }), birth_date: null, ...birthdayColumns({ id: "new", birthDate, mode }) }
+    : { email: address, birth_date: birthDate };
   const { data, error } = await supabase
     .from("rora")
     .insert({
       username,
       password: passwordHash,
       name: name || username,
-      email: email.trim().toLowerCase(),
       email_verified: emailVerified || false,
       created_via: createdVia || null,
-      birth_date: birthDate,
+      ...provisional,
       ...(backerBadgeGrant || {}),
     })
     .select()
     .single();
 
   if (error) throw normalizeBackerBadgeCapError(error);
-  return data;
+  // The sealed copies are bound to the id, so they follow the insert.
+  return writeProtectedAccountFields(data, { email: address, birthDate });
 }
 
 export async function saveBirthDateIfMissing(userId, birthDate) {
+  const mode = protectedFieldsMode();
+  const columns = birthdayColumns({ id: userId, birthDate, mode });
+  // "Missing" means neither representation is present. The write is guarded
+  // on both so a concurrent completion cannot overwrite either copy.
   const { data, error } = await supabase
     .from("rora")
-    .update({ birth_date: birthDate })
+    .update(mode === "sealed" ? { ...columns, birth_date: null } : columns)
     .eq("id", userId)
     .is("birth_date", null)
+    .is("birth_date_enc", null)
     .eq("eligibility_review_required", false)
     .select("id")
     .maybeSingle();
@@ -256,7 +312,8 @@ export async function saveBirthDateIfMissing(userId, birthDate) {
   if (data) return true;
 
   const existing = await supabase.from("rora")
-    .select("id").eq("id", userId).eq("eligibility_review_required", false).not("birth_date", "is", null).maybeSingle();
+    .select("id").eq("id", userId).eq("eligibility_review_required", false)
+    .or("birth_date.not.is.null,birth_date_enc.not.is.null").maybeSingle();
   if (existing.error) throw existing.error;
   return Boolean(existing.data);
 }

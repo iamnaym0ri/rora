@@ -5,6 +5,7 @@
  * Write-only from the public side (RLS enforced in Supabase).
  */
 
+import { emailIndex, protectedFieldsMode, sealEmail } from "./roraArch/contracts/protectedFields.js";
 import { Router } from "express";
 import { supabase } from "./shared/db.js";
 import { validate } from "./middlewares/validate.js";
@@ -111,10 +112,15 @@ router.post("/", rateLimit, validate(waitlistSchema), async (req, res) => {
     const cleanReason = reason ? String(reason).trim() || null : null;
 
     // Insert
+    const protectedMode = protectedFieldsMode();
     const { error } = await supabase
       .from("waitlist_signups")
       .insert({
         email: emailResult.email,
+        ...(protectedMode === "off" ? {} : {
+          email_enc: sealEmail({ table: "waitlist_signups", id: "signup", email: emailResult.email }),
+          email_bidx: emailIndex(emailResult.email),
+        }),
         name: cleanName,
         instagram_handle: cleanHandle,
         reason: cleanReason,

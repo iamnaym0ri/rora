@@ -33,6 +33,7 @@ export const MIGRATIONS = [
   { id: "2026-09-13:protected-sessions-v1", file: "2026-09-13_protected_sessions.sql", note: "session table indexes and the narrow store role" },
   { id: "2026-09-13:protected-tokens-v1", file: "2026-09-13_protected_tokens.sql", note: "atomic verification attempts; hashed invite tokens" },
   { id: "2026-09-13:platform-growth-ledger-v1", file: "2026-09-13_platform_growth_ledger.sql", note: "transactional daily registration/deletion ledger with a dated baseline; series v2" },
+  { id: "2026-09-13:protected-fields-v1", file: "2026-09-13_protected_fields.sql", note: "additive sealed/index columns for emails and birthdays; progress function" },
 ];
 
 const VERIFY = [
@@ -49,6 +50,10 @@ const VERIFY = [
   { label: "growth ledger baseline recorded once with a non-negative opening total", query: "SELECT 1 FROM platform_account_ledger_baseline WHERE opening_total >= 0 AND (SELECT count(*) FROM platform_account_ledger_baseline) = 1" },
   { label: "growth ledger triggers armed on rora", query: "SELECT 1 WHERE (SELECT count(*) FROM pg_trigger WHERE tgname IN ('platform_account_ledger_on_insert', 'platform_account_ledger_on_delete') AND NOT tgisinternal) = 2" },
   { label: "baseline opening total equals the account count at the same instant (no registrations since)", query: "SELECT 1 FROM platform_account_ledger_baseline b WHERE b.opening_total + coalesce((SELECT sum(registrations - deletions) FROM platform_account_ledger_daily), 0) = (SELECT count(*) FROM rora)" },
+  { label: "rora carries email_enc/email_bidx/birth_date_enc/age_band/is_minor", query: "SELECT 1 WHERE (SELECT count(*) FROM information_schema.columns WHERE table_name = 'rora' AND column_name IN ('email_enc','email_bidx','birth_date_enc','age_band','is_minor')) = 5" },
+  { label: "rora_email_bidx_uniq exists and rora_email_lower_uniq still exists (dual)", query: "SELECT 1 WHERE (SELECT count(*) FROM pg_indexes WHERE indexname IN ('rora_email_bidx_uniq','rora_email_lower_uniq')) = 2" },
+  { label: "protected_fields_progress_v1 exists", query: "SELECT 1 FROM pg_proc WHERE proname = 'protected_fields_progress_v1'" },
+  { label: "waitlist_signups_email_bidx_uniq exists", query: "SELECT 1 FROM pg_indexes WHERE indexname = 'waitlist_signups_email_bidx_uniq'" },
 ];
 
 function parse(argv) {

@@ -10,6 +10,7 @@
 // See: docs/self-verse-rebuild/phase-2/PHASE_2_HUB_AWARENESS_PLAN.md
 
 import { supabase } from "../../shared/db.js";
+import { birthdayColumns, emailColumns, emailIndexCandidates, normalizeEmail, protectedFieldsMode } from "../contracts/protectedFields.js";
 import { createSelfVerseIdentity } from "../../verseArch/selfVerse/selfVerseIdentity.js";
 import {
   escapeUsernameSearchPattern,
@@ -25,6 +26,22 @@ function isDuplicateSubaccountError(error) {
 }
 
 export async function saveUser(username, password, name, email, birthDate) {
+  if (protectedFieldsMode() === "sealed") {
+    // save_user_v2 (PREPARED_2026-09-13_protected_fields_sealed.sql) validates
+    // the date in SQL and stores only the sealed columns and derivatives.
+    const address = normalizeEmail(email);
+    const sealedEmail = emailColumns({ id: "new", email: address, mode: "sealed" });
+    const sealedBirthday = birthdayColumns({ id: "new", birthDate, mode: "sealed" });
+    const { data, error } = await supabase.rpc("save_user_v2", {
+      p_username: username, p_password: password, p_name: name,
+      p_email_enc: sealedEmail.email_enc, p_email_bidx: sealedEmail.email_bidx,
+      p_birth_date: birthDate || null, p_birth_date_enc: sealedBirthday.birth_date_enc,
+      p_age_band: sealedBirthday.age_band, p_is_minor: sealedBirthday.is_minor,
+    });
+    if (error) throw error;
+    // Context binding needs the real id; the "new" placeholders are rebound now.
+    return writeProtectedAccountFields({ ...data[0], email: null, birth_date: null }, { email: address, birthDate });
+  }
   const { data, error } = await supabase.rpc("save_user", {
     p_username: username,
     p_password: password,
@@ -34,18 +51,76 @@ export async function saveUser(username, password, name, email, birthDate) {
   });
 
   if (error) throw error;
-  return data[0];
+  const row = data[0];
+  // Protected copies need the row id for their context binding, so they are
+  // written right after the identity is allocated. In `off` this is a no-op;
+  // in `dual` the plaintext the RPC wrote stays beside them.
+  await writeProtectedAccountFields(row, { email, birthDate });
+  return row;
 }
 
-export async function findUser(email) {
+/**
+ * Seal an account's email and birthday beside (dual) or instead of (sealed)
+ * the plaintext columns. Called after any write that allocates or changes
+ * them. Returns the row merged with what was written.
+ */
+export async function writeProtectedAccountFields(row, { email = undefined, birthDate = undefined } = {}) {
+  const mode = protectedFieldsMode();
+  if (mode === "off" || !row?.id) return row;
+  const patch = {};
+  const address = email !== undefined ? email : row.email;
+  if (address) {
+    const columns = emailColumns({ id: row.id, email: address, mode });
+    patch.email_enc = columns.email_enc;
+    patch.email_bidx = columns.email_bidx;
+    if (mode === "sealed") patch.email = null;
+  }
+  const birthday = birthDate !== undefined ? birthDate : row.birth_date;
+  if (birthday) {
+    const columns = birthdayColumns({ id: row.id, birthDate: birthday, mode });
+    patch.birth_date_enc = columns.birth_date_enc;
+    patch.age_band = columns.age_band;
+    patch.is_minor = columns.is_minor;
+    if (mode === "sealed") patch.birth_date = null;
+  }
+  if (!Object.keys(patch).length) return row;
+  const { error } = await supabase.from("rora").update(patch).eq("id", row.id);
+  if (error) throw error;
+  return { ...row, ...patch };
+}
+
+/**
+ * Exact-address lookup. Through the keyed blind index first (every key still
+ * configured), then — while rows are still being backfilled — the plaintext
+ * column. `sealed` mode never touches plaintext.
+ */
+async function findUserByAddress(email) {
+  const mode = protectedFieldsMode();
+  const normalized = normalizeEmail(email);
+  if (!normalized) return null;
+  if (mode !== "off") {
+    const { data, error } = await supabase
+      .from("rora")
+      .select("*")
+      .in("email_bidx", emailIndexCandidates(normalized))
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    if (data || mode === "sealed") return data;
+  }
+  // Exact, case-insensitive, and never a wildcard: the previous `ilike` let
+  // `%` and `_` in the input match other people's addresses.
   const { data, error } = await supabase
     .from("rora")
     .select("*")
-    .eq("email", email)
+    .ilike("email", normalized.replace(/[\\%_]/g, "\\$&"))
     .maybeSingle();
-
   if (error) throw error;
   return data;
+}
+
+export async function findUser(email) {
+  return findUserByAddress(email);
 }
 
 export async function findUserById(userId) {
@@ -63,17 +138,10 @@ export async function findUserById(userId) {
 }
 
 /**
- * Find user by email (case-insensitive).
+ * Find user by email (case-insensitive; blind index first).
  */
 export async function findUserByEmail(email) {
-  const { data, error } = await supabase
-    .from("rora")
-    .select("*")
-    .ilike("email", email)
-    .maybeSingle();
-
-  if (error) throw error;
-  return data;
+  return findUserByAddress(email);
 }
 
 /**
@@ -499,13 +567,14 @@ export async function updateUsername(userId, newUsername) {
 }
 
 export async function updateEmail(userId, newEmail) {
+  const address = normalizeEmail(newEmail);
   const { data, error } = await supabase
     .from("rora")
-    .update({ email: newEmail.trim().toLowerCase(), email_verified: true })
+    .update({ ...emailColumns({ id: userId, email: address }), email_verified: true })
     .eq("id", userId)
-    .select("email")
+    .select("id, email, email_bidx")
     .single();
-  return { data, error };
+  return { data: data ? { ...data, email: address } : data, error };
 }
 
 /**

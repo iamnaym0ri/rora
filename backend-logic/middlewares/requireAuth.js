@@ -1,4 +1,5 @@
 import { getLegalStatusForUser } from "../roraArch/services/legalConsentService.js";
+import { AGE_STATUS_COLUMNS, readAgeStatus } from "../roraArch/contracts/ageRepresentation.js";
 import { getAccountLifecycle } from "../roraArch/models/lifecycleVisibility.js";
 import { validateBirthDate } from "../roraArch/contracts/birthdayPolicy.js";
 // middlewares/requireAuth.js
@@ -79,7 +80,7 @@ export default async function requireAuth(req, res, next) {
   const recoveryRoute = (route === "/account/deletion" && ["GET", "DELETE"].includes(req.method))
     || legalOrExit || (route === '/auth/complete-birthday' && req.method === 'POST');
   try {
-    const { data: eligibility, error: eligibilityError } = await supabase.from("rora").select("birth_date,eligibility_review_required").eq("id", userId).maybeSingle();
+    const { data: eligibility, error: eligibilityError } = await supabase.from("rora").select(AGE_STATUS_COLUMNS).eq("id", userId).maybeSingle();
     if (eligibilityError) throw eligibilityError;
     if (!eligibility) return res.status(401).json({ code: "session_user_missing", message: "Please sign in again." });
     if (eligibility.eligibility_review_required && !legalOrExit) {
@@ -96,8 +97,10 @@ export default async function requireAuth(req, res, next) {
       const data = eligibility;
       const legal = await getLegalStatusForUser(userId, req.user);
       if (!legal.acceptedAll) return res.status(403).json({ code: "legal_acceptance_required", message: "Review the current legal documents to continue." });
-      const age = validateBirthDate(data.birth_date);
-      if (!age.valid) return res.status(403).json({ code: data.birth_date ? age.code : "birthday_required", message: age.message });
+      // Plaintext or sealed representation, whichever the row carries; the
+      // date itself is never needed here and never decrypted on a request.
+      const age = readAgeStatus(data);
+      if (!age.valid) return res.status(403).json({ code: age.known ? age.code : "birthday_required", message: age.message });
     }
   } catch (error) {
     logger.error({ err: error, userId, context: "requireAuth.lifecycle" }, "Account eligibility check failed");

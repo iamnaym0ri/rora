@@ -7,7 +7,10 @@ export function needsProtectiveDefaults(birthDate,now=new Date()) {
 export function applyAgePrivacyDefaults(settings,user,now=new Date()) {
  // Linked provider data always starts private, including adult accounts.
  settings.privacy={...settings.privacy,linkedAccountsVisibility:'self'};
- if(needsProtectiveDefaults(user?.birth_date||user?.birthDate,now)){
+ // The sealed representation carries the flag; the plaintext date is the
+ // fallback. A row with neither is protected, as before.
+ const protective=typeof user?.is_minor==='boolean'&&!user?.birth_date?user.is_minor:needsProtectiveDefaults(user?.birth_date||user?.birthDate,now);
+ if(protective){
   settings.privacy={...settings.privacy,profileVisibility:'friends',directMessagePolicy:'friends',friendRequestPolicy:'friends_of_friends'};
   settings.verseSystem={...settings.verseSystem,data:{...settings.verseSystem?.data,allowPersonalization:false,allowTasteLearning:false,allowCooccurrenceLearning:false}};
  }

@@ -13,6 +13,8 @@ import { validateBirthDate } from "./birthdayPolicy.js";
  * @returns {{ id, username, email, role, pfp, banner, bio, name }}
  */
 import { resolveProfilePicture } from "./profileDefaults.js";
+import { readAgeStatus } from "./ageRepresentation.js";
+import { resolveEmail } from "./protectedFields.js";
 import { normalizeBackerBadgeEntitlement } from "./backerBadge.js";
 import { readBackerAdsDisabled } from "./backerAdsPreference.js";
 
@@ -21,13 +23,13 @@ export function buildSessionUser({ userRow, profileRow }) {
   return {
     id: userRow.id,
     username: userRow.username,
-    email: userRow.email,
+    email: resolveEmail({ row: userRow }),
     role: userRow.role,
     pfp: resolveProfilePicture(profileRow?.profile_picture),
     banner: profileRow?.banner_picture || null,
     bio: profileRow?.bio || "",
     name: userRow.name || null,
-    birthdayRequired: !validateBirthDate(userRow.birth_date).valid || userRow.eligibility_review_required === true,
+    birthdayRequired: !readAgeStatus(userRow).valid || userRow.eligibility_review_required === true,
     eligibilityReviewRequired: userRow.eligibility_review_required === true,
     isBacker: badge.isBacker,
     backerBadgeTier: badge.backerBadgeTier,

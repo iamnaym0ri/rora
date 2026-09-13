@@ -1,5 +1,15 @@
 // Contact details require a specific assigned, verified task. A moderator's
 // general account-history capability grants neither address reads nor search.
+import { emailIndexCandidates, normalizeEmail } from "../../roraArch/contracts/protectedFields.js";
+
+// A task's lookup scope is a keyed blind index of the address (new tasks) or,
+// for tasks created before the index existed, an unkeyed sha256 of it.
+function contactScopeMatches(address, stored) {
+  const value = String(stored || "");
+  if (!value) return false;
+  if (value.startsWith("bidx.")) return emailIndexCandidates(normalizeEmail(address)).includes(value);
+  return createHash('sha256').update(address).digest('hex') === value;
+}
 import { createHash } from 'node:crypto';
 import { supabase } from '../../shared/db.js';
 import { recordAuditEventRequired } from './privilegeAuditService.js';
@@ -19,7 +29,7 @@ export async function lookupTaskContact({ actor, session, taskId, email, userId,
   const address=typeof email==='string'?email.trim().toLowerCase():'';
   if(address){
     if(address.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)||userId!=null)throw fail('invalid_contact_lookup','Provide one exact email or account id.',400);
-    if(createHash('sha256').update(address).digest('hex')!==task.lookup_email_hash)throw fail('task_scope_mismatch','The lookup is outside this task.');
+    if(!contactScopeMatches(address, task.lookup_email_hash))throw fail('task_scope_mismatch','The lookup is outside this task.');
   }else if(!Number.isSafeInteger(Number(userId))||Number(userId)<=0||Number(userId)!==Number(task.subject_user_id))throw fail('task_scope_mismatch','The account is outside this task.');
   const evidence={actorAccountId:actor.id,actorTier:actor.tier,sessionId:session.id,ipAddress,stepUpVerified:true,targetType:'platform',targetId:task.id,payload:{purpose:task.purpose}};
   await audit({...evidence,actionType:'user_contact_lookup_requested'});
