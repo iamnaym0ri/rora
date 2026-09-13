@@ -43,7 +43,8 @@ import {
   setSubscriptions,
 } from "./privStreamHub.js";
 import * as authService from "./privilegeAuthService.js";
-import { emit, privStreamBusSnapshot, startPrivStreamBus } from "./privStreamBus.js";
+import { privStreamBusSnapshot, startPrivStreamBus } from "./privStreamBus.js";
+import { notifyPrivilegedChange } from "./privStreamNotify.js";
 import { privStreamWatcherHealth, startPrivStreamWatcher } from "./privStreamWatcher.js";
 
 const router = Router();
@@ -226,17 +227,12 @@ router.get("/stream/health", (req, res) => {
 /**
  * Emit a privileged invalidation from a mutation path.
  *
- * Exported here rather than from the bus so a caller reaches for the portal's
- * own vocabulary, and so nothing outside this module needs to know a bus
- * exists. Failure is swallowed on purpose: a notification that could not be
- * delivered must never fail the mutation that succeeded.
+ * Re-exported from `privStreamNotify.js` so a portal handler keeps reaching for
+ * the portal's own vocabulary, while a product path (account creation) can
+ * import the small module without dragging the privilege surface into its
+ * import graph. Failure is swallowed there on purpose: a notification that
+ * could not be delivered must never fail the mutation that succeeded.
  */
-export function notifyPrivilegedChange(topic, data = null) {
-  try {
-    emit({ topic, event: PRIV_FRAME.INVALIDATE, data: { source: "mutation", ...(data || {}) } });
-  } catch (err) {
-    logger.warn({ err, context: "privStreamRouter" }, "Privileged change notification failed");
-  }
-}
+export { notifyPrivilegedChange };
 
 export default router;

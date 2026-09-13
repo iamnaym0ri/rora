@@ -36,6 +36,8 @@
     "test:privilege:phase4": "node tests/controlPlaneVerseSupport.contract.mjs && vitest run tests/controlPlaneVerseSupportLifecycle.test.mjs",
     "test:control-plane": "npm run -s test:privilege:phase1 && npm run -s test:privilege:phase2 && npm run -s test:privilege:phase3 && npm run -s test:privilege:phase4 && npm run -s test:privilege:phase5 && npm run -s test:containment",
     "test:privilege:stress": "vitest run tests/privilegeStress.test.mjs",
+    "test:platform-growth": "vitest run tests/platformGrowth.test.mjs tests/privilegeListContracts.test.mjs tests/privilegePortalRouteAllowlist.test.mjs",
+    "apply:platformGrowth": "node scripts/applyPlatformGrowth.mjs",
     "dev": "nodemon server.js",
     "start": "node server.js",
     "verify:production-layout": "node scripts/verifyBackendProductionLayout.mjs",

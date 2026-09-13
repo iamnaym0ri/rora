@@ -131,6 +131,8 @@ const ADMIN_ONLY_ADDITIONS = [
   "cleanup_backer_code_reservations",
   "grant_backer_badge_manual",
   "view_platform_health",
+  "view_platform_audience",
+  "view_platform_growth",
   "view_support_services",
   "patch_support_service_policy",
   "run_ops_reap_embed_jobs",

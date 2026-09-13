@@ -38,6 +38,18 @@ const mocks = vi.hoisted(() => {
       availability: { recordTableExists: true, recordReadError: null, activityAvailable: false, inactiveAfterDays: 30, sessionWindowDays: 30, note: "…" },
     },
     audienceLive: { day: "2026-09-07", newUsers: 3, totalUsers: 120, partialDay: true },
+    growthCalls: [],
+    growthPayload: {
+      range: { from: "2026-08-14", to: "2026-09-12", days: 30 },
+      series: [],
+      period: { days: 30, newInRange: 0, totalAtStart: 40, totalAtEnd: 40 },
+      summary: { totalAccounts: 40, newToday: 0 },
+      active: { online15m: 2 },
+      channels: [],
+      recent: [],
+      takenAt: "2026-09-12T18:00:00.000Z",
+      availability: { computedOnRead: true, liveTopic: "growth" },
+    },
     bugCounts: { critical: 4, moderate: 11, minor: 27 },
   };
   return { state };
@@ -125,6 +137,13 @@ vi.mock("../roraArch/services/audienceMetricsService.js", () => ({
     return mocks.state.audienceLive;
   }),
 }));
+vi.mock("../roraArch/services/platformGrowthService.js", () => ({
+  getPlatformGrowth: vi.fn(async (options) => {
+    mocks.state.growthCalls.push(options);
+    if (mocks.state.growthPayload instanceof Error) throw mocks.state.growthPayload;
+    return mocks.state.growthPayload;
+  }),
+}));
 vi.mock("../moderationArch/bugReport/bugReportService.js", async () => {
   const actual = await vi.importActual("../moderationArch/bugReport/bugReportService.js");
   return {
@@ -164,6 +183,7 @@ beforeEach(() => {
   mocks.state.auditResult = { events: [], total: 0 };
   mocks.state.bugListing = { reports: [], total: 0 };
   mocks.state.audienceCalls = [];
+  mocks.state.growthCalls = [];
   mocks.state.bugCounts = { critical: 4, moderate: 11, minor: 27 };
 });
 
@@ -483,6 +503,44 @@ describe("run history contract", () => {
     if (response.status === 400) {
       expect(response.body.code).toBe("correlation_id_invalid");
     }
+  });
+});
+
+// ─── Platform growth ────────────────────────────────────────────────────────
+
+describe("growth contract", () => {
+  test("an admin may read it, and the answer is never cached", async () => {
+    mocks.state.tier = "admin";
+    const response = await request(app).get("/priv/platform/growth");
+    expect(response.status).toBe(200);
+    expect(response.body.summary.totalAccounts).toBe(40);
+    expect(response.body.availability.liveTopic).toBe("growth");
+    expect(response.headers["cache-control"]).toMatch(/no-store/);
+  });
+
+  test("a MOD may not — platform growth is not part of the queue", async () => {
+    mocks.state.tier = "mod";
+    const response = await request(app).get("/priv/platform/growth");
+    expect(response.status).toBe(403);
+    // …and nothing was computed before the refusal.
+    expect(mocks.state.growthCalls).toEqual([]);
+  });
+
+  test("the range is forwarded as day keys, not raw input", async () => {
+    await request(app).get("/priv/platform/growth?from=2026-08-01T12:00:00Z&to=2026-08-31");
+    expect(mocks.state.growthCalls[0]).toEqual({ from: "2026-08-01", to: "2026-08-31" });
+  });
+
+  test("an unparseable date is dropped rather than becoming an epoch bound", async () => {
+    await request(app).get("/priv/platform/growth?from=last%20tuesday");
+    expect(mocks.state.growthCalls[0]).toEqual({ from: null, to: null });
+  });
+
+  test("a missing migration surfaces with its own code, not as an empty chart", async () => {
+    mocks.state.growthPayload = Object.assign(new Error("The growth function does not exist yet."), { status: 503, code: "growth_migration_missing" });
+    const response = await request(app).get("/priv/platform/growth");
+    expect(response.status).toBe(503);
+    expect(response.body.code).toBe("growth_migration_missing");
   });
 });
 

@@ -159,6 +159,15 @@ export const DESTINATIONS = [
 
   // ── Platform ─────────────────────────────────────────────────────────────
   {
+    id: "growth",
+    workspace: "platform",
+    label: "Growth",
+    path: "/growth",
+    title: "Platform Growth",
+    description: "How many accounts exist, how many were created each day, how many are in use right now — live.",
+    actions: ["view_platform_growth"],
+  },
+  {
     id: "audience",
     workspace: "platform",
     label: "Audience",

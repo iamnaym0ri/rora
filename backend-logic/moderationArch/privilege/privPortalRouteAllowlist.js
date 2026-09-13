@@ -90,6 +90,10 @@ export const PRIV_PORTAL_API_PATTERNS = [
   // Read-only, admin and above; there is no matching mutation path.
   /^\/platform\/audience$/,
 
+  // Growth — accounts in total and by day, live activity, the newest signups.
+  // Read-only, admin and above; computed on read, so there is no job behind it.
+  /^\/platform\/growth$/,
+
   // R6 — the privileged live stream and its health.
   //
   // It is in the allowlist for the same reason everything else is: a handler

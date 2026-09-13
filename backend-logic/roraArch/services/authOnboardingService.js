@@ -41,6 +41,8 @@ import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import { validateBirthDate } from "../contracts/birthdayPolicy.js";
+import { notifyPrivilegedChange } from "../../moderationArch/privilege/privStreamNotify.js";
+import { PRIV_TOPIC } from "../../moderationArch/privilege/privStreamContract.js";
 
 const CONNECTABLE_PROVIDERS = ["google", "discord"];
 
@@ -333,6 +335,10 @@ async function createUserAndSetSession(req, {
   req.session.lastActivity = Date.now();
   stampSessionDevice(req);
   await persistSession(req);
+
+  // The portal's Growth screen is told an account exists — a time, not a who.
+  // Delivery failure is swallowed inside; nothing about signup depends on it.
+  notifyPrivilegedChange(PRIV_TOPIC.GROWTH, { change: "signup", at: new Date().toISOString() });
 
   return sessionUser;
 }

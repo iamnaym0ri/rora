@@ -60,6 +60,7 @@ import {
 } from "../../roraArch/contracts/systemSettings.js";
 import * as adminOpsService from "../../roraArch/services/adminOpsService.js";
 import * as audienceMetricsService from "../../roraArch/services/audienceMetricsService.js";
+import * as platformGrowthService from "../../roraArch/services/platformGrowthService.js";
 import { DEFAULT_INACTIVE_AFTER_DAYS } from "../../roraArch/contracts/audienceMetrics.js";
 import * as executionIntentService from "./executionIntentService.js";
 import * as opsRunLedger from "./opsRunLedgerService.js";
@@ -4638,6 +4639,28 @@ router.get("/platform/audience", async (req, res) => {
     }
 
     return res.json({ ...range, live });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code || null });
+  }
+});
+
+// Growth — the counts an operator asking "is the platform growing?" wants:
+// accounts in total and by day, how many are in use, who signed up most
+// recently. Everything is computed on read from records that already exist, so
+// there is no scheduled job whose silence turns into an empty chart. The
+// `growth` stream topic tells an open screen when to ask again.
+router.get("/platform/growth", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "view_platform_growth");
+
+    const from = parseInstant(req.query.from);
+    const to = parseInstant(req.query.to);
+    const payload = await platformGrowthService.getPlatformGrowth({
+      from: from ? from.slice(0, 10) : null,
+      to: to ? to.slice(0, 10) : null,
+    });
+    return res.json(payload);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code || null });
   }

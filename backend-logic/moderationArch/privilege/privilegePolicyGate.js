@@ -141,6 +141,10 @@ const ACTION_TIERS = {
   // platform-wide growth and demographic figures are not part of deciding
   // whether a post stays up.
   view_platform_audience: "admin",
+  // Growth: how many accounts exist, how many were created each day, how many
+  // are in use. Counts only, computed on read, no birthday involved. Admin and
+  // above, read-only, for the same reason as the audience figures above.
+  view_platform_growth: "admin",
   lookup_user_contact: "admin",
 
   // Curated ops commands

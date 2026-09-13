@@ -4584,3 +4584,74 @@ a {
   justify-self: start;
   margin-bottom: 0.15rem;
 }
+
+/* ─── Platform Growth ──────────────────────────────────────────────────────
+   Reuses the audience figure and chart classes; these are the additions. */
+
+.growth-figure--emphasis {
+  border-left-color: #6fd08c;
+}
+
+.growth-figure--emphasis .audience-figure__value {
+  font-size: 1.85rem;
+}
+
+.growth-delta {
+  font-size: 0.72rem;
+  color: var(--portal-text-dim);
+}
+
+.growth-delta--up { color: #9fe0b3; }
+.growth-delta--down { color: var(--portal-warning-text); }
+
+.growth-flash {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgba(111, 208, 140, 0.35);
+  border-left: 2px solid #6fd08c;
+  background: rgba(111, 208, 140, 0.08);
+  font-size: 0.82rem;
+}
+
+.growth-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 0.6rem 1.6rem;
+}
+
+.growth-recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--portal-line);
+  background: var(--portal-panel);
+}
+
+.growth-recent__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--portal-line);
+  font-size: 0.82rem;
+}
+
+.growth-recent__row:last-child { border-bottom: 0; }
+
+.growth-recent__handle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.growth-recent__channel,
+.growth-recent__when {
+  color: var(--portal-text-dim);
+  white-space: nowrap;
+}

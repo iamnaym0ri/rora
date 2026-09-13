@@ -60,17 +60,22 @@ export const PRIV_FRAME = Object.freeze({
 });
 
 /**
- * The four topics, and nothing else.
+ * The five topics, and nothing else.
  *
  * Deliberately a CLOSED set with a fixed tier requirement each. A topic is not
  * a string a client may invent: an unknown topic is refused, and a run topic is
  * authorized against the run, not against the shape of its id.
+ *
+ * `growth` is the fifth: "an account was created". Its frames carry a time and
+ * nothing about who — the screen refetches the counts through the endpoint
+ * that enforces its own tier check, like every other topic here.
  */
 export const PRIV_TOPIC = Object.freeze({
   EMERGENCY: "emergency",
   AUTOMATION: "automation",
   OPEN_RUNS: "open_runs",
   RUN: "run",
+  GROWTH: "growth",
 });
 
 /** Which action each topic requires. Checked on subscribe AND before every send. */
@@ -79,6 +84,7 @@ export const TOPIC_ACTION = Object.freeze({
   [PRIV_TOPIC.AUTOMATION]: "view_automation_policies",
   [PRIV_TOPIC.OPEN_RUNS]: "view_control_plane",
   [PRIV_TOPIC.RUN]: "view_control_plane",
+  [PRIV_TOPIC.GROWTH]: "view_platform_growth",
 });
 
 const RUN_TOPIC = /^run:(\d{1,18})$/;
@@ -94,7 +100,8 @@ export function parsePrivTopic(value) {
   const raw = String(value ?? "").trim();
   if (!raw || raw.length > 64) return null;
 
-  if (raw === PRIV_TOPIC.EMERGENCY || raw === PRIV_TOPIC.AUTOMATION || raw === PRIV_TOPIC.OPEN_RUNS) {
+  if (raw === PRIV_TOPIC.EMERGENCY || raw === PRIV_TOPIC.AUTOMATION || raw === PRIV_TOPIC.OPEN_RUNS
+    || raw === PRIV_TOPIC.GROWTH) {
     return { kind: raw, topic: raw, runId: null };
   }
 

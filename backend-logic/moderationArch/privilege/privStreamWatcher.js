@@ -36,6 +36,7 @@ import { supabase } from "../../shared/db.js";
 import { emit } from "./privStreamBus.js";
 import { privStreamSnapshot } from "./privStreamHub.js";
 import { PRIV_FRAME, PRIV_TOPIC, privStreamLimits } from "./privStreamContract.js";
+import { readGrowthRevision } from "../../roraArch/models/platformGrowthModel.js";
 
 let timer = null;
 let running = false;
@@ -108,6 +109,29 @@ async function pollOpenRuns() {
 }
 
 /**
+ * Growth: has an account been created since the last poll?
+ *
+ * The account-creation path emits directly, so a signup on THIS instance is
+ * immediate. This poll covers a signup completed on another instance when the
+ * bus is not available, and the revision is index-backed on the primary key so
+ * asking every few seconds costs nothing measurable. The projection is a time,
+ * not an account: who signed up is the Users screen's business.
+ */
+async function pollGrowth() {
+  let revision;
+  try {
+    revision = await readGrowthRevision();
+  } catch (err) {
+    throw Object.assign(new Error(err?.message || String(err)), { topic: PRIV_TOPIC.GROWTH });
+  }
+  return {
+    topic: PRIV_TOPIC.GROWTH,
+    revision: revisionOf([revision.latestId, revision.latestSignupAt]),
+    data: { latestSignupAt: revision.latestSignupAt || null },
+  };
+}
+
+/**
  * Which topics anyone on this instance is actually watching.
  *
  * The poll for a topic nobody is subscribed to is skipped entirely. With no
@@ -127,6 +151,7 @@ async function pollOnce() {
   if (watching.has(PRIV_TOPIC.EMERGENCY)) wanted.push(pollEmergency);
   if (watching.has(PRIV_TOPIC.AUTOMATION)) wanted.push(pollAutomation);
   if (watching.has(PRIV_TOPIC.OPEN_RUNS)) wanted.push(pollOpenRuns);
+  if (watching.has(PRIV_TOPIC.GROWTH)) wanted.push(pollGrowth);
 
   if (!wanted.length) {
     health.lastPollOk = true;
@@ -213,4 +238,4 @@ export function privStreamWatcherHealth() {
   };
 }
 
-export const __test = Object.freeze({ pollOnce, lastRevision, health });
+export const __test = Object.freeze({ pollOnce, pollGrowth, lastRevision, health });
