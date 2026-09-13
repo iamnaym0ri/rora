@@ -14,6 +14,7 @@ import {
   OWNER_AUDIT_ACTIONS,
 } from "../../verseArch/controlPlane/ownerAuditService.js";
 import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
+import { generateInviteToken, inviteTokenColumns, inviteTokenHash, revealInviteTokenForRecipient, sealInviteTokenForRecipient } from "../contracts/inviteToken.js";
 
 // ─── Moderation gating for content-related events ────────────
 // Suppresses inbox events for content that has been moderated.
@@ -902,8 +903,15 @@ export async function emitVerseInviteReceived({
     : `You were invited to join ${label}.`;
 
   // idempotencyKey scopes to (verse, recipient, token) so repeat emits for
-  // the same token are deduped; a fresh invite creates a new event.
-  const idempotencyKey = `verse_invite_${verseId}_${recipientId}_${inviteToken.slice(0, 16)}`;
+  // the same token are deduped; a fresh invite creates a new event. The key
+  // carries a prefix of the token's HASH, never of the token.
+  const idempotencyKey = `verse_invite_${verseId}_${recipientId}_${inviteTokenHash(inviteToken).slice(0, 16)}`;
+
+  // The recipient's copy of the link is SEALED for them (see
+  // roraArch/contracts/inviteToken.js): a reader of inbox_events cannot join
+  // on their behalf. `revealInviteForRecipient` restores `token`/`inviteUrl`
+  // when the inbox is served to this account or their accept action runs.
+  const sealedToken = sealInviteTokenForRecipient({ token: inviteToken, verseId, recipientId });
 
   return inboxModel.createInboxEvent({
     userId: recipientId,
@@ -913,18 +921,17 @@ export async function emitVerseInviteReceived({
     message,
     targetType: "verse",
     targetId: verseId != null ? String(verseId) : null,
-    navTarget: { route: "verse_invite", token: inviteToken, verseId },
+    navTarget: { route: "verse_invite", verseId },
     actorUsername: inviterUsername || null,
     actorPfp: inviterPfp || null,
     actorDisplayName: inviterDisplayName || inviterUsername || null,
     actionPayload: {
-      token: inviteToken,
+      tokenEnc: sealedToken,
       verseId,
       verseSlug,
       verseName,
       verseTemplateKey,
       verseTagline,
-      inviteUrl: inviteUrl || null,
       expiresAt: expiresAt || null,
       inviterId: inviterId || null,
       actions: actionsForEvent("verse_invite_received"),
@@ -935,9 +942,43 @@ export async function emitVerseInviteReceived({
       surface: "verse_invite",
       entityType: "verse",
       entityId: String(verseId),
-      token: inviteToken,
     },
   });
+}
+
+/**
+ * The invite token behind a `verse_invite_received` event, for its recipient.
+ *
+ * Returns null when the event is not an invite, carries no sealed token, or
+ * the sealed value does not authenticate for (verse, recipient) — a moved or
+ * damaged payload is a dead card, not a join.
+ */
+export function revealInviteToken(event, recipientId) {
+  const payload = event?.action_payload || {};
+  if (typeof payload.token === "string" && payload.token) return payload.token; // pre-sealing rows
+  if (typeof payload.tokenEnc !== "string") return null;
+  try {
+    return revealInviteTokenForRecipient({ sealed: payload.tokenEnc, verseId: payload.verseId, recipientId });
+  } catch {
+    return null;
+  }
+}
+
+/** Serve an invite event to its recipient with the link they can open. */
+export function revealInviteForRecipient(event, recipientId, req) {
+  if (event?.event_type !== "verse_invite_received") return event;
+  const token = revealInviteToken(event, recipientId);
+  if (!token) return event;
+  const payload = { ...(event.action_payload || {}) };
+  delete payload.tokenEnc;
+  payload.token = token;
+  payload.inviteUrl = buildInviteUrl(req, token);
+  return {
+    ...event,
+    action_payload: payload,
+    nav_target: { ...(event.nav_target || {}), token },
+    focus_target: event.focus_target ? { ...event.focus_target, token } : event.focus_target,
+  };
 }
 
 // ─── Verse Join Request Events ──────────────────────────────
@@ -1254,7 +1295,7 @@ export async function getInbox(req, res) {
     });
 
     return res.status(200).json({
-      events: projectMediaDeep(result.events),
+      events: projectMediaDeep(result.events.map((event) => revealInviteForRecipient(event, userId, req))),
       hasMore: result.hasMore,
       nextCursor: result.nextCursor,
     });
@@ -1551,8 +1592,7 @@ export async function handleInboxAction(req, res) {
       // Verse System V2 — inbox-native verse invite accept/decline.
       // Accept routes through the existing token-based accept flow; decline
       // only resolves the inbox event so other invite links still work.
-      const payload = event.action_payload || {};
-      const token = payload.token;
+      const token = revealInviteToken(event, userId);
 
       if (!token || typeof token !== "string") {
         return res.status(400).json({ message: "Invite token missing from event payload." });
@@ -1726,14 +1766,13 @@ export async function handleInboxAction(req, res) {
             return res.status(200).json({ resolved: true, action, alreadyDecided: true });
           }
 
-          const crypto = await import("node:crypto");
-          const token = crypto.randomBytes(32).toString("base64url");
+          const token = generateInviteToken();
           const expiresAt = new Date(Date.now() + JOIN_REQUEST_INVITE_TTL_MS).toISOString();
 
           const invite = await verseModel.insertVerseInvite({
             verse_id: verse.verse_id,
             created_by: userId,
-            token,
+            ...inviteTokenColumns(token),
             expires_at: expiresAt,
             max_uses: 1,
             use_count: 0,

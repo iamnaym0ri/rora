@@ -10,6 +10,8 @@
 // session is touched, and `dropSession` deletes exactly the row it created.
 import crypto from "node:crypto";
 import pg from "pg";
+import { protectedDataReady, FAMILIES } from "../../shared/protectedData.js";
+import { encodeSessionRow, sessionRowKey } from "../../roraArch/services/protectedSessionStore.js";
 
 const COOKIE_NAME = "connect.sid";
 
@@ -56,9 +58,15 @@ export async function mintSession({ userId, connectionString, secret, ttlMs = 60
     // treats the session as already expired. The request then fails with a
     // plain 401 and nothing anywhere says "expired". Send the naive UTC text.
     const naiveUtc = expires.toISOString().replace("T", " ").replace("Z", "");
+    // The store now writes SEALED rows under a hashed key. When the data key
+    // is available this mints the same shape production writes; without it
+    // (and only while legacy reads are still on) a plain legacy row is minted.
+    const sealed = protectedDataReady([FAMILIES.DATA]);
+    const rowKey = sealed ? sessionRowKey(sid) : sid;
+    const payload = sealed ? encodeSessionRow(sess, rowKey) : sess;
     await client.query(
       `insert into public.session (sid, sess, expire) values ($1, $2, $3::timestamp)`,
-      [sid, JSON.stringify(sess), naiveUtc],
+      [rowKey, JSON.stringify(payload), naiveUtc],
     );
     return {
       sid,
@@ -74,7 +82,7 @@ export async function dropSession({ sid, connectionString }) {
   const client = new pg.Client({ connectionString });
   await client.connect();
   try {
-    await client.query(`delete from public.session where sid = $1`, [sid]);
+    await client.query(`delete from public.session where sid = $1 or sid = $2`, [sid, sessionRowKey(sid)]);
   } finally {
     await client.end();
   }

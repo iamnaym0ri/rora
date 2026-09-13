@@ -1,0 +1,288 @@
+// PROTECTED SESSION STORE — express-session's store, with the payload sealed.
+//
+// The table stays `public.session (sid, sess json, expire)` because eight SQL
+// readers — the account purge, the retention pruner, the Growth summary, the
+// paused audience release — read `sess->'user'->>'id'` and `sess->>'lastActivity'`
+// at fixed paths. Those two values are the ONLY things left in the clear:
+//
+//   sess = { "v": 1, "user": { "id": 42 }, "lastActivity": 1789300000000,
+//            "enc": "v1.session.<kid>.<…>" }
+//
+// Everything else — the cookie descriptor, the profile projection, the device
+// descriptor, OAuth state, two-factor state, validation caches — lives inside
+// `enc`, encrypted for purpose `session` and bound to the row's key, so a
+// payload copied under another session id fails authentication.
+//
+// The row key is no longer the session id. `sid` holds SHA-256(session id) for
+// every row this store writes; the id itself lives only in the signed browser
+// cookie and in memory during a request. A reader of the table learns which
+// account has a live session and when it was last used — operational personal
+// data, not a credential — and cannot reconstruct a cookie from it.
+//
+// LEGACY ROWS. Rows written before this store carry the raw id and a plain
+// JSON payload. They stay readable (their expiry bounds the transition at 30
+// days), and the first successful read rewrites them under the hashed key
+// with a sealed payload and deletes the raw row. `legacyReads: false` ends
+// the fallback once the retirement condition in the report is met.
+//
+// WHAT NEVER HAPPENS HERE: a payload that fails authentication is not served
+// and is not "repaired"; the row is dropped and the request continues as a
+// signed-out request. A `touch` never inserts, so a stale request cannot
+// resurrect a session that was revoked between its read and its write. No
+// key material and no session id ever reaches a log line.
+
+import session from "express-session";
+import pg from "pg";
+import {
+  ProtectedDataError, decryptField, encryptField, lookupHash, protectedDataReady, FAMILIES,
+} from "../../shared/protectedData.js";
+
+const PURPOSE = "session";
+const LOOKUP_LABEL = "session";
+const ENVELOPE_VERSION = 1;
+const DEFAULT_PRUNE_SECONDS = 15 * 60;
+const DEFAULT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+let registered = null;
+
+export function sessionRowKey(sid) {
+  return lookupHash(String(sid), LOOKUP_LABEL);
+}
+
+/**
+ * Expiry as EPOCH SECONDS. `session.expire` is `timestamp` without time zone,
+ * and connect-pg-simple always wrote it through `to_timestamp(epoch)` so the
+ * server's zone — not the Node process's — decides the wall-clock text. A JS
+ * Date handed to pg would be serialised in the process zone and, on a UTC-7
+ * workstation, be born seven hours in the past. Every read and write here
+ * goes through `to_timestamp()` for the same reason.
+ */
+function expiryEpoch(sess, ttlMs) {
+  const expires = sess?.cookie?.expires;
+  if (expires) {
+    const date = expires instanceof Date ? expires : new Date(expires);
+    if (!Number.isNaN(date.getTime())) return Math.floor(date.getTime() / 1000);
+  }
+  const maxAge = Number(sess?.cookie?.maxAge);
+  return Math.floor((Date.now() + (Number.isFinite(maxAge) && maxAge > 0 ? maxAge : ttlMs)) / 1000);
+}
+const nowEpoch = () => Math.floor(Date.now() / 1000);
+
+/** The stored shape for a session object under a row key. Pure; used by tests and tooling. */
+export function encodeSessionRow(sess, rowKey, env = process.env) {
+  const userId = Number(sess?.user?.id);
+  const lastActivity = Number(sess?.lastActivity);
+  const envelope = {
+    v: ENVELOPE_VERSION,
+    enc: encryptField({ purpose: PURPOSE, context: `session:${rowKey}`, plaintext: JSON.stringify(sess ?? {}), env }),
+  };
+  if (Number.isFinite(userId) && userId > 0) envelope.user = { id: userId };
+  if (Number.isFinite(lastActivity) && lastActivity > 0) envelope.lastActivity = lastActivity;
+  return envelope;
+}
+
+/** Inverse of `encodeSessionRow`. Legacy plain rows pass through when allowed. */
+export function decodeSessionRow(stored, rowKey, { env = process.env, legacyReads = true } = {}) {
+  const value = typeof stored === "string" ? JSON.parse(stored) : stored;
+  if (value && typeof value === "object" && typeof value.enc === "string") {
+    const plain = decryptField({ purpose: PURPOSE, context: `session:${rowKey}`, ciphertext: value.enc, env });
+    return { sess: JSON.parse(plain), legacy: false };
+  }
+  if (!legacyReads) throw new ProtectedDataError("protected_session_legacy_refused", "Plain session rows are no longer read.");
+  if (value && typeof value === "object" && value.cookie) return { sess: value, legacy: true };
+  throw new ProtectedDataError("protected_data_unknown_format", "Session row is neither sealed nor a legacy session.");
+}
+
+export class ProtectedSessionStore extends session.Store {
+  constructor({
+    connectionString,
+    pool = null,
+    tableName = "session",
+    connectionTimeoutMillis = 2_000,
+    queryTimeoutMillis = 3_000,
+    pruneIntervalSeconds = DEFAULT_PRUNE_SECONDS,
+    ttlMs = DEFAULT_TTL_MS,
+    legacyReads = true,
+    env = process.env,
+    log = null,
+  } = {}) {
+    super();
+    if (!protectedDataReady([FAMILIES.DATA], env)) {
+      throw new ProtectedDataError("protected_data_key_missing", "RORA_DATA_KEY_ACTIVE is not set; sessions cannot be stored sealed.");
+    }
+    if (!/^[a-z_][a-z0-9_]*$/.test(tableName)) throw new Error("invalid session table name");
+    this.table = tableName;
+    this.env = env;
+    this.ttlMs = ttlMs;
+    this.legacyReads = Boolean(legacyReads);
+    this.log = typeof log === "function" ? log : () => {};
+    this.pool = pool || new pg.Pool({
+      connectionString,
+      connectionTimeoutMillis,
+      query_timeout: queryTimeoutMillis,
+      max: 6,
+      idleTimeoutMillis: 30_000,
+      application_name: "rora_protected_session_store",
+    });
+    this.pool.on("error", (err) => this.log("warn", "session_pool_error", err));
+    this.pruneTimer = null;
+    if (pruneIntervalSeconds > 0) {
+      this.pruneTimer = setInterval(() => { this.prune().catch((err) => this.log("warn", "session_prune_failed", err)); }, pruneIntervalSeconds * 1000);
+      this.pruneTimer.unref?.();
+    }
+  }
+
+  // ── express-session contract ────────────────────────────────────────────
+
+  get(sid, callback) {
+    this.#read(sid).then((sess) => callback(null, sess), (err) => callback(err));
+  }
+
+  set(sid, sess, callback) {
+    this.#write(sid, sess).then(() => callback?.(null), (err) => callback?.(err));
+  }
+
+  destroy(sid, callback) {
+    const key = sessionRowKey(sid);
+    this.pool.query(`DELETE FROM ${this.table} WHERE sid = $1 OR sid = $2`, [key, String(sid)])
+      .then(() => callback?.(null), (err) => callback?.(err));
+  }
+
+  touch(sid, sess, callback) {
+    // UPDATE only. Inserting here would let a request that read a session
+    // just before it was revoked write it back into existence.
+    const key = sessionRowKey(sid);
+    this.pool.query(`UPDATE ${this.table} SET expire = to_timestamp($2) WHERE sid = $1`, [key, expiryEpoch(sess, this.ttlMs)])
+      .then(() => callback?.(null), (err) => callback?.(err));
+  }
+
+  // ── owner-facing operations (settings, security, deletion) ──────────────
+
+  /** Live sessions for an account, decoded. Rows are `{ sid, sess, expire, legacy }`; `sid` is the stored row key. */
+  async listForUser(userId) {
+    const id = String(Number(userId));
+    const { rows } = await this.pool.query(
+      `SELECT sid, sess, expire FROM ${this.table} WHERE (sess->'user'->>'id') = $1 AND expire > to_timestamp($2) ORDER BY sid`,
+      [id, nowEpoch()],
+    );
+    const out = [];
+    for (const row of rows) {
+      try {
+        const decoded = decodeSessionRow(row.sess, row.sid, { env: this.env, legacyReads: this.legacyReads });
+        if (String(decoded.sess?.user?.id) !== id) continue;
+        out.push({ sid: row.sid, sess: decoded.sess, expire: row.expire, legacy: decoded.legacy });
+      } catch (err) {
+        this.log("warn", "session_row_unreadable", err);
+      }
+    }
+    return out.sort((l, r) => Number(r.sess?.lastActivity || 0) - Number(l.sess?.lastActivity || 0));
+  }
+
+  /** Delete one of the account's sessions by its stored key or raw id. */
+  async deleteForUser(userId, sidOrKey) {
+    const target = String(sidOrKey || "").trim();
+    if (!target) return false;
+    const { rowCount } = await this.pool.query(
+      `DELETE FROM ${this.table} WHERE (sid = $1 OR sid = $2) AND (sess->'user'->>'id') = $3`,
+      [target, sessionRowKey(target), String(Number(userId))],
+    );
+    return rowCount > 0;
+  }
+
+  /** Delete every session of the account except the raw ids (or keys) named. */
+  async deleteOthersForUser(userId, keep = []) {
+    const keepValues = new Set();
+    for (const value of (Array.isArray(keep) ? keep : [keep]).filter(Boolean).map(String)) {
+      keepValues.add(value);
+      keepValues.add(sessionRowKey(value));
+    }
+    const { rowCount } = await this.pool.query(
+      `DELETE FROM ${this.table} WHERE (sess->'user'->>'id') = $1 AND NOT (sid = ANY($2::text[]))`,
+      [String(Number(userId)), [...keepValues]],
+    );
+    return rowCount;
+  }
+
+  async prune() {
+    const { rowCount } = await this.pool.query(`DELETE FROM ${this.table} WHERE expire < to_timestamp($1)`, [nowEpoch()]);
+    return rowCount;
+  }
+
+  async close() {
+    if (this.pruneTimer) clearInterval(this.pruneTimer);
+    await this.pool.end();
+  }
+
+  /** How many rows still carry a raw id and plain payload — the retirement counter. */
+  async legacyRowCount() {
+    const { rows } = await this.pool.query(`SELECT count(*)::int AS n FROM ${this.table} WHERE (sess->>'enc') IS NULL`);
+    return rows[0].n;
+  }
+
+  // ── internals ───────────────────────────────────────────────────────────
+
+  async #read(sid) {
+    const raw = String(sid || "");
+    if (!raw) return null;
+    const key = sessionRowKey(raw);
+    const sealed = await this.pool.query(`SELECT sess FROM ${this.table} WHERE sid = $1 AND expire > to_timestamp($2)`, [key, nowEpoch()]);
+    if (sealed.rows.length) {
+      return this.#decodeOrDrop(sealed.rows[0].sess, key);
+    }
+    if (!this.legacyReads) return null;
+    const legacy = await this.pool.query(`SELECT sess, expire FROM ${this.table} WHERE sid = $1 AND expire > to_timestamp($2)`, [raw, nowEpoch()]);
+    if (!legacy.rows.length) return null;
+    const decoded = this.#decodeOrDrop(legacy.rows[0].sess, raw);
+    if (!decoded) return null;
+    await this.#upgradeLegacy(raw, key, decoded, legacy.rows[0].expire);
+    return decoded;
+  }
+
+  #decodeOrDrop(stored, rowKey) {
+    try {
+      return decodeSessionRow(stored, rowKey, { env: this.env, legacyReads: this.legacyReads }).sess;
+    } catch (err) {
+      // Never a signed-in fallback. The row is removed so the next request does
+      // not pay for the same failure, and the failure is logged by class only.
+      this.log("warn", "session_payload_rejected", err);
+      this.pool.query(`DELETE FROM ${this.table} WHERE sid = $1`, [rowKey]).catch(() => {});
+      return null;
+    }
+  }
+
+  async #upgradeLegacy(raw, key, sess, expire) {
+    const envelope = encodeSessionRow(sess, key, this.env);
+    const client = await this.pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(
+        `INSERT INTO ${this.table} (sid, sess, expire) VALUES ($1, $2::json, $3) ON CONFLICT (sid) DO UPDATE SET sess = EXCLUDED.sess, expire = EXCLUDED.expire`,
+        [key, JSON.stringify(envelope), expire],   // the legacy row's own timestamp, unchanged
+      );
+      await client.query(`DELETE FROM ${this.table} WHERE sid = $1`, [raw]);
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  async #write(sid, sess) {
+    const key = sessionRowKey(sid);
+    const envelope = encodeSessionRow(sess, key, this.env);
+    await this.pool.query(
+      `INSERT INTO ${this.table} (sid, sess, expire) VALUES ($1, $2::json, to_timestamp($3)) ON CONFLICT (sid) DO UPDATE SET sess = EXCLUDED.sess, expire = EXCLUDED.expire`,
+      [key, JSON.stringify(envelope), expiryEpoch(sess, this.ttlMs)],
+    );
+  }
+}
+
+/** The process-wide store, set by server.js so models can reach the same pool and keys. */
+export function registerProtectedSessionStore(store) { registered = store; return store; }
+export function getProtectedSessionStore() {
+  if (!registered) throw new Error("protected_session_store_not_registered");
+  return registered;
+}
+export function hasProtectedSessionStore() { return Boolean(registered); }

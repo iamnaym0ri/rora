@@ -20,6 +20,7 @@ const require = createRequire(import.meta.url);
 const templateCompiler = require("./templateCompiler/index.cjs");
 const { compileVersePayload, validateCompiledPayload } = templateCompiler;
 import * as verseModel from "./verseModel.js";
+import { generateInviteToken, inviteTokenColumns } from "../roraArch/contracts/inviteToken.js";
 import * as accountLifecycleModel from "../roraArch/models/accountLifecycleModel.js";
 import * as seedAssetModel from "./seedAssetModel.js";
 import {
@@ -18395,7 +18396,7 @@ function shapeInviteForOperator(invite, { now = Date.now() } = {}) {
   return {
     id: invite.id,
     // Never the token. Enough tail to recognise a link you already have.
-    token_tail: token ? token.slice(-6) : null,
+    token_tail: invite?.token_tail || (token ? token.slice(-6) : null),
     status,
     revocable: status === "active" || status === "exhausted",
     created_by: invite.created_by == null ? null : Number(invite.created_by),
@@ -18534,8 +18535,9 @@ export async function createVerseInvite(req, res) {
       });
     }
 
-    // Generate token
-    const token = crypto.randomBytes(32).toString("base64url");
+    // Generate token. The row stores its hash and tail, never the token; the
+    // create response below is the only place the raw value is ever returned.
+    const token = generateInviteToken();
 
     // Expiry
     const days = Math.min(Math.max(req.body?.expires_in_days || 7, 1), 30);
@@ -18550,7 +18552,7 @@ export async function createVerseInvite(req, res) {
     const invite = await verseModel.insertVerseInvite({
       verse_id: verseId,
       created_by: userId,
-      token,
+      ...inviteTokenColumns(token),
       expires_at,
       max_uses: req.body?.max_uses || null,
       use_count: 0,
@@ -18807,7 +18809,9 @@ export async function acceptVerseInvite(req, res) {
       metadata: {
         joinPath: "invite_accept",
         inviteId: invite.id,
-        inviteToken: invite.token || null,
+        // The audit row keeps the invite id and the tail an owner recognises —
+        // never the token, which would be a plaintext copy of a bearer credential.
+        inviteTokenTail: invite.token_tail || null,
         templateKey: verse.template_key || null,
       },
       traceId,

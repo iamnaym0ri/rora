@@ -1,5 +1,6 @@
 import * as identityModel from "../models/identityModel.js";
 import * as authOnboardingModel from "../models/authOnboardingModel.js";
+import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDigest, verificationCodeMatches } from "../contracts/verificationCode.js";
 import { confirmOAuthAccountLink, completeOAuthAccountLink } from "./oauthAccountLinkService.js";
 import { describeProviders } from "../contracts/oauthContracts.js";
 import * as blockModel from "../models/blockModel.js";
@@ -622,14 +623,6 @@ export async function getUsernameCooldown(req, res) {
 
 const EMAIL_CHANGE_PURPOSE = "email_change";
 
-function generateCode() {
-  return String(crypto.randomInt(100000, 999999));
-}
-
-function hashCode(code) {
-  return crypto.createHash("sha256").update(code).digest("hex");
-}
-
 /**
  * Step 1: User requests an email change. We send a verification code to the NEW email.
  */
@@ -662,9 +655,9 @@ export async function requestEmailChange(req, res) {
     return res.status(429).json({ message: "Too many requests. Try again later." });
   }
 
-  const code = generateCode();
-  const codeHash = hashCode(code);
-  const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+  const code = generateVerificationCode();
+  const codeHash = verificationCodeDigest({ purpose: EMAIL_CHANGE_PURPOSE, email: newEmail, code });
+  const expiresAt = new Date(Date.now() + VERIFICATION_CODE_TTL_MS).toISOString();
 
   await authModel.expireActiveVerificationCodes(newEmail, EMAIL_CHANGE_PURPOSE);
   await authModel.createVerificationCode({
@@ -715,8 +708,7 @@ export async function confirmEmailChange(req, res) {
     return res.status(429).json({ message: "Too many failed attempts. Request a new code." });
   }
 
-  const submittedHash = hashCode(code);
-  if (submittedHash !== activeCode.code_hash) {
+  if (!verificationCodeMatches({ purpose: EMAIL_CHANGE_PURPOSE, email: newEmail, code, digest: activeCode.code_hash }).ok) {
     return res.status(400).json({ message: "Invalid verification code.", code: "invalid_code" });
   }
 

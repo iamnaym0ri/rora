@@ -41,6 +41,7 @@ import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import { validateBirthDate } from "../contracts/birthdayPolicy.js";
+import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDigest, verificationCodeMatches } from "../contracts/verificationCode.js";
 import { notifyPrivilegedChange } from "../../moderationArch/privilege/privStreamNotify.js";
 import { PRIV_TOPIC } from "../../moderationArch/privilege/privStreamContract.js";
 
@@ -48,14 +49,8 @@ const CONNECTABLE_PROVIDERS = ["google", "discord"];
 
 // ─── Helpers ─────────────────────────────────────────────────────────
 
-function generateCode() {
-  // 6-digit numeric code
-  return String(crypto.randomInt(100000, 999999));
-}
-
-function hashCode(code) {
-  return crypto.createHash("sha256").update(code).digest("hex");
-}
+// Verification codes are defined once, in roraArch/contracts/verificationCode.js:
+// a keyed verifier bound to the purpose and the address, never an unkeyed hash.
 
 /**
  * The three things an OAuth round trip can mean.
@@ -460,9 +455,9 @@ export async function signupStart(req, res) {
     }
 
     // Generate and store verification code
-    const code = generateCode();
-    const codeHash = hashCode(code);
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString(); // 10 min
+    const code = generateVerificationCode();
+    const codeHash = verificationCodeDigest({ purpose: "signup", email: normalizedEmail, code });
+    const expiresAt = new Date(Date.now() + VERIFICATION_CODE_TTL_MS).toISOString(); // 10 min
 
     // Expire old codes for this email+purpose
     await authModel.expireActiveVerificationCodes(normalizedEmail, "signup");
@@ -563,9 +558,8 @@ export async function signupVerifyEmail(req, res) {
       });
     }
 
-    // Compare hash
-    const inputHash = hashCode(String(code).trim());
-    if (inputHash !== verificationRow.code_hash) {
+    // Keyed, constant-time comparison bound to this purpose and address.
+    if (!verificationCodeMatches({ purpose: "signup", email: pending.email, code, digest: verificationRow.code_hash }).ok) {
       return res.status(400).json({
         message: "Invalid verification code.",
         code: "code_invalid",

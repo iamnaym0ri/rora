@@ -20,6 +20,8 @@
  * tracking record — a settings page is not a reason to start keeping one.
  */
 
+import { sessionRowKey } from "../services/protectedSessionStore.js";
+
 const BROWSERS = [
   // Order matters: Edge and Opera both claim Chrome, Chrome claims Safari.
   [/\bEdg[eA]?\//i, "Edge"],
@@ -118,8 +120,11 @@ export function stampSessionDevice(req) {
 export function projectSessionRow(row, currentSid) {
   const device = row?.sess?.device || {};
   return {
+    // `row.sid` is the STORED key — a hash of the session id for rows the
+    // protected store wrote, the raw id for a legacy row. The request only
+    // knows its raw id, so "current" is true for either representation.
     id: row.sid,
-    current: row.sid === currentSid,
+    current: row.sid === currentSid || row.sid === sessionRowKey(currentSid),
     label: String(device.label || "Unknown device"),
     network: device.network || null,
     // Sessions that predate device stamping have no signedInAt. Saying so is

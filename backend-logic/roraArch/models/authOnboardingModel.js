@@ -119,43 +119,20 @@ export async function getActiveVerificationCode(email, purpose) {
   return data;
 }
 
-export async function incrementVerificationAttempts(codeId) {
-  const { data, error } = await supabase
-    .from("email_verification_codes")
-    .update({ attempts: supabase.rpc ? undefined : undefined })
-    .eq("id", codeId);
-
-  // Supabase JS doesn't support increment natively, use RPC-style workaround
-  // Instead, read current + write incremented
-  if (error) throw error;
-  return data;
-}
-
 /**
- * Increment attempts using raw update.
- * Returns updated row.
+ * Increment the attempt counter ATOMICALLY and return the row.
+ *
+ * The previous read-then-write let two concurrent guesses both read "7" and
+ * both write "8", so a limit of eight could be exceeded by racing. One SQL
+ * statement (`bump_verification_attempt_v1`, 2026-09-13_protected_tokens.sql)
+ * counts every attempt exactly once.
  */
 export async function incrementAndGetVerification(codeId) {
-  // Read current
-  const { data: current, error: readErr } = await supabase
-    .from("email_verification_codes")
-    .select("*")
-    .eq("id", codeId)
-    .single();
-
-  if (readErr) throw readErr;
-
-  const newAttempts = (current.attempts || 0) + 1;
-
-  const { data, error } = await supabase
-    .from("email_verification_codes")
-    .update({ attempts: newAttempts })
-    .eq("id", codeId)
-    .select()
-    .single();
-
+  const { data, error } = await supabase.rpc("bump_verification_attempt_v1", { p_id: codeId });
   if (error) throw error;
-  return data;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw Object.assign(new Error("Verification code not found."), { code: "verification_code_missing" });
+  return row;
 }
 
 export async function consumeVerificationCode(codeId) {

@@ -23,6 +23,7 @@ import bcrypt from "bcrypt";
 import crypto from "crypto";
 
 import * as sessionModel from "../models/sessionModel.js";
+import { sessionRowKey } from "./protectedSessionStore.js";
 import * as identityModel from "../models/identityModel.js";
 import * as authModel from "../models/authOnboardingModel.js";
 import { projectSessionRow } from "../contracts/sessionDevice.js";
@@ -38,19 +39,12 @@ import * as settingsModel from "../models/settingsModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
+import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDigest, verificationCodeMatches } from "../contracts/verificationCode.js";
 
 export const PASSWORD_RESET_PURPOSE = "password_reset";
 
 const BCRYPT_ROUNDS = 10;
-const CODE_TTL_MS = 10 * 60 * 1000;
-
-function generateCode() {
-  return String(crypto.randomInt(100000, 999999));
-}
-
-function hashCode(code) {
-  return crypto.createHash("sha256").update(code).digest("hex");
-}
+const CODE_TTL_MS = VERIFICATION_CODE_TTL_MS;
 
 function requireUserId(req, res) {
   const userId = Number(req.session?.user?.id ?? req.user?.id);
@@ -89,7 +83,9 @@ export async function revokeSession(req, res) {
   // Ending the session you are using is Log Out, and it has its own route that
   // also clears the cookie. Doing it here would leave the browser holding a
   // cookie for a session that no longer exists.
-  if (sid === req.sessionID) {
+  // The list shows the STORED key (a hash of the id for sealed rows), so the
+  // client may name the current session by either representation.
+  if (sid === req.sessionID || sid === sessionRowKey(req.sessionID)) {
     return res.status(400).json({
       message: "That is the session you are using. Use Log Out to end it.",
       code: "cannot_revoke_current",
@@ -225,12 +221,12 @@ export async function requestPasswordReset(req, res) {
       return res.status(200).json(genericResponse);
     }
 
-    const code = generateCode();
+    const code = generateVerificationCode();
     await authModel.expireActiveVerificationCodes(email, PASSWORD_RESET_PURPOSE);
     await authModel.createVerificationCode({
       email,
       purpose: PASSWORD_RESET_PURPOSE,
-      codeHash: hashCode(code),
+      codeHash: verificationCodeDigest({ purpose: PASSWORD_RESET_PURPOSE, email, code }),
       expiresAt: new Date(Date.now() + CODE_TTL_MS).toISOString(),
     });
 
@@ -286,7 +282,7 @@ export async function confirmPasswordReset(req, res) {
       return res.status(429).json({ message: "Too many failed attempts. Request a new code.", code: "rate_limited" });
     }
 
-    if (hashCode(code) !== activeCode.code_hash) {
+    if (!verificationCodeMatches({ purpose: PASSWORD_RESET_PURPOSE, email, code, digest: activeCode.code_hash }).ok) {
       return res.status(400).json({ message: "Invalid reset code.", code: "invalid_code" });
     }
 
@@ -334,7 +330,7 @@ async function consumeCodeOrFail(email, purpose, code) {
   if (updated.attempts > (updated.max_attempts || 8)) {
     return { ok: false, status: 429, body: { message: "Too many failed attempts. Request a new code.", code: "rate_limited" } };
   }
-  if (hashCode(code) !== active.code_hash) {
+  if (!verificationCodeMatches({ purpose, email, code, digest: active.code_hash }).ok) {
     return { ok: false, status: 400, body: { message: "Invalid code.", code: "invalid_code" } };
   }
 
@@ -343,12 +339,12 @@ async function consumeCodeOrFail(email, purpose, code) {
 }
 
 async function issueCode(email, purpose) {
-  const code = generateCode();
+  const code = generateVerificationCode();
   await authModel.expireActiveVerificationCodes(email, purpose);
   await authModel.createVerificationCode({
     email,
     purpose,
-    codeHash: hashCode(code),
+    codeHash: verificationCodeDigest({ purpose, email, code }),
     expiresAt: new Date(Date.now() + TWO_FACTOR_CODE_TTL_MS).toISOString(),
   });
   await sendVerificationEmail({ to: email, code, purpose });

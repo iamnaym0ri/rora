@@ -11,6 +11,8 @@ import cors from "cors";
 import helmet from "helmet";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
+import { ProtectedSessionStore, registerProtectedSessionStore } from "./roraArch/services/protectedSessionStore.js";
+import { FAMILIES as PROTECTED_FAMILIES, keyringStatus, protectedDataReady } from "./shared/protectedData.js";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import attachRoutes from "./routes.js";
@@ -226,7 +228,52 @@ const sessionQueryTimeoutMs = boundedTimeoutMs(
   3_000,
   { minMs: 1_000, maxMs: 15_000 },
 );
-if (hasPgSessionConfig) {
+// The session table is written SEALED: a hashed row key and an encrypted
+// payload, with only the account id and last activity in the clear (see
+// roraArch/services/protectedSessionStore.js). The store needs the data key
+// family; without it there is no unencrypted fallback in production — a
+// deployment that lost its keys fails to start rather than writing plaintext.
+// `SESSION_DATABASE_URL` lets the store connect as the narrow
+// `rora_session_store` role instead of the general DATABASE_URL identity.
+const sessionDatabaseUrl = String(process.env.SESSION_DATABASE_URL || "").trim() || databaseUrl;
+const sessionLegacyReads = String(process.env.RORA_SESSION_LEGACY_READS || "true").trim().toLowerCase() !== "false";
+if (hasPgSessionConfig && protectedDataReady([PROTECTED_FAMILIES.DATA])) {
+  const store = new ProtectedSessionStore({
+    connectionString: sessionDatabaseUrl,
+    connectionTimeoutMillis: sessionConnectionTimeoutMs,
+    queryTimeoutMillis: sessionQueryTimeoutMs,
+    tableName: "session",
+    pruneIntervalSeconds: 60 * 15, // prune expired sessions every 15 min
+    ttlMs: SESSION_IDLE_MAX_AGE_MS,
+    legacyReads: sessionLegacyReads,
+    log: (level, code, err) => {
+      logger[level === "warn" ? "warn" : "error"](
+        { context: "sessionStore", code, err: { name: err?.name, code: err?.code } },
+        "Protected session store event",
+      );
+    },
+  });
+  registerProtectedSessionStore(store);
+  sessionConfig.store = store;
+  logger.info(
+    {
+      connectionTimeoutMs: sessionConnectionTimeoutMs,
+      queryTimeoutMs: sessionQueryTimeoutMs,
+      legacyReads: sessionLegacyReads,
+      narrowRole: Boolean(process.env.SESSION_DATABASE_URL),
+      keys: keyringStatus().data,
+    },
+    "[session] Using the protected Postgres session store",
+  );
+} else if (hasPgSessionConfig) {
+  if (isProduction || process.env.RORA_SESSION_PLAINTEXT_DEV !== "1") {
+    throw new Error(
+      "RORA_DATA_KEY_ACTIVE is not configured: the session store cannot start. "
+      + "Provision keys with `node scripts/protectedKeys.mjs generate --family=all --id=k1 --target=railway` "
+      + "(local development may set RORA_SESSION_PLAINTEXT_DEV=1 to use the plain store).",
+    );
+  }
+  // Explicit, loud, non-production only: the plain connect-pg-simple store.
   const PgStore = connectPgSimple(session);
   sessionConfig.store = new PgStore({
     conObject: {
@@ -236,26 +283,16 @@ if (hasPgSessionConfig) {
     },
     tableName: "session",
     createTableIfMissing: true,
-    pruneSessionInterval: 60 * 15, // prune expired sessions every 15 min
+    pruneSessionInterval: 60 * 15,
     errorLog: (message, error) => {
       const storeError = error || (message instanceof Error ? message : null);
       logger.error(
-        {
-          context: "sessionStore",
-          err: {
-            name: storeError?.name,
-            code: storeError?.code,
-            message: storeError?.message,
-          },
-        },
+        { context: "sessionStore", err: { name: storeError?.name, code: storeError?.code, message: storeError?.message } },
         typeof message === "string" ? message : "Postgres session store error",
       );
     },
   });
-  logger.info(
-    { connectionTimeoutMs: sessionConnectionTimeoutMs, queryTimeoutMs: sessionQueryTimeoutMs },
-    "[session] Using Postgres session store",
-  );
+  logger.warn("[session] RORA_SESSION_PLAINTEXT_DEV=1 — PLAIN session payloads (development only, never production)");
 } else {
   logger.warn("[session] No DATABASE_URL — using in-memory session store (dev only)");
 }

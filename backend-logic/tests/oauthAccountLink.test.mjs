@@ -1,4 +1,12 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { generateKeyMaterial } from '../shared/protectedData.js';
+
+// Verification codes are keyed verifiers now; the two-factor scenarios issue
+// and check a code, which needs a (synthetic) verifier key in this process.
+process.env.RORA_DATA_KEY_ACTIVE ||= 'k1';
+process.env.RORA_DATA_KEY_K1 ||= generateKeyMaterial();
+process.env.RORA_VERIFIER_KEY_ACTIVE ||= 'k1';
+process.env.RORA_VERIFIER_KEY_K1 ||= generateKeyMaterial();
 import { createHash } from 'node:crypto';
 
 const f = vi.hoisted(() => ({

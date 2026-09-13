@@ -1,4 +1,5 @@
 import {getBlockedUserIds,getBlockedByUserIds} from "../roraArch/models/blockModel.js";
+import { inviteTokenHash } from "../roraArch/contracts/inviteToken.js";
 import {filterContactContent} from "../roraArch/services/contactBoundary.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: shared core (with mixed helpers)
@@ -3643,6 +3644,8 @@ export async function fetchOwnedVersesByStatus(ownerUserId, statuses = []) {
   });
 }
 
+// Invite rows are inserted with `token_hash`/`token_tail` from
+// `roraArch/contracts/inviteToken.js`; the plaintext token is never a column.
 export async function insertVerseInvite(row) {
   const { data, error } = await supabase
     .from("verse_invites")
@@ -3703,7 +3706,7 @@ export async function countRecentInvitesByActor(verseId, actorUserId) {
 export async function listVerseInvites(verseId, { limit = 100 } = {}) {
   const { data, error } = await supabase
     .from("verse_invites")
-    .select("id, verse_id, created_by, token, expires_at, max_uses, use_count, revoked_at, created_at")
+    .select("id, verse_id, created_by, token, token_hash, token_tail, expires_at, max_uses, use_count, revoked_at, created_at")
     .eq("verse_id", verseId)
     .order("created_at", { ascending: false })
     .limit(Math.max(1, Math.min(Number(limit) || 100, 200)));
@@ -3732,10 +3735,24 @@ export async function fetchInviteById(inviteId) {
 }
 
 export async function fetchInviteByToken(token) {
+  // Tokens are stored HASHED (`token_hash`, 2026-09-13_protected_tokens.sql).
+  // A row minted by code older than that still carries the plaintext in
+  // `token`; the fallback below reads it until `protectedInvitesBackfill`
+  // has hashed every remaining row, after which the fallback is retired.
+  const hash = inviteTokenHash(token);
+  if (!hash) return null;
+  const byHash = await supabase
+    .from("verse_invites")
+    .select("*")
+    .eq("token_hash", hash)
+    .maybeSingle();
+  if (byHash.error) throw byHash.error;
+  if (byHash.data) return byHash.data;
+  if (String(process.env.RORA_INVITE_LEGACY_LOOKUP || "true").toLowerCase() === "false") return null;
   const { data, error } = await supabase
     .from("verse_invites")
     .select("*")
-    .eq("token", token)
+    .eq("token", String(token))
     .maybeSingle();
   if (error) throw error;
   return data;
