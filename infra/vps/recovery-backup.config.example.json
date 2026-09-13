@@ -1,0 +1,29 @@
+{
+  "approved": false,
+  "keyRecoveryTested": false,
+  "destination": "/mnt/rora-approved-recovery",
+  "certificate": "/etc/rora-recovery/recipient.crt",
+  "staging": "/var/lib/rora-recovery",
+  "storageOrigin": "http://REPLACE_PRIVATE_TAILSCALE_IP:8000",
+  "privateHost": "REPLACE_PRIVATE_TAILSCALE_IP",
+  "keepDaily": 7,
+  "maxBytes": 4294967296,
+  "maxObjects": 10000,
+  "recoveryConfig": [
+    "supabase/.env",
+    "supabase/docker-compose.yml",
+    "private-dns/docker-compose.yml",
+    "supabase/volumes/api/envoy/envoy.yaml",
+    "supabase/volumes/api/envoy/cds.yaml",
+    "supabase/volumes/api/envoy/lds.template.yaml",
+    "supabase/volumes/api/envoy/docker-entrypoint.sh",
+    "supabase/volumes/db/realtime.sql",
+    "supabase/volumes/db/webhooks.sql",
+    "supabase/volumes/db/roles.sql",
+    "supabase/volumes/db/jwt.sql",
+    "supabase/volumes/db/_supabase.sql",
+    "supabase/volumes/db/logs.sql",
+    "supabase/volumes/db/pooler.sql",
+    "supabase/volumes/pooler/pooler.exs"
+  ]
+}

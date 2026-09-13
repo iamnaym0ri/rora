@@ -38,13 +38,14 @@ export function isValidEventType(eventType) {
   return VALID_EVENT_TYPES.has(eventType);
 }
 
-export async function insertEvent(userId, verseKey, eventType, surface, context) {
+export async function insertEvent(userId, verseKey, eventType, surface, context, collectedAt = new Date().toISOString()) {
   const { error } = await supabase.from("verse_hub_events").insert({
     user_id: userId,
     verse_key: verseKey,
     event_type: eventType,
     surface: surface || null,
     context: context || {},
+    created_at: collectedAt,
   });
   if (error) {
     logger.error({ err: error, userId, verseKey, eventType, surface }, "verseEventModel insertEvent failed");
@@ -52,12 +53,12 @@ export async function insertEvent(userId, verseKey, eventType, surface, context)
   }
 }
 
-export async function upsertUserVerseStats(userId, verseKey, eventType) {
+export async function upsertUserVerseStats(userId, verseKey, eventType, collectedAt = new Date().toISOString()) {
   const col = EVENT_TO_STAT_COLUMN[eventType];
   if (!col) return; // events like undismiss/unlike/dwell don't have stat columns
 
   const lastAtCol = EVENT_TO_LAST_AT[eventType];
-  const now = new Date().toISOString();
+  const now = collectedAt;
 
   // Try to read existing row
   const { data: existing } = await supabase
@@ -116,11 +117,11 @@ export async function upsertUserVerseStats(userId, verseKey, eventType) {
   }
 }
 
-export async function updateTagWeights(userId, verseTags, eventType) {
+export async function updateTagWeights(userId, verseTags, eventType, collectedAt = new Date().toISOString()) {
   const delta = TAG_WEIGHT_DELTAS[eventType];
   if (!delta || !Array.isArray(verseTags) || verseTags.length === 0) return;
 
-  const now = new Date().toISOString();
+  const now = collectedAt;
 
   for (const tag of verseTags) {
     const cleanTag = String(tag || "").trim().toLowerCase();

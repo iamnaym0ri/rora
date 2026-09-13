@@ -1,3 +1,4 @@
+import {applyAgePrivacyDefaults} from "./agePrivacyDefaults.js";
 /**
  * Main Settings Schema — Single source of truth for rora_main_settings.
  *
@@ -178,7 +179,7 @@ export function buildDefaults(user = null) {
     defaults.account.name = user.name || null;
   }
   defaults.settings_version = MAIN_SETTINGS_VERSION;
-  return defaults;
+  return applyAgePrivacyDefaults(defaults, user);
 }
 
 // ─── Validation ──────────────────────────────────────────────────────

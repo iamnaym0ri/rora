@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import pg from 'pg';import EmbeddedPostgres from 'embedded-postgres';import {blockSql} from '../scripts/riskBlockSql.mjs';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rora-block-proof-')),port=57000+Math.floor(Math.random()*1000);
+const engine=new EmbeddedPostgres({databaseDir:dir,user:'postgres',password:'fixture',port,persistent:false});let db;let checks=0;
+try{await engine.initialise();await engine.start();db=new pg.Client({host:'127.0.0.1',port,user:'postgres',password:'fixture',database:'postgres'});await db.connect();
+await db.query(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;
+CREATE TABLE user_blocks(user_id bigint,blocked_user_id bigint,kind text);
+CREATE TABLE verse_sub_accounts(id bigint,user_id bigint);
+CREATE TABLE rora_posts(id bigint,user_id bigint);
+CREATE TABLE rora_comments(id bigint,post_id bigint,parent_comment_id bigint,user_id bigint);
+CREATE TABLE main_messages(id bigint,sender_id bigint,meta jsonb);
+CREATE TABLE dm_members(thread_id text,subaccount_id bigint);
+CREATE TABLE dm_messages(id bigint,thread_id text,sender_subaccount_id bigint,reply_to_message_id bigint);
+CREATE TABLE verse_chat_messages(id bigint,sender_subaccount_id bigint,reply_to_message_id bigint);
+CREATE TABLE inbox_events(id bigint,user_id bigint,actor_id bigint);
+CREATE TABLE verse_activity_events(id bigint,actor_sub_acc_id bigint,recipient_sub_acc_id bigint);
+INSERT INTO verse_sub_accounts VALUES(11,1),(12,1),(21,2),(22,2),(31,3);
+INSERT INTO rora_posts VALUES(100,1),(200,2),(300,3);
+INSERT INTO main_messages VALUES(100,1,'{}'),(200,2,'{}'),(300,3,'{"forwardedFrom":{"messageId":"200"}}');
+INSERT INTO dm_members VALUES('direct',11),('direct',21),('group',11),('group',21),('group',31);
+INSERT INTO dm_messages VALUES(200,'direct',21,NULL);
+INSERT INTO verse_chat_messages VALUES(200,22,NULL),(300,31,NULL);
+INSERT INTO user_blocks VALUES(1,2,'block');`);await db.query(blockSql);
+const allowed=async(viewer,kind,ids)=>(await db.query('SELECT allowed_contact_content_v1($1,$2,$3) id',[viewer,kind,ids.map(String)])).rows.map(r=>r.id);
+assert.deepEqual(await allowed(1,'post',[100,200,300]),['100','300']);checks++;
+assert.deepEqual(await allowed(2,'post',[100,200,300]),['200','300']);checks++;
+assert.deepEqual(await allowed(1,'main_dm_message',[100,200,300]),['100']);checks++;
+assert.deepEqual(await allowed(1,'verse_chat_message',[200,300]),['300']);checks++;
+assert.deepEqual(await allowed(1,'verse_dm_message',[200]),[]);checks++;
+for(const sql of ["INSERT INTO dm_messages VALUES(201,'direct',11,NULL)","INSERT INTO verse_chat_messages VALUES(201,12,200)","INSERT INTO rora_comments VALUES(201,200,NULL,1)"]) {await assert.rejects(db.query(sql),e=>e.code==='42501');checks++;}
+await db.query("INSERT INTO dm_messages VALUES(301,'group',11,NULL);INSERT INTO verse_chat_messages VALUES(301,12,300)");assert.deepEqual(await allowed(3,'verse_dm_message',[301]),['301']);assert.deepEqual(await allowed(2,'verse_dm_message',[301]),[]);checks++;
+await db.query('INSERT INTO inbox_events VALUES(1,1,2);INSERT INTO verse_activity_events VALUES(1,11,21)');assert.equal((await db.query('SELECT count(*)::int n FROM inbox_events')).rows[0].n,0);checks++;
+await db.query("UPDATE user_blocks SET kind='restrict'");assert.deepEqual(await allowed(1,'post',[200]),['200']);checks++;
+for(const role of ['anon','authenticated'])assert.equal((await db.query("SELECT has_function_privilege($1,'allowed_contact_content_v1(bigint,text,text[])','EXECUTE') allowed",[role])).rows[0].allowed,false);checks++;
+process.stdout.write(JSON.stringify({proof:'authoritative blocks, persona isolation, direct/reply/comment, shared group, notification, forward and unblock',checks})+'\n');
+}finally{await db?.end();await engine.stop();fs.rmSync(dir,{recursive:true,force:true});}

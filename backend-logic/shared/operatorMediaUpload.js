@@ -1,3 +1,4 @@
+import {prepareUploadBytes} from './uploadBytes.js';
 // Compatibility for the existing operator source-import tool. Technical
 // registration here never grants delivery or supplies a copyright finding.
 // Independent assets still require their separate reviewed delivery record.
@@ -7,6 +8,7 @@ import { roraApiUrl } from '../mediaArch/mediaReference.js';
 import { supabaseAdmin } from './supabaseAdmin.js';
 
 export async function uploadOperatorMedia({ file, bucket, folder, ownerId = null }, client = supabaseAdmin) {
+  await prepareUploadBytes(file);
   const { data: origin, error: originError } = await client.storage.getBucket(bucket);
   if (originError || origin?.public !== false) throw Object.assign(new Error('Private media origin is required'), { code: 'media_origin_not_private' });
   const mediaId = crypto.randomUUID();

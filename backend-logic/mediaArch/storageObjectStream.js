@@ -207,6 +207,11 @@ function applyResponseHeaders(res, upstream, options) {
   // an image is HTML and run it.
   res.setHeader("X-Content-Type-Options", "nosniff");
 
+  const deliveryMime=String(options.contentType||upstream.headers.get('content-type')||'').split(';')[0];
+  if(!/^(?:image\/(?:jpeg|png|webp|gif)|video\/(?:mp4|webm|quicktime)|audio\/(?:mpeg|ogg|wav))$/.test(deliveryMime)) {
+    res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'");
+    options={...options,disposition:{type:'attachment',filename:options.disposition?.filename||'download'}};
+  }
   if (options.disposition) {
     res.setHeader(
       "Content-Disposition",

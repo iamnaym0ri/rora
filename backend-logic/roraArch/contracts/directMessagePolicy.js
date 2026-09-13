@@ -11,9 +11,8 @@
  * audiences, same fail-closed posture, same shape. Two adjacent "who can reach
  * me" decisions should not have two different spellings.
  *
- * Applies only when a thread is being CREATED. An existing thread means the
- * conversation already happened; tightening the policy later closes the door to
- * new people, it does not retroactively silence someone you have replied to.
+ * Checked for new contact and direct sends. Current account settings also
+ * constrain Verse personas; a missing settings row is not an adult default.
  */
 import * as settingsModel from "../models/settingsModel.js";
 import * as socialModel from "../models/socialModel.js";
@@ -67,7 +66,7 @@ export async function checkDirectMessagePolicy(recipientId, senderId) {
   let policy;
   try {
     const row = await settingsModel.getSettingsRow(recipientId);
-    policy = row?.settings?.privacy?.directMessagePolicy;
+    policy = row?.settings?.privacy?.directMessagePolicy ?? DIRECT_MESSAGE_POLICY.FRIENDS;
   } catch (err) {
     logger.warn(
       { err, recipientId, context: "directMessagePolicy" },

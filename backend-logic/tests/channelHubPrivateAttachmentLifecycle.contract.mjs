@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+process.env.RORA_PUBLIC_MEDIA_ORIGIN ||= "https://api.fixture.invalid";
 process.env.SUPABASE_URL ||= "https://example.invalid";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-service-role-key";
 
@@ -36,7 +37,8 @@ const ACTION = "11111111-1111-4111-8111-111111111111";
 const STAGE = "22222222-2222-4222-8222-222222222222";
 const MESSAGE = "33333333-3333-4333-8333-333333333333";
 const ATTACHMENT = "44444444-4444-4444-8444-444444444444";
-const PNG = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
+const {default:sharp}=await import('sharp');
+const PNG = await sharp({create:{width:2,height:2,channels:4,background:'#12345680'}}).png().toBuffer();
 const FILE = { buffer: PNG, size: PNG.length, mimetype: "image/png", originalname: "proof.png" };
 
 function stageRequest() {
@@ -52,7 +54,7 @@ function authority() {
   };
 }
 
-function serviceHarness({ replay = false, storedBytes = PNG, uploadError = null, downloadError = null, moderationVisibility = "full" } = {}) {
+function serviceHarness({ replay = false, storedBytes = null, uploadError = null, downloadError = null, moderationVisibility = "full" } = {}) {
   const calls = [];
   let allocated = null;
   const model = {
@@ -85,7 +87,7 @@ function serviceHarness({ replay = false, storedBytes = PNG, uploadError = null,
   };
   const storage = {
     async upload(args) { calls.push(["storage_upload", args]); if (uploadError) throw uploadError; },
-    async download(args) { calls.push(["storage_download", args]); if (downloadError) throw downloadError; return storedBytes; },
+    async download(args) { calls.push(["storage_download", args]); if (downloadError) throw downloadError; return storedBytes||calls.find(([name])=>name==="storage_upload")?.[1].bytes||PNG; },
     async remove(args) { calls.push(["storage_remove", args]); return { removed: true }; },
     async sign(args) { calls.push(["storage_sign", args]); return { url: "https://signed.invalid/token", expiresInSeconds: 120, expiresAt: "2026-07-22T12:02:00.000Z" }; },
   };
@@ -142,6 +144,10 @@ await test("stage authorizes before allocation, uploads once, re-reads bytes, an
   const receipt = await service.stage({ actorUserId: 5, pathVerseId: 41, request: stageRequest(), file: FILE });
   assert.equal(receipt.status, "verified");
   assert.equal(receipt.stageId, STAGE);
+  const served=calls.find(([name])=>name==='storage_upload')[1].bytes;
+  const allocation=calls.find(([name])=>name==='allocate')[1];
+  assert.equal(allocation.sizeBytes,served.length);
+  assert.equal(allocation.sha256,(await import('node:crypto')).createHash('sha256').update(served).digest('hex'));
   assert.deepEqual(calls.map(([name]) => name), ["authority", "recipe", "allocate", "storage_upload", "storage_download", "uploaded", "verified"]);
   assert.equal(JSON.stringify(receipt).includes("storage_"), false);
 });

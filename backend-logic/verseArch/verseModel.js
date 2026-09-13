@@ -1,3 +1,5 @@
+import {getBlockedUserIds,getBlockedByUserIds} from "../roraArch/models/blockModel.js";
+import {filterContactContent} from "../roraArch/services/contactBoundary.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: shared core (with mixed helpers)
 // Policy: 3,460-line data layer. Most helpers are honest shared core; some post helpers are Phase-3-owned because they read/write the contaminated post-creation default. No Phase 1 extraction.
@@ -734,7 +736,7 @@ async function getUnreadDmCountsByThread({ threadIds, memberships, selfSubAccId 
 
   let q = supabase
     .from("dm_messages")
-    .select("thread_id, created_at")
+    .select("id, thread_id, created_at")
     .in("thread_id", ids)
     .neq("sender_subaccount_id", selfSubAccId);
 
@@ -743,8 +745,11 @@ async function getUnreadDmCountsByThread({ threadIds, memberships, selfSubAccId 
   const { data, error } = await q;
   if (error) throw error;
 
+  const self = await fetchSubAccountById({subAccId:selfSubAccId});
+  if (!self?.user_id) throw Object.assign(new Error("Contact authority unavailable"), {code:"contact_authority_unavailable"});
+  const visible = await filterContactContent(data || [], self.user_id, "verse_dm_message");
   const unreadByThread = new Map();
-  for (const row of data || []) {
+  for (const row of visible) {
     const tid = String(row.thread_id);
     const lastReadAt = lastReadByThread.get(tid);
     if (lastReadAt && String(row.created_at || "") <= String(lastReadAt)) continue;
@@ -780,6 +785,9 @@ export async function getDmThreadsByIds({ threadIds, verseType, selfSubAccId }) 
     selfSubAccId,
   });
 
+  const selfUserId = subById.get(String(selfSubAccId))?.user_id;
+  if (!selfUserId) throw Object.assign(new Error("Contact authority unavailable"), {code:"contact_authority_unavailable"});
+  const blocked = new Set(selfUserId ? [...(await getBlockedUserIds(selfUserId)), ...(await getBlockedByUserIds(selfUserId))].map(Number) : []);
   return (threads || []).map((t) => {
     const members = (memberships || [])
       .filter((row) => String(row.thread_id) === String(t.id))
@@ -798,6 +806,7 @@ export async function getDmThreadsByIds({ threadIds, verseType, selfSubAccId }) 
 
     return {
       ...t,
+      ...(blocked.has(Number(subById.get(String(t.last_sender_subaccount_id))?.user_id)) ? {last_message_text:null,last_message_at:null} : {}),
       createdBySubaccountId: t.created_by_subaccount_id ?? null,
       unreadCount: Number(unreadByThread.get(String(t.id)) || 0),
       other: others[0] || null,
@@ -3438,7 +3447,7 @@ export async function fetchMyVerses(userId) {
 // Verse System V2 — Phase C6: Browse/Discover search contract
 // ──────────────────────────────────────────────────────────────────────────
 // Returns browsable library verses. Inclusion rule:
-//   - exclude visibility='private'
+//   - only explicitly public Verses are listed (unlisted requires a link)
 //   - exclude terminal statuses when they exist (archived/deleted/removed)
 //   - exclude ID-first HIDDEN birth statuses (provisioning/failed) so an eligible
 //     Verse being born (Gate G, D-028) never leaks before it is activated, and a
@@ -3454,7 +3463,7 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
     let req = supabase
       .from("verses")
       .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined")
-      .not("visibility", "eq", "private")
+      .eq("visibility", "public")
       .eq("status", "active")
       .not("status", "in", `(${TERMINAL_STATUS_IN_LIST.slice(1, -1)},"provisioning","failed")`)
       .order("verse_id", { ascending: false })

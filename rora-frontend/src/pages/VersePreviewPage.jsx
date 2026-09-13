@@ -95,7 +95,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   // The invite that authorises entry, when the visitor arrived from
   // `/join/:token`. It is the difference between an invite-only Verse showing a
   // disabled "Invite required" button and showing a working one — the preview
-  // is readable to anyone, but its primary action had no way to admit them.
+  // requires membership or a valid invitation for a nonpublic Verse.
   const inviteToken = String(searchParams.get("invite") || "").trim();
   // Who sent them here. Carried into the JOIN, not claimed on arrival: a code
   // claimed on arrival would credit everyone who opened the preview and left,
@@ -113,6 +113,10 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const [joinRequest, setJoinRequest] = useState(null);
   const [error, setError] = useState("");
   const [previewPayload, setPreviewPayload] = useState(null);
+  const previewRequestRef = useRef(0);
+  const previewScope = `${user?.id || "anonymous"}:${verseName || ""}:${inviteToken || ""}`;
+  const previewScopeRef = useRef(previewScope);
+  previewScopeRef.current = previewScope;
   const [isTabletLayout, setIsTabletLayout] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
   const { isPhone } = useMobileViewport();
@@ -199,21 +203,27 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   }, []);
 
   const loadPreview = useCallback(async () => {
+    const request = ++previewRequestRef.current;
+    const scope = previewScope;
+    const current = () => request === previewRequestRef.current && scope === previewScopeRef.current;
+    setPreviewPayload(null);
     setLoading(true);
     setError("");
     try {
-      const response = await axios.get(`/verses/preview/${encodeURIComponent(String(verseName || "").trim())}`);
-      setPreviewPayload(response.data || null);
+      const response = await axios.get(`/verses/preview/${encodeURIComponent(String(verseName || "").trim())}`, { headers: inviteToken ? { "X-Verse-Invite": inviteToken } : {} });
+      if (current()) setPreviewPayload({...response.data, requestScope: scope});
     } catch (err) {
+      if (!current()) return;
       setError(err?.response?.data?.message || err?.response?.data?.error || "Could not load this verse preview.");
       setPreviewPayload(null);
     } finally {
-      setLoading(false);
+      if (current()) setLoading(false);
     }
-  }, [verseName]);
+  }, [verseName, inviteToken, previewScope]);
 
   useEffect(() => {
     void loadPreview();
+    return () => { previewRequestRef.current += 1; };
   }, [loadPreview]);
 
   // Load the viewer's standing join request only when the Verse actually needs
@@ -246,7 +256,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     setPreviewRailPage("details");
   }, [verseName]);
 
-  const preview = previewPayload;
+  const preview = previewPayload?.requestScope === previewScope ? previewPayload : null;
   const isDormant = String(preview?.verse?.status || "").trim().toLowerCase() === "dormant";
   const dormantKind = String(preview?.lifecycle?.kind || "deactivation").trim().toLowerCase();
   const dormantCopy = dormantKind === "deletion"

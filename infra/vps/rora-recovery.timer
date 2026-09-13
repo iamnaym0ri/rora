@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily Rora recovery point (enable only after destination key and retention approval)
+[Timer]
+OnCalendar=*-*-* 04:15:00 UTC
+Persistent=true
+RandomizedDelaySec=300
+[Install]
+WantedBy=timers.target

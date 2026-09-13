@@ -1,11 +1,11 @@
 import { runMediaCleanupSweep } from '../mediaArch/mediaInvalidation.js';
-// Use --dry-run to inspect. Execution needs a separate operational release.
+// Use --dry-run to inspect. Execution requires installed media/claim capabilities.
 import { runDeletionSweep } from "../roraArch/services/accountDeletionService.js";
 import { logger } from "../shared/logger.js";
-import { assertLegalReleaseReady } from '../../shared/legal/releaseGuard.mjs';
+import { assertMediaRuntimeReady } from '../mediaArch/mediaRuntime.js';
 const dryRun = process.argv.includes("--dry-run");
 try {
-  if (!dryRun) { assertLegalReleaseReady(); await runMediaCleanupSweep(); }
+  if (!dryRun) { await assertMediaRuntimeReady(); await runMediaCleanupSweep(); }
   const summary = await runDeletionSweep({ dryRun });
   logger.info({ dryRun, ...summary, context: "accountDeletionSweep" }, "Deletion sweep finished");
   process.exitCode = summary.failed > 0 ? 1 : 0;

@@ -52,7 +52,7 @@ const SECTION_DEFINITIONS = [
   {
     key: "privacy",
     label: "Privacy",
-    description: "Control how people can reach you, and what each part of your profile shows.",
+    description: "Choose who can reach you and see your profile. Accounts under 18, or without a valid birthday, start with restricted audiences and optional learning off. Saving a wider audience is your explicit choice; turning 18 never widens it automatically.",
     fields: [
       {
         key: "profileVisibility",

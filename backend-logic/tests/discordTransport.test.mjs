@@ -28,3 +28,12 @@ test('cancelled provider attempt is consumed by the callback wrapper before any 
  const verify=()=>new Promise(resolve=>store.verify(req,state,(_e,ok)=>resolve(ok)));
  assert.equal(await verify(),true);assert.equal(await verify(),false);
 });
+test('the registered request-aware callback receives actual granted scopes and import failure remains optional',async()=>{
+ process.env.DISCORD_CLIENT_ID='synthetic';process.env.DISCORD_CLIENT_SECRET='synthetic';process.env.NODE_ENV='production';
+ const {default:passport}=await import('../roraArch/services/passportSetup.js');const strategy=passport._strategy('discord');assert.equal(strategy._passReqToCallback,true);assert.equal(strategy._verify.length,6);
+ let scope='identify email';strategy._oauth2.getOAuthAccessToken=(_code,_params,done)=>done(null,'transient-access','transient-refresh',{scope});strategy.userProfile=(_token,done)=>done(null,{id:'111111111111111111',username:'fixture',discriminator:'0',email:'fixture@example.test',verified:true});
+ const previousFetch=global.fetch;let requests=0;global.fetch=async()=>{requests++;throw Error('synthetic provider unavailable');};
+ try{for(const importProfile of [false,true]){const s={user:{id:42},oauthIntent:{provider:'discord',intent:'connect',initiatingUserId:42,profileImport:importProfile},save:done=>done()};scope=importProfile?'identify email connections':'identify email';const start=new URL((await run(strategy,{session:s,query:{}})).url);const result=await run(strategy,{session:s,query:{code:'fixture',state:start.searchParams.get('state')}});assert.equal(result.user.provider,'discord');if(importProfile)assert.equal(result.user.connectorSnapshot.connectionsFetched,false);else assert.equal(result.user.connectorSnapshot,null);assert.equal(result.user.accessToken,undefined);}
+ assert.equal(requests,1);
+ }finally{global.fetch=previousFetch;}
+});

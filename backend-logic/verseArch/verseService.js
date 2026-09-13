@@ -1,3 +1,5 @@
+import { filterContactContent, assertContactPersonas, assertContactUsers, assertDirectMessagePersonas } from "../roraArch/services/contactBoundary.js";
+import { versePreviewAccess, inviteAllowsPreview, invitationPreview, privatePreviewCache } from "./contracts/versePreviewAccess.js";
 import { dispatchMediaInvalidation } from '../mediaArch/mediaInvalidation.js';
 import { filterLifecycleContent } from "../roraArch/models/lifecycleVisibility.js";
 // SELF-VERSE REBUILD — Phase 3 Boundary Banner
@@ -7740,7 +7742,7 @@ async function filterPostsByPrivateAccess({
   viewerSubAcc = null,
   verseType = null,
 }) {
-  const source = await filterLifecycleContent(Array.isArray(posts) ? posts : [], "post");
+  const source = await filterContactContent(await filterLifecycleContent(Array.isArray(posts) ? posts : [], "post"), viewerSubAcc?.user_id, "post");
   if (!source.length) return [];
 
   const ownerIds = Array.from(
@@ -7796,6 +7798,7 @@ async function filterPostsByPrivateAccess({
 }
 
 async function resolvePostPrivateAccess({ post, viewerSubAcc, verseType, verseId = null }) {
+  if (!(await filterContactContent([post], viewerSubAcc?.user_id, "post")).length) return { canView: false, visibilityDenied: true, access: null, ownerSubAcc: null };
   const selfVerseId = normalizeRuntimeVerseId(post?.verse_id ?? post?.verseId);
   if (selfVerseId) {
     const authorizedPost = await fetchAuthorizedSelfVersePost({
@@ -8358,6 +8361,7 @@ export async function getVersePosts(req, res) {
 }
 
 export async function resolveVerse(req, res) {
+  privatePreviewCache(res);
   const traceId = getTraceId(req, res);
 
   try {
@@ -8369,6 +8373,9 @@ export async function resolveVerse(req, res) {
 
     try {
       const verseId = await verseModel.resolveVerseIdByName(verseName);
+      const verse = await verseModel.fetchVerseById(verseId);
+      const access = await versePreviewAccess({ verse, userId: req.user?.id, membership: verseModel.fetchActiveMembership });
+      if (access === 'denied') return sendError(res, traceId, 404, "Verse not found");
       // Platform containment, class `direct_entry`: a quarantined Verse does
       // not resolve, so its URL does not open for anybody, member or owner.
       // A RESTRICTED Verse still resolves — a restriction stops Rora admitting
@@ -8715,6 +8722,9 @@ export async function createDmThread(req, res) {
       return res.status(400).json({ error: "DM requires at least 1 other participant" });
     }
 
+    await assertContactPersonas(userId, members);
+    await assertDirectMessagePersonas(userId, members);
+
     // Idempotent direct DM: if a 1:1 thread already exists, reuse it.
     if (!isGroup && members.length === 2) {
       const otherSubAccId = members.find((id) => String(id) !== String(me.id)) || null;
@@ -8789,6 +8799,7 @@ export async function createDmThread(req, res) {
 
     return res.json({ thread: normalizeVerseDmThread(thread) });
   } catch (err) {
+    if (["blocked_contact", "contact_authority_unavailable", "dm_policy_blocked"].includes(err?.code)) return res.status(err.status || 403).json({error:"Contact is unavailable",code:err.code});
     logger.error({ err, context: 'createDmThread' }, 'Failed to create DM thread');
     return res.status(500).json({ error: "Failed to create thread" });
   }
@@ -8895,6 +8906,7 @@ export async function sendDmMessage(req, res) {
       : [];
 
     const memberIds = await verseModel.getDmThreadMemberSubAccIds({ threadId });
+    if (memberIds.length <= 2) { await assertContactPersonas(userId, memberIds); await assertDirectMessagePersonas(userId, memberIds); }
     for (const recipientId of memberIds) {
       if (String(recipientId) === String(subAcc.id)) continue;
 
@@ -9010,6 +9022,7 @@ export async function sendDmMessage(req, res) {
 
     return res.json({ message: projectVerseMessageForResponse(msg) });
   } catch (err) {
+    if (["blocked_contact","contact_authority_unavailable","dm_policy_blocked"].includes(err?.code)) return res.status(err.status||403).json({error:"Contact is unavailable",code:err.code});
     logger.error({ err, context: 'sendDmMessage' }, 'Failed to send DM message');
     return res.status(500).json({ error: "Failed to send message", detail: err?.message || null });
   }
@@ -9107,6 +9120,7 @@ async function mutateDmMessage(req, res, operation) {
       ? res.json({ ok: true, deleted: true, messageId })
       : res.json({ ok: true, message: projectVerseMessageForResponse(message) });
   } catch (err) {
+    if (["blocked_contact", "contact_authority_unavailable", "dm_policy_blocked"].includes(err?.code)) return res.status(err.status || 403).json({error:"Contact is unavailable",code:err.code});
     logger.error({ err, operation, context: "mutateDmMessage" }, "Failed to mutate DM message");
     return res.status(500).json({ error: `Failed to ${operation} message` });
   }
@@ -10605,6 +10619,9 @@ export async function sendChatMessage(req, res) {
       }
     }
 
+    if (replyToId && !(await filterContactContent([{id:replyToId}], userId, "verse_chat_message")).length)
+      return res.status(403).json({error:"Contact is unavailable",code:"blocked_contact",traceId});
+
     trackerLog(traceId, "chat_routing", {
       endpoint: "sendChatMessage",
       userId,
@@ -10849,6 +10866,7 @@ async function mutateChatMessage(req, res, operation) {
       ? res.json({ ok: true, deleted: true, messageId })
       : res.json({ ok: true, message: projectVerseMessageForResponse(message) });
   } catch (err) {
+    if (["blocked_contact", "contact_authority_unavailable", "dm_policy_blocked"].includes(err?.code)) return res.status(err.status || 403).json({error:"Contact is unavailable",code:err.code});
     const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
     if (authorityResponse) return authorityResponse;
     logger.error({ err, operation, context: "mutateChatMessage" }, "Failed to mutate chat message");
@@ -17559,6 +17577,7 @@ export async function getMyVerses(req, res) {
 }
 
 export async function getVersePreview(req, res) {
+  privatePreviewCache(res);
   const traceId = getTraceId(req, res);
   try {
     const slug = String(req.params?.slug || "").trim();
@@ -17571,40 +17590,17 @@ export async function getVersePreview(req, res) {
       return sendError(res, traceId, 404, "Verse not found");
     }
 
-    // Platform containment, class `preview`, checked BEFORE the owner-governed
-    // status and visibility below. The order matters for honesty: a contained
-    // Verse gets a 451 that says the platform withheld it, not a 404 that
-    // pretends it does not exist.
-    //
-    // CLOSURE PASS — this now blocks at RESTRICTED too. The preview page exists
-    // to turn a visitor into a member, and a restricted Verse admits nobody
-    // new; rendering a page whose only action is refused is worse than saying
-    // so up front.
+    const verse = await verseModel.fetchVerseById(resolved.verse_id);
+    const token = String(req.get?.('X-Verse-Invite') || '').trim();
+    const invite = token && token.length <= 256 ? await verseModel.fetchInviteByToken(token) : null;
+    const access = await versePreviewAccess({ verse, userId: req.user?.id, invite,
+      membership: verseModel.fetchActiveMembership });
+    if (access === 'denied') return sendError(res, traceId, 404, "Verse not found");
     if (await refuseIfContained(res, resolved.verse_id, {
       blockAt: blockStatesFor(ACCESS_CLASS.PREVIEW),
     })) return undefined;
-
-    const verse = await verseModel.fetchVerseById(resolved.verse_id);
-    const status = String(verse?.status || "").trim().toLowerCase();
-    if (!verse || !["active", "dormant"].includes(status)) {
-      return sendError(res, traceId, 404, "Verse not found");
-    }
-    if (String(verse.visibility || "").trim().toLowerCase() === "private" && status !== "dormant") {
-      return sendError(res, traceId, 404, "Verse not found");
-    }
-    if (String(verse.visibility || "").trim().toLowerCase() === "private" && status === "dormant") {
-      const viewerId = Number(req.user?.id || 0);
-      const isOwner = viewerId > 0 && Number(verse.owner_user_id) === viewerId;
-      const membership = viewerId > 0 && !isOwner
-        ? await verseModel.fetchActiveMembership(verse.verse_id, viewerId)
-        : null;
-      if (!isOwner && !membership) return sendError(res, traceId, 404, "Verse not found");
-    }
-
-    const preview = await buildVersePreviewPayload({
-      verse,
-      userId: req.user?.id || null,
-    });
+    const preview = access === 'invitation' ? invitationPreview(verse, req.user?.id)
+      : await buildVersePreviewPayload({ verse, userId: req.user?.id || null });
 
     return res.json({
       ...preview,
@@ -18550,6 +18546,7 @@ export async function createVerseInvite(req, res) {
       ? Number(rawRecipient)
       : null;
 
+    if (recipientUserId) await assertContactUsers(userId, [recipientUserId]);
     const invite = await verseModel.insertVerseInvite({
       verse_id: verseId,
       created_by: userId,
@@ -18620,6 +18617,7 @@ export async function createVerseInvite(req, res) {
       traceId,
     });
   } catch (err) {
+    if (["blocked_contact", "contact_authority_unavailable", "dm_policy_blocked"].includes(err?.code)) return res.status(err.status || 403).json({error:"Contact is unavailable",code:err.code});
     logError({ traceId, where: "createVerseInvite", req, err });
     return sendError(res, traceId, 500, "Failed to create invite");
   }
@@ -18627,6 +18625,7 @@ export async function createVerseInvite(req, res) {
 
 // 4E — GET /verses/join/:token (public preview)
 export async function resolveVerseInvite(req, res) {
+  privatePreviewCache(res);
   const traceId = getTraceId(req, res);
   try {
     const token = req.params.token;
@@ -18661,22 +18660,10 @@ export async function resolveVerseInvite(req, res) {
     const verse = await verseModel.fetchVerseById(invite.verse_id);
     if (!verse) return sendError(res, traceId, 404, "Verse not found");
 
-    const memberCount = await verseModel.countActiveMembers(invite.verse_id);
-    const ownerDisplayName = await verseModel.fetchOwnerDisplayName(verse.owner_user_id);
-
-    const heroUi = verse.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui || null;
-
+    if (verse.status !== 'active' || !inviteAllowsPreview(invite, verse, req.user?.id))
+      return sendError(res, traceId, 404, "Invite not found");
     return res.json({
-      verse: {
-        verse_id: verse.verse_id,
-        slug: verse.slug,
-        name: verse.compiled_payload?.name || null,
-        template_key: verse.template_key,
-        visibility: verse.visibility,
-        member_count: memberCount,
-        owner_display_name: ownerDisplayName,
-        hero_ui: heroUi,
-      },
+      verse: invitationPreview(verse).verse,
       invite: {
         expires_at: invite.expires_at,
         max_uses: invite.max_uses,
@@ -18718,6 +18705,9 @@ export async function acceptVerseInvite(req, res) {
     // Load verse
     const verse = await verseModel.fetchVerseById(invite.verse_id);
     if (!verse) return sendError(res, traceId, 404, "Verse not found");
+
+    if (verse.status !== 'active' || !inviteAllowsPreview(invite, verse, userId))
+      return sendError(res, traceId, 404, "Invite not found");
 
     // PHASE-10B: surface the compiled defaultSurface so the frontend
     // entry-path helper (resolveVerseEntryPath) can route to the verse's

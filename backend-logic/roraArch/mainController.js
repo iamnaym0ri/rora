@@ -1,3 +1,4 @@
+import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import express from "express";
 import { upload, uploadChat } from "../middlewares/multer.js";
@@ -306,6 +307,7 @@ function stashOAuthIntent(req, provider, forcedIntent = "") {
     provider: providerKey,
     intent,
     initiatingUserId: intent === "connect" ? Number(req.session.user?.id) : null,
+    profileImport: providerKey === "discord" && intent === "connect" && req.query?.profile_import === "1",
     createdAt: Date.now(),
     maxAgeMs: OAUTH_INTENT_MAX_AGE_MS,
     trace,
@@ -319,7 +321,7 @@ function stashOAuthIntent(req, provider, forcedIntent = "") {
       provider: providerKey,
       intent,
       debugRequested,
-      sessionId: req.sessionID || "none",
+
       origin: req.headers?.origin || "",
     },
     "OAuth start",
@@ -389,6 +391,7 @@ function beginOAuth(provider, strategy, options = {}, forcedIntent = "") {
     return passport.authenticate(strategy, {
       session: false,
       ...options,
+      ...(provider === "discord" ? {scope: discordScopes(req.session?.oauthIntent?.profileImport === true)} : {}),
     })(req, res, next);
   };
 }
@@ -481,7 +484,7 @@ function logOAuthCallbackEntry(provider) {
         debugRequested,
         hasCode,
         hasState,
-        sessionId: req.sessionID || "none",
+
         sessionUserId,
       },
       "OAuth callback entry",
@@ -784,7 +787,7 @@ router.get("/me", async (req, res) => {
         origin: req.headers.origin || "none",
         referer: String(req.headers.referer || "none").slice(0, 120),
         cookiePresent: Boolean(req.headers.cookie),
-        sessionId: req.sessionID || "none",
+
         hasUser: Boolean(req.session?.user),
       },
       "/me tripwire",
@@ -925,7 +928,7 @@ router.get("/auth/oauth/tripwire", (req, res) => {
   }
 
   return res.status(200).json({
-    sessionId: req.sessionID || null,
+
     oauthIntent: req.session?.oauthIntent || null,
     oauthLast: req.session?.oauthLast || null,
     user: req.session?.user ? {
@@ -957,7 +960,7 @@ const OAUTH_SCOPES = {
   },
   connect: {
     google: ["profile", "email"],
-    discord: ["identify", "email", "connections"],
+    discord: ["identify", "email"],
   },
 };
 
@@ -2117,6 +2120,7 @@ router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
     if (verseActivityData) activity.verseActivity = verseActivityData;
 
     const connectorCards = (linkedConnectorRows || [])
+      .filter(row => mayShowDiscordImport(row, viewerRelation))
       .map((row) => connectors.buildConnectorCardView(row))
       .filter(Boolean);
     if (connectorCards.length > 0) {

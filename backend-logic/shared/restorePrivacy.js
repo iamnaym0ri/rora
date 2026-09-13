@@ -4,8 +4,8 @@ import {createHash} from 'node:crypto';
 export const snapshotHash=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function validateRestoreSnapshot(snapshot,{now=new Date()}={}){
  const age=+now-Date.parse(snapshot.capturedAt);
- if(snapshot.schema!==2||!Number.isFinite(age)||age<0||age>3600000||!snapshot.authorityReference)throw new Error('fresh_restore_authority_required');
- for(const key of ['accounts','removedMedia','liveObjects','adminControls','reviewedRecords','closedRightsRecords'])if(!Array.isArray(snapshot[key]))throw new Error('incomplete_restore_authority');
+ if(snapshot.schema!==3||!Number.isFinite(age)||age<0||age>3600000||!snapshot.authorityReference)throw new Error('fresh_restore_authority_required');
+ for(const key of ['accounts','removedMedia','liveObjects','adminControls','reviewedRecords','closedRightsRecords','currentControls','verseStates'])if(!Array.isArray(snapshot[key]))throw new Error('incomplete_restore_authority');
  if(snapshot.accounts.some(a=>!Number.isSafeInteger(Number(a.id))||Number(a.id)<1||typeof a.hidden!=='boolean'))throw new Error('invalid_restore_accounts');
  return snapshot;
 }
@@ -28,6 +28,18 @@ export async function applyRestorePrivacyOverlay(db,snapshot){
     FROM rora WHERE NOT id=ANY($3::bigint[]) OR id=ANY($2::bigint[])
     ON CONFLICT(user_id) DO UPDATE SET restoration_reference=excluded.restoration_reference,reason=excluded.reason,captured_at=excluded.captured_at,review_after=excluded.review_after`,
     [snapshot.authorityReference,hidden,present,snapshot.capturedAt]);
+  // Current restrictions and holds are independent. Never clear unrelated
+  // restrictions from the backup when overlaying a fresh decision.
+  const controlTables={safety_media_holds:['case_reference','bucket','object_key'],copyright_use_restrictions:['case_reference','source_table','source_id','object_scope'],copyright_media_holds:['case_reference','bucket','object_key'],verse_platform_containment:['verse_id'],media_storage_fences:['bucket','object_key']};
+  for(const item of snapshot.currentControls){
+   const keys=controlTables[item.table];if(!keys)throw new Error('invalid_restore_control');
+   const {rows}=await db.query("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name=$1 AND is_generated='NEVER'",[item.table]);
+   const cols=rows.map(r=>r.column_name).filter(k=>Object.hasOwn(item.record,k));
+   if(!keys.every(k=>cols.includes(k)))throw new Error('restore_control_schema_missing');
+   const quote=s=>'"'+s.replaceAll('"','""')+'"';
+   await db.query(`INSERT INTO public.${item.table} (${cols.map(quote)}) SELECT ${cols.map(quote)} FROM jsonb_populate_record(NULL::public.${item.table},$1::jsonb) ON CONFLICT (${keys.map(quote)}) DO UPDATE SET ${cols.filter(k=>!keys.includes(k)).map(k=>`${quote(k)}=EXCLUDED.${quote(k)}`).join(',')}`,[item.record]);
+  }
+  for(const verse of snapshot.verseStates)await db.query('UPDATE verses SET status=$2,visibility=$3 WHERE verse_id=$1',[verse.verse_id,verse.status,verse.visibility]);
   // No replayed cookies, signup/verification tokens or public bucket flags.
   await db.query('DELETE FROM session; DELETE FROM pending_signups; DELETE FROM email_verification_codes; UPDATE storage.buckets SET public=false');
   // Only restored metadata exists at this stage. The separate importer skips
@@ -68,4 +80,14 @@ export async function applyRestorePrivacyOverlay(db,snapshot){
   if(counts.public_buckets||counts.sessions)throw new Error('restore_privacy_overlay_failed');
   await db.query('COMMIT');return {...counts,state:'quarantine_only',authorityReference:snapshot.authorityReference};
  }catch(e){await db.query('ROLLBACK');throw e;}
+}
+
+export async function verifyRecoverySchema(db,changes){
+ const ledger=(await db.query("SELECT id,sha256 FROM rora_legal_migrations WHERE id LIKE '2026-09-12:%'")).rows;
+ for(const [key,sql] of Object.entries(changes)){
+  const id=`2026-09-12:risk-${key.toLowerCase()}-v1`;
+  if(!ledger.some(row=>row.id===id&&row.sha256===snapshotHash(sql)))throw Error('recovery_point_schema_requires_isolated_upgrade_rehearsal');
+ }
+ const definition=(await db.query("SELECT pg_get_functiondef('account_is_hidden(bigint)'::regprocedure) value")).rows[0].value;
+ if(!definition.includes('account_restore_restrictions'))throw Error('restoration_read_restriction_missing');
 }

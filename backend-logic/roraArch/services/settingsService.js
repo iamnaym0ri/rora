@@ -2,7 +2,6 @@ import * as settingsModel from "../models/settingsModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as blockModel from "../models/blockModel.js";
-import * as recommendationV2Model from "../models/recommendationV2Model.js";
 import { supabase } from "../../shared/db.js";
 import {
   MAIN_SETTINGS_VERSION,
@@ -318,7 +317,7 @@ export async function getSettings(req, res) {
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
   try {
-    const defaults = buildDefaults(req.user);
+    const defaults = buildDefaults(await identityModel.findUserById(userId));
     const row = await settingsModel.getSettingsRow(userId);
     let stored = clone(row?.settings || {});
 
@@ -447,7 +446,7 @@ export async function updateSettings(req, res) {
 
   // ── Persist ──
   try {
-    const defaults = buildDefaults(req.user);
+    const defaults = buildDefaults(await identityModel.findUserById(userId));
     const row = await settingsModel.getSettingsRow(userId);
     // Migrate BEFORE merging. Stamping the new version onto an unmigrated
     // document would mark it done while its old-shape keys survived — e.g. a
@@ -481,15 +480,12 @@ export async function updateSettings(req, res) {
       merged.account.name = currentAccountName;
     }
 
-    const saved = await settingsModel.upsertSettingsRow(userId, merged);
+    const explicitPaths = req.get?.('X-Rora-Privacy-Choice') === 'v1'
+      ? nestedPatchPaths(patch, sectionKey || '') : [];
+    const saved = await settingsModel.saveSettingsChoices(userId, merged, row?.updatedAt || null, explicitPaths);
 
-    // Turning taste learning off is an erasure boundary for the server-owned
-    // projection and checkpoints. Raw Hub events keep their separate product
-    // retention contract and are never read by V2 while personalization is off.
-    if (tasteLearningAllowed(existing) && !tasteLearningAllowed(merged)) {
-      await recommendationV2Model.deleteUserTasteHistory(userId);
-    }
-
+    // The settings transaction durably queues withdrawal cleanup. The scheduler
+    // retries it; a transient deletion failure cannot undo the saved preference.
     // Log structured update info
     const changedKeys = sectionKey
       ? Object.keys(patch).map((k) => `${sectionKey}.${k}`)
@@ -508,6 +504,7 @@ export async function updateSettings(req, res) {
     return res.status(200).json({
       message: "Settings updated",
       settings: saved?.settings || merged,
+      learningCleanup: tasteLearningAllowed(merged) ? undefined : "queued",
       meta: {
         source: saved?.source || row?.source || "unknown",
         updatedAt: saved?.updatedAt || null,
@@ -515,6 +512,8 @@ export async function updateSettings(req, res) {
       },
     });
   } catch (error) {
+    if (error?.code === '40001') return res.status(409).json({code:'settings_changed_reload',message:'Settings changed in another tab. Reload and choose again.'});
+    if (error?.code === '42501') return res.status(409).json({code:'privacy_choice_required',message:'Reload Settings and explicitly choose your audience before saving.'});
     logger.error({ err: error, context: 'updateSettings' }, 'Failed to update settings');
     return res.status(500).json({ message: "Failed to update settings" });
   }

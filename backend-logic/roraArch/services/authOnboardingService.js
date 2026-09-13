@@ -163,6 +163,7 @@ function consumeOAuthIntent(req, provider) {
   return {
     intent: normalizeOAuthIntent(snapshot.intent),
     initiatingUserId: snapshot.initiatingUserId,
+    profileImport: snapshot.profileImport === true,
     trace: String(snapshot.trace || queryTrace || "").trim(),
     debugRequested: snapshot.debugRequested === true || queryDebug,
     next: normalizeNextPath(snapshot.next) || queryNext,
@@ -306,6 +307,7 @@ async function createUserAndSetSession(req, {
   // Persist settings row with defaults
   try {
     const settingsDefaults = buildNewAccountSettings({
+      birth_date: userRow.birth_date || birthDate,
       username: userRow.username,
       email: userRow.email,
       name: userRow.name || name || null,
@@ -1241,7 +1243,9 @@ export async function handleConnectCallback(req, res, profile, oauthContext = {}
   const returnUrl = resolveConnectReturnTarget();
   const debugParams = makeOAuthDebugParams(oauthContext, "connect");
 
+  let importResult = oauthContext.profileImport ? "unavailable" : null;
   const finish = (params, bucket) => {
+    if (importResult) params = {...params, import_result: importResult};
     setOAuthTripwireSnapshot(req, {
       trace,
       provider,
@@ -1281,8 +1285,8 @@ export async function handleConnectCallback(req, res, profile, oauthContext = {}
     // Already linked to THIS account — pressing Connect twice is not an error,
     // so report the true state rather than a failure.
     if (existing && Number(existing.user_id) === userId) {
-      if (profile.connectorSnapshot) {
-        try { await linkDiscordConnector(userId, profile.connectorSnapshot); }
+      if (oauthContext.profileImport && profile.connectorSnapshot) {
+        try { await linkDiscordConnector(userId, profile.connectorSnapshot); importResult = profile.connectorSnapshot.connectionsFetched === false ? "partial" : "saved"; }
         catch (error) { logger.warn({ code: error?.code, context: "connect.connectorRefresh" }, "Linked identity retained; profile refresh unavailable"); }
       }
       return await finish({ connected: provider, already: "1" }, "connect_already_mine");
@@ -1311,9 +1315,10 @@ export async function handleConnectCallback(req, res, profile, oauthContext = {}
     // Discord — which is what they asked for — and the card fills in on the
     // next link. Failing the whole flow here would undo a successful link over
     // a display concern.
-    if (profile.connectorSnapshot) {
+    if (oauthContext.profileImport && profile.connectorSnapshot) {
       try {
         await linkDiscordConnector(userId, profile.connectorSnapshot);
+        importResult = profile.connectorSnapshot.connectionsFetched === false ? "partial" : "saved";
       } catch (connectorErr) {
         logger.error(
           { err: connectorErr, userId, provider, trace, context: "authOnboarding.connect.connector" },
@@ -1456,7 +1461,7 @@ export async function disconnectProvider(req, res) {
     // The model removes the derived connector and identity atomically.
     logger.info({ userId, provider, context: "authOnboarding.disconnect" }, "Provider disconnected");
     return res.status(200).json({
-      message: `${describeProviders([provider])} disconnected. You can reconnect it any time.`,
+      message: provider === "discord" ? "Discord link removed from Rora. To remove Discord app authorization, open Discord User Settings → Authorized Apps and deauthorize Rora." : `${describeProviders([provider])} disconnected. You can reconnect it any time.`,
       provider,
       remainingProviders: linked.filter((p) => p !== provider),
     });

@@ -34,3 +34,10 @@ it('omits birthdays and eligibility details at every structured log depth', () =
  const output = minimizeLogFields({birth_date:'2000-02-29',birthDate:'2000-02-29',nested:{dateOfBirth:'2000-02-29',birth_hash:'private-hash',eligibility_review_reason:'private-reason',status:'held'}});
  expect(output).toEqual({nested:{status:'held'}});
 });
+
+it('production logger transport removes aliases, nested credentials, child bindings and URL/query text',async()=>{
+ const {createLogger}=await import('../shared/logger.js');let output='';const sink=new Writable({write(chunk,_encoding,done){output+=chunk.toString();done();}});
+ const log=createLogger({destination:sink,pretty:false}).child({Session_ID:'SESSION_SENTINEL',requestId:'fixture-trace'});
+ log.info({sessionID:'SESSION_SENTINEL',nested:{sid:'SID_SENTINEL',OAuth_State:'STATE_SENTINEL',authorizationCode:'CODE_SENTINEL',accessToken:'TOKEN_SENTINEL',requestURL:'https://fixture.test/CREDENTIAL_SENTINEL?code=QUERY_SENTINEL'},state:'running',attempts:2,err:Object.assign(Error('ERROR_SENTINEL'),{code:'ETIMEDOUT',cause:{sessionId:'CAUSE_SENTINEL'}})},'fetch https://fixture.test/PATH_SENTINEL?code=CODE_SENTINEL session_id=TEXT_SENTINEL');
+ expect(output).not.toContain('SENTINEL');const row=JSON.parse(output);expect(row.requestId).toBe('fixture-trace');expect(row.state).toBe('running');expect(row.attempts).toBe(2);expect(row.err.code).toBe('ETIMEDOUT');
+});

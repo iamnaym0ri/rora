@@ -83,7 +83,7 @@ async function syncMainSettingsAccountSnapshot(userId, sessionUser) {
   if (!Number.isFinite(Number(userId)) || Number(userId) <= 0) return;
 
   try {
-    const defaults = buildDefaults(sessionUser);
+    const defaults = buildDefaults(await identityModel.findUserById(userId));
     const row = await settingsModel.getSettingsRow(userId);
     const existing = deepMerge(defaults, clone(row?.settings || {}));
     const nextSettings = {

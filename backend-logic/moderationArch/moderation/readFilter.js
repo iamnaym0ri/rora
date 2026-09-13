@@ -1,3 +1,4 @@
+import {filterContactContent} from '../../roraArch/services/contactBoundary.js';
 /**
  * Moderation Read Filter
  *
@@ -41,6 +42,7 @@ export async function filterContentList(items, {
   getIdFromItem = (item) => String(item.id),
 } = {}) {
   if (!items || items.length === 0) return [];
+  if (!viewerTier || !isTierAtLeast(viewerTier, PRIVILEGE_TIERS.MOD)) items = await filterContactContent(items, viewerUserId, subjectType, getIdFromItem);
   items = await filterLifecycleContent(items, subjectType, getIdFromItem);
   if (!items.length) return [];
 
@@ -91,6 +93,7 @@ export async function filterSingleItem(item, {
   getIdFromItem = (it) => String(it.id),
 } = {}) {
   if (!item || !(await filterLifecycleContent([item], subjectType, getIdFromItem)).length) return null;
+  if ((!viewerTier || !isTierAtLeast(viewerTier, PRIVILEGE_TIERS.MOD)) && !(await filterContactContent([item], viewerUserId, subjectType, getIdFromItem)).length) return null;
   const sid = getIdFromItem(item);
   const modState = await repository.getSubjectState(subjectType, sid);
   const alreadyReported = await repository.hasUserReported(viewerUserId, subjectType, sid);
@@ -112,6 +115,7 @@ export async function annotateContentPackets(packets, {
   viewerTier = null,
 } = {}) {
   if (!packets || packets.length === 0) return [];
+  if (!viewerTier || !isTierAtLeast(viewerTier, PRIVILEGE_TIERS.MOD)) packets = await filterContactContent(packets, viewerUserId, SUBJECT_TYPES.POST, p => p.content?.contentId);
   packets = await filterLifecycleContent(packets, SUBJECT_TYPES.POST, (p) => p.content?.contentId);
   if (!packets.length) return [];
 

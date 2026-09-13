@@ -1,0 +1,20 @@
+// One bounded disposable decoder process. No files, network, or raw originals.
+import sharp from 'sharp';
+sharp.cache(false);sharp.concurrency(1);
+const MAX_BYTES=12*1024*1024,PIXELS=32*1024*1024;let size=0;const chunks=[];
+try{
+ for await(const chunk of process.stdin){size+=chunk.length;if(size>MAX_BYTES)throw Error('image_bytes_limit');chunks.push(chunk);}
+ const bytes=Buffer.concat(chunks),format=process.argv[2];
+ const image=sharp(bytes,{animated:true,failOn:'warning',limitInputPixels:PIXELS,limitInputChannels:4});
+ const meta=await image.metadata(),pages=meta.pages||1;
+ if(meta.format!==format||!meta.width||!meta.height||meta.width>8192||(meta.pageHeight||meta.height)>8192||pages>100||meta.width*meta.height>PIXELS)throw Error('image_work_limit');
+ // APNG must not silently become a still image in libvips builds without APNG.
+ if(format==='png'&&bytes.includes(Buffer.from('acTL')))throw Error('animated_png_unsupported_use_gif_or_webp');
+ let pipeline=image.autoOrient().withIccProfile('srgb').timeout({seconds:8});
+ if(format==='jpeg')pipeline=pipeline.jpeg({quality:92,mozjpeg:false});
+ if(format==='png')pipeline=pipeline.png({compressionLevel:6});
+ if(format==='webp')pipeline=pipeline.webp({lossless:true,effort:3});
+ if(format==='gif')pipeline=pipeline.gif({effort:3,reuse:true});
+ const output=await pipeline.toBuffer();if(output.length>MAX_BYTES)throw Error('image_output_limit');
+ process.stdout.write(output);
+}catch{process.exitCode=1;}

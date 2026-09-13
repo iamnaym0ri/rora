@@ -323,7 +323,7 @@ router.post("/:id/invites", requireAuth, verseService.createVerseInvite);
 // puts a live join token in a URL, a history entry, or an access log.
 router.get("/:id/invites", requireAuth, rateLimit("vinvl", 60, 60), verseService.listVerseInvites);
 router.delete("/:id/invites/id/:inviteId", requireAuth, verseService.revokeVerseInviteById);
-router.get("/join/:token", verseService.resolveVerseInvite);
+router.get("/join/:token", optionalAuth, verseService.resolveVerseInvite);
 router.post("/join/:token", requireAuth, verseService.acceptVerseInvite);
 router.delete("/:id/invites/:token", requireAuth, verseService.revokeVerseInvite);
 
@@ -429,7 +429,7 @@ router.get("/anime/watchlist", requireAuth, verseService.getWatchlist);
 router.get("/messages", requireAuth, attachVerseRuntimeContext, verseService.getMessages);
 
 //GET resolve verseName to verseId
-router.get("/resolve/:verseName", verseService.resolveVerse);
+router.get("/resolve/:verseName", optionalAuth, verseService.resolveVerse);
 
 //PATCH chatrooms 
 router.patch("/aesthetic/chatrooms", requireAuth, verseService.setAestheticChatrooms);

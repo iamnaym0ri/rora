@@ -175,7 +175,7 @@ export default function SettingsPage() {
   // people can see it. Behaviour (Spotify listening) keeps its own self-by-
   // default key, `connectorActivityVisibility`.
   const linkedAccountsVisibility = String(
-    draftSettings?.privacy?.linkedAccountsVisibility || "public"
+    draftSettings?.privacy?.linkedAccountsVisibility || "self"
   ).toLowerCase();
 
   const setLinkedAccountsVisibility = useCallback(async (value) => {
@@ -185,7 +185,7 @@ export default function SettingsPage() {
       await axios.patch("/rora/main/settings", {
         section: "privacy",
         updates: { linkedAccountsVisibility: value },
-      });
+      }, {headers:{"X-Rora-Privacy-Choice":"v1"}});
       await reload();
       toast.success(
         value === "public"
@@ -376,6 +376,11 @@ export default function SettingsPage() {
       setLinkedAccountsNotice("The connection was not saved. Connect again to retry.");
       return;
     }
+    if (["partial", "unavailable"].includes(pending.importResult)) {
+      setLinkedAccountsNotice("Discord is linked. The optional profile import was incomplete or unavailable. You can retry Import profile; your sign-in link is saved.");
+      toast("Discord linked; profile import needs attention.", {id:"discord-import-status"});
+      return;
+    }
     const copy = describeConnectSuccess(pending.provider, pending.already);
     setLinkedAccountsNotice(copy.message);
     if (pending.already) toast(copy.title, { id: "connect-already" });
@@ -398,7 +403,7 @@ export default function SettingsPage() {
     if (!connected && !error) return;
 
     if (connected === "google" || connected === "discord") {
-      pendingConnectionRef.current = { provider: connected, already, userId: user.id };
+      pendingConnectionRef.current = { provider: connected, already, userId: user.id, importResult: params.get("import_result") };
       setLinkedAccountsNotice("Checking the completed connection…");
       void loadConnectedAccounts();
     }
@@ -419,6 +424,7 @@ export default function SettingsPage() {
     }
 
     params.delete("connected");
+    params.delete("import_result");
     params.delete("error");
     params.delete("already");
     params.delete("provider");
@@ -435,11 +441,11 @@ export default function SettingsPage() {
     );
   }, [user?.id, location.pathname, location.search, navigate, refreshUser, loadConnectedAccounts]);
 
-  const startProviderLink = useCallback((provider) => {
+  const startProviderLink = useCallback((provider, importProfile = false) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
     if (!cleanProvider) return;
     setConnectingProvider(cleanProvider);
-    window.location.href = buildBackendUrl(`/rora/main/auth/connect/${cleanProvider}/start`);
+    window.location.href = buildBackendUrl(`/rora/main/auth/connect/${cleanProvider}/start${importProfile === true && cleanProvider === "discord" ? "?profile_import=1" : ""}`);
   }, []);
 
   const disconnectProviderLink = useCallback(async (provider, password) => {
@@ -1030,10 +1036,7 @@ export default function SettingsPage() {
                     {justConnected === "google" ? "Google" : "Discord"} connected — who should see it?
                   </p>
                   <p className="main-settings-connect-prompt-body">
-                    Your linked accounts show on your profile: how long you've been on
-                    {justConnected === "google" ? " Google" : " Discord"}, and any accounts it has
-                    verified for you. That's what tells people you're a real person rather than a
-                    throwaway. You can change this any time.
+                    Your account link is saved. Optional profile imports start private. Choose a wider audience only if you want to share those details. You can change this any time.
                   </p>
                   <div className="main-settings-connect-prompt-actions">
                     <button
@@ -1127,9 +1130,15 @@ export default function SettingsPage() {
                 onDisconnect={disconnectProviderLink}
               />
 
+              {linkedAccounts.discord.connected ? (
+                <SettingsRow label="Import Discord profile" description="Optional: import your Discord display name, avatar and supported verified account names. Discord will ask for connection access. The import starts private; use Linked Accounts to share it.">
+                  <button type="button" className="main-settings-connected-refresh" disabled={!!connectingProvider || !!disconnectingProvider} onClick={() => startProviderLink("discord", true)}>Import profile</button>
+                </SettingsRow>
+              ) : null}
+              <p className="main-settings-connected-note">Removing the Rora link removes its stored Discord profile. To remove remote authorization, open Discord User Settings → Authorized Apps and deauthorize Rora.</p>
               <SettingsRow
                 label="Refresh status"
-                description="Fetches provider link status from the auth identity table."
+                description="Checks whether your account is currently linked."
               >
                 <button
                   type="button"

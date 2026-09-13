@@ -1,9 +1,12 @@
+import sharp from 'sharp';
+const validPng=await sharp({create:{width:2,height:2,channels:3,background:'red'}}).png().toBuffer();
+const otherPng=await sharp({create:{width:2,height:2,channels:3,background:'blue'}}).png().toBuffer();
 import test from 'node:test';
 import assert from 'node:assert/strict';
 process.env.SUPABASE_URL ||= 'http://127.0.0.1:1';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'synthetic-no-network';
 const { stageMediaUpload, cleanupStagedMediaUploads } = await import('../shared/stagedMediaUpload.js');
-const file = { buffer: Buffer.from('original synthetic bytes'), originalname: 'proof.png', mimetype: 'image/png', roraUploadAttempt: 'retry-12345:image:1' };
+const file = { buffer: validPng, originalname: 'proof.png', mimetype: 'image/png', roraUploadAttempt: 'retry-12345:image:1' };
 function fixture() {
   let stage, stored, uploads = 0, registrations = 0;
   const state = { failReserve: false, failFinish: false, lostResponse: false };
@@ -41,7 +44,7 @@ test('lost storage response verifies exact bytes; failed completion retries one 
 test('conflicting preexisting bytes are never overwritten or published',async()=>{
   const {client}=fixture();await stageMediaUpload(args,client);
   client.rpc=async()=>({data:{id:'stage',status:'reserved',object_key:'same'}});
-  await assert.rejects(stageMediaUpload({...args,file:{...file,buffer:Buffer.from('different bytes')}},client),e=>e.code==='media_upload_incomplete');
+  await assert.rejects(stageMediaUpload({...args,file:{...file,buffer:otherPng}},client),e=>e.code==='media_upload_incomplete');
 });
 test('cleanup stays retryable when removal fails',async()=>{
   const calls=[];const db={rpc:async(name)=>{calls.push(name);return {data:[{id:'stage',bucket:'rora-media',object_key:'pending'}]};}};

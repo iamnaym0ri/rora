@@ -205,14 +205,14 @@ async function sendSectionPatch(sectionKey, patch) {
   };
 
   try {
-    return await axios.patch("/rora/main/settings", payloadLegacy);
+    return await axios.patch("/rora/main/settings", payloadLegacy, {headers:{"X-Rora-Privacy-Choice":"v1"}});
   } catch (legacyError) {
     if (shouldTryObjectShape(legacyError)) {
       try {
-        return await axios.patch("/rora/main/settings", payloadObject);
+        return await axios.patch("/rora/main/settings", payloadObject, {headers:{"X-Rora-Privacy-Choice":"v1"}});
       } catch (objectError) {
         if (shouldTryPost(objectError)) {
-          return axios.post("/rora/main/settings", payloadObject);
+          return axios.post("/rora/main/settings", payloadObject, {headers:{"X-Rora-Privacy-Choice":"v1"}});
         }
         throw objectError;
       }
@@ -220,10 +220,10 @@ async function sendSectionPatch(sectionKey, patch) {
 
     if (shouldTryPost(legacyError)) {
       try {
-        return await axios.post("/rora/main/settings", payloadLegacy);
+        return await axios.post("/rora/main/settings", payloadLegacy, {headers:{"X-Rora-Privacy-Choice":"v1"}});
       } catch (legacyPostError) {
         if (shouldTryObjectShape(legacyPostError)) {
-          return axios.post("/rora/main/settings", payloadObject);
+          return axios.post("/rora/main/settings", payloadObject, {headers:{"X-Rora-Privacy-Choice":"v1"}});
         }
         throw legacyPostError;
       }

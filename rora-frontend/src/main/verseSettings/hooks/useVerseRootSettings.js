@@ -93,7 +93,7 @@ function shouldFallbackToLegacyShape(error) {
 
 async function sendVerseRootPatch(payload) {
   try {
-    return await axios.patch("/rora/main/verses/settings-root", payload);
+    return await axios.patch("/rora/main/verses/settings-root", payload, {headers:{"X-Rora-Privacy-Choice":"v1"}});
   } catch (error) {
     if (!shouldFallbackToLegacyShape(error)) throw error;
 
@@ -106,7 +106,7 @@ async function sendVerseRootPatch(payload) {
     return axios.patch("/rora/main/verses/settings-root", {
       section: sectionKey,
       updates,
-    });
+    }, {headers:{"X-Rora-Privacy-Choice":"v1"}});
   }
 }
 

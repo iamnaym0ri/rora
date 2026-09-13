@@ -21,7 +21,7 @@ try{await source.connect();
  const latest=(await source.query('SELECT to_jsonb(n) record FROM user_case_notes n WHERE id=$1',[note])).rows[0].record;
  const hash=(await source.query("SELECT admin_record_hash_v1('note',$1) hash",[String(note)])).rows[0].hash;
  const c={record_kind:'note',record_key:String(note),subject_ids:[88997],state:'cleared',purpose:'rights_compliance',assessment_reference:'synthetic:correction',content_hash:hash,erasure_clearances:{},reviewed_at:now.toISOString(),review_due_at:later,expires_at:later,hold_reference:null,hold_until:null,hold_review_at:null};
- const snapshot={schema:2,closedRightsRecords:[],capturedAt:now.toISOString(),authorityReference:'synthetic:fresh-source-after-backup',
+ const snapshot={schema:3,currentControls:[],verseStates:[],closedRightsRecords:[],capturedAt:now.toISOString(),authorityReference:'synthetic:fresh-source-after-backup',
   accounts:(await source.query('SELECT id,account_is_hidden(id) hidden FROM rora WHERE id<>88998')).rows.map(a=>({...a,hidden:a.hidden||Number(a.id)===88999})),
   removedMedia:[{bucket:'restore-proof',object_key:'removed.png',request_id:991,removed_at:now.toISOString(),review_after:later}],
   liveObjects:[{bucket:'restore-proof',object_key:'kept.png'}],adminControls:[c],reviewedRecords:[{kind:'note',key:String(note),record:latest}]};

@@ -1,3 +1,4 @@
+import {assertLegalInputBoundary,assertLegalProviderBoundary} from "../../../intelligenceArch/contract/legalInputBoundary.mjs";
 // Translation Layer V1 — the model provider seam.
 //
 // One thin interface so no other file in the translation layer knows which
@@ -253,6 +254,8 @@ export async function generateStructured({
 
   const mapped = ROUTE_BY_CALL_KIND[callKind] || null;
   const route = mapped && callRole ? { ...mapped, callRole } : mapped;
+  assertLegalInputBoundary({workload:route?.workload,content});
+  if (modelOverride || !route) assertLegalProviderBoundary(route?.workload, "anthropic");
   let result;
   try {
     if (route && !modelOverride) {

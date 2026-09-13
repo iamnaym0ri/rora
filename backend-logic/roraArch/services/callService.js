@@ -1,3 +1,4 @@
+import {assertContactUsers, assertContactPersonas} from "./contactBoundary.js";
 /**
  * Call Service — VC Foundation + LiveKit Provider Wiring
  *
@@ -842,6 +843,14 @@ async function logCallEvent(sessionId, eventType, payload = {}) {
  * Works for both main (bigint) and verse (UUID) thread IDs.
  */
 async function verifyThreadMembership(userId, scope, threadId, verseKey) {
+  const table = scope === 'main' ? 'main_message_participants' : 'dm_members';
+  const field = scope === 'main' ? 'user_id' : 'subaccount_id';
+  const result = await supabase.from(table).select(field).eq('thread_id',threadId);
+  if(result.error) return false;
+  try { if(scope === 'main') await assertContactUsers(userId,(result.data||[]).map(r=>r.user_id));
+    else await assertContactPersonas(userId,(result.data||[]).map(r=>r.subaccount_id));
+  } catch { return false; }
+
   if (scope === "main") {
     const { data } = await supabase
       .from("main_message_participants")
@@ -877,6 +886,12 @@ async function verifyThreadMembership(userId, scope, threadId, verseKey) {
 }
 
 async function verifyCallAccess(userId, session) {
+  const peers = await supabase.from('call_participants').select('user_id,subaccount_id').eq('session_id',session.id).is('left_at',null);
+  if(peers.error) return false;
+  try { await assertContactUsers(userId,[session.creator_user_id,...(peers.data||[]).map(p=>p.user_id)].filter(Boolean));
+    await assertContactPersonas(userId,(peers.data||[]).map(p=>p.subaccount_id).filter(Boolean));
+  } catch { return false; }
+
   if (session.thread_id) {
     return verifyThreadMembership(userId, session.scope, session.thread_id, session.verse_key);
   }

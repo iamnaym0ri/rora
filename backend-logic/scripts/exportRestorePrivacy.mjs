@@ -9,7 +9,7 @@ async function main(){
  if(url.hostname!=='rora-data-vps.tail3e8e6b.ts.net'||url.pathname!=='/postgres')throw new Error('unexpected_authority_target');
  const db=new pg.Client({connectionString:env.DATABASE_URL,connectionTimeoutMillis:10000,application_name:'rora_restore_authority_capture'});
  try{await db.connect();await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');await db.query("SET LOCAL statement_timeout='30s'");
- const snapshot={schema:2,capturedAt:new Date().toISOString(),authorityReference:'production-postgres:'+new Date().toISOString()};
+ const snapshot={schema:3,capturedAt:new Date().toISOString(),authorityReference:'production-postgres:'+new Date().toISOString()};
  snapshot.accounts=(await db.query('SELECT id,account_is_hidden(id) hidden FROM rora ORDER BY id')).rows;
  snapshot.removedMedia=(await db.query('SELECT * FROM media_erasure_ledger ORDER BY bucket,object_key')).rows;
  snapshot.liveObjects=[];
@@ -22,6 +22,12 @@ async function main(){
   snapshot.liveObjects.push(...page);if(page.length<100)break;
   const last=page.at(-1);cursor=[last.bucket,last.object_key];
  }
+ snapshot.currentControls=[];
+ for(const [table,where] of [['safety_media_holds','expires_at>clock_timestamp()'],['copyright_use_restrictions','active'],['copyright_media_holds','expires_at>clock_timestamp()'],['verse_platform_containment','true'],['media_storage_fences',"state<>'live'"]]){
+  const rows=(await db.query(`SELECT to_jsonb(t) record FROM public.${table} t WHERE ${where}`)).rows;
+  snapshot.currentControls.push(...rows.map(row=>({table,record:row.record})));
+ }
+ snapshot.verseStates=(await db.query('SELECT verse_id,status,visibility FROM verses ORDER BY verse_id')).rows;
  snapshot.closedRightsRecords=(await db.query('SELECT * FROM legal_closed_rights_records ORDER BY case_id')).rows;
  snapshot.adminControls=(await db.query('SELECT * FROM admin_record_controls ORDER BY record_kind,record_key')).rows;
  snapshot.reviewedRecords=[];

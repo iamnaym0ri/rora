@@ -1,3 +1,4 @@
+import {prepareUploadBytes} from './uploadBytes.js';
 // Technical inventory only. Copyright clearance never follows from an upload.
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -7,6 +8,7 @@ export async function stageMediaUpload({ file, bucket, folder, ownerId, authorit
   if (!Buffer.isBuffer(file?.buffer) || !Number.isSafeInteger(Number(ownerId)) || Number(ownerId) <= 0) {
     throw Object.assign(new Error('An authenticated uploader and file are required.'), { code: 'media_owner_required' });
   }
+  await prepareUploadBytes(file);
   const digest = crypto.createHash('sha256').update(file.buffer).digest('hex');
   // The caller supplies folder/actor/authority, never fields from multipart JSON.
   // An opaque client retry key confers no audience or copyright authority.

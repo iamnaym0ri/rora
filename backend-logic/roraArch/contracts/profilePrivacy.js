@@ -38,7 +38,7 @@ export const DEFAULT_PRIVACY = {
   // accounts you have linked is identity — the point of showing it is that
   // other people see it — so it is public. WHAT those connectors report you
   // doing (Spotify listening history) is behaviour, and stays self.
-  linked_accounts_visibility: VISIBILITY.PUBLIC,
+  linked_accounts_visibility: VISIBILITY.SELF,
   connector_activity_visibility: VISIBILITY.SELF,
   friend_list_visibility: VISIBILITY.FRIENDS,
   online_status_visibility: VISIBILITY.FRIENDS,

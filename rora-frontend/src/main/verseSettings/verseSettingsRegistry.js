@@ -4,7 +4,7 @@ export const VERSE_SYSTEM_GROUPS = [
   {
     key: "data",
     label: "Data & Learning",
-    description: "Controls whether Verse Hub learns from your actions.",
+    description: "Turning personalization or learning off stops new collection immediately and queues removal of collected Hub history and derived interests. Cleanup retries if needed. Your deliberate likes, memberships and content remain. Re-enabling starts fresh.",
     fields: [
       {
         key: "allowPersonalization",

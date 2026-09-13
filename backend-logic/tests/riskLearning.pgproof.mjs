@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import pg from 'pg';import EmbeddedPostgres from 'embedded-postgres';import {learningSql} from '../scripts/riskLearningSql.mjs';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rora-learning-proof-')),port=55000+Math.floor(Math.random()*1000),engine=new EmbeddedPostgres({databaseDir:dir,user:'postgres',password:'fixture',port,persistent:false});let db;let checks=0;
+try{await engine.initialise();await engine.start();db=new pg.Client({host:'127.0.0.1',port,user:'postgres',password:'fixture',database:'postgres'});await db.connect();
+await db.query(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;CREATE TABLE rora(id bigint PRIMARY KEY);INSERT INTO rora VALUES(1),(2);
+CREATE TABLE rora_main_settings(user_id bigint,settings jsonb);INSERT INTO rora_main_settings VALUES(1,'{"verseSystem":{"data":{"allowPersonalization":true,"allowTasteLearning":true}}}'),(2,'{}');
+CREATE TABLE verse_user_taste_profiles(user_id bigint,computed_at timestamptz);
+CREATE TABLE verse_user_taste_checkpoints(user_id bigint,captured_at timestamptz);
+CREATE TABLE verse_user_tag_weights(user_id bigint,updated_at timestamptz);
+CREATE TABLE verse_user_verse_stats(user_id bigint,updated_at timestamptz);
+CREATE TABLE verse_hub_events(user_id bigint,created_at timestamptz);
+CREATE TABLE profile_verse_likes(user_id bigint);INSERT INTO profile_verse_likes VALUES(1);
+INSERT INTO verse_user_taste_profiles VALUES(1,clock_timestamp()),(2,clock_timestamp());INSERT INTO verse_hub_events VALUES(1,clock_timestamp());`);await db.query(learningSql);
+await db.query(`UPDATE rora_main_settings SET settings=jsonb_set(settings,'{verseSystem,data,allowPersonalization}','false') WHERE user_id=1`);
+assert.equal((await db.query('SELECT pending FROM learning_cleanup_state WHERE user_id=1')).rows[0].pending,true);checks++;
+await assert.rejects(db.query('INSERT INTO verse_user_taste_profiles VALUES(1,clock_timestamp())'),e=>e.code==='42501');checks++;
+await db.query(`CREATE FUNCTION fixture_delete_failure() RETURNS trigger LANGUAGE plpgsql AS $$BEGIN RAISE EXCEPTION 'synthetic storage-like failure';END$$;CREATE TRIGGER fail_cleanup BEFORE DELETE ON verse_user_taste_profiles FOR EACH ROW EXECUTE FUNCTION fixture_delete_failure();`);
+assert.equal((await db.query('SELECT run_learning_cleanup_v1() result')).rows[0].result.failed,1);assert.equal((await db.query('SELECT pending FROM learning_cleanup_state WHERE user_id=1')).rows[0].pending,true);checks++;
+await db.query(`DROP TRIGGER fail_cleanup ON verse_user_taste_profiles;UPDATE learning_cleanup_state SET next_attempt_at=clock_timestamp()-interval '1 second'`);
+assert.equal((await db.query('SELECT run_learning_cleanup_v1() result')).rows[0].result.completed,1);checks++;
+assert.equal((await db.query('SELECT count(*)::int n FROM profile_verse_likes')).rows[0].n,1);assert.equal((await db.query('SELECT count(*)::int n FROM verse_user_taste_profiles WHERE user_id=2')).rows[0].n,1);assert.equal((await db.query('SELECT count(*)::int n FROM verse_hub_events WHERE user_id=1')).rows[0].n,0);checks++;
+await db.query(`UPDATE rora_main_settings SET settings=jsonb_set(settings,'{verseSystem,data,allowPersonalization}','true') WHERE user_id=1`);
+await assert.rejects(db.query("INSERT INTO verse_user_taste_profiles VALUES(1,clock_timestamp()-interval '1 day')"),e=>e.code==='42501');await db.query('INSERT INTO verse_user_taste_profiles VALUES(1,clock_timestamp())');checks++;
+process.stdout.write(JSON.stringify({proof:'atomic withdrawal, failed cleanup, durable retry, stale job refusal, fresh re-enable, scoped history and preserved likes',checks})+'\n');
+}finally{await db?.end();await engine.stop();fs.rmSync(dir,{recursive:true,force:true});}

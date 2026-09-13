@@ -97,3 +97,9 @@ export async function setVerseFavourite(userId, verseType, verseId, favourited) 
   if (error) throw error;
   return data;
 }
+
+export async function saveSettingsChoices(userId,settings,expected,choices=[]) {
+ const {data,error}=await supabase.rpc('save_main_settings_choices_v1',{p_user:Number(userId),p_settings:settings,p_expected:expected,p_choices:choices});
+ if(error)throw error;
+ return {userId:data.user_id,settings:data.settings,updatedAt:data.updated_at,source:'db'};
+}

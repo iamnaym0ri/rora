@@ -32,7 +32,7 @@ check("the canonical create/reactivate path is one transactional RPC", () => {
 check("owner creation, direct join and inbox invite converge on subAccCreation", () => {
   assert.match(verseService, /subAccCreation\(user, template_key, newVerse\.verse_id, "owner"\)/);
   assert.match(verseService, /subAccCreation\(user, verse\.template_key, verse\.verse_id, "member"\)/);
-  assert.match(inbox, /subAccCreation\(user, verse\.template_key, verse\.verse_id, "member"\)/);
+  assert.match(inbox, /identityMod\.subAccCreation\(user, verse\.template_key, verseId, "member"\)/);
   assert.match(hub, /identityModel\.subAccCreation\(user, verseType, verseId, "member"\)/);
 });
 

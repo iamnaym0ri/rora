@@ -1,3 +1,4 @@
+import {removeBlockedCallParticipants} from './blockedCallCleanup.js';
 import * as blockModel from "../models/blockModel.js";
 import * as identityModel from "../models/identityModel.js";
 import { supabase } from "../../shared/db.js";
@@ -104,6 +105,7 @@ export async function addBlock(req, res) {
       // Both sides' cached candidate/social sets may contain the other user.
       invalidateSnapshotCache(userId);
       invalidateSnapshotCache(targetUserId);
+      await removeBlockedCallParticipants().catch(error => logger.warn({code:error.code || "call_cleanup_pending"}, "Block saved; call removal will retry"));
     }
 
     const relations = await shapeRelationList(userId);

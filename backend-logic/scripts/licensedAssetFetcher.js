@@ -1,3 +1,4 @@
+import {fetchPublicAsset} from '../shared/publicAssetFetch.js';
 import { assertLegalServingReady } from "../../shared/legal/releaseGuard.mjs";
 import "dotenv/config";
 import crypto from "crypto";
@@ -379,20 +380,18 @@ function assetRowFromNormalized(asset, { verseType }) {
 async function maybeMirrorAssetBinary(asset, enabled) {
   if (!enabled || !asset?.canStoreBinary || !asset?.imageUrl) return asset;
 
-  const response = await axios.get(asset.imageUrl, {
-    responseType: "arraybuffer",
-    timeout: 45000,
-  });
+  const response = await fetchPublicAsset(asset.imageUrl);
+  if (!response.ok) throw new Error("external_asset_unavailable");
 
   const parsedUrl = new URL(asset.imageUrl);
   const fileName = path.basename(parsedUrl.pathname) || `${asset.sourceAssetId}.jpg`;
-  const mimetype = String(response.headers["content-type"] || "image/jpeg").split(";")[0].trim();
+  const mimetype = String(response.headers.get("content-type") || "image/jpeg").split(";")[0].trim();
 
   const upload = await uploadToBucket({ independent: true,
     file: {
       originalname: fileName,
       mimetype,
-      buffer: Buffer.from(response.data),
+      buffer: Buffer.from(await response.arrayBuffer()),
     },
     folder: `editorial-seeds/${asset.verseType || "aesthetics"}/${asset.sourcePlatform}`,
   });

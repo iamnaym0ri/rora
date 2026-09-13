@@ -18,12 +18,12 @@ test("synthetic inbox-to-closure drill preserves receipt, routing, reference, re
     expect(() => qualifyRemoval(item, { validReceivedAt: "2026-09-05T10:00:00Z", decisionRef: "synthetic:late-review" }, new Date("2026-09-05T11:00:00Z"))).toThrow(/extended/);
     expect(() => closeCase(item, { outcomeRef: "synthetic:done", responseRef: "synthetic:reply", reviewAt: "2026-10-01T00:00:00Z" }, new Date("2026-09-06T10:00:00Z"))).toThrow(/evidence/);
     const outcome = await transport.send(responseDraft(item, "outcome"));
-    item = closeCase(item, { outcomeRef: "synthetic:action-1", responseRef: outcome.ref, removalRef: "synthetic:all-controlled-paths", copiesRef: "synthetic:known-copy-check", reviewAt: "2026-10-01T00:00:00Z" }, new Date("2026-09-06T10:00:00Z"));
+    item = closeCase(item, { outcomeRef: "synthetic:action-1", responseRef: outcome.ref, removalRef: "synthetic:all-controlled-paths", copiesRef: "synthetic:known-copy-check", minimizationRef:"synthetic:minimized", preservationRef:"synthetic:hold-reviewed", reviewAt: "2026-10-01T00:00:00Z" }, new Date("2026-09-06T10:00:00Z"));
     await appendCaseSnapshot(directory, item);
     expect(item.overdueAtClosure).toBe(false); expect(item.responder).toBe("naym0ri");
     expect(transport.send).toHaveBeenCalledTimes(2);
     const log = await readCaseSnapshots(directory);
-    expect(log).toHaveLength(2); expect(log[0].reference).toBe(log[1].reference);
+    expect(log).toHaveLength(1); expect(log[0].reference).toBe(item.reference); expect(log[0].contactRef).toBeUndefined();
     expect((await stat(path.join(directory, "cases.jsonl"))).mode & 0o077).toBe(0);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });

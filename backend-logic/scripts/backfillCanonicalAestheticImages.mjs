@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {fetchPublicAsset} from '../shared/publicAssetFetch.js';
 /**
  * Backfill representative images for active canonical aesthetic seeds.
  *
@@ -125,7 +126,7 @@ async function fetchWithTimeout(url, options) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), requestTimeoutMs);
   try {
-    return await fetch(url, { ...options, signal: controller.signal, redirect: "follow" });
+    return await fetchPublicAsset(url, { ...options, timeoutMs: requestTimeoutMs });
   } finally {
     clearTimeout(timer);
   }

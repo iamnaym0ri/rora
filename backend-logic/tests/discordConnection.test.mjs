@@ -7,7 +7,7 @@ const f = vi.hoisted(() => ({
     'listOAuthProviders', 'updateLastLogin', 'expireActiveVerificationCodes', 'createVerificationCode',
     'getActiveVerificationCode', 'incrementAndGetVerification', 'consumeVerificationCode',
     'createPendingSignup', 'deletePendingSignup', 'deleteOAuthIdentity'].map(k => [k, vi.fn()])),
-  settings: vi.fn(), moderation: vi.fn(), lifecycle: vi.fn(), rateLimit: vi.fn(), mail: vi.fn(),
+  connector: vi.fn(), settings: vi.fn(), moderation: vi.fn(), lifecycle: vi.fn(), rateLimit: vi.fn(), mail: vi.fn(),
   compare: vi.fn(), eligibility: vi.fn(), bindPending: vi.fn(), waitlist: vi.fn(),
 }));
 vi.mock('../roraArch/models/identityModel.js', () => f.identity);
@@ -22,7 +22,7 @@ vi.mock('../roraArch/services/legalConsentService.js', () => ({persistLegalAccep
 vi.mock('../roraArch/services/signupEligibilityService.js', () => ({assertSignupEligibility: f.eligibility, eligibilityKey: () => 'test', sendEligibilityError: vi.fn()}));
 vi.mock('../roraArch/models/signupEligibilityModel.js', () => ({bindPending: f.bindPending}));
 vi.mock('../roraArch/contracts/usernameReservation.js', () => ({isWaitlistOnly: f.waitlist}));
-vi.mock('../roraArch/contracts/connectorContract.js', () => ({linkDiscordConnector: vi.fn(), refreshDiscordConnectorOnSignIn: vi.fn()}));
+vi.mock('../roraArch/contracts/connectorContract.js', () => ({linkDiscordConnector: f.connector, refreshDiscordConnectorOnSignIn: vi.fn()}));
 vi.mock('../shared/mediaUpload.js', () => ({uploadToBucket: vi.fn()}));
 vi.mock('../moderationArch/moderationHooks.js', () => ({moderateUserProfile: vi.fn()}));
 vi.mock('../shared/rateLimit.js', () => ({rateLimitKeyed: f.rateLimit}));
@@ -62,3 +62,10 @@ it('disconnect failure keeps the stored link; wrong password never mutates it',a
  f.auth.deleteOAuthIdentity.mockClear();f.compare.mockResolvedValue(false);res=response();await disconnectProvider(request(),res);expect(res.statusCode).toBe(401);expect(f.auth.deleteOAuthIdentity).not.toHaveBeenCalled();
 });
 it('anonymous disconnect cannot mutate any account',async()=>{const res=response();await disconnectProvider({params:{provider:'discord'},body:{password:'x'}},res);expect(res.statusCode).toBe(401);expect(f.auth.deleteOAuthIdentity).not.toHaveBeenCalled();});
+
+it('basic link ignores unsolicited snapshot; explicit import is account-bound and optional failure retains identity',async()=>{
+ const snapshot={externalId:profile.providerUserId,connections:[]};let r=request(),res=response();
+ await handleOAuthCallback(r,res,{...profile,connectorSnapshot:snapshot});expect(f.connector).not.toHaveBeenCalled();expect(res.url).toContain('connected=discord');
+ r=request();r.session.oauthIntent.profileImport=true;res=response();f.connector.mockRejectedValue(Error('optional provider unavailable'));
+ await handleOAuthCallback(r,res,{...profile,connectorSnapshot:snapshot});expect(f.connector).toHaveBeenCalledWith(42,snapshot);expect(res.url).toContain('connected=discord');
+});

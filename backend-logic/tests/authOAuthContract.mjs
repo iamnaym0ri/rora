@@ -593,11 +593,12 @@ check("the Discord catalog entry no longer promises presence", () => {
   );
 });
 
-check("login and connect request different Discord scopes", () => {
+check("basic Discord links keep basic scopes; explicit import selects the extra scope", () => {
   // Signing in must not demand `connections` — that permission is only
-  // justified on a button that says "Connect Discord".
+  // justified only by the explicit Import profile action.
   assert.ok(/login:\s*\{[^}]*discord:\s*\["identify",\s*"email"\]/s.test(controllerSrc));
-  assert.ok(/connect:\s*\{[^}]*discord:\s*\["identify",\s*"email",\s*"connections"\]/s.test(controllerSrc));
+  assert.ok(/connect:\s*\{[^}]*discord:\s*\["identify",\s*"email"\]/s.test(controllerSrc));
+  assert.ok(controllerSrc.includes("discordScopes(req.session?.oauthIntent?.profileImport === true)"));
 });
 
 check("linking writes the connector without being able to fail the link", () => {
@@ -697,8 +698,8 @@ check("REGRESSION: passport-discord-auth's own scope fetching is disabled", () =
 
 check("the Discord verify reads the granted scope, not the requested one", () => {
   assert.ok(
-    /async \(accessToken, refreshToken, params, profile, done\)/.test(passportSrc),
-    "needs the 5-arg verify so passport supplies the token response",
+    /async \(req, accessToken, refreshToken, params, profile, done\)/.test(passportSrc),
+    "needs the request-aware 6-arg verify so passport supplies the token response",
   );
   assert.ok(
     /params\?\.scope/.test(passportSrc),

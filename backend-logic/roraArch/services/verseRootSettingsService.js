@@ -1,3 +1,5 @@
+import {applyAgePrivacyDefaults} from "../contracts/agePrivacyDefaults.js";
+import {findUserById} from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
 import {
@@ -48,7 +50,8 @@ export async function getVerseRootSettings(req, res) {
     const stored = row?.settings || {};
 
     // Extract verse root sections with defaults
-    const verseSystem = deepMerge(buildVerseSystemDefaults(), clone(stored.verseSystem || {}));
+    const defaults = applyAgePrivacyDefaults({privacy:{},verseSystem:buildVerseSystemDefaults()}, await findUserById(userId));
+    const verseSystem = deepMerge(defaults.verseSystem, clone(stored.verseSystem || {}));
     const verseOverrides = clone(stored.verseOverrides || {});
 
     // Also load joined verses for the UI
@@ -179,7 +182,9 @@ export async function patchVerseRootSettings(req, res) {
 
     existing.verse_root_version = VERSE_ROOT_SETTINGS_VERSION;
 
-    const saved = await settingsModel.upsertSettingsRow(userId, existing);
+    const choices = req.get?.('X-Rora-Privacy-Choice') === 'v1'
+      ? Object.keys(patch.verseSystem?.data || {}).map(key=>`verseSystem.data.${key}`) : [];
+    const saved = await settingsModel.saveSettingsChoices(userId, existing, row?.updatedAt || null, choices);
 
     // Log
     const changedKeys = [];
@@ -217,6 +222,7 @@ export async function patchVerseRootSettings(req, res) {
       },
     });
   } catch (error) {
+    if (["40001","42501"].includes(error?.code)) return res.status(409).json({message:"Reload Settings and explicitly choose again."});
     logger.error({ err: error, context: "patchVerseRootSettings" }, "Failed to update verse root settings");
     return res.status(500).json({ message: "Failed to update verse root settings" });
   }

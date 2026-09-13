@@ -1,3 +1,4 @@
+import {discordImportRequested,mayReadDiscordConnections} from "../contracts/discordImport.js";
 /**
  * Passport Setup — Google + Discord OAuth strategies.
  *
@@ -100,7 +101,8 @@ if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
         // The widest scope this strategy may ever request. The actual request
         // is narrowed per flow at the route (login asks for identify+email;
         // only linking asks for connections).
-        scope: ["identify", "email", "connections"],
+        scope: ["identify", "email"],
+        passReqToCallback: true,
         // CRITICAL: do the connections fetch ourselves.
         //
         // passport-discord-auth's own fetchScope gates on the CONSTRUCTOR
@@ -115,15 +117,15 @@ if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
         state: true,
         store: new OAuthStateStore("discord"),
       },
-      // Five arguments, so passport hands us `params` — the token response,
+      // Six arguments with request forwarding, so passport hands us `params` — the token response,
       // which carries the scope Discord ACTUALLY granted. That is the only
       // trustworthy signal for whether /users/@me/connections is callable.
-      async (accessToken, refreshToken, params, profile, done) => {
+      async (req, accessToken, refreshToken, params, profile, done) => {
         try {
           const grantedScopes = String(params?.scope || "")
             .split(/[\s,+]+/)
             .filter(Boolean);
-          const mayReadConnections = grantedScopes.includes("connections");
+          const mayReadConnections = mayReadDiscordConnections(req, grantedScopes.join(" "));
 
           const connections = mayReadConnections
             ? await fetchDiscordConnections(accessToken)
@@ -133,10 +135,10 @@ if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
           // produce. The connector snapshot rides alongside it and is read only
           // by the account-linking and re-sync paths.
           const normalized = extractDiscordProfile(profile);
-          const snapshot = buildDiscordConnectorSnapshot({
+          const snapshot = discordImportRequested(req) ? buildDiscordConnectorSnapshot({
             ...profile,
             connections: connections || [],
-          });
+          }) : null;
 
           return done(null, {
             ...normalized,

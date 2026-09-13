@@ -6,6 +6,8 @@ import { privateCaseDirectory } from './privacyResponse.js';
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+const boundedCaseCategories = ['privacy','copyright','intimate_image','underage','safety','birthday'];
+const closedPolicies = ['closed_rights_v1','closed_copyright_v1','closed_safety_v1'];
 const categories = new Set(["intimate_image", "privacy", "birthday", "underage", "copyright", "safety", "support"]);
 const instant = value => {
   if (typeof value !== "string" || !/^\d{4}-\d\d-\d\dT/.test(value) || !Number.isFinite(Date.parse(value))) throw new Error("A recorded receipt timestamp is required");
@@ -57,17 +59,18 @@ export function closeCase(item, { outcomeRef, responseRef, reviewAt, removalRef,
   if (item.finding?.startsWith("confirmed_") && (!item.closureRequestId || !removalRef || !copiesRef)) throw new Error("Underage closure and controlled-copy evidence are required");
   if (item.verification === "valid_covered_request" && (!removalRef || !copiesRef)) throw new Error("Removal and known-copy evidence are required before closure");
   const review = instant(reviewAt ?? new Date(now.getTime() + 30 * 86400000).toISOString());
-  if (["privacy", "copyright"].includes(item.category) && Date.parse(review) > now.getTime() + 30 * 86400000) throw new Error("Review the closed rights record within 30 days of closure");
+  if (boundedCaseCategories.includes(item.category) && Date.parse(review) > now.getTime() + 30 * 86400000) throw new Error("Review the closed rights record within 30 days of closure");
   if (Date.parse(review) <= now.getTime()) throw new Error("Set a future retention review date");
   const event = { action: "closed", at: now.toISOString(), outcomeRef: reference(outcomeRef), responseRef: reference(responseRef) };
   if (removalRef) event.removalRef = reference(removalRef);
   if (copiesRef) event.copiesRef = reference(copiesRef);
-  if (['privacy', 'copyright'].includes(item.category)) {
+  if (boundedCaseCategories.includes(item.category)) {
     const minimization = reference(minimizationRef), preservation = reference(preservationRef);
     if (hold && (!hold.reference || Date.parse(instant(hold.reviewAt)) <= +now || Date.parse(instant(hold.until)) < Date.parse(hold.reviewAt))) throw new Error('A scoped future hold and review are required');
     return { reference: item.reference, category: item.category, receivedAt: item.receivedAt,
-      status: 'closed', closedAt: now.toISOString(), reviewAt: review,
-      expiresAt: new Date(+now + 90 * 86400000).toISOString(), retentionPolicy: item.category === 'copyright' ? 'closed_copyright_v1' : 'closed_rights_v1',
+      status: 'closed', closedAt: now.toISOString(), reviewAt: review, responder:item.responder, overdueAtClosure:Boolean(item.deadline && item.deadline<now.toISOString()),
+      expiresAt: new Date(Math.max(+now+90*86400000,item.reportedAt?Date.parse(item.reportedAt)+366*86400000:0)).toISOString(), retentionPolicy: item.category === 'copyright' ? 'closed_copyright_v1' : item.category === 'privacy' ? 'closed_rights_v1' : 'closed_safety_v1',
+      ...(item.reportReference?{reportReference:reference(item.reportReference),reportedAt:instant(item.reportedAt)}:{}),
       outcomeRef: reference(outcomeRef), responseRef: reference(responseRef), minimizationRef: minimization,
       preservationRef: preservation, ...(item.reopenReasonRef ? { reopenReasonRef: item.reopenReasonRef, previousClosureAt: item.closedAt } : {}), ...(hold ? { hold: { reference: reference(hold.reference), reviewAt: instant(hold.reviewAt), until: instant(hold.until) } } : {}),
       events: [event] };
@@ -125,7 +128,7 @@ export async function appendCaseSnapshot(directory, item) {
   return withCaseIndex(directory, items => {
     // The close operation requires the operator's separate correspondence and
     // preservation assessment. Retire earlier personal index references now.
-    const retained = ['closed_rights_v1', 'closed_copyright_v1'].includes(item.retentionPolicy) && item.status === 'closed'
+    const retained = closedPolicies.includes(item.retentionPolicy) && item.status === 'closed'
       ? items.filter(x => x.reference !== item.reference) : items;
     return { items: [...retained, item], value: path.join(directory, 'cases.jsonl') };
   });
@@ -133,8 +136,8 @@ export async function appendCaseSnapshot(directory, item) {
 export async function pruneClosedCaseSnapshots(directory, now = new Date()) {
   return withCaseIndex(directory, items => {
     const latest = new Map(items.map(x => [x.reference, x]));
-    const due = new Set([...latest.values()].filter(x => ['privacy', 'copyright'].includes(x.category) && x.status === 'closed'
-      && ['closed_rights_v1', 'closed_copyright_v1'].includes(x.retentionPolicy) && x.minimizationRef && x.preservationRef && !x.hold
+    const due = new Set([...latest.values()].filter(x => boundedCaseCategories.includes(x.category) && x.status === 'closed'
+      && closedPolicies.includes(x.retentionPolicy) && x.minimizationRef && x.preservationRef && !x.hold
       && Number.isFinite(Date.parse(x.expiresAt)) && Date.parse(x.expiresAt) <= +now).map(x => x.reference));
     return { items: items.filter(x => !due.has(x.reference)), value: { removedIndexes: due.size } };
   });
@@ -196,7 +199,7 @@ export async function updateCaseSnapshot(directory, caseReference, transition) {
     const previous = items.filter(item => item.reference === caseReference).at(-1);
     if (!previous) throw new Error('case_not_found');
     const item = await transition(previous);
-    const retained = ['closed_rights_v1', 'closed_copyright_v1'].includes(item.retentionPolicy) && item.status === 'closed'
+    const retained = closedPolicies.includes(item.retentionPolicy) && item.status === 'closed'
       ? items.filter(x => x.reference !== item.reference) : items;
     return { items: [...retained, item], value: item };
   });

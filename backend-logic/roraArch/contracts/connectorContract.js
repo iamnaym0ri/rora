@@ -222,6 +222,9 @@ export async function linkDiscordConnector(userId, snapshot) {
   // REPLACES metadata wholesale. If Discord's connections endpoint did not
   // answer (a timeout, a 5xx), re-pressing Connect would otherwise overwrite a
   // good list with an empty one. When we did not look, keep what is there.
+  const current = await supabase.from("user_connectors").select("metadata").eq("user_id",userId).eq("connector_type",CONNECTOR_TYPES.SOCIAL).eq("connector_key","discord").maybeSingle();
+  if (current.error) throw current.error;
+  const importAudience = current.data?.metadata?.importAudience || "self";
   let connections = Array.isArray(snapshot.connections) ? snapshot.connections : [];
   if (snapshot.connectionsFetched === false) {
     const { data: existing } = await supabase
@@ -241,6 +244,8 @@ export async function linkDiscordConnector(userId, snapshot) {
     displayName: "Discord",
     externalUsername: snapshot.username || snapshot.displayName || null,
     metadata: {
+      importAudience,
+      importedAt: new Date().toISOString(),
       identity: {
         externalId: snapshot.externalId,
         username: snapshot.username || null,

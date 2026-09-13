@@ -42,7 +42,7 @@ export const FIELD_AUDIENCE_VALUES = Object.freeze(Object.values(FIELD_AUDIENCE)
 export const PROFILE_FIELD_PRIVACY = Object.freeze([
   { settingKey: "savedContentVisibility",     profileKey: "saved_content_visibility",      defaultValue: FIELD_AUDIENCE.FRIENDS },
   { settingKey: "friendListVisibility",       profileKey: "friend_list_visibility",        defaultValue: FIELD_AUDIENCE.FRIENDS },
-  { settingKey: "linkedAccountsVisibility",   profileKey: "linked_accounts_visibility",    defaultValue: FIELD_AUDIENCE.PUBLIC },
+  { settingKey: "linkedAccountsVisibility",   profileKey: "linked_accounts_visibility",    defaultValue: FIELD_AUDIENCE.SELF },
   { settingKey: "connectorActivityVisibility", profileKey: "connector_activity_visibility", defaultValue: FIELD_AUDIENCE.SELF },
   { settingKey: "joinedVerseCountVisibility", profileKey: "joined_verse_count_visibility", defaultValue: FIELD_AUDIENCE.PUBLIC },
   { settingKey: "subaccountCountVisibility",  profileKey: "subaccount_count_visibility",   defaultValue: FIELD_AUDIENCE.PUBLIC },

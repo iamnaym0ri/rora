@@ -101,6 +101,7 @@ const CONSUMERS = {
   "account.email":     ["backend-logic/roraArch/mainController.js", "/account/change-email"],
   "account.name":      ["backend-logic/roraArch/services/settingsService.js", "updateDisplayName"],
 
+  "privacy.linkedAccountsVisibility": ["backend-logic/roraArch/contracts/profileFieldPrivacy.js", "linkedAccountsVisibility"],
   "privacy.profileVisibility":            ["backend-logic/roraArch/contracts/profileVisibility.js", "resolveProfileVisibility"],
   "privacy.friendRequestPolicy":          ["backend-logic/roraArch/services/socialService.js", "friendRequestPolicy"],
   "privacy.directMessagePolicy":          ["backend-logic/roraArch/services/messagingService.js", "checkDirectMessagePolicy"],
@@ -556,12 +557,11 @@ check("an unknown policy value defaults open, not closed", () => {
   assert.equal(resolveDirectMessagePolicy({ policy: undefined }).allowed, true);
 });
 
-check("the policy is enforced only when a thread is created", () => {
-  const service = read("backend-logic/roraArch/services/messagingService.js");
-  const index = service.indexOf("checkDirectMessagePolicy(");
-  assert.ok(index > 0, "policy is never called");
-  const before = service.slice(Math.max(0, index - 2000), index);
-  assert.ok(before.includes("if (!resolvedThreadId)"), "policy is not scoped to thread creation");
+check("current DM policy protects creation and sends, including Verse personas", () => {
+ const service=read("backend-logic/roraArch/services/messagingService.js");
+ assert.ok((service.match(/checkDirectMessagePolicy\(/g)||[]).length>=2);
+ const verse=read("backend-logic/verseArch/verseService.js");
+ assert.ok((verse.match(/assertDirectMessagePersonas\(userId,/g)||[]).length>=2);
 });
 
 // ─────────────────────────────────────────────────────────────────────

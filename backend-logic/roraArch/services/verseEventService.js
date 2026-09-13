@@ -169,6 +169,7 @@ async function resolveVerseRowSafe({ verseId, slug }) {
  * @returns {Promise<{ ok: boolean, verseKey: string, eventType: string, verseContext?: object }>}
  */
 export async function recordEvent(userId, params = {}) {
+  const collectionStartedAt = new Date().toISOString();
   const { verseKey, eventType, surface = null, context = {} } = params;
   const cleanKey = String(verseKey || "").trim().toLowerCase();
   const cleanType = String(eventType || "").trim().toLowerCase();
@@ -290,7 +291,7 @@ export async function recordEvent(userId, params = {}) {
 
   // Fire all writes in parallel (each is independent and idempotent-safe).
   // The event log insert is always first (it is the critical write).
-  const writes = [verseEventModel.insertEvent(userId, cleanKey, cleanType, surface, enrichedContext)];
+  const writes = [verseEventModel.insertEvent(userId, cleanKey, cleanType, surface, enrichedContext, collectionStartedAt)];
 
   // Predefined-recommender learning tables key by `verse_key`. They are written
   // ONLY for predefined verses — writing a self-verse under `aesthetic_club`
@@ -299,8 +300,8 @@ export async function recordEvent(userId, params = {}) {
     writes.push(verseEventModel.upsertGlobalStatsDaily(cleanKey, cleanType));
     if (allowPersonalization) {
       writes.push(
-        verseEventModel.upsertUserVerseStats(userId, cleanKey, cleanType),
-        verseEventModel.updateTagWeights(userId, verseTags, cleanType),
+        verseEventModel.upsertUserVerseStats(userId, cleanKey, cleanType, collectionStartedAt),
+        verseEventModel.updateTagWeights(userId, verseTags, cleanType, collectionStartedAt),
       );
     }
   }

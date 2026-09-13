@@ -1,3 +1,4 @@
+import {learningCleanupState} from '../services/learningCleanupService.js';
 /**
  * Instance-aware data adapter for Verse Hub Recommendation V2.
  *
@@ -223,7 +224,9 @@ export async function getUserRecommendationEvents(userId, windowDays = 180, limi
   const uid = Number(userId);
   if (!Number.isFinite(uid) || uid <= 0) return [];
   const days = Math.max(1, Math.min(Number(windowDays) || 180, 730));
-  const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+  const cleanup = await learningCleanupState(uid);
+  if (cleanup.pending) return [];
+  const cutoff = new Date(Math.max(Date.now() - days * 86400000, Date.parse(cleanup.erased_before) || 0)).toISOString();
   const requestedLimit = Number(limit);
   const maxRows = Number.isFinite(requestedLimit)
     ? Math.max(1, Math.trunc(requestedLimit))

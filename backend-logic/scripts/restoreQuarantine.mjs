@@ -1,8 +1,8 @@
-import {applyMigration} from './applyLegalMigration.mjs';
+import {changes} from './repairRiskContracts.mjs';
 // Restore only into a labelled, unpublished, internally networked container.
 // No destructive overwrite, ignored pg_restore errors or production shortcut.
-import fs from 'node:fs/promises';import path from 'node:path';import pg from 'pg';import {execFileSync} from 'node:child_process';
-import {applyRestorePrivacyOverlay,validateRestoreSnapshot,snapshotHash} from '../shared/restorePrivacy.js';import {privateCaseDirectory} from '../shared/privacyResponse.js';import {logger} from '../shared/logger.js';
+import {openSync,closeSync} from 'node:fs';import fs from 'node:fs/promises';import path from 'node:path';import pg from 'pg';import {execFileSync} from 'node:child_process';
+import {applyRestorePrivacyOverlay,validateRestoreSnapshot,snapshotHash,verifyRecoverySchema} from '../shared/restorePrivacy.js';import {privateCaseDirectory} from '../shared/privacyResponse.js';import {logger} from '../shared/logger.js';
 const opts=Object.fromEntries(process.argv.slice(2).map(a=>{const i=a.indexOf('=');return[a.slice(2,i),a.slice(i+1)];}));
 async function main(){
  if(!/^rora_restore_[a-z0-9_]+$/.test(opts.database||'')||!opts.container||!process.env.RORA_RESTORE_PASSWORD)throw new Error('explicit_quarantine_target_required');
@@ -26,24 +26,13 @@ async function main(){
  }finally{await admin.end();}
  const receipt={startedAt:new Date().toISOString(),container:opts.container,database:opts.database,authoritySha:snapshotHash(bytes),state:'quarantine_incomplete'};
  try{
-  const dump=await fs.readFile(opts.dump);
-  execFileSync('docker',['exec','-i',opts.container,'pg_restore','-U','supabase_admin','-d',opts.database,'--exit-on-error','--single-transaction'],{input:dump,stdio:['pipe','pipe','pipe'],maxBuffer:16*1024*1024});
+  const dumpFd=openSync(opts.dump,'r');
+  try{execFileSync('docker',['exec','-i',opts.container,'pg_restore','-U','supabase_admin','-d',opts.database,'--exit-on-error','--single-transaction'],{stdio:[dumpFd,'pipe','pipe'],maxBuffer:16*1024*1024,timeout:1800000});}finally{closeSync(dumpFd);}
   const db=new pg.Client({...connection,database:opts.database});await db.connect();
   try{
-   const files=['2026-09-07_legal_release_prepare.sql','2026-09-07_legal_audience_controls.sql','2026-09-07_legal_admin_records.sql','2026-09-07_legal_restore_authority.sql','2026-09-07_legal_compatibility_repairs.sql','2026-09-08_legal_essential_retention.sql'];
-   // These are definitions only, not activation or background execution.
-   const plan=JSON.parse(await fs.readFile(new URL('../../docs/reports/legal-release-execution-2026-09-07/migration-phases.json',import.meta.url),'utf8'));
-   for(const file of files){
-    const prepare=file==='2026-09-07_legal_release_prepare.sql';
-    await applyMigration(db,{id:`2026-09-07:${prepare?'prepare':'controls'}:${file}`,source:await fs.readFile(new URL('./sql/'+file,import.meta.url),'utf8'),expectedHash:prepare?plan.sha256:plan.controlsHashes[file]});
-   }
-   // Restore only the shared read restriction; actual lifecycle transition and
-   // purge require the separately rehearsed deployment plan, not this importer.
-   await db.query(`CREATE OR REPLACE FUNCTION public.account_is_hidden(p_user_id bigint) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
-    SELECT EXISTS(SELECT 1 FROM rora WHERE id=p_user_id AND eligibility_review_required)
-     OR EXISTS(SELECT 1 FROM account_deletion_requests WHERE cleanup_user_id=p_user_id AND status IN ('pending','purging'))
-     OR EXISTS(SELECT 1 FROM account_erasure_ledger WHERE user_id=p_user_id)
-     OR EXISTS(SELECT 1 FROM account_restore_restrictions WHERE user_id=p_user_id); $$;`);
+   // Never replay older migrations over current authorization. This restore
+   // procedure accepts only a point carrying the reviewed compatible schema.
+   await verifyRecoverySchema(db,changes);
    receipt.overlay=await applyRestorePrivacyOverlay(db,snapshot);receipt.state='quarantine_only';receipt.completedAt=new Date().toISOString();
   }finally{await db.end();}
  }catch(error){receipt.error={code:error.code||error.name};throw error;}

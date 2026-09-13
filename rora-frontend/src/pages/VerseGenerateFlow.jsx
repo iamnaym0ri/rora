@@ -594,6 +594,7 @@ function Form({
         </span>
       </label>
 
+      <p className="vg-hint">Assemble sends your description and generated setup drafts to OpenAI to plan your Verse. Include only details you want processed for this setup.</p>
       <div className="vg-actions">
         <button type="button" className="vg-primary" onClick={onGenerate} disabled={!canGenerate}>
           <Blocks size={17} /> Assemble my Verse

@@ -1,3 +1,4 @@
+import {getBlockedUserIds,getBlockedByUserIds,isBlocked} from "./blockModel.js";
 import { supabase } from "../../shared/db.js";
 import { bucketForEvent, isKnownEventType } from "../contracts/inboxEventVocabulary.js";
 import {
@@ -131,6 +132,7 @@ export async function getInboxEvents(userId, {
   statusFilter = null,
   bucketFilter = null,
 } = {}) {
+  const blocked = [...new Set([...(await getBlockedUserIds(userId)), ...(await getBlockedByUserIds(userId))])];
   // Request one extra to determine hasMore
   const fetchLimit = limit + 1;
 
@@ -141,6 +143,8 @@ export async function getInboxEvents(userId, {
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(fetchLimit);
+
+  if (blocked.length) query = query.or(`actor_id.is.null,actor_id.not.in.(${blocked.join(",")})`);
 
   // Cursor: fetch events older than cursor timestamp
   if (cursor) {
@@ -184,12 +188,15 @@ export async function getInboxEvents(userId, {
 }
 
 export async function getUnreadCount(userId) {
-  const { count, error } = await supabase
+  const blocked = [...new Set([...(await getBlockedUserIds(userId)), ...(await getBlockedByUserIds(userId))])];
+  let query = supabase
     .from("inbox_events")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
     .in("status", ["unread", "actionable"]);
 
+  if (blocked.length) query = query.or(`actor_id.is.null,actor_id.not.in.(${blocked.join(",")})`);
+  const {count,error} = await query;
   if (error) throw error;
   return count || 0;
 }
@@ -205,6 +212,7 @@ export async function getEventById(eventId, userId) {
     .maybeSingle();
 
   if (error) throw error;
+  if (data?.actor_id && await isBlocked(userId, data.actor_id)) return null;
   return data;
 }
 

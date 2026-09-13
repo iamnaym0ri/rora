@@ -1,3 +1,4 @@
+import {emitLegalCaseAlert} from '../shared/legalCaseAlerts.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -13,8 +14,10 @@ try{
  const expiry=await pruneClosedCaseSnapshots(directory);
  const items=(await read('cases.jsonl','')).split('\n').filter(Boolean).map(x=>JSON.parse(x));
  const prior=JSON.parse(await read('alert-state.json','{}'));
- const {state,summary}=await assessCaseAlerts(items,prior,{emit:async(fields)=>{logger.error({severity:fields.severity,context:'legalCase.deadline'},'Operator action required: review the restricted case register');}});
+ const {state,summary}=await assessCaseAlerts(items,prior,{emit:emitLegalCaseAlert});
  const temp=path.join(directory,`alert-state.${process.pid}.tmp`);await fs.writeFile(temp,JSON.stringify(state)+'\n',{mode:0o600,flag:'wx'});await fs.rename(temp,path.join(directory,'alert-state.json'));
+ const status={lastRunAt:new Date().toISOString(),nextDueAt:new Date(Date.now()+300000).toISOString(),...summary,...expiry};
+ await fs.writeFile(path.join(directory,'watch-status.json'),JSON.stringify(status)+'\n',{mode:0o600});
  logger.info({...summary,...expiry,context:'legalCase.watch'},'Legal deadline check complete');
  if(summary.failed)process.exitCode=1;
 }catch(error){
