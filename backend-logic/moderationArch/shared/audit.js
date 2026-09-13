@@ -8,6 +8,7 @@
  * NEVER updates or deletes rows. Append-only by design.
  */
 
+import { minimizeStoredAddress } from "../../shared/ipMinimization.js";
 import { supabase } from "../../shared/db.js";
 import { MOD_EVENT_TYPES, ACTOR_TYPES } from "./contracts.js";
 import { logger } from "../../shared/logger.js";
@@ -50,7 +51,8 @@ export async function recordModerationEvent({
     previous_state: previousState,
     new_state: newState,
     reason_codes: reasonCodes,
-    ip_address: ipAddress,
+    // Network prefix only; see shared/ipMinimization.js.
+    ip_address: minimizeStoredAddress(ipAddress),
     session_id: sessionId,
     policy_version: policyVersion,
   };

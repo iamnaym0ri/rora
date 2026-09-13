@@ -7,6 +7,7 @@
  * Separate from moderation_events — this tracks operator actions.
  */
 
+import { minimizeStoredAddress } from "../../shared/ipMinimization.js";
 import { minimizeAuditPayload } from '../../shared/minimizeAuditPayload.js';
 import { supabase } from "../../shared/db.js";
 // Routine audit views use metadata only. Payload assessment/delivery is root task-bound.
@@ -119,7 +120,8 @@ async function insertAuditEvent({
     target_type: targetType,
     target_id: targetId ? String(targetId) : null,
     payload: minimizeAuditPayload(payload),
-    ip_address: ipAddress,
+    // Network prefix only; see shared/ipMinimization.js.
+    ip_address: minimizeStoredAddress(ipAddress),
     session_id: sessionId,
     step_up_verified: stepUpVerified,
     // PHASE 2 (Core J). `target_type` keeps its live six-value CHECK and its

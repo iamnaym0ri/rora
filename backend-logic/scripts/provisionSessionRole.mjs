@@ -46,8 +46,12 @@ function adminUrl() {
 }
 
 function roleUrl(password) {
+  // Through the transaction pooler (Supavisor) the username carries the
+  // tenant: `postgres.<tenant>`. The store role keeps the same suffix, so the
+  // pooler can route it; a direct connection has no suffix and needs none.
   const url = new URL(adminUrl());
-  url.username = ROLE;
+  const [, tenant] = url.username.split(".");
+  url.username = tenant ? `${ROLE}.${tenant}` : ROLE;
   url.password = password;
   return url.toString();
 }
@@ -58,6 +62,8 @@ async function proveRole(connectionString) {
   try {
     const who = (await client.query("SELECT current_user AS u, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")).rows[0];
     if (who.u !== ROLE || who.rolsuper || who.rolbypassrls) throw new Error(`role_identity_unexpected:${who.u}`);
+    const grants = (await client.query("SELECT count(*)::int AS n FROM information_schema.role_table_grants WHERE grantee = current_user")).rows[0];
+    if (grants.n !== 4) throw new Error(`role_grants_unexpected:${grants.n}`);
     const probe = `__role_probe_${randomBytes(8).toString("hex")}`;
     await client.query("INSERT INTO public.session (sid, sess, expire) VALUES ($1, $2::json, now() + interval '1 minute')", [probe, JSON.stringify({ v: 1, enc: "probe" })]);
     const read = await client.query("SELECT sid FROM public.session WHERE sid = $1", [probe]);

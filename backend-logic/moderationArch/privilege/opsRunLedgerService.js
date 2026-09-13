@@ -23,6 +23,7 @@
  * append-only history.
  */
 
+import { minimizeStoredAddress } from "../../shared/ipMinimization.js";
 import crypto from "crypto";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
@@ -125,7 +126,7 @@ export async function startRun({
       preview_fingerprint,
       intent_id: intentId,
       dry_run: !!dryRun,
-      ip_address: ipAddress,
+      ip_address: minimizeStoredAddress(ipAddress),
       session_id: session?.id ?? null,
       correlation_id,
       status: "running",

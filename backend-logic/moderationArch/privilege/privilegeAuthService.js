@@ -9,6 +9,7 @@
  * - Step-up re-authentication for destructive Root actions
  */
 
+import { minimizeStoredAddress } from "../../shared/ipMinimization.js";
 import crypto from "crypto";
 import { supabase } from "../../shared/db.js";
 import * as accountModel from "./privilegeAccountModel.js";
@@ -158,7 +159,9 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
       account_id: account.id,
       session_token_hash: sessionTokenHash,
       tier_at_creation: account.tier,
-      ip_address: ipAddress,
+      // The allowlist was checked against the live address above; what the
+      // row keeps is the network prefix (shared/ipMinimization.js).
+      ip_address: minimizeStoredAddress(ipAddress),
       user_agent: userAgent,
       expires_at: expiresAt,
     })
@@ -177,7 +180,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
       actionType: PRIV_AUDIT_ACTIONS.LOGIN,
       ipAddress,
       sessionId: sessionRow.id,
-      payload: { ip: ipAddress, userAgent },
+      payload: { ip: minimizeStoredAddress(ipAddress), userAgent },
     });
   } catch (error) {
     // A login without durable evidence must not become an authenticated browser
