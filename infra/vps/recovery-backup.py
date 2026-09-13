@@ -2,7 +2,7 @@
 """Single-host staging, encrypted recovery points on an approved mounted destination.
 No scheduling/retention approval is inferred. See recovery-backup.config.example.json.
 """
-import argparse, datetime, re, fcntl, hashlib, json, logging, os, pathlib, resource, shutil, subprocess, tarfile, tempfile, time, urllib.request
+import argparse, datetime, re, fcntl, hashlib, json, logging, os, pathlib, resource, shutil, subprocess, tarfile, tempfile, time, urllib.parse, urllib.request
 logging.basicConfig(level=logging.INFO, format='%(levelname)s recovery %(message)s')
 
 def run(args, **kwargs):
@@ -118,11 +118,13 @@ if __name__ == '__main__':
         if args.decrypt: unseal(args.decrypt,args.directory,args.certificate,args.key);logging.info('decrypted and hashes verified; quarantine restore and fresh authority still required')
         else:
             config=json.loads(pathlib.Path(args.config).read_text());status=backup(config)
-            pathlib.Path('/var/lib/rora-recovery/status.json').write_text(json.dumps(status));logging.info('encrypted recovery point completed')
+            # A rehearsal configuration names its own status file so it can never
+            # overwrite the production job's last-run record.
+            pathlib.Path(config.get('statusFile','/var/lib/rora-recovery/status.json')).write_text(json.dumps(status));logging.info('encrypted recovery point completed')
     except Exception as error:
         # No private filenames, credentials or provider response text in logs.
         logging.error('recovery failed; inspect restricted status and retry (%s)',type(error).__name__)
-        status_path=pathlib.Path('/var/lib/rora-recovery/status.json')
+        status_path=pathlib.Path((json.loads(pathlib.Path(args.config).read_text()).get('statusFile') if args.config and pathlib.Path(args.config).is_file() else None) or '/var/lib/rora-recovery/status.json')
         if status_path.parent.exists():
             previous=json.loads(status_path.read_text()) if status_path.exists() else {}
             now=datetime.datetime.now(datetime.timezone.utc).isoformat()

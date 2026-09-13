@@ -1,6 +1,10 @@
 [Unit]
 Description=Rora encrypted database storage and recovery configuration backup
 After=docker.service network-online.target
+# The destination must be a real, mounted, independent filesystem. If it is
+# not mounted the unit fails before the script runs rather than writing into
+# an empty directory on the root disk.
+RequiresMountsFor=/mnt/rora-approved-recovery
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/python3 /opt/rora-recovery/recovery-backup.py --config=/etc/rora-recovery/config.json
