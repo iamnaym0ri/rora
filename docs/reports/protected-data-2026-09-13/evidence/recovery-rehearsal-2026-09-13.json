@@ -1,0 +1,28 @@
+{
+  "kind": "recovery_rehearsal",
+  "date": "2026-09-13",
+  "what": "One encrypted recovery point taken on the data VPS by the repository job, sealed to a REHEARSAL certificate whose private key existed only on the workstation; fetched, decrypted, hash-verified and restored into an isolated quarantine PostgreSQL 17.6 container through backend-logic/scripts/restoreQuarantine.mjs with a fresh production authority snapshot. Not off-host recovery: the destination was a loop-backed volume on the VPS itself and the key was not the custodian's.",
+  "vps": {
+    "job": "/opt/rora-recovery/recovery-backup.py (repo sha256 prefix 1da06f7b0fb14448, installed by infra/vps/install-recovery.sh)",
+    "config": "/etc/rora-recovery/rehearsal.json (approved:true, keyRecoveryTested:true, destination /mnt/rora-recovery-rehearsal on a 10 GiB loop-backed ext4, keepDaily 1, own statusFile) — deleted after the rehearsal",
+    "productionConfigAndTimer": "untouched: approved:false, timer disabled, /var/lib/rora-recovery/status.json absent",
+    "firstAttempt": "approved_independent_mount_required — a bind mount on the same filesystem is not a mountpoint to os.path.ismount; the job's check is correct",
+    "status": { "state": "succeeded", "completedAt": "2026-09-13T17:51:14.295946+00:00", "durationSeconds": 17.5, "bytes": 112875237, "objects": 471, "expired": 0 },
+    "censusBefore": { "rora": 40, "session": 85, "dm_messages": 44, "verse_invites": 18, "storage_objects": 471, "rora_legal_migrations": 43 },
+    "censusAfter": "identical"
+  },
+  "workstation": {
+    "decrypt": "python3 infra/vps/recovery-backup.py --decrypt … --certificate rehearsal.crt --key rehearsal.key → hashes verified, 489 files, database.dump 56,726,852 bytes, roles.sql, 471 objects across channel-hub-attachments (8), rora-media (459), rora-resource-private (4), configuration copies",
+    "authority": "backend-logic/scripts/exportRestorePrivacy.mjs read-only against production at 2026-09-13T17:52:58Z (accounts 40, removedMedia 0, reviewedRecords 16)",
+    "quarantine": "public.ecr.aws/supabase/postgres:17.6.1.165, internal Docker network, no published ports, label rora.restore=quarantine, bootstrap superuser supabase_admin, shared_preload_libraries pg_stat_statements,pg_net,supabase_vault",
+    "restore": { "state": "quarantine_only", "seconds": 9, "overlay": { "restricted_accounts": 0, "public_buckets": 0, "sessions": 0 } },
+    "restoredCounts": { "rora": 40, "session": 0, "dm_messages": 44, "verse_invites": 18, "storage_objects": 471, "rora_legal_migrations": 43, "verse_invites_plaintext_tokens": 0, "growth_ledger_opening_total": 40, "hidden_accounts": 0 },
+    "note": "session=0 is the restore overlay deleting every session row on purpose; the ledger tail carries the four 2026-09-12/13 migrations, so verifyRecoverySchema accepted the point."
+  },
+  "notRehearsed": [
+    "import of storage objects into an isolated Supabase Storage API (import-storage.mjs) — object bytes were hash-verified against the manifest only",
+    "recovery with the custodian's real private key (does not exist yet)",
+    "survival of the destination after loss of the VPS (a loop file on the VPS cannot)"
+  ],
+  "cleanup": "loop volume unmounted and deleted, rehearsal certificate/config/staging removed from the VPS; decrypted data, sealed point, rehearsal key and authority snapshot deleted from the workstation"
+}

@@ -18,15 +18,24 @@ function docker(args, input) {
  * Start a container and return `{ host, port, connectionString, query, stop }`.
  * `stop()` always removes the container and its network.
  */
-export async function startDisposablePostgres(label = "proof") {
+export async function startDisposablePostgres(label = "proof", { bootstrapUser = "postgres", dataTmpfsMb = 256, preload = [] } = {}) {
+  // `bootstrapUser` mirrors the cluster being rehearsed: the production data
+  // plane's bootstrap superuser is `supabase_admin`, and a roles dump from it
+  // alters `postgres` into a non-superuser — which the bootstrap role of a
+  // plain container refuses.
+  if (!/^[a-z_][a-z0-9_]*$/.test(bootstrapUser)) throw new Error("invalid bootstrap user");
+  // A full production dump creates extensions that must be preloaded
+  // (pg_net, pg_stat_statements); a small proof needs none of them.
+  if (!preload.every((name) => /^[a-z_]+$/.test(name))) throw new Error("invalid preload library name");
+  const preloadFlag = preload.length ? ` -c shared_preload_libraries='${preload.join(",")}'` : "";
   const name = `rora-${label}-${process.pid}-${Date.now().toString(36)}`;
   docker(["network", "create", "--internal", name]);
   try {
     docker([
       "run", "-d", "--name", name, "--network", name, "--label", "rora.restore=quarantine",
-      "--memory=512m", "--cpus=1", "--tmpfs", "/tmp:rw,size=256m,mode=1777", "--user", "postgres",
+      "--memory=1024m", "--cpus=2", "--tmpfs", `/tmp:rw,size=${Math.max(64, Number(dataTmpfsMb) | 0)}m,mode=1777`, "--user", "postgres",
       "--entrypoint", "/bin/sh", IMAGE, "-c",
-      "initdb -D /tmp/proof -U postgres -A trust >/dev/null && echo 'host all all 0.0.0.0/0 trust' >> /tmp/proof/pg_hba.conf && exec postgres -D /tmp/proof -c listen_addresses='*'",
+      `initdb -D /tmp/proof -U ${bootstrapUser} -A trust >/dev/null && echo 'host all all 0.0.0.0/0 trust' >> /tmp/proof/pg_hba.conf && exec postgres -D /tmp/proof -c listen_addresses='*'${preloadFlag}`,
     ]);
   } catch (err) {
     docker(["network", "rm", name]);
@@ -35,13 +44,13 @@ export async function startDisposablePostgres(label = "proof") {
   const host = JSON.parse(docker(["inspect", name]))[0].NetworkSettings.Networks[name].IPAddress;
   let ready = false;
   for (let i = 0; i < 60 && !ready; i += 1) {
-    try { docker(["exec", name, "pg_isready", "-U", "postgres"]); ready = true; } catch { await new Promise((r) => setTimeout(r, 250)); }
+    try { docker(["exec", name, "pg_isready", "-U", bootstrapUser]); ready = true; } catch { await new Promise((r) => setTimeout(r, 250)); }
   }
   const stop = () => { try { docker(["rm", "-f", name]); } finally { try { docker(["network", "rm", name]); } catch { /* gone */ } } };
   if (!ready) { stop(); throw new Error("disposable_postgres_not_ready"); }
-  const connectionString = `postgres://postgres@${host}:5432/postgres`;
+  const connectionString = `postgres://${bootstrapUser}@${host}:5432/postgres`;
   return {
-    name, host, port: 5432, connectionString, stop,
+    name, host, port: 5432, connectionString, bootstrapUser, stop,
     async query(sql, params = []) {
       const client = new pg.Client({ connectionString });
       await client.connect();
