@@ -1,0 +1,19 @@
+{
+  "environment": "production",
+  "deployedSha": "REPLACE_WITH_REVIEWED_40_CHARACTER_COMMIT",
+  "syntheticAccounts": true,
+  "checks": {
+    "hub": false,
+    "accountSwitch": false,
+    "discordBasic": false,
+    "discordImport": false,
+    "discordPartial": false,
+    "discordUnlinkReconnect": false,
+    "privatePreview": false,
+    "blockMatrix": false,
+    "teenChoice": false,
+    "uploadRemoval": false,
+    "frontendCommit": false,
+    "workerCommits": false
+  }
+}

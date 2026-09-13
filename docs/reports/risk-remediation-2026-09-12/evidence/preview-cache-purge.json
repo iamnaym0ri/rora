@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "result": {
+    "id": "d1343ab529fc97ee0f1281eca178a637"
+  },
+  "prefixes": [
+    "api.rorasocial.com/verses/preview/",
+    "api.rorasocial.com/verses/resolve/"
+  ],
+  "receiptRecordedAt": "2026-09-13T01:30:28.271400+00:00"
+}

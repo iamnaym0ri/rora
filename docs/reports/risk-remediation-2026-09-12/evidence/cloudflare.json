@@ -1,0 +1,70 @@
+{
+  "/rulesets/phases/http_request_cache_settings/entrypoint": {
+    "success": true,
+    "result": {
+      "description": "",
+      "id": "2087d3c2ddd54493a76f5461f4c29ff7",
+      "kind": "zone",
+      "last_updated": "2026-09-01T19:34:04.747638Z",
+      "name": "default",
+      "phase": "http_request_cache_settings",
+      "rules": [
+        {
+          "action": "set_cache_settings",
+          "action_parameters": {
+            "cache": false
+          },
+          "description": "Rora API \u2014 Default Bypass",
+          "enabled": true,
+          "expression": "(http.host eq \"api.rorasocial.com\")",
+          "id": "adc26950461b450baa7b451daad3bb4d",
+          "last_updated": "2026-09-01T19:34:04.747638Z",
+          "ref": "adc26950461b450baa7b451daad3bb4d",
+          "version": "1"
+        },
+        {
+          "action": "set_cache_settings",
+          "action_parameters": {
+            "browser_ttl": {
+              "mode": "respect_origin"
+            },
+            "cache": true,
+            "edge_ttl": {
+              "mode": "respect_origin"
+            }
+          },
+          "description": "Rora Public Media \u2014 CDN Cache",
+          "enabled": true,
+          "expression": "(http.host eq \"api.rorasocial.com\" and starts_with(http.request.uri.path, \"/media/v1/o/\") and (http.request.method eq \"GET\" or http.request.method eq \"HEAD\"))",
+          "id": "e4599a52ecc24946aa50f8c1dfa0a88a",
+          "last_updated": "2026-09-01T19:34:04.747638Z",
+          "ref": "e4599a52ecc24946aa50f8c1dfa0a88a",
+          "version": "1"
+        }
+      ],
+      "version": "1"
+    }
+  },
+  "/rulesets/phases/http_response_headers_transform/entrypoint": {
+    "status": 404,
+    "errors": [
+      {
+        "code": 10003,
+        "message": "could not find entrypoint ruleset in the http_response_headers_transform phase"
+      }
+    ]
+  },
+  "/rulesets/phases/http_request_transform/entrypoint": {
+    "status": 404,
+    "errors": [
+      {
+        "code": 10003,
+        "message": "could not find entrypoint ruleset in the http_request_transform phase"
+      }
+    ]
+  },
+  "/workers/routes": {
+    "success": true,
+    "result": []
+  }
+}

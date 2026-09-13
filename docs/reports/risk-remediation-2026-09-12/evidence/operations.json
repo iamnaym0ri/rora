@@ -1,0 +1,35 @@
+{
+  "observedAt": "2026-09-13T01:30:28.271222+00:00",
+  "backup": {
+    "host": "rora-data-vps",
+    "code": "/opt/rora-recovery/recovery-backup.py",
+    "configuration": "/etc/rora-recovery/config.json",
+    "timerEnabled": false,
+    "approved": false,
+    "keyRecoveryTested": false,
+    "freeGiB": 83,
+    "proposedDailyPoints": 7,
+    "includedConfiguration": "compose/env plus verified Envoy, database initialization and pooler bind files"
+  },
+  "caseWatcher": {
+    "host": "operator workstation",
+    "checkout": "/home/iamnaym0ri/projects/rora",
+    "timerEnabled": true,
+    "senderEnabled": false,
+    "lastRunAt": "2026-09-13T01:22:17.437Z",
+    "active": 0,
+    "emitted": 0,
+    "failed": 0,
+    "oldCheckoutPathRepaired": true
+  },
+  "privacyDeliveryExpiry": {
+    "existingTimerEnabled": true,
+    "oldCheckoutPathRepaired": true,
+    "manualRun": "exit 0"
+  },
+  "limitations": [
+    "No approved independent backup destination or custodied decryption key",
+    "Workstation timers depend on workstation uptime",
+    "No unsolicited messages sent"
+  ]
+}

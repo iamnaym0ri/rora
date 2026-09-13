@@ -1,0 +1,133 @@
+{
+  "recordedAt": "2026-09-13T01:31:51.360966+00:00",
+  "sourceCommit": "e5e33529bbd889dcf124828f86ea2a511e23b2ee",
+  "environment": "local controlled fixtures; PostgreSQL 18.4 unless the recovery proof names 17.6",
+  "checks": [
+    {
+      "name": "focused",
+      "result": [
+        "Test Files  12 passed (12)",
+        "Tests  42 passed (42)"
+      ]
+    },
+    {
+      "name": "followup",
+      "result": [
+        "Test Files  6 passed (6)",
+        "Tests  27 passed (27)"
+      ]
+    },
+    {
+      "name": "policy_case",
+      "result": [
+        "Test Files  3 passed (3)",
+        "Tests  7 passed (7)"
+      ],
+      "command": "npx vitest run tests/riskPolicyRelease.test.mjs tests/legalCaseWorkflow.test.mjs tests/legalCaseAlerts.test.mjs --maxWorkers=1 --no-file-parallelism",
+      "cwd": "backend-logic"
+    },
+    {
+      "name": "contact_policy_upload",
+      "result": [
+        "Test Files  3 passed (3)",
+        "Tests  10 passed (10)"
+      ],
+      "command": "npx vitest run tests/contactBoundary.test.mjs tests/riskPolicyRelease.test.mjs tests/uploadBytes.test.mjs --maxWorkers=1 --no-file-parallelism",
+      "cwd": "backend-logic"
+    },
+    {
+      "name": "scheduler_media",
+      "result": [
+        "{\"proof\":\"two scheduled ticks, durable retry/restart and concurrent exclusion\",\"runs\":2,\"first\":\"2026-09-13T01:23:10.734Z\",\"second\":\"2026-09-13T01:24:11.302Z\"}",
+        "Test Files  7 passed (7)",
+        "Tests  28 passed (28)"
+      ],
+      "command": "npx vitest run tests/essentialScheduler.test.mjs tests/mediaRuntime.test.mjs tests/mediaRemovalCompletion.test.mjs tests/mediaObjectCleanup.test.mjs tests/mediaCacheInvalidation.test.mjs tests/mediaDeliveryRevocation.test.mjs tests/mediaDeliveryProgress.test.mjs --maxWorkers=1 --no-file-parallelism",
+      "cwd": "backend-logic"
+    },
+    {
+      "name": "browser",
+      "result": [
+        "6 passed (55.4s)"
+      ],
+      "command": "npx playwright test tests/visual/parking-repairs.spec.ts --workers=1",
+      "cwd": "rora-frontend"
+    },
+    {
+      "name": "node_contracts",
+      "result": [
+        "17 passed, 0 failed (node --test summary)"
+      ]
+    },
+    {
+      "name": "channel_attachments",
+      "result": [
+        "13 passed, 0 failed"
+      ],
+      "command": "node tests/channelHubPrivateAttachmentLifecycle.contract.mjs",
+      "cwd": "backend-logic"
+    },
+    {
+      "name": "hub_sql",
+      "result": [
+        "9 PostgreSQL proofs passed"
+      ],
+      "command": "node tests/verseHubRepairs.pgproof.mjs",
+      "cwd": "backend-logic"
+    },
+    {
+      "name": "lifecycle_sql",
+      "result": [
+        "8 lifecycle database proofs passed"
+      ],
+      "command": "node tests/legalLifecyclePgProof.mjs",
+      "cwd": "backend-logic"
+    },
+    {
+      "name": "recovery",
+      "result": [
+        "{\"proof\":\"encrypted authenticated archive, real isolated PostgreSQL dump/restore, private storage captured transport, current deletion/hold/verse restrictions, fresh authority and seven-point expiry\",\"checks\":15,\"durationSeconds\":2.25,\"environment\":\"local synthetic; no application/notifications\"}"
+      ],
+      "command": "node tests/recoveryArchive.pgproof.mjs",
+      "cwd": "backend-logic"
+    },
+    {
+      "name": "safety_sql",
+      "result": [
+        "{\"proof\":\"restricted nonuser intake, original receipt, registered known copies, failed purge/retry, correction, scoped preservation/expiry and grants\",\"checks\":13}"
+      ],
+      "command": "node tests/riskSafety.pgproof.mjs",
+      "cwd": "backend-logic"
+    }
+  ],
+  "additionalChecks": {
+    "backendSyntaxFiles": 87,
+    "authOAuthContract": "72/72",
+    "settingsContract": "76/76",
+    "selfVerseIdentityContract": "5/5",
+    "frontendProductionBuild": "passed; 66 assets; 6972143 bytes; zero private-plane findings",
+    "backendProductionBuild": "passed; node:22-bookworm-slim pinned image",
+    "nativeDecoderSmoke": {
+      "node": "v22.23.2",
+      "sharp": "0.35.4",
+      "libvips": "8.18.6",
+      "network": "none",
+      "result": "passed"
+    },
+    "sourceAndDocumentIntegrity": "passed with activationAllowed false",
+    "backupApprovalGuard": "refused before data access",
+    "diffWhitespace": "passed",
+    "frontendLint": "0 errors; 1 existing SettingsPage exhaustive-deps warning",
+    "scopedSecretScan": "103 task source files; no findings after exact synthetic example.test URL allowance"
+  },
+  "limits": [
+    "Test groups overlap; do not sum counts into a unique total",
+    "Playwright/provider transports use test fixtures; no real OAuth claim",
+    "Recovery restores actual small PostgreSQL archive but storage HTTP transport is captured",
+    "No application deployment, notice publication or message/report submission"
+  ],
+  "buildCommands": [
+    "npm --prefix rora-frontend run build",
+    "docker build -f infra/legal-release/backend.Dockerfile -t rora-risk-review:2026-09-12 ."
+  ]
+}

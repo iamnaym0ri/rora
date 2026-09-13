@@ -1,0 +1,23 @@
+{
+  "operation": "prepare-notice",
+  "approved": false,
+  "operator": "Joshua Nyamori",
+  "privacy": "privacy:2026-09-12.r7:8724ced99a5003a0",
+  "approvalReference": "REPLACE_WITH_ACTUAL_APPROVAL_REFERENCE",
+  "publicationEvidence": null,
+  "notificationEvidence": null,
+  "publishedAt": null,
+  "notifiedAt": null,
+  "requirementEvidence": {
+    "contact_and_market_scope": "completion.md: settled individual Texas operator, confirmed mailbox, worldwide free 16+ beta",
+    "mailbox_delivery": "completion.md: owner previously confirmed receipt; no retest required",
+    "origin_and_cdn": null,
+    "retained_copies": null,
+    "deployed_scheduling": null,
+    "provider_configuration": null,
+    "absence_and_removal": null,
+    "age_and_regions": null,
+    "advance_notice": null,
+    "admin_data_handling": "completion.md: private case and encrypted delivery proofs; operator playbook in release-checks.md"
+  }
+}
