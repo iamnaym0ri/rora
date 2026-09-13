@@ -4,7 +4,7 @@ After=docker.service network-online.target
 # The destination must be a real, mounted, independent filesystem. If it is
 # not mounted the unit fails before the script runs rather than writing into
 # an empty directory on the root disk.
-RequiresMountsFor=/mnt/rora-approved-recovery
+# (Omit RequiresMountsFor= in same-host mode; keep it for an independent mount.)
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/python3 /opt/rora-recovery/recovery-backup.py --config=/etc/rora-recovery/config.json
@@ -18,4 +18,7 @@ TimeoutStartSec=1800
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ReadWritePaths=/var/lib/rora-recovery /mnt/rora-approved-recovery
+# A leading '-' lets systemd ignore a path that does not exist on this host;
+# without it a missing mount point fails the unit at NAMESPACE (status 226)
+# before the script runs — which is what the first live start showed.
+ReadWritePaths=-/var/lib/rora-recovery -/mnt/rora-approved-recovery -/var/backups/rora-recovery

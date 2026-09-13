@@ -51,7 +51,22 @@ def expire(destination, keep):
 def backup(config):
     started = time.time(); dest = pathlib.Path(config['destination']); cert = pathlib.Path(config['certificate'])
     if config.get('approved') is not True or config.get('keyRecoveryTested') is not True: raise RuntimeError('destination_retention_and_key_approval_required')
-    if not dest.is_absolute() or not os.path.ismount(dest) or dest.is_symlink() or dest == pathlib.Path('/'): raise RuntimeError('approved_independent_mount_required')
+    mode = config.get('destinationMode', 'independent_mount')
+    if mode not in ('independent_mount', 'same_host'): raise RuntimeError('unknown_destination_mode')
+    if not dest.is_absolute() or dest.is_symlink() or dest == pathlib.Path('/'): raise RuntimeError('approved_destination_required')
+    if mode == 'independent_mount':
+        # A separately mounted filesystem: the only mode that can be independent of this host's disk.
+        if not os.path.ismount(dest): raise RuntimeError('approved_independent_mount_required')
+    else:
+        # SAME-HOST mode (owner-authorized, beta stage): a restricted directory on
+        # this VPS. It does NOT survive loss of the VPS and its disk together.
+        # It must be outside the captured sources and the staging area, must be
+        # a plain root-only directory, and is never described as independent.
+        forbidden = [pathlib.Path('/opt/rora-data'), pathlib.Path(config.get('staging', '/var/lib/rora-recovery')), pathlib.Path('/var/lib/rora-recovery')]
+        if any(dest == f or dest.is_relative_to(f) or f.is_relative_to(dest) for f in forbidden): raise RuntimeError('same_host_destination_overlaps_sources')
+        dest.mkdir(mode=0o700, parents=True, exist_ok=True)
+        st = dest.stat()
+        if st.st_uid != 0 or (st.st_mode & 0o077): raise RuntimeError('same_host_destination_must_be_root_0700')
     if not cert.is_file(): raise RuntimeError('recovery_public_certificate_required')
     staging = pathlib.Path(config.get('staging', '/var/lib/rora-recovery'))
     staging.mkdir(mode=0o700, exist_ok=True)
@@ -109,7 +124,7 @@ def backup(config):
             try: seal(root,pending,cert);pending.rename(complete)
             finally: pending.unlink(missing_ok=True)
             removed=expire(dest,int(config['keepDaily']))
-            return {'state':'succeeded','completedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'durationSeconds':round(time.time()-started,2),'bytes':complete.stat().st_size,'objects':len(objects),'expired':removed,'keyDecryption':'requires_independently_held_private_key'}
+            return {'state':'succeeded','completedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'durationSeconds':round(time.time()-started,2),'bytes':complete.stat().st_size,'objects':len(objects),'expired':removed,'point':complete.name,'destinationMode':mode,'survivesHostLoss':mode=='independent_mount','keyDecryption':'requires_independently_held_private_key'}
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--config');parser.add_argument('--decrypt');parser.add_argument('--directory');parser.add_argument('--certificate');parser.add_argument('--key');args=parser.parse_args()

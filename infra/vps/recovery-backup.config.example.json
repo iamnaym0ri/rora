@@ -1,6 +1,7 @@
 {
   "approved": false,
   "keyRecoveryTested": false,
+  "destinationMode": "independent_mount",
   "destination": "/mnt/rora-approved-recovery",
   "certificate": "/etc/rora-recovery/recipient.crt",
   "staging": "/var/lib/rora-recovery",
