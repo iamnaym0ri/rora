@@ -8,16 +8,28 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import TimeSeriesChart from "../components/TimeSeriesChart.jsx";
 import { api } from "../lib/api.js";
 import { describeCount } from "../lib/format.js";
+import { usePortal } from "../portal/PortalContext.jsx";
 import { useLiveTopic } from "../portal/PortalLiveContext.jsx";
 
 // PLATFORM GROWTH — is the platform growing, and is anyone using it?
 //
-// Everything on this screen is a COUNT computed when it is asked for: accounts
-// in total and by day from each account's creation time, and activity from the
-// live session store. There is no recorder to schedule and no day that can be
-// "missed", which is what separates it from the paused Audience record beside
-// it in the sidebar. A day with no signups is a real zero, so the charts have
-// no gaps to shade.
+// Everything on this screen is a COUNT computed when it is asked for. Two
+// kinds, kept apart on purpose:
+//
+//   RECONSTRUCTION — accounts that exist today, by the day they were created,
+//   and the running total. Complete for every surviving account, but not a
+//   historical ledger: an erased account stops counting on the day it joined.
+//
+//   LEDGER — from the dated baseline onward, registrations and deletions are
+//   counted transactionally on the day they happen and never rewritten. Days
+//   before the baseline were not measured and are drawn as gaps, not zeros.
+//
+// Activity is an ESTIMATE from retained live sessions: a session that expired
+// or was revoked leaves no evidence, so those figures can only undercount.
+//
+// The newest accounts by handle are identifiable rows; they come from their
+// own endpoint with its own check, and only for operators who may browse
+// accounts at all.
 //
 // It updates three ways, and says which one it is using: the `growth` stream
 // topic fires the moment an account is created (the signup path emits it), the
@@ -104,7 +116,10 @@ export default function GrowthScreen() {
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [signupAt, setSignupAt] = useState(null);
+  const [recent, setRecent] = useState(null);
   const flashTimer = useRef(null);
+  const { hasAnyAction } = usePortal();
+  const mayBrowseAccounts = hasAnyAction(["view_user_history"]);
 
   const rangeId = RANGE_PRESETS.some((preset) => preset.id === searchParams.get("range"))
     ? searchParams.get("range")
@@ -115,7 +130,14 @@ export default function GrowthScreen() {
     if (!silent) setLoading(true);
     try {
       const { from, to } = rangeFor(preset.days);
-      setPayload(await api.get("/platform/growth", { query: { from, to } }));
+      const [aggregate, identifiable] = await Promise.all([
+        api.get("/platform/growth", { query: { from, to } }),
+        // Identifiable rows are a separate read behind a separate check; an
+        // operator without it sees the counts and no list.
+        mayBrowseAccounts ? api.get("/platform/growth/recent").catch(() => null) : Promise.resolve(null),
+      ]);
+      setPayload(aggregate);
+      setRecent(identifiable?.recent ?? null);
       setError(null);
     } catch (loadError) {
       setError({
@@ -126,7 +148,7 @@ export default function GrowthScreen() {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [preset.days]);
+  }, [preset.days, mayBrowseAccounts]);
 
   useEffect(() => { load(); }, [load, reloadKey]);
 
@@ -166,7 +188,7 @@ export default function GrowthScreen() {
   const summary = payload?.summary || {};
   const active = payload?.active || {};
   const period = payload?.period || {};
-  const recent = payload?.recent || [];
+  const baseline = payload?.baseline || null;
 
   const channels = useMemo(
     () => (payload?.channels || []).map((entry) => ({ key: entry.key, label: entry.label || CHANNEL_LABEL[entry.key] || entry.key, value: entry.value })),
@@ -263,35 +285,52 @@ export default function GrowthScreen() {
             In use
             <span className="section-subheading__count">
               {describeCount(active.liveSessions).known
-                ? `${describeCount(active.liveSessions).text} live session${active.liveSessions === 1 ? "" : "s"} across ${describeCount(active.withSession).text} account${active.withSession === 1 ? "" : "s"}`
+                ? `estimate · ${describeCount(active.liveSessions).text} retained session${active.liveSessions === 1 ? "" : "s"} across ${describeCount(active.withSession).text} account${active.withSession === 1 ? "" : "s"}`
                 : "sessions unavailable"}
             </span>
           </h2>
           <div className="audience-figures">
-            <Figure label="Online now" value={active.online15m} emphasis hint="A live session used in the last 15 minutes." />
-            <Figure label="Active today" value={active.active24h} hint="Used the service in the last 24 hours." />
-            <Figure label="Active this week" value={active.active7d} hint="Used the service in the last 7 days." />
+            <Figure label="Online now" value={active.online15m} emphasis hint="Accounts with a retained session used in the last 15 minutes. An estimate: a signed-out or expired session leaves no trace." />
+            <Figure label="Active today" value={active.active24h} hint="Retained sessions used in the last 24 hours. Can only undercount." />
+            <Figure label="Active this week" value={active.active7d} hint="Retained sessions used in the last 7 days. Can only undercount." />
             <Figure
               label="Active this month"
               value={active.active30d}
-              hint={`Used the service in the last 30 days. The session store forgets after ${active.windowDays ?? 30} days, so this is the widest honest window.`}
+              hint={`Retained sessions used in the last 30 days. The store forgets after ${active.windowDays ?? 30} days, so this is the widest window there is — still an estimate.`}
             />
           </div>
 
           <div className="audience-charts">
             <div className="audience-chart">
               <h2 className="section-subheading">
-                New signups per day
+                Registrations per day
                 <span className="section-subheading__count">
-                  {describeCount(period.newInRange).known ? `${describeCount(period.newInRange).text} over this period` : "—"}
+                  {describeCount(period.registrationsInRange).known
+                    ? `${describeCount(period.registrationsInRange).text} registered · ${describeCount(period.deletionsInRange).text} deleted · ${period.measuredDays} of ${period.days} days measured`
+                    : `not yet measured · ${describeCount(period.newInRange).text} surviving accounts created in this period`}
                 </span>
               </h2>
+              {/* Two lines, two meanings. The ledger line breaks before the
+                  baseline because those days were not measured; the
+                  reconstruction line covers every day but forgets erased
+                  accounts. Drawing one line would be a claim neither source
+                  can make. */}
               <TimeSeriesChart
                 series={series}
                 height={200}
-                lines={[{ key: "newUsers", label: "New signups", tone: "accent" }]}
+                lines={[
+                  { key: "registrations", label: "Registered (measured)", tone: "accent" },
+                  { key: "newUsers", label: "Created, still here (reconstruction)", tone: "muted" },
+                ]}
                 emptyLabel="No days in this period."
               />
+              {baseline?.day ? (
+                <p className="screen-note">
+                  Measured from <strong>{baseline.day}</strong> (UTC), when {describeCount(baseline.openingTotal).text} accounts existed. Earlier days are reconstructed from surviving accounts only.
+                </p>
+              ) : (
+                <p className="screen-note">No baseline has been recorded yet, so every day is a reconstruction from surviving accounts.</p>
+              )}
             </div>
 
             <div className="audience-chart">
@@ -331,9 +370,13 @@ export default function GrowthScreen() {
             <div className="audience-chart">
               <h2 className="section-subheading">
                 Most recent signups
-                <span className="section-subheading__count">newest first</span>
+                <span className="section-subheading__count">{mayBrowseAccounts ? "newest first · identifiable" : "not available to this tier"}</span>
               </h2>
-              {recent.length ? (
+              {!mayBrowseAccounts ? (
+                <p className="muted">Account handles need the same access as the Users screen.</p>
+              ) : recent === null ? (
+                <p className="muted">The recent-signups list could not be loaded.</p>
+              ) : recent.length ? (
                 <ol className="growth-recent" aria-label="Most recent signups">
                   {recent.map((entry) => (
                     <li key={entry.id} className="growth-recent__row">
@@ -354,8 +397,8 @@ export default function GrowthScreen() {
           <p className="screen-note">
             {payload.availability?.note}{" "}
             {isLive
-              ? "This screen is live: a new account appears here the moment it is created, and the figures refresh once a minute regardless."
-              : "The live connection is not up, so this screen refreshes once a minute; a new account appears within that."}
+              ? " This screen is live: a new account appears here the moment it is created, and the figures refresh once a minute regardless."
+              : " The live connection is not up, so this screen refreshes once a minute; a new account appears within that."}
           </p>
         </>
       ) : null}

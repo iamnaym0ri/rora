@@ -32,6 +32,7 @@ export const MIGRATIONS = [
   { id: "2026-09-12:platform-growth-v1", file: "2026-09-12_platform_growth.sql", note: "applied 2026-09-12 by applyPlatformGrowth.mjs before the ledger convention; recorded here (idempotent re-run)" },
   { id: "2026-09-13:protected-sessions-v1", file: "2026-09-13_protected_sessions.sql", note: "session table indexes and the narrow store role" },
   { id: "2026-09-13:protected-tokens-v1", file: "2026-09-13_protected_tokens.sql", note: "atomic verification attempts; hashed invite tokens" },
+  { id: "2026-09-13:platform-growth-ledger-v1", file: "2026-09-13_platform_growth_ledger.sql", note: "transactional daily registration/deletion ledger with a dated baseline; series v2" },
 ];
 
 const VERIFY = [
@@ -44,6 +45,10 @@ const VERIFY = [
   { label: "verse_invites.token is nullable", query: "SELECT 1 FROM information_schema.columns WHERE table_name = 'verse_invites' AND column_name = 'token' AND is_nullable = 'YES'" },
   { label: "no verse_invites row holds a plaintext token", query: "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM verse_invites WHERE token IS NOT NULL)" },
   { label: "every verse_invites row has a token hash", query: "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM verse_invites WHERE token_hash IS NULL)" },
+  { label: "platform_growth_series_v2 exists", query: "SELECT 1 FROM pg_proc WHERE proname = 'platform_growth_series_v2'" },
+  { label: "growth ledger baseline recorded once with a non-negative opening total", query: "SELECT 1 FROM platform_account_ledger_baseline WHERE opening_total >= 0 AND (SELECT count(*) FROM platform_account_ledger_baseline) = 1" },
+  { label: "growth ledger triggers armed on rora", query: "SELECT 1 WHERE (SELECT count(*) FROM pg_trigger WHERE tgname IN ('platform_account_ledger_on_insert', 'platform_account_ledger_on_delete') AND NOT tgisinternal) = 2" },
+  { label: "baseline opening total equals the account count at the same instant (no registrations since)", query: "SELECT 1 FROM platform_account_ledger_baseline b WHERE b.opening_total + coalesce((SELECT sum(registrations - deletions) FROM platform_account_ledger_daily), 0) = (SELECT count(*) FROM rora)" },
 ];
 
 function parse(argv) {

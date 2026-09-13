@@ -18,10 +18,10 @@ export async function getPlatformGrowth({ from = null, to = null } = {}, model =
     throw Object.assign(new Error(`Use a valid range of at most ${MAX_RANGE_DAYS} days.`), { status: 400, code: "invalid_range" });
   }
 
-  const [rows, summary, recent] = await Promise.all([
+  const [rows, summary, baseline] = await Promise.all([
     model.readGrowthSeries(start, end),
     model.readGrowthSummary(),
-    model.readRecentSignups(RECENT_SIGNUPS_LIMIT),
+    model.readGrowthBaseline(),
   ]);
 
   const series = fillGrowthSeries(rows, days);
@@ -56,12 +56,11 @@ export async function getPlatformGrowth({ from = null, to = null } = {}, model =
       windowDays: toCount(summary?.sessionWindowDays) ?? SESSION_WINDOW_DAYS,
     },
     channels: describeChannels(summary?.channels),
-    recent: (recent || []).map((row) => ({
-      id: row.id,
-      username: row.username || null,
-      createdAt: row.created_at || null,
-      channel: String(row.created_via || "").trim() || "unknown",
-    })),
+    // When reliable daily measurement began. Null means the ledger migration
+    // has not been applied and every day is reconstruction only.
+    baseline: baseline
+      ? { day: baseline.day || null, startedAt: baseline.startedAt || null, openingTotal: toCount(baseline.openingTotal), note: baseline.note || null }
+      : null,
     takenAt: summary?.takenAt || new Date().toISOString(),
     utcDay: summary?.utcDay || end,
     availability: {
@@ -69,7 +68,27 @@ export async function getPlatformGrowth({ from = null, to = null } = {}, model =
       computedOnRead: true,
       cadence: "on_read",
       liveTopic: "growth",
+      activityIsEstimate: true,
       note: GROWTH_AVAILABILITY_NOTE,
     },
+  };
+}
+
+/**
+ * The newest accounts — IDENTIFIABLE rows, kept out of the aggregate payload
+ * and behind their own authorization (the route requires the same right the
+ * Users screen does). Handle, when, and how they signed up; nothing more.
+ */
+export async function getRecentSignups({ limit = RECENT_SIGNUPS_LIMIT } = {}, model = defaultModel) {
+  const rows = await model.readRecentSignups(Math.max(1, Math.min(Number(limit) || RECENT_SIGNUPS_LIMIT, 25)));
+  return {
+    recent: (rows || []).map((row) => ({
+      id: row.id,
+      username: row.username || null,
+      createdAt: row.created_at || null,
+      channel: String(row.created_via || "").trim() || "unknown",
+    })),
+    takenAt: new Date().toISOString(),
+    identifiable: true,
   };
 }

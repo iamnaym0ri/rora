@@ -12,7 +12,7 @@
 import { supabase } from "../../shared/db.js";
 
 const ACCOUNTS_TABLE = "rora";
-export const GROWTH_MIGRATION = "scripts/sql/2026-09-12_platform_growth.sql";
+export const GROWTH_MIGRATION = "scripts/sql/2026-09-12_platform_growth.sql and scripts/sql/2026-09-13_platform_growth_ledger.sql";
 
 function missingFunction(error) {
   // PostgREST answers an unknown function with PGRST202; Postgres itself with
@@ -34,11 +34,26 @@ function rethrow(error, fn) {
   });
 }
 
-/** `{ day, new_users, total_users }` for every UTC day from `from` to `to`. */
+/**
+ * `{ day, new_users, registrations, deletions, total_users, measured }` for
+ * every UTC day from `from` to `to`.
+ *
+ * `new_users`/`total_users` are the RECONSTRUCTION from surviving accounts
+ * (every day); `registrations`/`deletions` are the transactional daily
+ * ledger, present only for days on or after the baseline (`measured`).
+ * See scripts/sql/2026-09-13_platform_growth_ledger.sql.
+ */
 export async function readGrowthSeries(from, to) {
-  const { data, error } = await supabase.rpc("platform_growth_series_v1", { p_from: from, p_to: to });
-  if (error) rethrow(error, "platform_growth_series_v1");
+  const { data, error } = await supabase.rpc("platform_growth_series_v2", { p_from: from, p_to: to });
+  if (error) rethrow(error, "platform_growth_series_v2");
   return data || [];
+}
+
+/** When reliable daily measurement began and how many accounts existed then; null before the ledger migration. */
+export async function readGrowthBaseline() {
+  const { data, error } = await supabase.rpc("platform_growth_baseline_v1");
+  if (error) rethrow(error, "platform_growth_baseline_v1");
+  return data && typeof data === "object" ? data : null;
 }
 
 /** Totals, period counts, channel histogram and live activity, taken now. */

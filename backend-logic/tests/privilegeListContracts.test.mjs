@@ -143,6 +143,10 @@ vi.mock("../roraArch/services/platformGrowthService.js", () => ({
     if (mocks.state.growthPayload instanceof Error) throw mocks.state.growthPayload;
     return mocks.state.growthPayload;
   }),
+  getRecentSignups: vi.fn(async (options) => {
+    mocks.state.growthCalls.push({ recent: true, ...options });
+    return { recent: [{ id: 40, username: "newest", createdAt: "2026-09-12T17:59:00.000Z", channel: "password" }], identifiable: true };
+  }),
 }));
 vi.mock("../moderationArch/bugReport/bugReportService.js", async () => {
   const actual = await vi.importActual("../moderationArch/bugReport/bugReportService.js");
@@ -534,6 +538,22 @@ describe("growth contract", () => {
   test("an unparseable date is dropped rather than becoming an epoch bound", async () => {
     await request(app).get("/priv/platform/growth?from=last%20tuesday");
     expect(mocks.state.growthCalls[0]).toEqual({ from: null, to: null });
+  });
+
+  test("the identifiable recent-signups read is a separate route with a second check", async () => {
+    mocks.state.tier = "admin";
+    const ok = await request(app).get("/priv/platform/growth/recent?limit=5");
+    expect(ok.status).toBe(200);
+    expect(ok.body.identifiable).toBe(true);
+    expect(ok.body.recent[0].username).toBe("newest");
+    expect(mocks.state.growthCalls[0]).toEqual({ recent: true, limit: 5 });
+    expect(ok.headers["cache-control"]).toMatch(/no-store/);
+
+    mocks.state.tier = "mod";
+    mocks.state.growthCalls = [];
+    const refused = await request(app).get("/priv/platform/growth/recent");
+    expect(refused.status).toBe(403);
+    expect(mocks.state.growthCalls).toEqual([]);
   });
 
   test("a missing migration surfaces with its own code, not as an empty chart", async () => {

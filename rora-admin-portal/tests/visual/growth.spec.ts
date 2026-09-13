@@ -25,15 +25,22 @@ function day(offset: number) {
 }
 
 function growthPayload(overrides: Record<string, any> = {}) {
+  // The last three days are measured by the ledger; earlier days are
+  // reconstruction only (ledger counts null, drawn as gaps).
   const series = Array.from({ length: 30 }, (_, i) => {
     const d = day(i - 29);
     const newUsers = i === 29 ? 1 : i % 9 === 0 ? 2 : 0;
-    return { day: d, recorded: true, newUsers, totalUsers: 33 + Math.floor(i / 9) * 2 + (i === 29 ? 1 : 0) };
+    const measured = i >= 27;
+    return {
+      day: d, recorded: true, newUsers, totalUsers: 33 + Math.floor(i / 9) * 2 + (i === 29 ? 1 : 0),
+      measured, registrations: measured ? (i === 29 ? 2 : 0) : null, deletions: measured ? (i === 29 ? 1 : 0) : null,
+    };
   });
   return {
     range: { from: day(-29), to: TODAY, days: 30 },
     series,
-    period: { days: 30, newInRange: 7, totalAtStart: 33, totalAtEnd: 40 },
+    period: { days: 30, newInRange: 7, totalAtStart: 33, totalAtEnd: 40, measuredDays: 3, registrationsInRange: 2, deletionsInRange: 1 },
+    baseline: { day: day(-2), startedAt: `${day(-2)}T17:00:00.000Z`, openingTotal: 39, note: "reliable from here" },
     summary: {
       totalAccounts: 40, newToday: 1, newYesterday: 0,
       new7d: 3, prev7d: 2, change7d: 0.5,
@@ -47,16 +54,21 @@ function growthPayload(overrides: Record<string, any> = {}) {
       { key: "discord", label: "Discord", value: 7 },
       { key: "unknown", label: "Not recorded", value: 4 },
     ],
-    recent: [
-      { id: 40, username: "newest_person", createdAt: `${TODAY}T17:59:00.000Z`, channel: "password" },
-      { id: 39, username: "second_newest", createdAt: "2026-06-17T22:22:47.732Z", channel: "discord" },
-    ],
     takenAt: new Date().toISOString(),
     utcDay: TODAY,
-    availability: { source: "accounts", computedOnRead: true, cadence: "on_read", liveTopic: "growth", note: "Counts of accounts and live sessions, computed when the page loads." },
+    availability: { source: "accounts", computedOnRead: true, cadence: "on_read", liveTopic: "growth", activityIsEstimate: true, note: "Counts computed when the page loads." },
     ...overrides,
   };
 }
+
+const RECENT = {
+  recent: [
+    { id: 40, username: "newest_person", createdAt: `${TODAY}T17:59:00.000Z`, channel: "password" },
+    { id: 39, username: "second_newest", createdAt: "2026-06-17T22:22:47.732Z", channel: "discord" },
+  ],
+  takenAt: new Date().toISOString(),
+  identifiable: true,
+};
 
 /** A figure by its exact label, so "Last 7 days" cannot also match a hint that mentions 7 days. */
 function figure(page: any, label: string) {
@@ -68,6 +80,7 @@ function growthHandlers(payload: Record<string, any> | { status: number; body: a
     async ({ path }: { path: string }) => {
       // The live stream is out of scope here; a 403 stops the client retrying.
       if (path === "/stream") return { status: 403, body: { error: "Forbidden" } };
+      if (path === "/platform/growth/recent") return { status: 200, body: RECENT };
       if (path === "/platform/growth") {
         return "status" in payload && "body" in payload ? payload : { status: 200, body: payload };
       }
@@ -100,7 +113,15 @@ test("an admin sees the growth figures, the charts and the recent signups", asyn
   await expect(page.locator("figure.timeseries")).toHaveCount(2);
   await expect(page.getByRole("link", { name: "@newest_person" })).toHaveAttribute("href", /\/users\/40$/);
   await expect(page.getByRole("list", { name: "Most recent signups" }).locator("li")).toHaveCount(2);
-  await expect(page.getByText("7 over this period")).toBeVisible();
+  // Ledger and reconstruction are named apart, the baseline is dated, and the
+  // unmeasured days before it are drawn as a gap rather than zeros.
+  await expect(page.getByText("2 registered · 1 deleted · 3 of 30 days measured")).toBeVisible();
+  await expect(page.getByText(/Measured from/)).toContainText("39 accounts existed");
+  // Both lines are drawn; the ledger line simply starts at the baseline. No
+  // day is shaded as a gap, because the reconstruction covers every day.
+  await expect(page.locator("figure.timeseries").first().locator("path.timeseries__line")).toHaveCount(2);
+  await expect(page.locator("figure.timeseries").first().locator("rect.timeseries__gap")).toHaveCount(0);
+  await expect(page.getByText(/estimate ·/)).toBeVisible();
 
   await page.screenshot({ path: evidencePath("growth-admin.png"), fullPage: true });
 });
@@ -135,6 +156,26 @@ test("a migration that has not been applied is named, not drawn as an empty char
   await expect(page.getByRole("alert")).toContainText("applyPlatformGrowth.mjs apply");
   await expect(page.locator("figure.timeseries")).toHaveCount(0);
   await page.screenshot({ path: evidencePath("growth-migration-missing.png"), fullPage: true });
+});
+
+test("an operator without account access sees the counts and no handles", async ({ page }) => {
+  const actions = ACTIONS.admin.filter((action) => action !== "view_user_history");
+  let recentRequested = false;
+  await installPortalMock(page, {
+    session: buildSession("admin", actions),
+    customHandlers: [
+      async ({ path }: { path: string }) => {
+        if (path === "/platform/growth/recent") { recentRequested = true; return { status: 403, body: { error: "Forbidden" } }; }
+        return undefined;
+      },
+      ...growthHandlers(growthPayload()),
+    ],
+  });
+  await gotoPortal(page, "/growth");
+  await expect(figure(page, "Total accounts").locator(".audience-figure__value")).toHaveText("40");
+  await expect(page.getByText("Account handles need the same access as the Users screen.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "@newest_person" })).toHaveCount(0);
+  expect(recentRequested).toBe(false);
 });
 
 test("a moderator is refused, is told Admin would grant it, and is not offered the destination", async ({ page }) => {

@@ -93,6 +93,7 @@ export const PRIV_PORTAL_API_PATTERNS = [
   // Growth — accounts in total and by day, live activity, the newest signups.
   // Read-only, admin and above; computed on read, so there is no job behind it.
   /^\/platform\/growth$/,
+  /^\/platform\/growth\/recent$/,
 
   // R6 — the privileged live stream and its health.
   //

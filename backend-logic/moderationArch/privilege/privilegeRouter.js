@@ -4666,6 +4666,21 @@ router.get("/platform/growth", async (req, res) => {
   }
 });
 
+// The identifiable part of Growth — the newest accounts by handle — is a
+// separate read with a separate check: an operator who may see the counts
+// but may not browse accounts gets the counts and nothing else.
+router.get("/platform/growth/recent", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "view_platform_growth");
+    assertCan(req.privilegedActor, "view_user_history");
+    const limit = Number.parseInt(req.query.limit, 10);
+    return res.json(await platformGrowthService.getRecentSignups({ limit: Number.isInteger(limit) ? limit : undefined }));
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code || null });
+  }
+});
+
 router.get("/platform/readiness", async (req, res) => {
   try {
     const outcome = await executeOperation({

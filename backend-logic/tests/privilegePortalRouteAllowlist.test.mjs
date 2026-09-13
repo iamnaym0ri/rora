@@ -31,6 +31,7 @@ describe("privilege portal route allowlist", () => {
     "/platform/readiness",
     "/platform/audience",
     "/platform/growth",
+    "/platform/growth/recent",
     "/support-services",
     "/support-services/recommendation_engine",
     "/support-services/recommendation_engine/policy",

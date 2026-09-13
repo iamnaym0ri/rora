@@ -23,7 +23,7 @@ vi.mock("../shared/db.js", () => {
 vi.mock("../shared/logger.js", () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() } }));
 
 const contract = await import("../roraArch/contracts/platformGrowth.js");
-const { getPlatformGrowth } = await import("../roraArch/services/platformGrowthService.js");
+const { getPlatformGrowth, getRecentSignups } = await import("../roraArch/services/platformGrowthService.js");
 const { PRIV_TOPIC, TOPIC_ACTION, parsePrivTopic } = await import("../moderationArch/privilege/privStreamContract.js");
 const { canDo } = await import("../moderationArch/privilege/privilegePolicyGate.js");
 const watcher = await import("../moderationArch/privilege/privStreamWatcher.js");
@@ -58,20 +58,28 @@ describe("the series", () => {
     // For the account table, "no row" means nobody signed up — the history is
     // complete — so it is a real zero, not a gap, and the total continues.
     const rows = [
-      { day: "2026-09-10", new_users: 2, total_users: 42 },
-      { day: "2026-09-12", new_users: 1, total_users: 43 },
+      { day: "2026-09-10", new_users: 2, total_users: 42, measured: false },
+      { day: "2026-09-12", new_users: 1, registrations: 2, deletions: 1, total_users: 43, measured: true },
     ];
     const series = contract.fillGrowthSeries(rows, ["2026-09-10", "2026-09-11", "2026-09-12"]);
     expect(series).toEqual([
-      { day: "2026-09-10", recorded: true, newUsers: 2, totalUsers: 42 },
-      { day: "2026-09-11", recorded: true, newUsers: 0, totalUsers: 42 },
-      { day: "2026-09-12", recorded: true, newUsers: 1, totalUsers: 43 },
+      { day: "2026-09-10", recorded: true, newUsers: 2, totalUsers: 42, measured: false, registrations: null, deletions: null },
+      { day: "2026-09-11", recorded: true, newUsers: 0, totalUsers: 42, measured: false, registrations: null, deletions: null },
+      { day: "2026-09-12", recorded: true, newUsers: 1, totalUsers: 43, measured: true, registrations: 2, deletions: 1 },
     ]);
-    expect(contract.describeGrowthSeries(series)).toEqual({ days: 3, newInRange: 3, totalAtStart: 42, totalAtEnd: 43 });
+    expect(contract.describeGrowthSeries(series)).toEqual({
+      days: 3, newInRange: 3, totalAtStart: 42, totalAtEnd: 43, measuredDays: 1, registrationsInRange: 2, deletionsInRange: 1,
+    });
   });
 
-  test("an empty series describes itself as unknown, not as zero", () => {
-    expect(contract.describeGrowthSeries([])).toEqual({ days: 0, newInRange: null, totalAtStart: null, totalAtEnd: null });
+  test("a day before the baseline has null ledger counts — never zero — and an empty series is unknown", () => {
+    const unmeasured = contract.fillGrowthSeries([{ day: "2026-01-01", new_users: 0, total_users: 5, measured: false }], ["2026-01-01"]);
+    expect(unmeasured[0].registrations).toBeNull();
+    expect(unmeasured[0].deletions).toBeNull();
+    expect(contract.describeGrowthSeries(unmeasured).registrationsInRange).toBeNull();
+    expect(contract.describeGrowthSeries([])).toEqual({
+      days: 0, newInRange: null, totalAtStart: null, totalAtEnd: null, measuredDays: 0, registrationsInRange: null, deletionsInRange: null,
+    });
   });
 });
 
@@ -105,7 +113,11 @@ function fakeModel(overrides = {}) {
   const model = {
     async readGrowthSeries(from, to) {
       calls.push(["series", from, to]);
-      return [{ day: to, new_users: 1, total_users: 40 }];
+      return [{ day: to, new_users: 1, registrations: 1, deletions: 0, total_users: 40, measured: true }];
+    },
+    async readGrowthBaseline() {
+      calls.push(["baseline"]);
+      return { day: "2026-09-13", startedAt: "2026-09-13T17:00:00.000Z", openingTotal: 40, note: "reliable from here" };
     },
     async readGrowthSummary() {
       calls.push(["summary"]);
@@ -129,13 +141,23 @@ function fakeModel(overrides = {}) {
 }
 
 describe("getPlatformGrowth", () => {
-  test("defaults to the last thirty days ending today and takes all three reads", async () => {
+  test("defaults to the last thirty days ending today, takes the aggregate reads, and never the identifiable one", async () => {
     const { model, calls } = fakeModel();
     const payload = await getPlatformGrowth({}, model);
     expect(payload.range.days).toBe(30);
     expect(payload.range.to).toBe(contract.dayKey(new Date()));
-    expect(calls.map((c) => c[0]).sort()).toEqual(["recent", "series", "summary"]);
-    expect(calls.find((c) => c[0] === "recent")[1]).toBe(contract.RECENT_SIGNUPS_LIMIT);
+    expect(calls.map((c) => c[0]).sort()).toEqual(["baseline", "series", "summary"]);
+    expect(payload.recent).toBeUndefined();
+    expect(payload.baseline).toEqual({ day: "2026-09-13", startedAt: "2026-09-13T17:00:00.000Z", openingTotal: 40, note: "reliable from here" });
+    expect(payload.availability.activityIsEstimate).toBe(true);
+  });
+
+  test("the identifiable recent-signups read is its own call with a bounded limit", async () => {
+    const { model, calls } = fakeModel();
+    const payload = await getRecentSignups({ limit: 500 }, model);
+    expect(calls).toEqual([["recent", 25]]);
+    expect(payload.identifiable).toBe(true);
+    expect(payload.recent).toEqual([{ id: 40, username: "newest", createdAt: "2026-09-12T17:59:00.000Z", channel: "unknown" }]);
   });
 
   test("derives the deltas, and says null where the previous period was empty", async () => {
@@ -146,16 +168,17 @@ describe("getPlatformGrowth", () => {
     expect(payload.summary.change30d).toBeNull();
     expect(payload.active).toMatchObject({ online15m: 2, active24h: 2, active7d: 3, active30d: 3, withSession: 3, liveSessions: 85, windowDays: 30 });
     expect(payload.channels[0]).toEqual({ key: "password", label: "Email & password", value: 29 });
-    expect(payload.recent).toEqual([{ id: 40, username: "newest", createdAt: "2026-09-12T17:59:00.000Z", channel: "unknown" }]);
     expect(payload.series).toHaveLength(7);
-    expect(payload.series.at(-1)).toEqual({ day: "2026-09-12", recorded: true, newUsers: 1, totalUsers: 40 });
+    expect(payload.series.at(-1)).toEqual({ day: "2026-09-12", recorded: true, newUsers: 1, totalUsers: 40, measured: true, registrations: 1, deletions: 0 });
+    expect(payload.period.measuredDays).toBe(1);
     expect(payload.availability.computedOnRead).toBe(true);
     expect(payload.availability.liveTopic).toBe("growth");
   });
 
   test("an unknown summary figure stays unavailable rather than becoming 0", async () => {
-    const { model } = fakeModel({ async readGrowthSummary() { return { accounts: { total: 40 }, active: {} }; } });
+    const { model } = fakeModel({ async readGrowthSummary() { return { accounts: { total: 40 }, active: {} }; }, async readGrowthBaseline() { return null; } });
     const payload = await getPlatformGrowth({}, model);
+    expect(payload.baseline).toBeNull();
     expect(payload.summary.totalAccounts).toBe(40);
     expect(payload.summary.newToday).toBeNull();
     expect(payload.summary.change7d).toBeNull();

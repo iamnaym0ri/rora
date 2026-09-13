@@ -20,10 +20,12 @@ export const RECENT_SIGNUPS_LIMIT = 10;
 export const SESSION_WINDOW_DAYS = 30;
 
 export const GROWTH_AVAILABILITY_NOTE =
-  "Counts of accounts and live sessions, computed when the page loads. Signups and totals come from "
-  + "each account's creation time and are complete for every account that exists today; an erased "
-  + "account stops counting everywhere. Activity is the number of accounts with a live session that was "
-  + "used inside the window. No birthday is read and no per-user history is kept.";
+  "Counts computed when the page loads. Total accounts and the per-day reconstruction come from each "
+  + "surviving account's creation time, so an erased account stops counting everywhere and the "
+  + "reconstruction is not a historical registration ledger. From the dated baseline onward, daily "
+  + "registrations and deletions are counted transactionally as they happen and are not rewritten. "
+  + "Activity figures are estimates from retained live sessions: a session that expired or was revoked "
+  + "leaves no trace, so they can only undercount. No birthday is read and no per-user history is kept.";
 
 export const CHANNEL_LABEL = Object.freeze({
   password: "Email & password",
@@ -89,25 +91,39 @@ export function fillGrowthSeries(rows, days) {
     const row = byDay.get(day);
     const total = toCount(row?.total_users);
     if (total !== null) carried = total;
+    const measured = row?.measured === true;
     return {
       day,
       recorded: true,
+      // The reconstruction: accounts that exist today, created that day.
       newUsers: toCount(row?.new_users) ?? 0,
       totalUsers: total ?? carried,
+      // The ledger: committed registrations and deletions that day. Null on
+      // days before the baseline — those were never measured, and a chart
+      // must not draw them as zero.
+      measured,
+      registrations: measured ? (toCount(row?.registrations) ?? 0) : null,
+      deletions: measured ? (toCount(row?.deletions) ?? 0) : null,
     };
   });
 }
 
 /** What happened over the range: signups in it, and the total at each end. */
 export function describeGrowthSeries(series) {
-  if (!series?.length) return { days: 0, newInRange: null, totalAtStart: null, totalAtEnd: null };
+  if (!series?.length) {
+    return { days: 0, newInRange: null, totalAtStart: null, totalAtEnd: null, measuredDays: 0, registrationsInRange: null, deletionsInRange: null };
+  }
   const first = series[0];
   const last = series.at(-1);
+  const measured = series.filter((entry) => entry.measured);
   return {
     days: series.length,
     newInRange: series.reduce((sum, entry) => sum + (toCount(entry.newUsers) ?? 0), 0),
     totalAtStart: toCount(first.totalUsers),
     totalAtEnd: toCount(last.totalUsers),
+    measuredDays: measured.length,
+    registrationsInRange: measured.length ? measured.reduce((sum, entry) => sum + (entry.registrations ?? 0), 0) : null,
+    deletionsInRange: measured.length ? measured.reduce((sum, entry) => sum + (entry.deletions ?? 0), 0) : null,
   };
 }
 
