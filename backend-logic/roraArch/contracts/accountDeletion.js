@@ -54,6 +54,27 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "account_lifecycle_notices", columns: ["recipient_id"], disposition: DISPOSITION.PURGE },
   { table: "account_erasure_ledger", columns: ["user_id"], disposition: DISPOSITION.CASCADE },
 
+  // Added by the September 12 repairs and classified September 14. Both are
+  // foreign keys with ON DELETE CASCADE, so purge_account_database_v2 refuses
+  // every purge (`unclassified_account_reference`) until they are listed here.
+  // The person's own explicit privacy choices end with the account.
+  { table: "privacy_choices", columns: ["user_id"], disposition: DISPOSITION.CASCADE },
+  // The learning-withdrawal queue. The same purge transaction deletes every
+  // table the queue would clean (taste profiles and checkpoints, tag weights,
+  // verse stats, hub events — all PURGE below) before the account row, so the
+  // queue's identity is no longer needed when the cascade removes it.
+  { table: "learning_cleanup_state", columns: ["user_id"], disposition: DISPOSITION.CASCADE },
+  // Written only by a quarantine restore overlay, to keep a restored account
+  // hidden. Once that account is erased the restriction has nothing left to
+  // hide; `account_erasure_ledger` (which account_is_hidden also reads) keeps
+  // the identity that stops a later restore from resurrecting it.
+  { table: "account_restore_restrictions", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  // The author of the row that references a stored object. References from the
+  // departing person's own rows disappear with those rows (the sync trigger);
+  // a reference whose row survives under someone else keeps protecting the
+  // object from removal, detached from the erased identity.
+  { table: "media_storage_references", columns: ["owner_user_id"], disposition: DISPOSITION.ANONYMISE },
+
   // ── The user's own private state ──
   { table: "rora_main_settings",              columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "user_profiles",                   columns: ["user_id"],        disposition: DISPOSITION.PURGE },
@@ -72,6 +93,8 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "user_blocks",                     columns: ["user_id", "blocked_user_id"], disposition: DISPOSITION.PURGE },
   { table: "friend_content_seen",             columns: ["user_id", "friend_id"], disposition: DISPOSITION.PURGE },
   { table: "friend_activity_events",          columns: ["actor_user_id"],  disposition: DISPOSITION.PURGE },
+  // The recipient side: the departing person's own activity feed about others.
+  { table: "friend_activity_events",          columns: ["friend_user_id"], disposition: DISPOSITION.PURGE },
 
   // ── Behavioural / telemetry ──
   { table: "verse_operational_events",        columns: ["actor_user_id"],  disposition: DISPOSITION.PURGE },

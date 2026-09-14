@@ -165,6 +165,9 @@ async function checkRecovery({ after = null } = {}) {
   // The job writes state "succeeded" with completedAt; a failed run writes "failed" with failedAt.
   record("the latest recovery point completed within 26 hours", status?.state === "succeeded" && age < 26, { state: status?.state, hoursAgo: Math.round(age * 10) / 10, point: status?.point || null });
   if (after) record("a recovery point completed after the backfill finished", Date.parse(status?.completedAt || 0) > Date.parse(after), { completedAt: status?.completedAt, backfillFinishedAt: after });
+  // The job applies keepDaily on every run and opens a review for a failed run, a missing daily point,
+  // or a last usable point kept past the window (infra/vps/recovery-backup.py).
+  record("the recovery job applied its retention and has no open review", Boolean(status?.retention?.points) && status?.review?.required === false, { retention: status?.retention || null, review: status?.review || null });
 }
 
 function checkBundle() {

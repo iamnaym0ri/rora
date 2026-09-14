@@ -605,9 +605,22 @@ async function findDirectThreadInDb(userA, userB) {
   if (bErr) throw bErr;
 
   const aSet = new Set((aRows || []).map((r) => String(r.thread_id)));
-  const overlap = (bRows || [])
+  let overlap = (bRows || [])
     .map((r) => String(r.thread_id))
     .filter((id) => aSet.has(id));
+  if (!overlap.length) return null;
+
+  // A conversation whose every seat is closed has ended: its media removal is
+  // queued and the database refuses to reopen it or add to it. A new direct
+  // message between the same people starts a new thread instead of landing in
+  // one that is being destroyed.
+  const { data: seatRows, error: seatErr } = await supabase
+    .from("main_message_participants")
+    .select("thread_id, closed_at")
+    .in("thread_id", overlap);
+  if (seatErr) throw seatErr;
+  const openThreads = new Set((seatRows || []).filter((row) => !row.closed_at).map((row) => String(row.thread_id)));
+  overlap = overlap.filter((id) => openThreads.has(id));
   if (!overlap.length) return null;
 
   const { data, error } = await supabase
@@ -1122,13 +1135,19 @@ export async function setSeatClosed({ threadId, userId, closedAt }) {
  * dropped into a conversation they can no longer see. Best-effort — the
  * message is already stored, and failing here must not fail the send.
  */
-export async function reopenAllSeats(threadId) {
+export async function reopenAllSeats(threadId, { closedBefore = null } = {}) {
+  // `closedBefore` is when the delivery began. Only closures that already
+  // existed then are cleared: a close made after the message was sent — by the
+  // recipient, or by the sender right after sending — must not be undone when
+  // this best-effort reopen lands late.
+  const cutoff = closedBefore ? new Date(closedBefore).toISOString() : null;
   const mode = await detectMode();
   if (mode === "file") {
     const state = await loadFileState();
     let touched = 0;
     for (const row of state.participants) {
       if (String(row.threadId) !== String(threadId) || !row.closedAt) continue;
+      if (cutoff && !(new Date(row.closedAt).toISOString() < cutoff)) continue;
       row.closedAt = null;
       touched += 1;
     }
@@ -1136,12 +1155,13 @@ export async function reopenAllSeats(threadId) {
     return touched;
   }
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("main_message_participants")
     .update({ closed_at: null })
     .eq("thread_id", threadId)
-    .not("closed_at", "is", null)
-    .select("user_id");
+    .not("closed_at", "is", null);
+  if (cutoff) query = query.lt("closed_at", cutoff);
+  const { data, error } = await query.select("user_id");
   if (error) throw error;
   return (data || []).length;
 }

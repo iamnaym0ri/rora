@@ -1,6 +1,20 @@
 import { mediaRpc, requireMediaPurgeCheckpoint, removeFencedMediaObject } from '../../mediaArch/mediaInvalidation.js';
 import { supabase } from '../../shared/db.js';
 import { recordStep } from '../models/accountDeletionModel.js';
+import { resolveEmail } from '../contracts/protectedFields.js';
+
+// The staff-record erasure review matches notes and audit rows by address as
+// well as id, handle and name. A sealed account has no readable address, so the
+// worker opens it here and passes it into the claim-fenced database calls; it is
+// never stored or logged. An address that cannot be opened stops the run rather
+// than silently narrowing the review.
+export async function openCleanupSubjectAddress(userId, db = supabase) {
+  const { data, error } = await db.from('rora').select('id,email,email_enc').eq('id', userId).maybeSingle();
+  if (error) throw Object.assign(new Error('The account could not be read for cleanup'), { code: 'subject_account_unavailable' });
+  if (!data) return null; // Already erased by an earlier attempt of this claim.
+  try { return resolveEmail({ table: 'rora', row: data }); }
+  catch { throw Object.assign(new Error('The account address could not be opened'), { code: 'subject_address_unavailable' }); }
+}
 
 export async function runCleanupPrerequisites(claim) {
   const userId = Number(claim.cleanup_user_id);
@@ -14,7 +28,10 @@ export async function runCleanupPrerequisites(claim) {
     await recordStep(claim.id, claim.claim_token, 'retained_copies', 'copy_review_required');
     throw Object.assign(new Error('Copy inventory/action review is required'), { code: 'copy_review_required' });
   }
-  const adminReview = await supabase.rpc('assert_admin_erasure_ready_v1', { p_request: claim.id, p_token: claim.claim_token });
+  let subjectEmail;
+  try { subjectEmail = await openCleanupSubjectAddress(userId); }
+  catch (error) { await recordStep(claim.id, claim.claim_token, 'retained_copies', error.code); throw error; }
+  const adminReview = await supabase.rpc('assert_admin_erasure_ready_v1', { p_request: claim.id, p_token: claim.claim_token, p_subject_email: subjectEmail });
   if (adminReview.error) {
     await recordStep(claim.id, claim.claim_token, 'retained_copies', 'admin_records_review_required');
     throw Object.assign(new Error('Staff records require erasure or a reviewed retention exception'), { code: 'admin_records_review_required' });
@@ -73,4 +90,5 @@ export async function runCleanupPrerequisites(claim) {
   // corresponding source jobs, search history and personal profiles next.
   await recordStep(claim.id, claim.claim_token, 'derived_data');
   await recordStep(claim.id, claim.claim_token, 'retained_copies');
+  return { subjectEmail };
 }

@@ -702,6 +702,8 @@ export async function createThread(req, res) {
 export async function sendMessage(req, res) {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
+  // Closures made after this moment are not undone by this delivery.
+  const deliveryStartedAt = new Date().toISOString();
 
   const uploadedFiles = Array.isArray(req.files) ? req.files : [];
   const text = sanitizeText(req.body.text || req.body.body);
@@ -822,18 +824,26 @@ export async function sendMessage(req, res) {
     // ── Write-time moderation for DM ──
     moderateMainDm({ ...message, sender_id: userId }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
-    // Auto-mark sender as read (RPC uses DB server time to avoid clock skew)
-    await messagingModel.markThreadRead({
-      threadId: resolvedThreadId,
-      userId,
-    });
+    // Auto-mark sender as read (RPC uses DB server time to avoid clock skew).
+    // The message is already stored, so a failure here must not report the
+    // send as refused (a client would retry a delivered message). It happens
+    // when the other participant closes the last open seat at the same moment:
+    // the conversation ends and its seats refuse every later write.
+    try {
+      await messagingModel.markThreadRead({
+        threadId: resolvedThreadId,
+        userId,
+      });
+    } catch (err) {
+      logger.warn({ err, context: "messaging.sendMessage.markRead", threadId: resolvedThreadId }, "Sender read marker after delivery failed");
+    }
 
     // A message arriving in a thread someone had CLOSED brings it back to
     // their rail with the full history. Without this the closer would never
     // learn they had been written to and the sender would be talking into a
     // conversation nobody can open. Best-effort: the message is already
     // stored, and a failure here only delays the thread's return to the rail.
-    messagingModel.reopenAllSeats(resolvedThreadId).catch((err) => logger.warn(
+    messagingModel.reopenAllSeats(resolvedThreadId, { closedBefore: deliveryStartedAt }).catch((err) => logger.warn(
       { err, context: "messaging.sendMessage.reopen", threadId: resolvedThreadId },
       "Seat reopen after delivery failed"
     ));
@@ -875,6 +885,8 @@ export async function sendMessage(req, res) {
       }),
     });
   } catch (error) {
+    const refusal = databaseRefusal(error);
+    if (refusal) return res.status(refusal.status).json(refusal.body);
     logger.error({ err: error, context: "messaging.sendMessage" }, "Failed to send message");
     return res.status(500).json({ message: "Failed to send message" });
   }
@@ -1000,6 +1012,16 @@ export async function forwardMessage(req, res) {
   }
 }
 
+// The database is the authority for blocks and closed conversations; its
+// refusals reach the client as the same answers the service's own checks give.
+function databaseRefusal(error) {
+  const text = String(error?.message || "");
+  if (/blocked_contact/.test(text)) return { status: 403, body: { message: "Cannot send message to this user", code: "blocked_user" } };
+  if (/conversation_cleanup_pending/.test(text)) return { status: 409, body: { message: "This conversation was closed by everyone in it", code: "conversation_closed" } };
+  if (/account_pending_deletion/.test(text)) return { status: 403, body: { message: "This account is scheduled for deletion", code: "account_pending_deletion" } };
+  return null;
+}
+
 async function mutateMessage(req, res, operation) {
   const userId = Number(req.user?.id);
   const messageId = Number(req.params.messageId);
@@ -1056,6 +1078,8 @@ async function mutateMessage(req, res, operation) {
       payload: projectMainMessageForResponse(mutation.result),
     });
   } catch (error) {
+    const refusal = databaseRefusal(error);
+    if (refusal) return res.status(refusal.status).json(refusal.body);
     logger.error(
       { err: error, context: `messaging.${operation}Message`, messageId, threadId },
       `Failed to ${operation} message`
@@ -1258,6 +1282,8 @@ export async function reopenThread(req, res) {
     await messagingModel.setSeatClosed({ threadId: ctx.threadId, userId: ctx.userId, closedAt: null });
     return res.status(200).json({ message: "Conversation reopened", threadId: ctx.threadId });
   } catch (error) {
+    const refusal = databaseRefusal(error);
+    if (refusal) return res.status(refusal.status).json(refusal.body);
     logger.error({ err: error, context: "messaging.reopenThread" }, "Failed to reopen thread");
     return res.status(500).json({ message: "Failed to reopen this conversation" });
   }

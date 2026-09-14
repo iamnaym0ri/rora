@@ -56,10 +56,12 @@ export async function listDueRequests(now = new Date()) {
 
 /** Atomic, claim-fenced database phase. Failure rolls the phase back and
  * retains the request identity for retry; external byte work has its own steps. */
-export async function purgeUserData(userId, { requestId, token } = {}) {
+export async function purgeUserData(userId, { requestId, token, subjectEmail = null } = {}) {
   if (!requestId || !token) throw new Error("A purge claim is required");
+  // The opened address feeds the in-transaction staff-record review; see
+  // accountCleanupService.openCleanupSubjectAddress.
   const { data, error } = await supabase.rpc("purge_account_database_v2", {
-    p_request_id: requestId, p_token: token, p_manifest: flattenManifest(),
+    p_request_id: requestId, p_token: token, p_manifest: flattenManifest(), p_subject_email: subjectEmail,
   });
   if (error) throw error;
   return { ok: true, steps: data || [], failures: [] };

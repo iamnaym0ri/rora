@@ -3,8 +3,12 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import pg from 'pg';
-const host=execFileSync('docker',['inspect','rora-legal-rehearsal-20260907','--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],{encoding:'utf8'}).trim();
-const db=new pg.Client({host,user:'postgres',password:'synthetic-local-rehearsal',database:'legal_full_schema'});
+// RORA_PROOF_PG_* point the proof at the current isolated schema database (tests/helpers/currentSchemaProofDatabase.mjs);
+// without them it uses the September 7 rehearsal container it was written against.
+const host=process.env.RORA_PROOF_PG_HOST||execFileSync('docker',['inspect','rora-legal-rehearsal-20260907','--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],{encoding:'utf8'}).trim();
+const proofDb={user:process.env.RORA_PROOF_PG_USER||'postgres',password:process.env.RORA_PROOF_PG_PASSWORD||'synthetic-local-rehearsal',database:process.env.RORA_PROOF_PG_DATABASE||'legal_full_schema'};
+const evidenceUrl=(name)=>process.env.RORA_PROOF_EVIDENCE_DIR?new URL(`file://${process.env.RORA_PROOF_EVIDENCE_DIR.replace(/\/$/,'')}/${name}`):new URL('../../docs/reports/legal-release-execution-2026-09-07/'+name,import.meta.url);
+const db=new pg.Client({host,...proofDb});
 const actor=randomUUID(),task=randomUUID(),checks=[];
 const test=async(name,fn)=>{await fn();checks.push({name,state:'passed'});};
 const reject=async(sql,args,re)=>{await db.query('SAVEPOINT rejected');await assert.rejects(db.query(sql,args),re);await db.query('ROLLBACK TO SAVEPOINT rejected');};
@@ -67,5 +71,5 @@ try{
   assert.equal((await db.query('SELECT revision FROM legal_closed_rights_records WHERE case_id=$1',[id])).rows[0].revision,r.revision);
  });
  await db.query('ROLLBACK');
-}finally{await db.end();fs.writeFileSync(new URL('../../docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json',import.meta.url),JSON.stringify({environment:'isolated full captured schema; synthetic transaction rolled back',checks},null,2)+'\n');}
+}finally{await db.end();fs.writeFileSync(evidenceUrl('essential-retention-proof.json'),JSON.stringify({environment:'isolated full captured schema; synthetic transaction rolled back',checks},null,2)+'\n');}
 process.stdout.write(JSON.stringify({passed:checks.length})+'\n');

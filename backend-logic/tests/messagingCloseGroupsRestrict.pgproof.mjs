@@ -139,11 +139,15 @@ await check("an inbound message reopens a closed seat with the history intact", 
   assert.equal(payload.messages.length, 2, "the whole history must come back, not just the new message");
 });
 
+// Corrected 2026-09-14. The earlier version closed BOTH seats and then reopened one. Since the
+// media lifecycle of 8 September, the last seat closing ends the conversation (its media
+// removal is queued and the database refuses to reopen it), so that reopen raised
+// `conversation_cleanup_pending` — the assertion described a forbidden transition. One-sided
+// reopening is tested where the contract allows it; the ended-conversation rule, races and
+// blocks are proved in isolation by tests/messagingSeatAuthority.pgproof.mjs.
 await check("reopening one seat does not reopen the other", async () => {
   const thread = await newThread({ kind: "dm", userIds: [alice.id, bob.id] });
-  const now = new Date().toISOString();
-  await messagingModel.setSeatClosed({ threadId: thread.id, userId: alice.id, closedAt: now });
-  await messagingModel.setSeatClosed({ threadId: thread.id, userId: bob.id, closedAt: now });
+  await messagingModel.setSeatClosed({ threadId: thread.id, userId: bob.id, closedAt: new Date().toISOString() });
   await messagingModel.setSeatClosed({ threadId: thread.id, userId: alice.id, closedAt: null });
 
   const seats = await messagingModel.listSeats(thread.id);

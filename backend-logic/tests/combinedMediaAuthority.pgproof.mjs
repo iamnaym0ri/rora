@@ -4,8 +4,12 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import pg from 'pg';
-const host=execFileSync('docker',['inspect','rora-legal-rehearsal-20260907','--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],{encoding:'utf8'}).trim();
-const db=new pg.Client({host,user:'postgres',password:'synthetic-local-rehearsal',database:'legal_full_schema'});
+// RORA_PROOF_PG_* point the proof at the current isolated schema database (tests/helpers/currentSchemaProofDatabase.mjs);
+// without them it uses the September 7 rehearsal container it was written against.
+const host=process.env.RORA_PROOF_PG_HOST||execFileSync('docker',['inspect','rora-legal-rehearsal-20260907','--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],{encoding:'utf8'}).trim();
+const proofDb={user:process.env.RORA_PROOF_PG_USER||'postgres',password:process.env.RORA_PROOF_PG_PASSWORD||'synthetic-local-rehearsal',database:process.env.RORA_PROOF_PG_DATABASE||'legal_full_schema'};
+const evidenceUrl=(name)=>process.env.RORA_PROOF_EVIDENCE_DIR?new URL(`file://${process.env.RORA_PROOF_EVIDENCE_DIR.replace(/\/$/,'')}/${name}`):new URL('../../docs/reports/legal-release-execution-2026-09-07/'+name,import.meta.url);
+const db=new pg.Client({host,...proofDb});
 const checks=[];
 const check=async(name,fn)=>{await fn();checks.push(name);process.stdout.write('PASS '+name+'\n');};
 const allow=async(id,viewer=null)=>(await db.query('SELECT * FROM authorize_owned_media($1,$2)',[id,viewer])).rowCount;
@@ -66,7 +70,10 @@ try{
   const before=await gen();await db.query("INSERT INTO account_deactivation_requests(user_id,status,reactivate_after,reason_code) VALUES(99201,'active',now()+interval '1 day','synthetic')");assert.ok(BigInt(await gen())>BigInt(before));assert.equal(await allow(legacy),0);await db.query("UPDATE account_deactivation_requests SET status='reactivated' WHERE user_id=99201");
   await db.query("INSERT INTO moderation_subject_state(subject_type,subject_id,origin_architecture,visibility_state,decision_state) VALUES('post','99201','main','quarantined','pending_review')");assert.equal(await allow(legacy,99201),0);
  });
- await check('independent permission absent denies all 307; expiry/shared-cache/processing purposes stay separate',async()=>{
+ await check('independent permission absent denies every independent object (307 in the September 7 capture); expiry/shared-cache/processing purposes stay separate',async()=>{
+  // A schema-only database holds no captured platform assets: add one synthetic independent object.
+  if(!(await db.query("SELECT 1 FROM owned_media_objects WHERE audience='independent' LIMIT 1")).rowCount)
+   await db.query("INSERT INTO owned_media_objects(id,bucket,object_key,owner_user_id,provenance,audience) VALUES($1,'rora-media','synthetic-independent.jpg',99201,'reviewed-synthetic','independent')",[crypto.randomUUID()]);
   assert.equal((await db.query("SELECT count(*)::int n FROM owned_media_objects o WHERE audience='independent' AND EXISTS(SELECT 1 FROM authorize_owned_media(o.id,NULL))")).rows[0].n,0);
   const id=(await db.query("SELECT id FROM owned_media_objects WHERE audience='independent' LIMIT 1")).rows[0].id;
   await db.query("INSERT INTO media_delivery_reviews(object_id,public_delivery,shared_cache,rights_basis,evidence_reference,reviewed_by,review_until,nonpersonal_stable_asset) VALUES($1,true,true,'owned','synthetic-only','fixture-reviewer',now()+interval '1 day',true)",[id]);assert.equal(await allow(id),1);assert.ok((await db.query('SELECT media_shared_cache_window_v1($1) expires',[id])).rows[0].expires);
@@ -91,4 +98,4 @@ try{
   const claim=(await db.query("SELECT * FROM claim_media_removal_v1('main_thread','99201')")).rows[0];await db.query('SAVEPOINT pending_step');await assert.rejects(db.query("SELECT finish_media_removal_v1('main_thread','99201',$1,NULL)",[claim.claim_token]),/media_purge_pending/);await db.query('ROLLBACK TO pending_step');assert.equal((await db.query('SELECT count(*)::int n FROM main_messages WHERE thread_id=99201')).rows[0].n,1);
   await db.query("SELECT finish_media_removal_v1('main_thread','99201',$1,'media_purge_pending')",[claim.claim_token]);
  });
-}finally{await db.query('ROLLBACK');await db.end();fs.writeFileSync(new URL(process.env.RORA_MEDIA_PROOF_OUTPUT || '../../docs/reports/legal-release-execution-2026-09-07/combined-media-authority-proof.json',import.meta.url),JSON.stringify({observedAt:new Date().toISOString(),runtime:process.version,environment:'full schema; synthetic rows rolled back',checks},null,2)+'\n');}
+}finally{await db.query('ROLLBACK');await db.end();fs.writeFileSync((process.env.RORA_MEDIA_PROOF_OUTPUT?new URL(process.env.RORA_MEDIA_PROOF_OUTPUT,import.meta.url):evidenceUrl('combined-media-authority-proof.json')),JSON.stringify({observedAt:new Date().toISOString(),runtime:process.version,environment:'full schema; synthetic rows rolled back',checks},null,2)+'\n');}

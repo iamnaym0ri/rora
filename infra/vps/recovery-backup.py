@@ -3,7 +3,15 @@
 No scheduling/retention approval is inferred. See recovery-backup.config.example.json.
 """
 import argparse, datetime, re, fcntl, hashlib, json, logging, os, pathlib, resource, shutil, subprocess, tarfile, tempfile, time, urllib.parse, urllib.request
-logging.basicConfig(level=logging.INFO, format='%(levelname)s recovery %(message)s')
+
+class JournalPriority(logging.Formatter):
+    # Under systemd a leading <N> sets the journal priority, so `journalctl -p err -u rora-recovery`
+    # lists failures and review escalations without matching message text.
+    def format(self, record):
+        return '<%d>%s' % ({logging.CRITICAL: 2, logging.ERROR: 3, logging.WARNING: 4}.get(record.levelno, 6), super().format(record))
+_handler = logging.StreamHandler()
+_handler.setFormatter((JournalPriority if os.environ.get('JOURNAL_STREAM') else logging.Formatter)('%(levelname)s recovery %(message)s'))
+logging.basicConfig(level=logging.INFO, handlers=[_handler])
 
 def run(args, **kwargs):
     return subprocess.run(args, check=True, timeout=kwargs.pop('timeout', 600), stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kwargs).stdout
@@ -40,17 +48,53 @@ def unseal(archive, directory, certificate, private_key):
         if file_hash(target / name) != digest: raise RuntimeError('recovery_hash_mismatch')
     return len(expected)
 
-def expire(destination, keep):
-    if not 1 <= keep <= 30: raise RuntimeError('bounded_retention_required')
-    points = sorted(pathlib.Path(destination).glob('rora-recovery-*.cms'), reverse=True)
-    for item in points[keep:]:
-        if item.is_symlink(): raise RuntimeError('unsafe_recovery_point')
-        item.unlink()
-    return max(0, len(points)-keep)
+POINT_NAME = re.compile(r'rora-recovery-(\d{8}T\d{6}Z)\.cms')
+# Review thresholds for the daily timer (04:15 UTC plus up to five minutes): a newest point older than
+# 26 hours means a daily point is missing; older than 36 hours means a second consecutive one is.
+REVIEW_STALE = datetime.timedelta(hours=26)
+REVIEW_ESCALATE = datetime.timedelta(hours=36)
 
-def backup(config):
-    started = time.time(); dest = pathlib.Path(config['destination']); cert = pathlib.Path(config['certificate'])
+def utc_now():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+def error_code(error):
+    # Only the job's own constant codes pass; OS, parser and provider messages contain spaces or quotes.
+    return str(error) if re.fullmatch('[a-z0-9_]{1,100}', str(error)) else 'recovery_operation_failed'
+
+def completed_points(destination):
+    # Newest first. A name this job never writes is counted, flagged for review and never removed.
+    points, unrecognized = [], 0
+    for item in pathlib.Path(destination).glob('rora-recovery-*.cms'):
+        match = POINT_NAME.fullmatch(item.name)
+        try: at = datetime.datetime.strptime(match.group(1), '%Y%m%dT%H%M%SZ').replace(tzinfo=datetime.timezone.utc) if match else None
+        except ValueError: at = None
+        if at is None: unrecognized += 1; continue
+        if item.is_symlink() or not item.is_file(): raise RuntimeError('unsafe_recovery_point')
+        points.append((at, item))
+    return sorted(points, key=lambda point: point[0], reverse=True), unrecognized
+
+def expire(destination, keep, now):
+    """keepDaily = N keeps the newest point of each of the N most recent UTC days (today and the N-1
+    days before it) and removes every other point, on every run. The newest completed point is kept
+    whatever its age: while backups fail it is the last usable recovery point, so it stays, flagged
+    for review, until a newer point succeeds, and that run removes it."""
+    if not 1 <= keep <= 30: raise RuntimeError('bounded_retention_required')
+    points, unrecognized = completed_points(destination)
+    first_day = now.astimezone(datetime.timezone.utc).date() - datetime.timedelta(days=keep - 1)
+    kept, days = [], set()
+    for index, (at, item) in enumerate(points):
+        if index == 0 or (at.date() >= first_day and at.date() not in days):
+            kept.append(at); days.add(at.date())
+        else:
+            item.unlink()
+    return {'keepDaily': keep, 'windowStartsAt': datetime.datetime.combine(first_day, datetime.time(), datetime.timezone.utc).isoformat(),
+            'points': len(kept), 'removed': len(points) - len(kept), 'unrecognized': unrecognized,
+            'newestPointAt': kept[0].isoformat() if kept else None, 'oldestPointAt': kept[-1].isoformat() if kept else None,
+            'lastUsablePointPastWindow': bool(kept) and kept[0].date() < first_day}
+
+def checked_destination(config):
     if config.get('approved') is not True or config.get('keyRecoveryTested') is not True: raise RuntimeError('destination_retention_and_key_approval_required')
+    dest = pathlib.Path(config['destination'])
     mode = config.get('destinationMode', 'independent_mount')
     if mode not in ('independent_mount', 'same_host'): raise RuntimeError('unknown_destination_mode')
     if not dest.is_absolute() or dest.is_symlink() or dest == pathlib.Path('/'): raise RuntimeError('approved_destination_required')
@@ -67,6 +111,10 @@ def backup(config):
         dest.mkdir(mode=0o700, parents=True, exist_ok=True)
         st = dest.stat()
         if st.st_uid != 0 or (st.st_mode & 0o077): raise RuntimeError('same_host_destination_must_be_root_0700')
+    return dest, mode
+
+def backup(config, clock=utc_now):
+    started = time.time(); dest, mode = checked_destination(config); cert = pathlib.Path(config['certificate'])
     if not cert.is_file(): raise RuntimeError('recovery_public_certificate_required')
     staging = pathlib.Path(config.get('staging', '/var/lib/rora-recovery'))
     staging.mkdir(mode=0o700, exist_ok=True)
@@ -119,29 +167,84 @@ def backup(config):
             (root/'storage').mkdir(exist_ok=True)
             (root/'storage'/'storage-manifest.json').write_text(json.dumps({'buckets':[{'id':k,'public':False,'objects':v} for k,v in buckets.items()]}))
             (root/'hashes.json').write_text(json.dumps({str(p.relative_to(root)):file_hash(p) for p in root.rglob('*') if p.is_file()}))
-            stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+            stamp=clock().strftime('%Y%m%dT%H%M%SZ')
             pending=dest/('rora-recovery-'+stamp+'.partial'); complete=pending.with_suffix('.cms')
             try: seal(root,pending,cert);pending.rename(complete)
             finally: pending.unlink(missing_ok=True)
-            removed=expire(dest,int(config['keepDaily']))
-            return {'state':'succeeded','completedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'durationSeconds':round(time.time()-started,2),'bytes':complete.stat().st_size,'objects':len(objects),'expired':removed,'point':complete.name,'destinationMode':mode,'survivesHostLoss':mode=='independent_mount','keyDecryption':'requires_independently_held_private_key'}
+            return {'state':'succeeded','completedAt':clock().isoformat(),'durationSeconds':round(time.time()-started,2),'bytes':complete.stat().st_size,'objects':len(objects),'point':complete.name,'destinationMode':mode,'survivesHostLoss':mode=='independent_mount','keyDecryption':'requires_independently_held_private_key'}
+
+def retain(config, now):
+    # After every attempt, successful or failed: under the job's lock, and only for an approved
+    # destination that passes the same checks a backup does.
+    try:
+        if config is None: raise RuntimeError('recovery_configuration_unreadable')
+        dest, _ = checked_destination(config)
+        staging = pathlib.Path(config.get('staging', '/var/lib/rora-recovery'))
+        staging.mkdir(mode=0o700, exist_ok=True)
+        with open(staging / 'lock', 'w') as lock:
+            try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError: return {'skipped': 'run_in_progress'}
+            return expire(dest, int(config['keepDaily']), now)
+    except Exception as error:
+        return {'error': error_code(error)}
+
+def review(state, retention, now, previous):
+    """The job's review signal: kept in the status file and logged at error priority (critical when
+    escalated). It stays open across runs and closes when a run finds nothing to review."""
+    reasons = []
+    if state == 'failed': reasons.append('backup_failed')
+    if 'error' in retention: reasons.append('retention_not_applied')
+    if retention.get('unrecognized'): reasons.append('unrecognized_files_in_destination')
+    newest = datetime.datetime.fromisoformat(retention['newestPointAt']) if retention.get('newestPointAt') else None
+    if 'points' in retention and newest is None: reasons.append('no_usable_recovery_point')
+    if newest and now - newest > REVIEW_STALE: reasons.append('newest_point_older_than_a_day')
+    if newest and newest - now > datetime.timedelta(minutes=10): reasons.append('point_dated_in_the_future')
+    if retention.get('lastUsablePointPastWindow'): reasons.append('last_usable_point_kept_past_retention_window')
+    escalated = bool({'retention_not_applied', 'no_usable_recovery_point', 'point_dated_in_the_future', 'last_usable_point_kept_past_retention_window'} & set(reasons)) or bool(newest and now - newest > REVIEW_ESCALATE)
+    prior = previous.get('review') or {}
+    result = {'required': bool(reasons), 'escalated': escalated, 'reasons': reasons}
+    if reasons:
+        result['since'] = (prior.get('since') if prior.get('required') else None) or now.isoformat()
+        if escalated: result['escalatedSince'] = (prior.get('escalatedSince') if prior.get('escalated') else None) or now.isoformat()
+    elif prior.get('required'):
+        result['lastIncident'] = {'since': prior.get('since'), 'closedAt': now.isoformat(), 'reasons': prior.get('reasons'), 'escalated': bool(prior.get('escalated'))}
+    if 'lastIncident' not in result and prior.get('lastIncident'): result['lastIncident'] = prior['lastIncident']
+    return result
+
+def record_run(config, clock=utc_now, attempt=backup):
+    # One run: the attempt, then retention, then the review, written to the restricted status file.
+    status_path = pathlib.Path((config or {}).get('statusFile') or '/var/lib/rora-recovery/status.json')
+    try: previous = json.loads(status_path.read_text()) if status_path.is_file() else {}
+    except (OSError, ValueError): previous = {}
+    error = None
+    try:
+        if config is None: raise RuntimeError('recovery_configuration_unreadable')
+        status = attempt(config, clock)
+    except Exception as failure:
+        # No private filenames, credentials or provider response text in the status or the logs.
+        error = failure; failed_at = clock().isoformat()
+        status = {'state':'failed','firstFailedAt':previous.get('firstFailedAt') or failed_at,'failedAt':failed_at,'lastSucceededAt':previous.get('completedAt') or previous.get('lastSucceededAt'),'errorType':type(failure).__name__,'errorCode':error_code(failure)}
+    now = clock()
+    status['retention'] = retain(config, now)
+    status['review'] = review(status['state'], status['retention'], now, previous)
+    if status_path.parent.exists(): status_path.write_text(json.dumps(status))
+    if error is not None: logging.error('recovery failed; inspect restricted status and retry (%s)', type(error).__name__)
+    else: logging.info('encrypted recovery point completed')
+    if status['review']['required']:
+        (logging.critical if status['review']['escalated'] else logging.error)('recovery review %s: %s', 'escalated' if status['review']['escalated'] else 'required', ','.join(status['review']['reasons']))
+    return status
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--config');parser.add_argument('--decrypt');parser.add_argument('--directory');parser.add_argument('--certificate');parser.add_argument('--key');args=parser.parse_args()
     os.umask(0o077)
-    try:
-        if args.decrypt: unseal(args.decrypt,args.directory,args.certificate,args.key);logging.info('decrypted and hashes verified; quarantine restore and fresh authority still required')
-        else:
-            config=json.loads(pathlib.Path(args.config).read_text());status=backup(config)
-            # A rehearsal configuration names its own status file so it can never
-            # overwrite the production job's last-run record.
-            pathlib.Path(config.get('statusFile','/var/lib/rora-recovery/status.json')).write_text(json.dumps(status));logging.info('encrypted recovery point completed')
-    except Exception as error:
-        # No private filenames, credentials or provider response text in logs.
-        logging.error('recovery failed; inspect restricted status and retry (%s)',type(error).__name__)
-        status_path=pathlib.Path((json.loads(pathlib.Path(args.config).read_text()).get('statusFile') if args.config and pathlib.Path(args.config).is_file() else None) or '/var/lib/rora-recovery/status.json')
-        if status_path.parent.exists():
-            previous=json.loads(status_path.read_text()) if status_path.exists() else {}
-            now=datetime.datetime.now(datetime.timezone.utc).isoformat()
-            status_path.write_text(json.dumps({'state':'failed','firstFailedAt':previous.get('firstFailedAt') or now,'failedAt':now,'lastSucceededAt':previous.get('completedAt') or previous.get('lastSucceededAt'),'errorType':type(error).__name__,'errorCode':str(error) if re.fullmatch('[a-z_]{1,100}',str(error)) else 'recovery_operation_failed'}))
-        raise SystemExit(1)
+    if args.decrypt:
+        try: unseal(args.decrypt,args.directory,args.certificate,args.key);logging.info('decrypted and hashes verified; quarantine restore and fresh authority still required')
+        except Exception as error:
+            logging.error('decryption failed (%s)',type(error).__name__);raise SystemExit(1)
+    else:
+        # A rehearsal configuration names its own status file so it can never
+        # overwrite the production job's last-run record.
+        try: config=json.loads(pathlib.Path(args.config).read_text())
+        except Exception: config=None
+        status=record_run(config)
+        if status['state']!='succeeded' or 'error' in status['retention']: raise SystemExit(1)

@@ -236,12 +236,22 @@ await check("the new owner is told, via a real inbox row", async () => {
   assert.match(data[0].message, /owner/i);
 });
 
-await check("the last member out takes the group with them", async () => {
+// Since c326823e (2026-09-09) the last seat out does not destroy a conversation
+// inside the request: it freezes it and queues media removal, which completes
+// only after the CDN has accepted two invalidation passes at least 60 seconds
+// apart (mediaArch/mediaInvalidation.js). `purged` reports that completion, so
+// the request answers `purged: false, cleanupPending: true`; the earlier
+// expectation of an immediate `purged: true` predates that contract. What the
+// request can prove is the frozen state. The queue and its completion gate are
+// proven in tests/combinedMediaAuthority.pgproof.mjs.
+const refusedAsEnded = (err) => /conversation_cleanup_pending/.test(String(err?.message));
+
+await check("the last member out ends the group: frozen at once, destroyed only when media removal completes", async () => {
   const thread = await seedGroup([{ id: alice.id, role: "owner" }]);
   const res = await call(messaging.leaveGroup, { userId: alice.id, params: { threadId: String(thread.id) }, body: {} });
   assert.equal(res.status, 200);
-  assert.equal(res.body.purged, true);
-  assert.equal(await messagingModel.getThreadRow(thread.id), null);
+  assert.deepEqual([res.body.purged, res.body.cleanupPending], [false, true]);
+  await assert.rejects(messagingModel.addMessage({ threadId: thread.id, senderUserId: alice.id, body: "after the end" }), refusedAsEnded);
 });
 
 // ── Closure ─────────────────────────────────────────────────────────
@@ -258,17 +268,19 @@ await check("closing a DM hides it from the closer and leaves the counterpart un
   assert.ok(bobRail.includes(String(thread.id)));
 });
 
-await check("the second close destroys the thread", async () => {
+await check("the second close ends the conversation: frozen at once, destroyed only when media removal completes", async () => {
   const thread = await seedDm(alice, bob);
   await messagingModel.addMessage({ threadId: thread.id, senderUserId: alice.id, body: "erase me" });
 
   await call(messaging.closeThread, { userId: alice.id, params: { threadId: String(thread.id) } });
   const second = await call(messaging.closeThread, { userId: bob.id, params: { threadId: String(thread.id) } });
 
-  assert.equal(second.body.purged, true);
-  assert.equal(await messagingModel.getThreadRow(thread.id), null);
-  const { data: messages } = await supabase.from("main_messages").select("id").eq("thread_id", thread.id);
-  assert.equal((messages || []).length, 0);
+  assert.equal(second.status, 200);
+  assert.deepEqual([second.body.purged, second.body.cleanupPending], [false, true]);
+  await assert.rejects(messagingModel.addMessage({ threadId: thread.id, senderUserId: alice.id, body: "after the end" }), refusedAsEnded);
+  const reopened = await call(messaging.reopenThread, { userId: alice.id, params: { threadId: String(thread.id) } });
+  assert.equal(reopened.status, 409);
+  assert.equal(reopened.body.code, "conversation_closed");
 });
 
 await check("a group refuses close and points at leave", async () => {

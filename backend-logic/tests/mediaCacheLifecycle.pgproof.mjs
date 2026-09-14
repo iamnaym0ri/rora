@@ -3,14 +3,21 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import pg from 'pg';
-const host=execFileSync('docker',['inspect','rora-legal-rehearsal-20260907','--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],{encoding:'utf8'}).trim();
-const db=new pg.Client({host,user:'postgres',password:'synthetic-local-rehearsal',database:'legal_full_schema',statement_timeout:5000});
+// RORA_PROOF_PG_* point the proof at the current isolated schema database (tests/helpers/currentSchemaProofDatabase.mjs);
+// without them it uses the September 7 rehearsal container it was written against.
+const host=process.env.RORA_PROOF_PG_HOST||execFileSync('docker',['inspect','rora-legal-rehearsal-20260907','--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],{encoding:'utf8'}).trim();
+const proofDb={user:process.env.RORA_PROOF_PG_USER||'postgres',password:process.env.RORA_PROOF_PG_PASSWORD||'synthetic-local-rehearsal',database:process.env.RORA_PROOF_PG_DATABASE||'legal_full_schema'};
+const evidenceUrl=(name)=>process.env.RORA_PROOF_EVIDENCE_DIR?new URL(`file://${process.env.RORA_PROOF_EVIDENCE_DIR.replace(/\/$/,'')}/${name}`):new URL('../../docs/reports/legal-release-execution-2026-09-07/'+name,import.meta.url);
+const db=new pg.Client({host,...proofDb,statement_timeout:5000});
 const report={observedAt:new Date().toISOString(),scope:'Actual isolated schema; synthetic rows rolled back; no Storage/CDN requests',checks:[]};
 const object=async()=>{const id=crypto.randomUUID();await db.query("INSERT INTO owned_media_objects(id,bucket,object_key,owner_user_id) VALUES($1,'rora-media',$2,99701)",[id,'lifecycle-proof/'+id]);return id;};
 const allow=async(id,viewer=null)=>(await db.query('SELECT * FROM authorize_owned_media($1,$2)',[id,viewer])).rowCount;
 async function check(name,fn){await fn();report.checks.push(name);process.stdout.write('PASS '+name+'\n');}
 try{
  await db.connect();await db.query("BEGIN;SET LOCAL max_parallel_workers_per_gather=0;UPDATE media_object_cleanup SET next_attempt_at=now()+interval '1 hour' WHERE completed_at IS NULL");
+ // The synthetic owner and an empty profile, inside the rolled-back transaction. The September 7
+ // rehearsal database already held them from an earlier run; a schema-only database does not.
+ await db.query("INSERT INTO rora(id,username,name,email,password,birth_date) VALUES(99701,'lifecycle-proof','Synthetic','lifecycle-proof@example.test','fixture','2000-01-01') ON CONFLICT(id) DO NOTHING; INSERT INTO user_profiles(user_id) VALUES(99701) ON CONFLICT(user_id) DO NOTHING");
  if(!process.argv.includes('--main-only')) {
  await check('skipped upsert does not overwrite a real reference or create a phantom one',async()=>{
   const retained=await object(),skipped=await object();
@@ -52,4 +59,4 @@ try{
  });
  report.complete=true;
 }catch(error){report.error={code:error.code,message:error.message};throw error;}
-finally{await db.query('ROLLBACK').catch(()=>{});await db.end();fs.writeFileSync(new URL('../../docs/reports/legal-release-execution-2026-09-07/'+(process.argv.includes('--main-only')?'public-cache-main-thread-proof.json':'public-cache-lifecycle-proof.json'),import.meta.url),JSON.stringify(report,null,2)+'\n');}
+finally{await db.query('ROLLBACK').catch(()=>{});await db.end();fs.writeFileSync(evidenceUrl(process.argv.includes('--main-only')?'public-cache-main-thread-proof.json':'public-cache-lifecycle-proof.json'),JSON.stringify(report,null,2)+'\n');}

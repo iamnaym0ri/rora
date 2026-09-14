@@ -26,9 +26,8 @@
 --   review_account_birthday_v2 / correct_queued_eligibility_closure_v2
 --                             operator corrections write sealed columns
 --   record_signup_eligibility_v1   the pending-signup join uses the index
---   admin_privacy_candidates_internal_v1   accepts the address from the
---                             (root-gated) caller, since a substring search
---                             cannot run over a ciphertext
+--   (the staff-record review's address argument is compatible and applied
+--    earlier: 2026-09-14_admin_erasure_subject_address.sql)
 --   rora_birth_date_eligible  also covers the sealed representation
 BEGIN;
 
@@ -205,33 +204,9 @@ BEGIN
  RETURN NEXT r;
 END $$;
 
--- The root-gated privacy review passes the address it opened; the function
--- never reads a ciphertext as an address.
-CREATE OR REPLACE FUNCTION public.admin_privacy_candidates_internal_v1(p_user bigint, p_email text DEFAULT NULL)
-RETURNS SETOF jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = 'public', 'extensions' AS $$
-DECLARE handle text; address text; full_name text;
-BEGIN
- SELECT username,coalesce(p_email,email),name INTO handle,address,full_name FROM rora WHERE id=p_user;
- RETURN QUERY SELECT jsonb_build_object('kind','note','key',n.id::text,'record',to_jsonb(n),'hash',encode(extensions.digest(to_jsonb(n)::text,'sha256'),'hex'))
- FROM user_case_notes n WHERE n.user_id=p_user
-  OR (length(handle)>=3 AND strpos(lower(n.body),lower(handle))>0)
-  OR (address IS NOT NULL AND strpos(lower(n.body),lower(address))>0)
-  OR (length(full_name)>=4 AND strpos(lower(n.body),lower(full_name))>0)
-  OR n.author_account_id IN (SELECT id FROM privileged_accounts WHERE linked_user_id=p_user)
-  OR EXISTS(SELECT 1 FROM admin_record_controls c WHERE c.record_kind='note' AND c.record_key=n.id::text AND p_user=ANY(c.subject_ids));
- RETURN QUERY SELECT jsonb_build_object('kind','audit','key',a.id::text,'record',to_jsonb(a),'hash',encode(extensions.digest(to_jsonb(a)::text,'sha256'),'hex'))
- FROM privilege_audit_log a WHERE (a.target_type='user' AND a.target_id=p_user::text)
-  OR admin_json_mentions_subject_v1(a.payload,p_user,handle,address,full_name)
-  OR admin_json_mentions_subject_v1(a.control_plane_actor,p_user,handle,address,full_name)
-  OR a.actor_account_id IN (SELECT id FROM privileged_accounts WHERE linked_user_id=p_user)
-  OR a.payload @> jsonb_build_object('userId',p_user) OR a.payload @> jsonb_build_object('user_id',p_user)
-  OR a.payload @> jsonb_build_object('userId',p_user::text) OR a.payload @> jsonb_build_object('user_id',p_user::text)
-  OR (length(handle)>=3 AND strpos(lower(coalesce(a.payload::text,'')||coalesce(a.scope_ref,'')||coalesce(a.control_plane_actor::text,'')),lower(handle))>0)
-  OR (address IS NOT NULL AND strpos(lower(coalesce(a.payload::text,'')||coalesce(a.scope_ref,'')||coalesce(a.control_plane_actor::text,'')),lower(address))>0)
-  OR EXISTS(SELECT 1 FROM admin_record_controls c WHERE c.record_kind='audit' AND c.record_key=a.id::text AND p_user=ANY(c.subject_ids));
- RETURN QUERY SELECT jsonb_build_object('kind','audience','key',d.day::text,'record',jsonb_build_object('day',d.day,'activity_recorded',d.activity_recorded,'review','restricted historical aggregate; individual contribution not recoverable'),
- 'hash',encode(extensions.digest(to_jsonb(d)::text,'sha256'),'hex')) FROM platform_audience_daily d;
-END $$;
+-- admin_privacy_candidates_internal_v1 takes the opened address from its caller;
+-- that change is compatible and lives in 2026-09-14_admin_erasure_subject_address.sql.
+-- (Defining a second overload here made every one-argument call ambiguous.)
 
 ALTER TABLE public.rora DROP CONSTRAINT IF EXISTS rora_birth_date_eligible;
 ALTER TABLE public.rora ADD CONSTRAINT rora_birth_date_eligible

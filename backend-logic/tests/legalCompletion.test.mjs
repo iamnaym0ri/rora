@@ -31,18 +31,77 @@ describe('legal release boundaries', () => {
     expect(summary.anomaly.occurrences).toBe(3);
     expect(summary.evidence[0].count).toBe(4);
   });
-  it('scheduler runs maintenance and sweep, avoids overlap and can be stopped', async () => {
+  // The scheduler claims a durable lease per job (essential_worker_v1) before it
+  // runs anything. This stand-in follows the database function's rules: a claim
+  // succeeds only with no live lease and the job due; success or failure makes
+  // the job due again 60 seconds later. The earlier version of this test passed
+  // `sweep`/`maintenance` without a lease, so every claim failed on the mocked
+  // client and the sweep was never reached — a stale test, not a timer fault.
+  function durableLeases() {
+    const rows = new Map(); const calls = [];
+    const lease = vi.fn(async (_fn, { p_name, p_action, p_token }) => {
+      calls.push(`${p_action}:${p_name}`);
+      const now = Date.now(); const row = rows.get(p_name) || { leaseUntil: 0, nextDueAt: 0, token: null };
+      if (p_action === 'claim') {
+        if (row.leaseUntil > now || row.nextDueAt > now) return null;
+        Object.assign(row, { token: `token-${calls.length}`, leaseUntil: now + 120_000 }); rows.set(p_name, row);
+        return { token: row.token };
+      }
+      if (row.token !== p_token || row.leaseUntil <= now) throw new Error('worker_claim_lost');
+      if (p_action === 'renew') { row.leaseUntil = now + 120_000; return {}; }
+      Object.assign(row, { token: null, leaseUntil: 0, nextDueAt: now + 60_000, last: p_action });
+      return {};
+    });
+    return { lease, calls, rows };
+  }
+  const quiet = { info() {}, error() {} };
+
+  it('scheduler defaults to one tick per minute plus a tick at start', () => {
+    const spy = vi.spyOn(globalThis, 'setInterval');
+    const { lease } = durableLeases();
+    const scheduler = startAccountLifecycleScheduler({ enabled: true, jobs: [], lease, log: quiet });
+    expect(spy).toHaveBeenCalledWith(expect.any(Function), 60_000);
+    scheduler.stop(); spy.mockRestore();
+    expect(startAccountLifecycleScheduler({ enabled: false }).enabled).toBe(false);
+  });
+
+  it('scheduler claims a lease, runs due jobs in order, avoids overlap, waits for the next due time and stops', async () => {
     vi.useFakeTimers();
+    const { lease, calls } = durableLeases();
     let release;
-    const sweep=vi.fn(()=>new Promise(resolve=>{ release=()=>resolve({due:0,purged:0,failed:0,skipped:0}); }));
-    const maintenance=vi.fn(async()=>({}));
-    const scheduler=startAccountLifecycleScheduler({enabled:true,sweep,maintenance,intervalMs:1000});
-    await vi.advanceTimersByTimeAsync(2000);
-    expect(sweep).toHaveBeenCalledTimes(1);expect(maintenance).toHaveBeenCalledTimes(1);
-    release();await vi.advanceTimersByTimeAsync(0);
-    scheduler.stop();await vi.advanceTimersByTimeAsync(5000);
+    const sweep = vi.fn(() => new Promise((resolve) => { release = () => resolve({ due: 1, purged: 1, failed: 0, skipped: 0 }); }));
+    const learning = vi.fn(async () => ({ completed: 0, failed: 0 }));
+    const scheduler = startAccountLifecycleScheduler({ enabled: true, lease, intervalMs: 1000, log: quiet,
+      jobs: [{ name: 'account_deletion', run: sweep }, { name: 'learning_cleanup', run: learning }] });
+    await vi.advanceTimersByTimeAsync(2000); // the start tick and two interval ticks
+    expect(sweep).toHaveBeenCalledTimes(1); // later ticks do not overlap the running one
+    expect(learning).toHaveBeenCalledTimes(0); // jobs run in order within a tick
+    expect(calls.filter((c) => c === 'claim:essential.account_deletion')).toHaveLength(1);
+    release(); await vi.advanceTimersByTimeAsync(0);
+    expect(learning).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(expect.arrayContaining(['succeeded:essential.account_deletion', 'succeeded:essential.learning_cleanup']));
+    await vi.advanceTimersByTimeAsync(30_000); // ticks every second, but nothing is due for 60 seconds
     expect(sweep).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(31_000); // due again: the next tick claims and runs
+    expect(sweep).toHaveBeenCalledTimes(2);
+    release(); await vi.advanceTimersByTimeAsync(0);
+    scheduler.stop(); await vi.advanceTimersByTimeAsync(180_000);
+    expect(sweep).toHaveBeenCalledTimes(2);
     vi.useRealTimers();
+  });
+
+  it('a failing or unfinished job is recorded as failed and never stops the independent jobs', async () => {
+    vi.useFakeTimers();
+    const { lease, calls } = durableLeases();
+    const pending = vi.fn(async () => ({ due: 1, purged: 0, failed: 1 }));
+    const broken = vi.fn(async () => { throw Object.assign(new Error('x'), { code: 'media_purge_pending' }); });
+    const retention = vi.fn(async () => ({ removed: 2 }));
+    const scheduler = startAccountLifecycleScheduler({ enabled: true, lease, intervalMs: 1000, log: quiet,
+      jobs: [{ name: 'account_deletion', run: pending }, { name: 'blocked_calls', run: broken }, { name: 'legal_expired_records', run: retention }] });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(retention).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(expect.arrayContaining(['failed:essential.account_deletion', 'failed:essential.blocked_calls', 'succeeded:essential.legal_expired_records']));
+    scheduler.stop(); vi.useRealTimers();
   });
 });
 

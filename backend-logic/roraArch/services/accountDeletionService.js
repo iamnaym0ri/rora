@@ -200,8 +200,8 @@ export async function purgeAccount(request, { dryRun = false } = {}) {
   const { runCleanupPrerequisites } = await import("./accountCleanupService.js");
   try {
     // Every external copy is dealt with before database pointers disappear.
-    await runCleanupPrerequisites(claim);
-    await deletionModel.purgeUserData(userId, { requestId: claim.id, token: claim.claim_token });
+    const { subjectEmail } = await runCleanupPrerequisites(claim);
+    await deletionModel.purgeUserData(userId, { requestId: claim.id, token: claim.claim_token, subjectEmail });
     await deletionModel.recordStep(claim.id, claim.claim_token, "database");
     await sessionModel.deleteOtherSessionsForUser(userId);
     await deletionModel.recordStep(claim.id, claim.claim_token, "sessions");

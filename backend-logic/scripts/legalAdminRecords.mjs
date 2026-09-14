@@ -7,6 +7,16 @@ import pg from 'pg';
 import dotenv from 'dotenv';
 import {writeRestrictedCandidates,preparePrivacyResponse,encryptPrivacyResponse,expirePrivacyDeliveryCopy,privateCaseDirectory} from '../shared/privacyResponse.js';
 import {logger} from '../shared/logger.js';
+import {resolveEmail} from '../roraArch/contracts/protectedFields.js';
+// A sealed account keeps no readable address; the candidate list needs it to find
+// notes that name the person only by email. Opened here, passed as an argument,
+// never written. Missing keys stop the operation instead of narrowing the list.
+async function subjectAddress(db,userId){
+ if(userId==null)return null;
+ const {rows}=await db.query('SELECT id,email,email_enc FROM rora WHERE id=$1',[userId]);
+ if(!rows[0])return null;
+ try{return resolveEmail({table:'rora',row:rows[0]});}catch{throw Object.assign(new Error('subject_address_unavailable'),{code:'subject_address_unavailable'});}
+}
 export async function runAdminRecordOperation(db, spec) {
  const {operation,taskId,actorId,userId,directory}=spec;
  if(operation==='expire-delivery')return expirePrivacyDeliveryCopy(directory);
@@ -39,13 +49,13 @@ export async function runAdminRecordOperation(db, spec) {
   } else if(operation==='review') {
    // One explicit review only. No bulk text destruction or inferred holds.
    const r=spec.review;
-   await db.query('SELECT apply_admin_record_review_v1($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-    [taskId,actorId,userId??null,r.kind,r.key,r.hash,r.action,r.replacement??null,r.control]);
+   await db.query('SELECT apply_admin_record_review_v1($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+    [taskId,actorId,userId??null,r.kind,r.key,r.hash,r.action,r.replacement??null,r.control,await subjectAddress(db,userId??null)]);
    result={state:'review_applied'};
   } else if(['retrieve','prepare-delivery'].includes(operation)) {
    // Complete DB result, no PostgREST max-rows truncation. The statement timeout
    // fails explicitly rather than silently omitting candidate records.
-   const {rows}=await db.query('SELECT * FROM admin_privacy_candidates_v1($1,$2,$3)',[taskId,actorId,userId]);
+   const {rows}=await db.query('SELECT * FROM admin_privacy_candidates_v1($1,$2,$3,$4)',[taskId,actorId,userId,await subjectAddress(db,userId)]);
    const bundle={taskId,userId,candidates:rows.map(r=>r.admin_privacy_candidates_v1)};
    if(operation==='retrieve')result=await writeRestrictedCandidates(directory,bundle);
    else {

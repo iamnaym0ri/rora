@@ -37,13 +37,20 @@ const USER_COLUMNS = [
   // column that silently survives a purge, which is the one failure this whole
   // suite exists to make impossible.
   "referrer_user_id", "joined_user_id",
+  // The recipient of a friend-activity row: that person's own feed (2026-09-14).
+  "friend_user_id",
 ];
 
-const env = Object.fromEntries(
-  fs.readFileSync(new URL("../.env", import.meta.url), "utf8")
-    .split("\n").filter((l) => l.includes("="))
-    .map((l) => { const i = l.indexOf("="); return [l.slice(0, i).trim(), l.slice(i + 1).trim().replace(/^["']|["']$/g, "")]; }),
-);
+// `RORA_PROOF_DATABASE_URL` points the census at an isolated schema database;
+// otherwise it reads the catalog of the database in `backend-logic/.env`
+// (catalog metadata only — no row is read or written).
+const env = process.env.RORA_PROOF_DATABASE_URL
+  ? { DATABASE_URL: process.env.RORA_PROOF_DATABASE_URL }
+  : Object.fromEntries(
+    fs.readFileSync(new URL("../.env", import.meta.url), "utf8")
+      .split("\n").filter((l) => l.includes("="))
+      .map((l) => { const i = l.indexOf("="); return [l.slice(0, i).trim(), l.slice(i + 1).trim().replace(/^["']|["']$/g, "")]; }),
+  );
 
 const results = [];
 function check(name, fn) {
@@ -56,25 +63,47 @@ function check(name, fn) {
 // real weakness — a MITM on this connection would go unnoticed — but fixing it
 // in one test while five scripts keep the old behaviour would be cosmetic. The
 // fix is repo-wide: pin Supabase's CA and drop this everywhere at once.
-const client = new pg.Client({ connectionString: env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+const isolated = Boolean(process.env.RORA_PROOF_DATABASE_URL);
+const client = new pg.Client(isolated
+  ? { connectionString: env.DATABASE_URL }
+  : { connectionString: env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
 await client.connect();
 
-const { rows: liveRows } = await client.query(
+// Every column of every base table, for existence and nullability checks. The
+// census used to read only the named columns, so a manifest entry under any
+// other name (`viewer_user_id`, `claimed_by_user_id`, …) looked "gone" and its
+// nullability was never checked.
+const { rows: allColumns } = await client.query(
   `select c.table_name, c.column_name, c.is_nullable
      from information_schema.columns c
      join information_schema.tables t
        on t.table_name = c.table_name and t.table_schema = 'public' and t.table_type = 'BASE TABLE'
-    where c.table_schema = 'public' and c.column_name = ANY($1)`,
-  [USER_COLUMNS],
+    where c.table_schema = 'public'`,
 );
-
-const liveTables = [...liveRows.reduce((map, row) => {
-  if (!map.has(row.table_name)) map.set(row.table_name, []);
-  map.get(row.table_name).push(row.column_name);
+// What references an account: (1) every foreign key to public.rora — the same
+// set purge_account_database_v2 refuses to purge past when one is unclassified;
+// (2) every column carrying one of the logical reference names above.
+const { rows: fkRows } = await client.query(
+  `select distinct c.relname as table_name, a.attname as column_name
+     from pg_constraint k
+     join pg_class c on c.oid = k.conrelid
+     join pg_namespace ns on ns.oid = c.relnamespace and ns.nspname = 'public'
+     join unnest(k.conkey) ck on true
+     join pg_attribute a on a.attrelid = k.conrelid and a.attnum = ck
+    where k.contype = 'f' and k.confrelid = 'public.rora'::regclass`,
+);
+const referencing = new Set([
+  ...fkRows.map((r) => `${r.table_name}.${r.column_name}`),
+  ...allColumns.filter((r) => USER_COLUMNS.includes(r.column_name)).map((r) => `${r.table_name}.${r.column_name}`),
+]);
+const liveTables = [...[...referencing].reduce((map, key) => {
+  const [table, column] = key.split(".");
+  if (!map.has(table)) map.set(table, []);
+  map.get(table).push(column);
   return map;
 }, new Map())].map(([table, columns]) => ({ table, columns }));
-
-const nullableByKey = new Map(liveRows.map((r) => [`${r.table_name}.${r.column_name}`, r.is_nullable === "YES"]));
+const existing = new Set(allColumns.map((r) => `${r.table_name}.${r.column_name}`));
+const nullableByKey = new Map(allColumns.map((r) => [`${r.table_name}.${r.column_name}`, r.is_nullable === "YES"]));
 
 // ─────────────────────────────────────────────────────────────────────
 
@@ -88,10 +117,17 @@ check("every user-referencing column in the live schema is classified", () => {
 });
 
 check("the manifest names no column the database does not have", () => {
-  const { stale } = assertManifestCoversSchema(liveTables);
   // A stale entry is harmless at runtime but means the manifest is describing
   // a schema that no longer exists, which makes the rest of it less trustworthy.
+  // Existence is checked against every column, not just the census names.
+  const stale = flattenManifest().map((e) => `${e.table}.${e.column}`).filter((key) => !existing.has(key));
   assert.deepEqual(stale, [], `manifest references columns that are gone:\n  ${stale.join("\n  ")}`);
+});
+
+check("every foreign key to the account table is classified (the purge's own refusal set)", () => {
+  const classified = new Set(flattenManifest().map((e) => `${e.table}.${e.column}`));
+  const missing = fkRows.map((r) => `${r.table_name}.${r.column_name}`).filter((key) => !classified.has(key));
+  assert.deepEqual(missing, [], `purge_account_database_v2 would raise unclassified_account_reference for:\n  ${missing.join("\n  ")}`);
 });
 
 check("every anonymise target is nullable", () => {
@@ -124,6 +160,7 @@ check("no moderation or audit record is purged", () => {
 });
 
 const { rows: [{ tbl }] } = await client.query(`select to_regclass('public.account_deletion_requests')::text as tbl`);
+console.log(`target: ${isolated ? "isolated schema database" : "catalog of the backend-logic/.env database"}; ${fkRows.length} account foreign keys, ${referencing.size} referencing columns`);
 if (tbl) {
   const { rows: [acl] } = await client.query(`
     select c.relrowsecurity rls,

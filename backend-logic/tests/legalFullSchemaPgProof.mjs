@@ -13,11 +13,15 @@ const read=(p)=>JSON.parse(fs.readFileSync(new URL(p,root)));
 const metadata=read('docs/archive/2026-09-09-consolidation/reports/privacy-tos-recon-2026-09-06/database-metadata.json').queries;
 const runtime=read('docs/archive/2026-09-09-consolidation/reports/privacy-tos-recon-2026-09-06/runtime-facts.json').queries;
 const q=(s)=>'"'+s.replaceAll('"','""')+'"';
-const host=execFileSync('docker',['inspect','rora-legal-rehearsal-20260907','--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],{encoding:'utf8'}).trim();
+// RORA_PROOF_PG_* point the proof at the current isolated schema database (tests/helpers/currentSchemaProofDatabase.mjs);
+// without them it uses the September 7 rehearsal container it was written against.
+const host=process.env.RORA_PROOF_PG_HOST||execFileSync('docker',['inspect','rora-legal-rehearsal-20260907','--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],{encoding:'utf8'}).trim();
+const proofDb={user:process.env.RORA_PROOF_PG_USER||'postgres',password:process.env.RORA_PROOF_PG_PASSWORD||'synthetic-local-rehearsal',database:process.env.RORA_PROOF_PG_DATABASE||'legal_full_schema'};
+const evidenceUrl=(name)=>process.env.RORA_PROOF_EVIDENCE_DIR?new URL(`file://${process.env.RORA_PROOF_EVIDENCE_DIR.replace(/\/$/,'')}/${name}`):new URL('../../docs/reports/legal-release-execution-2026-09-07/'+name,import.meta.url);
 let db,count=0;
 const check=async(name,run)=>{await run();count++;process.stdout.write(`PASS ${name}\n`);};
 try {
- db=new pg.Client({host,user:'postgres',password:'synthetic-local-rehearsal',database:'legal_full_schema'});await db.connect();
+ db=new pg.Client({host,...proofDb});await db.connect();
  await db.query("INSERT INTO rora(id,username,name,email,password,birth_date) VALUES(101,'departing','A','fixture-a@example.test','hash','2000-01-01'),(102,'remaining','B','fixture-b@example.test','hash','2000-01-01'); INSERT INTO verses(verse_id,owner_user_id,is_predefined,status,visibility,compiled_payload,slug) VALUES(41,101,false,'active','public','{}','fixture-41'),(42,102,false,'active','public','{}','fixture-42'),(43,101,true,'active','public','{}','fixture-43'); INSERT INTO verse_sub_accounts(id,user_id,versetype,verse_id) VALUES(201,101,'aesthetics',43),(202,102,'aesthetics',43);");
  const catalog=read('shared/legal/catalog.json');const terms=catalog.documents[catalog.current.terms],privacy=catalog.documents[catalog.current.privacy];
  const args=[101,'11111111-1111-4111-8111-111111111111',terms.id,terms.sha256,privacy.id,privacy.sha256,'signup_password',true,true];
@@ -192,6 +196,8 @@ try {
  await check('prepared activation is blocked, staged activation rejects old tabs, and rollback preserves version history',async()=>{
   const release=new URL('../../docs/reports/legal-completion-2026-09-06/refinement/release/',import.meta.url);
   const activation=fs.readFileSync(new URL('activate.sql',release),'utf8');
+  // Version history is relative to what the database already holds (4 documents on September 6, more after later releases).
+  const idsBefore=new Set((await db.query('SELECT id FROM legal_documents')).rows.map(r=>r.id));
   await assert.rejects(db.query(activation),/release_prerequisites_unresolved/);await db.query('ROLLBACK');
   const previous=(await db.query('SELECT * FROM legal_current_documents')).rows[0];assert.equal(previous.terms_id,catalog.current.terms);
   const oldArgs=[102,'55555555-5555-4555-8555-555555555555',terms.id,terms.sha256,privacy.id,privacy.sha256,'existing_user',true,true];
@@ -206,7 +212,10 @@ try {
   await db.query(accept,[102,'77777777-7777-4777-8777-777777777777',nt.id,nt.sha256,np.id,np.sha256,'existing_user',true,true]);
   await db.query(fs.readFileSync(new URL('rollback.sql',release),'utf8'));
   assert.equal((await db.query('SELECT terms_id FROM legal_current_documents')).rows[0].terms_id,terms.id);
-  assert.equal((await db.query('SELECT count(*)::int n FROM legal_documents')).rows[0].n,4);
+  const idsAfter=new Set((await db.query('SELECT id FROM legal_documents')).rows.map(r=>r.id));
+  assert.ok([...idsBefore].every(id=>idsAfter.has(id)),'rollback removed an earlier document version');
+  assert.ok(idsAfter.has(nt.id)&&idsAfter.has(np.id),'the staged versions stay in the history');
+  assert.equal(idsAfter.size,idsBefore.size+[...new Set([nt.id,np.id])].filter(id=>!idsBefore.has(id)).length);
   assert.equal((await db.query('SELECT count(*)::int n FROM legal_acceptance_events WHERE user_id=102')).rows[0].n,2);
  });
  process.stdout.write(`${count} completion database proofs passed\n`);
