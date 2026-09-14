@@ -1,9 +1,11 @@
 # Proposed Privacy r8 — exact changes for review
 
-**Proposed document:** `privacy:2026-09-13.r8:e8a45b494378e627` (SHA256 `e8a45b494378e627332bfe3ce0103782902b4135617aaaabc2aec17b178b260c`)
+**Proposed document:** `privacy:2026-09-13.r8:6514b3ab595a06aa` (SHA256 `6514b3ab595a06aa60163cb9d5f31808497a33fcbe03436dfa911a64112ba753`)
 **Stated baseline:** `privacy:2026-09-12.r7:8724ced99a5003a0` (the r7 candidate, itself unapproved). r8 contains every r7 paragraph unchanged and adds the three paragraphs below.
 **Document in effect today:** `privacy:2026-09-05:067c5d437baa43d7` — section B shows every paragraph-level difference from it.
-**Superseded draft:** `privacy:2026-09-13.r8:ce00cce6fef49cc2` — the first r8 text, never approved, selected or published; removed from the catalog because its wording no longer described the delivered system (it did not say where recovery copies are stored, and it predated message encryption).
+**Superseded drafts** (never approved, selected or published; removed from the catalog while nothing referred to them):
+- `privacy:2026-09-13.r8:ce00cce6fef49cc2` — the first r8 text: it did not say where recovery copies are stored, and it predated message encryption.
+- `privacy:2026-09-13.r8:e8a45b494378e627` — the second r8 text: it called verification codes and invitation links encrypted, although they are kept only as keyed or one-way hashes, and it described session records as already encrypted before the rollout.
 
 Status: preparation for review only. Nothing here approves, publishes, selects or schedules a document; `current`, `upcoming`, the release selection and the Terms (T19) are unchanged, and no notice was sent.
 
@@ -19,7 +21,7 @@ Status: preparation for review only. Nothing here approves, publishes, selects o
 
 ### International processing and security (#p12) — appended as the final paragraph
 
-+ Some stored information is additionally encrypted by Rora’s servers: sign-in session records, verification codes and invitation links, and, as this protection is rolled out, account email addresses, birthdays and the text of private messages and conversation previews. The keys are held separately from the database, so a copy of the database alone reveals less. This is not end-to-end encryption: Rora’s systems decrypt this information when it is needed to provide the service, for example to show you your messages, to send you a sign-in code, or for authorized staff to review a report. It does not cover everything Rora stores: posts and comments shown to their audience, usernames and profile details, attached files, and information about who communicated with whom and when are protected by access controls rather than by this additional encryption. It does not replace the access limits, retention limits and audience choices described elsewhere in this notice.
++ Some stored information is additionally protected with keys that Rora’s servers hold separately from the database. As this protection is rolled out, sign-in session records, account email addresses, birthdays and the text of private messages and conversation previews are stored encrypted, and verification codes and invitation links are stored only in a form that cannot be turned back into the code or link, so a copy of the database alone reveals less. This is not end-to-end encryption: Rora’s systems decrypt the encrypted information when it is needed to provide the service, for example to show you your messages, to send you a sign-in code, or for authorized staff to review a report. It does not cover everything Rora stores: posts and comments shown to their audience, usernames and profile details, attached files, and information about who communicated with whom and when are protected by access controls rather than by this additional protection. It does not replace the access limits, retention limits and audience choices described elsewhere in this notice.
 
 ## B. Against the document in effect (privacy:2026-09-05:067c5d437baa43d7)
 
@@ -205,7 +207,7 @@ Lines starting with `-` are in the document in effect and not in r8; lines start
 
 + We use access controls, protected connections and operational safeguards appropriate to the service. No internet service can guarantee perfect security. Protect your credentials, use account-security controls and promptly report suspected unauthorized access. Rora assesses incidents and gives legally required notifications.
 
-+ Some stored information is additionally encrypted by Rora’s servers: sign-in session records, verification codes and invitation links, and, as this protection is rolled out, account email addresses, birthdays and the text of private messages and conversation previews. The keys are held separately from the database, so a copy of the database alone reveals less. This is not end-to-end encryption: Rora’s systems decrypt this information when it is needed to provide the service, for example to show you your messages, to send you a sign-in code, or for authorized staff to review a report. It does not cover everything Rora stores: posts and comments shown to their audience, usernames and profile details, attached files, and information about who communicated with whom and when are protected by access controls rather than by this additional encryption. It does not replace the access limits, retention limits and audience choices described elsewhere in this notice.
++ Some stored information is additionally protected with keys that Rora’s servers hold separately from the database. As this protection is rolled out, sign-in session records, account email addresses, birthdays and the text of private messages and conversation previews are stored encrypted, and verification codes and invitation links are stored only in a form that cannot be turned back into the code or link, so a copy of the database alone reveals less. This is not end-to-end encryption: Rora’s systems decrypt the encrypted information when it is needed to provide the service, for example to show you your messages, to send you a sign-in code, or for authorized staff to review a report. It does not cover everything Rora stores: posts and comments shown to their audience, usernames and profile details, attached files, and information about who communicated with whom and when are protected by access controls rather than by this additional protection. It does not replace the access limits, retention limits and audience choices described elsewhere in this notice.
 
 ### Age eligibility and younger people (#p13)
 
@@ -253,4 +255,4 @@ Lines starting with `-` are in the document in effect and not in r8; lines start
 
 ## What the wording deliberately does not say
 
-It does not say "all information is encrypted", "only you can read your messages", "backups are stored off-site", or "deleting your account immediately removes every copy". None of those is true of the delivered system.
+It does not say "all information is encrypted", "only you can read your messages", "backups are stored off-site", or "deleting your account immediately removes every copy". None of those is true of the delivered system. It also does not call verification codes or invitation links encrypted: they are kept only as keyed or one-way hashes.

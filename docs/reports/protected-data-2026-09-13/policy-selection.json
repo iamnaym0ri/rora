@@ -1,12 +1,13 @@
 {
   "baseCandidatePrivacy": "privacy:2026-09-12.r7:8724ced99a5003a0",
-  "proposedPrivacy": "privacy:2026-09-13.r8:e8a45b494378e627",
-  "proposedPrivacySha256": "e8a45b494378e627332bfe3ce0103782902b4135617aaaabc2aec17b178b260c",
+  "proposedPrivacy": "privacy:2026-09-13.r8:6514b3ab595a06aa",
+  "proposedPrivacySha256": "6514b3ab595a06aa60163cb9d5f31808497a33fcbe03436dfa911a64112ba753",
   "supersededCandidates": [
-    "privacy:2026-09-13.r8:ce00cce6fef49cc2"
+    "privacy:2026-09-13.r8:ce00cce6fef49cc2",
+    "privacy:2026-09-13.r8:e8a45b494378e627"
   ],
   "removedFromCatalog": [
-    "privacy:2026-09-13.r8:ce00cce6fef49cc2"
+    "privacy:2026-09-13.r8:e8a45b494378e627"
   ],
   "terms": "terms:2026-09-08.r5:d8976c930f732319",
   "effectiveDate": null,

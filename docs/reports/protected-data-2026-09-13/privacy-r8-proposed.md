@@ -1,7 +1,7 @@
 # Privacy Policy
 
-Document: privacy:2026-09-13.r8:e8a45b494378e627
-SHA256: e8a45b494378e627332bfe3ce0103782902b4135617aaaabc2aec17b178b260c
+Document: privacy:2026-09-13.r8:6514b3ab595a06aa
+SHA256: 6514b3ab595a06aa60163cb9d5f31808497a33fcbe03436dfa911a64112ba753
 Status: proposed candidate — not approved, not selected, no effective date.
 
 ## Who operates Rora and what this notice covers {#p1}
@@ -184,7 +184,7 @@ Where applicable law requires a safeguard for an international transfer, we must
 
 We use access controls, protected connections and operational safeguards appropriate to the service. No internet service can guarantee perfect security. Protect your credentials, use account-security controls and promptly report suspected unauthorized access. Rora assesses incidents and gives legally required notifications.
 
-Some stored information is additionally encrypted by Rora’s servers: sign-in session records, verification codes and invitation links, and, as this protection is rolled out, account email addresses, birthdays and the text of private messages and conversation previews. The keys are held separately from the database, so a copy of the database alone reveals less. This is not end-to-end encryption: Rora’s systems decrypt this information when it is needed to provide the service, for example to show you your messages, to send you a sign-in code, or for authorized staff to review a report. It does not cover everything Rora stores: posts and comments shown to their audience, usernames and profile details, attached files, and information about who communicated with whom and when are protected by access controls rather than by this additional encryption. It does not replace the access limits, retention limits and audience choices described elsewhere in this notice.
+Some stored information is additionally protected with keys that Rora’s servers hold separately from the database. As this protection is rolled out, sign-in session records, account email addresses, birthdays and the text of private messages and conversation previews are stored encrypted, and verification codes and invitation links are stored only in a form that cannot be turned back into the code or link, so a copy of the database alone reveals less. This is not end-to-end encryption: Rora’s systems decrypt the encrypted information when it is needed to provide the service, for example to show you your messages, to send you a sign-in code, or for authorized staff to review a report. It does not cover everything Rora stores: posts and comments shown to their audience, usernames and profile details, attached files, and information about who communicated with whom and when are protected by access controls rather than by this additional protection. It does not replace the access limits, retention limits and audience choices described elsewhere in this notice.
 
 ## Age eligibility and younger people {#p13}
 

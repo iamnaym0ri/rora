@@ -1,8 +1,8 @@
 {
-  "startedAt": "2026-09-14T05:49:03.673Z",
+  "startedAt": "2026-09-14T06:32:24.266Z",
   "point": "rora-recovery-20260913T234539Z.cms (decrypted with the recovery bundle key)",
   "deployedCommit": "7d26fa12",
-  "candidateCommit": "70002e97",
+  "candidateCommit": "ee792b75",
   "phases": {
     "restore": {
       "checks": [
@@ -35,7 +35,7 @@
           "detail": "  \"applied\": [       \"state\": \"already_applied\",       \"state\": \"already_applied\",       \"state\": \"already_applied\",       \"state\": \"already_applied\",       \"state\": \"already_applied\","
         },
         {
-          "label": "compatible verification: 25/25",
+          "label": "compatible verification: 26/26",
           "ok": true,
           "detail": []
         }
@@ -109,7 +109,7 @@
               "base": "http://172.21.0.7:8080",
               "label": "A@old",
               "jar": {},
-              "token": "dopTFyvG3f7xEaffy3SPGqgDjUs3zjstlRkH2K-QVLE"
+              "token": "2Rz_KBqBJCReH7zuYuR7HJBgJEu4z7m57h6wEMqOysA"
             },
             "status": 200,
             "twoFactor": false
@@ -123,7 +123,7 @@
               "base": "http://172.21.0.6:8080",
               "label": "B@new",
               "jar": {},
-              "token": "2gLLlyu3FHRMn7VayDexbfvaF-C2CaUvL8ZZ1RiqzhY"
+              "token": "YUwB8zg8Boj1sr7tjG4UvE-7bpw2XqzsavGPEd6D2tk"
             },
             "status": 200,
             "twoFactor": false
@@ -334,7 +334,7 @@
             "marks": [
               "✓ nothing remains unsealed  {\"accounts\":0,\"birthdays\":0,\"pending\":0,\"codes\":0,\"waitlist\":0,\"reservations\":0,\"messages\":{\"dm_messages\":0,\"verse_chat_messages\":0,\"main_messages\":0,\"dm_threads\":0,\"verse_activity_events\":0},\"legacySessions\":0,\"invitePlaintext\":0}",
               "✓ sealed-phase SQL applied through the ledger  [\"2026-09-13:protected-fields-sealed-v1\"]",
-              "✓ compatible checks still pass (25/25)  []"
+              "✓ compatible checks still pass (26/26)  []"
             ],
             "stderr": ""
           }
@@ -399,7 +399,7 @@
               "base": "http://172.21.0.6:8080",
               "label": "C@login",
               "jar": {},
-              "token": "dO6rtbYjJLlmnJH6x57aERkpAuEH_aoUnG6ByeaL6-k"
+              "token": "vA3Dd9n2m-mDXjBjdPS7HJSTh8uw2JthEsQmjGR6lJw"
             },
             "status": 200,
             "twoFactor": false
@@ -436,7 +436,7 @@
               "base": "http://172.21.0.6:8080",
               "label": "C@2fa",
               "jar": {},
-              "token": "X7wrcKUZu-SzHfLArRHFBxpNZAyuThk9lZVMUbY2UMA"
+              "token": "dlbeJwqp-zrCnHcRI0plAciAgOfncfCofkb42n1qukw"
             },
             "status": 200,
             "twoFactor": true,
@@ -666,11 +666,19 @@
           }
         },
         {
-          "label": "reservation search: exact address matches (case-insensitive), a fragment does not, address sort falls back to id",
+          "label": "reservation search when sealed: the full address and a part of it both match (any case), the row stores no readable address, nothing sealed leaves, the scan covered every reservation, address sort falls back to id",
           "ok": true,
           "detail": {
             "exact": true,
-            "partial": false,
+            "partial": true,
+            "miss": false,
+            "stored": true,
+            "search": {
+              "scanned": 2,
+              "scanLimit": 2000,
+              "complete": true,
+              "completeAddressSearchedEverywhere": false
+            },
             "sortApplied": "id_desc"
           }
         },
@@ -709,7 +717,7 @@
             "marks": [
               "✓ readable identifiers, birthdays and address copies retired  [{\"t\":\"rora_email\",\"retired\":43,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"rora_birth_date\",\"retired\":7,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"pending_signups\",\"retired\":0,\"r",
               "✓ readable message bodies and previews retired  [{\"t\":\"dm_messages\",\"retired\":44,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"verse_chat_messages\",\"retired\":48,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"main_messages\",\"retired\":22,\"raced\":0,\"",
-              "✓ sealed verification (30/30)  []"
+              "✓ sealed verification (31/31)  []"
             ],
             "stderr": ""
           }
@@ -721,7 +729,7 @@
             "marks": [
               "✓ no readable identifier, birthday, address copy, message body or preview remains  {\"accounts\":0,\"birthdays\":0,\"codes\":0,\"oauth\":0,\"reservations\":0,\"settingsSnapshots\":0,\"messages\":{\"dm_messages\":0,\"verse_chat_messages\":0,\"main_messages\":0,\"dm_threads\":0,\"vers",
               "✓ no new or replaced function is executable by anon or authenticated  []",
-              "✓ a random sample of envelopes opens with the deployment keys  {\"ok\":110,\"failed\":0}"
+              "✓ a random sample of envelopes opens with the deployment keys  {\"ok\":111,\"failed\":0}"
             ],
             "stderr": ""
           }
@@ -827,7 +835,7 @@
           "label": "the rehearsal database was sealed with the production backup tool and the real recipient certificate",
           "ok": true,
           "detail": {
-            "bytes": 55323373
+            "bytes": 55234104
           }
         },
         {
@@ -889,10 +897,11 @@
       ]
     }
   },
-  "finishedAt": "2026-09-14T05:49:59.191Z",
+  "finishedAt": "2026-09-14T06:33:20.841Z",
   "summary": {
     "checks": 80,
     "passed": 80,
     "failed": []
-  }
+  },
+  "teardown": "containers, networks and quarantine env files removed"
 }
