@@ -28,3 +28,28 @@ test('exact email lookup must match the task and excludes simultaneous account-I
  await expect(run({email})).rejects.toMatchObject({code:'invalid_contact_lookup'});
  expect((await run({userId:null,email})).id).toBe(42);
 });
+test('a sealed account is found through the keyed index, never the readable column, and its address is opened after authorization',async()=>{
+ const {generateKeyMaterial,resetKeyringCache}=await import('../shared/protectedData.js');
+ const saved={...process.env};
+ Object.assign(process.env,{RORA_PROTECTED_FIELDS:'sealed',RORA_DATA_KEY_ACTIVE:'k1',RORA_DATA_KEY_K1:generateKeyMaterial(),RORA_INDEX_KEY_ACTIVE:'k1',RORA_INDEX_KEY_K1:generateKeyMaterial()});
+ resetKeyringCache();
+ try{
+  const fields=await import('../roraArch/contracts/protectedFields.js');
+  const email='sealed.person@example.test';
+  const sealedRow={id:42,username:'fixture',email:null,...fields.emailColumns({id:42,email,mode:'sealed'})};
+  const filters=[];
+  const sealedDb={from(table){reads.push(table);const q={select:(cols)=>(filters.push(['select',cols]),q),eq:(...a)=>(filters.push(['eq',...a]),q),limit:()=>q,in:(...a)=>(filters.push(['in',...a]),q),ilike:(...a)=>(filters.push(['ilike',...a]),q),
+   maybeSingle:async()=>{if(table==='legal_admin_tasks')return{data:task,error:null};const idx=filters.find((f)=>f[0]==='in');return{data:idx&&idx[2].includes(sealedRow.email_bidx)?sealedRow:null,error:null};}};return q;}};
+  task.lookup_email_hash=fields.emailIndex(email);
+  const result=await lookupTaskContact({...input,userId:null,email:'Sealed.Person@Example.test'},{database:sealedDb,audit,approved:true,now:new Date('2026-09-07')});
+  expect(result).toEqual({id:42,username:'fixture',email});
+  expect(filters.some((f)=>f[0]==='ilike')).toBe(false);
+  expect(filters.find((f)=>f[0]==='in')[1]).toBe('email_bidx');
+  expect(JSON.stringify(audit.mock.calls)).not.toContain(email);
+  const miss=await lookupTaskContact({...input,userId:42},{database:{from(table){const q={select:()=>q,eq:()=>q,limit:()=>q,maybeSingle:async()=>({data:table==='legal_admin_tasks'?task:{...sealedRow,email_enc:'v1.email.k1.tampered'},error:null})};return q;}},audit,approved:true,now:new Date('2026-09-07')}).catch((e)=>e);
+  expect(miss).toMatchObject({code:'contact_lookup_failed',status:503});
+ }finally{
+  for(const k of Object.keys(process.env))if(!(k in saved))delete process.env[k];
+  Object.assign(process.env,saved);resetKeyringCache();
+ }
+});

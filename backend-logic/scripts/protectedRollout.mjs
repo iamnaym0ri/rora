@@ -3,7 +3,7 @@
 // until its prerequisites are true.
 //
 //   cd backend-logic
-//   node --env-file=/abs/.env scripts/protectedRollout.mjs <step> [--target=production|rehearsal] [--allow-any-target]
+//   node --env-file=/abs/.env scripts/protectedRollout.mjs <step> [--candidate=<pushed sha>] [--target=production|rehearsal] [--allow-any-target]
 //
 //   status                read-only: every check below, nothing changed
 //   preflight             before the push: recovery point + tested key, bundle/env/Railway key agreement,
@@ -62,10 +62,25 @@ async function railway(query, variables) {
   return j.data;
 }
 
+// A service runs the backend when it builds with the backend Dockerfile or
+// watches the backend/shared sources; a repository-root service with no watch
+// paths counts too. A service rooted elsewhere never loads this code: in this
+// project the weekly `builder` (/aestheticBuilder) and the sleeping embedding
+// worker (/embed-worker), neither of which reads or writes an address,
+// birthday, session or message (checked in their sources, 2026-09-14). They
+// keep their own commits, so they are listed, not required to match.
+function runsBackendCode(instance) {
+  if (instance.dockerfilePath === "infra/legal-release/backend.Dockerfile") return true;
+  const watches = instance.watchPatterns || [];
+  if (watches.some((pattern) => /^\/?(backend-logic|shared)(\/|$)/.test(pattern))) return true;
+  const root = String(instance.rootDirectory || "/").replace(/\/+$/, "") || "/";
+  return root === "/" && watches.length === 0;
+}
+
 async function railwayState() {
   const vars = (await railway(`query($p:String!,$e:String!,$s:String!){ variables(projectId:$p, environmentId:$e, serviceId:$s) }`, { p: PROJECT, e: ENVIRONMENT, s: RORA_SERVICE })).variables || {};
   const deployments = (await railway(`query($s:String!,$e:String!){ deployments(first:5, input:{serviceId:$s, environmentId:$e}) { edges { node { status createdAt meta } } } }`, { s: RORA_SERVICE, e: ENVIRONMENT })).deployments.edges.map((e) => e.node);
-  const services = (await railway(`query($id:String!){ project(id:$id){ services { edges { node { id name serviceInstances { edges { node { environmentId source { repo } latestDeployment { status createdAt meta } } } } } } } } }`, { id: PROJECT })).project.services.edges.map((e) => e.node);
+  const services = (await railway(`query($id:String!){ project(id:$id){ services { edges { node { id name serviceInstances { edges { node { environmentId rootDirectory dockerfilePath watchPatterns source { repo } latestDeployment { status createdAt meta } } } } } } } } }`, { id: PROJECT })).project.services.edges.map((e) => e.node);
   const modes = Object.fromEntries(["RORA_PROTECTED_FIELDS", "RORA_PROTECTED_CONVERSATIONS", "RORA_SESSION_LEGACY_READS", "RORA_INVITE_LEGACY_LOOKUP"].map((k) => [k, vars[k] ?? null]));
   const keys = Object.fromEntries(KEY_NAMES.map((k) => [k, vars[k] ?? null]));
   const material = {};
@@ -75,11 +90,19 @@ async function railwayState() {
   }
   const repoServices = services.map((s) => ({ name: s.name, instance: s.serviceInstances.edges.map((e) => e.node).find((i) => i.environmentId === ENVIRONMENT) }))
     .filter((s) => s.instance?.source?.repo)
-    .map((s) => ({ name: s.name, status: s.instance.latestDeployment?.status || null, commit: s.instance.latestDeployment?.meta?.commitHash || null, at: s.instance.latestDeployment?.createdAt || null }));
+    .map((s) => ({ name: s.name, runsBackend: runsBackendCode(s.instance), root: s.instance.rootDirectory || "/", status: s.instance.latestDeployment?.status || null, commit: s.instance.latestDeployment?.meta?.commitHash || null, at: s.instance.latestDeployment?.createdAt || null }));
   return { modes, keys, material, sessionRole: Boolean(vars.SESSION_DATABASE_URL), deployments, repoServices };
 }
 
-function candidateCommit() { return execFileSync("git", ["-C", REPO, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(); }
+// The pushed commit. `--candidate=<full sha>` pins it, so a later local commit
+// (notes, receipts) cannot make the checks compare against the wrong build.
+function candidateCommit() {
+  if (typeof args.candidate === "string") {
+    if (!/^[0-9a-f]{40}$/.test(args.candidate)) throw Object.assign(new Error("candidate_must_be_a_full_sha"), { code: "candidate_must_be_a_full_sha" });
+    return args.candidate;
+  }
+  return execFileSync("git", ["-C", REPO, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+}
 
 async function health() {
   const r = await fetch(`${API}/health`, { signal: AbortSignal.timeout(15_000) });
@@ -139,7 +162,8 @@ async function checkRecovery({ after = null } = {}) {
   const { status, config } = vpsRecoveryStatus();
   record("same-server recovery job approved with a tested recovery key", config.approved === true && config.keyRecoveryTested === true && config.destinationMode === "same_host", config);
   const age = status?.completedAt ? (Date.now() - Date.parse(status.completedAt)) / 3_600_000 : Infinity;
-  record("the latest recovery point completed within 26 hours", status?.state === "completed" && age < 26, { state: status?.state, hoursAgo: Math.round(age * 10) / 10 });
+  // The job writes state "succeeded" with completedAt; a failed run writes "failed" with failedAt.
+  record("the latest recovery point completed within 26 hours", status?.state === "succeeded" && age < 26, { state: status?.state, hoursAgo: Math.round(age * 10) / 10, point: status?.point || null });
   if (after) record("a recovery point completed after the backfill finished", Date.parse(status?.completedAt || 0) > Date.parse(after), { completedAt: status?.completedAt, backfillFinishedAt: after });
 }
 
@@ -164,8 +188,10 @@ async function checkRailway({ expectModes, expectCandidate = false, bundlePrints
     const candidate = candidateCommit();
     const h = await health();
     record("production /health serves the candidate commit", h.status === 200 && h.sha === candidate, { status: h.status, serving: h.sha?.slice(0, 12), candidate: candidate.slice(0, 12) });
-    const stale = state.repoServices.filter((s) => s.commit && s.commit !== candidate && ["SUCCESS", "DEPLOYING", "BUILDING"].includes(s.status));
-    record("no repository-deployed service still runs an older build", stale.length === 0, stale.map((s) => ({ name: s.name, commit: s.commit?.slice(0, 8), status: s.status })));
+    const stale = state.repoServices.filter((s) => s.runsBackend && s.commit && s.commit !== candidate && ["SUCCESS", "DEPLOYING", "BUILDING"].includes(s.status));
+    record("no service that runs the backend code still runs an older build", stale.length === 0, stale.map((s) => ({ name: s.name, commit: s.commit?.slice(0, 8), status: s.status })));
+    const separate = state.repoServices.filter((s) => !s.runsBackend);
+    if (separate.length) record("services built from another directory (informational)", true, separate.map((s) => ({ name: s.name, root: s.root, commit: s.commit?.slice(0, 8), status: s.status })));
     const active = state.deployments.filter((d) => ["SUCCESS", "DEPLOYING"].includes(d.status));
     record("exactly one active backend deployment", active.length === 1 && active[0].meta?.commitHash === candidate, active.map((d) => ({ status: d.status, commit: d.meta?.commitHash?.slice(0, 8) })));
   }

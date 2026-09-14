@@ -40,9 +40,12 @@ import {
 import { findUserByIdentifier } from "../models/identityModel.js";
 import { resolveEmail, protectedFieldsMode } from "../contracts/protectedFields.js";
 import {
+  RESERVATION_ADDRESS_SCAN_LIMIT,
   RESERVATION_EMAIL_SELECT,
   addressSortAvailable,
   filterReservationsByEmail,
+  isCompleteAddress,
+  matchReservationAddressFragment,
   openReservationEmail,
   openReservationRequestEmail,
   publicReservationRow,
@@ -398,22 +401,52 @@ export async function searchReservations({
   const sortApplied = requested.startsWith("email_") && !addressSortAvailable() ? "id_desc" : requested;
   const sortSpec = RESERVATION_SORTS[sortApplied];
 
-  let query = supabase
+  const mode = protectedFieldsMode();
+  const ordered = (options) => supabase
     .from("username_reservations")
-    .select(
-      `id, source, reward_tier, username, username_normalized, status, ${RESERVATION_EMAIL_SELECT}, reserved_for_name, reserved_at, opening_invite_sent_at, confirmation_sent_at, claim_window_started_at, claim_deadline_at, claimed_by_user_id, claimed_at, released_at, release_reason, metadata`,
-      { count: "exact" },
-    )
-    .order(sortSpec.column, { ascending: sortSpec.ascending, nullsFirst: sortSpec.nullsFirst })
-    .range(startAt, startAt + capped - 1);
+    .select(RESERVATION_SEARCH_COLUMNS, options)
+    .order(sortSpec.column, { ascending: sortSpec.ascending, nullsFirst: sortSpec.nullsFirst });
+  const otherFilters = (query) => {
+    if (username) query = query.ilike("username", `%${escapeLikePattern(username)}%`);
+    if (status) query = query.eq("status", status);
+    if (source) query = query.eq("source", source);
+    if (tier) query = query.eq("reward_tier", tier);
+    return query;
+  };
 
-  // Off: the historical substring match. Dual/sealed: an exact address through
-  // the keyed index (dual also keeps the substring match for unconverted rows).
+  // Sealed: no readable address column is left for the database to match. The
+  // first RESERVATION_ADDRESS_SCAN_LIMIT reservations that pass the other
+  // filters are opened and matched in process (any part of the address, any
+  // case); a complete address also reaches rows beyond that bound through the
+  // keyed index. Nothing beyond the bound is decrypted.
+  if (email && mode === "sealed") {
+    const { data, count, error } = await otherFilters(ordered({ count: "exact" })).range(0, RESERVATION_ADDRESS_SCAN_LIMIT - 1);
+    if (error) throw error;
+    const scanned = (data || []).map(publicReservationRow);
+    const matches = matchReservationAddressFragment(scanned, email);
+    const complete = (count || 0) <= scanned.length;
+    if (!complete && isCompleteAddress(email)) {
+      const seen = new Set(matches.map((row) => String(row.id)));
+      const { data: exact, error: exactError } = await filterReservationsByEmail(otherFilters(ordered()), email, { pattern: null, mode: "sealed" }).range(0, 999);
+      if (exactError) throw exactError;
+      // Rows outside the scanned range come after it in the same order.
+      for (const row of (exact || []).map(publicReservationRow)) if (!seen.has(String(row.id))) matches.push(row);
+    }
+    return {
+      items: matches.slice(startAt, startAt + capped),
+      total: matches.length,
+      limit: capped,
+      offset: startAt,
+      sortApplied,
+      emailMatch: "substring",
+      emailSearch: { scanned: scanned.length, scanLimit: RESERVATION_ADDRESS_SCAN_LIMIT, complete, completeAddressSearchedEverywhere: !complete && isCompleteAddress(email) },
+    };
+  }
+
+  // Off: the historical substring match. Dual: the same substring match on the
+  // readable column, or the keyed index.
+  let query = otherFilters(ordered({ count: "exact" })).range(startAt, startAt + capped - 1);
   if (email) query = filterReservationsByEmail(query, email, { pattern: `%${escapeLikePattern(email)}%` });
-  if (username) query = query.ilike("username", `%${escapeLikePattern(username)}%`);
-  if (status) query = query.eq("status", status);
-  if (source) query = query.eq("source", source);
-  if (tier) query = query.eq("reward_tier", tier);
 
   const { data, count, error } = await query;
   if (error) throw error;
@@ -424,9 +457,12 @@ export async function searchReservations({
     limit: capped,
     offset: startAt,
     sortApplied,
-    emailMatch: protectedFieldsMode() === "off" ? "substring" : "exact",
+    emailMatch: "substring",
+    ...(email ? { emailSearch: { scanned: null, scanLimit: null, complete: true, completeAddressSearchedEverywhere: false } } : {}),
   };
 }
+
+const RESERVATION_SEARCH_COLUMNS = `id, source, reward_tier, username, username_normalized, status, ${RESERVATION_EMAIL_SELECT}, reserved_for_name, reserved_at, opening_invite_sent_at, confirmation_sent_at, claim_window_started_at, claim_deadline_at, claimed_by_user_id, claimed_at, released_at, release_reason, metadata`;
 
 export async function getReservationDetail(reservationId) {
   const id = Number.parseInt(reservationId, 10);

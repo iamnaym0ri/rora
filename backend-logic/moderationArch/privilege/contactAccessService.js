@@ -1,6 +1,6 @@
 // Contact details require a specific assigned, verified task. A moderator's
 // general account-history capability grants neither address reads nor search.
-import { emailIndexCandidates, normalizeEmail } from "../../roraArch/contracts/protectedFields.js";
+import { emailIndexCandidates, normalizeEmail, protectedFieldsMode, resolveEmail } from "../../roraArch/contracts/protectedFields.js";
 
 // A task's lookup scope is a keyed blind index of the address (new tasks) or,
 // for tasks created before the index existed, an unkeyed sha256 of it.
@@ -33,10 +33,26 @@ export async function lookupTaskContact({ actor, session, taskId, email, userId,
   }else if(!Number.isSafeInteger(Number(userId))||Number(userId)<=0||Number(userId)!==Number(task.subject_user_id))throw fail('task_scope_mismatch','The account is outside this task.');
   const evidence={actorAccountId:actor.id,actorTier:actor.tier,sessionId:session.id,ipAddress,stepUpVerified:true,targetType:'platform',targetId:task.id,payload:{purpose:task.purpose}};
   await audit({...evidence,actionType:'user_contact_lookup_requested'});
-  let query=database.from('rora').select('id,username,email').limit(1);
-  query=address?query.ilike('email',address.replace(/[\\%_]/g,'\\$&')):query.eq('id',Number(userId));
-  const result=await query.maybeSingle();
-  if(result.error)throw fail('contact_lookup_failed','The contact lookup could not complete.',503);
-  await audit({...evidence,actionType:'user_contact_lookup_completed',payload:{purpose:task.purpose,matched:Boolean(result.data)}});
-  return result.data||null;
+  // The address may be sealed. An exact address is found through the keyed
+  // index (every configured key) and, only while readable addresses are still
+  // authoritative, the readable column, exactly and ignoring case. The
+  // address is opened here, after the task authorized the lookup.
+  const mode=protectedFieldsMode();
+  const readAccount=async(narrow)=>{
+    const result=await narrow(database.from('rora').select('id,username,email,email_enc').limit(1)).maybeSingle();
+    if(result.error)throw fail('contact_lookup_failed','The contact lookup could not complete.',503);
+    return result.data||null;
+  };
+  let account=null;
+  if(address){
+    if(mode!=='off')account=await readAccount((query)=>query.in('email_bidx',emailIndexCandidates(normalizeEmail(address))));
+    if(!account&&mode!=='sealed')account=await readAccount((query)=>query.ilike('email',address.replace(/[\\%_]/g,'\\$&')));
+  }else account=await readAccount((query)=>query.eq('id',Number(userId)));
+  let contact=null;
+  if(account){
+    try{contact={id:account.id,username:account.username,email:resolveEmail({table:'rora',row:account,mode})};}
+    catch{throw fail('contact_lookup_failed','The contact lookup could not complete.',503);}
+  }
+  await audit({...evidence,actionType:'user_contact_lookup_completed',payload:{purpose:task.purpose,matched:Boolean(contact)}});
+  return contact;
 }

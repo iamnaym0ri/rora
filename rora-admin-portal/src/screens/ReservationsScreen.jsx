@@ -73,12 +73,12 @@ function SearchPanel({ refreshVersion = 0, onChanged }) {
   return (
     <div className="emergency-panel">
       <h2>Reservation search</h2>
-      <p className="screen-note">Search reserved usernames by email, username, status, or reward tier. Email search matches the full address, not part of it.</p>
+      <p className="screen-note">Search reserved usernames by email (all or part of the address), username, status, or reward tier.</p>
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="inline-actions inline-actions--wrap">
-        <input placeholder="Full email address" value={filters.email} onChange={(e) => setFilters((s) => ({ ...s, email: e.target.value }))} />
+        <input placeholder="Email" value={filters.email} onChange={(e) => setFilters((s) => ({ ...s, email: e.target.value }))} />
         <input placeholder="Username" value={filters.username} onChange={(e) => setFilters((s) => ({ ...s, username: e.target.value }))} />
         <select value={filters.status} onChange={(e) => setFilters((s) => ({ ...s, status: e.target.value }))}>
           <option value="">Any status</option>
@@ -106,6 +106,16 @@ function SearchPanel({ refreshVersion = 0, onChanged }) {
       {results ? (
         <div className="stacked-cell">
           <p className="screen-note">{results.total} match{results.total === 1 ? "" : "es"} — showing {results.items.length}</p>
+          {/* Addresses are stored encrypted. Part of an address is matched
+              within a bounded number of reservations; a full address is
+              searched everywhere. Say so when the bound was reached. */}
+          {results.emailSearch && results.emailSearch.complete === false ? (
+            <p className="screen-note" role="status">
+              {results.emailSearch.completeAddressSearchedEverywhere
+                ? `Part-address matching covered the first ${results.emailSearch.scanned} reservations; the full address was searched across all of them.`
+                : `Part-address matching covered the first ${results.emailSearch.scanned} reservations. Enter the full address to search all of them.`}
+            </p>
+          ) : null}
           {/* R2 / F-36 — the only `data-table` in the portal with no
               `.table-scroll` wrapper, so its 58rem minimum overflowed the panel
               and pushed a horizontal scrollbar onto the main content scroller,

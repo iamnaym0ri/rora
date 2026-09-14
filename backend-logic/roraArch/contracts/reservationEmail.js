@@ -4,8 +4,11 @@
 // the account row (context `rora:<id>:email`) the address cannot be bound to
 // the row it lands in. It is bound to the table instead: every reservation
 // seals under `username_reservations:reservation:email`. The blind index is a
-// keyed equality token, which is why the admin search becomes an
-// exact-address lookup from `dual` on — a token has no substrings to match.
+// keyed equality token and has no substrings to match, so the admin search
+// keeps its part-address matching in two ways: in `dual` the database still
+// matches the readable column (beside the index), and in `sealed` a fragment
+// is matched in process over a bounded set of opened rows, while a complete
+// address reaches every row through the index.
 //
 // adminOpsService and the operator scripts all go through here so they agree
 // on the context, on when the address is opened (only at send time, or to
@@ -54,6 +57,28 @@ export function openReservationEmail(row) {
   if (row.reserved_for_email) return row.reserved_for_email;
   if (!row.reserved_for_email_enc) return null;
   return openEmail({ table: TABLE, id: CONTEXT_ID, sealed: row.reserved_for_email_enc });
+}
+
+/**
+ * How many reservations a sealed-mode address search opens: the first this
+ * many, in the requested order, that pass the other filters. Opening 2,000
+ * short envelopes takes milliseconds and covers every reservation Rora holds
+ * (one today). Beyond it a complete address still finds its rows through the
+ * keyed index, and the response says the part-address match was partial.
+ */
+export const RESERVATION_ADDRESS_SCAN_LIMIT = 2000;
+
+/** Public rows (addresses already opened) whose address contains the fragment, ignoring case. */
+export function matchReservationAddressFragment(rows, fragment) {
+  const needle = normalizeEmail(fragment);
+  if (!needle) return [...(rows || [])];
+  return (rows || []).filter((row) => normalizeEmail(row?.reserved_for_email || "").includes(needle));
+}
+
+/** A complete address, which the keyed index can find anywhere; a fragment cannot be. */
+export function isCompleteAddress(value) {
+  const normalized = normalizeEmail(value);
+  return Boolean(normalized) && normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized);
 }
 
 /** The row as the admin client may see it: the address resolved, the sealed copies gone. */

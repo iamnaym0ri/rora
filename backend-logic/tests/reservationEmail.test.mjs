@@ -2,7 +2,8 @@
 // Each mode writes exactly what it promises; a sealed address opens only as a
 // reservation (or request); the admin row never carries sealed columns; the
 // address filter is a substring match while plaintext is authoritative and an
-// exact keyed match once it is not; address sorts are unavailable when sealed.
+// exact keyed match once it is not (a sealed fragment is matched in process by
+// the admin search); address sorts are unavailable when sealed.
 
 import { beforeAll, describe, expect, test } from "vitest";
 import { generateKeyMaterial, resetKeyringCache } from "../shared/protectedData.js";
@@ -51,5 +52,20 @@ describe("reservation address codec", () => {
     expect(r.calls[0][1]).toContain('reserved_for_email.ilike."%x@y.co%"');
     expect(codec.addressSortAvailable({ mode: "sealed" })).toBe(false);
     expect(codec.addressSortAvailable({ mode: "dual" })).toBe(true);
+  });
+
+  test("a sealed fragment is matched in process over opened rows, ignoring case; only a complete address is index-searchable", () => {
+    const rows = [
+      codec.publicReservationRow({ id: 1, ...codec.reservationEmailColumns("Backer.One@Example.com", { mode: "sealed" }) }),
+      codec.publicReservationRow({ id: 2, ...codec.reservationEmailColumns("two@elsewhere.org", { mode: "sealed" }) }),
+      { id: 3, reserved_for_email: null },
+    ];
+    expect(codec.matchReservationAddressFragment(rows, "ONE@example").map((r) => r.id)).toEqual([1]);
+    expect(codec.matchReservationAddressFragment(rows, "e").map((r) => r.id)).toEqual([1, 2]);
+    expect(codec.matchReservationAddressFragment(rows, "   ").map((r) => r.id)).toEqual([1, 2, 3]);
+    expect(codec.matchReservationAddressFragment(rows, "nobody")).toEqual([]);
+    expect(codec.isCompleteAddress(" Backer.One@Example.com ")).toBe(true);
+    for (const fragment of ["backer.one", "@example.com", "one@example", "", "a b@c.d"]) expect(codec.isCompleteAddress(fragment)).toBe(false);
+    expect(codec.RESERVATION_ADDRESS_SCAN_LIMIT).toBe(2000);
   });
 });
