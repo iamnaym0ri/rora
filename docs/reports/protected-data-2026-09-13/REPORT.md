@@ -354,7 +354,8 @@ mode, invite proofs · `70002e97` sealed conversations and copies, guards, retir
 sequence, compatible migrations applied · `ee792b75` snapshot retirement, part-address search, sealed contact lookup,
 rollout fixes · `859c2219` this report, the handoff, the threat model, the rehearsal receipt, the policy script and
 the unselected r8 candidate · closure pass: `e6377a28` (deletion purge, messaging authority, backup retention,
-tests, bindings) and the commit adding CLOSURE.md (r8 P10/P12 candidate, redline, handoff, report, evidence).
+tests, bindings), `076fbc46` (r8 P10/P12 candidate, redline, handoff, report, evidence), `cdee4300` (package.json
+binding).
 
 ### The one sequence
 

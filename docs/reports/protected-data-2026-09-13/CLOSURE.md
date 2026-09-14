@@ -40,8 +40,11 @@ Exact changes: [policy-redline.md](policy-redline.md) §0 (word-level against `6
 
 ## Commits, migrations, legal checks
 
-- **Commits:** `e6377a28` (code, SQL, tests, retention job, bindings) and the commit adding this report (candidate
-  wording, redline, handoff, report, evidence). Neither is pushed.
+- **Commits:** `e6377a28` (code, SQL, tests, retention job, bindings), `076fbc46` (candidate wording, redline,
+  handoff, report, evidence) and `cdee4300` (re-records the `backend-logic/package.json` binding after the new test
+  scripts). None is pushed.
+- **Isolated environment:** torn down after the runs. The decrypted recovery point it was built from, its state file
+  and the synthetic key file were deleted. Nothing private entered Git.
 - **Applied to production through the ledger (14 Sept), `verify` 29/29:**
   - `2026-09-14:purge-detachment-guards-v1`: `77803e94a1305f22…`
   - `2026-09-14:admin-erasure-subject-address-v1`: `0a655c63626fe9da…`
