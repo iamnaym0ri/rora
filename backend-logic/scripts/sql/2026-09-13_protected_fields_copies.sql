@@ -77,8 +77,11 @@ RETURNS text LANGUAGE sql IMMUTABLE SET search_path = 'pg_catalog' AS $$
   END;
 $$;
 
+-- SECURITY DEFINER like the other row guards here: the schema's default
+-- privileges grant EXECUTE on new functions to their owner only, and the
+-- writer (service_role through PostgREST) must not need EXECUTE on age_band_v1.
 CREATE OR REPLACE FUNCTION public.rora_age_derivatives_guard_v1()
-RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
 BEGIN
   IF TG_OP = 'UPDATE'
      AND NEW.birth_date IS NOT DISTINCT FROM OLD.birth_date
@@ -122,7 +125,7 @@ END $$;
 -- the backfill seals the new value. Retirement (readable value set to NULL)
 -- is not a change of value and keeps the sealed copy.
 CREATE OR REPLACE FUNCTION public.rora_sealed_copies_follow_plaintext_v1()
-RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
 BEGIN
   -- Only a change FROM a readable value counts; filling a retired value back in
   -- from its envelope (the rollback restore) keeps the envelope.
@@ -137,6 +140,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
+REVOKE ALL ON FUNCTION public.rora_age_derivatives_guard_v1(), public.rora_sealed_copies_follow_plaintext_v1() FROM PUBLIC, anon, authenticated;
 DROP TRIGGER IF EXISTS aa_sealed_copies_follow_plaintext ON public.rora;
 CREATE TRIGGER aa_sealed_copies_follow_plaintext BEFORE UPDATE ON public.rora
   FOR EACH ROW EXECUTE FUNCTION public.rora_sealed_copies_follow_plaintext_v1();

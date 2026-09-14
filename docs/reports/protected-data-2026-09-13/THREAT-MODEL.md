@@ -1,4 +1,4 @@
-# Threat model and coverage matrix — protected data, September 13, 2026
+# Threat model and coverage matrix — protected data, September 13–14, 2026
 
 This corrects the assumptions of the 2026-09-12 encryption audit before anything built on it, and
 records what each measure defends against and what it does not.
@@ -10,9 +10,10 @@ records what each measure defends against and what it does not.
 | **DB-read** — a copy of the database or read access to it | every table's bytes | backend process memory, Railway variables, the signing secret | field sealing, hashed row keys, keyed verifiers, keyed blind indexes |
 | **DB-write** — can change rows | the above plus writes | keys | context binding (a ciphertext moved to another row or purpose fails), triggers and constraints; NOT stopped: deleting rows, replaying old ciphertext into its own row |
 | **Disk/snapshot theft** — the VPS volume or a provider image | Postgres data files, WAL, Storage bytes, the stack's `.env` (service-role key, JWT secret) | Railway variables | nothing at the volume layer (plain ext4, §9 of the report); at the application layer the same sealing as DB-read |
-| **Backup theft** — a recovery point | the sealed archive | the recipient private key | CMS AES-256-GCM to a public certificate whose private key is held off-host |
+| **Backup theft** — a recovery point | the sealed archive (same server as the database, `/var/backups/rora-recovery`) | the recipient private key, and for sealed columns the application keys | CMS AES-256-GCM to a public certificate whose private key is not on the server; sealed columns inside a decrypted point still need the application keys |
 | **Backend compromise** — code execution on Railway | every key, every secret, live decryption | — | nothing here; this is what authorization, logging minimisation and patching are for |
-| **Key loss** — the data key material is gone | — | — | sealed rows are unreadable; sessions expire and people sign in again; verification codes and invite tokens are reissued; email/birthday ciphertext would be LOST — which is why key recovery is settled before those columns are converted (§5) |
+| **Key loss** — the data key material is gone | — | — | sealed rows are unreadable. Sessions, codes and invite tokens recover by re-issue; sealed addresses, birthdays and message text do not — which is why the private recovery bundle holds the application keys beside the backup key, and retirement of readable copies is gated on it |
+| **Server loss** — the VPS and its disk together | — | — | nothing: recovery points are on the same server by the owner's decision for this beta. Off-host copies are a documented future improvement |
 
 ## 2. Corrections to the audit
 
@@ -25,26 +26,29 @@ records what each measure defends against and what it does not.
 
 ## 3. Coverage matrix
 
-Legend: **sealed** = AES-256-GCM envelope bound to record and purpose · **hashed** = one-way lookup token · **keyed** = HMAC verifier or blind index · **clear** = plaintext by design · **ledger** = counts only.
+Legend: **sealed** = AES-256-GCM envelope bound to table, row and field (or to recipient and object for activity previews) · **hashed** = one-way lookup token · **keyed** = HMAC verifier or blind index · **clear** = readable by design · **prefix** = truncated · **ledger** = counts only. "Ready" means implemented, proved in isolation on the restored production point, and waiting for the owner's deployment; "live" means applied and in effect in production today.
 
-| Field family | Readers / writers | SQL dependencies | Duplicate copies | Layer now | Readable metadata left in the clear | Completion evidence |
-|---|---|---|---|---|---|---|
-| Session payload (`session.sess`) | express-session store; settings device list; security revocation; account deletion; lifecycle pruner; Growth summary; audience release; purge | 8 functions read `sess->'user'->>'id'` / `sess->>'lastActivity'` | none (the browser holds only the signed id) | **sealed** (new rows); legacy rows read until expiry or backfill | account id, last activity, expiry | pgproof 13/13; retirement counter `legacyRowCount()`; `RORA_SESSION_LEGACY_READS=false` when 0 |
-| Session id (`session.sid`) | store only | none read it as a value | signed cookie | **hashed** | — | same |
-| Verification codes (`email_verification_codes.code_hash`) | signup, reset, email change, 2FA | `bump_verification_attempt_v1` | none | **keyed** verifier (new); legacy unkeyed rows recognised through their 10-minute window | address, purpose, attempts, expiry | 4 flow sites moved; contract tests |
-| Verse invite token (`verse_invites`) | mint, resolve, accept, revoke, preview header | none | recipient inbox copy | **hashed** (`token_hash`) + tail; inbox copy **sealed** for (verse, recipient) | verse, creator, expiry, use count, last six characters | migration hashed all 18 rows; `fetchInviteByToken` legacy fallback until backfill, then `RORA_INVITE_LEGACY_LOOKUP=false` |
-| Account email (`rora.email` + 5 copies) | login, recovery, uniqueness, admin/rights search, OAuth, waitlist, reservations, sessions | `save_user` overloads, `lower(email)` unique index, privacy-candidate functions, `lookup_email_hash` | `pending_signups`, `email_verification_codes`, `oauth_identities`, `waitlist_signups`, `username_reservations`, `session.sess.user.email` | **clear** (design in report §7; not converted in this pass) | — | — |
-| Birthday (`rora.birth_date`) | eligibility, age defaults, triggers | `registration_birthday_required`, `corrected_age_privacy`, audience release | none | **clear** (design in report §7) | — | — |
-| Private messages and previews | DM, main messages, verse chat, inbox previews, notifications | ~20 send/guard functions | `migration_backup.*`, inbox previews | **clear** (design in report §8) | — | — |
-| IP addresses in audit/moderation | privileged sessions, audit log, moderation events, ops runs | none | — | **clear** (design in report §8) | — | — |
-| Storage bytes (media) | gateway, imgproxy, CDN for public media | — | CDN copies of public media | **clear on disk**; private buckets behind the gateway | — | covered by backup sealing, not file encryption (§9) |
-| Recovery points | recovery job | — | destination + off-host copy (owner) | **sealed** (CMS AES-256-GCM to an off-host key) | manifest inside the envelope only | rehearsal decrypt + isolated restore (report §4) |
-| Growth counts | Growth screen | ledger triggers | — | **ledger** (two integers per day) | — | pgproof 7/7; live 13/13 |
+| Field family | Layer when rolled out | State today | Readable metadata left | Evidence |
+|---|---|---|---|---|
+| Session payload and key (`session`) | **sealed** payload, **hashed** key | live schema; the deployed build still writes legacy rows until the push | account id, last activity, expiry | store proof 13/13; rehearsal: legacy row honoured, revocation across builds |
+| Verification codes | **keyed** verifier; address as **keyed** index, readable address retired | live schema; readable address kept until sealed mode | purpose, attempts, expiry | tokens 11/11; rehearsal: codes in sealed mode store no address |
+| Verse invites | **hashed** token + tail; inbox copy **sealed** | **live** (18 rows hashed) | verse, creator, expiry, use count, last six characters | invites 7/7 + lookup 4/4; rehearsal: resolved with the fallback retired |
+| Account email (`rora`) | **sealed** + **keyed** index | ready (additive columns live, not backfilled) | none | fields proof 11/11; rehearsal: signup, login, reset, change, 2FA in sealed mode |
+| Email copies: pending signup, OAuth identity, waitlist, username reservation and request | **sealed** + **keyed** index; readable copy retired | ready | reservation status and handle | fields proof; rehearsal: OAuth completion, reservation exact search |
+| Settings snapshot (`rora_main_settings.settings.account.email`) | **removed**; resolved from the account at read time | ready | none | rehearsal: settings response carries the address, row stores none |
+| Birthday | **sealed**; readable `age_band`/`is_minor` guarded by the database | ready | age band, minor flag (no date) | sealed-step proof 8/8; age guard + recheck tests; rehearsal: 16-year-old admitted with protective defaults, 15 refused, forged derivative refused |
+| Message bodies (DM, Verse chat, Main) | **sealed** | ready | sender, thread/room/channel, time, reply target, edit time, attachment/media columns, `[attachment]`/`[media]` markers | conversations proof 12/12; rehearsal: send/read/edit/delete, old-build edit after sealing |
+| DM thread preview, activity preview | **sealed** | ready | last sender, last time; activity type, actor, recipient, object | same |
+| Shared post text inside a Main message (`meta.sharedContent.text`) | **clear** | — | the shared post's text as shown to its audience | not sealed: it copies audience content that is itself readable (§5 of the report) |
+| Inbox and notification text | **clear** | — | post/comment text previews and templated sentences | not sealed: no private message text is copied there (event types checked) |
+| Attachments and media bytes (Storage) | **clear on disk**; private buckets behind the gateway | — | object keys, sizes, types, owners | message encryption does **not** cover file bytes; backups encrypt them in transit to the recovery point only |
+| Attachment metadata (`channel_hub_message_attachments`, `attachments`, `media_url`, storage columns) | **clear** | — | display name, MIME type, size, SHA-256, object key | not covered; needed by media authority, fences and cleanup |
+| Routing identifiers | **clear** | — | who messaged whom and when, membership, read state, unread signals, receipts | not covered by design; protected by access control and retention |
+| IP addresses in audit/moderation/run/privileged rows | **prefix** (/24, /48) | live code path after the push; old rows expire | network prefix | privilege tests |
+| Recovery points | **sealed** (CMS AES-256-GCM) | **live**: daily timer, seven kept, same server | manifest inside the envelope only | real point decrypted with the prepared key; database, Storage API serving and denial, sealed field opened with bundle keys |
+| Growth counts | **ledger** | **live** | two integers per day | ledger proof 7/7; rehearsal: recent signups carry no address |
+| `migration_backup.*` (16 plaintext tables from an earlier URL rewrite) | **clear** | live | historical rows | retention decision recorded in the report; not deleted in this pass |
 
 ## 4. What a compromise still yields
 
-A DB-read attacker after this pass: account ids and handles, usernames, public profile data, emails
-and birthdays (until §7 lands), message bodies (until §8), which accounts have live sessions and when,
-hashed session keys and invite tokens they cannot use, verification digests they cannot search, and
-sealed session payloads they cannot open. A backend attacker: everything. Neither statement is a
-promise about complaints or lawsuits; both are what the code does.
+After the rollout, a DB-read attacker gets account ids, handles and public profile data; who messaged whom and when; attachment metadata; post and comment text shown to its audience; age bands and minor flags; hashed session keys and invite tokens they cannot use; verification and index tokens they cannot search without the keys; and sealed payloads, addresses, birthdays and message text they cannot open. Until the rollout, addresses, birthdays and message bodies remain readable exactly as before. A backend attacker gets everything the backend can read. A thief of the server and its disk gets the same as a DB-read attacker plus the encrypted recovery points, which need a key that is not on that server. Neither statement is a promise about complaints or lawsuits; both are what the code does.

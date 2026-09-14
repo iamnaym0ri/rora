@@ -1,23 +1,34 @@
 // Register the r8 Privacy candidate: r7 plus three paragraphs describing what
-// this programme actually does — operational growth counts, encrypted recovery
-// points, and server-side protection of certain stored data — in plain terms
-// and without absolute claims. Mirrors prepareRiskPolicy.mjs: the document is
-// added to the catalog under its own immutable identity; `current`,
-// `upcoming`, the release selection and every approval flag are untouched.
-// Approval is the owner's; this only stages the exact text.
+// this programme actually does — operational growth counts, same-server
+// encrypted recovery copies, and server-side encryption of certain stored
+// data with its limits — in plain terms and without absolute claims.
+// Mirrors prepareRiskPolicy.mjs: the document is added to the catalog under
+// its own immutable identity; `current`, `upcoming`, the release selection and
+// every approval flag are untouched. Approval is the owner's; this only stages
+// the exact text.
+//
+// Revision history of the candidate (never approved, selected or published):
+//   privacy:2026-09-13.r8:ce00cce6fef49cc2  first draft; described recovery copies
+//                                            without saying where they are stored and
+//                                            predated message encryption — superseded
+//   (this script's output)                   same-server backups, message text, decryption
+//                                            by Rora's systems, coverage limits, Growth retention
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const catalogUrl = new URL('../../shared/legal/catalog.json', import.meta.url);
 const catalog = JSON.parse(fs.readFileSync(catalogUrl));
-const base = catalog.documents['privacy:2026-09-12.r7:8724ced99a5003a0'];
+const BASE_ID = 'privacy:2026-09-12.r7:8724ced99a5003a0';
+const SUPERSEDED = ['privacy:2026-09-13.r8:ce00cce6fef49cc2'];
+const base = catalog.documents[BASE_ID];
 if (!base || createHash('sha256').update(base.contentText).digest('hex') !== base.sha256) throw Error('base_candidate_drift');
+const inEffect = catalog.documents[catalog.current.privacy];
 const content = structuredClone(base.content);
 
-const additions = {
-  p3: 'Rora keeps operational counts of accounts: how many exist, how many were registered or deleted on each day, and an estimate of how many were recently in use derived from retained sign-in sessions. These counts are used to operate the service and are not used to profile you. Platform staff who may already look up accounts can also see the newest accounts by handle. This is separate from the paused audience measurement described above and does not use birthdays.',
-  p10: 'Encrypted recovery copies of the database, stored files and service configuration are taken on a schedule and kept for a limited number of days so the service can be restored after a failure. Each copy is encrypted to a key that is not stored with it. A restored copy is checked against current deletion and restriction records before it is used, so information you removed is not brought back into service; the copy itself remains until it expires. Recovery copies are a retained copy in the sense of this section.',
-  p12: 'Some stored information is additionally protected on the server, including sign-in session records, verification codes, invitation links and, as this protection is rolled out, account email addresses and birthdays. This protection reduces what a copy of the database alone would reveal. It is not end-to-end encryption: Rora’s own systems can read this information to operate the service, and it does not replace the access limits, retention limits and audience choices described elsewhere in this notice.',
+export const additions = {
+  p3: 'Rora keeps operational counts of accounts: how many exist, how many were registered or deleted on each day, and an estimate of how many were recently in use, derived from sign-in sessions that are still retained. The daily counts contain dates and numbers, not birthdays, email addresses or session identifiers. They are used to operate and plan the service and are not used to profile you. Platform staff who are already permitted to look up accounts can also see the newest accounts by handle. This is separate from the paused audience measurement described above.',
+  p10: 'Encrypted recovery copies of the database, stored files and service configuration are made daily and are currently kept for seven days. They are stored on the same server that runs the service, so they help recover from mistakes and software or data failures but would not survive the loss of that server together with its storage. Each copy is encrypted to a recovery key that is not kept on that server. A restored copy is checked against current deletion and restriction records before it is used, so information you removed is not brought back into service, but the copy itself remains until it expires. Information removed from, or newly encrypted in, the live service can therefore remain in recovery copies for up to that period. The daily account counts described above are aggregate numbers and are kept while they are needed to operate the service.',
+  p12: 'Some stored information is additionally encrypted by Rora’s servers: sign-in session records, verification codes and invitation links, and, as this protection is rolled out, account email addresses, birthdays and the text of private messages and conversation previews. The keys are held separately from the database, so a copy of the database alone reveals less. This is not end-to-end encryption: Rora’s systems decrypt this information when it is needed to provide the service, for example to show you your messages, to send you a sign-in code, or for authorized staff to review a report. It does not cover everything Rora stores: posts and comments shown to their audience, usernames and profile details, attached files, and information about who communicated with whom and when are protected by access controls rather than by this additional encryption. It does not replace the access limits, retention limits and audience choices described elsewhere in this notice.',
 };
 for (const section of content.sections) if (additions[section.id]) section.paragraphs.push(additions[section.id]);
 
@@ -28,35 +39,89 @@ const id = `privacy:${version}:${sha256.slice(0, 16)}`;
 const doc = { ...base, id, version, sha256, contentText, content, effectiveDate: null };
 const existing = catalog.documents[id];
 if (existing && existing.contentText !== contentText) throw Error('immutable_identity_collision');
+
+// A superseded draft is removed only while nothing refers to it: never the
+// served, upcoming or release-selected document.
+const release = JSON.parse(fs.readFileSync(new URL('../../shared/legal/release.json', import.meta.url)));
+const referenced = new Set([catalog.current.privacy, catalog.upcoming?.privacy, release.intendedSelection?.privacy].filter(Boolean));
+const removed = [];
+for (const old of SUPERSEDED) {
+  if (old === id || !catalog.documents[old]) continue;
+  if (referenced.has(old)) throw Error(`superseded_candidate_in_use:${old}`);
+  delete catalog.documents[old];
+  removed.push(old);
+}
 catalog.documents[id] = doc;
 fs.writeFileSync(catalogUrl, JSON.stringify(catalog, null, 2) + '\n');
 
+// ─── Review files ────────────────────────────────────────────────────────────
 const report = new URL('../../docs/reports/protected-data-2026-09-13/', import.meta.url);
-fs.writeFileSync(new URL('policy-redline.md', report), `# Exact proposed Privacy additions (r8)
+const titles = Object.fromEntries(content.sections.map((s) => [s.id, s.title]));
 
-Base: ${base.id} (the r7 candidate, itself unapproved; r8 contains r7's four paragraphs unchanged). Proposed immutable document: ${id} (SHA256 ${sha256}). All existing paragraphs and all Terms clauses remain byte-for-byte unchanged. No historical accepted body, selection, approval flag, publication timestamp or assent is changed by registering this candidate.
+function fullText(document) {
+  const lines = [`# ${document.content.title}`, '', `Document: ${document.id}`, `SHA256: ${document.sha256}`, 'Status: proposed candidate — not approved, not selected, no effective date.', ''];
+  for (const section of document.content.sections) {
+    lines.push(`## ${section.title} {#${section.id}}`, '');
+    for (const paragraph of section.paragraphs) lines.push(paragraph, '');
+  }
+  return lines.join('\n');
+}
+fs.writeFileSync(new URL('privacy-r8-proposed.md', report), fullText(doc));
 
-If r7 is approved on its own, these three paragraphs need their own approval as a later revision; if r8 is approved, it covers both. Neither is in effect until the owner completes the notice and selection steps in release-checks §6 of the risk remediation report.
+function paragraphDiff(from, to) {
+  const out = [];
+  for (const section of to.content.sections) {
+    const before = from.content.sections.find((s) => s.id === section.id)?.paragraphs || [];
+    const added = section.paragraphs.filter((p) => !before.includes(p));
+    const dropped = before.filter((p) => !section.paragraphs.includes(p));
+    if (!added.length && !dropped.length) continue;
+    out.push(`### ${section.title} (#${section.id})`, '');
+    for (const p of dropped) out.push(`- ${p}`, '');
+    for (const p of added) out.push(`+ ${p}`, '');
+  }
+  for (const section of from.content.sections) {
+    if (!to.content.sections.some((s) => s.id === section.id)) out.push(`### Removed section: ${section.title} (#${section.id})`, '');
+  }
+  return out.length ? out.join('\n') : '_No paragraph differences._\n';
+}
 
-## Information observed or derived during use (p3)
+fs.writeFileSync(new URL('policy-redline.md', report), `# Proposed Privacy r8 — exact changes for review
 
-Append after the existing final paragraph:
+**Proposed document:** \`${id}\` (SHA256 \`${sha256}\`)
+**Stated baseline:** \`${BASE_ID}\` (the r7 candidate, itself unapproved). r8 contains every r7 paragraph unchanged and adds the three paragraphs below.
+**Document in effect today:** \`${catalog.current.privacy}\` — section B shows every paragraph-level difference from it.
+**Superseded draft:** ${SUPERSEDED.map((s) => `\`${s}\``).join(', ')} — the first r8 text, never approved, selected or published; ${removed.length ? 'removed from the catalog' : 'already absent from the catalog'} because its wording no longer described the delivered system (it did not say where recovery copies are stored, and it predated message encryption).
+
+Status: preparation for review only. Nothing here approves, publishes, selects or schedules a document; \`current\`, \`upcoming\`, the release selection and the Terms (T19) are unchanged, and no notice was sent.
+
+## A. Against the stated baseline (r7)
+
+### ${titles.p3} (#p3) — appended as the final paragraph
 
 + ${additions.p3}
 
-## Retention, deletion and remaining copies (p10)
-
-Append after the existing final paragraph:
+### ${titles.p10} (#p10) — appended as the final paragraph
 
 + ${additions.p10}
 
-## International processing and security (p12)
-
-Append after the existing final paragraph:
+### ${titles.p12} (#p12) — appended as the final paragraph
 
 + ${additions.p12}
 
-These paragraphs describe verified coverage and limitations. They do not say "all information is encrypted", "only you can read your messages" or "deleting your account immediately removes every copy", because none of those is true of the delivered system.
+## B. Against the document in effect (${catalog.current.privacy})
+
+Lines starting with \`-\` are in the document in effect and not in r8; lines starting with \`+\` are in r8 and not in the document in effect. Differences that come from r5–r7 are included, because none of those candidates is in effect either.
+
+${paragraphDiff(inEffect, doc)}
+## What the wording deliberately does not say
+
+It does not say "all information is encrypted", "only you can read your messages", "backups are stored off-site", or "deleting your account immediately removes every copy". None of those is true of the delivered system.
 `);
-fs.writeFileSync(new URL('policy-selection.json', report), JSON.stringify({ previousCandidatePrivacy: base.id, proposedPrivacy: id, proposedPrivacySha256: sha256, terms: 'terms:2026-09-08.r5:d8976c930f732319', effectiveDate: null, publicationApproved: false, currentUnchanged: catalog.current, upcomingUnchanged: catalog.upcoming }, null, 2) + '\n');
-process.stdout.write(JSON.stringify({ id, sha256, currentUnchanged: catalog.current, upcomingUnchanged: catalog.upcoming }) + '\n');
+
+fs.writeFileSync(new URL('policy-selection.json', report), JSON.stringify({
+  baseCandidatePrivacy: BASE_ID, proposedPrivacy: id, proposedPrivacySha256: sha256,
+  supersededCandidates: SUPERSEDED, removedFromCatalog: removed,
+  terms: 'terms:2026-09-08.r5:d8976c930f732319', effectiveDate: null, publicationApproved: false, selected: false,
+  currentUnchanged: catalog.current, upcomingUnchanged: catalog.upcoming, releaseSelectionUnchanged: release.intendedSelection,
+}, null, 2) + '\n');
+process.stdout.write(JSON.stringify({ id, sha256, removed, currentUnchanged: catalog.current, upcomingUnchanged: catalog.upcoming }) + '\n');

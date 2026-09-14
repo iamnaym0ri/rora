@@ -1,0 +1,898 @@
+{
+  "startedAt": "2026-09-14T05:49:03.673Z",
+  "point": "rora-recovery-20260913T234539Z.cms (decrypted with the recovery bundle key)",
+  "deployedCommit": "7d26fa12",
+  "candidateCommit": "70002e97",
+  "phases": {
+    "restore": {
+      "checks": [
+        {
+          "label": "fresh read-only restore authority captured from production",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "real recovery point restored into quarantine with the current deletion/restriction overlay",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "restoreSeconds": 9,
+      "counts": {
+        "accounts": 41,
+        "sessions": 0,
+        "dm": 44,
+        "main": 23,
+        "chat": 49,
+        "ledger": 44
+      }
+    },
+    "migrate": {
+      "checks": [
+        {
+          "label": "compatible migrations applied through the ledger runner",
+          "ok": true,
+          "detail": "  \"applied\": [       \"state\": \"already_applied\",       \"state\": \"already_applied\",       \"state\": \"already_applied\",       \"state\": \"already_applied\",       \"state\": \"already_applied\","
+        },
+        {
+          "label": "compatible verification: 25/25",
+          "ok": true,
+          "detail": []
+        }
+      ]
+    },
+    "services": {
+      "checks": [
+        {
+          "label": "PostgREST serves the restored schema to the quarantine service role",
+          "ok": true,
+          "detail": 200
+        },
+        {
+          "label": "the anon role cannot read accounts",
+          "ok": true,
+          "detail": 200
+        }
+      ]
+    },
+    "rolling": {
+      "checks": [
+        {
+          "label": "the deployed build (7d26fa12) and the candidate both serve the migrated database",
+          "ok": true
+        },
+        {
+          "label": "signup through the candidate (dual) completes",
+          "ok": true,
+          "detail": {
+            "eligibility": 200,
+            "start": 200,
+            "verify": 200,
+            "complete": 201
+          }
+        },
+        {
+          "label": "signup through the deployed build completes",
+          "ok": true,
+          "detail": {
+            "eligibility": 200,
+            "start": 200,
+            "verify": 200,
+            "complete": 201
+          }
+        },
+        {
+          "label": "a dual-mode signup stores the readable and the sealed copy together",
+          "ok": true,
+          "detail": {
+            "readable": true,
+            "sealed": true,
+            "indexed": true,
+            "birthday_sealed": true,
+            "age_band": "25_34",
+            "is_minor": false
+          }
+        },
+        {
+          "label": "an old-build signup still gets database-computed age derivatives",
+          "ok": true,
+          "detail": {
+            "unsealed": true,
+            "age_band": "25_34"
+          }
+        },
+        {
+          "label": "the deployed build signs in an account created by the candidate",
+          "ok": true,
+          "detail": {
+            "client": {
+              "base": "http://172.21.0.7:8080",
+              "label": "A@old",
+              "jar": {},
+              "token": "dopTFyvG3f7xEaffy3SPGqgDjUs3zjstlRkH2K-QVLE"
+            },
+            "status": 200,
+            "twoFactor": false
+          }
+        },
+        {
+          "label": "the candidate signs in an account created by the deployed build",
+          "ok": true,
+          "detail": {
+            "client": {
+              "base": "http://172.21.0.6:8080",
+              "label": "B@new",
+              "jar": {},
+              "token": "2gLLlyu3FHRMn7VayDexbfvaF-C2CaUvL8ZZ1RiqzhY"
+            },
+            "status": 200,
+            "twoFactor": false
+          }
+        },
+        {
+          "label": "a session minted by the deployed build is honoured by the candidate while legacy reads are on",
+          "ok": true,
+          "detail": 200
+        },
+        {
+          "label": "revoke-others on the candidate ends the account's other sessions, and a racing touch does not resurrect one",
+          "ok": true,
+          "detail": {
+            "revoke": 200,
+            "race": [
+              401,
+              401,
+              401
+            ],
+            "after": 401
+          }
+        },
+        {
+          "label": "the revoking session itself survives",
+          "ok": true,
+          "detail": 200
+        },
+        {
+          "label": "the deployed build sends into a thread the candidate opened",
+          "ok": true,
+          "detail": {
+            "thread": 200,
+            "send": 201
+          }
+        },
+        {
+          "label": "the backfill seals the old build's message beside its readable copy",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "an old-build edit after sealing is what the candidate shows (no stale envelope)",
+          "ok": true,
+          "detail": {
+            "edit": 200,
+            "matches": true
+          }
+        },
+        {
+          "label": "fields backfill (dual) completes",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "label": "an address changed by the deployed build drops the stale sealed copy at once",
+          "ok": true,
+          "detail": {
+            "request": 200,
+            "confirm": 200,
+            "stale_index_dropped": true
+          }
+        },
+        {
+          "label": "the candidate signs in by the new address and not by the former one",
+          "ok": true,
+          "detail": {
+            "newAddress": 200,
+            "formerAddress": 404
+          }
+        }
+      ],
+      "legacySessionAfterCandidateRead": 401
+    },
+    "backfill": {
+      "checks": [
+        {
+          "label": "rollout step `backfill` (sessions, identifiers, birthdays, address copies, messages, previews, invite sweep) passes",
+          "ok": true,
+          "detail": {
+            "marks": [
+              "✓ backfill pass 1  {\"raced\":0,\"failed\":0}",
+              "✓ invites minted by the older build are hashed  {\"hashed\":0}",
+              "✓ nothing remains unsealed  {\"accounts\":0,\"birthdays\":0,\"pending\":0,\"codes\":0,\"waitlist\":0,\"reservations\":0,\"messages\":{\"dm_messages\":0,\"verse_chat_messages\":0,\"main_messages\":0,\"dm_threads\":0,\"verse_activity_events\":0},\"legacySessions\":0,\"invitePlaintext\":0}"
+            ],
+            "stderr": ""
+          }
+        },
+        {
+          "label": "every account address and birthday is sealed; no legacy session or invite plaintext remains",
+          "ok": true,
+          "detail": {
+            "accounts": 43,
+            "sealed": 43,
+            "legacySessions": 0
+          }
+        },
+        {
+          "label": "every readable message body and preview has an envelope",
+          "ok": true,
+          "detail": {
+            "dm_threads": 0,
+            "dm_messages": 0,
+            "main_messages": 0,
+            "verse_chat_messages": 0,
+            "verse_activity_events": 0
+          }
+        }
+      ],
+      "progress": {
+        "f": {
+          "rora": {
+            "total": 43,
+            "emailSealed": 43,
+            "birthdayAbsent": 36,
+            "birthdaySealed": 7,
+            "emailPlaintext": 43,
+            "birthdayPlaintext": 7
+          },
+          "pending_signups": {
+            "total": 0,
+            "sealed": 0
+          },
+          "oauth_identities": {
+            "total": 8,
+            "sealed": 8
+          },
+          "waitlist_signups": {
+            "total": 24,
+            "sealed": 24
+          },
+          "email_verification_codes": {
+            "total": 3,
+            "indexed": 3
+          }
+        },
+        "c": {
+          "oauth_identities": {
+            "total": 8,
+            "plaintext": 8
+          },
+          "rora_main_settings": {
+            "total": 43,
+            "snapshotEmailPresent": 41
+          },
+          "username_reservations": {
+            "total": 1,
+            "sealed": 1,
+            "plaintext": 1
+          },
+          "email_verification_codes": {
+            "total": 3,
+            "indexed": 3,
+            "plaintext": 3
+          },
+          "username_reservation_requests": {
+            "total": 0,
+            "sealed": 0,
+            "plaintext": 0
+          }
+        },
+        "m": {
+          "dm_threads": {
+            "total": 5,
+            "sealed": 5,
+            "readableText": 5,
+            "unsealedText": 0
+          },
+          "dm_messages": {
+            "total": 44,
+            "sealed": 44,
+            "readableText": 44,
+            "unsealedText": 0
+          },
+          "main_messages": {
+            "total": 24,
+            "sealed": 22,
+            "readableText": 22,
+            "unsealedText": 0
+          },
+          "verse_chat_messages": {
+            "total": 49,
+            "sealed": 48,
+            "readableText": 48,
+            "unsealedText": 0
+          },
+          "verse_activity_events": {
+            "sealed": 2,
+            "withPreview": 2,
+            "readableText": 2,
+            "unsealedText": 0
+          }
+        },
+        "legacy_sessions": 0,
+        "invite_plaintext": 0
+      }
+    },
+    "sealed": {
+      "checks": [
+        {
+          "label": "incompatible instances stopped before the sealed phase",
+          "ok": true
+        },
+        {
+          "label": "rollout step `apply-sealed` (precheck: nothing unsealed; sealed SQL through the ledger; compatible checks still pass) passes",
+          "ok": true,
+          "detail": {
+            "marks": [
+              "✓ nothing remains unsealed  {\"accounts\":0,\"birthdays\":0,\"pending\":0,\"codes\":0,\"waitlist\":0,\"reservations\":0,\"messages\":{\"dm_messages\":0,\"verse_chat_messages\":0,\"main_messages\":0,\"dm_threads\":0,\"verse_activity_events\":0},\"legacySessions\":0,\"invitePlaintext\":0}",
+              "✓ sealed-phase SQL applied through the ledger  [\"2026-09-13:protected-fields-sealed-v1\"]",
+              "✓ compatible checks still pass (25/25)  []"
+            ],
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    "flows": {
+      "checks": [
+        {
+          "label": "sealed signup (eligibility → start → verify → complete)",
+          "ok": true,
+          "detail": {
+            "eligibility": 200,
+            "start": 200,
+            "verify": 200,
+            "complete": 201
+          }
+        },
+        {
+          "label": "a sealed signup stores no readable address or birthday",
+          "ok": true,
+          "detail": {
+            "no_readable_email": true,
+            "sealed": true,
+            "no_readable_birthday": true,
+            "birthday_sealed": true,
+            "age_band": "25_34",
+            "is_minor": false
+          }
+        },
+        {
+          "label": "/me resolves the sealed address for its owner",
+          "ok": true,
+          "detail": {
+            "status": 200,
+            "matches": true
+          }
+        },
+        {
+          "label": "settings responses carry the resolved address; the settings row stores none",
+          "ok": true,
+          "detail": {
+            "status": 200,
+            "stored": true
+          }
+        },
+        {
+          "label": "a second sealed account signs up",
+          "ok": true,
+          "detail": {
+            "eligibility": 200,
+            "start": 200,
+            "verify": 200,
+            "complete": 201
+          }
+        },
+        {
+          "label": "password login by a sealed address (blind index lookup)",
+          "ok": true,
+          "detail": {
+            "client": {
+              "base": "http://172.21.0.6:8080",
+              "label": "C@login",
+              "jar": {},
+              "token": "dO6rtbYjJLlmnJH6x57aERkpAuEH_aoUnG6ByeaL6-k"
+            },
+            "status": 200,
+            "twoFactor": false
+          }
+        },
+        {
+          "label": "the lookup is case-insensitive",
+          "ok": true,
+          "detail": 200
+        },
+        {
+          "label": "login by username still works",
+          "ok": true,
+          "detail": 200
+        },
+        {
+          "label": "a wrong password is refused",
+          "ok": true,
+          "detail": 401
+        },
+        {
+          "label": "two-factor enrolment sends to the sealed address and confirms",
+          "ok": true,
+          "detail": {
+            "enable": 200,
+            "confirm": 200
+          }
+        },
+        {
+          "label": "two-factor sign-in completes with the code sent to the sealed address",
+          "ok": true,
+          "detail": {
+            "client": {
+              "base": "http://172.21.0.6:8080",
+              "label": "C@2fa",
+              "jar": {},
+              "token": "X7wrcKUZu-SzHfLArRHFBxpNZAyuThk9lZVMUbY2UMA"
+            },
+            "status": 200,
+            "twoFactor": true,
+            "code": null
+          }
+        },
+        {
+          "label": "verification codes written in sealed mode keep no readable address",
+          "ok": true,
+          "detail": {
+            "n": 4,
+            "readable": 0
+          }
+        },
+        {
+          "label": "the device/session list reads sealed session rows",
+          "ok": true,
+          "detail": {
+            "status": 200,
+            "n": 5
+          }
+        },
+        {
+          "label": "revoking other sessions signs them out",
+          "ok": true,
+          "detail": {
+            "revoke": 200,
+            "other": 401
+          }
+        },
+        {
+          "label": "logout ends the session",
+          "ok": true,
+          "detail": 200
+        },
+        {
+          "label": "password reset: code to the sealed address, every session ended, new password signs in",
+          "ok": true,
+          "detail": {
+            "forgot": 200,
+            "reset": 200,
+            "oldSession": 401,
+            "login": 200
+          }
+        },
+        {
+          "label": "the reset request answers identically for an unknown address",
+          "ok": true,
+          "detail": 200
+        },
+        {
+          "label": "address change in sealed mode: new address signs in, former does not, nothing readable stored",
+          "ok": true,
+          "detail": {
+            "change": 200,
+            "confirm": 200,
+            "former": 404,
+            "next": 200
+          }
+        },
+        {
+          "label": "a sixteen-year-old is admitted with sealed birthday, minor derivatives and protective defaults",
+          "ok": true,
+          "detail": {
+            "age_band": "16_17",
+            "is_minor": true,
+            "no_readable_birthday": true,
+            "v": "friends",
+            "dm": "friends"
+          }
+        },
+        {
+          "label": "a teen's audience is not widened without an explicit choice",
+          "ok": true,
+          "detail": {
+            "status": 409,
+            "code": "privacy_choice_required"
+          }
+        },
+        {
+          "label": "a fifteen-year-old is refused at eligibility",
+          "ok": true,
+          "detail": {
+            "refused": "eligibility_review_required"
+          }
+        },
+        {
+          "label": "a derivative-only write to the teen's row is refused by the database",
+          "ok": true,
+          "detail": "age_derivatives_immutable"
+        },
+        {
+          "label": "a Main DM is stored sealed and read back by the recipient, preview included",
+          "ok": true,
+          "detail": {
+            "thread": 200,
+            "send": 201,
+            "empty_readable": true,
+            "sealed": true,
+            "readBack": true
+          }
+        },
+        {
+          "label": "an edit is sealed and read back",
+          "ok": true,
+          "detail": {
+            "edit": 200
+          }
+        },
+        {
+          "label": "a delete removes the sealed message",
+          "ok": true,
+          "detail": 200
+        }
+      ],
+      "accounts": {
+        "C": 278,
+        "D": 279,
+        "T": 280
+      }
+    },
+    "service": {
+      "checks": [
+        {
+          "label": "OAuth callback creates a pending signup with no readable address",
+          "ok": true,
+          "detail": {
+            "redirected": true,
+            "token": true,
+            "readable": false
+          }
+        },
+        {
+          "label": "OAuth completion creates the account and a session carrying the resolved address",
+          "ok": true,
+          "detail": {
+            "status": 201,
+            "session": true
+          }
+        },
+        {
+          "label": "the linked identity and the account store sealed addresses only",
+          "ok": true,
+          "detail": {
+            "identityReadable": false,
+            "accountReadable": false
+          }
+        },
+        {
+          "label": "sign-in by the linked OAuth identity resolves the sealed account",
+          "ok": true,
+          "detail": {
+            "redirected": true,
+            "session": true
+          }
+        },
+        {
+          "label": "the connected-accounts view opens the provider address for its owner",
+          "ok": true,
+          "detail": {
+            "status": 200
+          }
+        },
+        {
+          "label": "a Verse DM is stored sealed and read back opened, with no envelope in the row returned",
+          "ok": true,
+          "detail": {
+            "readable": false
+          }
+        },
+        {
+          "label": "an edit is sealed, and the thread preview is written sealed by the application",
+          "ok": true,
+          "detail": {
+            "outcome": "accepted",
+            "sealedPreview": true
+          }
+        },
+        {
+          "label": "an activity preview is stored sealed and listed opened",
+          "ok": true,
+          "detail": {
+            "stored": true
+          }
+        },
+        {
+          "label": "a moderation review opens the sealed body through the audited reveal",
+          "ok": true,
+          "detail": {
+            "found": true
+          }
+        },
+        {
+          "label": "the sealed Verse DM is deleted",
+          "ok": true,
+          "detail": {
+            "outcome": "accepted"
+          }
+        },
+        {
+          "label": "a room message is stored sealed and read back opened",
+          "ok": true,
+          "detail": {
+            "readable": false
+          }
+        },
+        {
+          "label": "the sealed room message is deleted",
+          "ok": true,
+          "detail": {
+            "outcome": "accepted"
+          }
+        },
+        {
+          "label": "a reliable Channel Hub send lands under the chosen id, sealed",
+          "ok": true,
+          "detail": {
+            "sameId": true
+          }
+        },
+        {
+          "label": "Growth counts and recent accounts read correctly after sealing, without addresses",
+          "ok": true,
+          "detail": {
+            "recentIncludesSynthetic": true,
+            "addressInPayload": false
+          }
+        },
+        {
+          "label": "reservation search: exact address matches (case-insensitive), a fragment does not, address sort falls back to id",
+          "ok": true,
+          "detail": {
+            "exact": true,
+            "partial": false,
+            "sortApplied": "id_desc"
+          }
+        },
+        {
+          "label": "the daily recheck moves a sealed minor who has turned eighteen to adult, with no readable date stored",
+          "ok": true,
+          "detail": {
+            "age_band": "18_24",
+            "is_minor": false,
+            "birth_date": null,
+            "changed": 1
+          }
+        },
+        {
+          "label": "a hashed invite resolves with the legacy plaintext fallback retired",
+          "ok": true,
+          "detail": {
+            "found": true
+          }
+        },
+        {
+          "label": "the digest resolves the sealed address from the account (no settings copy needed)",
+          "ok": true,
+          "detail": {
+            "reason": "nothing_to_send"
+          }
+        }
+      ]
+    },
+    "retire": {
+      "checks": [
+        {
+          "label": "rollout step `retire` (identifiers, birthdays, address copies, messages, previews; each envelope opened and compared first; sealed verification) passes",
+          "ok": true,
+          "detail": {
+            "marks": [
+              "✓ readable identifiers, birthdays and address copies retired  [{\"t\":\"rora_email\",\"retired\":43,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"rora_birth_date\",\"retired\":7,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"pending_signups\",\"retired\":0,\"r",
+              "✓ readable message bodies and previews retired  [{\"t\":\"dm_messages\",\"retired\":44,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"verse_chat_messages\",\"retired\":48,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"main_messages\",\"retired\":22,\"raced\":0,\"",
+              "✓ sealed verification (30/30)  []"
+            ],
+            "stderr": ""
+          }
+        },
+        {
+          "label": "rollout step `post-verify` (no readable copy, function privileges, sample decryption) passes",
+          "ok": true,
+          "detail": {
+            "marks": [
+              "✓ no readable identifier, birthday, address copy, message body or preview remains  {\"accounts\":0,\"birthdays\":0,\"codes\":0,\"oauth\":0,\"reservations\":0,\"settingsSnapshots\":0,\"messages\":{\"dm_messages\":0,\"verse_chat_messages\":0,\"main_messages\":0,\"dm_threads\":0,\"vers",
+              "✓ no new or replaced function is executable by anon or authenticated  []",
+              "✓ a random sample of envelopes opens with the deployment keys  {\"ok\":110,\"failed\":0}"
+            ],
+            "stderr": ""
+          }
+        },
+        {
+          "label": "after retirement: sign-in, thread list and settings still work",
+          "ok": true,
+          "detail": {
+            "login": 200,
+            "threads": 200
+          }
+        }
+      ],
+      "after": {
+        "f": {
+          "rora": {
+            "total": 48,
+            "emailSealed": 48,
+            "birthdayAbsent": 36,
+            "birthdaySealed": 12,
+            "emailPlaintext": 0,
+            "birthdayPlaintext": 0
+          },
+          "pending_signups": {
+            "total": 0,
+            "sealed": 0
+          },
+          "oauth_identities": {
+            "total": 9,
+            "sealed": 9
+          },
+          "waitlist_signups": {
+            "total": 24,
+            "sealed": 24
+          },
+          "email_verification_codes": {
+            "total": 14,
+            "indexed": 14
+          }
+        },
+        "c": {
+          "oauth_identities": {
+            "total": 9,
+            "plaintext": 0
+          },
+          "rora_main_settings": {
+            "total": 47,
+            "snapshotEmailPresent": 0
+          },
+          "username_reservations": {
+            "total": 1,
+            "sealed": 1,
+            "plaintext": 0
+          },
+          "email_verification_codes": {
+            "total": 14,
+            "indexed": 14,
+            "plaintext": 0
+          },
+          "username_reservation_requests": {
+            "total": 0,
+            "sealed": 0,
+            "plaintext": 0
+          }
+        },
+        "m": {
+          "dm_threads": {
+            "total": 5,
+            "sealed": 5,
+            "readableText": 0,
+            "unsealedText": 0
+          },
+          "dm_messages": {
+            "total": 44,
+            "sealed": 44,
+            "readableText": 0,
+            "unsealedText": 0
+          },
+          "main_messages": {
+            "total": 24,
+            "sealed": 22,
+            "readableText": 0,
+            "unsealedText": 0
+          },
+          "verse_chat_messages": {
+            "total": 49,
+            "sealed": 48,
+            "readableText": 0,
+            "unsealedText": 0
+          },
+          "verse_activity_events": {
+            "sealed": 2,
+            "withPreview": 2,
+            "readableText": 0,
+            "unsealedText": 0
+          }
+        }
+      }
+    },
+    "recovery": {
+      "checks": [
+        {
+          "label": "the rehearsal database was sealed with the production backup tool and the real recipient certificate",
+          "ok": true,
+          "detail": {
+            "bytes": 55323373
+          }
+        },
+        {
+          "label": "decrypted in a separate process with the bundle's private key; hashes verified",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "the restored point's sealed message and sealed address open with the recovery bundle's application keys",
+          "ok": true,
+          "detail": {
+            "message": true,
+            "address": true,
+            "readableEmpty": true
+          }
+        },
+        {
+          "label": "and do not open with any other keys",
+          "ok": true,
+          "detail": {
+            "message": "protected_data_auth_failed",
+            "address": "protected_data_auth_failed",
+            "readableEmpty": true
+          }
+        }
+      ]
+    },
+    "rollback": {
+      "checks": [
+        {
+          "label": "rollout step `rollback` (readable copies written back from envelopes; counts verified) passes",
+          "ok": true,
+          "detail": {
+            "marks": [
+              "✓ readable identifiers, birthdays and address copies restored from envelopes  [{\"t\":\"rora_email\",\"restored\":48,\"failed\":0},{\"t\":\"rora_birth_date\",\"restored\":12,\"failed\":0},{\"t\":\"pending_signups\",\"restored\":0,\"failed\":0},{\"t\":\"oauth_identities\",\"restored\":9,\"fa",
+              "✓ readable message bodies and previews restored from envelopes  [{\"t\":\"dm_messages\",\"restored\":44,\"failed\":0},{\"t\":\"verse_chat_messages\",\"restored\":48,\"failed\":0},{\"t\":\"main_messages\",\"restored\":23,\"failed\":0},{\"t\":\"dm_threads\",\"restored\":5,\"failed\":0},{\"t\":\"v",
+              "✓ every sealed account address is readable again, envelopes kept  {\"total\":48,\"readable\":48,\"sealed\":48}",
+              "✓ every sealed message body is readable again  {\"dm_messages\":{\"readable\":44,\"sealed\":44},\"verse_chat_messages\":{\"readable\":48,\"sealed\":48},\"main_messages\":{\"readable\":23,\"sealed\":23},\"dm_threads\":{\"readable\":5,\"sealed\":5},\"verse_activity_events\":{\"readable\":2"
+            ],
+            "stderr": ""
+          }
+        },
+        {
+          "label": "after rollback the deployed build signs in an account created in sealed mode, and so does the candidate",
+          "ok": true,
+          "detail": {
+            "old": 200,
+            "candidate": 200
+          }
+        },
+        {
+          "label": "rollback keeps every envelope (the keys, not the readable copy, remain the recovery path)",
+          "ok": true,
+          "detail": {
+            "sealed": 48,
+            "total": 48
+          }
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-09-14T05:49:59.191Z",
+  "summary": {
+    "checks": 80,
+    "passed": 80,
+    "failed": []
+  }
+}

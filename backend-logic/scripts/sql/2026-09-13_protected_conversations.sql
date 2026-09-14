@@ -634,7 +634,7 @@ END $function$;
 -- `last_sender_subaccount_id`, and must not leave the deleted person's last
 -- words behind in sealed form.
 CREATE OR REPLACE FUNCTION public.protected_envelope_follows_plaintext_v1()
-RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
 DECLARE plain text := TG_ARGV[0]; sealed text := TG_ARGV[1]; o jsonb := to_jsonb(OLD); n jsonb := to_jsonb(NEW);
 BEGIN
   IF (n ->> sealed) IS NULL OR (n -> sealed) IS DISTINCT FROM (o -> sealed) THEN RETURN NEW; END IF;
@@ -662,7 +662,7 @@ CREATE TRIGGER aa_envelope_follows_plaintext BEFORE UPDATE ON public.dm_threads
   FOR EACH ROW EXECUTE FUNCTION public.protected_envelope_follows_plaintext_v1('last_message_text', 'last_message_text_enc');
 
 CREATE OR REPLACE FUNCTION public.activity_preview_envelope_follows_v1()
-RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
 BEGIN
   IF (NEW.payload ? 'messagePreviewEnc') AND (NEW.payload -> 'messagePreviewEnc') IS NOT DISTINCT FROM (OLD.payload -> 'messagePreviewEnc')
      AND (NEW.payload -> 'messagePreview') IS DISTINCT FROM (OLD.payload -> 'messagePreview')
@@ -672,6 +672,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
+REVOKE ALL ON FUNCTION public.protected_envelope_follows_plaintext_v1(), public.activity_preview_envelope_follows_v1() FROM PUBLIC, anon, authenticated;
 DROP TRIGGER IF EXISTS aa_envelope_follows_plaintext ON public.verse_activity_events;
 CREATE TRIGGER aa_envelope_follows_plaintext BEFORE UPDATE ON public.verse_activity_events
   FOR EACH ROW EXECUTE FUNCTION public.activity_preview_envelope_follows_v1();

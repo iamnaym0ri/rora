@@ -5,7 +5,7 @@
 -- by anything deployed today. In `RORA_PROTECTED_FIELDS=dual` the next code
 -- writes plaintext AND the sealed copy + keyed blind index, reads through the
 -- index first, and a backfill fills existing rows. Step 2
--- (`2026-09-13_protected_fields_sealed.sql`, NOT applied here)
+-- (`PREPARED_2026-09-13_protected_fields_sealed.sql`, NOT applied here)
 -- replaces the functions and triggers that still read the plaintext column,
 -- and only after that may plaintext be retired. The order is deliberate:
 -- production data conversion follows the code that reads it.

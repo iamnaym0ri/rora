@@ -45,7 +45,7 @@ test("protected fields migrations + lifecycle against PostgreSQL 17.6", async (t
     CREATE TABLE public.rora (id serial PRIMARY KEY, username text, email varchar NOT NULL, birth_date date, created_at timestamptz DEFAULT now(),
       CONSTRAINT rora_birth_date_eligible CHECK (birth_date IS NULL OR (birth_date >= '1900-01-01'::date AND birth_date <= (CURRENT_DATE - interval '16 years')::date)));
     CREATE UNIQUE INDEX rora_email_lower_uniq ON public.rora (lower(email));
-    CREATE TABLE public.pending_signups (id serial PRIMARY KEY, token uuid DEFAULT gen_random_uuid(), email text NOT NULL, created_at timestamptz DEFAULT now());
+    CREATE TABLE public.pending_signups (token uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL, created_at timestamptz DEFAULT now());
     CREATE TABLE public.email_verification_codes (id serial PRIMARY KEY, email text NOT NULL, purpose text NOT NULL, code_hash text NOT NULL, created_at timestamptz DEFAULT now());
     CREATE TABLE public.oauth_identities (id serial PRIMARY KEY, user_id int NOT NULL, provider text NOT NULL, provider_user_id text NOT NULL, email text);
     CREATE TABLE public.waitlist_signups (id serial PRIMARY KEY, email text NOT NULL UNIQUE, name text);
@@ -61,13 +61,29 @@ test("protected fields migrations + lifecycle against PostgreSQL 17.6", async (t
     INSERT INTO public.username_reservation_requests (kickstarter_email) VALUES ('request@example.com');
     INSERT INTO public.rora_main_settings (user_id, settings) VALUES (1, '{"account":{"email":"adult@example.com","username":"adult"},"privacy":{}}');
   `);
+  // Production's default privileges: a function created in public is executable by its owner only.
+  await db.query("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC");
   await db.query(step1); await db.query(step1);
   await db.query(copies); await db.query(copies);
+  // The application writes as a non-superuser with table privileges only (service_role in production).
+  await db.query("CREATE ROLE writer NOLOGIN; GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO writer; GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO writer;");
 
   const c = new pg.Client({ connectionString: db.connectionString });
   await c.connect();
   t.after(() => c.end());
   const one = async (sql, p) => (await c.query(sql, p)).rows[0];
+
+  await t.test("a non-superuser writer passes the new guards (they must not need EXECUTE on their helpers)", async () => {
+    await c.query("SET ROLE writer");
+    try {
+      const inserted = await one("INSERT INTO rora (username, email, birth_date) VALUES ('as_writer', 'writer@example.com', $1) RETURNING id, age_band, is_minor", [years(40.2)]);
+      assert.equal(inserted.age_band, "35_44");
+      await c.query("UPDATE rora SET email = 'writer2@example.com' WHERE id = $1", [inserted.id]);
+      await c.query("DELETE FROM rora WHERE id = $1", [inserted.id]);
+    } finally {
+      await c.query("RESET ROLE");
+    }
+  });
 
   await t.test("the backfill seals every table and each value opens only for its own row", async () => {
     const results = {};

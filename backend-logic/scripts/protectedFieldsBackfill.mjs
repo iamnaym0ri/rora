@@ -60,9 +60,10 @@ export const TABLES = {
     },
     cas: [["email", "email"], ["email_bidx", "email_bidx"], ["email_enc", "email_enc"], ["birth_date::text", "birth_date"], ["birth_date_enc", "birth_date_enc"]],
   },
+  // pending_signups is keyed by its uuid token (there is no id column in production).
   pending_signups: {
-    key: "id",
-    pending: "SELECT id, email FROM pending_signups WHERE id > $1 AND email IS NOT NULL AND email_bidx IS NULL ORDER BY id LIMIT $2",
+    key: "token", start: "00000000-0000-0000-0000-000000000000",
+    pending: "SELECT token, email FROM pending_signups WHERE token > $1::uuid AND email IS NOT NULL AND email_bidx IS NULL ORDER BY token LIMIT $2",
     seal(row) { const a = normalizeEmail(row.email); if (!a) return {}; const s = sealedAddress("pending_signups", "flow", a); return { email_enc: s.enc, email_bidx: s.bidx }; },
     cas: [["email", "email"], ["email_bidx", null]],
   },
@@ -135,8 +136,8 @@ export const RETIRE = {
     cas: [["birth_date::text", "plain"], ["birth_date_enc", "enc"]],
   },
   pending_signups: {
-    table: "pending_signups", key: "id",
-    pending: "SELECT id, email AS plain, email_enc AS enc, email_bidx AS bidx FROM pending_signups WHERE id > $1 AND email IS NOT NULL ORDER BY id LIMIT $2",
+    table: "pending_signups", key: "token", start: "00000000-0000-0000-0000-000000000000",
+    pending: "SELECT token, email AS plain, email_enc AS enc, email_bidx AS bidx FROM pending_signups WHERE token > $1::uuid AND email IS NOT NULL ORDER BY token LIMIT $2",
     check: addressCheck("pending_signups", () => "flow"),
     set: "email = NULL",
     cas: [["email", "plain"], ["email_enc", "enc"], ["email_bidx", "bidx"]],
@@ -211,8 +212,8 @@ export const RESTORE = {
     value: (row) => openBirthday({ id: row.id, sealed: row.enc }), set: "birth_date = $2::date", cas: [["birth_date", null], ["birth_date_enc", "enc"]],
   },
   pending_signups: {
-    table: "pending_signups", key: "id",
-    pending: "SELECT id, email_enc AS enc FROM pending_signups WHERE id > $1 AND email IS NULL AND email_enc IS NOT NULL ORDER BY id LIMIT $2",
+    table: "pending_signups", key: "token", start: "00000000-0000-0000-0000-000000000000",
+    pending: "SELECT token, email_enc AS enc FROM pending_signups WHERE token > $1::uuid AND email IS NULL AND email_enc IS NOT NULL ORDER BY token LIMIT $2",
     value: (row) => openEmail({ table: "pending_signups", id: "flow", sealed: row.enc }), set: "email = $2", cas: [["email", null], ["email_enc", "enc"]],
   },
   oauth_identities: {
@@ -260,7 +261,7 @@ function failureCode(error) {
 export async function backfillTable(db, name, { batch = batchSize, limitBatches = maxBatches, beforeUpdate = null } = {}) {
   const spec = TABLES[name];
   if (!spec) throw new Error(`unknown table ${name}`);
-  let checkpoint = 0; let sealed = 0; let skipped = 0; let raced = 0; let failed = 0; let batches = 0;
+  let checkpoint = spec.start ?? 0; let sealed = 0; let skipped = 0; let raced = 0; let failed = 0; let batches = 0;
   const failures = [];
   for (; batches < limitBatches; batches += 1) {
     const { rows } = await db.query(spec.pending, [checkpoint, batch]);
@@ -289,7 +290,7 @@ export async function backfillTable(db, name, { batch = batchSize, limitBatches 
 export async function retireTable(db, name, { batch = batchSize, limitBatches = maxBatches, beforeUpdate = null } = {}) {
   const spec = RETIRE[name];
   if (!spec) throw new Error(`unknown retirement ${name}`);
-  let checkpoint = 0; let retired = 0; let raced = 0; let refused = 0; let failed = 0; let batches = 0;
+  let checkpoint = spec.start ?? 0; let retired = 0; let raced = 0; let refused = 0; let failed = 0; let batches = 0;
   const reasons = {}; const failures = [];
   for (; batches < limitBatches; batches += 1) {
     const { rows } = await db.query(spec.pending, [checkpoint, batch]);
@@ -323,7 +324,7 @@ export async function retireTable(db, name, { batch = batchSize, limitBatches = 
 export async function restoreTable(db, name, { batch = batchSize, limitBatches = maxBatches } = {}) {
   const spec = RESTORE[name];
   if (!spec) throw new Error(`unknown restoration ${name}`);
-  let checkpoint = 0; let restored = 0; let raced = 0; let failed = 0; let batches = 0;
+  let checkpoint = spec.start ?? 0; let restored = 0; let raced = 0; let failed = 0; let batches = 0;
   const failures = [];
   for (; batches < limitBatches; batches += 1) {
     const { rows } = await db.query(spec.pending, [checkpoint, batch]);

@@ -1,0 +1,71 @@
+{
+  "capturedAt": "2026-09-14T05:24:02.010Z",
+  "service": "audience daily",
+  "serviceId": "d781f166-00c8-4316-aa08-3db476e1557d",
+  "environmentId": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+  "effective": {
+    "environmentId": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+    "cronSchedule": null,
+    "nextCronRunAt": null,
+    "startCommand": "echo audience-daily-paused-2026-09-13; exit 0",
+    "numReplicas": 1,
+    "restartPolicyType": "NEVER",
+    "restartPolicyMaxRetries": 3,
+    "sleepApplication": false,
+    "source": {
+      "repo": null,
+      "image": null
+    },
+    "latestDeployment": {
+      "status": "SUCCESS",
+      "createdAt": "2026-09-11T21:42:11.969Z"
+    }
+  },
+  "deploymentHistory": [
+    {
+      "status": "SUCCESS",
+      "createdAt": "2026-09-11T21:42:11.969Z"
+    },
+    {
+      "status": "REMOVED",
+      "createdAt": "2026-09-11T18:53:09.905Z"
+    },
+    {
+      "status": "REMOVED",
+      "createdAt": "2026-09-11T17:51:27.751Z"
+    },
+    {
+      "status": "SKIPPED",
+      "createdAt": "2026-09-10T23:51:58.108Z"
+    },
+    {
+      "status": "SKIPPED",
+      "createdAt": "2026-09-10T23:01:18.212Z"
+    },
+    {
+      "status": "REMOVED",
+      "createdAt": "2026-09-10T21:51:26.059Z"
+    },
+    {
+      "status": "REMOVED",
+      "createdAt": "2026-09-10T20:28:12.260Z"
+    },
+    {
+      "status": "REMOVED",
+      "createdAt": "2026-09-10T19:22:45.014Z"
+    },
+    {
+      "status": "REMOVED",
+      "createdAt": "2026-09-10T19:15:44.158Z"
+    },
+    {
+      "status": "REMOVED",
+      "createdAt": "2026-09-10T03:03:59.615Z"
+    }
+  ],
+  "stagedPatchServiceEntries": 0,
+  "stagedDeletionDiscarded": {
+    "stagedAt": "2026-09-13T16:44:38.758Z",
+    "discardedAt": "2026-09-14T05:24:01Z"
+  }
+}

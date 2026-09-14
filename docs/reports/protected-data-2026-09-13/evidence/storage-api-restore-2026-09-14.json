@@ -1,0 +1,143 @@
+{
+  "purpose": "Isolated Storage-API restoration of the real recovery point: database through restoreQuarantine.mjs (current deletion/restriction overlay applied first), objects re-uploaded through supabase/storage-api v1.60.4 with infra/vps/import-storage.mjs, every object served back and hashed, outsiders denied, and a synthetic sealed field opened only with the recovery bundle keys.",
+  "environment": "Docker internal network, no published ports, no internet egress; quarantine-only JWT secret; storage volume on tmpfs; everything removed afterwards.",
+  "startedAt": "2026-09-13T23:59:58.979Z",
+  "finishedAt": "2026-09-14T00:00:24.491Z",
+  "point": "rora-recovery-20260913T234539Z.cms",
+  "authoritySha256Prefix": "a4f73ce4d954428f",
+  "database": {
+    "exit": 0,
+    "seconds": 10,
+    "receiptState": "quarantine_only",
+    "overlay": {
+      "restricted_accounts": 0,
+      "public_buckets": 0,
+      "sessions": 0,
+      "state": "quarantine_only",
+      "authorityReference": "production-postgres:2026-09-13T23:52:24.069Z"
+    },
+    "counts": {
+      "rora": 41,
+      "objects": 471,
+      "buckets": 3,
+      "ledger": 44
+    },
+    "buckets": [
+      {
+        "id": "channel-hub-attachments",
+        "public": false
+      },
+      {
+        "id": "rora-media",
+        "public": false
+      },
+      {
+        "id": "rora-resource-private",
+        "public": false
+      }
+    ],
+    "storageMigrations": {
+      "id": 60,
+      "n": 61
+    }
+  },
+  "storage": {
+    "image": "supabase/storage-api:v1.60.4",
+    "serviceUp": true,
+    "bucketListWithServiceRole": 200
+  },
+  "import": {
+    "exit": 0,
+    "seconds": 6
+  },
+  "serving": {
+    "fetched": 471,
+    "ok": 471,
+    "missing": 0,
+    "wrongHash": 0,
+    "wrongSize": 0,
+    "bytes": 58291792,
+    "range": {
+      "status": 206,
+      "bytes": 100
+    },
+    "head": {
+      "status": 200,
+      "contentLength": "652924"
+    },
+    "bucketsViaApi": [
+      {
+        "id": "channel-hub-attachments",
+        "public": false
+      },
+      {
+        "id": "rora-media",
+        "public": false
+      },
+      {
+        "id": "rora-resource-private",
+        "public": false
+      }
+    ]
+  },
+  "denial": [
+    {
+      "label": "no credential",
+      "status": 400,
+      "denied": true
+    },
+    {
+      "label": "anon key",
+      "status": 400,
+      "denied": true
+    },
+    {
+      "label": "forged service_role token (wrong secret)",
+      "status": 400,
+      "denied": true
+    },
+    {
+      "label": "public URL form, private bucket",
+      "status": 400,
+      "denied": true
+    },
+    {
+      "label": "authenticated URL form, no credential",
+      "status": 400,
+      "denied": true
+    },
+    {
+      "label": "listing without credential",
+      "status": 400,
+      "denied": true
+    }
+  ],
+  "sealedField": {
+    "table": "waitlist_signups",
+    "envelope": {
+      "version": "v1",
+      "purpose": "email",
+      "kid": "k1"
+    },
+    "ciphertextContainsPlaintext": false,
+    "openedWithBundleKeys": {
+      "opened": true,
+      "matches": true
+    },
+    "openedWithWrongKeys": {
+      "opened": false,
+      "code": "protected_data_auth_failed"
+    },
+    "openedWithNoKeys": {
+      "opened": false,
+      "code": "protected_data_key_unknown"
+    }
+  },
+  "result": "complete",
+  "teardown": {
+    "edgeContainerRemoved": true,
+    "storageContainerRemoved": true,
+    "databaseContainerRemoved": true,
+    "quarantineCredentialsRemoved": true
+  }
+}

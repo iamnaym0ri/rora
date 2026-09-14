@@ -97,7 +97,10 @@ test("protected conversations against PostgreSQL 17.6", async (t) => {
   await db.query("INSERT INTO verse_chat_messages (verse_type, channel_key, sender_subaccount_id, content, room_id, channel_id) VALUES ('hybrid_club', '1:main:general', 1, 'legacy chat', 1, 1)");
   await db.query("INSERT INTO main_messages (thread_id, sender_id, body) VALUES (1, 1, 'legacy main body')");
   await db.query("INSERT INTO verse_activity_events (recipient_sub_acc_id, object_id, payload) VALUES (2, $1, '{\"messagePreview\":\"older words\",\"actor\":{\"name\":\"A\"}}')", [thread]);
+  // Production's default privileges: a function created in public is executable by its owner only.
+  await db.query("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC");
   await db.query(migration);
+  await db.query("CREATE ROLE writer NOLOGIN; GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO writer; GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO writer;");
   // The production guard triggers, attached as production attaches them.
   await db.query(`
     CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('persona', 'sender_subaccount_id');
@@ -209,6 +212,19 @@ test("protected conversations against PostgreSQL 17.6", async (t) => {
     const restored = await restoreTable(c, "dm_messages", { batch: 50, limitBatches: 5 });
     assert.equal(restored.failed, 0); assert.equal((await one("SELECT content FROM dm_messages WHERE id = $1", [msg])).content, "said before the block");
     await c.query("UPDATE rora SET hidden = false WHERE id = 1");
+  });
+
+  await t.test("a non-superuser writer passes the new triggers and the guard exemptions", async () => {
+    const id = (await one("INSERT INTO verse_chat_messages (verse_type, channel_key, sender_subaccount_id, content, room_id, channel_id) VALUES ('hybrid_club', '1:main:general', 2, 'writer text', 1, 1) RETURNING id")).id;
+    const env = sealMessage({ table: "verse_chat_messages", id, text: "writer text" });
+    await c.query("SET ROLE writer");
+    try {
+      await c.query("UPDATE verse_chat_messages SET content_enc = $2 WHERE id = $1", [id, env]);
+      await c.query("UPDATE verse_chat_messages SET content = 'writer text, changed' WHERE id = $1", [id]);
+    } finally {
+      await c.query("RESET ROLE");
+    }
+    assert.equal((await one("SELECT content_enc FROM verse_chat_messages WHERE id = $1", [id])).content_enc, null);
   });
 
   await t.test("an older writer's text change drops the stale envelope; the purge drops a preview envelope; retirement keeps it", async () => {

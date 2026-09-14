@@ -53,7 +53,7 @@ test("prepared sealed cutover against PostgreSQL 17.6", async (t) => {
     CREATE TABLE public.privacy_choices (user_id int, path text, value jsonb);
     CREATE TABLE public.rora_main_settings (user_id int PRIMARY KEY, settings jsonb NOT NULL DEFAULT '{}', updated_at timestamptz);
     CREATE TABLE public.account_deletion_requests (id serial PRIMARY KEY, cleanup_user_id bigint, status text);
-    CREATE TABLE public.pending_signups (id serial PRIMARY KEY, token uuid DEFAULT gen_random_uuid(), email text NOT NULL, created_at timestamptz DEFAULT now());
+    CREATE TABLE public.pending_signups (token uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL, created_at timestamptz DEFAULT now());
     CREATE TABLE public.email_verification_codes (id serial PRIMARY KEY, email text NOT NULL, purpose text, code_hash text, created_at timestamptz DEFAULT now());
     CREATE TABLE public.oauth_identities (id serial PRIMARY KEY, user_id int, provider text, provider_user_id text, email text);
     CREATE TABLE public.waitlist_signups (id serial PRIMARY KEY, email text NOT NULL UNIQUE, name text);
