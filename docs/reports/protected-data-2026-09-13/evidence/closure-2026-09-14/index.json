@@ -1,0 +1,73 @@
+{
+  "pass": "closure brief docs/parking.md, 14 Sept 2026",
+  "environment": "isolated PostgreSQL 17.6 restored from the 13 Sept recovery point (schema and configuration data only; no user rows), compatible migrations incl. the three 14 Sept ones, sealed phase on a second template; PostgREST v14.12 and storage-api v1.60.4 in front; synthetic accounts and synthetic keys only. Production was read only, except the three ledger migrations (receipts below) and the recovery job install and run.",
+  "item1_accountDeletion": {
+    "accountLifecycleWorker.pgproof.mjs (sealed clone, real entry point, real schedulers, restart and hold)": {
+      "checks": "14/14",
+      "evidence": "account-lifecycle-worker.json"
+    },
+    "accountDeletionManifest.pgproof.mjs": {
+      "production catalog (read-only)": "6/6",
+      "isolated sealed clone": "6/6"
+    },
+    "purgeDetachmentGuards.pgproof.mjs (sealed clone, rolled back)": "5/5",
+    "legalCompletion.test.mjs (scheduler through durable leases)": "7/7",
+    "accountCleanupAddress.test.mjs": "2/2",
+    "essentialRetentionPgProof.mjs": {
+      "checks": "7/7",
+      "evidence": "essential-retention-proof.json"
+    },
+    "mediaCacheLifecycle.pgproof.mjs": {
+      "checks": "4/4",
+      "evidence": "public-cache-lifecycle-proof.json"
+    },
+    "combinedMediaAuthority.pgproof.mjs": {
+      "checks": "11/11",
+      "evidence": "combined-media-authority-proof.json"
+    },
+    "legalMediaAuthorityPgProof.mjs": {
+      "checks": "6/6",
+      "evidence": "media-authority-proof.json"
+    },
+    "legalFullSchemaPgProof.mjs": "15/15 on the current clone and on the sealed clone"
+  },
+  "item2_messaging": {
+    "messagingSeatAuthority.pgproof.mjs (sealed clone, handlers, realtime hub, races, maintenance)": {
+      "checks": "15/15",
+      "evidence": "messaging-seat-authority.json"
+    },
+    "messagingCloseGroupsRestrict.pgproof.mjs (corrected check)": "15/15",
+    "messagingGroupService.pgproof.mjs (sealed modes; two stale purge checks corrected)": "15/15"
+  },
+  "item3_privacyAndRetention": {
+    "infra/vps/test_recovery_retention.py (controlled clock)": {
+      "workstation": "9/9",
+      "data server": "9/9",
+      "evidence": "recovery-retention.json"
+    },
+    "recoveryArchive.pgproof.mjs": "15 checks",
+    "installed and real run on the data server": "see recovery-retention.json",
+    "candidate": "privacy:2026-09-13.r8:fe243316a59ba868"
+  },
+  "rollout": {
+    "changed steps rehearsed (backfill, precheck, apply-sealed with the changed SQL, retire, post-verify, rollback, retire, post-verify)": {
+      "result": "all pass; compatible 29/29 after the sealed SQL; sealed 34/34",
+      "evidence": "rollout-changed-steps-rehearsal.json"
+    },
+    "isolation fixture": "the clone holds no real accounts, so platform_account_ledger_baseline.opening_total was set to 0 before seeding 6 synthetic accounts"
+  },
+  "regressions": {
+    "vitest (20 files: the protected-data suite, deletion cleanup, legal release and completion, media removal and runtime, essential scheduler, Discord, OAuth)": "160/160 (legalRelease.test.mjs rerun from an in-repo directory: one case resolves a path against the working directory and expects it inside the repository)",
+    "legalArtifactGuard.test.mjs (node:test)": "2/2",
+    "riskPolicyRelease.test.mjs": "1/1",
+    "rora-frontend vite build (runs assertLegalArtifactIntegrity with sources)": "built",
+    "scripts/checkLegalRelease.mjs": "ready false; issues exactly: release_prerequisites_unresolved, terms_selection_mismatch, privacy_selection_mismatch, release_evidence_incomplete; no source mismatch",
+    "assertLegalArtifactIntegrity()": "ok, 304 bound sources"
+  },
+  "productionMigrationReceipts": {
+    "2026-09-14:purge-detachment-guards-v1": "77803e94a1305f221830158a240a8e02c3bfbbe5f9e08cf33c323ca48c630f88",
+    "2026-09-14:admin-erasure-subject-address-v1": "0a655c63626fe9dacb4d55d5526ef5c7bbe60e3804875338763b30b86c219135",
+    "2026-09-14:main-message-block-guard-v1": "23f19cc02267e5400398856d4a5b633df7ed02209cb988b5a917d7dd200d8611",
+    "sealed phase 2026-09-13:protected-fields-sealed-v1": "not applied; file changed to 95d8382f7c804df9afbe43f67ae073be538ba28d0d159b8a00b5aa6c3e956ce9 (was 5c3fff4e8a876272918512f23ca5aa03c775abc0f87f543322a4d33706f29bc2)"
+  }
+}

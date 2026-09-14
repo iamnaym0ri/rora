@@ -1,14 +1,29 @@
 {
   "baseCandidatePrivacy": "privacy:2026-09-12.r7:8724ced99a5003a0",
-  "proposedPrivacy": "privacy:2026-09-13.r8:6514b3ab595a06aa",
-  "proposedPrivacySha256": "6514b3ab595a06aa60163cb9d5f31808497a33fcbe03436dfa911a64112ba753",
+  "proposedPrivacy": "privacy:2026-09-13.r8:fe243316a59ba868",
+  "proposedPrivacySha256": "fe243316a59ba8687b43d8b0a5309f56c11305d9de09ee9dbec5e919ee6915c6",
+  "previousDraft": "privacy:2026-09-13.r8:6514b3ab595a06aa",
+  "changedFromPreviousDraft": [
+    "p10",
+    "p12"
+  ],
   "supersededCandidates": [
     "privacy:2026-09-13.r8:ce00cce6fef49cc2",
-    "privacy:2026-09-13.r8:e8a45b494378e627"
+    "privacy:2026-09-13.r8:e8a45b494378e627",
+    "privacy:2026-09-13.r8:6514b3ab595a06aa"
   ],
   "removedFromCatalog": [
-    "privacy:2026-09-13.r8:e8a45b494378e627"
+    "privacy:2026-09-13.r8:6514b3ab595a06aa"
   ],
+  "awaiting": "owner wording approval and the applicable publication and notice process",
+  "activationDependencies": {
+    "p12": "Describes the completed rollout. It may become active only after HANDOFF.md steps 6–10 succeed: sealed-phase SQL applied through the ledger (6), sealed modes set and verified serving (7–8), readable copies retired (9), post-verify passing with nothing readable left (10). A notice shown before then must describe the partial coverage actually in place.",
+    "p10": {
+      "describes": "infra/vps/recovery-backup.py retention: the newest point of each of the last keepDaily (7) UTC days, removed on every run; the most recent successful point kept past that while backups fail, flagged for review, and removed by the next successful run",
+      "sha256": "6c3938074582517c9843649b75476bc3553430aa5c916c815351e707373fde16",
+      "installedOnDataServer": "2026-09-14"
+    }
+  },
   "terms": "terms:2026-09-08.r5:d8976c930f732319",
   "effectiveDate": null,
   "publicationApproved": false,

@@ -1,0 +1,111 @@
+{
+  "observedAt": "2026-09-14T22:24:18.730Z",
+  "environment": "isolated current schema + sealed phase; PostgREST, storage-api; Cloudflare purge stand-in; synthetic rows only",
+  "attempts": [
+    {
+      "label": "first run: a staff note names the account by address only",
+      "status": "purging",
+      "claims": 1,
+      "lastRecordedStepError": "admin_records_review_required",
+      "workerError": "essential_cleanup_pending",
+      "workerRuns": 1
+    },
+    {
+      "label": "retry 1, hold active",
+      "status": "purging",
+      "claims": 2,
+      "lastRecordedStepError": "admin_records_review_required",
+      "workerError": "essential_cleanup_pending",
+      "workerRuns": 2
+    },
+    {
+      "label": "retry 2, hold active",
+      "status": "purging",
+      "claims": 3,
+      "lastRecordedStepError": "admin_records_review_required",
+      "workerError": "essential_cleanup_pending",
+      "workerRuns": 3
+    },
+    {
+      "label": "after restart 1",
+      "status": "purging",
+      "claims": 4,
+      "lastRecordedStepError": "media_purge_pending",
+      "workerError": "essential_cleanup_pending",
+      "workerRuns": 4
+    },
+    {
+      "label": "after restart 2",
+      "status": "purging",
+      "claims": 5,
+      "lastRecordedStepError": "media_purge_pending",
+      "workerError": "essential_cleanup_pending",
+      "workerRuns": 5
+    },
+    {
+      "label": "after restart 3",
+      "status": "purging",
+      "claims": 6,
+      "lastRecordedStepError": "media_purge_pending",
+      "workerError": "essential_cleanup_pending",
+      "workerRuns": 6
+    },
+    {
+      "label": "after restart 4",
+      "status": "purging",
+      "claims": 7,
+      "lastRecordedStepError": "media_purge_pending",
+      "workerError": "essential_cleanup_pending",
+      "workerRuns": 7
+    },
+    {
+      "label": "after restart 5",
+      "status": "purging",
+      "claims": 8,
+      "lastRecordedStepError": "media_purge_pending",
+      "workerError": "essential_cleanup_pending",
+      "workerRuns": 8
+    },
+    {
+      "label": "after restart 6",
+      "status": "purging",
+      "claims": 9,
+      "lastRecordedStepError": "media_purge_pending",
+      "workerError": "essential_cleanup_pending",
+      "workerRuns": 9
+    },
+    {
+      "label": "after restart 7",
+      "status": "purging",
+      "claims": 10,
+      "lastRecordedStepError": "media_purge_pending",
+      "workerError": "essential_cleanup_pending",
+      "workerRuns": 10
+    },
+    {
+      "label": "after restart 8",
+      "status": "purged",
+      "claims": 11,
+      "lastRecordedStepError": null,
+      "workerError": null,
+      "workerRuns": 11
+    }
+  ],
+  "checks": [
+    "fixture carries the sealed representation and every relationship under test",
+    "regression: the manifest before this pass is refused by the purge (unclassified foreign key)",
+    "regression: without the detachment rule the block guard stops the purge on another member's comment",
+    "the deletion handler accepts the password, issues the 30-day recovery period, hides the account and ends the other session",
+    "a staff note naming the sealed account only by email address stops erasure; it is a review candidate only with the opened address",
+    "after the note review, only the active safety evidence hold stops the purge: the account stays hidden, the held object stays",
+    "after the hold ends, a restarted worker completes the purge and records success",
+    "privacy_choices and learning_cleanup_state went with the account; so did the learning data the queue targets",
+    "account_restore_restrictions no longer names the erased account; the erasure ledger still hides the id from a restore",
+    "media references no longer name the account; the member's reference keeps the shared object; own and formerly held objects are removed and ledgered",
+    "both sides of the friend feed that named the account are gone",
+    "the member's comment and blocked-thread reply survive, detached from the erased content",
+    "the reviewed staff note survives without the address; its control records the clearance",
+    "no session row names the erased account"
+  ],
+  "completedAt": "2026-09-14T22:26:49.421Z"
+}

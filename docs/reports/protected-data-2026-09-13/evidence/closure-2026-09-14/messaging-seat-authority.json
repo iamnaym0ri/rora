@@ -1,0 +1,56 @@
+{
+  "observedAt": "2026-09-14T22:03:16.020Z",
+  "environment": "isolated current schema + sealed phase; PostgREST; realtime hub in process; synthetic rows only",
+  "checks": [
+    "an authorized conversation works: the sealed message is stored, the recipient reads it, the doorbell rings for the recipient only",
+    "an outsider cannot read, send into, reopen or close the conversation",
+    "closing is one-sided; the other person's reopen and 'Talk to X' change only their own seat",
+    "delivery reopens a closed seat with the whole history (the contract's one cross-seat change)",
+    "a close made right after a message is not undone by that message's late reopen (sender and recipient)",
+    "a block stops delivery, new text and new threads, and leaves the blocker's closure in place; the stored history is kept",
+    "the database refuses the blocked insert even when the service's own check is skipped (the race window)",
+    "restrict does not stop delivery: the message is stored and the seat reopens, but the restrictor's doorbell stays silent",
+    "a participant in their deletion window cannot send or edit; nothing reopens for them",
+    "when the last seat closes the conversation ends: reopen and send are refused, seats stay closed; 'Talk to X' starts a new thread",
+    "race: one side closes the last open seat while the other reopens — never an ended conversation with an open seat",
+    "race: one side closes the last open seat while the closed side sends — a refused send stores nothing, a stored send leaves no open seat in an ended conversation",
+    "a send whose conversation ends between storing the message and the sender's read marker reports the stored message (201), never a refusal",
+    "race: a block committed while a send is in flight — the database answer is final and nothing reaches the blocker after it",
+    "retiring and restoring readable copies (the rollout's maintenance) leaves every seat as it was, in open, closed and ended conversations"
+  ],
+  "observations": {
+    "lateReopenUndidClose": {
+      "sender": 0,
+      "recipient": 0
+    },
+    "blockedSenderHistoryStatus": 200,
+    "blockedSenderVisibleMessages": 2,
+    "closeReopenRace": {
+      "reopenedFirst": 7,
+      "closedFirst": 1
+    },
+    "closeSendRace": {
+      "sendStored": 10,
+      "sendRefused": 2,
+      "refusals": {
+        "conversation_closed": 2
+      }
+    },
+    "storedThenEnded": {
+      "status": 201,
+      "stored": true,
+      "readMarker": "refused: conversation_cleanup_pending"
+    },
+    "blockSendRace": {
+      "storedBeforeBlock": 9,
+      "refused": 3
+    },
+    "maintenance": {
+      "retired": 1,
+      "restored": 87,
+      "retiredAgain": 87,
+      "failed": 0
+    }
+  },
+  "completedAt": "2026-09-14T22:03:35.257Z"
+}

@@ -1,0 +1,233 @@
+{
+  "startedAt": "2026-09-14T22:30:03.789Z",
+  "environment": "isolated current schema (restored point, configuration data only) + compatible migrations incl. the three 2026-09-14 ones; synthetic rows written plaintext-only as the pre-rollout build wrote them; synthetic keys",
+  "steps": [
+    {
+      "name": "verify (compatible)",
+      "exit": 0,
+      "passed": 29,
+      "failed": [],
+      "marks": [
+        "✓ platform_growth_series_v1 exists",
+        "✓ session_user_id_idx exists",
+        "✓ rora_session_store role exists without superuser/bypassrls",
+        "✓ session_store_rows policy exists",
+        "✓ bump_verification_attempt_v1 exists",
+        "✓ verse_invites.token_hash exists and is unique",
+        "✓ verse_invites.token is nullable",
+        "✓ no verse_invites row holds a plaintext token",
+        "✓ every verse_invites row has a token hash",
+        "✓ platform_growth_series_v2 exists",
+        "✓ growth ledger baseline recorded once with a non-negative opening total",
+        "✓ growth ledger triggers armed on rora",
+        "✓ baseline opening total equals the account count at the same instant (no registrations since)",
+        "✓ rora carries email_enc/email_bidx/birth_date_enc/age_band/is_minor",
+        "✓ rora_email_bidx_uniq exists and rora_email_lower_uniq still exists (dual)",
+        "✓ protected_fields_progress_v1 exists",
+        "✓ waitlist_signups_email_bidx_uniq exists",
+        "✓ message tables carry their sealed columns",
+        "✓ main_messages.id accepts an application-chosen value",
+        "✓ owned-mutation functions accept envelopes (one signature each)",
+        "✓ allocate_main_message_id_v1 and protected_conversations_progress_v1 exist",
+        "✓ username_reservations carries sealed/index columns and a nullable address",
+        "✓ age derivatives are guarded and consistent; sealed copies follow readable changes",
+        "✓ message guards exempt only representation-only updates; envelopes follow readable changes",
+        "✓ contact and deletion-window guards admit content-free detachment",
+        "✓ staff-record erasure review takes the subject address, one signature each",
+        "✓ main_messages carries the two-seat block guard",
+        "✓ legacy pre-rewrite URL snapshots are retired (no migration_backup schema)",
+        "✓ readable address columns are nullable and each carries a present-representation check"
+      ],
+      "summary": null,
+      "seconds": 0.1
+    },
+    {
+      "name": "4 backfill",
+      "exit": 0,
+      "passed": 3,
+      "failed": [],
+      "marks": [
+        "✓ backfill pass 1  {\"raced\":0,\"failed\":0}",
+        "✓ invites minted by the older build are hashed  {\"hashed\":0}",
+        "✓ nothing remains unsealed  {\"accounts\":0,\"birthdays\":0,\"pending\":0,\"codes\":0,\"waitlist\":0,\"reservations\":0,\"messages\":{\"dm_messages\":0,\"verse_chat_messages\":0,\"main_messages\":0,\"dm_threads\":0,\"verse_activity_events\":0},\"legacySessions\":0,\"invitePlaintext\":0}"
+      ],
+      "summary": {
+        "step": "backfill",
+        "target": "rehearsal",
+        "passed": 3,
+        "failed": []
+      },
+      "seconds": 0.4
+    },
+    {
+      "name": "5 seal-precheck",
+      "exit": 0,
+      "passed": 1,
+      "failed": [],
+      "marks": [
+        "✓ nothing remains unsealed  {\"accounts\":0,\"birthdays\":0,\"pending\":0,\"codes\":0,\"waitlist\":0,\"reservations\":0,\"messages\":{\"dm_messages\":0,\"verse_chat_messages\":0,\"main_messages\":0,\"dm_threads\":0,\"verse_activity_events\":0},\"legacySessions\":0,\"invitePlaintext\":0}"
+      ],
+      "summary": {
+        "step": "seal-precheck",
+        "target": "rehearsal",
+        "passed": 1,
+        "failed": []
+      },
+      "seconds": 0.1
+    },
+    {
+      "name": "6 apply-sealed (changed SQL)",
+      "exit": 0,
+      "passed": 3,
+      "failed": [],
+      "marks": [
+        "✓ nothing remains unsealed  {\"accounts\":0,\"birthdays\":0,\"pending\":0,\"codes\":0,\"waitlist\":0,\"reservations\":0,\"messages\":{\"dm_messages\":0,\"verse_chat_messages\":0,\"main_messages\":0,\"dm_threads\":0,\"verse_activity_events\":0},\"legacySessions\":0,\"invitePlaintext\":0}",
+        "✓ sealed-phase SQL applied through the ledger  [\"2026-09-13:protected-fields-sealed-v1\"]",
+        "✓ compatible checks still pass (29/29)  []"
+      ],
+      "summary": {
+        "step": "apply-sealed",
+        "target": "rehearsal",
+        "passed": 3,
+        "failed": []
+      },
+      "seconds": 0.2
+    },
+    {
+      "name": "9 retire",
+      "exit": 0,
+      "passed": 3,
+      "failed": [],
+      "marks": [
+        "✓ readable identifiers, birthdays and address copies retired  [{\"t\":\"rora_email\",\"retired\":6,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"rora_birth_date\",\"retired\":6,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"pending_signups\",\"retired\":0,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"oauth_identities\",\"retired\":0,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"waitlis",
+        "✓ readable message bodies and previews retired  [{\"t\":\"dm_messages\",\"retired\":0,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"verse_chat_messages\",\"retired\":0,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"main_messages\",\"retired\":8,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"dm_threads\",\"retired\":0,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"verse_activity_events\",\"",
+        "✓ sealed verification (34/34)  []"
+      ],
+      "summary": {
+        "step": "retire",
+        "target": "rehearsal",
+        "passed": 3,
+        "failed": []
+      },
+      "seconds": 0.4
+    },
+    {
+      "name": "10 post-verify",
+      "exit": 0,
+      "passed": 3,
+      "failed": [],
+      "marks": [
+        "✓ no readable identifier, birthday, address copy, message body or preview remains  {\"accounts\":0,\"birthdays\":0,\"codes\":0,\"oauth\":0,\"reservations\":0,\"settingsSnapshots\":0,\"messages\":{\"dm_messages\":0,\"verse_chat_messages\":0,\"main_messages\":0,\"dm_threads\":0,\"verse_activity_events\":0}}",
+        "✓ no new or replaced function is executable by anon or authenticated  []",
+        "✓ a random sample of envelopes opens with the deployment keys  {\"ok\":20,\"failed\":0}"
+      ],
+      "summary": {
+        "step": "post-verify",
+        "target": "rehearsal",
+        "passed": 3,
+        "failed": []
+      },
+      "seconds": 0.1
+    },
+    {
+      "name": "rollback after step 9",
+      "exit": 0,
+      "passed": 4,
+      "failed": [],
+      "marks": [
+        "✓ readable identifiers, birthdays and address copies restored from envelopes  [{\"t\":\"rora_email\",\"restored\":6,\"failed\":0},{\"t\":\"rora_birth_date\",\"restored\":6,\"failed\":0},{\"t\":\"pending_signups\",\"restored\":0,\"failed\":0},{\"t\":\"oauth_identities\",\"restored\":0,\"failed\":0},{\"t\":\"waitlist_signups\",\"restored\":0,\"failed\":0},{\"t\":\"username_reservations\",\"restored\":0,\"failed\":0},{\"t\":\"username_reservation_req",
+        "✓ readable message bodies and previews restored from envelopes  [{\"t\":\"dm_messages\",\"restored\":0,\"failed\":0},{\"t\":\"verse_chat_messages\",\"restored\":0,\"failed\":0},{\"t\":\"main_messages\",\"restored\":8,\"failed\":0},{\"t\":\"dm_threads\",\"restored\":0,\"failed\":0},{\"t\":\"verse_activity_events\",\"restored\":0,\"failed\":0}]",
+        "✓ every sealed account address is readable again, envelopes kept  {\"total\":6,\"readable\":6,\"sealed\":6}",
+        "✓ every sealed message body is readable again  {\"dm_messages\":{\"readable\":0,\"sealed\":0},\"verse_chat_messages\":{\"readable\":0,\"sealed\":0},\"main_messages\":{\"readable\":8,\"sealed\":8},\"dm_threads\":{\"readable\":0,\"sealed\":0},\"verse_activity_events\":{\"readable\":0,\"sealed\":0}}"
+      ],
+      "summary": {
+        "step": "rollback",
+        "target": "rehearsal",
+        "passed": 4,
+        "failed": []
+      },
+      "seconds": 0.3
+    },
+    {
+      "name": "9 retire again",
+      "exit": 0,
+      "passed": 3,
+      "failed": [],
+      "marks": [
+        "✓ readable identifiers, birthdays and address copies retired  [{\"t\":\"rora_email\",\"retired\":6,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"rora_birth_date\",\"retired\":6,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"pending_signups\",\"retired\":0,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"oauth_identities\",\"retired\":0,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"waitlis",
+        "✓ readable message bodies and previews retired  [{\"t\":\"dm_messages\",\"retired\":0,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"verse_chat_messages\",\"retired\":0,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"main_messages\",\"retired\":8,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"dm_threads\",\"retired\":0,\"raced\":0,\"refused\":0,\"failed\":0,\"reasons\":{}},{\"t\":\"verse_activity_events\",\"",
+        "✓ sealed verification (34/34)  []"
+      ],
+      "summary": {
+        "step": "retire",
+        "target": "rehearsal",
+        "passed": 3,
+        "failed": []
+      },
+      "seconds": 0.4
+    },
+    {
+      "name": "10 post-verify again",
+      "exit": 0,
+      "passed": 3,
+      "failed": [],
+      "marks": [
+        "✓ no readable identifier, birthday, address copy, message body or preview remains  {\"accounts\":0,\"birthdays\":0,\"codes\":0,\"oauth\":0,\"reservations\":0,\"settingsSnapshots\":0,\"messages\":{\"dm_messages\":0,\"verse_chat_messages\":0,\"main_messages\":0,\"dm_threads\":0,\"verse_activity_events\":0}}",
+        "✓ no new or replaced function is executable by anon or authenticated  []",
+        "✓ a random sample of envelopes opens with the deployment keys  {\"ok\":20,\"failed\":0}"
+      ],
+      "summary": {
+        "step": "post-verify",
+        "target": "rehearsal",
+        "passed": 3,
+        "failed": []
+      },
+      "seconds": 0.1
+    },
+    {
+      "name": "verify --phase=sealed",
+      "exit": 0,
+      "passed": 34,
+      "failed": [],
+      "marks": [
+        "✓ platform_growth_series_v1 exists",
+        "✓ session_user_id_idx exists",
+        "✓ rora_session_store role exists without superuser/bypassrls",
+        "✓ session_store_rows policy exists",
+        "✓ bump_verification_attempt_v1 exists",
+        "✓ verse_invites.token_hash exists and is unique",
+        "✓ verse_invites.token is nullable",
+        "✓ no verse_invites row holds a plaintext token",
+        "✓ every verse_invites row has a token hash",
+        "✓ platform_growth_series_v2 exists",
+        "✓ growth ledger baseline recorded once with a non-negative opening total",
+        "✓ growth ledger triggers armed on rora",
+        "✓ baseline opening total equals the account count at the same instant (no registrations since)",
+        "✓ rora carries email_enc/email_bidx/birth_date_enc/age_band/is_minor",
+        "✓ rora_email_bidx_uniq exists and rora_email_lower_uniq still exists (dual)",
+        "✓ protected_fields_progress_v1 exists",
+        "✓ waitlist_signups_email_bidx_uniq exists",
+        "✓ message tables carry their sealed columns",
+        "✓ main_messages.id accepts an application-chosen value",
+        "✓ owned-mutation functions accept envelopes (one signature each)",
+        "✓ allocate_main_message_id_v1 and protected_conversations_progress_v1 exist",
+        "✓ username_reservations carries sealed/index columns and a nullable address",
+        "✓ age derivatives are guarded and consistent; sealed copies follow readable changes",
+        "✓ message guards exempt only representation-only updates; envelopes follow readable changes",
+        "✓ contact and deletion-window guards admit content-free detachment",
+        "✓ staff-record erasure review takes the subject address, one signature each",
+        "✓ main_messages carries the two-seat block guard",
+        "✓ legacy pre-rewrite URL snapshots are retired (no migration_backup schema)",
+        "✓ readable address columns are nullable and each carries a present-representation check",
+        "✓ save_user_v2 and validate_birth_date_v1 exist",
+        "✓ no account keeps a readable address beside its sealed one",
+        "✓ no account keeps a readable birthday beside its sealed one",
+        "✓ no address copy stays readable (pending signups, codes, OAuth, waitlist, reservations, requests, settings snapshots)",
+        "✓ no message keeps a readable body beside its sealed one"
+      ],
+      "summary": null,
+      "seconds": 0.1
+    }
+  ],
+  "finishedAt": "2026-09-14T22:30:05.974Z"
+}

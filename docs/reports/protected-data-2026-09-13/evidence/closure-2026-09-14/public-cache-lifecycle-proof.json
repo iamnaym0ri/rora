@@ -1,0 +1,11 @@
+{
+  "observedAt": "2026-09-14T21:39:28.584Z",
+  "scope": "Actual isolated schema; synthetic rows rolled back; no Storage/CDN requests",
+  "checks": [
+    "skipped upsert does not overwrite a real reference or create a phantom one",
+    "replacement queues original and registered derivative while preserving the new object",
+    "invalid persona parents grant nothing and do not poison a separate valid private/public parent",
+    "Main last-seat removal uses its real bigint identity and fences only a closed thread"
+  ],
+  "complete": true
+}

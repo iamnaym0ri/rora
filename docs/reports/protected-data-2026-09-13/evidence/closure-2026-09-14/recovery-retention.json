@@ -1,0 +1,92 @@
+{
+  "observedAt": "2026-09-14T22:18:25.766114+00:00",
+  "finding": {
+    "before": "keepDaily: 7 meant the seven newest points by name, removed only after a successful new point (commit 859c2219). Several runs on one day each took a place; skipped days left older points (a ten-day-old point after a five-day gap); failures removed nothing (every point aged without limit), and the next success still kept points older than seven days (nineteen days in the controlled-clock contrast). Failures wrote state 'failed' only; nothing defined review, escalation or pruning.",
+    "after": "keepDaily: 7 keeps the newest point of each of the seven most recent UTC days (today and the six before it) and removes every other point on every run, successful or failed, under the job's lock and only for an approved destination that passes the backup's own checks. The newest completed point is kept whatever its age; while it is older than the window the status says lastUsablePointPastWindow and the review is escalated; the next successful point removes it. Review: required for a failed run, retention not applied, a newest point older than 26 h, unrecognized files, no usable point, a future-dated point, or the last usable point past the window; escalated for the last four, retention not applied, or a newest point older than 36 h; it stays open across runs (since/escalatedSince) and closes into lastIncident. Logged at journal priority 3 (required) or 2 (escalated)."
+  },
+  "controlledClockTests": {
+    "file": "infra/vps/test_recovery_retention.py",
+    "workstation": "Python 3.12.3 under unshare -r: 9/9",
+    "vps": "Python 3.14.4 as root: 9/9",
+    "cases": [
+      "normal daily runs",
+      "several runs on one day (contrast: count rule kept 3)",
+      "skipped days (contrast: count rule kept a 10-day-old point)",
+      "repeated failures then the next success (contrast: count rule kept 7 points, the oldest 19 days old)",
+      "unapproved or unsafe destination never pruned",
+      "links, foreign names and pending files never removed",
+      "lock held by a run",
+      "no usable point and future-dated point escalate",
+      "status fields and journal priority"
+    ]
+  },
+  "archiveProof": "tests/recoveryArchive.pgproof.mjs 15 checks (expire called with the new signature)",
+  "livePreviewBeforeInstall": {
+    "rora-recovery-20260914T041639Z.cms": "keep",
+    "rora-recovery-20260913T234700Z.cms": "keep",
+    "rora-recovery-20260913T234539Z.cms": "removed by the next run (same UTC day as a newer point)"
+  },
+  "cliFailureOnHost": {
+    "config": "throwaway, /tmp, certificate missing",
+    "exit": 1,
+    "errorCode": "recovery_public_certificate_required",
+    "retention": {
+      "points": 2,
+      "removed": 2,
+      "lastUsablePointPastWindow": false
+    },
+    "review": {
+      "required": true,
+      "escalated": false,
+      "reasons": [
+        "backup_failed"
+      ]
+    }
+  },
+  "installed": {
+    "sha256": "6c3938074582517c9843649b75476bc3553430aa5c916c815351e707373fde16",
+    "equalsRepository": true,
+    "timer": "enabled, unchanged",
+    "nextRun": "2026-09-15T04:17:19Z (timer, unchanged schedule)"
+  },
+  "realRun": {
+    "state": "succeeded",
+    "completedAt": "2026-09-14T22:18:25.766114+00:00",
+    "durationSeconds": 24.61,
+    "bytes": 114879919,
+    "objects": 471,
+    "point": "rora-recovery-20260914T221815Z.cms",
+    "destinationMode": "same_host",
+    "survivesHostLoss": false,
+    "retention": {
+      "keepDaily": 7,
+      "windowStartsAt": "2026-09-08T00:00:00+00:00",
+      "points": 2,
+      "removed": 2,
+      "unrecognized": 0,
+      "newestPointAt": "2026-09-14T22:18:15+00:00",
+      "oldestPointAt": "2026-09-13T23:47:00+00:00",
+      "lastUsablePointPastWindow": false
+    },
+    "review": {
+      "required": false,
+      "escalated": false,
+      "reasons": []
+    }
+  },
+  "pointsAfter": [
+    "rora-recovery-20260913T234700Z.cms",
+    "rora-recovery-20260914T221815Z.cms"
+  ],
+  "removedByTheRealRun": [
+    "rora-recovery-20260913T234539Z.cms (same day as 20260913T234700Z)",
+    "rora-recovery-20260914T041639Z.cms (same day as 20260914T221815Z)"
+  ],
+  "journalPriority": {
+    "infoLine": 6,
+    "errorLine": 3,
+    "criticalLine": 2,
+    "listedByJournalctlPErr": 2,
+    "method": "transient systemd unit importing the installed script"
+  }
+}

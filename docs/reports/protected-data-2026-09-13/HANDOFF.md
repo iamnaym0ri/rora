@@ -14,13 +14,20 @@ stays paused. Data VPS `rora-data-vps` (`ssh -o HostName=100.115.119.16 rora-vps
 `backend-logic/scripts/protectedRollout.mjs` and `backend-logic/scripts/protectedDataMigrations.mjs`
 (ledger `public.rora_legal_migrations`).
 
+**Changed on 14 Sept by the closure pass** (each change is marked ⟳ below; [CLOSURE.md](CLOSURE.md) has the reasons and evidence):
+three more compatible migrations are applied and `verify` now has 29 checks (A); the backup job's retention rule and
+review are installed, and steps 1, 5 and 10 also require its review to be clear; the sealed-phase SQL file changed and
+was rehearsed with the new migrations present (6); retained recovery points can include one kept past seven days
+while backups fail (10, C); the Privacy r8 candidate describes the state after step 10 and must not become active
+before it passes.
+
 ## A. Already done — do not repeat
 
 | What | State, verified 2026-09-14 |
 |---|---|
-| Compatible migrations | `2026-09-12:platform-growth-v1`, `2026-09-13:protected-sessions-v1`, `2026-09-13:protected-tokens-v1`, `2026-09-13:platform-growth-ledger-v1`, `2026-09-13:protected-fields-v1`, `2026-09-13:protected-conversations-v1`, `2026-09-13:protected-fields-copies-v1`, `2026-09-14:url-rewrite-snapshots-retired-v1`. Every file hash equals its ledger row; `verify` passes 26/26. The sealed phase (`2026-09-13:protected-fields-sealed-v1`) is **not** applied. |
+| Compatible migrations | `2026-09-12:platform-growth-v1`, `2026-09-13:protected-sessions-v1`, `2026-09-13:protected-tokens-v1`, `2026-09-13:platform-growth-ledger-v1`, `2026-09-13:protected-fields-v1`, `2026-09-13:protected-conversations-v1`, `2026-09-13:protected-fields-copies-v1`, `2026-09-14:url-rewrite-snapshots-retired-v1`, and ⟳ `2026-09-14:purge-detachment-guards-v1`, `2026-09-14:admin-erasure-subject-address-v1`, `2026-09-14:main-message-block-guard-v1` (applied 14 Sept; they work with both builds). Every file hash equals its ledger row; `verify` passes ⟳ 29/29. The sealed phase (`2026-09-13:protected-fields-sealed-v1`) is **not** applied. |
 | Railway `rora` variables | `RORA_DATA_KEY_ACTIVE`/`_K1`, `RORA_INDEX_KEY_ACTIVE`/`_K1`, `RORA_VERIFIER_KEY_ACTIVE`/`_K1` (fingerprints equal the recovery bundle), `SESSION_DATABASE_URL` (narrow session role), `RORA_PROTECTED_FIELDS=dual` and `RORA_PROTECTED_CONVERSATIONS=dual`. The two modes were saved on 2026-09-14 at 05:55 UTC with deploys skipped. The serving build `7d26fa12` never reads them; they take effect with the push. `RORA_SESSION_LEGACY_READS` and `RORA_INVITE_LEGACY_LOOKUP` are unset, which means `true`. |
-| Recovery | Daily encrypted points, key tested, restore proved (REPORT §3). |
+| Recovery | Daily encrypted points, key tested, restore proved (REPORT §3). ⟳ Retention rule and review installed 14 Sept 22:18 UTC (script SHA-256 `6c393807…`) and proved by a real run: the newest point of each of the last seven UTC days, removed on every run; the most recent successful point kept past that while backups fail; `status.json` carries `retention` and `review`. |
 | Audience cron | No schedule, no-op start command, no source, no staged change (REPORT §7). |
 
 ## B. The sequence
@@ -38,9 +45,9 @@ ENVF=/home/iamnaym0ri/projects/rora/backend-logic/.env
 node --env-file=$ENVF scripts/protectedRollout.mjs preflight
 ```
 
-Every line must be ✓: a recovery point from the last 26 hours with a tested key, the bundle present with keys equal
-to this environment and to Railway, compatible migrations 26/26, the narrow session role, modes `dual`, and
-`backend-logic` and `shared` committed.
+Every line must be ✓: a recovery point from the last 26 hours with a tested key, ⟳ the backup job's retention applied
+with no open review, the bundle present with keys equal to this environment and to Railway, compatible migrations
+⟳ 29/29, the narrow session role, modes `dual`, and `backend-logic` and `shared` committed.
 
 ### 2. Push — you
 
@@ -54,7 +61,9 @@ git push origin main
 ```
 
 This push deploys every commit since `7d26fa12`: the Hub and Discord repairs, the A01–A10 repairs, Platform
-Growth and this programme (REPORT §9). Your own `docs/parking*` edits are not part of it. Pass
+Growth and this programme (REPORT §9), ⟳ including the closure fixes: the deletion purge reads a sealed subject
+address, Main direct messages answer blocks and ended conversations with 403/409 instead of 500, a late reopen no
+longer undoes a newer close, and a stored message is never reported as refused. Your own `docs/parking*` edits are not part of it. Pass
 `--candidate=$CANDIDATE` to every later step, so a later local commit cannot change what the checks compare with.
 
 ### 3. Verify the deployment — read-only
@@ -99,8 +108,10 @@ ssh -o HostName=100.115.119.16 rora-vps 'sudo systemctl start rora-recovery.serv
 node --env-file=$ENVF scripts/protectedRollout.mjs seal-precheck --candidate=$CANDIDATE --backfill-finished-at=$BACKFILL_AT
 ```
 
-The precheck requires nothing left unsealed, a successful point completed after `BACKFILL_AT`, and no older backend
-build serving.
+The precheck requires nothing left unsealed, a successful point completed after `BACKFILL_AT`, ⟳ the job's review
+clear (`"review": {"required": false, …}` in the status), and no older backend build serving. If the review is open,
+`reasons` names why (`backup_failed`, `newest_point_older_than_a_day`, `last_usable_point_kept_past_retention_window`, …);
+fix the cause and start the service again.
 
 ### 6. Sealed-phase SQL — through the ledger
 
@@ -109,6 +120,13 @@ node --env-file=$ENVF scripts/protectedRollout.mjs apply-sealed --candidate=$CAN
 ```
 
 It repeats the precheck, applies `2026-09-13:protected-fields-sealed-v1`, and verifies the compatible checks again.
+
+⟳ The sealed-phase file changed on 14 Sept (SHA-256 `95d8382f…`, was `5c3fff4e…`): it no longer defines a second
+`admin_privacy_candidates_internal_v1`, which made every one-argument call ambiguous; the address argument now comes
+from the compatible `admin-erasure-subject-address-v1`. The ledger records whatever hash is applied at this step. The
+changed steps were rehearsed on an isolated copy of the current schema with synthetic rows and keys: backfill,
+precheck, this step, retire, post-verify, rollback, retire and post-verify all pass; compatible 29/29 after the
+sealed SQL, sealed 34/34 (`evidence/closure-2026-09-14/rollout-changed-steps-rehearsal.json`).
 
 ### 7. Sealed modes — you, in Railway → rora → Variables
 
@@ -157,10 +175,16 @@ node --env-file=$ENVF scripts/protectedRollout.mjs post-verify
 
 It requires no readable address, birthday, copy, body or preview; no new or replaced function executable by
 `anon` or `authenticated`; a random sample of envelopes that opens with the deployment keys; a fresh recovery
-point; and healthy production checks.
+point ⟳ with the job's review clear; and healthy production checks.
 
-Afterwards the retired readable values still exist inside recovery points taken before step 9 until they expire
-(seven daily points), and in database WAL until it is recycled.
+Afterwards the retired readable values still exist inside recovery points taken before step 9 until the job removes
+those points: ⟳ normally about seven days (each run keeps the newest point of each of the last seven UTC days), and
+longer if backups fail, because the most recent successful point is kept until a newer one succeeds. They also remain
+in database WAL until it is recycled.
+
+⟳ **Privacy r8.** The candidate's #p12 describes this completed state. It may become active only after steps 6–10
+have passed; if a notice were shown earlier, #p12 would have to describe the partial coverage instead
+(`policy-redline.md`, `policy-selection.json`).
 
 ## C. Rollback
 
@@ -179,6 +203,8 @@ Afterwards the retired readable values still exist inside recovery points taken 
 
   The rehearsal showed every envelope kept, and both builds signing in an account created in sealed mode afterwards.
   Returning to `7d26fa12` without this restore is not a recovery plan.
-- **Keys.** Never remove `RORA_*_KEY_K1` from Railway or from the bundle while any row, or any recovery point
-  younger than seven days, names `k1`.
+- **Keys.** Never remove `RORA_*_KEY_K1` from Railway or from the bundle while any row, or any retained recovery
+  point, names `k1`. ⟳ A retained point can be older than seven days: the most recent successful point is kept while
+  backups fail. The bundle's `README-RESTORE.md` says "(seven days)"; this rule supersedes it. The bundle archive is
+  unchanged so its recorded SHA-256 still holds.
 - **Restoring data.** Follow `README-RESTORE.md` inside the recovery bundle.
