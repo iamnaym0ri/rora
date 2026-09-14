@@ -16,6 +16,20 @@ import { selectVerseBoundSubaccountIds } from "./services/channelHubChatAuthorit
 import { TERMINAL_STATUS_IN_LIST } from "./lifecycle/verseLifecycleStatus.js";
 import { emitLookIntoThreadChanged } from "../realtimeArch/realtimeEmit.js";
 import { effectiveBuilderSurface } from "./shared/verseOwnerSurface.js";
+import { randomUUID } from "node:crypto";
+import {
+  activityPreviewFields,
+  messageColumns,
+  mutationArguments,
+  openActivityRow,
+  openActivityRows,
+  openMessageRow,
+  openMessageRows,
+  openThreadRow,
+  previewOf,
+  protectedConversationsMode,
+  threadPreviewColumns,
+} from "../roraArch/contracts/protectedConversations.js";
 
 const requireCjs = createRequire(import.meta.url);
 const recipeCreationPolicy = requireCjs("./templateCompiler/recipeCreationPolicy.cjs");
@@ -670,7 +684,7 @@ export async function createDmThreadRow({ verseType, isGroup, title, createdBySu
     .single();
 
   if (error) throw error;
-  return data;
+  return openThreadRow({ row: data });
 }
 
 export async function addDmMembers({ threadId, subAccIds }) {
@@ -789,7 +803,10 @@ export async function getDmThreadsByIds({ threadIds, verseType, selfSubAccId }) 
   const selfUserId = subById.get(String(selfSubAccId))?.user_id;
   if (!selfUserId) throw Object.assign(new Error("Contact authority unavailable"), {code:"contact_authority_unavailable"});
   const blocked = new Set(selfUserId ? [...(await getBlockedUserIds(selfUserId)), ...(await getBlockedByUserIds(selfUserId))].map(Number) : []);
-  return (threads || []).map((t) => {
+  return (threads || []).map((row) => {
+    // Opened before the masking below, so a blocked sender's preview is
+    // nulled as readable text and no envelope survives on the thread.
+    const t = openThreadRow({ row });
     const members = (memberships || [])
       .filter((row) => String(row.thread_id) === String(t.id))
       .map((row) => {
@@ -847,6 +864,7 @@ export async function getDmMessages({ threadId, limit = 50, before }) {
       thread_id,
       sender_subaccount_id,
       content,
+      content_enc,
       media_url,
       media_type,
       media_storage_provider,
@@ -869,7 +887,7 @@ export async function getDmMessages({ threadId, limit = 50, before }) {
 
   const { data, error } = await q;
   if (error) throw error;
-  return data || [];
+  return openMessageRows({ table: "dm_messages", rows: data || [] });
 }
 
 export async function insertDmMessage({
@@ -883,12 +901,16 @@ export async function insertDmMessage({
   mediaStorageObjectKey = null,
   replyToMessageId,
 }) {
+  // The envelope is bound to the row id, so the id is chosen here rather
+  // than by the database default.
+  const id = randomUUID();
   const { data, error } = await supabase
     .from("dm_messages")
     .insert({
+      id,
       thread_id: threadId,
       sender_subaccount_id: senderSubAccId,
-      content: content ?? null,
+      ...messageColumns({ table: "dm_messages", id, text: content }),
       media_url: mediaUrl ?? null,
       media_type: mediaType ?? null,
       media_storage_provider: mediaStorageProvider,
@@ -903,29 +925,56 @@ export async function insertDmMessage({
   // A doorbell, not the row: the client refetches incrementally from its cursor
   // and that path applies the Verse-bound sender projection a raw row would not.
   emitLookIntoThreadChanged({ threadId });
-  return data;
+  return openMessageRow({ table: "dm_messages", row: data });
 }
 
 export async function getDmMessageForMutation({ messageId, threadId }) {
   const { data, error } = await supabase
     .from("dm_messages")
-    .select("id, thread_id, sender_subaccount_id, content, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, attachments, reply_to_message_id, created_at, edited_at")
+    .select("id, thread_id, sender_subaccount_id, content, content_enc, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, attachments, reply_to_message_id, created_at, edited_at")
     .eq("id", String(messageId))
     .eq("thread_id", String(threadId))
     .maybeSingle();
   if (error) throw error;
-  return data || null;
+  return data ? openMessageRow({ table: "dm_messages", row: data }) : null;
 }
 
 export async function mutateOwnedDmMessage({ messageId, senderSubAccId, operation, content = null }) {
+  const op = String(operation);
+  // The function trims the readable text before it validates and stores it;
+  // the envelope has to carry that same text, so the trim happens here too.
+  const text = content == null ? "" : String(content).trim();
   const { data, error } = await supabase.rpc("mutate_owned_dm_message_v1", {
     p_message_id: String(messageId),
     p_sender_subaccount_id: Number(senderSubAccId),
-    p_operation: String(operation),
-    p_content: content == null ? null : String(content),
+    p_operation: op,
+    ...(op === "edit"
+      ? mutationArguments({ table: "dm_messages", id: messageId, text })
+      : { p_content: null, p_content_enc: null }),
   });
   if (error) throw error;
-  return Array.isArray(data) ? data[0] || null : data || null;
+  const semantic = Array.isArray(data) ? data[0] || null : data || null;
+  if (!semantic?.result) return semantic;
+
+  // The function derives the thread preview only while the latest body is
+  // readable in the database. Once bodies are sealed it clears the preview
+  // and hands back `latest` so the application — the only holder of a key —
+  // writes the preview itself. `latest` is a hint for that step, not part of
+  // the message the caller gets back.
+  const { latest, ...message } = semantic.result;
+  const result = openMessageRow({ table: "dm_messages", row: message });
+  if (latest && protectedConversationsMode() !== "off") {
+    const opened = openMessageRow({ table: "dm_messages", row: latest });
+    await touchDmThreadPreview({
+      threadId: result.thread_id,
+      // The same rule the function applies while bodies are readable: a media
+      // URL or a marker previews as "[media]", anything else as its text.
+      lastMessageText: previewOf({ text: opened.content, hasMedia: !!opened.media_url }),
+      lastSenderSubAccId: opened.sender_subaccount_id,
+      lastMessageAt: opened.created_at,
+    });
+  }
+  return { ...semantic, result };
 }
 
 export async function touchDmThread({ threadId, lastMessageText, lastSenderSubAccId }) {
@@ -933,7 +982,7 @@ export async function touchDmThread({ threadId, lastMessageText, lastSenderSubAc
     .from("dm_threads")
     .update({
       updated_at: new Date().toISOString(),
-      last_message_text: lastMessageText ?? null,
+      ...threadPreviewColumns({ threadId, text: lastMessageText }),
       last_message_at: new Date().toISOString(),
       last_sender_subaccount_id: lastSenderSubAccId ?? null,
     })
@@ -942,7 +991,29 @@ export async function touchDmThread({ threadId, lastMessageText, lastSenderSubAc
     .single();
 
   if (error) throw error;
-  return data;
+  return openThreadRow({ row: data });
+}
+
+// The preview after an owned mutation: the function that ran it cannot read
+// a sealed body, so the application supplies the text it opened.
+// `last_message_at` belongs to the message the preview describes, not to
+// the moment of writing, which is why it is taken from the caller.
+export async function touchDmThreadPreview({ threadId, lastMessageText, lastSenderSubAccId, lastMessageAt = null }) {
+  const patch = {
+    updated_at: new Date().toISOString(),
+    ...threadPreviewColumns({ threadId, text: lastMessageText }),
+    last_sender_subaccount_id: lastSenderSubAccId ?? null,
+  };
+  if (lastMessageAt) patch.last_message_at = lastMessageAt;
+  const { data, error } = await supabase
+    .from("dm_threads")
+    .update(patch)
+    .eq("id", threadId)
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return openThreadRow({ row: data });
 }
 
 export async function searchSubAccounts({ verseType, query, limit = 8, excludeUserId }) {
@@ -1055,6 +1126,7 @@ export async function getLatestRoomMessage({
       channel_key,
       sender_subaccount_id,
       content,
+      content_enc,
       reply_to_message_id,
       media_url,
       media_type,
@@ -1082,7 +1154,7 @@ export async function getLatestRoomMessage({
     .maybeSingle();
 
   if (error) throw error;
-  return data || null;
+  return data ? openMessageRow({ table: "verse_chat_messages", row: data }) : null;
 }
 
 export async function countUnreadRoomMessages({
@@ -1123,6 +1195,7 @@ export async function getRoomMessages({ verseType, channelKey, limit = 50, befor
       channel_key,
       sender_subaccount_id,
       content,
+      content_enc,
       reply_to_message_id,
       media_url,
       media_type,
@@ -1144,7 +1217,7 @@ export async function getRoomMessages({ verseType, channelKey, limit = 50, befor
 
   const { data, error } = await q;
   if (error) throw error;
-  return data || [];
+  return openMessageRows({ table: "verse_chat_messages", rows: data || [] });
 }
 
 export async function sendRoomMessage({
@@ -1159,13 +1232,17 @@ export async function sendRoomMessage({
   mediaStorageBucket = null,
   mediaStorageObjectKey = null,
 }) {
+  // The envelope is bound to the row id, so the id is chosen here rather
+  // than by the database default.
+  const id = randomUUID();
   const { data, error } = await supabase
     .from("verse_chat_messages")
     .insert([{
+      id,
       verse_type: verseType,
       channel_key: channelKey,
       sender_subaccount_id: senderSubAccId,
-      content,
+      ...messageColumns({ table: "verse_chat_messages", id, text: content }),
       reply_to_message_id: replyToId,
       media_url: mediaUrl,
       media_type: mediaType,
@@ -1174,13 +1251,13 @@ export async function sendRoomMessage({
       media_storage_object_key: mediaStorageObjectKey,
     }])
     .select(`
-      id, verse_type, channel_key, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, created_at, edited_at,
+      id, verse_type, channel_key, sender_subaccount_id, content, content_enc, reply_to_message_id, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, created_at, edited_at,
       sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (id, profiledata)
     `)
     .single();
 
   if (error) throw error;
-  return data;
+  return openMessageRow({ table: "verse_chat_messages", row: data });
 }
 
 export async function upsertChatPresence({ verseType, channelKey, subAccId }) {
@@ -2002,7 +2079,7 @@ export async function upsertActivity(args) {
       .single();
 
     if (error) throw error;
-    return data;
+    return openActivityRow({ row: data });
   }
 
   const { data, error } = await supabase.rpc("upsert_activity_event_rollup", {
@@ -2020,7 +2097,7 @@ export async function upsertActivity(args) {
 
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new Error("upsertActivity rpc returned null/empty");
-  return row;
+  return openActivityRow({ row });
 }
 
 export async function getActivityByDedupeKey({ verseType, recipientSubAccId, dedupeKey }) {
@@ -2033,7 +2110,7 @@ export async function getActivityByDedupeKey({ verseType, recipientSubAccId, ded
     .maybeSingle();
 
   if (error) throw error;
-  return data;
+  return openActivityRow({ row: data });
 }
 
 // “Like upsert” style wrappers (what you asked for)
@@ -2103,6 +2180,16 @@ export async function upsertFollowActivity({
   });
 }
 
+// The preview copy inside an activity payload. Outside `off` the sealed key
+// is always present — an envelope or null — so a rollup that merges the new
+// payload over the stored one can never keep a stale envelope beside a fresh
+// preview. In `off` the payload keeps its historical shape.
+function dmActivityPayload({ recipientSubAccId, threadId, messagePreview, actor, actors, intent }) {
+  const preview = activityPreviewFields({ recipientSubAccId, objectType: "dm_thread", objectId: threadId, text: messagePreview });
+  const sealedKey = protectedConversationsMode() === "off" ? {} : { messagePreviewEnc: null };
+  return { ...sealedKey, ...preview, actor, actors, intent };
+}
+
 export async function upsertDmMessageActivity({
   verseType,
   recipientSubAccId,
@@ -2121,7 +2208,7 @@ export async function upsertDmMessageActivity({
     activityType: "dm_message",
     objectType: "dm_thread",
     objectId: threadId,
-    payload: { messagePreview, actor, actors, intent },
+    payload: dmActivityPayload({ recipientSubAccId, threadId, messagePreview, actor, actors, intent }),
     dedupeKey,
   });
 }
@@ -2160,7 +2247,7 @@ export async function listActivities({ verseType, recipientSubAccId, limit = 30,
     .limit(limit);
 
   if (error) throw error;
-  return data || [];
+  return openActivityRows({ rows: data || [] });
 }
 
 export async function countUnreadActivities({ verseType, recipientSubAccId }) {
@@ -4426,6 +4513,7 @@ export async function getRoomMessagesByRoomId({
       channel_id,
       sender_subaccount_id,
       content,
+      content_enc,
       reply_to_message_id,
       media_url,
       media_type,
@@ -4449,7 +4537,7 @@ export async function getRoomMessagesByRoomId({
 
   const { data, error } = await q;
   if (error) throw error;
-  return data || [];
+  return openMessageRows({ table: "verse_chat_messages", rows: data || [] });
 }
 
 // Minimal reply-target lookup for the authoritative chat boundary.  Content
@@ -4470,22 +4558,30 @@ export async function getVerseChatMessageForMutation({ messageId }) {
   if (messageId == null || String(messageId).trim() === "") return null;
   const { data, error } = await supabase
     .from("verse_chat_messages")
-    .select("id, verse_type, channel_key, room_id, channel_id, recipe_instance_id, sender_subaccount_id, content, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, reply_to_message_id, created_at, edited_at")
+    .select("id, verse_type, channel_key, room_id, channel_id, recipe_instance_id, sender_subaccount_id, content, content_enc, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, reply_to_message_id, created_at, edited_at")
     .eq("id", String(messageId))
     .maybeSingle();
   if (error) throw error;
-  return data || null;
+  return data ? openMessageRow({ table: "verse_chat_messages", row: data }) : null;
 }
 
 export async function mutateOwnedVerseChatMessage({ messageId, senderSubAccId, operation, content = null }) {
+  const op = String(operation);
+  // Trimmed here for the same reason as the DM edit: the envelope must carry
+  // exactly the text the function stores in the readable column.
+  const text = content == null ? "" : String(content).trim();
   const { data, error } = await supabase.rpc("mutate_owned_verse_chat_message_v1", {
     p_message_id: String(messageId),
     p_sender_subaccount_id: Number(senderSubAccId),
-    p_operation: String(operation),
-    p_content: content == null ? null : String(content),
+    p_operation: op,
+    ...(op === "edit"
+      ? mutationArguments({ table: "verse_chat_messages", id: messageId, text })
+      : { p_content: null, p_content_enc: null }),
   });
   if (error) throw error;
-  return Array.isArray(data) ? data[0] || null : data || null;
+  const semantic = Array.isArray(data) ? data[0] || null : data || null;
+  if (!semantic?.result) return semantic;
+  return { ...semantic, result: openMessageRow({ table: "verse_chat_messages", row: semantic.result }) };
 }
 
 // PHASE 11UX v2 — Channel Hub recipe completion pass.
@@ -4930,12 +5026,16 @@ export async function sendRoomMessageByRoomId({
   // analytics and the chat disappearance debugging trail. Nullable.
   recipeInstanceId = null,
 }) {
+  // The envelope is bound to the row id, so the id is chosen here rather
+  // than by the database default.
+  const id = randomUUID();
   const insertRow = {
+    id,
     verse_type: verseType,
     channel_key: channelKey,
     room_id: roomId,
     sender_subaccount_id: senderSubAccId,
-    content,
+    ...messageColumns({ table: "verse_chat_messages", id, text: content }),
     reply_to_message_id: replyToId,
     media_url: mediaUrl,
     media_type: mediaType,
@@ -4950,12 +5050,12 @@ export async function sendRoomMessageByRoomId({
     .from("verse_chat_messages")
     .insert([insertRow])
     .select(`
-      id, verse_type, channel_key, room_id, channel_id, recipe_instance_id, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, created_at, edited_at,
+      id, verse_type, channel_key, room_id, channel_id, recipe_instance_id, sender_subaccount_id, content, content_enc, reply_to_message_id, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, created_at, edited_at,
       sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (id, profiledata)
     `)
     .single();
   if (error) throw error;
-  return data;
+  return openMessageRow({ table: "verse_chat_messages", row: data });
 }
 
 // ─────────────────────────────────────────────────────────────────────

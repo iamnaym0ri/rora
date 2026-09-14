@@ -104,19 +104,24 @@ export function emitProfileActivityChanged(userId) {
  */
 export function shapeThreadMessage(row) {
   if (!row || typeof row !== "object") return null;
-  const id = row.id ?? row.message_id ?? null;
+  // A sealed copy (`body_enc`) never leaves the server. The model opens the
+  // row before it gets here; the shape is built field by field so an
+  // envelope could not ride through anyway — the strip keeps that true even
+  // if a future field is added by spreading.
+  const { body_enc: _sealed, ...safe } = row;
+  const id = safe.id ?? safe.message_id ?? null;
   if (id == null) return null;
   return {
     id: String(id),
-    threadId: String(row.thread_id ?? row.threadId ?? ""),
+    threadId: String(safe.thread_id ?? safe.threadId ?? ""),
     // `main_messages` names it `sender_id`; the other two spellings are the
     // shapes a forwarded/normalized row can arrive in.
-    senderId: row.sender_id ?? row.sender_user_id ?? row.senderId ?? null,
-    body: row.body ?? null,
-    meta: projectMediaDeep(row.meta ?? null),
-    attachments: projectMediaDeep(row.attachments ?? null),
-    createdAt: row.created_at ?? row.createdAt ?? null,
-    editedAt: row.edited_at ?? row.editedAt ?? null,
+    senderId: safe.sender_id ?? safe.sender_user_id ?? safe.senderId ?? null,
+    body: safe.body ?? null,
+    meta: projectMediaDeep(safe.meta ?? null),
+    attachments: projectMediaDeep(safe.attachments ?? null),
+    createdAt: safe.created_at ?? safe.createdAt ?? null,
+    editedAt: safe.edited_at ?? safe.editedAt ?? null,
   };
 }
 

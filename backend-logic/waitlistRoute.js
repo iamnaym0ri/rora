@@ -116,7 +116,9 @@ router.post("/", rateLimit, validate(waitlistSchema), async (req, res) => {
     const { error } = await supabase
       .from("waitlist_signups")
       .insert({
-        email: emailResult.email,
+        // Sealed mode: the index keeps duplicates out (waitlist_signups_email_bidx_uniq)
+        // and nothing reads the address back except an operator export.
+        email: protectedMode === "sealed" ? null : emailResult.email,
         ...(protectedMode === "off" ? {} : {
           email_enc: sealEmail({ table: "waitlist_signups", id: "signup", email: emailResult.email }),
           email_bidx: emailIndex(emailResult.email),

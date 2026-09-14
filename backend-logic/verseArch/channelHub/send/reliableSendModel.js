@@ -17,8 +17,10 @@ export function makeReliableSendModel(client = supabase) {
       actionKey,
       requestFingerprint,
       content,
+      contentEnc = null,
       replyToMessageId,
       attachmentStageId = null,
+      messageId = null,
     }) {
       const { data, error } = await client.rpc("apply_channel_hub_message_send", {
         p_actor_user_id: actorUserId,
@@ -31,6 +33,8 @@ export function makeReliableSendModel(client = supabase) {
         p_content: content,
         p_reply_to_message_id: replyToMessageId,
         p_attachment_stage_id: attachmentStageId,
+        p_message_id: messageId,
+        p_content_enc: contentEnc,
       });
       if (error) throw error;
       const row = firstRow(data);

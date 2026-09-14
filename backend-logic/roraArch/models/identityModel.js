@@ -27,7 +27,7 @@ function isDuplicateSubaccountError(error) {
 
 export async function saveUser(username, password, name, email, birthDate) {
   if (protectedFieldsMode() === "sealed") {
-    // save_user_v2 (PREPARED_2026-09-13_protected_fields_sealed.sql) validates
+    // save_user_v2 (2026-09-13_protected_fields_sealed.sql) validates
     // the date in SQL and stores only the sealed columns and derivatives.
     const address = normalizeEmail(email);
     const sealedEmail = emailColumns({ id: "new", email: address, mode: "sealed" });

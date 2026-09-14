@@ -26,6 +26,7 @@ dotenv.config();
 
 import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
+import { openReservationRequestEmail, reservationEmailColumns } from "../roraArch/contracts/reservationEmail.js";
 import {
   normalizeUsernameKey,
   isUsernameAvailableForReservation,
@@ -78,7 +79,7 @@ async function issueReservation(request, chosenUsername, { dryRun }) {
     reservation_type: "kickstarter_username",
     reward_tier: request.reward_tier,
     kickstarter_backer_number: request.kickstarter_backer_number,
-    reserved_for_email: request.kickstarter_email,
+    ...reservationEmailColumns(openReservationRequestEmail(request)),
     reserved_for_name: request.kickstarter_backer_name || null,
     username: chosenUsername,
     username_normalized: normalizedUsername,

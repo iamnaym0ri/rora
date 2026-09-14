@@ -3,6 +3,7 @@ dotenv.config();
 
 import { logger } from "../shared/logger.js";
 import { findUserByIdentifier } from "../roraArch/models/identityModel.js";
+import { resolveEmail } from "../roraArch/contracts/protectedFields.js";
 import { grantBackerBadge } from "../roraArch/models/authOnboardingModel.js";
 import {
   KICKSTARTER_BACKER_BADGE_SOURCE,
@@ -55,7 +56,7 @@ async function main() {
   const summary = {
     id: user.id,
     username: user.username,
-    email: user.email,
+    email: resolveEmail({ row: user }),
     alreadyBacker: user.is_backer === true,
     grantValues,
     dryRun,

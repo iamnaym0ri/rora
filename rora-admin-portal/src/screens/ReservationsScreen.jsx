@@ -20,8 +20,8 @@ const SORT_OPTIONS = [
   { value: "id_asc", label: "Oldest first (id)" },
   { value: "reserved_at_desc", label: "Reserved — newest" },
   { value: "reserved_at_asc", label: "Reserved — oldest" },
-  { value: "email_asc", label: "Email A→Z" },
-  { value: "email_desc", label: "Email Z→A" },
+  // No address sorts: reserved addresses are stored encrypted, and an
+  // encrypted value has no order the database can sort by.
 ];
 
 function SearchPanel({ refreshVersion = 0, onChanged }) {
@@ -73,12 +73,12 @@ function SearchPanel({ refreshVersion = 0, onChanged }) {
   return (
     <div className="emergency-panel">
       <h2>Reservation search</h2>
-      <p className="screen-note">Search reserved usernames by email, username, status, or reward tier.</p>
+      <p className="screen-note">Search reserved usernames by email, username, status, or reward tier. Email search matches the full address, not part of it.</p>
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
       <div className="inline-actions inline-actions--wrap">
-        <input placeholder="Email" value={filters.email} onChange={(e) => setFilters((s) => ({ ...s, email: e.target.value }))} />
+        <input placeholder="Full email address" value={filters.email} onChange={(e) => setFilters((s) => ({ ...s, email: e.target.value }))} />
         <input placeholder="Username" value={filters.username} onChange={(e) => setFilters((s) => ({ ...s, username: e.target.value }))} />
         <select value={filters.status} onChange={(e) => setFilters((s) => ({ ...s, status: e.target.value }))}>
           <option value="">Any status</option>

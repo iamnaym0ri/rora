@@ -1,5 +1,6 @@
 import { supabase } from "../../../shared/db.js";
 import { CHANNEL_HUB_CONTEXT_LIMITS } from "./contextLimits.js";
+import { openMessageRows } from "../../../roraArch/contracts/protectedConversations.js";
 
 function counted(result) {
   if (result.error) throw result.error;
@@ -149,13 +150,14 @@ export function createChannelHubContextModel(client = supabase) {
       const ids = messageIds.length
         ? messageIds
         : ["00000000-0000-0000-0000-000000000000"];
-      return counted(await client
+      const result = counted(await client
         .from("verse_chat_messages")
-        .select("id, room_id, channel_id, content, created_at", { count: "exact" })
+        .select("id, room_id, channel_id, content, content_enc, created_at", { count: "exact" })
         .eq("room_id", roomId)
         .eq("channel_id", channelId)
         .in("id", ids)
         .range(0, CHANNEL_HUB_CONTEXT_LIMITS.MAX_PAGE_SIZE));
+      return { ...result, rows: openMessageRows({ table: "verse_chat_messages", rows: result.rows }) };
     },
 
     async listModerationStates({ messageIds }) {

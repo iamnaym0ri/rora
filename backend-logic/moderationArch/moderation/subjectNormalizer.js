@@ -15,6 +15,7 @@ import {
   getSeedAssetFeatures,
   normalizeSeedVerseType,
 } from "../../verseArch/seedAssetModel.js";
+import { revealForModeration } from "../../roraArch/contracts/protectedConversations.js";
 
 /**
  * Normalize a Main post (rora_posts, no verse_type) into moderation subject.
@@ -340,17 +341,28 @@ export async function fetchAndNormalize(subjectType, subjectId) {
       const arch = data.verse_subaccount_id ? ORIGIN_ARCH.VERSE : ORIGIN_ARCH.MAIN;
       return normalizeComment(data, arch);
     }
+    // Message bodies may be sealed. A reviewer is not a participant, so the
+    // body is opened through the audited reveal (the codec logs the subject
+    // and the reason, never the content). The reveal also drops the `*_enc`
+    // column, and every normalizer below copies named fields rather than
+    // spreading the row, so no envelope reaches a snapshot.
     case SUBJECT_TYPES.MAIN_DM_MESSAGE: {
       const { data } = await supabase.from("main_messages").select("*").eq("id", id).single();
-      return data ? normalizeMainDm(data) : null;
+      return data
+        ? normalizeMainDm(revealForModeration({ table: "main_messages", row: data, reason: "moderation_subject" }))
+        : null;
     }
     case SUBJECT_TYPES.VERSE_DM_MESSAGE: {
       const { data } = await supabase.from("dm_messages").select("*").eq("id", id).single();
-      return data ? normalizeVerseDm(data) : null;
+      return data
+        ? normalizeVerseDm(revealForModeration({ table: "dm_messages", row: data, reason: "moderation_subject" }))
+        : null;
     }
     case SUBJECT_TYPES.VERSE_CHAT_MESSAGE: {
       const { data } = await supabase.from("verse_chat_messages").select("*").eq("id", id).single();
-      return data ? normalizeVerseChatMessage(data) : null;
+      return data
+        ? normalizeVerseChatMessage(revealForModeration({ table: "verse_chat_messages", row: data, reason: "moderation_subject" }))
+        : null;
     }
     case SUBJECT_TYPES.USER_PROFILE: {
       const [{ data: user }, { data: profile }] = await Promise.all([

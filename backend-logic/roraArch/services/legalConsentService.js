@@ -40,7 +40,7 @@ function buildUserDefaultsContext(user = null, userId = null) {
     return {
       id: Number(user.id || userId || 0) || null,
       username: user.username || null,
-      email: user.email || null,
+      email: null, // settings documents keep no copy of the address
       name: user.name || null,
     };
   }

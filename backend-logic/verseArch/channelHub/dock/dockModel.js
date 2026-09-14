@@ -1,5 +1,6 @@
 import { supabase } from "../../../shared/db.js";
 import { attachmentModel } from "../attachments/attachmentModel.js";
+import { openMessageRows } from "../../../roraArch/contracts/protectedConversations.js";
 import { CHANNEL_HUB_DOCK_LIMITS } from "./dockLimits.js";
 
 const EMPTY_UUID = "00000000-0000-0000-0000-000000000000";
@@ -94,6 +95,7 @@ export function createChannelHubDockModel(
           channel_id,
           sender_subaccount_id,
           content,
+          content_enc,
           created_at,
           sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (
             id,
@@ -108,7 +110,7 @@ export function createChannelHubDockModel(
         .order("id", { ascending: false })
         .limit(CHANNEL_HUB_DOCK_LIMITS.ACTIVITY_ROWS);
       if (error) throw error;
-      return data || [];
+      return openMessageRows({ table: "verse_chat_messages", rows: data || [] });
     },
 
     async listModerationStates({ messageIds }) {

@@ -463,6 +463,11 @@ export async function disableTwoFactor(req, res) {
  * user is set — the caller is not signed in until `verifyTwoFactorLogin`.
  */
 export async function beginTwoFactorChallenge(req, { userId, email }) {
+  // A sealed address that did not resolve must stop the sign-in here: a code
+  // "sent" to an empty address is a lockout that reports success.
+  if (!String(email || "").trim()) {
+    throw Object.assign(new Error("The account has no reachable address for a sign-in code."), { code: "two_factor_address_unavailable" });
+  }
   req.session.pendingTwoFactor = buildPendingChallenge({ userId, email });
   await issueCode(String(email).trim().toLowerCase(), TWO_FACTOR_LOGIN_PURPOSE);
 }

@@ -11,6 +11,8 @@
  */
 import { supabase } from "../../shared/db.js";
 import * as settingsModel from "../models/settingsModel.js";
+import * as identityModel from "../models/identityModel.js";
+import { resolveEmail } from "../contracts/protectedFields.js";
 import { sendTransactionalEmail } from "./emailSender.js";
 import {
   buildDigestGroups,
@@ -74,7 +76,11 @@ export async function sendDigestForUser(userId, { now = Date.now(), dryRun = fal
     return { sent: false, reason: "not_due", total: 0 };
   }
 
-  const email = String(settings?.account?.email || "").trim().toLowerCase();
+  // The address comes from the account row (sealed there). The settings
+  // document no longer keeps a copy, so reading it there would silently stop
+  // every digest once the copies are retired.
+  const account = await identityModel.findUserById(userId);
+  const email = String(resolveEmail({ row: account }) || "").trim().toLowerCase();
   if (!email) {
     return { sent: false, reason: "no_email", total: 0 };
   }

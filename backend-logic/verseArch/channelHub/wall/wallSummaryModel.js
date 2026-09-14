@@ -1,5 +1,6 @@
 import { supabase } from "../../../shared/db.js";
 import { CHANNEL_HUB_WALL_LIMITS } from "./wallSummaryLimits.js";
+import { openMessageRows } from "../../../roraArch/contracts/protectedConversations.js";
 
 function counted(result) {
   if (result.error) throw result.error;
@@ -83,7 +84,7 @@ export function createChannelHubWallSummaryModel(client = supabase) {
 
     async listChannelMessages({ channelIds }) {
       const ids = Array.isArray(channelIds) && channelIds.length > 0 ? channelIds : [-1];
-      return counted(await client
+      const result = counted(await client
         .from("verse_chat_messages")
         .select(`
           id,
@@ -91,6 +92,7 @@ export function createChannelHubWallSummaryModel(client = supabase) {
           channel_id,
           sender_subaccount_id,
           content,
+          content_enc,
           media_type,
           created_at,
           sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (
@@ -104,6 +106,7 @@ export function createChannelHubWallSummaryModel(client = supabase) {
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .range(0, CHANNEL_HUB_WALL_LIMITS.MAX_MESSAGE_SCAN));
+      return { ...result, rows: openMessageRows({ table: "verse_chat_messages", rows: result.rows }) };
     },
 
     async listLatestModerationStates({ messageIds }) {

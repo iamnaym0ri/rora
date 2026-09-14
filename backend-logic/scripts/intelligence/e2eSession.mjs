@@ -12,6 +12,7 @@ import crypto from "node:crypto";
 import pg from "pg";
 import { protectedDataReady, FAMILIES } from "../../shared/protectedData.js";
 import { encodeSessionRow, sessionRowKey } from "../../roraArch/services/protectedSessionStore.js";
+import { resolveEmail } from "../../roraArch/contracts/protectedFields.js";
 
 const COOKIE_NAME = "connect.sid";
 
@@ -26,11 +27,13 @@ export async function mintSession({ userId, connectionString, secret, ttlMs = 60
   await client.connect();
   try {
     const account = await client.query(
-      `select id, username, email, role from public.rora where id = $1`,
+      `select id, username, email, email_enc, role from public.rora where id = $1`,
       [userId],
     );
     if (!account.rows[0]) throw new Error(`no account with id ${userId}`);
-    const user = account.rows[0];
+    // The address may be sealed; the session carries it resolved, as login does.
+    const { email_enc: _sealed, ...row } = account.rows[0];
+    const user = { ...row, email: resolveEmail({ row: account.rows[0] }) };
 
     const sid = crypto.randomBytes(24).toString("hex");
     const expires = new Date(Date.now() + ttlMs);

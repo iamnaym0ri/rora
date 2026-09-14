@@ -1,15 +1,18 @@
-// PROTECTED FIELDS, STEP 2 (PREPARED) — the age rules survive plaintext retirement.
+// PROTECTED FIELDS, SEALED PHASE — the age rules survive plaintext retirement.
 //
 //   node --test tests/protectedFieldsSealed.pgproof.mjs
 //
-// Applies step 1 and then the PREPARED step 2 file to a disposable PostgreSQL
-// 17.6 with the minimum of the production schema those functions touch, and
-// proves: a sealed-only row is admitted only with derivatives that say 16+;
+// Applies step 1, the compatible copies/guards migration and then the sealed
+// step to a disposable PostgreSQL 17.6 with the minimum of the production
+// schema those functions touch — with production's NOT NULL address columns,
+// which the sealed step cannot satisfy on its own — and proves: a sealed-only row is admitted only with derivatives that say 16+;
 // save_user_v2 validates the date, refuses mismatched derivatives and stores no
 // plaintext; sealing an existing account never wipes a teen's recorded
 // choices, while an actual correction to a younger age still does; the review
-// correction writes sealed columns; the signup-rejection cleanup finds codes
-// through the index; the CHECK constraint covers both representations.
+// correction writes sealed columns; re-sealing the same date (key rotation, the
+// daily transition recheck) is not a correction; the signup-rejection cleanup
+// finds codes through the index; the CHECK constraint covers both
+// representations.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -24,7 +27,8 @@ resetKeyringCache();
 const { ageDerivatives, emailIndex, sealBirthday, sealEmail } = await import("../roraArch/contracts/protectedFields.js");
 
 const step1 = readFileSync(new URL("../scripts/sql/2026-09-13_protected_fields.sql", import.meta.url), "utf8");
-const step2 = readFileSync(new URL("../scripts/sql/PREPARED_2026-09-13_protected_fields_sealed.sql", import.meta.url), "utf8");
+const copies = readFileSync(new URL("../scripts/sql/2026-09-13_protected_fields_copies.sql", import.meta.url), "utf8");
+const step2 = readFileSync(new URL("../scripts/sql/2026-09-13_protected_fields_sealed.sql", import.meta.url), "utf8");
 
 function sealedAccount(id, email, birthDate) {
   const d = ageDerivatives(birthDate);
@@ -40,7 +44,7 @@ test("prepared sealed cutover against PostgreSQL 17.6", async (t) => {
   await db.query(`
     CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
     CREATE ROLE service_role NOLOGIN; CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;
-    CREATE TABLE public.rora (id serial PRIMARY KEY, username varchar, name varchar, email varchar, password text, birth_date date,
+    CREATE TABLE public.rora (id serial PRIMARY KEY, username varchar, name varchar, email varchar NOT NULL, password text, birth_date date,
       eligibility_review_required boolean NOT NULL DEFAULT false, eligibility_review_reason text, eligibility_review_started_at timestamptz, eligibility_review_reference uuid,
       created_at timestamptz DEFAULT now(),
       CONSTRAINT rora_birth_date_eligible CHECK (birth_date IS NULL OR (birth_date >= '1900-01-01'::date AND birth_date <= (CURRENT_DATE - interval '16 years')::date)));
@@ -49,10 +53,12 @@ test("prepared sealed cutover against PostgreSQL 17.6", async (t) => {
     CREATE TABLE public.privacy_choices (user_id int, path text, value jsonb);
     CREATE TABLE public.rora_main_settings (user_id int PRIMARY KEY, settings jsonb NOT NULL DEFAULT '{}', updated_at timestamptz);
     CREATE TABLE public.account_deletion_requests (id serial PRIMARY KEY, cleanup_user_id bigint, status text);
-    CREATE TABLE public.pending_signups (id serial PRIMARY KEY, token uuid DEFAULT gen_random_uuid(), email text, created_at timestamptz DEFAULT now());
-    CREATE TABLE public.email_verification_codes (id serial PRIMARY KEY, email text, purpose text, code_hash text, created_at timestamptz DEFAULT now());
+    CREATE TABLE public.pending_signups (id serial PRIMARY KEY, token uuid DEFAULT gen_random_uuid(), email text NOT NULL, created_at timestamptz DEFAULT now());
+    CREATE TABLE public.email_verification_codes (id serial PRIMARY KEY, email text NOT NULL, purpose text, code_hash text, created_at timestamptz DEFAULT now());
     CREATE TABLE public.oauth_identities (id serial PRIMARY KEY, user_id int, provider text, provider_user_id text, email text);
-    CREATE TABLE public.waitlist_signups (id serial PRIMARY KEY, email text UNIQUE, name text);
+    CREATE TABLE public.waitlist_signups (id serial PRIMARY KEY, email text NOT NULL UNIQUE, name text);
+    CREATE TABLE public.username_reservations (id serial PRIMARY KEY, reserved_for_email text NOT NULL);
+    CREATE TABLE public.username_reservation_requests (id serial PRIMARY KEY, kickstarter_email text NOT NULL);
     CREATE TABLE public.signup_eligibility_decisions (session_key text PRIMARY KEY, state text, birth_hash text, expires_at timestamptz, pending_token uuid);
     -- The production helpers these functions call, in their pre-existing shape.
     CREATE OR REPLACE FUNCTION public.protective_age_v1(b date) RETURNS boolean LANGUAGE sql STABLE AS $$
@@ -67,6 +73,9 @@ test("prepared sealed cutover against PostgreSQL 17.6", async (t) => {
     CREATE OR REPLACE FUNCTION public.admin_json_mentions_subject_v1(value jsonb, p_user bigint, p_handle text, p_email text, p_name text) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT false $$;
   `);
   await db.query(step1);
+  // Without the compatible relaxation the sealed representation cannot be stored at all.
+  await assert.rejects(db.query("INSERT INTO rora (username, email, birth_date) VALUES ('no_address', NULL, '1990-01-01')"), /not-null|null value/);
+  await db.query(copies);
   await db.query(step2);
   const c = new pg.Client({ connectionString: db.connectionString });
   await c.connect();
@@ -109,10 +118,16 @@ test("prepared sealed cutover against PostgreSQL 17.6", async (t) => {
     // The sealed cutover: plaintext retired, still the same birthday.
     await c.query("UPDATE rora SET birth_date = NULL WHERE id = $1", [id]);
     assert.equal((await c.query("SELECT count(*)::int AS n FROM privacy_choices WHERE user_id = $1", [id])).rows[0].n, 1, "choices survive plaintext retirement");
-    // An actual correction to a younger (still protected) age reapplies protection.
+    // Re-sealing the SAME date (key rotation, the daily recheck) is not a correction.
+    await c.query("UPDATE rora SET birth_date_enc = $2 WHERE id = $1", [id, sealBirthday({ id, birthDate: teenDob })]);
+    assert.equal((await c.query("SELECT count(*)::int AS n FROM privacy_choices WHERE user_id = $1", [id])).rows[0].n, 1, "choices survive a re-seal");
+    // An actual correction to a younger (still protected) age, marked as the correction functions mark it, reapplies protection.
     const younger = new Date(Date.now() - 16.2 * 365.25 * 86_400_000).toISOString().slice(0, 10);
     const dy = ageDerivatives(younger);
+    await c.query("BEGIN");
+    await c.query("SELECT set_config('rora.birthday_correction', 'on', true)");
     await c.query("UPDATE rora SET birth_date_enc = $2, age_band = $3, is_minor = $4 WHERE id = $1", [id, sealBirthday({ id, birthDate: younger }), dy.ageBand, dy.isMinor]);
+    await c.query("COMMIT");
     assert.equal((await c.query("SELECT count(*)::int AS n FROM privacy_choices WHERE user_id = $1", [id])).rows[0].n, 0, "a correction wipes choices");
     const settings = (await c.query("SELECT settings FROM rora_main_settings WHERE user_id = $1", [id])).rows[0].settings;
     assert.equal(settings.privacy.profileVisibility, "friends");
@@ -136,7 +151,8 @@ test("prepared sealed cutover against PostgreSQL 17.6", async (t) => {
   });
 
   await t.test("signup rejection cleans verification codes through the index", async () => {
-    const token = (await c.query("INSERT INTO pending_signups (email, email_bidx) VALUES (NULL, $1) RETURNING token", [emailIndex("p@example.com")])).rows[0].token;
+    // As the sealed-mode application writes it: no readable address, the envelope and the index.
+    const token = (await c.query("INSERT INTO pending_signups (email, email_enc, email_bidx) VALUES (NULL, $1, $2) RETURNING token", [sealEmail({ table: "pending_signups", id: "flow", email: "p@example.com" }), emailIndex("p@example.com")])).rows[0].token;
     await c.query("INSERT INTO email_verification_codes (email, email_bidx, purpose, code_hash) VALUES (NULL, $1, 'signup', 'x')", [emailIndex("p@example.com")]);
     await c.query("INSERT INTO signup_eligibility_decisions (session_key, state, expires_at, pending_token) VALUES ('k', 'eligible', now() + interval '1 hour', $1)", [token]);
     await c.query("SELECT * FROM record_signup_eligibility_v1('k', NULL, true)");
@@ -146,7 +162,10 @@ test("prepared sealed cutover against PostgreSQL 17.6", async (t) => {
 
   await t.test("the CHECK constraint covers the sealed representation", async () => {
     const a = sealedAccount("z", "z@example.com", adultDob);
-    await assert.rejects(c.query("UPDATE rora SET age_band = 'under_16' WHERE username = 'sealed_adult'"), /rora_birth_date_eligible/);
+    // A derivative-only write is refused before any CHECK is reached.
+    await assert.rejects(c.query("UPDATE rora SET age_band = 'under_16' WHERE username = 'sealed_adult'"), /age_derivatives_immutable/);
+    await assert.rejects(c.query("UPDATE rora SET age_band = 'under_16', is_minor = true, birth_date_enc = $1 WHERE username = 'sealed_adult'", [a.birth_date_enc]), /rora_birth_date_eligible/);
+    await assert.rejects(c.query("UPDATE rora SET age_band = '16_17', is_minor = false, birth_date_enc = $1 WHERE username = 'sealed_adult'", [a.birth_date_enc]), /rora_age_derivatives_consistent/);
     await assert.rejects(c.query("INSERT INTO rora (username, birth_date_enc) VALUES ('half', $1)", [a.birth_date_enc]), /invalid_birth_date|rora_birth_date_eligible/);
   });
 });

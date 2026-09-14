@@ -13,6 +13,23 @@ import {
 } from "../contracts/mainSettingsSchema.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
 import { logger } from "../../shared/logger.js";
+import { resolveEmail } from "../contracts/protectedFields.js";
+
+// ─── The account address in settings ─────────────────────────────────
+// The address belongs to the account row, where it is sealed. The settings
+// document used to carry a second, readable copy at `account.email`; it is no
+// longer written, and every response fills it from the account at read time.
+// `withoutAccountEmail` guards each write, so a copy cannot return through a
+// migrated document or a client payload.
+function withAccountEmail(settings, userRow) {
+  if (!settings || typeof settings !== "object") return settings;
+  return { ...settings, account: { ...(settings.account || {}), email: resolveEmail({ row: userRow }) } };
+}
+
+function withoutAccountEmail(settings) {
+  if (!settings || typeof settings !== "object" || !settings.account || typeof settings.account !== "object") return settings;
+  return { ...settings, account: { ...settings.account, email: null } };
+}
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -317,7 +334,8 @@ export async function getSettings(req, res) {
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
   try {
-    const defaults = buildDefaults(await identityModel.findUserById(userId));
+    const userRow = await identityModel.findUserById(userId);
+    const defaults = buildDefaults(userRow);
     const row = await settingsModel.getSettingsRow(userId);
     let stored = clone(row?.settings || {});
 
@@ -338,7 +356,7 @@ export async function getSettings(req, res) {
     if (needsMigration) {
       stored = migrateSettings(stored);
       try {
-        const saved = await settingsModel.upsertSettingsRow(userId, stored);
+        const saved = await settingsModel.upsertSettingsRow(userId, withoutAccountEmail(stored));
         updatedAt = saved?.updatedAt || updatedAt;
         logger.info(
           { userId, from: version, to: MAIN_SETTINGS_VERSION, context: "getSettings.migrate" },
@@ -352,7 +370,7 @@ export async function getSettings(req, res) {
       }
     }
 
-    const settings = deepMerge(defaults, stored);
+    const settings = withAccountEmail(deepMerge(defaults, stored), userRow);
 
     return res.status(200).json({
       message: "Settings fetched",
@@ -446,7 +464,8 @@ export async function updateSettings(req, res) {
 
   // ── Persist ──
   try {
-    const defaults = buildDefaults(await identityModel.findUserById(userId));
+    const userRow = await identityModel.findUserById(userId);
+    const defaults = buildDefaults(userRow);
     const row = await settingsModel.getSettingsRow(userId);
     // Migrate BEFORE merging. Stamping the new version onto an unmigrated
     // document would mark it done while its old-shape keys survived — e.g. a
@@ -462,7 +481,7 @@ export async function updateSettings(req, res) {
     merged.account = {
       ...(merged.account || {}),
       username: req.session?.user?.username || req.user?.username || null,
-      email: req.session?.user?.email || req.user?.email || null,
+      email: null, // never stored; see withAccountEmail
     };
 
     const nextAccountName = normalizeAccountName(merged.account?.name);
@@ -503,7 +522,7 @@ export async function updateSettings(req, res) {
 
     return res.status(200).json({
       message: "Settings updated",
-      settings: saved?.settings || merged,
+      settings: withAccountEmail(saved?.settings || merged, userRow),
       learningCleanup: tasteLearningAllowed(merged) ? undefined : "queued",
       meta: {
         source: saved?.source || row?.source || "unknown",

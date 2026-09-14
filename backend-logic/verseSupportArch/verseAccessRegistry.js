@@ -391,15 +391,6 @@ export const VERSE_ACCESS_SURFACES = Object.freeze([
     covers: "Public waitlist signup. Touches no Verse; verified from source rather than assumed.",
   },
   {
-    surface: "legacy_shell",
-    mount: "/shell",
-    file: "roraShell/shellController.js",
-    site: "(whole mount)",
-    accessClass: ACCESS_CLASS.DATABASE_ONLY,
-    gate: GATE_MECHANISM.NO_VERSE_SURFACE,
-    covers: "Legacy compatibility shell, mounted only outside production. Touches no Verse; verified from source.",
-  },
-  {
     surface: "verse_models",
     mount: "(internal)",
     file: "verseArch/verseModel.js",

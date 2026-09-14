@@ -4,8 +4,19 @@
  */
 
 import { supabase } from "../../shared/db.js";
-import { birthdayColumns, emailColumns, emailIndex, emailIndexCandidates, normalizeEmail, protectedFieldsMode, sealEmail } from "../contracts/protectedFields.js";
+import { birthdayColumns, emailColumns, emailIndex, emailIndexCandidates, normalizeEmail, protectedFieldsMode, resolveEmail, sealEmail } from "../contracts/protectedFields.js";
 import { writeProtectedAccountFields } from "./identityModel.js";
+
+/**
+ * A pending signup as the flow reads it: `email` is the address whichever
+ * representation the row carries. Every step of the signup flow reads
+ * `pending.email`, so resolving here keeps them unchanged when the readable
+ * column is empty.
+ */
+function withPendingAddress(row) {
+  if (!row) return row;
+  return { ...row, email: resolveEmail({ table: "pending_signups", row: { ...row, id: "flow" } }) };
+}
 
 /** Sealed copy + index for a pending signup; the row is bound to its token rather than an id. */
 function pendingSignupProtectedColumns(address) {
@@ -42,7 +53,7 @@ export async function createPendingSignup({
     .from("pending_signups")
     .insert({
       flow,
-      email: address,
+      email: protectedFieldsMode() === "sealed" ? null : address,
       ...pendingSignupProtectedColumns(address),
       password_hash: passwordHash,
       provider,
@@ -55,7 +66,7 @@ export async function createPendingSignup({
     .single();
 
   if (error) throw error;
-  return data;
+  return withPendingAddress(data);
 }
 
 export async function getPendingSignup(token) {
@@ -66,7 +77,7 @@ export async function getPendingSignup(token) {
     .maybeSingle();
 
   if (error) throw error;
-  return data;
+  return withPendingAddress(data);
 }
 
 export async function updatePendingSignup(token, patch) {
@@ -78,7 +89,7 @@ export async function updatePendingSignup(token, patch) {
     .single();
 
   if (error) throw error;
-  return data;
+  return withPendingAddress(data);
 }
 
 export async function deletePendingSignup(token) {
@@ -130,7 +141,9 @@ export async function createVerificationCode({ email, purpose, codeHash, expires
   const { data, error } = await supabase
     .from("email_verification_codes")
     .insert({
-      email: address,
+      // Sealed mode keeps only the index: the code is found through it, and the
+      // address is supplied again by whoever presents the code.
+      email: mode === "sealed" ? null : address,
       ...(mode === "off" ? {} : { email_bidx: emailIndex(address) }),
       purpose,
       code_hash: codeHash,
@@ -219,7 +232,7 @@ export async function createOAuthIdentity({ userId, provider, providerUserId, em
       user_id: userId,
       provider,
       provider_user_id: providerUserId,
-      email: email || null,
+      email: protectedFieldsMode() === "sealed" ? null : (email || null),
       ...oauthIdentityProtectedColumns(userId, provider, email),
     })
     .select()

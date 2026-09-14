@@ -44,6 +44,8 @@ const SELECT_FIELDS = [
   "reward_tier",
   "kickstarter_backer_number",
   "reserved_for_email",
+  "reserved_for_email_enc",
+  "reserved_for_email_bidx",
   "reserved_for_name",
   "username",
   "username_normalized",
@@ -61,6 +63,10 @@ const SELECT_FIELDS = [
   "release_reason",
   "metadata",
 ].join(", ");
+
+// The reservation address codec, loaded with the script's other dependencies
+// (after LOG_LEVEL is settled). Every read of the address goes through it.
+let codec = null;
 
 function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
@@ -137,7 +143,7 @@ function summarizeReservation(row) {
   return {
     reservationId: row?.id ?? null,
     username: row?.username || null,
-    email: row?.reserved_for_email || null,
+    email: codec.openReservationEmail(row) || null,
     status: row?.status || null,
     claimDeadlineAt: deadline.iso,
     claimDeadlineUtc: deadline.utc,
@@ -232,10 +238,12 @@ async function fetchReservationById(supabase, reservationId) {
 }
 
 async function fetchReservationByEmail(supabase, email) {
-  const { data, error } = await supabase
+  const query = supabase
     .from("username_reservations")
-    .select(SELECT_FIELDS)
-    .ilike("reserved_for_email", email)
+    .select(SELECT_FIELDS);
+  // Off: the historical case-insensitive match. Dual/sealed: the keyed index.
+  const { data, error } = await codec
+    .filterReservationsByEmail(query, email, { pattern: email.replace(/[\\%_]/g, "\\$&") })
     .order("id", { ascending: true });
 
   if (error) throw error;
@@ -337,7 +345,7 @@ function checkEligibility(reservation, { noEmail }) {
     });
   }
 
-  if (!noEmail && String(reservation.reserved_for_email || "").trim() === "") {
+  if (!noEmail && String(codec.openReservationEmail(reservation) || "").trim() === "") {
     return createFailure({
       code: "missing_reservation_email",
       message: "This reservation has no email address, so the new code cannot be sent.",
@@ -432,12 +440,14 @@ async function main() {
     process.env.LOG_LEVEL = "silent";
   }
 
-  const [{ supabase }, { logger }, { sendTransactionalEmail }, { allocateReservationClaimCode }] = await Promise.all([
+  const [{ supabase }, { logger }, { sendTransactionalEmail }, { allocateReservationClaimCode }, reservationEmailCodec] = await Promise.all([
     import("../shared/db.js"),
     import("../shared/logger.js"),
     import("../roraArch/services/emailSender.js"),
     import("../roraArch/contracts/usernameReservation.js"),
+    import("../roraArch/contracts/reservationEmail.js"),
   ]);
+  codec = reservationEmailCodec;
 
   if ((reservationId && email) || (!reservationId && !email)) {
     const result = createFailure({
@@ -622,7 +632,7 @@ async function main() {
 
   try {
     await sendTransactionalEmail({
-      to: updatedReservation.reserved_for_email,
+      to: codec.openReservationEmail(updatedReservation),
       subject: `Your new Rora claim code for ${updatedReservation.username}`,
       text: buildReissueEmailText(updatedReservation, issuedCode.rawCode, eligibility.deadlineInfo),
       html: buildReissueEmailHtml(updatedReservation, issuedCode.rawCode, eligibility.deadlineInfo),

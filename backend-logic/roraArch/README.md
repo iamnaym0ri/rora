@@ -33,18 +33,13 @@ roraArch/
 
 ## Route Mounts
 
-- `/rora/main` — Main V2 controller via `roraArch/mainController.js` (primary)
-- `/shell` — Legacy compatibility via `roraShell/shellController.js`
+- `/rora/main` — Main V2 controller via `roraArch/mainController.js`
 
-Frontend calls `/rora/main` exclusively. The `/shell` mount remains for backward compatibility.
+Frontend calls `/rora/main` exclusively. The legacy `/shell` mount (`roraShell/`) was retired on 2026-09-13.
 
 ## Auth
 
 All routes except `/register`, `/login`, `/me`, `/logout`, and `/test` require `requireAuth` middleware (session-based). The `/createSubaccount` route uses `checkHeaders` for internal API key validation.
-
-## Relationship to roraShell
-
-`roraShell/` is the legacy adapter layer. Its controller imports from `roraArch/mainService.js` (barrel export of identity, social, feed services). New domain work goes directly into `roraArch/services/`.
 
 ## Relationship to verseArch
 

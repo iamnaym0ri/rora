@@ -1,4 +1,5 @@
 import { supabase } from "../../../shared/db.js";
+import { openMessageRow } from "../../../roraArch/contracts/protectedConversations.js";
 
 function firstRow(data) {
   return Array.isArray(data) ? data[0] || null : data || null;
@@ -117,7 +118,7 @@ export function makeAttachmentModel(client = supabase) {
           id: row.message_id,
           user_id: row.actor_user_id == null ? null : Number(row.actor_user_id),
           sender_subaccount_id: Number(row.sender_subaccount_id),
-          content: row.content,
+          content: openMessageRow({ table: "verse_chat_messages", row: { id: row.message_id, content: row.content, content_enc: row.content_enc } }).content,
           room_id: Number(row.room_id),
           channel_id: Number(row.channel_id),
           created_at: row.message_created_at,

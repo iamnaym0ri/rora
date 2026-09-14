@@ -4,7 +4,16 @@ import {
   emitMainThreadChanged,
   emitMainThreadMessage,
 } from "../../realtimeArch/realtimeEmit.js";
+import {
+  messageColumns,
+  mutationArguments,
+  openMessageRow,
+  openMessageRows,
+  protectedConversationsMode,
+} from "../contracts/protectedConversations.js";
 
+// The JSON-file store behind `RORA_ALLOW_MAIN_RUNTIME_FALLBACK` is a development
+// artifact: bodies there are never sealed. Only the DB path speaks the codec.
 const STORE_NAME = "rora_main_messaging";
 const IS_PRODUCTION = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
 const ALLOW_RUNTIME_FALLBACK =
@@ -171,13 +180,17 @@ async function listThreadsFromDb(userId) {
     .in("thread_id", threadIds);
   if (allParticipantError) throw allParticipantError;
 
-  const { data: allMessages, error: messageError } = await supabase
+  const { data: sealedMessages, error: messageError } = await supabase
     .from("main_messages")
-    .select("id, thread_id, sender_id, body, created_at")
+    .select("id, thread_id, sender_id, body, body_enc, created_at")
     .in("thread_id", threadIds)
     .order("created_at", { ascending: false })
     .limit(3000);
   if (messageError) throw messageError;
+  // Up to 3,000 rows feed the unread counts, which never read a body. Only the
+  // newest message of each listed thread is shown, so only those are opened —
+  // one decryption per thread, not one per scanned row.
+  const allMessages = sealedMessages || [];
 
   const byThreadParticipants = new Map();
   for (const row of allParticipants || []) {
@@ -195,7 +208,7 @@ async function listThreadsFromDb(userId) {
   for (const msg of allMessages || []) {
     const key = String(msg.thread_id);
     if (!lastMessageByThread.has(key)) {
-      lastMessageByThread.set(key, msg);
+      lastMessageByThread.set(key, openMessageRow({ table: "main_messages", row: msg }));
     }
   }
 
@@ -323,7 +336,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
     const sinceParsed = parseSinceCursor(since);
     let sinceQuery = supabase
       .from("main_messages")
-      .select("id, thread_id, sender_id, body, meta, attachments, created_at, edited_at")
+      .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
       .eq("thread_id", threadId)
       .order("created_at", { ascending: true })
       .limit(requestedLimit + 1);
@@ -335,7 +348,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
     const { data: sinceMessages, error: sinceErr } = await sinceQuery;
     if (sinceErr) throw sinceErr;
 
-    const sinceRows = sinceMessages || [];
+    const sinceRows = openMessageRows({ table: "main_messages", rows: sinceMessages || [] });
     const sinceHasMore = sinceRows.length > requestedLimit;
     const sincePaged = sinceRows.slice(0, requestedLimit);
     const newest = sincePaged[sincePaged.length - 1];
@@ -368,7 +381,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
   // Default mode: paginate backwards from newest
   let messageQuery = supabase
     .from("main_messages")
-    .select("id, thread_id, sender_id, body, meta, attachments, created_at, edited_at")
+    .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
     .eq("thread_id", threadId)
     .order("created_at", { ascending: false })
     .limit(requestedLimit + 1);
@@ -378,7 +391,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
   const { data: messages, error: messageError } = await messageQuery;
   if (messageError) throw messageError;
 
-  const messageRows = messages || [];
+  const messageRows = openMessageRows({ table: "main_messages", rows: messages || [] });
   const hasMore = messageRows.length > requestedLimit;
   const pagedRows = messageRows.slice(0, requestedLimit);
   const oldest = pagedRows[pagedRows.length - 1];
@@ -665,20 +678,39 @@ async function addMessageInDb({ threadId, senderUserId, body, meta = {} }) {
     ? meta.attachments
     : null;
 
+  // An envelope is bound to its row id, so a sealing mode takes the id from
+  // the table's own sequence BEFORE the insert and writes it explicitly. In
+  // `off` mode the insert is exactly what it always was — the database assigns
+  // the id — so an unset flag never depends on the migration being live.
+  const mode = protectedConversationsMode();
+  let id = null;
+  if (mode !== "off") {
+    const { data: allocated, error: allocError } = await supabase.rpc("allocate_main_message_id_v1");
+    if (allocError) throw allocError;
+    id = Number(Array.isArray(allocated) ? allocated[0] : allocated);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      throw Object.assign(new Error("allocate_main_message_id_v1 returned no id"), { code: "main_message_id_unavailable" });
+    }
+  }
+
   const payload = {
+    ...(id === null ? {} : { id }),
     thread_id: threadId,
     sender_id: Number(senderUserId),
-    body: String(body || ""),
+    // `body` and/or `body_enc` — the codec decides by mode.
+    ...messageColumns({ table: "main_messages", id, text: String(body || ""), mode }),
     meta,
     attachments,
     created_at: new Date().toISOString(),
   };
-  const { data, error } = await supabase
+  const { data: inserted, error } = await supabase
     .from("main_messages")
     .insert(payload)
-    .select("id, thread_id, sender_id, body, meta, attachments, created_at, edited_at")
+    .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
     .single();
   if (error) throw error;
+  // Opened before it is emitted or returned: the envelope stays in the table.
+  const data = openMessageRow({ table: "main_messages", row: inserted });
 
   const { error: updateError } = await supabase
     .from("main_message_threads")
@@ -744,12 +776,12 @@ async function findMessageForParticipantInDb({ userId, threadId, messageId }) {
 
   const { data, error } = await supabase
     .from("main_messages")
-    .select("id, thread_id, sender_id, body, meta, attachments, created_at, edited_at")
+    .select("id, thread_id, sender_id, body, body_enc, meta, attachments, created_at, edited_at")
     .eq("id", messageId)
     .eq("thread_id", threadId)
     .maybeSingle();
   if (error) throw error;
-  return normalizeMutationResult(data);
+  return normalizeMutationResult(openMessageRow({ table: "main_messages", row: data }));
 }
 
 async function findMessageForParticipantInFile({ userId, threadId, messageId }) {
@@ -776,6 +808,9 @@ export async function findMessageForParticipant({ userId, threadId, messageId })
   }
 }
 
+// Builds a fresh object field by field: a `body_enc` on the input row can
+// never ride through to the caller. Callers still open the row first, so
+// `body` here is the message and not an empty sealed column.
 function normalizeMutationResult(row) {
   if (!row || typeof row !== "object") return null;
   const meta = row.meta || {};
@@ -797,13 +832,20 @@ async function mutateOwnedMessageInDb({ messageId, threadId, senderUserId, opera
     p_thread_id: Number(threadId),
     p_sender_user_id: Number(senderUserId),
     p_operation: operation,
-    p_body: operation === "edit" ? String(body || "").trim() : null,
+    // An edit carries the body the way an insert does — readable, sealed or
+    // both by mode — bound to the same numeric id the RPC updates, so the
+    // context matches what `openMessageRow` derives from the returned row.
+    ...(operation === "edit"
+      ? mutationArguments({ table: "main_messages", id: Number(messageId), text: String(body || "").trim() })
+      : { p_body: null, p_body_enc: null }),
   });
   if (error) throw error;
   const semantic = Array.isArray(data) ? data[0] : data;
+  // `result` is the whole row (`to_jsonb(target)`) on every outcome, envelope
+  // included; it is opened before it is shaped for the caller.
   return {
     outcome: semantic?.outcome || "not_found",
-    result: normalizeMutationResult(semantic?.result),
+    result: normalizeMutationResult(openMessageRow({ table: "main_messages", row: semantic?.result })),
   };
 }
 

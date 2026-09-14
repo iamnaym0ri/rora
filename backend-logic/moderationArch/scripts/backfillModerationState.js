@@ -8,6 +8,13 @@
  *   node backend-logic/moderationArch/scripts/backfillModerationState.js
  *
  * Processes in batches to avoid overwhelming the database.
+ *
+ * Protected conversations: `main_messages.body`, `dm_messages.content` and
+ * `verse_chat_messages.content` may be sealed — the readable column empty and
+ * the text in `body_enc` / `content_enc`. This script selects ids and
+ * ownership columns only and never a body, so it needs no key. If it ever
+ * selects a body it must open the rows with `openMessageRows` from
+ * roraArch/contracts/protectedConversations.js before scanning them.
  */
 import dotenv from "dotenv";
 dotenv.config();

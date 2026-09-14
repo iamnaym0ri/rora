@@ -34,6 +34,11 @@ export const MIGRATIONS = [
   { id: "2026-09-13:protected-tokens-v1", file: "2026-09-13_protected_tokens.sql", note: "atomic verification attempts; hashed invite tokens" },
   { id: "2026-09-13:platform-growth-ledger-v1", file: "2026-09-13_platform_growth_ledger.sql", note: "transactional daily registration/deletion ledger with a dated baseline; series v2" },
   { id: "2026-09-13:protected-fields-v1", file: "2026-09-13_protected_fields.sql", note: "additive sealed/index columns for emails and birthdays; progress function" },
+  { id: "2026-09-13:protected-conversations-v1", file: "2026-09-13_protected_conversations.sql", note: "additive sealed columns for message bodies and previews; owned-mutation functions carry envelopes; main message id allocation" },
+  { id: "2026-09-13:protected-fields-copies-v1", file: "2026-09-13_protected_fields_copies.sql", note: "sealed/index columns for username reservations; nullable plaintext on the code table and reservations" },
+  // The sealed phase: applied only after the code that reads sealed values is the code that serves,
+  // and after the backfills report zero unsealed rows. `apply` skips it unless --phase=sealed is passed.
+  { id: "2026-09-13:protected-fields-sealed-v1", file: "2026-09-13_protected_fields_sealed.sql", phase: "sealed", note: "save_user_v2, validate_birth_date_v1, protective_age_v2, age-derivative guard; functions and triggers stop reading plaintext identifiers and birthdays" },
 ];
 
 const VERIFY = [
@@ -54,6 +59,22 @@ const VERIFY = [
   { label: "rora_email_bidx_uniq exists and rora_email_lower_uniq still exists (dual)", query: "SELECT 1 WHERE (SELECT count(*) FROM pg_indexes WHERE indexname IN ('rora_email_bidx_uniq','rora_email_lower_uniq')) = 2" },
   { label: "protected_fields_progress_v1 exists", query: "SELECT 1 FROM pg_proc WHERE proname = 'protected_fields_progress_v1'" },
   { label: "waitlist_signups_email_bidx_uniq exists", query: "SELECT 1 FROM pg_indexes WHERE indexname = 'waitlist_signups_email_bidx_uniq'" },
+  { label: "message tables carry their sealed columns", query: "SELECT 1 WHERE (SELECT count(*) FROM information_schema.columns WHERE (table_name, column_name) IN (('dm_messages','content_enc'),('verse_chat_messages','content_enc'),('main_messages','body_enc'),('dm_threads','last_message_text_enc'))) = 4" },
+  { label: "main_messages.id accepts an application-chosen value", query: "SELECT 1 FROM information_schema.columns WHERE table_name = 'main_messages' AND column_name = 'id' AND identity_generation = 'BY DEFAULT'" },
+  { label: "owned-mutation functions accept envelopes (one signature each)", query: "SELECT 1 WHERE (SELECT count(*) FROM pg_proc p WHERE p.proname IN ('mutate_owned_dm_message_v1','mutate_owned_verse_chat_message_v1','mutate_owned_main_message_v1','apply_channel_hub_message_send') AND pg_get_function_identity_arguments(p.oid) LIKE '%_enc text') = 4 AND (SELECT count(*) FROM pg_proc WHERE proname IN ('mutate_owned_dm_message_v1','mutate_owned_verse_chat_message_v1','mutate_owned_main_message_v1','apply_channel_hub_message_send')) = 4" },
+  { label: "allocate_main_message_id_v1 and protected_conversations_progress_v1 exist", query: "SELECT 1 WHERE (SELECT count(*) FROM pg_proc WHERE proname IN ('allocate_main_message_id_v1','protected_conversations_progress_v1')) = 2" },
+  { label: "username_reservations carries sealed/index columns and a nullable address", query: "SELECT 1 WHERE (SELECT count(*) FROM information_schema.columns WHERE table_name = 'username_reservations' AND ((column_name IN ('reserved_for_email_enc','reserved_for_email_bidx')) OR (column_name = 'reserved_for_email' AND is_nullable = 'YES'))) = 3" },
+  { label: "age derivatives are guarded and consistent; sealed copies follow readable changes", query: "SELECT 1 WHERE (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgrelid = 'public.rora'::regclass AND tgname IN ('age_derivatives_guard','aa_sealed_copies_follow_plaintext')) = 2 AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rora_age_derivatives_consistent' AND convalidated)" },
+  { label: "message guards exempt only representation-only updates; envelopes follow readable changes", query: "SELECT 1 WHERE EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'protected_representation_only_v1') AND (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgname = 'aa_envelope_follows_plaintext') = 5 AND (SELECT count(*) FROM pg_proc WHERE proname IN ('guard_account_content_write','guard_blocked_contact_v1','media_authority_change_v2','finalize_media_upload_reference_v1') AND prosrc LIKE '%protected_representation_only_v1%') = 4" },
+  { label: "readable address columns are nullable and each carries a present-representation check", query: "SELECT 1 WHERE (SELECT count(*) FROM information_schema.columns WHERE is_nullable = 'YES' AND (table_name, column_name) IN (('rora','email'),('pending_signups','email'),('waitlist_signups','email'),('email_verification_codes','email'),('username_reservations','reserved_for_email'),('username_reservation_requests','kickstarter_email'))) = 6 AND (SELECT count(*) FROM pg_constraint WHERE convalidated AND conname IN ('rora_email_present','pending_signups_email_present','waitlist_signups_email_present','email_verification_codes_email_present','username_reservations_email_present','username_reservation_requests_email_present')) = 6" },
+];
+
+/** Checks that hold only after the sealed phase. */
+const VERIFY_SEALED = [
+  { label: "save_user_v2 and validate_birth_date_v1 exist", query: "SELECT 1 WHERE (SELECT count(*) FROM pg_proc WHERE proname IN ('save_user_v2','validate_birth_date_v1')) = 2" },
+  { label: "no account keeps a readable address beside its sealed one", query: "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM rora WHERE email IS NOT NULL AND email_enc IS NOT NULL)" },
+  { label: "no account keeps a readable birthday beside its sealed one", query: "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM rora WHERE birth_date IS NOT NULL AND birth_date_enc IS NOT NULL)" },
+  { label: "no message keeps a readable body beside its sealed one", query: "SELECT 1 WHERE (SELECT (p->'dm_messages'->>'readableText')::int + (p->'verse_chat_messages'->>'readableText')::int + (p->'main_messages'->>'readableText')::int + (p->'dm_threads'->>'readableText')::int + (p->'verse_activity_events'->>'readableText')::int FROM protected_conversations_progress_v1() p) = 0" },
 ];
 
 function parse(argv) {
@@ -80,7 +101,7 @@ async function ledger(db) {
 
 async function main() {
   const { command, opts } = parse(process.argv.slice(2));
-  if (!["preflight", "apply", "verify"].includes(command)) { console.error("usage: protectedDataMigrations.mjs preflight|apply|verify"); process.exit(2); }
+  if (!["preflight", "apply", "verify"].includes(command)) { console.error("usage: protectedDataMigrations.mjs preflight|apply [--phase=compatible|sealed] [--only=<id>]|verify [--phase=sealed]"); process.exit(2); }
   const db = await connect(opts);
   try {
     if (command === "preflight") {
@@ -95,8 +116,11 @@ async function main() {
     }
     if (command === "apply") {
       const results = [];
+      const phase = opts.phase === "sealed" ? "sealed" : "compatible";
       for (const m of MIGRATIONS) {
         if (opts.only && opts.only !== m.id) continue;
+        if ((m.phase || "compatible") !== phase && !opts.only) continue;
+        if (m.phase === "sealed" && phase !== "sealed") throw new Error(`${m.id} is a sealed-phase migration: pass --phase=sealed (after the backfills report zero unsealed rows)`);
         const source = readFileSync(sql(m.file), "utf8");
         const result = await applyMigration(db, { id: m.id, source, expectedHash: sha(source) });
         results.push({ ...result, file: m.file });
@@ -106,7 +130,8 @@ async function main() {
       return;
     }
     let failures = 0;
-    for (const check of VERIFY) {
+    const checks = opts.phase === "sealed" ? [...VERIFY, ...VERIFY_SEALED] : VERIFY;
+    for (const check of checks) {
       const { rows } = await db.query(check.query);
       const ok = rows.length > 0;
       if (!ok) failures += 1;

@@ -19,6 +19,7 @@ import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { isTwoFactorEnabled } from "../contracts/twoFactor.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
+import { resolveEmail } from "../contracts/protectedFields.js";
 import { stampSessionDevice } from "../contracts/sessionDevice.js";
 import { reserveBackerClaim, finalizeReservation, releaseReservation } from "../contracts/backerClaimCode.js";
 import {
@@ -306,7 +307,8 @@ async function createUserAndSetSession(req, {
     const settingsDefaults = buildNewAccountSettings({
       birth_date: userRow.birth_date || birthDate,
       username: userRow.username,
-      email: userRow.email,
+      // The settings document keeps no copy of the address (see settingsService).
+      email: null,
       name: userRow.name || name || null,
     });
     await settingsModel.upsertSettingsRow(userRow.id, settingsDefaults);
@@ -362,7 +364,8 @@ export async function getConnectStatus(req, res) {
       providers[provider] = {
         connected: Boolean(row),
         connectedAt: row?.created_at || null,
-        email: row?.email || null,
+        // The provider address is sealed under the (user, provider) pair it was linked with.
+        email: row ? resolveEmail({ table: "oauth_identities", row: { ...row, id: `${row.user_id}:${row.provider}` } }) : null,
         accountId: row?.provider_user_id || null,
       };
     }
@@ -845,7 +848,7 @@ export async function handleOAuthCallback(req, res, profile) {
         const settingsRow = await settingsModel.getSettingsRow(userRow.id);
         if (isTwoFactorEnabled(settingsRow?.settings)) {
           const { beginTwoFactorChallenge } = await import("./accountSecurityService.js");
-          await beginTwoFactorChallenge(req, { userId: userRow.id, email: userRow.email });
+          await beginTwoFactorChallenge(req, { userId: userRow.id, email: resolveEmail({ row: userRow }) });
           return redirectWithSession(req, res, appendQueryParams(errorUrl, {
             error: "oauth_two_factor_required",
             provider,

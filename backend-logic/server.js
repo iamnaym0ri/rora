@@ -682,6 +682,23 @@ setInterval(() => {
   });
 }, MESSAGE_SIGNAL_CLEANUP_INTERVAL_MS);
 
+// Age derivative recheck — daily. Once birthdays are sealed, `is_minor` and
+// `age_band` are stored values; this recomputes the ones that can have changed
+// (every minor, one seventh of adults) from the sealed date, so protections end
+// on an eighteenth birthday without a stored transition date. The first run is
+// ten minutes after start: a daily interval alone would never fire on a
+// service redeployed more often than once a day. Idempotent across instances
+// (compare-and-set per account); a no-op while RORA_PROTECTED_FIELDS=off.
+const AGE_RECHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const runAgeRecheck = () => retentionJob("age_derivative_recheck", AGE_RECHECK_INTERVAL_MS / 1000, async () => {
+  const { runAgeDerivativeRecheck } = await import("./roraArch/services/ageDerivativeRecheck.js");
+  const result = await runAgeDerivativeRecheck();
+  if (result.failed > 0) throw Object.assign(new Error("Age derivative recheck incomplete"), { code: "age_recheck_incomplete" });
+  return { rowsAffected: result.changed ?? 0 };
+});
+setTimeout(runAgeRecheck, 10 * 60 * 1000).unref?.();
+setInterval(runAgeRecheck, AGE_RECHECK_INTERVAL_MS).unref?.();
+
 // Recommendation taste checkpoints are deliberately long-lived but not
 // permanent. The current projection remains until consent reset/account
 // deletion; sparse history expires at each row's retain_until (currently 730

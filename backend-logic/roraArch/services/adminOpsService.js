@@ -38,6 +38,17 @@ import {
   normalizeBackerCodeCapError,
 } from "../contracts/backerBadgeCap.js";
 import { findUserByIdentifier } from "../models/identityModel.js";
+import { resolveEmail, protectedFieldsMode } from "../contracts/protectedFields.js";
+import {
+  RESERVATION_EMAIL_SELECT,
+  addressSortAvailable,
+  filterReservationsByEmail,
+  openReservationEmail,
+  openReservationRequestEmail,
+  publicReservationRow,
+  reservationEmailColumns,
+  reservationRequestEmailColumns,
+} from "../contracts/reservationEmail.js";
 import { grantBackerBadge as grantBackerBadgeRow } from "../models/authOnboardingModel.js";
 
 const VALID_TIERS = new Set(["username_standard", "username_priority"]);
@@ -197,16 +208,17 @@ export async function importReservationRequestsFromCsv({
       reward_tier: rewardTier,
       kickstarter_backer_number: backerNumber,
       kickstarter_backer_name: cleanStr(rowObj.backer_name),
-      kickstarter_email: email.toLowerCase(),
+      ...reservationRequestEmailColumns(email.toLowerCase()),
       preferred_username: preferredUsername,
       backup_usernames: backups,
       status: "pending",
+      _previewEmail: email.toLowerCase(),
     });
   }
 
   const sample = parsed.slice(0, 5).map((row) => ({
     backerNumber: row.kickstarter_backer_number,
-    email: row.kickstarter_email,
+    email: row._previewEmail,
     preferred: row.preferred_username,
     tier: row.reward_tier,
   }));
@@ -227,7 +239,8 @@ export async function importReservationRequestsFromCsv({
 
   const { data, error } = await supabase
     .from("username_reservation_requests")
-    .upsert(parsed, { onConflict: "source,kickstarter_backer_number,reward_tier" })
+    // `_previewEmail` exists only for the preview above; it is not a column.
+    .upsert(parsed.map(({ _previewEmail, ...row }) => row), { onConflict: "source,kickstarter_backer_number,reward_tier" })
     .select("id");
 
   if (error) throw error;
@@ -295,7 +308,7 @@ export async function processReservationRequests({ dryRun = true, limit = 0, tie
                 reservation_type: "kickstarter_username",
                 reward_tier: request.reward_tier,
                 kickstarter_backer_number: request.kickstarter_backer_number,
-                reserved_for_email: request.kickstarter_email,
+                ...reservationEmailColumns(openReservationRequestEmail(request)),
                 reserved_for_name: request.kickstarter_backer_name || null,
                 username: chosenUsername,
                 username_normalized: normalizedUsername,
@@ -379,18 +392,24 @@ export async function searchReservations({
 } = {}) {
   const capped = Math.max(1, Math.min(200, Number.parseInt(limit, 10) || 50));
   const startAt = Math.max(0, Number.parseInt(offset, 10) || 0);
-  const sortSpec = RESERVATION_SORTS[sort] || RESERVATION_SORTS.id_desc;
+  const requested = RESERVATION_SORTS[sort] ? sort : "id_desc";
+  // A sealed address has no order the database can see; an address sort falls
+  // back to id order and the response says so (`sortApplied`).
+  const sortApplied = requested.startsWith("email_") && !addressSortAvailable() ? "id_desc" : requested;
+  const sortSpec = RESERVATION_SORTS[sortApplied];
 
   let query = supabase
     .from("username_reservations")
     .select(
-      "id, source, reward_tier, username, username_normalized, status, reserved_for_email, reserved_for_name, reserved_at, opening_invite_sent_at, confirmation_sent_at, claim_window_started_at, claim_deadline_at, claimed_by_user_id, claimed_at, released_at, release_reason, metadata",
+      `id, source, reward_tier, username, username_normalized, status, ${RESERVATION_EMAIL_SELECT}, reserved_for_name, reserved_at, opening_invite_sent_at, confirmation_sent_at, claim_window_started_at, claim_deadline_at, claimed_by_user_id, claimed_at, released_at, release_reason, metadata`,
       { count: "exact" },
     )
     .order(sortSpec.column, { ascending: sortSpec.ascending, nullsFirst: sortSpec.nullsFirst })
     .range(startAt, startAt + capped - 1);
 
-  if (email) query = query.ilike("reserved_for_email", `%${escapeLikePattern(email)}%`);
+  // Off: the historical substring match. Dual/sealed: an exact address through
+  // the keyed index (dual also keeps the substring match for unconverted rows).
+  if (email) query = filterReservationsByEmail(query, email, { pattern: `%${escapeLikePattern(email)}%` });
   if (username) query = query.ilike("username", `%${escapeLikePattern(username)}%`);
   if (status) query = query.eq("status", status);
   if (source) query = query.eq("source", source);
@@ -399,7 +418,14 @@ export async function searchReservations({
   const { data, count, error } = await query;
   if (error) throw error;
 
-  return { items: data || [], total: count || 0, limit: capped, offset: startAt };
+  return {
+    items: (data || []).map(publicReservationRow),
+    total: count || 0,
+    limit: capped,
+    offset: startAt,
+    sortApplied,
+    emailMatch: protectedFieldsMode() === "off" ? "substring" : "exact",
+  };
 }
 
 export async function getReservationDetail(reservationId) {
@@ -423,7 +449,7 @@ export async function getReservationDetail(reservationId) {
     throw err;
   }
 
-  return data;
+  return publicReservationRow(data);
 }
 
 // ─── Username reservation: confirmation blast ───────────────────────
@@ -458,7 +484,7 @@ export async function previewReservationConfirmationBlast({ limit = 500 } = {}) 
   const capped = Math.max(1, Math.min(1000, Number.parseInt(limit, 10) || 500));
   const { data, error, count } = await supabase
     .from("username_reservations")
-    .select("id, username, reserved_for_email, reserved_for_name, status, confirmation_sent_at", { count: "exact" })
+    .select(`id, username, ${RESERVATION_EMAIL_SELECT}, reserved_for_name, status, confirmation_sent_at`, { count: "exact" })
     .eq("status", "reserved")
     .is("confirmation_sent_at", null)
     .order("id", { ascending: true })
@@ -472,7 +498,7 @@ export async function previewReservationConfirmationBlast({ limit = 500 } = {}) 
     sample: (data || []).slice(0, 5).map((row) => ({
       id: row.id,
       username: row.username,
-      email: row.reserved_for_email,
+      email: openReservationEmail(row),
     })),
     limit: capped,
   };
@@ -483,7 +509,7 @@ export async function executeReservationConfirmationBlast({ limit = 500, dryRun 
 
   const { data: reservations, error } = await supabase
     .from("username_reservations")
-    .select("id, username, reserved_for_email, reserved_for_name")
+    .select(`id, username, ${RESERVATION_EMAIL_SELECT}, reserved_for_name`)
     .eq("status", "reserved")
     .is("confirmation_sent_at", null)
     .order("id", { ascending: true })
@@ -495,7 +521,9 @@ export async function executeReservationConfirmationBlast({ limit = 500, dryRun 
   const failures = [];
 
   for (const reservation of reservations || []) {
-    if (!reservation.reserved_for_email) {
+    // Opened only here, for the send; a sealed copy that fails to open throws.
+    const address = openReservationEmail(reservation);
+    if (!address) {
       stats.skipped += 1;
       continue;
     }
@@ -506,7 +534,7 @@ export async function executeReservationConfirmationBlast({ limit = 500, dryRun 
 
     try {
       await sendTransactionalEmail({
-        to: reservation.reserved_for_email,
+        to: address,
         subject: `Your Rora username is reserved: ${reservation.username}`,
         text: buildConfirmationBodyText(reservation),
         html: buildConfirmationBodyHtml(reservation),
@@ -578,7 +606,7 @@ export async function previewReservationReopenBlast({ limit = 500 } = {}) {
   const capped = Math.max(1, Math.min(1000, Number.parseInt(limit, 10) || 500));
   const { data, error, count } = await supabase
     .from("username_reservations")
-    .select("id, username, reserved_for_email, reserved_for_name", { count: "exact" })
+    .select(`id, username, ${RESERVATION_EMAIL_SELECT}, reserved_for_name`, { count: "exact" })
     .eq("status", "reserved")
     .is("opening_invite_sent_at", null)
     .order("id", { ascending: true })
@@ -591,7 +619,7 @@ export async function previewReservationReopenBlast({ limit = 500 } = {}) {
     sample: (data || []).slice(0, 5).map((row) => ({
       id: row.id,
       username: row.username,
-      email: row.reserved_for_email,
+      email: openReservationEmail(row),
     })),
     limit: capped,
   };
@@ -636,7 +664,7 @@ export async function executeReservationReopenBlast({ days = 30, limit = 500, dr
   // approved ids narrows the set; it never widens it and never relaxes a check.
   let query = supabase
     .from("username_reservations")
-    .select("id, username, reserved_for_email, reserved_for_name")
+    .select(`id, username, ${RESERVATION_EMAIL_SELECT}, reserved_for_name`)
     .eq("status", "reserved")
     .is("opening_invite_sent_at", null)
     .order("id", { ascending: true })
@@ -661,7 +689,9 @@ export async function executeReservationReopenBlast({ days = 30, limit = 500, dr
   }
 
   for (const reservation of reservations || []) {
-    if (!reservation.reserved_for_email) {
+    // Opened only here, for the send; a sealed copy that fails to open throws.
+    const address = openReservationEmail(reservation);
+    if (!address) {
       stats.skipped += 1;
       continue;
     }
@@ -715,7 +745,7 @@ export async function executeReservationReopenBlast({ days = 30, limit = 500, dr
 
       try {
         await sendTransactionalEmail({
-          to: reservation.reserved_for_email,
+          to: address,
           subject: `Rora is open — claim your reserved username (${reservation.username})`,
           text: buildReopenBodyText(reservation, issuedCode.rawCode, deadlineStr),
           html: buildReopenBodyHtml(reservation, issuedCode.rawCode, deadlineStr),
@@ -774,7 +804,7 @@ export async function releaseExpiredReservations({ dryRun = false, reason = "cla
   const nowIso = new Date().toISOString();
   const { data: expired, error } = await supabase
     .from("username_reservations")
-    .select("id, username, reserved_for_email, claim_deadline_at")
+    .select("id, username, claim_deadline_at")
     .eq("status", "reserved")
     .not("claim_deadline_at", "is", null)
     .lt("claim_deadline_at", nowIso);
@@ -917,7 +947,7 @@ export async function reissueReservationClaimCode({
     e.code = "reservation_outside_claim_window";
     throw e;
   }
-  if (!noEmail && !reservation.reserved_for_email) {
+  if (!noEmail && !openReservationEmail(reservation)) {
     const e = new Error("Reservation has no email; pass noEmail=true to suppress delivery");
     e.status = 400;
     e.code = "missing_reservation_email";
@@ -986,7 +1016,7 @@ export async function reissueReservationClaimCode({
 
   try {
     await sendTransactionalEmail({
-      to: updated.reserved_for_email,
+      to: openReservationEmail(updated),
       subject: `Your new Rora claim code for ${updated.username}`,
       text: buildReissueBodyText(updated, issuedCode.rawCode, deadlineInfo),
       purpose: "reservation_claim_code_reissue",
@@ -1213,7 +1243,7 @@ export async function grantBackerBadgeManually({ identifier, dryRun = false }) {
       dryRun: true,
       userId: user.id,
       username: user.username,
-      email: user.email,
+      email: resolveEmail({ row: user }),
       alreadyBacker: user.is_backer === true,
       grantValues,
     };

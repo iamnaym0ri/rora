@@ -43,6 +43,7 @@ import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycl
 import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
+import { openMessageRows, openThreadRows } from "../contracts/protectedConversations.js";
 import { listRecipeCommunicationTargets } from "./lookIntoCommunicationService.js";
 import {
   projectMediaDeep,
@@ -411,11 +412,14 @@ export async function getLookIntoSummaries(req, res) {
     if (allThreadIds.length > 0) {
       const { data: allThreads } = await supabase
         .from("dm_threads")
-        .select("id, title, last_message_text, last_message_at, last_sender_subaccount_id, verse_type, is_group")
+        .select("id, title, last_message_text, last_message_text_enc, last_message_at, last_sender_subaccount_id, verse_type, is_group")
         .in("id", allThreadIds)
         .order("last_message_at", { ascending: false });
 
-      for (const t of allThreads || []) {
+      // A sealed preview lives in `last_message_text_enc`. The rows are opened
+      // here, once, so every summary below reads plain text and no envelope
+      // is ever a `lastMessagePreview`.
+      for (const t of openThreadRows({ rows: allThreads || [] })) {
         threadsMap.set(String(t.id), t);
       }
     }
@@ -769,7 +773,7 @@ export async function getLookIntoThread(req, res) {
     let q = supabase
       .from("dm_messages")
       .select(`
-        id, thread_id, sender_subaccount_id, content, media_url, media_type,
+        id, thread_id, sender_subaccount_id, content, content_enc, media_url, media_type,
         media_storage_provider, media_storage_bucket, media_storage_object_key,
         attachments, reply_to_message_id, created_at,
         sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey (id, profiledata)
@@ -789,7 +793,9 @@ export async function getLookIntoThread(req, res) {
     const { data: messages, error: msgErr } = await q;
     if (msgErr) throw msgErr;
 
-    const rows = messages || [];
+    // Opened before anything shapes, filters or cursors them: a sealed body
+    // becomes `content`, and `content_enc` does not survive the read.
+    const rows = openMessageRows({ table: "dm_messages", rows: messages || [] });
     const hasMore = rows.length > requestedLimit;
     const paged = rows.slice(0, requestedLimit);
 

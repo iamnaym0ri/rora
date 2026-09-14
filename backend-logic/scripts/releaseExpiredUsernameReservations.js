@@ -41,7 +41,7 @@ async function main() {
 
   const { data: expired, error } = await supabase
     .from("username_reservations")
-    .select("id, username, reserved_for_email, claim_deadline_at")
+    .select("id, username, claim_deadline_at")
     .eq("status", "reserved")
     .not("claim_deadline_at", "is", null)
     .lt("claim_deadline_at", nowIso);

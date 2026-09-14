@@ -1,5 +1,4 @@
 import path from "path";
-import shellController from "./roraShell/shellController.js";
 import mainController from "./roraArch/mainController.js";
 import realtimeRouter from "./realtimeArch/realtimeRoutes.js";
 import verseController from "./verseArch/verseController.js";
@@ -16,11 +15,9 @@ const __dirname = path.dirname(__filename);
 const PRIV_PORTAL_DIST_DIR = path.join(__dirname, "priv-portal-dist");
 
 export default function attachRoutes(app) {
-  const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
-  // Legacy compatibility — keep /shell only in non-production environments.
-  if (!isProduction) {
-    app.use("/shell", shellController);
-  }
+  // The legacy `/shell` compatibility mount was retired on 2026-09-13: it was
+  // mounted only outside production, no client called it, and its login read
+  // the readable address column the sealed-field migration retires.
 
   // Rora Realtime Gateway — the public application realtime contract. Mounted
   // as ordinary routes on purpose: helmet, CORS, the session, sessionTimeout,

@@ -21,6 +21,7 @@ dotenv.config();
 import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
 import { sendTransactionalEmail } from "../roraArch/services/emailSender.js";
+import { RESERVATION_EMAIL_SELECT, openReservationEmail } from "../roraArch/contracts/reservationEmail.js";
 
 function readFlag(name) {
   const prefix = `--${name}=`;
@@ -64,7 +65,7 @@ async function main() {
 
   const { data: reservations, error } = await supabase
     .from("username_reservations")
-    .select("id, username, reserved_for_email, reserved_for_name, status, confirmation_sent_at")
+    .select(`id, username, ${RESERVATION_EMAIL_SELECT}, reserved_for_name, status, confirmation_sent_at`)
     .eq("status", "reserved")
     .is("confirmation_sent_at", null)
     .order("id", { ascending: true })
@@ -83,7 +84,9 @@ async function main() {
   const stats = { sent: 0, failed: 0, skipped: 0 };
 
   for (const reservation of reservations) {
-    if (!reservation.reserved_for_email) {
+    // The address is opened only for the send; a sealed copy that fails to open throws.
+    const address = openReservationEmail(reservation);
+    if (!address) {
       logger.warn(
         { context: "sendUsernameReservationConfirmations", id: reservation.id },
         "Skipping — no email on reservation",
@@ -107,7 +110,7 @@ async function main() {
 
     try {
       await sendTransactionalEmail({
-        to: reservation.reserved_for_email,
+        to: address,
         subject: `Your Rora username is reserved: ${reservation.username}`,
         text: buildBodyText(reservation),
         html: buildBodyHtml(reservation),

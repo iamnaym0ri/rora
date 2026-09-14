@@ -78,7 +78,7 @@ const MOUNTS = [
   { mount: "/s", file: "shareArch/shareController.js" },
   { mount: "/api/share", file: "shareArch/shareController.js" },
   { mount: "/p/:token", file: "moderationArch/privilege/privilegeRouter.js" },
-  { mount: "/shell", file: "roraShell/shellController.js" },
+  // `/shell` (roraShell/) was retired on 2026-09-13; "routes.js mounts nothing this test does not know about" keeps it retired.
 ];
 
 /** A route path that names a Verse coordinate. */

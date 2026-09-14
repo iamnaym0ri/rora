@@ -37,16 +37,8 @@ RETURNS boolean LANGUAGE sql STABLE SET search_path = 'pg_catalog', 'public' AS 
   SELECT CASE WHEN p_is_minor IS NOT NULL THEN p_is_minor ELSE public.protective_age_v1(b) END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.age_band_v1(b date, p_today date DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date)
-RETURNS text LANGUAGE sql IMMUTABLE SET search_path = 'pg_catalog' AS $$
-  SELECT CASE
-    WHEN b IS NULL THEN NULL
-    ELSE (SELECT CASE WHEN y < 16 THEN 'under_16' WHEN y < 18 THEN '16_17' WHEN y < 25 THEN '18_24' WHEN y < 35 THEN '25_34'
-                      WHEN y < 45 THEN '35_44' WHEN y < 55 THEN '45_54' ELSE '55_plus' END
-          FROM (SELECT extract(year FROM p_today) - extract(year FROM b)
-                       - CASE WHEN to_char(p_today, 'MM-DD') < to_char(b, 'MM-DD') THEN 1 ELSE 0 END AS y) t)
-  END;
-$$;
+-- age_band_v1 is created by 2026-09-13_protected_fields_copies.sql (compatible phase).
+
 
 -- The supplied date is validated exactly as before, and the derivatives the
 -- caller sealed alongside it must agree with the date. Nothing is stored here.
@@ -111,7 +103,11 @@ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = 'pg_catalog'
 DECLARE changed boolean;
 BEGIN
  changed := (OLD.birth_date IS NOT NULL AND NEW.birth_date IS NOT NULL AND NEW.birth_date IS DISTINCT FROM OLD.birth_date)
-   OR (OLD.birth_date_enc IS NOT NULL AND NEW.birth_date_enc IS NOT NULL AND NEW.birth_date_enc IS DISTINCT FROM OLD.birth_date_enc)
+   -- A new envelope alone is not a correction: key rotation and the daily
+   -- transition recheck re-seal the same date. The correction functions mark
+   -- their transaction, and only then does a replaced envelope count.
+   OR (OLD.birth_date_enc IS NOT NULL AND NEW.birth_date_enc IS NOT NULL AND NEW.birth_date_enc IS DISTINCT FROM OLD.birth_date_enc
+       AND current_setting('rora.birthday_correction', true) = 'on')
    OR (public.protective_age_v2(NEW.is_minor, NEW.birth_date) IS DISTINCT FROM public.protective_age_v2(OLD.is_minor, OLD.birth_date));
  IF changed AND public.protective_age_v2(NEW.is_minor, NEW.birth_date) THEN
   DELETE FROM public.privacy_choices WHERE user_id=NEW.id;
@@ -146,6 +142,7 @@ RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = 'public' AS 
 BEGIN
  IF p_reference IS NULL OR p_birth_date_enc IS NULL THEN RAISE EXCEPTION 'invalid_birth_date'; END IF;
  PERFORM validate_birth_date_v1(p_birth_date, p_age_band, p_is_minor);
+ PERFORM set_config('rora.birthday_correction', 'on', true); -- this write IS a correction (see reapply_age_privacy_v1)
  UPDATE rora SET birth_date=NULL, birth_date_enc=p_birth_date_enc, age_band=p_age_band, is_minor=p_is_minor,
   eligibility_review_required=false, eligibility_review_reason=NULL, eligibility_review_started_at=NULL, eligibility_review_reference=NULL
  WHERE id=p_user_id AND eligibility_review_reference=p_reference AND eligibility_review_required

@@ -11,6 +11,7 @@ import {
   getEffectiveProfileVisibility,
 } from "../contracts/profileVisibility.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
+import { resolveEmail } from "../contracts/protectedFields.js";
 import { stampSessionDevice } from "../contracts/sessionDevice.js";
 import { isTwoFactorEnabled } from "../contracts/twoFactor.js";
 import { buildDefaults } from "../contracts/mainSettingsSchema.js";
@@ -92,7 +93,10 @@ async function syncMainSettingsAccountSnapshot(userId, sessionUser) {
       account: {
         ...(existing.account || {}),
         username: sessionUser?.username || null,
-        email: sessionUser?.email || null,
+        // The address is owned by the account row, where it is sealed. The
+        // settings document used to keep a second, readable copy; responses
+        // now resolve it from the account at read time instead.
+        email: null,
         name: sessionUser?.name || null,
       },
       settings_version: defaults.settings_version,
@@ -342,7 +346,7 @@ export async function login(req, res) {
     if (isTwoFactorEnabled(settingsRow?.settings)) {
       const { beginTwoFactorChallenge } = await import("./accountSecurityService.js");
       try {
-        await beginTwoFactorChallenge(req, { userId: foundUser.id, email: foundUser.email });
+        await beginTwoFactorChallenge(req, { userId: foundUser.id, email: resolveEmail({ row: foundUser }) });
         await persistSession(req);
       } catch (challengeError) {
         logger.error(
@@ -753,10 +757,13 @@ export async function getFullUserByIdentifier(identifier) {
     profile?.privacy_settings || {},
   );
 
+  // No address here. This shape is spread into the /pullUser response, which
+  // any signed-in viewer can request for any account — carrying `email`
+  // handed every account's address to every viewer. No client reads it; a
+  // person's own address reaches them through their session (/me).
   return {
     id: user.id,
     username: user.username,
-    email: user.email,
     role: user.role,
     name: user.name,
     pfp: resolveProfilePicture(profile.profile_picture),
@@ -917,6 +924,13 @@ export async function searchUsers(req, res) {
 export async function searchUser(req, res) {
   const viewerId = req.user?.id;
   const identifier = req.body.identifier || req.body.username || req.body.id || req.body.email;
+
+  // A lookup by address would answer "which account owns this email?" for any
+  // signed-in viewer. No client looks people up that way (they send ids and
+  // handles), so an address-shaped identifier is answered like an unknown one.
+  if (String(identifier ?? "").includes("@")) {
+    return res.status(404).json({ message: "User Not Found" });
+  }
 
   const fullUser = await getFullUserByIdentifier(identifier);
   if (!fullUser) {

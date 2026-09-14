@@ -27,6 +27,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { logger as defaultLogger } from "../../shared/logger.js";
+import { revealForModeration } from "../../roraArch/contracts/protectedConversations.js";
 import { CONTENT_KIND } from "../operationalTelemetry/operationalTelemetryVocabulary.js";
 // The soft-archive coordinate lives in the shared, boundary-aware policy that
 // already owns it. Asking it a question is how this service stays ignorant of
@@ -118,13 +119,23 @@ export function createModerationContentResolver({ db = supabase, logger = defaul
   }
 
   async function resolveMessage({ verseId, contentId }) {
-    const { data, error } = await db
+    const { data: stored, error } = await db
       .from("verse_chat_messages")
-      .select("id, room_id, channel_id, sender_subaccount_id, content, media_url, created_at")
+      .select("id, room_id, channel_id, sender_subaccount_id, content, content_enc, media_url, created_at")
       .eq("id", String(contentId))
       .maybeSingle();
     if (error) return unresolved("message_read_failed");
-    if (!data) return { state: RESOLUTION.GONE, reason: "deleted" };
+    if (!stored) return { state: RESOLUTION.GONE, reason: "deleted" };
+    // Nobody here is a participant: this is the reviewer's read, and it is
+    // audited as one. An envelope that will not open is unresolved — never
+    // "gone", and never an exception out of a resolver that reports states.
+    let data;
+    try {
+      data = revealForModeration({ table: "verse_chat_messages", row: stored, reason: "moderation_resolve" });
+    } catch (revealError) {
+      logger.warn({ code: revealError?.code || "message_unreadable", contentId: String(contentId) }, "Sealed message could not be opened for review");
+      return unresolved("message_unreadable");
+    }
 
     // `verse_chat_messages` has NO verse_id column — the same repository truth
     // the moderation service's own target check had to learn the hard way. A

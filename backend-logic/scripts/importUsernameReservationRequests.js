@@ -25,6 +25,7 @@ dotenv.config();
 import fs from "fs";
 import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
+import { reservationRequestEmailColumns } from "../roraArch/contracts/reservationEmail.js";
 
 function readFlag(name) {
   const prefix = `--${name}=`;
@@ -183,7 +184,7 @@ async function main() {
       reward_tier: rewardTier,
       kickstarter_backer_number: backerNumber,
       kickstarter_backer_name: cleanStr(rowObj.backer_name),
-      kickstarter_email: email.toLowerCase(),
+      ...reservationRequestEmailColumns(email.toLowerCase()),
       preferred_username: preferredUsername,
       backup_usernames: backups,
       status: "pending",

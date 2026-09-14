@@ -175,7 +175,9 @@ export function buildDefaults(user = null) {
   // Overlay user-specific account fields
   if (user) {
     defaults.account.username = user.username || null;
-    defaults.account.email = user.email || null;
+    // Never stored: the address belongs to the account row (sealed there) and
+    // is resolved into settings responses at read time.
+    defaults.account.email = null;
     defaults.account.name = user.name || null;
   }
   defaults.settings_version = MAIN_SETTINGS_VERSION;

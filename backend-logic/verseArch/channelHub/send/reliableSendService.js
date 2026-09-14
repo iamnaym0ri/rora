@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { messageColumns } from "../../../roraArch/contracts/protectedConversations.js";
 import {
   CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE,
   CHANNEL_HUB_SEND_RECEIPT_STATUS,
@@ -160,6 +161,12 @@ export function createReliableSendService({
         })),
       };
       const requestFingerprint = computeReliableSendFingerprint(semanticIntent);
+      // The fingerprint is the plaintext intent; what is stored may be an
+      // envelope bound to a message id, so the id is chosen here and handed to
+      // the function. On a replay the receipt names the ORIGINAL message, and
+      // that returned id — never this one — is what everything downstream uses.
+      const messageId = crypto.randomUUID();
+      const columns = messageColumns({ table: "verse_chat_messages", id: messageId, text: normalizedBody });
 
       let committed;
       try {
@@ -171,7 +178,9 @@ export function createReliableSendService({
           senderSubaccountId: semanticIntent.senderSubaccountId,
           actionKey: parsed.actionKey,
           requestFingerprint,
-          content: normalizedBody,
+          messageId,
+          content: columns.content ?? "",
+          contentEnc: columns.content_enc ?? null,
           replyToMessageId: parsed.replyToMessageId,
           attachmentStageId: semanticIntent.attachments[0]?.clientAttachmentId || null,
         });
