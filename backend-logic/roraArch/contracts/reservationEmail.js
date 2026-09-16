@@ -25,6 +25,7 @@ import {
   normalizeEmail,
   openEmail,
   protectedFieldsMode,
+  quoteFilterValue,
   sealEmail,
 } from "./protectedFields.js";
 
@@ -108,13 +109,6 @@ export function filterReservationsByEmail(query, email, { pattern, mode = protec
     `reserved_for_email_bidx.in.(${tokens.map(quoteFilterValue).join(",")})`,
     `reserved_for_email.ilike.${quoteFilterValue(pattern)}`,
   ].join(","));
-}
-
-// PostgREST reads `,` `.` `(` `)` as syntax inside an `or=(...)` filter. A
-// double-quoted value is taken literally, with `\` escaping the quote — the
-// index tokens carry dots, and an operator-typed pattern can carry anything.
-function quoteFilterValue(value) {
-  return `"${String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
 // ─── Reservation requests (the import staging table) ─────────────────

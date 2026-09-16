@@ -21,11 +21,31 @@ was rehearsed with the new migrations present (6); retained recovery points can 
 while backups fail (10, C); the Privacy r8 candidate describes the state after step 10 and must not become active
 before it passes.
 
+**⟳⟳ Changed on 16 Sept, before the push.** A pre-push review of this range found three things worth
+correcting first; each is marked ⟳⟳ below.
+
+1. **The compatible check count is now 27, not 29.** Two invite-token invariants — "no `verse_invites` row holds
+   a plaintext token" and "every row has a token hash" — asserted something that is *false while the old build is
+   still serving: it mints a plaintext `token` with no hash. A single Verse invite created before step 2 would have
+   made `verify` fail and frozen every gated step from preflight onward. Both moved to the sealed-phase list, where
+   they are true once the candidate is the only writer and the backfill has run. Sealed is still 34/34, so step 6's
+   figure is unchanged.
+2. **The verification-code address filter is quoted.** In `dual` — the mode this push turns on — the address went
+   into a PostgREST `or=(...)` string unescaped, where `,` and `)` are grammar. It now uses the same
+   `quoteFilterValue` the reservation filter already used; that helper moved to `protectedFields.js` so there is one
+   copy. Covered by `tests/verificationCodeFilter.test.mjs`, which fails against the unquoted form.
+3. **CI runs the protected-data contracts.** `rora-baseline.yml` never ran `test:protected-data`, so nothing stopped
+   a later commit changing how a value is sealed. It runs now (78 checks, no Docker); the `:pg` proofs stay a
+   local/rehearsal gate.
+
+Still open and deliberately not changed here: the boot assertion for the key families and the two modes (see
+"Before step 2" below), and the sealed-signup rebind gap, which cannot fire while the modes are `dual`.
+
 ## A. Already done — do not repeat
 
 | What | State, verified 2026-09-14 |
 |---|---|
-| Compatible migrations | `2026-09-12:platform-growth-v1`, `2026-09-13:protected-sessions-v1`, `2026-09-13:protected-tokens-v1`, `2026-09-13:platform-growth-ledger-v1`, `2026-09-13:protected-fields-v1`, `2026-09-13:protected-conversations-v1`, `2026-09-13:protected-fields-copies-v1`, `2026-09-14:url-rewrite-snapshots-retired-v1`, and ⟳ `2026-09-14:purge-detachment-guards-v1`, `2026-09-14:admin-erasure-subject-address-v1`, `2026-09-14:main-message-block-guard-v1` (applied 14 Sept; they work with both builds). Every file hash equals its ledger row; `verify` passes ⟳ 29/29. The sealed phase (`2026-09-13:protected-fields-sealed-v1`) is **not** applied. |
+| Compatible migrations | `2026-09-12:platform-growth-v1`, `2026-09-13:protected-sessions-v1`, `2026-09-13:protected-tokens-v1`, `2026-09-13:platform-growth-ledger-v1`, `2026-09-13:protected-fields-v1`, `2026-09-13:protected-conversations-v1`, `2026-09-13:protected-fields-copies-v1`, `2026-09-14:url-rewrite-snapshots-retired-v1`, and ⟳ `2026-09-14:purge-detachment-guards-v1`, `2026-09-14:admin-erasure-subject-address-v1`, `2026-09-14:main-message-block-guard-v1` (applied 14 Sept; they work with both builds). Every file hash equals its ledger row; `verify` passes ⟳⟳ 27/27. The sealed phase (`2026-09-13:protected-fields-sealed-v1`) is **not** applied. |
 | Railway `rora` variables | `RORA_DATA_KEY_ACTIVE`/`_K1`, `RORA_INDEX_KEY_ACTIVE`/`_K1`, `RORA_VERIFIER_KEY_ACTIVE`/`_K1` (fingerprints equal the recovery bundle), `SESSION_DATABASE_URL` (narrow session role), `RORA_PROTECTED_FIELDS=dual` and `RORA_PROTECTED_CONVERSATIONS=dual`. The two modes were saved on 2026-09-14 at 05:55 UTC with deploys skipped. The serving build `7d26fa12` never reads them; they take effect with the push. `RORA_SESSION_LEGACY_READS` and `RORA_INVITE_LEGACY_LOOKUP` are unset, which means `true`. |
 | Recovery | Daily encrypted points, key tested, restore proved (REPORT §3). ⟳ Retention rule and review installed 14 Sept 22:18 UTC (script SHA-256 `6c393807…`) and proved by a real run: the newest point of each of the last seven UTC days, removed on every run; the most recent successful point kept past that while backups fail; `status.json` carries `retention` and `review`. |
 | Audience cron | No schedule, no-op start command, no source, no staged change (REPORT §7). |
@@ -47,7 +67,7 @@ node --env-file=$ENVF scripts/protectedRollout.mjs preflight
 
 Every line must be ✓: a recovery point from the last 26 hours with a tested key, ⟳ the backup job's retention applied
 with no open review, the bundle present with keys equal to this environment and to Railway, compatible migrations
-⟳ 29/29, the narrow session role, modes `dual`, and `backend-logic` and `shared` committed.
+⟳⟳ 27/27, the narrow session role, modes `dual`, and `backend-logic` and `shared` committed.
 
 ### 2. Push — you
 

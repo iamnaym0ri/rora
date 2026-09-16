@@ -4,7 +4,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
-import { birthdayColumns, emailColumns, emailIndex, emailIndexCandidates, normalizeEmail, protectedFieldsMode, resolveEmail, sealEmail } from "../contracts/protectedFields.js";
+import { birthdayColumns, emailColumns, emailIndex, emailIndexCandidates, normalizeEmail, protectedFieldsMode, quoteFilterValue, resolveEmail, sealEmail } from "../contracts/protectedFields.js";
 import { writeProtectedAccountFields } from "./identityModel.js";
 
 /**
@@ -114,8 +114,12 @@ function codeAddressFilter(query, email) {
   const mode = protectedFieldsMode();
   if (mode === "sealed") return query.in("email_bidx", emailIndexCandidates(address));
   if (mode === "dual") {
-    const tokens = emailIndexCandidates(address).map((token) => `email_bidx.eq.${token}`);
-    return query.or([...tokens, `email.eq.${address}`].join(","));
+    // The address is user input going into an `or=(...)` string grammar, so it
+    // is quoted the same way the reservation filter quotes its own — see
+    // quoteFilterValue. Unquoted, an address carrying `,` or `)` rewrites the
+    // filter tree instead of being compared against.
+    const tokens = emailIndexCandidates(address).map((token) => `email_bidx.eq.${quoteFilterValue(token)}`);
+    return query.or([...tokens, `email.eq.${quoteFilterValue(address)}`].join(","));
   }
   return query.ilike("email", address.replace(/[\\%_]/g, "\\$&"));
 }

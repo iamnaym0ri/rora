@@ -40,6 +40,22 @@ export function emailIndexCandidates(email, env = process.env) {
   return blindIndexCandidates({ purpose: "email", value: email, env });
 }
 
+/**
+ * Quotes a value for use inside a PostgREST `or=(...)` filter.
+ *
+ * PostgREST reads `,` `.` `(` `)` as syntax there, so an unquoted value
+ * carrying one rewrites the filter tree instead of being compared against. A
+ * double-quoted value is taken literally, with `\` escaping the quote. Index
+ * tokens need it for their dots; an address or an operator-typed pattern needs
+ * it because it is user input.
+ *
+ * Lives here rather than beside one caller because every protected-field lookup
+ * that falls back to a readable column builds the same kind of filter.
+ */
+export function quoteFilterValue(value) {
+  return `"${String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
 export function sealEmail({ table = "rora", id, email, env = process.env }) {
   const value = normalizeEmail(email);
   if (!value) return null;

@@ -56,6 +56,33 @@ jobs:
       - name: Verify backend syntax
         run: npm --prefix backend-logic run -s check:syntax
 
+  protected-data:
+    name: Protected Data Codec
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend-logic/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci --prefix backend-logic
+
+      # Guards the seal/open codec, the blind index, the verifier digest and the
+      # field/conversation mode contracts. Without this nothing stops a later
+      # commit changing how a value is sealed — which would not fail any test
+      # here, and would surface as unreadable production data.
+      #
+      # The `:pg` proofs are deliberately not run: they need a Docker daemon and
+      # pull a Supabase Postgres image, so they stay a local/rehearsal gate.
+      - name: Protected data contracts
+        run: npm --prefix backend-logic run -s test:protected-data
+
   admin-control-plane:
     name: Admin Control Plane
     runs-on: ubuntu-latest

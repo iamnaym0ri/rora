@@ -53,8 +53,11 @@ const VERIFY = [
   { label: "bump_verification_attempt_v1 exists", query: "SELECT 1 FROM pg_proc WHERE proname = 'bump_verification_attempt_v1'" },
   { label: "verse_invites.token_hash exists and is unique", query: "SELECT 1 FROM pg_indexes WHERE indexname = 'verse_invites_token_hash_key'" },
   { label: "verse_invites.token is nullable", query: "SELECT 1 FROM information_schema.columns WHERE table_name = 'verse_invites' AND column_name = 'token' AND is_nullable = 'YES'" },
-  { label: "no verse_invites row holds a plaintext token", query: "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM verse_invites WHERE token IS NOT NULL)" },
-  { label: "every verse_invites row has a token hash", query: "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM verse_invites WHERE token_hash IS NULL)" },
+  // The two invite-token invariants are NOT here: the build that is serving
+  // still mints a plaintext `token` with no hash, so one invite created before
+  // the push would make them false and freeze every gated rollout step. They
+  // hold once the candidate is the only writer and the backfill has hashed what
+  // the old build minted, so they live in VERIFY_SEALED instead.
   { label: "platform_growth_series_v2 exists", query: "SELECT 1 FROM pg_proc WHERE proname = 'platform_growth_series_v2'" },
   { label: "growth ledger baseline recorded once with a non-negative opening total", query: "SELECT 1 FROM platform_account_ledger_baseline WHERE opening_total >= 0 AND (SELECT count(*) FROM platform_account_ledger_baseline) = 1" },
   { label: "growth ledger triggers armed on rora", query: "SELECT 1 WHERE (SELECT count(*) FROM pg_trigger WHERE tgname IN ('platform_account_ledger_on_insert', 'platform_account_ledger_on_delete') AND NOT tgisinternal) = 2" },
@@ -80,6 +83,13 @@ const VERIFY = [
 /** Checks that hold only after the sealed phase. */
 const VERIFY_SEALED = [
   { label: "save_user_v2 and validate_birth_date_v1 exist", query: "SELECT 1 WHERE (SELECT count(*) FROM pg_proc WHERE proname IN ('save_user_v2','validate_birth_date_v1')) = 2" },
+  // Moved here from the compatible list: true only once the candidate is the
+  // only build minting invites and the backfill has hashed the rest. The
+  // migration's own one-off UPDATE is still covered — it is what makes these
+  // pass at the sealed step, and `verse_invites_token_or_hash` enforces that a
+  // row always carries one of the two in the meantime.
+  { label: "no verse_invites row holds a plaintext token", query: "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM verse_invites WHERE token IS NOT NULL)" },
+  { label: "every verse_invites row has a token hash", query: "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM verse_invites WHERE token_hash IS NULL)" },
   { label: "no account keeps a readable address beside its sealed one", query: "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM rora WHERE email IS NOT NULL AND email_enc IS NOT NULL)" },
   { label: "no account keeps a readable birthday beside its sealed one", query: "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM rora WHERE birth_date IS NOT NULL AND birth_date_enc IS NOT NULL)" },
   { label: "no address copy stays readable (pending signups, codes, OAuth, waitlist, reservations, requests, settings snapshots)", query: "SELECT 1 WHERE (SELECT (p->'email_verification_codes'->>'plaintext')::int + (p->'oauth_identities'->>'plaintext')::int + (p->'username_reservations'->>'plaintext')::int + (p->'username_reservation_requests'->>'plaintext')::int + (p->'rora_main_settings'->>'snapshotEmailPresent')::int FROM protected_fields_copies_progress_v1() p) = 0 AND NOT EXISTS (SELECT 1 FROM pending_signups WHERE email IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM waitlist_signups WHERE email IS NOT NULL)" },
