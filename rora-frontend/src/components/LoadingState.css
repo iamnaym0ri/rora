@@ -7,13 +7,13 @@
   justify-content: center;
   gap: 12px;
   text-align: center;
-  color: #ffffff;
+  color: var(--rora-tone-ffffff-a1);
 }
 
 .rora-loading-state--full {
   width: 100vw;
   min-height: 100vh;
-  background: #000000;
+  background: var(--rora-tone-000000-a1);
 }
 
 .rora-loading-state--compact {
@@ -36,8 +36,8 @@
   width: 42px;
   height: 42px;
   border-radius: 9999px;
-  border: 3px solid rgba(255, 255, 255, 0.22);
-  border-top-color: #ffffff;
+  border: 3px solid var(--rora-edge-a22);
+  border-top-color: var(--rora-tone-ffffff-a1);
   animation: rora-loading-spin 0.9s linear infinite;
 }
 
@@ -45,7 +45,7 @@
   font-size: 0.8rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--rora-ink-a88);
 }
 
 @keyframes rora-loading-spin {

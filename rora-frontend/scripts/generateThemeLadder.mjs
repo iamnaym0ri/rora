@@ -1,0 +1,351 @@
+// Generates the achromatic token ladders in src/theme/theme.css.
+//
+// WHY GENERATED
+// -------------
+// The ladder has to cover every achromatic alpha that actually appears in the
+// chrome stylesheets — ~120 distinct values, not a tidy designer's scale. Any
+// value the ladder misses has to either stay a hardcoded literal (and so never
+// theme) or be snapped to a neighbouring step (and so change what dark renders
+// today). Generating from the real corpus avoids both: every literal gets an
+// exact counterpart, and dark output is unchanged by construction.
+//
+// WHY TWO LADDERS
+// ---------------
+// A white overlay does one of two jobs, and they invert differently.
+//
+//   --rora-ink-aNN   FILLS. Washes, hover states, panel tints. These are
+//                    ambient, and black-on-white reads heavier than
+//                    white-on-black at equal alpha, so light is COMPRESSED.
+//                    Mapping 1:1 is what makes a light theme look grimy.
+//
+//   --rora-edge-aNN  LINES. Borders, dividers, outlines. These are functional —
+//                    they separate things, and if one fades the layout stops
+//                    parsing. Light is solved for equal PERCEIVED contrast, so
+//                    it lands above the dark alpha rather than below.
+//
+// Same input alpha, deliberately different output. The codemod picks the ladder
+// by CSS property, which is the only place that distinction is knowable.
+//
+//   --rora-shade-aNN SHADOWS/SCRIMS. Cast by light in both themes, so they do
+//                    not flip — only soften, since a dark-strength shadow on a
+//                    light field reads as soot.
+//
+// Run: node scripts/generateThemeLadder.mjs   (rewrites the marked block)
+
+import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+import { readdir } from "node:fs/promises";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const SRC = resolve(here, "../src");
+const THEME_CSS = resolve(SRC, "theme/theme.css");
+
+const BEGIN = "/* BEGIN GENERATED LADDER";
+const END = "/* END GENERATED LADDER */";
+
+/* Surfaces the ladders are solved against — the page background in each mode. */
+const DARK_SURFACE = { r: 5, g: 6, b: 7 };
+const LIGHT_SURFACE = { r: 245, g: 246, b: 249 };
+const DARK_INK = { r: 255, g: 255, b: 255 };
+const LIGHT_INK = { r: 11, g: 15, b: 25 };
+
+/* Chrome stylesheets only. Verse recipe stylesheets are the author's design and
+   are out of scope for chrome theming, so their literals are not harvested. */
+const CHROME_FILES = [
+  "main/main.css",
+  "main/mainShell.css",
+  "main/mainStage.css",
+  "index.css",
+  "App.css",
+  "verseNav.css",
+  "components/LoadingState.css",
+  "components/BackerBadge.css",
+  "main/moderation/moderation.css",
+  "components/threadActions/threadActions.css",
+];
+
+const lum = ({ r, g, b }) => {
+  const c = (v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
+};
+const over = (fg, a, bg) => ({
+  r: fg.r * a + bg.r * (1 - a),
+  g: fg.g * a + bg.g * (1 - a),
+  b: fg.b * a + bg.b * (1 - a),
+});
+const ratio = (x, y) => {
+  const [hi, lo] = lum(x) > lum(y) ? [lum(x), lum(y)] : [lum(y), lum(x)];
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/** Light alpha whose perceived contrast matches the dark one. Used for lines. */
+function parityAlpha(darkAlpha) {
+  const target = ratio(over(DARK_INK, darkAlpha, DARK_SURFACE), DARK_SURFACE);
+  let best = 1;
+  let bestErr = Infinity;
+  for (let a = 0.002; a <= 1; a += 0.002) {
+    const err = Math.abs(ratio(over(LIGHT_INK, a, LIGHT_SURFACE), LIGHT_SURFACE) - target);
+    if (err < bestErr) { bestErr = err; best = a; }
+  }
+  return best;
+}
+
+/**
+ * Light alpha for a fill. Compressed at the low end where the value is a wash,
+ * relaxing toward 1:1 at the high end where it is effectively text and must
+ * keep its weight. The exponent is fitted to the hand-tuned anchors that the
+ * semantic tokens already use (0.06→0.035, 0.20→0.12, 0.50→0.42, 0.92→0.90).
+ */
+function compressedAlpha(darkAlpha) {
+  return darkAlpha * (0.58 + 0.42 * darkAlpha ** 0.9);
+}
+
+/** Shadows keep their direction; only their strength relaxes on a light field. */
+function shadeAlpha(darkAlpha) {
+  return darkAlpha * 0.52;
+}
+
+/* ── Tones ────────────────────────────────────────────────────────────────
+   Not every achromatic literal is pure white or black. The chrome is full of
+   near-greys — rgba(10,10,12,.92) panel backs, rgba(247,250,255,.98) headings —
+   and they carry the same polarity meaning: a dark tone is a surface, a light
+   tone is ink. Left alone they would survive the switch unchanged, which is how
+   a light theme ends up with black panels scattered through it.
+
+   Each distinct literal gets its own token so dark keeps the exact value the
+   author chose. The light counterpart mirrors the tone's luminance and is then
+   rebuilt *inside the light palette* — as a blend of the light ink and white —
+   rather than as a raw inversion, so the result stays in the theme's colour
+   family instead of drifting to an arbitrary grey. */
+
+const mix = (a, b, t) => ({
+  r: a.r + (b.r - a.r) * t,
+  g: a.g + (b.g - a.g) * t,
+  b: a.b + (b.b - a.b) * t,
+});
+
+const WHITE_RGB = { r: 255, g: 255, b: 255 };
+
+/** Nearest colour on the light palette's ink→white axis with the given luminance. */
+function toneForLuminance(target) {
+  let best = WHITE_RGB;
+  let bestErr = Infinity;
+  for (let t = 0; t <= 1; t += 0.002) {
+    const c = mix(LIGHT_INK, WHITE_RGB, t);
+    const err = Math.abs(lum(c) - target);
+    if (err < bestErr) { bestErr = err; best = c; }
+  }
+  return { r: Math.round(best.r), g: Math.round(best.g), b: Math.round(best.b) };
+}
+
+/** Light counterpart of a dark-theme tone: mirror its luminance, restyle in palette. */
+function lightTone({ r, g, b }) {
+  return toneForLuminance(1 - lum({ r, g, b }));
+}
+
+/* Stable, collision-free token name derived from the literal itself.
+   The alpha is spelled with the same aNN suffix the ladders use rather than as
+   a hex byte: a hex byte is lossy (0.82 -> 209/255 -> 0.8196) and the name has
+   to round-trip exactly, or a regeneration would shift what dark renders. */
+const toneName = ({ r, g, b, a }) => {
+  const hex = [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+  return `--rora-tone-${hex}-${suffix(a)}`;
+};
+
+/** Alpha encoded in an aNN suffix: a08 -> 0.08, a065 -> 0.065, a1 -> 1. */
+const alphaFromSuffix = (s) => (s === "a1" ? 1 : Number(`0.${s.slice(1)}`));
+
+/** Achromatic enough that its meaning is polarity, not hue. */
+const isNearGrey = ({ r, g, b }) => Math.max(r, g, b) - Math.min(r, g, b) <= 14;
+
+/** Colours written inside a comment are documentation, not styling. */
+const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+const fmtAlpha = (a) => Number(a.toFixed(3)).toString();
+/* Token suffix for an alpha: 0.08 -> a08, 0.925 -> a925, 1 -> a1.
+   Opaque is spelled "a1", not "a10": padding it to two digits would collide
+   with the 0.10 step and silently repaint an opaque tone at 10%. */
+const suffix = (a) => {
+  const n = Number(Number(a).toFixed(3));
+  if (n === 1) return "a1";
+  return `a${String(n).replace(/^0\./, "").padEnd(2, "0")}`;
+};
+
+async function collectAlphas() {
+  const white = new Set();
+  const black = new Set();
+  for (const rel of CHROME_FILES) {
+    let text;
+    try { text = await readFile(resolve(SRC, rel), "utf8"); } catch { continue; }
+    for (const m of text.matchAll(/rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([0-9.]+)\s*\)/g)) {
+      white.add(Number(m[1]));
+    }
+    for (const m of text.matchAll(/rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*([0-9.]+)\s*\)/g)) {
+      black.add(Number(m[1]));
+    }
+  }
+  // 1 is opaque white/black and needs no alpha token.
+  white.delete(1); black.delete(1);
+  return {
+    white: [...white].filter((a) => a > 0 && a < 1).sort((x, y) => x - y),
+    black: [...black].filter((a) => a > 0 && a < 1).sort((x, y) => x - y),
+  };
+}
+
+/** Distinct near-grey literals (not pure white/black) across the chrome. */
+async function collectTones() {
+  const seen = new Map();
+  for (const rel of CHROME_FILES) {
+    let text;
+    try { text = await readFile(resolve(SRC, rel), "utf8"); } catch { continue; }
+    for (const m of text.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([0-9.]+))?\s*\)/g)) {
+      const r = Number(m[1]); const g = Number(m[2]); const b = Number(m[3]);
+      const a = m[4] === undefined ? 1 : Number(m[4]);
+      if ((r === 255 && g === 255 && b === 255) || (r === 0 && g === 0 && b === 0)) continue;
+      if (!isNearGrey({ r, g, b })) continue;
+      if (!(a > 0 && a <= 1)) continue;
+      seen.set(toneName({ r, g, b, a }), { r, g, b, a });
+    }
+    // Opaque hex greys are the same problem in another notation, and the most
+    // common of them all: #fff as a text colour stays white in light mode,
+    // which is the unreadable-words failure in its purest form.
+    for (const m of stripComments(text).matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
+      const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+      if (!isNearGrey({ r, g, b })) continue;
+      seen.set(toneName({ r, g, b, a: 1 }), { r, g, b, a: 1 });
+    }
+  }
+  return [...seen.entries()].sort((x, y) => lum(x[1]) - lum(y[1]));
+}
+
+const { white, black } = await collectAlphas();
+const tones = await collectTones();
+
+/**
+ * Tokens already defined by a previous run.
+ *
+ * Harvesting alone is not enough once the codemod has run: the literals it
+ * replaced are gone from the stylesheets, so a second run would find fewer of
+ * them and silently drop tokens the CSS still references. Merging with what is
+ * already defined makes regeneration idempotent — the block only ever grows.
+ *
+ * Existing dark values are kept verbatim rather than recomputed, so a token's
+ * dark rendering can never drift from the literal it originally replaced.
+ */
+async function existingDarkTokens() {
+  const out = new Map();
+  let css;
+  try { css = await readFile(THEME_CSS, "utf8"); } catch { return out; }
+  const start = css.indexOf(BEGIN);
+  const stop = css.indexOf(END);
+  if (start === -1 || stop === -1) return out;
+  const section = css.slice(start, stop).replace(/\/\*[\s\S]*?\*\//g, "");
+  const darkBlock = section.split(/:root\[data-rora-theme="light"\]\s*\{/)[0];
+  for (const m of darkBlock.matchAll(/(--rora-(?:ink|edge|shade|tone)-[a-z0-9]+)\s*:\s*(rgba?\([^)]*\));/g)) {
+    out.set(m[1], m[2]);
+  }
+  return out;
+}
+
+const existing = await existingDarkTokens();
+
+/**
+ * Tokens the stylesheets already reference.
+ *
+ * The safety net for the case that actually bit: the codemod replaced literals
+ * with var() calls, so a later harvest no longer sees them. Reading the
+ * references themselves recovers every token in use — the aNN suffix encodes
+ * its alpha exactly, and a tone name encodes its full colour — so a definition
+ * can never go missing while a rule still points at it.
+ */
+async function referencedTokens() {
+  const out = new Map();
+  for (const rel of CHROME_FILES) {
+    let text;
+    try { text = await readFile(resolve(SRC, rel), "utf8"); } catch { continue; }
+    for (const m of text.matchAll(/var\(\s*--rora-(ink|edge|shade)-(a[0-9]+)\s*[,)]/g)) {
+      const a = alphaFromSuffix(m[2]);
+      if (!(a > 0 && a < 1)) continue;
+      const base = m[1] === "shade" ? "0, 0, 0" : "255, 255, 255";
+      out.set(`--rora-${m[1]}-${m[2]}`, `rgba(${base}, ${fmtAlpha(a)})`);
+    }
+    for (const m of text.matchAll(/var\(\s*--rora-tone-([0-9a-f]{6})-(a[0-9]+)\s*[,)]/g)) {
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+      const a = alphaFromSuffix(m[2]);
+      out.set(`--rora-tone-${m[1]}-${m[2]}`, `rgba(${r}, ${g}, ${b}, ${fmtAlpha(a)})`);
+    }
+  }
+  return out;
+}
+
+const referenced = await referencedTokens();
+
+const lines = [];
+lines.push(`${BEGIN} — regenerate with: node scripts/generateThemeLadder.mjs`);
+lines.push("   Do not hand-edit. Covers every achromatic alpha in the chrome");
+lines.push("   stylesheets, so each literal has an exact dark counterpart and");
+lines.push("   dark output is unchanged. See the script for why fills compress");
+lines.push("   and lines hold parity. */");
+lines.push("");
+lines.push(":root,");
+lines.push(':root[data-rora-theme="dark"],');
+lines.push(':root[data-rora-theme="light"] .verse-surface:not([data-rora-theme-aware="true"]) {');
+// Union of: tokens still referenced, tokens a previous run defined, and
+// literals harvested now. Referenced-but-undefined is the dangerous case, so it
+// goes in first and the rest layer on top.
+const darkTokens = new Map([...referenced, ...existing]);
+for (const a of white) {
+  darkTokens.set(`--rora-ink-${suffix(a)}`, `rgba(255, 255, 255, ${fmtAlpha(a)})`);
+  darkTokens.set(`--rora-edge-${suffix(a)}`, `rgba(255, 255, 255, ${fmtAlpha(a)})`);
+}
+for (const a of black) darkTokens.set(`--rora-shade-${suffix(a)}`, `rgba(0, 0, 0, ${fmtAlpha(a)})`);
+for (const [name, c] of tones) darkTokens.set(name, `rgba(${c.r}, ${c.g}, ${c.b}, ${fmtAlpha(c.a)})`);
+
+const parseRgba = (s) => {
+  const m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+))?\s*\)/);
+  return m
+    ? { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] === undefined ? 1 : Number(m[4]) }
+    : null;
+};
+
+/** Light counterpart, chosen by the token's family. */
+function lightValue(name, darkValue) {
+  const c = parseRgba(darkValue);
+  if (!c) return darkValue;
+  if (name.startsWith("--rora-ink-a")) return `rgba(11, 15, 25, ${fmtAlpha(compressedAlpha(c.a))})`;
+  if (name.startsWith("--rora-edge-a")) return `rgba(11, 15, 25, ${fmtAlpha(parityAlpha(c.a))})`;
+  if (name.startsWith("--rora-shade-a")) return `rgba(9, 12, 20, ${fmtAlpha(shadeAlpha(c.a))})`;
+  const l = lightTone(c);
+  return `rgba(${l.r}, ${l.g}, ${l.b}, ${fmtAlpha(c.a)})`;
+}
+
+const order = (n) => (n.startsWith("--rora-ink-a") ? 0 : n.startsWith("--rora-edge-a") ? 1 : n.startsWith("--rora-shade-a") ? 2 : 3);
+const sorted = [...darkTokens.keys()].sort((x, y) => order(x) - order(y) || x.localeCompare(y));
+
+for (const name of sorted) lines.push(`  ${name}: ${darkTokens.get(name)};`);
+lines.push("}");
+lines.push("");
+lines.push(':root[data-rora-theme="light"] {');
+for (const name of sorted) lines.push(`  ${name}: ${lightValue(name, darkTokens.get(name))};`);
+lines.push("}");
+lines.push(END);
+
+const css = await readFile(THEME_CSS, "utf8");
+const start = css.indexOf(BEGIN);
+const stop = css.indexOf(END);
+const block = lines.join("\n");
+const next = start === -1 || stop === -1
+  ? `${css.trimEnd()}\n\n${block}\n`
+  : `${css.slice(0, start)}${block}${css.slice(stop + END.length)}`;
+
+await writeFile(THEME_CSS, next);
+console.log(
+  `ladder written: ${sorted.length} tokens per mode `
+  + `(${white.length} white alphas harvested, ${black.length} black, ${tones.length} tones; `
+  + `${existing.size} carried over from the previous run)`,
+);

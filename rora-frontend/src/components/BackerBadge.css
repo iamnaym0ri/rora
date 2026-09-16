@@ -1,7 +1,7 @@
 .rora-backer-badge {
   display: inline-block;
   flex: 0 0 auto;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+  filter: drop-shadow(0 1px 1px var(--rora-shade-a20));
   vertical-align: middle;
   transform: translateY(var(--rora-backer-badge-y-offset, -0.08em));
 }

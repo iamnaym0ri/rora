@@ -36,9 +36,12 @@ html {
   font-family: "Sora", "Space Grotesk", system-ui, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color-scheme: dark;
-  color: rgba(255, 255, 255, 0.92);
-  background-color: #000000;
+  /* color-scheme is owned by the theme layer (src/theme/theme.css), which sets
+     it per mode; themeController also mirrors it inline on <html>. Declaring
+     `dark` here as well would win on some paths and keep native controls and
+     scrollbars dark inside a light interface. */
+  color: var(--rora-ink-a92, var(--rora-ink-a92));
+  background-color: var(--rora-page-base, var(--rora-tone-000000-a1));
   width: 100%;
   min-width: 100%;
   min-height: 100vh;
@@ -64,7 +67,7 @@ body {
   min-height: 100vh;
   width: 100%;
   display: block;
-  background-color: #000000;
+  background-color: var(--rora-page-base, var(--rora-tone-000000-a1));
 }
 
 /* Native-app scroll model: when the phone Verse runtime is mounted, freeze the
@@ -104,7 +107,7 @@ button {
   font-size: 1em;
   font-weight: 500;
   font-family: "Sora", "Space Grotesk", system-ui, sans-serif;
-  background-color: #000000;
+  background-color: var(--rora-page-base, var(--rora-tone-000000-a1));
   color: inherit;
   cursor: pointer;
   transition: border-color 0.25s;
@@ -153,7 +156,7 @@ button:focus:not(:focus-visible) {
   height: 100%;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--rora-edge-a20);
 }
 
 .carousel-image {
@@ -168,7 +171,7 @@ button:focus:not(:focus-visible) {
   bottom: 1rem;
   height: fit-content;
   width: 45%;
-  background-color: rgba(0, 0, 0, 0.671);
+  background-color: var(--rora-shade-a671);
   color: rgb(255, 255, 255);
   display: flex;
   flex-direction: column;
@@ -190,8 +193,8 @@ button:focus:not(:focus-visible) {
 
 .carousel-btn {
   width: fit-content;
-  background: rgba(34, 32, 32, 0.863);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--rora-tone-222020-a863);
+  border: 1px solid var(--rora-edge-a10);
   color: white;
   font-size: 2rem;
   padding: 1rem;
@@ -211,8 +214,8 @@ button:focus:not(:focus-visible) {
   align-items: center;
   overflow-y: scroll;
   border-radius: 10px;
-  background-color: #0a0a0a;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background-color: var(--rora-tone-0a0a0a-a1);
+  border: 1px solid var(--rora-edge-a30);
   width: 35%;
   height: 80%;
 }
@@ -308,7 +311,7 @@ button:focus:not(:focus-visible) {
 }
 
 .vc-backdrop.vs-backdrop {
-  background: rgba(0,0,0,0.78);
+  background: var(--rora-shade-a78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -326,7 +329,7 @@ button:focus:not(:focus-visible) {
   background: var(--vs-bg-root);
   border: 1px solid var(--vs-line);
   border-radius: 18px;
-  box-shadow: 0 48px 150px rgba(0,0,0,0.68);
+  box-shadow: 0 48px 150px var(--rora-shade-a68);
 }
 
 .vs-topbar {
@@ -384,12 +387,12 @@ button:focus:not(:focus-visible) {
   border: 1px solid var(--vs-line);
   border-radius: 8px;
   color: var(--vs-dim);
-  background: rgba(255,255,255,0.02);
+  background: var(--rora-ink-a02);
 }
 
 .vs-close:hover,
 .vs-close:focus-visible {
-  color: #fff;
+  color: var(--rora-tone-ffffff-a1);
   border-color: var(--vs-line-strong);
 }
 
@@ -742,7 +745,7 @@ button:focus:not(:focus-visible) {
   place-items: center;
   border: 1px solid var(--vs-line);
   border-radius: 999px;
-  color: #09090b;
+  color: var(--rora-tone-09090b-a1);
 }
 
 .is-selected .vs-selectedMark {
@@ -786,14 +789,14 @@ button:focus:not(:focus-visible) {
   border: 1px solid var(--vs-line);
   border-radius: 999px;
   color: var(--vs-dim);
-  background: rgba(255,255,255,0.025);
+  background: var(--rora-ink-a025);
   font-size: 10px;
 }
 
 .vs-choiceLabel.is-structural,
 .vs-choiceLabel.is-later {
   color: var(--vs-dim);
-  background: rgba(255,255,255,0.03);
+  background: var(--rora-ink-a03);
   border-color: var(--vs-line);
 }
 
@@ -853,7 +856,7 @@ button:focus:not(:focus-visible) {
 .vs-thumbRails i {
   height: 8px;
   border-radius: 999px;
-  background: rgba(255,255,255,0.34);
+  background: var(--rora-ink-a34);
 }
 
 .vs-sectionStack {
@@ -868,7 +871,7 @@ button:focus:not(:focus-visible) {
 .vs-callout {
   border: 1px solid var(--vs-line);
   border-radius: 8px;
-  background: rgba(255,255,255,0.026);
+  background: var(--rora-ink-a026);
   padding: 16px;
 }
 
@@ -1042,7 +1045,7 @@ button:focus:not(:focus-visible) {
   gap: 2px;
   margin-top: 4px;
   padding-top: 8px;
-  border-top: 1px solid var(--vs-line, rgba(255, 255, 255, 0.08));
+  border-top: 1px solid var(--vs-line, var(--rora-edge-a08));
   font-size: 12px;
 }
 
@@ -1086,7 +1089,7 @@ button:focus:not(:focus-visible) {
   padding: 8px 13px;
   border: 1px solid var(--vs-line);
   border-radius: 999px;
-  background: rgba(255,255,255,0.025);
+  background: var(--rora-ink-a025);
   color: var(--vs-dim);
   font-size: 13px;
 }
@@ -1183,7 +1186,7 @@ button:focus:not(:focus-visible) {
   padding: 11px;
   border: 1px solid var(--vs-line-soft);
   border-radius: 8px;
-  background: rgba(255,255,255,0.024);
+  background: var(--rora-ink-a024);
 }
 
 .vs-designControls,
@@ -1221,7 +1224,7 @@ button:focus:not(:focus-visible) {
   padding: 9px;
   border: 1.5px solid var(--vs-line);
   border-radius: 8px;
-  color: #fff;
+  color: var(--rora-tone-ffffff-a1);
   text-align: left;
 }
 
@@ -1231,10 +1234,10 @@ button:focus:not(:focus-visible) {
 }
 
 .vs-swatch span {
-  color: #fff;
+  color: var(--rora-tone-ffffff-a1);
   font-size: 12px;
   font-weight: 700;
-  text-shadow: 0 1px 5px rgba(0,0,0,0.7);
+  text-shadow: 0 1px 5px var(--rora-shade-a70);
 }
 
 .vs-swatch i {
@@ -1242,7 +1245,7 @@ button:focus:not(:focus-visible) {
   height: 18px;
   display: inline-grid;
   place-items: center;
-  border: 1px solid rgba(255,255,255,0.55);
+  border: 1px solid var(--rora-edge-a55);
   border-radius: 999px;
 }
 
@@ -1282,7 +1285,7 @@ button:focus:not(:focus-visible) {
   padding: 10px;
   border: 1px solid var(--vs-line);
   border-radius: 8px;
-  background: rgba(255,255,255,0.026);
+  background: var(--rora-ink-a026);
 }
 
 .vs-supportRow span:first-child {
@@ -1320,12 +1323,12 @@ button:focus:not(:focus-visible) {
 
 .vs-status--platform {
   color: var(--vs-dim);
-  background: rgba(255,255,255,0.05);
+  background: var(--rora-ink-a05);
 }
 
 .vs-status--deferred {
   color: var(--vs-faint);
-  background: rgba(255,255,255,0.055);
+  background: var(--rora-ink-a055);
 }
 
 .vs-changePanel {
@@ -1505,13 +1508,13 @@ button:focus:not(:focus-visible) {
   --vs-preview-accent-soft: var(--vs-accent-soft);
   --vs-preview-accent-line: var(--vs-accent-line);
   --vs-preview-accent-ink: var(--vs-accent-ink);
-  --vs-device-bg: #000;
-  --vs-device-top: #0a0a0d;
-  --vs-device-panel: rgba(255,255,255,0.028);
-  --vs-device-inset: rgba(255,255,255,0.024);
-  --vs-device-row: rgba(255,255,255,0.045);
-  --vs-device-line: rgba(255,255,255,0.13);
-  --vs-device-line-strong: rgba(255,255,255,0.22);
+  --vs-device-bg: var(--rora-tone-000000-a1);
+  --vs-device-top: var(--rora-tone-0a0a0d-a1);
+  --vs-device-panel: var(--rora-ink-a028);
+  --vs-device-inset: var(--rora-ink-a024);
+  --vs-device-row: var(--rora-ink-a045);
+  --vs-device-line: var(--rora-edge-a13);
+  --vs-device-line-strong: var(--rora-edge-a22);
   --vs-device-text: var(--vs-text);
   --vs-device-dim: var(--vs-dim);
   --vs-device-faint: var(--vs-faint);
@@ -1528,7 +1531,7 @@ button:focus:not(:focus-visible) {
   overflow: hidden;
   background: var(--vs-device-bg);
   color: var(--vs-device-text);
-  box-shadow: 0 30px 80px rgba(0,0,0,0.44);
+  box-shadow: 0 30px 80px var(--rora-shade-a44);
 }
 
 .vs-device::after {
@@ -1539,7 +1542,7 @@ button:focus:not(:focus-visible) {
   bottom: 10px;
   width: 3px;
   border-radius: 999px;
-  background: rgba(255,255,255,0.22);
+  background: var(--rora-ink-a22);
   pointer-events: none;
 }
 
@@ -1548,24 +1551,24 @@ button:focus:not(:focus-visible) {
 }
 
 .vs-device.is-surface-black {
-  --vs-device-bg: #000;
-  --vs-device-top: #09090c;
-  --vs-device-panel: rgba(255,255,255,0.032);
-  --vs-device-inset: rgba(255,255,255,0.025);
-  --vs-device-row: rgba(255,255,255,0.052);
+  --vs-device-bg: var(--rora-tone-000000-a1);
+  --vs-device-top: var(--rora-tone-09090c-a1);
+  --vs-device-panel: var(--rora-ink-a032);
+  --vs-device-inset: var(--rora-ink-a025);
+  --vs-device-row: var(--rora-ink-a052);
 }
 
 .vs-device.is-surface-soft {
-  --vs-device-bg: #f3f8fb;
+  --vs-device-bg: var(--rora-tone-f3f8fb-a1);
   --vs-device-top: #d9e8f0;
-  --vs-device-panel: rgba(255,255,255,0.92);
-  --vs-device-inset: rgba(255,255,255,0.70);
+  --vs-device-panel: var(--rora-ink-a92);
+  --vs-device-inset: var(--rora-ink-a70);
   --vs-device-row: rgba(15,23,42,0.06);
   --vs-device-line: rgba(15,23,42,0.14);
   --vs-device-line-strong: rgba(15,23,42,0.24);
-  --vs-device-text: #0b1117;
-  --vs-device-dim: rgba(11,17,23,0.68);
-  --vs-device-faint: rgba(11,17,23,0.46);
+  --vs-device-text: var(--rora-tone-0b1117-a1);
+  --vs-device-dim: var(--rora-tone-0b1117-a68);
+  --vs-device-faint: var(--rora-tone-0b1117-a46);
   box-shadow: 0 30px 80px rgba(12,24,38,0.24);
 }
 
@@ -1631,7 +1634,7 @@ button:focus:not(:focus-visible) {
 
 .vs-deviceBody {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.58) rgba(255,255,255,0.08);
+  scrollbar-color: var(--rora-ink-a58) var(--rora-ink-a08);
 }
 
 .vs-device.is-surface-soft .vs-deviceBody {
@@ -1644,13 +1647,13 @@ button:focus:not(:focus-visible) {
 
 .vs-deviceBody::-webkit-scrollbar-track {
   border-radius: 999px;
-  background: rgba(255,255,255,0.08);
+  background: var(--rora-ink-a08);
 }
 
 .vs-deviceBody::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: rgba(255,255,255,0.58);
+  background: var(--rora-ink-a58);
   background-clip: padding-box;
 }
 
@@ -1917,7 +1920,7 @@ button:focus:not(:focus-visible) {
   gap: 12px;
   padding: 14px 22px;
   border-top: 1px solid var(--vs-line-soft);
-  background: #070709;
+  background: var(--rora-tone-070709-a1);
 }
 
 .vs-footerHint {
@@ -2095,7 +2098,7 @@ button:focus:not(:focus-visible) {
     bottom: 0;
     z-index: 3;
     padding: 11px max(14px, env(safe-area-inset-right)) max(11px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-    background: rgba(7,7,9,0.94);
+    background: var(--rora-tone-070709-a94);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
@@ -2124,7 +2127,7 @@ button:focus:not(:focus-visible) {
   .vs-mobileDrawerBackdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0,0,0,0.64);
+    background: var(--rora-shade-a64);
   }
 
   .vs-mobileDrawerPanel {
@@ -2225,7 +2228,7 @@ button:focus:not(:focus-visible) {
     font-weight: 500;
     margin-bottom: 0.25rem;
     padding: 20px;
-    background-color: #000000;
+    background-color: var(--rora-page-base, var(--rora-tone-000000-a1));
     border-radius: 10px;
     display: block;
 }
@@ -2236,8 +2239,8 @@ button:focus:not(:focus-visible) {
 }
 
 .modalPageBtn{
-    background-color:green;
-    color: #fff;
+    background-color: green;
+    color: var(--rora-tone-ffffff-a1);
     padding: 0.75rem 1rem;
     width: 40%;
     border: none;
@@ -2248,8 +2251,8 @@ button:focus:not(:focus-visible) {
 }
 
 .postButton{
-  background-color:rgb(0, 0, 0);
-  color: #fff;
+  background-color: rgb(0, 0, 0);
+  color: var(--rora-tone-ffffff-a1);
   padding: 0.75rem 1rem;
   width: 40%;
   border: none;
@@ -2265,8 +2268,8 @@ button:focus:not(:focus-visible) {
 }
 
 .tweetButton{
-  background-color:rgb(0, 0, 0);
-  color: #fff;
+  background-color: rgb(0, 0, 0);
+  color: var(--rora-tone-ffffff-a1);
   padding: 0.75rem 1rem;
   width: 40%;
   border: none;
@@ -2293,7 +2296,7 @@ button:focus:not(:focus-visible) {
 .subPages {
   height: 100vh;
   width: 100%;
-  background-color: #111010;
+  background-color: var(--rora-tone-111010-a1);
 }
 
 .activity{
@@ -2375,7 +2378,7 @@ button:focus:not(:focus-visible) {
 .noneP{
   font-size: xx-large;
   font-weight: 550;
-  color: rgb(124, 119, 119);
+  color: var(--rora-tone-7c7777-a1);
 }
 
 .outerNotificationBox{
@@ -2425,7 +2428,7 @@ button:focus:not(:focus-visible) {
   flex-direction: column;
   margin-left: 10px;
   margin-top: 5px;
-  background-color: #000000;
+  background-color: var(--rora-page-base, var(--rora-tone-000000-a1));
   border-radius: 9px;
   justify-content: flex-start;
 }
@@ -2469,7 +2472,7 @@ button:focus:not(:focus-visible) {
 .reviewBtn{
   width: 20%;
   margin-left: 5px;
-  background-color: #181717;
+  background-color: var(--rora-tone-181717-a1);
 }
 
 .reviewBtn:hover{
@@ -2488,7 +2491,7 @@ button:focus:not(:focus-visible) {
   width: fit-content;
   height: fit-content;
   padding: 10px;
-  background-color: #202020;
+  background-color: var(--rora-tone-202020-a1);
   border-radius: 10px;
 }
 
@@ -2521,9 +2524,9 @@ button:focus:not(:focus-visible) {
   width: 50%;
   height: 80%;
   border-radius: 10px;
-  background-color: #0b0c0b;
+  background-color: var(--rora-tone-0b0c0b-a1);
   overflow: hidden; 
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--rora-edge-a20);
 }
 
 .listBox {
@@ -2537,7 +2540,7 @@ button:focus:not(:focus-visible) {
   margin: 0;
   overflow-y: auto;
   border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--rora-edge-a10);
 }
 
 .friendsTitle{
@@ -2552,7 +2555,7 @@ button:focus:not(:focus-visible) {
   gap: 3.5rem;
   padding: 20px;
   border-radius: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--rora-edge-a10);
 }
 
 .layoutAdjust{
@@ -2595,7 +2598,7 @@ button:focus:not(:focus-visible) {
   justify-content: space-between;
   padding: 8px 25px;
   border-radius: 35px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--rora-edge-a20);
   margin-bottom: 20px;
 }
 
@@ -2604,7 +2607,7 @@ button:focus:not(:focus-visible) {
   height: 80%;
   width: 50%;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--rora-edge-a20);
   overflow: hidden;
 }
 
@@ -2630,7 +2633,7 @@ button:focus:not(:focus-visible) {
 
 /* ---------- Post Container ---------- */
 .mainPost{
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--rora-edge-a20);
   border-radius: 0.75rem;
 }
 
@@ -2712,7 +2715,7 @@ button:focus:not(:focus-visible) {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--rora-shade-a50);
   color: white;
   cursor: pointer;
   padding: 0.5rem;
@@ -2731,7 +2734,7 @@ button:focus:not(:focus-visible) {
 }
 
 .carouselControl:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--rora-ink-a20);
 }
 
 .carouselIndicators {
@@ -2746,14 +2749,14 @@ button:focus:not(:focus-visible) {
 .dot {
   width: 8px;
   height: 8px;
-  background: #555;
+  background: var(--rora-tone-555555-a1);
   border-radius: 50%;
   cursor: pointer;
   transition: background 0.3s;
 }
 
 .dot.active {
-  background: #fff;
+  background: var(--rora-tone-ffffff-a1);
 }
 
 .carouselCounter {
@@ -2761,7 +2764,7 @@ button:focus:not(:focus-visible) {
   top: 10px;
   right: 15px;
   font-size: 0.85rem;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--rora-shade-a60);
   padding: 4px 8px;
   border-radius: 0.5rem;
 }
@@ -2783,7 +2786,7 @@ button:focus:not(:focus-visible) {
 
 .notif-time-posts{
   font-size: medium;
-  color: rgb(155, 155, 155);
+  color: var(--rora-tone-9b9b9b-a1);
   margin-left: 5px;
 }
 
@@ -2802,7 +2805,7 @@ button:focus:not(:focus-visible) {
   gap: 5px;
   border-radius: 0.75rem;
   padding: 1rem 1.25rem;
-  border: 1px solid #333;
+  border: 1px solid var(--rora-tone-333333-a1);
   color: white;
   box-sizing: border-box;
 }
@@ -2842,8 +2845,8 @@ button:focus:not(:focus-visible) {
 .modal{
   width: 100%;
   height: 100%;
-  background: #0a0a0a;
-  border: 1px solid rgba(255,255,255,.15);
+  background: var(--rora-tone-0a0a0a-a1);
+  border: 1px solid var(--rora-edge-a15);
   border-radius: 16px;
   overflow-y: auto;
   display: flex;
@@ -2861,7 +2864,7 @@ button:focus:not(:focus-visible) {
   align-items: center;
   justify-content: center;
   width: 100%;
-  border-bottom: 1px solid rgba(252, 252, 252, 0.1);
+  border-bottom: 1px solid var(--rora-tone-fcfcfc-a10);
   padding: 10px;
 }
 
@@ -2875,7 +2878,7 @@ button:focus:not(:focus-visible) {
   display: flex;
   gap: 10px;
   padding: 12px;
-  border-bottom: 1px solid rgba(255,255,255,.10);
+  border-bottom: 1px solid var(--rora-edge-a10);
 }
 
 .commentInput{
@@ -2884,8 +2887,8 @@ button:focus:not(:focus-visible) {
   max-height: 120px;
   padding: 10px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.15);
-  background: #111;
+  border: 1px solid var(--rora-edge-a15);
+  background: var(--rora-tone-111111-a1);
   color: white;
   resize: vertical;
 }
@@ -2894,8 +2897,8 @@ button:focus:not(:focus-visible) {
   width: fit-content;
   padding: 10px 14px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.15);
-  background: #151515;
+  border: 1px solid var(--rora-edge-a15);
+  background: var(--rora-tone-151515-a1);
   color: white;
   cursor: pointer;
 }
@@ -2917,8 +2920,8 @@ button:focus:not(:focus-visible) {
   padding: 10px;
   width: 100%;
   border-radius: 12px;
-  border: 1px solid rgba(255,255,255,.10);
-  background: rgba(255,255,255,.03);
+  border: 1px solid var(--rora-edge-a10);
+  background: var(--rora-ink-a03);
 }
 
 .commentBody{
@@ -2938,7 +2941,7 @@ button:focus:not(:focus-visible) {
   font-weight: 600;
   font-size: 1.04rem;
  }
-.commentTime{ color: rgba(255,255,255,.55); font-size: .85rem; }
+.commentTime{ color: var(--rora-ink-a55); font-size: .85rem; }
 
 .commentText{ 
   text-align: left;
@@ -2953,13 +2956,13 @@ button:focus:not(:focus-visible) {
 .miniBtn{
   background: transparent;
   border: none;
-  color: rgba(255,255,255,.75);
+  color: var(--rora-ink-a75);
   cursor: pointer;
   padding: 0;
   width: auto;
 }
 .miniBtn:hover{ color: white; }
-.muted{ color: rgba(255,255,255,.6); }
+.muted{ color: var(--rora-ink-a60); }
 
 /* tweets */
 
@@ -2981,8 +2984,8 @@ button:focus:not(:focus-visible) {
   gap: 10px;
   padding: 10px;
   border-radius: 12px;
-  border: 1px solid rgba(255,255,255,.10);
-  background: rgba(255,255,255,.02);
+  border: 1px solid var(--rora-edge-a10);
+  background: var(--rora-ink-a02);
   position: relative;
 }
 
@@ -2993,7 +2996,7 @@ button:focus:not(:focus-visible) {
   top: 10px;
   bottom: 10px;
   width: 2px;
-  background: rgba(255,255,255,.10);
+  background: var(--rora-ink-a10);
   border-radius: 2px;
 }
 
@@ -3008,7 +3011,7 @@ button:focus:not(:focus-visible) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--rora-tone-ffffff-a1);
   font-family: inherit;
   overflow: hidden;
 }
@@ -3016,7 +3019,7 @@ button:focus:not(:focus-visible) {
 .invite-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0,0,0,0.45);
+  background: var(--rora-shade-a45);
   pointer-events: none;
 }
 
@@ -3044,27 +3047,27 @@ button:focus:not(:focus-visible) {
   font-size: 2.2rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--rora-tone-ffffff-a1);
 }
 
 .invite-ownerLabel {
   margin: 0;
   font-size: 0.85rem;
-  color: rgba(255,255,255,0.45);
+  color: var(--rora-ink-a45);
 }
 
 .invite-memberCount {
   margin: 0;
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.3);
+  color: var(--rora-ink-a30);
 }
 
 .invite-acceptBtn {
   padding: 0.85rem 2.5rem;
   border: none;
   border-radius: 999px;
-  background: rgba(255,255,255,0.12);
-  color: #fff;
+  background: var(--rora-ink-a12);
+  color: var(--rora-tone-ffffff-a1);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -3072,7 +3075,7 @@ button:focus:not(:focus-visible) {
   backdrop-filter: blur(8px);
 }
 .invite-acceptBtn:hover:not(:disabled) {
-  background: rgba(255,255,255,0.2);
+  background: var(--rora-ink-a20);
   transform: scale(1.02);
 }
 .invite-acceptBtn:disabled {
@@ -3089,11 +3092,11 @@ button:focus:not(:focus-visible) {
   /* Raised from 0.35 alpha. The hint now carries the two links that ARE the
      flow for a visitor with no account, so it has to be readable rather than
      decorative — 0.35 on the hero gradient does not clear the 4.5:1 floor. */
-  color: rgba(255,255,255,0.62);
+  color: var(--rora-ink-a62);
 }
 
 .invite-authLink {
-  color: #fff;
+  color: var(--rora-tone-ffffff-a1);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -3103,7 +3106,7 @@ button:focus:not(:focus-visible) {
 }
 
 .invite-authLink:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--rora-tone-ffffff-a1);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -3117,7 +3120,7 @@ button:focus:not(:focus-visible) {
   font-weight: 600;
   letter-spacing: 0.15em;
   text-transform: lowercase;
-  color: rgba(255,255,255,0.15);
+  color: var(--rora-ink-a15);
   z-index: 1;
 }
 
@@ -3132,7 +3135,7 @@ button:focus:not(:focus-visible) {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.08);
+  background: var(--rora-ink-a08);
   animation: invitePulse 1.5s ease-in-out infinite;
 }
 
@@ -3144,7 +3147,7 @@ button:focus:not(:focus-visible) {
 .invite-loadingText {
   margin: 0;
   font-size: 0.85rem;
-  color: rgba(255,255,255,0.4);
+  color: var(--rora-ink-a40);
 }
 
 .invite-error {
@@ -3161,22 +3164,22 @@ button:focus:not(:focus-visible) {
 .invite-errorMsg {
   margin: 0;
   font-size: 1rem;
-  color: rgba(255,255,255,0.6);
+  color: var(--rora-ink-a60);
 }
 
 .invite-homeBtn {
   padding: 0.6rem 1.5rem;
-  border: 1px solid rgba(255,255,255,0.15);
+  border: 1px solid var(--rora-edge-a15);
   border-radius: 999px;
   background: transparent;
-  color: rgba(255,255,255,0.6);
+  color: var(--rora-ink-a60);
   font-size: 0.85rem;
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
 }
 .invite-homeBtn:hover {
-  border-color: rgba(255,255,255,0.3);
-  color: #fff;
+  border-color: var(--rora-edge-a30);
+  color: var(--rora-tone-ffffff-a1);
 }
 
 /* ============================================================
@@ -3196,7 +3199,7 @@ button:focus:not(:focus-visible) {
 .vc-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0,0,0,0.7);
+  background: var(--rora-shade-a70);
   backdrop-filter: blur(6px);
 }
 .vc-panel {
@@ -3205,8 +3208,8 @@ button:focus:not(:focus-visible) {
   max-width: 1180px;
   height: 88vh;
   max-height: 700px;
-  background: #09090b;
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--rora-tone-09090b-a1);
+  border: 1px solid var(--rora-edge-a08);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -3217,24 +3220,24 @@ button:focus:not(:focus-visible) {
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid var(--rora-edge-a06);
 }
 .vc-headerStage {
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.35);
+  color: var(--rora-ink-a35);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .vc-closeBtn {
   background: none;
   border: none;
-  color: rgba(255,255,255,0.4);
+  color: var(--rora-ink-a40);
   font-size: 1.4rem;
   cursor: pointer;
   padding: 0 0.25rem;
   line-height: 1;
 }
-.vc-closeBtn:hover { color: #fff; }
+.vc-closeBtn:hover { color: var(--rora-tone-ffffff-a1); }
 
 .vc-body {
   flex: 1;
@@ -3250,11 +3253,11 @@ button:focus:not(:focus-visible) {
   position: relative;
   width: 360px;
   flex-shrink: 0;
-  border-left: 1px solid rgba(255,255,255,0.06);
+  border-left: 1px solid var(--rora-edge-a06);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(8,8,10,0.98), rgba(3,3,5,0.98));
+  background: linear-gradient(180deg, var(--rora-tone-08080a-a98), var(--rora-tone-030305-a98));
   background-size: cover;
   background-position: center;
 }
@@ -3264,7 +3267,7 @@ button:focus:not(:focus-visible) {
 .vc-previewBackdrop {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0.22), rgba(0,0,0,0.72));
+  background: linear-gradient(180deg, var(--rora-shade-a22), var(--rora-shade-a72));
   pointer-events: none;
 }
 .vc-previewInner {
@@ -3280,7 +3283,7 @@ button:focus:not(:focus-visible) {
   flex-direction: column;
   gap: 0.85rem;
   padding: 1rem;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid var(--rora-edge-a06);
 }
 .vc-previewShowcaseHead {
   display: flex;
@@ -3290,14 +3293,13 @@ button:focus:not(:focus-visible) {
 .vc-previewShowcaseTitle {
   margin: 0;
   font-size: 1rem;
-  color: rgba(255,255,255,0.96);
+  color: var(--rora-ink-a96);
   line-height: 1.15;
 }
 .vc-previewShowcaseHero {
   min-height: 148px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background:
-    linear-gradient(180deg, rgba(12,16,24,0.58), rgba(2,4,8,0.92));
+  border: 1px solid var(--rora-edge-a10);
+  background: linear-gradient(180deg, var(--rora-tone-0c1018-a58), var(--rora-tone-020408-a92));
   background-size: cover;
   background-position: center;
 }
@@ -3311,21 +3313,21 @@ button:focus:not(:focus-visible) {
   flex-direction: column;
   gap: 0.55rem;
   padding: 0.85rem;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(7,8,11,0.66);
+  border: 1px solid var(--rora-edge-a08);
+  background: var(--rora-tone-07080b-a66);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 .vc-previewShowcaseCard h4 {
   margin: 0;
   font-size: 0.92rem;
-  color: rgba(255,255,255,0.94);
+  color: var(--rora-ink-a94);
 }
 .vc-previewShowcaseCard p {
   margin: 0;
   font-size: 0.75rem;
   line-height: 1.6;
-  color: rgba(255,255,255,0.62);
+  color: var(--rora-ink-a62);
 }
 .vc-previewShowcaseCard--stats {
   gap: 0;
@@ -3336,7 +3338,7 @@ button:focus:not(:focus-visible) {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.55rem 0;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid var(--rora-edge-a06);
 }
 .vc-previewShowcaseStat:last-child {
   border-bottom: none;
@@ -3345,11 +3347,11 @@ button:focus:not(:focus-visible) {
   font-size: 0.66rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.42);
+  color: var(--rora-ink-a42);
 }
 .vc-previewShowcaseStat strong {
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.92);
+  color: var(--rora-ink-a92);
   text-align: right;
 }
 .vc-previewHero {
@@ -3358,14 +3360,14 @@ button:focus:not(:focus-visible) {
   display: flex;
   align-items: flex-end;
   padding: 1.25rem;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid var(--rora-edge-a08);
   background-size: cover;
   background-position: center;
 }
 .vc-previewOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 60%);
+  background: linear-gradient(to top, var(--rora-shade-a60) 0%, transparent 60%);
   pointer-events: none;
 }
 .vc-previewContent {
@@ -3377,23 +3379,23 @@ button:focus:not(:focus-visible) {
   font-size: 0.66rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.45);
+  color: var(--rora-ink-a45);
 }
 .vc-previewName {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--rora-tone-ffffff-a1);
 }
 .vc-previewTagline {
   margin: 0.25rem 0 0;
   font-size: 0.75rem;
-  color: rgba(255,255,255,0.5);
+  color: var(--rora-ink-a50);
 }
 .vc-previewTone {
   margin: 0.5rem 0 0;
   font-size: 0.65rem;
-  color: rgba(255,255,255,0.25);
+  color: var(--rora-ink-a25);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -3403,24 +3405,24 @@ button:focus:not(:focus-visible) {
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.5rem;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--rora-edge-a06);
 }
 .vc-navBtn {
   padding: 0.5rem 1.25rem;
-  border: 1px solid rgba(255,255,255,0.12);
+  border: 1px solid var(--rora-edge-a12);
   border-radius: 999px;
   background: transparent;
-  color: rgba(255,255,255,0.6);
+  color: var(--rora-ink-a60);
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.15s;
 }
-.vc-navBtn:hover { border-color: rgba(255,255,255,0.25); color: #fff; }
+.vc-navBtn:hover { border-color: var(--rora-edge-a25); color: var(--rora-tone-ffffff-a1); }
 .vc-navBtn--next {
-  background: rgba(255,255,255,0.08);
-  color: #fff;
+  background: var(--rora-ink-a08);
+  color: var(--rora-tone-ffffff-a1);
 }
-.vc-navBtn--next:hover { background: rgba(255,255,255,0.15); }
+.vc-navBtn--next:hover { background: var(--rora-ink-a15); }
 .vc-navBtn:disabled { opacity: 0.35; cursor: default; }
 
 /* Stages */
@@ -3429,51 +3431,51 @@ button:focus:not(:focus-visible) {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 600;
-  color: rgba(255,255,255,0.85);
+  color: var(--rora-ink-a85);
 }
 .vc-field { display: flex; flex-direction: column; gap: 0.35rem; }
 .vc-label {
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.4);
+  color: var(--rora-ink-a40);
   letter-spacing: 0.02em;
 }
 .vc-optional {
   font-size: 0.7rem;
-  color: rgba(255,255,255,0.2);
+  color: var(--rora-ink-a20);
   margin-left: 0.25rem;
 }
 .vc-input {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--rora-ink-a04);
+  border: 1px solid var(--rora-edge-a08);
   border-radius: 8px;
   padding: 0.6rem 0.75rem;
-  color: #fff;
+  color: var(--rora-tone-ffffff-a1);
   font-size: 0.9rem;
   outline: none;
   transition: border-color 0.15s;
 }
-.vc-input:focus { border-color: rgba(255,255,255,0.2); }
+.vc-input:focus { border-color: var(--rora-edge-a20); }
 .vc-input--large { font-size: 1.25rem; font-weight: 600; padding: 0.75rem; }
 .vc-textarea {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--rora-ink-a04);
+  border: 1px solid var(--rora-edge-a08);
   border-radius: 8px;
   padding: 0.6rem 0.75rem;
-  color: #fff;
+  color: var(--rora-tone-ffffff-a1);
   font-size: 0.85rem;
   resize: vertical;
   outline: none;
   font-family: inherit;
 }
-.vc-textarea:focus { border-color: rgba(255,255,255,0.2); }
+.vc-textarea:focus { border-color: var(--rora-edge-a20); }
 .vc-charCount {
   font-size: 0.65rem;
-  color: rgba(255,255,255,0.2);
+  color: var(--rora-ink-a20);
   text-align: right;
 }
 .vc-slugHint {
   font-size: 0.72rem;
-  color: rgba(255,255,255,0.3);
+  color: var(--rora-ink-a30);
 }
 .vc-slugHint--ok { color: #4ec78a; }
 .vc-slugHint--err { color: #e06060; }
@@ -3485,17 +3487,17 @@ button:focus:not(:focus-visible) {
 }
 .vc-toggleBtn {
   padding: 0.4rem 1rem;
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1px solid var(--rora-edge-a10);
   border-radius: 999px;
   background: transparent;
-  color: rgba(255,255,255,0.5);
+  color: var(--rora-ink-a50);
   font-size: 0.8rem;
   cursor: pointer;
 }
 .vc-toggleBtn.is-active {
-  background: rgba(255,255,255,0.1);
-  color: #fff;
-  border-color: rgba(255,255,255,0.2);
+  background: var(--rora-ink-a10);
+  color: var(--rora-tone-ffffff-a1);
+  border-color: var(--rora-edge-a20);
 }
 .vc-paletteGrid {
   display: grid;
@@ -3513,10 +3515,10 @@ button:focus:not(:focus-visible) {
   padding: 0.35rem 0.5rem;
   transition: border-color 0.15s;
 }
-.vc-paletteSwatch.is-active { border-color: rgba(255,255,255,0.5); }
+.vc-paletteSwatch.is-active { border-color: var(--rora-edge-a50); }
 .vc-paletteLabel {
   font-size: 0.65rem;
-  color: rgba(255,255,255,0.5);
+  color: var(--rora-ink-a50);
   font-weight: 500;
 }
 
@@ -3537,7 +3539,7 @@ button:focus:not(:focus-visible) {
 }
 .vc-colorValue {
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.4);
+  color: var(--rora-ink-a40);
   font-family: monospace;
 }
 
@@ -3552,27 +3554,27 @@ button:focus:not(:focus-visible) {
   flex-direction: column;
   gap: 0.35rem;
   padding: 0.75rem;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--rora-edge-a08);
   border-radius: 10px;
-  background: rgba(255,255,255,0.02);
+  background: var(--rora-ink-a02);
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s, background 0.15s;
 }
 .vc-toneCard.is-active {
-  border-color: rgba(255,255,255,0.25);
-  background: rgba(255,255,255,0.06);
+  border-color: var(--rora-edge-a25);
+  background: var(--rora-ink-a06);
 }
 .vc-toneCardLabel {
   font-size: 0.85rem;
   font-weight: 600;
-  color: rgba(255,255,255,0.85);
+  color: var(--rora-ink-a85);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 .vc-toneCardDesc {
   font-size: 0.72rem;
-  color: rgba(255,255,255,0.35);
+  color: var(--rora-ink-a35);
   white-space: pre-line;
   line-height: 1.45;
 }
@@ -3587,29 +3589,29 @@ button:focus:not(:focus-visible) {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.85rem 0;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--rora-edge-a04);
 }
 .vc-toggleFieldText { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; }
 .vc-toggleFieldQ {
   font-size: 0.9rem;
-  color: rgba(255,255,255,0.75);
+  color: var(--rora-ink-a75);
 }
 .vc-toggleFieldSub {
   font-size: 0.75rem;
-  color: rgba(255,255,255,0.3);
+  color: var(--rora-ink-a30);
 }
 .vc-switch {
   width: 44px;
   height: 24px;
   border-radius: 999px;
   border: none;
-  background: rgba(255,255,255,0.1);
+  background: var(--rora-ink-a10);
   cursor: pointer;
   position: relative;
   transition: background 0.2s;
   flex-shrink: 0;
 }
-.vc-switch.is-on { background: rgba(255,255,255,0.25); }
+.vc-switch.is-on { background: var(--rora-ink-a25); }
 .vc-switchThumb {
   position: absolute;
   top: 3px;
@@ -3617,7 +3619,7 @@ button:focus:not(:focus-visible) {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--rora-tone-ffffff-a1);
   transition: left 0.2s;
 }
 .vc-switch.is-on .vc-switchThumb { left: 23px; }
@@ -3633,16 +3635,16 @@ button:focus:not(:focus-visible) {
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.85rem 1rem;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--rora-edge-a08);
   border-radius: 10px;
-  background: rgba(255,255,255,0.02);
+  background: var(--rora-ink-a02);
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s, background 0.15s;
 }
 .vc-privacyCard.is-active {
-  border-color: rgba(255,255,255,0.25);
-  background: rgba(255,255,255,0.06);
+  border-color: var(--rora-edge-a25);
+  background: var(--rora-ink-a06);
 }
 .vc-privacyCard.is-disabled {
   opacity: 0.35;
@@ -3651,20 +3653,20 @@ button:focus:not(:focus-visible) {
 .vc-privacyLabel {
   font-size: 0.88rem;
   font-weight: 600;
-  color: rgba(255,255,255,0.85);
+  color: var(--rora-ink-a85);
 }
 .vc-privacyBadge {
   display: inline-block;
   font-size: 0.6rem;
-  color: rgba(255,255,255,0.35);
-  background: rgba(255,255,255,0.06);
+  color: var(--rora-ink-a35);
+  background: var(--rora-ink-a06);
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   width: fit-content;
 }
 .vc-privacyDesc {
   font-size: 0.75rem;
-  color: rgba(255,255,255,0.35);
+  color: var(--rora-ink-a35);
   white-space: pre-line;
   line-height: 1.4;
 }
@@ -3676,7 +3678,7 @@ button:focus:not(:focus-visible) {
   max-width: 400px;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--rora-edge-a08);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -3684,16 +3686,16 @@ button:focus:not(:focus-visible) {
   display: flex;
   justify-content: space-between;
   padding: 0.6rem 1rem;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--rora-edge-a04);
 }
 .vc-confirmRow:last-child { border-bottom: none; }
 .vc-confirmKey {
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.35);
+  color: var(--rora-ink-a35);
 }
 .vc-confirmVal {
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.8);
+  color: var(--rora-ink-a80);
   text-align: right;
 }
 .vc-error {
@@ -3705,15 +3707,15 @@ button:focus:not(:focus-visible) {
   padding: 0.85rem 2.5rem;
   border: none;
   border-radius: 999px;
-  background: rgba(255,255,255,0.12);
-  color: #fff;
+  background: var(--rora-ink-a12);
+  color: var(--rora-tone-ffffff-a1);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s, transform 0.15s;
 }
 .vc-createBtn:hover:not(:disabled) {
-  background: rgba(255,255,255,0.2);
+  background: var(--rora-ink-a20);
   transform: scale(1.02);
 }
 .vc-createBtn:disabled { opacity: 0.5; cursor: default; }
@@ -3726,7 +3728,7 @@ button:focus:not(:focus-visible) {
 
 .vc-showcaseSection {
   padding-top: 0.25rem;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--rora-edge-a06);
 }
 
 .vc-showcaseSectionHead {
@@ -3737,7 +3739,7 @@ button:focus:not(:focus-visible) {
 
 .vc-showcaseSectionHead p {
   margin: 0;
-  color: rgba(255,255,255,0.38);
+  color: var(--rora-ink-a38);
   font-size: 0.76rem;
   line-height: 1.55;
 }
@@ -3760,18 +3762,18 @@ button:focus:not(:focus-visible) {
 }
 
 .vc-pill {
-  border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(255,255,255,0.04);
-  color: rgba(255,255,255,0.74);
+  border: 1px solid var(--rora-edge-a12);
+  background: var(--rora-ink-a04);
+  color: var(--rora-ink-a74);
   border-radius: 999px;
   padding: 0.55rem 0.9rem;
   cursor: pointer;
 }
 
 .vc-pill.is-active {
-  border-color: rgba(255,255,255,0.26);
-  background: rgba(255,255,255,0.12);
-  color: rgba(255,255,255,0.96);
+  border-color: var(--rora-edge-a26);
+  background: var(--rora-ink-a12);
+  color: var(--rora-ink-a96);
 }
 
 .vc-feedGrid {
@@ -3781,9 +3783,9 @@ button:focus:not(:focus-visible) {
 }
 
 .vc-feedCard {
-  border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(255,255,255,0.04);
-  color: rgba(255,255,255,0.84);
+  border: 1px solid var(--rora-edge-a12);
+  background: var(--rora-ink-a04);
+  color: var(--rora-ink-a84);
   border-radius: 8px;
   padding: 0.9rem;
   text-align: left;
@@ -3794,8 +3796,8 @@ button:focus:not(:focus-visible) {
 }
 
 .vc-feedCard.is-active {
-  border-color: rgba(255,255,255,0.28);
-  background: rgba(255,255,255,0.1);
+  border-color: var(--rora-edge-a28);
+  background: var(--rora-ink-a10);
 }
 
 .vc-feedCardLabel {
@@ -3805,7 +3807,7 @@ button:focus:not(:focus-visible) {
 .vc-feedCardDesc {
   font-size: 0.8rem;
   line-height: 1.45;
-  color: rgba(255,255,255,0.58);
+  color: var(--rora-ink-a58);
 }
 
 .vc-menuGrid {
@@ -3820,17 +3822,17 @@ button:focus:not(:focus-visible) {
   flex-direction: column;
   gap: 0.55rem;
   padding: 0.9rem;
-  border: 1px solid rgba(255,255,255,0.12);
+  border: 1px solid var(--rora-edge-a12);
   border-radius: 8px;
-  background: rgba(255,255,255,0.035);
-  color: rgba(255,255,255,0.84);
+  background: var(--rora-ink-a035);
+  color: var(--rora-ink-a84);
   text-align: left;
   cursor: pointer;
 }
 
 .vc-menuCard.is-active {
-  border-color: rgba(255,255,255,0.3);
-  background: rgba(255,255,255,0.09);
+  border-color: var(--rora-edge-a30);
+  background: var(--rora-ink-a09);
 }
 
 .vc-menuCardTop {
@@ -3845,8 +3847,8 @@ button:focus:not(:focus-visible) {
   height: 34px;
   flex: 0 0 auto;
   border-radius: 8px;
-  border: 1px solid rgba(255,255,255,0.16);
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+  border: 1px solid var(--rora-edge-a16);
+  box-shadow: inset 0 0 0 1px var(--rora-shade-a25);
 }
 
 .vc-menuSwatch.is-small {
@@ -3859,7 +3861,7 @@ button:focus:not(:focus-visible) {
   display: block;
   margin-bottom: 0.18rem;
   font-size: 0.58rem;
-  color: rgba(255,255,255,0.36);
+  color: var(--rora-ink-a36);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -3868,7 +3870,7 @@ button:focus:not(:focus-visible) {
   display: block;
   font-size: 0.9rem;
   font-weight: 700;
-  color: rgba(255,255,255,0.9);
+  color: var(--rora-ink-a90);
 }
 
 .vc-menuSubtitle,
@@ -3881,24 +3883,24 @@ button:focus:not(:focus-visible) {
 }
 
 .vc-menuSubtitle {
-  color: rgba(255,255,255,0.72);
+  color: var(--rora-ink-a72);
 }
 
 .vc-menuDesc {
-  color: rgba(255,255,255,0.52);
+  color: var(--rora-ink-a52);
 }
 
 .vc-menuAvoid {
-  color: rgba(255,255,255,0.42);
+  color: var(--rora-ink-a42);
 }
 
 .vc-menuMeta {
   width: fit-content;
   padding: 0.22rem 0.5rem;
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1px solid var(--rora-edge-a10);
   border-radius: 999px;
-  color: rgba(255,255,255,0.6);
-  background: rgba(0,0,0,0.18);
+  color: var(--rora-ink-a60);
+  background: var(--rora-shade-a18);
 }
 
 .vc-previewMeta {
@@ -3913,9 +3915,9 @@ button:focus:not(:focus-visible) {
   align-items: center;
   padding: 0.25rem 0.55rem;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(0,0,0,0.28);
-  color: rgba(255,255,255,0.78);
+  border: 1px solid var(--rora-edge-a12);
+  background: var(--rora-shade-a28);
+  color: var(--rora-ink-a78);
   font-size: 0.7rem;
   letter-spacing: 0.04em;
 }
@@ -3924,7 +3926,7 @@ button:focus:not(:focus-visible) {
   margin: 0.55rem 0 0;
   font-size: 0.74rem;
   line-height: 1.45;
-  color: rgba(255,255,255,0.52);
+  color: var(--rora-ink-a52);
 }
 
 .vc-productTruthGrid {
@@ -3936,14 +3938,14 @@ button:focus:not(:focus-visible) {
 .vc-productTruthCard {
   min-width: 0;
   padding: 1rem;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--rora-edge-a08);
   border-radius: 1rem;
-  background: rgba(255,255,255,0.035);
+  background: var(--rora-ink-a035);
 }
 
 .vc-productTruthCard p {
   margin: 0.5rem 0 0;
-  color: rgba(255,255,255,0.68);
+  color: var(--rora-ink-a68);
   line-height: 1.55;
   font-size: 0.88rem;
 }
@@ -3953,12 +3955,11 @@ button:focus:not(:focus-visible) {
   flex: 1;
   min-height: 0;
   flex-direction: column;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--rora-edge-a08);
   border-radius: 1.2rem;
-  background:
-    radial-gradient(circle at top, rgba(255,255,255,0.08), rgba(255,255,255,0) 44%),
-    rgba(7,10,17,0.68);
-  box-shadow: 0 24px 70px rgba(0,0,0,0.28);
+  background: radial-gradient(circle at top, var(--rora-ink-a08), rgba(255,255,255,0) 44%),
+    var(--rora-tone-070a11-a68);
+  box-shadow: 0 24px 70px var(--rora-shade-a28);
   overflow: hidden;
 }
 
@@ -3968,14 +3969,14 @@ button:focus:not(:focus-visible) {
 
 .vc-progressHeader strong {
   display: block;
-  color: rgba(255,255,255,0.94);
+  color: var(--rora-ink-a94);
   font-size: 0.95rem;
   line-height: 1.25;
 }
 
 .vc-progressHeader p {
   margin: 0.45rem 0 0;
-  color: rgba(255,255,255,0.56);
+  color: var(--rora-ink-a56);
   font-size: 0.72rem;
   line-height: 1.45;
 }
@@ -3990,8 +3991,8 @@ button:focus:not(:focus-visible) {
 .vc-regionSketch span {
   min-width: 0;
   padding: 0.5rem;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.035);
+  border: 1px solid var(--rora-edge-a08);
+  background: var(--rora-ink-a035);
 }
 
 .vc-regionSketch strong,
@@ -4000,13 +4001,13 @@ button:focus:not(:focus-visible) {
 }
 
 .vc-regionSketch strong {
-  color: rgba(255,255,255,0.8);
+  color: var(--rora-ink-a80);
   font-size: 0.68rem;
 }
 
 .vc-regionSketch small {
   margin-top: 0.2rem;
-  color: rgba(255,255,255,0.42);
+  color: var(--rora-ink-a42);
   font-size: 0.62rem;
   line-height: 1.3;
 }
@@ -4019,8 +4020,8 @@ button:focus:not(:focus-visible) {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 0.4rem;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--rora-edge-a08);
+  background: var(--rora-ink-a02);
   padding: 0.55rem;
 }
 
@@ -4041,12 +4042,12 @@ button:focus:not(:focus-visible) {
 
 .vc-previewSlot {
   padding: 0.28rem 0.45rem;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--rora-edge-a08);
+  background: var(--rora-ink-a04);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.74);
+  color: var(--rora-ink-a74);
 }
 
 .vc-previewSlot.is-search {
@@ -4055,7 +4056,7 @@ button:focus:not(:focus-visible) {
 }
 
 .vc-previewSlot.is-muted {
-  color: rgba(255,255,255,0.34);
+  color: var(--rora-ink-a34);
 }
 
 .vc-previewLayout {
@@ -4079,33 +4080,33 @@ button:focus:not(:focus-visible) {
   flex-direction: column;
   gap: 0.45rem;
   padding: 0.8rem 0.7rem;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--rora-edge-a08);
+  background: var(--rora-ink-a03);
 }
 
 .vc-previewRailLabel {
   font-size: 0.62rem;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  color: rgba(255,255,255,0.36);
+  color: var(--rora-ink-a36);
 }
 
 .vc-previewRailChip {
   padding: 0.42rem 0.5rem;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--rora-edge-a08);
+  background: var(--rora-ink-a04);
   font-size: 0.68rem;
-  color: rgba(255,255,255,0.62);
+  color: var(--rora-ink-a62);
 }
 
 .vc-previewRailChip.is-live {
-  border-color: rgba(255,255,255,0.16);
-  color: rgba(255,255,255,0.88);
+  border-color: var(--rora-edge-a16);
+  color: var(--rora-ink-a88);
 }
 
 .vc-previewRailChip.is-private {
-  border-color: rgba(255,255,255,0.14);
-  color: rgba(255,255,255,0.78);
+  border-color: var(--rora-edge-a14);
+  color: var(--rora-ink-a78);
 }
 
 .vc-previewFeedShell {
@@ -4117,8 +4118,8 @@ button:focus:not(:focus-visible) {
 .vc-previewFeedCard {
   min-height: 90px;
   padding: 0.75rem;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--rora-edge-a08);
+  background: var(--rora-ink-a03);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -4127,25 +4128,24 @@ button:focus:not(:focus-visible) {
 
 .vc-previewFeedCard strong {
   font-size: 0.8rem;
-  color: rgba(255,255,255,0.92);
+  color: var(--rora-ink-a92);
 }
 
 .vc-previewFeedCard span {
   font-size: 0.68rem;
   line-height: 1.45;
-  color: rgba(255,255,255,0.5);
+  color: var(--rora-ink-a50);
 }
 
 .vc-previewFeedCard.is-image {
   min-height: 108px;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.18)),
-    linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  background: linear-gradient(180deg, var(--rora-ink-a04), var(--rora-shade-a18)),
+    linear-gradient(135deg, var(--rora-ink-a03), var(--rora-ink-a01));
 }
 
 .vc-previewFeedCard.is-watch,
 .vc-previewFeedCard.is-rail {
-  border-color: rgba(255,255,255,0.12);
+  border-color: var(--rora-edge-a12);
 }
 
 .vc-previewFeedCard.is-command {
@@ -4175,11 +4175,11 @@ button:focus:not(:focus-visible) {
 
 .vc-previewStatus span {
   padding: 0.3rem 0.45rem;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--rora-edge-a08);
   font-size: 0.64rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.52);
+  color: var(--rora-ink-a52);
 }
 
 .vc-pill.is-disabled,
@@ -4196,9 +4196,8 @@ button:focus:not(:focus-visible) {
 
 .vc-previewBuild--minimal {
   border-radius: 1.6rem;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)),
-    rgba(10,12,16,0.76);
+  background: linear-gradient(180deg, var(--rora-ink-a08), var(--rora-ink-a02)),
+    var(--rora-tone-0a0c10-a76);
 }
 
 .vc-previewBuild--minimal .vc-previewNavRow,

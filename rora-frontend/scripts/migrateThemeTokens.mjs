@@ -1,0 +1,270 @@
+// Rewrites achromatic colour literals in the chrome stylesheets to theme tokens.
+//
+// This is the bulk of the light-theme migration: ~2,000 rgba() literals whose
+// meaning is "lift off the surface" or "cast a shadow", both of which have to
+// invert or soften when the interface inverts.
+//
+// It is property-aware because the same literal means different things in
+// different declarations, and picking the wrong ladder is what produces the
+// classic broken light theme:
+//
+//   border-color: rgba(255,255,255,.1)  -> edge ladder   (parity: stay visible)
+//   background:   rgba(255,255,255,.06) -> ink ladder    (compressed: stay quiet)
+//   color:        rgba(255,255,255,.92) -> ink ladder    (near 1:1: stay legible)
+//   box-shadow:   rgba(0,0,0,.45)       -> shade ladder  (soften, never flip)
+//   box-shadow:   rgba(255,255,255,.2)  -> LEFT ALONE    (a glow, not a surface)
+//
+// And context-aware for the one case that silently breaks: white text sitting
+// on a chromatic background. `.btn { background: var(--main-accent); color:
+// rgba(255,255,255,.92) }` must keep white text — flipping it puts near-black
+// text on a saturated blue button. Any block that paints itself a non-
+// achromatic background is therefore left alone for its foreground properties.
+//
+// Run: node scripts/migrateThemeTokens.mjs [--apply] [file ...]
+// Without --apply it reports what it would change and writes nothing.
+
+import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const SRC = resolve(here, "../src");
+
+const DEFAULT_FILES = [
+  "index.css",
+  "main/main.css",
+  "main/mainShell.css",
+  "main/mainStage.css",
+  "App.css",
+  "verseNav.css",
+  "components/LoadingState.css",
+  "components/BackerBadge.css",
+  "main/moderation/moderation.css",
+  "components/threadActions/threadActions.css",
+];
+
+/* Properties whose achromatic value is a LINE. */
+const EDGE_PROPS = /^(border|border-(top|right|bottom|left|block|inline)(-(start|end))?)(-color)?$|^outline(-color)?$|^column-rule(-color)?$|^border-color$/;
+/* Properties whose achromatic value is a FILL or FOREGROUND. */
+const INK_PROPS = /^(background|background-color|background-image|color|fill|stroke|caret-color|accent-color|text-decoration-color|-webkit-text-fill-color|scrollbar-color)$/;
+
+/* A local custom property is a token in its own right, so its ladder is chosen
+   from what the author named it rather than from the property syntax. These
+   definitions matter disproportionately: one of them feeds many rules. */
+const CUSTOM_EDGE = /(border|line|outline|rule|divider|stroke|edge|hairline)/i;
+const CUSTOM_SHADE = /(shadow|scrim|overlay-dark|veil)/i;
+/* Properties whose achromatic value is a SHADOW. */
+const SHADOW_PROPS = /^(box-shadow|text-shadow|filter|-webkit-box-shadow|backdrop-filter)$/;
+
+/* Selectors owned by a Verse's own design — never chrome-themed. */
+const VERSE_SELECTOR = /\.verse-surface|\.vs-root|\.av-phone|\.rora-verse-runtime/;
+
+/* Alpha as a token suffix: 0.08 -> a08, 0.065 -> a065, 1 -> a1.
+   Opaque is spelled "a1", not "a10": padding it to two digits would collide
+   with the 0.10 step and silently repaint an opaque tone at 10%. */
+const suffix = (a) => {
+  const n = Number(Number(a).toFixed(3));
+  if (n === 1) return "a1";
+  return `a${String(n).replace(/^0\./, "").padEnd(2, "0")}`;
+};
+
+/* Only genuinely translucent values are tokenised.
+   alpha 0 is invisible — it has no polarity to flip, and the ladder does not
+   define a step for it (a00 would be a dangling token, breaking the gradient
+   stop it sits in).
+   alpha 1 is opaque; worse, suffix(1) formats to "a10", which collides with the
+   0.10 step and would silently repaint an opaque fill at 10%. Both are left as
+   literals. */
+const isTranslucent = (a) => {
+  const n = Number(a);
+  return Number.isFinite(n) && n > 0 && n < 1;
+};
+
+const WHITE = /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([0-9.]+)\s*\)/g;
+const BLACK = /rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*([0-9.]+)\s*\)/g;
+
+/** Replace only the translucent matches, counting how many were converted. */
+function swap(value, re, build) {
+  let n = 0;
+  const out = value.replace(re, (whole, a) => {
+    if (!isTranslucent(a)) return whole;
+    n += 1;
+    return build(a);
+  });
+  return { out, n };
+}
+
+/* Near-greys carry polarity too — rgba(10,10,12,.92) is a dark panel, and
+   rgba(247,250,255,.98) is near-white text. Each distinct literal has its own
+   generated token (see generateThemeLadder.mjs), whose light counterpart is its
+   luminance mirrored back into the light palette. Unlike the white/black
+   ladders there is no ink/edge/shade split: the mapping depends only on the
+   tone itself, not on the property using it. */
+const TONE = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([0-9.]+))?\s*\)/g;
+const isNearGrey = (r, g, b) => Math.max(r, g, b) - Math.min(r, g, b) <= 14;
+
+const HEX = /#([0-9a-f]{6}|[0-9a-f]{3})\b/gi;
+
+const toneToken = (r, g, b, a) =>
+  `var(--rora-tone-${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}-${suffix(a)})`;
+
+function swapTones(value) {
+  let n = 0;
+  let out = value.replace(TONE, (whole, rs, gs, bs, as) => {
+    const r = Number(rs); const g = Number(gs); const b = Number(bs);
+    const a = as === undefined ? 1 : Number(as);
+    // Pure white/black are the ladders' job; anything chromatic keeps its hue.
+    if ((r === 255 && g === 255 && b === 255) || (r === 0 && g === 0 && b === 0)) return whole;
+    if (!isNearGrey(r, g, b)) return whole;
+    if (!(a > 0 && a <= 1)) return whole;
+    n += 1;
+    return toneToken(r, g, b, a);
+  });
+  // Opaque hex greys — #fff, #000, #030405 — are the same polarity problem in
+  // another notation, and by volume the biggest remaining one.
+  out = out.replace(HEX, (whole, h) => {
+    const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+    if (!isNearGrey(r, g, b)) return whole;
+    n += 1;
+    return toneToken(r, g, b, 1);
+  });
+  return { out, n };
+}
+
+/**
+ * True when a declaration block paints itself a chromatic background, meaning
+ * its foreground colours are sitting on brand colour rather than on a themed
+ * surface and must not be flipped.
+ */
+function hasChromaticBackground(body) {
+  const decls = body.match(/(^|;)\s*background(-color|-image)?\s*:[^;]+/g) || [];
+  for (const d of decls) {
+    const value = d.slice(d.indexOf(":") + 1);
+    // An accent/brand custom property, or any hex/rgb that is not grey.
+    if (/var\(\s*--[a-z0-9-]*(accent|brand|danger|success|warn|error|gold|purple|pink|blue|green|red)/i.test(value)) return true;
+    for (const hex of value.match(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi) || []) {
+      const h = hex.length === 4
+        ? hex.slice(1).split("").map((c) => c + c).join("")
+        : hex.slice(1);
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+      if (Math.max(r, g, b) - Math.min(r, g, b) > 12) return true; // not grey
+    }
+    for (const m of value.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) {
+      const [r, g, b] = [m[1], m[2], m[3]].map(Number);
+      if (Math.max(r, g, b) - Math.min(r, g, b) > 12) return true;
+    }
+  }
+  return false;
+}
+
+const stats = {
+  edge: 0, ink: 0, shade: 0, tone: 0,
+  skipGlow: 0, skipChromatic: 0, skipVerse: 0, skipProp: 0,
+};
+const skippedProps = new Map();
+
+function migrateBlock(selector, body) {
+  if (VERSE_SELECTOR.test(selector)) {
+    const n = (body.match(WHITE) || []).length + (body.match(BLACK) || []).length;
+    stats.skipVerse += n;
+    return body;
+  }
+  const chromatic = hasChromaticBackground(body);
+
+  // Walk declarations so each literal is judged by the property it belongs to.
+  return body.replace(/([-a-zA-Z]+)\s*:\s*([^;]+)/g, (decl, prop, value) => {
+    const p = prop.toLowerCase();
+
+    /** Apply a white ladder, the shared black-shadow ladder, and tones. */
+    const both = (whiteLadder, whiteStat) => {
+      const w = swap(value, WHITE, (a) => `var(--rora-${whiteLadder}-${suffix(a)})`);
+      const b = swap(w.out, BLACK, (a) => `var(--rora-shade-${suffix(a)})`);
+      const t = swapTones(b.out);
+      stats[whiteStat] += w.n;
+      stats.shade += b.n;
+      stats.tone += t.n;
+      return `${prop}: ${t.out}`;
+    };
+    const countWhite = () => swap(value, WHITE, () => "").n;
+
+    if (p.startsWith("--")) {
+      // A shadow-ish token keeps its polarity; a line-ish one holds parity;
+      // everything else is a fill. The declaration is skipped entirely when the
+      // block paints a chromatic background, same as any other foreground.
+      if (CUSTOM_SHADE.test(p)) return both("ink", "ink");
+      if (CUSTOM_EDGE.test(p)) return both("edge", "edge");
+      if (chromatic) { stats.skipChromatic += countWhite(); return decl; }
+      return both("ink", "ink");
+    }
+
+    if (SHADOW_PROPS.test(p)) {
+      // Black shadows soften; white in a shadow is a glow and stays a glow.
+      const b = swap(value, BLACK, (a) => `var(--rora-shade-${suffix(a)})`);
+      stats.shade += b.n;
+      stats.skipGlow += countWhite();
+      return `${prop}: ${b.out}`;
+    }
+
+    if (EDGE_PROPS.test(p)) return both("edge", "edge");
+
+    if (INK_PROPS.test(p)) {
+      if (chromatic) { stats.skipChromatic += countWhite(); return decl; }
+      return both("ink", "ink");
+    }
+
+    const n = countWhite() + swap(value, BLACK, () => "").n;
+    if (n) {
+      stats.skipProp += n;
+      skippedProps.set(p, (skippedProps.get(p) || 0) + n);
+    }
+    return decl;
+  });
+}
+
+const args = process.argv.slice(2);
+const apply = args.includes("--apply");
+const files = args.filter((a) => !a.startsWith("--"));
+const targets = files.length ? files : DEFAULT_FILES;
+
+for (const rel of targets) {
+  const path = resolve(SRC, rel);
+  let css;
+  try { css = await readFile(path, "utf8"); } catch { console.log(`skip (missing): ${rel}`); continue; }
+
+  // Comments are masked so literals inside them are never rewritten.
+  const comments = [];
+  const masked = css.replace(/\/\*[\s\S]*?\*\//g, (c) => {
+    comments.push(c);
+    return `/*__C${comments.length - 1}__*/`;
+  });
+
+  const out = masked.replace(/([^{}]*)\{([^{}]*)\}/g, (whole, selector, body) => {
+    // Only declaration blocks carry colour; at-rule preludes have no body here.
+    if (!body.includes(":")) return whole;
+    return `${selector}{${migrateBlock(selector, body)}}`;
+  });
+
+  const restored = out.replace(/\/\*__C(\d+)__\*\//g, (_, i) => comments[Number(i)]);
+  const changed = (restored.match(/var\(--rora-(ink|edge|shade|tone)-/g) || []).length
+    - (css.match(/var\(--rora-(ink|edge|shade|tone)-/g) || []).length;
+
+  if (apply) await writeFile(path, restored);
+  console.log(`${apply ? "wrote" : "would change"} ${String(changed).padStart(5)}  ${rel}`);
+}
+
+console.log("\n  converted");
+console.log(`    edge  (borders, parity)      ${stats.edge}`);
+console.log(`    ink   (fills/text, compressed) ${stats.ink}`);
+console.log(`    shade (shadows, softened)    ${stats.shade}`);
+console.log(`    tone  (near-greys, mirrored) ${stats.tone}`);
+console.log("  left alone");
+console.log(`    white glows in shadows       ${stats.skipGlow}`);
+console.log(`    on chromatic background      ${stats.skipChromatic}`);
+console.log(`    inside Verse selectors       ${stats.skipVerse}`);
+console.log(`    unhandled property           ${stats.skipProp}`);
+if (skippedProps.size) {
+  const top = [...skippedProps.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+  console.log(`      ${top.map(([p, n]) => `${p}×${n}`).join(", ")}`);
+}
+if (!apply) console.log("\n  dry run — pass --apply to write.");

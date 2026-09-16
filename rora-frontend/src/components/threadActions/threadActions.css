@@ -42,12 +42,12 @@
   justify-content: center;
   list-style: none;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, .14);
+  border: 1px solid var(--rora-edge-a14);
   /* Pure black, and the menu below matches it. A translucent trigger picked up
      whatever it happened to sit over, so the same control looked like three
      different controls down one conversation. */
-  background: #000;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .34);
+  background: var(--rora-tone-000000-a1);
+  box-shadow: 0 4px 14px var(--rora-shade-a34);
   color: rgba(233, 240, 250, .9);
   cursor: pointer;
   /* Hidden means HIDDEN: an invisible trigger that still answers taps is a
@@ -131,13 +131,13 @@
 .rora-msg-actions > summary.rora-msg-actions-trigger:hover,
 .rora-msg-actions[open] > summary.rora-msg-actions-trigger {
   /* Stays black; the border is what confirms the press. */
-  background: #000;
-  border-color: rgba(255, 255, 255, .32);
-  color: #fff;
+  background: var(--rora-tone-000000-a1);
+  border-color: var(--rora-edge-a32);
+  color: var(--rora-tone-ffffff-a1);
 }
 
 .rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, .5);
+  outline: 2px solid var(--rora-edge-a50);
   outline-offset: 2px;
 }
 
@@ -156,11 +156,11 @@
   display: grid;
   gap: 1px;
   padding: 5px;
-  border: 1px solid rgba(255, 255, 255, .12);
+  border: 1px solid var(--rora-edge-a12);
   border-radius: 12px;
   /* Pure black, matching the trigger it grows out of. */
-  background: #000;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, .62);
+  background: var(--rora-tone-000000-a1);
+  box-shadow: 0 16px 38px var(--rora-shade-a62);
   /* Grows from the corner it is anchored to, so it reads as the ellipsis
      opening rather than a panel arriving from nowhere. */
   transform-origin: top right;
@@ -205,10 +205,10 @@
 }
 
 .rora-msg-actions .rora-msg-actions-popover button svg { flex: 0 0 auto; }
-.rora-msg-actions .rora-msg-actions-popover button:hover:not(:disabled) { background: rgba(255, 255, 255, .09); }
+.rora-msg-actions .rora-msg-actions-popover button:hover:not(:disabled) { background: var(--rora-ink-a09); }
 .rora-msg-actions .rora-msg-actions-popover button:focus-visible {
   outline: none;
-  background: rgba(255, 255, 255, .12);
+  background: var(--rora-ink-a12);
 }
 .rora-msg-actions .rora-msg-actions-popover button.is-danger { color: rgba(255, 146, 156, .95); }
 .rora-msg-actions .rora-msg-actions-popover button.is-danger:hover:not(:disabled) { background: rgba(255, 90, 104, .14); }
@@ -279,7 +279,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(255, 255, 255, .08);
+  background: var(--rora-ink-a08);
   color: rgba(226, 234, 246, .7);
   opacity: 0;
   pointer-events: none;
@@ -287,6 +287,6 @@
 }
 
 .rora-msg-swipe-hint[data-armed="true"] {
-  background: rgba(255, 255, 255, .2);
-  color: rgba(255, 255, 255, .96);
+  background: var(--rora-ink-a20);
+  color: var(--rora-ink-a96);
 }

@@ -4,7 +4,7 @@ html, body {
   width: 100vw;
   min-height: 100vh;
   overflow-x: hidden;
-  background: #000000;
+  background: var(--rora-tone-000000-a1);
 }
 
 *,
@@ -18,7 +18,7 @@ html, body {
   min-height: 100vh;
   display: block;
   text-align: initial;
-  background: #000000;
+  background: var(--rora-tone-000000-a1);
 }
 
 
@@ -67,7 +67,7 @@ p {
   height: 100%;
   overflow-y: scroll;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--rora-edge-a20);
 }
 
 .alter{
@@ -104,7 +104,7 @@ p {
   align-items: center;
   padding: 10px;
   border-radius: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--rora-edge-a20);
 }
 
 .containN {
@@ -113,13 +113,13 @@ p {
   gap: 80px;
   align-items: center;
   border-radius: 15px;
-  background-color: #161515 !important;
+  background-color: var(--rora-tone-161515-a1) !important;
   border: 1px solid rgb(255, 255, 255, 0.2) ;
   z-index: 0;
 }
 
 .read-the-docs {
-  color: #888;
+  color: var(--rora-tone-888888-a1);
 }
 
 .messageCard{
@@ -197,8 +197,8 @@ p {
   width: 28rem;
   height: 55px;
   max-width: 400px;
-  background-color: #1f1f1f;
-  border: 1px solid #333;
+  background-color: var(--rora-tone-1f1f1f-a1);
+  border: 1px solid var(--rora-tone-333333-a1);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   display: flex;
@@ -211,13 +211,13 @@ p {
   background: transparent;
   border: none;
   outline: none;
-  color: #fff;
+  color: var(--rora-tone-ffffff-a1);
   font-size: 1rem;
   margin-left: 10px;
 }
 
 .search-bar input::placeholder {
-  color: #777;
+  color: var(--rora-tone-777777-a1);
 }
 
 
@@ -310,8 +310,8 @@ p {
 .home-auth-content{
   width: 100%;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--rora-edge-a14);
+  background: var(--rora-shade-a60);
   padding: 14px 16px 18px;
   text-align: left;
 }
@@ -364,13 +364,13 @@ p {
   align-items: center;
   padding: 18px;
   overflow: hidden;
-  background: #000000;
+  background: var(--rora-tone-000000-a1);
 }
 
 .auth-bg {
   position: absolute;
   inset: 0;
-  background: #000000;
+  background: var(--rora-tone-000000-a1);
 }
 
 .auth-overlay {
@@ -406,7 +406,7 @@ p {
   min-height: 144px;
   border-radius: 20px;
   border: none;
-  background: #000000;
+  background: var(--rora-tone-000000-a1);
   padding: 10px 0;
 }
 
@@ -420,9 +420,9 @@ p {
 .auth-card {
   width: 100%;
   border-radius: 18px;
-  border: 1px solid rgba(255,255,255,.1);
-  background: #000000;
-  box-shadow: 0 18px 44px rgba(0,0,0,.42);
+  border: 1px solid var(--rora-edge-a10);
+  background: var(--rora-tone-000000-a1);
+  box-shadow: 0 18px 44px var(--rora-shade-a42);
   padding: 18px;
 }
 
@@ -468,11 +468,11 @@ p {
   width: 26px;
   height: 4px;
   border-radius: 999px;
-  background: rgba(255,255,255,.14);
+  background: var(--rora-ink-a14);
 }
 
 .auth-entry-step-dots span.is-on {
-  background: rgba(255, 255, 255, .9);
+  background: var(--rora-ink-a90);
 }
 
 .auth-entry-alert {
@@ -497,8 +497,8 @@ p {
 }
 
 .auth-entry-alert.is-neutral {
-  border-color: rgba(255,255,255,.18);
-  background: rgba(255,255,255,.04);
+  border-color: var(--rora-edge-a18);
+  background: var(--rora-ink-a04);
   color: rgba(240, 246, 255, .92);
 }
 
@@ -537,9 +537,9 @@ p {
 .auth-entry-field input {
   width: 100%;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.22);
+  border: 1px solid var(--rora-edge-a22);
   background: transparent;
-  color: #ffffff;
+  color: var(--rora-tone-ffffff-a1);
   padding: 9px 10px;
   font-size: .85rem;
 }
@@ -572,11 +572,11 @@ p {
 .auth-entry-field input:-webkit-autofill:hover,
 .auth-entry-field input:-webkit-autofill:focus,
 .auth-entry-field input:-webkit-autofill:active {
-  -webkit-text-fill-color: #ffffff !important;
-  caret-color: #ffffff;
-  border-color: rgba(255,255,255,.22);
-  -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.001) inset !important;
-  box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.001) inset !important;
+  -webkit-text-fill-color: var(--rora-tone-ffffff-a1) !important;
+  caret-color: var(--rora-tone-ffffff-a1);
+  border-color: var(--rora-edge-a22);
+  -webkit-box-shadow: 0 0 0 1000px var(--rora-shade-a001) inset !important;
+  box-shadow: 0 0 0 1000px var(--rora-shade-a001) inset !important;
   transition: background-color 99999s ease-out 0s;
 }
 
@@ -588,7 +588,7 @@ p {
   border: 0;
   outline: none;
   background: transparent;
-  color: rgba(128, 128, 136, .78);
+  color: var(--rora-tone-808088-a78);
   cursor: pointer;
   width: 28px;
   height: 28px;
@@ -607,7 +607,7 @@ p {
 .auth-entry-password-toggle:hover,
 .auth-entry-password-toggle:focus-visible {
   box-shadow: none;
-  color: rgba(255, 255, 255, .96);
+  color: var(--rora-ink-a96);
   outline: none;
 }
 
@@ -630,8 +630,8 @@ p {
 
 .auth-entry-legal-check {
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.18);
-  background: rgba(255,255,255,.02);
+  border: 1px solid var(--rora-edge-a18);
+  background: var(--rora-ink-a02);
   padding: 9px 10px;
 }
 
@@ -675,16 +675,16 @@ p {
   justify-content: center;
   gap: 7px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, .24);
-  background: rgba(255,255,255,.04);
-  color: rgba(243,247,253,.95);
+  border: 1px solid var(--rora-edge-a24);
+  background: var(--rora-ink-a04);
+  color: var(--rora-tone-f3f7fd-a95);
   padding: 8px 11px;
   font-size: .8rem;
 }
 
 .auth-entry-submit:hover {
-  border-color: rgba(255, 255, 255, .4);
-  background: rgba(255,255,255,.1);
+  border-color: var(--rora-edge-a40);
+  background: var(--rora-ink-a10);
 }
 
 .auth-entry-secondary-btn {
@@ -693,16 +693,16 @@ p {
   justify-content: center;
   gap: 7px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.2);
-  background: rgba(0,0,0,.25);
-  color: rgba(238, 243, 250, .92);
+  border: 1px solid var(--rora-edge-a20);
+  background: var(--rora-shade-a25);
+  color: var(--rora-tone-eef3fa-a92);
   padding: 8px 11px;
   font-size: .75rem;
   width: auto;
 }
 
 .auth-entry-secondary-btn:hover {
-  border-color: rgba(255,255,255,.35);
+  border-color: var(--rora-edge-a35);
 }
 
 .auth-entry-inline-actions {
@@ -724,7 +724,7 @@ p {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.72);
+  background: var(--rora-shade-a72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -735,10 +735,9 @@ p {
   gap: 16px;
   padding: 22px 20px 20px;
   border-radius: 18px;
-  border: 1px solid rgba(255,255,255,.12);
-  background: rgba(0, 0, 0, 0.94);
-  box-shadow:
-    0 28px 80px rgba(0,0,0,.62),
+  border: 1px solid var(--rora-edge-a12);
+  background: var(--rora-shade-a94);
+  box-shadow: 0 28px 80px var(--rora-shade-a62),
     inset 0 1px 0 rgba(255,255,255,.05);
 }
 
@@ -781,7 +780,7 @@ p {
   font-size: clamp(1.55rem, 2.3vw, 2.1rem);
   line-height: 1.08;
   letter-spacing: -.02em;
-  color: rgba(248, 250, 255, .98);
+  color: var(--rora-tone-f8faff-a98);
   text-wrap: balance;
 }
 
@@ -790,8 +789,8 @@ p {
   gap: 10px;
   padding: 14px;
   border-radius: 14px;
-  border: 1px solid rgba(255,255,255,.08);
-  background: rgba(255,255,255,.02);
+  border: 1px solid var(--rora-edge-a08);
+  background: var(--rora-ink-a02);
 }
 
 .signup-closed-overlay__body p {
@@ -819,9 +818,9 @@ p {
   justify-content: center;
   padding: 11px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255,255,255,.28);
-  background: rgba(0, 0, 0, 0.92);
-  color: rgba(248, 250, 255, .96);
+  border: 1px solid var(--rora-edge-a28);
+  background: var(--rora-shade-a92);
+  color: var(--rora-tone-f8faff-a96);
   text-decoration: none;
   font-size: .88rem;
   font-weight: 600;
@@ -848,7 +847,7 @@ p {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: rgba(255,255,255,.56);
+  color: var(--rora-ink-a56);
   font-size: .72rem;
   line-height: 1;
   text-transform: uppercase;
@@ -860,7 +859,7 @@ p {
   content: "";
   flex: 1 1 auto;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.22));
+  background: linear-gradient(90deg, transparent, var(--rora-ink-a22));
 }
 
 .auth-entry-separator::after {
@@ -880,29 +879,29 @@ p {
   justify-content: center;
   gap: 7px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.24);
-  background: rgba(255,255,255,.04);
-  color: rgba(243,247,253,.95);
+  border: 1px solid var(--rora-edge-a24);
+  background: var(--rora-ink-a04);
+  color: var(--rora-tone-f3f7fd-a95);
   padding: 8px 11px;
   font-size: .8rem;
 }
 
 .auth-entry-oauth-btn:hover {
-  border-color: rgba(255,255,255,.4);
-  background: rgba(255,255,255,.1);
+  border-color: var(--rora-edge-a40);
+  background: var(--rora-ink-a10);
 }
 
 .auth-entry-oauth-btn.is-google {
-  border-color: rgba(255,255,255,.82);
-  background: #fff;
-  color: #141414;
+  border-color: var(--rora-edge-a82);
+  background: var(--rora-tone-ffffff-a1);
+  color: var(--rora-tone-141414-a1);
 }
 
 .auth-entry-oauth-btn.is-google:hover,
 .auth-entry-oauth-btn.is-google:focus-visible {
-  border-color: #fff;
-  background: #f2f3f5;
-  box-shadow: 0 7px 20px rgba(0,0,0,.22);
+  border-color: var(--rora-tone-ffffff-a1);
+  background: var(--rora-tone-f2f3f5-a1);
+  box-shadow: 0 7px 20px var(--rora-shade-a22);
 }
 
 .auth-entry-oauth-btn.is-discord {
@@ -950,8 +949,8 @@ p {
   width: 12px;
   height: 12px;
   border-radius: 999px;
-  border: 2px solid rgba(255,255,255,.25);
-  border-top-color: #ffffff;
+  border: 2px solid var(--rora-edge-a25);
+  border-top-color: var(--rora-tone-ffffff-a1);
   animation: auth-entry-spin .8s linear infinite;
 }
 
@@ -977,8 +976,8 @@ p {
   max-height: min(58vh, 560px);
   overflow-y: auto;
   border-radius: 12px;
-  border: 1px solid rgba(255,255,255,.14);
-  background: rgba(255,255,255,.03);
+  border: 1px solid var(--rora-edge-a14);
+  background: var(--rora-ink-a03);
   padding: 12px 12px 10px;
 }
 
@@ -990,7 +989,7 @@ p {
   margin: 0 0 6px;
   font-size: .86rem;
   font-weight: 600;
-  color: rgba(246, 249, 255, .95);
+  color: var(--rora-tone-f6f9ff-a95);
 }
 
 .auth-legal-scroll p,
@@ -1022,14 +1021,14 @@ p {
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  background: #000000;
-  color: rgba(244, 248, 255, 0.95);
+  background: var(--rora-tone-000000-a1);
+  color: var(--rora-tone-f4f8ff-a95);
   overflow-x: hidden;
 }
 
 .legal-doc-header {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(0, 0, 0, 0.96);
+  border-bottom: 1px solid var(--rora-edge-a12);
+  background: var(--rora-shade-a96);
   padding: 14px 24px;
   display: flex;
   justify-content: center;
@@ -1051,9 +1050,9 @@ p {
   width: min(940px, 100%);
   margin: 0 auto;
   border-radius: 16px;
-  border: 1px solid rgba(255,255,255,.16);
-  background: #050607;
-  box-shadow: 0 18px 52px rgba(0,0,0,.55);
+  border: 1px solid var(--rora-edge-a16);
+  background: var(--rora-tone-050607-a1);
+  box-shadow: 0 18px 52px var(--rora-shade-a55);
   padding: 22px;
 }
 
@@ -1082,9 +1081,9 @@ p {
 }
 
 .legal-doc-content {
-  border: 1px solid rgba(255,255,255,.14);
+  border: 1px solid var(--rora-edge-a14);
   border-radius: 14px;
-  background: rgba(0,0,0,.46);
+  background: var(--rora-shade-a46);
   padding: 18px;
 }
 
@@ -1096,7 +1095,7 @@ p {
   margin: 0 0 8px;
   font-size: 1.02rem;
   line-height: 1.3;
-  color: rgba(247, 251, 255, .97);
+  color: var(--rora-tone-f7fbff-a97);
 }
 
 .legal-doc-content p,
@@ -1126,8 +1125,8 @@ p {
 }
 
 .legal-doc-footer {
-  border-top: 1px solid rgba(255,255,255,.12);
-  background: rgba(0, 0, 0, 0.96);
+  border-top: 1px solid var(--rora-edge-a12);
+  background: var(--rora-shade-a96);
   padding: 12px 24px;
   display: flex;
   justify-content: space-between;
@@ -1138,8 +1137,8 @@ p {
 
 .legal-doc-status {
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.22);
-  background: rgba(255,255,255,.06);
+  border: 1px solid var(--rora-edge-a22);
+  background: var(--rora-ink-a06);
   padding: 7px 11px;
   display: inline-flex;
   align-items: center;
@@ -1176,9 +1175,9 @@ p {
 
 .legal-doc-btn {
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.24);
-  background: rgba(255,255,255,.06);
-  color: rgba(245, 248, 253, .96);
+  border: 1px solid var(--rora-edge-a24);
+  background: var(--rora-ink-a06);
+  color: var(--rora-tone-f5f8fd-a96);
   text-decoration: none;
   padding: 8px 12px;
   font-size: .78rem;
@@ -1189,8 +1188,8 @@ p {
 }
 
 .legal-doc-btn:hover {
-  border-color: rgba(255,255,255,.36);
-  background: rgba(255,255,255,.11);
+  border-color: var(--rora-edge-a36);
+  background: var(--rora-ink-a11);
 }
 
 .legal-doc-btn.is-primary {
@@ -1209,7 +1208,7 @@ p {
   inset: 0;
   z-index: 2147483200;
   isolation: isolate;
-  background: #000000;
+  background: var(--rora-tone-000000-a1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1232,10 +1231,9 @@ p {
   max-height: 100%;
   width: min(600px, 100%);
   border-radius: 24px;
-  border: 1px solid rgba(255,255,255,.12);
+  border: 1px solid var(--rora-edge-a12);
   background: black;
-  box-shadow:
-    0 32px 96px rgba(0,0,0,.72),
+  box-shadow: 0 32px 96px var(--rora-shade-a72),
     inset 0 1px 0 rgba(255,255,255,.04);
   padding: 22px;
   display: grid;
@@ -1263,7 +1261,7 @@ p {
 
 .legal-gate-card h2 {
   margin: 0;
-  color: rgba(255,255,255,.98);
+  color: var(--rora-ink-a98);
   font-size: clamp(1.5rem, 2vw, 1.9rem);
   line-height: 1.02;
   letter-spacing: -.03em;
@@ -1272,7 +1270,7 @@ p {
 
 .legal-gate-copy {
   margin: 0;
-  color: rgba(244, 241, 247, .82);
+  color: var(--rora-tone-f4f1f7-a82);
   font-size: .9rem;
   line-height: 1.65;
 }
@@ -1288,9 +1286,9 @@ p {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.16);
-  background: rgba(255,255,255,.05);
-  color: rgba(252, 247, 252, .97);
+  border: 1px solid var(--rora-edge-a16);
+  background: var(--rora-ink-a05);
+  color: var(--rora-tone-fcf7fc-a97);
   text-decoration: none;
   min-width: 0;
   min-height: 44px;
@@ -1318,7 +1316,7 @@ p {
 
 .legal-gate-note {
   margin: 0;
-  color: rgba(233, 236, 245, .7);
+  color: var(--rora-tone-e9ecf5-a70);
   font-size: .76rem;
 }
 
@@ -1338,9 +1336,9 @@ p {
 
 .legal-gate-inline-btn {
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.18);
-  background: rgba(255,255,255,.08);
-  color: #fff;
+  border: 1px solid var(--rora-edge-a18);
+  background: var(--rora-ink-a08);
+  color: var(--rora-tone-ffffff-a1);
   padding: 6px 10px;
   font-size: .72rem;
   font-weight: 600;
@@ -1370,15 +1368,15 @@ p {
 
 .legal-gate-check {
   border-radius: 16px;
-  border: 1px solid rgba(255,255,255,.12);
-  background: rgba(255,255,255,.035);
+  border: 1px solid var(--rora-edge-a12);
+  background: var(--rora-ink-a035);
   padding: 12px 13px;
   display: flex;
   align-items: flex-start;
   gap: 10px;
   font-size: .8rem;
   line-height: 1.5;
-  color: rgba(245, 242, 247, .9);
+  color: var(--rora-tone-f5f2f7-a90);
 }
 
 .legal-gate-check input[type="checkbox"] {
@@ -1414,9 +1412,9 @@ p {
 }
 
 .legal-gate-accept-btn:disabled {
-  border-color: rgba(255,255,255,.12);
-  background: rgba(255,255,255,.07);
-  color: rgba(255,255,255,.5);
+  border-color: var(--rora-edge-a12);
+  background: var(--rora-ink-a07);
+  color: var(--rora-ink-a50);
   box-shadow: none;
   opacity: 1;
   cursor: not-allowed;
@@ -1611,9 +1609,9 @@ p {
 .appeal-field textarea {
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(0, 0, 0, 0.5);
-  color: rgba(244, 248, 255, 0.95);
+  border: 1px solid var(--rora-edge-a16);
+  background: var(--rora-shade-a50);
+  color: var(--rora-tone-f4f8ff-a95);
   font-size: 0.92rem;
   font-family: inherit;
   resize: vertical;
@@ -1641,8 +1639,8 @@ p {
   padding: 10px 22px;
   border-radius: 8px;
   border: none;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(244, 248, 255, 0.95);
+  background: var(--rora-ink-a12);
+  color: var(--rora-tone-f4f8ff-a95);
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
@@ -1650,7 +1648,7 @@ p {
 }
 
 .appeal-actions button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--rora-ink-a20);
 }
 
 .appeal-actions button:disabled {

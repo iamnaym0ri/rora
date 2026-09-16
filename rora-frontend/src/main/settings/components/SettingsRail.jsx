@@ -12,12 +12,14 @@ import {
   Scale,
   Settings2,
   ShieldCheck,
+  SunMoon,
   UserRound,
   UserRoundX,
 } from "lucide-react";
 
 const SECTION_ICONS = {
   account: UserRound,
+  appearance: SunMoon,
   privacy: ShieldCheck,
   notifications: Bell,
   social: Newspaper,

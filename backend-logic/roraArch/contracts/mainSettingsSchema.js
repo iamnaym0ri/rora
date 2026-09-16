@@ -25,6 +25,14 @@ const SCHEMA = {
     // your own second factor would need no second factor.
     twoFactorEnabled: { type: "boolean", default: false, serviceOwned: true },
   },
+  // How Rora's own chrome is painted. Durable here so the choice follows the
+  // account to a new device; the browser also keeps a local copy so the very
+  // first frame after load is already correct (see rora-frontend theme/).
+  // Default is "dark", matching what every existing account already sees —
+  // "system" would silently flip light-OS users on their next load.
+  appearance: {
+    theme: { type: "string", default: "dark", enum: ["system", "light", "dark"] },
+  },
   // Written by legalConsentService when a person actually accepts. Marked
   // serviceOwned because the ordinary settings PATCH used to accept these —
   // a user could POST themselves a consent record they never gave.

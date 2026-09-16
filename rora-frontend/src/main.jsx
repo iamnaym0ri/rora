@@ -5,6 +5,7 @@ import {BrowserRouter, Routes, Route, Navigate} from 'react-router';
 import './index.css'
 import { installMediaFallback } from './utils/mediaFallback.js';
 import { installDisplayScale } from './displayScale/installDisplayScale.js';
+import { installTheme } from './theme/installTheme.js';
 import App from './App.jsx'
 import Protect from './pages/Components/protect.jsx';
 import AuthProvider from './Auth.jsx';
@@ -40,6 +41,13 @@ if (import.meta.hot) import.meta.hot.dispose(removeMediaFallback);
 // (scale 1, no overrides) on every viewport up to and including 1920×1080.
 const removeDisplayScale = installDisplayScale();
 if (import.meta.hot) import.meta.hot.dispose(removeDisplayScale);
+
+// Appearance theme: resolve light/dark from the locally stored choice and write
+// it to the document root before the first frame, so a light-theme user never
+// sees a dark flash on load. The account's stored choice arrives later with
+// /rora/main/settings and takes over from there (see useAppearanceTheme).
+const removeTheme = installTheme();
+if (import.meta.hot) import.meta.hot.dispose(removeTheme);
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

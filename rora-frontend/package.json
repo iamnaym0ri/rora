@@ -9,11 +9,15 @@
     "build": "vite build",
     "postbuild": "node scripts/assertPrivateDataPlaneBundle.mjs",
     "lint": "eslint .",
+    "test:theme-contrast": "node scripts/checkThemeContrast.mjs",
     "test:private-plane:bundle": "node scripts/assertPrivateDataPlaneBundle.mjs",
     "test:private-plane:network": "node scripts/proveRealtimeBrowserNetwork.mjs",
     "preview": "vite preview",
     "test:visual": "playwright test",
-    "test:visual:update": "playwright test --update-snapshots"
+    "test:visual:update": "playwright test --update-snapshots",
+    "test:theme-dark-parity": "node scripts/verifyDarkUnchanged.mjs",
+    "theme:ladder": "node scripts/generateThemeLadder.mjs",
+    "theme:migrate": "node scripts/migrateThemeTokens.mjs"
   },
   "dependencies": {
     "axios": "1.18.0",

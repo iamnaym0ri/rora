@@ -8,6 +8,7 @@ import { AuthContext } from "./authContext.js";
 import { getCurrentClientPath, withNextQuery } from "./main/utils/authNext.js";
 import { clearPendingOAuthIntent, getPendingOAuthIntent } from "./main/utils/oauthIntent.js";
 import { closeRealtime } from "./main/lib/roraRealtimeAdapter.js";
+import useAppearanceTheme from "./theme/useAppearanceTheme.js";
 import LegalConsentOverlay from "./components/LegalConsentOverlay.jsx";
 import BirthdayCompletion from "./pages/auth/BirthdayCompletion.jsx";
 import LoadingState from "./components/LoadingState.jsx";
@@ -329,6 +330,10 @@ export default function AuthProvider({ children }) {
     const shouldShowLegalError = legalStatusPending && Boolean(legalError);
     const shouldShowLegalGate = shouldCheckLegalAccess && legalStatusKnown && legalStatus.acceptedAll !== true;
     useEffect(() => { if (legalStatus?.pendingDeletion) closeRealtime(); }, [legalStatus?.pendingDeletion]);
+    // Adopt the account's stored appearance theme once a session exists. The
+    // device's own copy already painted before the first frame; this only
+    // corrects a device that disagrees with the account.
+    useAppearanceTheme(user);
     const shouldSuspendChildren = legalStatusPending || shouldShowLegalGate || shouldShowBirthdayGate || shouldShowRecovery;
 
 

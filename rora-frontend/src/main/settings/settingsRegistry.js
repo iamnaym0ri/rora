@@ -50,6 +50,31 @@ const SECTION_DEFINITIONS = [
     ],
   },
   {
+    key: "appearance",
+    label: "Appearance",
+    description: "How Rora itself looks. Verses keep the look their author designed.",
+    fields: [
+      {
+        key: "theme",
+        label: "Theme",
+        type: "string",
+        // "dark" rather than "system": every existing account is on dark today,
+        // and defaulting to "system" would silently flip anyone whose OS is set
+        // to light the next time they load the app. New accounts get the same
+        // default and opt in deliberately.
+        defaultValue: "dark",
+        enum: ["system", "light", "dark"],
+        control: "select",
+        options: [
+          { value: "system", label: "System — follow my device" },
+          { value: "light", label: "Light" },
+          { value: "dark", label: "Dark" },
+        ],
+        description: "Applies to Rora's own screens — navigation, Verse Hub, messages and settings.",
+      },
+    ],
+  },
+  {
     key: "privacy",
     label: "Privacy",
     description: "Choose who can reach you and see your profile. Accounts under 18, or without a valid birthday, start with restricted audiences and optional learning off. Saving a wider audience is your explicit choice; turning 18 never widens it automatically.",

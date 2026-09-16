@@ -13,6 +13,7 @@ import {
   sanitizeFieldValue,
   validateFieldValue,
 } from "../settingsRegistry.js";
+import { applyThemeChoice } from "../../../theme/themeController.js";
 
 const DEFAULT_META = {
   source: "unknown",
@@ -397,6 +398,20 @@ export default function useMainSettings({ user } = {}) {
     setDirtySections(new Set());
     setErrors([]);
   }, [serverSettings]);
+
+  // Appearance applies as you pick it, not on save. A theme is judged by
+  // looking at it, so making someone commit before they can see it is the wrong
+  // trade — and it is instantly reversible either way.
+  //
+  // Watching the draft value (rather than patching the change/discard/load call
+  // sites) means all three routes are covered by construction: picking a theme
+  // previews it, discarding restores the saved one, and a reload applies
+  // whatever the server returned.
+  const draftTheme = draftSettings?.appearance?.theme;
+  useEffect(() => {
+    if (draftTheme === undefined || draftTheme === null) return;
+    applyThemeChoice(draftTheme);
+  }, [draftTheme]);
 
   const saveChanges = useCallback(async () => {
     if (!draftSettings || dirtySections.size === 0) {
