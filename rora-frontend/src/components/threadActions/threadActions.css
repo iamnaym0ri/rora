@@ -48,7 +48,7 @@
      different controls down one conversation. */
   background: var(--rora-tone-000000-a1);
   box-shadow: 0 4px 14px var(--rora-shade-a34);
-  color: rgba(233, 240, 250, .9);
+  color: var(--rora-tone-e9f0fa-a90);
   cursor: pointer;
   /* Hidden means HIDDEN: an invisible trigger that still answers taps is a
      control nobody can see and everybody hits. */
@@ -194,7 +194,7 @@
   border-radius: 9px;
   padding: 8px 10px;
   background: transparent;
-  color: rgba(234, 241, 250, .9);
+  color: var(--rora-tone-eaf1fa-a90);
   font: inherit;
   font-size: .79rem;
   font-weight: 500;
@@ -280,7 +280,7 @@
   justify-content: center;
   border-radius: 50%;
   background: var(--rora-ink-a08);
-  color: rgba(226, 234, 246, .7);
+  color: var(--rora-tone-e2eaf6-a70);
   opacity: 0;
   pointer-events: none;
   transition: opacity .12s ease, background .12s ease, color .12s ease;

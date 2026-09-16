@@ -171,7 +171,7 @@ button:focus:not(:focus-visible) {
   bottom: 1rem;
   height: fit-content;
   width: 45%;
-  background-color: var(--rora-shade-a671);
+  background-color: var(--rora-veil-a671);
   color: rgb(255, 255, 255);
   display: flex;
   flex-direction: column;
@@ -311,7 +311,7 @@ button:focus:not(:focus-visible) {
 }
 
 .vc-backdrop.vs-backdrop {
-  background: var(--rora-shade-a78);
+  background: var(--rora-veil-a78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -1547,7 +1547,7 @@ button:focus:not(:focus-visible) {
 }
 
 .vs-device.is-surface-soft::after {
-  background: rgba(15,23,42,0.18);
+  background: var(--rora-tone-0f172a-a18);
 }
 
 .vs-device.is-surface-black {
@@ -1560,12 +1560,12 @@ button:focus:not(:focus-visible) {
 
 .vs-device.is-surface-soft {
   --vs-device-bg: var(--rora-tone-f3f8fb-a1);
-  --vs-device-top: #d9e8f0;
+  --vs-device-top: var(--rora-tone-d9e8f0-a1);
   --vs-device-panel: var(--rora-ink-a92);
   --vs-device-inset: var(--rora-ink-a70);
-  --vs-device-row: rgba(15,23,42,0.06);
-  --vs-device-line: rgba(15,23,42,0.14);
-  --vs-device-line-strong: rgba(15,23,42,0.24);
+  --vs-device-row: var(--rora-tone-0f172a-a06);
+  --vs-device-line: var(--rora-tone-0f172a-a14);
+  --vs-device-line-strong: var(--rora-tone-0f172a-a24);
   --vs-device-text: var(--rora-tone-0b1117-a1);
   --vs-device-dim: var(--rora-tone-0b1117-a68);
   --vs-device-faint: var(--rora-tone-0b1117-a46);
@@ -1638,7 +1638,7 @@ button:focus:not(:focus-visible) {
 }
 
 .vs-device.is-surface-soft .vs-deviceBody {
-  scrollbar-color: rgba(15,23,42,0.42) rgba(15,23,42,0.08);
+  scrollbar-color: var(--rora-tone-0f172a-a42) var(--rora-tone-0f172a-a08);
 }
 
 .vs-deviceBody::-webkit-scrollbar {
@@ -1658,11 +1658,11 @@ button:focus:not(:focus-visible) {
 }
 
 .vs-device.is-surface-soft .vs-deviceBody::-webkit-scrollbar-track {
-  background: rgba(15,23,42,0.08);
+  background: var(--rora-tone-0f172a-a08);
 }
 
 .vs-device.is-surface-soft .vs-deviceBody::-webkit-scrollbar-thumb {
-  background: rgba(15,23,42,0.42);
+  background: var(--rora-tone-0f172a-a42);
   background-clip: padding-box;
 }
 
@@ -2127,7 +2127,7 @@ button:focus:not(:focus-visible) {
   .vs-mobileDrawerBackdrop {
     position: absolute;
     inset: 0;
-    background: var(--rora-shade-a64);
+    background: var(--rora-veil-a64);
   }
 
   .vs-mobileDrawerPanel {
@@ -2715,7 +2715,7 @@ button:focus:not(:focus-visible) {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: var(--rora-shade-a50);
+  background: var(--rora-veil-a50);
   color: white;
   cursor: pointer;
   padding: 0.5rem;
@@ -2764,7 +2764,7 @@ button:focus:not(:focus-visible) {
   top: 10px;
   right: 15px;
   font-size: 0.85rem;
-  background: var(--rora-shade-a60);
+  background: var(--rora-veil-a60);
   padding: 4px 8px;
   border-radius: 0.5rem;
 }
@@ -3019,7 +3019,7 @@ button:focus:not(:focus-visible) {
 .invite-overlay {
   position: absolute;
   inset: 0;
-  background: var(--rora-shade-a45);
+  background: var(--rora-veil-a45);
   pointer-events: none;
 }
 
@@ -3199,7 +3199,7 @@ button:focus:not(:focus-visible) {
 .vc-backdrop {
   position: absolute;
   inset: 0;
-  background: var(--rora-shade-a70);
+  background: var(--rora-veil-a70);
   backdrop-filter: blur(6px);
 }
 .vc-panel {
@@ -3267,7 +3267,7 @@ button:focus:not(:focus-visible) {
 .vc-previewBackdrop {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--rora-shade-a22), var(--rora-shade-a72));
+  background: linear-gradient(180deg, var(--rora-veil-a22), var(--rora-veil-a72));
   pointer-events: none;
 }
 .vc-previewInner {
@@ -3367,7 +3367,7 @@ button:focus:not(:focus-visible) {
 .vc-previewOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, var(--rora-shade-a60) 0%, transparent 60%);
+  background: linear-gradient(to top, var(--rora-veil-a60) 0%, transparent 60%);
   pointer-events: none;
 }
 .vc-previewContent {
@@ -3900,7 +3900,7 @@ button:focus:not(:focus-visible) {
   border: 1px solid var(--rora-edge-a10);
   border-radius: 999px;
   color: var(--rora-ink-a60);
-  background: var(--rora-shade-a18);
+  background: var(--rora-veil-a18);
 }
 
 .vc-previewMeta {
@@ -3916,7 +3916,7 @@ button:focus:not(:focus-visible) {
   padding: 0.25rem 0.55rem;
   border-radius: 999px;
   border: 1px solid var(--rora-edge-a12);
-  background: var(--rora-shade-a28);
+  background: var(--rora-veil-a28);
   color: var(--rora-ink-a78);
   font-size: 0.7rem;
   letter-spacing: 0.04em;
@@ -4139,7 +4139,7 @@ button:focus:not(:focus-visible) {
 
 .vc-previewFeedCard.is-image {
   min-height: 108px;
-  background: linear-gradient(180deg, var(--rora-ink-a04), var(--rora-shade-a18)),
+  background: linear-gradient(180deg, var(--rora-ink-a04), var(--rora-veil-a18)),
     linear-gradient(135deg, var(--rora-ink-a03), var(--rora-ink-a01));
 }
 

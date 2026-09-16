@@ -13,7 +13,7 @@ import {
   sanitizeFieldValue,
   validateFieldValue,
 } from "../settingsRegistry.js";
-import { applyThemeChoice } from "../../../theme/themeController.js";
+import { applyThemeChoice, getThemeState } from "../../../theme/themeController.js";
 
 const DEFAULT_META = {
   source: "unknown",
@@ -23,6 +23,24 @@ const DEFAULT_META = {
 
 function deepClone(value) {
   return JSON.parse(JSON.stringify(value));
+}
+
+/**
+ * Overlays the theme that is actually painted onto a settings object.
+ *
+ * The registry's default for `appearance.theme` is "dark", so any settings
+ * object built from defaults claims dark — including the one this hook mounts
+ * with, before the network has said anything. Since the draft's theme is
+ * applied live, that default would flip a light-theme user to dark the instant
+ * they opened Settings, and again whenever the settings request failed.
+ *
+ * The device already knows which theme is in effect, so that is the honest
+ * seed. Only a value the server genuinely stored should override it.
+ */
+function withActiveTheme(settings) {
+  const active = getThemeState().choice;
+  if (!active || !settings || typeof settings !== "object") return settings;
+  return { ...settings, appearance: { ...(settings.appearance || {}), theme: active } };
 }
 
 function titleCaseVerse(value) {
@@ -263,8 +281,8 @@ export default function useMainSettings({ user } = {}) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState("");
-  const [serverSettings, setServerSettings] = useState(() => buildDefaultSettings(user));
-  const [draftSettings, setDraftSettings] = useState(() => buildDefaultSettings(user));
+  const [serverSettings, setServerSettings] = useState(() => withActiveTheme(buildDefaultSettings(user)));
+  const [draftSettings, setDraftSettings] = useState(() => withActiveTheme(buildDefaultSettings(user)));
   const [dirtySections, setDirtySections] = useState(() => new Set());
   const [errors, setErrors] = useState([]);
   const [meta, setMeta] = useState(DEFAULT_META);
@@ -289,8 +307,14 @@ export default function useMainSettings({ user } = {}) {
       const responseSettings = settingsResult.value?.data?.settings || {};
       const normalized = normalizeSettings(responseSettings, user);
 
-      setServerSettings(normalized);
-      setDraftSettings(deepClone(normalized));
+      // Only a theme the server genuinely stored may override what this device
+      // is painting; a default-filled one must not. See withActiveTheme.
+      const resolved = responseSettings?.appearance?.theme === undefined
+        ? withActiveTheme(normalized)
+        : normalized;
+
+      setServerSettings(resolved);
+      setDraftSettings(deepClone(resolved));
       setDirtySections(new Set());
       setErrors([]);
 

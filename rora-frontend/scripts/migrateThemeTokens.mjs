@@ -52,7 +52,7 @@ const INK_PROPS = /^(background|background-color|background-image|color|fill|str
    from what the author named it rather than from the property syntax. These
    definitions matter disproportionately: one of them feeds many rules. */
 const CUSTOM_EDGE = /(border|line|outline|rule|divider|stroke|edge|hairline)/i;
-const CUSTOM_SHADE = /(shadow|scrim|overlay-dark|veil)/i;
+const CUSTOM_SHADE = /shadow/i;
 /* Properties whose achromatic value is a SHADOW. */
 const SHADOW_PROPS = /^(box-shadow|text-shadow|filter|-webkit-box-shadow|backdrop-filter)$/;
 
@@ -101,7 +101,10 @@ function swap(value, re, build) {
    ladders there is no ink/edge/shade split: the mapping depends only on the
    tone itself, not on the property using it. */
 const TONE = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([0-9.]+))?\s*\)/g;
-const isNearGrey = (r, g, b) => Math.max(r, g, b) - Math.min(r, g, b) <= 14;
+/* 30, not 0: Rora's neutrals carry a cool tint (rgb(232,238,250) muted text,
+   rgb(15,23,42) dark surfaces) and are functionally white and black. Brand
+   colours sit at 46+, so the cut is unambiguous. See generateThemeLadder.mjs. */
+const isNearGrey = (r, g, b) => Math.max(r, g, b) - Math.min(r, g, b) <= 30;
 
 const HEX = /#([0-9a-f]{6}|[0-9a-f]{3})\b/gi;
 
@@ -148,18 +151,18 @@ function hasChromaticBackground(body) {
         ? hex.slice(1).split("").map((c) => c + c).join("")
         : hex.slice(1);
       const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-      if (Math.max(r, g, b) - Math.min(r, g, b) > 12) return true; // not grey
+      if (!isNearGrey(r, g, b)) return true; // a real brand colour, not a tinted neutral
     }
     for (const m of value.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) {
       const [r, g, b] = [m[1], m[2], m[3]].map(Number);
-      if (Math.max(r, g, b) - Math.min(r, g, b) > 12) return true;
+      if (!isNearGrey(r, g, b)) return true;
     }
   }
   return false;
 }
 
 const stats = {
-  edge: 0, ink: 0, shade: 0, tone: 0,
+  edge: 0, ink: 0, shade: 0, veil: 0, tone: 0,
   skipGlow: 0, skipChromatic: 0, skipVerse: 0, skipProp: 0,
 };
 const skippedProps = new Map();
@@ -176,13 +179,19 @@ function migrateBlock(selector, body) {
   return body.replace(/([-a-zA-Z]+)\s*:\s*([^;]+)/g, (decl, prop, value) => {
     const p = prop.toLowerCase();
 
-    /** Apply a white ladder, the shared black-shadow ladder, and tones. */
+    /* Apply a white ladder, the black VEIL ladder, and tones.
+       Black reached here through a background/border/colour declaration, not a
+       shadow one — so it is a darkening fill, and it has to flip. A scrim that
+       darkens a wallpaper on dark must lighten it on light, or it greys out the
+       whole interface once the page behind it turns white. */
     const both = (whiteLadder, whiteStat) => {
       const w = swap(value, WHITE, (a) => `var(--rora-${whiteLadder}-${suffix(a)})`);
-      const b = swap(w.out, BLACK, (a) => `var(--rora-shade-${suffix(a)})`);
-      const t = swapTones(b.out);
+      const b = swap(w.out, BLACK, (a) => `var(--rora-veil-${suffix(a)})`);
+      // Re-point anything an earlier pass put on the non-flipping shade ladder.
+      const fixed = b.out.replace(/var\(--rora-shade-(a[0-9]+)\)/g, "var(--rora-veil-$1)");
+      const t = swapTones(fixed);
       stats[whiteStat] += w.n;
-      stats.shade += b.n;
+      stats.veil += b.n;
       stats.tone += t.n;
       return `${prop}: ${t.out}`;
     };
@@ -192,7 +201,12 @@ function migrateBlock(selector, body) {
       // A shadow-ish token keeps its polarity; a line-ish one holds parity;
       // everything else is a fill. The declaration is skipped entirely when the
       // block paints a chromatic background, same as any other foreground.
-      if (CUSTOM_SHADE.test(p)) return both("ink", "ink");
+      if (CUSTOM_SHADE.test(p)) {
+        const b = swap(value, BLACK, (a) => `var(--rora-shade-${suffix(a)})`);
+        const w = swap(b.out, WHITE, (a) => `var(--rora-ink-${suffix(a)})`);
+        stats.shade += b.n; stats.ink += w.n;
+        return `${prop}: ${w.out}`;
+      }
       if (CUSTOM_EDGE.test(p)) return both("edge", "edge");
       if (chromatic) { stats.skipChromatic += countWhite(); return decl; }
       return both("ink", "ink");
@@ -246,8 +260,8 @@ for (const rel of targets) {
   });
 
   const restored = out.replace(/\/\*__C(\d+)__\*\//g, (_, i) => comments[Number(i)]);
-  const changed = (restored.match(/var\(--rora-(ink|edge|shade|tone)-/g) || []).length
-    - (css.match(/var\(--rora-(ink|edge|shade|tone)-/g) || []).length;
+  const changed = (restored.match(/var\(--rora-(ink|edge|shade|veil|tone)-/g) || []).length
+    - (css.match(/var\(--rora-(ink|edge|shade|veil|tone)-/g) || []).length;
 
   if (apply) await writeFile(path, restored);
   console.log(`${apply ? "wrote" : "would change"} ${String(changed).padStart(5)}  ${rel}`);
@@ -257,6 +271,7 @@ console.log("\n  converted");
 console.log(`    edge  (borders, parity)      ${stats.edge}`);
 console.log(`    ink   (fills/text, compressed) ${stats.ink}`);
 console.log(`    shade (shadows, softened)    ${stats.shade}`);
+console.log(`    veil  (dark fills, flipped)   ${stats.veil}`);
 console.log(`    tone  (near-greys, mirrored) ${stats.tone}`);
 console.log("  left alone");
 console.log(`    white glows in shadows       ${stats.skipGlow}`);

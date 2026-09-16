@@ -26,9 +26,19 @@
 // Same input alpha, deliberately different output. The codemod picks the ladder
 // by CSS property, which is the only place that distinction is knowable.
 //
-//   --rora-shade-aNN SHADOWS/SCRIMS. Cast by light in both themes, so they do
-//                    not flip — only soften, since a dark-strength shadow on a
+//   --rora-shade-aNN SHADOWS. Cast by light in both themes, so they do not
+//                    flip — only soften, since a dark-strength shadow on a
 //                    light field reads as soot.
+//
+//   --rora-veil-aNN  DARKENING FILLS. Black used as a *background*: the scrim
+//                    over a user's wallpaper that keeps text readable, and
+//                    panel fills that sit back from the surface. These look
+//                    like shadows in the source but behave like the ink ladder
+//                    — on dark the veil darkens so light text reads, so on
+//                    light it must lighten so dark text reads. Left on the
+//                    shade ladder they stay dark and grey the whole interface
+//                    out, which is precisely what a black scrim does once the
+//                    page behind it turns white.
 //
 // Run: node scripts/generateThemeLadder.mjs   (rewrites the marked block)
 
@@ -159,8 +169,17 @@ const toneName = ({ r, g, b, a }) => {
 /** Alpha encoded in an aNN suffix: a08 -> 0.08, a065 -> 0.065, a1 -> 1. */
 const alphaFromSuffix = (s) => (s === "a1" ? 1 : Number(`0.${s.slice(1)}`));
 
-/** Achromatic enough that its meaning is polarity, not hue. */
-const isNearGrey = ({ r, g, b }) => Math.max(r, g, b) - Math.min(r, g, b) <= 14;
+/* Achromatic enough that its meaning is polarity, not hue.
+
+   The threshold is 30, not 0, because Rora's neutrals are tinted: muted text is
+   rgb(232,238,250) and dark surfaces are rgb(15,23,42) — a cool cast on what is
+   functionally white and black. Treating those as "coloured" leaves them
+   unthemed, which is how the search placeholder ended up near-white on a white
+   page. Measured as absolute channel spread, the tinted neutrals sit at 15-30
+   and the brand colours (rgb(255,79,115) and friends) sit at 46+, so the gap
+   between them is wide and the cut is unambiguous. */
+const NEUTRAL_TINT_LIMIT = 30;
+const isNearGrey = ({ r, g, b }) => Math.max(r, g, b) - Math.min(r, g, b) <= NEUTRAL_TINT_LIMIT;
 
 /** Colours written inside a comment are documentation, not styling. */
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -246,7 +265,7 @@ async function existingDarkTokens() {
   if (start === -1 || stop === -1) return out;
   const section = css.slice(start, stop).replace(/\/\*[\s\S]*?\*\//g, "");
   const darkBlock = section.split(/:root\[data-rora-theme="light"\]\s*\{/)[0];
-  for (const m of darkBlock.matchAll(/(--rora-(?:ink|edge|shade|tone)-[a-z0-9]+)\s*:\s*(rgba?\([^)]*\));/g)) {
+  for (const m of darkBlock.matchAll(/(--rora-(?:ink|edge|shade|veil|tone)-[a-z0-9]+)\s*:\s*(rgba?\([^)]*\));/g)) {
     out.set(m[1], m[2]);
   }
   return out;
@@ -268,10 +287,10 @@ async function referencedTokens() {
   for (const rel of CHROME_FILES) {
     let text;
     try { text = await readFile(resolve(SRC, rel), "utf8"); } catch { continue; }
-    for (const m of text.matchAll(/var\(\s*--rora-(ink|edge|shade)-(a[0-9]+)\s*[,)]/g)) {
+    for (const m of text.matchAll(/var\(\s*--rora-(ink|edge|shade|veil)-(a[0-9]+)\s*[,)]/g)) {
       const a = alphaFromSuffix(m[2]);
       if (!(a > 0 && a < 1)) continue;
-      const base = m[1] === "shade" ? "0, 0, 0" : "255, 255, 255";
+      const base = (m[1] === "shade" || m[1] === "veil") ? "0, 0, 0" : "255, 255, 255";
       out.set(`--rora-${m[1]}-${m[2]}`, `rgba(${base}, ${fmtAlpha(a)})`);
     }
     for (const m of text.matchAll(/var\(\s*--rora-tone-([0-9a-f]{6})-(a[0-9]+)\s*[,)]/g)) {
@@ -303,7 +322,10 @@ for (const a of white) {
   darkTokens.set(`--rora-ink-${suffix(a)}`, `rgba(255, 255, 255, ${fmtAlpha(a)})`);
   darkTokens.set(`--rora-edge-${suffix(a)}`, `rgba(255, 255, 255, ${fmtAlpha(a)})`);
 }
-for (const a of black) darkTokens.set(`--rora-shade-${suffix(a)}`, `rgba(0, 0, 0, ${fmtAlpha(a)})`);
+for (const a of black) {
+  darkTokens.set(`--rora-shade-${suffix(a)}`, `rgba(0, 0, 0, ${fmtAlpha(a)})`);
+  darkTokens.set(`--rora-veil-${suffix(a)}`, `rgba(0, 0, 0, ${fmtAlpha(a)})`);
+}
 for (const [name, c] of tones) darkTokens.set(name, `rgba(${c.r}, ${c.g}, ${c.b}, ${fmtAlpha(c.a)})`);
 
 const parseRgba = (s) => {
@@ -320,11 +342,15 @@ function lightValue(name, darkValue) {
   if (name.startsWith("--rora-ink-a")) return `rgba(11, 15, 25, ${fmtAlpha(compressedAlpha(c.a))})`;
   if (name.startsWith("--rora-edge-a")) return `rgba(11, 15, 25, ${fmtAlpha(parityAlpha(c.a))})`;
   if (name.startsWith("--rora-shade-a")) return `rgba(9, 12, 20, ${fmtAlpha(shadeAlpha(c.a))})`;
+  // A veil keeps its strength and swaps its polarity: the job is "push the
+  // surface away from the text colour by this much", which is the same amount
+  // in either direction.
+  if (name.startsWith("--rora-veil-a")) return `rgba(255, 255, 255, ${fmtAlpha(c.a)})`;
   const l = lightTone(c);
   return `rgba(${l.r}, ${l.g}, ${l.b}, ${fmtAlpha(c.a)})`;
 }
 
-const order = (n) => (n.startsWith("--rora-ink-a") ? 0 : n.startsWith("--rora-edge-a") ? 1 : n.startsWith("--rora-shade-a") ? 2 : 3);
+const order = (n) => (n.startsWith("--rora-ink-a") ? 0 : n.startsWith("--rora-edge-a") ? 1 : n.startsWith("--rora-shade-a") ? 2 : n.startsWith("--rora-veil-a") ? 3 : 4);
 const sorted = [...darkTokens.keys()].sort((x, y) => order(x) - order(y) || x.localeCompare(y));
 
 for (const name of sorted) lines.push(`  ${name}: ${darkTokens.get(name)};`);
