@@ -228,6 +228,51 @@ const sessionQueryTimeoutMs = boundedTimeoutMs(
   3_000,
   { minMs: 1_000, maxMs: 15_000 },
 );
+// ─── Protected-data boot contract (production) ───────────────────────────────
+//
+// The session store below already refuses to start without the DATA key. The
+// other two families, and the two mode variables, had no such gate, and each
+// failed in a way a deploy would not show:
+//
+//   * `RORA_VERIFIER_KEY_ACTIVE` is read with no mode gate by every signup,
+//     password reset and 2FA enrolment (roraArch/contracts/verificationCode.js).
+//     Missing, the process boots, /health returns 200, and the first person to
+//     request a code gets an error. A green deploy with dead auth.
+//   * `RORA_PROTECTED_FIELDS` and `RORA_PROTECTED_CONVERSATIONS` default to
+//     "off", which writes plaintext addresses, birthdays and message bodies
+//     into a schema that looks sealed. Nothing logs it and /health does not
+//     report it, so the only way to notice is to ask the provider what the
+//     variable says.
+//
+// Sessions failed closed while fields and conversations failed open; that
+// asymmetry is the bug. In production every family must be present and both
+// modes must be stated outright — "off" is a choice that has to be typed, not
+// a default that can be arrived at by a variable failing to propagate.
+//
+// Scope: only the `rora` service runs this file. The recommendation and
+// scraper services start other scripts and hold none of these variables.
+if (isProduction) {
+  const missingKeys = Object.values(PROTECTED_FAMILIES).filter(
+    (family) => !protectedDataReady([family]),
+  );
+  if (missingKeys.length) {
+    throw new Error(
+      `Protected data keys are not configured: ${missingKeys.join(", ")}. `
+      + "Every family must be present before this service starts; a missing one fails at "
+      + "the first request instead, with a healthy /health. Provision with "
+      + "`node scripts/protectedKeys.mjs generate --family=all --id=k1 --target=railway`.",
+    );
+  }
+  for (const name of ["RORA_PROTECTED_FIELDS", "RORA_PROTECTED_CONVERSATIONS"]) {
+    if (!String(process.env[name] || "").trim()) {
+      throw new Error(
+        `${name} is not set. In production it must be stated explicitly (off | dual | sealed): `
+        + "defaulting would write plaintext into a schema that looks sealed, with nothing to show for it.",
+      );
+    }
+  }
+}
+
 // The session table is written SEALED: a hashed row key and an encrypted
 // payload, with only the account id and last activity in the clear (see
 // roraArch/services/protectedSessionStore.js). The store needs the data key

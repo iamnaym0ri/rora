@@ -38,8 +38,18 @@ correcting first; each is marked ⟳⟳ below.
    a later commit changing how a value is sealed. It runs now (78 checks, no Docker); the `:pg` proofs stay a
    local/rehearsal gate.
 
-Still open and deliberately not changed here: the boot assertion for the key families and the two modes (see
-"Before step 2" below), and the sealed-signup rebind gap, which cannot fire while the modes are `dual`.
+4. **The service refuses to start in production without its keys and modes.** Only the DATA family was checked at
+   boot. `RORA_VERIFIER_KEY_ACTIVE` is read with no mode gate by every signup, password reset and 2FA enrolment, so
+   a variable that failed to propagate produced a process that booted, answered `/health` 200, and then failed every
+   auth request. And both mode variables defaulted to `off`, which writes plaintext into a schema that looks sealed
+   with nothing in the logs to say so. Sessions failed closed while fields and conversations failed open; that
+   asymmetry is now gone. In production all three families must be present and both modes must be stated outright.
+   Only `rora` runs `server.js`, so the two workers are unaffected. Preflight confirms this deploy already satisfies
+   it, so the assertion should never fire — it is there for the next config change, not this one.
+
+Still open, deliberately: the sealed-signup rebind gap — `identityModel.js` seals under a `rora:new:email`
+placeholder and rebinds in a second, non-transactional write, so a failure between the two leaves an envelope the
+app and `restore` cannot open. It cannot fire while the modes are `dual`, and it should be closed before step 7.
 
 ## A. Already done — do not repeat
 

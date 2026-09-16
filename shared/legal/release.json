@@ -133,7 +133,7 @@
     "backend-logic/scripts/sql/2026-09-09_legal_upcoming_notice.sql": "90eb9712fe7809e6f4cf6ed6251ef273f0af2f9b33870495bc7cfe1fb131babd",
     "backend-logic/scripts/verifyBackendProductionLayout.mjs": "96aaf16f1b7495107dce5c46ae946996b8c4e6b379e8a222f0b30a59ce8c2388",
     "backend-logic/scripts/watchLegalCases.mjs": "3b641229d69dc600816d025df84ecc2d4f467f672b89215ead6467e11020c4e5",
-    "backend-logic/server.js": "2616525977e0dffee35f86473762a985de736d5d307899e5f70d1537bde94b36",
+    "backend-logic/server.js": "34fae2737d277d10581a3eb60c8dff2a03a9c165c488ca2dec9240e537ce549a",
     "backend-logic/shared/legalCaseWatch.js": "620b404538591718c563b506e573584750580dcfc5346dbdbe1b79f34456edaa",
     "backend-logic/shared/legalCaseWorkflow.js": "82a7b2b031e31a1c9b67fff7e5dbc8d4008f4526aac46ee526d9c32e687e79a9",
     "backend-logic/shared/logPrivacy.js": "0ce9191538382ea9d69aaa2bc04f08975bdcc152e7dce03ecbcd5e380ea14d5b",
