@@ -62,6 +62,42 @@ const SHADOW_PROPS = /^(box-shadow|text-shadow|filter|-webkit-box-shadow|backdro
 /* Selectors owned by a Verse's own design — never chrome-themed. */
 const VERSE_SELECTOR = /\.verse-surface|\.vs-root|\.av-phone|\.rora-verse-runtime/;
 
+/* Selectors that carry CONTENT rather than platform chrome, and are left
+   entirely alone — not even their text or borders.
+ *
+ * The distinction is not visible in the properties. These two rules are the
+ * same shape and mean opposite things:
+ *
+ *   .main-top-left          background: rgba(0,0,0,.35)  blur(11px)
+ *   .main-slot-edit-trigger background: rgba(0,0,0,.48)  blur(6px)
+ *
+ * The first is the platform's own glass bar and should follow the theme. The
+ * second floats over a picture somebody uploaded: flip it and a white wash
+ * lands on their image, and the light icon on top of it stops being readable.
+ * Only the selector says which is which.
+ *
+ * "Left entirely alone" rather than "fills only" is deliberate. A caption over
+ * a photo is white because the photo is behind it, not because the app is dark,
+ * so flipping its text would be just as wrong as flipping its background. Where
+ * content legitimately follows the platform it does so by inheriting `color`
+ * or by using a --main-* alias, and both of those still adapt. */
+/* Note what is NOT here: .main-feed, .main-composer and .main-myverses. Those
+   are the frames the platform draws AROUND content — the feed column, the
+   composer surface, the verse-card grid — and they follow the platform theme.
+   Only what sits inside them is content. Excluding a frame leaves it dark while
+   its own heading, which comes from --main-text, turns dark with the theme:
+   dark on dark, which is how "Joined Verse Feed" became unreadable. */
+const CONTENT_SELECTOR = new RegExp([
+  "\\.shared-post",        // a post
+  "\\.main-slot",          // a profile/overview slot and the controls over it
+  "\\.main-media",         // media frames and players
+  "\\.main-hero",          // hero art
+  "\\.main-aesthetic",     // the built-in aesthetic verse's own look
+  "\\.vf-",                // verse-native widgets
+  // Anything painting or overlaying a picture, whatever family it sits in.
+  "avatar", "pfp", "cover", "wallpaper", "thumb", "banner", "artwork", "bg-stack",
+].join("|"));
+
 /* Alpha as a token suffix: 0.08 -> a08, 0.065 -> a065, 1 -> a1.
    Opaque is spelled "a1", not "a10": padding it to two digits would collide
    with the 0.10 step and silently repaint an opaque tone at 10%. */
@@ -212,15 +248,64 @@ function hasChromaticBackground(body) {
 
 const stats = {
   edge: 0, ink: 0, type: 0, shade: 0, veil: 0, tone: 0, hue: 0,
-  skipGlow: 0, skipChromatic: 0, skipVerse: 0, skipProp: 0,
+  skipGlow: 0, skipChromatic: 0, skipVerse: 0, skipContent: 0, skipProp: 0,
 };
 const skippedProps = new Map();
+
+/* True when a block paints a ground dark and solid enough to carry light text.
+   That is what separates a control floating over an uploaded picture from a
+   transparent card sitting on the platform's own surface. */
+function paintsDarkGround(body) {
+  for (const d of body.match(/(^|;)\s*background(-color|-image)?\s*:[^;]+/g) || []) {
+    for (const m of d.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([0-9.]+))?/g)) {
+      const [r, g, b] = [m[1], m[2], m[3]].map(Number);
+      const a = m[4] === undefined ? 1 : Number(m[4]);
+      const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      if (luminance < 0.35 && a >= 0.3) return true;
+    }
+    for (const hex of d.match(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi) || []) {
+      const h = hex.length === 4 ? hex.slice(1).split("").map((c) => c + c).join("") : hex.slice(1);
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+      if ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.35) return true;
+    }
+  }
+  return false;
+}
 
 function migrateBlock(selector, body) {
   if (VERSE_SELECTOR.test(selector)) {
     const n = (body.match(WHITE) || []).length + (body.match(BLACK) || []).length;
     stats.skipVerse += n;
     return body;
+  }
+  if (CONTENT_SELECTOR.test(selector)) {
+    // Content keeps its own surface, always. Its TEXT depends on what that
+    // surface is:
+    //
+    //   paints a dark ground  -> a control floating over somebody's picture.
+    //                            The ground stays dark, so its light text is
+    //                            still right. Change nothing.
+    //   paints no ground      -> it is sitting on whatever the platform drew
+    //                            behind it, and the platform just turned light.
+    //                            Near-white text there is invisible, so the
+    //                            text adapts while the fills stay put.
+    if (paintsDarkGround(body)) {
+      stats.skipContent += (body.match(WHITE) || []).length + (body.match(BLACK) || []).length;
+      return body;
+    }
+    return body.replace(/([-a-zA-Z]+)\s*:\s*([^;]+)/g, (decl, prop, value) => {
+      const p = prop.toLowerCase();
+      if (!TEXT_PROPS.test(p) && !EDGE_PROPS.test(p)) {
+        stats.skipContent += (value.match(WHITE) || []).length + (value.match(BLACK) || []).length;
+        return decl;
+      }
+      const ladder = EDGE_PROPS.test(p) ? "edge" : "type";
+      const w = swap(value, WHITE, (a) => `var(--rora-${ladder}-${suffix(a)})`);
+      const t = swapTones(w.out, ladder === "type" ? "tonetype" : "tone");
+      const h = ladder === "type" ? swapHues(t.out) : { out: t.out, n: 0 };
+      stats[ladder] += w.n; stats.tone += t.n; stats.hue += h.n;
+      return `${prop}: ${h.out}`;
+    });
   }
   const chromatic = hasChromaticBackground(body);
 
@@ -343,6 +428,7 @@ console.log("  left alone");
 console.log(`    white glows in shadows       ${stats.skipGlow}`);
 console.log(`    on chromatic background      ${stats.skipChromatic}`);
 console.log(`    inside Verse selectors       ${stats.skipVerse}`);
+console.log(`    inside content selectors     ${stats.skipContent}`);
 console.log(`    unhandled property           ${stats.skipProp}`);
 if (skippedProps.size) {
   const top = [...skippedProps.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);

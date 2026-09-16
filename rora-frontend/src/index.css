@@ -37,9 +37,7 @@ html {
   line-height: 1.5;
   font-weight: 400;
   /* color-scheme is owned by the theme layer (src/theme/theme.css), which sets
-     it per mode; themeController also mirrors it inline on <html>. Declaring
-     `dark` here as well would win on some paths and keep native controls and
-     scrollbars dark inside a light interface. */
+     it per mode; themeController also mirrors it inline on <html>. */
   color: var(--rora-ink-a92, var(--rora-type-a92));
   background-color: var(--rora-page-base, var(--rora-tone-000000-a1));
   width: 100%;
@@ -856,7 +854,7 @@ button:focus:not(:focus-visible) {
 .vs-thumbRails i {
   height: 8px;
   border-radius: 999px;
-  background: var(--rora-ink-a34);
+  background: rgba(255,255,255,0.34);
 }
 
 .vs-sectionStack {
@@ -1653,7 +1651,7 @@ button:focus:not(:focus-visible) {
 .vs-deviceBody::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: var(--rora-ink-a58);
+  background: rgba(255,255,255,0.58);
   background-clip: padding-box;
 }
 
@@ -1662,7 +1660,7 @@ button:focus:not(:focus-visible) {
 }
 
 .vs-device.is-surface-soft .vs-deviceBody::-webkit-scrollbar-thumb {
-  background: var(--rora-tone-0f172a-a42);
+  background: rgba(15,23,42,0.42);
   background-clip: padding-box;
 }
 

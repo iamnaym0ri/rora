@@ -233,6 +233,64 @@ for (const surface of [
   });
 }
 
+/* Light mode with actual content in the feed.
+ *
+ * The empty-state captures prove the platform's own frames turn light. They
+ * cannot show the thing that matters most here — that a post, and anything
+ * floating over a picture inside it, is left as its author made it. An empty
+ * feed has no posts to get wrong. */
+for (const mode of MODES) {
+  test(`appearance-feed-with-posts-${mode}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await useTheme(page, mode);
+    await mockAuthenticatedApi(page, { useDefaultTabletFeed: true, usePinnedWorkbenchFixture: true });
+
+    await page.goto("/main/feed");
+    await waitForAppReady(page, ".main-shell-root");
+    await stabilizeForScreenshot(page);
+
+    await expect(page.locator("html")).toHaveAttribute("data-rora-theme", mode);
+    await page.screenshot({
+      path: `test-results/appearance/feed-posts-${mode}.png`,
+      animations: "disabled",
+    });
+  });
+}
+
+test("a post keeps its own surface when the platform turns light", async ({ page }) => {
+  // The promise to authors: switching your own chrome to light does not
+  // repaint what other people made. Compared against the same post rendered in
+  // dark, so the assertion is "unchanged", not a guessed colour.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockAuthenticatedApi(page, { useDefaultTabletFeed: true, usePinnedWorkbenchFixture: true });
+
+  const readPostSurfaces = async () => page.evaluate(() => {
+    const out: Record<string, string> = {};
+    for (const el of Array.from(document.querySelectorAll('[class*="shared-post"], [class*="main-slot"], [class*="main-media"]'))) {
+      const cs = getComputedStyle(el);
+      // Only elements that actually paint something of their own.
+      if (cs.backgroundColor === "rgba(0, 0, 0, 0)" && cs.backgroundImage === "none") continue;
+      const key = `${el.className}`.slice(0, 60);
+      out[key] = `${cs.backgroundColor}|${cs.backgroundImage.slice(0, 40)}|${cs.backdropFilter}`;
+    }
+    return out;
+  });
+
+  await useTheme(page, "dark");
+  await page.goto("/main/feed");
+  await waitForAppReady(page, ".main-shell-root");
+  await stabilizeForScreenshot(page);
+  const inDark = await readPostSurfaces();
+
+  await page.evaluate(() => window.__roraTheme.light());
+  await expect(page.locator("html")).toHaveAttribute("data-rora-theme", "light");
+  await stabilizeForScreenshot(page);
+  const inLight = await readPostSurfaces();
+
+  expect(Object.keys(inDark).length).toBeGreaterThan(0);
+  expect(inLight).toEqual(inDark);
+});
+
 test("switching theme at runtime repaints without a reload", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await useTheme(page, "dark");
