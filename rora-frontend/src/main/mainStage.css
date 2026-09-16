@@ -26,7 +26,7 @@
   border: 1px solid var(--rora-edge-a20);
   border-radius: 999px;
   background: var(--rora-ink-a06);
-  color: var(--rora-ink-a85);
+  color: var(--rora-type-a85);
   font-size: 0.74rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -39,7 +39,7 @@
 }
 
 .main-stage-subtitle {
-  color: var(--rora-ink-a72);
+  color: var(--rora-type-a72);
   font-size: 1rem;
   max-width: 68ch;
 }
@@ -61,7 +61,7 @@
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--rora-ink-a62);
+  color: var(--rora-type-a62);
   margin-bottom: 0.25rem;
 }
 
@@ -73,5 +73,5 @@
 
 .main-stage-track-note {
   font-size: 0.88rem;
-  color: var(--rora-ink-a67);
+  color: var(--rora-type-a67);
 }

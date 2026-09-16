@@ -12,7 +12,7 @@
   min-height: 100dvh;
   padding: 24px;
   background: var(--rora-tone-000000-a1);
-  color: var(--rora-tone-f6f8fc-a95);
+  color: var(--rora-tonetype-f6f8fc-a95);
   text-align: center;
 }
 
@@ -57,7 +57,7 @@
   margin-bottom: 22px;
   border: 1px solid rgba(255, 174, 174, 0.42);
   border-radius: 999px;
-  color: rgba(255, 205, 205, 0.96);
+  color: var(--rora-hue-ffcdcd-a96);
   font: 700 1rem/1 "Sora", "Space Grotesk", sans-serif;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .verse-nav-entry-error-eyebrow {
-  color: var(--rora-ink-a58);
+  color: var(--rora-type-a58);
   font: 700 0.7rem/1.2 "Sora", "Space Grotesk", sans-serif;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -76,14 +76,14 @@
 
 .verse-nav-entry-error-card h1 {
   margin-top: 10px;
-  color: var(--rora-ink-a96);
+  color: var(--rora-type-a96);
   font: 650 clamp(1.35rem, 4vw, 1.8rem)/1.15 "Sora", "Space Grotesk", sans-serif;
   letter-spacing: -0.025em;
 }
 
 .verse-nav-entry-error-copy {
   margin-top: 12px;
-  color: var(--rora-ink-a68);
+  color: var(--rora-type-a68);
   font: 400 0.94rem/1.55 "Sora", "Space Grotesk", sans-serif;
 }
 
@@ -100,7 +100,7 @@
   border: 1px solid var(--rora-edge-a18);
   border-radius: 999px;
   background: var(--rora-ink-a045);
-  color: var(--rora-ink-a90);
+  color: var(--rora-type-a90);
   font: 650 0.82rem/1 "Sora", "Space Grotesk", sans-serif;
   cursor: pointer;
 }
@@ -108,7 +108,7 @@
 .verse-nav-entry-error-actions button.is-primary {
   border-color: var(--rora-edge-a92);
   background: var(--rora-ink-a94);
-  color: var(--rora-tone-080809-a1);
+  color: var(--rora-tonetype-080809-a1);
 }
 
 .verse-nav-entry-error-actions button:hover {
@@ -129,7 +129,7 @@
   font-family: "Edu AU VIC WA NT Pre", "Brush Script MT", "Segoe Script", cursive;
   font-weight: 600;
   letter-spacing: 0.03em;
-  color: rgba(255, 214, 235, 0.98);
+  color: var(--rora-hue-ffd6eb-a98);
   text-shadow: 0 6px 18px rgba(255, 85, 162, 0.26);
 }
 
@@ -137,7 +137,7 @@
   font-family: "IBM Plex Mono", "Courier New", monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(143, 228, 255, 0.95);
+  color: var(--rora-hue-8fe4ff-a95);
 }
 
 .verse-nav-loading-native.is-anime {
@@ -145,7 +145,7 @@
   font-style: italic;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: rgba(255, 198, 83, 0.96);
+  color: var(--rora-hue-ffc653-a96);
 }
 
 .verse-nav-loading-native.is-car {
@@ -153,7 +153,7 @@
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 130, 130, 0.97);
+  color: var(--rora-hue-ff8282-a97);
 }
 
 @keyframes verse-nav-loading-spin {

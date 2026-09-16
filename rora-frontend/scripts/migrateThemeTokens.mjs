@@ -45,8 +45,11 @@ const DEFAULT_FILES = [
 
 /* Properties whose achromatic value is a LINE. */
 const EDGE_PROPS = /^(border|border-(top|right|bottom|left|block|inline)(-(start|end))?)(-color)?$|^outline(-color)?$|^column-rule(-color)?$|^border-color$/;
-/* Properties whose achromatic value is a FILL or FOREGROUND. */
-const INK_PROPS = /^(background|background-color|background-image|color|fill|stroke|caret-color|accent-color|text-decoration-color|-webkit-text-fill-color|scrollbar-color)$/;
+/* Properties whose achromatic value is TEXT. Held to contrast parity, not
+   compressed — a reader does not want the light theme to be airier. */
+const TEXT_PROPS = /^(color|fill|stroke|caret-color|text-decoration-color|-webkit-text-fill-color|scrollbar-color)$/;
+/* Properties whose achromatic value is a FILL. Compressed; see the generator. */
+const INK_PROPS = /^(background|background-color|background-image|accent-color)$/;
 
 /* A local custom property is a token in its own right, so its ladder is chosen
    from what the author named it rather than from the property syntax. These
@@ -108,12 +111,41 @@ const isNearGrey = (r, g, b) => Math.max(r, g, b) - Math.min(r, g, b) <= 30;
 
 const HEX = /#([0-9a-f]{6}|[0-9a-f]{3})\b/gi;
 
-const toneToken = (r, g, b, a) =>
-  `var(--rora-tone-${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}-${suffix(a)})`;
+const toneToken = (r, g, b, a, family = "tone") =>
+  `var(--rora-${family}-${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}-${suffix(a)})`;
 
-function swapTones(value) {
+/* Chromatic TEXT gets a hue token so it can be darkened for a light page while
+   keeping its identity; chromatic fills keep their literal, since a solid brand
+   background works on either ground. Only reached when the block does not paint
+   itself a brand colour — white-on-accent is handled before this. */
+function swapHues(value) {
   let n = 0;
+  const bump = (r, g, b, a) => {
+    n += 1;
+    return `var(--rora-hue-${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}-${suffix(a)})`;
+  };
   let out = value.replace(TONE, (whole, rs, gs, bs, as) => {
+    const r = Number(rs); const g = Number(gs); const b = Number(bs);
+    const a = as === undefined ? 1 : Number(as);
+    if (isNearGrey(r, g, b)) return whole;
+    if (!(a > 0 && a <= 1)) return whole;
+    return bump(r, g, b, a);
+  });
+  out = out.replace(HEX, (whole, h) => {
+    const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+    if (isNearGrey(r, g, b)) return whole;
+    return bump(r, g, b, 1);
+  });
+  return { out, n };
+}
+
+function swapTones(value, family = "tone") {
+  let n = 0;
+  let out = value.replace(
+    /var\(--rora-(?:tone|tonetype)-([0-9a-f]{6}-a[0-9]+)\)/g,
+    `var(--rora-${family}-$1)`,
+  ).replace(TONE, (whole, rs, gs, bs, as) => {
     const r = Number(rs); const g = Number(gs); const b = Number(bs);
     const a = as === undefined ? 1 : Number(as);
     // Pure white/black are the ladders' job; anything chromatic keeps its hue.
@@ -121,7 +153,7 @@ function swapTones(value) {
     if (!isNearGrey(r, g, b)) return whole;
     if (!(a > 0 && a <= 1)) return whole;
     n += 1;
-    return toneToken(r, g, b, a);
+    return toneToken(r, g, b, a, family);
   });
   // Opaque hex greys — #fff, #000, #030405 — are the same polarity problem in
   // another notation, and by volume the biggest remaining one.
@@ -130,10 +162,21 @@ function swapTones(value) {
     const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
     if (!isNearGrey(r, g, b)) return whole;
     n += 1;
-    return toneToken(r, g, b, 1);
+    return toneToken(r, g, b, 1, family);
   });
   return { out, n };
 }
+
+/* How opaque a brand-coloured background must be before it actually carries
+   white text.
+
+   A solid pink button does. A 16% pink *tint* does not — at that alpha the
+   surface behind it is still the page, so white text on it lands at 1.29:1 and
+   the label disappears. Judging a background by hue alone and ignoring its
+   alpha is the mistake: it keeps foregrounds white over what is, visually,
+   just the page. Above this threshold the fill dominates and white stays;
+   below it the foreground follows the page polarity like any other. */
+const OPAQUE_ENOUGH_FOR_WHITE_TEXT = 0.5;
 
 /**
  * True when a declaration block paints itself a chromatic background, meaning
@@ -145,7 +188,10 @@ function hasChromaticBackground(body) {
   for (const d of decls) {
     const value = d.slice(d.indexOf(":") + 1);
     // An accent/brand custom property, or any hex/rgb that is not grey.
-    if (/var\(\s*--[a-z0-9-]*(accent|brand|danger|success|warn|error|gold|purple|pink|blue|green|red)/i.test(value)) return true;
+    // A brand token by name — but not its softened variant. `--main-accent-soft`
+    // is an 18% tint of the accent, so it behaves like the tints above.
+    if (/var\(\s*--[a-z0-9-]*(accent|brand|danger|success|warn|error|gold|purple|pink|blue|green|red)/i.test(value)
+      && !/var\(\s*--[a-z0-9-]*(soft|tint|subtle|ghost|wash|faint)/i.test(value)) return true;
     for (const hex of value.match(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi) || []) {
       const h = hex.length === 4
         ? hex.slice(1).split("").map((c) => c + c).join("")
@@ -153,16 +199,19 @@ function hasChromaticBackground(body) {
       const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
       if (!isNearGrey(r, g, b)) return true; // a real brand colour, not a tinted neutral
     }
-    for (const m of value.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) {
+    for (const m of value.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([0-9.]+))?/g)) {
       const [r, g, b] = [m[1], m[2], m[3]].map(Number);
-      if (!isNearGrey(r, g, b)) return true;
+      const alpha = m[4] === undefined ? 1 : Number(m[4]);
+      if (isNearGrey(r, g, b)) continue;
+      if (alpha < OPAQUE_ENOUGH_FOR_WHITE_TEXT) continue; // a tint, not a fill
+      return true;
     }
   }
   return false;
 }
 
 const stats = {
-  edge: 0, ink: 0, shade: 0, veil: 0, tone: 0,
+  edge: 0, ink: 0, type: 0, shade: 0, veil: 0, tone: 0, hue: 0,
   skipGlow: 0, skipChromatic: 0, skipVerse: 0, skipProp: 0,
 };
 const skippedProps = new Map();
@@ -185,15 +234,25 @@ function migrateBlock(selector, body) {
        darkens a wallpaper on dark must lighten it on light, or it greys out the
        whole interface once the page behind it turns white. */
     const both = (whiteLadder, whiteStat) => {
+      // Re-point any white-family token to the ladder this property actually
+      // calls for. Without this the script can only ever fix raw literals, so a
+      // mis-routing found after the first run (text sitting on the compressed
+      // fill ladder, say) could never be corrected by re-running it.
+      value = value.replace(
+        /var\(--rora-(?:ink|edge|type)-(a[0-9]+)\)/g,
+        `var(--rora-${whiteLadder}-$1)`,
+      );
       const w = swap(value, WHITE, (a) => `var(--rora-${whiteLadder}-${suffix(a)})`);
       const b = swap(w.out, BLACK, (a) => `var(--rora-veil-${suffix(a)})`);
       // Re-point anything an earlier pass put on the non-flipping shade ladder.
       const fixed = b.out.replace(/var\(--rora-shade-(a[0-9]+)\)/g, "var(--rora-veil-$1)");
-      const t = swapTones(fixed);
+      const t = swapTones(fixed, whiteLadder === "type" ? "tonetype" : "tone");
+      const h = whiteLadder === "type" ? swapHues(t.out) : { out: t.out, n: 0 };
       stats[whiteStat] += w.n;
       stats.veil += b.n;
       stats.tone += t.n;
-      return `${prop}: ${t.out}`;
+      stats.hue += h.n;
+      return `${prop}: ${h.out}`;
     };
     const countWhite = () => swap(value, WHITE, () => "").n;
 
@@ -221,6 +280,11 @@ function migrateBlock(selector, body) {
     }
 
     if (EDGE_PROPS.test(p)) return both("edge", "edge");
+
+    if (TEXT_PROPS.test(p)) {
+      if (chromatic) { stats.skipChromatic += countWhite(); return decl; }
+      return both("type", "type");
+    }
 
     if (INK_PROPS.test(p)) {
       if (chromatic) { stats.skipChromatic += countWhite(); return decl; }
@@ -260,8 +324,8 @@ for (const rel of targets) {
   });
 
   const restored = out.replace(/\/\*__C(\d+)__\*\//g, (_, i) => comments[Number(i)]);
-  const changed = (restored.match(/var\(--rora-(ink|edge|shade|veil|tone)-/g) || []).length
-    - (css.match(/var\(--rora-(ink|edge|shade|veil|tone)-/g) || []).length;
+  const changed = (restored.match(/var\(--rora-(ink|edge|type|shade|veil|tone|tonetype|hue)-/g) || []).length
+    - (css.match(/var\(--rora-(ink|edge|type|shade|veil|tone|tonetype|hue)-/g) || []).length;
 
   if (apply) await writeFile(path, restored);
   console.log(`${apply ? "wrote" : "would change"} ${String(changed).padStart(5)}  ${rel}`);
@@ -269,10 +333,12 @@ for (const rel of targets) {
 
 console.log("\n  converted");
 console.log(`    edge  (borders, parity)      ${stats.edge}`);
+console.log(`    type  (text, parity)         ${stats.type}`);
 console.log(`    ink   (fills/text, compressed) ${stats.ink}`);
 console.log(`    shade (shadows, softened)    ${stats.shade}`);
 console.log(`    veil  (dark fills, flipped)   ${stats.veil}`);
 console.log(`    tone  (near-greys, mirrored) ${stats.tone}`);
+console.log(`    hue   (semantic text, darkened) ${stats.hue}`);
 console.log("  left alone");
 console.log(`    white glows in shadows       ${stats.skipGlow}`);
 console.log(`    on chromatic background      ${stats.skipChromatic}`);

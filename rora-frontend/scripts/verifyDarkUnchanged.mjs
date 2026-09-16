@@ -6,13 +6,20 @@
 // mechanically rather than by eye:
 //
 //   1. take each migrated stylesheet as it is now
-//   2. substitute every --rora-{ink,edge,shade}-aNN token with the value its
-//      DARK definition resolves to
-//   3. compare against the same file at a git ref (default HEAD)
+//   2. substitute every --rora-* token with the value its DARK definition
+//      resolves to — on BOTH sides, so the check is about rendered colour and
+//      not about whether a value happens to be spelled as a literal or a token
+//   3. compare against the same file at the baseline ref
 //
 // A clean run means the two are character-identical once tokens are resolved,
 // so no dark pixel can have moved. Any surviving difference is printed with
 // context.
+//
+// The baseline is PINNED to the commit before the theme layer landed, and that
+// is the whole point: the claim being defended is "dark still renders what it
+// rendered before any of this". Defaulting to HEAD would quietly compare the
+// work against itself as soon as it was committed, which is a gate that stops
+// gating exactly when it starts mattering.
 //
 // Run: node scripts/verifyDarkUnchanged.mjs [gitRef]
 
@@ -24,7 +31,10 @@ import { dirname, resolve } from "node:path";
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, "../src");
 const REPO = resolve(here, "../..");
-const ref = process.argv[2] || "HEAD";
+/* Last commit before the appearance theme. Dark is measured against this and
+   nothing else; see the note above. */
+const THEME_BASELINE_REF = "63e1c32c";
+const ref = process.argv[2] || THEME_BASELINE_REF;
 
 const FILES = [
   "main/main.css",
@@ -103,20 +113,23 @@ for (const rel of FILES) {
   }
 
   // Resolve tokens back to their dark literals, with or without a fallback arg.
-  const resolved = current.replace(
+  // Applied to BOTH sides: once a baseline contains tokens of its own, resolving
+  // only the current file compares a literal against a var() and every line
+  // reads as changed.
+  const resolveTokens = (css) => css.replace(
     /var\(\s*(--rora-[a-z0-9-]+)\s*(?:,[^()]*(?:\([^()]*\)[^()]*)*)?\)/g,
     (whole, token) => dark.get(token) ?? whole,
   );
 
-  const a = normalize(resolved);
+  const a = normalize(resolveTokens(current));
   // `color-scheme: dark` was removed from index.css's :root on purpose: the
   // theme layer sets it per mode, and a stray `dark` there would keep native
   // scrollbars and form controls dark inside a light interface. Scoped to that
   // one file — other stylesheets set color-scheme on individual controls, and
   // stripping those from the baseline would hide a real change.
-  const b = normalize(
+  const b = normalize(resolveTokens(
     rel === "index.css" ? original.replace(/\bcolor-scheme:\s*dark;\s*/g, "") : original,
-  );
+  ));
   checked += 1;
 
   if (a === b) {

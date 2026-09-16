@@ -7,7 +7,7 @@
   justify-content: center;
   gap: 12px;
   text-align: center;
-  color: var(--rora-tone-ffffff-a1);
+  color: var(--rora-tonetype-ffffff-a1);
 }
 
 .rora-loading-state--full {
@@ -45,7 +45,7 @@
   font-size: 0.8rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--rora-ink-a88);
+  color: var(--rora-type-a88);
 }
 
 @keyframes rora-loading-spin {

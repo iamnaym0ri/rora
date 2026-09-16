@@ -18,6 +18,11 @@
 //                    white-on-black at equal alpha, so light is COMPRESSED.
 //                    Mapping 1:1 is what makes a light theme look grimy.
 //
+//   --rora-type-aNN  TEXT. Translucent foreground colour. Compressing text is
+//                    how a light theme ends up at 3.9:1 where dark was at 6.8:1
+//                    — the reader loses contrast for no reason. Solved for
+//                    equal perceived contrast instead, exactly like lines.
+//
 //   --rora-edge-aNN  LINES. Borders, dividers, outlines. These are functional —
 //                    they separate things, and if one fades the layout stops
 //                    parsing. Light is solved for equal PERCEIVED contrast, so
@@ -152,18 +157,40 @@ function toneForLuminance(target) {
   return { r: Math.round(best.r), g: Math.round(best.g), b: Math.round(best.b) };
 }
 
-/** Light counterpart of a dark-theme tone: mirror its luminance, restyle in palette. */
+/** Light counterpart of a dark-theme SURFACE tone: mirror luminance. */
 function lightTone({ r, g, b }) {
   return toneForLuminance(1 - lum({ r, g, b }));
+}
+
+/**
+ * Light counterpart of a dark-theme TEXT tone.
+ *
+ * Mirroring is right for a surface and wrong for text. A mid-grey like
+ * rgb(140,142,146) mirrors to another mid-grey, which is a fine panel and an
+ * unreadable label — it measured 1.83:1 on a white page. Text is therefore
+ * solved for the contrast the tone already achieved in dark, at its own alpha,
+ * and taken from the light palette's ink axis so it lands on the dark side of
+ * the page rather than the light one.
+ */
+function lightToneText({ r, g, b, a }) {
+  const target = ratio(over({ r, g, b }, a, DARK_SURFACE), DARK_SURFACE);
+  let best = LIGHT_INK;
+  let bestErr = Infinity;
+  for (let t = 0; t <= 1; t += 0.002) {
+    const c = mix(LIGHT_INK, WHITE_RGB, t);
+    const err = Math.abs(ratio(over(c, a, LIGHT_SURFACE), LIGHT_SURFACE) - target);
+    if (err < bestErr) { bestErr = err; best = c; }
+  }
+  return { r: Math.round(best.r), g: Math.round(best.g), b: Math.round(best.b) };
 }
 
 /* Stable, collision-free token name derived from the literal itself.
    The alpha is spelled with the same aNN suffix the ladders use rather than as
    a hex byte: a hex byte is lossy (0.82 -> 209/255 -> 0.8196) and the name has
    to round-trip exactly, or a regeneration would shift what dark renders. */
-const toneName = ({ r, g, b, a }) => {
+const toneName = ({ r, g, b, a }, family = "tone") => {
   const hex = [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
-  return `--rora-tone-${hex}-${suffix(a)}`;
+  return `--rora-${family}-${hex}-${suffix(a)}`;
 };
 
 /** Alpha encoded in an aNN suffix: a08 -> 0.08, a065 -> 0.065, a1 -> 1. */
@@ -180,6 +207,70 @@ const alphaFromSuffix = (s) => (s === "a1" ? 1 : Number(`0.${s.slice(1)}`));
    between them is wide and the cut is unambiguous. */
 const NEUTRAL_TINT_LIMIT = 30;
 const isNearGrey = ({ r, g, b }) => Math.max(r, g, b) - Math.min(r, g, b) <= NEUTRAL_TINT_LIMIT;
+
+/* ── Hues ─────────────────────────────────────────────────────────────────
+   Not every colour that breaks in light is achromatic. Rora's semantic text —
+   danger pinks, success greens, warning yellows, the accent blue — is pitched
+   bright so it reads on black: #ffb7c2, #d5ffe2, #f5c542. On a white page those
+   land at 1.3-2.1:1, which is how "Delete account" and "Log Out" ended up
+   unreadable while every achromatic ladder was behaving correctly.
+
+   Hue is identity here and must survive the switch, so these are not mirrored
+   or flipped. The hue and saturation are kept and only the lightness is walked
+   down until the colour clears the text floor on a light page — a pale pink
+   becomes a deep rose, still recognisably the danger colour. */
+
+function rgbToHsl({ r, g, b }) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const l = (mx + mn) / 2;
+  if (mx === mn) return { h: 0, s: 0, l };
+  const d = mx - mn;
+  const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  let h;
+  if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (mx === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return { h: h / 6, s, l };
+}
+
+function hslToRgb({ h, s, l }) {
+  if (s === 0) { const v = Math.round(l * 255); return { r: v, g: v, b: v }; }
+  const hue = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return {
+    r: Math.round(hue(p, q, h + 1 / 3) * 255),
+    g: Math.round(hue(p, q, h) * 255),
+    b: Math.round(hue(p, q, h - 1 / 3) * 255),
+  };
+}
+
+/* WCAG AA for body text. Capped at 7 so a colour that was very loud on dark
+   does not become near-black on light just to match its old ratio. */
+const TEXT_FLOOR = 4.5;
+const TEXT_CEILING = 7;
+
+function lightHue({ r, g, b, a }) {
+  const { h, s } = rgbToHsl({ r, g, b });
+  const had = ratio(over({ r, g, b }, a, DARK_SURFACE), DARK_SURFACE);
+  const target = Math.max(TEXT_FLOOR, Math.min(had, TEXT_CEILING));
+  // Saturation is nudged up slightly: darkening a pastel otherwise reads muddy.
+  const sat = Math.min(1, s * 1.08);
+  for (let l = 0.66; l >= 0.08; l -= 0.004) {
+    const c = hslToRgb({ h, s: sat, l });
+    if (ratio(over(c, a, LIGHT_SURFACE), LIGHT_SURFACE) >= target) return c;
+  }
+  return hslToRgb({ h, s: sat, l: 0.16 });
+}
 
 /** Colours written inside a comment are documentation, not styling. */
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -228,6 +319,7 @@ async function collectTones() {
       if (!isNearGrey({ r, g, b })) continue;
       if (!(a > 0 && a <= 1)) continue;
       seen.set(toneName({ r, g, b, a }), { r, g, b, a });
+      seen.set(toneName({ r, g, b, a }, "tonetype"), { r, g, b, a });
     }
     // Opaque hex greys are the same problem in another notation, and the most
     // common of them all: #fff as a text colour stays white in light mode,
@@ -237,6 +329,7 @@ async function collectTones() {
       const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
       if (!isNearGrey({ r, g, b })) continue;
       seen.set(toneName({ r, g, b, a: 1 }), { r, g, b, a: 1 });
+      seen.set(toneName({ r, g, b, a: 1 }, "tonetype"), { r, g, b, a: 1 });
     }
   }
   return [...seen.entries()].sort((x, y) => lum(x[1]) - lum(y[1]));
@@ -265,7 +358,7 @@ async function existingDarkTokens() {
   if (start === -1 || stop === -1) return out;
   const section = css.slice(start, stop).replace(/\/\*[\s\S]*?\*\//g, "");
   const darkBlock = section.split(/:root\[data-rora-theme="light"\]\s*\{/)[0];
-  for (const m of darkBlock.matchAll(/(--rora-(?:ink|edge|shade|veil|tone)-[a-z0-9]+)\s*:\s*(rgba?\([^)]*\));/g)) {
+  for (const m of darkBlock.matchAll(/(--rora-(?:ink|edge|type|shade|veil|tone|tonetype|hue)-[a-z0-9-]+)\s*:\s*(rgba?\([^)]*\));/g)) {
     out.set(m[1], m[2]);
   }
   return out;
@@ -287,16 +380,16 @@ async function referencedTokens() {
   for (const rel of CHROME_FILES) {
     let text;
     try { text = await readFile(resolve(SRC, rel), "utf8"); } catch { continue; }
-    for (const m of text.matchAll(/var\(\s*--rora-(ink|edge|shade|veil)-(a[0-9]+)\s*[,)]/g)) {
+    for (const m of text.matchAll(/var\(\s*--rora-(ink|edge|type|shade|veil)-(a[0-9]+)\s*[,)]/g)) {
       const a = alphaFromSuffix(m[2]);
       if (!(a > 0 && a < 1)) continue;
       const base = (m[1] === "shade" || m[1] === "veil") ? "0, 0, 0" : "255, 255, 255";
       out.set(`--rora-${m[1]}-${m[2]}`, `rgba(${base}, ${fmtAlpha(a)})`);
     }
-    for (const m of text.matchAll(/var\(\s*--rora-tone-([0-9a-f]{6})-(a[0-9]+)\s*[,)]/g)) {
-      const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
-      const a = alphaFromSuffix(m[2]);
-      out.set(`--rora-tone-${m[1]}-${m[2]}`, `rgba(${r}, ${g}, ${b}, ${fmtAlpha(a)})`);
+    for (const m of text.matchAll(/var\(\s*--rora-(tone|tonetype|hue)-([0-9a-f]{6})-(a[0-9]+)\s*[,)]/g)) {
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[2].slice(i, i + 2), 16));
+      const a = alphaFromSuffix(m[3]);
+      out.set(`--rora-${m[1]}-${m[2]}-${m[3]}`, `rgba(${r}, ${g}, ${b}, ${fmtAlpha(a)})`);
     }
   }
   return out;
@@ -321,6 +414,7 @@ const darkTokens = new Map([...referenced, ...existing]);
 for (const a of white) {
   darkTokens.set(`--rora-ink-${suffix(a)}`, `rgba(255, 255, 255, ${fmtAlpha(a)})`);
   darkTokens.set(`--rora-edge-${suffix(a)}`, `rgba(255, 255, 255, ${fmtAlpha(a)})`);
+  darkTokens.set(`--rora-type-${suffix(a)}`, `rgba(255, 255, 255, ${fmtAlpha(a)})`);
 }
 for (const a of black) {
   darkTokens.set(`--rora-shade-${suffix(a)}`, `rgba(0, 0, 0, ${fmtAlpha(a)})`);
@@ -340,17 +434,25 @@ function lightValue(name, darkValue) {
   const c = parseRgba(darkValue);
   if (!c) return darkValue;
   if (name.startsWith("--rora-ink-a")) return `rgba(11, 15, 25, ${fmtAlpha(compressedAlpha(c.a))})`;
-  if (name.startsWith("--rora-edge-a")) return `rgba(11, 15, 25, ${fmtAlpha(parityAlpha(c.a))})`;
+  // Text and lines share the solver: both must stay equally legible, and
+  // neither may be quietly faded to make the light theme feel airier.
+  if (name.startsWith("--rora-edge-a") || name.startsWith("--rora-type-a")) {
+    return `rgba(11, 15, 25, ${fmtAlpha(parityAlpha(c.a))})`;
+  }
   if (name.startsWith("--rora-shade-a")) return `rgba(9, 12, 20, ${fmtAlpha(shadeAlpha(c.a))})`;
   // A veil keeps its strength and swaps its polarity: the job is "push the
   // surface away from the text colour by this much", which is the same amount
   // in either direction.
   if (name.startsWith("--rora-veil-a")) return `rgba(255, 255, 255, ${fmtAlpha(c.a)})`;
-  const l = lightTone(c);
+  if (name.startsWith("--rora-hue-")) {
+    const k = lightHue(c);
+    return `rgba(${k.r}, ${k.g}, ${k.b}, ${fmtAlpha(c.a)})`;
+  }
+  const l = name.startsWith("--rora-tonetype-") ? lightToneText(c) : lightTone(c);
   return `rgba(${l.r}, ${l.g}, ${l.b}, ${fmtAlpha(c.a)})`;
 }
 
-const order = (n) => (n.startsWith("--rora-ink-a") ? 0 : n.startsWith("--rora-edge-a") ? 1 : n.startsWith("--rora-shade-a") ? 2 : n.startsWith("--rora-veil-a") ? 3 : 4);
+const order = (n) => (n.startsWith("--rora-ink-a") ? 0 : n.startsWith("--rora-type-a") ? 1 : n.startsWith("--rora-edge-a") ? 2 : n.startsWith("--rora-shade-a") ? 3 : n.startsWith("--rora-veil-a") ? 4 : 5);
 const sorted = [...darkTokens.keys()].sort((x, y) => order(x) - order(y) || x.localeCompare(y));
 
 for (const name of sorted) lines.push(`  ${name}: ${darkTokens.get(name)};`);

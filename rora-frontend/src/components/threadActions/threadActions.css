@@ -48,7 +48,7 @@
      different controls down one conversation. */
   background: var(--rora-tone-000000-a1);
   box-shadow: 0 4px 14px var(--rora-shade-a34);
-  color: var(--rora-tone-e9f0fa-a90);
+  color: var(--rora-tonetype-e9f0fa-a90);
   cursor: pointer;
   /* Hidden means HIDDEN: an invisible trigger that still answers taps is a
      control nobody can see and everybody hits. */
@@ -133,7 +133,7 @@
   /* Stays black; the border is what confirms the press. */
   background: var(--rora-tone-000000-a1);
   border-color: var(--rora-edge-a32);
-  color: var(--rora-tone-ffffff-a1);
+  color: var(--rora-tonetype-ffffff-a1);
 }
 
 .rora-msg-actions > summary.rora-msg-actions-trigger:focus-visible {
@@ -194,7 +194,7 @@
   border-radius: 9px;
   padding: 8px 10px;
   background: transparent;
-  color: var(--rora-tone-eaf1fa-a90);
+  color: var(--rora-tonetype-eaf1fa-a90);
   font: inherit;
   font-size: .79rem;
   font-weight: 500;
@@ -210,7 +210,7 @@
   outline: none;
   background: var(--rora-ink-a12);
 }
-.rora-msg-actions .rora-msg-actions-popover button.is-danger { color: rgba(255, 146, 156, .95); }
+.rora-msg-actions .rora-msg-actions-popover button.is-danger { color: var(--rora-hue-ff929c-a95); }
 .rora-msg-actions .rora-msg-actions-popover button.is-danger:hover:not(:disabled) { background: rgba(255, 90, 104, .14); }
 .rora-msg-actions .rora-msg-actions-popover button:disabled { opacity: .5; cursor: wait; }
 
@@ -280,7 +280,7 @@
   justify-content: center;
   border-radius: 50%;
   background: var(--rora-ink-a08);
-  color: var(--rora-tone-e2eaf6-a70);
+  color: var(--rora-tonetype-e2eaf6-a70);
   opacity: 0;
   pointer-events: none;
   transition: opacity .12s ease, background .12s ease, color .12s ease;
@@ -288,5 +288,5 @@
 
 .rora-msg-swipe-hint[data-armed="true"] {
   background: var(--rora-ink-a20);
-  color: var(--rora-ink-a96);
+  color: var(--rora-type-a96);
 }

@@ -47,6 +47,192 @@ for (const mode of MODES) {
   }
 }
 
+/* Phone is a separate risk, not a smaller one: the shell has its own
+   `.main-shell-root.is-phone` stylesheet with its own surfaces, and none of it
+   was looked at while the desktop layout was being checked. */
+for (const surface of [
+  { name: "verse-hub", path: "/main/verses" },
+  { name: "feed", path: "/main/feed" },
+]) {
+  test(`appearance-phone-${surface.name}-light`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await useTheme(page, "light");
+    await mockAuthenticatedApi(page);
+
+    await page.goto(surface.path);
+    await waitForAppReady(page, ".main-shell-root");
+    await stabilizeForScreenshot(page);
+
+    await expect(page.locator("html")).toHaveAttribute("data-rora-theme", "light");
+    await page.screenshot({
+      path: `test-results/appearance/phone-${surface.name}-light.png`,
+      animations: "disabled",
+    });
+  });
+}
+
+/* Surfaces migrated by the codemod but never rendered during review. */
+for (const surface of [
+  { name: "messages", path: "/main/messages" },
+  { name: "overview", path: "/main/overview" },
+]) {
+  test(`appearance-${surface.name}-light`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await useTheme(page, "light");
+    await mockAuthenticatedApi(page);
+
+    await page.goto(surface.path);
+    await waitForAppReady(page, ".main-shell-root");
+    await stabilizeForScreenshot(page);
+
+    await page.screenshot({
+      path: `test-results/appearance/${surface.name}-light.png`,
+      animations: "disabled",
+    });
+  });
+}
+
+/* "System" is the only choice whose resolution can change without a user
+   action, and the only one with no explicit value to assert against — so it is
+   the one most likely to be wrong and least likely to be noticed. */
+for (const os of ["light", "dark"] as const) {
+  test(`system theme follows a ${os} OS`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await useTheme(page, "system");
+    await page.emulateMedia({ colorScheme: os });
+    await mockAuthenticatedApi(page);
+
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-shell-root");
+    await expect(page.locator("html")).toHaveAttribute("data-rora-theme", os);
+
+    // And it must track a live OS change, not just the value at boot.
+    const flipped = os === "light" ? "dark" : "light";
+    await page.emulateMedia({ colorScheme: flipped });
+    await expect(page.locator("html")).toHaveAttribute("data-rora-theme", flipped);
+  });
+}
+
+test("an explicit choice beats the OS", async ({ page }) => {
+  // The failure this guards: keying the theme off prefers-color-scheme alone,
+  // which silently ignores anyone who picked Light on a dark-set machine.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await useTheme(page, "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await mockAuthenticatedApi(page);
+
+  await page.goto("/main/verses");
+  await waitForAppReady(page, ".main-shell-root");
+  await expect(page.locator("html")).toHaveAttribute("data-rora-theme", "light");
+});
+
+test("a Verse surface keeps its author's dark look under light chrome", async ({ page }) => {
+  // The promise made to creators: a viewer's chrome preference does not
+  // repaint their Verse. The isolation selector lives in theme.css; this is the
+  // only check that it actually resolves.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await useTheme(page, "light");
+  await mockAuthenticatedApi(page);
+
+  await page.goto("/main/verses");
+  await waitForAppReady(page, ".main-shell-root");
+
+  const tokens = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.className = "verse-surface";
+    document.body.appendChild(probe);
+    const inside = getComputedStyle(probe);
+    const read = (el: CSSStyleDeclaration, name: string) => el.getPropertyValue(name).trim();
+    const result = {
+      chromeInk: read(getComputedStyle(document.documentElement), "--rora-ink-a08"),
+      verseInk: read(inside, "--rora-ink-a08"),
+      verseText: read(inside, "--rora-text-primary"),
+      verseScheme: inside.colorScheme,
+    };
+    probe.remove();
+    return result;
+  });
+
+  // Chrome is light: its ink polarity is near-black. The Verse must stay white.
+  expect(tokens.chromeInk).toContain("11, 15, 25");
+  expect(tokens.verseInk).toContain("255, 255, 255");
+  expect(tokens.verseText).toBe("#f6f8fc");
+  expect(tokens.verseScheme).toBe("dark");
+});
+
+/* The gate that matches what people actually complain about.
+ *
+ * checkThemeContrast.mjs proves the token ladders are sound, but a token can be
+ * sound and still be used wrongly — white text kept over what turned out to be
+ * a 16% tint reads at 1.29:1 while every token involved is correct. Only the
+ * composited result on a real page catches that, so this walks every rendered
+ * control and fails on anything a reader could not read. */
+for (const surface of [
+  { name: "verse-hub", path: "/main/verses", width: 1440, height: 900 },
+  { name: "verse-hub-phone", path: "/main/verses", width: 390, height: 844 },
+  { name: "feed", path: "/main/feed", width: 1440, height: 900 },
+  { name: "settings", path: "/settings", width: 1440, height: 900 },
+]) {
+  test(`no unreadable controls in light mode — ${surface.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: surface.width, height: surface.height });
+    await useTheme(page, "light");
+    await mockAuthenticatedApi(page);
+
+    await page.goto(surface.path);
+    await waitForAppReady(page, ".main-shell-root, .main-settings-card");
+    await stabilizeForScreenshot(page);
+
+    const failures = await page.evaluate(() => {
+      const parse = (s: string) => {
+        const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
+        return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null;
+      };
+      const lum = ({ r, g, b }: any) => {
+        const c = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+        return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
+      };
+      const over = (f: any, b: any) => ({
+        r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1,
+      });
+      const ratio = (x: any, y: any) => {
+        const [h, l] = lum(x) > lum(y) ? [lum(x), lum(y)] : [lum(y), lum(x)];
+        return (h + 0.05) / (l + 0.05);
+      };
+      // Nearest painted ancestor, so text on a transparent element is measured
+      // against what is actually behind it rather than against the page.
+      const groundOf = (el: Element) => {
+        let node: Element | null = el;
+        while (node) {
+          const bg = parse(getComputedStyle(node).backgroundColor);
+          if (bg && bg.a > 0.95) return bg;
+          node = node.parentElement;
+        }
+        return { r: 245, g: 246, b: 249, a: 1 };
+      };
+      const out: any[] = [];
+      for (const el of Array.from(document.querySelectorAll("button, a, input, label, h1, h2, h3, p, span"))) {
+        const cs = getComputedStyle(el);
+        if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) < 0.3) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 4 || rect.height < 4) continue;
+        // Leaf text only, so a wrapper is not blamed for its children's text.
+        const text = Array.from(el.childNodes)
+          .filter((n) => n.nodeType === 3).map((n) => n.textContent || "").join("").trim();
+        if (!text) continue;
+        const fg = parse(cs.color);
+        if (!fg || fg.a === 0) continue;
+        const ground = groundOf(el);
+        const r = ratio(over(fg, ground), ground);
+        // 3:1 is the large-text floor; anything under it is unreadable at any size.
+        if (r < 3) out.push({ text: text.slice(0, 32), cls: String(el.className).slice(0, 48), color: cs.color, ratio: +r.toFixed(2) });
+      }
+      return out;
+    });
+
+    expect(failures, `unreadable in light mode:\n${JSON.stringify(failures, null, 2)}`).toEqual([]);
+  });
+}
+
 test("switching theme at runtime repaints without a reload", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await useTheme(page, "dark");
