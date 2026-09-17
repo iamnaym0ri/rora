@@ -187,6 +187,14 @@ It requires the four values, the candidate serving, and exactly one active deplo
 `MODES_AT`. Then, in a browser, sign in with a password, open and send a direct message, open Settings (your
 address shows), and open Admin → Growth.
 
+⟳⟳ **`MODES_AT` really must be noted first.** The check compares the deployment's creation time against the value
+you supply, so a time taken *after* saving the variables inverts the comparison and fails a step that is actually
+satisfied — which is what happened on 17 Sept. Do not simply pass an earlier time to make it green: that is the only
+check proving the serving process holds the sealed values. Confirm it independently instead, from the deployment's
+own boot log, which prints `legacyReads` from `RORA_SESSION_LEGACY_READS` — unset means `true`, so a process
+logging `legacyReads=false` booted with the step 7 variables. Worked example, with the query used:
+[evidence/sealed-modes-serving-2026-09-17.json](evidence/sealed-modes-serving-2026-09-17.json).
+
 ### 9. Retire the readable copies
 
 ```bash

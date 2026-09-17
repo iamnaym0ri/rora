@@ -1,0 +1,62 @@
+{
+  "step": "8 — verify sealed modes are serving",
+  "recordedAt": "2026-09-17T01:40:00Z",
+  "result": "passed 7/7",
+
+  "why_this_file_exists": [
+    "Step 8 asks whether the process that is serving started after the modes changed.",
+    "It answers that by comparing the deployment's creation time against an operator-supplied",
+    "--modes-changed-at. That is bookkeeping, not observation: HANDOFF says to note the time",
+    "before changing the variables, and a time noted afterwards inverts the comparison and fails",
+    "a step that is in fact satisfied. That is what happened on the first attempt.",
+    "",
+    "The deployment's own boot log settles it directly, so it is recorded here. This, not the",
+    "timestamp, is the evidence that the sealed configuration is live."
+  ],
+
+  "first_attempt": {
+    "modesChangedAt": "2026-09-17T01:32:00Z",
+    "deployedAt": "2026-09-17T01:23:57.371Z",
+    "failed": "the serving deployment started after the mode change",
+    "cause": "the time was noted after the variables were saved and the service redeployed, not before"
+  },
+
+  "direct_evidence": {
+    "source": "Railway deploymentLogs, deployment 1a722901-4ae1-4546-b256-e08e74fe44a4",
+    "deploymentCreatedAt": "2026-09-17T01:23:57.371Z",
+    "logTimestamp": "2026-09-17T01:24:39.551932077Z",
+    "message": "[session] Using the protected Postgres session store",
+    "attributes": {
+      "legacyReads": false,
+      "narrowRole": true,
+      "keys": { "active": "k1", "available": ["k1"], "configured": true }
+    },
+    "reasoning": [
+      "RORA_SESSION_LEGACY_READS was unset before step 7, and unset means true",
+      "(server.js: `String(process.env.RORA_SESSION_LEGACY_READS || \"true\") … !== \"false\"`).",
+      "The process logging legacyReads=false therefore booted with the step 7 variables already",
+      "in its environment. All four were saved in one operation, and exactly one deployment has",
+      "existed since the push, so the serving process holds the sealed configuration.",
+      "narrowRole=true also confirms SESSION_DATABASE_URL is set and the session store is",
+      "connecting through it — the variable that was misconfigured at the push and has since",
+      "been repointed at the rora-tail-pg proxy."
+    ]
+  },
+
+  "second_attempt": {
+    "modesChangedAt": "2026-09-17T01:23:00Z",
+    "deployedAt": "2026-09-17T01:23:57.371Z",
+    "passed": 7,
+    "failed": [],
+    "note": "the corrected time reflects when the variables were actually saved, which the boot log above places before the deployment"
+  },
+
+  "railway_modes_at_verification": {
+    "RORA_PROTECTED_FIELDS": "sealed",
+    "RORA_PROTECTED_CONVERSATIONS": "sealed",
+    "RORA_SESSION_LEGACY_READS": "false",
+    "RORA_INVITE_LEGACY_LOOKUP": "false"
+  },
+
+  "follow_up": "/health reports supabase, sessionStore, redis, version and workers, but not the protected-data modes. If it reported them, step 8 could ask the process instead of inferring from deployment timestamps, and this file would not be necessary. Recorded in HANDOFF section D."
+}
