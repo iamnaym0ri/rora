@@ -249,3 +249,37 @@ have passed; if a notice were shown earlier, #p12 would have to describe the par
   backups fail. The bundle's `README-RESTORE.md` says "(seven days)"; this rule supersedes it. The bundle archive is
   unchanged so its recorded SHA-256 still holds.
 - **Restoring data.** Follow `README-RESTORE.md` inside the recovery bundle.
+
+## ⟳⟳ D. After the rollout — retire the mode flags
+
+`RORA_PROTECTED_FIELDS` and `RORA_PROTECTED_CONVERSATIONS` are the migration's gearbox, not a product setting.
+They are variables so the mode can change **without a deploy**: that is what lets step 2 ship code already reading
+`dual`, and what makes every rollback before step 9 a variable change and a restart rather than redeploying an older
+commit — which cannot read sessions the new build sealed, and signs everyone out. During the rollout, runtime
+configurability is the safety mechanism.
+
+Afterwards it is only a liability, because `off` remains a live switch that silently returns production to writing
+readable addresses, birthdays and message bodies into a schema that looks sealed. That is not theoretical: after the
+sealed phase applied on 17 Sept, `save_user(text,text,text,text,date)` and `save_user(text,text,text,text)` are both
+still present and `rora_birth_date_eligible` still permits a readable `birth_date`. Nothing logs the switch and
+`/health` does not report it.
+
+**Precondition.** Step 10 green, and the recovery points that predate step 9 aged out — normally about seven days
+(§C). Once they are gone, `dual` cannot be reached by a restore either, so the flags have no remaining function.
+
+**Then, in one change:**
+
+1. Make `sealed` a constant in `roraArch/contracts/protectedFields.js` and `protectedConversations.js`; delete the
+   `off` and `dual` branches, the dual-write columns, and the plaintext fallbacks in `resolveEmail`,
+   `codeAddressFilter` and `identityModel`.
+2. Remove `RORA_PROTECTED_FIELDS`, `RORA_PROTECTED_CONVERSATIONS`, `RORA_SESSION_LEGACY_READS` and
+   `RORA_INVITE_LEGACY_LOOKUP` from Railway. The last two are "also read the old format" switches and are dead once
+   nothing is in the old format.
+3. Drop the two `save_user` overloads, so the plaintext insert path does not exist to be called.
+4. Tighten `rora_birth_date_eligible` to require `birth_date IS NULL`, so the database refuses a readable birthday
+   rather than merely not writing one.
+5. Drop the mode half of the boot assertion in `server.js`. **Keep the key half.**
+
+**Not this.** `RORA_DATA_KEY_*`, `RORA_INDEX_KEY_*` and `RORA_VERIFIER_KEY_*` stay environment variables
+permanently — they are secrets, they must rotate, and every envelope names the key id that wrote it. See §C on
+never removing a `_K1` while any row or any retained recovery point still names `k1`.
