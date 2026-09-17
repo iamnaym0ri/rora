@@ -1,5 +1,33 @@
 # Owner rollout — protected data, September 14, 2026
 
+> **⟳⟳ COMPLETED 2026-09-17.** All ten steps ran green against production on the candidate
+> `01dff2480fbd5b3cd40dedeb5c15c2c97e0f18f6`. Sealed modes serve; every readable identifier, birthday, address
+> copy, message body and preview is retired; a sample of 106 envelopes opens with the deployment keys; production
+> health is clean. Per-step results:
+>
+> | step | result | note |
+> |---|---|---|
+> | 1 preflight | 10/10 | needed `railway login`; the script reads the cached token and never refreshes it |
+> | 2 push | — | also carried the appearance theme and three pre-push fixes |
+> | 3 verify-deploy | 9/9 | post-deploy A01–A10 39/40, browser receipt done by the owner |
+> | 4 backfill | 12/12 | one pass, 0 raced, 0 failed |
+> | 5 recovery + precheck | 11/11 | point `rora-recovery-20260917T011313Z.cms` post-dates the backfill |
+> | 6 sealed SQL | 13/13 | compatible 27/27 after |
+> | 7 sealed modes | — | owner, in Railway |
+> | 8 verify serving | 7/7 | see the `MODES_AT` note in step 8 |
+> | 9 retire | 10/10 | 238 readable values emptied, 0 refused; sealed 34/34 |
+> | 10 post-verify | 7/7 | 106/106 envelopes open |
+>
+> **Now due:** the Privacy r8 candidate's #p12 describes this completed state and may become active — that is the
+> owner's wording review and publication decision (§C, `policy-redline.md`). **Section D** becomes actionable once
+> the pre-step-9 recovery points age out, normally about seven days.
+>
+> **One incident, resolved:** `SESSION_DATABASE_URL` pointed at `rora-data-vps.tail3e8e6b.ts.net` directly, which
+> Railway cannot resolve — every other data connection goes through the `rora-tail-pg` sidecar. The old build never
+> read that variable, so the fault was latent from 14 Sept and surfaced as an authentication outage the moment the
+> candidate deployed. Repointed at `rora-tail-pg.railway.internal:6543`, keeping the narrow role. Preflight had
+> passed it because its check is `Boolean(vars.SESSION_DATABASE_URL)` — presence, not reachability.
+
 This is the one executable sequence for the parts that depend on your application deployment. Everything that
 could be done without it is done and listed in section A. Every `protectedRollout.mjs` step checks its own
 prerequisites, prints each check, and exits non-zero on any failed check. Nothing in it prints a key, an address,

@@ -1,0 +1,536 @@
+{
+  "observedAt": "2026-09-16T21:45:16.285Z",
+  "expectedCommit": "01dff2480fbd5b3cd40dedeb5c15c2c97e0f18f6",
+  "mode": "read_only",
+  "passed": 39,
+  "failed": 1,
+  "checks": [
+    {
+      "name": "prior_hub_disconnect_ledger",
+      "pass": true
+    },
+    {
+      "name": "2026-09-12:risk-a02-v1",
+      "pass": true,
+      "evidence": {
+        "id": "2026-09-12:risk-a02-v1",
+        "sha256": "6a5ee1f1c58170f4a271c21e607fdb622440cd677c96beb561db0d4090c0e416",
+        "applied_at": "2026-09-13T00:30:17.275Z"
+      }
+    },
+    {
+      "name": "2026-09-12:risk-a03-v1",
+      "pass": true,
+      "evidence": {
+        "id": "2026-09-12:risk-a03-v1",
+        "sha256": "99cf5ef337fd450204fa96fbb293d0abc697b5078e3c82c0b889cc693de9e33b",
+        "applied_at": "2026-09-13T00:32:57.234Z"
+      }
+    },
+    {
+      "name": "2026-09-12:risk-a03_calls-v1",
+      "pass": true,
+      "evidence": {
+        "id": "2026-09-12:risk-a03_calls-v1",
+        "sha256": "3edbeafbc1ffebef22340bde4ec6bb75b0d9b090f480992257dc5ef780e935bd",
+        "applied_at": "2026-09-13T00:34:26.724Z"
+      }
+    },
+    {
+      "name": "2026-09-12:risk-a04-v1",
+      "pass": true,
+      "evidence": {
+        "id": "2026-09-12:risk-a04-v1",
+        "sha256": "a795edbc2d452544cbb9facaa1f161e1bf35f8b556d19868e5184cafde53d53c",
+        "applied_at": "2026-09-13T00:37:57.249Z"
+      }
+    },
+    {
+      "name": "2026-09-12:risk-a05-v1",
+      "pass": true,
+      "evidence": {
+        "id": "2026-09-12:risk-a05-v1",
+        "sha256": "2dcc5c78ef7999d1fed782d9bb5fb771d75558e41e67dbde4571008dde512cb1",
+        "applied_at": "2026-09-13T00:41:15.860Z"
+      }
+    },
+    {
+      "name": "2026-09-12:risk-a06-v1",
+      "pass": true,
+      "evidence": {
+        "id": "2026-09-12:risk-a06-v1",
+        "sha256": "6bdc9c7d745c9a01893289f58bd640d6a5696d4e1a4829f140a679f485ba4bd5",
+        "applied_at": "2026-09-13T00:47:01.854Z"
+      }
+    },
+    {
+      "name": "2026-09-12:risk-a09-v1",
+      "pass": true,
+      "evidence": {
+        "id": "2026-09-12:risk-a09-v1",
+        "sha256": "ec5fe53977874d8165f5c0978d39d356ffdab48ebb8604deacf9ce7f437dd259",
+        "applied_at": "2026-09-13T01:00:40.739Z"
+      }
+    },
+    {
+      "name": "2026-09-12:risk-a05_policy-v1",
+      "pass": true,
+      "evidence": {
+        "id": "2026-09-12:risk-a05_policy-v1",
+        "sha256": "270416c8c5ce8d10a2da554df601c0c6df3b9c2aa5ee6768eede45292c13871d",
+        "applied_at": "2026-09-13T01:11:01.429Z"
+      }
+    },
+    {
+      "name": "2026-09-12:risk-a09_fence-v1",
+      "pass": true,
+      "evidence": {
+        "id": "2026-09-12:risk-a09_fence-v1",
+        "sha256": "4a87c4c6302d90e898cbac37225c50f6008001765dd7603bfa9010a11073ee9e",
+        "applied_at": "2026-09-13T01:20:03.374Z"
+      }
+    },
+    {
+      "name": "essential_worker_state_private",
+      "pass": true,
+      "evidence": {
+        "rls": true,
+        "anonymous": false,
+        "authenticated": false
+      }
+    },
+    {
+      "name": "privacy_choices_private",
+      "pass": true,
+      "evidence": {
+        "rls": true,
+        "anonymous": false,
+        "authenticated": false
+      }
+    },
+    {
+      "name": "learning_cleanup_state_private",
+      "pass": true,
+      "evidence": {
+        "rls": true,
+        "anonymous": false,
+        "authenticated": false
+      }
+    },
+    {
+      "name": "safety_media_holds_private",
+      "pass": true,
+      "evidence": {
+        "rls": true,
+        "anonymous": false,
+        "authenticated": false
+      }
+    },
+    {
+      "name": "selected_documents_match_source",
+      "pass": true,
+      "evidence": {
+        "selected": {
+          "terms_id": "terms:2026-03-12:0fd2e027afe65b6a",
+          "privacy_id": "privacy:2026-09-05:067c5d437baa43d7"
+        },
+        "activationAllowed": false,
+        "effectiveDate": null
+      }
+    },
+    {
+      "name": "notice_timeline_observed",
+      "pass": true,
+      "evidence": {
+        "terms_id": "terms:2026-09-08.r5:d8976c930f732319",
+        "privacy_id": "privacy:2026-09-09.r6:6c07fc4c65bec7d8",
+        "published_at": null,
+        "notified_at": null,
+        "effective_date": null
+      }
+    },
+    {
+      "name": "reviewed_backend_serving",
+      "pass": true,
+      "evidence": {
+        "expected": "01dff2480fbd5b3cd40dedeb5c15c2c97e0f18f6",
+        "observed": "01dff2480fbd5b3cd40dedeb5c15c2c97e0f18f6"
+      }
+    },
+    {
+      "name": "preview_cache_/verses/preview/rora-risk-nonexistent-check",
+      "pass": true,
+      "evidence": {
+        "status": 404,
+        "cacheControl": "private, no-store",
+        "edge": "DYNAMIC"
+      }
+    },
+    {
+      "name": "preview_cache_/verses/resolve/rora-risk-nonexistent-check",
+      "pass": true,
+      "evidence": {
+        "status": 404,
+        "cacheControl": "private, no-store",
+        "edge": "DYNAMIC"
+      }
+    },
+    {
+      "name": "api_cache_bypass_preserves_media",
+      "pass": true,
+      "evidence": {
+        "status": 200,
+        "ruleCount": 2
+      }
+    },
+    {
+      "name": "worker_legal_expired_records",
+      "pass": true,
+      "evidence": {
+        "name": "essential.legal_expired_records",
+        "last_started_at": "2026-09-16T21:38:43.294Z",
+        "last_succeeded_at": "2026-09-16T21:38:43.363Z",
+        "next_due_at": "2026-09-16T21:39:43.363Z",
+        "first_failed_at": null,
+        "error_code": null,
+        "runs": "14"
+      }
+    },
+    {
+      "name": "worker_signup_eligibility",
+      "pass": true,
+      "evidence": {
+        "name": "essential.signup_eligibility",
+        "last_started_at": "2026-09-16T21:38:43.394Z",
+        "last_succeeded_at": "2026-09-16T21:38:43.456Z",
+        "next_due_at": "2026-09-16T21:39:43.456Z",
+        "first_failed_at": null,
+        "error_code": null,
+        "runs": "14"
+      }
+    },
+    {
+      "name": "worker_reviewed_admin_records",
+      "pass": true,
+      "evidence": {
+        "name": "essential.reviewed_admin_records",
+        "last_started_at": "2026-09-16T21:38:43.487Z",
+        "last_succeeded_at": "2026-09-16T21:38:43.550Z",
+        "next_due_at": "2026-09-16T21:39:43.550Z",
+        "first_failed_at": null,
+        "error_code": null,
+        "runs": "14"
+      }
+    },
+    {
+      "name": "worker_closed_rights_records",
+      "pass": true,
+      "evidence": {
+        "name": "essential.closed_rights_records",
+        "last_started_at": "2026-09-16T21:38:43.582Z",
+        "last_succeeded_at": "2026-09-16T21:38:43.645Z",
+        "next_due_at": "2026-09-16T21:39:43.645Z",
+        "first_failed_at": null,
+        "error_code": null,
+        "runs": "14"
+      }
+    },
+    {
+      "name": "worker_audience_snapshots",
+      "pass": true,
+      "evidence": {
+        "name": "essential.audience_snapshots",
+        "last_started_at": "2026-09-16T21:38:43.676Z",
+        "last_succeeded_at": "2026-09-16T21:38:43.736Z",
+        "next_due_at": "2026-09-16T21:39:43.736Z",
+        "first_failed_at": null,
+        "error_code": null,
+        "runs": "14"
+      }
+    },
+    {
+      "name": "worker_safety_media_holds",
+      "pass": true,
+      "evidence": {
+        "name": "essential.safety_media_holds",
+        "last_started_at": "2026-09-16T21:38:43.766Z",
+        "last_succeeded_at": "2026-09-16T21:38:43.830Z",
+        "next_due_at": "2026-09-16T21:39:43.830Z",
+        "first_failed_at": null,
+        "error_code": null,
+        "runs": "14"
+      }
+    },
+    {
+      "name": "worker_account_deletion",
+      "pass": true,
+      "evidence": {
+        "name": "essential.account_deletion",
+        "last_started_at": "2026-09-16T21:38:43.862Z",
+        "last_succeeded_at": "2026-09-16T21:38:43.955Z",
+        "next_due_at": "2026-09-16T21:39:43.955Z",
+        "first_failed_at": null,
+        "error_code": null,
+        "runs": "14"
+      }
+    },
+    {
+      "name": "worker_blocked_calls",
+      "pass": true,
+      "evidence": {
+        "name": "essential.blocked_calls",
+        "last_started_at": "2026-09-16T21:38:43.986Z",
+        "last_succeeded_at": "2026-09-16T21:38:44.049Z",
+        "next_due_at": "2026-09-16T21:39:44.049Z",
+        "first_failed_at": null,
+        "error_code": null,
+        "runs": "14"
+      }
+    },
+    {
+      "name": "worker_learning_cleanup",
+      "pass": true,
+      "evidence": {
+        "name": "essential.learning_cleanup",
+        "last_started_at": "2026-09-16T21:38:44.081Z",
+        "last_succeeded_at": "2026-09-16T21:38:44.147Z",
+        "next_due_at": "2026-09-16T21:39:44.147Z",
+        "first_failed_at": null,
+        "error_code": null,
+        "runs": "14"
+      }
+    },
+    {
+      "name": "learning_cleanup_clear",
+      "pass": true,
+      "evidence": {
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    {
+      "name": "two_scheduled_ticks_legal_expired_records",
+      "pass": true,
+      "evidence": {
+        "before": {
+          "name": "essential.legal_expired_records",
+          "last_started_at": "2026-09-16T21:38:43.294Z",
+          "last_succeeded_at": "2026-09-16T21:38:43.363Z",
+          "next_due_at": "2026-09-16T21:39:43.363Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "14"
+        },
+        "after": {
+          "name": "essential.legal_expired_records",
+          "last_started_at": "2026-09-16T21:44:43.302Z",
+          "last_succeeded_at": "2026-09-16T21:44:43.364Z",
+          "next_due_at": "2026-09-16T21:45:43.364Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "17"
+        }
+      }
+    },
+    {
+      "name": "two_scheduled_ticks_signup_eligibility",
+      "pass": true,
+      "evidence": {
+        "before": {
+          "name": "essential.signup_eligibility",
+          "last_started_at": "2026-09-16T21:38:43.394Z",
+          "last_succeeded_at": "2026-09-16T21:38:43.456Z",
+          "next_due_at": "2026-09-16T21:39:43.456Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "14"
+        },
+        "after": {
+          "name": "essential.signup_eligibility",
+          "last_started_at": "2026-09-16T21:44:43.395Z",
+          "last_succeeded_at": "2026-09-16T21:44:43.457Z",
+          "next_due_at": "2026-09-16T21:45:43.457Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "17"
+        }
+      }
+    },
+    {
+      "name": "two_scheduled_ticks_reviewed_admin_records",
+      "pass": true,
+      "evidence": {
+        "before": {
+          "name": "essential.reviewed_admin_records",
+          "last_started_at": "2026-09-16T21:38:43.487Z",
+          "last_succeeded_at": "2026-09-16T21:38:43.550Z",
+          "next_due_at": "2026-09-16T21:39:43.550Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "14"
+        },
+        "after": {
+          "name": "essential.reviewed_admin_records",
+          "last_started_at": "2026-09-16T21:44:43.488Z",
+          "last_succeeded_at": "2026-09-16T21:44:43.549Z",
+          "next_due_at": "2026-09-16T21:45:43.549Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "17"
+        }
+      }
+    },
+    {
+      "name": "two_scheduled_ticks_closed_rights_records",
+      "pass": true,
+      "evidence": {
+        "before": {
+          "name": "essential.closed_rights_records",
+          "last_started_at": "2026-09-16T21:38:43.582Z",
+          "last_succeeded_at": "2026-09-16T21:38:43.645Z",
+          "next_due_at": "2026-09-16T21:39:43.645Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "14"
+        },
+        "after": {
+          "name": "essential.closed_rights_records",
+          "last_started_at": "2026-09-16T21:44:43.580Z",
+          "last_succeeded_at": "2026-09-16T21:44:43.641Z",
+          "next_due_at": "2026-09-16T21:45:43.641Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "17"
+        }
+      }
+    },
+    {
+      "name": "two_scheduled_ticks_audience_snapshots",
+      "pass": true,
+      "evidence": {
+        "before": {
+          "name": "essential.audience_snapshots",
+          "last_started_at": "2026-09-16T21:38:43.676Z",
+          "last_succeeded_at": "2026-09-16T21:38:43.736Z",
+          "next_due_at": "2026-09-16T21:39:43.736Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "14"
+        },
+        "after": {
+          "name": "essential.audience_snapshots",
+          "last_started_at": "2026-09-16T21:44:43.673Z",
+          "last_succeeded_at": "2026-09-16T21:44:43.733Z",
+          "next_due_at": "2026-09-16T21:45:43.733Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "17"
+        }
+      }
+    },
+    {
+      "name": "two_scheduled_ticks_safety_media_holds",
+      "pass": true,
+      "evidence": {
+        "before": {
+          "name": "essential.safety_media_holds",
+          "last_started_at": "2026-09-16T21:38:43.766Z",
+          "last_succeeded_at": "2026-09-16T21:38:43.830Z",
+          "next_due_at": "2026-09-16T21:39:43.830Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "14"
+        },
+        "after": {
+          "name": "essential.safety_media_holds",
+          "last_started_at": "2026-09-16T21:44:43.763Z",
+          "last_succeeded_at": "2026-09-16T21:44:43.824Z",
+          "next_due_at": "2026-09-16T21:45:43.824Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "17"
+        }
+      }
+    },
+    {
+      "name": "two_scheduled_ticks_account_deletion",
+      "pass": true,
+      "evidence": {
+        "before": {
+          "name": "essential.account_deletion",
+          "last_started_at": "2026-09-16T21:38:43.862Z",
+          "last_succeeded_at": "2026-09-16T21:38:43.955Z",
+          "next_due_at": "2026-09-16T21:39:43.955Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "14"
+        },
+        "after": {
+          "name": "essential.account_deletion",
+          "last_started_at": "2026-09-16T21:44:43.855Z",
+          "last_succeeded_at": "2026-09-16T21:44:43.946Z",
+          "next_due_at": "2026-09-16T21:45:43.946Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "17"
+        }
+      }
+    },
+    {
+      "name": "two_scheduled_ticks_blocked_calls",
+      "pass": true,
+      "evidence": {
+        "before": {
+          "name": "essential.blocked_calls",
+          "last_started_at": "2026-09-16T21:38:43.986Z",
+          "last_succeeded_at": "2026-09-16T21:38:44.049Z",
+          "next_due_at": "2026-09-16T21:39:44.049Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "14"
+        },
+        "after": {
+          "name": "essential.blocked_calls",
+          "last_started_at": "2026-09-16T21:44:43.977Z",
+          "last_succeeded_at": "2026-09-16T21:44:44.043Z",
+          "next_due_at": "2026-09-16T21:45:44.043Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "17"
+        }
+      }
+    },
+    {
+      "name": "two_scheduled_ticks_learning_cleanup",
+      "pass": true,
+      "evidence": {
+        "before": {
+          "name": "essential.learning_cleanup",
+          "last_started_at": "2026-09-16T21:38:44.081Z",
+          "last_succeeded_at": "2026-09-16T21:38:44.147Z",
+          "next_due_at": "2026-09-16T21:39:44.147Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "14"
+        },
+        "after": {
+          "name": "essential.learning_cleanup",
+          "last_started_at": "2026-09-16T21:44:44.075Z",
+          "last_succeeded_at": "2026-09-16T21:44:44.138Z",
+          "next_due_at": "2026-09-16T21:45:44.138Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "17"
+        }
+      }
+    },
+    {
+      "name": "owner_test_account_browser",
+      "pass": false,
+      "evidence": {
+        "state": "awaiting_authorized_test_account_interaction",
+        "template": "browser-receipt.example.json"
+      }
+    }
+  ]
+}
