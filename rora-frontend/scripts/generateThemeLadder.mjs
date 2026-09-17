@@ -146,8 +146,26 @@ function textAlpha(darkAlpha) {
  * keep its weight. The exponent is fitted to the hand-tuned anchors that the
  * semantic tokens already use (0.06→0.035, 0.20→0.12, 0.50→0.42, 0.92→0.90).
  */
+/* The faintest fills need a floor, for a reason that is the opposite of the
+   compression above.
+   
+   A 3% white wash on a near-black surface is loud — the ground's luminance is
+   almost zero, so adding 3% white is a 57% relative change. The same 3% black
+   on white is a 3% change, near the limit of what is perceptible at all. So the
+   compression curve, correct in the midrange, pushed the lowest fills below
+   visibility: buttons that are defined by a wash in dark painted nothing in
+   light, and structural parity caught them as backgrounds that exist in one
+   mode and not the other.
+
+   Parity is not available here — reproducing that 57% separation on white would
+   need a mid-grey, which is not a subtle wash by any reading. A fill is simply
+   quieter in light, and that is inherent. It just has to still be there. */
+const FILL_FLOOR = 0.024;
+
 function compressedAlpha(darkAlpha) {
-  return darkAlpha * (0.58 + 0.42 * darkAlpha ** 0.9);
+  const compressed = darkAlpha * (0.58 + 0.42 * darkAlpha ** 0.9);
+  // Offset rather than clamped, so distinct steps stay distinct and ordered.
+  return FILL_FLOOR + compressed * (1 - FILL_FLOOR);
 }
 
 /** Shadows keep their direction; only their strength relaxes on a light field. */

@@ -1,241 +1,317 @@
-Rora — post-deployment migrations, Python worker repair and live verification
+Rora — Growth reconciliation, recoverable backups and staged encryption
 
-For Claude in the canonical repository. Prepared September 9, 2026.
+Execution brief for Codex · September 13, 2026
 
-1. Execute from the new state
+Implement the changes below in the actual Rora repository. Complete the code, compatible database migrations, available infrastructure configuration, verification and focused commits. Work through the dependencies rather than returning another reconnaissance report. Bundle genuinely owner-only actions into one concrete checklist after completing everything accessible to you.
 
-Joshua confirms that the application deployment has gone through. He now authorizes the post-deployment work: apply the remaining migrations, investigate and repair the crashed Python worker, align the deployed services, test production and report the actual outcome. Do not wait for the initial push again, return another recon-only packet, or reopen settled legal decisions.
+Rora is an operating beta. Preserve its working features, UI, private data plane and public-media performance. The objective is proportionate protection with recoverable operations—not a new platform architecture or a claim that encryption eliminates legal exposure.
 
-Work in /home/iamnaym0ri/projects/rora. The additional legal-release worktree has been removed after consolidation. The archive job is complete; do not recreate the checkout, repeat the archive pass or copy the codebase again. Use the existing current runbook and progress checkpoint under docs/reports/legal-release-execution-2026-09-07/. Read only the current report, deployment-handoff.md, migration-phases.json and the files relevant to a concrete failure.
+1. Starting context and boundaries
 
-Execute authorized database and existing-service configuration changes, repairs, scoped restarts and redeployments of the already published source where needed. Commit necessary source repairs locally. Joshua previously retained new source pushes/application-code publication; this message confirms his initial deployment, rather than explicitly transferring every later Git push. If a source repair needs a new push that is not already authorized in your session, finish and verify the concrete patch first, give him the exact commit/action once, and continue all independent work. Do not count a local fix as live before its matching deployment is verified.
+Read the existing reports and current implementation in small, targeted batches:
 
-Preserve the intended frontend → api.rorasocial.com → current private server/database architecture and the established private connections of authorized background workers. Do not introduce browser-side database access, public database ports, retired-database fallbacks or a new service architecture to make a failing component start.
+Platform Growth — a live growth section for the admin portal, supplied as Pasted markdown(20260913-030402).md.
 
-2. Inspect the live state first and stabilize affected operations
+Rora — Data-at-Rest Encryption Audit (read-only, 2026-09-12), supplied as Pasted markdown (2)(20260913-030409).md.
 
-Capture a small current-state record:
+The preceding A01–A10 repair and owner handoff brief, its findings register and any subsequent implementation evidence. These two new reports are not evidence that A01–A10 were completed.
 
-Actual GitHub main, canonical local HEAD, Vercel serving deployment, Railway main/backend deployment and admin bundle identity. Distinguish a successful deployment from a failed newer attempt or an older still-serving revision.
+Current legal catalog, relevant approved drafts, privacy processing decisions, migration ledger, deployment configuration and backup implementation.
 
-Exact identity and location of the crashed Python service: project/service/environment, deployed commit or image, crash time, exit reason, restart count and first meaningful exception. Do not guess its name from older reports.
+Locate their repository equivalents by title or specific filenames. Start from actual HEAD, working-tree status and deployed versions. Preserve unrelated work. Reconcile reports with current source and schema; historical counts are observations, not invariants.
 
-Current database identity, migration ledger, and whether the main Railway patch and cron changes have already been applied.
+The Growth report says its SQL was applied but source was not pushed. The encryption report is an audit, not an implementation. Do not replay already-applied Growth, Hub/Discord, media or legal migrations.
 
-Current app health and a few basic read-only route outcomes. Capture relevant errors before restarting anything.
+Preserve these decisions
 
-The last pre-deployment report had ten preparation/control migrations applied and fourteen transitions pending. That is a baseline, not today's ledger. Deployment does not prove the transitions ran, and an old count must not cause replay of a migration that has since succeeded.
+Joshua Nyamori operates Rora personally from Texas, publicly as naym0ri. Contact remains rora-contact@rorasocial.com; worldwide intent and free beta status are settled.
 
-If current code is accepting operations against an incompatible schema, establish the smallest supported maintenance/write hold and pause incompatible jobs while finishing the migration window. Preserve public legal/help/exit access. Do not leave production writing into a known mismatch throughout a lengthy worker investigation. Conversely, do not stop unrelated healthy services solely because one worker failed.
+Minimum age remains 16, self-declared and enforced server-side. Preserve underage handling, corrections and safeguards for 16–17-year-olds. No 13+ or adult-content expansion.
 
-Capture the Python failure evidence early. If it is thrashing or repeatedly touching data incorrectly, contain that specific loop without clearing its queue or deleting its state. Restore schema/runtime compatibility promptly; resume the worker investigation once its actual dependencies are clear. Run substantial work serially.
+Preserve the approved account recovery period, immediate hiding, later deletion, Verse handover/archive rules and bounded retention exceptions.
 
-3. Apply the pending migrations to production
+Preserve normal user uploads, audience enforcement, public-media CDN caching and durable removal/purge behavior. Add no copyright pre-clearance or new universal delivery approval.
 
-The user has explicitly authorized this work. Complete it when the actual target, compatibility and controlled window are established; do not ask for another generic migration approval.
+Keep browser → Rora backend → private VPS services. No browser database access or client exposure of encryption keys.
 
-Verify the real production database connection using the current private configuration. Never print credentials or target the retired hosted Supabase database by convenience.
+Preserve desktop/mobile layout, styling and scaling, Hub ordering/favourites, Discord connection behavior and the current admin Growth design. Limit UI edits to essential accuracy or privacy wording in existing components.
 
-Take the existing procedure's fresh backup and restriction/erasure authority capture now, before further database changes. Record the actual time; do not label it a pre-deployment backup when the app has already deployed. Reuse existing valid recovery material where the procedure permits, without copying whole repositories.
+Preserve existing policy approvals and immutable history. New wording is not automatically approved or effective merely because source changes are authorized.
 
-Compare the live ledger against the immutable registered files and hashes. Preserve all applied identities. The externally applied historical inventory remains an external action and must not be replayed merely because it is absent from the legal ledger.
+Execution authority
 
-Run the pending transitions through the existing backend-logic/scripts/applyLegalMigration.mjs, in the registered dependency order, with a new private receipt. Preserve its advisory lock, per-identity transactions and existing timeouts. Do not introduce an alternate runner or paste the whole migration set into a SQL console.
+Use existing authorized credentials securely. Apply compatible migrations through the established runner to the verified current VPS. Configure existing authorized infrastructure where the action is reversible and within this task. Commit completed work; do not push or deploy application code unless the owner separately authorizes it.
 
-On a partial failure, check what actually committed, fix the specific cause, rehearse a genuinely new SQL repair in isolation when needed, and resume only the remaining work. Do not rerun already applied identities or rewrite an applied migration.
+Production data conversion that needs matching code must follow that code's rollout. Do not run destructive transitions against the old application to make a checklist appear complete. Prepare executable transition and verification commands now, so the owner needs no new implementation brief afterward.
 
-Verify the resulting ledger, capabilities, required functions/triggers and compatible application behavior. Resume affected writes/jobs only after their dependency checks pass.
+Do not purchase infrastructure, repartition a production disk, invent key custody, send unsolicited real-user messages or manufacture legal approval. If one of those actions is indispensable, prepare its exact requirements and continue independent work before presenting the final owner checklist.
 
-The last registered transition order was:
+Resource discipline
 
-2026-09-06_legal_account_lifecycle.sql
+One heavy job at a time. Use scoped rg, selected files and paginated database queries. Avoid broad parallel reads, duplicate checkouts, whole-repository copies, repeated dependency installations and simultaneous builds. Stream necessary backup data outside Git; use bounded backfill batches with checkpoints. Check disk headroom before large writes. Give short progress updates at least once per minute during sustained work, including the current phase and next verification.
 
-2026-09-06_legal_content_boundaries.sql
+2. Correct the audit's assumptions before implementing
 
-2026-09-06_legal_media_authority.sql
+Record a compact threat model and coverage matrix. Distinguish database-read compromise, database writes, offline disk/snapshot theft, backup theft, backend compromise and loss of encryption keys.
 
-2026-09-06_legal_purge_authority.sql
+Do not treat a raw session ID as a proven replayable login cookie. Express normally signs its session cookie. Check Rora's installed middleware, cookie verification and all alternate session entry points using synthetic accounts. A database-read attacker obtaining an unsigned ID is different from an attacker obtaining the signing secret or a valid cookie. Session payload exposure still matters. Express session documentation.
 
-2026-09-06_legal_learning_controls.sql
+Guest disk encryption was absent; provider encryption was unverified. Verify available OVH evidence before describing the provider's storage as unencrypted.
 
-2026-09-06_legal_assent_authority.sql
+Short codes need protection against offline guessing. An email address used as a salt does not supply a secret. Use a separately keyed verification construction, together with expiry, attempt limits and single use. OWASP explains why the small OTP search space limits ordinary hashing. OWASP OTP guidance.
 
-2026-09-06_legal_catalog_seed.sql
+Key recovery and rotation come before production encryption. Do not encrypt data first and leave key lifecycle work for later.
 
-2026-09-06_legal_retention.sql
+Growth is not entirely anonymous aggregate processing. Its recent-signup account links are identifiable; its session activity measures use account-linked records. Document both accurately.
 
-2026-09-07_legal_eligibility.sql
+This is server-side encryption, not end-to-end encryption. An authorized backend can still decrypt data. Encryption does not fix unauthorized API access, excessive retention, unsafe audiences or misleading consent.
 
-2026-09-07_legal_admin_transition.sql
+The matrix must identify each selected field family, readers/writers, SQL dependencies, duplicate copies, encryption layer, remaining readable metadata and evidence required for completion. Keep public content and queryable indexes usable; blanket application encryption of every column is not the goal.
 
-2026-09-08_legal_media_invalidation.sql
+3. Reconcile Growth before changing its session source
 
-2026-09-08_legal_media_transition_postlude.sql
+The existing /platform/growth feature is owner-requested. Preserve its graphs, account administration links, view_platform_growth privilege, no-store responses, visible-tab polling and minimal privileged SSE notifications.
 
-2026-09-08_media_cache_cutover.sql
+Accuracy and continuity
 
-2026-09-09_legal_upcoming_notice.sql
+Define total accounts, pending deletion, new registrations, UTC day boundaries and activity windows precisely. Counts derived from surviving account rows are not a complete historical registration ledger.
 
-Treat the current verified registry as authoritative if another authorized pass has changed it. The v3 media cutover must remain after the older authorizer postlude. 2026-09-08_owned_media_historical_inventory.sql remains already applied outside this ledger.
+Ensure future account deletion does not silently rewrite a graph presented as historical gross signups. Use the smallest durable aggregate mechanism that meets this requirement: for example, transactionally maintained daily registration/deletion counts and a clearly dated opening baseline. Use existing lifecycle transactions or durable events; retries must not double-count. Do not create another per-user browsing history.
 
-Check bounded metadata for operations performed between the code deployment and the migration completion. If a mismatch caused incomplete birthdays, missing agreement records, failed media registration or stranded cleanup work, repair through the actual supported lifecycle. Do not invent birthdays, fabricate assent, delete real users to make a check pass or declare an absence of data problems without inspecting the relevant evidence.
+Do not invent historical deleted registrations. Clearly distinguish pre-baseline reconstruction from reliable future measurements, or start the reliable series at the actual baseline.
 
-4. Diagnose and repair the Python worker
+Treat “online” and active-account windows derived from retained sessions as estimates with that limitation. Revoked/expired sessions may remove evidence of earlier activity. Do not introduce long-term activity tracking merely to make these figures look more precise.
 
-This is a newly reported Python-service crash. The earlier known verse rec worker, audience daily and scrapper packaging issues involved Node entrypoints. Do not assume this is one of those services, apply their Node Dockerfile to it, or declare it intentionally disabled without identifying its actual purpose.
+Preserve correct empty states, unavailable states, deduplication and zero-denominator behavior. Test concurrent registration, account deletion, retries and date boundaries.
 
-Use the current deployment's build and runtime logs, with a bounded time range and enough surrounding context to identify the first failure. Capture the relevant traceback and service identity privately and redact sensitive values in the report. Railway provides deployment-specific build/runtime logs; use the actual failing deployment rather than an undifferentiated log dump. Railway logs
+Purpose and infrastructure
 
-Trace the evidence through these possible causes; these are investigation branches, not diagnoses:
+The old Audience pipeline was intentionally paused, and its separate Railway cron was also missing credentials. Do not remove its legal guard or add credentials simply to make it run. Pause the obsolete failing audience daily service/schedule using available authorized Railway access; preserve its source, records and a rollback note. If access is unavailable, supply the exact remaining action once at the end.
 
-Evidence area
+Reconcile the narrow Growth purpose with the current and proposed Privacy text. Distinguish operational account counts, authorized recent-account administration and limited session-derived estimates from paused birthday/demographic or behavioral analytics. A renamed endpoint is not a processing approval. Do not enable the old Audience workload, birthday statistics or additional profiling.
 
-What to establish
+Keep existing access restrictions. Separate identifiable account rows from aggregate metrics in the API contract and authorization checks. No unnecessary identifiers in SSE payloads, logs or exported evidence.
 
-Image and build context
+Acceptance: Growth remains functional after session encryption, its labels match its measurements, historical limitations are explicit, and the unused cron no longer fails nightly where you can administer it.
 
-Correct service root, selected builder/Dockerfile, build target, Python runtime and copied files. Check whether the recent monorepo/root changes selected the wrong image or omitted the worker's source, dependency manifest or shared files.
+4. Make backups recoverable before converting production data
 
-Startup
+Reuse and finish the existing recovery implementation, including infra/vps/recovery-backup.py and its timer/configuration where still applicable. The audit found the configured pipeline inactive and its destination absent; investigate actual current state rather than assuming no backup exists anywhere.
 
-Actual start command, working directory and entrypoint agree with the image. Determine whether it is a long-running consumer, HTTP service or finite job before interpreting exit/health-check behavior.
+Establish the existing approved destination, recipient configuration, retention and access separation. An off-host copy must survive loss of the VPS. A local encrypted copy is useful but must not be reported as off-host recovery.
 
-Dependencies
+Verify encryption and integrity protection of the actual backup format. Backups containing configuration secrets need especially restricted access. Do not place a usable recovery private key beside its encrypted backup under the same access grant.
 
-Match imports and native libraries to the committed requirements/lock and actual Python version. Repair a demonstrated incompatibility; avoid blanket upgrades or rebuilding unrelated services.
+Cover PostgreSQL, necessary roles/configuration and storage objects with an explicit consistency strategy. Account for writes during capture, object manifests and missing-file retries. Avoid a database dump that restores references to uncaptured objects without documenting recovery behavior.
 
-Configuration and connectivity
+Enable and run the actual job when destination and key custody are available. Observe scheduled execution and failure visibility. A timer marked enabled is not proof of a usable backup.
 
-Required variable names are present and refer to the intended current queue/private database/storage. Follow the actual enabled client path, private DNS/network route and supported authentication. A variable existing is not proof it is used.
+Restore into an isolated environment with outbound jobs, notifications and production credentials disabled. Check accounts, relevant content, private media authority and application compatibility. Reapply deletion/restriction state needed to prevent restored data from becoming publicly accessible again.
 
-Database contracts
+Verify that recovery works using the intended recovery key arrangement in a separate process. Keep key versions needed by retained backups. Deleting a shared key is not a substitute for deleting one user's records.
 
-Link any missing function/table/column error to the migration ledger and actual deployed caller. Do not work around a missing transition by weakening validation.
+Use previously approved retention where applicable. If backup retention or an off-host destination was never settled, prepare a specific bounded recommendation and configuration; do not invent approval or buy storage. Complete code, local recovery rehearsal and all other independent work in the meantime.
 
-Memory or process termination
+A successful recoverable backup is required before irreversible production plaintext retirement or disk relocation. Backup failures must not disable ordinary deletion, safety or privacy-request processing.
 
-Check provider exit reason, memory/resource metrics and startup workload. Exit 137 alone is not proof of OOM. If memory is the cause, inspect measured model loading, concurrency/batch size and duplicate processes before proposing more resources.
+5. Build the encryption and key lifecycle foundation
 
-Persistent files and models
+Use a maintained cryptographic implementation and a small shared abstraction. Select the simplest complete design that meets the threat model. Versioned purpose-specific encryption keys may be sufficient for this MVP; per-record envelope encryption is optional, not a requirement to add complexity.
 
-Verify needed model/config/cache paths, permissions and mounts. Do not delete a working volume or force a large download because the local path changed.
+If using envelope encryption, implement the full wrapped data-key format and recovery path. A ciphertext envelope containing only a key ID, IV, tag and ciphertext does not describe how a separately generated data key is recovered.
 
-Queue semantics
+Implement:
 
-Preserve pending/in-flight work, leases, acknowledgment and retry behavior. Determine whether partial processing occurred before replaying a failed job.
+Authenticated encryption, such as AES-256-GCM through the existing maintained runtime library, with correctly generated nonces and full authentication tags.
 
-Railway can select a Dockerfile from the service's configured source root or a custom path, and its start-command override affects image startup. Inspect the deployed settings and actual build log together; do not infer the Python configuration from the main backend. Dockerfile selection, start-command behavior
+A strict versioned format with key ID, bounded lengths and authenticated context binding the ciphertext to its purpose, record and field. Prevent ciphertext copied between rows from being accepted in the wrong context.
 
-Fix the smallest demonstrated cause, then restart/redeploy the corrected authorized runtime. Verify:
+Independent purpose keys for encryption, low-entropy lookup protection and token verification. Do not reuse SESSION_SECRET for every new purpose.
 
-Successful startup with the expected interpreter, entrypoint and configuration.
+An active write key, supported older read keys, restartable rotation and a tested recovery procedure. Include rotation of lookup indexes where applicable.
 
-One small designated job through the worker's real permitted input → processing → output path, with an expected stored result or acknowledgment.
+Backend-only key storage through existing secret infrastructure, separated from the database and ordinary database exports. Installing a database Vault does not by itself protect against the database compromise this design targets.
 
-No lost or duplicate effect on a controlled retry/restart test where applicable.
+Explicit failures for missing keys, unknown formats and failed authentication. Never reinterpret damaged ciphertext as plaintext or silently switch back to unencrypted writes.
 
-A bounded observation through the startup/warm-up and at least one normal work/poll cycle, with actual duration recorded and no recurring crash or growing failure backlog.
+Logs containing error classes and safe correlation identifiers, not keys, plaintext, cookies, bearer tokens or decrypted payloads.
 
-Use test fixtures or existing permitted work; do not start a full re-embedding, scraper ingestion, historical backfill or expensive model-processing run merely to prove the service works. Keep legitimate current worker functionality operational. Preserve the existing restrictions on optional/unreviewed workloads; “Python” or “AI” alone does not classify the worker as optional, and repairing it does not authorize new processing purposes.
+Use synthetic fixtures to prove tamper rejection, context binding, old-key reads, new-key writes, restart recovery and interrupted rotation. Measure representative latency and CPU before/after; avoid decrypting entire tables for a simple page or counter.
 
-5. Align the other deployed services
+OWASP recommends choosing encryption layers according to the threat model and planning key separation and lifecycle. These are engineering requirements for this implementation, not a claim that every listed field is legally required to use the same cipher. OWASP cryptographic storage guidance.
 
-Inspect Railway patch fb3a0cbe-bb6b-48e6-900f-507b5d4527fa and the effective main-service settings. If the patch is still unapplied and its configuration matches the actual published commit, apply the necessary settings and verify the result. Do not replay a patch already applied or point a service to files absent from its image.
+6. Harden sessions, invitation tokens and short codes
 
-Preserve the main Node backend's repository-root Docker context, root shared/ dependencies, intended working directory/start command, media cleanup scheduler and established purge/alert configuration. Preserve working secrets and signing keys. Check actual enabled values rather than dumping .env.
+Sessions
 
-The three known Node jobs need compatible root/shared packaging, with their own commands retained:
+Minimize duplicated profile data in sessions, protect the remaining sensitive payload and replace stored reusable raw session identifiers with an appropriate one-way lookup representation. Preserve the signed browser-cookie contract. High-entropy random identifiers and short numeric codes need different treatment.
 
-verse rec worker: npm run compute:verseStats.
+Inventory every consumer of public.session, not just connect-pg-simple: Growth SQL, device lists, administrative revocation, account deletion, OAuth, cleanup and background workers.
 
-scrapper: npm run fetch:licensedAssets.
+Use minimal explicitly defined metadata outside the encrypted payload where necessary—for example, internal account reference, expiry and last activity. This remains personal operational data; do not label it anonymous. Update metadata and encrypted state consistently. Adapt Growth to this representation instead of giving SQL the encryption key to open JSON.
 
-audience daily: npm run compute:audienceDaily, but its schedule was deliberately suspended and its purpose remains disabled.
+Preserve the store methods actually used, rolling expiry, touch behavior, OAuth state, concurrent requests, session regeneration, logout, logout-all, password-change revocation and restart behavior. Prevent a late touch or stale request from resurrecting a revoked session. Reject corrupted authenticated state safely without creating a signed-in fallback.
 
-Do not restore a suspended schedule or grant credentials to paused audience processing just to make a dashboard green. Check the actual intended enablement of every job. Test supported startup/no-op behavior for paused jobs and actual bounded execution for enabled jobs, without enabling unreviewed source ingestion. Align the Python service independently according to its discovered requirements.
+Preserve existing sessions through a bounded migration path where practical. Do not silently log everyone out to simplify backfill. Narrow the session database role from general superuser access where compatible, with only necessary table/function permissions.
 
-Verify Vercel, backend and admin are serving the intended source. Correct demonstrated route, environment, CORS/session, build-root or asset-version mismatches. Preserve the existing design and all consolidated work; this is a deployment repair pass.
+Tokens and codes
 
-6. Verify the private data plane and media behavior with evidence
+Hash high-entropy invitation tokens for validation where recoverability is unnecessary. Preserve existing invite links, expiry, revocation and atomic use limits.
 
-Keep two questions separate:
+If an authorized owner must retrieve the same invitation link later, preserve that feature using a separately protected recoverable value or another explicit compatible design. Do not break “copy invite” by deleting its only recoverable representation.
 
-Does any enabled production caller actually use the retired Supabase endpoint?
+For low-entropy verification codes, use a secret-keyed verifier, with purpose and stable record/account binding, outside-database key custody, expiry, rate/attempt limits and atomic single consumption. Handle resend and concurrent attempts correctly.
 
-Does the retired service independently expose old files through public URLs?
+Keep appropriate existing password hashing and high-entropy claim-token hashing. Do not replace password hashes with reversible encryption.
 
-The prior reports did not demonstrate an active production connection merely by naming an old S3 environment value. Trace the retired project identifier/hostname to real configuration consumers and enabled code paths, using focused runtime evidence where available. Distinguish compatibility parsing of historical URLs from an outgoing fetch to the retired host. A short period without log entries is not proof that a callable fallback never runs.
+Eliminate raw session/token leakage from logs and unnecessary tables. Assess existing sensitive logs under their retention rules; do not erase unrelated audit evidence.
 
-Report each conclusion as evidenced: active dependency, unused configuration, historical-reference handling, or unresolved. Do not describe the current private data plane as broken without an actual failing path. If a production caller incorrectly uses the retired host, repair it to the approved current private connection. Remove obsolete configuration only after identifying its consumers.
+Acceptance: password/Discord/Google authentication, callback state, device management, Growth, revocation and lifecycle cleanup work through the real session adapter. Prove that unsigned-ID replay is rejected where expected; report any actual bypass precisely.
 
-Separately verify current and known retired public-delivery routes using authorized metadata and small designated/suitable test objects. Close the self-managed raw-public bypass at the supported gateway cutover point and prove legitimate public delivery still works through Rora. For the retired project tsghhaohnxlbdsrawsbc, use its own available authorized admin access if actual closure is needed. Never send the self-managed service-role key to that different project. If access is missing, state the precise proven exposure and required action; do not block unrelated migration or Python repair work on that credential.
+7. Encrypt selected private identifiers and birthdays
 
-Run the existing live media acceptance with small fixtures:
+Implement targeted protection for private email/contact records, birthdays and their necessary duplicate copies. Keep intentionally public profile fields public under their existing audience choices.
 
-Public user-upload and genuinely public Resource delivery produces a real warm CDN HIT and reduces origin requests/bytes, with actual evidence rather than response-size assumptions.
+Private identifiers and lookup
 
-Restricted/DM/member-only media denies outsiders and is not shared-cacheable.
+Map copies across accounts, temporary signup, verification, OAuth identities, sessions, reservations/waitlists and rights/support records. Minimize unnecessary copies before encrypting them.
 
-Actual removal, replacement or audience change revokes the relevant original and known transformed/query/alias variants, including warmed GET/HEAD/Range/conditional behavior.
+Where equality lookup is necessary, use a domain-separated keyed blind index with established normalization and uniqueness semantics. An index of an email still permits linkage; it is not anonymization. Preserve concurrent uniqueness checks, account recovery and anti-enumeration behavior.
 
-Shared files survive only through legitimate remaining references, with the right audience. Last-reference cleanup completes through the durable worker.
+Trace every SQL function, trigger and application lookup before changing storage. Preserve admin and rights-request search contracts. Do not silently remove substring search, decrypt every row without a bound, or introduce a plaintext shadow column to make the migration look finished. For the small beta, a bounded authorized backend search may be appropriate; measure it and document its limit.
 
-Purge failure/retry, the real refill-drain interval, second purge, generation/lease handling and deployed attention behavior work without losing queued tasks.
+Keep decryption projections narrow: an authorized count endpoint should not decrypt contact details merely because a generic model returns them.
 
-Do not disable useful public caching, require per-upload manual approval for ordinary uploads or bypass authorization to make tests pass. The 307 unsupported historical independent assets remain contained under the existing rules; this is not an instruction for a new source-rights audit or automatic license approval.
+Birthdays and eligibility
 
-7. Test user flows, policy state and the authorized notice
+Encrypt the birthday while maintaining trusted server-side minimum-age enforcement and appropriate eligibility metadata. Do not accept a client-supplied is_eligible flag as the replacement for existing validation or database safeguards.
 
-Use designated test accounts/media and do not impersonate or alter the roughly 40 dormant real account holders. Test the deployed integration:
+Avoid storing a plaintext “18th birthday” or equivalent transition date that reveals the original birthday. Use a bounded authorized recheck mechanism where age transitions matter. Turning 18 must not automatically make previously restricted profile or contact choices public.
 
-Signup and actual persisted birthday; rejection of invalid/under-minimum dates; existing-account review/correction behavior.
+Prove signup, OAuth completion, missing/invalid dates, 15/16/17/18 boundaries, leap-day/calendar handling, birthday corrections, underage restrictions and existing-account gates. Migrate database constraints and trusted write paths coherently rather than dropping age protections because SQL can no longer read the original column.
 
-Login, session, password reset and logout; the legal overlay's exit path; protected admin/role separation.
+Acceptance: private identifiers and birthday values are protected in the selected active stores, all required lookups work, age enforcement remains effective and legacy plaintext is explicitly tracked until retired.
 
-Exact displayed Terms agreement and Privacy acknowledgment, with correct stored version provenance.
+8. Protect private conversation content and operational records
 
-Main/Verse navigation, representative recipe views, feed links and the landing/admin integration most exposed to this release's changes.
+Apply the same staged approach to private messages and sensitive previews/case text identified in the audit. Include Main DMs, Verse messages and conversation surfaces according to their actual audience; do not describe deliberately public posts as secret.
 
-Public legal/history/contact/rights routes; current and upcoming policies correctly distinguished.
+Inventory message creation, edits, forwards, replies, notification previews, inbox previews, moderation reports, exports and realtime delivery. Encrypting only the principal message column leaves meaningful plaintext copies behind.
 
-A bounded test of voluntary deletion/recovery and Verse continuity, plus the existing urgent-removal paths where safely testable without affecting real users.
+Review SQL send/guard functions before changing bodies to ciphertext. Preserve authorization, membership, blocking, safety restrictions, size limits, idempotency and transaction behavior. Keep trusted content validation and the necessary database checks; do not bypass them to accept an opaque value.
 
-Preserve approved Terms r5/T19 and Privacy r6. The approved upcoming IDs are terms:2026-09-08.r5:d8976c930f732319 and privacy:2026-09-09.r6:6c07fc4c65bec7d8. Preserve the supported transitional current pair and self-declared minimum 16. Do not invent user agreement, operational staffing, a publication date or an already elapsed notice interval.
+Establish the record identity before context-bound encryption using existing identity allocation. Avoid unrelated key or schema redesign.
 
-The original harmless mailbox test is owner-accepted as closed; do not ask him to redo it. His contact remains rora-contact@rorasocial.com, checked regularly. An actual newly observed delivery failure still needs repair. Do not infer a fixed human response guarantee.
+Decrypt only after audience and role authorization. Preserve administrative access only where already justified and logged. Do not expose decrypted content in broad event streams, debug traces or generic errors.
 
-Keep the approved service-change email held until the intended application release is working, the relevant live checks pass and its notice links are verified. Then use the already authorized body in changes-notice.json, the existing sender and affected-recipient rules. Refresh/deduplicate the recipient list privately and use existing duplicate-send protection. Do not send marketing or new messages to other recipients.
+Preserve search, exports and reporting with an explicit compatible implementation. Do not adopt searchable-encryption machinery or a new search provider merely to avoid explaining a bounded MVP tradeoff.
 
-Record real public availability, then actual sending/delivery evidence in chronological order under the supported event definitions. Derive the 30-day effective date from the required actual events with the existing UTC rounding. Do not pre-record delivery or claim provider acceptance proves universal receipt. Keep the linked notice's timing truthful as events become known.
+Keep edits, deletion, recovery, legal holds and queued purges coherent across previews and derivative copies. An encrypted backup is still a retained copy.
 
-The current check:legalActivation command is read-only. Do not call it automatic activation or say it is scheduled unless a real schedule exists. Establish the supported durable due-date checking/attention mechanism where authorized, and accurately document any later catalog-generation/publication step still required. Do not bypass activateLegalCatalog.mjs prerequisites or activate upcoming terms early. Future applicability and completed engineering work are different statuses.
+For IP addresses and diagnostic records, minimize by purpose. Use truncation or keyed representation where exact recovery is unnecessary, and restricted encrypted storage where exact values remain needed. Preserve IPv4/IPv6 correctness, rate limiting, allowlists and abuse controls. Do not replace an IP with an irreversible value where an existing security decision requires the original.
 
-8. Repair, verify and report without reopening the project
+File bytes and attachment metadata require their own coverage statement. Message encryption alone does not encrypt a stored attachment. Keep public image caching intact and restricted media behind its existing gateway; use backup/storage-layer protection for file-at-rest coverage unless a separate compatible file-encryption design is justified within this task.
 
-Prioritize actual outages, schema incompatibility, lost writes, privacy/access failures and broken required jobs. Fix the demonstrated causes and repeat only the checks affected by those repairs. Do not start broad refactors, new legal research, another archive cycle or optional feature development.
+9. Assess and prepare storage-layer protection without an unsafe disk move
 
-Work in serial chunks. One substantial build/test/backup at a time; no subagents or parallel repository sweeps. Use bounded logs, targeted searches and the established nice/I/O/container limits. Do not trigger large model downloads or full data scans on the development host without a demonstrated necessity. Report progress at least every 60 seconds and release task-owned resources when finished.
+Use available provider evidence to determine OVH volume/snapshot protection and relevant Redis persistence protection. Record unavailable facts as unverified, not as confirmed exposure.
 
-Update the existing current report/runbook and progress checkpoint. Keep private logs, inventories, recipients, backups and credentials outside Git. Regenerate only affected source bindings through their real generator; do not disable integrity checks to accommodate a changed report.
+Disk encryption protects a different threat from application encryption: a mounted filesystem remains readable to an authorized live system. Likewise, queryable vectors can be protected by disk and backup encryption even when an ANN index cannot operate directly on opaque application ciphertext. PostgreSQL encryption options.
 
-Reconcile the existing readiness requirements against the evidence from this pass and the settled owner answers. Verify available provider/configuration facts yourself. Close each requirement only to the extent its own evidence supports it; a successful cache test does not establish unrelated mailbox, regional or retained-copy facts. Identify a genuinely remaining external fact specifically instead of copying the old questionnaire into the new report.
+If additional guest-volume encryption is warranted:
 
-Complete every independent authorized task before returning. If a genuine missing access grant, reserved source push or external action blocks one step, provide the exact reviewed change or operation needed and its consequence. Do not return a fresh list of hypothetical owner decisions.
+Prefer an existing suitable approved volume and a planned transfer over in-place repartitioning of the only production disk. Do not create a huge loopback file or risk exhausting root storage.
 
-The final report must plainly state:
+Prepare the mount layout, ownership, PostgreSQL/storage/WAL/config coverage, unlock method, recovery, reboot behavior and rollback commands.
 
-The Python worker's exact identity, root cause with evidence, repair, deployed build/configuration, successful job result and observation duration. Separate an observed repair from a still-unverified hypothesis.
+Verify recovery and available capacity before moving anything. A key stored openly in the same captured disk weakens protection against that capture.
 
-Production migrations applied in this pass, verified ledger/hash status and any actual remaining pending identities.
+Perform a production move only with an authorized maintenance window and adequate storage. If this needs a new purchase or owner-held unlock arrangement, finish the executable plan and include that exact action at the end.
 
-Effective service settings, enabled/paused jobs and successful runtime behavior.
+Do not block independent session, token, backup or field-encryption implementation on a new disk purchase. Do not report “all data encrypted at rest” while file bytes, logs, snapshots or old copies remain outside verified coverage.
 
-Deployed app/account/media tests, failures corrected and the actual remaining limitations.
+10. Migration, retained copies and rollout
 
-Evidence for current private-data-plane routing and the separate retired-storage findings.
+Use one migration ledger and the existing deployment path. Each change needs target verification, preflight, compatibility classification, resumability and a recovery path. Preserve applied migration identities and hashes.
 
-Policy current/upcoming IDs, real notice outcomes and any correctly labelled future activation work.
+Implement additive schema changes first. Apply those compatible with running code using existing authorization and credentials. Batch backfills by stable identifiers, with checkpoints, bounded locks, timeouts and checks against concurrent edits. Do not capture real plaintext in verification logs or repository fixtures.
 
-Actual local and serving commit/deployment identities; any source repair still awaiting Joshua's reserved push, without claiming it is already live.
+Introduce new writes and compatible reads in a deliberate deployment sequence. A dual-write period still leaves plaintext; record it as transitional, with an explicit retirement condition. Remove plaintext only after all application instances, workers, SQL readers and operational tools use the new representation and recovery is proven.
 
-Do not finish at “the fix is prepared” when the authorized database/configuration/runtime action can be executed. Do not claim “everything complete” while the Python worker still fails, registered required migrations remain unapplied, or a local patch has not reached the service being tested.
+Do not let failed decryption trigger plaintext fallback. Do not roll back to an old binary that cannot read newly encrypted records. Provide a compatible rollback version or explicit recovery procedure; preserve keys, restrictions, deletion state and migration receipts.
+
+Inventory old migration_backup tables, exports, snapshots and logs by purpose, not merely age or schema name. Remove unneeded plaintext copies through approved retention/hold decisions after recovery verification. Do not mass-drop an entire backup schema because it contains old data. State when database/WAL/snapshot remnants remain subject to storage retention rather than claiming SQL updates instantly erase physical history.
+
+Check the deployed scheduler and cleanup behavior, not just local function calls. Keep essential deletion, retention and safety work independent of unrelated future policy selection or optional analytics approval. This preserves the A02 requirement.
+
+11. Policy reconciliation and focused regression
+
+Review actual selected policy wording and relevant drafts against the delivered behavior. Make only necessary changes concerning operational Growth, protected storage, authorized access, provider/backup copies and retention. Do not reopen Terms liability decisions or rewrite the whole legal package.
+
+Avoid absolute claims such as “all information is encrypted,” “only you can read your messages,” or “deleting your account immediately removes every copy.” Describe verified coverage and limitations plainly. Preserve immutable versions and create a new reviewed identity if a body changes. Assess the existing notice plan against the actual redline; neither silently reset every date nor pretend prior wording approval covers new text.
+
+Produce the exact minimal redline and implementation bindings. Stage any required unapproved publication change for the single owner checklist. Technical protection and necessary lifecycle work should not depend on fabricating a policy approval flag.
+
+Run focused tests that address the actual migration risk:
+
+Area
+
+Required evidence
+
+Growth
+
+Account creation/deletion, baseline accuracy, activity limitations, privileges, polling/SSE and operation with encrypted sessions
+
+Backup
+
+Actual capture, scheduled execution where available, isolated restore, key recovery and deletion/restriction reconciliation
+
+Cryptography
+
+Authentication failure, context binding, rotation, missing keys, interrupted backfill and independent recovery
+
+Authentication
+
+Password and OAuth flows, old/new sessions, concurrent touch/revocation, invites, verification codes and device controls
+
+Eligibility/contact
+
+Age boundaries and corrections, private defaults, uniqueness, recovery, disconnect and authorized search
+
+Conversations
+
+Authorized reads/writes, outsider denial, blocks, previews, notifications, edits, export, removal and holds
+
+Media
+
+Ordinary public upload/cache HIT, private audience denial and deletion/purge behavior remain unchanged
+
+Operations
+
+No plaintext secrets in evidence, working retention jobs, bounded resource use and compatible rollout/rollback
+
+Recheck applicable A01–A10 repairs: private previews, lifecycle jobs, cross-Verse blocks, teen defaults, AI/reset controls, Discord sharing, session logging, backups, case handling and upload validation. Reuse valid evidence for untouched areas; do not run a new broad audit or claim unrelated findings closed merely because encryption passed.
+
+Use synthetic accounts and fixtures. Real provider authentication, production multipart routes or production schedules not exercised must be identified precisely. Builds and mocked tests are not live deployment proof. Stop repeating broad tests once the concrete remaining risk is resolved.
+
+12. Deliver, commit and leave one owner handoff
+
+Create one concise report folder with:
+
+A status table for Growth, backup/recovery, keys, sessions/tokens, private identifiers, birthdays, conversations/previews, diagnostics and storage-layer coverage. Separate implemented, migration applied, backfill complete, live verified and owner-dependent.
+
+Migration receipts and remaining ordered transitions, safe checkpoint/rollback instructions and exact source commit IDs. Include actual schema/data verification; no secret values or private content.
+
+The field/copy coverage matrix, restore/rotation proof and residual limitations. State exactly where plaintext still exists and why.
+
+Any minimal policy redline with its version/approval status.
+
+One executable deployment handoff using the real service names and existing runner. Include post-deployment checks and expected outcomes. It must not require another agent to invent missing implementation.
+
+One final owner-only actions table: exact action, reason it cannot be completed with available authority/access, recommended choice, prepared command or destination, and the verification that follows.
+
+Appropriate owner-only items include a missing off-host destination or key-recovery custody, a paid volume/maintenance window, unavailable provider evidence, an actual new policy wording approval, and owner-controlled push/application rollout. Existing authorizations must not be asked again. Available code fixes, tests, compatible migrations and accessible configuration are your work, not owner tasks.
+
+Commit the completed scoped source, migrations and concise evidence. Keep secrets, database dumps, decrypted fixtures and bulky recovery artifacts out of Git. Preserve unrelated edits and do not create another full Rora checkout.
+
+Finish condition: all implementation work possible with current access is completed and committed; applied changes are verified within their actual environment; owner-controlled cutover has a ready-to-run sequence; and any remaining owner action is specific and unavoidable. Report the actual state without promising that encryption makes Rora immune to breaches, complaints or lawsuits.
