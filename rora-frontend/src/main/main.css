@@ -81,7 +81,7 @@ body.main-shell-viewport-lock {
   font-family: "Sora","Space Grotesk","Trebuchet MS",sans-serif;
   text-align: initial;
   isolation: isolate;
-  background-color: var(--rora-tone-000000-a1);
+  background-color: var(--rora-page-base);
   overflow: hidden;
   overflow-x: hidden;
   overscroll-behavior: none;
@@ -121,7 +121,7 @@ body.main-shell-viewport-lock {
 .main-shell-bg-layer {
   position: absolute;
   inset: 0;
-  background-color: var(--rora-tone-000000-a1);
+  background-color: var(--rora-page-base);
   background-position: center center;
   background-repeat: no-repeat;
   background-size: var(--main-shell-bg-size, cover);
@@ -1014,7 +1014,7 @@ body.main-shell-viewport-lock {
     min-height: 100svh;
     max-height: 100dvh;
     overflow: hidden;
-    background: var(--rora-tone-000000-a1);
+    background: var(--rora-page-base);
   }
 
   .main-shell-root.is-phone :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select, [contenteditable="true"]) {
@@ -6435,7 +6435,7 @@ body.main-shell-viewport-lock {
   max-height: min(73vh, 999px);
   display: block;
   object-fit: contain;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-media-backdrop);
   margin: 0 auto;
 }
 
@@ -7446,7 +7446,7 @@ body.main-shell-viewport-lock {
   border-radius: 9px;
   border: 1px solid var(--rora-edge-a10);
   overflow: hidden;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-media-backdrop);
 }
 
 .main-friend-post-media {
@@ -9453,7 +9453,7 @@ body.main-shell-viewport-lock {
   justify-content: center;
   padding: max(72px, env(safe-area-inset-top)) 0 max(18px, env(safe-area-inset-bottom)) 0;
   overflow: hidden;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-media-backdrop);
   color: var(--rora-tonetype-ffffff-a1);
 }
 
@@ -11545,7 +11545,7 @@ body.main-shell-viewport-lock {
   position: relative;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-page-base);
 }
 
 .main-verse-preview-page {
@@ -11600,7 +11600,7 @@ body.main-shell-viewport-lock {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: var(--rora-tone-000000-a1);
+  background-color: var(--rora-page-base);
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -17178,7 +17178,7 @@ body.main-shell-viewport-lock {
   height: 100%;
   display: block;
   object-fit: cover;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-media-backdrop);
 }
 .main-profile-focused-media-asset.is-zoomable {
   cursor: zoom-in;
@@ -27930,7 +27930,7 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-group-create-sheet {
     height: min(56dvh, 470px);
     max-height: min(56dvh, 470px);
-    background: var(--rora-tone-000000-a1);
+    background: var(--rora-page-base);
     transition:
       transform .28s cubic-bezier(.32, .72, 0, 1),
       height .34s cubic-bezier(.32, .72, 0, 1),
@@ -28103,7 +28103,7 @@ body.main-shell-viewport-lock {
     min-height: 0;
     padding: 0;
     overflow: hidden;
-    background: var(--rora-tone-000000-a1);
+    background: var(--rora-page-base);
     border-radius: 0;
   }
 
@@ -28113,7 +28113,7 @@ body.main-shell-viewport-lock {
      `isPhone` gate in VersesSection.jsx that nulls the shell background
      for this view. */
   .main-shell-root.is-phone .main-verses-section.is-phone-verses[data-phone-verse-view="owned"] {
-    background: var(--rora-tone-000000-a1);
+    background: var(--rora-page-base);
   }
 
   .main-shell-root.is-phone .main-verses-section.is-phone-verses .main-verses-mobile {
@@ -30466,7 +30466,7 @@ body.main-shell-viewport-lock {
     align-items: center;
     justify-content: center;
     padding: calc(var(--mobile-safe-top) + 56px) 0 calc(var(--mobile-safe-bottom) + 18px);
-    background: var(--rora-tone-000000-a1);
+    background: var(--rora-page-base);
     color: var(--rora-tonetype-ffffff-a1);
     animation: main-profile-phone-post-viewer-in .2s ease both;
   }
@@ -30537,7 +30537,7 @@ body.main-shell-viewport-lock {
     max-width: 100vw;
     max-height: 100%;
     object-fit: contain;
-    background: var(--rora-tone-000000-a1);
+    background: var(--rora-page-base);
   }
 
   .main-shell-root.is-phone .main-profile-phone-post-empty {
@@ -31018,13 +31018,13 @@ body.main-shell-viewport-lock {
     align-items: center;
     gap: 12px;
     padding: 20px 16px 12px;
-    background: var(--rora-tone-000000-a1);
+    background: var(--rora-page-base);
     border-bottom: 1px solid var(--rora-edge-a07);
     touch-action: none;
     cursor: grab;
   }
   .main-shell-root.is-phone .main-share-sheet-card.is-profile-sheet .main-share-sheet-head {
-    background: var(--rora-tone-000000-a1);
+    background: var(--rora-page-base);
   }
   .main-shell-root.is-phone .main-share-sheet-head::before {
     content: "";
@@ -31091,7 +31091,7 @@ body.main-shell-viewport-lock {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(--rora-tone-000000-a1);
+    background: var(--rora-page-base);
   }
   .main-settings-shell.is-phone-settings .main-settings-top {
     flex: 0 0 auto;
@@ -31538,7 +31538,7 @@ body.main-shell-viewport-lock {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(--rora-tone-000000-a1);
+    background: var(--rora-page-base);
   }
   .main-verse-root-top {
     flex: 0 0 auto;

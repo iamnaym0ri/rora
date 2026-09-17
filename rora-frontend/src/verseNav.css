@@ -11,7 +11,7 @@
   min-height: 100vh;
   min-height: 100dvh;
   padding: 24px;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-page-base);
   color: var(--rora-tonetype-f6f8fc-a95);
   text-align: center;
 }

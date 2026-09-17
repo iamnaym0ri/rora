@@ -4,7 +4,7 @@ html, body {
   width: 100vw;
   min-height: 100vh;
   overflow-x: hidden;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-page-base);
 }
 
 *,
@@ -18,7 +18,7 @@ html, body {
   min-height: 100vh;
   display: block;
   text-align: initial;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-page-base);
 }
 
 
@@ -364,13 +364,13 @@ p {
   align-items: center;
   padding: 18px;
   overflow: hidden;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-page-base);
 }
 
 .auth-bg {
   position: absolute;
   inset: 0;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-page-base);
 }
 
 .auth-overlay {
@@ -1021,7 +1021,7 @@ p {
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  background: var(--rora-tone-000000-a1);
+  background: var(--rora-page-base);
   color: var(--rora-tonetype-f4f8ff-a95);
   overflow-x: hidden;
 }

@@ -110,6 +110,37 @@ function parityAlpha(darkAlpha) {
 }
 
 /**
+ * Light alpha for TEXT.
+ *
+ * Two corrections over plain parity, both found by measuring rendered pages.
+ *
+ * It is solved against WHITE rather than the page tone. Parity against the page
+ * is not enough, because the text does not sit on the page — it sits on cards,
+ * which are the brightest surface in the interface and therefore the harshest
+ * ground. Solving against the page produced text measuring 4.14:1 on a card
+ * where dark had been comfortably above 4.5.
+ *
+ * And where dark cleared the reader floor, light has to clear it too, not
+ * merely match dark's number. Matching a 4.6 with a 4.4 is parity by
+ * arithmetic and a regression to the person reading. Text that never cleared
+ * 4.5 in dark is decorative — a disabled label, a faint hint — and is matched
+ * rather than darkened, so this does not quietly restyle the existing design.
+ */
+function textAlpha(darkAlpha) {
+  const target = ratio(over(DARK_INK, darkAlpha, DARK_SURFACE), DARK_SURFACE);
+  const floor = target >= TEXT_INTENT ? TEXT_FLOOR : 0;
+  let best = 1;
+  let bestErr = Infinity;
+  for (let a = 0.002; a <= 1; a += 0.002) {
+    const got = ratio(over(LIGHT_INK, a, LIGHT_WORST_GROUND), LIGHT_WORST_GROUND);
+    if (got < floor) continue;
+    const err = Math.abs(got - target);
+    if (err < bestErr) { bestErr = err; best = a; }
+  }
+  return best;
+}
+
+/**
  * Light alpha for a fill. Compressed at the low end where the value is a wash,
  * relaxing toward 1:1 at the high end where it is effectively text and must
  * keep its weight. The exponent is fitted to the hand-tuned anchors that the
@@ -157,9 +188,60 @@ function toneForLuminance(target) {
   return { r: Math.round(best.r), g: Math.round(best.g), b: Math.round(best.b) };
 }
 
-/** Light counterpart of a dark-theme SURFACE tone: mirror luminance. */
-function lightTone({ r, g, b }) {
-  return toneForLuminance(1 - lum({ r, g, b }));
+/* CIE L* — perceptual lightness. Relative luminance is the wrong scale for
+   comparing dark surfaces: #050607 and #0b0d10 differ by 0.002 in luminance and
+   are plainly different to the eye, because vision is roughly cube-root in the
+   dark. L* says 2 and 4, which is the difference a person actually sees. */
+const lstar = (c) => {
+  const y = lum(c);
+  return 116 * (y > 0.008856 ? Math.cbrt(y) : 7.787 * y + 16 / 116) - 16;
+};
+
+/** Nearest colour on the light palette's ink→white axis at a given L*. */
+function toneForLightness(target) {
+  let best = WHITE_RGB;
+  let bestErr = Infinity;
+  for (let t = 0; t <= 1; t += 0.002) {
+    const c = mix(LIGHT_INK, WHITE_RGB, t);
+    const err = Math.abs(lstar(c) - target);
+    if (err < bestErr) { bestErr = err; best = c; }
+  }
+  return { r: Math.round(best.r), g: Math.round(best.g), b: Math.round(best.b) };
+}
+
+/**
+ * Light counterpart of a dark-theme SURFACE tone.
+ *
+ * A straight `1 - luminance` mirror does two things wrong, and both showed up
+ * as an interface with no structure left in it:
+ *
+ *   It COLLAPSES. Every dark surface sits in a sliver of luminance just above
+ *   black, so every one of them mirrors to a sliver just below white. A panel
+ *   inside a panel inside the page came out as three indistinguishable whites.
+ *
+ *   It INVERTS elevation. Darkest becomes lightest, so the page — the lowest
+ *   surface there is — mirrored to the whitest tone in the interface, and
+ *   everything raised above it came out darker than it. Backwards.
+ *
+ * Dark surfaces are therefore mapped ORDER-PRESERVING through L*: lower in the
+ * dark stack stays lower in the light stack, spread across a band wide enough
+ * to see. A tone that is *light* in dark mode is not a surface but a highlight
+ * — an inverted chip, a selected row — and that one does still flip.
+ */
+const DARK_SURFACE_LIMIT = 50;   // L* below this is a surface, above it a highlight
+/* The band has to start at or just above the page tone, not below it.
+   --rora-page-base is #f5f6f9, which is L* 97. A band starting at 90 put every
+   mapped surface BELOW the page, so panels rendered as recessed grey boxes on a
+   lighter ground — elevation inverted again, one level up from the bug this
+   mapping was written to fix, and the interface read as muddy rather than
+   overshone. Starting just above the page keeps raised things raised. */
+const LIGHT_BAND_FLOOR = 96.5;   // just above the page tone (L* 97 is #f5f6f9)
+const LIGHT_BAND_SLOPE = 0.72;   // reaches white around the top of the dark stack
+
+function lightTone(c) {
+  const l = lstar(c);
+  if (l >= DARK_SURFACE_LIMIT) return toneForLuminance(1 - lum(c));
+  return toneForLightness(Math.min(100, LIGHT_BAND_FLOOR + l * LIGHT_BAND_SLOPE));
 }
 
 /**
@@ -174,14 +256,30 @@ function lightTone({ r, g, b }) {
  */
 function lightToneText({ r, g, b, a }) {
   const target = ratio(over({ r, g, b }, a, DARK_SURFACE), DARK_SURFACE);
-  let best = LIGHT_INK;
+  // Solved against WHITE, and held to the reader floor where dark cleared it —
+  // for the same reasons as textAlpha above. This text sits on cards, not on
+  // the page, and solving against the page left a 4.14:1 eyebrow where dark had
+  // been comfortably readable.
+  const floor = target >= TEXT_INTENT ? TEXT_FLOOR : 0;
+  // Alpha is searched alongside the colour. At 56% opacity even pure ink only
+  // reaches about 4.1:1 on white, so a solver that varies colour while holding
+  // alpha fixed cannot clear the floor at all — it just returns the darkest
+  // colour it has and still fails. Where the original alpha cannot carry the
+  // requirement, the alpha rises to meet it.
+  let best = { c: LIGHT_INK, a };
   let bestErr = Infinity;
-  for (let t = 0; t <= 1; t += 0.002) {
-    const c = mix(LIGHT_INK, WHITE_RGB, t);
-    const err = Math.abs(ratio(over(c, a, LIGHT_SURFACE), LIGHT_SURFACE) - target);
-    if (err < bestErr) { bestErr = err; best = c; }
+  for (const alpha of [a, ...Array.from({ length: 50 }, (_, i) => a + (1 - a) * ((i + 1) / 50))]) {
+    for (let t = 0; t <= 1; t += 0.004) {
+      const c = mix(LIGHT_INK, WHITE_RGB, t);
+      const got = ratio(over(c, alpha, LIGHT_WORST_GROUND), LIGHT_WORST_GROUND);
+      if (got < floor) continue;
+      // Prefer the original alpha: a penalty keeps the search from reaching for
+      // opacity when a darker colour at the author's alpha already works.
+      const err = Math.abs(got - target) + (alpha - a) * 2;
+      if (err < bestErr) { bestErr = err; best = { c, a: alpha }; }
+    }
   }
-  return { r: Math.round(best.r), g: Math.round(best.g), b: Math.round(best.b) };
+  return { r: Math.round(best.c.r), g: Math.round(best.c.g), b: Math.round(best.c.b), a: best.a };
 }
 
 /* Stable, collision-free token name derived from the literal itself.
@@ -258,6 +356,31 @@ function hslToRgb({ h, s, l }) {
    does not become near-black on light just to match its old ratio. */
 const TEXT_FLOOR = 4.5;
 const TEXT_CEILING = 7;
+/* Dark contrast at or above this means the author intended readable body text,
+   so light has to clear the reader floor. Below it the value is deliberately
+   recessive — a faint hint, a disabled label — and is matched to dark instead,
+   so the hierarchy the design already has is not flattened by forcing every
+   muted string to full contrast. */
+const TEXT_INTENT = 4.0;
+
+/* The hardest light surface for dark text to sit on.
+ *
+ * Not white: white is the EASIEST. Once the surface stack was spread across L*
+ * 90-100 the lowest surfaces became a light grey, and dark text on grey has
+ * less contrast than the same text on white — so solving against white was
+ * optimistic and left 4.29:1 where it had promised 4.5. Solving against the
+ * bottom of the light band guarantees the floor holds on every surface in it,
+ * at the cost of text on a pure-white card being slightly better than required. */
+const LIGHT_WORST_GROUND = (() => {
+  let best = WHITE_RGB;
+  let bestErr = Infinity;
+  for (let t = 0; t <= 1; t += 0.002) {
+    const c = mix(LIGHT_INK, WHITE_RGB, t);
+    const err = Math.abs(lstar(c) - LIGHT_BAND_FLOOR);
+    if (err < bestErr) { bestErr = err; best = c; }
+  }
+  return best;
+})();
 
 function lightHue({ r, g, b, a }) {
   const { h, s } = rgbToHsl({ r, g, b });
@@ -434,10 +557,11 @@ function lightValue(name, darkValue) {
   const c = parseRgba(darkValue);
   if (!c) return darkValue;
   if (name.startsWith("--rora-ink-a")) return `rgba(11, 15, 25, ${fmtAlpha(compressedAlpha(c.a))})`;
-  // Text and lines share the solver: both must stay equally legible, and
-  // neither may be quietly faded to make the light theme feel airier.
-  if (name.startsWith("--rora-edge-a") || name.startsWith("--rora-type-a")) {
+  if (name.startsWith("--rora-edge-a")) {
     return `rgba(11, 15, 25, ${fmtAlpha(parityAlpha(c.a))})`;
+  }
+  if (name.startsWith("--rora-type-a")) {
+    return `rgba(11, 15, 25, ${fmtAlpha(textAlpha(c.a))})`;
   }
   if (name.startsWith("--rora-shade-a")) return `rgba(9, 12, 20, ${fmtAlpha(shadeAlpha(c.a))})`;
   // A veil keeps its strength and swaps its polarity: the job is "push the
@@ -449,7 +573,7 @@ function lightValue(name, darkValue) {
     return `rgba(${k.r}, ${k.g}, ${k.b}, ${fmtAlpha(c.a)})`;
   }
   const l = name.startsWith("--rora-tonetype-") ? lightToneText(c) : lightTone(c);
-  return `rgba(${l.r}, ${l.g}, ${l.b}, ${fmtAlpha(c.a)})`;
+  return `rgba(${l.r}, ${l.g}, ${l.b}, ${fmtAlpha(l.a ?? c.a)})`;
 }
 
 const order = (n) => (n.startsWith("--rora-ink-a") ? 0 : n.startsWith("--rora-type-a") ? 1 : n.startsWith("--rora-edge-a") ? 2 : n.startsWith("--rora-shade-a") ? 3 : n.startsWith("--rora-veil-a") ? 4 : 5);
