@@ -224,6 +224,17 @@ have passed; if a notice were shown earlier, #p12 would have to describe the par
 - **After step 6, before step 9.** Keep the candidate build. Set `RORA_PROTECTED_FIELDS=dual`,
   `RORA_PROTECTED_CONVERSATIONS=dual`, `RORA_SESSION_LEGACY_READS=true` and `RORA_INVITE_LEGACY_LOOKUP=true`, and
   deploy the change. The readable values are still present.
+
+  ⟳⟳ That reverts the modes and the data, not the schema: step 6 replaces function bodies and nothing in the
+  repository recorded what they were. `evidence/pre-sealed-definitions.json` now does — captured from production at
+  01:14:36Z on 17 Sept by `scripts/captureSealedPhaseRollback.mjs`, which is read-only and re-runnable. Its
+  `rollback` map says what to do per object, and the split matters: only **four functions**
+  (`guard_age_settings_v1`, `reapply_age_privacy_v1`, `record_signup_eligibility_v1`,
+  `require_registration_birthday_v1`), the `corrected_age_privacy` trigger and the `rora_birth_date_eligible`
+  constraint are *replaced* and carry recorded DDL to re-apply. The other five (`save_user_v2`,
+  `validate_birth_date_v1`, `protective_age_v2`, `review_account_birthday_v2`,
+  `correct_queued_eligibility_closure_v2`) do not exist before step 6 at all — they are created by it, so undoing
+  them is a `DROP`, and there is nothing to restore.
 - **After step 9.** Keep the candidate build and set the same four values. Then write the readable copies back
   from their envelopes:
 

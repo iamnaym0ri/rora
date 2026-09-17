@@ -1,0 +1,107 @@
+{
+  "capturedAt": "2026-09-17T01:14:36.705Z",
+  "functions": {
+    "correct_queued_eligibility_closure_v2": null,
+    "guard_age_settings_v1": [
+      {
+        "signature": "guard_age_settings_v1()",
+        "ddl": "CREATE OR REPLACE FUNCTION public.guard_age_settings_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE protected boolean; baseline jsonb; p text; parts text[]; old_value jsonb; next_value jsonb;\nBEGIN\n SELECT public.protective_age_v1(birth_date) INTO protected FROM public.rora WHERE id=NEW.user_id;\n protected:=coalesce(protected,true);\n baseline:=public.protective_settings_v1(NEW.settings);\n FOREACH p IN ARRAY ARRAY['privacy.profileVisibility','privacy.linkedAccountsVisibility','privacy.directMessagePolicy','privacy.friendRequestPolicy',\n 'verseSystem.data.allowPersonalization','verseSystem.data.allowTasteLearning','verseSystem.data.allowCooccurrenceLearning'] LOOP\n  IF NOT protected AND p<>'privacy.linkedAccountsVisibility' THEN CONTINUE; END IF;\n  parts:=string_to_array(p,'.');next_value:=NEW.settings #> parts;\n  IF next_value IS NULL OR (TG_OP='INSERT' AND NOT EXISTS(SELECT 1 FROM public.privacy_choices WHERE user_id=NEW.user_id AND path=p AND value=next_value)) THEN\n   -- Fill parent objects first; jsonb_set alone cannot create missing parents.\n   IF parts[1]='privacy' THEN NEW.settings:=NEW.settings||jsonb_build_object('privacy',coalesce(NEW.settings->'privacy','{}')||jsonb_build_object(parts[2],baseline #> parts));\n   ELSE NEW.settings:=NEW.settings||jsonb_build_object('verseSystem',coalesce(NEW.settings->'verseSystem','{}')||jsonb_build_object('data',coalesce(NEW.settings #> '{verseSystem,data}','{}')||jsonb_build_object(parts[3],false))); END IF;\n  ELSIF next_value IS DISTINCT FROM (baseline #> parts) AND NOT EXISTS(SELECT 1 FROM public.privacy_choices WHERE user_id=NEW.user_id AND path=p AND value=next_value) THEN\n   IF TG_OP='UPDATE' AND next_value IS DISTINCT FROM (OLD.settings #> parts) THEN RAISE EXCEPTION 'privacy_choice_required' USING ERRCODE='42501'; END IF;\n  END IF;\n END LOOP;\n RETURN NEW;\nEND $function$\n"
+      }
+    ],
+    "protective_age_v2": null,
+    "reapply_age_privacy_v1": [
+      {
+        "signature": "reapply_age_privacy_v1()",
+        "ddl": "CREATE OR REPLACE FUNCTION public.reapply_age_privacy_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nBEGIN\n IF NEW.birth_date IS DISTINCT FROM OLD.birth_date AND public.protective_age_v1(NEW.birth_date) THEN\n  DELETE FROM public.privacy_choices WHERE user_id=NEW.id;\n  UPDATE public.rora_main_settings SET settings=public.protective_settings_v1(settings),updated_at=clock_timestamp() WHERE user_id=NEW.id;\n END IF;RETURN NEW;\nEND $function$\n"
+      }
+    ],
+    "record_signup_eligibility_v1": [
+      {
+        "signature": "record_signup_eligibility_v1(text,text,boolean)",
+        "ddl": "CREATE OR REPLACE FUNCTION public.record_signup_eligibility_v1(p_key text, p_birth_hash text, p_rejected boolean)\n RETURNS SETOF signup_eligibility_decisions\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE r signup_eligibility_decisions%ROWTYPE;\nBEGIN\n IF p_rejected IS NULL OR (NOT p_rejected AND p_birth_hash IS NULL) THEN RAISE EXCEPTION 'invalid_eligibility_decision'; END IF;\n INSERT INTO signup_eligibility_decisions AS old(session_key,state,birth_hash,expires_at)\n VALUES(p_key,CASE WHEN p_rejected THEN 'rejected' ELSE 'eligible' END,\n  CASE WHEN p_rejected THEN NULL ELSE p_birth_hash END,\n  clock_timestamp()+CASE WHEN p_rejected THEN interval '24 hours' ELSE interval '30 minutes' END)\n ON CONFLICT(session_key) DO UPDATE SET\n  state=CASE WHEN p_rejected OR (old.state='rejected' AND old.expires_at>clock_timestamp()) THEN 'rejected' ELSE 'eligible' END,\n  birth_hash=CASE WHEN p_rejected OR (old.state='rejected' AND old.expires_at>clock_timestamp()) THEN NULL\n    WHEN old.expires_at>clock_timestamp() THEN old.birth_hash ELSE p_birth_hash END,\n  expires_at=CASE WHEN old.state='rejected' AND old.expires_at>clock_timestamp() THEN old.expires_at\n    WHEN p_rejected THEN clock_timestamp()+interval '24 hours'\n    WHEN old.expires_at>clock_timestamp() THEN old.expires_at ELSE clock_timestamp()+interval '30 minutes' END\n RETURNING * INTO r;\n IF r.state='rejected' AND r.pending_token IS NOT NULL THEN\n  DELETE FROM email_verification_codes WHERE purpose='signup' AND email IN\n   (SELECT email FROM pending_signups WHERE token=r.pending_token);\n  DELETE FROM pending_signups WHERE token=r.pending_token;\n  UPDATE signup_eligibility_decisions SET pending_token=NULL WHERE session_key=p_key RETURNING * INTO r;\n END IF;\n RETURN NEXT r;\nEND $function$\n"
+      }
+    ],
+    "require_registration_birthday_v1": [
+      {
+        "signature": "require_registration_birthday_v1()",
+        "ddl": "CREATE OR REPLACE FUNCTION public.require_registration_birthday_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'public'\nAS $function$\nDECLARE today date := (clock_timestamp() AT TIME ZONE 'UTC')::date; years integer;\nBEGIN\n IF NEW.birth_date IS NULL OR NEW.birth_date<date '1900-01-01' OR NEW.birth_date>today THEN RAISE EXCEPTION 'invalid_birth_date'; END IF;\n years=extract(year FROM today)-extract(year FROM NEW.birth_date)\n   -CASE WHEN to_char(today,'MM-DD')<to_char(NEW.birth_date,'MM-DD') THEN 1 ELSE 0 END;\n IF years<16 THEN RAISE EXCEPTION 'age_requirement_not_met'; END IF;\n RETURN NEW;\nEND $function$\n"
+      }
+    ],
+    "review_account_birthday_v2": null,
+    "save_user_v2": null,
+    "validate_birth_date_v1": null
+  },
+  "triggers": {
+    "corrected_age_privacy": [
+      {
+        "table_name": "rora",
+        "ddl": "CREATE TRIGGER corrected_age_privacy AFTER UPDATE OF birth_date ON public.rora FOR EACH ROW EXECUTE FUNCTION reapply_age_privacy_v1()"
+      }
+    ]
+  },
+  "constraints": {
+    "rora_birth_date_eligible": [
+      {
+        "table_name": "rora",
+        "ddl": "CHECK (((birth_date IS NULL) OR ((birth_date >= '1900-01-01'::date) AND (birth_date <= ((CURRENT_DATE - '16 years'::interval))::date))))"
+      }
+    ]
+  },
+  "rollback": {
+    "correct_queued_eligibility_closure_v2": {
+      "kind": "function",
+      "action": "drop",
+      "note": "does not exist before the sealed phase; undoing it means dropping what the sealed phase created"
+    },
+    "guard_age_settings_v1": {
+      "kind": "function",
+      "action": "restore",
+      "note": "replaced by the sealed phase; re-apply the ddl for each signature recorded above"
+    },
+    "protective_age_v2": {
+      "kind": "function",
+      "action": "drop",
+      "note": "does not exist before the sealed phase; undoing it means dropping what the sealed phase created"
+    },
+    "reapply_age_privacy_v1": {
+      "kind": "function",
+      "action": "restore",
+      "note": "replaced by the sealed phase; re-apply the ddl for each signature recorded above"
+    },
+    "record_signup_eligibility_v1": {
+      "kind": "function",
+      "action": "restore",
+      "note": "replaced by the sealed phase; re-apply the ddl for each signature recorded above"
+    },
+    "require_registration_birthday_v1": {
+      "kind": "function",
+      "action": "restore",
+      "note": "replaced by the sealed phase; re-apply the ddl for each signature recorded above"
+    },
+    "review_account_birthday_v2": {
+      "kind": "function",
+      "action": "drop",
+      "note": "does not exist before the sealed phase; undoing it means dropping what the sealed phase created"
+    },
+    "save_user_v2": {
+      "kind": "function",
+      "action": "drop",
+      "note": "does not exist before the sealed phase; undoing it means dropping what the sealed phase created"
+    },
+    "validate_birth_date_v1": {
+      "kind": "function",
+      "action": "drop",
+      "note": "does not exist before the sealed phase; undoing it means dropping what the sealed phase created"
+    },
+    "corrected_age_privacy": {
+      "kind": "trigger",
+      "action": "restore",
+      "note": "replaced by the sealed phase; re-apply the ddl recorded above"
+    },
+    "rora_birth_date_eligible": {
+      "kind": "constraint",
+      "action": "restore",
+      "note": "replaced by the sealed phase; re-apply the ddl recorded above"
+    }
+  }
+}
