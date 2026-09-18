@@ -61,7 +61,12 @@ const END = "/* END GENERATED LADDER */";
 
 /* Surfaces the ladders are solved against — the page background in each mode. */
 const DARK_SURFACE = { r: 5, g: 6, b: 7 };
-const LIGHT_SURFACE = { r: 245, g: 246, b: 249 };
+/* #eff1f5, L* 95. Established light interfaces put the page a clear step BELOW
+   their cards — Apple's grouped background #f2f2f7, Discord's #f2f3f5, GitHub's
+   #f6f8fa under white — because in light, elevation is "whiter than the page".
+   The first pass used #f5f6f9 (L* 97), which left one L* point between page and
+   panel: every container was told apart by its hairline alone. */
+const LIGHT_SURFACE = { r: 239, g: 241, b: 245 };
 const DARK_INK = { r: 255, g: 255, b: 255 };
 const LIGHT_INK = { r: 11, g: 15, b: 25 };
 
@@ -98,12 +103,26 @@ const ratio = (x, y) => {
 };
 
 /** Light alpha whose perceived contrast matches the dark one. Used for lines. */
+/* WCAG parity under-serves light lines. The ratio carries a +0.05 flare term
+   that dominates near black, so a 10% white hairline on #050607 scores only
+   1.2:1 while being plainly visible — the eye is far more sensitive to a small
+   luminance step in the dark (Weber). Matching that NUMBER on a white card
+   gives a line that measures the same and looks fainter: the "borders just
+   disappear" report. Shipping light themes land their separators at 1.3–1.5:1
+   on white (GitHub #d0d7de, Apple's separator, Material outline-variant), which
+   is this gain applied to the dark design's own ladder. Strong lines need less
+   of it; they were never the ones going missing. */
+const EDGE_GAIN = 1.45;
+const EDGE_LINE_GROUND = { r: 255, g: 255, b: 255 }; // lines mostly divide white cards
+
 function parityAlpha(darkAlpha) {
-  const target = ratio(over(DARK_INK, darkAlpha, DARK_SURFACE), DARK_SURFACE);
+  const had = ratio(over(DARK_INK, darkAlpha, DARK_SURFACE), DARK_SURFACE);
+  const gain = 1 + (EDGE_GAIN - 1) * Math.max(0, 1 - darkAlpha / 0.6);
+  const target = 1 + (had - 1) * gain;
   let best = 1;
   let bestErr = Infinity;
   for (let a = 0.002; a <= 1; a += 0.002) {
-    const err = Math.abs(ratio(over(LIGHT_INK, a, LIGHT_SURFACE), LIGHT_SURFACE) - target);
+    const err = Math.abs(ratio(over(LIGHT_INK, a, EDGE_LINE_GROUND), EDGE_LINE_GROUND) - target);
     if (err < bestErr) { bestErr = err; best = a; }
   }
   return best;
@@ -166,6 +185,28 @@ function compressedAlpha(darkAlpha) {
   const compressed = darkAlpha * (0.58 + 0.42 * darkAlpha ** 0.9);
   // Offset rather than clamped, so distinct steps stay distinct and ordered.
   return FILL_FLOOR + compressed * (1 - FILL_FLOOR);
+}
+
+/**
+ * A veil's strength when it sits over a user's WALLPAPER in light mode.
+ *
+ * Dark mode dims a wallpaper with one heavy black scrim and lets the glass
+ * panels on top stay thin (22–35% black): the scrim carries the text. Light
+ * mode cannot mirror that — a heavy WHITE scrim over a photograph is fog — so
+ * the picture is left nearly alone and legibility moves into the panels, which
+ * is how every light interface over a user's picture works (iOS and macOS
+ * materials, Windows Mica, Telegram). A panel that was 22% black therefore
+ * becomes ~83% white: a bright frosted material, not a tint. (At ~70% a panel
+ * over a dark photo composites to mid-grey, which reads as dirty, not light.)
+ *
+ * The lift ramps in. The faintest veils are hover washes and recesses, not
+ * panels, and turning a 4% wash into a 65% slab would invent surfaces the
+ * design does not have.
+ */
+function frostAlpha(darkAlpha) {
+  const ramp = Math.min(1, Math.max(0, (darkAlpha - 0.06) / 0.14)); // 0 at 6%, full by 20%
+  const lift = 0.78 * ramp;
+  return darkAlpha + (1 - darkAlpha) * lift;
 }
 
 /** Shadows keep their direction; only their strength relaxes on a light field. */
@@ -253,8 +294,11 @@ const DARK_SURFACE_LIMIT = 50;   // L* below this is a surface, above it a highl
    lighter ground — elevation inverted again, one level up from the bug this
    mapping was written to fix, and the interface read as muddy rather than
    overshone. Starting just above the page keeps raised things raised. */
-const LIGHT_BAND_FLOOR = 96.5;   // just above the page tone (L* 97 is #f5f6f9)
-const LIGHT_BAND_SLOPE = 0.72;   // reaches white around the top of the dark stack
+/* Revised with the page tone: the page is now L* 95, and the band starts three
+   points above it, so the lowest panel (#030405 in dark) is already visibly
+   raised off the page and the rows and cards inside it climb to white. */
+const LIGHT_BAND_FLOOR = 98.0;
+const LIGHT_BAND_SLOPE = 0.45;   // reaches white around L* 4.5, the dark stack's card tone
 
 function lightTone(c) {
   const l = lstar(c);
@@ -392,9 +436,15 @@ const TEXT_INTENT = 4.0;
 const LIGHT_WORST_GROUND = (() => {
   let best = WHITE_RGB;
   let bestErr = Infinity;
+  // The page itself is now the darkest light ground — headings and captions sit
+  // straight on it — so the floor is held there, not at the bottom of the band.
+  // …less a standard wash: captions routinely sit on a filled chip or stat
+  // tile ON the page or a card, which is a few L* darker again. Measured at
+  // 4.40:1 on the membership panel's stat tiles when solved against the page.
+  const worst = Math.min(LIGHT_BAND_FLOOR, lstar(LIGHT_SURFACE)) - 3;
   for (let t = 0; t <= 1; t += 0.002) {
     const c = mix(LIGHT_INK, WHITE_RGB, t);
-    const err = Math.abs(lstar(c) - LIGHT_BAND_FLOOR);
+    const err = Math.abs(lstar(c) - worst);
     if (err < bestErr) { bestErr = err; best = c; }
   }
   return best;
@@ -508,6 +558,26 @@ async function existingDarkTokens() {
 const existing = await existingDarkTokens();
 
 /**
+ * The selector the dark ladder is scoped to.
+ *
+ * Dark tokens apply in three places: the document in dark mode, a Verse's own
+ * surface under light chrome, and the on-media islands — chrome that sits on a
+ * picture and therefore keeps its dark scrim and white text in both modes. That
+ * list is authored once, on the semantic dark block at the top of theme.css,
+ * and copied here verbatim so the ladder and the semantic tokens can never
+ * disagree about what an island is. An island with semantic tokens but a light
+ * ladder is exactly the half-flipped block the islands exist to prevent.
+ */
+async function darkScopeSelector() {
+  const css = (await readFile(THEME_CSS, "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  // `color-scheme: dark` is the authored block's first declaration; the
+  // generated block shares the selector but opens with a ladder token.
+  const m = css.match(/(:root,\s*:root\[data-rora-theme="dark"\][^{]*)\{\s*color-scheme:\s*dark;/);
+  if (!m) throw new Error("theme.css: could not find the authored dark token block to copy its selector from");
+  return m[1].trim();
+}
+
+/**
  * Tokens the stylesheets already reference.
  *
  * The safety net for the case that actually bit: the codemod replaced literals
@@ -538,6 +608,64 @@ async function referencedTokens() {
 
 const referenced = await referencedTokens();
 
+/**
+ * What an on-media island needs beyond the tokens themselves.
+ *
+ * Re-asserting --rora-* on the island is not quite enough on its own, for two
+ * reasons that both come from how the cascade resolves things EARLY:
+ *
+ *   `color` is inherited as a computed colour, not as a var() reference. The
+ *   island's text was resolved on an ancestor, in light, to dark ink — so the
+ *   island has to state its colour again for the dark token to be picked up.
+ *
+ *   The shell's --main-* aliases are declared on :root, and a custom property
+ *   that references another is substituted where it is DECLARED. Descendants
+ *   inherit the already-light result, so the aliases are re-declared here to be
+ *   substituted again, this time against the island's dark tokens.
+ *
+ * The colour reset is wrapped in :where() so it has no specificity: an island
+ * that sets its own colour keeps it, exactly as in dark. Buttons and links are
+ * the exception — the shell gives them `color: inherit`, which would hand a
+ * button-island its light parent's dark ink — so those are restated with just
+ * enough weight to beat that one rule.
+ */
+function islandResetRules(scope) {
+  const m = scope.match(/:root\[data-rora-theme="light"\]\s*:is\(([\s\S]*)\)\s*$/);
+  if (!m) return [];
+  const list = m[1].split(",").map((x) => x.trim()).filter(Boolean);
+  const where = `:where(\n  ${list.join(",\n  ")}\n)`;
+  return [
+    `:root[data-rora-theme="light"] ${where} {`,
+    "  --main-bg: var(--rora-surface-0);",
+    "  --main-bg-soft: var(--rora-surface-1);",
+    "  --main-panel: var(--rora-surface-panel);",
+    "  --main-panel-strong: var(--rora-surface-strong);",
+    "  --main-panel-glass: var(--rora-surface-glass);",
+    "  --main-border: var(--rora-line);",
+    "  --main-border-soft: var(--rora-line);",
+    "  --main-text: var(--rora-text-primary);",
+    "  --main-muted: var(--rora-text-muted);",
+    "  --main-accent: var(--rora-accent);",
+    "  --main-accent-soft: var(--rora-accent-soft);",
+    // The phone shell's glass aliases are declared on .main-shell-root.is-phone
+    // and resolve there, in light; an island underneath inherits a white
+    // --mobile-glass under its white text unless they are re-declared too.
+    "  --mobile-glass: var(--rora-tone-08080c-a74);",
+    "  --mobile-glass-strong: var(--rora-tone-050507-a92);",
+    "  --mobile-border: var(--rora-edge-a08);",
+    "  --mobile-border-strong: var(--rora-edge-a13);",
+    "}",
+    "",
+    `:where(:root[data-rora-theme="light"]) ${where} {`,
+    "  color: var(--rora-text-primary);",
+    "}",
+    "",
+    `:root[data-rora-theme="light"] :is(button, a, [role="button"])${where} {`,
+    "  color: var(--rora-text-primary);",
+    "}",
+  ];
+}
+
 const lines = [];
 lines.push(`${BEGIN} — regenerate with: node scripts/generateThemeLadder.mjs`);
 lines.push("   Do not hand-edit. Covers every achromatic alpha in the chrome");
@@ -545,9 +673,7 @@ lines.push("   stylesheets, so each literal has an exact dark counterpart and");
 lines.push("   dark output is unchanged. See the script for why fills compress");
 lines.push("   and lines hold parity. */");
 lines.push("");
-lines.push(":root,");
-lines.push(':root[data-rora-theme="dark"],');
-lines.push(':root[data-rora-theme="light"] .verse-surface:not([data-rora-theme-aware="true"]) {');
+lines.push(`${await darkScopeSelector()} {`);
 // Union of: tokens still referenced, tokens a previous run defined, and
 // literals harvested now. Referenced-but-undefined is the dangerous case, so it
 // goes in first and the rest layer on top.
@@ -602,6 +728,18 @@ lines.push("}");
 lines.push("");
 lines.push(':root[data-rora-theme="light"] {');
 for (const name of sorted) lines.push(`  ${name}: ${lightValue(name, darkTokens.get(name))};`);
+lines.push("}");
+lines.push("");
+lines.push(...islandResetRules(await darkScopeSelector()));
+lines.push("");
+lines.push("/* WALLPAPER FROST — light mode, over a user's wallpaper. See frostAlpha in the");
+lines.push("   generator. Islands inside this scope re-assert their own dark ladder. */");
+lines.push(':root[data-rora-theme="light"] .main-shell-root.has-shell-background {');
+for (const name of sorted) {
+  if (!name.startsWith("--rora-veil-a")) continue;
+  const c = parseRgba(darkTokens.get(name));
+  lines.push(`  ${name}: rgba(255, 255, 255, ${fmtAlpha(frostAlpha(c.a))});`);
+}
 lines.push("}");
 lines.push(END);
 

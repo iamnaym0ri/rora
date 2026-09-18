@@ -395,6 +395,9 @@ export default function ProfileActivityBar({
   return (
     <div
       className="main-profile-activity-shell"
+      // With a banner behind it the deck is chrome laid over a picture, so it
+      // keeps its dark scrim and light text under the light theme too.
+      data-rora-surface={connectionsBackground ? "media" : undefined}
       style={connectionsBackground ? { backgroundImage: `url(${connectionsBackground})` } : undefined}
     >
       <div className={`main-profile-activity-row profile-activity-bar${isSelf ? " self-view" : " outsider-view"}`}>

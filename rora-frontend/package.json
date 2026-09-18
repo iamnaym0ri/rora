@@ -19,7 +19,8 @@
     "theme:ladder": "node scripts/generateThemeLadder.mjs",
     "theme:migrate": "node scripts/migrateThemeTokens.mjs",
     "test:theme-audit": "playwright test appearance-audit",
-    "test:theme-parity": "playwright test appearance-parity"
+    "test:theme-parity": "playwright test appearance-parity",
+    "test:theme-onmedia": "playwright test appearance-onmedia"
   },
   "dependencies": {
     "axios": "1.18.0",

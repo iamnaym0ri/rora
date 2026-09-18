@@ -56,6 +56,13 @@ const INK_PROPS = /^(background|background-color|background-image|accent-color)$
    definitions matter disproportionately: one of them feeds many rules. */
 const CUSTOM_EDGE = /(border|line|outline|rule|divider|stroke|edge|hairline)/i;
 const CUSTOM_SHADE = /shadow/i;
+/* Local properties that hold TEXT colour. A name like --vmw-muted says nothing
+   about how it is used, so these were first routed as fills — onto the surface
+   mirror, where a soft near-white becomes a soft near-white GREY: 1.9:1 captions
+   on a light card. Listed by name, from a scan of which custom properties are
+   consumed by `color:` (see the refinement report); a generic "-text" suffix is
+   recognised too. */
+const CUSTOM_TEXT = /^--(vmw-(muted|soft)|recipe-accent|[a-z0-9-]*-text(-[a-z0-9]+)?)$/i;
 /* Properties whose achromatic value is a SHADOW. */
 const SHADOW_PROPS = /^(box-shadow|text-shadow|filter|-webkit-box-shadow|backdrop-filter)$/;
 
@@ -87,15 +94,46 @@ const VERSE_SELECTOR = /\.verse-surface|\.vs-root|\.av-phone|\.rora-verse-runtim
    Only what sits inside them is content. Excluding a frame leaves it dark while
    its own heading, which comes from --main-text, turns dark with the theme:
    dark on dark, which is how "Joined Verse Feed" became unreadable. */
+/* REVISED after the first light theme shipped half-flipped.
+ *
+ * The first list matched by FAMILY — every `.main-slot*`, `.main-media*`,
+ * `.vf-*`, anything with "avatar" in its name — and that was too coarse in two
+ * directions at once:
+ *
+ *   It froze platform chrome. The shared button rule (`.main-icon-btn, …,
+ *   .main-slot-edit-actions button`) matched on its last selector, so every
+ *   icon button kept a #0d0d0d ground while its icon, which inherits
+ *   --main-text, turned dark: black discs with invisible glyphs. Avatar
+ *   fallbacks, the feed tile frame and the slot editor went the same way.
+ *
+ *   And a frozen ground never froze the text on it. Text reaches a block by
+ *   inheritance and through --main-* aliases, neither of which a selector list
+ *   can stop, so "left alone" really meant "dark ground, flipped text".
+ *
+ * So the job is split. What truly sits on a picture is declared an ON-MEDIA
+ * ISLAND in theme.css, which re-asserts the dark tokens for everything inside
+ * it — that is what actually keeps text and ground together. This list is now
+ * only the literal-preservation half of that: selectors that live on or inside
+ * media, where a literal should stay a literal. Everything else is chrome and
+ * is tokenised. Tokenising something that turns out to sit inside an island is
+ * harmless (the island resolves the token dark); failing to tokenise chrome is
+ * the bug. When in doubt, leave it off this list. */
 const CONTENT_SELECTOR = new RegExp([
-  "\\.shared-post",        // a post
-  "\\.main-slot",          // a profile/overview slot and the controls over it
-  "\\.main-media",         // media frames and players
-  "\\.main-hero",          // hero art
-  "\\.main-aesthetic",     // the built-in aesthetic verse's own look
-  "\\.vf-",                // verse-native widgets
+  "\\.shared-post",                 // the post viewer and its overlays
+  "\\.main-slot-badge",             // unread badge pinned to a cover
+  "\\.main-media-carousel",         // arrows / counter over a post's media
+  "\\.main-media-asset",            // the media element and its letterbox
+  "\\.main-media-like-burst",
+  "\\.main-media-empty",
+  "\\.main-media-tile-media",       // the media frame inside a feed tile
+  "\\.main-media-grid",
+  "\\.main-hero",                   // hero art and everything laid over it
+  "\\.main-browse-hero",
+  "\\.main-aesthetic",              // the built-in aesthetic verse's own look
+  "\\.vf-hero", "\\.vf-cockpit-slot", "\\.vf-cockpit-aesthetic", "\\.vf-rec",
+  "\\.main-vc-participant",         // call-stage tiles
   // Anything painting or overlaying a picture, whatever family it sits in.
-  "avatar", "pfp", "cover", "wallpaper", "thumb", "banner", "artwork", "bg-stack",
+  "cover", "wallpaper", "thumb", "banner", "artwork", "bg-stack",
 ].join("|"));
 
 /* Alpha as a token suffix: 0.08 -> a08, 0.065 -> a065, 1 -> a1.
@@ -278,7 +316,14 @@ function migrateBlock(selector, body) {
     stats.skipVerse += n;
     return body;
   }
-  if (CONTENT_SELECTOR.test(selector)) {
+  /* A grouped selector is content only if EVERY member is. One on-media member
+     in a list of chrome — `.main-icon-btn, …, .main-browse-hero-actions button`
+     — used to freeze the whole rule, which is how every icon button in the
+     shell kept a black ground under a theme-flipped icon. Tokenising the mixed
+     rule is safe for the on-media member too: it sits inside an island, where
+     the token resolves to its dark value anyway. */
+  const members = selector.split(",").map((part) => part.trim()).filter(Boolean);
+  if (members.length > 0 && members.every((part) => CONTENT_SELECTOR.test(part))) {
     // Content keeps its own surface, always. Its TEXT depends on what that
     // surface is:
     //
@@ -318,7 +363,7 @@ function migrateBlock(selector, body) {
        shadow one — so it is a darkening fill, and it has to flip. A scrim that
        darkens a wallpaper on dark must lighten it on light, or it greys out the
        whole interface once the page behind it turns white. */
-    const both = (whiteLadder, whiteStat) => {
+    const both = (whiteLadder, whiteStat, { hues = true } = {}) => {
       // Re-point any white-family token to the ladder this property actually
       // calls for. Without this the script can only ever fix raw literals, so a
       // mis-routing found after the first run (text sitting on the compressed
@@ -332,7 +377,7 @@ function migrateBlock(selector, body) {
       // Re-point anything an earlier pass put on the non-flipping shade ladder.
       const fixed = b.out.replace(/var\(--rora-shade-(a[0-9]+)\)/g, "var(--rora-veil-$1)");
       const t = swapTones(fixed, whiteLadder === "type" ? "tonetype" : "tone");
-      const h = whiteLadder === "type" ? swapHues(t.out) : { out: t.out, n: 0 };
+      const h = whiteLadder === "type" && hues ? swapHues(t.out) : { out: t.out, n: 0 };
       stats[whiteStat] += w.n;
       stats.veil += b.n;
       stats.tone += t.n;
@@ -353,6 +398,9 @@ function migrateBlock(selector, body) {
       }
       if (CUSTOM_EDGE.test(p)) return both("edge", "edge");
       if (chromatic) { stats.skipChromatic += countWhite(); return decl; }
+      // Neutrals only: a chromatic value in one of these (a recipe card's gold
+      // accent) belongs to that card's own look and keeps its literal.
+      if (CUSTOM_TEXT.test(p) && !/^--main-(text|muted)$/i.test(p)) return both("type", "type", { hues: false });
       return both("ink", "ink");
     }
 

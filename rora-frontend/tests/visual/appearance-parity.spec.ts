@@ -84,7 +84,12 @@ for (const surface of SURFACES) {
           && cs.borderTopStyle !== "none"
           && alphaOf(cs.borderTopColor) > 0.001;
         // getAttribute, not .className — on SVG that is an object, not a string.
-        const cls = (el.getAttribute("class") || "").trim().split(/\s+/)[0] || "";
+        // `rora-theme-switching` is the controller's own two-frame marker for a
+        // mode change. It is not part of any element's identity, and keying on
+        // it made <html> read as one element lost and another gained whenever
+        // the light snapshot landed inside those two frames.
+        const cls = (el.getAttribute("class") || "").trim().split(/\s+/)
+          .filter((name) => name !== "rora-theme-switching")[0] || "";
         const key = `${pathOf(el)}#${el.tagName}.${cls}`;
         // An element mid-animation is a moving target, not a theme difference:
         // main-support-rail__pulse measured 52px in one snapshot and 50px in the

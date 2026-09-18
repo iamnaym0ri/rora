@@ -257,38 +257,78 @@ for (const mode of MODES) {
   });
 }
 
-test("a post keeps its own surface when the platform turns light", async ({ page }) => {
+test("what people made keeps its surface when the platform turns light", async ({ page }) => {
   // The promise to authors: switching your own chrome to light does not
   // repaint what other people made. Compared against the same post rendered in
   // dark, so the assertion is "unchanged", not a guessed colour.
+  //
+  // WHAT counts as "what people made" was too wide in the first light theme.
+  // It froze the whole feed tile — header, action row and comment box included
+  // — on its dark ground, while the text in it, which inherits the platform's
+  // text colour, turned dark with the theme: "@rora" at 1.1:1, the timestamp at
+  // 1.01:1. The tile is the frame the PLATFORM draws around a post, so it
+  // follows the theme. The post itself — its media, the letterbox behind it,
+  // and the controls floating over the picture — is an on-media island (see
+  // theme.css) and must come through the switch untouched: ground AND ink,
+  // because a frozen ground under flipped ink is exactly the bug.
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockAuthenticatedApi(page, { useDefaultTabletFeed: true, usePinnedWorkbenchFixture: true });
 
-  const readPostSurfaces = async () => page.evaluate(() => {
+  const ON_MEDIA = '.main-media-tile-media, .main-media-tile-media *, .shared-post-card-media, .shared-post-card-media *';
+
+  const readOnMedia = async () => page.evaluate((selector) => {
     const out: Record<string, string> = {};
-    for (const el of Array.from(document.querySelectorAll('[class*="shared-post"], [class*="main-slot"], [class*="main-media"]'))) {
+    for (const el of Array.from(document.querySelectorAll(selector))) {
       const cs = getComputedStyle(el);
-      // Only elements that actually paint something of their own.
-      if (cs.backgroundColor === "rgba(0, 0, 0, 0)" && cs.backgroundImage === "none") continue;
-      const key = `${el.className}`.slice(0, 60);
-      out[key] = `${cs.backgroundColor}|${cs.backgroundImage.slice(0, 40)}|${cs.backdropFilter}`;
+      const paints = !(cs.backgroundColor === "rgba(0, 0, 0, 0)" && cs.backgroundImage === "none");
+      const isIcon = el.tagName.toLowerCase() === "svg";
+      if (!paints && !isIcon) continue;
+      const key = `${el.tagName.toLowerCase()}.${String((el as any).className?.baseVal ?? el.className)}`.slice(0, 70);
+      out[key] = `${cs.backgroundColor}|${cs.backgroundImage.slice(0, 40)}|${cs.backdropFilter}|ink:${cs.color}`;
     }
     return out;
+  }, ON_MEDIA);
+
+  /** Contrast of the tile's own header text against the tile it sits on. */
+  const readTileHeaderContrast = async () => page.evaluate(() => {
+    const parse = (v: string) => {
+      const m = v.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+      return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null;
+    };
+    const lum = ({ r, g, b }: any) => {
+      const c = (x: number) => { const v = x / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
+    };
+    const over = (f: any, g: any) => ({ r: f.r * f.a + g.r * (1 - f.a), g: f.g * f.a + g.g * (1 - f.a), b: f.b * f.a + g.b * (1 - f.a), a: 1 });
+    const tile = document.querySelector(".main-media-tile");
+    const name = tile?.querySelector("strong");
+    if (!tile || !name) return null;
+    const page = parse(getComputedStyle(document.querySelector(".main-shell-root")!).backgroundColor)!;
+    const ground = over(parse(getComputedStyle(tile).backgroundColor)!, page);
+    const ink = over(parse(getComputedStyle(name).color)!, ground);
+    const [hi, lo] = lum(ink) > lum(ground) ? [lum(ink), lum(ground)] : [lum(ground), lum(ink)];
+    return (hi + 0.05) / (lo + 0.05);
   });
 
   await useTheme(page, "dark");
   await page.goto("/main/feed");
   await waitForAppReady(page, ".main-shell-root");
   await stabilizeForScreenshot(page);
-  const inDark = await readPostSurfaces();
+  const inDark = await readOnMedia();
+  const headerInDark = await readTileHeaderContrast();
 
   await page.evaluate(() => window.__roraTheme.light());
   await expect(page.locator("html")).toHaveAttribute("data-rora-theme", "light");
   await stabilizeForScreenshot(page);
-  const inLight = await readPostSurfaces();
+  const inLight = await readOnMedia();
+  const headerInLight = await readTileHeaderContrast();
 
   expect(Object.keys(inDark).length).toBeGreaterThan(0);
   expect(inLight).toEqual(inDark);
+
+  // And the frame around it stays readable in both modes.
+  expect(headerInDark ?? 0).toBeGreaterThanOrEqual(4.5);
+  expect(headerInLight ?? 0).toBeGreaterThanOrEqual(4.5);
 });
 
 test("switching theme at runtime repaints without a reload", async ({ page }) => {

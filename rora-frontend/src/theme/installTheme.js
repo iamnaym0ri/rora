@@ -2,6 +2,7 @@
 // Kept apart from themeController.js so the controller stays importable from
 // Node for its unit tests (Node cannot import CSS).
 import "./theme.css";
+import "./lightRefinements.css";
 import { installTheme } from "./themeController.js";
 
 export { installTheme };
