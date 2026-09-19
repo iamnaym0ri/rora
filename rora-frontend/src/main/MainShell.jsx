@@ -2199,7 +2199,7 @@ function MainShellInner({ customStageContent = null }) {
           ) : null}
         </div>
       ) : null}
-      <MainSupportProvider activeSection={activeSection}>
+      <MainSupportProvider activeSection={activeSection} versePreview={isVersePreviewChrome}>
       <header
         className={`main-top-chrome${isVerseBrowseChrome ? " is-verse-browse" : ""}${isVerseBrowseChrome && isDesktopChromeLayout ? " is-desktop-verse-browse" : ""}`}
         data-section={activeSection}

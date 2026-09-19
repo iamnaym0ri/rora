@@ -205,8 +205,8 @@ function DesktopSupportRail({
   );
 }
 
-export function MainSupportProvider({ activeSection, children }) {
-  const defaultOrigin = inferDefaultOriginFromSection(activeSection);
+export function MainSupportProvider({ activeSection, versePreview = false, children }) {
+  const defaultOrigin = inferDefaultOriginFromSection(activeSection, { versePreview });
   const [desktopEligible, setDesktopEligible] = useState(false);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
   const [modalKind, setModalKind] = useState("");

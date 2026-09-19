@@ -4,6 +4,7 @@ import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { useAuth } from "../useAuth.js";
+import { MAIN_HOME_PATH } from "../main/utils/mainHome.js";
 import useMobileViewport from "../main/mobile/useMobileViewport.js";
 import "../main/main.css";
 
@@ -50,7 +51,7 @@ function resolveInAppPath(share) {
       if (username && id) {
         return `/profile/${encodeURIComponent(username)}?post=${id}`;
       }
-      return destinationPath || "/main/feed";
+      return destinationPath || MAIN_HOME_PATH;
     }
     case "verse-post": {
       const routing = pickVerseRoutingKey(share);
@@ -62,7 +63,7 @@ function resolveInAppPath(share) {
       if (routing.value && id) {
         return `/verse/${encodeURIComponent(routing.value)}/${encodeURIComponent(surface)}?focusPostId=${id}`;
       }
-      return destinationPath || "/main/feed";
+      return destinationPath || MAIN_HOME_PATH;
     }
     case "board": {
       const routing = pickVerseRoutingKey(share);
@@ -70,7 +71,7 @@ function resolveInAppPath(share) {
       if (routing.value && id) {
         return `/verse/${encodeURIComponent(routing.value)}?board=${id}`;
       }
-      return "/main/feed";
+      return MAIN_HOME_PATH;
     }
     case PROFILE_SHARE_TYPE: {
       const username = String(share?.user?.username || share?.destination?.username || "").trim();
@@ -95,17 +96,17 @@ function resolveInAppPath(share) {
           ? `/verse/${encodeURIComponent(routing.value)}/${encodeURIComponent(surface)}?tracker=${id}`
           : `/verse/${encodeURIComponent(routing.value)}?tracker=${id}`;
       }
-      return "/main/feed";
+      return MAIN_HOME_PATH;
     }
     default:
       break;
   }
 
-  return destinationPath || "/main/feed";
+  return destinationPath || MAIN_HOME_PATH;
 }
 
 function withShareModePath(pathname = "") {
-  const normalized = normalizeNextPath(pathname, "/main/feed") || "/main/feed";
+  const normalized = normalizeNextPath(pathname, MAIN_HOME_PATH) || MAIN_HOME_PATH;
   if (typeof window === "undefined") {
     const separator = normalized.includes("?") ? "&" : "?";
     return `${normalized}${separator}share=1`;
@@ -200,7 +201,7 @@ function PublicTrackerCard({ share, loginHref }) {
         <Link to={loginHref} className="main-share-public-primary">
           See it on Rora
         </Link>
-        <Link to="/main/feed" className="main-share-public-secondary">
+        <Link to={MAIN_HOME_PATH} className="main-share-public-secondary">
           Explore Rora
         </Link>
       </div>
@@ -271,7 +272,7 @@ export default function ShareLandingPage() {
   const shareType = normalizeShareType(share?.type || type);
   const openInAppPath = useMemo(() => resolveInAppPath(share), [share]);
   const authTargetPath = useMemo(
-    () => normalizeNextPath(openInAppPath, "/main/feed") || "/main/feed",
+    () => normalizeNextPath(openInAppPath, MAIN_HOME_PATH) || MAIN_HOME_PATH,
     [openInAppPath]
   );
   const profileRoutePath = useMemo(
@@ -341,7 +342,7 @@ export default function ShareLandingPage() {
                 <button type="button" className="main-share-public-primary" onClick={() => window.location.reload()}>
                   Try again
                 </button>
-                <Link to="/main/feed" className="main-share-public-secondary">
+                <Link to={MAIN_HOME_PATH} className="main-share-public-secondary">
                   Go to Rora
                 </Link>
               </div>

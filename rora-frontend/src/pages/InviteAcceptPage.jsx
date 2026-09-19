@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
+import { MAIN_HOME_PATH } from "../main/utils/mainHome.js";
 import { resolveVerseEntryPath } from "../main/utils/verseEntryPath.js";
 import {
   inviteLoginHref,
@@ -157,7 +158,7 @@ export default function InviteAcceptPage() {
       <div className="invite-page" style={{ background: "#0a0a0a" }}>
         <div className="invite-error">
           <p className="invite-errorMsg">{errorMsg}</p>
-          <button className="invite-homeBtn" onClick={() => navigate("/main/feed")}>
+          <button className="invite-homeBtn" onClick={() => navigate(MAIN_HOME_PATH)}>
             Back to Rora
           </button>
         </div>

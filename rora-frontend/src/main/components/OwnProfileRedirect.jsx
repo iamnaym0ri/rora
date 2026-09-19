@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../useAuth.js";
+import { MAIN_HOME_PATH } from "../utils/mainHome.js";
 
 export default function OwnProfileRedirect() {
   const { user } = useAuth();
@@ -11,7 +12,7 @@ export default function OwnProfileRedirect() {
     if (username) {
       navigate(`/profile/${encodeURIComponent(username)}`, { replace: true });
     } else {
-      navigate("/main/feed", { replace: true });
+      navigate(MAIN_HOME_PATH, { replace: true });
     }
   }, [navigate, user?.username]);
 

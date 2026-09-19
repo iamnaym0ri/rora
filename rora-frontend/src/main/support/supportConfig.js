@@ -247,8 +247,12 @@ export function buildFeedbackSubject({ originArchitecture, verseType, rating, ca
   ].filter(Boolean).join(" · ");
 }
 
-export function inferDefaultOriginFromSection(activeSection) {
-  return activeSection === "verses" ? "verse" : "main";
+// The Verse Hub is Rora Main — it is the page Rora opens on — so a report
+// started there is about Main unless the person says otherwise. Only a single
+// Verse's preview page defaults to that Verse. The form's origin picker can
+// always switch it.
+export function inferDefaultOriginFromSection(activeSection, { versePreview = false } = {}) {
+  return activeSection === "verses" && versePreview === true ? "verse" : "main";
 }
 
 // ─── THE CONTEXT THE USER SHOULD NOT HAVE TO TYPE ───────────────────────────

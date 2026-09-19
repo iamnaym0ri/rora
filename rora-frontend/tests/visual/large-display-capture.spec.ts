@@ -127,7 +127,8 @@ for (const viewport of [...PROTECTED, ...LARGE]) {
     await page.route("**/*.gif", (route) => route.fulfill({ status: 200, contentType: "image/png", body: STATIC_FRAME }));
     await page.setViewportSize(viewport);
     await mockAuthenticatedApi(page, { useDefaultTabletFeed: true, usePinnedWorkbenchFixture: true });
-    await page.goto("/app");
+    // The feed, by address: `/app` opens the Verse Hub now.
+    await page.goto("/main/feed");
     await waitForAppReady(page, ".main-shell-root");
     await settle(page);
 

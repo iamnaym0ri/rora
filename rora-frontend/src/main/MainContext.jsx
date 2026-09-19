@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
+import { MAIN_HOME_PATH } from "./utils/mainHome.js";
 
 export const MainContext = createContext(null);
 
@@ -23,7 +24,7 @@ function resolveSectionFromPath(pathname = "") {
   if (/^\/profile\/[^/]+/i.test(normalizedPath)) return "profile";
   const match = normalizedPath.match(/^\/main\/([^/?#]+)/i);
   const section = String(match?.[1] || "").trim().toLowerCase();
-  return MAIN_SECTION_KEYS.has(section) ? section : "feed";
+  return MAIN_SECTION_KEYS.has(section) ? section : "verses";
 }
 
 export default function MainProvider({ children, forcedActiveSection = "" }) {
@@ -179,10 +180,10 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
       });
     } else if (window.history.length > 1) {
       // Direct/shared profile routes have no in-app snapshot. In that case the
-      // real browser predecessor is more truthful than forcing Feed.
+      // real browser predecessor is more truthful than forcing the home page.
       navigate(-1);
     } else {
-      navigate("/main/feed");
+      navigate(MAIN_HOME_PATH);
     }
     if (user?.id) {
       setProfileTargetUserId(Number(user.id));

@@ -32,6 +32,7 @@ import ShowcasePublicPage from './pages/ShowcasePublicPage.jsx';
 import ProfileRouteEntry from './pages/ProfileRouteEntry.jsx';
 import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
 import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
+import { MAIN_HOME_PATH } from './main/utils/mainHome.js';
 
 const removeMediaFallback = installMediaFallback({ document, backendUrl: import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL });
 if (import.meta.hot) import.meta.hot.dispose(removeMediaFallback);
@@ -83,7 +84,10 @@ createRoot(document.getElementById('root')).render(
                 authority and returns public content only. */}
             <Route path='/showcase/:verseSlug' element={<ShowcasePublicPage />} />
             <Route path="/profile/:username" element={<ProfileRouteEntry />} />
-            <Route path='/app' element={<Navigate to="/main/feed" replace />} />
+            {/* Rora's front door is the Verse Hub: Verses are the heart of the
+                product, and the first-run tutorial starts there. Sign-in,
+                sign-up and OAuth all land on /app. */}
+            <Route path='/app' element={<Navigate to={MAIN_HOME_PATH} replace />} />
             <Route path='/forgot-password' element={<ForgotPassword />} />
             <Route path='/settings' element={<Protect><Settings /></Protect>} />
             <Route path='/verse-settings' element={<Protect><VerseSettings /></Protect>} />
@@ -91,7 +95,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="/verse/:verseName/*" element={<Protect><VerseNav /></Protect>} />
             <Route element={<Protect><App /></Protect>}>
               <Route path="/main">
-                <Route index element={<Navigate to="feed" replace />} />
+                <Route index element={<Navigate to={MAIN_HOME_PATH} replace />} />
                 <Route path="feed" element={<MainFeedRoute />} />
               <Route path="messages" element={<MainMessagesRoute />} />
               <Route path="verses" element={<MainVersesRoute />} />
@@ -99,7 +103,7 @@ createRoot(document.getElementById('root')).render(
             </Route>
               <Route path="/profile" element={<OwnProfileRedirect />} />
             </Route>
-            <Route path="*" element={<Navigate to="/main/feed" replace />} />
+            <Route path="*" element={<Navigate to={MAIN_HOME_PATH} replace />} />
           </Routes>
           </InfoRouteHost>
           </UserModerationProvider>

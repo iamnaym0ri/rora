@@ -222,6 +222,8 @@ const SECTION_CASES = [
     key: "feed",
     label: "Feed",
     prefix: "tablet-feed",
+    // Its prepare step never navigates; `/app` opens the Verse Hub now.
+    path: "/main/feed",
     mockOptions: { useDefaultTabletFeed: true, usePinnedWorkbenchFixture: true },
     prepare: async (page) => {
       const packetList = page.locator(".main-packet-list");
@@ -365,7 +367,7 @@ test.describe("visual-tablet-layout", () => {
 
         try {
           await mockAuthenticatedApi(page, sectionCase.mockOptions || {});
-          await page.goto("/app");
+          await page.goto((sectionCase as { path?: string }).path || "/app");
           await waitForAppReady(page, ".main-shell-root");
           await sectionCase.prepare(page);
 
