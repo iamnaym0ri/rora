@@ -155,13 +155,14 @@ export default function TutorialLayer({
   // On a phone the card docks to an edge; the target is brought into the
   // strip it leaves free (below a top card, above a bottom one).
   const fitBands = useMemo(() => {
-    if (!phone || !wantsTarget || !cardHeight) return null;
+    // A whole-page target stays where it is; the card floats over it.
+    if (!phone || !wantsTarget || !cardHeight || step?.place === "over") return null;
     const card = { width: cardWidth, height: cardHeight };
     return [
       phoneFreeBand({ card, viewport: viewportSize, edge: "bottom", insets: viewportSize.insets }),
       phoneFreeBand({ card, viewport: viewportSize, edge: "top", insets: viewportSize.insets }),
     ];
-  }, [cardHeight, cardWidth, phone, viewportSize, wantsTarget]);
+  }, [cardHeight, cardWidth, phone, step?.place, viewportSize, wantsTarget]);
 
   const target = useTutorialTarget(wantsTarget ? targetNames : null, {
     active: wantsTarget,
@@ -183,8 +184,9 @@ export default function TutorialLayer({
       phone,
       insets: viewportSize.insets,
       keep: step?.keep,
+      place: step?.place,
     });
-  }, [cardHeight, cardWidth, phone, step?.keep, targetRect, viewportSize]);
+  }, [cardHeight, cardWidth, phone, step?.keep, step?.place, targetRect, viewportSize]);
   const hole = placement ? placement.hole : targetRect ? padHole(targetRect, viewportSize) : null;
 
   const primary = useCallback(() => {

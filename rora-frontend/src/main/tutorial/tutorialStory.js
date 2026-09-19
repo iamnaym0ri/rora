@@ -8,11 +8,15 @@
 //
 // THE VOICE
 // A title names the thing; one or two short sentences explain it. Anything a
-// newcomer has no picture for gets a simile, and every simile comes from the
-// same family so the story holds together: Rora is a city, a Verse is a place
-// in it, the Hub is your front door, the Library the city guide, a subaccount
-// what you wear to a room, the Feed the morning paper, the Profile a
-// passport, Overview a keyring. Each step hands over to the next.
+// newcomer has no picture for is compared to something they ALREADY USE, by
+// name — not to a poetic image they would have to decode: a Verse is like a
+// Discord server or a subreddit, the Hub like a server list, the Library
+// like browsing subreddits, a subaccount like a nickname on a Discord
+// server, the Feed like Reddit's home page, the Profile like an Instagram
+// profile, Overview like Instagram's account switcher, direct messages are
+// DMs. Then one plain sentence says what Rora does differently. Comparisons
+// stay neutral: they borrow a picture, they never put the other product
+// down. Each step hands over to the next.
 // The voice follows the approved landing narrative (rora-landing): "Find it.
 // Make it. Make yourself at home." Content from a joined Verse reaches Main BY
 // ITSELF — never describe a member as reposting or carrying it — and every
@@ -40,6 +44,8 @@
 //            side panel)
 //   keep     which end of a target too big to show whole stays lit:
 //            "start" (the default: a list begins at its top) or "end"
+//   place    "over": the target is a whole page, so it stays lit entire and
+//            the card floats over its quietest corner instead of beside it
 //   missingWhen / titleWhenUnlit
 //            anchors that prove the target is not coming (an empty state), so
 //            the step stops waiting at once; and the title to use whenever
@@ -55,6 +61,10 @@
 export const TUTORIAL_VERSION = 1;
 
 export const TUTORIAL_ANCHOR_ATTRIBUTE = "data-tutorial-anchor";
+// A page made of several boxes (Overview: a stats row, the card orbit, the
+// side panel) is one target: every element carrying the same group name is
+// lit together, as one shape.
+export const TUTORIAL_GROUP_ATTRIBUTE = "data-tutorial-group";
 
 export const TUTORIAL_CHAPTERS = Object.freeze([
   Object.freeze({ key: "verses", label: "Verses" }),
@@ -74,7 +84,7 @@ export const TUTORIAL_STEPS = Object.freeze([
     eyebrow: "Welcome",
     title: "Find your people. Make yourself at home.",
     body: Object.freeze([
-      "Rora is a city of small worlds called Verses. Take a one-minute walk through it.",
+      "Rora is made of Verses: communities that each have their own look. If you know Discord or Reddit, you already know half of it.",
     ]),
     primaryLabel: "Show me around",
     secondaryLabel: "Skip for now",
@@ -96,7 +106,7 @@ export const TUTORIAL_STEPS = Object.freeze([
     title: "This is a Verse",
     titleWhenUnlit: "It all happens in Verses",
     body: Object.freeze([
-      "Think of Rora as a city. A Verse is a place in it, like a café, a gallery or a clubhouse, with its own look and its own people.",
+      "A Verse is a community, like a Discord server or a subreddit. But each Verse has its own look and its own layout, made for what it is about.",
     ]),
   }),
   Object.freeze({
@@ -105,9 +115,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "verses",
     section: "verses",
     target: null,
-    title: "Places, not one loud room",
+    title: "Not one feed for everyone",
     body: Object.freeze([
-      "Most apps put everyone in one room and turn up the volume. Here every community gets a place of its own, so you walk straight into the right room.",
+      "Most apps put everyone in one big timeline. Rora works like servers and subreddits: you pick your communities, and each one feels like its own app.",
     ]),
   }),
   Object.freeze({
@@ -118,7 +128,7 @@ export const TUTORIAL_STEPS = Object.freeze([
     target: Object.freeze(["nav-verses", "verse-hub"]),
     title: "The star is home",
     body: Object.freeze([
-      "This is the Verse Hub, your front door. Wherever you wander on Rora, the star brings you back.",
+      "This is the Verse Hub. Think of your server list on Discord: all your Verses, one tap away. The star always brings you back here.",
     ]),
   }),
   Object.freeze({
@@ -127,13 +137,13 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "verses",
     section: "verses",
     target: Object.freeze(["verse-hub-tabs", "verse-hub-yours", "verse-hub"]),
-    title: "Your places, in one spot",
+    title: "Your Verses, in one spot",
     body: Object.freeze([
-      "Joined holds the Verses you are a member of. My Verses holds the ones you own. Pick one and step inside.",
+      "Joined is every Verse you are a member of, like the servers you are in. My Verses is the ones you own. Pick one and step inside.",
     ]),
     bodyByViewport: Object.freeze({
       phone: Object.freeze([
-        "Joined holds the Verses you are a member of. Owned holds the ones you made. Tap Enter on any of them to step inside.",
+        "Joined is every Verse you are a member of, like the servers you are in. Owned is the ones you made. Tap Enter to step inside.",
       ]),
     }),
   }),
@@ -143,14 +153,14 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "verses",
     section: "verses",
     target: Object.freeze(["verse-hub-library"]),
-    title: "Find new places in the Library",
+    title: "Find new Verses in the Library",
     body: Object.freeze([
-      "Like a city guide, it lists every public Verse. Look inside any of them before you join. Invite-only ones need a friend on the inside.",
+      "Like browsing subreddits or Discord's server discovery. Look inside any public Verse before you join. Invite-only ones need an invite.",
     ]),
     bodyByViewport: Object.freeze({
       // The tablet hub keeps the Library in the side panel this button opens.
       tablet: Object.freeze([
-        "Like a city guide, it lists every public Verse. Open this side panel and choose Browse Library, then look inside any of them before you join.",
+        "Like browsing subreddits. Open this side panel, choose Browse Library, and look inside any public Verse before you join.",
       ]),
     }),
   }),
@@ -160,9 +170,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "verses",
     section: "verses",
     target: Object.freeze(["verse-hub-create"]),
-    title: "Or open a place of your own",
+    title: "Or start your own",
     body: Object.freeze([
-      "Describe the place you imagine and Rora builds it, like handing a sketch to an architect. You choose who gets in.",
+      "Like starting your own server or subreddit. The twist: you just describe it, and Rora builds it for you. You choose who gets in.",
     ]),
   }),
 
@@ -173,9 +183,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "you",
     section: "verses",
     target: null,
-    title: "One you, many sides",
+    title: "One account, a profile per Verse",
     body: Object.freeze([
-      "Every Verse gives you a subaccount: a name, a picture and a bio just for that place. Like dressing for the room you walk into.",
+      "In each Verse you get a subaccount: its own name, picture and bio. Like using a different nickname on each Discord server.",
       "Your Rora account ties them all together.",
     ]),
   }),
@@ -187,9 +197,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "main",
     section: "feed",
     target: Object.freeze(["feed-stream", "nav-feed"]),
-    title: "Your Feed brings your places to you",
+    title: "Your Feed brings your Verses to you",
     body: Object.freeze([
-      "Like a morning paper. New posts from the Verses you joined arrive here by themselves, and one tap takes you back inside.",
+      "Like Reddit's home page. New posts from every Verse you joined show up here by themselves, and one tap takes you back inside.",
     ]),
   }),
   Object.freeze({
@@ -198,9 +208,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "main",
     section: "profile",
     target: Object.freeze(["profile-identity", "profile-verses", "nav-profile"]),
-    title: "Your Profile is your passport",
+    title: "Your Profile is you, across Rora",
     body: Object.freeze([
-      "It shows who you are across Rora: your subaccounts, your Verses, and what you have posted in them.",
+      "Like your Instagram profile, it is the one page that is all you: your subaccounts, your Verses, and what you posted in them.",
     ]),
   }),
   Object.freeze({
@@ -208,15 +218,22 @@ export const TUTORIAL_STEPS = Object.freeze([
     kind: "spotlight",
     chapter: "main",
     section: "overview",
-    target: Object.freeze(["overview-cards", "nav-overview"]),
-    // The phone Overview is a rail of subaccounts over the one you picked.
-    targetByViewport: Object.freeze({
-      phone: Object.freeze(["overview-switcher", "overview-cards", "nav-overview"]),
-    }),
-    title: "Overview is your keyring",
+    // The whole page, never a slice of it: Overview is one picture (your cards,
+    // and the one you picked beside them), so all of it is lit and the card
+    // floats over a corner.
+    target: Object.freeze(["overview-page", "nav-overview"]),
+    place: "over",
+    title: "Overview: all your profiles at once",
     body: Object.freeze([
-      "One card for every Verse you are in. See who you are there and what needs you, then jump straight in or invite a friend.",
+      "Like switching accounts on Instagram, but side by side. One card per Verse: who you are there, what is new, and a shortcut in.",
     ]),
+    bodyByViewport: Object.freeze({
+      // One line shorter: the less the card covers of a small screen's page,
+      // the better.
+      phone: Object.freeze([
+        "Like switching accounts on Instagram, but side by side. One card per Verse, with a shortcut in.",
+      ]),
+    }),
   }),
   Object.freeze({
     id: "messages",
@@ -230,7 +247,7 @@ export const TUTORIAL_STEPS = Object.freeze([
     }),
     title: "Messages keeps your people close",
     body: Object.freeze([
-      "Direct messages are one-on-one. Look Into gathers the conversations happening inside your Verses, so you can drop back in.",
+      "Direct messages are DMs, like anywhere else. Look Into collects the chats and threads inside your Verses, so you can jump back in.",
     ]),
   }),
 
@@ -244,7 +261,7 @@ export const TUTORIAL_STEPS = Object.freeze([
     art: "logo",
     title: "That's Rora",
     body: Object.freeze([
-      "Verses are the places. Everything else keeps you close to them. Here are a few first steps to make it yours.",
+      "Verses are the communities. Everything else keeps you close to them. Here are a few first steps to make it yours.",
     ]),
     primaryLabel: "Show my first steps",
   }),

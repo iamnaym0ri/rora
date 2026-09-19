@@ -422,15 +422,40 @@ Nothing was invented; every choice is copied from a surface Rora already ships.
 - **An empty hub is not lit.** With no Verse on screen the step stops waiting
   at once (`missingWhen: ["verse-hub-empty"]`, marked on the hub's empty
   states) and becomes a card of words titled *It all happens in Verses*.
-- **The words.** Every step is now a caption, not a lecture: 80–170 characters
-  (they were 250–400), a title that names the thing, and similes from one
-  family so the story holds together — Rora is a city, a Verse a place in it,
-  the Hub the front door, the Library the city guide, a subaccount what you
-  wear to a room, the Feed the morning paper, the Profile a passport, Overview
-  a keyring.
+- **The words.** Every step is now a caption, not a lecture: 110–170
+  characters (they were 250–400) and a title that names the thing. The first
+  rewrite used one family of poetic images (a city, a passport, a keyring);
+  on review those still had to be decoded, so each idea is now compared **to
+  something people already use, by name**, followed by one plain sentence on
+  what Rora does differently:
+
+  | Rora | is like |
+  |------|---------|
+  | a Verse | a Discord server or a subreddit — but with its own look and layout |
+  | the Verse Hub | your server list on Discord |
+  | Joined / My Verses | the servers you are in / the ones you own |
+  | the Library | browsing subreddits, Discord's server discovery |
+  | making a Verse | starting a server or subreddit — you describe it, Rora builds it |
+  | a subaccount | a different nickname on each Discord server |
+  | the Feed | Reddit's home page |
+  | the Profile | your Instagram profile |
+  | Overview | switching accounts on Instagram, but side by side |
+  | direct messages | DMs, like anywhere else |
+
+  Comparisons stay neutral: they borrow a picture and never put the other
+  product down.
 - **First steps** follow suit: hairline panel, mono count, serif title, hub
   pills, quiet links; the pill reads *Your first steps | 2/5*. On phones it
   stays the platform's own bottom sheet.
+- **Overview is lit whole.** Lighting only the card orbit sliced the page right
+  beside its side panel (and ran to the screen edge), so it read as clipped.
+  The Overview page is three boxes — the stats row, the orbit, the panel — so
+  a target may now be a **group** (`data-tutorial-group="overview-page"`):
+  every rendered member is measured as one shape, trimmed to the frames that
+  cut it. A whole page is never sliced (`place: "over"`): all of it stays lit
+  and the coach card floats over its bottom-right corner (docked at the bottom
+  on phones), hiding under a quarter of it on a laptop and about a third on a
+  phone. Same on every device; the phone no longer lights only the rail.
 
 ### Guards
 
@@ -438,8 +463,9 @@ The contract test now fails the build if any of this quietly regresses: art
 other than the original logo (or pictograms/SVG in `TutorialArt.jsx`), a
 `font-weight` above 500, a title not in the display face, a pseudo-element or
 animation on the hole or anything but three shadow layers, a step over two
-paragraphs or 180 characters, a traced hole that does not take its target's
-corners, a Verse card that loses its signed end. Both of the mutation checks
+paragraphs or 180 characters, a concept step with no comparison to something
+familiar (or a poetic image creeping back), a traced hole that does not take
+its target's corners, a Verse card that loses its signed end. Both of the mutation checks
 tried (a 700 weight, an `::after` ring) were caught.
 
 ### Verification (redesign)
@@ -450,9 +476,9 @@ read as one of them; six passes over the device screenshots.
 
 | Check | Result |
 |-------|--------|
-| `tests/visual/rora-tutorial-devices.spec.ts` | 14/14 screens (five phones, a phone on its side, four tablets, four desktops incl. 2560 root zoom): nothing covered, no words scrolling, actions on screen and ≥ 44 px on touch, no sideways scroll, the list clear of the dock and edge buttons |
+| `tests/visual/rora-tutorial-devices.spec.ts` | 14/14 screens (five phones, a phone on its side, four tablets, four desktops incl. 2560 root zoom): nothing covered, no words scrolling, actions on screen and ≥ 44 px on touch, no sideways scroll, the list clear of the dock and edge buttons. It now measures the **welcome** too (the longer welcome line had pushed a sideways phone's card into scrolling, unseen) and, for a whole-page step, that every part of the page is inside the light and the card hides under 55% of it |
 | `tests/visual/rora-tutorial.spec.ts` | 18/18 — now also: the welcome shows the original logo file; titles are Cormorant at ≤ 500; "This is a Verse" lights a real card and the light takes its corners; the highlight is three shadow layers with no pseudo-element; ideas are words only (no image, no drawn SVG); an empty hub becomes *It all happens in Verses* in under 2.5 s; a phone on its side fits the welcome with its logo |
-| `npm run test:onboarding` | backend 34/34 · frontend 41/41 (six new design and layout checks) |
+| `npm run test:onboarding` | backend 34/34 · frontend 43/43 (eight new checks: design, brevity, everyday comparisons, whole-page placement, layout) |
 | Light theme | white card under the black logo band, rose wash *Next*, dark scrim (spec) |
 | ESLint (tutorial module, `VersesSection.jsx`) · `vite build` (legal guard) | clean · passes |
 | Legal source bindings | `VersesSection.jsx` re-recorded (three `data-tutorial-anchor` attributes; nothing about data changes) |

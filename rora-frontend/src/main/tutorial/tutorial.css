@@ -659,6 +659,13 @@
   line-height: 1.52;
 }
 
+/* A phone on its side is short but wide: the centred words use the width, so
+   the welcome and the finale stay two lines and the card stays on screen. */
+.rora-tour.is-compact:not(.is-phone) .rora-tour-card.is-intro .rora-tour-card__body p,
+.rora-tour.is-compact:not(.is-phone) .rora-tour-card.is-finale .rora-tour-card__body p {
+  max-width: 62ch;
+}
+
 .rora-tour.is-compact .rora-tour-card__foot,
 .rora-tour.is-compact .rora-tour-card.is-finale .rora-tour-card__foot {
   margin-top: 16px;

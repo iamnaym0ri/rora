@@ -15,6 +15,8 @@ export const SHAPE_PADDING = 3;
 // Corners on an edge the light was cut at (the viewport, or the gap kept
 // before the card) are nearly square: the target carries on past them.
 const CUT_RADIUS = 6;
+// A card floating over a whole-page target keeps this far from its edges.
+const OVER_INSET = 24;
 // Phones dock the card to the top or bottom edge, this far in (plus the
 // safe area).
 export const PHONE_EDGE = 12;
@@ -229,18 +231,47 @@ function layoutBeside({ hole, card, viewport, keep }) {
 }
 
 /**
+ * A whole page is never sliced: all of it stays lit and the card floats over
+ * it — docked at the bottom on a phone, in the bottom-right corner elsewhere
+ * (the quiet end of a page read from the top left).
+ */
+function layoutOver({ hole, card, viewport, phone, insets }) {
+  if (phone) {
+    return {
+      placement: "dock-bottom",
+      left: PHONE_EDGE,
+      top: viewport.height - PHONE_EDGE - (insets.bottom || 0) - card.height,
+      width: viewport.width - PHONE_EDGE * 2,
+      hole,
+      fit: "over",
+    };
+  }
+  const width = Math.min(card.width, viewport.width - MARGIN * 2);
+  return {
+    placement: "over",
+    left: Math.round(clamp(hole.left + hole.width - OVER_INSET - width, MARGIN, viewport.width - MARGIN - width)),
+    top: Math.round(clamp(hole.top + hole.height - OVER_INSET - card.height, MARGIN, viewport.height - MARGIN - card.height)),
+    width,
+    hole,
+    fit: "over",
+  };
+}
+
+/**
  * Lay out one step. `target` is the target's visible rect with its shape
  * (or null for a centred card), `card` the card's size at its design width.
  * `keep` says which end of a target too large to show whole must stay lit:
  * "start" (a list begins at its top) or "end" (a Verse card signs its name
- * at the bottom).
+ * at the bottom). `place: "over"` is for a target that is a whole page: it
+ * stays lit entire, with the card over its corner (`fit` is then "over").
  * Returns where the card goes and `hole`, the lit rect with its corner radii
  * — the traced target, or the part of it the card leaves free — with `fit`
  * saying which: "whole", "clipped", "covered" (nothing better was possible)
  * or "none".
  */
-export function layoutStep({ target, card, viewport, phone = false, insets = {}, keep = "start" }) {
+export function layoutStep({ target, card, viewport, phone = false, insets = {}, keep = "start", place = "beside" }) {
   const hole = target ? padHole(target, viewport) : null;
+  if (hole && place === "over") return layoutOver({ hole, card, viewport, phone, insets });
   return phone
     ? layoutPhone({ hole, card, viewport, insets, keep })
     : layoutBeside({ hole, card, viewport, keep });

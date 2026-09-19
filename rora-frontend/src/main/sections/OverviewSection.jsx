@@ -3022,7 +3022,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     : { background: "linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.82))" };
 
   const overviewSummaryRow = (
-    <div className={`main-overview-top-row${isTabletOverviewLayout ? " is-tablet-widget-row" : ""}`}>
+    <div className={`main-overview-top-row${isTabletOverviewLayout ? " is-tablet-widget-row" : ""}`} data-tutorial-group="overview-page">
       <div className="main-overview-top-pill">
         <span className="main-overview-stat">
           <Users size={13} />
@@ -4013,7 +4013,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         className="main-section main-overview-section is-phone-overview"
         data-phone-overview-view={phoneOverviewView}
       >
-        <div className="main-overview-mobile">
+        <div className="main-overview-mobile" data-tutorial-group="overview-page">
           <header className="main-overview-mobile-head">
             <div className="main-overview-mobile-head-copy">
               <h2 className="main-overview-mobile-title">Overview</h2>
@@ -4045,7 +4045,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   </span>
                 </div>
 
-                <div className="main-overview-mobile-switcher" data-tutorial-anchor="overview-switcher">
+                <div className="main-overview-mobile-switcher">
                   <div className="main-overview-mobile-switcher-head">
                     <p className="main-overview-mobile-switcher-kicker">Subaccounts</p>
                     <span className="main-overview-mobile-switcher-count">{phoneActiveRows.length}</span>
@@ -4209,7 +4209,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       {!isTabletOverviewLayout ? overviewSummaryRow : null}
 
       <div className="main-cockpit-layout">
-        <div className="main-cockpit-orbit" data-tutorial-anchor="overview-cards">
+        <div className="main-cockpit-orbit" data-tutorial-anchor="overview-cards" data-tutorial-group="overview-page">
           <svg className="main-orbit-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {orbitConnectorLines.map((points, index) => (
               <polyline
@@ -4284,11 +4284,11 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         </div>
 
         {!isTabletOverviewLayout ? (
-          <aside className="main-cockpit-detail">
+          <aside className="main-cockpit-detail" data-tutorial-group="overview-page">
             {renderCockpitDetail()}
           </aside>
         ) : (
-          <div className="main-overview-tablet-widget-stack">
+          <div className="main-overview-tablet-widget-stack" data-tutorial-group="overview-page">
             {overviewSummaryRow}
             <section
               className="main-overview-tablet-widget"

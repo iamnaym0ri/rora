@@ -14,7 +14,7 @@ export const TUTORIAL_TASKS = Object.freeze([
   Object.freeze({
     key: "join-verse",
     title: "Join a Verse",
-    body: "Find a place that feels like you in the Library.",
+    body: "Find a community that feels like you in the Library.",
     action: "open-library",
     actionLabel: "Browse the Library",
   }),
@@ -35,7 +35,7 @@ export const TUTORIAL_TASKS = Object.freeze([
   Object.freeze({
     key: "invite-to-verse",
     title: "Invite someone to a Verse",
-    body: "Places are better with people. Send an invite from a Verse you are in.",
+    body: "Verses are better with people. Send an invite from a Verse you are in.",
     action: "invite",
     actionLabel: "Invite people",
     needs: Object.freeze(["join-verse", "create-verse"]),

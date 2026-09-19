@@ -245,7 +245,9 @@ test.describe("rora tutorial", () => {
     await waitForStep(page, "a-profile-for-each-place");
     // An idea is told in words: a centred card, nothing lit, nothing drawn.
     await expect(page.locator(".rora-tour")).toHaveClass(/is-centered/);
-    await expect(page.getByRole("heading", { name: "One you, many sides" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "One account, a profile per Verse" })).toBeVisible();
+    // The idea is pinned to something the reader already uses.
+    await expect(page.locator(".rora-tour-card__body")).toContainText("nickname on each Discord server");
     await expect(page.locator(".rora-tour-card img, .rora-tour-card svg:not(.lucide)")).toHaveCount(0);
     await shot(page, "desktop-08-subaccounts");
 
@@ -266,6 +268,20 @@ test.describe("rora tutorial", () => {
     await next.click();
     await expect(page).toHaveURL(/\/main\/overview$/, { timeout: 15000 });
     await waitForStep(page, "overview");
+    // Overview is lit whole — its cards AND the panel beside them — never sliced.
+    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "overview-page");
+    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-fit", "over");
+    const overviewHole = await holeRect(page);
+    for (const part of [".main-cockpit-orbit", ".main-cockpit-detail", ".main-overview-top-row"]) {
+      const box = await page.locator(part).first().evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+      });
+      expect(box.left, `${part} left`).toBeGreaterThanOrEqual(overviewHole.left - 1);
+      expect(box.top, `${part} top`).toBeGreaterThanOrEqual(overviewHole.top - 1);
+      expect(box.right, `${part} right`).toBeLessThanOrEqual(overviewHole.left + overviewHole.width + 1);
+      expect(box.bottom, `${part} bottom`).toBeLessThanOrEqual(overviewHole.top + overviewHole.height + 1);
+    }
     await shot(page, "desktop-11-overview");
 
     await next.click();

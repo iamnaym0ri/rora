@@ -112,10 +112,15 @@ async function measureStep(page: Page) {
     const main = document.querySelector(".rora-tour-card__main") as HTMLElement | null;
     const hole = document.querySelector(".rora-tour__hole");
     const anchor = tour?.getAttribute("data-tour-anchor") || null;
-    const target = anchor ? Array.from(document.querySelectorAll(`[data-tutorial-anchor="${anchor}"]`)).find((n) => {
+    const shown = (n: Element) => {
       const r = n.getBoundingClientRect();
       return r.width > 4 && r.height > 4;
-    }) || null : null;
+    };
+    const target = anchor ? Array.from(document.querySelectorAll(`[data-tutorial-anchor="${anchor}"]`)).find(shown) || null : null;
+    // A page made of several boxes is one target: the members of its group.
+    const members = anchor && !target
+      ? Array.from(document.querySelectorAll(`[data-tutorial-group="${anchor}"]`)).filter(shown).map((n) => rectOf(n)!)
+      : [];
     const buttons = card ? Array.from(card.querySelectorAll("button")).map((b) => ({ label: (b.textContent || b.getAttribute("aria-label") || "").trim(), ...rectOf(b)! })) : [];
     return {
       anchor,
@@ -127,6 +132,7 @@ async function measureStep(page: Page) {
       cardScrolls: main ? main.scrollHeight > main.clientHeight + 1 : false,
       hole: tour?.classList.contains("is-centered") ? null : rectOf(hole),
       target: rectOf(target),
+      members,
       buttons,
       docOverflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
     };
@@ -162,6 +168,26 @@ for (const device of DEVICES) {
       await expect(page.locator('.rora-tour[data-tour-step="welcome"][data-tour-phase="ready"]')).toBeVisible({ timeout: 20000 });
       await page.waitForTimeout(500);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${device.name}-00-welcome.png` });
+      // The welcome is a card like any other: on screen, words not scrolling,
+      // its invitation in reach.
+      {
+        const m = await measureStep(page);
+        const v = m.viewport;
+        const c = m.card!;
+        if (c.left < -1 || c.top < -1 || c.right > v.width + 1 || c.bottom > v.height + 1) {
+          problems.push(`welcome: card off screen ${JSON.stringify(c)} in ${v.width}x${v.height}`);
+        }
+        if (m.cardScrolls) problems.push("welcome: the words scroll inside the card");
+        const invite = m.buttons.find((b) => b.label === "Show me around");
+        if (!invite) problems.push("welcome: no invitation");
+        else {
+          if (invite.bottom > v.height || invite.top < 0) problems.push("welcome: the invitation is off screen");
+          if (device.touch && invite.height < 44) problems.push(`welcome: the invitation is ${invite.height}px tall on touch`);
+        }
+        const skip = m.buttons.find((b) => b.label === "Skip for now");
+        if (!skip || skip.bottom > v.height) problems.push("welcome: no way to skip on screen");
+        if (m.docOverflowX) problems.push("welcome: page scrolls sideways");
+      }
       await press(page, device, "Show me around");
 
       for (const [index, stepId] of STEPS.entries()) {
@@ -180,7 +206,19 @@ for (const device of DEVICES) {
         if (c.left < -1 || c.top < -1 || c.right > v.width + 1 || c.bottom > v.height + 1) {
           problems.push(`${stepId}: card off screen ${JSON.stringify(c)} in ${v.width}x${v.height}`);
         }
-        if (m.hole) {
+        if (m.hole && m.fit === "over") {
+          // A whole page: lit entire, the card floating over a corner of it.
+          const h = m.hole;
+          for (const part of m.members) {
+            const inside = part.left >= h.left - 1 && part.top >= h.top - 1
+              && Math.min(part.right, v.width - 4) <= h.right + 1 && Math.min(part.bottom, v.height - 4) <= h.bottom + 1;
+            if (!inside) problems.push(`${stepId}: the light slices the page (${JSON.stringify(part)} outside ${JSON.stringify(h)})`);
+          }
+          if (m.members.length === 0) problems.push(`${stepId}: a whole-page step with no page parts`);
+          const covered = Math.max(0, Math.min(c.right, h.right) - Math.max(c.left, h.left)) * Math.max(0, Math.min(c.bottom, h.bottom) - Math.max(c.top, h.top));
+          const share = covered / (h.width * h.height);
+          if (share > 0.55) problems.push(`${stepId}: the card hides ${Math.round(share * 100)}% of the page it is about`);
+        } else if (m.hole) {
           const h = m.hole;
           const overlap = c.left < h.right - 2 && c.right > h.left + 2 && c.top < h.bottom - 2 && c.bottom > h.top + 2;
           if (overlap) problems.push(`${stepId}: card covers its target (${m.placement})`);

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { readLayoutViewport, toLayoutRect } from "../../displayScale/displayScale.js";
 import { HOLE_PADDING } from "./tutorialPlacement.js";
-import { TUTORIAL_ANCHOR_ATTRIBUTE } from "./tutorialStory.js";
+import { TUTORIAL_ANCHOR_ATTRIBUTE, TUTORIAL_GROUP_ATTRIBUTE } from "./tutorialStory.js";
 
 // How long a step waits for its anchor before settling for a centred card.
 // Sections fetch on mount, and a list anchor only exists once its rows do, so
@@ -49,19 +49,22 @@ function isRendered(element) {
 }
 
 /**
- * The first rendered element for the first anchor name that has one,
- * considering only the first `depth` names (all of them by default).
+ * The target for the first name that has one, considering only the first
+ * `depth` names (all of them by default): the first rendered element anchored
+ * with that name, or — for a page made of several boxes — every rendered
+ * member of the group of that name (`members`; `element` is the first).
  */
 export function findTutorialAnchor(names = [], { depth = Infinity, root = globalThis.document } = {}) {
   if (!root || !Array.isArray(names)) return null;
   const limit = Math.min(names.length, Math.max(1, depth));
   for (let index = 0; index < limit; index += 1) {
     const name = names[index];
-    const selector = `[${TUTORIAL_ANCHOR_ATTRIBUTE}="${escapeAttributeValue(name)}"]`;
-    const candidates = root.querySelectorAll(selector);
-    for (const candidate of candidates) {
-      if (isRendered(candidate)) return { name, element: candidate, index };
+    const value = escapeAttributeValue(name);
+    for (const candidate of root.querySelectorAll(`[${TUTORIAL_ANCHOR_ATTRIBUTE}="${value}"]`)) {
+      if (isRendered(candidate)) return { name, element: candidate, members: [candidate], index };
     }
+    const members = [...root.querySelectorAll(`[${TUTORIAL_GROUP_ATTRIBUTE}="${value}"]`)].filter(isRendered);
+    if (members.length > 0) return { name, element: members[0], members, index };
   }
   return null;
 }
@@ -158,13 +161,64 @@ function visualBounds(element) {
 }
 
 /**
- * Measure an element in LAYOUT pixels, clipped to the layout viewport. Under
+ * What an ancestor's `overflow` leaves of a box: the orbit's outer cards run
+ * past the Overview page's frame, which cuts them, and the light should end
+ * where they do.
+ */
+function clipToAncestors(element, box) {
+  let { left, top } = box;
+  let right = box.left + box.width;
+  let bottom = box.top + box.height;
+  for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+    const style = window.getComputedStyle(node);
+    const clipsX = style.overflowX !== "visible";
+    const clipsY = style.overflowY !== "visible";
+    if (!clipsX && !clipsY) continue;
+    const frame = node.getBoundingClientRect();
+    if (clipsX) {
+      left = Math.max(left, frame.left);
+      right = Math.min(right, frame.right);
+    }
+    if (clipsY) {
+      top = Math.max(top, frame.top);
+      bottom = Math.min(bottom, frame.bottom);
+    }
+  }
+  return { left, top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+}
+
+/** One box round every member of a target (usually there is only one). */
+function groupBounds(members) {
+  if (members.length === 1) {
+    const bounds = visualBounds(members[0]);
+    // Only content that spilled can have been cut by a frame further up; an
+    // element's own box is left alone (a scroller is fitted, not trimmed).
+    return bounds.spilled ? { ...bounds, box: clipToAncestors(members[0], bounds.box) } : bounds;
+  }
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  for (const member of members) {
+    const bounds = visualBounds(member);
+    const box = bounds.spilled ? clipToAncestors(member, bounds.box) : bounds.box;
+    left = Math.min(left, box.left);
+    top = Math.min(top, box.top);
+    right = Math.max(right, box.left + box.width);
+    bottom = Math.max(bottom, box.top + box.height);
+  }
+  // The parts sit edge to edge with their neighbours, like spilled content.
+  return { box: { left, top, width: right - left, height: bottom - top }, spilled: true };
+}
+
+/**
+ * Measure a target in LAYOUT pixels, clipped to the layout viewport. Under
  * large-display root zoom getBoundingClientRect() reports real pixels while a
  * fixed overlay is positioned in layout pixels, so the measurement is
  * converted before anything is drawn from it.
  */
-function measure(element) {
-  const bounds = visualBounds(element);
+function measure(members) {
+  const bounds = groupBounds(members);
   const raw = toLayoutRect(bounds.box);
   const viewport = readLayoutViewport();
   const left = Math.max(0, raw.left);
@@ -183,8 +237,9 @@ function measure(element) {
       right: raw.left + raw.width > viewport.width,
       bottom: raw.top + raw.height > viewport.height,
     },
-    // Spilled content has no single outline to trace.
-    radii: bounds.spilled ? null : readShape(element),
+    // Spilled content, or several boxes lit as one, have no single outline
+    // to trace.
+    radii: bounds.spilled || members.length > 1 ? null : readShape(members[0]),
     spilled: bounds.spilled,
   };
 }
@@ -281,6 +336,7 @@ export default function useTutorialTarget(names, {
     const missingNames = missingKey ? missingKey.split("|") : [];
     let cancelled = false;
     let element = null;
+    let members = [];
     let anchorName = null;
     let anchorIndex = 0;
     let pollTimer = null;
@@ -298,10 +354,11 @@ export default function useTutorialTarget(names, {
     const publish = () => {
       frame = 0;
       if (cancelled) return;
-      if (!element || !isRendered(element)) {
+      if (!element || !members.every(isRendered)) {
         // The anchor went away (a section swapped trees at a breakpoint).
         // Look again rather than pointing at empty space.
         element = null;
+        members = [];
         stopTracking();
         startSearch();
         return;
@@ -316,7 +373,7 @@ export default function useTutorialTarget(names, {
           return;
         }
       }
-      const next = measure(element);
+      const next = measure(members);
       if (sameRect(rectRef.current, next)) return;
       rectRef.current = next;
       setResult({ status: "found", rect: next, anchor: anchorName });
@@ -349,7 +406,7 @@ export default function useTutorialTarget(names, {
       window.addEventListener("resize", schedule);
       if (typeof ResizeObserver === "function") {
         resizeObserver = new ResizeObserver(schedule);
-        resizeObserver.observe(element);
+        for (const member of members) resizeObserver.observe(member);
       }
       trackTimer = window.setInterval(schedule, TARGET_TRACK_MS);
       const settleUntil = Date.now() + TARGET_SETTLE_MS;
@@ -384,6 +441,7 @@ export default function useTutorialTarget(names, {
 
     function attach(found) {
       element = found.element;
+      members = found.members;
       anchorName = found.name;
       anchorIndex = found.index;
       if (bandsRef.current?.length) {

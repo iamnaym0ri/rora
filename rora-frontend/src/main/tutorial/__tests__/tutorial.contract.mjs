@@ -189,6 +189,7 @@ check("every step is well formed", () => {
     if (step.titleWhenUnlit) assert.ok(step.titleWhenUnlit.length <= 60, `${step.id}: unlit title too long`);
     if (step.missingWhen) assert.ok(step.kind === "spotlight" && step.missingWhen.length > 0, `${step.id}: missingWhen belongs to a spotlight`);
     if (step.keep) assert.ok(["start", "end"].includes(step.keep), `${step.id}: keep is "start" or "end"`);
+    if (step.place) assert.ok(step.place === "over" && step.kind === "spotlight", `${step.id}: place is "over", on a spotlight`);
     if (step.kind === "spotlight") assert.ok(step.target?.length, `${step.id}: a spotlight needs a target`);
     for (const paragraph of step.body) assert.ok(paragraph.length <= 240, `${step.id}: a paragraph over 240 characters`);
     for (const [viewport, list] of Object.entries(step.targetByViewport || {})) {
@@ -213,6 +214,20 @@ check("no step says too much: at most two short paragraphs", () => {
     const total = body.reduce((sum, paragraph) => sum + paragraph.length, 0);
     assert.ok(total <= 180, `${id}: ${total} characters is a lecture, not a caption (180 at most)`);
   }
+});
+
+check("ideas are compared to things people already use, by name, not to poetic images", () => {
+  const FAMILIAR = /\b(Discord|Reddit|subreddits?|Instagram|servers?|DMs)\b/;
+  const concepts = ["what-is-a-verse", "why-verses", "verse-hub", "your-verses", "library", "make-a-verse", "a-profile-for-each-place", "feed", "profile", "overview", "messages"];
+  for (const id of concepts) {
+    const step = TUTORIAL_STEPS.find((entry) => entry.id === id);
+    assert.ok(step, `${id}: step is gone`);
+    for (const [where, body] of [["", step.body], ...Object.entries(step.bodyByViewport || {})]) {
+      assert.ok(FAMILIAR.test(body.join(" ")), `${id}${where ? ` (${where})` : ""}: no comparison to something familiar`);
+    }
+  }
+  const copy = TUTORIAL_STEPS.flatMap((step) => [step.title, ...step.body, ...Object.values(step.bodyByViewport || {}).flat()]).join("\n");
+  assert.ok(!/\b(passport|keyring|morning paper|architect|city guide|clubhouse|café)\b/i.test(copy), "an image the reader has to decode crept back in");
 });
 
 check("every chapter has at least one step", () => {
@@ -260,7 +275,7 @@ check("progress counts story steps, not the welcome", () => {
 const componentFiles = walk(SRC).filter((file) => !file.startsWith(TUTORIAL_DIR));
 const renderingSources = componentFiles
   .map((file) => ({ file, source: read(file) }))
-  .filter(({ source }) => source.includes("data-tutorial-anchor") || source.includes("TUTORIAL_ANCHORS"));
+  .filter(({ source }) => source.includes("data-tutorial-anchor") || source.includes("data-tutorial-group") || source.includes("TUTORIAL_ANCHORS"));
 
 function anchorIsRendered(name) {
   if (name.startsWith("nav-")) {
@@ -284,7 +299,7 @@ check("every rendered anchor is one the tutorial knows (no strays)", () => {
   for (const hint of Object.values(TUTORIAL_HINTS)) for (const name of hint.target || []) known.add(name);
   const strays = [];
   for (const { file, source } of renderingSources) {
-    for (const match of source.matchAll(/data-tutorial-anchor="([a-z-]+)"/g)) {
+    for (const match of source.matchAll(/data-tutorial-(?:anchor|group)="([a-z-]+)"/g)) {
       if (!known.has(match[1])) strays.push(`${relative(SRC, file)}: ${match[1]}`);
     }
   }
@@ -342,6 +357,31 @@ check("the light traces a shaped target and squares the corners it was cut at", 
   const cut = padHole({ left: 20, top: 90, width: 900, height: 810, radii: [18, 18, 18, 18], cut: { bottom: true } }, viewport);
   assert.ok(cut.radii[2] <= 6 && cut.radii[3] <= 6, "corners on the edge the viewport cut are nearly square");
   assert.ok(cut.radii[0] > 6 && cut.radii[1] > 6, "the others keep the target's shape");
+});
+
+check("a whole page is lit entire, never sliced: the card floats over its corner", () => {
+  const desktop = { width: 1440, height: 900 };
+  // Overview: the stats row, the orbit and the side panel, measured as one.
+  const page = { left: 22, top: 101, width: 1396, height: 704, radii: null, spilled: true };
+  const card = { width: 452, height: 300 };
+  const placed = layoutStep({ target: page, card, viewport: desktop, place: "over" });
+  assert.equal(placed.fit, "over");
+  assert.deepEqual(
+    { left: placed.hole.left, top: placed.hole.top, width: placed.hole.width, height: placed.hole.height },
+    (({ left, top, width, height }) => ({ left, top, width, height }))(padHole(page, desktop)),
+    "the light is the whole page, not the part the card leaves",
+  );
+  assert.ok(placed.left + placed.width <= placed.hole.left + placed.hole.width, "the card stays inside the page…");
+  assert.ok(placed.top + card.height <= placed.hole.top + placed.hole.height, "…in its bottom-right corner");
+  assert.ok(placed.left > desktop.width / 2 && placed.top > desktop.height / 3);
+  const phone = layoutStep({ target: { left: 8, top: 58, width: 374, height: 710, radii: null, spilled: true }, card: { width: 366, height: 280 }, viewport: { width: 390, height: 844 }, phone: true, place: "over" });
+  assert.equal(phone.placement, "dock-bottom");
+  assert.equal(phone.fit, "over");
+  assert.ok(phone.hole.height > 700, "a phone keeps the whole page lit too");
+  const overview = TUTORIAL_STEPS.find((step) => step.id === "overview");
+  assert.equal(overview.place, "over", "Overview is lit whole");
+  assert.deepEqual([...overview.target], ["overview-page", "nav-overview"]);
+  assert.equal(overview.targetByViewport, undefined, "…on every device");
 });
 
 check("a Verse card too big to show whole keeps its signed end lit", () => {
