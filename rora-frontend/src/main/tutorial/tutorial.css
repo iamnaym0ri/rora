@@ -178,8 +178,11 @@
   top: 0;
   width: var(--tour-card-w, min(392px, calc(100vw - 32px)));
   max-height: calc(100dvh - 32px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  /* Only the middle scrolls (when it must): the header and the actions stay
+     in view, so the way forward is never below a fold. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   /* Until it has a place, the card waits (invisible, still measurable) in the
      middle, so its first appearance is a short settle, not a fly-in. */
   transform: translate3d(var(--tour-card-x, calc(50vw - 50%)), var(--tour-card-y, calc(50vh - 50%)), 0);
@@ -222,12 +225,23 @@
 }
 
 .rora-tour .rora-tour-card__head {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   min-height: 28px;
   margin-bottom: 6px;
+}
+
+.rora-tour .rora-tour-card__main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Room for the art's shadows inside the scroll clip. */
+  margin: 0 -6px;
+  padding: 0 6px;
 }
 
 .rora-tour .rora-tour-card.is-intro .rora-tour-card__head {
@@ -296,6 +310,7 @@
 }
 
 .rora-tour .rora-tour-card__foot {
+  flex: 0 0 auto;
   margin-top: 16px;
   display: grid;
   gap: 12px;
@@ -309,6 +324,7 @@
 }
 
 .rora-tour .rora-tour-card__intro-actions {
+  flex: 0 0 auto;
   margin-top: 20px;
   display: grid;
   justify-items: center;
@@ -671,6 +687,9 @@
 .rora-tour .rora-tour-art--orbit {
   display: grid;
   justify-items: center;
+  /* The nodes are centred on the ring's edge and half of each pokes out of
+     the orbit box; this keeps them inside the card's scroll clip. */
+  padding: 14px 0 16px;
 }
 
 .rora-tour .rora-tour-orbit {
@@ -743,11 +762,18 @@
   left: 12px;
   right: 12px;
   width: auto;
-  max-height: min(64dvh, calc(100dvh - 120px));
+  /* Nothing to point at: the card may use nearly the whole screen. */
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   transform: none;
   padding: 16px 16px 14px;
   border-radius: 22px;
   transition: opacity 200ms ease;
+}
+
+/* Pointing at something: the card leaves at least a third of the screen for
+   it (the target is scrolled into that space, or lit down to the card). */
+.rora-tour.is-phone.is-kind-spotlight .rora-tour-card {
+  max-height: min(62dvh, calc(100dvh - 180px));
 }
 
 .rora-tour.is-phone .rora-tour-card[data-placement="dock-bottom"],
@@ -765,8 +791,38 @@
   padding: 22px 18px 16px;
 }
 
-.rora-tour.is-phone .rora-tour-progress__label {
+/* The chapters run as a thin line along the card's top edge (the count sits
+   in the eyebrow), so the actions are the whole footer. */
+.rora-tour.is-phone .rora-tour-card:not(.is-intro) {
+  padding-top: 22px;
+}
+
+.rora-tour.is-phone .rora-tour-progress {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 10px;
+}
+
+.rora-tour.is-phone .rora-tour-progress__label,
+.rora-tour.is-phone .rora-tour-progress__count {
   display: none;
+}
+
+.rora-tour.is-phone .rora-tour-card__foot {
+  margin-top: 14px;
+  gap: 0;
+}
+
+.rora-tour .rora-tour-card__count {
+  color: var(--rora-text-faint);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rora-tour .rora-tour-card__count::before {
+  content: "·";
+  margin-right: 7px;
 }
 
 .rora-tour.is-phone .rora-tour-card__nav .rora-tour-btn {
@@ -781,6 +837,174 @@
 
 .rora-tour.is-phone .rora-tour-place {
   padding: 8px;
+}
+
+/* ── Small and short screens: the compact scale ───────────────────────────── */
+
+.rora-tour.is-compact .rora-tour-card {
+  padding: 14px 16px 12px;
+}
+
+.rora-tour.is-compact .rora-tour-card.is-intro {
+  padding: 18px 18px 14px;
+}
+
+.rora-tour.is-compact .rora-tour-card__head {
+  margin-bottom: 4px;
+}
+
+.rora-tour.is-compact .rora-tour-card__title {
+  margin-bottom: 6px;
+  font-size: 1.04rem;
+}
+
+.rora-tour.is-compact .rora-tour-card.is-intro .rora-tour-card__title {
+  font-size: 1.22rem;
+  margin-bottom: 8px;
+}
+
+.rora-tour.is-compact .rora-tour-card__body p {
+  margin-bottom: 6px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.rora-tour.is-compact .rora-tour-card__foot {
+  margin-top: 12px;
+  gap: 10px;
+}
+
+.rora-tour.is-compact .rora-tour-card__intro-actions {
+  margin-top: 14px;
+  gap: 4px;
+}
+
+.rora-tour.is-compact .rora-tour-card__meta {
+  margin-top: 2px;
+}
+
+.rora-tour.is-compact .rora-tour-art {
+  margin: 2px 0 10px;
+}
+
+.rora-tour.is-compact .rora-tour-art--welcome {
+  margin: 0 0 8px;
+}
+
+.rora-tour.is-compact .rora-tour-art__star {
+  width: 50px;
+  height: 50px;
+}
+
+.rora-tour.is-compact .rora-tour-art__wordmark {
+  font-size: 1.7rem;
+}
+
+.rora-tour.is-compact .rora-tour-place {
+  padding: 8px;
+}
+
+.rora-tour.is-compact .rora-tour-place__icon {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 2px;
+}
+
+.rora-tour.is-compact .rora-tour-art--belong svg {
+  max-height: 84px;
+}
+
+.rora-tour.is-compact .rora-tour-art--personas {
+  padding: 8px 10px;
+  gap: 10px;
+}
+
+.rora-tour.is-compact .rora-tour-persona-core {
+  width: 70px;
+}
+
+.rora-tour.is-compact .rora-tour-persona-core__avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.rora-tour.is-compact .rora-tour-persona {
+  padding: 4px 9px 4px 4px;
+}
+
+.rora-tour.is-compact .rora-tour-orbit {
+  width: 172px;
+  height: 118px;
+}
+
+.rora-tour.is-compact .rora-tour-orbit__ring {
+  width: 128px;
+  height: 84px;
+}
+
+/* A phone on its side: the illustration stands beside the words, so an
+   illustrated card is wide and short instead of tall. */
+.rora-tour.is-side-by-side .rora-tour-card.has-art .rora-tour-card__main {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 20px;
+}
+
+.rora-tour.is-side-by-side .rora-tour-progress__label {
+  display: none;
+}
+
+.rora-tour.is-side-by-side .rora-tour-card.has-art .rora-tour-art {
+  margin: 0;
+}
+
+.rora-tour.is-side-by-side .rora-tour-card.is-intro .rora-tour-card__main {
+  text-align: left;
+}
+
+.rora-tour.is-side-by-side .rora-tour-art--places {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.rora-tour.is-side-by-side .rora-tour-place {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 9px;
+  row-gap: 1px;
+  padding: 6px 9px 6px 6px;
+}
+
+.rora-tour.is-side-by-side .rora-tour-place__icon {
+  grid-row: span 2;
+  margin: 0;
+}
+
+
+/* Fingers, not cursors: every action is at least 44px tall on touch. */
+.rora-tour.is-tablet .rora-tour-btn,
+.rora-tour.is-phone .rora-tour-btn {
+  min-height: 44px;
+}
+
+.rora-tour.is-tablet .rora-tour-card__close,
+.rora-tour.is-phone .rora-tour-card__close {
+  width: 40px;
+  height: 40px;
+  margin: -6px -8px -6px 0;
+}
+
+@media (pointer: coarse) {
+  .rora-tour .rora-tour-btn {
+    min-height: 44px;
+  }
+
+  .rora-tour .rora-tour-card__close {
+    width: 40px;
+    height: 40px;
+    margin: -6px -8px -6px 0;
+  }
 }
 
 /* ── Reduced motion: no glides, no breathing, just the words ─────────────── */
@@ -811,10 +1035,18 @@
 .rora-checklist.is-floating {
   position: fixed;
   left: calc(16px + env(safe-area-inset-left, 0px));
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  /* --rora-checklist-bottom lifts the list over the dock when the two would
+     meet (TutorialChecklist measures the dock). */
+  bottom: max(var(--rora-checklist-bottom, 16px), calc(16px + env(safe-area-inset-bottom, 0px)));
   /* Ordinary chrome: above the desktop dock (120) and the inbox (126), below
      every drawer, sheet and modal. */
   z-index: 150;
+}
+
+/* Tablets keep a column of edge buttons (drawer handles) at the left edge,
+   mid-height; the list stands clear of it. */
+.rora-checklist.is-floating.is-tablet {
+  left: calc(82px + env(safe-area-inset-left, 0px));
 }
 
 .rora-checklist .rora-checklist-pill {
@@ -863,7 +1095,7 @@
   width: min(360px, calc(100vw - 32px));
   /* Tall enough for all five rows on a 768px screen: a first step hidden
      below a scroll is a first step nobody sees. */
-  max-height: min(660px, calc(100dvh - 96px));
+  max-height: min(660px, calc(100dvh - var(--rora-checklist-bottom, 16px) - 16px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -875,6 +1107,10 @@
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   animation: rora-checklist-rise 360ms var(--tour-ease) backwards;
+}
+
+.rora-checklist.is-tablet .rora-checklist-panel {
+  width: min(360px, calc(100vw - 98px));
 }
 
 @keyframes rora-checklist-rise {
@@ -1101,4 +1337,38 @@
 
 .rora-checklist-sheet .rora-checklist-done {
   margin: 0 0 8px;
+}
+
+/* ── Touch: the list's buttons grow to finger size ────────────────────────── */
+
+.rora-checklist.is-tablet .rora-checklist-task__action,
+.rora-checklist-sheet .rora-checklist-task__action {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.rora-checklist.is-tablet .rora-checklist-link,
+.rora-checklist-sheet .rora-checklist-link {
+  min-height: 40px;
+}
+
+.rora-checklist.is-tablet .rora-checklist-collapse {
+  width: 40px;
+  height: 40px;
+}
+
+@media (pointer: coarse) {
+  .rora-checklist .rora-checklist-task__action {
+    min-height: 40px;
+    padding: 0 16px;
+  }
+
+  .rora-checklist .rora-checklist-link {
+    min-height: 40px;
+  }
+
+  .rora-checklist .rora-checklist-collapse {
+    width: 40px;
+    height: 40px;
+  }
 }

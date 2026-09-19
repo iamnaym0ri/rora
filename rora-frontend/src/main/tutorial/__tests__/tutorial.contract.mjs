@@ -29,7 +29,7 @@ import {
   summarizeTasks,
   withTutorialStatus,
 } from "../tutorialModel.js";
-import { padHole, placeCard } from "../tutorialPlacement.js";
+import { layoutStep, padHole, phoneFreeBand } from "../tutorialPlacement.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, "../../..");
@@ -141,6 +141,7 @@ check("run ids satisfy the server's pattern", () => {
 // ─── The story ───────────────────────────────────────────────────────
 
 const KINDS = new Set(["intro", "moment", "spotlight", "finale"]);
+const VIEWPORTS = new Set(["desktop", "tablet", "phone"]);
 const SECTIONS = new Set(["verses", "feed", "messages", "overview", "profile"]);
 const CHAPTER_KEYS = new Set(TUTORIAL_CHAPTERS.map((chapter) => chapter.key));
 
@@ -171,6 +172,15 @@ check("every step is well formed", () => {
     assert.ok(step.title && step.title.length <= 60, `${step.id}: title missing or too long to read at a glance`);
     if (step.kind === "spotlight") assert.ok(step.target?.length, `${step.id}: a spotlight needs a target`);
     for (const paragraph of step.body) assert.ok(paragraph.length <= 240, `${step.id}: a paragraph over 240 characters`);
+    for (const [viewport, list] of Object.entries(step.targetByViewport || {})) {
+      assert.ok(VIEWPORTS.has(viewport), `${step.id}: unknown viewport ${viewport}`);
+      assert.ok(Array.isArray(list) && list.length > 0, `${step.id}: empty ${viewport} target`);
+    }
+    for (const [viewport, body] of Object.entries(step.bodyByViewport || {})) {
+      assert.ok(VIEWPORTS.has(viewport), `${step.id}: unknown viewport ${viewport}`);
+      assert.ok(Array.isArray(body) && body.length > 0, `${step.id}: empty ${viewport} body`);
+      for (const paragraph of body) assert.ok(paragraph.length <= 240, `${step.id} (${viewport}): a paragraph over 240 characters`);
+    }
   }
 });
 
@@ -187,8 +197,8 @@ check("the tour visits every Main section it explains", () => {
 
 check("the copy uses the product's own words", () => {
   const copy = [
-    ...TUTORIAL_STEPS.flatMap((step) => [step.title, ...step.body]),
-    ...Object.values(TUTORIAL_HINTS).flatMap((hint) => [hint.title, ...hint.body]),
+    ...TUTORIAL_STEPS.flatMap((step) => [step.title, ...step.body, ...Object.values(step.bodyByViewport || {}).flat()]),
+    ...Object.values(TUTORIAL_HINTS).flatMap((hint) => [hint.title, ...hint.body, ...Object.values(hint.bodyByViewport || {}).flat()]),
     ...TUTORIAL_TASKS.flatMap((task) => [task.title, task.body, task.actionLabel, task.needsCopy || ""]),
   ].join("\n");
   assert.ok(!/sub[ -]account/i.test(copy), "the product spells it 'subaccount'");
@@ -294,41 +304,93 @@ check("inviting is blocked until there is a Verse to invite into", () => {
 
 const VIEWPORT = { width: 1440, height: 900 };
 const CARD = { width: 392, height: 240 };
+const PHONE = { width: 390, height: 844 };
+const PHONE_CARD = { width: 366, height: 320 };
+
+function covers(placed, card) {
+  if (!placed.hole) return false;
+  const box = { left: placed.left, top: placed.top, width: placed.width, height: card.height };
+  const hole = placed.hole;
+  return box.left < hole.left + hole.width && box.left + box.width > hole.left
+    && box.top < hole.top + hole.height && box.top + box.height > hole.top;
+}
 
 check("the card sits below a target near the top", () => {
-  const hole = padHole({ left: 600, top: 80, width: 200, height: 48 }, VIEWPORT);
-  const placed = placeCard({ hole, card: CARD, viewport: VIEWPORT });
+  const placed = layoutStep({ target: { left: 600, top: 80, width: 200, height: 48 }, card: CARD, viewport: VIEWPORT });
   assert.equal(placed.placement, "bottom");
-  assert.ok(placed.top >= hole.top + hole.height, "the card must not cover the target");
+  assert.equal(placed.fit, "whole");
+  assert.ok(!covers(placed, CARD), "the card must not cover the target");
 });
 
 check("the card sits above a target near the bottom (the dock)", () => {
-  const hole = padHole({ left: 640, top: 820, width: 60, height: 60 }, VIEWPORT);
-  const placed = placeCard({ hole, card: CARD, viewport: VIEWPORT });
+  const placed = layoutStep({ target: { left: 640, top: 820, width: 60, height: 60 }, card: CARD, viewport: VIEWPORT });
   assert.equal(placed.placement, "top");
-  assert.ok(placed.top + CARD.height <= hole.top, "the card must not cover the target");
+  assert.ok(!covers(placed, CARD), "the card must not cover the target");
 });
 
-check("a target too large to sit beside gets the card over its lower part", () => {
-  const hole = padHole({ left: 20, top: 20, width: 1400, height: 860 }, VIEWPORT);
-  const placed = placeCard({ hole, card: CARD, viewport: VIEWPORT });
-  assert.equal(placed.placement, "over");
-  assert.ok(placed.top >= 16 && placed.top + CARD.height <= VIEWPORT.height - 16);
+check("the card is laid out at the width it was given, never a measured leftover", () => {
+  const wide = layoutStep({ target: null, card: { width: 468, height: 300 }, viewport: VIEWPORT });
+  const plain = layoutStep({ target: null, card: CARD, viewport: VIEWPORT });
+  assert.equal(wide.width, 468);
+  assert.equal(plain.width, 392);
+  const narrow = layoutStep({ target: null, card: CARD, viewport: { width: 360, height: 700 } });
+  assert.equal(narrow.width, 328, "a card never runs past the screen's margins");
+});
+
+check("a whole column gets the card under it and the light ends before the card", () => {
+  const target = { left: 20, top: 90, width: 1400, height: 800 };
+  const placed = layoutStep({ target, card: CARD, viewport: VIEWPORT });
+  assert.equal(placed.fit, "clipped");
+  assert.equal(placed.placement, "bottom");
+  assert.ok(!covers(placed, CARD), "the lit part must end before the card");
+  assert.equal(placed.hole.top, padHole(target, VIEWPORT).top, "the start of the column stays lit");
+});
+
+check("a tall column on a short screen puts the card beside the lit part", () => {
+  const short = { width: 844, height: 390 };
+  const target = { left: 170, top: 90, width: 500, height: 300 };
+  const placed = layoutStep({ target, card: { width: 392, height: 250 }, viewport: short });
+  assert.equal(placed.fit, "clipped");
+  assert.ok(["left", "right"].includes(placed.placement), placed.placement);
+  assert.ok(!covers(placed, { height: 250 }));
 });
 
 check("no target means a centred card", () => {
-  const placed = placeCard({ hole: null, card: CARD, viewport: VIEWPORT });
+  const placed = layoutStep({ target: null, card: CARD, viewport: VIEWPORT });
   assert.equal(placed.placement, "center");
+  assert.equal(placed.hole, null);
   assert.equal(placed.left, Math.round((VIEWPORT.width - CARD.width) / 2));
 });
 
-check("on a phone the card docks to the edge away from the target", () => {
-  const phone = { width: 390, height: 844 };
-  const low = padHole({ left: 170, top: 780, width: 50, height: 50 }, phone);
-  const high = padHole({ left: 300, top: 14, width: 40, height: 40 }, phone);
-  assert.equal(placeCard({ hole: low, card: CARD, viewport: phone, phone: true }).placement, "dock-top");
-  assert.equal(placeCard({ hole: high, card: CARD, viewport: phone, phone: true }).placement, "dock-bottom");
-  assert.equal(placeCard({ hole: null, card: CARD, viewport: phone, phone: true }).placement, "dock-bottom");
+check("on a phone the card docks at the bottom, or at the top for a target down low", () => {
+  const high = layoutStep({ target: { left: 300, top: 70, width: 40, height: 40 }, card: PHONE_CARD, viewport: PHONE, phone: true });
+  const low = layoutStep({ target: { left: 170, top: 780, width: 50, height: 50 }, card: PHONE_CARD, viewport: PHONE, phone: true });
+  assert.equal(high.placement, "dock-bottom");
+  assert.equal(low.placement, "dock-top");
+  assert.ok(!covers(high, PHONE_CARD) && !covers(low, PHONE_CARD));
+  assert.equal(layoutStep({ target: null, card: PHONE_CARD, viewport: PHONE, phone: true }).placement, "dock-bottom");
+});
+
+check("on a phone a whole list stays lit down to a gap before the card", () => {
+  const placed = layoutStep({ target: { left: 12, top: 58, width: 366, height: 720 }, card: PHONE_CARD, viewport: PHONE, phone: true });
+  assert.equal(placed.placement, "dock-bottom");
+  assert.equal(placed.fit, "clipped");
+  assert.ok(!covers(placed, PHONE_CARD));
+  const band = phoneFreeBand({ card: PHONE_CARD, viewport: PHONE, edge: "bottom" });
+  assert.equal(placed.hole.top + placed.hole.height, band.bottom);
+});
+
+check("the phone's free strip counts the home-indicator inset", () => {
+  const plain = phoneFreeBand({ card: PHONE_CARD, viewport: PHONE, edge: "bottom" });
+  const inset = phoneFreeBand({ card: PHONE_CARD, viewport: PHONE, edge: "bottom", insets: { bottom: 34 } });
+  assert.equal(plain.bottom - inset.bottom, 34);
+  const docked = layoutStep({ target: null, card: PHONE_CARD, viewport: PHONE, phone: true, insets: { bottom: 34 } });
+  assert.equal(docked.top + PHONE_CARD.height, PHONE.height - 12 - 34);
+});
+
+check("a target that fits nowhere is reported as covered, never silently", () => {
+  const placed = layoutStep({ target: { left: 20, top: 400, width: 350, height: 60 }, card: { width: 366, height: 700 }, viewport: PHONE, phone: true });
+  assert.equal(placed.fit, "covered");
 });
 
 check("the highlight never spills outside the viewport", () => {

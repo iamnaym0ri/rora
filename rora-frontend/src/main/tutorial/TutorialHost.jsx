@@ -247,7 +247,7 @@ export default function TutorialHost() {
         <TutorialChecklist
           summary={summary}
           open={tutorial.checklistOpen}
-          phone={isPhone}
+          viewport={viewport}
           onOpenChange={setChecklistOpen}
           onAction={runTaskAction}
           onReplay={startTutorial}

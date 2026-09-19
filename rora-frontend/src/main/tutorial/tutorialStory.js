@@ -21,6 +21,11 @@
 //   target   `data-tutorial-anchor` names, most specific first. The first one
 //            that is rendered and visible wins; when none is, the step falls
 //            back to a centred card rather than stalling the tour.
+//   targetByViewport / bodyByViewport
+//            optional per-viewport ("desktop" | "tablet" | "phone") versions
+//            of `target` and `body`, for a step whose part of the page looks
+//            or is reached differently there (a phone's tab row, a tablet's
+//            side panel)
 //   only     optional viewport allow-list: "desktop" | "tablet" | "phone"
 //   art      optional illustration key rendered by TutorialArt.jsx
 //
@@ -108,6 +113,12 @@ export const TUTORIAL_STEPS = Object.freeze([
       "Verses you join, and Verses you make, gather here. Pick one to step inside: each opens into its own little world.",
       "In a Verse you made, you are the owner. In one you joined, you are a member, there to look, read, post and hang out.",
     ]),
+    bodyByViewport: Object.freeze({
+      phone: Object.freeze([
+        "Verses you join gather under Joined, and the ones you make under Owned. Tap Enter to step inside: each opens into its own little world.",
+        "In a Verse you made, you are the owner. In one you joined, you are a member, there to look, read, post and hang out.",
+      ]),
+    }),
   }),
   Object.freeze({
     id: "library",
@@ -120,6 +131,13 @@ export const TUTORIAL_STEPS = Object.freeze([
       "The Library is where public Verses live. Preview any of them before you join, and keep the ones that feel like you.",
       "Some Verses are invite-only. For those, somebody inside sends you an invite.",
     ]),
+    bodyByViewport: Object.freeze({
+      // The tablet hub keeps the Library in the side panel this button opens.
+      tablet: Object.freeze([
+        "The Library is where public Verses live. Open this side panel and choose Browse Library to look around.",
+        "Preview any Verse before you join, and keep the ones that feel like you. Invite-only Verses need an invite from somebody inside.",
+      ]),
+    }),
   }),
   Object.freeze({
     id: "make-a-verse",
@@ -180,11 +198,22 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "main",
     section: "overview",
     target: Object.freeze(["overview-cards", "nav-overview"]),
+    // The phone Overview is a rail of subaccounts over the one you picked.
+    targetByViewport: Object.freeze({
+      phone: Object.freeze(["overview-switcher", "overview-cards", "nav-overview"]),
+    }),
     title: "Overview: every version of you, at a glance",
     body: Object.freeze([
       "One card for each Verse you are in, showing who you are there, how many members it has and anything that needs you.",
       "It is also the quickest way to jump into a Verse or invite someone to it.",
     ]),
+    bodyByViewport: Object.freeze({
+      // One short paragraph: on the smallest phones the rail only stays in
+      // the light when the card is this compact.
+      phone: Object.freeze([
+        "One card for each Verse you are in. Pick one to see who you are there and what needs you, or to jump in and invite someone.",
+      ]),
+    }),
   }),
   Object.freeze({
     id: "messages",
@@ -192,6 +221,10 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "main",
     section: "messages",
     target: Object.freeze(["messages-list", "nav-messages"]),
+    // A phone shows one list at a time; the two tabs are what the words name.
+    targetByViewport: Object.freeze({
+      phone: Object.freeze(["messages-tabs", "messages-list", "nav-messages"]),
+    }),
     title: "Messages keeps your people close",
     body: Object.freeze([
       "Direct messages are for talking one-on-one with friends.",
@@ -221,6 +254,9 @@ export function listStoryAnchors(steps = TUTORIAL_STEPS) {
   const names = new Set();
   for (const step of steps) {
     for (const name of step.target || []) names.add(name);
+    for (const list of Object.values(step.targetByViewport || {})) {
+      for (const name of list) names.add(name);
+    }
   }
   return [...names].sort();
 }

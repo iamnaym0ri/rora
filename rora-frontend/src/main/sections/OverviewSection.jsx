@@ -4045,7 +4045,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   </span>
                 </div>
 
-                <div className="main-overview-mobile-switcher">
+                <div className="main-overview-mobile-switcher" data-tutorial-anchor="overview-switcher">
                   <div className="main-overview-mobile-switcher-head">
                     <p className="main-overview-mobile-switcher-kicker">Subaccounts</p>
                     <span className="main-overview-mobile-switcher-count">{phoneActiveRows.length}</span>

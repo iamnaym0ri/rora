@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { readLayoutViewport } from "../../displayScale/displayScale.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import TutorialArt from "./TutorialArt.jsx";
-import { padHole, placeCard } from "./tutorialPlacement.js";
+import { layoutStep, padHole, phoneFreeBand } from "./tutorialPlacement.js";
 import useTutorialTarget from "./useTutorialTarget.js";
 
 // Section names as the dock labels them, for the "on the way" note shown
@@ -33,12 +33,55 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
+// The widths the cards are designed at (tutorial.css keeps the same numbers
+// as fallbacks). A card is laid out at its design width and only its height
+// is measured: measuring the width too would carry one step's width into the
+// next.
+const CARD_WIDTHS = { intro: 468, finale: 452, art: 440, plain: 392, sideBySide: 680 };
+
+function designWidth(step, { showArt, sideBySide }) {
+  if (showArt && sideBySide) return CARD_WIDTHS.sideBySide;
+  if (step?.kind === "intro") return CARD_WIDTHS.intro;
+  if (step?.kind === "finale") return CARD_WIDTHS.finale;
+  return showArt ? CARD_WIDTHS.art : CARD_WIDTHS.plain;
+}
+
+// The notch and home-indicator insets, read once per resize. The phone card
+// docks inside them, so the space it leaves for the target has to count them.
+function readSafeInsets() {
+  if (typeof document === "undefined" || !document.body) return { top: 0, bottom: 0 };
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;"
+    + "padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+  document.body.appendChild(probe);
+  const style = window.getComputedStyle(probe);
+  const insets = { top: parseFloat(style.paddingTop) || 0, bottom: parseFloat(style.paddingBottom) || 0 };
+  probe.remove();
+  return insets;
+}
+
+function readScreen() {
+  return { ...readLayoutViewport(), insets: readSafeInsets() };
+}
+
 function useLayoutViewportSize() {
-  const [size, setSize] = useState(() => readLayoutViewport());
+  const [size, setSize] = useState(readScreen);
   useEffect(() => {
-    const sync = () => setSize(readLayoutViewport());
+    const sync = () => setSize((current) => {
+      const next = readScreen();
+      return current.width === next.width
+        && current.height === next.height
+        && current.insets.top === next.insets.top
+        && current.insets.bottom === next.insets.bottom
+        ? current
+        : next;
+    });
     window.addEventListener("resize", sync);
-    return () => window.removeEventListener("resize", sync);
+    window.addEventListener("orientationchange", sync);
+    return () => {
+      window.removeEventListener("resize", sync);
+      window.removeEventListener("orientationchange", sync);
+    };
   }, []);
   return size;
 }
@@ -97,36 +140,33 @@ export default function TutorialLayer({
   const primaryRef = useRef(null);
   const titleId = useId();
   const bodyId = useId();
-  const [cardSize, setCardSize] = useState({ width: 0, height: 0 });
+  const [cardHeight, setCardHeight] = useState(0);
   const phone = viewport === "phone";
+  const isIntro = step?.kind === "intro";
+  const isFinale = step?.kind === "finale";
+  const isResume = isIntro && mode === "resume";
+  const isHint = mode === "hint";
+  // "Welcome back" is words only.
+  const showArt = Boolean(step?.art) && !isResume;
+  // A phone on its side: illustrated cards put the art beside the words.
+  const sideBySide = !phone && viewportSize.height < 520 && viewportSize.width >= 600;
+  // Small or short screens get the compact type scale and smaller art.
+  const compact = sideBySide || viewportSize.height < 700 || viewportSize.width < 360;
+  const cardWidth = phone
+    ? viewportSize.width - 24
+    : Math.min(designWidth(step, { showArt, sideBySide }), viewportSize.width - 32);
 
   useBodyScrollLock(true);
 
-  const wantsTarget = step?.kind === "spotlight" && Array.isArray(step.target) && step.target.length > 0;
-  const target = useTutorialTarget(wantsTarget ? step.target : null, {
-    active: wantsTarget,
-    stepKey: step?.id || "",
-    reducedMotion,
-  });
+  const targetNames = step?.targetByViewport?.[viewport] || step?.target;
+  const wantsTarget = step?.kind === "spotlight" && Array.isArray(targetNames) && targetNames.length > 0;
 
-  const searching = wantsTarget && (target.status === "searching" || target.status === "idle");
-  const hole = useMemo(() => (
-    wantsTarget && target.status === "found" && target.rect
-      ? padHole(target.rect, viewportSize)
-      : null
-  ), [target.rect, target.status, viewportSize, wantsTarget]);
-
-  // The card's own size decides where it fits, so measure it (layout px:
+  // The card's height decides where it fits, so measure it (layout px:
   // offset sizes are unaffected by root zoom) whenever its content changes.
   useLayoutEffect(() => {
     const node = cardRef.current;
     if (!node) return undefined;
-    const sync = () => {
-      const next = { width: node.offsetWidth, height: node.offsetHeight };
-      setCardSize((current) => (
-        current.width === next.width && current.height === next.height ? current : next
-      ));
-    };
+    const sync = () => setCardHeight(node.offsetHeight);
     sync();
     if (typeof ResizeObserver !== "function") return undefined;
     const observer = new ResizeObserver(sync);
@@ -134,15 +174,38 @@ export default function TutorialLayer({
     return () => observer.disconnect();
   }, [step?.id]);
 
-  const placement = useMemo(() => {
-    if (!cardSize.width) return null;
-    return placeCard({ hole, card: cardSize, viewport: viewportSize, phone });
-  }, [cardSize, hole, phone, viewportSize]);
+  // On a phone the card docks to an edge; the target is brought into the
+  // strip it leaves free (below a top card, above a bottom one).
+  const fitBands = useMemo(() => {
+    if (!phone || !wantsTarget || !cardHeight) return null;
+    const card = { width: cardWidth, height: cardHeight };
+    return [
+      phoneFreeBand({ card, viewport: viewportSize, edge: "bottom", insets: viewportSize.insets }),
+      phoneFreeBand({ card, viewport: viewportSize, edge: "top", insets: viewportSize.insets }),
+    ];
+  }, [cardHeight, cardWidth, phone, viewportSize, wantsTarget]);
 
-  const isIntro = step?.kind === "intro";
-  const isFinale = step?.kind === "finale";
-  const isResume = isIntro && mode === "resume";
-  const isHint = mode === "hint";
+  const target = useTutorialTarget(wantsTarget ? targetNames : null, {
+    active: wantsTarget,
+    stepKey: step?.id || "",
+    reducedMotion,
+    fitBands,
+  });
+
+  const searching = wantsTarget && (target.status === "searching" || target.status === "idle");
+  const targetRect = wantsTarget && target.status === "found" ? target.rect : null;
+
+  const placement = useMemo(() => {
+    if (!cardHeight) return null;
+    return layoutStep({
+      target: targetRect,
+      card: { width: cardWidth, height: cardHeight },
+      viewport: viewportSize,
+      phone,
+      insets: viewportSize.insets,
+    });
+  }, [cardHeight, cardWidth, phone, targetRect, viewportSize]);
+  const hole = placement ? placement.hole : targetRect ? padHole(targetRect, viewportSize) : null;
 
   const primary = useCallback(() => {
     if (isIntro) onBegin?.();
@@ -227,11 +290,13 @@ export default function TutorialLayer({
   if (!step) return null;
 
   const centered = !hole;
-  const cardStyle = placement ? {
-    "--tour-card-x": `${placement.left}px`,
-    "--tour-card-y": `${placement.top}px`,
-    "--tour-card-w": `${placement.width}px`,
-  } : undefined;
+  const cardStyle = {
+    "--tour-card-w": `${cardWidth}px`,
+    ...(placement ? {
+      "--tour-card-x": `${placement.left}px`,
+      "--tour-card-y": `${placement.top}px`,
+    } : null),
+  };
   const holeStyle = hole ? {
     "--tour-hole-x": `${hole.left}px`,
     "--tour-hole-y": `${hole.top}px`,
@@ -264,12 +329,15 @@ export default function TutorialLayer({
         `is-${viewport}`,
         `is-kind-${step.kind}`,
         centered ? "is-centered" : "is-spotlit",
+        compact ? "is-compact" : "",
+        sideBySide ? "is-side-by-side" : "",
         reducedMotion ? "is-reduced-motion" : "",
       ].filter(Boolean).join(" ")}
       data-tour-step={step.id}
       data-tour-phase={searching ? "searching" : "ready"}
       data-tour-anchor={target.anchor || undefined}
       data-tour-placement={placement?.placement || undefined}
+      data-tour-fit={placement?.fit || undefined}
     >
       <div className="rora-tour__blocker" aria-hidden="true" />
       <div className="rora-tour__hole" style={holeStyle} aria-hidden="true" />
@@ -283,7 +351,7 @@ export default function TutorialLayer({
 
       <section
         ref={cardRef}
-        className={`rora-tour-card${isIntro ? " is-intro" : ""}${isFinale ? " is-finale" : ""}${step.art ? " has-art" : ""}`}
+        className={`rora-tour-card${isIntro ? " is-intro" : ""}${isFinale ? " is-finale" : ""}${showArt ? " has-art" : ""}`}
         style={cardStyle}
         data-placement={placement?.placement || "pending"}
         data-ready={placement && !searching ? "true" : "false"}
@@ -297,7 +365,14 @@ export default function TutorialLayer({
           {isIntro ? (
             <p className="rora-tour-card__eyebrow">{isResume ? "Your tour" : step.eyebrow}</p>
           ) : (
-            <p className="rora-tour-card__eyebrow">{heading}</p>
+            <p className="rora-tour-card__eyebrow">
+              {heading}
+              {/* A phone draws the chapters as a thin line along the card's top
+                  edge and counts the steps up here, which saves a row. */}
+              {phone && progress?.total ? (
+                <span className="rora-tour-card__count">{progress.position}/{progress.total}</span>
+              ) : null}
+            </p>
           )}
           {!isIntro ? (
             <button
@@ -312,11 +387,16 @@ export default function TutorialLayer({
           ) : null}
         </header>
 
-        {step.art && !isResume ? <TutorialArt name={step.art} /> : null}
-
-        <h2 id={titleId} className="rora-tour-card__title">{title}</h2>
-        <div id={bodyId} className="rora-tour-card__body">
-          {body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        {/* Only the words ever scroll: the header and the actions stay put,
+            so the way forward is always on screen. */}
+        <div className="rora-tour-card__main">
+          {showArt ? <TutorialArt name={step.art} /> : null}
+          <div className="rora-tour-card__text">
+            <h2 id={titleId} className="rora-tour-card__title">{title}</h2>
+            <div id={bodyId} className="rora-tour-card__body">
+              {body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </div>
+          </div>
         </div>
 
         {isIntro ? (

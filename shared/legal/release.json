@@ -286,7 +286,7 @@
     "backend-logic/tests/verseHubRepairs.pgproof.mjs": "f62f461be4fae9d5b3344d30ad0e2564739fa1d3c51abe37e797fa21690ea565",
     "rora-frontend/src/api/verseHubInvalidation.js": "19216b856d11a5bdfe05cae617f053b3bf551780bd052114ded83e27edde5713",
     "rora-frontend/src/main/MainShell.jsx": "a176a8c2985158830ea07c33f6164aca8d31413f1cdb760e33beaba16adb7b5d",
-    "rora-frontend/src/main/sections/VersesSection.jsx": "844ac5022e07dbb00a527296b4225b9a49fdd0c82b072cc4bdaa29e20dfb3441",
+    "rora-frontend/src/main/sections/VersesSection.jsx": "00c18e9811b302a5dfe42b863249cfa18c92f32d56a5eee1da05dc5e59505919",
     "rora-frontend/src/main/settings/components/SettingsProviderRow.jsx": "6ca2ca3d8aa375fe7d30354a3ea000ca3aea5733583fa1c20e5526aedb4d84d9",
     "rora-frontend/src/main/utils/verseHubOrder.js": "31087d5c769d71a3bf8bebcfc056962ea06c7e5580ddfac94c5028dcaeda92cb",
     "rora-frontend/tests/unit/verseHubOrder.test.mjs": "4d9b772413e7032070b987c4b92e8c361eed826529c38c4f949e3f45667b9c65",

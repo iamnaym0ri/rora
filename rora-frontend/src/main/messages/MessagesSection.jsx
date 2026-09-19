@@ -3224,7 +3224,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     <ChevronLeft size={16} />
                   </button>
                 ) : null}
-                <div className="main-message-rail-tabs" data-active-tab={leftRailTab}>
+                <div className="main-message-rail-tabs" data-active-tab={leftRailTab} data-tutorial-anchor="messages-tabs">
                   <button
                     type="button"
                     className={leftRailTab === "dms" ? "is-active" : ""}

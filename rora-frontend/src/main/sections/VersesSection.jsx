@@ -3039,6 +3039,7 @@ export default function VersesSection({ versePriorityContext = null }) {
               className="main-verse-rec-tablet-fab"
               onClick={() => setTabletRecommendationsOpen(true)}
               aria-label="Open recommendations panel"
+              data-tutorial-anchor="verse-hub-library"
             >
               <ChevronRight size={18} />
             </button>
@@ -3069,6 +3070,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                 className="main-verse-rec-tablet-fab"
                 onClick={() => setTabletRecommendationsOpen(true)}
                 aria-label="Open recommendations panel"
+                data-tutorial-anchor="verse-hub-library"
               >
                 <ChevronRight size={18} />
               </button>

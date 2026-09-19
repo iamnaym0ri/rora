@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { readLayoutViewport, toLayoutRect } from "../../displayScale/displayScale.js";
+import { HOLE_PADDING } from "./tutorialPlacement.js";
 import { TUTORIAL_ANCHOR_ATTRIBUTE } from "./tutorialStory.js";
 
 // How long a step waits for its anchor before settling for a centred card.
@@ -22,6 +23,16 @@ const LATE_WAIT_MS = 15000;
 // section-enter animation), so a found target is re-measured on a slow tick
 // as well as on scroll and resize.
 const TARGET_TRACK_MS = 400;
+// Right after an anchor is found it can still be sliding in with its section
+// (the phone section transition moves it by transform, which neither scroll
+// nor resize events report), so it is followed frame by frame this long.
+const TARGET_SETTLE_MS = 700;
+// A target scrolled into the space a docked card leaves keeps this much room
+// from the band's edges: the highlight's padding plus a little air.
+const FIT_PAD = HOLE_PADDING + 4;
+// Scrolls a step may make to fit its target beside the card: one when it is
+// found, one when it has come to rest, one when the card's height settles.
+const MAX_FIT_SCROLLS = 3;
 
 function escapeAttributeValue(value) {
   return String(value).replace(/["\\]/g, "\\$&");
@@ -84,6 +95,48 @@ function measure(element) {
   };
 }
 
+function findScroller(element) {
+  let node = element.parentElement;
+  while (node && node !== document.body && node !== document.documentElement) {
+    const { overflowY } = window.getComputedStyle(node);
+    if (/(auto|scroll|overlay)/.test(overflowY) && node.scrollHeight > node.clientHeight + 1) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
+
+/**
+ * How far to scroll `element`'s scroller so it sits inside one of `bands`
+ * (the strips a docked card leaves free, preferred first), or null when it
+ * already does or nothing can move it. Only as far as needed; a target
+ * taller than the strip is brought up to show its start.
+ */
+function planFitScroll(element, bands) {
+  const scroller = findScroller(element);
+  if (!scroller) return null;
+  const rect = toLayoutRect(element.getBoundingClientRect());
+  const box = toLayoutRect(scroller.getBoundingClientRect());
+  const usable = bands
+    .map((band) => ({
+      top: Math.max(band.top, box.top) + FIT_PAD,
+      bottom: Math.min(band.bottom, box.top + box.height) - FIT_PAD,
+    }))
+    .filter((band) => band.bottom - band.top >= 40);
+  if (!usable.length) return null;
+  const bottom = rect.top + rect.height;
+  if (usable.some((band) => rect.top >= band.top && bottom <= band.bottom)) return null;
+  const band = usable[0];
+  let delta = 0;
+  if (rect.height > band.bottom - band.top) {
+    if (Math.abs(rect.top - band.top) > 24) delta = rect.top - band.top;
+  } else if (rect.top < band.top) {
+    delta = rect.top - band.top;
+  } else if (bottom > band.bottom) {
+    delta = bottom - band.bottom;
+  }
+  return Math.abs(delta) >= 1 ? { scroller, delta } : null;
+}
+
 function needsScroll(element) {
   const rect = toLayoutRect(element.getBoundingClientRect());
   const viewport = readLayoutViewport();
@@ -99,11 +152,20 @@ function needsScroll(element) {
  * Returns { status, rect, anchor } where status is "idle" (no target wanted),
  * "searching", "found" or "missing". `stepKey` changes whenever the step does,
  * so the same anchor names on two consecutive steps still restart the search.
+ *
+ * `fitBands` (phones) lists the strips of screen the docked card leaves free,
+ * preferred first. A target outside all of them is scrolled into the first
+ * one when its scroller allows, instead of being centred on screen.
  */
-export default function useTutorialTarget(names, { active = true, stepKey = "", reducedMotion = false } = {}) {
+export default function useTutorialTarget(names, { active = true, stepKey = "", reducedMotion = false, fitBands = null } = {}) {
   const [result, setResult] = useState({ status: "idle", rect: null, anchor: null });
   const namesKey = Array.isArray(names) ? names.join("|") : "";
   const rectRef = useRef(null);
+  const bandsRef = useRef(fitBands);
+  const fitRef = useRef(() => {});
+  useLayoutEffect(() => {
+    bandsRef.current = fitBands;
+  }, [fitBands]);
 
   useEffect(() => {
     if (!active || !namesKey || typeof document === "undefined") {
@@ -123,6 +185,8 @@ export default function useTutorialTarget(names, { active = true, stepKey = "", 
     let resizeObserver = null;
     let startedAt = Date.now();
     let reportedMissing = false;
+    let settleFrame = 0;
+    let fitScrolls = 0;
 
     rectRef.current = null;
     setResult({ status: "searching", rect: null, anchor: null });
@@ -160,6 +224,10 @@ export default function useTutorialTarget(names, { active = true, stepKey = "", 
     };
 
     function stopTracking() {
+      if (settleFrame) {
+        window.cancelAnimationFrame(settleFrame);
+        settleFrame = 0;
+      }
       window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
       if (resizeObserver) {
@@ -180,14 +248,43 @@ export default function useTutorialTarget(names, { active = true, stepKey = "", 
         resizeObserver.observe(element);
       }
       trackTimer = window.setInterval(schedule, TARGET_TRACK_MS);
-      schedule();
+      const settleUntil = Date.now() + TARGET_SETTLE_MS;
+      const settle = () => {
+        settleFrame = 0;
+        if (cancelled || !element) return;
+        schedule();
+        if (Date.now() < settleUntil) settleFrame = window.requestAnimationFrame(settle);
+        // Where it came to rest is where it is judged: a fit made while it
+        // was still moving in may need finishing.
+        else fitIntoBands();
+      };
+      settleFrame = window.requestAnimationFrame(settle);
     }
+
+    // Move the target into the space the card leaves, when it is outside
+    // it and its scroller can take it there.
+    function fitIntoBands() {
+      const bands = bandsRef.current;
+      if (cancelled || !element || !bands?.length || fitScrolls >= MAX_FIT_SCROLLS) return false;
+      const plan = planFitScroll(element, bands);
+      if (!plan) return false;
+      fitScrolls += 1;
+      try {
+        plan.scroller.scrollBy({ top: plan.delta, behavior: reducedMotion ? "auto" : "smooth" });
+      } catch {
+        plan.scroller.scrollTop += plan.delta;
+      }
+      return true;
+    }
+    fitRef.current = fitIntoBands;
 
     function attach(found) {
       element = found.element;
       anchorName = found.name;
       anchorIndex = found.index;
-      if (needsScroll(element)) {
+      if (bandsRef.current?.length) {
+        fitIntoBands();
+      } else if (needsScroll(element)) {
         try {
           element.scrollIntoView({
             block: "center",
@@ -231,11 +328,21 @@ export default function useTutorialTarget(names, { active = true, stepKey = "", 
 
     return () => {
       cancelled = true;
+      fitRef.current = () => {};
       if (pollTimer) window.clearTimeout(pollTimer);
       if (frame) window.cancelAnimationFrame(frame);
       stopTracking();
     };
   }, [active, namesKey, stepKey, reducedMotion]);
+
+  // The card settles its height after the target is found (and again when a
+  // step's words change), which moves the free strip: fit again then.
+  const bandsKey = Array.isArray(fitBands)
+    ? fitBands.map((band) => `${Math.round(band.top)}:${Math.round(band.bottom)}`).join("|")
+    : "";
+  useEffect(() => {
+    if (bandsKey) fitRef.current();
+  }, [bandsKey]);
 
   return result;
 }

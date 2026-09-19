@@ -303,6 +303,32 @@ test.describe("rora tutorial", () => {
     expect(reports[0]).toEqual({ action: "step", runId: "run-resume01", stepId: "overview" });
   });
 
+  test("a phone on its side: illustrated cards stand art beside words; Welcome back is words only", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await mockAuthenticatedApi(page);
+    await mockOnboarding(page, {});
+    await page.goto("/app");
+    await waitForAppReady(page, ".main-shell-root");
+    await waitForStep(page, "welcome");
+    await expect(page.locator(".rora-tour")).toHaveClass(/is-side-by-side/);
+    const columns = await page.locator(".rora-tour-card__main").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
+    expect(columns).toBe(2);
+    await context.close();
+
+    const resumed = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    const again = await resumed.newPage();
+    await mockAuthenticatedApi(again);
+    await mockOnboarding(again, { tutorial: { status: "active", stepId: "feed", runId: "run-resume02" } });
+    await again.goto("/main/verses");
+    await waitForAppReady(again, ".main-shell-root");
+    await expect(again.getByRole("dialog", { name: "Welcome back" })).toBeVisible({ timeout: 15000 });
+    await expect(again.locator(".rora-tour-card")).not.toHaveClass(/has-art/);
+    const display = await again.locator(".rora-tour-card__main").evaluate((node) => getComputedStyle(node).display);
+    expect(display).not.toBe("grid");
+    await resumed.close();
+  });
+
   test("first steps: a hint points at the people search, then hands it over", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockAuthenticatedApi(page);
