@@ -58,10 +58,20 @@
    be half-flipped (dark literal ground, theme-flipped dark text), which is the
    failure this list exists to end. The list lives here, once; the generated
    ladder below copies this selector verbatim. An element can also opt in from
-   markup with data-rora-surface="media". */
+   markup with data-rora-surface="media".
+
+   THE GLASS CANVAS is the same idea at document scale. While the shell has a
+   wallpaper (`.main-shell-root.has-shell-background`) the whole page is chrome
+   on a picture: blurred glass bars and panels over a dimmed photograph. That
+   material has no light translation that keeps the blur visible, so the dark
+   set is scoped to <html> for as long as the wallpaper is up and the theme
+   switch leaves those pages exactly as they are. It is on <html>, not on the
+   shell, so dialogs portalled to <body> match the page they opened from. See
+   lightRefinements.css. */
 :root,
 :root[data-rora-theme="dark"],
 :root[data-rora-theme="light"] .verse-surface:not([data-rora-theme-aware="true"]),
+:root[data-rora-theme="light"]:has(.main-shell-root.has-shell-background),
 :root[data-rora-theme="light"] :is(
   [data-rora-surface="media"],
   .main-hero-shell:not(:has(.is-empty-showcase)),
@@ -81,9 +91,6 @@
   .main-media-tile-media,
   .shared-post-card-media,
   .vf-rec-widget,
-  .main-shell-root.has-shell-background .main-verse-hub-head,
-  .main-shell-root.has-shell-background .main-shell-watermark,
-  .main-shell-root.has-shell-background.is-phone .main-profile-section.is-phone-profile,
   .main-feed-post-overlay-backdrop,
   .main-vc-room-overlay,
   .main-aesthetic-focus,
@@ -255,6 +262,7 @@
 :root,
 :root[data-rora-theme="dark"],
 :root[data-rora-theme="light"] .verse-surface:not([data-rora-theme-aware="true"]),
+:root[data-rora-theme="light"]:has(.main-shell-root.has-shell-background),
 :root[data-rora-theme="light"] :is(
   [data-rora-surface="media"],
   .main-hero-shell:not(:has(.is-empty-showcase)),
@@ -274,9 +282,6 @@
   .main-media-tile-media,
   .shared-post-card-media,
   .vf-rec-widget,
-  .main-shell-root.has-shell-background .main-verse-hub-head,
-  .main-shell-root.has-shell-background .main-shell-watermark,
-  .main-shell-root.has-shell-background.is-phone .main-profile-section.is-phone-profile,
   .main-feed-post-overlay-backdrop,
   .main-vc-room-overlay,
   .main-aesthetic-focus,
@@ -2880,9 +2885,6 @@
   .main-media-tile-media,
   .shared-post-card-media,
   .vf-rec-widget,
-  .main-shell-root.has-shell-background .main-verse-hub-head,
-  .main-shell-root.has-shell-background .main-shell-watermark,
-  .main-shell-root.has-shell-background.is-phone .main-profile-section.is-phone-profile,
   .main-feed-post-overlay-backdrop,
   .main-vc-room-overlay,
   .main-aesthetic-focus,
@@ -2926,9 +2928,6 @@
   .main-media-tile-media,
   .shared-post-card-media,
   .vf-rec-widget,
-  .main-shell-root.has-shell-background .main-verse-hub-head,
-  .main-shell-root.has-shell-background .main-shell-watermark,
-  .main-shell-root.has-shell-background.is-phone .main-profile-section.is-phone-profile,
   .main-feed-post-overlay-backdrop,
   .main-vc-room-overlay,
   .main-aesthetic-focus,
@@ -2958,9 +2957,6 @@
   .main-media-tile-media,
   .shared-post-card-media,
   .vf-rec-widget,
-  .main-shell-root.has-shell-background .main-verse-hub-head,
-  .main-shell-root.has-shell-background .main-shell-watermark,
-  .main-shell-root.has-shell-background.is-phone .main-profile-section.is-phone-profile,
   .main-feed-post-overlay-backdrop,
   .main-vc-room-overlay,
   .main-aesthetic-focus,
@@ -2969,65 +2965,5 @@
   .shared-post-join-prompt
 ) {
   color: var(--rora-text-primary);
-}
-
-/* WALLPAPER FROST — light mode, over a user's wallpaper. See frostAlpha in the
-   generator. Islands inside this scope re-assert their own dark ladder. */
-:root[data-rora-theme="light"] .main-shell-root.has-shell-background {
-  --rora-veil-a04: rgba(255, 255, 255, 0.04);
-  --rora-veil-a05: rgba(255, 255, 255, 0.05);
-  --rora-veil-a08: rgba(255, 255, 255, 0.183);
-  --rora-veil-a12: rgba(255, 255, 255, 0.414);
-  --rora-veil-a14: rgba(255, 255, 255, 0.523);
-  --rora-veil-a16: rgba(255, 255, 255, 0.628);
-  --rora-veil-a18: rgba(255, 255, 255, 0.728);
-  --rora-veil-a20: rgba(255, 255, 255, 0.824);
-  --rora-veil-a22: rgba(255, 255, 255, 0.828);
-  --rora-veil-a23: rgba(255, 255, 255, 0.831);
-  --rora-veil-a24: rgba(255, 255, 255, 0.833);
-  --rora-veil-a25: rgba(255, 255, 255, 0.835);
-  --rora-veil-a28: rgba(255, 255, 255, 0.842);
-  --rora-veil-a30: rgba(255, 255, 255, 0.846);
-  --rora-veil-a32: rgba(255, 255, 255, 0.85);
-  --rora-veil-a34: rgba(255, 255, 255, 0.855);
-  --rora-veil-a35: rgba(255, 255, 255, 0.857);
-  --rora-veil-a36: rgba(255, 255, 255, 0.859);
-  --rora-veil-a38: rgba(255, 255, 255, 0.864);
-  --rora-veil-a40: rgba(255, 255, 255, 0.868);
-  --rora-veil-a42: rgba(255, 255, 255, 0.872);
-  --rora-veil-a44: rgba(255, 255, 255, 0.877);
-  --rora-veil-a45: rgba(255, 255, 255, 0.879);
-  --rora-veil-a46: rgba(255, 255, 255, 0.881);
-  --rora-veil-a48: rgba(255, 255, 255, 0.886);
-  --rora-veil-a50: rgba(255, 255, 255, 0.89);
-  --rora-veil-a52: rgba(255, 255, 255, 0.894);
-  --rora-veil-a54: rgba(255, 255, 255, 0.899);
-  --rora-veil-a55: rgba(255, 255, 255, 0.901);
-  --rora-veil-a56: rgba(255, 255, 255, 0.903);
-  --rora-veil-a58: rgba(255, 255, 255, 0.908);
-  --rora-veil-a60: rgba(255, 255, 255, 0.912);
-  --rora-veil-a62: rgba(255, 255, 255, 0.916);
-  --rora-veil-a64: rgba(255, 255, 255, 0.921);
-  --rora-veil-a65: rgba(255, 255, 255, 0.923);
-  --rora-veil-a66: rgba(255, 255, 255, 0.925);
-  --rora-veil-a671: rgba(255, 255, 255, 0.928);
-  --rora-veil-a68: rgba(255, 255, 255, 0.93);
-  --rora-veil-a70: rgba(255, 255, 255, 0.934);
-  --rora-veil-a72: rgba(255, 255, 255, 0.938);
-  --rora-veil-a74: rgba(255, 255, 255, 0.943);
-  --rora-veil-a76: rgba(255, 255, 255, 0.947);
-  --rora-veil-a78: rgba(255, 255, 255, 0.952);
-  --rora-veil-a80: rgba(255, 255, 255, 0.956);
-  --rora-veil-a82: rgba(255, 255, 255, 0.96);
-  --rora-veil-a84: rgba(255, 255, 255, 0.965);
-  --rora-veil-a85: rgba(255, 255, 255, 0.967);
-  --rora-veil-a86: rgba(255, 255, 255, 0.969);
-  --rora-veil-a90: rgba(255, 255, 255, 0.978);
-  --rora-veil-a91: rgba(255, 255, 255, 0.98);
-  --rora-veil-a92: rgba(255, 255, 255, 0.982);
-  --rora-veil-a94: rgba(255, 255, 255, 0.987);
-  --rora-veil-a96: rgba(255, 255, 255, 0.991);
-  --rora-veil-a98: rgba(255, 255, 255, 0.996);
-  --rora-veil-a995: rgba(255, 255, 255, 0.999);
 }
 /* END GENERATED LADDER */

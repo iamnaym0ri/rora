@@ -43,10 +43,10 @@ Windows Mica, Discord, Telegram, YouTube, Instagram, Material 3, GitHub):
 already re-asserted itself on `.verse-surface`. The same mechanism now covers a
 named list of chrome-on-picture roots — hero shell/box, orbit cards, membership
 hero, feed media frame, post viewer, call room, profile verse hero / saved
-strip / friend-verse entry / board card, the profile activity deck when it has a
-banner (`data-rora-surface="media"`, set in `ProfileActivityBar.jsx`), and on a
-wallpaper: the Verse Hub heading row, the watermark, and the whole phone profile
-canvas. Inside an island *everything* resolves as in dark — tokens, inherited
+strip / friend-verse entry / board card, and the profile activity deck when it
+has a banner (`data-rora-surface="media"`, set in `ProfileActivityBar.jsx`).
+These matter on pages WITHOUT a wallpaper (Overview, Feed, Messages); wallpaper
+pages are covered wholesale by the glass canvas below. Inside an island *everything* resolves as in dark — tokens, inherited
 colour, literals — so a half-flip is impossible by construction. The generator
 copies the selector from the authored block (single source of truth) and emits a
 reset for the two things that resolve early: inherited `color`, and aliases
@@ -65,14 +65,36 @@ dark stack's card tone; edges get a gain over ratio-parity (hairline .062→.085
 line .112→.135, strong .23→.25); text floor solved against the page less a wash,
 so captions on stat tiles clear 4.5.
 
-**Decisions no token can make** (`src/theme/lightRefinements.css`, new, every
-rule scoped to `[data-rora-theme="light"]`): no-wallpaper shell veil removed;
-wallpaper gets a light neutral dim (26–44%) instead of 56–78% white, full dark
-scrim on phone; veil ladder remapped to frosted-light inside
-`.has-shell-background` (generated `WALLPAPER FROST` block); dock gets a frosted
-ground over wallpaper; modal scrims stay dark (`--rora-scrim`); slot-editor
-dialog opaque; offline presence `#8891a3`; empty "no verses" showcase drawn as a
-quiet well instead of a black slab.
+**The glass canvas** (revised same day, on review). Rora's chrome is blurred
+glass — ~300 rules carry a backdrop blur: top bar, section dock, Verse Hub
+containers, profile panels, friends rail. The first cut of this pass turned those
+into near-opaque frosted-WHITE panels over a lightly dimmed wallpaper, which kept
+text legible but hid the blur it was meant to show. Owner's call: anything with
+the blur treatment must not be affected by the theme switch at all.
+
+Glass is only glass with something behind it, and here that is the wallpaper. So
+while the shell has one (`.main-shell-root.has-shell-background` — Verse Hub
+with a hero, a profile with a background image, a Verse preview) the full dark
+token set is scoped to `<html>` via `:has()`, and the theme switch changes
+nothing on that page: **0.000% of pixels move** on Verse Hub, Profile and phone
+Profile. It sits on `<html>`, not the shell, so dialogs portalled to `<body>`
+match the page they opened from; `color-scheme: dark !important` keeps native
+scrollbars in step (the controller writes it inline). The scope follows
+navigation: Verses → Feed drops the wallpaper and the page turns light, no reload.
+
+Without a wallpaper the same elements have nothing to blur, and "unaffected" is
+not physically available: 35% black glass over a light page is a grey bar
+(white text ≈2.7:1), and the dock has no fill of its own — white icons on white.
+There they follow the light palette and keep their blur for what scrolls beneath.
+
+**Decisions no token can make** (`src/theme/lightRefinements.css`, new). Every
+rule is prefixed "light AND not on the glass canvas", so none can leak onto a
+wallpaper page: no-wallpaper shell veil removed; modal scrims stay dark
+(`--rora-scrim`, blur untouched); slot-editor dialog a denser light glass (still
+translucent, blur intact); offline presence `#8891a3`; empty "no verses"
+showcase drawn as a quiet well instead of a black slab. The wallpaper dim,
+frosted-panel veil remap, hub-heading shadows and dock fill from the first cut
+are gone.
 
 ## Verification
 
@@ -80,9 +102,9 @@ quiet well instead of a black slab.
 |---|---|
 | `npm run test:theme-dark-parity` | 9 files: dark output identical to `63e1c32c` |
 | `npm run test:theme-contrast` | OK — 32 pairings |
-| `npm run test:theme-onmedia` (**new**) | 7/7 surfaces, 0 regressions |
+| `npm run test:theme-onmedia` (**new**) | 12 tests: 7 surfaces 0 regressions; glass canvas 0.000% pixels moved ×3, Messages 99.3% (control); scope follows navigation |
 | …same gate against the pre-refinement theme | **49 regressions** (9/7/4/5/5/9/10) — it gates |
-| `appearance-audit` + `appearance-parity` + `appearance-theme` | all pass (44 tests incl. on-media) |
+| `appearance-audit` + `appearance-parity` + `appearance-theme` | all pass (37) + on-media (12) |
 | `eslint` on changed JS | clean |
 | `npx vite build` | builds |
 
@@ -108,6 +130,12 @@ repainted: `Default` corner chip 2.7, empty-slot hint 2.6, "Coming soon" 2.35,
   load. Not a theme change.
 
 ## Deferred / not covered
+
+- Consequence of the glass-canvas rule, by design: with a wallpaper set, Verse
+  Hub / Profile / Verse preview look the same in light and dark. Light mode is
+  visible on Feed, Messages, Overview, Settings and any wallpaper-less state.
+- The built-in Verse wallpapers are animated GIFs; the pixel-identity test serves
+  a still in their place (two captures of the GIF differ ~4% on their own).
 
 - Verified with mocked API + local photo assets, not against production data.
 - Surfaces not driven: composer, share sheet, verse settings, GIF picker, call

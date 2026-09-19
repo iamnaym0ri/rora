@@ -187,28 +187,6 @@ function compressedAlpha(darkAlpha) {
   return FILL_FLOOR + compressed * (1 - FILL_FLOOR);
 }
 
-/**
- * A veil's strength when it sits over a user's WALLPAPER in light mode.
- *
- * Dark mode dims a wallpaper with one heavy black scrim and lets the glass
- * panels on top stay thin (22–35% black): the scrim carries the text. Light
- * mode cannot mirror that — a heavy WHITE scrim over a photograph is fog — so
- * the picture is left nearly alone and legibility moves into the panels, which
- * is how every light interface over a user's picture works (iOS and macOS
- * materials, Windows Mica, Telegram). A panel that was 22% black therefore
- * becomes ~83% white: a bright frosted material, not a tint. (At ~70% a panel
- * over a dark photo composites to mid-grey, which reads as dirty, not light.)
- *
- * The lift ramps in. The faintest veils are hover washes and recesses, not
- * panels, and turning a 4% wash into a 65% slab would invent surfaces the
- * design does not have.
- */
-function frostAlpha(darkAlpha) {
-  const ramp = Math.min(1, Math.max(0, (darkAlpha - 0.06) / 0.14)); // 0 at 6%, full by 20%
-  const lift = 0.78 * ramp;
-  return darkAlpha + (1 - darkAlpha) * lift;
-}
-
 /** Shadows keep their direction; only their strength relaxes on a light field. */
 function shadeAlpha(darkAlpha) {
   return darkAlpha * 0.52;
@@ -731,16 +709,6 @@ for (const name of sorted) lines.push(`  ${name}: ${lightValue(name, darkTokens.
 lines.push("}");
 lines.push("");
 lines.push(...islandResetRules(await darkScopeSelector()));
-lines.push("");
-lines.push("/* WALLPAPER FROST — light mode, over a user's wallpaper. See frostAlpha in the");
-lines.push("   generator. Islands inside this scope re-assert their own dark ladder. */");
-lines.push(':root[data-rora-theme="light"] .main-shell-root.has-shell-background {');
-for (const name of sorted) {
-  if (!name.startsWith("--rora-veil-a")) continue;
-  const c = parseRgba(darkTokens.get(name));
-  lines.push(`  ${name}: rgba(255, 255, 255, ${fmtAlpha(frostAlpha(c.a))});`);
-}
-lines.push("}");
 lines.push(END);
 
 const css = await readFile(THEME_CSS, "utf8");

@@ -8,69 +8,48 @@
    Every selector here is scoped to :root[data-rora-theme="light"]. Dark cannot
    be reached from this file, so the dark-parity gate holds by construction and
    the chrome stylesheets stay byte-identical to their baseline.
+
+   THE GLASS CANVAS
+   ----------------
+   Rora's chrome is glass: ~300 rules carry a backdrop blur — the top bar, the
+   section dock, the Verse Hub containers, profile panels, the friends rail.
+   Glass is only glass when there is something behind it, and in this shell that
+   something is the WALLPAPER (`.main-shell-root.has-shell-background`: a Verse's
+   hero behind the Hub, a profile's background image, a Verse preview).
+
+   On that canvas the theme switch changes NOTHING. A thin dark glass over a
+   dimmed photograph, with white text on it, is the material the design is made
+   of; its light "equivalent" is a near-opaque white slab that hides the blur it
+   is supposed to show, over a picture that has been either fogged or left too
+   bright to carry text. There is no translation that keeps the glass, so it is
+   not translated: theme.css scopes the whole DARK token set to the document
+   while a wallpaper is up, and every rule below stands down with `LIGHT`, the
+   prefix that means "light, and not on the glass canvas":
+
+     :root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background))
+
+   Without a wallpaper the same elements have nothing to blur — dark glass over
+   a light page is just a grey bar, and the dock, which has no fill of its own,
+   would be white icons on white — so there they follow the light palette, and
+   keep their blur for whatever scrolls beneath them.
    ========================================================================== */
 
+/* Native scrollbars and form controls follow `color-scheme`, which the theme
+   controller writes inline on <html>. On the glass canvas they must be dark
+   with everything else; only !important outranks an inline declaration. */
+:root[data-rora-theme="light"]:has(.main-shell-root.has-shell-background) {
+  color-scheme: dark !important;
+}
+
 /* --------------------------------------------------------------------------
-   1. The page, and a wallpaper behind it.
+   1. The page.
 
-   Dark mode dims a wallpaper hard (56–78% black) and lets that one scrim carry
-   every piece of text on the page. The mirror image — a 56–78% WHITE wash — is
-   the wrong translation: darkening a photograph keeps its contrast and reads
-   as cinematic, whitening it destroys contrast and reads as fog.
-
-   So light mode does what every light interface that sits on a user's picture
-   does (iOS, macOS, Windows Mica, Telegram): the picture stays itself, under
-   only a light neutral dim, and legibility moves to the PANELS, which become
-   a bright frosted material. Anything that sits bare on the picture is
-   on-media text and is white-with-shadow, exactly as it is in dark.
-   -------------------------------------------------------------------------- */
-
-/* Without a wallpaper the shell veil is black-on-black in dark — invisible. Its
+   Without a wallpaper the shell veil is black-on-black in dark — invisible. Its
    light mirror is 62% white over the page, which bleaches the page tone to
-   near-white and leaves every panel looking recessed instead of raised. */
-:root[data-rora-theme="light"] .main-shell-root::before {
+   near-white and leaves every panel looking recessed instead of raised.
+   -------------------------------------------------------------------------- */
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .main-shell-root::before {
   background: transparent;
-}
-
-:root[data-rora-theme="light"] .main-shell-root.has-shell-background::before {
-  background: linear-gradient(180deg, rgba(8, 10, 16, .38), rgba(8, 10, 16, .26) 38%, rgba(8, 10, 16, .44));
-}
-
-/* The phone shell is the exception. It has no panels to move legibility into:
-   a profile's name, handle and stats sit bare on the wallpaper, edge to edge.
-   So over a wallpaper the phone canvas is wholly on-media (see the island list
-   in theme.css) and keeps the dark theme's full-strength scrim with it. */
-:root[data-rora-theme="light"] .main-shell-root.is-phone.has-shell-background::before {
-  background: linear-gradient(180deg, rgba(2, 4, 8, .56), rgba(2, 4, 8, .78));
-}
-
-/* The layer behind a `contain`-fit wallpaper is a letterbox, not the page. */
-:root[data-rora-theme="light"] .main-shell-bg-layer {
-  background-color: var(--rora-media-backdrop);
-}
-
-/* The frosted-panel half of this policy is a token remap, so it is generated:
-   see the WALLPAPER FROST block at the end of theme.css. */
-
-/* What sits BARE on the wallpaper — the Verse Hub heading row and the section
-   watermark — is declared an on-media island in theme.css, so it is white, as
-   in dark. Dark mode backs that text with a 56–78% scrim; light mode's dim is
-   deliberately much lighter, so the text brings its own ground instead: a
-   shadow under the heading, and smoked glass under the controls. */
-:root[data-rora-theme="light"] .main-shell-root.has-shell-background .main-verse-hub-title,
-:root[data-rora-theme="light"] .main-shell-root.has-shell-background .main-shell-watermark {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 2px 18px rgba(0, 0, 0, .5);
-}
-
-:root[data-rora-theme="light"] .main-shell-root.has-shell-background :is(.main-verse-hub-tabs, .main-verse-createBtn) {
-  background-color: rgba(8, 10, 16, .46);
-}
-
-/* The dock is a bare blur in dark: white icons over a dimmed picture. Its
-   light-mode icons are dark, so over a wallpaper it takes the same frosted
-   material as every other panel. */
-:root[data-rora-theme="light"] .main-shell-root.has-shell-background .main-bottom-dock-inner {
-  background: var(--rora-veil-a35);
 }
 
 /* --------------------------------------------------------------------------
@@ -84,7 +63,7 @@
    (Discord #80848e, Slack's hollow grey). The ring around the dot DOES follow
    the surface, because its job is to cut the dot out of the avatar beneath it.
    -------------------------------------------------------------------------- */
-:root[data-rora-theme="light"] :is(
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) :is(
   .main-presence-dot.status-offline,
   .main-profile-friend-presence.status-offline,
   .main-profile-friend-presence.status-inactive,
@@ -105,6 +84,7 @@
    dims under sheets in light mode, and so does every web app with a light
    theme. So scrims stay dark here, only gentler than in dark mode, where the
    page underneath is already black and needs far more to read as "behind".
+   Only the fill changes — a scrim that blurs the page keeps its blur.
 
    Two overlays are deliberately NOT here: the post viewer and the call room
    are lightboxes — media on black in every interface, light or dark — so they
@@ -113,7 +93,7 @@
    Listed by name because nothing in a declaration says "I am a scrim": it is
    the same `inset: 0; background: veil` a full-bleed panel uses.
    -------------------------------------------------------------------------- */
-:root[data-rora-theme="light"] :is(
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) :is(
   .main-search-overlay,
   .main-modal-overlay,
   .main-composer-overlay,
@@ -133,19 +113,19 @@
   .main-share-sheet-overlay,
   .main-settings-lifecycle-overlay
 ),
-:root[data-rora-theme="light"] .main-shell-root.is-phone .main-mobile-scrim,
-:root[data-rora-theme="light"] .main-shell-root.is-phone .main-inbox-mobile-scrim,
-:root[data-rora-theme="light"] .main-shell-root.is-phone .main-media-tile-comments.is-open::before,
-:root[data-rora-theme="light"] .main-verse-preview-tablet-layer .main-mobile-scrim,
-:root[data-rora-theme="light"] .main-verse-preview-page.is-phone-preview .main-verse-preview-scrim {
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .main-shell-root.is-phone .main-mobile-scrim,
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .main-shell-root.is-phone .main-inbox-mobile-scrim,
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .main-shell-root.is-phone .main-media-tile-comments.is-open::before,
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .main-verse-preview-tablet-layer .main-mobile-scrim,
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .main-verse-preview-page.is-phone-preview .main-verse-preview-scrim {
   background: var(--rora-scrim);
 }
 
-/* A dialog that is translucent glass in dark (74% of near-black over a black
-   page: still near-black) composites to mid-grey once it is 74% white over a
-   DIMMED page. Over a scrim, light dialogs are opaque. */
-:root[data-rora-theme="light"] .main-slot-edit-panel {
-  background: var(--rora-surface-strong);
+/* The slot editor is glass in both modes. At its dark strength (74%) a WHITE
+   glass over a dimmed, blurred page composites to a dirty mid-grey, so the
+   light material is simply denser — still translucent, blur intact. */
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .main-slot-edit-panel {
+  background: var(--rora-surface-panel);
 }
 
 /* --------------------------------------------------------------------------
@@ -156,11 +136,11 @@
    empty state — and a 1200px black slab is the loudest thing on a light page.
    It is excluded from the hero island in theme.css and drawn as a quiet well.
    -------------------------------------------------------------------------- */
-:root[data-rora-theme="light"] .main-hero-box.is-owned-showcase.is-empty-showcase {
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .main-hero-box.is-owned-showcase.is-empty-showcase {
   background: var(--rora-fill-hover);
   border: 1px dashed var(--rora-line-strong);
 }
 
-:root[data-rora-theme="light"] .main-hero-box.is-owned-showcase.is-empty-showcase::before {
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .main-hero-box.is-owned-showcase.is-empty-showcase::before {
   background: none;
 }
