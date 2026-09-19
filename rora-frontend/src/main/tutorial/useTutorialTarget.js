@@ -71,7 +71,90 @@ function sameRect(a, b) {
   return Math.abs(a.left - b.left) < 0.5
     && Math.abs(a.top - b.top) < 0.5
     && Math.abs(a.width - b.width) < 0.5
-    && Math.abs(a.height - b.height) < 0.5;
+    && Math.abs(a.height - b.height) < 0.5
+    && String(a.radii) === String(b.radii);
+}
+
+const CORNERS = ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"];
+
+function cornerRadii(element, box) {
+  const style = window.getComputedStyle(element);
+  const limit = Math.min(box.width, box.height) / 2;
+  return CORNERS.map((corner) => {
+    const raw = String(style[corner] || "0").split(" ")[0];
+    const value = parseFloat(raw) || 0;
+    return Math.round(Math.min(raw.endsWith("%") ? (value / 100) * Math.min(box.width, box.height) : value, limit));
+  });
+}
+
+/**
+ * The target's own shape — its corner radii, clockwise from the top left — so
+ * the highlight can trace the element instead of boxing it. A plain wrapper
+ * takes the shape of the child that fills it (a card inside a positioning
+ * shell). Null for a region with no shape of its own.
+ */
+function readShape(element) {
+  const box = element.getBoundingClientRect();
+  const own = cornerRadii(element, box);
+  if (own.some((radius) => radius > 0)) return own;
+  for (const child of element.children) {
+    const inner = child.getBoundingClientRect();
+    const fills = Math.abs(inner.left - box.left) <= 2
+      && Math.abs(inner.top - box.top) <= 2
+      && Math.abs(inner.width - box.width) <= 4
+      && Math.abs(inner.height - box.height) <= 4;
+    if (!fills) continue;
+    const radii = cornerRadii(child, inner);
+    if (radii.some((radius) => radius > 0)) return radii;
+  }
+  return null;
+}
+
+// Content that overhangs its own box by less than this is ignored (a badge on
+// a button's corner); more, and the highlight takes in what is really there.
+const SPILL_MIN = 12;
+// …but never reaches further than this share of the box's own size: a stray
+// decoration far away is not part of the target.
+const SPILL_REACH = 0.3;
+
+// A positioning wrapper is as big as its slot, not as what it shows: follow
+// only-children down to the box that is actually painted.
+function paintedBox(element) {
+  let node = element;
+  for (let depth = 0; depth < 3; depth += 1) {
+    const kids = [...node.children].filter(isRendered);
+    if (kids.length !== 1) break;
+    [node] = kids;
+  }
+  return node.getBoundingClientRect();
+}
+
+/**
+ * The box a person would call "that thing". Most elements are their own box;
+ * a few lay children out past it without clipping (Overview's orbit hangs its
+ * cards over both sides), and lighting only the box would slice them.
+ */
+function visualBounds(element) {
+  const own = element.getBoundingClientRect();
+  const style = window.getComputedStyle(element);
+  if (style.overflowX !== "visible" || style.overflowY !== "visible") return { box: own, spilled: false };
+  const reachX = own.width * SPILL_REACH;
+  const reachY = own.height * SPILL_REACH;
+  let { left, top, right, bottom } = own;
+  for (const child of element.children) {
+    if (!isRendered(child)) continue;
+    const box = paintedBox(child);
+    left = Math.min(left, Math.max(box.left, own.left - reachX));
+    top = Math.min(top, Math.max(box.top, own.top - reachY));
+    right = Math.max(right, Math.min(box.right, own.right + reachX));
+    bottom = Math.max(bottom, Math.min(box.bottom, own.bottom + reachY));
+  }
+  const spilled = own.left - left > SPILL_MIN
+    || own.top - top > SPILL_MIN
+    || right - own.right > SPILL_MIN
+    || bottom - own.bottom > SPILL_MIN;
+  if (!spilled) return { box: own, spilled: false };
+  return { box: { left, top, width: right - left, height: bottom - top }, spilled: true };
 }
 
 /**
@@ -81,7 +164,8 @@ function sameRect(a, b) {
  * converted before anything is drawn from it.
  */
 function measure(element) {
-  const raw = toLayoutRect(element.getBoundingClientRect());
+  const bounds = visualBounds(element);
+  const raw = toLayoutRect(bounds.box);
   const viewport = readLayoutViewport();
   const left = Math.max(0, raw.left);
   const top = Math.max(0, raw.top);
@@ -92,6 +176,16 @@ function measure(element) {
     top,
     width: Math.max(0, right - left),
     height: Math.max(0, bottom - top),
+    // Which edges the viewport cut, so the highlight squares those corners.
+    cut: {
+      left: raw.left < 0,
+      top: raw.top < 0,
+      right: raw.left + raw.width > viewport.width,
+      bottom: raw.top + raw.height > viewport.height,
+    },
+    // Spilled content has no single outline to trace.
+    radii: bounds.spilled ? null : readShape(element),
+    spilled: bounds.spilled,
   };
 }
 
@@ -156,10 +250,19 @@ function needsScroll(element) {
  * `fitBands` (phones) lists the strips of screen the docked card leaves free,
  * preferred first. A target outside all of them is scrolled into the first
  * one when its scroller allows, instead of being centred on screen.
+ * `missingWhen` names anchors whose presence proves the target is not coming
+ * (an empty state), which ends the wait at once.
  */
-export default function useTutorialTarget(names, { active = true, stepKey = "", reducedMotion = false, fitBands = null } = {}) {
+export default function useTutorialTarget(names, {
+  active = true,
+  stepKey = "",
+  reducedMotion = false,
+  fitBands = null,
+  missingWhen = null,
+} = {}) {
   const [result, setResult] = useState({ status: "idle", rect: null, anchor: null });
   const namesKey = Array.isArray(names) ? names.join("|") : "";
+  const missingKey = Array.isArray(missingWhen) ? missingWhen.join("|") : "";
   const rectRef = useRef(null);
   const bandsRef = useRef(fitBands);
   const fitRef = useRef(() => {});
@@ -175,6 +278,7 @@ export default function useTutorialTarget(names, { active = true, stepKey = "", 
     }
 
     const anchorNames = namesKey.split("|");
+    const missingNames = missingKey ? missingKey.split("|") : [];
     let cancelled = false;
     let element = null;
     let anchorName = null;
@@ -310,7 +414,10 @@ export default function useTutorialTarget(names, { active = true, stepKey = "", 
           attach(found);
           return;
         }
-        if (elapsed < TARGET_WAIT_MS) {
+        // An empty state on screen is proof the target is not coming: stop
+        // waiting now (and keep the slow look-out below, in case it fills).
+        const ruledOut = missingNames.length > 0 && Boolean(findTutorialAnchor(missingNames));
+        if (elapsed < TARGET_WAIT_MS && !ruledOut) {
           pollTimer = window.setTimeout(attempt, TARGET_POLL_MS);
           return;
         }
@@ -333,7 +440,7 @@ export default function useTutorialTarget(names, { active = true, stepKey = "", 
       if (frame) window.cancelAnimationFrame(frame);
       stopTracking();
     };
-  }, [active, namesKey, stepKey, reducedMotion]);
+  }, [active, missingKey, namesKey, stepKey, reducedMotion]);
 
   // The card settles its height after the target is found (and again when a
   // step's words change), which moves the free strip: fit again then.

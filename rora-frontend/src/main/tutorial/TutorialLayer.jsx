@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import { readLayoutViewport } from "../../displayScale/displayScale.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import TutorialArt from "./TutorialArt.jsx";
@@ -36,14 +36,16 @@ function usePrefersReducedMotion() {
 // The widths the cards are designed at (tutorial.css keeps the same numbers
 // as fallbacks). A card is laid out at its design width and only its height
 // is measured: measuring the width too would carry one step's width into the
-// next.
-const CARD_WIDTHS = { intro: 468, finale: 452, art: 440, plain: 392, sideBySide: 680 };
+// next. Cards that stand alone in the middle of the screen are wider than
+// one that sits beside the thing it points at.
+const CARD_WIDTHS = { centred: 540, spotlight: 452 };
 
-function designWidth(step, { showArt, sideBySide }) {
-  if (showArt && sideBySide) return CARD_WIDTHS.sideBySide;
-  if (step?.kind === "intro") return CARD_WIDTHS.intro;
-  if (step?.kind === "finale") return CARD_WIDTHS.finale;
-  return showArt ? CARD_WIDTHS.art : CARD_WIDTHS.plain;
+function designWidth(step) {
+  return step?.kind === "spotlight" ? CARD_WIDTHS.spotlight : CARD_WIDTHS.centred;
+}
+
+function twoDigits(value) {
+  return String(value).padStart(2, "0");
 }
 
 // The notch and home-indicator insets, read once per resize. The phone card
@@ -94,29 +96,6 @@ function focusableIn(root) {
     .filter((node) => node.getClientRects().length > 0);
 }
 
-function ProgressRail({ progress }) {
-  if (!progress?.total) return null;
-  return (
-    <div className="rora-tour-progress">
-      <ol className="rora-tour-progress__chapters" aria-label="Tour chapters">
-        {progress.chapters.map((chapter) => (
-          <li
-            key={chapter.key}
-            className={`rora-tour-progress__chapter is-${chapter.state}`}
-            aria-current={chapter.state === "current" ? "step" : undefined}
-          >
-            <span className="rora-tour-progress__bar" aria-hidden="true" />
-            <span className="rora-tour-progress__label">{chapter.label}</span>
-          </li>
-        ))}
-      </ol>
-      <span className="rora-tour-progress__count" aria-hidden="true">
-        {progress.position}/{progress.total}
-      </span>
-    </div>
-  );
-}
-
 /**
  * The tour overlay: a dimmed page with one part left bright, and a card that
  * says what that part is. Renders inside `.main-shell-root` (so it shares the
@@ -148,13 +127,12 @@ export default function TutorialLayer({
   const isHint = mode === "hint";
   // "Welcome back" is words only.
   const showArt = Boolean(step?.art) && !isResume;
-  // A phone on its side: illustrated cards put the art beside the words.
-  const sideBySide = !phone && viewportSize.height < 520 && viewportSize.width >= 600;
-  // Small or short screens get the compact type scale and smaller art.
-  const compact = sideBySide || viewportSize.height < 700 || viewportSize.width < 360;
+  // Small or short screens (small phones, a phone on its side) get the
+  // compact scale.
+  const compact = viewportSize.height < 700 || viewportSize.width < 360;
   const cardWidth = phone
     ? viewportSize.width - 24
-    : Math.min(designWidth(step, { showArt, sideBySide }), viewportSize.width - 32);
+    : Math.min(designWidth(step), viewportSize.width - 32);
 
   useBodyScrollLock(true);
 
@@ -190,6 +168,7 @@ export default function TutorialLayer({
     stepKey: step?.id || "",
     reducedMotion,
     fitBands,
+    missingWhen: step?.missingWhen,
   });
 
   const searching = wantsTarget && (target.status === "searching" || target.status === "idle");
@@ -203,8 +182,9 @@ export default function TutorialLayer({
       viewport: viewportSize,
       phone,
       insets: viewportSize.insets,
+      keep: step?.keep,
     });
-  }, [cardHeight, cardWidth, phone, targetRect, viewportSize]);
+  }, [cardHeight, cardWidth, phone, step?.keep, targetRect, viewportSize]);
   const hole = placement ? placement.hole : targetRect ? padHole(targetRect, viewportSize) : null;
 
   const primary = useCallback(() => {
@@ -302,6 +282,8 @@ export default function TutorialLayer({
     "--tour-hole-y": `${hole.top}px`,
     "--tour-hole-w": `${hole.width}px`,
     "--tour-hole-h": `${hole.height}px`,
+    // The light takes the target's own shape.
+    "--tour-hole-r": (hole.radii || [16, 16, 16, 16]).map((radius) => `${radius}px`).join(" "),
   } : {
     "--tour-hole-x": `${viewportSize.width / 2}px`,
     "--tour-hole-y": `${viewportSize.height / 2}px`,
@@ -309,18 +291,22 @@ export default function TutorialLayer({
     "--tour-hole-h": "0px",
   };
 
-  const title = isResume ? "Welcome back" : step.title;
+  // A step that ends up with nothing lit cannot say "this".
+  const unlit = wantsTarget && !searching && !targetRect;
+  const title = isResume ? "Welcome back" : (unlit && step.titleWhenUnlit) || step.title;
   const body = isResume
-    ? ["You were part of the way through the tour of Rora. Pick up where you left off?"]
+    ? ["You were part-way through the tour. Pick up where you left off?"]
     : step.bodyByViewport?.[viewport] || step.body || [];
   const primaryLabel = isResume
     ? "Continue the tour"
     : step.primaryLabel || (isFinale ? "Show my first steps" : "Next");
-  const secondaryLabel = isResume ? "Skip for now" : step.secondaryLabel || "Skip, I'll explore on my own";
-  const heading = isHint ? "Your first steps" : isIntro ? null : progress?.chapterLabel;
+  const secondaryLabel = isResume ? "Skip for now" : step.secondaryLabel || "Skip for now";
+  const kicker = isHint ? "First steps" : isIntro ? (isResume ? "Your tour" : step.eyebrow) : progress?.chapterLabel;
+  const count = !isHint && !isIntro && progress?.total
+    ? `${twoDigits(progress.position)} / ${twoDigits(progress.total)}`
+    : "";
   const travelling = searching ? SECTION_LABELS[step.section] || "" : "";
   const showBack = !isHint && !progress?.isFirst;
-  const showArrow = !isFinale && !isHint;
 
   return (
     <div
@@ -330,7 +316,6 @@ export default function TutorialLayer({
         `is-kind-${step.kind}`,
         centered ? "is-centered" : "is-spotlit",
         compact ? "is-compact" : "",
-        sideBySide ? "is-side-by-side" : "",
         reducedMotion ? "is-reduced-motion" : "",
       ].filter(Boolean).join(" ")}
       data-tour-step={step.id}
@@ -361,19 +346,15 @@ export default function TutorialLayer({
         aria-describedby={bodyId}
         tabIndex={-1}
       >
+        {/* Rora's own logo, edge to edge, on the welcome and the finale. */}
+        {showArt ? <TutorialArt name={step.art} /> : null}
+
         <header className="rora-tour-card__head">
-          {isIntro ? (
-            <p className="rora-tour-card__eyebrow">{isResume ? "Your tour" : step.eyebrow}</p>
-          ) : (
-            <p className="rora-tour-card__eyebrow">
-              {heading}
-              {/* A phone draws the chapters as a thin line along the card's top
-                  edge and counts the steps up here, which saves a row. */}
-              {phone && progress?.total ? (
-                <span className="rora-tour-card__count">{progress.position}/{progress.total}</span>
-              ) : null}
-            </p>
-          )}
+          <p className="rora-tour-card__kicker">
+            <span>{kicker}</span>
+            {/* A phone counts up here; its footer is all buttons. */}
+            {phone && count ? <span className="rora-tour-card__count">{count}</span> : null}
+          </p>
           {!isIntro ? (
             <button
               type="button"
@@ -382,20 +363,18 @@ export default function TutorialLayer({
               aria-label={isHint ? "Close" : "Skip the tour"}
               title={isHint ? "Close" : "Skip the tour"}
             >
-              <X size={16} strokeWidth={2.2} />
+              <X size={15} strokeWidth={1.75} />
             </button>
           ) : null}
         </header>
 
         {/* Only the words ever scroll: the header and the actions stay put,
-            so the way forward is always on screen. */}
-        <div className="rora-tour-card__main">
-          {showArt ? <TutorialArt name={step.art} /> : null}
-          <div className="rora-tour-card__text">
-            <h2 id={titleId} className="rora-tour-card__title">{title}</h2>
-            <div id={bodyId} className="rora-tour-card__body">
-              {body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            </div>
+            so the way forward is always on screen. Keyed by step, so each
+            step's words settle in rather than snap while the card glides. */}
+        <div key={`${step.id}:${title}`} className="rora-tour-card__main">
+          <h2 id={titleId} className="rora-tour-card__title">{title}</h2>
+          <div id={bodyId} className="rora-tour-card__body">
+            {body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
         </div>
 
@@ -403,28 +382,25 @@ export default function TutorialLayer({
           <div className="rora-tour-card__intro-actions">
             <button ref={primaryRef} type="button" className="rora-tour-btn is-primary" onClick={primary}>
               {primaryLabel}
-              <ArrowRight size={16} strokeWidth={2.3} aria-hidden="true" />
             </button>
             <button type="button" className="rora-tour-btn is-quiet" onClick={onSkip}>
               {secondaryLabel}
             </button>
             {!isResume ? (
-              <p className="rora-tour-card__meta">About two minutes. You can replay it any time from the menu.</p>
+              <p className="rora-tour-card__meta">Replay it any time from the menu.</p>
             ) : null}
           </div>
         ) : (
           <footer className="rora-tour-card__foot">
-            <ProgressRail progress={progress} />
+            {!phone && count ? <span className="rora-tour-card__count">{count}</span> : null}
             <div className="rora-tour-card__nav">
               {showBack ? (
                 <button type="button" className="rora-tour-btn is-ghost" onClick={onBack}>
-                  <ArrowLeft size={16} strokeWidth={2.3} aria-hidden="true" />
                   Back
                 </button>
               ) : null}
               <button ref={primaryRef} type="button" className="rora-tour-btn is-primary" onClick={primary}>
                 {primaryLabel}
-                {showArrow ? <ArrowRight size={16} strokeWidth={2.3} aria-hidden="true" /> : null}
               </button>
             </div>
           </footer>

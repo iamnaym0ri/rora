@@ -367,6 +367,96 @@ are deployed. Until then the Settings save and every other settings writer
 keep the key; only the old build's tour actions (*Take the tour*, skip,
 finish) would drop it, in which case the script is simply run again.
 
+## Follow-up 2026-09-19 (later): the tour looks and speaks like Rora
+
+Asked, after testing the deployed tour: *the step-by-step process is right, but
+the presentation looks AI-generated and slapped on. Match the platform's
+minimal, premium quality: no generated icons or small widgets; the original
+logo; a highlight that is not double-stacked (one clean, sharp, warm glow
+line); bigger overlays with cleaner spacing; no bold — a different face for
+emphasis; shorter copy with similes, each step leading to the next; on every
+device.*
+
+### Where the look comes from
+
+Nothing was invented; every choice is copied from a surface Rora already ships.
+
+| Part | Taken from |
+|------|------------|
+| Card: near-black, one hairline, 22 px corners, deep soft shadow, 30 px blur | the Verse creator's panel (`verse-generate.css` `.vg-panel`) |
+| Titles: Cormorant Garamond 500 | the landing page's display face (`rora-landing`), already loaded by `index.html` |
+| Kickers and counts: IBM Plex Mono, tracked capitals | `.main-vmw-kicker`, the Feed's "VERSE POSTS", the corner watermark |
+| Body: Sora 400 | the app's UI face |
+| Buttons: pills, words only | the hub's *Joined / My Verses*, *Create a Verse*, *Browse Library* |
+| *Next*: rose wash, rose hairline, light words | the hub's own **Enter** button (`rgba(255,79,115,.16)` / `.4`) |
+| The two filled buttons (*Show me around*, *Show my first steps*) | Rora's other big calls to action (`--vg-primary-accent` / `--mobile-accent` `#ff4f73`) |
+| Phone corners (24 px card, 13 px actions) | the shared bottom sheet and `.main-overview-mobile-action` |
+| Logo | `assets/RoraSM.png`, shown on its native black as the sign-in page shows it |
+
+### What changed
+
+- **Nothing drawn.** The four illustration widgets (place tiles, the crowd
+  diagram, persona chips, the orbit), the star glyph in the eyebrow, the
+  chapter progress bars, the progress ring and the arrow icons are gone. The
+  tour illustrates with the product: **"This is a Verse" lights a real Verse
+  card** (new anchor `verse-card`), *Your places* lights the hub's tabs
+  (`verse-hub-tabs`). The only image is the original logo, on the welcome and
+  the finale.
+- **One highlight line.** The hole is a single element: an inset 1 px warm
+  line, a soft rose glow behind it, and the dim — three shadow layers, no
+  pseudo-element ring, no pulse. It **traces the target's own shape**: the
+  hook reads the element's corner radii (a wrapper takes its filling child's)
+  and the light stands 3 px out, the distance Rora's focus rings keep — a
+  circle round the dock's star, a pill round *Browse Library*, the card's
+  corners round a Verse. Corners on an edge the light was cut at are squared.
+  A target whose content spills past its box (Overview's orbit hangs its cards
+  over both sides) is measured by what is painted, so nothing is sliced.
+- **Bigger, calmer cards.** 452 px beside a target, 540 px standing alone;
+  28–40 px padding; mono kicker, serif title, one or two sentences, a mono
+  count (`03 / 12`) and the actions. Phones count in the kicker and give the
+  footer to two thumb-sized buttons. Words settle in once per step.
+- **A Verse card keeps its signed end.** Where the card cannot be shown whole
+  (a portrait tablet, a small phone) the coach card sits *above* it, so the
+  Verse's name and *Enter* stay lit (`keep: "end"`); lists still keep their
+  start.
+- **An empty hub is not lit.** With no Verse on screen the step stops waiting
+  at once (`missingWhen: ["verse-hub-empty"]`, marked on the hub's empty
+  states) and becomes a card of words titled *It all happens in Verses*.
+- **The words.** Every step is now a caption, not a lecture: 80–170 characters
+  (they were 250–400), a title that names the thing, and similes from one
+  family so the story holds together — Rora is a city, a Verse a place in it,
+  the Hub the front door, the Library the city guide, a subaccount what you
+  wear to a room, the Feed the morning paper, the Profile a passport, Overview
+  a keyring.
+- **First steps** follow suit: hairline panel, mono count, serif title, hub
+  pills, quiet links; the pill reads *Your first steps | 2/5*. On phones it
+  stays the platform's own bottom sheet.
+
+### Guards
+
+The contract test now fails the build if any of this quietly regresses: art
+other than the original logo (or pictograms/SVG in `TutorialArt.jsx`), a
+`font-weight` above 500, a title not in the display face, a pseudo-element or
+animation on the hole or anything but three shadow layers, a step over two
+paragraphs or 180 characters, a traced hole that does not take its target's
+corners, a Verse card that loses its signed end. Both of the mutation checks
+tried (a 700 weight, an `::after` ring) were caught.
+
+### Verification (redesign)
+
+Checked, refined and checked again against screenshots of Rora's own surfaces
+(hub, inbox, Overview, the Verse creator, the phone menu sheet) until the card
+read as one of them; six passes over the device screenshots.
+
+| Check | Result |
+|-------|--------|
+| `tests/visual/rora-tutorial-devices.spec.ts` | 14/14 screens (five phones, a phone on its side, four tablets, four desktops incl. 2560 root zoom): nothing covered, no words scrolling, actions on screen and ≥ 44 px on touch, no sideways scroll, the list clear of the dock and edge buttons |
+| `tests/visual/rora-tutorial.spec.ts` | 18/18 — now also: the welcome shows the original logo file; titles are Cormorant at ≤ 500; "This is a Verse" lights a real card and the light takes its corners; the highlight is three shadow layers with no pseudo-element; ideas are words only (no image, no drawn SVG); an empty hub becomes *It all happens in Verses* in under 2.5 s; a phone on its side fits the welcome with its logo |
+| `npm run test:onboarding` | backend 34/34 · frontend 41/41 (six new design and layout checks) |
+| Light theme | white card under the black logo band, rose wash *Next*, dark scrim (spec) |
+| ESLint (tutorial module, `VersesSection.jsx`) · `vite build` (legal guard) | clean · passes |
+| Legal source bindings | `VersesSection.jsx` re-recorded (three `data-tutorial-anchor` attributes; nothing about data changes) |
+
 ## Deferred / not done
 - The dimmed page is not `inert` for screen-reader virtual cursors (keyboard
   focus is trapped; pointer input is blocked).

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, ChevronDown, Lock, RotateCcw } from "lucide-react";
+import { Check, ChevronDown, Lock } from "lucide-react";
 import { readLayoutViewport, toLayoutRect } from "../../displayScale/displayScale.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 
@@ -7,28 +7,6 @@ import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 // observed by the server (backend contracts/onboarding.js), so a row ticks
 // itself when the person does the thing — here, inside a Verse, or anywhere
 // else — and never because a button was pressed.
-
-function ProgressRing({ done, total, size = 22 }) {
-  const stroke = 2.5;
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const ratio = total > 0 ? done / total : 0;
-  return (
-    <svg className="rora-checklist-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-      <circle className="rora-checklist-ring__track" cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} />
-      <circle
-        className="rora-checklist-ring__value"
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        strokeWidth={stroke}
-        strokeDasharray={circumference}
-        strokeDashoffset={circumference * (1 - ratio)}
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-      />
-    </svg>
-  );
-}
 
 // Where the floating list stands (tutorial.css): its left edge and widest
 // width, in layout px. Tablets keep clear of their edge buttons.
@@ -84,7 +62,7 @@ function TaskRow({ item, onAction }) {
       data-state={item.done ? "done" : item.blocked ? "blocked" : "open"}
     >
       <span className="rora-checklist-task__mark" aria-hidden="true">
-        {item.done ? <Check size={13} strokeWidth={3} /> : item.blocked ? <Lock size={11} strokeWidth={2.4} /> : null}
+        {item.done ? <Check size={12} strokeWidth={2.25} /> : item.blocked ? <Lock size={10} strokeWidth={2} /> : null}
       </span>
       <div className="rora-checklist-task__copy">
         <strong>
@@ -118,7 +96,6 @@ function ChecklistBody({ summary, onAction, onReplay, onDismiss }) {
       </ol>
       <div className="rora-checklist-foot">
         <button type="button" className="rora-checklist-link" onClick={onReplay}>
-          <RotateCcw size={13} aria-hidden="true" />
           Replay the tour
         </button>
         <button type="button" className="rora-checklist-link is-quiet" onClick={onDismiss}>
@@ -167,7 +144,6 @@ export default function TutorialChecklist({
       aria-expanded={open}
       aria-label={`${title}: ${summary.doneCount} of ${summary.total} done`}
     >
-      <ProgressRing done={summary.doneCount} total={summary.total} />
       <span className="rora-checklist-pill__label">{phone ? "First steps" : title}</span>
       <span className="rora-checklist-pill__count">{count}</span>
     </button>
@@ -201,10 +177,9 @@ export default function TutorialChecklist({
       {open ? (
         <section ref={panelRef} className="rora-checklist-panel" aria-labelledby={titleId}>
           <header className="rora-checklist-head">
-            <ProgressRing done={summary.doneCount} total={summary.total} size={30} />
             <div className="rora-checklist-head__copy">
-              <h2 id={titleId}>{title}</h2>
               <p>{summary.doneCount} of {summary.total} done</p>
+              <h2 id={titleId}>{title}</h2>
             </div>
             <button
               type="button"
@@ -213,7 +188,7 @@ export default function TutorialChecklist({
               aria-label="Minimise your first steps"
               title="Minimise"
             >
-              <ChevronDown size={18} />
+              <ChevronDown size={16} strokeWidth={1.75} />
             </button>
           </header>
           <ChecklistBody summary={summary} onAction={onAction} onReplay={onReplay} onDismiss={onDismiss} />

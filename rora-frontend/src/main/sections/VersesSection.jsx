@@ -2156,7 +2156,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       const likePending = pendingLikesSet.has(likeStateKey);
 
       return (
-        <article key={`${descriptor.kind}-${descriptor.identityKey || descriptor.verseKey}`} className="main-verses-mobile-card" data-coming-soon={descriptor.comingSoon ? "true" : "false"}>
+        <article key={`${descriptor.kind}-${descriptor.identityKey || descriptor.verseKey}`} className="main-verses-mobile-card" data-coming-soon={descriptor.comingSoon ? "true" : "false"} data-tutorial-anchor="verse-card">
         <div
           className="main-verses-mobile-card-media"
           style={phoneHeroStyle(descriptor.heroImage)}
@@ -2497,7 +2497,7 @@ export default function VersesSection({ versePriorityContext = null }) {
             ) : null}
           </header>
 
-          <nav className="main-verses-mobile-tabs" role="tablist" aria-label="Verse hub sections" data-active-tab={activePhoneRailView}>
+          <nav className="main-verses-mobile-tabs" role="tablist" aria-label="Verse hub sections" data-active-tab={activePhoneRailView} data-tutorial-anchor="verse-hub-tabs">
             {phoneNavItems.map((item) => (
               <button
                 key={item.key}
@@ -2535,7 +2535,7 @@ export default function VersesSection({ versePriorityContext = null }) {
               <div className="main-inline-loader is-verse-center"><LoadingState compact label="loading verse hub" /></div>
             ) : phoneVerseView === "joined" ? (
               joinedPhoneRows.length === 0 ? (
-                <div className="main-verses-mobile-empty">
+                <div className="main-verses-mobile-empty" data-tutorial-anchor="verse-hub-empty">
                   <strong>You haven’t joined any verses yet.</strong>
                   <span>Discover verses to join — they’ll show up here for one-tap entry.</span>
                   <button type="button" className="main-verses-mobile-cta" onClick={() => selectPhoneVerseView("discover")}>Discover verses</button>
@@ -2819,7 +2819,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         <h2 className={`main-verse-hub-title${isOwnedVersesTab ? " is-personalized" : ""}${activeIsAesthetic && verseBrowseMode ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`}>{headerTitle}</h2>
         {!verseBrowseMode ? (
           <div className="main-verse-hub-subrow">
-            <div className="main-verse-hub-tabs">
+            <div className="main-verse-hub-tabs" data-tutorial-anchor="verse-hub-tabs">
               <button
                 type="button"
                 className={`main-verse-hub-tab${hubTab === "discover" ? " is-active" : ""}`}
@@ -3080,7 +3080,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           <div className="main-verse-hub-grid">
         <div className="main-verse-hero-column" data-tutorial-anchor="verse-hub-yours">
           {!activeVerse ? (
-            <div className="main-empty-state">
+            <div className="main-empty-state" data-tutorial-anchor="verse-hub-empty">
               <p>No verse available.</p>
             </div>
           ) : (
@@ -3099,6 +3099,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                 onKeyDown={handleHeroKeyDown}
                 tabIndex={0}
                 aria-label="Verse carousel"
+                data-tutorial-anchor="verse-card"
               >
                 {heroVisualState.previous ? (
                   <span

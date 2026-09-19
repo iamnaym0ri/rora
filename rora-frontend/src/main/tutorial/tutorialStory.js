@@ -6,15 +6,27 @@
 // Messages — keeps you connected to all of them. It ends by handing over a
 // short list of first steps (tutorialTasks.js).
 //
+// THE VOICE
+// A title names the thing; one or two short sentences explain it. Anything a
+// newcomer has no picture for gets a simile, and every simile comes from the
+// same family so the story holds together: Rora is a city, a Verse is a place
+// in it, the Hub is your front door, the Library the city guide, a subaccount
+// what you wear to a room, the Feed the morning paper, the Profile a
+// passport, Overview a keyring. Each step hands over to the next.
 // The voice follows the approved landing narrative (rora-landing): "Find it.
 // Make it. Make yourself at home." Content from a joined Verse reaches Main BY
 // ITSELF — never describe a member as reposting or carrying it — and every
 // place sees the version of you that you set up for it.
 //
+// NOTHING DRAWN
+// The tour illustrates with the product itself: "This is a Verse" lights a
+// real Verse card. The only image is Rora's own logo, on the welcome and the
+// finale (TutorialArt.jsx).
+//
 // A step is pure data. The layer decides how to show it:
 //   kind     "intro" | "moment" | "spotlight" | "finale"
 //              intro/finale: a centred card over a dimmed shell
-//              moment:       a centred card that explains an idea, with art
+//              moment:       a centred card that explains an idea in words
 //              spotlight:    a card beside a highlighted part of the page
 //   section  the Main section the step needs on screen — "verses", "feed",
 //            "messages", "overview" or "profile" (the signed-in user's own)
@@ -26,8 +38,14 @@
 //            of `target` and `body`, for a step whose part of the page looks
 //            or is reached differently there (a phone's tab row, a tablet's
 //            side panel)
+//   keep     which end of a target too big to show whole stays lit:
+//            "start" (the default: a list begins at its top) or "end"
+//   missingWhen / titleWhenUnlit
+//            anchors that prove the target is not coming (an empty state), so
+//            the step stops waiting at once; and the title to use whenever
+//            the step ends up with nothing lit
 //   only     optional viewport allow-list: "desktop" | "tablet" | "phone"
-//   art      optional illustration key rendered by TutorialArt.jsx
+//   art      optional image key rendered by TutorialArt.jsx ("logo")
 //
 // Anchor names are a contract with the sections that render them. The
 // contract test (__tests__/tutorial.contract.mjs) fails the build when a
@@ -52,29 +70,33 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: null,
     section: "verses",
     target: null,
-    art: "welcome",
-    eyebrow: "Welcome to Rora",
+    art: "logo",
+    eyebrow: "Welcome",
     title: "Find your people. Make yourself at home.",
     body: Object.freeze([
-      "Rora is made of Verses: small worlds built around the things people love.",
-      "Take a two-minute look at how it all fits together. You can leave the tour whenever you like.",
+      "Rora is a city of small worlds called Verses. Take a one-minute walk through it.",
     ]),
     primaryLabel: "Show me around",
-    secondaryLabel: "Skip, I'll explore on my own",
+    secondaryLabel: "Skip for now",
   }),
 
   // ── Chapter 1 · Verses — the heart of Rora ──────────────────────────────
   Object.freeze({
     id: "what-is-a-verse",
-    kind: "moment",
+    kind: "spotlight",
     chapter: "verses",
     section: "verses",
-    target: null,
-    art: "places",
-    title: "Everything on Rora happens in a Verse",
+    // A real Verse is the illustration. Its card signs its name at the
+    // bottom, so that is the end to keep lit where the whole card cannot be.
+    // With no Verse on screen (an empty hub says so at once) there is nothing
+    // to call "this": the step becomes a card of words with its own title.
+    target: Object.freeze(["verse-card"]),
+    missingWhen: Object.freeze(["verse-hub-empty"]),
+    keep: "end",
+    title: "This is a Verse",
+    titleWhenUnlit: "It all happens in Verses",
     body: Object.freeze([
-      "A Verse is a place with its own look, its own people and its own way of doing things.",
-      "One might be a wall of photographs, another a quiet reading room, another a set of chat rooms for friends. Each one was made by someone, for the people who love the same thing.",
+      "Think of Rora as a city. A Verse is a place in it, like a café, a gallery or a clubhouse, with its own look and its own people.",
     ]),
   }),
   Object.freeze({
@@ -83,11 +105,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "verses",
     section: "verses",
     target: null,
-    art: "belong",
-    title: "Places, instead of one crowded room",
+    title: "Places, not one loud room",
     body: Object.freeze([
-      "Most apps put everyone in the same room and turn up the volume. On Rora, every community gets a place of its own, set up the way it wants.",
-      "So you are not shouting into a crowd. You find your people, settle in, and come back to places that feel like yours.",
+      "Most apps put everyone in one room and turn up the volume. Here every community gets a place of its own, so you walk straight into the right room.",
     ]),
   }),
   Object.freeze({
@@ -96,10 +116,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "verses",
     section: "verses",
     target: Object.freeze(["nav-verses", "verse-hub"]),
-    title: "This is your Verse Hub",
+    title: "The star is home",
     body: Object.freeze([
-      "Home base. Every time you open Rora you start here, with all of your Verses in one place.",
-      "Wherever you wander, the star brings you back.",
+      "This is the Verse Hub, your front door. Wherever you wander on Rora, the star brings you back.",
     ]),
   }),
   Object.freeze({
@@ -107,16 +126,14 @@ export const TUTORIAL_STEPS = Object.freeze([
     kind: "spotlight",
     chapter: "verses",
     section: "verses",
-    target: Object.freeze(["verse-hub-yours", "verse-hub"]),
-    title: "The Verses you are part of",
+    target: Object.freeze(["verse-hub-tabs", "verse-hub-yours", "verse-hub"]),
+    title: "Your places, in one spot",
     body: Object.freeze([
-      "Verses you join, and Verses you make, gather here. Pick one to step inside: each opens into its own little world.",
-      "In a Verse you made, you are the owner. In one you joined, you are a member, there to look, read, post and hang out.",
+      "Joined holds the Verses you are a member of. My Verses holds the ones you own. Pick one and step inside.",
     ]),
     bodyByViewport: Object.freeze({
       phone: Object.freeze([
-        "Verses you join gather under Joined, and the ones you make under Owned. Tap Enter to step inside: each opens into its own little world.",
-        "In a Verse you made, you are the owner. In one you joined, you are a member, there to look, read, post and hang out.",
+        "Joined holds the Verses you are a member of. Owned holds the ones you made. Tap Enter on any of them to step inside.",
       ]),
     }),
   }),
@@ -128,14 +145,12 @@ export const TUTORIAL_STEPS = Object.freeze([
     target: Object.freeze(["verse-hub-library"]),
     title: "Find new places in the Library",
     body: Object.freeze([
-      "The Library is where public Verses live. Preview any of them before you join, and keep the ones that feel like you.",
-      "Some Verses are invite-only. For those, somebody inside sends you an invite.",
+      "Like a city guide, it lists every public Verse. Look inside any of them before you join. Invite-only ones need a friend on the inside.",
     ]),
     bodyByViewport: Object.freeze({
       // The tablet hub keeps the Library in the side panel this button opens.
       tablet: Object.freeze([
-        "The Library is where public Verses live. Open this side panel and choose Browse Library to look around.",
-        "Preview any Verse before you join, and keep the ones that feel like you. Invite-only Verses need an invite from somebody inside.",
+        "Like a city guide, it lists every public Verse. Open this side panel and choose Browse Library, then look inside any of them before you join.",
       ]),
     }),
   }),
@@ -145,10 +160,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "verses",
     section: "verses",
     target: Object.freeze(["verse-hub-create"]),
-    title: "Or make a place of your own",
+    title: "Or open a place of your own",
     body: Object.freeze([
-      "Describe the place you want and Rora sets up its structure and its look. You bring it to life with your work, your people and your point of view.",
-      "You choose who can come in: only people you invite, anyone with the address, or everyone browsing the Library.",
+      "Describe the place you imagine and Rora builds it, like handing a sketch to an architect. You choose who gets in.",
     ]),
   }),
 
@@ -159,11 +173,10 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "you",
     section: "verses",
     target: null,
-    art: "personas",
-    title: "One you, a profile for each place",
+    title: "One you, many sides",
     body: Object.freeze([
-      "When you join a Verse you get a subaccount there: a name, a picture and a bio just for that place.",
-      "Your Rora account ties them all together. You can be a photographer in one Verse and a bookworm in the next, and each place sees the version of you that you set up for it.",
+      "Every Verse gives you a subaccount: a name, a picture and a bio just for that place. Like dressing for the room you walk into.",
+      "Your Rora account ties them all together.",
     ]),
   }),
 
@@ -174,10 +187,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "main",
     section: "feed",
     target: Object.freeze(["feed-stream", "nav-feed"]),
-    title: "Your Feed brings your Verses to you",
+    title: "Your Feed brings your places to you",
     body: Object.freeze([
-      "When something new is posted in a Verse you have joined, it shows up here by itself. Nobody has to repost it.",
-      "Every post keeps the style of the Verse it came from, and one tap takes you back inside.",
+      "Like a morning paper. New posts from the Verses you joined arrive here by themselves, and one tap takes you back inside.",
     ]),
   }),
   Object.freeze({
@@ -186,10 +198,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "main",
     section: "profile",
     target: Object.freeze(["profile-identity", "profile-verses", "nav-profile"]),
-    title: "Your Profile is you, across all of Rora",
+    title: "Your Profile is your passport",
     body: Object.freeze([
-      "This is where people meet you. It counts your subaccounts, the Verses you are in and your Verse posts.",
-      "What you post in your Verses shows up here too, so friends can follow it back into your places.",
+      "It shows who you are across Rora: your subaccounts, your Verses, and what you have posted in them.",
     ]),
   }),
   Object.freeze({
@@ -202,18 +213,10 @@ export const TUTORIAL_STEPS = Object.freeze([
     targetByViewport: Object.freeze({
       phone: Object.freeze(["overview-switcher", "overview-cards", "nav-overview"]),
     }),
-    title: "Overview: every version of you, at a glance",
+    title: "Overview is your keyring",
     body: Object.freeze([
-      "One card for each Verse you are in, showing who you are there, how many members it has and anything that needs you.",
-      "It is also the quickest way to jump into a Verse or invite someone to it.",
+      "One card for every Verse you are in. See who you are there and what needs you, then jump straight in or invite a friend.",
     ]),
-    bodyByViewport: Object.freeze({
-      // One short paragraph: on the smallest phones the rail only stays in
-      // the light when the card is this compact.
-      phone: Object.freeze([
-        "One card for each Verse you are in. Pick one to see who you are there and what needs you, or to jump in and invite someone.",
-      ]),
-    }),
   }),
   Object.freeze({
     id: "messages",
@@ -227,8 +230,7 @@ export const TUTORIAL_STEPS = Object.freeze([
     }),
     title: "Messages keeps your people close",
     body: Object.freeze([
-      "Direct messages are for talking one-on-one with friends.",
-      "Look Into gathers the conversations happening in your Verses (chat rooms, discussions about people's work) so you can jump straight back in.",
+      "Direct messages are one-on-one. Look Into gathers the conversations happening inside your Verses, so you can drop back in.",
     ]),
   }),
 
@@ -239,11 +241,10 @@ export const TUTORIAL_STEPS = Object.freeze([
     chapter: "start",
     section: "verses",
     target: null,
-    art: "orbit",
+    art: "logo",
     title: "That's Rora",
     body: Object.freeze([
-      "Verses are the places. Your Feed, Profile, Overview and Messages keep you connected to every one of them.",
-      "Now let's get you settled in. Here are a few first steps to make Rora yours.",
+      "Verses are the places. Everything else keeps you close to them. Here are a few first steps to make it yours.",
     ]),
     primaryLabel: "Show my first steps",
   }),
@@ -254,6 +255,7 @@ export function listStoryAnchors(steps = TUTORIAL_STEPS) {
   const names = new Set();
   for (const step of steps) {
     for (const name of step.target || []) names.add(name);
+    for (const name of step.missingWhen || []) names.add(name);
     for (const list of Object.values(step.targetByViewport || {})) {
       for (const name of list) names.add(name);
     }

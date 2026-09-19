@@ -1,14 +1,24 @@
 /* ==========================================================================
-   Rora Main tutorial — the tour layer and the first-steps checklist.
+   Rora Main tutorial — the tour layer and the first-steps list.
 
    Mounted inside `.main-shell-root`, so it shares the shell's stacking
    context, theme scope and phone CSS scope. Stacking inside that context:
      sections ≤ 0 · desktop dock 120 · phone dock 180 / topbar 190 ·
      phone overlays 240 / sheets 260 · tablet drawers ≤ 99999 ·
      THIS TOUR 100000 · Verse Studio modal (.vc-root) 1000000.
-   The checklist is ordinary chrome (it must never cover a sheet or a modal),
-   so it sits just above the docks instead.
+   The first-steps list is ordinary chrome (it must never cover a sheet or a
+   modal), so it sits just above the docks instead.
 
+   THE LOOK IS RORA'S OWN, not a coach-mark kit's:
+     - the card is the Verse creator's panel (verse-generate.css `.vg-panel`):
+       near-black, one hairline, deep soft shadow, generous room;
+     - titles are set in Cormorant Garamond at 500, the display face of the
+       landing page — emphasis comes from the face, never from bold;
+     - kickers and counts are IBM Plex Mono, tracked, like `.main-vmw-kicker`;
+     - buttons are the hub's pills, words only; the one filled button uses the
+       rose of Rora's other calls to action (`--vg-primary-accent`);
+     - the highlight is ONE line that traces the target's own shape, warm,
+       with a soft glow behind it. Nothing is stacked on it.
    Nothing here inherits a box model (the app has no global reset) or a
    button look (index.css pads every <button>), so both are declared.
    Scrims stay dark in both themes, like every other modal scrim in Rora;
@@ -28,31 +38,44 @@
 
 .rora-tour,
 .rora-checklist {
-  /* The Verse Hub star, deepened so white label text clears 4.5:1. */
-  --tour-accent: #d82a82;
-  --tour-accent-2: #8a36b0;
-  --tour-accent-fill: linear-gradient(135deg, #c81e74 0%, #7b2f9e 100%);
-  --tour-ring: #ff5fae;
-  --tour-ring-soft: rgba(255, 95, 174, 0.22);
-  --tour-scrim: rgba(3, 5, 10, 0.68);
+  --tour-rose: #ff4f73;
+  --tour-rose-ink: #16040b;
+  /* The hub's Enter button: a rose wash, a rose hairline, light words. */
+  --tour-primary-bg: rgba(255, 79, 115, 0.16);
+  --tour-primary-bg-hover: rgba(255, 79, 115, 0.24);
+  --tour-primary-line: rgba(255, 79, 115, 0.46);
+  --tour-primary-text: #ffffff;
+  --tour-line: rgba(255, 214, 224, 0.96);
+  --tour-glow: rgba(255, 79, 115, 0.36);
+  --tour-scrim: rgba(2, 3, 6, 0.74);
+  --tour-card-shadow: 0 0 32px rgba(255, 255, 255, 0.035), 0 40px 120px rgba(0, 0, 0, 0.72);
   --tour-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --tour-move: 420ms;
+  --tour-move: 460ms;
+  --tour-display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --tour-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
   font-family: "Sora", "Space Grotesk", "Trebuchet MS", sans-serif;
+  font-weight: 400;
   text-align: left;
 }
 
 :root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .rora-tour,
 :root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .rora-checklist {
-  --tour-accent: #b8156a;
-  --tour-ring: #d82a82;
-  --tour-ring-soft: rgba(216, 42, 130, 0.18);
-  --tour-scrim: rgba(9, 12, 20, 0.56);
+  --tour-rose: #f03a62;
+  --tour-primary-bg: rgba(240, 58, 98, 0.09);
+  --tour-primary-bg-hover: rgba(240, 58, 98, 0.15);
+  --tour-primary-line: rgba(240, 58, 98, 0.5);
+  --tour-primary-text: #a3113a;
+  --tour-line: rgba(255, 122, 150, 0.98);
+  --tour-glow: rgba(255, 79, 115, 0.36);
+  --tour-scrim: rgba(9, 12, 20, 0.6);
+  --tour-card-shadow: var(--rora-shadow-3);
 }
 
 .rora-tour button,
 .rora-checklist button {
   appearance: none;
   margin: 0;
+  padding: 0;
   border: 0;
   background: none;
   color: inherit;
@@ -82,12 +105,14 @@
 }
 
 .rora-tour.is-centered .rora-tour__blocker {
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
-/* The bright hole is an element whose enormous shadow is the dim. Moving the
-   element moves the light, and the geometry transitions give the glide. */
+/* The light. One element: its enormous outer shadow is the dim, and the same
+   declaration draws the highlight — a single line on the target's own outline
+   (the layer hands over its corner radii) with a soft, warm glow behind it.
+   Moving the element moves the light; the geometry transitions are the glide. */
 .rora-tour .rora-tour__hole {
   position: fixed;
   left: 0;
@@ -95,37 +120,27 @@
   width: var(--tour-hole-w, 0px);
   height: var(--tour-hole-h, 0px);
   transform: translate3d(var(--tour-hole-x, 50vw), var(--tour-hole-y, 50vh), 0);
-  border-radius: 18px;
-  box-shadow: 0 0 0 max(160vw, 160vh) var(--tour-scrim);
+  border-radius: var(--tour-hole-r, 16px);
+  box-shadow:
+    inset 0 0 0 1px var(--tour-line),
+    0 0 34px 0 var(--tour-glow),
+    0 0 0 max(160vw, 160vh) var(--tour-scrim);
   pointer-events: none;
   transition:
     transform var(--tour-move) var(--tour-ease),
     width var(--tour-move) var(--tour-ease),
-    height var(--tour-move) var(--tour-ease);
+    height var(--tour-move) var(--tour-ease),
+    border-radius var(--tour-move) var(--tour-ease),
+    box-shadow 320ms ease;
 }
 
-.rora-tour .rora-tour__hole::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  border: 2px solid var(--tour-ring);
-  box-shadow: 0 0 0 5px var(--tour-ring-soft), 0 0 26px rgba(255, 95, 174, 0.28);
-  opacity: 1;
-  transition: opacity 220ms ease;
-  /* Bounded on purpose: an infinite animation keeps a page "unstable" to
-     Playwright forever. Two breaths is enough to catch the eye. */
-  animation: rora-tour-breathe 2.4s ease-in-out 380ms 2;
-}
-
-.rora-tour.is-centered .rora-tour__hole::after {
-  opacity: 0;
-  animation: none;
-}
-
-@keyframes rora-tour-breathe {
-  0%, 100% { box-shadow: 0 0 0 5px var(--tour-ring-soft), 0 0 26px rgba(255, 95, 174, 0.28); }
-  50% { box-shadow: 0 0 0 9px var(--tour-ring-soft), 0 0 36px rgba(255, 95, 174, 0.36); }
+/* Nothing to light: the same three layers, so the line and glow fade rather
+   than pop, with only the dim left. */
+.rora-tour.is-centered .rora-tour__hole {
+  box-shadow:
+    inset 0 0 0 1px transparent,
+    0 0 34px 0 transparent,
+    0 0 0 max(160vw, 160vh) var(--tour-scrim);
 }
 
 .rora-tour .rora-tour__travel {
@@ -134,30 +149,20 @@
   top: 50%;
   transform: translate(-50%, -50%);
   margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
+  padding: 11px 20px;
   border-radius: 999px;
-  background: rgba(10, 12, 18, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(246, 248, 252, 0.92);
-  font-size: 0.84rem;
+  background: rgba(6, 8, 11, 0.78);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: rgba(246, 248, 252, 0.86);
+  font-family: var(--tour-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
-}
-
-.rora-tour .rora-tour__travel-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--tour-ring);
-  animation: rora-tour-pulse 900ms ease-in-out 4;
-}
-
-@keyframes rora-tour-pulse {
-  0%, 100% { opacity: 0.35; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.15); }
 }
 
 .rora-tour .rora-tour__sr-status {
@@ -176,7 +181,7 @@
   position: fixed;
   left: 0;
   top: 0;
-  width: var(--tour-card-w, min(392px, calc(100vw - 32px)));
+  width: var(--tour-card-w, min(452px, calc(100vw - 32px)));
   max-height: calc(100dvh - 32px);
   /* Only the middle scrolls (when it must): the header and the actions stay
      in view, so the way forward is never below a fold. */
@@ -186,18 +191,18 @@
   /* Until it has a place, the card waits (invisible, still measurable) in the
      middle, so its first appearance is a short settle, not a fly-in. */
   transform: translate3d(var(--tour-card-x, calc(50vw - 50%)), var(--tour-card-y, calc(50vh - 50%)), 0);
-  padding: 16px 18px 16px;
-  border-radius: 20px;
-  border: 1px solid var(--rora-line-strong);
+  padding: 28px 32px 26px;
+  border-radius: 22px;
+  border: 1px solid var(--rora-line);
   background: var(--rora-surface-strong);
   color: var(--rora-text-primary);
-  box-shadow: var(--rora-shadow-3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.1);
-  backdrop-filter: blur(18px) saturate(1.1);
+  box-shadow: var(--tour-card-shadow);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   pointer-events: auto;
   opacity: 0;
   transition:
-    opacity 200ms ease,
+    opacity 220ms ease,
     transform var(--tour-move) var(--tour-ease);
 }
 
@@ -210,18 +215,9 @@
   outline: none;
 }
 
-.rora-tour .rora-tour-card.has-art {
-  width: var(--tour-card-w, min(440px, calc(100vw - 32px)));
-}
-
-.rora-tour .rora-tour-card.is-intro {
-  width: var(--tour-card-w, min(468px, calc(100vw - 32px)));
-  padding: 26px 26px 22px;
-  text-align: center;
-}
-
-.rora-tour .rora-tour-card.is-finale {
-  width: var(--tour-card-w, min(452px, calc(100vw - 32px)));
+/* Cards that stand alone (the welcome, an idea, the finale) get more room. */
+.rora-tour.is-centered .rora-tour-card {
+  padding: 34px 40px 32px;
 }
 
 .rora-tour .rora-tour-card__head {
@@ -229,9 +225,63 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  margin-bottom: 18px;
+}
+
+.rora-tour .rora-tour-card__kicker {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
   gap: 12px;
-  min-height: 28px;
-  margin-bottom: 6px;
+  font-family: var(--tour-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--rora-text-muted);
+}
+
+.rora-tour .rora-tour-card__count {
+  font-family: var(--tour-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--rora-text-faint);
+}
+
+/* In the kicker (phones) the count follows a short rule. */
+.rora-tour .rora-tour-card__kicker .rora-tour-card__count::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 1px;
+  margin-right: 12px;
+  vertical-align: middle;
+  background: var(--rora-line-strong);
+}
+
+.rora-tour .rora-tour-card__close {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin-right: -6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--rora-line);
+  color: var(--rora-text-muted);
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.rora-tour .rora-tour-card__close:hover {
+  border-color: var(--rora-line-strong);
+  background: var(--rora-fill-hover);
+  color: var(--rora-text-primary);
 }
 
 .rora-tour .rora-tour-card__main {
@@ -239,70 +289,40 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* Room for the art's shadows inside the scroll clip. */
-  margin: 0 -6px;
-  padding: 0 6px;
+  /* Once per step (the element is keyed by step), never looping. */
+  animation: rora-tour-words 380ms var(--tour-ease) both;
 }
 
-.rora-tour .rora-tour-card.is-intro .rora-tour-card__head {
-  justify-content: center;
+@keyframes rora-tour-words {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 
-.rora-tour .rora-tour-card__eyebrow {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--rora-text-muted);
-}
-
-.rora-tour .rora-tour-card__eyebrow::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  background: var(--tour-accent-fill);
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-}
-
-.rora-tour .rora-tour-card__close {
-  width: 30px;
-  height: 30px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--rora-text-muted);
-  transition: background-color 160ms ease, color 160ms ease;
-}
-
-.rora-tour .rora-tour-card__close:hover {
-  background: var(--rora-fill-hover);
-  color: var(--rora-text-primary);
-}
-
+/* The display face carries the emphasis; nothing here is bold. */
 .rora-tour .rora-tour-card__title {
-  margin: 0 0 8px;
-  font-size: 1.14rem;
-  font-weight: 600;
-  line-height: 1.28;
-  letter-spacing: -0.012em;
+  margin: 0 0 14px;
+  font-family: var(--tour-display);
+  font-size: 2.1rem;
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.014em;
   color: var(--rora-text-primary);
+  text-wrap: balance;
 }
 
-.rora-tour .rora-tour-card.is-intro .rora-tour-card__title {
-  font-size: clamp(1.32rem, 1.1rem + 0.8vw, 1.6rem);
-  line-height: 1.22;
-  margin-bottom: 10px;
+.rora-tour.is-centered .rora-tour-card__title {
+  font-size: 2.5rem;
+  margin-bottom: 16px;
 }
 
 .rora-tour .rora-tour-card__body p {
-  margin: 0 0 8px;
-  font-size: 0.9rem;
-  line-height: 1.58;
+  margin: 0 0 10px;
+  max-width: 46ch;
+  font-size: 0.96rem;
+  font-weight: 400;
+  line-height: 1.64;
   color: var(--rora-text-secondary);
+  text-wrap: pretty;
 }
 
 .rora-tour .rora-tour-card__body p:last-child {
@@ -311,452 +331,218 @@
 
 .rora-tour .rora-tour-card__foot {
   flex: 0 0 auto;
-  margin-top: 16px;
-  display: grid;
-  gap: 12px;
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .rora-tour .rora-tour-card__nav {
+  margin-left: auto;
   display: flex;
-  justify-content: flex-end;
   align-items: center;
   gap: 8px;
+}
+
+/* ── The welcome and the finale: Rora's logo, then the words, centred ────── */
+
+/* The original lockup on its native black, edge to edge across the card's
+   top — the same file and crop as the sign-in page. Black in both themes:
+   it is the logo's own ground. */
+.rora-tour .rora-tour-logo {
+  flex: 0 0 auto;
+  position: relative;
+  height: 172px;
+  margin: -34px -40px 30px;
+  overflow: hidden;
+  background: #000000;
+  border-bottom: 1px solid var(--rora-line-hairline);
+}
+
+/* Sized by the band's height, so the lockup keeps the same room above and
+   below it on every card: it fills 29% of the file's height, 55% of the band. */
+.rora-tour .rora-tour-logo img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 190%;
+  width: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  pointer-events: none;
+}
+
+.rora-tour .rora-tour-card.is-intro,
+.rora-tour .rora-tour-card.is-finale {
+  text-align: center;
+}
+
+.rora-tour .rora-tour-card.is-intro .rora-tour-card__body p,
+.rora-tour .rora-tour-card.is-finale .rora-tour-card__body p {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 40ch;
+}
+
+/* Over the logo, the header floats: the kicker left, the way out right. */
+.rora-tour .rora-tour-card.has-art .rora-tour-card__head {
+  position: absolute;
+  z-index: 1;
+  left: 22px;
+  right: 22px;
+  top: 16px;
+  margin: 0;
+}
+
+.rora-tour .rora-tour-card.has-art .rora-tour-card__kicker,
+.rora-tour .rora-tour-card.has-art .rora-tour-card__close {
+  color: rgba(246, 248, 252, 0.62);
+}
+
+.rora-tour .rora-tour-card.has-art .rora-tour-card__close {
+  margin-right: 0;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.rora-tour .rora-tour-card.has-art .rora-tour-card__close:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* The welcome's logo says who is speaking; it needs no kicker. */
+.rora-tour .rora-tour-card.is-intro.has-art .rora-tour-card__head {
+  display: none;
+}
+
+.rora-tour .rora-tour-card.is-intro:not(.has-art) .rora-tour-card__head {
+  justify-content: center;
 }
 
 .rora-tour .rora-tour-card__intro-actions {
   flex: 0 0 auto;
-  margin-top: 20px;
+  margin-top: 30px;
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
-.rora-tour .rora-tour-card__intro-actions .rora-tour-btn.is-primary {
-  width: 100%;
-  justify-content: center;
-  min-height: 46px;
-  font-size: 0.95rem;
+.rora-tour .rora-tour-card__intro-actions .rora-tour-btn.is-primary,
+.rora-tour .rora-tour-card.is-finale .rora-tour-btn.is-primary {
+  min-height: 48px;
+  padding: 0 34px;
+  font-size: 0.92rem;
 }
 
 .rora-tour .rora-tour-card__meta {
-  margin: 6px 0 0;
-  font-size: 0.74rem;
+  margin: 10px 0 0;
+  font-size: 0.76rem;
   color: var(--rora-text-faint);
 }
 
-/* ── Buttons ─────────────────────────────────────────────────────────────── */
+/* The finale's actions are centred under the words; Back stays quiet. */
+.rora-tour .rora-tour-card.is-finale .rora-tour-card__foot {
+  margin-top: 30px;
+  justify-content: center;
+}
+
+.rora-tour .rora-tour-card.is-finale .rora-tour-card__foot > .rora-tour-card__count {
+  display: none;
+}
+
+.rora-tour .rora-tour-card.is-finale .rora-tour-card__nav {
+  margin: 0;
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+
+.rora-tour .rora-tour-card.is-finale .rora-tour-btn.is-ghost {
+  border-color: transparent;
+  background: none;
+  color: var(--rora-text-muted);
+}
+
+.rora-tour .rora-tour-card.is-finale .rora-tour-btn.is-ghost:hover {
+  color: var(--rora-text-primary);
+  background: none;
+}
+
+/* ── Buttons: the hub's pills, words only ────────────────────────────────── */
 
 .rora-tour .rora-tour-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 24px;
   border-radius: 999px;
+  border: 1px solid transparent;
   font-size: 0.86rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease;
 }
 
 .rora-tour .rora-tour-btn:focus-visible,
 .rora-tour .rora-tour-card__close:focus-visible,
 .rora-checklist button:focus-visible {
-  outline: 2px solid var(--tour-ring);
+  outline: 2px solid var(--tour-line);
   outline-offset: 2px;
 }
 
 .rora-tour .rora-tour-btn.is-primary {
-  background: var(--tour-accent-fill);
-  color: #ffffff;
-  box-shadow: 0 8px 22px rgba(200, 30, 116, 0.28);
+  border-color: var(--tour-primary-line);
+  background: var(--tour-primary-bg);
+  color: var(--tour-primary-text);
 }
 
 .rora-tour .rora-tour-btn.is-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(200, 30, 116, 0.36);
+  background: var(--tour-primary-bg-hover);
+}
+
+/* The two invitations — into the tour, and out of it into Rora — are the
+   only filled buttons, in the rose of Rora's other big calls to action. */
+.rora-tour .rora-tour-card.is-intro .rora-tour-btn.is-primary,
+.rora-tour .rora-tour-card.is-finale .rora-tour-btn.is-primary {
+  border-color: var(--tour-rose);
+  background: var(--tour-rose);
+  color: var(--tour-rose-ink);
+}
+
+.rora-tour .rora-tour-card.is-intro .rora-tour-btn.is-primary:hover,
+.rora-tour .rora-tour-card.is-finale .rora-tour-btn.is-primary:hover {
+  background: var(--tour-rose);
+  opacity: 0.9;
 }
 
 .rora-tour .rora-tour-btn.is-ghost {
-  border: 1px solid var(--rora-line-strong);
-  color: var(--rora-text-primary);
+  border-color: var(--rora-line);
+  background: var(--rora-fill-hover);
+  color: var(--rora-text-secondary);
 }
 
 .rora-tour .rora-tour-btn.is-ghost:hover {
-  background: var(--rora-fill-hover);
+  border-color: var(--rora-line-strong);
+  background: var(--rora-fill-active);
+  color: var(--rora-text-primary);
 }
 
 .rora-tour .rora-tour-btn.is-quiet {
-  min-height: 36px;
-  font-weight: 500;
+  min-height: 40px;
+  padding: 0 16px;
+  font-weight: 400;
   color: var(--rora-text-muted);
 }
 
 .rora-tour .rora-tour-btn.is-quiet:hover {
   color: var(--rora-text-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
-/* ── Progress ────────────────────────────────────────────────────────────── */
-
-.rora-tour .rora-tour-progress {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.rora-tour .rora-tour-progress__chapters {
-  flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rora-tour .rora-tour-progress__chapter {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-}
-
-.rora-tour .rora-tour-progress__bar {
-  height: 3px;
-  border-radius: 999px;
-  background: var(--rora-line);
-  overflow: hidden;
-}
-
-.rora-tour .rora-tour-progress__chapter.is-done .rora-tour-progress__bar,
-.rora-tour .rora-tour-progress__chapter.is-current .rora-tour-progress__bar {
-  background: var(--tour-accent-fill);
-}
-
-.rora-tour .rora-tour-progress__chapter.is-current .rora-tour-progress__bar {
-  opacity: 0.9;
-}
-
-.rora-tour .rora-tour-progress__label {
-  font-size: 0.64rem;
-  letter-spacing: 0.04em;
-  color: var(--rora-text-faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rora-tour .rora-tour-progress__chapter.is-current .rora-tour-progress__label {
-  color: var(--rora-text-primary);
-  font-weight: 600;
-}
-
-.rora-tour .rora-tour-progress__count {
-  flex: 0 0 auto;
-  font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--rora-text-muted);
-}
-
-/* ── Art ─────────────────────────────────────────────────────────────────── */
-
-.rora-tour .rora-tour-art {
-  margin: 4px 0 14px;
-}
-
-/* The same black star badge the dock uses for the Verse Hub, in both themes. */
-.rora-tour .rora-tour-star-badge,
-.rora-tour .rora-tour-art__star,
-.rora-tour .rora-tour-orbit__core img {
-  display: block;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center;
-  background: #000000;
-}
-
-.rora-tour .rora-tour-art--welcome {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  margin: 2px 0 14px;
-}
-
-.rora-tour .rora-tour-art__star {
-  width: 64px;
-  height: 64px;
-  transform: scale(1);
-  box-shadow: 0 0 0 1px var(--rora-line), 0 10px 30px rgba(200, 30, 116, 0.28);
-  /* The star occupies the middle ~16% of a wide black frame; crop to it. */
-  object-fit: none;
-  object-position: 50% 50%;
-}
-
-.rora-tour .rora-tour-art__wordmark {
-  font-family: "Pacifico", cursive;
-  font-size: 2.1rem;
-  line-height: 1.1;
-  color: var(--rora-text-primary);
-}
-
-.rora-tour .rora-tour-art--places {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.rora-tour .rora-tour-place {
-  display: grid;
-  justify-items: start;
-  gap: 3px;
-  padding: 10px 10px 11px;
-  border-radius: 14px;
-  border: 1px solid var(--rora-line);
-  background: var(--rora-fill-hover);
-  min-width: 0;
-}
-
-.rora-tour .rora-tour-place__icon {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 4px;
-  border-radius: 10px;
-  color: #ffffff;
-  background: var(--tour-accent-fill);
-}
-
-.rora-tour-place--reader .rora-tour-place__icon { background: linear-gradient(135deg, #b45309, #7c2d12); }
-.rora-tour-place--rooms .rora-tour-place__icon { background: linear-gradient(135deg, #1d6fb8, #283593); }
-
-.rora-tour .rora-tour-place strong {
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--rora-text-primary);
-}
-
-.rora-tour .rora-tour-place small {
-  font-size: 0.7rem;
-  line-height: 1.3;
-  color: var(--rora-text-muted);
-}
-
-.rora-tour .rora-tour-art--belong svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 118px;
-}
-
-.rora-tour .rora-tour-belong__room {
-  fill: var(--rora-fill-hover);
-  stroke: var(--rora-line-strong);
-  stroke-width: 1.2;
-}
-
-.rora-tour .rora-tour-belong__room.is-own {
-  fill: rgba(216, 42, 130, 0.08);
-  stroke: var(--tour-ring);
-  stroke-width: 1.4;
-}
-
-.rora-tour .rora-tour-belong__dot {
-  fill: var(--tour-accent);
-}
-
-.rora-tour .rora-tour-belong__dot.is-crowd {
-  fill: var(--rora-text-faint);
-}
-
-.rora-tour-belong__place.is-2 .rora-tour-belong__dot { fill: #d97706; }
-.rora-tour-belong__place.is-3 .rora-tour-belong__dot { fill: #2f80d1; }
-
-.rora-tour .rora-tour-belong__arrow {
-  fill: none;
-  stroke: var(--rora-text-muted);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.rora-tour .rora-tour-belong__labels {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin-top: 4px;
-  font-size: 0.68rem;
-  color: var(--rora-text-muted);
-}
-
-.rora-tour .rora-tour-belong__labels span:last-child {
-  text-align: right;
-}
-
-.rora-tour .rora-tour-art--personas {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  padding: 10px 12px;
-  border-radius: 16px;
-  border: 1px solid var(--rora-line);
-  background: var(--rora-fill-hover);
-}
-
-.rora-tour .rora-tour-persona-core {
-  display: grid;
-  justify-items: center;
-  gap: 5px;
-  width: 84px;
-  text-align: center;
-}
-
-.rora-tour .rora-tour-persona-core__avatar {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #ffffff;
-  background: var(--tour-accent-fill);
-  box-shadow: 0 6px 18px rgba(200, 30, 116, 0.3);
-}
-
-.rora-tour .rora-tour-persona-core small {
-  font-size: 0.66rem;
-  line-height: 1.25;
-  color: var(--rora-text-muted);
-}
-
-.rora-tour .rora-tour-persona-list {
-  display: grid;
-  gap: 6px;
-  position: relative;
-}
-
-.rora-tour .rora-tour-persona {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 10px 6px 6px;
-  border-radius: 999px;
-  border: 1px solid var(--rora-line);
-  background: var(--rora-surface-strong);
-  min-width: 0;
-}
-
-.rora-tour .rora-tour-persona__avatar {
-  flex: 0 0 26px;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.rora-tour-persona.is-rose .rora-tour-persona__avatar { background: #be185d; }
-.rora-tour-persona.is-amber .rora-tour-persona__avatar { background: #b45309; }
-.rora-tour-persona.is-sky .rora-tour-persona__avatar { background: #1d6fb8; }
-
-.rora-tour .rora-tour-persona__copy {
-  display: grid;
-  min-width: 0;
-  line-height: 1.2;
-}
-
-.rora-tour .rora-tour-persona__copy strong {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--rora-text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rora-tour .rora-tour-persona__copy small {
-  font-size: 0.66rem;
-  color: var(--rora-text-muted);
-}
-
-.rora-tour .rora-tour-art--orbit {
-  display: grid;
-  justify-items: center;
-  /* The nodes are centred on the ring's edge and half of each pokes out of
-     the orbit box; this keeps them inside the card's scroll clip. */
-  padding: 14px 0 16px;
-}
-
-.rora-tour .rora-tour-orbit {
-  position: relative;
-  width: 196px;
-  height: 150px;
-}
-
-.rora-tour .rora-tour-orbit__ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 150px;
-  height: 108px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 1px dashed var(--rora-line-strong);
-}
-
-.rora-tour .rora-tour-orbit__core {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-}
-
-.rora-tour .rora-tour-orbit__core img {
-  width: 42px;
-  height: 42px;
-  object-fit: none;
-  box-shadow: 0 0 0 1px var(--rora-line), 0 8px 22px rgba(200, 30, 116, 0.3);
-}
-
-.rora-tour .rora-tour-orbit__core small,
-.rora-tour .rora-tour-orbit__node small {
-  font-size: 0.62rem;
-  color: var(--rora-text-muted);
-  white-space: nowrap;
-}
-
-.rora-tour .rora-tour-orbit__node {
-  position: absolute;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  transform: translate(-50%, -50%);
-}
-
-.rora-tour .rora-tour-orbit__node svg {
-  width: 28px;
-  height: 28px;
-  padding: 6px;
-  border-radius: 50%;
-  border: 1px solid var(--rora-line-strong);
-  background: var(--rora-surface-strong);
-  color: var(--rora-text-primary);
-}
-
-.rora-tour-orbit__node.is-feed { left: 50%; top: 10%; }
-.rora-tour-orbit__node.is-profile { left: 90%; top: 50%; }
-.rora-tour-orbit__node.is-overview { left: 50%; top: 92%; }
-.rora-tour-orbit__node.is-messages { left: 10%; top: 50%; }
-
-/* ── Phone: the card docks full-width to the edge away from the target ────── */
+/* ── Phone: the card floats full-width, docked away from the target ──────── */
 
 .rora-tour.is-phone .rora-tour-card {
   left: 12px;
@@ -765,9 +551,10 @@
   /* Nothing to point at: the card may use nearly the whole screen. */
   max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   transform: none;
-  padding: 16px 16px 14px;
-  border-radius: 22px;
-  transition: opacity 200ms ease;
+  padding: 22px 22px 18px;
+  /* The phone sheets' corner. */
+  border-radius: 24px;
+  transition: opacity 220ms ease;
 }
 
 /* Pointing at something: the card leaves at least a third of the screen for
@@ -787,204 +574,117 @@
   bottom: auto;
 }
 
-.rora-tour.is-phone .rora-tour-card.is-intro {
-  padding: 22px 18px 16px;
+.rora-tour.is-phone .rora-tour-card__head {
+  margin-bottom: 14px;
 }
 
-/* The chapters run as a thin line along the card's top edge (the count sits
-   in the eyebrow), so the actions are the whole footer. */
-.rora-tour.is-phone .rora-tour-card:not(.is-intro) {
-  padding-top: 22px;
+.rora-tour.is-phone .rora-tour-card__title,
+.rora-tour.is-phone.is-centered .rora-tour-card__title {
+  font-size: 1.86rem;
+  margin-bottom: 10px;
 }
 
-.rora-tour.is-phone .rora-tour-progress {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  top: 10px;
-}
-
-.rora-tour.is-phone .rora-tour-progress__label,
-.rora-tour.is-phone .rora-tour-progress__count {
-  display: none;
+.rora-tour.is-phone .rora-tour-card__body p {
+  font-size: 0.93rem;
+  line-height: 1.58;
 }
 
 .rora-tour.is-phone .rora-tour-card__foot {
-  margin-top: 14px;
-  gap: 0;
+  margin-top: 20px;
 }
 
-.rora-tour .rora-tour-card__count {
-  color: var(--rora-text-faint);
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
+/* Thumb-sized, side by side, with the phone actions' corner. */
+.rora-tour.is-phone .rora-tour-card__nav {
+  width: 100%;
+  margin: 0;
+  gap: 10px;
 }
 
-.rora-tour .rora-tour-card__count::before {
-  content: "·";
-  margin-right: 7px;
+.rora-tour.is-phone .rora-tour-btn {
+  min-height: 46px;
+  border-radius: 13px;
+  font-size: 0.9rem;
 }
 
 .rora-tour.is-phone .rora-tour-card__nav .rora-tour-btn {
   flex: 1 1 0;
-  justify-content: center;
-  min-height: 44px;
 }
 
-.rora-tour.is-phone .rora-tour-art--places {
-  gap: 6px;
+.rora-tour.is-phone .rora-tour-card__nav .rora-tour-btn.is-ghost {
+  flex: 0 1 34%;
 }
 
-.rora-tour.is-phone .rora-tour-place {
-  padding: 8px;
+.rora-tour.is-phone .rora-tour-logo {
+  height: 132px;
+  margin: -22px -22px 22px;
 }
 
-/* ── Small and short screens: the compact scale ───────────────────────────── */
-
-.rora-tour.is-compact .rora-tour-card {
-  padding: 14px 16px 12px;
+.rora-tour.is-phone .rora-tour-card__intro-actions {
+  margin-top: 22px;
+  justify-items: stretch;
 }
 
-.rora-tour.is-compact .rora-tour-card.is-intro {
-  padding: 18px 18px 14px;
+.rora-tour.is-phone .rora-tour-card.is-finale .rora-tour-card__nav {
+  align-items: stretch;
+}
+
+.rora-tour.is-phone .rora-tour-card.is-finale .rora-tour-card__nav .rora-tour-btn.is-ghost {
+  flex: 0 0 auto;
+}
+
+/* ── Small and short screens: the compact scale ──────────────────────────── */
+
+.rora-tour.is-compact .rora-tour-card,
+.rora-tour.is-compact.is-centered .rora-tour-card {
+  padding: 20px 24px 18px;
+}
+
+.rora-tour.is-compact.is-phone .rora-tour-card {
+  padding: 18px 18px 16px;
 }
 
 .rora-tour.is-compact .rora-tour-card__head {
-  margin-bottom: 4px;
+  margin-bottom: 10px;
 }
 
-.rora-tour.is-compact .rora-tour-card__title {
-  margin-bottom: 6px;
-  font-size: 1.04rem;
-}
-
-.rora-tour.is-compact .rora-tour-card.is-intro .rora-tour-card__title {
-  font-size: 1.22rem;
+.rora-tour.is-compact .rora-tour-card__title,
+.rora-tour.is-compact.is-centered .rora-tour-card__title {
   margin-bottom: 8px;
+  font-size: 1.6rem;
 }
 
 .rora-tour.is-compact .rora-tour-card__body p {
   margin-bottom: 6px;
-  font-size: 0.86rem;
-  line-height: 1.5;
+  font-size: 0.88rem;
+  line-height: 1.52;
 }
 
-.rora-tour.is-compact .rora-tour-card__foot {
-  margin-top: 12px;
-  gap: 10px;
+.rora-tour.is-compact .rora-tour-card__foot,
+.rora-tour.is-compact .rora-tour-card.is-finale .rora-tour-card__foot {
+  margin-top: 16px;
 }
 
 .rora-tour.is-compact .rora-tour-card__intro-actions {
-  margin-top: 14px;
-  gap: 4px;
+  margin-top: 16px;
+  gap: 2px;
 }
 
 .rora-tour.is-compact .rora-tour-card__meta {
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
-.rora-tour.is-compact .rora-tour-art {
-  margin: 2px 0 10px;
+.rora-tour.is-compact .rora-tour-logo {
+  height: 96px;
+  margin: -20px -24px 18px;
 }
 
-.rora-tour.is-compact .rora-tour-art--welcome {
-  margin: 0 0 8px;
+.rora-tour.is-compact.is-phone .rora-tour-logo {
+  height: 100px;
+  margin: -18px -18px 16px;
 }
-
-.rora-tour.is-compact .rora-tour-art__star {
-  width: 50px;
-  height: 50px;
-}
-
-.rora-tour.is-compact .rora-tour-art__wordmark {
-  font-size: 1.7rem;
-}
-
-.rora-tour.is-compact .rora-tour-place {
-  padding: 8px;
-}
-
-.rora-tour.is-compact .rora-tour-place__icon {
-  width: 26px;
-  height: 26px;
-  margin-bottom: 2px;
-}
-
-.rora-tour.is-compact .rora-tour-art--belong svg {
-  max-height: 84px;
-}
-
-.rora-tour.is-compact .rora-tour-art--personas {
-  padding: 8px 10px;
-  gap: 10px;
-}
-
-.rora-tour.is-compact .rora-tour-persona-core {
-  width: 70px;
-}
-
-.rora-tour.is-compact .rora-tour-persona-core__avatar {
-  width: 40px;
-  height: 40px;
-}
-
-.rora-tour.is-compact .rora-tour-persona {
-  padding: 4px 9px 4px 4px;
-}
-
-.rora-tour.is-compact .rora-tour-orbit {
-  width: 172px;
-  height: 118px;
-}
-
-.rora-tour.is-compact .rora-tour-orbit__ring {
-  width: 128px;
-  height: 84px;
-}
-
-/* A phone on its side: the illustration stands beside the words, so an
-   illustrated card is wide and short instead of tall. */
-.rora-tour.is-side-by-side .rora-tour-card.has-art .rora-tour-card__main {
-  display: grid;
-  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
-  align-items: center;
-  column-gap: 20px;
-}
-
-.rora-tour.is-side-by-side .rora-tour-progress__label {
-  display: none;
-}
-
-.rora-tour.is-side-by-side .rora-tour-card.has-art .rora-tour-art {
-  margin: 0;
-}
-
-.rora-tour.is-side-by-side .rora-tour-card.is-intro .rora-tour-card__main {
-  text-align: left;
-}
-
-.rora-tour.is-side-by-side .rora-tour-art--places {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-}
-
-.rora-tour.is-side-by-side .rora-tour-place {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: 9px;
-  row-gap: 1px;
-  padding: 6px 9px 6px 6px;
-}
-
-.rora-tour.is-side-by-side .rora-tour-place__icon {
-  grid-row: span 2;
-  margin: 0;
-}
-
 
 /* Fingers, not cursors: every action is at least 44px tall on touch. */
-.rora-tour.is-tablet .rora-tour-btn,
-.rora-tour.is-phone .rora-tour-btn {
+.rora-tour.is-tablet .rora-tour-btn {
   min-height: 44px;
 }
 
@@ -992,7 +692,12 @@
 .rora-tour.is-phone .rora-tour-card__close {
   width: 40px;
   height: 40px;
-  margin: -6px -8px -6px 0;
+  margin: -4px -8px -4px 0;
+}
+
+.rora-tour.is-tablet .rora-tour-card.has-art .rora-tour-card__close,
+.rora-tour.is-phone .rora-tour-card.has-art .rora-tour-card__close {
+  margin: 0;
 }
 
 @media (pointer: coarse) {
@@ -1003,23 +708,22 @@
   .rora-tour .rora-tour-card__close {
     width: 40px;
     height: 40px;
-    margin: -6px -8px -6px 0;
   }
 }
 
-/* ── Reduced motion: no glides, no breathing, just the words ─────────────── */
+/* ── Reduced motion: no glides, just the words ───────────────────────────── */
 
 .rora-tour.is-reduced-motion .rora-tour__hole,
 .rora-tour.is-reduced-motion .rora-tour-card {
   transition: opacity 120ms linear;
 }
 
-.rora-tour.is-reduced-motion .rora-tour__hole::after,
-.rora-tour.is-reduced-motion .rora-tour__travel-dot {
+.rora-tour.is-reduced-motion .rora-tour-card__main {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rora-tour .rora-tour-card__main,
   .rora-tour .rora-tour-btn,
   .rora-checklist,
   .rora-checklist * {
@@ -1029,7 +733,9 @@
 }
 
 /* ==========================================================================
-   First steps — the checklist handed over when the tour ends.
+   First steps — the list handed over when the tour ends. Same language as
+   the card: a hairline panel, a mono count, a Cormorant title, the hub's
+   pills. Rows tick themselves; nothing here is bold.
    ========================================================================== */
 
 .rora-checklist.is-floating {
@@ -1052,60 +758,55 @@
 .rora-checklist .rora-checklist-pill {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  min-height: 42px;
-  padding: 0 14px 0 10px;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 16px 0 18px;
   border-radius: 999px;
-  border: 1px solid var(--rora-line-strong);
+  border: 1px solid var(--rora-line);
   background: var(--rora-surface-strong);
   color: var(--rora-text-primary);
   box-shadow: var(--rora-shadow-2);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  font-size: 0.8rem;
-  font-weight: 600;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: border-color 180ms ease, background-color 180ms ease;
   animation: rora-checklist-rise 360ms var(--tour-ease) backwards;
 }
 
 .rora-checklist .rora-checklist-pill:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--rora-shadow-3);
+  border-color: var(--rora-line-strong);
 }
 
 .rora-checklist .rora-checklist-pill__count {
+  padding-left: 12px;
+  border-left: 1px solid var(--rora-line);
+  font-family: var(--tour-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
   color: var(--rora-text-muted);
-  font-weight: 500;
-}
-
-.rora-checklist .rora-checklist-ring__track {
-  fill: none;
-  stroke: var(--rora-line-strong);
-}
-
-.rora-checklist .rora-checklist-ring__value {
-  fill: none;
-  stroke: var(--tour-ring);
-  stroke-linecap: round;
-  transition: stroke-dashoffset 480ms var(--tour-ease);
 }
 
 .rora-checklist .rora-checklist-panel {
+  /* 360 keeps it clear of the dock on a 1280px laptop (TutorialChecklist's
+     PANEL_WIDTH is the same number). */
   width: min(360px, calc(100vw - 32px));
-  /* Tall enough for all five rows on a 768px screen: a first step hidden
-     below a scroll is a first step nobody sees. */
-  max-height: min(660px, calc(100dvh - var(--rora-checklist-bottom, 16px) - 16px));
+  /* Tall enough for all five open rows on a 768px screen: a first step
+     hidden below a scroll is a first step nobody sees. */
+  max-height: min(800px, calc(100dvh - var(--rora-checklist-bottom, 16px) - 16px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 20px;
-  border: 1px solid var(--rora-line-strong);
+  border-radius: 22px;
+  border: 1px solid var(--rora-line);
   background: var(--rora-surface-strong);
   color: var(--rora-text-primary);
-  box-shadow: var(--rora-shadow-3);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  box-shadow: var(--tour-card-shadow);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   animation: rora-checklist-rise 360ms var(--tour-ease) backwards;
 }
 
@@ -1120,10 +821,10 @@
 
 .rora-checklist .rora-checklist-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 12px;
-  padding: 14px 12px 12px 16px;
-  border-bottom: 1px solid var(--rora-line);
+  padding: 22px 18px 16px 24px;
 }
 
 .rora-checklist .rora-checklist-head__copy {
@@ -1131,58 +832,70 @@
   min-width: 0;
 }
 
-.rora-checklist .rora-checklist-head__copy h2 {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--rora-text-primary);
-}
-
 .rora-checklist .rora-checklist-head__copy p {
-  margin: 2px 0 0;
-  font-size: 0.74rem;
+  margin: 0 0 10px;
+  font-family: var(--tour-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
   color: var(--rora-text-muted);
 }
 
+.rora-checklist .rora-checklist-head__copy h2 {
+  margin: 0;
+  font-family: var(--tour-display);
+  font-size: 1.7rem;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  color: var(--rora-text-primary);
+}
+
 .rora-checklist .rora-checklist-collapse {
+  flex: 0 0 auto;
   width: 32px;
   height: 32px;
   display: inline-grid;
   place-items: center;
   border-radius: 50%;
+  border: 1px solid var(--rora-line);
   color: var(--rora-text-muted);
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
 }
 
 .rora-checklist .rora-checklist-collapse:hover {
+  border-color: var(--rora-line-strong);
   background: var(--rora-fill-hover);
   color: var(--rora-text-primary);
 }
 
 .rora-checklist .rora-checklist-done {
-  margin: 12px 14px 0;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(200, 30, 116, 0.16), rgba(123, 47, 158, 0.16));
-  border: 1px solid rgba(216, 42, 130, 0.28);
+  margin: 0 24px 6px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--rora-line-hairline);
 }
 
 .rora-checklist .rora-checklist-done strong {
   display: block;
-  font-size: 0.9rem;
+  font-family: var(--tour-display);
+  font-size: 1.24rem;
+  font-weight: 500;
+  line-height: 1.15;
   color: var(--rora-text-primary);
 }
 
 .rora-checklist .rora-checklist-done p {
-  margin: 4px 0 0;
-  font-size: 0.8rem;
-  line-height: 1.5;
+  margin: 6px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
   color: var(--rora-text-secondary);
 }
 
 .rora-checklist .rora-checklist-tasks {
   margin: 0;
-  padding: 6px 8px;
+  padding: 0 24px;
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1190,78 +903,79 @@
 
 .rora-checklist .rora-checklist-task {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  column-gap: 11px;
-  row-gap: 7px;
-  padding: 9px 8px;
-  border-radius: 12px;
-}
-
-.rora-checklist .rora-checklist-task + .rora-checklist-task {
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 9px;
+  padding: 13px 0;
   border-top: 1px solid var(--rora-line-hairline);
 }
 
 .rora-checklist .rora-checklist-task__mark {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   display: grid;
   place-items: center;
   margin-top: 1px;
   border-radius: 50%;
-  border: 1.5px solid var(--rora-line-strong);
-  color: #ffffff;
+  border: 1px solid var(--rora-line-strong);
+  color: var(--rora-text-faint);
 }
 
 .rora-checklist .rora-checklist-task.is-done .rora-checklist-task__mark {
-  border-color: transparent;
-  background: var(--tour-accent-fill);
+  border-color: var(--tour-primary-line);
+  background: var(--tour-primary-bg);
+  color: var(--tour-primary-text);
 }
 
 .rora-checklist .rora-checklist-task.is-blocked .rora-checklist-task__mark {
-  color: var(--rora-text-faint);
   border-style: dashed;
 }
 
 .rora-checklist .rora-checklist-task__copy strong {
   display: block;
-  font-size: 0.86rem;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.005em;
   color: var(--rora-text-primary);
 }
 
 .rora-checklist .rora-checklist-task.is-done .rora-checklist-task__copy strong {
-  color: var(--rora-text-muted);
-  font-weight: 500;
+  font-weight: 400;
+  color: var(--rora-text-faint);
   text-decoration: line-through;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--rora-line-strong);
 }
 
 .rora-checklist .rora-checklist-task__copy p {
-  margin: 3px 0 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
   color: var(--rora-text-muted);
 }
 
+/* The hub's own pill (Create a Verse, Browse Library). */
 .rora-checklist .rora-checklist-task__action {
   grid-column: 2;
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
-  padding: 0 13px;
+  min-height: 32px;
+  padding: 0 15px;
   border-radius: 999px;
-  border: 1px solid var(--rora-line-strong);
+  border: 1px solid var(--rora-line);
+  background: var(--rora-fill-hover);
   color: var(--rora-text-primary);
   font-size: 0.78rem;
-  font-weight: 600;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 .rora-checklist .rora-checklist-task__action:hover {
-  background: var(--rora-fill-hover);
-  border-color: var(--tour-ring);
+  border-color: var(--rora-line-strong);
+  background: var(--rora-fill-active);
 }
 
 .rora-checklist .rora-checklist-foot {
@@ -1269,18 +983,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 16px 12px;
-  border-top: 1px solid var(--rora-line);
+  padding: 9px 24px 12px;
+  border-top: 1px solid var(--rora-line-hairline);
 }
 
 .rora-checklist .rora-checklist-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 30px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--rora-text-secondary);
+  min-height: 32px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--rora-text-muted);
+  transition: color 180ms ease;
 }
 
 .rora-checklist .rora-checklist-link:hover {
@@ -1288,8 +1002,7 @@
 }
 
 .rora-checklist .rora-checklist-link.is-quiet {
-  font-weight: 500;
-  color: var(--rora-text-muted);
+  color: var(--rora-text-faint);
 }
 
 .rora-checklist .rora-checklist-sr {
@@ -1312,10 +1025,14 @@
 }
 
 .rora-checklist.is-phone .rora-checklist-pill {
-  min-height: 36px;
-  padding: 0 12px 0 8px;
-  gap: 7px;
-  font-size: 0.74rem;
+  min-height: 38px;
+  padding: 0 14px 0 16px;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+
+.rora-checklist.is-phone .rora-checklist-pill__count {
+  padding-left: 10px;
 }
 
 /* Hide the pill wherever the dock steps aside for the page: an open keyboard,
@@ -1326,9 +1043,14 @@
   display: none;
 }
 
+/* Inside the shared sheet the sheet supplies the header and the padding. */
 .rora-checklist-sheet .rora-checklist-tasks {
-  padding: 0 2px;
+  padding: 0 4px;
   overflow: visible;
+}
+
+.rora-checklist-sheet .rora-checklist-task:first-child {
+  border-top: 0;
 }
 
 .rora-checklist-sheet .rora-checklist-foot {
@@ -1336,7 +1058,7 @@
 }
 
 .rora-checklist-sheet .rora-checklist-done {
-  margin: 0 0 8px;
+  margin: 0 4px 6px;
 }
 
 /* ── Touch: the list's buttons grow to finger size ────────────────────────── */
@@ -1344,7 +1066,7 @@
 .rora-checklist.is-tablet .rora-checklist-task__action,
 .rora-checklist-sheet .rora-checklist-task__action {
   min-height: 40px;
-  padding: 0 16px;
+  padding: 0 18px;
 }
 
 .rora-checklist.is-tablet .rora-checklist-link,
@@ -1360,7 +1082,7 @@
 @media (pointer: coarse) {
   .rora-checklist .rora-checklist-task__action {
     min-height: 40px;
-    padding: 0 16px;
+    padding: 0 18px;
   }
 
   .rora-checklist .rora-checklist-link {

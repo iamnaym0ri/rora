@@ -4,8 +4,17 @@
 
 const MARGIN = 16;
 const GAP = 14;
-// Spotlights get a little breathing room around the element they frame.
+// A region with no shape of its own (a whole column, a stage) gets a little
+// breathing room and soft corners.
 export const HOLE_PADDING = 8;
+const REGION_RADIUS = 16;
+// A target with a shape of its own (a card, a pill, the dock's round button)
+// is traced instead: the same corners, this far out — the distance Rora's
+// focus rings keep (outline-offset: 2px).
+export const SHAPE_PADDING = 3;
+// Corners on an edge the light was cut at (the viewport, or the gap kept
+// before the card) are nearly square: the target carries on past them.
+const CUT_RADIUS = 6;
 // Phones dock the card to the top or bottom edge, this far in (plus the
 // safe area).
 export const PHONE_EDGE = 12;
@@ -21,14 +30,37 @@ function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
 
-/** The highlighted hole: the target plus padding, kept inside the viewport. */
-export function padHole(rect, viewport, padding = HOLE_PADDING) {
+// Corner order is CSS's: top-left, top-right, bottom-right, bottom-left.
+const EDGE_CORNERS = { top: [0, 1], right: [1, 2], bottom: [2, 3], left: [3, 0] };
+
+function squareEdge(radii, edge) {
+  const next = [...radii];
+  for (const corner of EDGE_CORNERS[edge]) next[corner] = Math.min(next[corner], CUT_RADIUS);
+  return next;
+}
+
+/**
+ * The highlighted hole: the target traced (or, shapeless, padded), kept
+ * inside the viewport. `rect.radii` is the target's own shape when it has
+ * one; `rect.cut` the edges the viewport already cut.
+ */
+export function padHole(rect, viewport, padding) {
   if (!rect) return null;
-  const left = clamp(rect.left - padding, 4, viewport.width - 8);
-  const top = clamp(rect.top - padding, 4, viewport.height - 8);
-  const right = clamp(rect.left + rect.width + padding, left + 4, viewport.width - 4);
-  const bottom = clamp(rect.top + rect.height + padding, top + 4, viewport.height - 4);
-  return { left, top, width: right - left, height: bottom - top };
+  const shaped = Array.isArray(rect.radii);
+  // Spilled bounds already run to the edge of what is there, and its
+  // neighbours start right after: barely any room is added.
+  const pad = padding ?? (shaped ? SHAPE_PADDING : rect.spilled ? 2 : HOLE_PADDING);
+  const left = clamp(rect.left - pad, 4, viewport.width - 8);
+  const top = clamp(rect.top - pad, 4, viewport.height - 8);
+  const right = clamp(rect.left + rect.width + pad, left + 4, viewport.width - 4);
+  const bottom = clamp(rect.top + rect.height + pad, top + 4, viewport.height - 4);
+  let radii = shaped
+    ? rect.radii.map((radius) => (radius > 0 ? radius + pad : 0))
+    : [REGION_RADIUS, REGION_RADIUS, REGION_RADIUS, REGION_RADIUS];
+  for (const edge of Object.keys(EDGE_CORNERS)) {
+    if (rect.cut?.[edge]) radii = squareEdge(radii, edge);
+  }
+  return { left, top, width: right - left, height: bottom - top, radii };
 }
 
 function overlaps(a, b) {
@@ -45,7 +77,11 @@ function litHeight(hole, band) {
 
 function clipToBand(hole, band) {
   const top = Math.max(hole.top, band.top);
-  return { ...hole, top, height: Math.min(hole.top + hole.height, band.bottom) - top };
+  const bottom = Math.min(hole.top + hole.height, band.bottom);
+  let radii = hole.radii;
+  if (top > hole.top) radii = squareEdge(radii, "top");
+  if (bottom < hole.top + hole.height) radii = squareEdge(radii, "bottom");
+  return { ...hole, top, height: bottom - top, radii };
 }
 
 /**
@@ -67,7 +103,7 @@ export function phoneFreeBand({ card, viewport, edge = "bottom", insets = {} }) 
  * to a gap before the card, its start kept in the light whenever a useful
  * piece of it fits above a bottom card.
  */
-function layoutPhone({ hole, card, viewport, insets }) {
+function layoutPhone({ hole, card, viewport, insets, keep }) {
   const docked = (edge, lit, fit) => ({
     placement: `dock-${edge}`,
     left: PHONE_EDGE,
@@ -86,9 +122,12 @@ function layoutPhone({ hole, card, viewport, insets }) {
   for (const edge of ["bottom", "top"]) {
     if (litHeight(hole, bands[edge]) >= hole.height) return docked(edge, hole, "whole");
   }
+  // A bottom card keeps the target's start lit, a top card its end.
   const litAbove = litHeight(hole, bands.bottom);
   const litBelow = litHeight(hole, bands.top);
-  const edge = litAbove >= START_LIT || litAbove >= litBelow ? "bottom" : "top";
+  const edge = keep === "end"
+    ? (litBelow >= START_LIT || litBelow >= litAbove ? "top" : "bottom")
+    : (litAbove >= START_LIT || litAbove >= litBelow ? "bottom" : "top");
   if (litHeight(hole, bands[edge]) >= MIN_LIT) return docked(edge, clipToBand(hole, bands[edge]), "clipped");
   return docked(edge, hole, "covered");
 }
@@ -100,7 +139,7 @@ function layoutPhone({ hole, card, viewport, insets }) {
  * takes the target's lower or outer edge instead and the light ends a gap
  * before the card, on whichever seat leaves the most of the target lit.
  */
-function layoutBeside({ hole, card, viewport }) {
+function layoutBeside({ hole, card, viewport, keep }) {
   const width = Math.min(card.width, viewport.width - MARGIN * 2);
   const height = card.height;
 
@@ -142,28 +181,42 @@ function layoutBeside({ hole, card, viewport }) {
   }
 
   const holeRight = hole.left + hole.width;
+  const holeBottom = hole.top + hole.height;
   const seats = [
-    { placement: "bottom", left: centeredX, top: Math.max(MARGIN, viewport.height - MARGIN - height) },
+    // The seat that keeps the wanted end of the target lit comes first.
+    keep === "end"
+      ? { placement: "top", left: centeredX, top: MARGIN }
+      : { placement: "bottom", left: centeredX, top: Math.max(MARGIN, viewport.height - MARGIN - height) },
     { placement: "right", left: viewport.width - MARGIN - width, top: centeredY },
     { placement: "left", left: MARGIN, top: centeredY },
   ].map((seat) => {
     let lit;
-    if (seat.placement === "bottom") {
-      lit = { ...hole, height: Math.min(hole.top + hole.height, seat.top - GAP) - hole.top };
+    if (seat.placement === "top") {
+      const top = Math.max(hole.top, seat.top + height + GAP);
+      lit = { ...hole, top, height: holeBottom - top };
+      if (top > hole.top) lit.radii = squareEdge(hole.radii, "top");
+    } else if (seat.placement === "bottom") {
+      const bottom = Math.min(hole.top + hole.height, seat.top - GAP);
+      lit = { ...hole, height: bottom - hole.top };
+      if (bottom < hole.top + hole.height) lit.radii = squareEdge(hole.radii, "bottom");
     } else if (seat.placement === "right") {
-      lit = { ...hole, width: Math.min(holeRight, seat.left - GAP) - hole.left };
+      const right = Math.min(holeRight, seat.left - GAP);
+      lit = { ...hole, width: right - hole.left };
+      if (right < holeRight) lit.radii = squareEdge(hole.radii, "right");
     } else {
       const left = Math.max(hole.left, seat.left + width + GAP);
       lit = { ...hole, left, width: holeRight - left };
+      if (left > hole.left) lit.radii = squareEdge(hole.radii, "left");
     }
-    const extent = seat.placement === "bottom" ? lit.height : lit.width;
+    const extent = seat.placement === "top" || seat.placement === "bottom" ? lit.height : lit.width;
     return { seat, lit, extent, area: Math.max(0, lit.width) * Math.max(0, lit.height) };
   });
-  // Under it reads best (the start of the region stays lit), so a side seat
-  // has to light clearly more of the target to win.
-  const [under, ...sides] = seats;
+  // In line with it reads best (under a list, its start stays lit; over a
+  // card, its signed end does), so a side seat has to light clearly more of
+  // the target to win.
+  const [inLine, ...sides] = seats;
   const side = sides.reduce((winner, seat) => (seat.area > winner.area ? seat : winner));
-  const best = under.extent >= MIN_LIT && under.area >= side.area * 0.8 ? under : side;
+  const best = inLine.extent >= MIN_LIT && inLine.area >= side.area * 0.8 ? inLine : side;
   if (best.extent >= MIN_LIT && best.area >= hole.width * hole.height * 0.3) {
     return finish(best.seat, best.lit, "clipped");
   }
@@ -176,15 +229,19 @@ function layoutBeside({ hole, card, viewport }) {
 }
 
 /**
- * Lay out one step. `target` is the target's visible rect (or null for a
- * centred card), `card` the card's size at its design width. Returns where
- * the card goes and `hole`, the lit rect — the padded target, or the part of
- * it the card leaves free — with `fit` saying which: "whole", "clipped",
- * "covered" (nothing better was possible) or "none".
+ * Lay out one step. `target` is the target's visible rect with its shape
+ * (or null for a centred card), `card` the card's size at its design width.
+ * `keep` says which end of a target too large to show whole must stay lit:
+ * "start" (a list begins at its top) or "end" (a Verse card signs its name
+ * at the bottom).
+ * Returns where the card goes and `hole`, the lit rect with its corner radii
+ * — the traced target, or the part of it the card leaves free — with `fit`
+ * saying which: "whole", "clipped", "covered" (nothing better was possible)
+ * or "none".
  */
-export function layoutStep({ target, card, viewport, phone = false, insets = {} }) {
+export function layoutStep({ target, card, viewport, phone = false, insets = {}, keep = "start" }) {
   const hole = target ? padHole(target, viewport) : null;
   return phone
-    ? layoutPhone({ hole, card, viewport, insets })
-    : layoutBeside({ hole, card, viewport });
+    ? layoutPhone({ hole, card, viewport, insets, keep })
+    : layoutBeside({ hole, card, viewport, keep });
 }

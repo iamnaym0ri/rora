@@ -102,12 +102,36 @@ async function anchorRect(page: Page, name: string) {
 }
 
 function expectHoleFrames(hole: { left: number; top: number; width: number; height: number }, target: { left: number; top: number; width: number; height: number }) {
-  // The hole is the target plus 8px of breathing room, clamped to the viewport.
+  // The light traces its target: the same box a few pixels out (the distance
+  // Rora's focus rings keep), never a loose frame around it.
   expect(hole.left).toBeLessThanOrEqual(target.left + 1);
   expect(hole.top).toBeLessThanOrEqual(target.top + 1);
-  expect(hole.left + hole.width).toBeGreaterThanOrEqual(Math.min(target.left + target.width - 1, hole.left + hole.width));
+  expect(hole.left + hole.width).toBeGreaterThanOrEqual(target.left + target.width - 1);
   expect(hole.top + hole.height).toBeGreaterThanOrEqual(target.top + target.height - 1);
-  expect(hole.width).toBeLessThanOrEqual(target.width + 18);
+  expect(hole.width).toBeLessThanOrEqual(target.width + 8);
+  expect(hole.height).toBeLessThanOrEqual(target.height + 8);
+}
+
+// The highlight is ONE line with a glow behind it: three shadow layers on one
+// element (line, glow, dim) and nothing stacked on top of it.
+async function expectSingleHighlight(page: Page) {
+  const hole = page.locator(".rora-tour__hole");
+  const info = await hole.evaluate((node) => {
+    const style = getComputedStyle(node);
+    const after = getComputedStyle(node, "::after");
+    const before = getComputedStyle(node, "::before");
+    // Split the shadow list on the commas that are not inside rgb(…).
+    const layers = style.boxShadow.split(/,(?![^(]*\))/).map((layer) => layer.trim());
+    return {
+      layers,
+      pseudo: [after.content, before.content],
+      radius: style.borderTopLeftRadius,
+    };
+  });
+  expect(info.layers).toHaveLength(3);
+  expect(info.layers[0]).toContain("inset");
+  expect(info.pseudo.every((content) => content === "none" || content === "normal")).toBe(true);
+  return info;
 }
 
 test.describe("rora tutorial", () => {
@@ -143,7 +167,8 @@ test.describe("rora tutorial", () => {
 
   test("desktop: the whole story, from the heart of Rora to the first steps", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await mockAuthenticatedApi(page);
+    // A hub with Verses in it: the story's first illustration is a real one.
+    await mockAuthenticatedApi(page, { usePinnedWorkbenchFixture: true });
     await mockOwnProfile(page);
     const reports = await mockOnboarding(page, {});
 
@@ -157,13 +182,32 @@ test.describe("rora tutorial", () => {
     await shot(page, "desktop-01-welcome");
     const historyBefore = await page.evaluate(() => window.history.length);
 
+    // The welcome carries Rora's own logo file, not a drawing of it.
+    const logo = welcome.locator(".rora-tour-logo img");
+    await expect(logo).toBeVisible();
+    expect(await logo.evaluate((node: HTMLImageElement) => node.naturalWidth > 0 && /RoraSM/.test(node.src))).toBe(true);
+    // Titles stand out by their face (the landing's Cormorant), never by weight.
+    const titleStyle = await welcome.locator(".rora-tour-card__title").evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { family: style.fontFamily, weight: Number(style.fontWeight) };
+    });
+    expect(titleStyle.family).toContain("Cormorant");
+    expect(titleStyle.weight).toBeLessThanOrEqual(500);
+
     await page.getByRole("button", { name: "Show me around" }).click();
     await waitForStep(page, "what-is-a-verse");
-    await expect(page.getByRole("heading", { name: "Everything on Rora happens in a Verse" })).toBeVisible();
-    await expect(page.locator(".rora-tour-place")).toHaveCount(3);
+    // The illustration is the product: a real Verse card is lit.
+    await expect(page.getByRole("heading", { name: "This is a Verse" })).toBeVisible();
+    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "verse-card");
+    expectHoleFrames(await holeRect(page), await anchorRect(page, "verse-card"));
+    const traced = await expectSingleHighlight(page);
+    const cardRadius = await page.locator('[data-tutorial-anchor="verse-card"]:visible').first().evaluate((node) => parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0);
+    // The light takes the card's own corners (plus the few pixels it stands out).
+    expect(Math.abs(parseFloat(traced.radius) - (cardRadius + 3))).toBeLessThanOrEqual(1.5);
+    await expect(page.locator(".rora-tour svg:not(.lucide)")).toHaveCount(0);
     await shot(page, "desktop-02-what-is-a-verse");
 
-    const next = page.getByRole("button", { name: "Next" });
+    const next = page.getByRole("button", { name: "Next", exact: true });
     await next.click();
     await waitForStep(page, "why-verses");
     await shot(page, "desktop-03-why-verses");
@@ -176,7 +220,8 @@ test.describe("rora tutorial", () => {
 
     await next.click();
     await waitForStep(page, "your-verses");
-    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", /verse-hub-yours|verse-hub/);
+    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "verse-hub-tabs");
+    expectHoleFrames(await holeRect(page), await anchorRect(page, "verse-hub-tabs"));
     await shot(page, "desktop-05-your-verses");
 
     await next.click();
@@ -191,14 +236,17 @@ test.describe("rora tutorial", () => {
     await shot(page, "desktop-07-make-a-verse");
 
     // Back goes back, and the card keeps up.
-    await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
     await waitForStep(page, "library");
     await next.click();
     await waitForStep(page, "make-a-verse");
 
     await next.click();
     await waitForStep(page, "a-profile-for-each-place");
-    await expect(page.locator(".rora-tour-persona")).toHaveCount(3);
+    // An idea is told in words: a centred card, nothing lit, nothing drawn.
+    await expect(page.locator(".rora-tour")).toHaveClass(/is-centered/);
+    await expect(page.getByRole("heading", { name: "One you, many sides" })).toBeVisible();
+    await expect(page.locator(".rora-tour-card img, .rora-tour-card svg:not(.lucide)")).toHaveCount(0);
     await shot(page, "desktop-08-subaccounts");
 
     await next.click();
@@ -229,7 +277,8 @@ test.describe("rora tutorial", () => {
     await next.click();
     await expect(page).toHaveURL(/\/main\/verses$/, { timeout: 15000 });
     await waitForStep(page, "finale");
-    await expect(page.locator(".rora-tour-orbit__node")).toHaveCount(4);
+    // The logo closes the story it opened.
+    await expect(page.locator(".rora-tour-card.is-finale .rora-tour-logo img")).toBeVisible();
     await shot(page, "desktop-13-finale");
 
     // Five sections visited, and not one history entry added: Back after the
@@ -263,6 +312,24 @@ test.describe("rora tutorial", () => {
     await expect(panel).toBeVisible();
   });
 
+  test("an empty hub: the Verse step says it in words, at once, instead of lighting nothing", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    await mockOnboarding(page, {});
+    await page.goto("/app");
+    await waitForAppReady(page, ".main-shell-root");
+    await waitForStep(page, "welcome");
+    await expect(page.locator('[data-tutorial-anchor="verse-hub-empty"]')).toBeVisible();
+    const started = Date.now();
+    await page.getByRole("button", { name: "Show me around" }).click();
+    await waitForStep(page, "what-is-a-verse");
+    // No 3-second wait for a card that the empty state says is not coming.
+    expect(Date.now() - started).toBeLessThan(2500);
+    await expect(page.locator(".rora-tour")).toHaveClass(/is-centered/);
+    await expect(page.getByRole("heading", { name: "It all happens in Verses" })).toBeVisible();
+    await shot(page, "desktop-02b-empty-hub");
+  });
+
   test("skipping from the welcome card goes straight to the first steps", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockAuthenticatedApi(page);
@@ -270,7 +337,7 @@ test.describe("rora tutorial", () => {
     await page.goto("/app");
     await waitForAppReady(page, ".main-shell-root");
     await waitForStep(page, "welcome");
-    await page.getByRole("button", { name: "Skip, I'll explore on my own" }).click();
+    await page.getByRole("button", { name: "Skip for now" }).click();
     await expect(page.locator(".rora-tour")).toHaveCount(0);
     await expect(page.locator(".rora-checklist-panel")).toBeVisible();
     await expect.poll(() => reports.map((body) => body.action)).toEqual(["skip"]);
@@ -329,7 +396,7 @@ test.describe("rora tutorial", () => {
     await expect(page.locator(".rora-tour")).toHaveCount(0);
   });
 
-  test("a phone on its side: illustrated cards stand art beside words; Welcome back is words only", async ({ browser }) => {
+  test("a phone on its side: the welcome fits with its logo; Welcome back is words only", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
     const page = await context.newPage();
     await mockAuthenticatedApi(page);
@@ -337,9 +404,19 @@ test.describe("rora tutorial", () => {
     await page.goto("/app");
     await waitForAppReady(page, ".main-shell-root");
     await waitForStep(page, "welcome");
-    await expect(page.locator(".rora-tour")).toHaveClass(/is-side-by-side/);
-    const columns = await page.locator(".rora-tour-card__main").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
-    expect(columns).toBe(2);
+    await expect(page.locator(".rora-tour")).toHaveClass(/is-compact/);
+    // The whole lockup shows inside its band, and the card inside the screen.
+    const fit = await page.evaluate(() => {
+      const band = document.querySelector(".rora-tour-logo")!.getBoundingClientRect();
+      const card = document.querySelector(".rora-tour-card")!.getBoundingClientRect();
+      const main = document.querySelector(".rora-tour-card__main") as HTMLElement;
+      return { band: band.height, cardTop: card.top, cardBottom: card.bottom, scrolls: main.scrollHeight > main.clientHeight + 1, viewport: window.innerHeight };
+    });
+    // The lockup is 29% of the file's height and the file is drawn at 190% of the band: 55% of it.
+    expect(fit.band).toBeGreaterThanOrEqual(90);
+    expect(fit.cardTop).toBeGreaterThanOrEqual(0);
+    expect(fit.cardBottom).toBeLessThanOrEqual(fit.viewport);
+    expect(fit.scrolls).toBe(false);
     await context.close();
 
     const resumed = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
@@ -350,8 +427,7 @@ test.describe("rora tutorial", () => {
     await waitForAppReady(again, ".main-shell-root");
     await expect(again.getByRole("dialog", { name: "Welcome back" })).toBeVisible({ timeout: 15000 });
     await expect(again.locator(".rora-tour-card")).not.toHaveClass(/has-art/);
-    const display = await again.locator(".rora-tour-card__main").evaluate((node) => getComputedStyle(node).display);
-    expect(display).not.toBe("grid");
+    await expect(again.locator(".rora-tour-logo")).toHaveCount(0);
     await resumed.close();
   });
 
@@ -449,7 +525,7 @@ test.describe("rora tutorial", () => {
     await shot(page, "light-01-welcome");
     await page.getByRole("button", { name: "Show me around" }).click();
     await waitForStep(page, "what-is-a-verse");
-    const next = page.getByRole("button", { name: "Next" });
+    const next = page.getByRole("button", { name: "Next", exact: true });
     await next.click();
     await waitForStep(page, "why-verses");
     await next.click();
@@ -489,7 +565,7 @@ test.describe("rora tutorial", () => {
     await waitForStep(page, "welcome");
     await page.getByRole("button", { name: "Show me around" }).tap();
     await waitForStep(page, "what-is-a-verse");
-    const next = page.getByRole("button", { name: "Next" });
+    const next = page.getByRole("button", { name: "Next", exact: true });
     for (const stepId of ["why-verses", "verse-hub", "your-verses", "library", "make-a-verse"]) {
       await next.tap();
       await waitForStep(page, stepId);
@@ -517,7 +593,7 @@ test.describe("rora tutorial", () => {
     await waitForStep(page, "what-is-a-verse");
     await shot(page, "phone-02-what-is-a-verse");
 
-    const next = page.getByRole("button", { name: "Next" });
+    const next = page.getByRole("button", { name: "Next", exact: true });
     await next.click();
     await waitForStep(page, "why-verses");
     await next.click();

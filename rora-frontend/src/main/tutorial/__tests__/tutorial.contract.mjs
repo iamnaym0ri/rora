@@ -30,7 +30,7 @@ import {
   summarizeTasks,
   withTutorialStatus,
 } from "../tutorialModel.js";
-import { layoutStep, padHole, phoneFreeBand } from "../tutorialPlacement.js";
+import { SHAPE_PADDING, layoutStep, padHole, phoneFreeBand } from "../tutorialPlacement.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, "../../..");
@@ -186,6 +186,9 @@ check("every step is well formed", () => {
     if (step.kind !== "intro") assert.ok(CHAPTER_KEYS.has(step.chapter), `${step.id}: unknown chapter ${step.chapter}`);
     assert.ok(Array.isArray(step.body) && step.body.length > 0, `${step.id}: no body`);
     assert.ok(step.title && step.title.length <= 60, `${step.id}: title missing or too long to read at a glance`);
+    if (step.titleWhenUnlit) assert.ok(step.titleWhenUnlit.length <= 60, `${step.id}: unlit title too long`);
+    if (step.missingWhen) assert.ok(step.kind === "spotlight" && step.missingWhen.length > 0, `${step.id}: missingWhen belongs to a spotlight`);
+    if (step.keep) assert.ok(["start", "end"].includes(step.keep), `${step.id}: keep is "start" or "end"`);
     if (step.kind === "spotlight") assert.ok(step.target?.length, `${step.id}: a spotlight needs a target`);
     for (const paragraph of step.body) assert.ok(paragraph.length <= 240, `${step.id}: a paragraph over 240 characters`);
     for (const [viewport, list] of Object.entries(step.targetByViewport || {})) {
@@ -197,6 +200,18 @@ check("every step is well formed", () => {
       assert.ok(Array.isArray(body) && body.length > 0, `${step.id}: empty ${viewport} body`);
       for (const paragraph of body) assert.ok(paragraph.length <= 240, `${step.id} (${viewport}): a paragraph over 240 characters`);
     }
+  }
+});
+
+check("no step says too much: at most two short paragraphs", () => {
+  const copies = [
+    ...TUTORIAL_STEPS.flatMap((step) => [[step.id, step.body], ...Object.entries(step.bodyByViewport || {}).map(([viewport, body]) => [`${step.id} (${viewport})`, body])]),
+    ...Object.values(TUTORIAL_HINTS).flatMap((hint) => [[hint.id, hint.body], ...Object.entries(hint.bodyByViewport || {}).map(([viewport, body]) => [`${hint.id} (${viewport})`, body])]),
+  ];
+  for (const [id, body] of copies) {
+    assert.ok(body.length <= 2, `${id}: more than two paragraphs`);
+    const total = body.reduce((sum, paragraph) => sum + paragraph.length, 0);
+    assert.ok(total <= 180, `${id}: ${total} characters is a lecture, not a caption (180 at most)`);
   }
 });
 
@@ -213,7 +228,7 @@ check("the tour visits every Main section it explains", () => {
 
 check("the copy uses the product's own words", () => {
   const copy = [
-    ...TUTORIAL_STEPS.flatMap((step) => [step.title, ...step.body, ...Object.values(step.bodyByViewport || {}).flat()]),
+    ...TUTORIAL_STEPS.flatMap((step) => [step.title, step.titleWhenUnlit || "", ...step.body, ...Object.values(step.bodyByViewport || {}).flat()]),
     ...Object.values(TUTORIAL_HINTS).flatMap((hint) => [hint.title, ...hint.body, ...Object.values(hint.bodyByViewport || {}).flat()]),
     ...TUTORIAL_TASKS.flatMap((task) => [task.title, task.body, task.actionLabel, task.needsCopy || ""]),
   ].join("\n");
@@ -274,6 +289,74 @@ check("every rendered anchor is one the tutorial knows (no strays)", () => {
     }
   }
   assert.deepEqual(strays, []);
+});
+
+// ─── The look is Rora's own ──────────────────────────────────────────
+
+const css = read(join(TUTORIAL_DIR, "tutorial.css"));
+
+check("the tour draws nothing of its own: its one image is Rora's original logo", () => {
+  const art = read(join(TUTORIAL_DIR, "TutorialArt.jsx"));
+  assert.ok(/import roraLogo from "\.\.\/\.\.\/assets\/RoraSM\.png";/.test(art), "the logo must be the original file (assets/RoraSM.png)");
+  const signIn = read(join(SRC, "pages/auth/AuthShell.jsx"));
+  assert.ok(signIn.includes("assets/RoraSM.png"), "…the same file the sign-in page shows");
+  assert.ok(!/from "lucide-react"/.test(art), "no pictograms assembled into illustrations");
+  assert.ok(!/<svg/.test(art), "no hand-drawn diagrams");
+  for (const step of TUTORIAL_STEPS) {
+    if (step.art) assert.equal(step.art, "logo", `${step.id}: the only art is the logo`);
+    if (step.art) assert.ok(step.kind === "intro" || step.kind === "finale", `${step.id}: the logo opens and closes the story, nothing else`);
+  }
+});
+
+check("nothing is bold: emphasis comes from the display face", () => {
+  const weights = [...css.matchAll(/font-weight:\s*(\d+)/g)].map((match) => Number(match[1]));
+  assert.ok(weights.length > 0);
+  assert.ok(Math.max(...weights) <= 500, `a font-weight of ${Math.max(...weights)} crept in (500 at most)`);
+  assert.ok(!/font-weight:\s*bold/.test(css));
+  assert.ok(/--tour-display:\s*"Cormorant Garamond"/.test(css), "titles are set in the landing page's display face");
+  const title = css.slice(css.indexOf(".rora-tour .rora-tour-card__title {"));
+  assert.ok(/font-family:\s*var\(--tour-display\)/.test(title.slice(0, title.indexOf("}"))), "the card title uses the display face");
+  const index = read(join(SRC, "../index.html"));
+  assert.ok(index.includes("Cormorant+Garamond"), "…which index.html loads");
+});
+
+check("the highlight is one line with a glow: nothing stacked on the hole", () => {
+  assert.ok(!/rora-tour__hole::(after|before)/.test(css), "no second ring on a pseudo-element");
+  const hole = css.slice(css.indexOf(".rora-tour .rora-tour__hole {"));
+  const rule = hole.slice(0, hole.indexOf("}"));
+  assert.ok(!/animation:/.test(rule), "the light does not pulse");
+  const shadow = rule.slice(rule.indexOf("box-shadow:"), rule.indexOf(";", rule.indexOf("box-shadow:")));
+  assert.equal(shadow.split(/,(?![^(]*\))/).length, 3, "three layers exactly: the line, the glow, the dim");
+  assert.ok(/border-radius:\s*var\(--tour-hole-r/.test(rule), "the light takes the target's own corners");
+});
+
+check("the light traces a shaped target and squares the corners it was cut at", () => {
+  const viewport = { width: 1440, height: 900 };
+  const pill = padHole({ left: 100, top: 100, width: 160, height: 40, radii: [20, 20, 20, 20] }, viewport);
+  assert.equal(pill.left, 100 - SHAPE_PADDING);
+  assert.equal(pill.width, 160 + SHAPE_PADDING * 2);
+  assert.deepEqual(pill.radii, [20, 20, 20, 20].map((radius) => radius + SHAPE_PADDING), "same corners, standing the same distance out");
+  const region = padHole({ left: 100, top: 100, width: 600, height: 400, radii: null }, viewport);
+  assert.ok(region.left < 100 - SHAPE_PADDING, "a shapeless region gets more room");
+  assert.ok(region.radii.every((radius) => radius >= 12), "…and soft corners");
+  const cut = padHole({ left: 20, top: 90, width: 900, height: 810, radii: [18, 18, 18, 18], cut: { bottom: true } }, viewport);
+  assert.ok(cut.radii[2] <= 6 && cut.radii[3] <= 6, "corners on the edge the viewport cut are nearly square");
+  assert.ok(cut.radii[0] > 6 && cut.radii[1] > 6, "the others keep the target's shape");
+});
+
+check("a Verse card too big to show whole keeps its signed end lit", () => {
+  const tablet = { width: 820, height: 1180 };
+  const hero = { left: 64, top: 232, width: 692, height: 706, radii: [18, 18, 18, 18] };
+  const card = { width: 452, height: 302 };
+  const kept = layoutStep({ target: hero, card, viewport: tablet, keep: "end" });
+  assert.equal(kept.placement, "top", "the coach card goes above");
+  assert.equal(kept.fit, "clipped");
+  assert.equal(Math.round(kept.hole.top + kept.hole.height), hero.top + hero.height + SHAPE_PADDING, "the card's bottom edge (its name, its Enter) stays in the light");
+  const list = layoutStep({ target: hero, card, viewport: tablet });
+  assert.equal(list.placement, "bottom", "a list keeps its start instead");
+  const phone = { width: 320, height: 568 };
+  const docked = layoutStep({ target: { left: 12, top: 185, width: 296, height: 330, radii: [16, 16, 16, 16] }, card: { width: 296, height: 250 }, viewport: phone, phone: true, keep: "end" });
+  assert.equal(docked.placement, "dock-top");
 });
 
 // ─── Art, tasks, hints ───────────────────────────────────────────────
