@@ -1,4 +1,4 @@
-import { Bug, Info, MessageSquareText, Sparkles } from "lucide-react";
+import { Bug, Info, MessageSquareText, Signpost, Sparkles } from "lucide-react";
 import StarRatingInput from "./StarRatingInput.jsx";
 import {
   FEEDBACK_CATEGORY_OPTIONS,
@@ -34,11 +34,17 @@ function SupportOriginPicker({ value, onChange, disabled = false }) {
   );
 }
 
-export function SupportMenuPanel({ onOpenFeedback, onOpenBugReport }) {
+export function SupportMenuPanel({ onOpenFeedback, onOpenBugReport, onTakeTour = null }) {
   return (
     <div className="main-support-menu-card">
       <p className="main-support-menu-card__eyebrow">Quick support</p>
       <div className="main-support-menu-card__actions">
+        {onTakeTour ? (
+          <button type="button" className="main-support-menu-card__action" onClick={onTakeTour}>
+            <Signpost size={17} />
+            <span>Take the tour</span>
+          </button>
+        ) : null}
         <button type="button" className="main-support-menu-card__action" onClick={onOpenFeedback}>
           <MessageSquareText size={17} />
           <span>Send feedback</span>

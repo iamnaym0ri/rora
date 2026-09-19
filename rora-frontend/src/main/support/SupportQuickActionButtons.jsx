@@ -1,4 +1,5 @@
-import { Bug, MessageSquareText } from "lucide-react";
+import { Bug, MessageSquareText, Signpost } from "lucide-react";
+import { startTutorial } from "../tutorial/tutorialStore.js";
 import { useMainSupport } from "./MainSupportContext.jsx";
 
 export default function SupportQuickActionButtons({ onAfterAction = null }) {
@@ -11,6 +12,15 @@ export default function SupportQuickActionButtons({ onAfterAction = null }) {
 
   return (
     <>
+      <button
+        type="button"
+        className="main-circle-btn"
+        onClick={() => run(() => startTutorial())}
+        aria-label="Take the tour"
+        title="Take the tour"
+      >
+        <Signpost size={16} />
+      </button>
       <button
         type="button"
         className="main-circle-btn"

@@ -3142,6 +3142,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         >
           <aside
             className={`main-messages-left${isTabletMessagesLayout ? " is-tablet-rail" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-collapsed" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-expanded" : ""}`}
+            data-tutorial-anchor="messages-list"
             data-collapsed-mode={tabletCollapsedRailMode}
             data-verse-key={tabletCollapsedRailMode === "lookInto" ? activeCollapsedLookIntoVerseKey : ""}
             onTouchStart={isPhone ? onPhoneSwipeStart : undefined}

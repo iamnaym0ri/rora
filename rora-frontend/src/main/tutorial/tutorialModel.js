@@ -1,0 +1,198 @@
+// Pure tutorial logic: payload normalisation, the auto-start rule, step
+// navigation and checklist summaries. No React, no DOM, no network — the
+// contract test runs this file under plain node.
+
+import { TUTORIAL_STEPS, TUTORIAL_CHAPTERS } from "./tutorialStory.js";
+import { TUTORIAL_TASKS } from "./tutorialTasks.js";
+
+export const TUTORIAL_STATUS = Object.freeze({
+  UNSEEN: "unseen",
+  ACTIVE: "active",
+  SKIPPED: "skipped",
+  COMPLETED: "completed",
+});
+
+const STATUS_VALUES = new Set(Object.values(TUTORIAL_STATUS));
+const VIEWPORTS = new Set(["desktop", "tablet", "phone"]);
+
+// The tour may open itself only on a Main section route. A profile link, a
+// Verse preview reached from an invite, or a share landing is somebody's
+// errand; dropping a two-minute tour on top of it would bury the thing they
+// came to do. Those people get the tour the next time they reach Main.
+const TOUR_LAUNCH_PATH = /^\/main(?:\/(?:feed|messages|verses|overview))?\/?$/i;
+
+export function isTourLaunchPath(pathname = "") {
+  return TOUR_LAUNCH_PATH.test(String(pathname || "").trim());
+}
+
+function normalizeStatus(value) {
+  const status = String(value || "").trim().toLowerCase();
+  return STATUS_VALUES.has(status) ? status : null;
+}
+
+/**
+ * Normalise GET/PATCH /rora/main/onboarding into the shape the client uses.
+ *
+ * `known` is true only when the server positively described the tutorial. An
+ * error, an empty object or an unexpected shape all yield `known: false`,
+ * which never auto-starts anything: a tour that opens because a request failed
+ * would ambush people who finished it long ago.
+ */
+export function normalizeOnboardingPayload(raw) {
+  const source = raw && typeof raw === "object" ? raw : {};
+  const tutorial = source.tutorial && typeof source.tutorial === "object" ? source.tutorial : null;
+  const status = normalizeStatus(tutorial?.status);
+  const checklist = source.checklist && typeof source.checklist === "object" ? source.checklist : {};
+  // The server only reads the first-step facts when something can show them
+  // (or when asked with ?include=tasks); an answer without them is not news
+  // about the tasks.
+  const tasksIncluded = Boolean(source.tasks) && typeof source.tasks === "object";
+  const rawTasks = tasksIncluded ? source.tasks : {};
+
+  const tasks = {};
+  for (const task of TUTORIAL_TASKS) {
+    const entry = rawTasks[task.key];
+    // A task the server did not report is "not observed", not "not done".
+    // Both render as open, but only an explicit true ever renders as done.
+    tasks[task.key] = {
+      done: entry?.done === true,
+      observed: typeof entry?.done === "boolean",
+    };
+  }
+
+  return {
+    known: status !== null,
+    tutorial: {
+      status: status || TUTORIAL_STATUS.UNSEEN,
+      stepId: typeof tutorial?.stepId === "string" && tutorial.stepId ? tutorial.stepId : null,
+      runId: typeof tutorial?.runId === "string" && tutorial.runId ? tutorial.runId : null,
+      eligible: tutorial?.eligible === true,
+      version: Number.isInteger(tutorial?.version) ? tutorial.version : null,
+    },
+    checklist: {
+      dismissed: checklist.dismissed === true,
+    },
+    tasks,
+    tasksIncluded,
+  };
+}
+
+/**
+ * Should the tour open by itself right now?
+ * Returns "intro" for a first run, "resume" for a tour left part-way through,
+ * or null.
+ */
+export function resolveAutoStart(state, pathname = "") {
+  if (!state?.known) return null;
+  if (state.tutorial?.eligible !== true) return null;
+  if (!isTourLaunchPath(pathname)) return null;
+  if (state.tutorial.status === TUTORIAL_STATUS.UNSEEN) return "intro";
+  if (state.tutorial.status === TUTORIAL_STATUS.ACTIVE) return "resume";
+  return null;
+}
+
+export function normalizeViewport(value) {
+  const viewport = String(value || "").trim().toLowerCase();
+  return VIEWPORTS.has(viewport) ? viewport : "desktop";
+}
+
+/** The steps that apply on this viewport, in story order. */
+export function stepsForViewport(viewport, steps = TUTORIAL_STEPS) {
+  const mode = normalizeViewport(viewport);
+  return steps.filter((step) => !Array.isArray(step.only) || step.only.includes(mode));
+}
+
+export function findStepIndex(steps, stepId) {
+  if (!stepId) return -1;
+  return steps.findIndex((step) => step.id === stepId);
+}
+
+/**
+ * Where a resumed tour picks up. The intro is skipped on resume — the person
+ * already said yes once — and an unknown or retired step id restarts at the
+ * first real step rather than failing.
+ */
+export function resolveResumeIndex(steps, stepId) {
+  const index = findStepIndex(steps, stepId);
+  const firstStory = steps.findIndex((step) => step.kind !== "intro");
+  if (index <= 0) return Math.max(0, firstStory);
+  return index;
+}
+
+/**
+ * Progress for the coach card: which chapter, and the step's place among the
+ * story steps (the intro is the cover, not a page, so it is not counted).
+ */
+export function describeProgress(steps, index, chapters = TUTORIAL_CHAPTERS) {
+  const story = steps.filter((step) => step.kind !== "intro");
+  const step = steps[index] || null;
+  const position = step ? story.indexOf(step) : -1;
+  const chapterIndex = step?.chapter ? chapters.findIndex((chapter) => chapter.key === step.chapter) : -1;
+  return {
+    position: position >= 0 ? position + 1 : 0,
+    total: story.length,
+    chapterIndex,
+    chapterLabel: chapterIndex >= 0 ? chapters[chapterIndex].label : "",
+    chapters: chapters.map((chapter, i) => ({
+      key: chapter.key,
+      label: chapter.label,
+      state: chapterIndex < 0 ? "upcoming" : i < chapterIndex ? "done" : i === chapterIndex ? "current" : "upcoming",
+    })),
+    isFirst: position <= 0,
+    isLast: step?.kind === "finale",
+  };
+}
+
+/** The checklist rows, with done/blocked state and a count. */
+export function summarizeTasks(tasks, definitions = TUTORIAL_TASKS) {
+  const items = definitions.map((definition) => {
+    const done = tasks?.[definition.key]?.done === true;
+    const needs = Array.isArray(definition.needs) ? definition.needs : [];
+    // `needs` is an any-of list: inviting needs *a* Verse, joined or made.
+    const blocked = !done && needs.length > 0 && !needs.some((key) => tasks?.[key]?.done === true);
+    return { ...definition, done, blocked };
+  });
+  const doneCount = items.filter((item) => item.done).length;
+  return {
+    items,
+    doneCount,
+    total: items.length,
+    allDone: items.length > 0 && doneCount === items.length,
+  };
+}
+
+/** The checklist shows once the tour is over (finished or skipped) until dismissed. */
+export function isChecklistAvailable(state) {
+  if (!state?.known) return false;
+  if (state.checklist?.dismissed === true) return false;
+  const status = state.tutorial?.status;
+  return status === TUTORIAL_STATUS.SKIPPED || status === TUTORIAL_STATUS.COMPLETED;
+}
+
+/** Apply a local transition to a normalised state (optimistic update). */
+export function withTutorialStatus(state, status, { stepId = null, runId } = {}) {
+  const next = normalizeStatus(status);
+  if (!next || !state) return state;
+  return {
+    ...state,
+    known: true,
+    tutorial: {
+      ...state.tutorial,
+      status: next,
+      stepId: next === TUTORIAL_STATUS.ACTIVE ? stepId : null,
+      runId: runId === undefined ? state.tutorial.runId : runId,
+      // Nothing opens by itself once this tab has answered.
+      eligible: next === TUTORIAL_STATUS.ACTIVE ? state.tutorial.eligible : false,
+    },
+  };
+}
+
+/**
+ * A fresh id for one run of the tour. The server ignores steps tagged with
+ * any other run, which is what stops an old tab rewinding a finished tour.
+ */
+export function createRunId(random = Math.random, now = Date.now) {
+  const stamp = Math.floor(now()).toString(36);
+  const noise = Math.floor(random() * 36 ** 6).toString(36).padStart(6, "0");
+  return `run-${stamp}-${noise}`;
+}

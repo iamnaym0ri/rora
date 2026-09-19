@@ -44,6 +44,7 @@ import * as legalConsent from "./services/legalConsentService.js";
 import * as backerAds from "./services/backerAdsService.js";
 import * as verseHub from "./services/verseHubService.js";
 import * as inbox from "./services/inboxService.js";
+import * as onboarding from "./services/onboardingService.js";
 
 // Foundation services (redesign prep)
 import * as verseLike from "./services/verseLikeService.js";
@@ -124,6 +125,7 @@ import { inboxDismissSchema } from "./schemas/inboxDismissSchema.js";
 import { inboxDismissBatchSchema } from "./schemas/inboxDismissBatchSchema.js";
 import { inboxActionSchema } from "./schemas/inboxActionSchema.js";
 import { updateSettingsSchema } from "./schemas/updateSettingsSchema.js";
+import { onboardingUpdateSchema } from "./schemas/onboardingSchema.js";
 import { changeUsernameSchema } from "./schemas/changeUsernameSchema.js";
 import { requestEmailChangeSchema } from "./schemas/requestEmailChangeSchema.js";
 import { confirmEmailChangeSchema } from "./schemas/confirmEmailChangeSchema.js";
@@ -1130,6 +1132,12 @@ router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.u
 router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
 router.get("/legal/consent-status", requireAuth, legalConsent.getConsentStatus);
 router.post("/legal/accept", requireAuth, legalConsent.acceptLegalDocuments);
+
+// The Rora Main tutorial: its lifecycle and the first-steps list
+// (contracts/onboarding.js). Separate from /settings because the record is
+// service-owned and moves only by run-tagged actions.
+router.get("/onboarding", requireAuth, onboarding.getOnboarding);
+router.patch("/onboarding", requireAuth, rateLimit("onboarding", 60, 60), validate(onboardingUpdateSchema), onboarding.updateOnboarding);
 
 // Backer ads preference (Kickstarter backer privilege)
 router.get("/ads/preference", requireAuth, backerAds.getAdsPreference);

@@ -4021,7 +4021,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
             </div>
           </header>
 
-          <div className="main-overview-mobile-stage">
+          <div className="main-overview-mobile-stage" data-tutorial-anchor="overview-cards">
             {!hasAnySubaccount ? (
               <div className="main-overview-mobile-empty">
                 <strong>No active verses yet.</strong>
@@ -4209,7 +4209,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       {!isTabletOverviewLayout ? overviewSummaryRow : null}
 
       <div className="main-cockpit-layout">
-        <div className="main-cockpit-orbit">
+        <div className="main-cockpit-orbit" data-tutorial-anchor="overview-cards">
           <svg className="main-orbit-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {orbitConnectorLines.map((points, index) => (
               <polyline

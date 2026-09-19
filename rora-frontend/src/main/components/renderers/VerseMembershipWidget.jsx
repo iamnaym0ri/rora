@@ -185,6 +185,7 @@ function ControlButton({ control, payload, busyControl, onControl }) {
       type="button"
       className="main-vmw-control"
       data-control={control.key}
+      data-tutorial-anchor={control.key === "invite" ? "overview-invite" : undefined}
       data-tone={control.destructive ? "danger" : control.primary ? "primary" : "neutral"}
       disabled={busyControl === control.key}
       onClick={() => onControl?.(control, payload)}

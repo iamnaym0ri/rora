@@ -1,0 +1,352 @@
+// Rora Main tutorial — frontend contract (no browser, no network).
+//
+// Pins the pure pieces (model, placement) and the seams a refactor could
+// silently break: every anchor the story or a hint points at must still be
+// rendered by some component, every art key must exist, every task action
+// must have a handler, and the copy must use the product's own words.
+//
+// Run: node rora-frontend/src/main/tutorial/__tests__/tutorial.contract.mjs
+//      (or `npm run test:onboarding` in backend-logic, which runs both sides)
+
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { TUTORIAL_CHAPTERS, TUTORIAL_STEPS, listStoryAnchors } from "../tutorialStory.js";
+import { TUTORIAL_TASKS } from "../tutorialTasks.js";
+import { TUTORIAL_HINTS } from "../tutorialHints.js";
+import {
+  TUTORIAL_STATUS,
+  createRunId,
+  describeProgress,
+  isChecklistAvailable,
+  isTourLaunchPath,
+  normalizeOnboardingPayload,
+  resolveAutoStart,
+  resolveResumeIndex,
+  stepsForViewport,
+  summarizeTasks,
+  withTutorialStatus,
+} from "../tutorialModel.js";
+import { padHole, placeCard } from "../tutorialPlacement.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const SRC = resolve(here, "../../..");
+const TUTORIAL_DIR = resolve(here, "..");
+
+const results = [];
+function check(name, fn) {
+  try {
+    fn();
+    results.push({ name, ok: true });
+  } catch (error) {
+    results.push({ name, ok: false, message: error.message });
+  }
+}
+
+function walk(dir, out = []) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      if (entry === "node_modules" || entry === "__tests__") continue;
+      walk(full, out);
+    } else if (/\.(jsx?|mjs)$/.test(entry)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+const read = (file) => readFileSync(file, "utf8");
+
+const payload = (tutorial, extra = {}) => normalizeOnboardingPayload({
+  tutorial: { status: "unseen", eligible: true, ...tutorial },
+  checklist: { dismissed: false },
+  tasks: {},
+  ...extra,
+});
+
+// ─── The payload and the auto-start rule ─────────────────────────────
+
+check("an empty or failed answer is unknown and never opens the tour", () => {
+  for (const raw of [null, undefined, {}, { tutorial: {} }, { tutorial: { status: "weird", eligible: true } }]) {
+    const state = normalizeOnboardingPayload(raw);
+    assert.equal(state.known, false);
+    assert.equal(resolveAutoStart(state, "/main/verses"), null);
+  }
+});
+
+check("a new account on a Main section gets the welcome; a tour left part-way gets 'resume'", () => {
+  assert.equal(resolveAutoStart(payload({}), "/main/verses"), "intro");
+  assert.equal(resolveAutoStart(payload({}), "/main/feed"), "intro");
+  assert.equal(resolveAutoStart(payload({ status: "active", stepId: "feed", runId: "run-x1234567" }), "/main"), "resume");
+});
+
+check("the tour never opens by itself off Main, or for an ineligible or answered account", () => {
+  assert.equal(resolveAutoStart(payload({}), "/profile/somebody"), null);
+  assert.equal(resolveAutoStart(payload({}), "/main/aesthetics/preview"), null);
+  assert.equal(resolveAutoStart(payload({ eligible: false }), "/main/verses"), null);
+  assert.equal(resolveAutoStart(payload({ status: "skipped" }), "/main/verses"), null);
+  assert.equal(resolveAutoStart(payload({ status: "completed" }), "/main/verses"), null);
+});
+
+check("launch paths are exactly the Main sections", () => {
+  for (const path of ["/main", "/main/", "/main/verses", "/main/feed", "/main/messages", "/main/overview"]) {
+    assert.ok(isTourLaunchPath(path), path);
+  }
+  for (const path of ["/", "/settings", "/verse/aesthetics", "/main/aesthetics/preview", "/join/abc", "/profile/me"]) {
+    assert.ok(!isTourLaunchPath(path), path);
+  }
+});
+
+check("tasks the server did not report render as open, not done", () => {
+  const state = normalizeOnboardingPayload({ tutorial: { status: "skipped" }, tasks: { "join-verse": { done: true }, "add-friend": { done: null } } });
+  assert.equal(state.tasks["join-verse"].done, true);
+  assert.equal(state.tasks["add-friend"].done, false);
+  assert.equal(state.tasks["add-friend"].observed, false);
+  assert.equal(state.tasks["create-verse"].done, false);
+});
+
+check("an answer without tasks is not news about the tasks", () => {
+  const withTasks = normalizeOnboardingPayload({ tutorial: { status: "skipped" }, tasks: { "join-verse": { done: true } } });
+  const without = normalizeOnboardingPayload({ tutorial: { status: "skipped" }, tasks: null });
+  assert.equal(withTasks.tasksIncluded, true);
+  assert.equal(without.tasksIncluded, false);
+  const store = readFileSync(join(TUTORIAL_DIR, "tutorialStore.js"), "utf8");
+  assert.ok(store.includes('params: { include: "tasks" }'), "a refresh must ask for the tasks explicitly");
+  assert.ok(store.includes("!server.tasksIncluded"), "a refresh must ignore an answer without tasks");
+});
+
+check("answering the tour locally closes auto-start for the rest of the visit", () => {
+  const answered = withTutorialStatus(payload({}), TUTORIAL_STATUS.SKIPPED);
+  assert.equal(answered.tutorial.status, "skipped");
+  assert.equal(answered.tutorial.eligible, false);
+  assert.equal(resolveAutoStart(answered, "/main/verses"), null);
+});
+
+check("the first-steps list appears only after the tour is answered, until hidden", () => {
+  assert.equal(isChecklistAvailable(payload({})), false);
+  assert.equal(isChecklistAvailable(payload({ status: "skipped" })), true);
+  assert.equal(isChecklistAvailable(payload({ status: "completed" })), true);
+  assert.equal(isChecklistAvailable(payload({ status: "completed" }, { checklist: { dismissed: true } })), false);
+});
+
+check("run ids satisfy the server's pattern", () => {
+  const pattern = /^[a-z0-9][a-z0-9-]{7,63}$/i;
+  for (let i = 0; i < 50; i += 1) assert.ok(pattern.test(createRunId()), "run id rejected by the server schema");
+  assert.equal(createRunId(() => 0, () => 0), "run-0-000000");
+});
+
+// ─── The story ───────────────────────────────────────────────────────
+
+const KINDS = new Set(["intro", "moment", "spotlight", "finale"]);
+const SECTIONS = new Set(["verses", "feed", "messages", "overview", "profile"]);
+const CHAPTER_KEYS = new Set(TUTORIAL_CHAPTERS.map((chapter) => chapter.key));
+
+check("the story opens with the welcome in the Verse Hub and closes with the finale", () => {
+  assert.equal(TUTORIAL_STEPS[0].kind, "intro");
+  assert.equal(TUTORIAL_STEPS[0].section, "verses", "the tour starts in the Verse Hub");
+  assert.equal(TUTORIAL_STEPS.at(-1).kind, "finale");
+  assert.equal(TUTORIAL_STEPS.filter((step) => step.kind === "intro").length, 1);
+  assert.equal(TUTORIAL_STEPS.filter((step) => step.kind === "finale").length, 1);
+});
+
+check("the story starts at the heart: the first chapter is about Verses", () => {
+  const firstStory = TUTORIAL_STEPS.find((step) => step.kind !== "intro");
+  assert.equal(firstStory.chapter, "verses");
+  assert.equal(firstStory.id, "what-is-a-verse");
+});
+
+check("every step is well formed", () => {
+  const ids = new Set();
+  for (const step of TUTORIAL_STEPS) {
+    assert.ok(step.id && !ids.has(step.id), `duplicate or missing id: ${step.id}`);
+    ids.add(step.id);
+    assert.ok(/^[a-z0-9][a-z0-9-]{0,63}$/.test(step.id), `${step.id}: not a valid server step id`);
+    assert.ok(KINDS.has(step.kind), `${step.id}: unknown kind ${step.kind}`);
+    assert.ok(SECTIONS.has(step.section), `${step.id}: unknown section ${step.section}`);
+    if (step.kind !== "intro") assert.ok(CHAPTER_KEYS.has(step.chapter), `${step.id}: unknown chapter ${step.chapter}`);
+    assert.ok(Array.isArray(step.body) && step.body.length > 0, `${step.id}: no body`);
+    assert.ok(step.title && step.title.length <= 60, `${step.id}: title missing or too long to read at a glance`);
+    if (step.kind === "spotlight") assert.ok(step.target?.length, `${step.id}: a spotlight needs a target`);
+    for (const paragraph of step.body) assert.ok(paragraph.length <= 240, `${step.id}: a paragraph over 240 characters`);
+  }
+});
+
+check("every chapter has at least one step", () => {
+  for (const chapter of TUTORIAL_CHAPTERS) {
+    assert.ok(TUTORIAL_STEPS.some((step) => step.chapter === chapter.key), `${chapter.key} is empty`);
+  }
+});
+
+check("the tour visits every Main section it explains", () => {
+  const sections = new Set(TUTORIAL_STEPS.filter((step) => step.kind === "spotlight").map((step) => step.section));
+  for (const section of SECTIONS) assert.ok(sections.has(section), `the tour never shows ${section}`);
+});
+
+check("the copy uses the product's own words", () => {
+  const copy = [
+    ...TUTORIAL_STEPS.flatMap((step) => [step.title, ...step.body]),
+    ...Object.values(TUTORIAL_HINTS).flatMap((hint) => [hint.title, ...hint.body]),
+    ...TUTORIAL_TASKS.flatMap((task) => [task.title, task.body, task.actionLabel, task.needsCopy || ""]),
+  ].join("\n");
+  assert.ok(!/sub[ -]account/i.test(copy), "the product spells it 'subaccount'");
+  assert.ok(!/\bcarr(y|ies|ied)\b/i.test(copy), "never say a member carries content to Main: it arrives by itself");
+  assert.ok(!/\bDiscover tab\b/.test(copy), "the phone tab is called Library");
+});
+
+check("resuming an unknown step restarts at the first story step", () => {
+  const steps = stepsForViewport("desktop");
+  assert.equal(steps[resolveResumeIndex(steps, "retired-step")].id, "what-is-a-verse");
+  assert.equal(steps[resolveResumeIndex(steps, "feed")].id, "feed");
+});
+
+check("progress counts story steps, not the welcome", () => {
+  const steps = stepsForViewport("desktop");
+  const first = describeProgress(steps, 1);
+  assert.equal(first.position, 1);
+  assert.equal(first.total, steps.length - 1);
+  assert.equal(first.isFirst, true);
+  assert.equal(first.chapterLabel, "Verses");
+  const last = describeProgress(steps, steps.length - 1);
+  assert.equal(last.isLast, true);
+  assert.equal(last.chapters.every((chapter) => chapter.state !== "upcoming"), true);
+});
+
+// ─── Anchors: every target is rendered somewhere ─────────────────────
+
+const componentFiles = walk(SRC).filter((file) => !file.startsWith(TUTORIAL_DIR));
+const renderingSources = componentFiles
+  .map((file) => ({ file, source: read(file) }))
+  .filter(({ source }) => source.includes("data-tutorial-anchor") || source.includes("TUTORIAL_ANCHORS"));
+
+function anchorIsRendered(name) {
+  if (name.startsWith("nav-")) {
+    const shell = read(join(SRC, "main/MainShell.jsx"));
+    const navBlock = shell.slice(shell.indexOf("const NAV_ITEMS = ["), shell.indexOf("];", shell.indexOf("const NAV_ITEMS = [")));
+    return shell.includes("data-tutorial-anchor={`nav-${item.key}`}")
+      && navBlock.includes(`key: "${name.slice(4)}"`);
+  }
+  return renderingSources.some(({ source }) => source.includes(`"${name}"`));
+}
+
+check("every anchor the story and the hints point at is rendered by a component", () => {
+  const names = new Set(listStoryAnchors());
+  for (const hint of Object.values(TUTORIAL_HINTS)) for (const name of hint.target || []) names.add(name);
+  const missing = [...names].filter((name) => !anchorIsRendered(name));
+  assert.deepEqual(missing, [], `anchors nobody renders (the spotlight would silently become a centred card): ${missing.join(", ")}`);
+});
+
+check("every rendered anchor is one the tutorial knows (no strays)", () => {
+  const known = new Set(listStoryAnchors());
+  for (const hint of Object.values(TUTORIAL_HINTS)) for (const name of hint.target || []) known.add(name);
+  const strays = [];
+  for (const { file, source } of renderingSources) {
+    for (const match of source.matchAll(/data-tutorial-anchor="([a-z-]+)"/g)) {
+      if (!known.has(match[1])) strays.push(`${relative(SRC, file)}: ${match[1]}`);
+    }
+  }
+  assert.deepEqual(strays, []);
+});
+
+// ─── Art, tasks, hints ───────────────────────────────────────────────
+
+check("every art key a step names exists", () => {
+  const art = read(join(TUTORIAL_DIR, "TutorialArt.jsx"));
+  const block = art.slice(art.indexOf("const ART = {"), art.indexOf("};", art.indexOf("const ART = {")));
+  for (const step of TUTORIAL_STEPS) {
+    if (step.art) assert.ok(new RegExp(`\\b${step.art}:`).test(block), `${step.id}: art '${step.art}' is not defined`);
+  }
+});
+
+check("every task action and hint has a handler in the host", () => {
+  const host = read(join(TUTORIAL_DIR, "TutorialHost.jsx"));
+  for (const task of TUTORIAL_TASKS) {
+    assert.ok(host.includes(`case "${task.action}":`), `task ${task.key}: no handler for '${task.action}'`);
+  }
+  for (const key of Object.keys(TUTORIAL_HINTS)) {
+    assert.ok(host.includes(`showTutorialHint("${key}")`), `hint '${key}' is never shown`);
+  }
+});
+
+check("a task that needs another only names tasks that exist", () => {
+  const keys = new Set(TUTORIAL_TASKS.map((task) => task.key));
+  for (const task of TUTORIAL_TASKS) {
+    for (const need of task.needs || []) assert.ok(keys.has(need), `${task.key} needs unknown task ${need}`);
+    if (task.needs) assert.ok(task.needsCopy, `${task.key}: a blocked task must say what to do first`);
+  }
+});
+
+check("inviting is blocked until there is a Verse to invite into", () => {
+  const blocked = summarizeTasks({}).items.find((item) => item.key === "invite-to-verse");
+  assert.equal(blocked.blocked, true);
+  const joined = summarizeTasks({ "join-verse": { done: true } }).items.find((item) => item.key === "invite-to-verse");
+  assert.equal(joined.blocked, false);
+  const made = summarizeTasks({ "create-verse": { done: true } }).items.find((item) => item.key === "invite-to-verse");
+  assert.equal(made.blocked, false);
+  const all = summarizeTasks(Object.fromEntries(TUTORIAL_TASKS.map((task) => [task.key, { done: true }])));
+  assert.equal(all.allDone, true);
+  assert.equal(all.doneCount, TUTORIAL_TASKS.length);
+});
+
+// ─── Placement ───────────────────────────────────────────────────────
+
+const VIEWPORT = { width: 1440, height: 900 };
+const CARD = { width: 392, height: 240 };
+
+check("the card sits below a target near the top", () => {
+  const hole = padHole({ left: 600, top: 80, width: 200, height: 48 }, VIEWPORT);
+  const placed = placeCard({ hole, card: CARD, viewport: VIEWPORT });
+  assert.equal(placed.placement, "bottom");
+  assert.ok(placed.top >= hole.top + hole.height, "the card must not cover the target");
+});
+
+check("the card sits above a target near the bottom (the dock)", () => {
+  const hole = padHole({ left: 640, top: 820, width: 60, height: 60 }, VIEWPORT);
+  const placed = placeCard({ hole, card: CARD, viewport: VIEWPORT });
+  assert.equal(placed.placement, "top");
+  assert.ok(placed.top + CARD.height <= hole.top, "the card must not cover the target");
+});
+
+check("a target too large to sit beside gets the card over its lower part", () => {
+  const hole = padHole({ left: 20, top: 20, width: 1400, height: 860 }, VIEWPORT);
+  const placed = placeCard({ hole, card: CARD, viewport: VIEWPORT });
+  assert.equal(placed.placement, "over");
+  assert.ok(placed.top >= 16 && placed.top + CARD.height <= VIEWPORT.height - 16);
+});
+
+check("no target means a centred card", () => {
+  const placed = placeCard({ hole: null, card: CARD, viewport: VIEWPORT });
+  assert.equal(placed.placement, "center");
+  assert.equal(placed.left, Math.round((VIEWPORT.width - CARD.width) / 2));
+});
+
+check("on a phone the card docks to the edge away from the target", () => {
+  const phone = { width: 390, height: 844 };
+  const low = padHole({ left: 170, top: 780, width: 50, height: 50 }, phone);
+  const high = padHole({ left: 300, top: 14, width: 40, height: 40 }, phone);
+  assert.equal(placeCard({ hole: low, card: CARD, viewport: phone, phone: true }).placement, "dock-top");
+  assert.equal(placeCard({ hole: high, card: CARD, viewport: phone, phone: true }).placement, "dock-bottom");
+  assert.equal(placeCard({ hole: null, card: CARD, viewport: phone, phone: true }).placement, "dock-bottom");
+});
+
+check("the highlight never spills outside the viewport", () => {
+  const hole = padHole({ left: -30, top: -30, width: 3000, height: 3000 }, VIEWPORT);
+  assert.ok(hole.left >= 0 && hole.top >= 0);
+  assert.ok(hole.left + hole.width <= VIEWPORT.width && hole.top + hole.height <= VIEWPORT.height);
+});
+
+// ─────────────────────────────────────────────────────────────────────
+
+let failed = 0;
+for (const result of results) {
+  if (result.ok) {
+    console.log(`  PASS  ${result.name}`);
+  } else {
+    failed += 1;
+    console.log(`  FAIL  ${result.name}\n        ${result.message}`);
+  }
+}
+console.log(`\n${results.length - failed}/${results.length} checks passed`);
+process.exit(failed > 0 ? 1 : 0);

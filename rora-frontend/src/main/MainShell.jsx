@@ -18,6 +18,7 @@ import {
   Search,
   Settings,
   Settings2,
+  Signpost,
   SlidersHorizontal,
   UserCircle2,
   X,
@@ -60,6 +61,8 @@ import useKeyboardInset from "./mobile/useKeyboardInset.js";
 import useMobileViewport from "./mobile/useMobileViewport.js";
 import useMessagesUnread from "./messages/useMessagesUnread.js";
 import { MobileActionSheet, MobileBottomSheet, MobileOverlayStack } from "./mobile/MobileOverlayPrimitives.jsx";
+import TutorialHost, { MAIN_SEARCH_FOCUS_EVENT } from "./tutorial/TutorialHost.jsx";
+import { startTutorial } from "./tutorial/tutorialStore.js";
 import "./main.css";
 
 const NAV_ITEMS = [
@@ -247,6 +250,12 @@ function PhoneShellMenuSheet({
           label: "Verse Settings",
           icon: <Settings2 size={16} />,
           onClick: onOpenVerseSettings,
+        },
+        {
+          key: "tour",
+          label: "Take the tour",
+          icon: <Signpost size={16} />,
+          onClick: () => startTutorial(),
         },
         {
           key: "feedback",
@@ -672,6 +681,22 @@ function MainShellInner({ customStageContent = null }) {
     setInboxOpen(false);
     setMobileSearchSheetOpen(true);
   }, [guestProfileLoginHref, isGuestProfileShareRoute, navigate]);
+
+  // The tutorial's "Find people" step ends by handing over the people search.
+  useEffect(() => {
+    const focusSearch = () => {
+      if (isPhone) {
+        openMobileSearchSheet();
+        return;
+      }
+      const input = searchSurfaceRef.current?.querySelector("input");
+      if (!input) return;
+      input.focus({ preventScroll: true });
+      setSearchHistoryOpen(true);
+    };
+    window.addEventListener(MAIN_SEARCH_FOCUS_EVENT, focusSearch);
+    return () => window.removeEventListener(MAIN_SEARCH_FOCUS_EVENT, focusSearch);
+  }, [isPhone, openMobileSearchSheet]);
 
   // Phones reach settings through this sheet, so signing out belongs here too:
   // the settings screen is otherwise the only route to it.
@@ -2209,6 +2234,7 @@ function MainShellInner({ customStageContent = null }) {
           <div
             className={`main-top-search-wrap${useTabletQuickAccess && quickAccessDropdownOpen ? " is-tablet-compressed" : ""}${isVerseBrowseChrome ? " is-verse-browse" : ""}`}
             ref={searchSurfaceRef}
+            data-tutorial-anchor="main-search"
           >
             <TopChromeSearch
               searchQuery={topChromeSearchValue}
@@ -2397,6 +2423,7 @@ function MainShellInner({ customStageContent = null }) {
               <button
                 type="button"
                 className="main-top-browse-toggle"
+                data-tutorial-anchor="verse-hub-library"
                 onClick={toggleVerseBrowseMode}
                 aria-label="Browse Library"
                 title="Browse Library"
@@ -2630,6 +2657,7 @@ function MainShellInner({ customStageContent = null }) {
                 ref={mobileSearchButtonRef}
                 type="button"
                 className="main-mobile-icon-btn"
+                data-tutorial-anchor="main-search"
                 aria-label={`Open ${topChromePlaceholder}`}
                 aria-expanded={mobileSearchSheetOpen}
                 onClick={openMobileSearchSheet}
@@ -3038,6 +3066,7 @@ function MainShellInner({ customStageContent = null }) {
               key={item.key}
               type="button"
               className={`main-dock-btn${activeSection === item.key ? " is-active" : ""}${item.key === "verses" ? " is-verse" : ""}`}
+              data-tutorial-anchor={`nav-${item.key}`}
               aria-label={item.label}
               title={item.label}
               onClick={() => {
@@ -3076,6 +3105,11 @@ function MainShellInner({ customStageContent = null }) {
       <div className="main-shell-watermark">
         <span>{sectionLabel}</span>
       </div>
+
+      {/* The Rora tutorial and its first-steps list. Rendered here, a direct
+          child of the uncontained shell root, so its fixed layers resolve
+          against the viewport on phones too (sections are paint-contained). */}
+      <TutorialHost />
       </MainSupportProvider>
     </div>
   );

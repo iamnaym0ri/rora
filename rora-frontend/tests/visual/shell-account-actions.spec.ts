@@ -38,6 +38,7 @@ test.describe("shell account actions", () => {
     await expect(page.locator(".main-mobile-action-row")).toHaveText([
       "Settings",
       "Verse Settings",
+      "Take the tour",
       "Send feedback",
       "Report a bug",
       "Log out",

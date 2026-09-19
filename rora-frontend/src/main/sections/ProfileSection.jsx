@@ -5214,6 +5214,7 @@ export default function ProfileSection() {
               <button
                 type="button"
                 className="main-profile-owner-menu-btn"
+                data-tutorial-anchor="profile-edit"
                 aria-label={ownerMenuOpen ? "Close profile actions" : "Open profile actions"}
                 title="Profile actions"
                 onClick={() => setOwnerMenuOpen((prev) => !prev)}
@@ -5416,7 +5417,12 @@ export default function ProfileSection() {
                 >
                   {isSelf ? (
                     <>
-                      <button type="button" className="main-profile-mobile-action is-primary" onClick={openProfileEditOverlay}>
+                      <button
+                        type="button"
+                        className="main-profile-mobile-action is-primary"
+                        data-tutorial-anchor="profile-edit"
+                        onClick={openProfileEditOverlay}
+                      >
                         <SquarePen size={15} />
                         <span>Edit profile</span>
                       </button>
@@ -5462,7 +5468,7 @@ export default function ProfileSection() {
             </div>
           </header>
 
-          <div className="main-profile-count-row">
+          <div className="main-profile-count-row" data-tutorial-anchor="profile-identity">
             {showFriendsPanel ? (
               <button
                 type="button"
@@ -5542,6 +5548,7 @@ export default function ProfileSection() {
               <div
                 ref={profileTabsRef}
                 className={`main-profile-tabs${profileStreamPinned ? " is-scroll-active" : ""}`}
+                data-tutorial-anchor={isSelf ? "profile-verses" : undefined}
               >
                 <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => selectProfileMode("content")}>
                   {profile.core?.username}’s verses

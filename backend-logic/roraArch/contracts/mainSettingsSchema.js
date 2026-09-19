@@ -164,6 +164,28 @@ const SCHEMA = {
     recommendVerses: { type: "boolean", default: true },
     explainRecommendations: { type: "boolean", default: true },
   },
+  // The Rora Main tutorial. Written ONLY by onboardingService
+  // (PATCH /rora/main/onboarding), which enforces the run-tagged, forward-only
+  // lifecycle in contracts/onboarding.js — a plain settings PATCH could rewind
+  // a finished tour from a stale tab. Null until the tour is first answered.
+  onboarding: {
+    tutorial: {
+      type: "object",
+      default: null,
+      nullable: true,
+      serviceOwned: true,
+      shape: {
+        version: { type: "number", default: 1 },
+        status: { type: "string", default: null, nullable: true, enum: ["active", "skipped", "completed"] },
+        runId: { type: "string", default: null, nullable: true },
+        stepId: { type: "string", default: null, nullable: true },
+        startedAt: { type: "string", default: null, nullable: true },
+        finishedAt: { type: "string", default: null, nullable: true },
+        updatedAt: { type: "string", default: null, nullable: true },
+        checklistDismissed: { type: "boolean", default: false },
+      },
+    },
+  },
 };
 
 // ─── Defaults Builder ────────────────────────────────────────────────

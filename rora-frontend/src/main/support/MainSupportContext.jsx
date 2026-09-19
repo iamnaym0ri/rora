@@ -10,6 +10,7 @@ import {
 } from "react";
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
+import { startTutorial } from "../tutorial/tutorialStore.js";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import {
   buildAffectedAreaLabel,
@@ -107,6 +108,7 @@ function DesktopSupportRail({
   onToggleMenu,
   onOpenFeedback,
   onOpenBugReport,
+  onTakeTour,
 }) {
   const regionRef = useRef(null);
   const handleRef = useRef(null);
@@ -197,6 +199,7 @@ function DesktopSupportRail({
             <SupportMenuPanel
               onOpenFeedback={onOpenFeedback}
               onOpenBugReport={onOpenBugReport}
+              onTakeTour={onTakeTour}
             />
           </div>
         </div>
@@ -349,6 +352,10 @@ export function MainSupportProvider({ activeSection, versePreview = false, child
           onToggleMenu={setDesktopMenuOpen}
           onOpenFeedback={() => openFeedback(defaultOrigin)}
           onOpenBugReport={() => openBugReport(defaultOrigin)}
+          onTakeTour={() => {
+            setDesktopMenuOpen(false);
+            startTutorial();
+          }}
         />
       ) : null}
 

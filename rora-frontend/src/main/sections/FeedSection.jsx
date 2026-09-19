@@ -2278,7 +2278,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         </button>
       </div>
       <div className="main-feed-grid">
-        <div className="main-feed-stream">
+        <div className="main-feed-stream" data-tutorial-anchor="feed-stream">
           <div className="main-section-head main-feed-head">
             <div>
               <h2>Joined Verse Feed</h2>

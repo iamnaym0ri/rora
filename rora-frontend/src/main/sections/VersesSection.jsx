@@ -67,6 +67,12 @@ import { RECIPE_LABELS, recipeUserFacingLabel } from "../../commands/providers/r
 const PLACEHOLDER_VERSE_DESCRIPTIONS = VERSE_RICH_DESCRIPTIONS;
 const NO_VERSE_DESCRIPTION = "No verse description yet";
 
+// The phone segments the Rora tutorial points at (main/tutorial/tutorialStory.js).
+const PHONE_TAB_TUTORIAL_ANCHORS = {
+  discover: "verse-hub-library",
+  create: "verse-hub-create",
+};
+
 function dedupeByVerse(rows = []) {
   const map = new Map();
   for (const row of rows || []) {
@@ -644,6 +650,22 @@ export default function VersesSection({ versePriorityContext = null }) {
       setHubTab("myVerses");
     }
   }, [location.state?.openOwnedVerses]);
+
+  // "Create a Verse" from outside the hub (the tutorial's first-steps list)
+  // arrives as route state. Consume it once and strip it from the history
+  // entry, so a reload or a Back into this entry does not reopen the studio.
+  const openVerseCreatorToken = location.state?.openVerseCreator;
+  useEffect(() => {
+    if (!openVerseCreatorToken) return;
+    setCreatorFlowOpen(true);
+    const { openVerseCreator: _consumed, ...rest } = location.state || {};
+    navigate(`${location.pathname}${location.search}`, {
+      replace: true,
+      state: Object.keys(rest).length ? rest : null,
+    });
+    // Only a new token should reopen the studio; the rest is read at the time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openVerseCreatorToken]);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -2450,7 +2472,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     const detailActions = buildVerseActions(phoneDetail);
 
     return (
-      <section className="main-section main-verses-section is-phone-verses" data-phone-verse-view={phoneVerseView}>
+      <section className="main-section main-verses-section is-phone-verses" data-phone-verse-view={phoneVerseView} data-tutorial-anchor="verse-hub">
         <div className="main-verses-mobile">
           <header className={`main-verses-mobile-head${phoneVerseView === "discover" ? " is-library" : ""}`}>
             <div className="main-verses-mobile-head-copy">
@@ -2483,6 +2505,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                 role="tab"
                 aria-selected={activePhoneRailView === item.key}
                 className={`main-verses-mobile-tab${activePhoneRailView === item.key ? " is-active" : ""}${item.key === "create" ? " is-create" : ""}`}
+                data-tutorial-anchor={PHONE_TAB_TUTORIAL_ANCHORS[item.key]}
                 onClick={() => selectPhoneVerseView(item.key)}
               >
                 {item.icon}
@@ -2497,7 +2520,11 @@ export default function VersesSection({ versePriorityContext = null }) {
               branch painted under the new tab highlight (button updated,
               content frozen). Remounting is cheap on phone (small lists) and
               guarantees the content matches `phoneVerseView` on every tap. */}
-          <div key={phoneVerseView} className="main-verses-mobile-stage">
+          <div
+            key={phoneVerseView}
+            className="main-verses-mobile-stage"
+            data-tutorial-anchor={phoneVerseView === "discover" ? undefined : "verse-hub-yours"}
+          >
             {phoneVerseView === "owned" && myVersesError ? <p role="alert">{myVersesError} <button type="button" onClick={fetchMyVerses}>Retry</button></p> : null}
             {hubError ? (
               <div className="main-empty-state is-error">
@@ -2659,7 +2686,10 @@ export default function VersesSection({ versePriorityContext = null }) {
 
   if (verseBrowseMode) {
     return (
-      <section className={`main-section main-verses-section is-browse is-library-mode${browseModeTransitioning ? " is-browse-transitioning" : ""}${isTabletVersesLayout ? " is-tablet-layout" : ""}`}>
+      <section
+        className={`main-section main-verses-section is-browse is-library-mode${browseModeTransitioning ? " is-browse-transitioning" : ""}${isTabletVersesLayout ? " is-tablet-layout" : ""}`}
+        data-tutorial-anchor="verse-hub"
+      >
         <div className="main-section-head main-verse-hub-head is-library-mode">
           <div className="main-verse-library-headcopy">
             <h2 className="main-verse-library-title">The Verse Library</h2>
@@ -2680,6 +2710,7 @@ export default function VersesSection({ versePriorityContext = null }) {
             <button
               type="button"
               className="main-verse-createBtn"
+              data-tutorial-anchor="verse-hub-create"
               onClick={() => setCreatorFlowOpen(true)}
             >
               <SquarePen size={14} />
@@ -2780,7 +2811,10 @@ export default function VersesSection({ versePriorityContext = null }) {
   }
 
   return (
-    <section className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}${browseModeTransitioning ? " is-browse-transitioning" : ""}${tabTransitioning ? " is-tab-transitioning" : ""}${isTabletVersesLayout ? " is-tablet-layout" : ""}${emptyOwnedShowcase ? " is-empty-owned-showcase" : ""}`}>
+    <section
+      className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}${browseModeTransitioning ? " is-browse-transitioning" : ""}${tabTransitioning ? " is-tab-transitioning" : ""}${isTabletVersesLayout ? " is-tablet-layout" : ""}${emptyOwnedShowcase ? " is-empty-owned-showcase" : ""}`}
+      data-tutorial-anchor="verse-hub"
+    >
       <div className="main-section-head main-verse-hub-head">
         <h2 className={`main-verse-hub-title${isOwnedVersesTab ? " is-personalized" : ""}${activeIsAesthetic && verseBrowseMode ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`}>{headerTitle}</h2>
         {!verseBrowseMode ? (
@@ -2804,6 +2838,7 @@ export default function VersesSection({ versePriorityContext = null }) {
             <button
               type="button"
               className="main-verse-createBtn"
+              data-tutorial-anchor="verse-hub-create"
               onClick={() => setCreatorFlowOpen(true)}
             >
               <SquarePen size={14} />
@@ -2821,7 +2856,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           ) : (
             <div className="main-myverses-group">
               {ownedCarousel.length === 0 ? (
-                <div className="main-myverses-showcaseGrid is-empty">
+                <div className="main-myverses-showcaseGrid is-empty" data-tutorial-anchor="verse-hub-yours">
                   <div className="main-verse-hero-column is-owned-showcase is-empty-showcase">
                     <div className="main-hero-shell">
                       <article className="main-hero-box is-owned-showcase is-empty-showcase" aria-label="Empty verse showcase">
@@ -2853,7 +2888,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                   </aside>
                 </div>
               ) : (
-                <div className="main-myverses-showcaseGrid">
+                <div className="main-myverses-showcaseGrid" data-tutorial-anchor="verse-hub-yours">
                   <div className="main-verse-hero-column is-owned-showcase">
                     {!activeOwnedVerse ? (
                       <div className="main-empty-state">
@@ -3041,7 +3076,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           ) : null}
 
           <div className="main-verse-hub-grid">
-        <div className="main-verse-hero-column">
+        <div className="main-verse-hero-column" data-tutorial-anchor="verse-hub-yours">
           {!activeVerse ? (
             <div className="main-empty-state">
               <p>No verse available.</p>
