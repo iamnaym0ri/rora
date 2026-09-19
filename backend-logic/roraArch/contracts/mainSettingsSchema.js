@@ -183,6 +183,8 @@ const SCHEMA = {
         finishedAt: { type: "string", default: null, nullable: true },
         updatedAt: { type: "string", default: null, nullable: true },
         checklistDismissed: { type: "boolean", default: false },
+        // Set when an operator offers the tour afresh (scripts/offerTutorial.mjs).
+        offeredAt: { type: "string", default: null, nullable: true },
       },
     },
   },

@@ -313,7 +313,7 @@
     "backend-logic/scripts/riskLearningSql.mjs": "1003b1204178303807573cfd3d63d86ef8d24bdbbce92bb6337904054fcb7b30",
     "backend-logic/roraArch/services/blockedCallCleanup.js": "e4c63f59f68b0ca5e24eba3ff412f7a89ffdf163bce0ff5b51f8ef35baa0a808",
     "backend-logic/roraArch/contracts/discordImport.js": "b8955ff9eec94a82eeb0ff640299e42d63e0ce9c9d79d36ea21837d2bad3771f",
-    "backend-logic/roraArch/contracts/mainSettingsSchema.js": "9b0ef91ec78d50c3ec9ab3b7ad4a2b07a0953333d4396f2f4de6f3d56ff5f058",
+    "backend-logic/roraArch/contracts/mainSettingsSchema.js": "e903aaa12b5993b4ab385cfc45172d86bf07128110dcd255ffbe9ef7b394899a",
     "backend-logic/scripts/riskBlockOperationsSql.mjs": "b29198e4fde1e11d444078c9d0d5b00ba9933321d07cc4c607cd5c597f9f1f5b",
     "backend-logic/scripts/verifyRiskRollout.mjs": "65484c438a7c063752f53a02878c0c68d2d8a8b1d9c331a1f83e82cd4de3e9fa",
     "backend-logic/roraArch/models/inboxModel.js": "f4043c8b376b01aa86ae98c4c2d603879a9618d170d0748155ddc493205884a2",

@@ -38,6 +38,20 @@ function normalizeStatus(value) {
  * which never auto-starts anything: a tour that opens because a request failed
  * would ambush people who finished it long ago.
  */
+/**
+ * Does an answer this device remembers still count? `stored` is what it kept:
+ * the answer's time in ms (the first builds kept "1", which counts as long
+ * ago). A tour offered afresh after the answer (`offeredAt`, server time)
+ * outranks it.
+ */
+export function isRememberedAnswerCurrent(stored, offeredAt) {
+  if (stored === null || stored === undefined) return false;
+  const offered = Date.parse(String(offeredAt || ""));
+  if (!Number.isFinite(offered)) return true;
+  const answeredAt = stored === "1" ? 0 : Number(stored);
+  return Number.isFinite(answeredAt) && answeredAt >= offered;
+}
+
 export function normalizeOnboardingPayload(raw) {
   const source = raw && typeof raw === "object" ? raw : {};
   const tutorial = source.tutorial && typeof source.tutorial === "object" ? source.tutorial : null;
@@ -68,6 +82,11 @@ export function normalizeOnboardingPayload(raw) {
       runId: typeof tutorial?.runId === "string" && tutorial.runId ? tutorial.runId : null,
       eligible: tutorial?.eligible === true,
       version: Number.isInteger(tutorial?.version) ? tutorial.version : null,
+      // Set when the tour was offered afresh to this (existing) account; an
+      // answer this device remembers from before then no longer counts.
+      offeredAt: typeof tutorial?.offeredAt === "string" && Number.isFinite(Date.parse(tutorial.offeredAt))
+        ? tutorial.offeredAt
+        : null,
     },
     checklist: {
       dismissed: checklist.dismissed === true,

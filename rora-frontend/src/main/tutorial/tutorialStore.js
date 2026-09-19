@@ -20,17 +20,18 @@ import {
   TUTORIAL_STATUS,
   createRunId,
   isChecklistAvailable,
+  isRememberedAnswerCurrent,
   normalizeOnboardingPayload,
   withTutorialStatus,
 } from "./tutorialModel.js";
 
 const ONBOARDING_ENDPOINT = "/rora/main/onboarding";
 const TASK_REFRESH_MIN_INTERVAL_MS = 4000;
-// A per-device note that this account already answered the tour. It only
-// ever SUPPRESSES the first-run welcome: several older settings writers save
-// the whole settings document without a concurrency check, and one landing
-// mid-tour could put an answered tour back to "unseen". On this device, at
-// least, that must not reopen it.
+// A per-device note that this account already answered the tour, and when.
+// It only ever SUPPRESSES the first-run welcome: answers are reported
+// fire-and-forget, and when a report is lost (offline, a failed request) the
+// server still says "unseen". On this device, at least, that must not reopen
+// it. A tour offered afresh since the answer outranks the note.
 const ANSWERED_KEY_PREFIX = "rora.tutorial.answered.";
 
 const FIRST_STORY_STEP_ID = TUTORIAL_STEPS.find((step) => step.kind !== "intro").id;
@@ -95,9 +96,14 @@ function answeredKey(userId) {
   return `${ANSWERED_KEY_PREFIX}${userId}`;
 }
 
-export function wasAnsweredOnThisDevice(userId) {
+/**
+ * Did this device already answer the welcome (so it should not open again
+ * before the server hears about it)? A tour offered afresh since then
+ * (`offeredAt`) outranks the remembered answer.
+ */
+export function wasAnsweredOnThisDevice(userId, offeredAt = null) {
   try {
-    return globalThis.localStorage?.getItem(answeredKey(userId)) === "1";
+    return isRememberedAnswerCurrent(globalThis.localStorage?.getItem(answeredKey(userId)) ?? null, offeredAt);
   } catch {
     return false;
   }
@@ -105,7 +111,7 @@ export function wasAnsweredOnThisDevice(userId) {
 
 function rememberAnswered(userId) {
   try {
-    globalThis.localStorage?.setItem(answeredKey(userId), "1");
+    globalThis.localStorage?.setItem(answeredKey(userId), String(Date.now()));
   } catch { /* private mode: the server record still holds */ }
 }
 

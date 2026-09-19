@@ -115,7 +115,7 @@ export default function TutorialHost() {
     if (!userId || !tutorial.loaded || tutorial.autoStartSettled || tutorial.userId !== userId) return;
     if (!isTourLaunchPath(location.pathname)) return;
     let mode = resolveAutoStart(tutorial.data, location.pathname);
-    if (mode === "intro" && wasAnsweredOnThisDevice(userId)) mode = null;
+    if (mode === "intro" && wasAnsweredOnThisDevice(userId, tutorial.data.tutorial.offeredAt)) mode = null;
     settleAutoStart(mode);
   }, [location.pathname, tutorial.autoStartSettled, tutorial.data, tutorial.loaded, tutorial.userId, userId]);
 

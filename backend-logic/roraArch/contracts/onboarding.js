@@ -14,7 +14,10 @@
  * Accounts created on or after the auto-start date, until they start, skip or
  * finish it. Existing accounts are never ambushed by a tour of a product they
  * already use; anyone can still take it from the menu. A tour left part-way
- * (`active`) is offered again on the next visit, whoever started it.
+ * (`active`) is offered again on the next visit, whoever started it. An
+ * operator can offer it afresh to one existing account (`offeredAt`, written
+ * by scripts/offerTutorial.mjs): that account then gets the new-account
+ * welcome, on every device, until it answers again.
  *
  * WHY ACTIONS, NOT A STATUS FIELD
  * The client says what happened ("start", "step", "skip", "complete"), tagged
@@ -96,6 +99,29 @@ export function normalizeTutorialRecord(raw) {
     finishedAt: isoOrNull(source.finishedAt),
     updatedAt: isoOrNull(source.updatedAt),
     checklistDismissed: source.checklistDismissed === true,
+    offeredAt: isoOrNull(source.offeredAt),
+  };
+}
+
+/**
+ * The tour offered afresh, as if the account were new: no answer, no run,
+ * the first-steps list back, and `offeredAt` so every device — including one
+ * that remembers answering before — opens the welcome again. Operator-only
+ * (scripts/offerTutorial.mjs); no client action can reach it.
+ */
+export function offerTutorialRecord(record, now = new Date()) {
+  const current = normalizeTutorialRecord(record);
+  const at = now.toISOString();
+  return {
+    ...current,
+    status: null,
+    runId: null,
+    stepId: null,
+    startedAt: null,
+    finishedAt: null,
+    checklistDismissed: false,
+    offeredAt: at,
+    updatedAt: at,
   };
 }
 
@@ -185,6 +211,7 @@ export function isTutorialEligible(record, accountCreatedAt, since = resolveAuto
   const current = normalizeTutorialRecord(record);
   if (current.status === "active") return true;
   if (current.status !== null) return false;
+  if (current.offeredAt) return true;
   const created = Date.parse(String(accountCreatedAt || ""));
   if (!Number.isFinite(created)) return false;
   return created >= since.getTime();
@@ -297,6 +324,7 @@ export function buildOnboardingPayload({ record, eligible = false, tasks = null 
       stepId: current.stepId,
       eligible: eligible === true,
       version: current.version,
+      offeredAt: current.offeredAt,
     },
     checklist: { dismissed: current.checklistDismissed },
   };

@@ -303,6 +303,32 @@ test.describe("rora tutorial", () => {
     expect(reports[0]).toEqual({ action: "step", runId: "run-resume01", stepId: "overview" });
   });
 
+  test("a tour offered afresh opens even on a device that answered it before", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    await mockOnboarding(page, { tutorial: { eligible: true, offeredAt: "2026-09-19T12:00:00.000Z" } });
+    // What the first builds remembered after an answer: no time, so older than any offer.
+    await page.addInitScript(() => window.localStorage.setItem("rora.tutorial.answered.1001", "1"));
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-shell-root");
+    await waitForStep(page, "welcome");
+  });
+
+  test("an answer given after the offer still keeps the welcome closed", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    await mockOnboarding(page, { tutorial: { eligible: true, offeredAt: "2026-09-19T12:00:00.000Z" } });
+    // Answered on this device after the offer; the server has not heard yet.
+    await page.addInitScript(() => window.localStorage.setItem(
+      "rora.tutorial.answered.1001",
+      String(Date.parse("2026-09-19T12:05:00.000Z")),
+    ));
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-shell-root");
+    await page.waitForTimeout(1500);
+    await expect(page.locator(".rora-tour")).toHaveCount(0);
+  });
+
   test("a phone on its side: illustrated cards stand art beside words; Welcome back is words only", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
     const page = await context.newPage();

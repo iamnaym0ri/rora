@@ -21,6 +21,7 @@ import {
   createRunId,
   describeProgress,
   isChecklistAvailable,
+  isRememberedAnswerCurrent,
   isTourLaunchPath,
   normalizeOnboardingPayload,
   resolveAutoStart,
@@ -123,6 +124,21 @@ check("answering the tour locally closes auto-start for the rest of the visit", 
   assert.equal(answered.tutorial.status, "skipped");
   assert.equal(answered.tutorial.eligible, false);
   assert.equal(resolveAutoStart(answered, "/main/verses"), null);
+});
+
+check("a tour offered afresh opens again even where this device answered before", () => {
+  const offeredAt = "2026-09-19T12:00:00.000Z";
+  const state = normalizeOnboardingPayload({ tutorial: { status: "unseen", eligible: true, offeredAt } });
+  assert.equal(state.tutorial.offeredAt, offeredAt);
+  assert.equal(resolveAutoStart(state, "/main/verses"), "intro");
+  const before = String(Date.parse(offeredAt) - 60_000);
+  const after = String(Date.parse(offeredAt) + 60_000);
+  assert.equal(isRememberedAnswerCurrent(null, offeredAt), false, "nothing remembered");
+  assert.equal(isRememberedAnswerCurrent("1", offeredAt), false, "the first builds' flag predates any offer");
+  assert.equal(isRememberedAnswerCurrent(before, offeredAt), false, "answered before the offer");
+  assert.equal(isRememberedAnswerCurrent(after, offeredAt), true, "answered the offered tour");
+  assert.equal(isRememberedAnswerCurrent("1", null), true, "no offer: any remembered answer holds");
+  assert.equal(normalizeOnboardingPayload({ tutorial: { status: "unseen", offeredAt: "soon" } }).tutorial.offeredAt, null);
 });
 
 check("the first-steps list appears only after the tour is answered, until hidden", () => {

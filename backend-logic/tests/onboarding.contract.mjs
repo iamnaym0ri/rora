@@ -25,6 +25,7 @@ import {
   isProfileCustomized,
   isTutorialEligible,
   normalizeTutorialRecord,
+  offerTutorialRecord,
   resolveAutoStartSince,
   shouldObserveTasks,
 } from "../roraArch/contracts/onboarding.js";
@@ -161,6 +162,38 @@ check("an answered tour never opens by itself again", () => {
 check("an unknown creation date fails closed", () => {
   assert.equal(isTutorialEligible(null, null, SINCE), false);
   assert.equal(isTutorialEligible(null, "not a date", SINCE), false);
+});
+
+check("an account the tour is offered to afresh gets the new-account welcome", () => {
+  const finished = next(next(null, { action: "start", runId: RUN_A, stepId: "feed" }), { action: "complete", runId: RUN_A });
+  const dismissed = next(finished, { action: "dismiss-checklist" });
+  const offered = offerTutorialRecord(dismissed, T1);
+  assert.equal(offered.status, null);
+  assert.equal(offered.runId, null);
+  assert.equal(offered.stepId, null);
+  assert.equal(offered.checklistDismissed, false, "the first steps come back too");
+  assert.equal(offered.offeredAt, T1.toISOString());
+  assert.equal(isTutorialEligible(offered, "2025-01-01T00:00:00.000Z", SINCE), true, "however old the account");
+  const payload = buildOnboardingPayload({ record: offered, eligible: true });
+  assert.equal(payload.tutorial.status, "unseen");
+  assert.equal(payload.tutorial.offeredAt, T1.toISOString(), "the client compares it with its own answer");
+});
+
+check("answering an offered tour closes it again, keeping when it was offered", () => {
+  const offered = offerTutorialRecord(null, T0);
+  const skipped = next(offered, { action: "skip", runId: RUN_B }, T1);
+  assert.equal(skipped.status, "skipped");
+  assert.equal(skipped.offeredAt, T0.toISOString());
+  assert.equal(isTutorialEligible(skipped, "2025-01-01T00:00:00.000Z", SINCE), false);
+});
+
+check("every key the record can hold is declared in the settings shape", () => {
+  const schema = read("backend-logic/roraArch/contracts/mainSettingsSchema.js");
+  const start = schema.indexOf("tutorial: {");
+  const block = schema.slice(start, schema.indexOf("},\n    },\n  },", start));
+  for (const key of Object.keys(offerTutorialRecord(null, T0))) {
+    assert.ok(new RegExp(`\\b${key}: \\{`).test(block), `tutorial.${key} is missing from mainSettingsSchema's shape`);
+  }
 });
 
 check("the auto-start date can be moved by environment, and ignores garbage", () => {

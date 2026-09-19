@@ -2,7 +2,10 @@
 
 Date: 2026-09-18 · Scope: Rora Main (`rora-frontend/src/main/**`) and one new
 backend endpoint pair (`backend-logic/roraArch`). Verse runtimes are untouched.
-Status: **implemented and verified locally; committed on main.** Not pushed, not deployed.
+Status: **deployed 2026-09-19** (`631a30f1`). Follow-up the same day (see
+[Every device, and the tour for an existing account](#follow-up-2026-09-19-every-device-and-the-tour-for-an-existing-account)):
+the tour tailored to phones, tablets and desktops, and a way to offer it afresh
+to one existing account.
 
 ## What was asked
 
@@ -90,9 +93,8 @@ list shows after the tour ends (finished *or* skipped), collapses into a pill
   and a step whose anchors never render becomes a centred card after 3.2 s
   rather than stalling — while still looking (slowly, up to 15 s), so a
   section whose data lands late gets its spotlight anyway.
-- **Placement**: beside the target (below → above → right → left), over its
-  lower part when it is too big; on phones the card docks full-width to the
-  edge away from the target (CSS docks it, so `env(safe-area-inset-*)` applies).
+- **Placement**: beside the target (below → above → right → left); see the
+  follow-up for big targets, phones and short screens.
 - **Root zoom**: rects go through `toLayoutRect`/`readLayoutViewport`, so the
   spotlight lines up on >1920×1080 displays.
 - **State lives outside React** (`tutorialStore.js`): `MainShell` is mounted by
@@ -255,11 +257,117 @@ tiles) fail identically without this change.
   now lives, with the new name, in `settingsDocumentUpdate.contract.mjs`
   (the settings test itself was left untouched on request).
 
-## Deferred / not done
+## Follow-up 2026-09-19: every device, and the tour for an existing account
 
-- **Not committed, not deployed.** Backend and frontend ship together: an old
-  backend answers the new GET with a 404, which the client treats as "unknown"
-  and keeps the tour closed (safe, but the tour never shows).
+Asked: *activate the tour on the `iamnaym0ri` account, and make sure it works,
+tailored, on phones, tablets and desktops — mobile has a different layout and
+must adjust to it cleanly.*
+
+### What a device matrix found
+
+`tests/visual/rora-tutorial-devices.spec.ts` walks the whole story on 14
+screens — phones 320×568, 360×740, 375×667, 390×844, 430×932; a phone on its
+side (844×390, which gets the tablet layout); tablets 768×1024, 820×1180,
+1024×768, 1366×1024; desktops 1280×720, 1440×900, 1920×1080, 2560×1440 (root
+zoom) — and measures every step: the card is on screen, never covers what it
+lights, its words fit without scrolling, its primary action is on screen and
+44 px tall on touch, the page never scrolls sideways, and the first-steps list
+afterwards covers neither the dock nor a tablet's edge buttons.
+
+Against the deployed build, all four desktops passed and 9 of 9 touch screens
+failed:
+
+- **Phones**: the Feed, Overview, Messages and "your Verses" targets are whole
+  lists, so the docked card sat on top of them; on 320×568 the card covered the
+  Profile's count row; illustrated cards on small phones scrolled their own
+  buttons off screen.
+- **Tablets**: *Library* had nothing to point at (the tablet hides the top-bar
+  *Browse Library*; it lives in a side panel opened by an edge button), so the
+  step fell back to a centred card; primary buttons were 40 px; the first-steps
+  list sat on the dock.
+- **Desktop** (found on the way): a card kept the *previous* step's width — the
+  layer measured the card's width, which its own `--tour-card-w` had set — so
+  after the 468 px welcome every card was 468 px and big targets fell back to
+  "over".
+
+### What changed
+
+- **One layout function** (`tutorialPlacement.js` → `layoutStep`) returns where
+  the card goes *and* how much of the target stays lit, with `fit` =
+  `whole | clipped | covered | none` (exposed as `data-tour-fit`).
+  - *Phones*: the card docks full-width at the bottom (the thumb side), or at
+    the top for a target down low (the dock's star). A target in a scroller is
+    **scrolled into the strip the card leaves free** (`useTutorialTarget`'s
+    `fitBands`; the Profile count row on 320×568). A whole list stays **lit down
+    to a gap before the card**, its start kept in the light whenever a useful
+    piece fits above a bottom card.
+  - *Tablets and desktops*: beside the target as before; when no side has room
+    the card takes the target's lower or outer edge and the light ends before
+    it (the tablet Feed and hub hero). "Covered" is reported, never silent.
+  - Cards are laid out at their **design width** (468/452/440/392, 680 side by
+    side); only the height is measured.
+- **Per-viewport targets and words** (`targetByViewport`, `bodyByViewport`):
+  the phone Overview lights the Subaccounts rail (`overview-switcher`), phone
+  Messages the *Direct messages · Look Into* tabs (`messages-tabs`), the phone
+  hub copy names *Joined* and *Owned* and *Enter*; the tablet *Library* lights
+  the edge button (`verse-hub-library` on `.main-verse-rec-tablet-fab`) and says
+  to open the panel and choose *Browse Library*. The contract test checks these
+  anchors are rendered like any other.
+- **The card**: header and actions stay put and only the words scroll (they fit
+  on every tested screen); a compact scale below 700 px tall or 360 px wide; on
+  phones the chapter bars run as a thin line along the card's top and the count
+  sits in the eyebrow (one row fewer); a phone on its side puts an illustrated
+  card's art beside its words; every action is 44 px on touch. The target is
+  followed frame by frame for 700 ms after it is found (phone sections slide in
+  by transform, which neither scroll nor resize events report); safe-area insets
+  are counted in the phone geometry.
+- **First steps list**: measures the dock and stands above it when they would
+  meet (tablets, narrow windows, a phone on its side); on tablets it also stands
+  clear of the left edge buttons; touch-sized buttons.
+
+### The tour for an existing account
+
+The tour opens by itself only for accounts created on or after 2026-09-18, and
+`iamnaym0ri` (id 28) dates from 2026-03-25, so it never showed there. Rather
+than moving the date for everyone, one account can now be **offered the tour
+afresh**:
+
+- `offeredAt` on the tutorial record (declared in `mainSettingsSchema.js`); a
+  record with no answer and an `offeredAt` is eligible whatever the account's
+  age (`isTutorialEligible`). `offerTutorialRecord` clears the answer, the run
+  and a hidden first-steps list.
+- The client's per-device "already answered" note now stores *when*; a newer
+  `offeredAt` outranks it (`isRememberedAnswerCurrent`), and the first builds'
+  `"1"` counts as answered long ago — so a device that skipped the tour before
+  still gets the welcome.
+- `backend-logic/scripts/offerTutorial.mjs --user <username|id> [--apply]`:
+  dry-run by default; writes through `settingsModel.updateSettingsDocument`,
+  then reads the row back from the database (the model's file fallback must not
+  pass for success).
+
+Order matters: the backend that understands `offeredAt` has to be live before
+the offer is written — the previous build drops the key on its next write.
+
+### Verification (follow-up)
+
+| Check | Result |
+|-------|--------|
+| `tests/visual/rora-tutorial-devices.spec.ts` | 14/14 screens, every step: nothing covered, no words scrolling, actions on screen and 44 px on touch, no sideways scroll, the list clear of the dock and edge buttons (deployed build: 4/13) |
+| `tests/visual/rora-tutorial.spec.ts` | 17/17 — adds the offer both ways (a device's old answer yields to it; an answer given after it still holds) and the landscape card (art beside words; *Welcome back* words only) |
+| `npm run test:onboarding` | backend 34/34 (offer clears the answer, is eligible whatever the account's age, survives into the answer, every record key declared in the settings shape — a deliberately removed key was caught) · frontend 35/35 (placement on phones and big regions, per-viewport anchors rendered, the remembered answer vs a newer offer) |
+| `npm run test:settings-writes` | 7/7 |
+| ESLint (tutorial module, touched sections) · `vite build` (legal guard) | clean · passes |
+| Legal source bindings | re-recorded per commit (`VersesSection.jsx`, then `mainSettingsSchema.js`); each commit checked in a clean worktree: only the 4 known activation issues, no `source_mismatch` |
+| `offerTutorial.mjs --user iamnaym0ri` dry run against production | account 28 found; record never answered; opens by itself: false → true after the offer |
+| `offerTutorial.mjs --user iamnaym0ri --apply` (2026-09-19 17:52 UTC) | written and read back from the database: `status` none, `offeredAt` set, eligible. Now: settings v3, `onboarding` holds only the tutorial, no explicit privacy choices. The first run's "rest of document unchanged" check said *no*, because it counted creating the `onboarding` section as a change; it now lists changed paths, ignoring key order and that section |
+
+**Activation for `iamnaym0ri`.** The offer is stored; the live backend
+(`631a30f1`) ignores `offeredAt`, so the welcome appears once these commits
+are deployed. Until then the Settings save and every other settings writer
+keep the key; only the old build's tour actions (*Take the tour*, skip,
+finish) would drop it, in which case the script is simply run again.
+
+## Deferred / not done
 - The dimmed page is not `inert` for screen-reader virtual cursors (keyboard
   focus is trapped; pointer input is blocked).
 - The tutorial ships in the main bundle (~105 KB of heavily commented source,
