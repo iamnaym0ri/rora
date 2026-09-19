@@ -352,12 +352,10 @@ async function issueCode(email, purpose) {
 
 /** Write the flag. It is serviceOwned, so this is the ONLY way it changes. */
 async function setTwoFactorFlag(userId, enabled) {
-  const row = await settingsModel.getSettingsRow(userId);
-  const settings = row?.settings || {};
-  await settingsModel.upsertSettingsRow(userId, {
+  await settingsModel.updateSettingsDocument(userId, (settings) => ({
     ...settings,
     account: { ...(settings.account || {}), twoFactorEnabled: enabled === true },
-  });
+  }));
 }
 
 /**

@@ -112,16 +112,29 @@ export async function sendDigestForUser(userId, { now = Date.now(), dryRun = fal
   // Advance the marker only after a successful send. A send that throws leaves
   // it where it was, so the next run retries the same window rather than
   // silently dropping a period's notifications.
-  await settingsModel.upsertSettingsRow(userId, {
-    ...settings,
-    notifications: {
-      ...(settings.notifications || {}),
-      emailDigest: {
-        ...digest,
-        frequency,
-        lastSentAt: new Date(now).toISOString(),
+  //
+  // Only the marker moves, and it moves on the document as it stands NOW: the
+  // digest settings read above are minutes old by the time a batch reaches
+  // here, and writing them back would switch a digest the person just turned
+  // off straight back on.
+  await settingsModel.updateSettingsDocument(userId, (current) => {
+    const notifications = current.notifications && typeof current.notifications === "object"
+      ? current.notifications
+      : {};
+    const currentDigest = notifications.emailDigest && typeof notifications.emailDigest === "object"
+      ? notifications.emailDigest
+      : {};
+    return {
+      ...current,
+      notifications: {
+        ...notifications,
+        emailDigest: {
+          ...currentDigest,
+          frequency: currentDigest.frequency || frequency,
+          lastSentAt: new Date(now).toISOString(),
+        },
       },
-    },
+    };
   });
 
   logger.info({ userId, total, frequency, context: "notificationDigest" }, "Digest sent");

@@ -57,10 +57,6 @@ function persistSession(req) {
   });
 }
 
-function clone(value) {
-  return JSON.parse(JSON.stringify(value));
-}
-
 function deepMerge(base, patch) {
   if (!patch || typeof patch !== "object" || Array.isArray(patch)) return base;
   const out = { ...(base || {}) };
@@ -86,23 +82,24 @@ async function syncMainSettingsAccountSnapshot(userId, sessionUser) {
 
   try {
     const defaults = buildDefaults(await identityModel.findUserById(userId));
-    const row = await settingsModel.getSettingsRow(userId);
-    const existing = deepMerge(defaults, clone(row?.settings || {}));
-    const nextSettings = {
-      ...existing,
-      account: {
-        ...(existing.account || {}),
-        username: sessionUser?.username || null,
-        // The address is owned by the account row, where it is sealed. The
-        // settings document used to keep a second, readable copy; responses
-        // now resolve it from the account at read time instead.
-        email: null,
-        name: sessionUser?.name || null,
-      },
-      settings_version: defaults.settings_version,
-    };
-
-    await settingsModel.upsertSettingsRow(userId, nextSettings);
+    // Built on the document as it stands at save time, so the snapshot never
+    // writes back a stale copy of anything else in it.
+    await settingsModel.updateSettingsDocument(userId, (current) => {
+      const existing = deepMerge(defaults, current);
+      return {
+        ...existing,
+        account: {
+          ...(existing.account || {}),
+          username: sessionUser?.username || null,
+          // The address is owned by the account row, where it is sealed. The
+          // settings document used to keep a second, readable copy; responses
+          // now resolve it from the account at read time instead.
+          email: null,
+          name: sessionUser?.name || null,
+        },
+        settings_version: defaults.settings_version,
+      };
+    });
   } catch (error) {
     logger.error(
       { err: error, userId, context: "syncMainSettingsAccountSnapshot" },

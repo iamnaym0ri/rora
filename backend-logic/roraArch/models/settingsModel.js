@@ -1,4 +1,5 @@
 import { supabase } from "../../shared/db.js";
+import { createSettingsDocumentUpdater } from "../contracts/settingsDocumentUpdate.js";
 import { readStore, writeStore } from "./runtimeStore.js";
 
 const STORE_NAME = "rora_main_settings";
@@ -62,6 +63,10 @@ export async function getSettingsRow(userId) {
   };
 }
 
+// Overwrites the whole document without checking what changed since it was
+// read. Only for creating a new account's row, before anything else can
+// write it; every edit goes through `updateSettingsDocument` below
+// (contract-tested in tests/onboarding.contract.mjs).
 export async function upsertSettingsRow(userId, settings) {
   const payload = {
     user_id: Number(userId),
@@ -103,3 +108,21 @@ export async function saveSettingsChoices(userId,settings,expected,choices=[]) {
  if(error)throw error;
  return {userId:data.user_id,settings:data.settings,updatedAt:data.updated_at,source:'db'};
 }
+
+/**
+ * Edit part of one account's settings document without erasing a concurrent
+ * save: `updateSettingsDocument(userId, (settings, row) => nextOrNull)`.
+ * Optimistic (40001 on a stale read), re-applied on conflict — see
+ * contracts/settingsDocumentUpdate.js.
+ */
+export const updateSettingsDocument = createSettingsDocumentUpdater({
+  read: getSettingsRow,
+  save: async (userId, settings, expected) => {
+    try {
+      return await saveSettingsChoices(userId, settings, expected, []);
+    } catch (error) {
+      if (!canFallback(error)) throw error;
+      return await writeFileSettings(userId, settings);
+    }
+  },
+});

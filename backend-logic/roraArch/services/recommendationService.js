@@ -203,13 +203,17 @@ export async function recordVerseSignal(userId, { verseType, action, at = null }
   if (!normalizedAction) throw new Error("Unsupported recommendation action");
 
   const now = at || new Date().toISOString();
-  const { settings } = await loadUserSettings(userId);
-  const state = settings.intelligenceState || emptyIntelligenceState();
-
-  applySignalAction(state, cleanVerse, normalizedAction, now);
-  settings.intelligenceState = state;
-
-  await settingsModel.upsertSettingsRow(userId, settings);
+  // Applied to the document as it stands at save time. This used to read
+  // through loadUserSettings, which answers a FAILED read with an empty shape —
+  // and then wrote that shape over the account's real settings.
+  let state = null;
+  await settingsModel.updateSettingsDocument(userId, (current) => {
+    const settings = ensureSettingsShape(current);
+    state = settings.intelligenceState || emptyIntelligenceState();
+    applySignalAction(state, cleanVerse, normalizedAction, now);
+    settings.intelligenceState = state;
+    return settings;
+  });
 
   // Invalidate V1 cache
   invalidateSnapshotCache(userId);

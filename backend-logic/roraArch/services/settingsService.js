@@ -356,7 +356,13 @@ export async function getSettings(req, res) {
     if (needsMigration) {
       stored = migrateSettings(stored);
       try {
-        const saved = await settingsModel.upsertSettingsRow(userId, withoutAccountEmail(stored));
+        // Migrates the document as it stands at save time: a save that lands
+        // between this read and the write is kept, not rolled back to v1/v2.
+        const saved = await settingsModel.updateSettingsDocument(userId, (current) => (
+          (Number(current.settings_version) || 0) < MAIN_SETTINGS_VERSION
+            ? withoutAccountEmail(migrateSettings(current))
+            : null
+        ));
         updatedAt = saved?.updatedAt || updatedAt;
         logger.info(
           { userId, from: version, to: MAIN_SETTINGS_VERSION, context: "getSettings.migrate" },

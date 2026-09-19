@@ -82,6 +82,7 @@
     "test:confirmation-boundary": "node tests/confirmationBoundary.contract.mjs",
     "e2e:panel": "node scripts/e2ePanelActors.mjs",
     "test:settings": "node tests/settingsContract.contract.mjs; node tests/inboxEventVocabulary.contract.mjs; node tests/profileActivityPrivacy.contract.mjs; node tests/verseSettingsDeclaration.contract.mjs",
+    "test:settings-writes": "node tests/settingsDocumentUpdate.contract.mjs",
     "digest:send": "node scripts/sendNotificationDigests.mjs",
     "deletion:sweep": "node scripts/runAccountDeletionSweep.mjs",
     "test:account": "node tests/accountDeletionManifest.pgproof.mjs",

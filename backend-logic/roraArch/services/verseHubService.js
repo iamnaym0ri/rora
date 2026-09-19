@@ -117,11 +117,14 @@ function listToLower(values) {
   );
 }
 
+// Merged onto the document as it stands at save time, so a concurrent save
+// elsewhere in the settings document is kept rather than written over.
 async function updateUserSettings(userId, patch) {
-  const row = await settingsModel.getSettingsRow(userId);
-  const current = row?.settings && typeof row.settings === "object" ? row.settings : {};
-  const merged = mergeSettings(current, patch);
-  const saved = await settingsModel.upsertSettingsRow(userId, merged);
+  let merged = null;
+  const saved = await settingsModel.updateSettingsDocument(userId, (current) => {
+    merged = mergeSettings(current, patch);
+    return merged;
+  });
   return saved?.settings || merged;
 }
 
