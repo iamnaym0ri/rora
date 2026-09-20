@@ -55,7 +55,7 @@
     "backend-logic/moderationArch/privilege/reviewedErasureService.js": "a8b0c2d997b400cf21a40862959c3c62d6ac1271829a77176df344155c959baf",
     "backend-logic/observerArch/contextBuilder.js": "b38596eb9e5e75ebcc472ff6254022a64b97776992996ddf53c657719687770b",
     "backend-logic/package-lock.json": "f50047c4a6b800c69251e97edabdf6dac8a0d96ef55943bd7997689c2ae4a221",
-    "backend-logic/package.json": "b3acaebae775295dd4d8805d1ba305a977150622a3d7a218ccbe87650a9ab74c",
+    "backend-logic/package.json": "60aa0c35f692e3f1b68438905f8a7696c6927a3319689f7de841e30b9565e1e1",
     "backend-logic/realtimeArch/realtimeEmit.js": "c632d4745118730126d72a5ee15de24f2dd99696feec898462268b3b991d2518",
     "backend-logic/realtimeArch/realtimeRoutes.js": "3796437951ac22ca0e82d60172cf80c06c332d306c9ed2d264fb2fac1e70df77",
     "backend-logic/roraArch/contracts/accountDeletion.js": "3f26560cafa88cce903d3d1987a52e71a1ee5411517d3c7ef5a873263b0a3d6f",
