@@ -241,6 +241,9 @@ export default function SettingsPage() {
     if (!requested) return;
     if (consumedSectionDeepLink.current === requested) return;
     if (!railSections.some((section) => section.key === requested)) return;
+    // The sections only mount once the settings have loaded; a link consumed
+    // before that would select the section in the rail and scroll nowhere.
+    if (loading) return;
 
     consumedSectionDeepLink.current = requested;
     selectSettingsSection(requested);
@@ -251,7 +254,7 @@ export default function SettingsPage() {
       { pathname: location.pathname, search: nextSearch ? `?${nextSearch}` : "" },
       { replace: true }
     );
-  }, [location.pathname, location.search, navigate, railSections, selectSettingsSection]);
+  }, [loading, location.pathname, location.search, navigate, railSections, selectSettingsSection]);
 
   useEffect(() => {
     if (!isPhone && phoneSectionKey) {

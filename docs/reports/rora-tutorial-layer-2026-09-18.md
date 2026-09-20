@@ -483,6 +483,159 @@ read as one of them; six passes over the device screenshots.
 | ESLint (tutorial module, `VersesSection.jsx`) · `vite build` (legal guard) | clean · passes |
 | Legal source bindings | `VersesSection.jsx` re-recorded (three `data-tutorial-anchor` attributes; nothing about data changes) |
 
+## Follow-up 2026-09-19 (evening): first steps that feel like something
+
+Asked, after walking the redesigned tour: *finishing a first step should feel
+like an accomplishment — confetti, a note saying what you did and a call to
+action for the next one, premium like the platform; one final celebration when
+all of them are done, and then the list disappears for good; every step should
+deep-link to the real thing (Create a Verse opens the creator); closing the
+list should fold it into a round button in the bottom-left corner that can be
+dragged anywhere, with something similar on phones; the list only ever goes
+away when it is finished or switched off in Settings (add that switch);
+subaccounts were dropped on the user unexplained; and there is too much
+Discord / Instagram / Reddit — keep that for the Verse idea and explain the
+rest some other way. By the end an average person should know what Rora is,
+why it is different and why to try it, in bite-sized pieces, without being
+talked down to.*
+
+### A first step done
+
+- **Who decides.** The server already observes each step (section 5); it now
+  also remembers which ones were **celebrated** (`tutorial.celebrated`), so a
+  step is applauded once, on whichever device sees it first, and never again
+  after a reload. `planCelebrations()` (pure, `tutorialModel.js`) compares
+  done with celebrated:
+  - steps that were already done when the list first appeared are
+    acknowledged **silently** (the baseline) — nobody is congratulated for
+    something they did last month;
+  - each newly finished step gets one celebration, in the list's order;
+  - the step that completes the set is folded into the final celebration
+    instead of getting a toast of its own: one celebration for one moment.
+  A celebration is reported to the server the moment it is on screen
+  (`acknowledge-tasks`), never during the tour or a hint (it waits for them).
+- **What it looks like** (`TutorialCelebration.jsx`, `tutorialConfetti.js`).
+  A card in the tour's own language — hairline panel, mono kicker *First step
+  done · 2 of 5*, serif title saying what the person did (*You made a Verse*),
+  one sentence on what that gives them, then *Up next* with the next open step
+  and its real button. It sits bottom-centre above the dock, stays 11 s (held
+  while hovered or focused), and is rendered on `<body>` above every sheet —
+  steps are often finished inside one (the invite sheet, the profile editor).
+- **The confetti is Rora's.** A dependency-free canvas burst of the logo's
+  four-point star, slim ribbons and sparks in the logo's rose-to-violet and
+  white — nothing from a party palette. It rises from the card's top edge and
+  falls **behind** the card, so the words stay readable; it never takes a
+  click; `prefers-reduced-motion` gets no confetti at all (the card carries
+  the news). On a light page the white pieces would vanish, so they turn to
+  ink there, as the wordmark does; the last bow keeps white over its dark
+  scrim (the stylesheet decides, the canvas reads it).
+- **The last bow.** When the fifth step falls: the page dims, the original
+  logo, *You have made Rora yours*, two corner cannons and a crown from the
+  card's top edge, one *Finish*. The list is marked finished on the server
+  (`finish-checklist`, accepted only when all five steps are accounted for)
+  and never renders again — on any device.
+
+### Every step opens the real thing
+
+| Step | Its button now |
+|------|----------------|
+| Join a Verse — *Browse the Library* | opens the hub in Library mode |
+| Make your own Verse — *Create a Verse* | opens the Verse creator |
+| Add a friend — *Find people* | goes to the Feed and puts the cursor in the people search |
+| Invite someone to a Verse — *Invite people* | opens Overview and runs the selected Verse's own invite (or share) control |
+| Make your profile yours — *Edit my profile* | opens the profile editor on your profile |
+
+Each is a one-shot token in router state that the receiving section consumes
+and strips, so Back and reload do not replay it. Only one pointer hint is
+left, as a fallback: if the selected Verse offers neither invite nor share
+(or Overview has not answered within 4 s) the tour lights where invites live
+instead. Sections announce progress the moment it happens
+(`announceFirstStepProgress()` after a friend request, a profile save, an
+invite sheet closing), so the celebration arrives while the person is still
+looking at what they did.
+
+### The list folds into a button
+
+- Closed, the list is a **56 px round button** (48 px on phones): the step
+  count inside a rim that fills as steps get done. It starts bottom-left,
+  above the dock where they would meet, beside a tablet's drawer handles.
+- It can be **dragged anywhere** (a press that travels under 5 px is a tap);
+  the place is remembered per account on that device, as an offset from the
+  nearest corner, so it survives a window resize. It can never be dropped
+  under the phone's top bar or onto the dock (`tutorialFloat.js`, pure and
+  pinned by the contract test).
+- The list **opens out of the corner the button is in**, moved in only as far
+  as it needs to fit, and wherever that is it **never comes down on the
+  dock**: from the bottom it stands on it; from the top it moves up to end
+  above it, and on a screen too short for that it stops there and scrolls
+  inside. On phones the button opens the platform's bottom sheet.
+- *Hide this list* is gone. The list leaves in exactly two ways: all five
+  steps done, or **Settings → Platform → Show My First Steps**
+  (`platform.showFirstSteps`, default on). The list's footer links there.
+  Switching it back on brings the list back with its progress intact; nothing
+  is celebrated while it is off.
+
+### The words
+
+- **Subaccounts are introduced, then explained.** Two steps on Overview,
+  before Overview itself: *This is a subaccount* lights the person's real
+  identity block in the selected Verse ("a profile just for that community,
+  with its own name, picture and bio"), then *Why a profile per Verse?*
+  ("Be a photographer in one Verse and a gamer in the next, and the two never
+  have to mix. One Rora account holds them all."). The word is never used
+  before the step that defines it (contract-checked). With no subaccount to
+  light — nothing selected on Overview, on any layout — the step becomes a
+  card of words, *In each Verse, you get a subaccount*, rather than lighting
+  a "select a slot" placeholder and calling it one; while a selected one is
+  still loading the light holds its panel and moves onto the identity block
+  when it arrives.
+- **One named comparison.** Discord and the subreddit stay where they earn
+  their place — *This is a Verse* — and nowhere else. Everything after is said
+  directly, on the real thing it describes; *Built around what it is for*
+  shows the difference with three concrete places (a gallery wall, a reading
+  room, a set of chat rooms) rather than with another product.
+- **The finale says why.** *Communities with a look of their own, a profile
+  for each one, and one home for all of it.*
+
+### Backend
+
+`contracts/onboarding.js`: the record gains `celebrated` (null until the
+baseline is taken) and `checklistFinishedAt`; two idempotent actions,
+`acknowledge-tasks` (a union, order-free) and `finish-checklist`; the payload
+reports `checklist: { dismissed, finished, celebrated }`, where `dismissed` is
+the Settings switch. `dismiss-checklist` / `restore-checklist` are still
+accepted from old tabs and no longer read. `offerTutorial.mjs --celebrate`
+re-offers the tour with an empty celebrated list, to preview the celebrations
+on an account whose steps are already done.
+
+### Verification (first steps)
+
+Checked against screenshots of every new surface (the celebration, the last
+bow, the button at rest and dragged, the list opening from each side, the
+phone sheet and button, the light theme) and refined until they sat with
+Rora's own; that last pass is what found the list coming down on the dock's
+end, the thinned-out confetti on a light page and the lit placeholder.
+
+| Check | Result |
+|-------|--------|
+| `npm run test:onboarding` | backend 39/39 · frontend 56/56 — new: the celebration plan (baseline, once-only, last step folded into the final), acknowledgement as a union, the finish rule, the Settings switch, the button's geometry (corner memory, dock, phone top bar), the list's anchor from top and bottom, one named comparison, "subaccount" defined before use and never on a placeholder, a sender and a receiver for every deep link, progress announced where it happens, confetti without a package and in the theme's paper |
+| `tests/visual/rora-tutorial.spec.ts` | 26/26 — new: each deep link opens the real control; a step done is celebrated once (and not after a reload); steps done beforehand are acknowledged silently; the last bow, then the list is gone for good; drag, reload, corner, dock; the Settings switch off and on; the list's link to it; phone drag and celebration; light theme |
+| `tests/visual/rora-tutorial-devices.spec.ts` | 14/14 screens — the story in its new order, and after it the folded button: round, on screen, ≥ 44 px on touch, clear of the dock, the phone's top bar and a tablet's edge buttons |
+| `npm run test:settings-writes` · settings contract | 7/7 · 75/76 as before (`appearance.theme`, left alone); `platform.showFirstSteps` has its declared consumer |
+| Settings page specs (`mobile-settings-phase5`, `settings-vc-polish`) | 13/14 with the new row; the one failure (`settings-vc-polish`, the danger card's `selectOption("all")` timing out) fails identically with these changes stashed — not caused here |
+| ESLint (tutorial module and touched sections) | clean (the two `react-hooks/exhaustive-deps` warnings in `ProfileSection.jsx` / `SettingsPage.jsx` predate this) |
+| `vite build` (legal guard) · legal source bindings | passes · re-recorded for the bound files touched |
+
+**One unexplained hang, recorded rather than buried.** Once, in one of four
+full runs of the device matrix, `desktop-1440x900` timed out waiting for the
+list's *Minimise* control half a second after the list had been measured open.
+The trace shows no reload, no console or page error, no request and no repaint
+after that moment, and no state path in the store closes the list by itself.
+It did not recur in 48 further runs of that flow (14 of them on the same
+screen). The spec now bounds every press to 20 s and, if the list cannot be
+folded, fails with the list's actual state (open or not, its controls, the
+page's visibility) instead of running out the clock.
+
 ## Deferred / not done
 - The dimmed page is not `inert` for screen-reader virtual cursors (keyboard
   focus is trapped; pointer input is blocked).
@@ -506,3 +659,6 @@ read as one of them; six passes over the device screenshots.
   Both fail identically at HEAD.
 - `FeedSection.jsx`: four `no-unused-vars` errors at HEAD
   (`shareTargetsError`, `sharingFriendId`, `loadShareTargets`, `sharePacketToFriend`).
+- `tests/visual/settings-vc-polish.spec.ts`: the ownership-transfer test times
+  out on `selectOption("all")` in the danger card (line 121). Fails identically
+  at `74106e0f` with the first-steps work stashed (2026-09-19).

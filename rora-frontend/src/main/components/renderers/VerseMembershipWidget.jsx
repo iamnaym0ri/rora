@@ -484,7 +484,11 @@ export default function VerseMembershipWidget({
           data-columns={sub && (membershipDetails.length > 0 || operationDetails.length > 0) ? "two" : "one"}
         >
           {sub ? (
-            <section className="main-vmw-identity-block" data-public-face={sub.isPublicFace ? "true" : "false"}>
+            <section
+              className="main-vmw-identity-block"
+              data-public-face={sub.isPublicFace ? "true" : "false"}
+              data-tutorial-anchor="subaccount-identity"
+            >
               <div className="main-vmw-section-heading">
                 <span className="main-vmw-section-icon" aria-hidden="true">
                   {sub.isPublicFace ? <Eye size={15} /> : <EyeOff size={15} />}

@@ -32,12 +32,17 @@
 .rora-checklist,
 .rora-checklist *,
 .rora-checklist *::before,
-.rora-checklist *::after {
+.rora-checklist *::after,
+.rora-celebration,
+.rora-celebration *,
+.rora-celebration *::before,
+.rora-celebration *::after {
   box-sizing: border-box;
 }
 
 .rora-tour,
-.rora-checklist {
+.rora-checklist,
+.rora-celebration {
   --tour-rose: #ff4f73;
   --tour-rose-ink: #16040b;
   /* The hub's Enter button: a rose wash, a rose hairline, light words. */
@@ -59,7 +64,8 @@
 }
 
 :root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .rora-tour,
-:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .rora-checklist {
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .rora-checklist,
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .rora-celebration {
   --tour-rose: #f03a62;
   --tour-primary-bg: rgba(240, 58, 98, 0.09);
   --tour-primary-bg-hover: rgba(240, 58, 98, 0.15);
@@ -71,8 +77,22 @@
   --tour-card-shadow: var(--rora-shadow-3);
 }
 
+/* The confetti's two "paper" pieces (tutorialConfetti.js reads these): white
+   on Rora's dark page, and still white over the last bow's dark scrim, but ink
+   where a first step is celebrated straight over a light page. */
+.rora-celebration {
+  --tour-confetti-paper: #ffffff;
+  --tour-confetti-paper-soft: #fff4f8;
+}
+
+:root[data-rora-theme="light"]:not(:has(.main-shell-root.has-shell-background)) .rora-celebration:not(.is-final) {
+  --tour-confetti-paper: #0b0f19;
+  --tour-confetti-paper-soft: #4b3a6b;
+}
+
 .rora-tour button,
-.rora-checklist button {
+.rora-checklist button,
+.rora-celebration button {
   appearance: none;
   margin: 0;
   padding: 0;
@@ -489,7 +509,8 @@
 
 .rora-tour .rora-tour-btn:focus-visible,
 .rora-tour .rora-tour-card__close:focus-visible,
-.rora-checklist button:focus-visible {
+.rora-checklist button:focus-visible,
+.rora-celebration button:focus-visible {
   outline: 2px solid var(--tour-line);
   outline-offset: 2px;
 }
@@ -733,7 +754,9 @@
   .rora-tour .rora-tour-card__main,
   .rora-tour .rora-tour-btn,
   .rora-checklist,
-  .rora-checklist * {
+  .rora-checklist *,
+  .rora-celebration,
+  .rora-celebration * {
     transition: none !important;
     animation: none !important;
   }
@@ -745,65 +768,93 @@
    pills. Rows tick themselves; nothing here is bold.
    ========================================================================== */
 
-.rora-checklist.is-floating {
+/* The button, and the panel that opens out of its corner, are placed by the
+   component (an offset from the screen corner they are nearest to). */
+.rora-checklist .rora-checklist__float {
   position: fixed;
-  left: calc(16px + env(safe-area-inset-left, 0px));
-  /* --rora-checklist-bottom lifts the list over the dock when the two would
-     meet (TutorialChecklist measures the dock). */
-  bottom: max(var(--rora-checklist-bottom, 16px), calc(16px + env(safe-area-inset-bottom, 0px)));
   /* Ordinary chrome: above the desktop dock (120) and the inbox (126), below
      every drawer, sheet and modal. */
   z-index: 150;
 }
 
-/* Tablets keep a column of edge buttons (drawer handles) at the left edge,
-   mid-height; the list stands clear of it. */
-.rora-checklist.is-floating.is-tablet {
-  left: calc(82px + env(safe-area-inset-left, 0px));
-}
-
-.rora-checklist .rora-checklist-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  padding: 0 16px 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--rora-line);
+/* Closed, the list is a round button that floats over the page and goes where
+   it is dragged. Its rim fills as steps get done; the count says the rest. */
+.rora-checklist .rora-checklist-fab {
+  position: relative;
+  width: var(--rora-fab-size, 56px);
+  height: var(--rora-fab-size, 56px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
   background: var(--rora-surface-strong);
   color: var(--rora-text-primary);
   box-shadow: var(--rora-shadow-2);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  transition: border-color 180ms ease, background-color 180ms ease;
+  cursor: grab;
+  /* A drag must move the button, not scroll the page under the finger. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 200ms var(--tour-ease), box-shadow 200ms ease;
   animation: rora-checklist-rise 360ms var(--tour-ease) backwards;
 }
 
-.rora-checklist .rora-checklist-pill:hover {
-  border-color: var(--rora-line-strong);
+.rora-checklist .rora-checklist-fab:hover {
+  transform: scale(1.04);
 }
 
-.rora-checklist .rora-checklist-pill__count {
-  padding-left: 12px;
-  border-left: 1px solid var(--rora-line);
+.rora-checklist .rora-checklist-fab.is-dragging {
+  cursor: grabbing;
+  transform: scale(1.08);
+  box-shadow: var(--rora-shadow-3);
+  transition: box-shadow 200ms ease;
+}
+
+.rora-checklist .rora-checklist-fab__rim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rora-checklist .rora-checklist-fab__rim-track {
+  fill: none;
+  stroke: var(--rora-line-strong);
+}
+
+.rora-checklist .rora-checklist-fab__rim-value {
+  fill: none;
+  stroke: var(--tour-rose);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 600ms var(--tour-ease);
+}
+
+.rora-checklist .rora-checklist-fab__count {
   font-family: var(--tour-mono);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
-  color: var(--rora-text-muted);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.rora-checklist .rora-checklist-fab__count i {
+  margin: 0 1px;
+  font-style: normal;
+  color: var(--rora-text-faint);
 }
 
 .rora-checklist .rora-checklist-panel {
   /* 360 keeps it clear of the dock on a 1280px laptop (TutorialChecklist's
-     PANEL_WIDTH is the same number). */
-  width: min(360px, calc(100vw - 32px));
+     PANEL.width is the same number). `--rora-checklist-side` / `-room` are
+     how far in from its corner the component stood it, `-floor` the room it
+     leaves at its far end (its margin, or the dock). */
+  width: min(360px, calc(100vw - var(--rora-checklist-side, 16px) - 16px));
   /* Tall enough for all five open rows on a 768px screen: a first step
      hidden below a scroll is a first step nobody sees. */
-  max-height: min(800px, calc(100dvh - var(--rora-checklist-bottom, 16px) - 16px));
+  max-height: min(800px, calc(100dvh - var(--rora-checklist-room, 16px) - var(--rora-checklist-floor, 16px)));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -815,10 +866,6 @@
   -webkit-backdrop-filter: blur(30px);
   backdrop-filter: blur(30px);
   animation: rora-checklist-rise 360ms var(--tour-ease) backwards;
-}
-
-.rora-checklist.is-tablet .rora-checklist-panel {
-  width: min(360px, calc(100vw - 98px));
 }
 
 @keyframes rora-checklist-rise {
@@ -876,28 +923,6 @@
   border-color: var(--rora-line-strong);
   background: var(--rora-fill-hover);
   color: var(--rora-text-primary);
-}
-
-.rora-checklist .rora-checklist-done {
-  margin: 0 24px 6px;
-  padding: 0 0 16px;
-  border-bottom: 1px solid var(--rora-line-hairline);
-}
-
-.rora-checklist .rora-checklist-done strong {
-  display: block;
-  font-family: var(--tour-display);
-  font-size: 1.24rem;
-  font-weight: 500;
-  line-height: 1.15;
-  color: var(--rora-text-primary);
-}
-
-.rora-checklist .rora-checklist-done p {
-  margin: 6px 0 0;
-  font-size: 0.84rem;
-  line-height: 1.55;
-  color: var(--rora-text-secondary);
 }
 
 .rora-checklist .rora-checklist-tasks {
@@ -1021,32 +1046,22 @@
   white-space: nowrap;
 }
 
-/* ── Phone: a small pill above the dock; the list opens as the shared sheet ─ */
+/* ── Phone: the same button, smaller; the list opens as the shared sheet ─── */
 
-.rora-checklist.is-phone {
-  position: fixed;
-  left: 12px;
-  bottom: calc(6px + var(--mobile-dock-height, 58px) + 10px + env(safe-area-inset-bottom, 0px));
+.rora-checklist.is-phone .rora-checklist__float {
   /* Above the phone dock (180), below the topbar (190) and every sheet. */
   z-index: 185;
 }
 
-.rora-checklist.is-phone .rora-checklist-pill {
-  min-height: 38px;
-  padding: 0 14px 0 16px;
-  gap: 10px;
-  font-size: 0.78rem;
+.rora-checklist.is-phone .rora-checklist-fab__count {
+  font-size: 0.72rem;
 }
 
-.rora-checklist.is-phone .rora-checklist-pill__count {
-  padding-left: 10px;
-}
-
-/* Hide the pill wherever the dock steps aside for the page: an open keyboard,
-   a message thread's composer, a Verse preview. */
-.main-shell-root[data-mobile-keyboard="open"] .rora-checklist.is-phone,
-.main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .rora-checklist.is-phone,
-.main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .rora-checklist.is-phone {
+/* Hide the button wherever the dock steps aside for the page: an open
+   keyboard, a message thread's composer, a Verse preview. */
+.main-shell-root[data-mobile-keyboard="open"] .rora-checklist.is-phone .rora-checklist__float,
+.main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .rora-checklist.is-phone .rora-checklist__float,
+.main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview) .rora-checklist.is-phone .rora-checklist__float {
   display: none;
 }
 
@@ -1062,10 +1077,6 @@
 
 .rora-checklist-sheet .rora-checklist-foot {
   padding: 12px 4px 4px;
-}
-
-.rora-checklist-sheet .rora-checklist-done {
-  margin: 0 4px 6px;
 }
 
 /* ── Touch: the list's buttons grow to finger size ────────────────────────── */
@@ -1100,4 +1111,340 @@
     width: 40px;
     height: 40px;
   }
+}
+
+/* ==========================================================================
+   Celebrations — a first step done, and the list's last bow.
+
+   Rendered on <body>, above every sheet and modal (a step is often finished
+   inside one), so nothing here can lean on `.main-shell-root`. Only the card
+   takes clicks. The confetti is a canvas of its own (tutorialConfetti.js).
+   Same language as the tour card: hairline panel, mono kicker, Cormorant
+   title, the hub's pills.
+   ========================================================================== */
+
+.rora-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483500;
+  pointer-events: none;
+}
+
+.rora-celebration .rora-celebration-card {
+  position: fixed;
+  left: 50%;
+  bottom: var(--rora-celebration-bottom, 24px);
+  width: min(460px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  padding: 24px 28px 22px;
+  border-radius: 22px;
+  border: 1px solid var(--rora-line);
+  background: var(--rora-surface-strong);
+  color: var(--rora-text-primary);
+  box-shadow: var(--tour-card-shadow);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  pointer-events: auto;
+  animation: rora-celebration-rise 520ms var(--tour-ease) backwards;
+}
+
+@keyframes rora-celebration-rise {
+  from { opacity: 0; transform: translate(-50%, 18px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.rora-celebration .rora-celebration-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  margin-bottom: 12px;
+}
+
+.rora-celebration .rora-celebration-card__kicker {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--tour-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  /* The one place the rose is a text colour: this is the good news. */
+  color: var(--tour-rose);
+}
+
+.rora-celebration .rora-celebration-card__kicker.is-centered {
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.rora-celebration .rora-celebration-card__count {
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--rora-text-faint);
+}
+
+.rora-celebration .rora-celebration-card__count::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 1px;
+  margin-right: 12px;
+  vertical-align: middle;
+  background: var(--rora-line-strong);
+}
+
+.rora-celebration .rora-celebration-card__close {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin-right: -6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--rora-line);
+  color: var(--rora-text-muted);
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.rora-celebration .rora-celebration-card__close:hover {
+  border-color: var(--rora-line-strong);
+  background: var(--rora-fill-hover);
+  color: var(--rora-text-primary);
+}
+
+.rora-celebration .rora-celebration-card__title {
+  margin: 0 0 10px;
+  font-family: var(--tour-display);
+  font-size: 1.95rem;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.014em;
+  color: var(--rora-text-primary);
+  text-wrap: balance;
+}
+
+.rora-celebration .rora-celebration-card__body {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 0.94rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--rora-text-secondary);
+  text-wrap: pretty;
+}
+
+/* What is worth doing next, one tap away. */
+.rora-celebration .rora-celebration-card__next {
+  margin-top: 20px;
+  padding-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--rora-line-hairline);
+}
+
+.rora-celebration .rora-celebration-card__next p {
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--rora-text-primary);
+}
+
+.rora-celebration .rora-celebration-card__next p span {
+  font-family: var(--tour-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--rora-text-faint);
+}
+
+.rora-celebration .rora-celebration-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: background-color 180ms ease, opacity 180ms ease;
+}
+
+.rora-celebration .rora-celebration-btn.is-primary {
+  border-color: var(--tour-primary-line);
+  background: var(--tour-primary-bg);
+  color: var(--tour-primary-text);
+}
+
+.rora-celebration .rora-celebration-btn.is-primary:hover {
+  background: var(--tour-primary-bg-hover);
+}
+
+.rora-celebration .rora-celebration-btn.is-solid {
+  min-height: 48px;
+  padding: 0 38px;
+  border-color: var(--tour-rose);
+  background: var(--tour-rose);
+  color: var(--tour-rose-ink);
+  font-size: 0.92rem;
+}
+
+.rora-celebration .rora-celebration-btn.is-solid:hover {
+  opacity: 0.9;
+}
+
+/* ── The last bow: a card in the middle of a dimmed page ─────────────────── */
+
+.rora-celebration.is-final {
+  pointer-events: auto;
+}
+
+.rora-celebration .rora-celebration__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--tour-scrim);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: rora-celebration-dim 420ms ease backwards;
+}
+
+@keyframes rora-celebration-dim {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Focused for screen readers when it opens; never ringed. */
+.rora-celebration .rora-celebration-card:focus {
+  outline: none;
+}
+
+.rora-celebration .rora-celebration-card.is-final {
+  bottom: auto;
+  top: 50%;
+  width: min(540px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: hidden auto;
+  padding: 34px 40px 34px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  animation-name: rora-celebration-settle;
+}
+
+@keyframes rora-celebration-settle {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 18px)); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+.rora-celebration .rora-celebration-card.is-final .rora-celebration-card__title {
+  font-size: 2.5rem;
+  margin-bottom: 14px;
+}
+
+.rora-celebration .rora-celebration-card.is-final .rora-celebration-card__body {
+  margin: 0 auto 30px;
+  max-width: 40ch;
+}
+
+/* Rora's logo on its native black, as on the tour's welcome. */
+.rora-celebration .rora-tour-logo {
+  position: relative;
+  height: 172px;
+  margin: -34px -40px 28px;
+  overflow: hidden;
+  background: #000000;
+  border-bottom: 1px solid var(--rora-line-hairline);
+}
+
+.rora-celebration .rora-tour-logo img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 190%;
+  width: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ── Phone and touch ─────────────────────────────────────────────────────── */
+
+.rora-celebration.is-phone .rora-celebration-card {
+  left: 12px;
+  right: 12px;
+  width: auto;
+  padding: 20px 22px 18px;
+  border-radius: 24px;
+  transform: none;
+  animation-name: rora-celebration-rise-phone;
+}
+
+@keyframes rora-celebration-rise-phone {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.rora-celebration.is-phone .rora-celebration-card__title {
+  font-size: 1.72rem;
+}
+
+.rora-celebration.is-phone .rora-celebration-btn {
+  min-height: 46px;
+  border-radius: 13px;
+}
+
+.rora-celebration.is-phone .rora-celebration-card.is-final {
+  top: 50%;
+  bottom: auto;
+  padding: 22px 22px 24px;
+  transform: translateY(-50%);
+  animation-name: rora-celebration-settle-phone;
+}
+
+@keyframes rora-celebration-settle-phone {
+  from { opacity: 0; transform: translateY(calc(-50% + 18px)); }
+  to { opacity: 1; transform: translateY(-50%); }
+}
+
+.rora-celebration.is-phone .rora-celebration-card.is-final .rora-celebration-card__title {
+  font-size: 2rem;
+}
+
+.rora-celebration.is-phone .rora-tour-logo {
+  height: 132px;
+  margin: -22px -22px 22px;
+}
+
+.rora-celebration.is-phone .rora-celebration-btn.is-solid {
+  width: 100%;
+}
+
+.rora-celebration.is-tablet .rora-celebration-btn,
+.rora-celebration.is-tablet .rora-celebration-card__close,
+.rora-celebration.is-phone .rora-celebration-card__close {
+  min-height: 44px;
+}
+
+.rora-celebration.is-tablet .rora-celebration-card__close,
+.rora-celebration.is-phone .rora-celebration-card__close {
+  width: 40px;
+  height: 40px;
+  min-height: 0;
 }

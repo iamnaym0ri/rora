@@ -31,6 +31,20 @@
  * membership, a friendship or friend request, an invite or referral link, a
  * profile picture or bio). A read that fails reports `done: null` — "not
  * measured" — which the client shows as still open. It never guesses done.
+ *
+ * EVERY FIRST STEP IS CELEBRATED ONCE
+ * `celebrated` lists the steps whose completion this person has already been
+ * congratulated for (or that were done before the list ever appeared, which
+ * the client acknowledges in one silent baseline — `null` means that baseline
+ * has not been taken yet). It lives here, not in a browser, so a step finished
+ * inside a Verse or on another device is still celebrated on the next visit
+ * to Main — and never twice.
+ *
+ * THE LIST LEAVES ONLY TWO WAYS
+ * When every step is done it gets one last celebration and
+ * `checklistFinishedAt` is stamped: gone for good. Before that, only the
+ * person's own setting (`platform.showFirstSteps`, in Settings) hides it;
+ * closing the list merely folds it into its button.
  */
 
 export const ONBOARDING_TUTORIAL_VERSION = 1;
@@ -42,6 +56,11 @@ export const ONBOARDING_ACTIONS = Object.freeze([
   "step",
   "skip",
   "complete",
+  "acknowledge-tasks",
+  "finish-checklist",
+  // Sent by builds from before the list moved to Settings. Still accepted (a
+  // cached tab must not get a 400) and still recorded, but no longer read:
+  // `platform.showFirstSteps` is what hides the list now.
   "dismiss-checklist",
   "restore-checklist",
 ]);
@@ -72,6 +91,13 @@ const RUN_ID = /^[a-z0-9][a-z0-9-]{7,63}$/i;
 const STEP_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const EMPTY_BIO_VALUES = new Set(["", "add bio"]);
 
+/** The task keys in `value` that exist, once each, in the list's own order. */
+function knownTaskKeys(value) {
+  if (!Array.isArray(value)) return [];
+  const given = new Set(value.filter((key) => typeof key === "string"));
+  return ONBOARDING_TASK_KEYS.filter((key) => given.has(key));
+}
+
 function isoOrNull(value) {
   if (typeof value !== "string" || !value) return null;
   const time = Date.parse(value);
@@ -100,6 +126,9 @@ export function normalizeTutorialRecord(raw) {
     updatedAt: isoOrNull(source.updatedAt),
     checklistDismissed: source.checklistDismissed === true,
     offeredAt: isoOrNull(source.offeredAt),
+    // null: the baseline has not been taken. []: taken, nothing done yet.
+    celebrated: Array.isArray(source.celebrated) ? knownTaskKeys(source.celebrated) : null,
+    checklistFinishedAt: isoOrNull(source.checklistFinishedAt),
   };
 }
 
@@ -108,8 +137,14 @@ export function normalizeTutorialRecord(raw) {
  * the first-steps list back, and `offeredAt` so every device — including one
  * that remembers answering before — opens the welcome again. Operator-only
  * (scripts/offerTutorial.mjs); no client action can reach it.
+ *
+ * The first steps start over too. By default the steps this person has
+ * already done are acknowledged silently when the list next appears (nobody is
+ * congratulated for last year's profile picture); `celebrateDone` opens the
+ * list with an empty baseline instead, so every finished step is celebrated —
+ * how an existing account previews what a newcomer will see.
  */
-export function offerTutorialRecord(record, now = new Date()) {
+export function offerTutorialRecord(record, now = new Date(), { celebrateDone = false } = {}) {
   const current = normalizeTutorialRecord(record);
   const at = now.toISOString();
   return {
@@ -120,6 +155,8 @@ export function offerTutorialRecord(record, now = new Date()) {
     startedAt: null,
     finishedAt: null,
     checklistDismissed: false,
+    celebrated: celebrateDone ? [] : null,
+    checklistFinishedAt: null,
     offeredAt: at,
     updatedAt: at,
   };
@@ -190,6 +227,20 @@ function nextTutorialRecord(current, input, now) {
         updatedAt: at,
         checklistDismissed: false,
       };
+    }
+    case "acknowledge-tasks": {
+      // Idempotent union; an empty list still takes the baseline.
+      const known = knownTaskKeys([...(current.celebrated || []), ...knownTaskKeys(input?.taskKeys)]);
+      if (current.celebrated && known.length === current.celebrated.length) return current;
+      return { ...current, celebrated: known, updatedAt: at };
+    }
+    case "finish-checklist": {
+      if (current.checklistFinishedAt) return current;
+      // The last celebration has been shown: only when every step really has
+      // been acknowledged, so a confused client cannot make the list vanish.
+      const known = knownTaskKeys([...(current.celebrated || []), ...knownTaskKeys(input?.taskKeys)]);
+      if (known.length !== ONBOARDING_TASK_KEYS.length) return current;
+      return { ...current, celebrated: known, checklistFinishedAt: at, updatedAt: at };
     }
     case "dismiss-checklist":
       return current.checklistDismissed ? current : { ...current, checklistDismissed: true, updatedAt: at };
@@ -300,21 +351,28 @@ export function deriveTaskState(facts = {}) {
 
 /**
  * Are the first-step facts worth reading on this GET? Only when something can
- * show them: a tour about to open (or resume), or a finished tour whose list
- * is still up. Everyone else — most existing accounts — costs one settings
- * read instead of ten. A client that is showing the list asks explicitly
- * (`?include=tasks`), which also covers the moment right after a tour ends,
- * before the server has heard about it.
+ * show them: a tour about to open (or resume), or an answered tour whose list
+ * is still in play (not finished, not switched off in Settings). Everyone
+ * else — most existing accounts — costs one settings read instead of ten. A
+ * client that is showing the list asks explicitly (`?include=tasks`), which
+ * also covers the moment right after a tour ends, before the server has heard
+ * about it.
  */
-export function shouldObserveTasks(record, eligible = false, requested = false) {
+export function shouldObserveTasks(record, eligible = false, requested = false, showFirstSteps = true) {
   if (requested === true || eligible === true) return true;
   const current = normalizeTutorialRecord(record);
   if (current.status === "active") return true;
-  return (current.status === "skipped" || current.status === "completed") && !current.checklistDismissed;
+  if (current.checklistFinishedAt || showFirstSteps === false) return false;
+  return current.status === "skipped" || current.status === "completed";
+}
+
+/** The person's own switch for the list (Settings → Platform). On unless they turned it off. */
+export function readShowFirstSteps(settings) {
+  return settings?.platform?.showFirstSteps !== false;
 }
 
 /** GET/PATCH /rora/main/onboarding response body. */
-export function buildOnboardingPayload({ record, eligible = false, tasks = null }) {
+export function buildOnboardingPayload({ record, eligible = false, tasks = null, showFirstSteps = true }) {
   const current = normalizeTutorialRecord(record);
   const body = {
     version: ONBOARDING_TUTORIAL_VERSION,
@@ -326,7 +384,12 @@ export function buildOnboardingPayload({ record, eligible = false, tasks = null 
       version: current.version,
       offeredAt: current.offeredAt,
     },
-    checklist: { dismissed: current.checklistDismissed },
+    checklist: {
+      // Hidden by the person's own setting — nothing else hides an unfinished list.
+      dismissed: showFirstSteps === false,
+      finished: Boolean(current.checklistFinishedAt),
+      celebrated: current.celebrated,
+    },
   };
   if (tasks) body.tasks = tasks;
   return body;

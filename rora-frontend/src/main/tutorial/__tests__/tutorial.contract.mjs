@@ -14,7 +14,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { TUTORIAL_CHAPTERS, TUTORIAL_STEPS, listStoryAnchors } from "../tutorialStory.js";
-import { TUTORIAL_TASKS } from "../tutorialTasks.js";
+import { FIRST_STEPS_FINALE, TUTORIAL_TASKS } from "../tutorialTasks.js";
 import { TUTORIAL_HINTS } from "../tutorialHints.js";
 import {
   TUTORIAL_STATUS,
@@ -23,7 +23,10 @@ import {
   isChecklistAvailable,
   isRememberedAnswerCurrent,
   isTourLaunchPath,
+  mergeCelebrated,
+  nextOpenTask,
   normalizeOnboardingPayload,
+  planCelebrations,
   resolveAutoStart,
   resolveResumeIndex,
   stepsForViewport,
@@ -31,6 +34,7 @@ import {
   withTutorialStatus,
 } from "../tutorialModel.js";
 import { SHAPE_PADDING, layoutStep, padHole, phoneFreeBand } from "../tutorialPlacement.js";
+import { clampButtonPosition, dockedPosition, panelAnchor, positionFromPoint } from "../tutorialFloat.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, "../../..");
@@ -116,7 +120,7 @@ check("an answer without tasks is not news about the tasks", () => {
   assert.equal(without.tasksIncluded, false);
   const store = readFileSync(join(TUTORIAL_DIR, "tutorialStore.js"), "utf8");
   assert.ok(store.includes('params: { include: "tasks" }'), "a refresh must ask for the tasks explicitly");
-  assert.ok(store.includes("!server.tasksIncluded"), "a refresh must ignore an answer without tasks");
+  assert.ok(store.includes("server.tasksIncluded ? server.tasks : current.data.tasks"), "a refresh must ignore an answer without tasks");
 });
 
 check("answering the tour locally closes auto-start for the rest of the visit", () => {
@@ -141,11 +145,154 @@ check("a tour offered afresh opens again even where this device answered before"
   assert.equal(normalizeOnboardingPayload({ tutorial: { status: "unseen", offeredAt: "soon" } }).tutorial.offeredAt, null);
 });
 
-check("the first-steps list appears only after the tour is answered, until hidden", () => {
+check("the first-steps list appears once the tour is answered, and leaves only two ways", () => {
   assert.equal(isChecklistAvailable(payload({})), false);
   assert.equal(isChecklistAvailable(payload({ status: "skipped" })), true);
   assert.equal(isChecklistAvailable(payload({ status: "completed" })), true);
+  // Switched off by the person in Settings…
   assert.equal(isChecklistAvailable(payload({ status: "completed" }, { checklist: { dismissed: true } })), false);
+  // …or finished: every step done and the last celebration shown.
+  assert.equal(isChecklistAvailable(payload({ status: "completed" }, { checklist: { finished: true } })), false);
+  // Closing it is neither: there is no "hide" any more, in the list or the store.
+  const list = read(join(TUTORIAL_DIR, "TutorialChecklist.jsx"));
+  assert.ok(!/Hide this list/.test(list), "closing folds the list into its button; it does not hide it");
+  assert.ok(/Turn off in Settings/.test(list), "the way to switch it off is named");
+  const store = read(join(TUTORIAL_DIR, "tutorialStore.js"));
+  assert.ok(!/dismiss-checklist/.test(store), "the store no longer hides the list");
+  const registry = read(join(SRC, "main/settings/settingsRegistry.js"));
+  assert.ok(/key: "showFirstSteps"/.test(registry), "Settings has the switch");
+  const host = read(join(TUTORIAL_DIR, "TutorialHost.jsx"));
+  assert.ok(host.includes('navigate("/settings?section=platform")'), "…and the list links to it");
+});
+
+// ─── Celebrations ────────────────────────────────────────────────────
+
+const answered = (tasks, checklist = {}) => normalizeOnboardingPayload({
+  tutorial: { status: "completed", eligible: false },
+  checklist: { dismissed: false, finished: false, celebrated: [], ...checklist },
+  tasks: Object.fromEntries(TUTORIAL_TASKS.map((task) => [task.key, { done: tasks.includes(task.key) }])),
+});
+const ALL = TUTORIAL_TASKS.map((task) => task.key);
+
+check("steps done before the list appeared are acknowledged, never applauded", () => {
+  const plan = planCelebrations(answered(["join-verse", "setup-profile"], { celebrated: null }));
+  assert.deepEqual(plan.baseline, ["join-verse", "setup-profile"]);
+  assert.deepEqual(plan.tasks, []);
+  assert.equal(plan.final, false);
+});
+
+check("a step observed done is celebrated once, in the list's order", () => {
+  const plan = planCelebrations(answered(["add-friend", "join-verse", "setup-profile"], { celebrated: ["setup-profile"] }));
+  assert.equal(plan.baseline, null);
+  assert.deepEqual(plan.tasks, ["join-verse", "add-friend"]);
+  assert.equal(plan.final, false);
+  assert.deepEqual(planCelebrations(answered(["join-verse"], { celebrated: ["join-verse"] })).tasks, [], "never twice");
+});
+
+check("the step that completes the set is folded into the last bow", () => {
+  const plan = planCelebrations(answered(ALL, { celebrated: ALL.slice(0, 3) }));
+  assert.deepEqual(plan.tasks, [ALL[3]], "the fourth gets its own moment");
+  assert.equal(plan.final, true, "the fifth is the final celebration");
+  const allAlready = planCelebrations(answered(ALL, { celebrated: null }));
+  assert.deepEqual(allAlready.tasks, []);
+  assert.equal(allAlready.final, true, "an account with everything done gets the bow, once");
+});
+
+check("nothing is celebrated before the tour is answered, while switched off, once finished, or unobserved", () => {
+  const none = { baseline: null, tasks: [], final: false };
+  assert.deepEqual(planCelebrations(payload({}, { tasks: { "join-verse": { done: true } } })), none);
+  assert.deepEqual(planCelebrations(answered(["join-verse"], { dismissed: true })), none);
+  assert.deepEqual(planCelebrations(answered(ALL, { finished: true })), none);
+  const unobserved = normalizeOnboardingPayload({ tutorial: { status: "completed" }, checklist: { celebrated: [] }, tasks: null });
+  assert.deepEqual(planCelebrations(unobserved), none);
+});
+
+check("celebrated steps only ever accumulate, whichever side saw them first", () => {
+  assert.equal(mergeCelebrated(null, null), null);
+  assert.deepEqual(mergeCelebrated(null, []), []);
+  assert.deepEqual(mergeCelebrated(["add-friend"], ["join-verse", "nope"]), ["join-verse", "add-friend"]);
+});
+
+check("every step says what was done, and the celebration offers the next open one", () => {
+  for (const task of TUTORIAL_TASKS) {
+    assert.ok(task.doneTitle && task.doneTitle.length <= 48, `${task.key}: doneTitle missing or too long for the card`);
+    assert.ok(task.doneBody && task.doneBody.length <= 120, `${task.key}: doneBody missing or too long`);
+  }
+  assert.ok(FIRST_STEPS_FINALE.title && FIRST_STEPS_FINALE.body.length <= 140);
+  assert.equal(nextOpenTask({ "join-verse": { done: true } }).key, "create-verse");
+  // Blocked steps are never offered: with nothing joined or made, inviting waits.
+  assert.notEqual(nextOpenTask({ "create-verse": { done: false } })?.key, "invite-to-verse");
+  assert.equal(nextOpenTask(Object.fromEntries(ALL.map((key) => [key, { done: true }]))), null);
+});
+
+check("Rora's confetti is its own: the logo's palette, no library, silent under reduced motion", () => {
+  const confetti = read(join(TUTORIAL_DIR, "tutorialConfetti.js"));
+  assert.ok(confetti.includes('"#ff4f73"'), "the rose of Rora's calls to action leads the palette");
+  assert.ok(!/from "canvas-confetti"|from "react-confetti"/.test(confetti), "no confetti package");
+  assert.ok(/prefers-reduced-motion/.test(confetti), "reduced motion means no confetti");
+  assert.ok(/pointer-events:none/.test(confetti), "the canvas never takes a click");
+  // White pieces vanish on a light page: there they are ink, except over the last bow's dark scrim.
+  assert.ok(/--tour-confetti-paper/.test(confetti), "the paper colours come from the celebration's layer");
+  const css = read(join(TUTORIAL_DIR, "tutorial.css"));
+  assert.match(css, /data-rora-theme="light"\][^{]*\.rora-celebration:not\(\.is-final\)\s*\{[^}]*--tour-confetti-paper:\s*#0b0f19/, "ink on a light page");
+  const pkg = JSON.parse(read(join(SRC, "../package.json")));
+  assert.ok(!Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).some((name) => /confetti/i.test(name)));
+});
+
+// ─── The floating button ─────────────────────────────────────────────
+
+const SCREEN = { width: 1440, height: 900 };
+const DOCK = { left: 432, top: 814, width: 576, height: 76 };
+
+check("the button starts in the bottom-left corner, above the dock only where they would meet", () => {
+  assert.deepEqual(dockedPosition({ size: 56, viewport: SCREEN, dock: DOCK }), { h: "left", v: "bottom", dx: 16, dy: 16 });
+  const phone = { width: 390, height: 844 };
+  const phoneDock = { left: 26, top: 780, width: 338, height: 58 };
+  const start = dockedPosition({ size: 48, inset: 12, viewport: phone, dock: phoneDock });
+  assert.equal(start.h, "left");
+  assert.ok(phone.height - start.dy <= phoneDock.top - 8, "a phone's dock spans the screen, so the button stands on it");
+});
+
+check("it goes where it is dragged, stays on screen, and never covers the dock or a phone's top bar", () => {
+  const dropped = positionFromPoint({ left: 1300, top: 40 }, { size: 56, viewport: SCREEN });
+  assert.deepEqual(dropped, { h: "right", v: "top", dx: 84, dy: 40 }, "remembered from its nearest corner");
+  const offscreen = clampButtonPosition({ h: "right", v: "top", dx: -200, dy: -50 }, { size: 56, viewport: SCREEN });
+  assert.ok(offscreen.dx >= 8 && offscreen.dy >= 8);
+  const onDock = clampButtonPosition(positionFromPoint({ left: 700, top: 830 }, { size: 56, viewport: SCREEN }), { size: 56, viewport: SCREEN, dock: DOCK });
+  assert.ok(SCREEN.height - onDock.dy <= DOCK.top, "dropped on the dock, it settles above it");
+  const phone = { width: 390, height: 844 };
+  const underBar = clampButtonPosition({ h: "left", v: "top", dx: 20, dy: 10 }, { size: 48, viewport: phone, topbar: { left: 0, top: 0, width: 390, height: 57 } });
+  assert.ok(underBar.dy >= 57, "never under the phone's top bar");
+});
+
+check("the list opens out of the button's corner, moved in only as far as it needs", () => {
+  const corner = panelAnchor({ h: "left", v: "bottom", dx: 16, dy: 16 }, { viewport: SCREEN, width: 360, height: 760, dock: DOCK });
+  assert.deepEqual(corner, { h: "left", v: "bottom", dx: 16, dy: 16, floor: 16 }, "clear of the dock on a laptop: stays in its corner");
+  const parked = panelAnchor({ h: "right", v: "bottom", dx: 600, dy: 420 }, { viewport: SCREEN, width: 360, height: 760 });
+  assert.equal(parked.h, "right");
+  assert.ok(parked.dy <= SCREEN.height - 760 - 16, "a button parked mid-screen does not squeeze the list");
+  const tablet = { width: 820, height: 1180 };
+  const tabletDock = { left: 150, top: 1097, width: 520, height: 68 };
+  const lifted = panelAnchor({ h: "left", v: "bottom", dx: 82, dy: 16 }, { viewport: tablet, width: 360, height: 760, dock: tabletDock });
+  assert.ok(tablet.height - lifted.dy <= tabletDock.top, "where it would cross the dock it stands on top of it");
+});
+
+check("a list hanging from the top never comes down on the dock", () => {
+  // The button was dragged up and to the right, far enough in to stand over the dock's end.
+  const dragged = { h: "right", v: "top", dx: 114, dy: 300 };
+  const tall = panelAnchor(dragged, { viewport: SCREEN, width: 360, height: 760, dock: DOCK });
+  assert.equal(tall.v, "top", "it keeps its corner");
+  assert.ok(tall.dy + 760 <= DOCK.top, "on a screen with the room it moves up until it ends above the dock");
+  assert.ok(SCREEN.height - tall.floor <= DOCK.top, "and may never grow past the dock's top");
+  const laptop = { width: 1280, height: 720 };
+  const laptopDock = { left: 352, top: 634, width: 576, height: 76 };
+  const short = panelAnchor(dragged, { viewport: laptop, width: 360, height: 760, dock: laptopDock });
+  assert.equal(short.dy, 16, "too short for that: it goes as high as the list goes");
+  assert.ok(laptop.height - short.floor <= laptopDock.top, "and stops above the dock, scrolling inside");
+  const clear = panelAnchor({ h: "right", v: "top", dx: 16, dy: 300 }, { viewport: SCREEN, width: 360, height: 760, dock: DOCK });
+  assert.equal(clear.floor, 16, "beside the dock it keeps only its own margin");
+  const css = readFileSync(new URL("../tutorial.css", import.meta.url), "utf8");
+  assert.match(css, /max-height:[^;]*--rora-checklist-room[^;]*--rora-checklist-floor/, "the panel's height honours both ends");
 });
 
 check("run ids satisfy the server's pattern", () => {
@@ -216,18 +363,38 @@ check("no step says too much: at most two short paragraphs", () => {
   }
 });
 
-check("ideas are compared to things people already use, by name, not to poetic images", () => {
-  const FAMILIAR = /\b(Discord|Reddit|subreddits?|Instagram|servers?|DMs)\b/;
-  const concepts = ["what-is-a-verse", "why-verses", "verse-hub", "your-verses", "library", "make-a-verse", "a-profile-for-each-place", "feed", "profile", "overview", "messages"];
-  for (const id of concepts) {
-    const step = TUTORIAL_STEPS.find((entry) => entry.id === id);
-    assert.ok(step, `${id}: step is gone`);
-    for (const [where, body] of [["", step.body], ...Object.entries(step.bodyByViewport || {})]) {
-      assert.ok(FAMILIAR.test(body.join(" ")), `${id}${where ? ` (${where})` : ""}: no comparison to something familiar`);
-    }
-  }
-  const copy = TUTORIAL_STEPS.flatMap((step) => [step.title, ...step.body, ...Object.values(step.bodyByViewport || {}).flat()]).join("\n");
+check("one named comparison carries the core idea; the rest of the tour describes Rora, not other products", () => {
+  const NAMED = /\b(Discord|Reddit|subreddits?|Instagram|TikTok|Twitter|Facebook|WhatsApp|Slack)\b/;
+  const copyOf = (step) => [step.title, step.titleWhenUnlit || "", ...step.body, ...Object.values(step.bodyByViewport || {}).flat(), ...(step.bodyWithoutSteps || [])].join(" ");
+  const verse = TUTORIAL_STEPS.find((step) => step.id === "what-is-a-verse");
+  assert.ok(NAMED.test(verse.body.join(" ")), "the Verse is pinned to something the reader already uses");
+  const naming = TUTORIAL_STEPS.filter((step) => NAMED.test(copyOf(step))).map((step) => step.id);
+  assert.ok(naming.length <= 2, `other products are named in ${naming.length} steps (${naming.join(", ")}); two at most`);
+  const copy = TUTORIAL_STEPS.map(copyOf).join("\n");
   assert.ok(!/\b(passport|keyring|morning paper|architect|city guide|clubhouse|café)\b/i.test(copy), "an image the reader has to decode crept back in");
+});
+
+check("a word Rora invented is defined, on the real thing, before anything else uses it", () => {
+  const copyOf = (step) => [step.title, step.titleWhenUnlit || "", ...step.body, ...Object.values(step.bodyByViewport || {}).flat()].join(" ");
+  const firstMention = TUTORIAL_STEPS.find((step) => /subaccount/i.test(copyOf(step)));
+  assert.equal(firstMention.id, "a-profile-for-each-place", "the first step to say 'subaccount' must be the one that explains it");
+  assert.equal(firstMention.kind, "spotlight", "…by lighting the person's own");
+  assert.deepEqual([...firstMention.target], ["subaccount-identity", "subaccount-card"]);
+  assert.ok(/profile/i.test(firstMention.body.join(" ")) && /name, picture and bio/.test(firstMention.body.join(" ")), "it says what one is");
+  assert.ok(firstMention.titleWhenUnlit && firstMention.missingWhen?.length, "and still explains it when there is none to light");
+  // A placeholder is not a subaccount: with none selected, Overview's panel (desktop) and
+  // widget (tablet) carry the empty mark instead, as the phone's empty state does.
+  const overview = read(join(SRC, "main/sections/OverviewSection.jsx"));
+  const conditional = overview.match(/data-tutorial-anchor=\{selectedSubaccount \? "subaccount-card" : "overview-empty"\}/g) || [];
+  assert.equal(conditional.length, 2, "the detail panel and the tablet widget are only a subaccount when one is selected");
+  assert.ok(!/data-tutorial-anchor="subaccount-card"/.test(overview), "never unconditionally");
+  const why = TUTORIAL_STEPS[TUTORIAL_STEPS.indexOf(firstMention) + 1];
+  assert.equal(why.id, "why-subaccounts", "then why one per Verse");
+  const verseFirst = TUTORIAL_STEPS.find((step) => step.kind !== "intro");
+  assert.equal(verseFirst.title, "This is a Verse");
+  // The finale leaves the newcomer able to say what Rora is, and why it is different.
+  const finale = TUTORIAL_STEPS.at(-1).body.join(" ");
+  assert.ok(/look of their own/.test(finale) && /profile for each/.test(finale) && /one home/.test(finale));
 });
 
 check("every chapter has at least one step", () => {
@@ -409,14 +576,35 @@ check("every art key a step names exists", () => {
   }
 });
 
-check("every task action and hint has a handler in the host", () => {
+check("every first step opens the real thing, not a page to go looking on", () => {
   const host = read(join(TUTORIAL_DIR, "TutorialHost.jsx"));
   for (const task of TUTORIAL_TASKS) {
     assert.ok(host.includes(`case "${task.action}":`), `task ${task.key}: no handler for '${task.action}'`);
   }
-  for (const key of Object.keys(TUTORIAL_HINTS)) {
-    assert.ok(host.includes(`showTutorialHint("${key}")`), `hint '${key}' is never shown`);
+  // Each deep link has a sender in the host and a receiver in the section.
+  const LINKS = [
+    ["openVerseLibrary", "main/MainContext.jsx"],
+    ["openVerseCreator", "main/sections/VersesSection.jsx"],
+    ["openVerseInvite", "main/sections/OverviewSection.jsx"],
+    ["openProfileEditor", "main/sections/ProfileSection.jsx"],
+  ];
+  for (const [token, file] of LINKS) {
+    assert.ok(host.includes(token), `the host never sends ${token}`);
+    assert.ok(read(join(SRC, file)).includes(`location.state?.${token}`), `${file} never receives ${token}`);
   }
+  assert.ok(host.includes("MAIN_SEARCH_FOCUS_EVENT"), "Find people puts the cursor in the people search");
+  // The one pointer left is asked for by Overview when it cannot open an invite.
+  assert.deepEqual(Object.keys(TUTORIAL_HINTS), ["invite"]);
+  assert.ok(read(join(SRC, "main/sections/OverviewSection.jsx")).includes('requestFirstStepHint("invite")'));
+  assert.ok(host.includes("FIRST_STEPS_HINT_EVENT"), "…and the host listens");
+});
+
+check("the surfaces where a step gets done say so, so the celebration is immediate", () => {
+  for (const file of ["main/MainShell.jsx", "main/sections/ProfileSection.jsx", "main/sections/OverviewSection.jsx"]) {
+    assert.ok(read(join(SRC, file)).includes("announceFirstStepProgress()"), `${file} never announces progress`);
+  }
+  const host = read(join(TUTORIAL_DIR, "TutorialHost.jsx"));
+  assert.ok(host.includes("FIRST_STEPS_REFRESH_EVENT"), "the host listens for it");
 });
 
 check("a task that needs another only names tasks that exist", () => {

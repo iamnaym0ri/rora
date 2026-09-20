@@ -455,6 +455,15 @@ const SECTION_DEFINITIONS = [
         defaultValue: [],
         companion: true,
       },
+      {
+        key: "showFirstSteps",
+        label: "Show My First Steps",
+        type: "boolean",
+        defaultValue: true,
+        control: "toggle",
+        enforced: true,
+        description: "The short to-do list from the tour. It leaves by itself once every step is done; turn it off to hide it sooner.",
+      },
     ],
   },
   {

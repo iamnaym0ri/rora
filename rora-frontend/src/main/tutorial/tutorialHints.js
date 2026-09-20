@@ -1,25 +1,13 @@
-// One-step spotlights for the first-steps list. A task button that only
-// changed page would leave a newcomer on a busy screen with no idea which
-// control mattered; a hint shows the control, says one sentence about it, and
-// gets out of the way. Same layer and anchors as the tour (TutorialLayer), so
-// the contract test covers these targets too.
+// One-step pointers for the first-steps list, on the same layer and anchors
+// as the tour (TutorialLayer), so the contract test covers their targets too.
 //
-// `bodyByViewport` exists because the same task is reached differently: on a
-// desktop the edit button hides behind the profile's ⋮ menu, on a phone it is
-// right there.
+// A first step opens the real thing (the Library, Verse Studio, the people
+// search, the invite sheet, the profile editor). A pointer is only for the one
+// case where that cannot be done for the person: inviting needs a Verse that
+// is theirs to invite into, and when the Verse on screen is not one, Overview
+// asks for this pointer instead of failing silently.
 
 export const TUTORIAL_HINTS = Object.freeze({
-  "find-people": Object.freeze({
-    id: "hint-find-people",
-    kind: "spotlight",
-    section: "feed",
-    target: Object.freeze(["main-search"]),
-    title: "Find people you know",
-    body: Object.freeze([
-      "Search for someone by name. Tap Add friend beside them, or open their profile and send a friend request from there.",
-    ]),
-    primaryLabel: "Start searching",
-  }),
   invite: Object.freeze({
     id: "hint-invite",
     kind: "spotlight",
@@ -27,22 +15,8 @@ export const TUTORIAL_HINTS = Object.freeze({
     target: Object.freeze(["overview-invite", "overview-cards"]),
     title: "Invite someone into a Verse",
     body: Object.freeze([
-      "Pick one of your Verses here, then choose Invite. You can send the invite to a friend on Rora or share the link anywhere.",
+      "Pick a Verse you own, or a public one, then choose Invite or Share. Send it to a friend on Rora, or copy the link anywhere.",
     ]),
-    primaryLabel: "Got it",
-  }),
-  "setup-profile": Object.freeze({
-    id: "hint-setup-profile",
-    kind: "spotlight",
-    section: "profile",
-    target: Object.freeze(["profile-edit", "profile-identity"]),
-    title: "Make your profile yours",
-    body: Object.freeze([
-      "Open your profile actions and choose Edit profile to add a picture and a short bio.",
-    ]),
-    bodyByViewport: Object.freeze({
-      phone: Object.freeze(["Tap Edit profile to add a picture and a short bio, so people know it is you."]),
-    }),
     primaryLabel: "Got it",
   }),
 });

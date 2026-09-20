@@ -62,6 +62,7 @@ import useMobileViewport from "./mobile/useMobileViewport.js";
 import useMessagesUnread from "./messages/useMessagesUnread.js";
 import { MobileActionSheet, MobileBottomSheet, MobileOverlayStack } from "./mobile/MobileOverlayPrimitives.jsx";
 import TutorialHost, { MAIN_SEARCH_FOCUS_EVENT } from "./tutorial/TutorialHost.jsx";
+import { announceFirstStepProgress } from "./tutorial/tutorialEvents.js";
 import { startTutorial } from "./tutorial/tutorialStore.js";
 import "./main.css";
 
@@ -1642,6 +1643,8 @@ function MainShellInner({ customStageContent = null }) {
       await axios.post("/rora/main/notifications", { notification });
       toast.success(`Friend request sent to @${receiverUsername}`);
       clearSearchUi();
+      // "Add a friend" is one of the first steps; let it tick (and celebrate) now.
+      announceFirstStepProgress();
     } catch (error) {
       if (Number.isFinite(userId)) {
         setPendingSearchRequestsById((prev) => {
@@ -2234,7 +2237,6 @@ function MainShellInner({ customStageContent = null }) {
           <div
             className={`main-top-search-wrap${useTabletQuickAccess && quickAccessDropdownOpen ? " is-tablet-compressed" : ""}${isVerseBrowseChrome ? " is-verse-browse" : ""}`}
             ref={searchSurfaceRef}
-            data-tutorial-anchor="main-search"
           >
             <TopChromeSearch
               searchQuery={topChromeSearchValue}
@@ -2657,7 +2659,6 @@ function MainShellInner({ customStageContent = null }) {
                 ref={mobileSearchButtonRef}
                 type="button"
                 className="main-mobile-icon-btn"
-                data-tutorial-anchor="main-search"
                 aria-label={`Open ${topChromePlaceholder}`}
                 aria-expanded={mobileSearchSheetOpen}
                 onClick={openMobileSearchSheet}

@@ -19,6 +19,7 @@ import {
   isProfileCustomized,
   isTutorialEligible,
   normalizeTutorialRecord,
+  readShowFirstSteps,
   resolveAutoStartSince,
   shouldObserveTasks,
 } from "../contracts/onboarding.js";
@@ -159,10 +160,12 @@ async function readAccountCreatedAt(userId) {
  */
 async function writeTutorialRecord(userId, action, now = new Date()) {
   let record = null;
+  let showFirstSteps = true;
   await settingsModel.updateSettingsDocument(userId, (current) => {
     const stored = migrateSettings(current);
     const result = applyTutorialAction(stored?.onboarding?.tutorial, action, now);
     record = result.record;
+    showFirstSteps = readShowFirstSteps(stored);
     if (!result.changed) return null;
     return {
       ...stored,
@@ -172,7 +175,7 @@ async function writeTutorialRecord(userId, action, now = new Date()) {
       },
     };
   });
-  return record;
+  return { record, showFirstSteps };
 }
 
 export async function getOnboarding(req, res) {
@@ -187,10 +190,11 @@ export async function getOnboarding(req, res) {
     const record = normalizeTutorialRecord(row?.settings?.onboarding?.tutorial);
     const eligible = isTutorialEligible(record, createdAt, resolveAutoStartSince());
     const requested = String(req.query?.include || "") === "tasks";
-    const tasks = shouldObserveTasks(record, eligible, requested)
+    const showFirstSteps = readShowFirstSteps(row?.settings);
+    const tasks = shouldObserveTasks(record, eligible, requested, showFirstSteps)
       ? deriveTaskState(await loadTaskFacts(userId))
       : null;
-    return res.status(200).json(buildOnboardingPayload({ record, eligible, tasks }));
+    return res.status(200).json(buildOnboardingPayload({ record, eligible, tasks, showFirstSteps }));
   } catch (error) {
     // The client treats any failure as "unknown" and keeps the tour closed.
     logger.error({ err: error, userId, context: "getOnboarding" }, "Failed to load onboarding");
@@ -203,10 +207,11 @@ export async function updateOnboarding(req, res) {
   if (!Number.isInteger(userId) || userId <= 0) return res.status(401).json({ message: "Unauthorized" });
 
   try {
-    const record = await writeTutorialRecord(userId, req.body);
+    const { record, showFirstSteps } = await writeTutorialRecord(userId, req.body);
     return res.status(200).json(buildOnboardingPayload({
       record,
       eligible: record.status === "active",
+      showFirstSteps,
     }));
   } catch (error) {
     if (error?.code === "40001") {

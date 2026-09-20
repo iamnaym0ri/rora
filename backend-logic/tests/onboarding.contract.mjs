@@ -26,6 +26,7 @@ import {
   isTutorialEligible,
   normalizeTutorialRecord,
   offerTutorialRecord,
+  readShowFirstSteps,
   resolveAutoStartSince,
   shouldObserveTasks,
 } from "../roraArch/contracts/onboarding.js";
@@ -265,11 +266,15 @@ check("the ten fact reads run only when something can show them", () => {
   // A tour about to open, or left part-way.
   assert.equal(shouldObserveTasks(null, true), true);
   assert.equal(shouldObserveTasks({ status: "active", runId: RUN_A, stepId: "feed" }, false), true);
-  // A finished tour with its list up; not once the list is hidden.
+  // An answered tour with its list in play; not once the list has taken its
+  // last bow, and not while the person has it switched off in Settings.
   assert.equal(shouldObserveTasks({ status: "completed" }, false), true);
-  assert.equal(shouldObserveTasks({ status: "skipped", checklistDismissed: true }, false), false);
+  assert.equal(shouldObserveTasks({ status: "completed", checklistFinishedAt: T0.toISOString() }, false), false);
+  assert.equal(shouldObserveTasks({ status: "skipped" }, false, false, false), false);
+  // The old per-record "hidden" flag no longer hides anything.
+  assert.equal(shouldObserveTasks({ status: "skipped", checklistDismissed: true }, false), true);
   // The client showing the list can always ask.
-  assert.equal(shouldObserveTasks({ status: "skipped", checklistDismissed: true }, false, true), true);
+  assert.equal(shouldObserveTasks({ status: "skipped" }, false, true, false), true);
   const service = read("backend-logic/roraArch/services/onboardingService.js");
   assert.ok(/include \|\| ""\) === "tasks"/.test(service), "the GET must honour ?include=tasks");
 });
@@ -279,18 +284,82 @@ check("the payload says 'unseen' for an unanswered record and omits tasks on wri
   assert.equal(body.tutorial.status, "unseen");
   assert.equal(body.tutorial.eligible, true);
   assert.equal(body.tasks, undefined);
-  assert.equal(body.checklist.dismissed, false);
+  assert.deepEqual(body.checklist, { dismissed: false, finished: false, celebrated: null });
+});
+
+// ─── The first steps: celebrated once, gone only when done ───────────
+
+const ALL_TASKS = [...ONBOARDING_TASK_KEYS];
+
+check("the baseline is taken once, even when nothing is done yet", () => {
+  assert.equal(normalizeTutorialRecord({ status: "completed" }).celebrated, null, "no baseline yet");
+  const baseline = applyTutorialAction({ status: "completed" }, { action: "acknowledge-tasks", taskKeys: [] }, T0);
+  assert.equal(baseline.changed, true);
+  assert.deepEqual(baseline.record.celebrated, [], "an empty list still takes the baseline");
+  const again = applyTutorialAction(baseline.record, { action: "acknowledge-tasks", taskKeys: [] }, T1);
+  assert.equal(again.changed, false, "a repeat writes nothing");
+});
+
+check("acknowledging a step is a union: never twice, never an unknown step", () => {
+  let record = next({ status: "completed", celebrated: [] }, { action: "acknowledge-tasks", taskKeys: ["add-friend"] });
+  record = next(record, { action: "acknowledge-tasks", taskKeys: ["add-friend", "join-verse", "make-coffee"] });
+  assert.deepEqual(record.celebrated, ["join-verse", "add-friend"], "kept in the list's own order");
+  assert.equal(applyTutorialAction(record, { action: "acknowledge-tasks", taskKeys: ["join-verse"] }, T1).changed, false);
+  assert.deepEqual(normalizeTutorialRecord({ celebrated: ["nope", "join-verse", "join-verse"] }).celebrated, ["join-verse"]);
+});
+
+check("the list takes its last bow only when every step has been acknowledged", () => {
+  const early = applyTutorialAction({ status: "completed", celebrated: ["join-verse"] }, { action: "finish-checklist" }, T0);
+  assert.equal(early.changed, false, "a confused client cannot make an unfinished list vanish");
+  const done = applyTutorialAction(
+    { status: "completed", celebrated: ["join-verse", "create-verse", "add-friend"] },
+    { action: "finish-checklist", taskKeys: ["invite-to-verse", "setup-profile"] },
+    T1,
+  );
+  assert.equal(done.changed, true);
+  assert.equal(done.record.checklistFinishedAt, T1.toISOString());
+  assert.deepEqual(done.record.celebrated, ALL_TASKS);
+  assert.equal(applyTutorialAction(done.record, { action: "finish-checklist", taskKeys: ALL_TASKS }, T0).changed, false, "forever means once");
+  assert.equal(buildOnboardingPayload({ record: done.record }).checklist.finished, true);
+});
+
+check("only the person's own setting hides an unfinished list", () => {
+  assert.equal(readShowFirstSteps({}), true);
+  assert.equal(readShowFirstSteps({ platform: { showFirstSteps: true } }), true);
+  assert.equal(readShowFirstSteps({ platform: { showFirstSteps: false } }), false);
+  assert.equal(buildOnboardingPayload({ record: { status: "completed" }, showFirstSteps: false }).checklist.dismissed, true);
+  // The flag older builds wrote is kept but no longer read.
+  assert.equal(buildOnboardingPayload({ record: { status: "completed", checklistDismissed: true } }).checklist.dismissed, false);
+  assert.equal(buildDefaults().platform.showFirstSteps, true);
+  assert.equal(validatePatch("platform", { showFirstSteps: false }).valid, true, "it is the person's to change");
+  const service = read("backend-logic/roraArch/services/onboardingService.js");
+  assert.ok(service.includes("readShowFirstSteps(row?.settings)"), "the GET must read the setting");
+  assert.ok(service.includes("showFirstSteps = readShowFirstSteps(stored)"), "…and so must the PATCH answer");
+});
+
+check("a fresh offer starts the first steps over; celebrateDone opens them with an empty baseline", () => {
+  const finished = { status: "completed", celebrated: ALL_TASKS, checklistFinishedAt: T0.toISOString() };
+  const offered = offerTutorialRecord(finished, T1);
+  assert.equal(offered.celebrated, null, "steps already done are acknowledged silently next time");
+  assert.equal(offered.checklistFinishedAt, null);
+  const preview = offerTutorialRecord(finished, T1, { celebrateDone: true });
+  assert.deepEqual(preview.celebrated, [], "every finished step will be celebrated");
 });
 
 // ─── Request body ────────────────────────────────────────────────────
 
 check("the PATCH body is strict and tied to a run", () => {
   assert.ok(onboardingUpdateSchema.safeParse({ action: "start", runId: RUN_A, stepId: "feed" }).success);
-  assert.ok(onboardingUpdateSchema.safeParse({ action: "dismiss-checklist" }).success);
+  assert.ok(onboardingUpdateSchema.safeParse({ action: "dismiss-checklist" }).success, "older builds still send it");
+  assert.ok(onboardingUpdateSchema.safeParse({ action: "acknowledge-tasks", taskKeys: [] }).success);
+  assert.ok(onboardingUpdateSchema.safeParse({ action: "acknowledge-tasks", taskKeys: ["join-verse"] }).success);
+  assert.ok(!onboardingUpdateSchema.safeParse({ action: "acknowledge-tasks" }).success, "acknowledging needs the steps");
+  assert.ok(!onboardingUpdateSchema.safeParse({ action: "acknowledge-tasks", taskKeys: ["make-coffee"] }).success, "unknown steps are refused");
+  assert.ok(onboardingUpdateSchema.safeParse({ action: "finish-checklist", taskKeys: ["join-verse"] }).success);
   assert.ok(!onboardingUpdateSchema.safeParse({ action: "skip" }).success, "skip needs a run id");
   assert.ok(!onboardingUpdateSchema.safeParse({ action: "step", runId: RUN_A }).success, "step needs a step id");
   assert.ok(!onboardingUpdateSchema.safeParse({ action: "complete", runId: RUN_A, status: "completed" }).success, "unknown keys are refused");
-  assert.deepEqual([...ONBOARDING_ACTIONS].sort(), ["complete", "dismiss-checklist", "restore-checklist", "skip", "start", "step"]);
+  assert.deepEqual([...ONBOARDING_ACTIONS].sort(), ["acknowledge-tasks", "complete", "dismiss-checklist", "finish-checklist", "restore-checklist", "skip", "start", "step"]);
 });
 
 // ─── Seams ───────────────────────────────────────────────────────────

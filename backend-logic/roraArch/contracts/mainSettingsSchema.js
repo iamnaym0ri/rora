@@ -143,6 +143,10 @@ const SCHEMA = {
       positiveItems: true,
       maxItems: 100,
     },
+    // The first-steps list the tour hands over. It leaves by itself once every
+    // step is done; until then this is the only thing that hides it (closing
+    // the list just folds it into its button). Read by contracts/onboarding.js.
+    showFirstSteps: { type: "boolean", default: true },
   },
   verses: {
     defaultVerse: { type: "string", default: null, nullable: true },
@@ -185,6 +189,10 @@ const SCHEMA = {
         checklistDismissed: { type: "boolean", default: false },
         // Set when an operator offers the tour afresh (scripts/offerTutorial.mjs).
         offeredAt: { type: "string", default: null, nullable: true },
+        // First steps already celebrated (null until the baseline is taken),
+        // and when the finished list took its last bow.
+        celebrated: { type: "array", default: null, nullable: true },
+        checklistFinishedAt: { type: "string", default: null, nullable: true },
       },
     },
   },

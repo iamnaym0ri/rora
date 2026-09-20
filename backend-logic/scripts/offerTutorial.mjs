@@ -12,9 +12,16 @@
  * landing meanwhile is re-read, never overwritten), then reads the row back
  * to prove the write landed in the database. Dry-run by default.
  *
+ * The first steps start over with it. Steps the account has already done are
+ * acknowledged silently when the list next appears; `--celebrate` opens the
+ * list with an empty baseline instead, so each finished step gets its
+ * celebration (and, if all are done, the final one) — how an existing account
+ * previews what a newcomer will see.
+ *
  * Run from backend-logic/ (its .env picks the database):
- *   node scripts/offerTutorial.mjs --user <username|id>           # report only
- *   node scripts/offerTutorial.mjs --user <username|id> --apply   # write
+ *   node scripts/offerTutorial.mjs --user <username|id>                       # report only
+ *   node scripts/offerTutorial.mjs --user <username|id> --apply               # write
+ *   node scripts/offerTutorial.mjs --user <username|id> --celebrate --apply   # …and replay the celebrations
  */
 import { supabase } from "../shared/db.js";
 import * as settingsModel from "../roraArch/models/settingsModel.js";
@@ -28,6 +35,7 @@ import {
 
 const args = process.argv.slice(2);
 const APPLY = args.includes("--apply");
+const CELEBRATE = args.includes("--celebrate");
 const userIndex = args.indexOf("--user");
 const USER = userIndex >= 0 ? String(args[userIndex + 1] || "").trim() : "";
 
@@ -102,10 +110,11 @@ if (!row) fail(`account ${account.id} has no settings row yet; it will get the t
 const since = resolveAutoStartSince();
 const before = normalizeTutorialRecord(row.settings?.onboarding?.tutorial);
 const now = new Date();
-const planned = offerTutorialRecord(before, now);
+const planned = offerTutorialRecord(before, now, { celebrateDone: CELEBRATE });
 
 console.log(JSON.stringify({
   mode: APPLY ? "apply" : "dry-run",
+  celebrateStepsAlreadyDone: CELEBRATE,
   account: { id: account.id, username: account.username, createdAt: account.created_at },
   autoStartSince: since.toISOString(),
   now: {
@@ -126,7 +135,7 @@ if (!APPLY) {
 let written = null;
 await settingsModel.updateSettingsDocument(account.id, (current) => {
   const stored = migrateSettings(current);
-  written = offerTutorialRecord(stored?.onboarding?.tutorial, now);
+  written = offerTutorialRecord(stored?.onboarding?.tutorial, now, { celebrateDone: CELEBRATE });
   return {
     ...stored,
     onboarding: {

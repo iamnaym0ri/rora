@@ -89,11 +89,55 @@ export function normalizeOnboardingPayload(raw) {
         : null,
     },
     checklist: {
+      // Switched off by the person in Settings. Nothing else hides the list.
       dismissed: checklist.dismissed === true,
+      // Every step done and the last celebration shown: gone for good.
+      finished: checklist.finished === true,
+      // The steps already celebrated (or done before the list first appeared).
+      // null: that baseline has not been taken yet.
+      celebrated: Array.isArray(checklist.celebrated)
+        ? TUTORIAL_TASKS.map((task) => task.key).filter((key) => checklist.celebrated.includes(key))
+        : null,
     },
     tasks,
     tasksIncluded,
   };
+}
+
+/** Both lists of celebrated steps as one; null only when neither side has a baseline. */
+export function mergeCelebrated(a, b) {
+  if (!Array.isArray(a) && !Array.isArray(b)) return null;
+  const all = new Set([...(a || []), ...(b || [])]);
+  return TUTORIAL_TASKS.map((task) => task.key).filter((key) => all.has(key));
+}
+
+/**
+ * What the first steps deserve right now, given what the server observed:
+ *   baseline  steps to acknowledge silently (done before the list appeared),
+ *             or null when the baseline was already taken;
+ *   tasks     steps to celebrate, one by one, in the list's order;
+ *   final     whether the last bow follows (every step is done). The step
+ *             that completed the set is folded into it instead of getting a
+ *             toast of its own — one celebration for one moment.
+ * Nothing at all until the tour is answered, while the list is switched off,
+ * once it has finished, or before any tasks have actually been observed.
+ */
+export function planCelebrations(data) {
+  const nothing = { baseline: null, tasks: [], final: false };
+  if (!isChecklistAvailable(data) || data.tasksIncluded !== true) return nothing;
+  const done = TUTORIAL_TASKS
+    .map((task) => task.key)
+    .filter((key) => data.tasks?.[key]?.done === true && data.tasks[key].observed === true);
+  const allDone = done.length === TUTORIAL_TASKS.length;
+  const celebrated = data.checklist.celebrated;
+  if (!Array.isArray(celebrated)) return { baseline: done, tasks: [], final: allDone };
+  const fresh = done.filter((key) => !celebrated.includes(key));
+  return { baseline: null, tasks: allDone ? fresh.slice(0, -1) : fresh, final: allDone };
+}
+
+/** The next step worth offering after a celebration: open, and not blocked. */
+export function nextOpenTask(tasks = {}) {
+  return summarizeTasks(tasks).items.find((item) => !item.done && !item.blocked) || null;
 }
 
 /**
@@ -180,12 +224,16 @@ export function summarizeTasks(tasks, definitions = TUTORIAL_TASKS) {
   };
 }
 
-/** The checklist shows once the tour is over (finished or skipped) until dismissed. */
+/** The tour was answered and the list has not finished: it exists, shown or not. */
+export function isChecklistInPlay(state) {
+  const status = state?.tutorial?.status;
+  const answered = status === TUTORIAL_STATUS.SKIPPED || status === TUTORIAL_STATUS.COMPLETED;
+  return Boolean(state?.known) && answered && state.checklist?.finished !== true;
+}
+
+/** …and the person has not switched it off in Settings: it is on screen. */
 export function isChecklistAvailable(state) {
-  if (!state?.known) return false;
-  if (state.checklist?.dismissed === true) return false;
-  const status = state.tutorial?.status;
-  return status === TUTORIAL_STATUS.SKIPPED || status === TUTORIAL_STATUS.COMPLETED;
+  return isChecklistInPlay(state) && state.checklist?.dismissed !== true;
 }
 
 /** Apply a local transition to a normalised state (optimistic update). */

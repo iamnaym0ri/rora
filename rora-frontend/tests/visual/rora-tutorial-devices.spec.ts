@@ -40,7 +40,7 @@ const DEVICES: Device[] = [
 
 const STEPS = [
   "what-is-a-verse", "why-verses", "verse-hub", "your-verses", "library", "make-a-verse",
-  "a-profile-for-each-place", "feed", "profile", "overview", "messages", "finale",
+  "a-profile-for-each-place", "why-subaccounts", "overview", "feed", "profile", "messages", "finale",
 ];
 
 const SHOTS = process.env.TUTORIAL_DEVICE_SHOTS || "";
@@ -81,7 +81,8 @@ async function mockTutorialApis(page: Page) {
       body: JSON.stringify({
         version: 1,
         tutorial: { status: "unseen", runId: null, stepId: null, eligible: true, version: 1 },
-        checklist: { dismissed: false },
+        // The two done steps were celebrated long ago: nothing pops up over the list.
+        checklist: { dismissed: false, finished: false, celebrated: ["join-verse", "setup-profile"] },
         tasks: {
           "join-verse": { done: true },
           "create-verse": { done: false },
@@ -151,10 +152,33 @@ async function openDevice(browser: Browser, device: Device) {
   return { context, page };
 }
 
+// A control that never turns up fails here, by name, instead of running out
+// the whole test's clock.
+const PRESS_TIMEOUT_MS = 20_000;
+
 async function press(page: Page, device: Device, name: string) {
   const button = page.getByRole("button", { name, exact: true });
-  if (device.touch) await button.tap();
-  else await button.click();
+  if (device.touch) await button.tap({ timeout: PRESS_TIMEOUT_MS });
+  else await button.click({ timeout: PRESS_TIMEOUT_MS });
+}
+
+/** What the first-steps list looks like right now, for a failure message. */
+async function describeFirstSteps(page: Page) {
+  return page.evaluate(() => {
+    const root = document.querySelector(".rora-checklist");
+    const float = document.querySelector(".rora-checklist__float") as HTMLElement | null;
+    return {
+      open: root?.getAttribute("data-open") ?? "no list",
+      panel: Boolean(document.querySelector(".rora-checklist-panel, .rora-checklist-sheet")),
+      button: Boolean(document.querySelector(".rora-checklist-fab")),
+      floatStyle: float?.getAttribute("style") ?? null,
+      controls: Array.from(document.querySelectorAll(".rora-checklist button")).map((b) => b.getAttribute("aria-label") || (b.textContent || "").trim()),
+      tour: Boolean(document.querySelector(".rora-tour")),
+      celebration: document.querySelector(".rora-celebration")?.getAttribute("data-celebration") ?? null,
+      pageVisible: document.visibilityState,
+      path: window.location.pathname,
+    };
+  });
 }
 
 for (const device of DEVICES) {
@@ -246,7 +270,7 @@ for (const device of DEVICES) {
       // tablet the edge buttons that open its drawers.
       const collisions = await page.evaluate((phone) => {
         if (phone) return [];
-        const list = document.querySelector(".rora-checklist.is-floating") as HTMLElement | null;
+        const list = document.querySelector(".rora-checklist.is-floating .rora-checklist__float") as HTMLElement | null;
         if (!list) return ["no floating list"];
         const a = list.getBoundingClientRect();
         const hits: string[] = [];
@@ -264,6 +288,45 @@ for (const device of DEVICES) {
         return hits;
       }, device.kind === "phone");
       for (const hit of collisions) problems.push(`first steps: the list covers ${hit}`);
+
+      // Closed, the list is a round button: on screen, finger-sized on touch,
+      // clear of the dock, the phone's top bar and a tablet's edge buttons.
+      try {
+        if (device.kind === "phone") {
+          const close = page.locator(".rora-checklist-sheet").getByRole("button", { name: /close/i }).first();
+          await close.tap({ timeout: PRESS_TIMEOUT_MS });
+        } else {
+          await press(page, device, "Minimise your first steps");
+        }
+      } catch (error) {
+        const seen = await describeFirstSteps(page).catch((reason) => `unreadable: ${reason}`);
+        throw new Error(`first steps: the list could not be folded away — ${JSON.stringify(seen)}\n${error}`);
+      }
+      const fab = page.locator(".rora-checklist-fab");
+      await expect(fab).toBeVisible();
+      await page.waitForTimeout(450);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${device.name}-14-first-steps-button.png` });
+      const fabProblems = await page.evaluate((touch) => {
+        const node = document.querySelector(".rora-checklist-fab") as HTMLElement;
+        const a = node.getBoundingClientRect();
+        const out: string[] = [];
+        if (a.left < 0 || a.top < 0 || a.right > window.innerWidth || a.bottom > window.innerHeight) out.push("the button is off screen");
+        if (Math.abs(a.width - a.height) > 1) out.push("the button is not round");
+        if (touch && a.width < 44) out.push(`the button is ${Math.round(a.width)}px on touch`);
+        const chrome = [
+          ...document.querySelectorAll(".main-bottom-dock-inner, .main-shell-root.is-phone .main-mobile-topbar"),
+          ...document.querySelectorAll("button[class*='tablet-fab'], button[class*='tablet-actions-fab']"),
+        ];
+        for (const item of chrome) {
+          const b = item.getBoundingClientRect();
+          if (b.width < 4 || b.height < 4 || !(item as HTMLElement).checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+          if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) {
+            out.push(`the button covers ${(item as HTMLElement).className.toString().split(" ")[0]}`);
+          }
+        }
+        return out;
+      }, device.touch);
+      for (const hit of fabProblems) problems.push(`first steps: ${hit}`);
     } finally {
       await context.close();
     }

@@ -25,6 +25,7 @@ import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx"
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
+import { announceFirstStepProgress } from "../tutorial/tutorialEvents.js";
 import { MobileBottomSheet, MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import ProfileVerseLibrary from "../profileLibrary/ProfileVerseLibrary.jsx";
 import {
@@ -1930,6 +1931,8 @@ export default function ProfileSection() {
       await axios.post("/rora/main/notifications", { notification });
       setFriendRequestState("sent");
       toast.success("Friend request sent!");
+      // "Add a friend" is one of the first steps; let it tick (and celebrate) now.
+      announceFirstStepProgress();
     } catch (err) {
       const msg = err?.response?.data?.message || "Failed to send friend request.";
       setFriendActionError(msg);
@@ -2765,6 +2768,22 @@ export default function ProfileSection() {
     setProfileEditOpen(true);
   }, [cleanupEditSheetMouseDrag, profile]);
 
+  // "Edit my profile" from the first-steps list arrives as route state. Wait
+  // for the person's own profile to be on screen, open the editor once, and
+  // strip the token so a reload or a Back into this entry does not reopen it.
+  const openProfileEditorToken = location.state?.openProfileEditor;
+  useEffect(() => {
+    if (!openProfileEditorToken || !isSelf || loading || !profile) return;
+    openProfileEditOverlay();
+    const { openProfileEditor: _consumed, ...rest } = location.state || {};
+    navigate(`${location.pathname}${location.search}`, {
+      replace: true,
+      state: Object.keys(rest).length ? rest : null,
+    });
+    // Only a new token (on a loaded self profile) should open the editor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openProfileEditorToken, isSelf, loading, Boolean(profile)]);
+
   const saveProfileVisuals = useCallback(async () => {
     if (!isSelf || profileEditSaving || !user?.id) return;
 
@@ -2797,6 +2816,8 @@ export default function ProfileSection() {
       await reloadProfileSurface();
       toast.success("Profile visuals updated.");
       closeProfileEditOverlay();
+      // "Make your profile yours" is one of the first steps.
+      announceFirstStepProgress();
     } catch (err) {
       toast.error(err?.response?.data?.message || "Could not update profile visuals.");
     } finally {
@@ -5214,7 +5235,6 @@ export default function ProfileSection() {
               <button
                 type="button"
                 className="main-profile-owner-menu-btn"
-                data-tutorial-anchor="profile-edit"
                 aria-label={ownerMenuOpen ? "Close profile actions" : "Open profile actions"}
                 title="Profile actions"
                 onClick={() => setOwnerMenuOpen((prev) => !prev)}
@@ -5420,7 +5440,6 @@ export default function ProfileSection() {
                       <button
                         type="button"
                         className="main-profile-mobile-action is-primary"
-                        data-tutorial-anchor="profile-edit"
                         onClick={openProfileEditOverlay}
                       >
                         <SquarePen size={15} />

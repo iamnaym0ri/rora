@@ -137,6 +137,7 @@ const CONSUMERS = {
 
   "platform.quickSwitchPinnedVerses":   ["backend-logic/roraArch/services/feedInstancePlan.js", "pinnedKeys"],
   "platform.quickSwitchPinnedVerseIds": ["backend-logic/roraArch/services/feedInstancePlan.js", "pinnedIds"],
+  "platform.showFirstSteps":            ["backend-logic/roraArch/contracts/onboarding.js", "readShowFirstSteps"],
   "verses.defaultVerse":                ["backend-logic/roraArch/services/feedInstancePlan.js", "defaultVerse"],
   "verses.defaultVerseId":              ["backend-logic/roraArch/services/feedInstancePlan.js", "defaultVerseId"],
   "verses.favouriteVerses":             ["backend-logic/roraArch/services/feedInstancePlan.js", "favouriteKeys"],

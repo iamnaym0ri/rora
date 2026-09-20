@@ -34,7 +34,8 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
+import { announceFirstStepProgress, requestFirstStepHint } from "../tutorial/tutorialEvents.js";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import { UsernameWithBadge, resolveBackerBadgeState } from "../../components/BackerBadge.jsx";
@@ -1759,6 +1760,7 @@ function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadin
 
 export default function OverviewSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, setComposerOpen, setVerseSettingsOpen } = useMain();
   const { isPhone } = useMobileViewport();
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
@@ -3537,6 +3539,44 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     }
   }, [refreshVersePriorityContext, selectedSubaccount?.id, selectedSubaccount?.verseKey, syncPoll]);
 
+  // Minting the link is what "Invite someone to a Verse" watches for; once the
+  // sheet closes, the first-steps list ticks (and celebrates) straight away.
+  const closeInviteShare = useCallback(() => {
+    setInviteShareTarget(null);
+    announceFirstStepProgress();
+  }, []);
+
+  // "Invite people" from the first-steps list arrives as route state. Once the
+  // Verse on screen has answered, open its invite sheet (or its share sheet:
+  // a member of a public Verse shares a link instead) — and when it offers
+  // neither, ask for the pointer that shows where to look. The token is
+  // stripped so a reload or a Back into this entry does not repeat it.
+  const openVerseInviteToken = location.state?.openVerseInvite;
+  useEffect(() => {
+    if (!openVerseInviteToken) return undefined;
+    const act = () => {
+      const controls = Array.isArray(selectedPayload?.controls) ? selectedPayload.controls : [];
+      const control = controls.find((entry) => entry.key === "invite") || controls.find((entry) => entry.key === "share");
+      if (control) void runMembershipControl(control, selectedPayload);
+      else requestFirstStepHint("invite");
+      const { openVerseInvite: _consumed, ...rest } = location.state || {};
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: Object.keys(rest).length ? rest : null,
+      });
+    };
+    if (selectedPayload) {
+      act();
+      return undefined;
+    }
+    // No Verse has answered (none joined yet, or a slow connection): do not
+    // leave the person on a page that ignored them.
+    const patience = window.setTimeout(act, 4000);
+    return () => window.clearTimeout(patience);
+    // Only a new token, or the Verse answering, should act.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openVerseInviteToken, Boolean(selectedPayload)]);
+
   /** An attention row only ever navigates — see the rule in the widget. */
   const openAttention = useCallback((row) => {
     const slug = selectedPayload?.slug;
@@ -4023,7 +4063,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
           <div className="main-overview-mobile-stage" data-tutorial-anchor="overview-cards">
             {!hasAnySubaccount ? (
-              <div className="main-overview-mobile-empty">
+              <div className="main-overview-mobile-empty" data-tutorial-anchor="overview-empty">
                 <strong>No active verses yet.</strong>
                 <span>Join a verse to populate your cockpit. Your default and pinned verses appear here for one-tap control.</span>
                 <button type="button" className="main-overview-mobile-cta" onClick={() => navigate("/main/verses")}>Browse verses</button>
@@ -4089,6 +4129,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                           key={`phone-slot-rail-${row.id}`}
                           type="button"
                           className={`main-overview-mobile-slot-chip${selected ? " is-selected" : ""}`}
+                          data-tutorial-anchor={selected ? "subaccount-card" : undefined}
                           onClick={() => selectSlot(row)}
                           aria-label={`Select ${rowTitle} subaccount`}
                           style={rowBanner ? {
@@ -4171,7 +4212,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         <ShareSheetModal
           open={!!inviteShareTarget}
           target={inviteShareTarget}
-          onClose={() => setInviteShareTarget(null)}
+          onClose={closeInviteShare}
         />
       </section>
     );
@@ -4284,7 +4325,11 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         </div>
 
         {!isTabletOverviewLayout ? (
-          <aside className="main-cockpit-detail" data-tutorial-group="overview-page">
+          <aside
+            className="main-cockpit-detail"
+            data-tutorial-group="overview-page"
+            data-tutorial-anchor={selectedSubaccount ? "subaccount-card" : "overview-empty"}
+          >
             {renderCockpitDetail()}
           </aside>
         ) : (
@@ -4292,6 +4337,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
             {overviewSummaryRow}
             <section
               className="main-overview-tablet-widget"
+              data-tutorial-anchor={selectedSubaccount ? "subaccount-card" : "overview-empty"}
               data-selected-sub-id={selectedSubaccount?.id || ""}
             >
               {selectedSubaccount ? (
@@ -4435,7 +4481,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       <ShareSheetModal
         open={!!inviteShareTarget}
         target={inviteShareTarget}
-        onClose={() => setInviteShareTarget(null)}
+        onClose={closeInviteShare}
       />
     </section>
   );

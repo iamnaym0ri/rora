@@ -107,6 +107,9 @@ export default function TutorialLayer({
   mode = "replay",
   progress,
   viewport = "desktop",
+  // Whether a first-steps list follows the tour (it may have finished long
+  // ago, or be switched off in Settings): the finale must not promise one.
+  firstSteps = true,
   onBegin,
   onNext,
   onBack,
@@ -296,12 +299,13 @@ export default function TutorialLayer({
   // A step that ends up with nothing lit cannot say "this".
   const unlit = wantsTarget && !searching && !targetRect;
   const title = isResume ? "Welcome back" : (unlit && step.titleWhenUnlit) || step.title;
+  const withoutSteps = isFinale && !firstSteps;
   const body = isResume
     ? ["You were part-way through the tour. Pick up where you left off?"]
-    : step.bodyByViewport?.[viewport] || step.body || [];
+    : (withoutSteps && step.bodyWithoutSteps) || step.bodyByViewport?.[viewport] || step.body || [];
   const primaryLabel = isResume
     ? "Continue the tour"
-    : step.primaryLabel || (isFinale ? "Show my first steps" : "Next");
+    : (withoutSteps && step.primaryLabelWithoutSteps) || step.primaryLabel || (isFinale ? "Show my first steps" : "Next");
   const secondaryLabel = isResume ? "Skip for now" : step.secondaryLabel || "Skip for now";
   const kicker = isHint ? "First steps" : isIntro ? (isResume ? "Your tour" : step.eyebrow) : progress?.chapterLabel;
   const count = !isHint && !isIntro && progress?.total

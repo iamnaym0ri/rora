@@ -9,7 +9,10 @@ import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
 
 type OnboardingMock = {
   tutorial?: Record<string, unknown>;
+  // `celebrated` defaults to [] (the baseline already taken), so a task that
+  // flips to done mid-test is celebrated. Pass null to exercise the baseline.
   checklist?: Record<string, unknown>;
+  // Read at request time: a test mutates this object to "do" a first step.
   tasks?: Record<string, { done: boolean | null }>;
 };
 
@@ -37,7 +40,7 @@ async function mockOnboarding(page: Page, mock: OnboardingMock) {
       body: JSON.stringify({
         version: 1,
         tutorial: { status: "unseen", runId: null, stepId: null, eligible: true, version: 1, ...(mock.tutorial || {}) },
-        checklist: { dismissed: false, ...(mock.checklist || {}) },
+        checklist: { dismissed: false, finished: false, celebrated: [], ...(mock.checklist || {}) },
         tasks: mock.tasks || OPEN_TASKS,
       }),
     });
@@ -241,32 +244,25 @@ test.describe("rora tutorial", () => {
     await next.click();
     await waitForStep(page, "make-a-verse");
 
-    await next.click();
-    await waitForStep(page, "a-profile-for-each-place");
-    // An idea is told in words: a centred card, nothing lit, nothing drawn.
-    await expect(page.locator(".rora-tour")).toHaveClass(/is-centered/);
-    await expect(page.getByRole("heading", { name: "One account, a profile per Verse" })).toBeVisible();
-    // The idea is pinned to something the reader already uses.
-    await expect(page.locator(".rora-tour-card__body")).toContainText("nickname on each Discord server");
-    await expect(page.locator(".rora-tour-card img, .rora-tour-card svg:not(.lucide)")).toHaveCount(0);
-    await shot(page, "desktop-08-subaccounts");
-
-    await next.click();
-    await expect(page).toHaveURL(/\/main\/feed$/, { timeout: 15000 });
-    await waitForStep(page, "feed");
-    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "feed-stream");
-    await shot(page, "desktop-09-feed");
-
-    await next.click();
-    await expect(page).toHaveURL(/\/profile\/visual_user/, { timeout: 15000 });
-    await waitForStep(page, "profile");
-    // The shell remounted (Main → /profile/:username); the tour carried on.
-    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "profile-identity");
-    await expect(page.locator('[data-tutorial-anchor="profile-identity"]')).toContainText("Subaccounts");
-    await shot(page, "desktop-10-profile");
-
+    // Chapter two, "You": the word "subaccount" is defined on the real thing,
+    // on Overview, before any later step leans on it.
     await next.click();
     await expect(page).toHaveURL(/\/main\/overview$/, { timeout: 15000 });
+    await waitForStep(page, "a-profile-for-each-place");
+    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", /^subaccount-(identity|card)$/);
+    await expect(page.locator(".rora-tour-card__title")).toHaveText(/This is a subaccount/);
+    await expect(page.locator(".rora-tour-card__body")).toContainText("a profile just for that community");
+    await shot(page, "desktop-08-subaccount");
+
+    await next.click();
+    await waitForStep(page, "why-subaccounts");
+    // An idea is told in words: a centred card, nothing lit, nothing drawn.
+    await expect(page.locator(".rora-tour")).toHaveClass(/is-centered/);
+    await expect(page.getByRole("heading", { name: "Why a profile per Verse?" })).toBeVisible();
+    await expect(page.locator(".rora-tour-card img, .rora-tour-card svg:not(.lucide)")).toHaveCount(0);
+    await shot(page, "desktop-09-why-subaccounts");
+
+    await next.click();
     await waitForStep(page, "overview");
     // Overview is lit whole — its cards AND the panel beside them — never sliced.
     await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "overview-page");
@@ -282,20 +278,37 @@ test.describe("rora tutorial", () => {
       expect(box.right, `${part} right`).toBeLessThanOrEqual(overviewHole.left + overviewHole.width + 1);
       expect(box.bottom, `${part} bottom`).toBeLessThanOrEqual(overviewHole.top + overviewHole.height + 1);
     }
-    await shot(page, "desktop-11-overview");
+    await shot(page, "desktop-10-overview");
+
+    // Chapter three, "Main".
+    await next.click();
+    await expect(page).toHaveURL(/\/main\/feed$/, { timeout: 15000 });
+    await waitForStep(page, "feed");
+    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "feed-stream");
+    await shot(page, "desktop-11-feed");
+
+    await next.click();
+    await expect(page).toHaveURL(/\/profile\/visual_user/, { timeout: 15000 });
+    await waitForStep(page, "profile");
+    // The shell remounted (Main → /profile/:username); the tour carried on.
+    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "profile-identity");
+    await expect(page.locator('[data-tutorial-anchor="profile-identity"]')).toContainText("Subaccounts");
+    await shot(page, "desktop-12-profile");
 
     await next.click();
     await expect(page).toHaveURL(/\/main\/messages$/, { timeout: 15000 });
     await waitForStep(page, "messages");
     await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "messages-list");
-    await shot(page, "desktop-12-messages");
+    await shot(page, "desktop-13-messages");
 
     await next.click();
     await expect(page).toHaveURL(/\/main\/verses$/, { timeout: 15000 });
     await waitForStep(page, "finale");
     // The logo closes the story it opened.
     await expect(page.locator(".rora-tour-card.is-finale .rora-tour-logo img")).toBeVisible();
-    await shot(page, "desktop-13-finale");
+    // The finale says what Rora is, in one breath.
+    await expect(page.locator(".rora-tour-card__body")).toContainText("a profile for each one");
+    await shot(page, "desktop-14-finale");
 
     // Five sections visited, and not one history entry added: Back after the
     // tour leads out of Rora's front door, not through the tour's route.
@@ -313,18 +326,27 @@ test.describe("rora tutorial", () => {
 
     // Every report belongs to one run, which starts, steps, and completes.
     await expect.poll(() => reports.some((body) => body.action === "complete")).toBe(true);
-    const runIds = new Set(reports.filter((body) => body.runId).map((body) => body.runId));
+    const tourReports = reports.filter((body) => body.runId);
+    const runIds = new Set(tourReports.map((body) => body.runId));
     expect(runIds.size).toBe(1);
-    expect(reports[0]).toMatchObject({ action: "start", stepId: "what-is-a-verse" });
-    expect(reports.filter((body) => body.action === "step").map((body) => body.stepId)).toContain("messages");
-    expect(reports.at(-1)).toMatchObject({ action: "complete" });
+    expect(tourReports[0]).toMatchObject({ action: "start", stepId: "what-is-a-verse" });
+    expect(tourReports.filter((body) => body.action === "step").map((body) => body.stepId)).toContain("messages");
+    expect(tourReports.at(-1)).toMatchObject({ action: "complete" });
 
-    // The panel folds into its pill and back.
+    // Closing the list folds it into a round button; there is no way to hide it here.
+    await expect(panel.getByRole("button", { name: /hide this list/i })).toHaveCount(0);
     await panel.getByRole("button", { name: "Minimise your first steps" }).click();
-    const pill = page.locator(".rora-checklist-pill");
-    await expect(pill).toBeVisible();
-    await expect(pill).toContainText("0/5");
-    await pill.click();
+    const fab = page.locator(".rora-checklist-fab");
+    await expect(fab).toBeVisible();
+    await expect(fab).toContainText("0/5");
+    const size = await fab.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return { width: rect.width, height: rect.height, radius: getComputedStyle(node).borderTopLeftRadius };
+    });
+    expect(Math.round(size.width)).toBe(56);
+    expect(Math.round(size.height)).toBe(56);
+    expect(size.radius).toBe("50%");
+    await fab.click();
     await expect(panel).toBeVisible();
   });
 
@@ -447,23 +469,23 @@ test.describe("rora tutorial", () => {
     await resumed.close();
   });
 
-  test("first steps: a hint points at the people search, then hands it over", async ({ page }) => {
+  // ── First steps: every one opens the real thing ─────────────────────────
+
+  test("first steps: Find people goes to the Feed and puts the cursor in the people search", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockAuthenticatedApi(page);
     await mockOnboarding(page, { tutorial: { status: "skipped", eligible: false } });
     await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
-    const pill = page.locator(".rora-checklist-pill");
-    await expect(pill).toBeVisible({ timeout: 15000 });
-    await pill.click();
+    const fab = page.locator(".rora-checklist-fab");
+    await expect(fab).toBeVisible({ timeout: 15000 });
+    await fab.click();
     await page.locator('[data-task="add-friend"]').getByRole("button", { name: "Find people" }).click();
     await expect(page).toHaveURL(/\/main\/feed$/, { timeout: 15000 });
-    await waitForStep(page, "hint-find-people");
-    await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "main-search");
-    await shot(page, "desktop-15-hint-find-people");
-    await page.getByRole("button", { name: "Start searching" }).click();
+    // No pointer card in between: the search itself, ready to type in.
+    await expect(page.locator(".main-top-search input")).toBeFocused({ timeout: 8000 });
     await expect(page.locator(".rora-tour")).toHaveCount(0);
-    await expect(page.locator(".main-top-search input")).toBeFocused();
+    await expect(page.locator(".main-top-search input")).toHaveAttribute("placeholder", /search users/i);
   });
 
   test("first steps: Create a Verse opens Verse Studio from anywhere", async ({ page }) => {
@@ -472,25 +494,240 @@ test.describe("rora tutorial", () => {
     await mockOnboarding(page, { tutorial: { status: "completed", eligible: false } });
     await page.goto("/main/feed");
     await waitForAppReady(page, ".main-shell-root");
-    await page.locator(".rora-checklist-pill").click();
+    await page.locator(".rora-checklist-fab").click();
     await page.locator('[data-task="create-verse"]').getByRole("button", { name: "Create a Verse" }).click();
     await expect(page).toHaveURL(/\/main\/verses$/, { timeout: 15000 });
     await expect(page.locator(".vc-root")).toBeVisible({ timeout: 15000 });
   });
 
-  test("a finished list says so", async ({ page }) => {
+  test("first steps: Edit my profile opens the profile editor itself", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockAuthenticatedApi(page);
+    await mockOwnProfile(page);
+    await mockOnboarding(page, { tutorial: { status: "completed", eligible: false } });
+    await page.goto("/main/feed");
+    await waitForAppReady(page, ".main-shell-root");
+    await page.locator(".rora-checklist-fab").click();
+    await page.locator('[data-task="setup-profile"]').getByRole("button", { name: "Edit my profile" }).click();
+    await expect(page).toHaveURL(/\/profile\/visual_user/, { timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Edit profile" })).toBeVisible({ timeout: 15000 });
+    await shot(page, "desktop-15-profile-editor");
+    // The token is consumed: a reload does not reopen the editor.
+    expect(await page.evaluate(() => window.history.state?.usr?.openProfileEditor ?? null)).toBeNull();
+  });
+
+  test("first steps: Invite people lands on Overview, and points the way when the Verse cannot be invited into", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page, { usePinnedWorkbenchFixture: true });
     await mockOnboarding(page, {
       tutorial: { status: "completed", eligible: false },
-      tasks: Object.fromEntries(Object.keys(OPEN_TASKS).map((key) => [key, { done: true }])),
+      tasks: { ...OPEN_TASKS, "join-verse": { done: true } },
+      checklist: { celebrated: ["join-verse"] },
     });
     await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
-    await page.locator(".rora-checklist-pill").click();
-    await expect(page.getByText("You are all set.")).toBeVisible();
-    await expect(page.locator('.rora-checklist-task[data-state="done"]')).toHaveCount(5);
-    await shot(page, "desktop-16-all-done");
+    await page.locator(".rora-checklist-fab").click();
+    await page.locator('[data-task="invite-to-verse"]').getByRole("button", { name: "Invite people" }).click();
+    await expect(page).toHaveURL(/\/main\/overview$/, { timeout: 15000 });
+    // The fixture's Verse offers no invite or share control, so the one pointer
+    // left says where to look — rather than the button doing nothing.
+    const opened = page.locator(".rora-tour[data-tour-step='hint-invite'], [role='dialog'][aria-label*='hare' i], .main-share-sheet");
+    await expect(opened.first()).toBeVisible({ timeout: 20000 });
+  });
+
+  // ── Celebrations ────────────────────────────────────────────────────────
+
+  test("a first step done is celebrated: confetti, what you did, and the next step one tap away", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    const tasks: Record<string, { done: boolean }> = { ...OPEN_TASKS };
+    const reports = await mockOnboarding(page, { tutorial: { status: "completed", eligible: false }, tasks });
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-shell-root");
+    await expect(page.locator(".rora-checklist-fab")).toContainText("0/5", { timeout: 15000 });
+    await expect(page.locator(".rora-celebration")).toHaveCount(0);
+
+    // The person joins a Verse; the hub says something changed.
+    tasks["join-verse"] = { done: true };
+    await page.evaluate(() => window.dispatchEvent(new Event("rora:first-steps:refresh")));
+
+    const card = page.locator(".rora-celebration-card");
+    await expect(card).toBeVisible({ timeout: 10000 });
+    await expect(card).toContainText("You joined your first Verse");
+    await expect(card).toContainText("1 of 5");
+    await expect(card).toContainText("Up next");
+    // Rora's own confetti, on a canvas that never takes a click.
+    const canvas = page.locator('canvas[data-role="rora-confetti"]');
+    await expect(canvas).toHaveCount(1);
+    expect(await canvas.evaluate((node) => getComputedStyle(node).pointerEvents)).toBe("none");
+    await page.waitForTimeout(450);
+    await shot(page, "desktop-16-celebration");
+    // Same language as the tour card: display face, nothing bold.
+    const title = await card.locator(".rora-celebration-card__title").evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { family: style.fontFamily, weight: Number(style.fontWeight) };
+    });
+    expect(title.family).toContain("Cormorant");
+    expect(title.weight).toBeLessThanOrEqual(500);
+    // Seen means acknowledged: a reload cannot replay it.
+    await expect.poll(() => reports.some((body) => body.action === "acknowledge-tasks" && JSON.stringify(body.taskKeys) === JSON.stringify(["join-verse"]))).toBe(true);
+    await expect(page.locator(".rora-checklist-fab")).toContainText("1/5");
+
+    // The call to action is the next open step, and it opens the real thing.
+    await card.getByRole("button", { name: "Create a Verse" }).click();
+    await expect(page.locator(".rora-celebration-card")).toHaveCount(0);
+    await expect(page.locator(".vc-root")).toBeVisible({ timeout: 15000 });
+    // The confetti cleans up after itself.
+    await expect(canvas).toHaveCount(0, { timeout: 6000 });
+  });
+
+  test("steps done before the list appeared are acknowledged silently, never applauded", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    const reports = await mockOnboarding(page, {
+      tutorial: { status: "completed", eligible: false },
+      checklist: { celebrated: null },
+      tasks: { ...OPEN_TASKS, "setup-profile": { done: true }, "join-verse": { done: true } },
+    });
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-shell-root");
+    await expect(page.locator(".rora-checklist-fab")).toContainText("2/5", { timeout: 15000 });
+    await expect.poll(() => reports.find((body) => body.action === "acknowledge-tasks")?.taskKeys).toEqual(["join-verse", "setup-profile"]);
+    await page.waitForTimeout(800);
+    await expect(page.locator(".rora-celebration")).toHaveCount(0);
+    await expect(page.locator('canvas[data-role="rora-confetti"]')).toHaveCount(0);
+  });
+
+  test("the last step done: one final celebration, then the list is gone for good", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    const tasks: Record<string, { done: boolean }> = Object.fromEntries(Object.keys(OPEN_TASKS).map((key) => [key, { done: true }]));
+    tasks["add-friend"] = { done: false };
+    const reports = await mockOnboarding(page, {
+      tutorial: { status: "completed", eligible: false },
+      checklist: { celebrated: ["join-verse", "create-verse", "invite-to-verse", "setup-profile"] },
+      tasks,
+    });
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-shell-root");
+    await expect(page.locator(".rora-checklist-fab")).toContainText("4/5", { timeout: 15000 });
+
+    tasks["add-friend"] = { done: true };
+    await page.evaluate(() => window.dispatchEvent(new Event("rora:first-steps:refresh")));
+
+    // The step that completes the set is folded into the last bow: one card, not two.
+    const finale = page.getByRole("dialog", { name: "You have made Rora yours" });
+    await expect(finale).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.rora-celebration[data-celebration="task"]')).toHaveCount(0);
+    await expect(finale.locator(".rora-tour-logo img")).toBeVisible();
+    await expect(page.locator('canvas[data-role="rora-confetti"]')).toHaveCount(1);
+    await page.waitForTimeout(500);
+    await shot(page, "desktop-17-final-celebration");
+    await expect.poll(() => reports.some((body) => body.action === "finish-checklist")).toBe(true);
+    // The list has already stepped aside…
+    await expect(page.locator(".rora-checklist-fab, .rora-checklist-panel")).toHaveCount(0);
+    await finale.getByRole("button", { name: "Finish" }).click();
+    await expect(page.locator(".rora-celebration")).toHaveCount(0);
+    // …and stays gone.
+    await page.waitForTimeout(600);
+    await expect(page.locator(".rora-checklist-fab, .rora-checklist-panel")).toHaveCount(0);
+  });
+
+  // ── The button ──────────────────────────────────────────────────────────
+
+  test("the closed list is a round button that goes where it is dragged, and stays there", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    await mockOnboarding(page, { tutorial: { status: "completed", eligible: false } });
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-shell-root");
+    const fab = page.locator(".rora-checklist-fab");
+    await expect(fab).toBeVisible({ timeout: 15000 });
+    const start = (await fab.boundingBox())!;
+    // Bottom-left corner to begin with.
+    expect(start.x).toBeLessThan(40);
+    expect(start.y + start.height).toBeGreaterThan(900 - 40);
+
+    // Drag it to the upper right. A drag is not a tap: the list stays closed.
+    await page.mouse.move(start.x + 28, start.y + 28);
+    await page.mouse.down();
+    await page.mouse.move(800, 400, { steps: 6 });
+    await page.mouse.move(1300, 160, { steps: 6 });
+    await page.mouse.up();
+    await expect(page.locator(".rora-checklist-panel")).toHaveCount(0);
+    const moved = (await fab.boundingBox())!;
+    expect(Math.abs(moved.x + 28 - 1300)).toBeLessThan(6);
+    expect(Math.abs(moved.y + 28 - 160)).toBeLessThan(6);
+    await shot(page, "desktop-18-button-dragged");
+
+    // It remembers its place across a reload (on this device).
+    await page.reload();
+    await waitForAppReady(page, ".main-shell-root");
+    await expect(fab).toBeVisible({ timeout: 15000 });
+    const again = (await fab.boundingBox())!;
+    expect(Math.abs(again.x - moved.x)).toBeLessThan(3);
+    expect(Math.abs(again.y - moved.y)).toBeLessThan(3);
+
+    // A tap opens the list out of that same corner, on screen.
+    await fab.click();
+    const panel = page.locator(".rora-checklist-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAttribute("data-corner", "top-right");
+    const box = (await panel.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(1440);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(900);
+    // From up there it reaches down over the dock's end: it must stop above it.
+    const dockUnder = (await page.locator(".main-bottom-dock-inner").boundingBox())!;
+    expect(box.x, "this drop stands over the dock").toBeLessThan(dockUnder.x + dockUnder.width);
+    expect(box.y + box.height, "the list never comes down on the dock").toBeLessThanOrEqual(dockUnder.y);
+    await shot(page, "desktop-19-panel-from-corner");
+
+    // Dropped on the dock, it settles above it instead of covering the way around.
+    await panel.getByRole("button", { name: "Minimise your first steps" }).click();
+    const parked = (await fab.boundingBox())!;
+    await page.mouse.move(parked.x + 28, parked.y + 28);
+    await page.mouse.down();
+    await page.mouse.move(720, 850, { steps: 8 });
+    await page.mouse.up();
+    const dock = (await page.locator(".main-bottom-dock-inner").boundingBox())!;
+    const settled = (await fab.boundingBox())!;
+    expect(settled.y + settled.height).toBeLessThanOrEqual(dock.y);
+  });
+
+  test("the list can be switched off in Settings, and comes back the same way", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    await mockOwnProfile(page);
+    const checklist: Record<string, unknown> = { dismissed: true };
+    await mockOnboarding(page, { tutorial: { status: "completed", eligible: false }, checklist });
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-shell-root");
+    await page.waitForTimeout(1200);
+    // Switched off: no button, no list — and nothing is celebrated behind the person's back.
+    await expect(page.locator(".rora-checklist-fab, .rora-checklist-panel, .rora-celebration")).toHaveCount(0);
+
+    // Switched back on (in Settings); returning to Main shows it at once,
+    // without a reload. Profile and back remounts the shell, as Settings does.
+    checklist.dismissed = false;
+    await page.locator('[data-tutorial-anchor="nav-profile"]').click();
+    await expect(page).toHaveURL(/\/profile\//, { timeout: 15000 });
+    await expect(page.locator(".rora-checklist-fab")).toBeVisible({ timeout: 10000 });
+  });
+
+  test("the list links to its switch in Settings", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    await mockOnboarding(page, { tutorial: { status: "completed", eligible: false } });
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-shell-root");
+    await page.locator(".rora-checklist-fab").click();
+    await page.locator(".rora-checklist-panel").getByRole("button", { name: "Turn off in Settings" }).click();
+    // Settings opens on its Platform section (and strips the deep-link parameter once used).
+    await expect(page).toHaveURL(/\/settings/, { timeout: 15000 });
+    await expect(page.getByText("Show My First Steps")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Show My First Steps")).toBeInViewport();
+    await shot(page, "desktop-20-settings-switch");
   });
 
   test("Report a bug from the Verse Hub starts on Rora Main; a Verse's preview still starts on that Verse", async ({ page }) => {
@@ -527,13 +764,14 @@ test.describe("rora tutorial", () => {
     expect(await reportOrigin()).toBe("Verse");
   });
 
-  test("light theme: the card, the hint and the list follow the theme; the scrim stays dark", async ({ page }) => {
+  test("light theme: the card, the list and the celebration follow the theme; the scrim stays dark", async ({ page }) => {
     await page.addInitScript(() => {
       try { window.localStorage.setItem("rora.theme", "light"); } catch { /* ignore */ }
     });
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockAuthenticatedApi(page);
-    await mockOnboarding(page, {});
+    const lightTasks: Record<string, { done: boolean }> = { ...OPEN_TASKS };
+    await mockOnboarding(page, { tasks: lightTasks });
     await page.goto("/app");
     await waitForAppReady(page, ".main-shell-root");
     await expect(page.locator("html")).toHaveAttribute("data-rora-theme", "light");
@@ -569,6 +807,21 @@ test.describe("rora tutorial", () => {
     await expect(page.locator(".rora-checklist-panel")).toBeVisible();
     await page.waitForTimeout(400);
     await shot(page, "light-03-checklist");
+
+    // The celebration is on <body>, outside the shell: it must follow the theme too.
+    await page.locator(".rora-checklist-panel").getByRole("button", { name: "Minimise your first steps" }).click();
+    lightTasks["setup-profile"] = { done: true };
+    await page.evaluate(() => window.dispatchEvent(new Event("rora:first-steps:refresh")));
+    const celebration = page.locator(".rora-celebration-card");
+    await expect(celebration).toBeVisible({ timeout: 10000 });
+    const celebrationColors = await celebration.evaluate((node) => ({
+      card: getComputedStyle(node).backgroundColor,
+      title: getComputedStyle(node.querySelector(".rora-celebration-card__title")!).color,
+    }));
+    expect(Math.min(...channels(celebrationColors.card))).toBeGreaterThan(200);
+    expect(Math.max(...channels(celebrationColors.title))).toBeLessThan(80);
+    await page.waitForTimeout(450);
+    await shot(page, "light-04-celebration");
   });
 
   test("tablet: the tour runs on the touch layout", async ({ browser }) => {
@@ -588,12 +841,25 @@ test.describe("rora tutorial", () => {
     }
     await expect(page.locator(".rora-tour")).toHaveAttribute("data-tour-anchor", "verse-hub-create");
     await shot(page, "tablet-01-make-a-verse");
+    // "You": subaccounts are explained on Overview, where they live.
     await next.tap();
+    await expect(page).toHaveURL(/\/main\/overview$/, { timeout: 15000 });
     await waitForStep(page, "a-profile-for-each-place");
+    // Nobody here has a subaccount yet: the step says it in words instead of
+    // lighting the "select a slot" placeholder and calling it one.
+    await expect(page.locator('[data-tutorial-anchor="overview-empty"]')).toBeVisible();
+    await expect(page.locator('[data-tutorial-anchor="subaccount-card"]')).toHaveCount(0);
+    await expect(page.locator(".rora-tour")).toHaveClass(/is-centered/);
+    await expect(page.getByRole("heading", { name: "In each Verse, you get a subaccount" })).toBeVisible();
+    await shot(page, "tablet-02-subaccount");
+    await next.tap();
+    await waitForStep(page, "why-subaccounts");
+    await next.tap();
+    await waitForStep(page, "overview");
     await next.tap();
     await expect(page).toHaveURL(/\/main\/feed$/, { timeout: 15000 });
     await waitForStep(page, "feed");
-    await shot(page, "tablet-02-feed");
+    await shot(page, "tablet-03-feed");
     await context.close();
   });
 
@@ -645,13 +911,59 @@ test.describe("rora tutorial", () => {
     await page.waitForTimeout(500);
     await shot(page, "phone-05-checklist-sheet");
 
-    // Closed, it folds into a pill above the dock.
+    // Closed, it folds into a small round button above the dock.
     await sheet.getByRole("button", { name: /close/i }).first().click();
-    const pill = page.locator(".rora-checklist.is-phone .rora-checklist-pill");
-    await expect(pill).toBeVisible();
-    const pillBox = await pill.boundingBox();
-    const dockBox = await page.locator(".main-mobile-dock .main-bottom-dock-inner").boundingBox();
-    expect(pillBox && dockBox && pillBox.y + pillBox.height <= dockBox.y).toBeTruthy();
-    await shot(page, "phone-06-checklist-pill");
+    const fab = page.locator(".rora-checklist.is-phone .rora-checklist-fab");
+    await expect(fab).toBeVisible();
+    const fabBox = (await fab.boundingBox())!;
+    const dockBox = (await page.locator(".main-mobile-dock .main-bottom-dock-inner").boundingBox())!;
+    expect(Math.round(fabBox.width)).toBe(48);
+    expect(fabBox.y + fabBox.height).toBeLessThanOrEqual(dockBox.y);
+    await shot(page, "phone-06-checklist-button");
+  });
+
+  test("phone: the button drags by touch, never under the top bar, and a celebration fits the screen", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    await mockAuthenticatedApi(page);
+    const tasks: Record<string, { done: boolean }> = { ...OPEN_TASKS };
+    await mockOnboarding(page, { tutorial: { status: "completed", eligible: false }, tasks });
+    await page.goto("/main/verses");
+    await waitForAppReady(page, ".main-shell-root.is-phone");
+    const fab = page.locator(".rora-checklist-fab");
+    await expect(fab).toBeVisible({ timeout: 15000 });
+    expect(await fab.evaluate((node) => getComputedStyle(node).touchAction)).toBe("none");
+
+    // Dragged toward the very top, it stops below the fixed top bar.
+    const start = (await fab.boundingBox())!;
+    const from = { x: start.x + 24, y: start.y + 24 };
+    await page.evaluate(({ from: origin }) => {
+      const node = document.querySelector(".rora-checklist-fab")!;
+      const fire = (type: string, x: number, y: number) => node.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x, clientY: y, button: 0 }));
+      fire("pointerdown", origin.x, origin.y);
+      for (let step = 1; step <= 8; step += 1) fire("pointermove", origin.x + (300 - origin.x) * (step / 8), origin.y + (10 - origin.y) * (step / 8));
+      fire("pointerup", 300, 10);
+    }, { from });
+    const topbar = (await page.locator(".main-mobile-topbar").boundingBox())!;
+    const dropped = (await fab.boundingBox())!;
+    expect(dropped.y).toBeGreaterThanOrEqual(topbar.y + topbar.height);
+    expect(dropped.x + dropped.width).toBeLessThanOrEqual(390);
+    await expect(page.locator(".rora-checklist-sheet")).toHaveCount(0);
+
+    tasks["create-verse"] = { done: true };
+    await page.evaluate(() => window.dispatchEvent(new Event("rora:first-steps:refresh")));
+    const card = page.locator(".rora-celebration-card");
+    await expect(card).toBeVisible({ timeout: 10000 });
+    await expect(card).toContainText("You made a Verse");
+    const box = (await card.boundingBox())!;
+    const dock = (await page.locator(".main-mobile-dock .main-bottom-dock-inner").boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    expect(box.y + box.height).toBeLessThanOrEqual(dock.y);
+    const action = (await card.getByRole("button", { name: "Browse the Library" }).boundingBox())!;
+    expect(action.height).toBeGreaterThanOrEqual(44);
+    await page.waitForTimeout(450);
+    await shot(page, "phone-07-celebration");
+    await context.close();
   });
 });
