@@ -130,10 +130,12 @@ for (const rel of FILES) {
   const TYPE_UNIFIED = new Set(["main/main.css", "main/moderation/moderation.css"]);
   const withoutType = (css) => (TYPE_UNIFIED.has(rel)
     ? css
-      .replace(/(?:font-family|font-size|font-weight|--main-font-[a-z]+|--main-read-[a-z]+):[^;{}]*;?/g, "")
+      .replace(/(?:font-family|font-size|font-weight|--main-font-[a-z]+|--main-read-[a-z]+|--verse-font-[a-z-]+):[^;{}]*;?/g, "")
       .replace(/;\s*}/g, "}")
       .replace(/{\s+/g, "{")
       .replace(/\s+}/g, "}")
+      // A rule that only ever set a face (the Aesthetics Verse's pill) is empty now.
+      .replace(/[^{}]+\{\}/g, "")
     : css);
 
   const a = withoutType(normalize(resolveTokens(current)));

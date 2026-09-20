@@ -128,10 +128,8 @@ copy, profile bio, inbox and empty states); names compute to Montserrat.
 - **Titles, labels, kickers, counts, timestamps, badges, button text, inputs**:
   not reading text. Composer notes and call banners (system chrome at
   `.68–.74rem`) were also left.
-- **Per-Verse title faces** (`verse-font-*`). One exception was switched
-  because it used the display-name face literally: `.main-aesthetic-verse-label`
-  (the Aesthetics Verse's title in the hub, search and feed) is now Montserrat.
-  One line restores it if the Verse should keep a face of its own.
+- **Per-Verse title faces** (`verse-font-*`): a Verse's own voice, not one of
+  Main's three roles. See the follow-up below for the Aesthetics Verse.
 - **Text styled outside `main.css`**: Overview's native activity widget
   (`src/verse.css`, `13px`), and everything inside a Verse (`verseNav.css`,
   recipes) — a Verse is not Rora Main.
@@ -185,3 +183,29 @@ copy, profile bio, inbox and empty states); names compute to Montserrat.
   `verses.spec:351` fail identically with this work stashed.
 - `.main-profile-username` declares weight 300 but computes to 400 (something
   later overrides it); left as found.
+
+
+## Follow-up (same day): the Aesthetics Verse keeps its own face — FIXED
+
+The first pass switched `.main-aesthetic-verse-label` to the name face because
+it used the display-name script literally. Decision from the owner: that
+script is, from now on, **the Aesthetics Verse's designated native font** for
+its titles and such.
+
+- New token in `main.css` `:root`:
+  `--verse-font-aesthetics: "Edu AU VIC WA NT Pre", "Brush Script MT", "Segoe Script", cursive;`
+- `.verse-font-aesthetics` (the Verse's font class from `verseMetadata.js`,
+  previously DM Serif Display) and `.main-aesthetic-verse-label` (its title in
+  the hub, search, Look Into and recommendation cards) both read the token, and
+  so does the Feed's Verse pill when the Verse is Aesthetics
+  (`[data-verse="aesthetics"]`).
+- People's names stay in the name face everywhere, including inside that Verse's
+  posts. `npm run test:main-type` now also fails if the token stops being that
+  script, if either selector leaves it, or if any rule that is not the
+  Aesthetics Verse's borrows it. The dark-parity gate sets the new token (and a
+  rule left empty once its face is set aside) aside like the other type tokens.
+
+Checked in the browser: hub title and feed pill compute to the script; feed
+authors to Montserrat. Not changed: the Feed's bundle heading ("Aesthetic
+Verse" above a group of posts) is a plain Sora heading for every Verse and was
+before this work too.

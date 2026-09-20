@@ -53,6 +53,16 @@ for (const selector of READING) {
   if (!found.some((rule) => /font-size\s*:\s*var\(--main-read-size/.test(rule.body))) problems.push(`${selector}: never takes the reading size`);
 }
 
+// A Verse's native title face is its own business: the Aesthetics Verse keeps the
+// script that used to be Main's display-name face, through its token only.
+if (!/--verse-font-aesthetics\s*:\s*"Edu AU VIC WA NT Pre"/.test(css)) problems.push("--verse-font-aesthetics is not the Aesthetics Verse's script");
+for (const selector of [".verse-font-aesthetics", ".main-aesthetic-verse-label"]) {
+  if (!bodyOf(selector).some((rule) => /font-family\s*:\s*var\(--verse-font-aesthetics\)/.test(rule.body))) problems.push(`${selector}: not in the Aesthetics Verse's native face`);
+}
+for (const rule of rules) {
+  if (/var\(--verse-font-aesthetics\)/.test(rule.body) && !/aesthetic/i.test(rule.selector)) problems.push(`${rule.selector}: borrows the Aesthetics Verse's face`);
+}
+
 // Names, wherever they appear.
 for (const selector of [".main-profile-display-name", ".main-profile-username", ".main-chat-row-name", ".main-media-tile-author strong", ".main-inbox-actor-link", ".main-search-user-copy strong"]) {
   if (!bodyOf(selector).some((rule) => /font-family\s*:\s*var\(--main-font-name\)/.test(rule.body))) problems.push(`${selector}: not in the name face`);

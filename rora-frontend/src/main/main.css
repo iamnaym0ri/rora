@@ -13,6 +13,11 @@
   --main-read-size: .9rem;
   --main-read-weight: 400;
 
+  /* A Verse may have a native face of its own for its titles. The Aesthetics
+     Verse's is this script (it was Main's display-name face until names moved
+     to the name face; it now belongs to that Verse alone). */
+  --verse-font-aesthetics: "Edu AU VIC WA NT Pre", "Brush Script MT", "Segoe Script", cursive;
+
   /* The shell's palette is an alias layer over the appearance tokens in
      src/theme/theme.css. In dark these resolve to exactly the literals that
      were here before, so dark output is byte-identical; in light they follow
@@ -61,7 +66,7 @@ body.main-shell-viewport-lock {
 }
 
 .verse-font-default,.verse-font-anime,.verse-font-car { font-family: "Sora","Space Grotesk","Trebuchet MS",sans-serif; }
-.verse-font-aesthetics { font-family: "DM Serif Display",Georgia,serif; }
+.verse-font-aesthetics { font-family: var(--verse-font-aesthetics); }
 .verse-font-tech { font-family: "IBM Plex Mono","Courier New",monospace; }
 .verse-font-channel-hub { font-family: "Inter", "Space Grotesk", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
 .verse-font-hearth,.verse-font-open-hours { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; }
@@ -70,7 +75,7 @@ body.main-shell-viewport-lock {
 .verse-font-collection-atlas { font-family: "Newsreader", Georgia, serif; }
 .verse-font-discovery-loop { font-family: "Archivo", "Space Grotesk", system-ui, sans-serif; }
 .main-aesthetic-verse-label {
-  font-family: var(--main-font-name);
+  font-family: var(--verse-font-aesthetics);
   font-weight: 500;
   letter-spacing: .01em;
 }
@@ -6273,6 +6278,12 @@ body.main-shell-viewport-lock {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+}
+
+/* The pill names a Verse: the Aesthetics Verse signs it in its own face. */
+.main-media-tile-verse-pill[data-verse="aesthetics"],
+.main-media-tile-verse-pill[data-verse="aesthetic"] {
+  font-family: var(--verse-font-aesthetics);
 }
 
 .main-media-tile-verse-pill > span:first-child,
