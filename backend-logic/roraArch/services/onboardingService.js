@@ -20,7 +20,6 @@ import {
   isTutorialEligible,
   normalizeTutorialRecord,
   readShowFirstSteps,
-  resolveAutoStartSince,
   shouldObserveTasks,
 } from "../contracts/onboarding.js";
 
@@ -141,17 +140,6 @@ async function loadTaskFacts(userId) {
   };
 }
 
-// A failed read answers null, which closes auto-start (never opens it) while
-// the record and the first steps still load.
-async function readAccountCreatedAt(userId) {
-  const row = await probe(userId, "account-created", () => supabase
-    .from("rora")
-    .select("created_at")
-    .eq("id", userId)
-    .maybeSingle());
-  return row?.created_at || null;
-}
-
 /**
  * Apply one action to the stored record through the shared conflict-safe
  * settings update (`settingsModel.updateSettingsDocument`): a Settings save
@@ -183,12 +171,9 @@ export async function getOnboarding(req, res) {
   if (!Number.isInteger(userId) || userId <= 0) return res.status(401).json({ message: "Unauthorized" });
 
   try {
-    const [row, createdAt] = await Promise.all([
-      settingsModel.getSettingsRow(userId),
-      readAccountCreatedAt(userId),
-    ]);
+    const row = await settingsModel.getSettingsRow(userId);
     const record = normalizeTutorialRecord(row?.settings?.onboarding?.tutorial);
-    const eligible = isTutorialEligible(record, createdAt, resolveAutoStartSince());
+    const eligible = isTutorialEligible(record);
     const requested = String(req.query?.include || "") === "tasks";
     const showFirstSteps = readShowFirstSteps(row?.settings);
     const tasks = shouldObserveTasks(record, eligible, requested, showFirstSteps)

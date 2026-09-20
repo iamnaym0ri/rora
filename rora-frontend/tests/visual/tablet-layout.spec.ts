@@ -351,7 +351,7 @@ const SECTION_CASES = [
     prefix: "tablet-profile",
     mockOptions: { usePinnedWorkbenchFixture: true },
     prepare: async (page) => {
-      await page.getByRole("button", { name: "Profile" }).click();
+      await page.getByRole("button", { name: "Profile", exact: true }).click();
       await expect(page.locator(".main-shell-watermark span")).toHaveText("Profile", { timeout: 20000 });
       await expectBackdropBlur(page, [".main-profile-activity-card", ".main-top-left"]);
     },
@@ -391,7 +391,7 @@ test.describe("visual-tablet-overview-expanded", () => {
 
       try {
         await mockAuthenticatedApi(page, { usePinnedWorkbenchFixture: true });
-        await page.goto("/app");
+        await page.goto("/main/verses");
         await waitForAppReady(page, ".main-shell-root");
         await prepareOverviewTablet(page);
 
@@ -418,7 +418,7 @@ test.describe("tablet-scaling-guards", () => {
           useDefaultTabletMessages: true,
           usePinnedWorkbenchFixture: true,
         });
-        await page.goto("/app");
+        await page.goto("/main/verses");
         await waitForAppReady(page, ".main-shell-root");
 
         await expectFlexDirection(page, ".main-top-chrome", "row");
@@ -430,7 +430,7 @@ test.describe("tablet-scaling-guards", () => {
         await expectFlexDirection(page, ".main-chat-head", "row");
         await expectNoShellOverflow(page);
 
-        await page.getByRole("button", { name: "Profile" }).click();
+        await page.getByRole("button", { name: "Profile", exact: true }).click();
         await expect(page.locator(".main-shell-watermark span")).toHaveText("Profile", { timeout: 20000 });
         await expectFlexDirection(page, ".main-top-chrome", "row");
         await expectFlexDirection(page, ".main-profile-header", "row");

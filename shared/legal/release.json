@@ -206,7 +206,7 @@
     "rora-frontend/src/axios.jsx": "32efbd9bdcea7966f833d62ebf51f45c90fe99b15ddfee9199ab1f25078ff2a6",
     "rora-frontend/src/blocks/features/settingsBlock.jsx": "197960f367ea73f589ed03ddc03572f938a67c562d33a3f67338921832e3dc32",
     "rora-frontend/src/components/DeletionRecovery.jsx": "68b8cba716714bac504508ff03f2d36f93b5bd947e8f32dc5947f2b382687c83",
-    "rora-frontend/src/main.jsx": "5094392f459179cf0597c36b28788b02ffae39e744544b5c0bb84e346719f6db",
+    "rora-frontend/src/main.jsx": "fb5c33b1a6b76407d48c385853b08b69a7746e554c44f83e937d5e55e08831ff",
     "rora-frontend/src/main/moderation/ReportUserModal.jsx": "5e2512b89ce1378f04946776d525ae99a56b81e06bf653e640883a82c49b9963",
     "rora-frontend/src/main/sections/FeedSection.jsx": "965588d46f6c5e8d8a7f3c8de61bec49929eb46ab3715aa80e5e20e60661fd50",
     "rora-frontend/src/main/settings/SettingsPage.jsx": "ce8cf423e754b6b25e6ebf9d0bca8684ecaa3ab6f3e38e8d057a44701d179e8f",

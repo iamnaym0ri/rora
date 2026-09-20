@@ -14,7 +14,7 @@ test.describe("visual-verses", () => {
       await page.setViewportSize(viewport);
       await mockAuthenticatedApi(page);
 
-      await page.goto("/app");
+      await page.goto("/main/verses");
       await waitForAppReady(page, ".main-shell-root");
 
       await page.getByRole("button", { name: "Verse Hub" }).click();
@@ -210,7 +210,7 @@ test.describe("visual-verses", () => {
     expect(treatment.avatarBottomGap).toBeGreaterThanOrEqual(15);
     expect(treatment.borderTop).toBe("1px");
     expect(treatment.borderBottom).toBe("1px");
-    expect(treatment.fontFamily).toContain("Edu AU VIC WA NT Pre");
+    expect(treatment.fontFamily).toContain("Montserrat");
     expect(treatment.fontWeight).toBeLessThanOrEqual(400);
   });
 

@@ -17,7 +17,6 @@ import {
   ONBOARDING_ACTIONS,
   ONBOARDING_TASK_KEYS,
   STARTER_VERSE_KEYS,
-  TUTORIAL_AUTO_START_SINCE,
   applyTutorialAction,
   buildOnboardingPayload,
   deriveTaskState,
@@ -27,7 +26,6 @@ import {
   normalizeTutorialRecord,
   offerTutorialRecord,
   readShowFirstSteps,
-  resolveAutoStartSince,
   shouldObserveTasks,
 } from "../roraArch/contracts/onboarding.js";
 import {
@@ -143,26 +141,25 @@ check("an unknown or malformed action changes nothing", () => {
 
 // ─── Who sees it by itself ───────────────────────────────────────────
 
-const SINCE = new Date(TUTORIAL_AUTO_START_SINCE);
-
-check("a new account with no answer is eligible; an older one is not", () => {
-  assert.equal(isTutorialEligible(null, "2026-09-19T08:00:00.000Z", SINCE), true);
-  assert.equal(isTutorialEligible(null, "2026-01-02T08:00:00.000Z", SINCE), false);
+check("every account that has never answered is eligible, however old it is", () => {
+  assert.equal(isTutorialEligible(null), true, "no record at all: a new account, or one older than the tour");
+  assert.equal(isTutorialEligible({}), true);
+  assert.equal(isTutorialEligible({ status: "unseen" }), true, "anything that is not an answer is no answer");
+  const source = read("backend-logic/roraArch/contracts/onboarding.js");
+  assert.ok(!/created_at|AUTO_START_SINCE/.test(source), "an account's age is no longer part of the rule");
+  assert.ok(!/created_at/.test(read("backend-logic/roraArch/services/onboardingService.js")), "nor read for it");
 });
 
 check("a tour left part-way is offered again, whoever started it", () => {
   const active = { status: "active", runId: RUN_A, stepId: "feed" };
-  assert.equal(isTutorialEligible(active, "2025-01-01T00:00:00.000Z", SINCE), true);
+  assert.equal(isTutorialEligible(active), true);
 });
 
 check("an answered tour never opens by itself again", () => {
-  assert.equal(isTutorialEligible({ status: "skipped" }, "2026-09-19T08:00:00.000Z", SINCE), false);
-  assert.equal(isTutorialEligible({ status: "completed" }, "2026-09-19T08:00:00.000Z", SINCE), false);
-});
-
-check("an unknown creation date fails closed", () => {
-  assert.equal(isTutorialEligible(null, null, SINCE), false);
-  assert.equal(isTutorialEligible(null, "not a date", SINCE), false);
+  assert.equal(isTutorialEligible({ status: "skipped" }), false);
+  assert.equal(isTutorialEligible({ status: "completed" }), false);
+  const finished = next(next(null, { action: "start", runId: RUN_A, stepId: "feed" }), { action: "complete", runId: RUN_A });
+  assert.equal(isTutorialEligible(finished), false, "every account, at least once — and only once by itself");
 });
 
 check("an account the tour is offered to afresh gets the new-account welcome", () => {
@@ -174,7 +171,7 @@ check("an account the tour is offered to afresh gets the new-account welcome", (
   assert.equal(offered.stepId, null);
   assert.equal(offered.checklistDismissed, false, "the first steps come back too");
   assert.equal(offered.offeredAt, T1.toISOString());
-  assert.equal(isTutorialEligible(offered, "2025-01-01T00:00:00.000Z", SINCE), true, "however old the account");
+  assert.equal(isTutorialEligible(offered), true, "an account that had already answered");
   const payload = buildOnboardingPayload({ record: offered, eligible: true });
   assert.equal(payload.tutorial.status, "unseen");
   assert.equal(payload.tutorial.offeredAt, T1.toISOString(), "the client compares it with its own answer");
@@ -185,7 +182,7 @@ check("answering an offered tour closes it again, keeping when it was offered", 
   const skipped = next(offered, { action: "skip", runId: RUN_B }, T1);
   assert.equal(skipped.status, "skipped");
   assert.equal(skipped.offeredAt, T0.toISOString());
-  assert.equal(isTutorialEligible(skipped, "2025-01-01T00:00:00.000Z", SINCE), false);
+  assert.equal(isTutorialEligible(skipped), false);
 });
 
 check("every key the record can hold is declared in the settings shape", () => {
@@ -195,12 +192,6 @@ check("every key the record can hold is declared in the settings shape", () => {
   for (const key of Object.keys(offerTutorialRecord(null, T0))) {
     assert.ok(new RegExp(`\\b${key}: \\{`).test(block), `tutorial.${key} is missing from mainSettingsSchema's shape`);
   }
-});
-
-check("the auto-start date can be moved by environment, and ignores garbage", () => {
-  assert.equal(resolveAutoStartSince({}).toISOString(), TUTORIAL_AUTO_START_SINCE);
-  assert.equal(resolveAutoStartSince({ RORA_TUTORIAL_AUTO_START_SINCE: "2020-01-01" }).getUTCFullYear(), 2020);
-  assert.equal(resolveAutoStartSince({ RORA_TUTORIAL_AUTO_START_SINCE: "soon" }).toISOString(), TUTORIAL_AUTO_START_SINCE);
 });
 
 // ─── First steps ─────────────────────────────────────────────────────

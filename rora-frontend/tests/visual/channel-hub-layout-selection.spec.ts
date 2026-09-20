@@ -221,7 +221,7 @@ async function openCreator(page: Page) {
     await waitForAppReady(page, ".main-verses-section.is-phone-verses");
     await page.getByRole("tab", { name: "Create" }).click();
   } else {
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
     await page.getByRole("button", { name: "Verse Hub" }).click();
     await page.getByRole("button", { name: "Create a Verse" }).first().click();

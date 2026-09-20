@@ -57,7 +57,7 @@ test.describe("mobile-shell-phase1", () => {
       await page.setViewportSize(viewport);
       await mockAuthenticatedApi(page, { usePinnedWorkbenchFixture: true });
 
-      await page.goto("/app");
+      await page.goto("/main/verses");
       await waitForAppReady(page, ".main-shell-root");
       await expectShellChrome(page);
       await expectNoHorizontalOverflow(page);
@@ -85,7 +85,7 @@ test.describe("mobile-shell-phase1", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await mockAuthenticatedApi(page, { usePinnedWorkbenchFixture: true });
 
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
 
     await page.getByRole("button", { name: "Open Search users" }).click();
@@ -113,7 +113,7 @@ test.describe("mobile-shell-phase1", () => {
     await page.setViewportSize({ width: 600, height: 960 });
     await mockAuthenticatedApi(page, { usePinnedWorkbenchFixture: true });
 
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
 
     await expect(page.locator(".main-shell-root")).toHaveAttribute("data-main-phone", "false");
@@ -136,7 +136,7 @@ test.describe("mobile-shell-phase1", () => {
       });
     });
 
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await expect(page.locator(".legal-gate-overlay")).toBeVisible({ timeout: 120000 });
     await expect(page.locator(".main-shell-root")).toHaveCount(0);
 

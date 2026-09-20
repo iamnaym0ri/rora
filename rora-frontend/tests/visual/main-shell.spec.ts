@@ -13,7 +13,7 @@ test.describe("visual-main-shell", () => {
       await page.setViewportSize(viewport);
       await mockAuthenticatedApi(page);
 
-      await page.goto("/app");
+      await page.goto("/main/verses");
       await waitForAppReady(page, ".main-shell-root");
       await expectBackdropBlur(page, ".main-top-left");
       await expectBackdropBlur(page, ".main-bottom-dock-inner");
@@ -50,7 +50,7 @@ test("verse settings keeps a wide single-line header, static cards, and unclippe
     });
   });
 
-  await page.goto("/app");
+  await page.goto("/main/verses");
   await waitForAppReady(page, ".main-shell-root");
   await page.getByRole("button", { name: "Verse settings" }).click();
 

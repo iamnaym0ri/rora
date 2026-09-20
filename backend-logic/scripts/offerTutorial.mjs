@@ -30,7 +30,6 @@ import {
   isTutorialEligible,
   normalizeTutorialRecord,
   offerTutorialRecord,
-  resolveAutoStartSince,
 } from "../roraArch/contracts/onboarding.js";
 
 const args = process.argv.slice(2);
@@ -107,7 +106,6 @@ const row = await readStoredSettings(account.id);
 // Creating a settings row is the signup bootstrap's job, not this script's.
 if (!row) fail(`account ${account.id} has no settings row yet; it will get the tour through the normal first visit`);
 
-const since = resolveAutoStartSince();
 const before = normalizeTutorialRecord(row.settings?.onboarding?.tutorial);
 const now = new Date();
 const planned = offerTutorialRecord(before, now, { celebrateDone: CELEBRATE });
@@ -116,14 +114,13 @@ console.log(JSON.stringify({
   mode: APPLY ? "apply" : "dry-run",
   celebrateStepsAlreadyDone: CELEBRATE,
   account: { id: account.id, username: account.username, createdAt: account.created_at },
-  autoStartSince: since.toISOString(),
   now: {
     tutorial: before,
-    opensByItself: isTutorialEligible(before, account.created_at, since),
+    opensByItself: isTutorialEligible(before),
   },
   after: {
     tutorial: planned,
-    opensByItself: isTutorialEligible(planned, account.created_at, since),
+    opensByItself: isTutorialEligible(planned),
   },
 }, null, 2));
 
@@ -160,7 +157,7 @@ const otherChanges = changedPaths(withoutTutorial(row.settings), withoutTutorial
 console.log(`\nOffered. Account ${account.id} (${account.username}) opens the welcome on its next visit to Main.`);
 console.log(JSON.stringify({
   stored,
-  opensByItself: isTutorialEligible(stored, account.created_at, since),
+  opensByItself: isTutorialEligible(stored),
   migratedFromVersion: Number(row.settings?.settings_version) || 0,
   otherChanges,
   settingsUpdatedAt: check.updated_at,

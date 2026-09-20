@@ -192,7 +192,7 @@ async function mockApi(page: Page) {
 }
 
 async function openStudio(page: Page) {
-  await page.goto("/app");
+  await page.goto("/main/verses");
   await waitForAppReady(page, ".main-shell-root");
   await page.getByRole("button", { name: "Verse Hub" }).click();
   await page.getByRole("button", { name: "Create a Verse" }).first().click();

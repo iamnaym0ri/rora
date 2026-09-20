@@ -118,7 +118,7 @@ async function withinViewport(page: Page, selector: string) {
 test.describe("large-display scaling", () => {
   test("activation rule: exactly 1 up to 1920×1080 and for short or narrow windows, contain fit above", async ({ page }) => {
     await prepare(page, { width: 1920, height: 1080 });
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
     const table: Array<[number, number, string | null]> = [
       [390, 844, null], [834, 1112, null], [1180, 820, null],
@@ -147,7 +147,7 @@ test.describe("large-display scaling", () => {
       const context = await browser.newContext({ viewport, deviceScaleFactor: dpr });
       const page = await context.newPage();
       await prepare(page, viewport);
-      await page.goto("/app");
+      await page.goto("/main/verses");
       await waitForAppReady(page, ".main-shell-root");
       const state = await scaleState(page);
       expect(state.dpr).toBe(dpr);
@@ -159,7 +159,7 @@ test.describe("large-display scaling", () => {
   test("browser zoom is preserved: a resize that changes devicePixelRatio keeps the fit; a plain resize re-fits", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "page-zoom emulation uses CDP");
     await prepare(page, { width: 3840, height: 2160 });
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
     await expectScale(page, "2");
     // The bottom dock is a fixed 76 layout-px box; px/rem lengths must grow
@@ -203,7 +203,7 @@ test.describe("large-display scaling", () => {
 
   test("resizing across activation and fullscreen keeps the draft, the scroll position, the route and the mounted tree", async ({ page }) => {
     await prepare(page, { width: 1920, height: 1080 });
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
     await page.waitForTimeout(800);
     const search = page.getByRole("textbox", { name: "Search users" });
@@ -236,7 +236,7 @@ test.describe("large-display scaling", () => {
 
   test("4K overlays: inbox anchored to its trigger, settings drawer, post viewer, typing and Escape", async ({ page }) => {
     await prepare(page, { width: 3840, height: 2160 });
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
     await expectScale(page, "2");
     await page.waitForTimeout(800);
@@ -282,7 +282,7 @@ test.describe("large-display scaling", () => {
 
   test("4K messages: the conversation menu opens beside its trigger inside the viewport", async ({ page }) => {
     await prepare(page, { width: 3840, height: 2160 }, { useDefaultTabletMessages: true });
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
     await expectScale(page, "2");
     await page.getByRole("button", { name: "Messages" }).click();
@@ -364,7 +364,7 @@ test.describe("large-display scaling", () => {
 
   test("disable path: the stored flag removes every override without a reload", async ({ page }) => {
     await prepare(page, { width: 3840, height: 2160 });
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
     await expectScale(page, "2");
     await page.evaluate(() => (window as any).__roraDisplayScale.disable());

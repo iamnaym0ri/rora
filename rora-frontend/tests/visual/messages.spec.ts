@@ -13,7 +13,7 @@ test.describe("visual-messages", () => {
       await page.setViewportSize(viewport);
       await mockAuthenticatedApi(page);
 
-      await page.goto("/app");
+      await page.goto("/main/verses");
       await waitForAppReady(page, ".main-shell-root");
 
       await page.getByRole("button", { name: "Messages" }).click();
@@ -28,11 +28,11 @@ test.describe("visual-messages", () => {
   }
 });
 
-test("conversation header display name keeps the thin aesthetic font and transform-only hover", async ({ page }) => {
+test("conversation header display name keeps the name face and transform-only hover", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await mockAuthenticatedApi(page, { useDefaultTabletMessages: true });
 
-  await page.goto("/app");
+  await page.goto("/main/verses");
   await waitForAppReady(page, ".main-shell-root");
   await page.getByRole("button", { name: "Messages" }).click();
   await expect(page.locator(".main-thread-row").first()).toBeVisible({ timeout: 20_000 });
@@ -57,7 +57,7 @@ test("conversation header display name keeps the thin aesthetic font and transfo
       transform: style.transform,
     };
   });
-  expect(resting.family).toContain("Edu AU VIC WA NT Pre");
+  expect(resting.family).toContain("Montserrat");
   expect(resting.weight).toBe("400");
   expect(resting.decoration).toBe("none");
 

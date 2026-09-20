@@ -10,6 +10,7 @@
     "postbuild": "node scripts/assertPrivateDataPlaneBundle.mjs",
     "lint": "eslint .",
     "test:theme-contrast": "node scripts/checkThemeContrast.mjs",
+    "test:main-type": "node scripts/checkMainType.mjs",
     "test:private-plane:bundle": "node scripts/assertPrivateDataPlaneBundle.mjs",
     "test:private-plane:network": "node scripts/proveRealtimeBrowserNetwork.mjs",
     "preview": "vite preview",

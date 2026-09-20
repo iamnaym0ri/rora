@@ -138,14 +138,57 @@ async function expectSingleHighlight(page: Page) {
 }
 
 test.describe("rora tutorial", () => {
-  test("Rora opens in the Verse Hub, not the feed", async ({ page }) => {
+  test("coming back, Rora opens on your own profile", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockAuthenticatedApi(page);
+    await mockOwnProfile(page);
+    await mockOnboarding(page, { tutorial: { status: "completed", eligible: false } });
+    await page.goto("/app");
+    await waitForAppReady(page, ".main-shell-root");
+    await expect(page).toHaveURL(/\/profile\/visual_user$/);
+    await expect(page.locator(".rora-tour")).toHaveCount(0);
+    // Every "default page" entrance follows the same rule.
+    await page.goto("/main");
+    await expect(page).toHaveURL(/\/profile\/visual_user$/);
+    await page.goto("/somewhere-that-does-not-exist");
+    await expect(page).toHaveURL(/\/profile\/visual_user$/);
+  });
+
+  test("a first visit opens in the Verse Hub, where the tour begins; after an answer it is the profile", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    await mockOwnProfile(page);
+    // Any account that never answered the tour, however old: the server says so.
+    await mockOnboarding(page, { tutorial: { status: "unseen", eligible: true } });
     await page.goto("/app");
     await waitForAppReady(page, ".main-shell-root");
     await expect(page).toHaveURL(/\/main\/verses$/);
-    await page.goto("/main");
+    await waitForStep(page, "welcome");
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    await expect(page.locator(".rora-tour")).toHaveCount(0);
+    // Answered (this device remembers, even before the server hears): the profile from now on.
+    await page.goto("/app");
+    await expect(page).toHaveURL(/\/profile\/visual_user$/);
+  });
+
+  test("a tour left part-way brings its owner back to the hub to pick it up", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    await mockOnboarding(page, { tutorial: { status: "active", eligible: true, runId: "run-abcdefgh-123456", stepId: "library" } });
+    await page.goto("/app");
+    await waitForAppReady(page, ".main-shell-root");
     await expect(page).toHaveURL(/\/main\/verses$/);
+  });
+
+  test("a silent server opens the usual door instead of holding anyone on a spinner", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page);
+    await mockOwnProfile(page);
+    await page.route("**/rora/main/onboarding*", () => { /* never answers */ });
+    const started = Date.now();
+    await page.goto("/app");
+    await expect(page).toHaveURL(/\/profile\/visual_user$/, { timeout: 8000 });
+    expect(Date.now() - started).toBeLessThan(7000);
   });
 
   test("an unknown onboarding answer never opens the tour", async ({ page }) => {
@@ -754,9 +797,8 @@ test.describe("rora tutorial", () => {
       return pressed.trim();
     };
 
-    await page.goto("/app");
+    await page.goto("/main/verses");
     await waitForAppReady(page, ".main-shell-root");
-    await expect(page).toHaveURL(/\/main\/verses$/);
     expect(await reportOrigin()).toBe("Rora Main");
 
     await page.goto("/main/aesthetics/preview");

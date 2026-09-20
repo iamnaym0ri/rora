@@ -515,7 +515,7 @@ test.describe("mobile-verses-phase4", () => {
       color: getComputedStyle(node).color,
       background: getComputedStyle(node).backgroundImage,
     }));
-    expect(ownedHeadingStyle.family).toContain("Edu AU VIC WA NT Pre");
+    expect(ownedHeadingStyle.family).toContain("Montserrat");
     expect(ownedHeadingStyle.color).toBe("rgb(255, 255, 255)");
     expect(ownedHeadingStyle.background).toBe("none");
     await cardWidthsFit(page);

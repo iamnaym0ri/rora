@@ -20,6 +20,9 @@ const VIEWPORTS = new Set(["desktop", "tablet", "phone"]);
 // errand; dropping a two-minute tour on top of it would bury the thing they
 // came to do. Those people get the tour the next time they reach Main.
 const TOUR_LAUNCH_PATH = /^\/main(?:\/(?:feed|messages|verses|overview))?\/?$/i;
+// Where the tour begins (utils/mainHome.js MAIN_HOME_PATH; the contract test
+// holds the two together).
+const TOUR_HOME_PATH = "/main/verses";
 
 export function isTourLaunchPath(pathname = "") {
   return TOUR_LAUNCH_PATH.test(String(pathname || "").trim());
@@ -152,6 +155,23 @@ export function resolveAutoStart(state, pathname = "") {
   if (state.tutorial.status === TUTORIAL_STATUS.UNSEEN) return "intro";
   if (state.tutorial.status === TUTORIAL_STATUS.ACTIVE) return "resume";
   return null;
+}
+
+/**
+ * Where Rora opens for someone who just signed in, or came back:
+ *   "hub"      the Verse Hub, when the tour is about to open by itself (it
+ *              begins there) — a first visit, or a tour left part-way;
+ *   "profile"  the person's own profile, from then on;
+ *   null       not known yet (the server has not answered).
+ * `answeredHere` is this device's note that the welcome was already answered
+ * (tutorialStore.wasAnsweredOnThisDevice): a lost report must not send someone
+ * back to the hub for a welcome that will not open.
+ */
+export function resolveFrontDoor({ loaded = false, data = null, answeredHere = false } = {}) {
+  if (!loaded) return null;
+  const mode = resolveAutoStart(data, TOUR_HOME_PATH);
+  if (mode === "resume") return "hub";
+  return mode === "intro" && !answeredHere ? "hub" : "profile";
 }
 
 export function normalizeViewport(value) {

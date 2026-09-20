@@ -121,15 +121,30 @@ for (const rel of FILES) {
     (whole, token) => dark.get(token) ?? whole,
   );
 
-  const a = normalize(resolveTokens(current));
+  // Rora Main's type was unified on purpose (2026-09-20: one reading size and
+  // weight, one face for names — main.css `--main-font-*` / `--main-read-*`).
+  // That moves no colour, so typography is set aside on BOTH sides, in the two
+  // stylesheets it touched and nowhere else: family, size and weight
+  // declarations, and the type tokens themselves. Everything else still has to
+  // match the baseline character for character.
+  const TYPE_UNIFIED = new Set(["main/main.css", "main/moderation/moderation.css"]);
+  const withoutType = (css) => (TYPE_UNIFIED.has(rel)
+    ? css
+      .replace(/(?:font-family|font-size|font-weight|--main-font-[a-z]+|--main-read-[a-z]+):[^;{}]*;?/g, "")
+      .replace(/;\s*}/g, "}")
+      .replace(/{\s+/g, "{")
+      .replace(/\s+}/g, "}")
+    : css);
+
+  const a = withoutType(normalize(resolveTokens(current)));
   // `color-scheme: dark` was removed from index.css's :root on purpose: the
   // theme layer sets it per mode, and a stray `dark` there would keep native
   // scrollbars and form controls dark inside a light interface. Scoped to that
   // one file — other stylesheets set color-scheme on individual controls, and
   // stripping those from the baseline would hide a real change.
-  const b = normalize(resolveTokens(
+  const b = withoutType(normalize(resolveTokens(
     rel === "index.css" ? original.replace(/\bcolor-scheme:\s*dark;\s*/g, "") : original,
-  ));
+  )));
   checked += 1;
 
   if (a === b) {

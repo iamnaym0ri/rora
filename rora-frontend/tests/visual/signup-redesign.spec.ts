@@ -34,6 +34,8 @@ async function mockSignup(page: Page, { returning = false, failBirthday = false 
       return respond({ birthdayRequired: false });
     }
     if (path.endsWith("/legal/consent-status")) return respond({ acceptedAll: true });
+    // A brand-new account has never answered the tour, so the front door opens the Verse Hub.
+    if (path.endsWith("/onboarding")) return respond({ version: 1, tutorial: { status: "unseen", runId: null, stepId: null, eligible: true, version: 1 }, checklist: { dismissed: false, finished: false, celebrated: null } });
     return respond({});
   });
   return submissions;

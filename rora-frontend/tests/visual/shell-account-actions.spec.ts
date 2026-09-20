@@ -15,7 +15,7 @@ async function bootPhoneShell(page: Page) {
   await mockAuthenticatedApi(page, { usePinnedWorkbenchFixture: true });
   // `/main` opens the Verse Hub, which is Rora Main: the guided forms below
   // must default to the Main origin there, not ask which Verse first.
-  await page.goto("/main");
+  await page.goto("/main/verses");
   await waitForAppReady(page, ".main-shell-root");
   await page.locator(".main-mobile-overflow-btn").first().waitFor({ state: "visible" });
   await page.waitForTimeout(400);

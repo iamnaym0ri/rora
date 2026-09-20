@@ -12,7 +12,7 @@ test("top search narrows username matches while the user types", async ({ page }
 
   await page.setViewportSize({ width: 1440, height: 960 });
   await mockAuthenticatedApi(page, { useDefaultTabletMessages: true });
-  await page.goto("/app");
+  await page.goto("/main/verses");
   await waitForAppReady(page, ".main-shell-root");
   await page.getByRole("button", { name: "Messages" }).click();
   await expect(page.locator(".main-shell-watermark span")).toHaveText("Messages");

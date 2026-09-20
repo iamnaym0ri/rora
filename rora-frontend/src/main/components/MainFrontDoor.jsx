@@ -1,0 +1,53 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Navigate } from "react-router";
+import { useAuth } from "../../useAuth.js";
+import LoadingState from "../../components/LoadingState.jsx";
+import { MAIN_HOME_PATH } from "../utils/mainHome.js";
+import { resolveFrontDoor } from "../tutorial/tutorialModel.js";
+import {
+  ensureTutorialLoaded,
+  getTutorialState,
+  subscribeTutorial,
+  wasAnsweredOnThisDevice,
+} from "../tutorial/tutorialStore.js";
+
+// How long the door waits for the server to say whether the tour is due. A
+// slow or failed answer opens the usual door (the profile) rather than holding
+// someone on a spinner.
+const FRONT_DOOR_PATIENCE_MS = 2500;
+
+/**
+ * `/app`: where sign-in, sign-up, OAuth and every "go home" land.
+ *
+ * Someone whose tour is about to open by itself (a first visit, or a tour left
+ * part-way) goes to the Verse Hub, where it begins. Everybody else goes to
+ * their own profile. The answer comes from the same store <TutorialHost> reads,
+ * so asking here costs no second request.
+ */
+export default function MainFrontDoor() {
+  const { user } = useAuth();
+  const tutorial = useSyncExternalStore(subscribeTutorial, getTutorialState, getTutorialState);
+  const [outOfPatience, setOutOfPatience] = useState(false);
+  const userId = Number(user?.id) || null;
+  const username = String(user?.username || "").replace(/^@/, "").trim();
+
+  useEffect(() => {
+    if (userId) ensureTutorialLoaded(userId);
+  }, [userId]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setOutOfPatience(true), FRONT_DOOR_PATIENCE_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const door = resolveFrontDoor({
+    loaded: tutorial.userId === userId && tutorial.loaded,
+    data: tutorial.data,
+    answeredHere: userId ? wasAnsweredOnThisDevice(userId, tutorial.data?.tutorial?.offeredAt) : false,
+  });
+
+  if (!door && !outOfPatience) return <LoadingState fullScreen />;
+  // No username to build a profile path from: the hub is still a home.
+  if (door === "hub" || !username) return <Navigate to={MAIN_HOME_PATH} replace />;
+  return <Navigate to={`/profile/${encodeURIComponent(username)}`} replace />;
+}

@@ -11,13 +11,13 @@
  * may not write it). No table, no migration.
  *
  * WHO SEES THE TOUR BY ITSELF
- * Accounts created on or after the auto-start date, until they start, skip or
- * finish it. Existing accounts are never ambushed by a tour of a product they
- * already use; anyone can still take it from the menu. A tour left part-way
- * (`active`) is offered again on the next visit, whoever started it. An
- * operator can offer it afresh to one existing account (`offeredAt`, written
- * by scripts/offerTutorial.mjs): that account then gets the new-account
- * welcome, on every device, until it answers again.
+ * Every account that has never answered it: new or years old, the tour opens
+ * once, on the next visit, until the person starts, skips or finishes it. An
+ * answer is final; anyone can still take the tour again from the menu. A tour
+ * left part-way (`active`) is offered again on the next visit. An operator can
+ * offer it afresh to an account that already answered (`offeredAt`, written by
+ * scripts/offerTutorial.mjs): that account gets the welcome again, on every
+ * device, until it answers again.
  *
  * WHY ACTIONS, NOT A STATUS FIELD
  * The client says what happened ("start", "step", "skip", "complete"), tagged
@@ -80,9 +80,6 @@ export const ONBOARDING_TASK_KEYS = Object.freeze([
  * is not joining it, so the starter never completes "Join a Verse".
  */
 export const STARTER_VERSE_KEYS = Object.freeze(["aesthetics", "aesthetic"]);
-
-/** The day the tour started opening by itself for new accounts. */
-export const TUTORIAL_AUTO_START_SINCE = "2026-09-18T00:00:00.000Z";
 
 /** Verse statuses that count as "you made one" (an archived Verse was still made). */
 export const OWNED_VERSE_STATUSES = Object.freeze(["active", "archived"]);
@@ -251,21 +248,14 @@ function nextTutorialRecord(current, input, now) {
   }
 }
 
-/** The configured auto-start date, or the built-in one when unset or invalid. */
-export function resolveAutoStartSince(env = process.env) {
-  const configured = Date.parse(String(env?.RORA_TUTORIAL_AUTO_START_SINCE || ""));
-  return new Date(Number.isFinite(configured) ? configured : Date.parse(TUTORIAL_AUTO_START_SINCE));
-}
-
-/** Should the client open the tour (or offer to resume it) by itself? */
-export function isTutorialEligible(record, accountCreatedAt, since = resolveAutoStartSince()) {
-  const current = normalizeTutorialRecord(record);
-  if (current.status === "active") return true;
-  if (current.status !== null) return false;
-  if (current.offeredAt) return true;
-  const created = Date.parse(String(accountCreatedAt || ""));
-  if (!Number.isFinite(created)) return false;
-  return created >= since.getTime();
+/**
+ * Should the client open the tour (or offer to resume it) by itself? Yes for
+ * every account that has not answered it yet, whatever its age; never again
+ * once it was skipped or finished (a re-offer clears the answer).
+ */
+export function isTutorialEligible(record) {
+  const { status } = normalizeTutorialRecord(record);
+  return status === null || status === "active";
 }
 
 // ─── First-step facts ────────────────────────────────────────────────────

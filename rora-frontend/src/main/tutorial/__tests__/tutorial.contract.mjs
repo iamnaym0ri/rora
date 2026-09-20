@@ -28,6 +28,7 @@ import {
   normalizeOnboardingPayload,
   planCelebrations,
   resolveAutoStart,
+  resolveFrontDoor,
   resolveResumeIndex,
   stepsForViewport,
   summarizeTasks,
@@ -94,6 +95,26 @@ check("the tour never opens by itself off Main, or for an ineligible or answered
   assert.equal(resolveAutoStart(payload({ eligible: false }), "/main/verses"), null);
   assert.equal(resolveAutoStart(payload({ status: "skipped" }), "/main/verses"), null);
   assert.equal(resolveAutoStart(payload({ status: "completed" }), "/main/verses"), null);
+});
+
+check("the front door: the hub while the tour is due, the person's own profile from then on", () => {
+  const door = (extra, more = {}) => resolveFrontDoor({ loaded: true, data: payload(extra), ...more });
+  assert.equal(resolveFrontDoor({ loaded: false, data: payload({}) }), null, "not known yet: wait, do not guess");
+  assert.equal(door({}), "hub", "never answered: the tour begins in the Verse Hub");
+  assert.equal(door({ status: "active", stepId: "feed", runId: "run-x1234567" }), "hub", "a tour left part-way is picked up there");
+  assert.equal(door({ status: "active", stepId: "feed", runId: "run-x1234567" }, { answeredHere: true }), "hub");
+  assert.equal(door({ status: "completed" }), "profile");
+  assert.equal(door({ status: "skipped" }), "profile", "an answer switches the default for good");
+  assert.equal(door({}, { answeredHere: true }), "profile", "answered on this device: no trip to the hub for a welcome that will not open");
+  assert.equal(door({ eligible: false }), "profile");
+  assert.equal(resolveFrontDoor({ loaded: true, data: normalizeOnboardingPayload(null) }), "profile", "a failed answer opens the usual door");
+  // One door for every default entrance, and the model's hub path is the app's.
+  const routes = read(join(SRC, "main.jsx"));
+  assert.match(routes, /path='\/app' element=\{<Protect><MainFrontDoor \/><\/Protect>\}/);
+  assert.equal((routes.match(/<Navigate to="\/app" replace \/>/g) || []).length, 2, "the /main index and the catch-all go through it");
+  assert.ok(!/MAIN_HOME_PATH/.test(routes), "no route lands on the hub unconditionally");
+  const home = read(join(SRC, "main/utils/mainHome.js")).match(/MAIN_HOME_PATH = "([^"]+)"/)[1];
+  assert.ok(read(join(TUTORIAL_DIR, "tutorialModel.js")).includes(`const TOUR_HOME_PATH = "${home}";`));
 });
 
 check("launch paths are exactly the Main sections", () => {
