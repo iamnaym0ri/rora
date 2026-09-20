@@ -1448,3 +1448,36 @@
   height: 40px;
   min-height: 0;
 }
+
+/* ── Short screens: the compact scale ───────────────────────────────────────
+   A phone on its side is 390px tall, a small one 320: the last bow keeps its
+   logo, its words and Finish all on screen, never under a scroll. */
+@media (max-height: 520px) {
+  .rora-celebration .rora-celebration-card.is-final,
+  .rora-celebration.is-phone .rora-celebration-card.is-final {
+    padding: 18px 24px 18px;
+  }
+
+  .rora-celebration .rora-celebration-card.is-final .rora-tour-logo,
+  .rora-celebration.is-phone .rora-celebration-card.is-final .rora-tour-logo {
+    height: 80px;
+    margin: -18px -24px 14px;
+  }
+
+  .rora-celebration .rora-celebration-card.is-final .rora-celebration-card__kicker {
+    margin-bottom: 10px;
+  }
+
+  .rora-celebration .rora-celebration-card.is-final .rora-celebration-card__title,
+  .rora-celebration.is-phone .rora-celebration-card.is-final .rora-celebration-card__title {
+    margin-bottom: 6px;
+    font-size: 1.7rem;
+  }
+
+  .rora-celebration .rora-celebration-card.is-final .rora-celebration-card__body {
+    max-width: 62ch;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+}

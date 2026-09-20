@@ -62,7 +62,7 @@ export const TUTORIAL_TASKS = Object.freeze([
     action: "open-profile",
     actionLabel: "Edit my profile",
     doneTitle: "Your profile looks like you now",
-    doneBody: "A face and a few words: people will know it is you.",
+    doneBody: "Anyone who finds you on Rora will know it is you.",
   }),
 ]);
 

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
 
 // The Rora Main tutorial (src/main/tutorial/) end to end against the shared
@@ -966,4 +966,208 @@ test.describe("rora tutorial", () => {
     await shot(page, "phone-07-celebration");
     await context.close();
   });
+  // ── Every device ────────────────────────────────────────────────────────
+  // The list's five buttons and both celebrations on the touch layouts. A phone
+  // is a different app in places: the list is a bottom sheet, the people search
+  // is a sheet of its own, and the hub has views where the desktop has modes.
+
+  const TOUCH_SCREENS = [
+    { name: "phone", width: 390, height: 844 },
+    { name: "tablet", width: 820, height: 1180 },
+  ];
+
+  for (const screen of TOUCH_SCREENS) {
+    const isPhone = screen.name === "phone";
+    const shell = isPhone ? ".main-shell-root.is-phone" : ".main-shell-root";
+
+    const openTouchPage = async (browser: Browser) => {
+      const context = await browser.newContext({
+        viewport: { width: screen.width, height: screen.height },
+        hasTouch: true,
+        isMobile: true,
+        deviceScaleFactor: 2,
+      });
+      return { context, page: await context.newPage() };
+    };
+
+    const tapFirstStep = async (page: Page, taskKey: string, label: string) => {
+      const fab = page.locator(".rora-checklist-fab");
+      await expect(fab).toBeVisible({ timeout: 15000 });
+      await fab.tap();
+      const action = page.locator(`[data-task="${taskKey}"]`).getByRole("button", { name: label });
+      await expect(action).toBeVisible();
+      expect((await action.boundingBox())!.height, `${label} is finger-sized`).toBeGreaterThanOrEqual(36);
+      await action.tap();
+      // The list gets out of the way of what it opened.
+      await expect(page.locator(".rora-checklist-panel, .rora-checklist-sheet")).toHaveCount(0);
+    };
+
+    test(`${screen.name}: every first step opens the real thing`, async ({ browser }) => {
+      test.setTimeout(180_000);
+      const { context, page } = await openTouchPage(browser);
+      await mockAuthenticatedApi(page);
+      await mockOwnProfile(page);
+      await mockOnboarding(page, { tutorial: { status: "completed", eligible: false } });
+
+      // Join a Verse → the Library (a view of the hub on phones, a mode elsewhere).
+      await page.goto("/main/feed");
+      await waitForAppReady(page, shell);
+      await tapFirstStep(page, "join-verse", "Browse the Library");
+      await expect(page).toHaveURL(/\/main\/verses$/, { timeout: 15000 });
+      await expect(page.locator(isPhone ? '[data-phone-verse-view="discover"]' : ".main-verses-section.is-library-mode")).toBeVisible({ timeout: 15000 });
+      await shot(page, `${screen.name}-08-library-from-list`);
+
+      // Make your own Verse → Verse Studio.
+      await page.goto("/main/feed");
+      await waitForAppReady(page, shell);
+      await tapFirstStep(page, "create-verse", "Create a Verse");
+      await expect(page).toHaveURL(/\/main\/verses$/, { timeout: 15000 });
+      await expect(page.locator(".vc-root")).toBeVisible({ timeout: 15000 });
+      await shot(page, `${screen.name}-09-creator-from-list`);
+
+      // Add a friend → the people search, ready to type in.
+      await page.goto("/main/verses");
+      await waitForAppReady(page, shell);
+      await tapFirstStep(page, "add-friend", "Find people");
+      await expect(page).toHaveURL(/\/main\/feed$/, { timeout: 15000 });
+      if (isPhone) {
+        const sheet = page.locator(".main-mobile-search-sheet");
+        await expect(sheet).toBeVisible({ timeout: 8000 });
+        await expect(sheet).toHaveClass(/is-users-search/);
+      } else {
+        await expect(page.locator(".main-top-search input")).toBeFocused({ timeout: 8000 });
+      }
+      await expect(page.locator(".rora-tour")).toHaveCount(0);
+      await shot(page, `${screen.name}-10-search-from-list`);
+
+      // Make your profile yours → the editor itself.
+      await page.goto("/main/feed");
+      await waitForAppReady(page, shell);
+      await tapFirstStep(page, "setup-profile", "Edit my profile");
+      await expect(page).toHaveURL(/\/profile\/visual_user/, { timeout: 15000 });
+      await expect(page.getByRole("heading", { name: "Edit profile" })).toBeVisible({ timeout: 15000 });
+      await shot(page, `${screen.name}-11-editor-from-list`);
+      await context.close();
+    });
+
+    test(`${screen.name}: Invite people lands on Overview and acts, or points the way`, async ({ browser }) => {
+      const { context, page } = await openTouchPage(browser);
+      await mockAuthenticatedApi(page, { usePinnedWorkbenchFixture: true });
+      await mockOnboarding(page, {
+        tutorial: { status: "completed", eligible: false },
+        tasks: { ...OPEN_TASKS, "join-verse": { done: true } },
+        checklist: { celebrated: ["join-verse"] },
+      });
+      await page.goto("/main/verses");
+      await waitForAppReady(page, shell);
+      await tapFirstStep(page, "invite-to-verse", "Invite people");
+      await expect(page).toHaveURL(/\/main\/overview$/, { timeout: 15000 });
+      const opened = page.locator(".rora-tour[data-tour-step='hint-invite'], [role='dialog'][aria-label*='hare' i], .main-share-sheet");
+      await expect(opened.first()).toBeVisible({ timeout: 20000 });
+      // The pointer card, when that is what came up, fits the screen with its button in reach.
+      const hintLayer = page.locator(".rora-tour[data-tour-step='hint-invite']");
+      if (await hintLayer.count()) {
+        await expect(hintLayer).toHaveAttribute("data-tour-phase", "ready", { timeout: 15000 });
+        const hint = hintLayer.locator(".rora-tour-card");
+        await expect(hint).toBeVisible();
+        await page.waitForTimeout(500);
+        const box = (await hint.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(screen.width);
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        expect(box.y + box.height).toBeLessThanOrEqual(screen.height);
+        const done = (await hint.getByRole("button", { name: "Got it" }).boundingBox())!;
+        expect(done.height).toBeGreaterThanOrEqual(44);
+      }
+      await shot(page, `${screen.name}-12-invite-from-list`);
+      await context.close();
+    });
+  }
+  // Both celebrations on the tightest and the widest screens there are: a small
+  // phone, phones on their side (390 and 320px tall), both tablets, and a 2560
+  // desktop (root zoom).
+  const CELEBRATION_SCREENS = [
+    { name: "phone-390x844", width: 390, height: 844, touch: true, phone: true },
+    { name: "phone-320x568", width: 320, height: 568, touch: true, phone: true },
+    { name: "phone-landscape-844x390", width: 844, height: 390, touch: true, phone: false },
+    { name: "phone-landscape-568x320", width: 568, height: 320, touch: true, phone: true },
+    { name: "tablet-820x1180", width: 820, height: 1180, touch: true, phone: false },
+    { name: "tablet-1024x768", width: 1024, height: 768, touch: true, phone: false },
+    { name: "desktop-2560x1440", width: 2560, height: 1440, touch: false, phone: false },
+  ];
+
+  for (const screen of CELEBRATION_SCREENS) {
+    test(`${screen.name}: a step's celebration and the last bow both fit the screen`, async ({ browser }) => {
+      const context = await browser.newContext({
+        viewport: { width: screen.width, height: screen.height },
+        hasTouch: screen.touch,
+        isMobile: screen.touch,
+        deviceScaleFactor: screen.touch ? 2 : 1,
+      });
+      const page = await context.newPage();
+      const press = (target: ReturnType<Page["locator"]>) => (screen.touch ? target.tap() : target.click());
+      await mockAuthenticatedApi(page);
+      const tasks: Record<string, { done: boolean }> = Object.fromEntries(Object.keys(OPEN_TASKS).map((key) => [key, { done: true }]));
+      tasks["setup-profile"] = { done: false };
+      tasks["add-friend"] = { done: false };
+      const reports = await mockOnboarding(page, {
+        tutorial: { status: "completed", eligible: false },
+        checklist: { celebrated: ["join-verse", "create-verse", "invite-to-verse"] },
+        tasks,
+      });
+      await page.goto("/main/verses");
+      await waitForAppReady(page, ".main-shell-root");
+      await expect(page.locator(".rora-checklist-fab")).toContainText("3/5", { timeout: 15000 });
+      const inside = (box: { x: number; y: number; width: number; height: number }, what: string) => {
+        expect(box.x, `${what}: left`).toBeGreaterThanOrEqual(0);
+        expect(box.y, `${what}: top`).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width, `${what}: right`).toBeLessThanOrEqual(screen.width);
+        expect(box.y + box.height, `${what}: bottom`).toBeLessThanOrEqual(screen.height);
+      };
+
+      // One step: the card stands above the dock, its next action finger-sized.
+      tasks["setup-profile"] = { done: true };
+      await page.evaluate(() => window.dispatchEvent(new Event("rora:first-steps:refresh")));
+      const card = page.locator('.rora-celebration[data-celebration="task"] .rora-celebration-card');
+      await expect(card).toBeVisible({ timeout: 10000 });
+      await expect(card).toContainText("Your profile looks like you now");
+      await expect(card).toContainText("4 of 5");
+      await page.waitForTimeout(600);
+      const toast = (await card.boundingBox())!;
+      inside(toast, "the step's card");
+      const dock = (await page.locator(".main-bottom-dock-inner").first().boundingBox())!;
+      expect(toast.y + toast.height, "the card clears the dock").toBeLessThanOrEqual(dock.y);
+      if (screen.touch) {
+        expect((await card.getByRole("button", { name: "Find people" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+      // The confetti covers the whole screen, whatever the root zoom.
+      const canvas = (await page.locator('canvas[data-role="rora-confetti"]').boundingBox())!;
+      expect(Math.abs(canvas.width - screen.width)).toBeLessThanOrEqual(2);
+      expect(Math.abs(canvas.height - screen.height)).toBeLessThanOrEqual(2);
+      await shot(page, `${screen.name}-celebration`);
+      await press(card.getByRole("button", { name: "Close" }));
+      await expect(page.locator(".rora-celebration")).toHaveCount(0);
+
+      // The last one: a dialog in the middle of the screen, all of it on screen.
+      tasks["add-friend"] = { done: true };
+      await page.evaluate(() => window.dispatchEvent(new Event("rora:first-steps:refresh")));
+      const finale = page.getByRole("dialog", { name: "You have made Rora yours" });
+      await expect(finale).toBeVisible({ timeout: 10000 });
+      await expect(finale.locator(".rora-tour-logo img")).toBeVisible();
+      await page.waitForTimeout(700);
+      inside((await finale.boundingBox())!, "the last bow");
+      const finish = finale.getByRole("button", { name: "Finish" });
+      inside((await finish.boundingBox())!, "Finish");
+      if (screen.touch) expect((await finish.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      const cutOff = await finale.evaluate((node) => node.scrollHeight > node.clientHeight + 1);
+      expect(cutOff, "nothing in the last bow is cut off").toBe(false);
+      await shot(page, `${screen.name}-final-celebration`);
+      await expect.poll(() => reports.some((body) => body.action === "finish-checklist")).toBe(true);
+      await press(finish);
+      await expect(page.locator(".rora-celebration")).toHaveCount(0);
+      await page.waitForTimeout(500);
+      await expect(page.locator(".rora-checklist-fab, .rora-checklist-panel, .rora-checklist-sheet")).toHaveCount(0);
+      await context.close();
+    });
+  }
 });

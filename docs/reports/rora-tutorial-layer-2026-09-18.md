@@ -626,6 +626,34 @@ end, the thinned-out confetti on a light page and the lit placeholder.
 | ESLint (tutorial module and touched sections) | clean (the two `react-hooks/exhaustive-deps` warnings in `ProfileSection.jsx` / `SettingsPage.jsx` predate this) |
 | `vite build` (legal guard) · legal source bindings | passes · re-recorded for the bound files touched |
 
+### Every device (same evening)
+
+Asked whether all of this holds on every device type. The tour, the list and
+the button had been walked on all 14 screens; the five deep links and the last
+bow had only ever been run at desktop size. They now run on a phone (390×844)
+and a tablet (820×1180) too, and both celebrations on seven screens, from a
+small phone on its side to a 2560 desktop with root zoom.
+
+- **Deep links: no change needed.** The receivers are layout-independent, and
+  the phone's differences were already handled: the Library is the hub's
+  `discover` view (derived from the same browse state), the creator is part of
+  the phone rail, *Find people* opens the phone's search sheet, the editor is
+  its bottom sheet, and the invite pointer docks with a 44 px *Got it*.
+- **Fixed: the last bow on a phone held sideways.** At 844×390 *Finish* sat
+  40 px below the screen, under the card's inner scroll. The last bow now has
+  a compact scale below 520 px of height (80 px logo band, 1.7rem title,
+  tighter spacing); at 568×320, the shortest screen it can meet, the logo, the
+  words and a full-width *Finish* are all on screen with nothing cut off.
+- **Fixed: a line that was not always true.** The profile step completes on a
+  picture *or* a bio, so "A face and a few words" could be false; it now reads
+  *Anyone who finds you on Rora will know it is you.*
+
+`tests/visual/rora-tutorial.spec.ts` is 37/37 (11 new: every deep link on
+phone and tablet, the invite pointer measured once it is ready, both
+celebrations on seven screens incl. canvas = viewport under root zoom);
+`rora-tutorial-devices.spec.ts` 14/14; contract 56/56 with the compact scale
+pinned.
+
 **One unexplained hang, recorded rather than buried.** Once, in one of four
 full runs of the device matrix, `desktop-1440x900` timed out waiting for the
 list's *Minimise* control half a second after the list had been measured open.

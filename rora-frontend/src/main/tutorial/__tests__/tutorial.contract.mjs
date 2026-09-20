@@ -235,6 +235,9 @@ check("Rora's confetti is its own: the logo's palette, no library, silent under 
   assert.ok(/--tour-confetti-paper/.test(confetti), "the paper colours come from the celebration's layer");
   const css = read(join(TUTORIAL_DIR, "tutorial.css"));
   assert.match(css, /data-rora-theme="light"\][^{]*\.rora-celebration:not\(\.is-final\)\s*\{[^}]*--tour-confetti-paper:\s*#0b0f19/, "ink on a light page");
+  // A phone on its side is 320-390px tall: the last bow has a compact scale, so Finish is never under a scroll.
+  const short = css.match(/@media \(max-height: (\d+)px\) \{[\s\S]*?\.rora-celebration-card\.is-final \.rora-tour-logo[\s\S]*?height: (\d+)px/);
+  assert.ok(short && Number(short[1]) >= 480 && Number(short[2]) <= 96, "the last bow shrinks on short screens");
   const pkg = JSON.parse(read(join(SRC, "../package.json")));
   assert.ok(!Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).some((name) => /confetti/i.test(name)));
 });
