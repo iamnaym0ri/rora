@@ -54,9 +54,68 @@ function growthPayload(overrides: Record<string, any> = {}) {
       { key: "discord", label: "Discord", value: 7 },
       { key: "unknown", label: "Not recorded", value: 4 },
     ],
+    // USE — the nightly record. One day in the middle was never written, to
+    // prove a missed night is drawn as a gap and not as nobody using Rora.
+    use: usePayload(),
+    useUnavailable: null,
+    verseSeries: Array.from({ length: 30 }, (_, i) => ({
+      day: day(i - 29), newVerses: i === 29 ? 2 : i % 7 === 0 ? 3 : 0,
+      totalVerses: 60 + Math.floor(i / 7) * 3 + (i === 29 ? 2 : 0),
+    })),
     takenAt: new Date().toISOString(),
     utcDay: TODAY,
-    availability: { source: "accounts", computedOnRead: true, cadence: "on_read", liveTopic: "growth", activityIsEstimate: true, note: "Counts computed when the page loads." },
+    availability: {
+      source: "accounts", computedOnRead: true, cadence: "on_read", liveTopic: "growth", activityIsEstimate: true,
+      note: "Counts computed when the page loads.",
+      useNote: "Use is counted once a day and kept as plain totals — how many accounts were active, never which.",
+    },
+    ...overrides,
+  };
+}
+
+const UNRECORDED_DAY_INDEX = 12;
+
+function usePayload(overrides: Record<string, any> = {}) {
+  const daily = Array.from({ length: 30 }, (_, i) => {
+    const d = day(i - 29);
+    if (i === UNRECORDED_DAY_INDEX) {
+      return {
+        day: d, recorded: false, activeAccounts: null, returningAccounts: null, newActiveAccounts: null,
+        active7d: null, active30d: null, accountsTotal: null, inactiveAccounts: null, versesTotal: null,
+        versesCreated: null, events: null, fromSessions: null, fromEvents: null, measuredAt: null,
+      };
+    }
+    return {
+      day: d, recorded: true,
+      activeAccounts: 3 + (i % 4), returningAccounts: 2 + (i % 3), newActiveAccounts: i === 29 ? 1 : 0,
+      active7d: 6, active30d: 9, accountsTotal: 40, inactiveAccounts: 31,
+      versesTotal: 78, versesCreated: i % 7 === 0 ? 3 : 0, events: 40 + i * 3,
+      fromSessions: 2, fromEvents: 3, measuredAt: `${d}T23:50:00.000Z`,
+    };
+  });
+  return {
+    today: {
+      day: TODAY, activeAccounts: 6, returningAccounts: 5, newActiveAccounts: 1,
+      active7d: 11, active30d: 14, accountsTotal: 40, inactiveAccounts: 26,
+      versesTotal: 78, versesCreated: 2, events: 127, fromSessions: 3, fromEvents: 4, measuredAt: null,
+    },
+    daily,
+    weekly: [
+      { start: day(-28), end: day(-22), complete: true, signups: 1, versesCreated: 4, activeAccounts: 5, events: 300, daysMeasured: 7, daysInSpan: 7, partial: false, changeSignups: null, changeActive: null, changeVerses: null },
+      { start: day(-21), end: day(-15), complete: true, signups: 2, versesCreated: 6, activeAccounts: 8, events: 420, daysMeasured: 7, daysInSpan: 7, partial: false, changeSignups: 1, changeActive: 0.6, changeVerses: 0.5 },
+      { start: day(-14), end: day(-8), complete: true, signups: 1, versesCreated: 2, activeAccounts: 6, events: 380, daysMeasured: 6, daysInSpan: 7, partial: true, changeSignups: -0.5, changeActive: -0.25, changeVerses: -0.667 },
+      { start: day(-7), end: TODAY, complete: false, signups: 3, versesCreated: 10, activeAccounts: 11, events: 500, daysMeasured: 8, daysInSpan: 8, partial: false, changeSignups: 2, changeActive: 0.833, changeVerses: 4 },
+    ],
+    monthly: [
+      { start: day(-90), end: day(-61), complete: true, signups: 9, versesCreated: 4, activeAccounts: 7, events: 137, daysMeasured: 30, daysInSpan: 30, partial: false, changeSignups: null, changeActive: null, changeVerses: null },
+      { start: day(-60), end: day(-31), complete: true, signups: 0, versesCreated: 41, activeAccounts: 2, events: 292, daysMeasured: 30, daysInSpan: 30, partial: false, changeSignups: null, changeActive: -0.714, changeVerses: 9.25 },
+      { start: day(-30), end: TODAY, complete: false, signups: 7, versesCreated: 14, activeAccounts: 14, events: 2043, daysMeasured: 31, daysInSpan: 31, partial: false, changeSignups: null, changeActive: 6, changeVerses: -0.659 },
+    ],
+    verses: {
+      total: 78, public: 14, owners: 4, newToday: 2, new7d: 10, prev7d: 4, change7d: 1.5,
+      new30d: 22, prev30d: 34, change30d: -0.3529, firstAt: "2026-04-06T04:11:26.778Z", lastAt: `${TODAY}T17:00:00.000Z`,
+    },
+    rollup: { lastDay: day(-1), lastRunAt: `${day(-1)}T23:50:00.000Z`, firstDay: day(-190), daysStored: 190, missingDays: 0, healthy: true },
     ...overrides,
   };
 }
@@ -69,6 +128,11 @@ const RECENT = {
   takenAt: new Date().toISOString(),
   identifiable: true,
 };
+
+/** A chart by the heading above it, so an assertion cannot drift onto another one. */
+function chart(page: any, heading: string) {
+  return page.locator(".audience-chart", { has: page.getByRole("heading", { name: heading }) }).locator("figure.timeseries");
+}
 
 /** A figure by its exact label, so "Last 7 days" cannot also match a hint that mentions 7 days. */
 function figure(page: any, label: string) {
@@ -110,7 +174,7 @@ test("an admin sees the growth figures, the charts and the recent signups", asyn
   await expect(month).not.toContainText("Infinity");
   await expect(month).not.toContainText("NaN");
 
-  await expect(page.locator("figure.timeseries")).toHaveCount(2);
+  await expect(page.locator("figure.timeseries")).toHaveCount(6);
   await expect(page.getByRole("link", { name: "@newest_person" })).toHaveAttribute("href", /\/users\/40$/);
   await expect(page.getByRole("list", { name: "Most recent signups" }).locator("li")).toHaveCount(2);
   // Ledger and reconstruction are named apart, the baseline is dated, and the
@@ -119,9 +183,11 @@ test("an admin sees the growth figures, the charts and the recent signups", asyn
   await expect(page.getByText(/Measured from/)).toContainText("39 accounts existed");
   // Both lines are drawn; the ledger line simply starts at the baseline. No
   // day is shaded as a gap, because the reconstruction covers every day.
-  await expect(page.locator("figure.timeseries").first().locator("path.timeseries__line")).toHaveCount(2);
-  await expect(page.locator("figure.timeseries").first().locator("rect.timeseries__gap")).toHaveCount(0);
-  await expect(page.getByText(/estimate ·/)).toBeVisible();
+  // Located by its heading: the screen draws six charts and the first one is
+  // no longer this one.
+  const registrations = chart(page, "Registrations per day");
+  await expect(registrations.locator("path.timeseries__line")).toHaveCount(2);
+  await expect(registrations.locator("rect.timeseries__gap")).toHaveCount(0);
 
   await page.screenshot({ path: evidencePath("growth-admin.png"), fullPage: true });
 });
@@ -138,11 +204,119 @@ test("an unavailable figure says so and is never drawn as 0", async ({ page }) =
 
   await expect(figure(page, "New today").locator(".audience-figure__value")).toHaveText("unavailable");
   await expect(figure(page, "Online now").locator(".audience-figure__value")).toHaveText("unavailable");
-  // New today, last 7 days, and the four activity windows are unknown; the two
-  // known figures (total, last 30 days) keep their numbers.
-  await expect(page.locator(".audience-figure--unknown")).toHaveCount(6);
+  // New today, last 7 days and "Online now" are unknown. The other activity
+  // figures now come from the daily record rather than the session estimate,
+  // so they stay known — which is the point of having recorded them.
+  await expect(page.locator(".audience-figure--unknown")).toHaveCount(3);
+  await expect(figure(page, "Active today").locator(".audience-figure__value")).toHaveText("6");
   await expect(figure(page, "Total accounts").locator(".audience-figure__value")).toHaveText("40");
   await expect(figure(page, "Last 30 days").locator(".audience-figure__value")).toHaveText("7");
+});
+
+test("the daily record answers who is actually using Rora, and what is inactive", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("admin", ACTIONS.admin),
+    customHandlers: growthHandlers(growthPayload()),
+  });
+  await gotoPortal(page, "/growth");
+
+  await expect(figure(page, "Active today").locator(".audience-figure__value")).toHaveText("6");
+  await expect(figure(page, "Coming back today").locator(".audience-figure__value")).toHaveText("5");
+  await expect(figure(page, "Active this week").locator(".audience-figure__value")).toHaveText("11");
+  await expect(figure(page, "Active this month").locator(".audience-figure__value")).toHaveText("14");
+  await expect(figure(page, "Not active in 30 days").locator(".audience-figure__value")).toHaveText("26");
+  // Distinct over the period: the week must never be the sum of its days.
+  await expect(figure(page, "Coming back today")).toContainText("1 signed up and used it the same day");
+
+  // A night the recorder missed is shaded as a gap, not drawn at zero.
+  const daily = chart(page, "People using Rora each day");
+  await expect(daily.locator("rect.timeseries__gap")).toHaveCount(1);
+  await expect(daily.locator("path.timeseries__line")).toHaveCount(2);
+
+  await expect(chart(page, "Traffic").locator("path.timeseries__line")).toHaveCount(1);
+  await expect(page.getByText("127 recorded events today")).toBeVisible();
+  await expect(page.getByText(/recorded daily · 190 days kept/)).toBeVisible();
+
+  await page.screenshot({ path: evidencePath("growth-use.png"), fullPage: true });
+  await daily.screenshot({ path: evidencePath("growth-use-chart.png") });
+});
+
+test("Verses are counted, and the weekly and monthly trend say which way it is going", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("admin", ACTIONS.admin),
+    customHandlers: growthHandlers(growthPayload()),
+  });
+  await gotoPortal(page, "/growth");
+
+  await expect(figure(page, "Verses in total").locator(".audience-figure__value")).toHaveText("78");
+  await expect(figure(page, "Verses in total")).toContainText("14 public");
+  await expect(figure(page, "Made today").locator(".audience-figure__value")).toHaveText("2");
+  await expect(figure(page, "Made in 7 days")).toContainText("+150% vs previous 7 days (4)");
+  await expect(figure(page, "Made in 30 days")).toContainText("-35% vs previous 30 days (34)");
+
+  const weekly = page.getByRole("table", { name: /by week/i });
+  await expect(weekly.locator("tbody tr")).toHaveCount(4);
+  // The week that has not finished says so, and is never drawn as a fall.
+  await expect(weekly.locator("tbody tr").last()).toContainText("so far");
+  // A week the recorder did not see every day of is marked partial.
+  await expect(weekly.locator("tbody tr").nth(2)).toContainText("partial");
+
+  const monthly = page.getByRole("table", { name: /by month/i });
+  await expect(monthly.locator("tbody tr")).toHaveCount(3);
+  await expect(monthly.locator("tbody tr").last()).toContainText("so far");
+
+  await expect(page.getByText(/not the sum of its days/)).toBeVisible();
+  // The element, not the page: the portal shell scrolls internally, so a
+  // full-page screenshot stops at the viewport and never shows the tables.
+  await weekly.screenshot({ path: evidencePath("growth-trend-weekly.png") });
+  await monthly.screenshot({ path: evidencePath("growth-trend-monthly.png") });
+});
+
+test("a recorder that stopped is named, and its figures are not passed off as current", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("admin", ACTIONS.admin),
+    customHandlers: growthHandlers(growthPayload({
+      use: usePayload({
+        rollup: { lastDay: day(-4), lastRunAt: `${day(-4)}T23:50:00.000Z`, firstDay: day(-190), daysStored: 186, missingDays: 3, healthy: false },
+      }),
+    })),
+  });
+  await gotoPortal(page, "/growth");
+
+  const warning = page.getByRole("alert").filter({ hasText: "nightly recorder is behind" });
+  await expect(warning).toBeVisible();
+  await expect(warning).toContainText("3 days are missing");
+  await expect(warning).toContainText("rollup:growthDaily");
+  await expect(page.getByText(/3 days not recorded — the nightly job has not run/)).toBeVisible();
+});
+
+test("the account half still draws when the activity migration has not been applied", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("admin", ACTIONS.admin),
+    customHandlers: growthHandlers(growthPayload({
+      use: null,
+      verseSeries: [],
+      useUnavailable: {
+        code: "growth_migration_missing",
+        reason: "The growth function platform_growth_activity_v1 does not exist yet. Apply scripts/sql/2026-09-20_platform_growth_activity.sql.",
+      },
+    })),
+  });
+  await gotoPortal(page, "/growth");
+
+  // Named, not drawn as a platform nobody uses.
+  const notice = page.getByRole("alert").filter({ hasText: "Use is not being recorded yet" });
+  await expect(notice).toContainText("2026-09-20_platform_growth_activity.sql");
+  await expect(notice).toContainText("applyGrowthActivity.mjs apply");
+
+  // The half that does not depend on it is unaffected, and the activity
+  // figures fall back to the session estimate rather than vanishing.
+  await expect(figure(page, "Total accounts").locator(".audience-figure__value")).toHaveText("40");
+  await expect(figure(page, "Active today").locator(".audience-figure__value")).toHaveText("2");
+  await expect(figure(page, "Coming back today").locator(".audience-figure__value")).toHaveText("unavailable");
+  await expect(page.getByText(/estimate ·/)).toBeVisible();
+  await expect(page.locator("figure.timeseries")).toHaveCount(2);
+  await expect(page.getByRole("table", { name: /by week/i })).toHaveCount(0);
 });
 
 test("a migration that has not been applied is named, not drawn as an empty chart", async ({ page }) => {

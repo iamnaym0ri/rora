@@ -94,6 +94,63 @@ function Delta({ change, previous, periodLabel }) {
   );
 }
 
+/**
+ * The change chip inside a trend row.
+ *
+ * A period that is still running has not fallen — it has not finished. Drawing
+ * its change beside a whole one would invite exactly that reading, so the
+ * current row shows its progress instead of a percentage.
+ */
+function Change({ value }) {
+  if (value === null || value === undefined) return <span className="growth-delta growth-delta--flat">—</span>;
+  const tone = value > 0 ? "up" : value < 0 ? "down" : "flat";
+  return <span className={`growth-delta growth-delta--${tone}`}>{formatPercent(value)}</span>;
+}
+
+/**
+ * A week-by-week or month-by-month trend.
+ *
+ * Three columns that answer three different questions: who arrived (signups),
+ * who actually used it (distinct accounts over the period, not a sum of daily
+ * counts), and what was built (Verses). A period the recorder did not see every
+ * day of is marked partial, because a missing night looks exactly like a drop.
+ */
+function TrendTable({ rows, label, caption }) {
+  if (!rows?.length) return <p className="muted">Nothing recorded yet.</p>;
+  return (
+    <div className="table-scroll">
+      <table className="data-table data-table--compact" aria-label={caption}>
+        <thead>
+          <tr>
+            <th scope="col">{label}</th>
+            <th scope="col">Signed up</th>
+            <th scope="col">Active</th>
+            <th scope="col">Verses</th>
+            <th scope="col">Events</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.start}>
+              <th scope="row">
+                {row.start}
+                {!row.complete ? <span className="growth-trend__flag"> so far</span> : null}
+                {row.partial && row.complete ? (
+                  <span className="growth-trend__flag" title={`${row.daysMeasured} of ${row.daysInSpan} days measured`}> partial</span>
+                ) : null}
+              </th>
+              <td>{describeCount(row.signups).known ? row.signups.toLocaleString() : "—"} <Change value={row.changeSignups} /></td>
+              <td>{describeCount(row.activeAccounts).known ? row.activeAccounts.toLocaleString() : "not measured"} <Change value={row.changeActive} /></td>
+              <td>{describeCount(row.versesCreated).known ? row.versesCreated.toLocaleString() : "—"} <Change value={row.changeVerses} /></td>
+              <td>{describeCount(row.events).known ? row.events.toLocaleString() : "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** A headline figure that says "unavailable" rather than inventing a zero. */
 function Figure({ label, value, hint, children, emphasis = false, format = (raw) => raw.toLocaleString() }) {
   const described = describeCount(value);
@@ -189,6 +246,14 @@ export default function GrowthScreen() {
   const active = payload?.active || {};
   const period = payload?.period || {};
   const baseline = payload?.baseline || null;
+  // USE. Null until the activity migration is applied — the screen then names
+  // it rather than drawing a platform nobody is on.
+  const use = payload?.use || null;
+  const useUnavailable = payload?.useUnavailable || null;
+  const today = use?.today || null;
+  const rollup = use?.rollup || null;
+  const verses = use?.verses || null;
+  const verseSeries = payload?.verseSeries || [];
 
   const channels = useMemo(
     () => (payload?.channels || []).map((entry) => ({ key: entry.key, label: entry.label || CHANNEL_LABEL[entry.key] || entry.key, value: entry.value })),
@@ -284,21 +349,118 @@ export default function GrowthScreen() {
           <h2 className="section-subheading">
             In use
             <span className="section-subheading__count">
-              {describeCount(active.liveSessions).known
-                ? `estimate · ${describeCount(active.liveSessions).text} retained session${active.liveSessions === 1 ? "" : "s"} across ${describeCount(active.withSession).text} account${active.withSession === 1 ? "" : "s"}`
-                : "sessions unavailable"}
+              {rollup
+                ? rollup.healthy
+                  ? `recorded daily · ${describeCount(rollup.daysStored).text} days kept since ${rollup.firstDay}`
+                  : `${describeCount(rollup.missingDays).text} day${rollup.missingDays === 1 ? "" : "s"} not recorded — the nightly job has not run`
+                : describeCount(active.liveSessions).known
+                  ? `estimate · ${describeCount(active.liveSessions).text} retained session${active.liveSessions === 1 ? "" : "s"} across ${describeCount(active.withSession).text} account${active.withSession === 1 ? "" : "s"}`
+                  : "sessions unavailable"}
             </span>
           </h2>
+
+          {useUnavailable ? (
+            <div className="inline-hint inline-hint--warning" role="alert">
+              <strong>Use is not being recorded yet.</strong> {useUnavailable.reason}{" "}
+              Run <code>node scripts/applyGrowthActivity.mjs apply</code> then <code>backfill</code> from <code>backend-logic/</code>.
+              The account figures above do not depend on it.
+            </div>
+          ) : null}
+
+          {rollup && !rollup.healthy ? (
+            <div className="inline-hint inline-hint--warning" role="alert">
+              <strong>The nightly recorder is behind.</strong> The last day written was {rollup.lastDay || "never"}
+              {rollup.lastRunAt ? <> (<PortalTime value={rollup.lastRunAt} relative />)</> : null}, so {describeCount(rollup.missingDays).text} day
+              {rollup.missingDays === 1 ? " is" : "s are"} missing from the record below. Those days can still be repaired while their
+              evidence lives — run <code>npm run rollup:growthDaily -- --days=7</code>.
+            </div>
+          ) : null}
+
           <div className="audience-figures">
-            <Figure label="Online now" value={active.online15m} emphasis hint="Accounts with a retained session used in the last 15 minutes. An estimate: a signed-out or expired session leaves no trace." />
-            <Figure label="Active today" value={active.active24h} hint="Retained sessions used in the last 24 hours. Can only undercount." />
-            <Figure label="Active this week" value={active.active7d} hint="Retained sessions used in the last 7 days. Can only undercount." />
+            <Figure
+              label="Online now"
+              value={active.online15m}
+              emphasis
+              hint="Accounts with a retained session used in the last 15 minutes. An estimate: a signed-out or expired session leaves no trace."
+            />
+            <Figure
+              label="Active today"
+              value={today ? today.activeAccounts : active.active24h}
+              emphasis
+              hint={today
+                ? "Accounts that did anything today, counted from live sessions and recorded events together. The UTC day so far."
+                : "Retained sessions used in the last 24 hours. Can only undercount."}
+            />
+            <Figure
+              label="Coming back today"
+              value={today ? today.returningAccounts : null}
+              hint={today
+                ? `Of those, the ones who joined before today. ${describeCount(today.newActiveAccounts).text} signed up and used it the same day.`
+                : "Needs the daily recorder."}
+            />
+            <Figure
+              label="Active this week"
+              value={today ? today.active7d : active.active7d}
+              hint="Distinct accounts over the last 7 days — one person who came back four times is one account."
+            />
             <Figure
               label="Active this month"
-              value={active.active30d}
-              hint={`Retained sessions used in the last 30 days. The store forgets after ${active.windowDays ?? 30} days, so this is the widest window there is — still an estimate.`}
+              value={today ? today.active30d : active.active30d}
+              hint={`Distinct accounts over the last 30 days. The session store forgets after ${active.windowDays ?? 30} idle days and events after 14, so this can only undercount.`}
+            />
+            <Figure
+              label="Not active in 30 days"
+              value={today ? today.inactiveAccounts : null}
+              hint={today
+                ? `Every account that exists minus those seen in the last 30 days. Silence is not proof of absence — it is the remainder of a figure that undercounts.`
+                : "Needs the daily recorder."}
             />
           </div>
+
+          {use ? (
+            <div className="audience-charts">
+              <div className="audience-chart">
+                <h2 className="section-subheading">
+                  People using Rora each day
+                  <span className="section-subheading__count">last {use.daily.length} days · UTC</span>
+                </h2>
+                {/* Two lines: everyone active, and the subset who had joined
+                    earlier. The gap between them is how much of a day's use is
+                    the same people coming back. */}
+                <TimeSeriesChart
+                  series={use.daily}
+                  height={200}
+                  lines={[
+                    { key: "activeAccounts", label: "Active accounts", tone: "accent" },
+                    { key: "returningAccounts", label: "Of those, returning", tone: "success" },
+                  ]}
+                  emptyLabel="Nothing recorded yet."
+                />
+                <p className="screen-note">
+                  A day with no bar is a day nobody used Rora. A day with a GAP is a day nobody recorded it.
+                </p>
+              </div>
+
+              <div className="audience-chart">
+                <h2 className="section-subheading">
+                  Traffic
+                  <span className="section-subheading__count">
+                    {describeCount(today?.events).known ? `${describeCount(today.events).text} recorded events today` : "—"}
+                  </span>
+                </h2>
+                <TimeSeriesChart
+                  series={use.daily}
+                  height={200}
+                  lines={[{ key: "events", label: "Recorded events", tone: "muted" }]}
+                  emptyLabel="Nothing recorded yet."
+                />
+                <p className="screen-note">
+                  Actions Rora records as they happen — opening a Verse, joining one, a friend's activity.
+                  Not every page view: this is the floor of what is going on, not the whole of it.
+                </p>
+              </div>
+            </div>
+          ) : null}
 
           <div className="audience-charts">
             <div className="audience-chart">
@@ -351,6 +513,99 @@ export default function GrowthScreen() {
             </div>
           </div>
 
+          {verses ? (
+            <>
+              <h2 className="section-subheading">
+                Verses
+                <span className="section-subheading__count">
+                  {verses.lastAt ? <>newest <PortalTime value={verses.lastAt} relative /></> : "none yet"}
+                </span>
+              </h2>
+              <div className="audience-figures">
+                <Figure
+                  label="Verses in total"
+                  value={verses.total}
+                  emphasis
+                  hint={`${describeCount(verses.public).text} public · made by ${describeCount(verses.owners).text} account${verses.owners === 1 ? "" : "s"}. A Verse goes with its owner when an account is erased.`}
+                />
+                {/* Named apart from the account figures above: two "Last 7
+                    days" on one screen is a number whose subject the reader
+                    has to guess. */}
+                <Figure label="Made today" value={verses.newToday} hint="UTC day so far." />
+                <Figure label="Made in 7 days" value={verses.new7d}>
+                  <Delta change={verses.change7d} previous={verses.prev7d} periodLabel="7 days" />
+                </Figure>
+                <Figure label="Made in 30 days" value={verses.new30d}>
+                  <Delta change={verses.change30d} previous={verses.prev30d} periodLabel="30 days" />
+                </Figure>
+              </div>
+
+              <div className="audience-charts">
+                <div className="audience-chart">
+                  <h2 className="section-subheading">
+                    Verses made per day
+                    <span className="section-subheading__count">{payload.range.from} → {payload.range.to}</span>
+                  </h2>
+                  <TimeSeriesChart
+                    series={verseSeries.map((entry) => ({ ...entry, recorded: true }))}
+                    height={200}
+                    lines={[{ key: "newVerses", label: "Verses made", tone: "accent" }]}
+                    emptyLabel="No days in this period."
+                  />
+                </div>
+                <div className="audience-chart">
+                  <h2 className="section-subheading">
+                    Verses in total
+                    <span className="section-subheading__count">
+                      {verseSeries.length ? `${verseSeries[0].totalVerses.toLocaleString()} → ${verseSeries.at(-1).totalVerses.toLocaleString()}` : "—"}
+                    </span>
+                  </h2>
+                  <TimeSeriesChart
+                    series={verseSeries.map((entry) => ({ ...entry, recorded: true }))}
+                    height={200}
+                    lines={[{ key: "totalVerses", label: "Verses in total", tone: "success" }]}
+                    emptyLabel="No days in this period."
+                  />
+                  <p className="screen-note">
+                    Counted from the Verses that exist today, so this line falls where one was deleted rather than showing it was ever made.
+                  </p>
+                </div>
+              </div>
+            </>
+          ) : null}
+
+          {use ? (
+            <>
+              <h2 className="section-subheading">
+                Is Rora growing?
+                <span className="section-subheading__count">week by week, then month by month</span>
+              </h2>
+              {/* Stacked, not side by side: five columns in a half-width
+                  column pushes Verses and traffic off the edge behind a
+                  horizontal scrollbar, and a figure you have to go looking for
+                  is not "at a glance". */}
+              <div className="audience-chart">
+                <h2 className="section-subheading">
+                  By week
+                  <span className="section-subheading__count">UTC, Monday to Sunday</span>
+                </h2>
+                <TrendTable rows={use.weekly} label="Week of" caption="Signups, active accounts and Verses by week" />
+              </div>
+              <div className="audience-chart">
+                <h2 className="section-subheading">
+                  By month
+                  <span className="section-subheading__count">UTC calendar months</span>
+                </h2>
+                <TrendTable rows={use.monthly} label="Month" caption="Signups, active accounts and Verses by month" />
+              </div>
+              <p className="screen-note">
+                <strong>Active</strong> is distinct accounts across the whole period, not the sum of its days — one person who came
+                back every day is one account, which is why a week's figure is smaller than its days added together. The row for the
+                period still running is marked <em>so far</em>: it has not finished, and it has not fallen.
+              </p>
+            </>
+          ) : null}
+
           <div className="growth-columns">
             <div className="audience-chart">
               <h2 className="section-subheading">
@@ -396,6 +651,7 @@ export default function GrowthScreen() {
 
           <p className="screen-note">
             {payload.availability?.note}{" "}
+            {use ? `${payload.availability?.useNote} ` : ""}
             {isLive
               ? " This screen is live: a new account appears here the moment it is created, and the figures refresh once a minute regardless."
               : " The live connection is not up, so this screen refreshes once a minute; a new account appears within that."}

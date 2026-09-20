@@ -164,7 +164,7 @@ export const DESTINATIONS = [
     label: "Growth",
     path: "/growth",
     title: "Platform Growth",
-    description: "How many accounts exist, how many were created each day, how many are in use right now — live.",
+    description: "Who signed up, who is actually using Rora, how many Verses exist — day by day, week by week, month by month.",
     actions: ["view_platform_growth"],
   },
   {

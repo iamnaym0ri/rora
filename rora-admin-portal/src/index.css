@@ -4622,6 +4622,23 @@ a {
   gap: 0.6rem 1.6rem;
 }
 
+/* A period that has not finished, or one the recorder did not see every day
+   of. Said in words beside the figure rather than by a colour alone, which a
+   reader cannot interpret and a screen reader cannot announce. */
+.growth-trend__flag {
+  margin-left: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--portal-text-dim);
+  text-transform: uppercase;
+}
+
+.growth-trend__flag[title] {
+  border-bottom: 1px dotted var(--portal-border);
+  cursor: help;
+}
+
 .growth-recent {
   list-style: none;
   margin: 0;

@@ -13,6 +13,7 @@ import { supabase } from "../../shared/db.js";
 
 const ACCOUNTS_TABLE = "rora";
 export const GROWTH_MIGRATION = "scripts/sql/2026-09-12_platform_growth.sql and scripts/sql/2026-09-13_platform_growth_ledger.sql";
+export const ACTIVITY_MIGRATION = "scripts/sql/2026-09-20_platform_growth_activity.sql";
 
 function missingFunction(error) {
   // PostgREST answers an unknown function with PGRST202; Postgres itself with
@@ -21,10 +22,10 @@ function missingFunction(error) {
   return code === "PGRST202" || code === "42883";
 }
 
-function rethrow(error, fn) {
+function rethrow(error, fn, migration = GROWTH_MIGRATION) {
   if (missingFunction(error)) {
     throw Object.assign(
-      new Error(`The growth function ${fn} does not exist yet. Apply ${GROWTH_MIGRATION}.`),
+      new Error(`The growth function ${fn} does not exist yet. Apply ${migration}.`),
       { status: 503, code: "growth_migration_missing", fn },
     );
   }
@@ -54,6 +55,29 @@ export async function readGrowthBaseline() {
   const { data, error } = await supabase.rpc("platform_growth_baseline_v1");
   if (error) rethrow(error, "platform_growth_baseline_v1");
   return data && typeof data === "object" ? data : null;
+}
+
+/**
+ * Use: today measured live, the stored daily record, and the weekly and
+ * monthly shape of signups, Verses and activity.
+ *
+ * One RPC rather than four reads, because every figure on the screen has to
+ * describe the same instant — and because the weekly bucket of a distinct
+ * count cannot be assembled from daily counts after the fact.
+ */
+export async function readGrowthActivity(days, weeks, months) {
+  const { data, error } = await supabase.rpc("platform_growth_activity_v1", {
+    p_days: days, p_weeks: weeks, p_months: months,
+  });
+  if (error) rethrow(error, "platform_growth_activity_v1", ACTIVITY_MIGRATION);
+  return data && typeof data === "object" ? data : null;
+}
+
+/** Verses created per UTC day, and the running total. */
+export async function readVerseSeries(from, to) {
+  const { data, error } = await supabase.rpc("platform_growth_verses_v1", { p_from: from, p_to: to });
+  if (error) rethrow(error, "platform_growth_verses_v1", ACTIVITY_MIGRATION);
+  return data || [];
 }
 
 /** Totals, period counts, channel histogram and live activity, taken now. */

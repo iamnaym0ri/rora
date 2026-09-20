@@ -18,6 +18,10 @@ export const DEFAULT_RANGE_DAYS = 30;
 export const RECENT_SIGNUPS_LIMIT = 10;
 /** The session store forgets after this many idle days; activity windows cannot exceed it. */
 export const SESSION_WINDOW_DAYS = 30;
+/** How much of the daily record, and how many whole weeks and months, the screen asks for. */
+export const ACTIVITY_DAYS = 30;
+export const TREND_WEEKS = 8;
+export const TREND_MONTHS = 6;
 
 export const GROWTH_AVAILABILITY_NOTE =
   "Counts computed when the page loads. Total accounts and the per-day reconstruction come from each "
@@ -156,4 +160,150 @@ export function toCount(value) {
   if (value === null || value === undefined || value === "") return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
+}
+
+// ───────────────────────────── use, not just arrival ─────────────────────────
+//
+// Everything above answers "how many accounts exist". Everything below answers
+// "how many are being used", which is a different question with a different
+// weakness: arrival is recomputable from the account table forever, use can
+// only be counted while the evidence lives. `scripts/sql/2026-09-20_platform_growth_activity.sql`
+// is the recorder that makes a trend over use possible at all.
+
+export const ACTIVITY_AVAILABILITY_NOTE =
+  "Use is counted once a day and kept as plain totals — how many accounts were active, never which. "
+  + "A day is measured from the live session store and from recorded product events; both forget "
+  + "(a session after thirty idle days, an event after fourteen), so a day can only be counted while "
+  + "it is fresh and these figures can only undercount. Days before the recorder started were "
+  + "reconstructed from the events that still existed, which is why their session share is zero.";
+
+/** One day of the record, named the way the screen reads it. */
+export function describeActivityDay(row) {
+  if (!row) return null;
+  const active = toCount(row.active_accounts) ?? 0;
+  return {
+    day: dayKey(row.day),
+    activeAccounts: active,
+    // The people who had joined before today and came back: the figure that
+    // separates a platform in use from one that is only being signed up for.
+    returningAccounts: toCount(row.returning_accounts) ?? 0,
+    newActiveAccounts: toCount(row.new_active_accounts) ?? 0,
+    active7d: toCount(row.active_7d) ?? 0,
+    active30d: toCount(row.active_30d) ?? 0,
+    accountsTotal: toCount(row.accounts_total) ?? 0,
+    inactiveAccounts: toCount(row.inactive_accounts) ?? 0,
+    versesTotal: toCount(row.verses_total) ?? 0,
+    versesCreated: toCount(row.verses_created) ?? 0,
+    events: toCount(row.events) ?? 0,
+    // Which sources knew about this day. A day with no session share is one
+    // the recorder reached only after the fact.
+    fromSessions: toCount(row.from_sessions) ?? 0,
+    fromEvents: toCount(row.from_events) ?? 0,
+    measuredAt: row.measured_at || null,
+  };
+}
+
+/**
+ * The daily record across every day of the window, gaps included.
+ *
+ * The recorder writes one row a night; a night it did not run leaves no row.
+ * Returning only the rows that exist would draw a shorter chart, which reads
+ * as a shorter history rather than as a job that stopped. A day with no row is
+ * therefore present and `recorded: false`, which is what breaks the chart's
+ * line — the same rule the account series already keeps for unmeasured days.
+ */
+export function fillActivitySeries(rows, days) {
+  const byDay = new Map();
+  for (const row of rows || []) {
+    const described = describeActivityDay(row);
+    if (described?.day) byDay.set(described.day, described);
+  }
+  return days.map((day) => {
+    const entry = byDay.get(day);
+    if (entry) return { ...entry, recorded: true };
+    return {
+      day,
+      recorded: false,
+      activeAccounts: null,
+      returningAccounts: null,
+      newActiveAccounts: null,
+      active7d: null,
+      active30d: null,
+      accountsTotal: null,
+      inactiveAccounts: null,
+      versesTotal: null,
+      versesCreated: null,
+      events: null,
+      fromSessions: null,
+      fromEvents: null,
+      measuredAt: null,
+    };
+  });
+}
+
+/**
+ * A week or a month of the trend, with the change against the one before it.
+ *
+ * `complete` comes from the database and means FINISHED — the period that
+ * contains today is still running, and its figures must not be read as a fall.
+ * `daysMeasured` against `daysInSpan` says how much of the period the recorder
+ * actually saw, so a night the job missed reads as a gap and not as a decline.
+ */
+export function describeTrend(buckets, key) {
+  const list = Array.isArray(buckets) ? buckets : [];
+  return list.map((bucket, index) => {
+    const previous = index > 0 ? list[index - 1] : null;
+    const daysMeasured = toCount(bucket.daysMeasured) ?? 0;
+    const daysInSpan = toCount(bucket.daysInSpan) ?? 0;
+    return {
+      start: dayKey(bucket[key]),
+      end: dayKey(bucket.weekEnd || bucket.monthEnd),
+      complete: bucket.complete === true,
+      signups: toCount(bucket.signups) ?? 0,
+      versesCreated: toCount(bucket.versesCreated) ?? 0,
+      activeAccounts: toCount(bucket.activeAccounts),
+      events: toCount(bucket.events) ?? 0,
+      daysMeasured,
+      daysInSpan,
+      // A period the recorder did not see every day of is partial, and the
+      // screen says so rather than drawing it level with a whole one.
+      partial: daysInSpan > 0 && daysMeasured < daysInSpan,
+      changeSignups: previous ? percentChange(bucket.signups, previous.signups) : null,
+      changeActive: previous ? percentChange(bucket.activeAccounts, previous.activeAccounts) : null,
+      changeVerses: previous ? percentChange(bucket.versesCreated, previous.versesCreated) : null,
+    };
+  });
+}
+
+/** The recorder's own health. A nightly job that stopped must be visible as a gap. */
+export function describeRollup(rollup) {
+  const missing = toCount(rollup?.missingSinceLastRun) ?? 0;
+  return {
+    lastDay: dayKey(rollup?.lastDay),
+    lastRunAt: rollup?.lastRunAt || null,
+    firstDay: dayKey(rollup?.firstDay),
+    daysStored: toCount(rollup?.daysStored) ?? 0,
+    missingDays: missing,
+    // Healthy means the record reaches yesterday. Today is computed live and
+    // is never the thing that is waiting to be written.
+    healthy: missing <= 0,
+  };
+}
+
+/** Verse totals and the two comparisons that say whether Verses are still being made. */
+export function describeVerses(verses) {
+  return {
+    total: toCount(verses?.total) ?? 0,
+    public: toCount(verses?.public) ?? 0,
+    owners: toCount(verses?.owners) ?? 0,
+    newToday: toCount(verses?.newToday) ?? 0,
+    new7d: toCount(verses?.new7d) ?? 0,
+    prev7d: toCount(verses?.prev7d) ?? 0,
+    change7d: percentChange(verses?.new7d, verses?.prev7d),
+    new30d: toCount(verses?.new30d) ?? 0,
+    prev30d: toCount(verses?.prev30d) ?? 0,
+    change30d: percentChange(verses?.new30d, verses?.prev30d),
+    firstAt: verses?.firstAt || null,
+    lastAt: verses?.lastAt || null,
+  };
 }

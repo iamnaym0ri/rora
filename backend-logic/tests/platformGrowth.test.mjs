@@ -135,6 +135,38 @@ function fakeModel(overrides = {}) {
       calls.push(["recent", limit]);
       return [{ id: 40, username: "newest", created_at: "2026-09-12T17:59:00.000Z", created_via: "" }];
     },
+    async readGrowthActivity(days, weeks, months) {
+      calls.push(["activity", days, weeks, months]);
+      return {
+        takenAt: "2026-09-12T18:00:00.000Z",
+        utcDay: "2026-09-12",
+        today: {
+          day: "2026-09-12", active_accounts: 4, returning_accounts: 3, new_active_accounts: 1,
+          active_7d: 6, active_30d: 9, accounts_total: 40, inactive_accounts: 31,
+          verses_total: 78, verses_created: 2, events: 120, from_sessions: 2, from_events: 3,
+        },
+        // Deliberately not every day of the window: the service must fill the
+        // rest as unrecorded rather than return a shorter chart.
+        daily: [
+          { day: "2026-09-11", active_accounts: 2, returning_accounts: 2, new_active_accounts: 0, active_7d: 5, active_30d: 9, accounts_total: 39, inactive_accounts: 30, verses_total: 76, verses_created: 1, events: 90, from_sessions: 1, from_events: 2, measured_at: "2026-09-11T23:50:00.000Z" },
+          { day: "2026-09-12", active_accounts: 4, returning_accounts: 3, new_active_accounts: 1, active_7d: 6, active_30d: 9, accounts_total: 40, inactive_accounts: 31, verses_total: 78, verses_created: 2, events: 120, from_sessions: 2, from_events: 3, measured_at: "2026-09-12T23:50:00.000Z" },
+        ],
+        weekly: [
+          { weekStart: "2026-08-31", weekEnd: "2026-09-06", complete: true, signups: 2, versesCreated: 4, activeAccounts: 4, events: 300, daysMeasured: 7, daysInSpan: 7 },
+          { weekStart: "2026-09-07", weekEnd: "2026-09-13", complete: false, signups: 3, versesCreated: 10, activeAccounts: 6, events: 500, daysMeasured: 6, daysInSpan: 7 },
+        ],
+        monthly: [
+          { monthStart: "2026-08-01", monthEnd: "2026-08-31", complete: true, signups: 0, versesCreated: 41, activeAccounts: 2, events: 292, daysMeasured: 31, daysInSpan: 31 },
+          { monthStart: "2026-09-01", monthEnd: "2026-09-12", complete: false, signups: 3, versesCreated: 14, activeAccounts: 9, events: 800, daysMeasured: 12, daysInSpan: 12 },
+        ],
+        verses: { total: 78, public: 14, owners: 4, newToday: 2, new7d: 10, prev7d: 4, new30d: 22, prev30d: 34, firstAt: "2026-04-06T04:11:26.778Z", lastAt: "2026-09-12T17:00:00.000Z" },
+        rollup: { lastDay: "2026-09-12", lastRunAt: "2026-09-12T23:50:00.000Z", firstDay: "2026-03-07", daysStored: 190, missingSinceLastRun: 0 },
+      };
+    },
+    async readVerseSeries(from, to) {
+      calls.push(["verseSeries", from, to]);
+      return [{ day: to, new_verses: 2, total_verses: 78 }];
+    },
     ...overrides,
   };
   return { model, calls };
@@ -146,7 +178,7 @@ describe("getPlatformGrowth", () => {
     const payload = await getPlatformGrowth({}, model);
     expect(payload.range.days).toBe(30);
     expect(payload.range.to).toBe(contract.dayKey(new Date()));
-    expect(calls.map((c) => c[0]).sort()).toEqual(["baseline", "series", "summary"]);
+    expect(calls.map((c) => c[0]).sort()).toEqual(["activity", "baseline", "series", "summary", "verseSeries"]);
     expect(payload.recent).toBeUndefined();
     expect(payload.baseline).toEqual({ day: "2026-09-13", startedAt: "2026-09-13T17:00:00.000Z", openingTotal: 40, note: "reliable from here" });
     expect(payload.availability.activityIsEstimate).toBe(true);
@@ -191,6 +223,77 @@ describe("getPlatformGrowth", () => {
     await expect(getPlatformGrowth({ from: "2026-09-12", to: "2026-09-01" }, model)).rejects.toMatchObject({ status: 400, code: "invalid_range" });
     await expect(getPlatformGrowth({ from: "2024-01-01", to: "2026-09-01" }, model)).rejects.toMatchObject({ status: 400, code: "invalid_range" });
     expect(calls).toEqual([]);
+  });
+
+  test("use carries today, the trend and the recorder's health", async () => {
+    const { model, calls } = fakeModel();
+    const payload = await getPlatformGrowth({ from: "2026-09-06", to: "2026-09-12" }, model);
+    expect(calls).toContainEqual(["activity", 30, 8, 6]);
+    expect(payload.use.today).toMatchObject({
+      day: "2026-09-12", activeAccounts: 4, returningAccounts: 3, newActiveAccounts: 1,
+      active7d: 6, active30d: 9, inactiveAccounts: 31, events: 120, fromSessions: 2, fromEvents: 3,
+    });
+    expect(payload.use.verses).toMatchObject({ total: 78, new7d: 10, prev7d: 4, new30d: 22, prev30d: 34 });
+    // 10 against 4 is up; 22 against 34 is down. Both are real directions.
+    expect(payload.use.verses.change7d).toBeCloseTo(1.5);
+    expect(payload.use.verses.change30d).toBeCloseTo(-12 / 34);
+    expect(payload.use.rollup).toMatchObject({ lastDay: "2026-09-12", daysStored: 190, missingDays: 0, healthy: true });
+    expect(payload.verseSeries).toEqual([{ day: "2026-09-12", newVerses: 2, totalVerses: 78 }]);
+    expect(payload.availability.useNote).toContain("never which");
+  });
+
+  test("a week still running is never drawn as complete, and a short week is partial", async () => {
+    const { model } = fakeModel();
+    const payload = await getPlatformGrowth({}, model);
+    const [first, current] = payload.use.weekly;
+    expect(first).toMatchObject({ start: "2026-08-31", complete: true, partial: false, signups: 2, activeAccounts: 4 });
+    expect(current).toMatchObject({ start: "2026-09-07", complete: false, partial: true, daysMeasured: 6, daysInSpan: 7 });
+    // The change is against the period before it, not against nothing.
+    expect(current.changeSignups).toBeCloseTo(0.5);
+    expect(current.changeActive).toBeCloseTo(0.5);
+    expect(payload.use.monthly.at(-1)).toMatchObject({ start: "2026-09-01", complete: false, activeAccounts: 9 });
+    expect(payload.use.monthly[0].changeActive).toBeNull();
+  });
+
+  test("a day the recorder never wrote is a gap in the series, not a zero", async () => {
+    const { model } = fakeModel();
+    const payload = await getPlatformGrowth({}, model);
+    expect(payload.use.daily).toHaveLength(30);
+    const recorded = payload.use.daily.filter((day) => day.recorded);
+    expect(recorded.map((day) => day.day)).toEqual(["2026-09-11", "2026-09-12"]);
+    const gap = payload.use.daily.find((day) => day.day === "2026-09-10");
+    expect(gap).toMatchObject({ recorded: false, activeAccounts: null, events: null });
+  });
+
+  test("the use half is optional: its missing migration is named and the account half still draws", async () => {
+    const { model } = fakeModel({
+      async readGrowthActivity() {
+        throw Object.assign(
+          new Error("The growth function platform_growth_activity_v1 does not exist yet. Apply scripts/sql/2026-09-20_platform_growth_activity.sql."),
+          { status: 503, code: "growth_migration_missing" },
+        );
+      },
+      async readVerseSeries() {
+        throw Object.assign(new Error("missing"), { status: 503, code: "growth_migration_missing" });
+      },
+    });
+    const payload = await getPlatformGrowth({}, model);
+    expect(payload.use).toBeNull();
+    expect(payload.useUnavailable.code).toBe("growth_migration_missing");
+    expect(payload.useUnavailable.reason).toContain("2026-09-20_platform_growth_activity.sql");
+    expect(payload.verseSeries).toEqual([]);
+    // The half that does not depend on it is unaffected.
+    expect(payload.summary.totalAccounts).toBe(40);
+    expect(payload.series).toHaveLength(30);
+  });
+
+  test("a read that failed for any other reason is not swallowed as 'unavailable'", async () => {
+    const { model } = fakeModel({
+      async readGrowthActivity() {
+        throw Object.assign(new Error("connection reset"), { status: 502, code: "growth_read_failed" });
+      },
+    });
+    await expect(getPlatformGrowth({}, model)).rejects.toMatchObject({ code: "growth_read_failed" });
   });
 
   test("a missing migration is reported by name, not as a chart of zeros", async () => {
