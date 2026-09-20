@@ -168,12 +168,48 @@ Live figures at close (2026-09-20): **41 accounts**, 1 signup in the last 30 day
 
 - SQL: **applied and backfilled** on production.
 - Code: committed and pushed to `main`; Railway rebuilds `rora` from the push.
-- Cron: Railway service **`growth daily`**, `50 23 * * *` UTC, `npm run rollup:growthDaily`, with
-  `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set as cross-service references to `rora` — the thing
-  `audience daily` was created without.
+- Cron: Railway service **`growth daily`** (`b1c49293-4a96-461d-9755-ab97016872aa`), `50 23 * * *` UTC,
+  `npm run rollup:growthDaily`, `rootDirectory: /backend-logic`, `restartPolicy: NEVER`, with `SUPABASE_URL`
+  and `SUPABASE_SERVICE_ROLE_KEY` as cross-service references to `rora` — the thing `audience daily` was
+  created without. **Proven by running it**, not by reading its configuration (§5.1).
 
 The screen works before the first cron run: today is always computed live, and the backfill already supplied
 the history.
+
+### 5.1 Two Railway defects, found by forcing an early run
+
+The service was created through the GraphQL API because the Railway CLI segfaults. Both of the following
+would have presented at 23:50 UTC as a cron that simply never produced anything.
+
+1. **`serviceCreate` does not create the GitHub repo trigger.** `growth daily` had `repoTriggers: []` where
+   the working sibling has one bound to `main`. With no trigger the service never received an initial build
+   and the push to `main` skipped it entirely — `rora` and `verse rec worker` both rebuilt at `198d4727`
+   while this one had zero deployments and read "offline". Fixed with
+   `serviceConnect(input: { repo, branch: "main" })`, which also triggered the first build.
+2. **Railpack 0.39.0 builds a new service at the repo root.** The root `package.json` is a thin wrapper that
+   defines neither `rollup:growthDaily` nor the sibling's `compute:verseStats`, so the first run died with
+   `npm error Missing script: "rollup:growthDaily"` and the deployment went `CRASHED`. The older crons carry
+   cached build plans with `WORKDIR /app/backend-logic` and are **indistinguishable in the API**
+   (`rootDirectory: "/"`, `builder: "RAILPACK"`, same watch patterns), so mirroring their configuration was
+   not enough. Fixed by setting `rootDirectory: /backend-logic`.
+
+   That root excludes the repo-root `shared/`. Harmless here — `rollupGrowthDaily.mjs` imports only
+   `backend-logic/shared/{db,logger}.js` — but `computeDailyStats.js` imports
+   `../../shared/legal/releaseGuard.mjs` and must not be moved to this root.
+
+**The proof.** The schedule was temporarily moved a few minutes ahead twice (the job is idempotent — it
+rewrites the last three days with a `greatest()` merge — so an extra run costs nothing), and restored to
+`50 23 * * *` afterwards. The second run:
+
+```
+> backend-logic@1.0.0 rollup:growthDaily
+> node scripts/rollupGrowthDaily.mjs
+Supabase client initialized
+Growth rollup finished
+```
+
+and today's row moved from `measured_at 02:04:31` (the manual run) to **`04:54:00`** — written by the cron,
+not by a hand. Railway fires roughly two minutes after the scheduled minute.
 
 ## 6. Left alone, deliberately
 
