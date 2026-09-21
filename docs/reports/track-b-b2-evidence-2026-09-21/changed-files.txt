@@ -1,0 +1,275 @@
+Implementation commit: 557c77ea3ec9fca348e5bb2f19e28a308054ac35
+Base: f83748693d7decb0c9b7fdd2a02265e07e8b241f
+
+Exact implementation file changes (Git name-status):
+A	backend-logic/mobileArch/handoffStore.js
+A	backend-logic/mobileArch/mobileTrial.js
+A	backend-logic/mobileArch/pushProof.js
+A	backend-logic/mobileArch/sendPushProof.mjs
+A	backend-logic/mobileArch/tests/handoff.test.mjs
+A	backend-logic/mobileArch/trialConfig.js
+M	backend-logic/roraArch/mainController.js
+A	docs/mobile/README.md
+A	docs/mobile/b2-coordination.md
+A	docs/mobile/device-evidence.md
+A	docs/mobile/links-and-push.md
+A	docs/mobile/staging/.gitignore
+A	docs/mobile/staging/Caddyfile
+A	docs/mobile/staging/README.md
+A	docs/mobile/staging/compose.yml
+A	docs/mobile/staging/prepare.mjs
+A	docs/mobile/staging/reader-config.json
+A	docs/mobile/staging/restore.py
+A	docs/mobile/staging/seed.mjs
+A	docs/mobile/staging/smoke.mjs
+A	rora-frontend/.env.native-trial.example
+M	rora-frontend/.gitignore
+A	rora-frontend/android/.gitignore
+A	rora-frontend/android/app/.gitignore
+A	rora-frontend/android/app/build.gradle
+A	rora-frontend/android/app/capacitor.build.gradle
+A	rora-frontend/android/app/proguard-rules.pro
+A	rora-frontend/android/app/src/main/AndroidManifest.xml
+A	rora-frontend/android/app/src/main/java/com/rorasocial/trial/MainActivity.java
+A	rora-frontend/android/app/src/main/res/drawable-land-hdpi/splash.png
+A	rora-frontend/android/app/src/main/res/drawable-land-mdpi/splash.png
+A	rora-frontend/android/app/src/main/res/drawable-land-xhdpi/splash.png
+A	rora-frontend/android/app/src/main/res/drawable-land-xxhdpi/splash.png
+A	rora-frontend/android/app/src/main/res/drawable-land-xxxhdpi/splash.png
+A	rora-frontend/android/app/src/main/res/drawable-port-hdpi/splash.png
+A	rora-frontend/android/app/src/main/res/drawable-port-mdpi/splash.png
+A	rora-frontend/android/app/src/main/res/drawable-port-xhdpi/splash.png
+A	rora-frontend/android/app/src/main/res/drawable-port-xxhdpi/splash.png
+A	rora-frontend/android/app/src/main/res/drawable-port-xxxhdpi/splash.png
+A	rora-frontend/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+A	rora-frontend/android/app/src/main/res/drawable/ic_launcher_background.xml
+A	rora-frontend/android/app/src/main/res/drawable/splash.png
+A	rora-frontend/android/app/src/main/res/layout/activity_main.xml
+A	rora-frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+A	rora-frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+A	rora-frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+A	rora-frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+A	rora-frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+A	rora-frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+A	rora-frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+A	rora-frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+A	rora-frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+A	rora-frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
+A	rora-frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+A	rora-frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+A	rora-frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
+A	rora-frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+A	rora-frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+A	rora-frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+A	rora-frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+A	rora-frontend/android/app/src/main/res/values/ic_launcher_background.xml
+A	rora-frontend/android/app/src/main/res/values/strings.xml
+A	rora-frontend/android/app/src/main/res/values/styles.xml
+A	rora-frontend/android/app/src/main/res/xml/file_paths.xml
+A	rora-frontend/android/app/src/main/res/xml/network_security_config.xml
+A	rora-frontend/android/build.gradle
+A	rora-frontend/android/capacitor.settings.gradle
+A	rora-frontend/android/gradle.properties
+A	rora-frontend/android/gradle/wrapper/gradle-wrapper.jar
+A	rora-frontend/android/gradle/wrapper/gradle-wrapper.properties
+A	rora-frontend/android/gradlew
+A	rora-frontend/android/gradlew.bat
+A	rora-frontend/android/settings.gradle
+A	rora-frontend/android/variables.gradle
+A	rora-frontend/capacitor.config.ts
+A	rora-frontend/ios/.gitignore
+A	rora-frontend/ios/App/App.xcodeproj/project.pbxproj
+A	rora-frontend/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+A	rora-frontend/ios/App/App/AppDelegate.swift
+A	rora-frontend/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+A	rora-frontend/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json
+A	rora-frontend/ios/App/App/Assets.xcassets/Contents.json
+A	rora-frontend/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json
+A	rora-frontend/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png
+A	rora-frontend/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png
+A	rora-frontend/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png
+A	rora-frontend/ios/App/App/Base.lproj/LaunchScreen.storyboard
+A	rora-frontend/ios/App/App/Base.lproj/Main.storyboard
+A	rora-frontend/ios/App/App/Info.plist
+A	rora-frontend/ios/App/App/SceneDelegate.swift
+A	rora-frontend/ios/App/CapApp-SPM/.gitignore
+A	rora-frontend/ios/App/CapApp-SPM/Package.swift
+A	rora-frontend/ios/App/CapApp-SPM/README.md
+A	rora-frontend/ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift
+A	rora-frontend/ios/debug.xcconfig
+M	rora-frontend/package-lock.json
+M	rora-frontend/package.json
+A	rora-frontend/scripts/mobile/associations.mjs
+A	rora-frontend/scripts/mobile/build.mjs
+A	rora-frontend/scripts/mobile/config.mjs
+A	rora-frontend/scripts/mobile/config.test.mjs
+M	rora-frontend/src/Auth.jsx
+M	rora-frontend/src/main.jsx
+M	rora-frontend/src/main/components/ShareSheetModal.jsx
+M	rora-frontend/src/main/lib/roraRealtimeClient.js
+M	rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx
+M	rora-frontend/src/pages/Login.jsx
+M	rora-frontend/src/pages/Register.jsx
+A	rora-frontend/src/platform/NativeAccountScope.jsx
+A	rora-frontend/src/platform/NativePlatformBridge.jsx
+A	rora-frontend/src/platform/NativeTrialControls.jsx
+A	rora-frontend/src/platform/accountRequests.js
+A	rora-frontend/src/platform/backStack.js
+A	rora-frontend/src/platform/mobileOAuth.js
+A	rora-frontend/src/platform/native.js
+A	rora-frontend/src/platform/nativeBoundaries.test.mjs
+A	rora-frontend/src/platform/pushProof.js
+A	rora-frontend/src/platform/sessionBoundary.js
+A	rora-frontend/src/platform/urlPolicy.js
+A	rora-frontend/vite.mobile.config.mjs
+M	shared/legal/release.json
+
+Implementation diff sizes (added / removed / path):
+76	0	backend-logic/mobileArch/handoffStore.js
+161	0	backend-logic/mobileArch/mobileTrial.js
+28	0	backend-logic/mobileArch/pushProof.js
+61	0	backend-logic/mobileArch/sendPushProof.mjs
+55	0	backend-logic/mobileArch/tests/handoff.test.mjs
+12	0	backend-logic/mobileArch/trialConfig.js
+5	0	backend-logic/roraArch/mainController.js
+139	0	docs/mobile/README.md
+76	0	docs/mobile/b2-coordination.md
+96	0	docs/mobile/device-evidence.md
+92	0	docs/mobile/links-and-push.md
+1	0	docs/mobile/staging/.gitignore
+33	0	docs/mobile/staging/Caddyfile
+112	0	docs/mobile/staging/README.md
+79	0	docs/mobile/staging/compose.yml
+41	0	docs/mobile/staging/prepare.mjs
+14	0	docs/mobile/staging/reader-config.json
+46	0	docs/mobile/staging/restore.py
+27	0	docs/mobile/staging/seed.mjs
+159	0	docs/mobile/staging/smoke.mjs
+4	0	rora-frontend/.env.native-trial.example
+8	0	rora-frontend/.gitignore
+101	0	rora-frontend/android/.gitignore
+2	0	rora-frontend/android/app/.gitignore
+55	0	rora-frontend/android/app/build.gradle
+22	0	rora-frontend/android/app/capacitor.build.gradle
+21	0	rora-frontend/android/app/proguard-rules.pro
+61	0	rora-frontend/android/app/src/main/AndroidManifest.xml
+5	0	rora-frontend/android/app/src/main/java/com/rorasocial/trial/MainActivity.java
+-	-	rora-frontend/android/app/src/main/res/drawable-land-hdpi/splash.png
+-	-	rora-frontend/android/app/src/main/res/drawable-land-mdpi/splash.png
+-	-	rora-frontend/android/app/src/main/res/drawable-land-xhdpi/splash.png
+-	-	rora-frontend/android/app/src/main/res/drawable-land-xxhdpi/splash.png
+-	-	rora-frontend/android/app/src/main/res/drawable-land-xxxhdpi/splash.png
+-	-	rora-frontend/android/app/src/main/res/drawable-port-hdpi/splash.png
+-	-	rora-frontend/android/app/src/main/res/drawable-port-mdpi/splash.png
+-	-	rora-frontend/android/app/src/main/res/drawable-port-xhdpi/splash.png
+-	-	rora-frontend/android/app/src/main/res/drawable-port-xxhdpi/splash.png
+-	-	rora-frontend/android/app/src/main/res/drawable-port-xxxhdpi/splash.png
+34	0	rora-frontend/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+170	0	rora-frontend/android/app/src/main/res/drawable/ic_launcher_background.xml
+-	-	rora-frontend/android/app/src/main/res/drawable/splash.png
+12	0	rora-frontend/android/app/src/main/res/layout/activity_main.xml
+5	0	rora-frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+5	0	rora-frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+-	-	rora-frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+-	-	rora-frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+4	0	rora-frontend/android/app/src/main/res/values/ic_launcher_background.xml
+7	0	rora-frontend/android/app/src/main/res/values/strings.xml
+22	0	rora-frontend/android/app/src/main/res/values/styles.xml
+5	0	rora-frontend/android/app/src/main/res/xml/file_paths.xml
+10	0	rora-frontend/android/app/src/main/res/xml/network_security_config.xml
+29	0	rora-frontend/android/build.gradle
+15	0	rora-frontend/android/capacitor.settings.gradle
+22	0	rora-frontend/android/gradle.properties
+-	-	rora-frontend/android/gradle/wrapper/gradle-wrapper.jar
+7	0	rora-frontend/android/gradle/wrapper/gradle-wrapper.properties
+251	0	rora-frontend/android/gradlew
+94	0	rora-frontend/android/gradlew.bat
+5	0	rora-frontend/android/settings.gradle
+16	0	rora-frontend/android/variables.gradle
+19	0	rora-frontend/capacitor.config.ts
+13	0	rora-frontend/ios/.gitignore
+380	0	rora-frontend/ios/App/App.xcodeproj/project.pbxproj
+8	0	rora-frontend/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+51	0	rora-frontend/ios/App/App/AppDelegate.swift
+-	-	rora-frontend/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+14	0	rora-frontend/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json
+6	0	rora-frontend/ios/App/App/Assets.xcassets/Contents.json
+23	0	rora-frontend/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json
+-	-	rora-frontend/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png
+-	-	rora-frontend/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png
+-	-	rora-frontend/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png
+32	0	rora-frontend/ios/App/App/Base.lproj/LaunchScreen.storyboard
+19	0	rora-frontend/ios/App/App/Base.lproj/Main.storyboard
+75	0	rora-frontend/ios/App/App/Info.plist
+63	0	rora-frontend/ios/App/App/SceneDelegate.swift
+9	0	rora-frontend/ios/App/CapApp-SPM/.gitignore
+33	0	rora-frontend/ios/App/CapApp-SPM/Package.swift
+5	0	rora-frontend/ios/App/CapApp-SPM/README.md
+1	0	rora-frontend/ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift
+1	0	rora-frontend/ios/debug.xcconfig
+1151	7	rora-frontend/package-lock.json
+15	1	rora-frontend/package.json
+21	0	rora-frontend/scripts/mobile/associations.mjs
+21	0	rora-frontend/scripts/mobile/build.mjs
+21	0	rora-frontend/scripts/mobile/config.mjs
+19	0	rora-frontend/scripts/mobile/config.test.mjs
+26	2	rora-frontend/src/Auth.jsx
+14	0	rora-frontend/src/main.jsx
+8	0	rora-frontend/src/main/components/ShareSheetModal.jsx
+15	1	rora-frontend/src/main/lib/roraRealtimeClient.js
+6	0	rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx
+11	1	rora-frontend/src/pages/Login.jsx
+2	0	rora-frontend/src/pages/Register.jsx
+8	0	rora-frontend/src/platform/NativeAccountScope.jsx
+92	0	rora-frontend/src/platform/NativePlatformBridge.jsx
+24	0	rora-frontend/src/platform/NativeTrialControls.jsx
+38	0	rora-frontend/src/platform/accountRequests.js
+11	0	rora-frontend/src/platform/backStack.js
+56	0	rora-frontend/src/platform/mobileOAuth.js
+17	0	rora-frontend/src/platform/native.js
+48	0	rora-frontend/src/platform/nativeBoundaries.test.mjs
+38	0	rora-frontend/src/platform/pushProof.js
+30	0	rora-frontend/src/platform/sessionBoundary.js
+49	0	rora-frontend/src/platform/urlPolicy.js
+51	0	rora-frontend/vite.mobile.config.mjs
+5	5	shared/legal/release.json
+
+Report/evidence-only completion files:
+docs/reports/track-b-b2-device-trial-2026-09-21.md
+docs/reports/track-b-b2-evidence-2026-09-21/android-certificate.txt
+docs/reports/track-b-b2-evidence-2026-09-21/artifacts.json
+docs/reports/track-b-b2-evidence-2026-09-21/audit-native.json
+docs/reports/track-b-b2-evidence-2026-09-21/audit-web-baseline.json
+docs/reports/track-b-b2-evidence-2026-09-21/baseline-failures.json
+docs/reports/track-b-b2-evidence-2026-09-21/builds.json
+docs/reports/track-b-b2-evidence-2026-09-21/changed-files.txt
+docs/reports/track-b-b2-evidence-2026-09-21/current-restoration.json
+docs/reports/track-b-b2-evidence-2026-09-21/devices.json
+docs/reports/track-b-b2-evidence-2026-09-21/final-auth-contract.txt
+docs/reports/track-b-b2-evidence-2026-09-21/fixtures.json
+docs/reports/track-b-b2-evidence-2026-09-21/frontend-tests.txt
+docs/reports/track-b-b2-evidence-2026-09-21/handoff-test.txt
+docs/reports/track-b-b2-evidence-2026-09-21/health.json
+docs/reports/track-b-b2-evidence-2026-09-21/http-evidence.json
+docs/reports/track-b-b2-evidence-2026-09-21/inputs.json
+docs/reports/track-b-b2-evidence-2026-09-21/legal-artifact.txt
+docs/reports/track-b-b2-evidence-2026-09-21/legal-auth.txt
+docs/reports/track-b-b2-evidence-2026-09-21/lint.txt
+docs/reports/track-b-b2-evidence-2026-09-21/private-post-defect.json
+docs/reports/track-b-b2-evidence-2026-09-21/verification.json
+
+Uncommitted runtime dependencies: node_modules and backend-logic/node_modules symlinks.
+Ignored local state: docs/mobile/staging/.local, .cache/b2-artifacts, frontend build outputs and toolchain.

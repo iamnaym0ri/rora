@@ -1,0 +1,24 @@
+{
+  "base": "f83748693d7decb0c9b7fdd2a02265e07e8b241f",
+  "checks": [
+    {
+      "name": "realtimeMechanicalFrontend.contract.mjs",
+      "passed": 9,
+      "total": 10,
+      "finding": "Direct setInterval/refreshConnectorActivity/30_000 source expectation mismatches baseline."
+    },
+    {
+      "name": "mediaGateway.contract.mjs",
+      "passed": 56,
+      "total": 57,
+      "finding": "Independent-asset cache helper actual public max-age=0 s-maxage=3600 must-revalidate, expected private no-store max-age=0 must-revalidate. Needs owner review."
+    },
+    {
+      "name": "recipeContentCrud.contract.mjs",
+      "passed": 6,
+      "total": 7,
+      "finding": "Renderer source lacks expected Trash2 symbol."
+    }
+  ],
+  "testAssertionsChanged": false
+}

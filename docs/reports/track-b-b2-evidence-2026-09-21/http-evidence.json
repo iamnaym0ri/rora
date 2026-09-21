@@ -1,0 +1,77 @@
+{
+  "environment": "isolated local HTTPS, Node client; not an installed app",
+  "observedAt": "2026-09-21T22:49:32.534Z",
+  "findings": [
+    {
+      "label": "Local HTTPS health and exact native origins",
+      "result": "PASS"
+    },
+    {
+      "label": "Mobile attempt preserves CSRF enforcement",
+      "result": "PASS"
+    },
+    {
+      "label": "Real HTTP attempt binds cookie and supports cancellation",
+      "result": "PASS"
+    },
+    {
+      "label": "Password login and /me: b2_owner",
+      "result": "PASS"
+    },
+    {
+      "label": "Ordinary legal acceptance write: b2_owner",
+      "result": "PASS"
+    },
+    {
+      "label": "Password login and /me: b2_member",
+      "result": "PASS"
+    },
+    {
+      "label": "Ordinary legal acceptance write: b2_member",
+      "result": "PASS"
+    },
+    {
+      "label": "Password login and /me: b2_outsider",
+      "result": "PASS"
+    },
+    {
+      "label": "Ordinary legal acceptance write: b2_outsider",
+      "result": "PASS"
+    },
+    {
+      "label": "Sixty ordinary Main text posts prepared for scrolling",
+      "result": "PASS"
+    },
+    {
+      "label": "Private-post diagnostic",
+      "result": "OBSERVATION",
+      "status": 200,
+      "bodyReturned": true
+    },
+    {
+      "label": "Private post owner allowed, outsider denied",
+      "result": "FAIL",
+      "detail": "outsider received HTTP 200 for persisted private post"
+    },
+    {
+      "label": "Credentialed SSE ready in the same owner HTTPS cookie jar",
+      "result": "PASS"
+    },
+    {
+      "label": "Real conversation fixtures through ordinary messaging API",
+      "result": "PASS"
+    },
+    {
+      "label": "Create supported Reader Verse through the ordinary compiler route",
+      "result": "PASS"
+    },
+    {
+      "label": "Reader invitation acceptance and owner/member publication boundary",
+      "result": "PASS"
+    },
+    {
+      "label": "Logout invalidates /me",
+      "result": "PASS"
+    }
+  ]
+}

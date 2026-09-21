@@ -1,0 +1,24 @@
+✓ OAuth contract: 72/72 checks passed
+(node:279615) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-b2-device-trial/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-b2-device-trial/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[15:37:06.281] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[15:37:06.319] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+✔ backend-logic/tests/authOAuthContract.mjs (331.354996ms)
+✔ source drift names the offending file; a reviewed fingerprint repairs the build without activating policies (32.336158ms)
+✔ missing sources and changed policy bodies still fail with specific diagnostics (12.618824ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 343.40835

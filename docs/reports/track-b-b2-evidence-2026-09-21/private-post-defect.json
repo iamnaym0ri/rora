@@ -1,0 +1,16 @@
+{
+  "environment": "isolated B2 staging; synthetic content only",
+  "persistedFixture": {
+    "id": 1,
+    "user_id": 1,
+    "visibility": "private"
+  },
+  "outsiderUserId": 3,
+  "observedHttpStatus": 200,
+  "syntheticBodyReturned": true,
+  "unchangedFromBase": {
+    "backend-logic/roraArch/models/mainContentModel.js": true,
+    "backend-logic/roraArch/services/mainContentService.js": true,
+    "backend-logic/moderationArch/moderationHooks.js": true
+  }
+}

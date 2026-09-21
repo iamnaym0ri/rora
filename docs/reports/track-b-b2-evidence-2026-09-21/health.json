@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "checks": {
+    "supabase": "healthy",
+    "sessionStore": "healthy",
+    "redis": "healthy"
+  },
+  "version": "557c77ea3ec9",
+  "deployedSha": "557c77ea3ec9fca348e5bb2f19e28a308054ac35",
+  "variantLayer": {
+    "routesEnabled": true,
+    "idFirstEnabled": true,
+    "authorityAwareWriters": true,
+    "canonicalProviderEnabled": true,
+    "realtimeInvalidationEnabled": false,
+    "eventPollerEnabled": false,
+    "driftJobEnabled": false,
+    "phase3Maintenance": false,
+    "canonicalBuilderConfigFrozenByDb": true,
+    "legacyRuntimeLaneAvailable": true
+  },
+  "workers": {}
+}
