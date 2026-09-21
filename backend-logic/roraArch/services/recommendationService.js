@@ -861,7 +861,7 @@ export async function buildRecommendationSnapshot(userId) {
 }
 
 // Unlike containment, drafts also leave the viewer's OWN seat lists: a draft
-// is the operator's workbench, managed from his drafts panel, and the quick
+// is the operator's workbench, managed from their drafts panel, and the quick
 // switcher (`subaccountPanel`) must not surface it either.
 async function withholdOutreachDrafts(snapshot) {
   const exclusion = await outreachDraftGuard.exclusion();

@@ -4,7 +4,7 @@
 -- marks it as an open Track A migration until then (coordination log,
 -- /home/iamnaym0ri/projects/docs/coordination/LOG.md).
 --
--- An outreach draft is a Verse the operator builds for a community he has
+-- An outreach draft is a Verse the operator builds for a community they have
 -- found but not yet contacted, reached by that community through one secret
 -- preview link. This table is the draft's whole lifecycle. It does NOT add a
 -- Verse lifecycle status and does NOT overload `verses.visibility` or
@@ -61,7 +61,7 @@ create table if not exists public.verse_outreach_drafts (
     )),
   -- Domain-separated SHA-256 of the raw token (roraArch/contracts pattern).
   preview_token_hash text not null unique,
-  -- Last six characters, so the operator can recognise a link he holds.
+  -- Last six characters, so the operator can recognise a link they hold.
   preview_token_tail text not null check (char_length(preview_token_tail) = 6),
   -- The raw token sealed under the protected-data key, bound to this row's
   -- reserved slug, so the operator panel can copy the link again. Readable

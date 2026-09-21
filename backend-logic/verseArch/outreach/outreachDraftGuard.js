@@ -17,7 +17,7 @@
 // referrals and the slug preview; there the guard is belt-and-braces. It is
 // LOAD-BEARING on the friends surfaces: a trigger gives every invite_only
 // Verse a profile publication with audience 'friends', so without the guard
-// the operator's Rora friends would see his drafts.
+// the operator's Rora friends would see their drafts.
 //
 // FLAG. With RORA_OUTREACH_DRAFTS_ENABLED off the guard is inert: no query, no
 // filtering — listings behave exactly as before this module existed.

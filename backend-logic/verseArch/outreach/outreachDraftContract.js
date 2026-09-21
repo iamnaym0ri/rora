@@ -2,7 +2,7 @@
 // Outreach drafts — the pure contract (Track A / A2a)
 // =====================================================================
 //
-// An outreach draft is a Verse the operator builds for a community he has
+// An outreach draft is a Verse the operator builds for a community they have
 // found but not yet contacted. The community sees it through ONE secret
 // preview link, signed out, for thirty days. Everything in this file is pure:
 // no database, no network, no environment reads except where a function takes

@@ -17544,7 +17544,7 @@ export async function getMyVerses(req, res) {
     const isHiddenStatus = (row) =>
       ID_FIRST_HIDDEN_STATUSES.includes(String(row?.status || "").trim().toLowerCase());
     // Track A / A2a (R3) — outreach drafts are listed in no Verse hub,
-    // including the operator's own "My Verses": his drafts panel is where they
+    // including the operator's own "My Verses": their drafts panel is where they
     // live. This list only ever shows the caller's own and joined Verses, so no
     // owner fallback is needed (`ownerKey: null`).
     const hubRowOptions = { idKey: "verse_id", slugKey: "slug", ownerKey: null };

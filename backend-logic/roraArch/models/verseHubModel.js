@@ -190,7 +190,7 @@ export async function getJoinedMemberships(userId) {
         return true;
       });
     // Track A / A2a (R3) — outreach drafts are listed in no Verse hub,
-    // including the operator's own: his drafts panel is where they live.
+    // including the operator's own: their drafts panel is where they live.
     const listed = await outreachDraftGuard.filterRows(servable, {
       idKey: "verse_id",
       slugKey: (row) => row.verse?.slug,
