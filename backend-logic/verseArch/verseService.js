@@ -286,6 +286,7 @@ import {
 // The ONE generic read-side composition over the per-recipe authorities. It
 // merges no vocabulary: each authority answers only for its own recipe.
 import { projectRecipeStateLayout } from "./recipeLayoutSelection.js";
+import { outreachDraftGuard } from "./outreach/outreachDraftGuardInstance.js";
 import { buildChannelHubSetupControl } from "./channelHub/context/setupControl.js";
 import { absoluteLink, linkOriginForRequest } from "../shareArch/publicOrigin.js";
 import { resolveVerseHeroImages } from "./shared/verseHeroImage.js";
@@ -17542,11 +17543,20 @@ export async function getMyVerses(req, res) {
     // owner would briefly see their own provisioning/failed row. Drop them here.
     const isHiddenStatus = (row) =>
       ID_FIRST_HIDDEN_STATUSES.includes(String(row?.status || "").trim().toLowerCase());
-    const ownedVisible  = (result.owned  || []).filter((r) => !isHiddenStatus(r));
+    // Track A / A2a (R3) — outreach drafts are listed in no Verse hub,
+    // including the operator's own "My Verses": his drafts panel is where they
+    // live. This list only ever shows the caller's own and joined Verses, so no
+    // owner fallback is needed (`ownerKey: null`).
+    const hubRowOptions = { idKey: "verse_id", slugKey: "slug", ownerKey: null };
+    const ownedVisible  = await outreachDraftGuard.filterRows(
+      (result.owned || []).filter((r) => !isHiddenStatus(r)),
+      hubRowOptions,
+    );
     const joinedById = new Map(
-      [...(result.joined || []), ...(dormantJoinedRows || [])]
-        .filter((r) => !isHiddenStatus(r))
-        .map((row) => [Number(row.verse_id), row]),
+      (await outreachDraftGuard.filterRows(
+        [...(result.joined || []), ...(dormantJoinedRows || [])].filter((r) => !isHiddenStatus(r)),
+        hubRowOptions,
+      )).map((row) => [Number(row.verse_id), row]),
     );
     const joinedVisible = [...joinedById.values()];
     const owned  = await enrichOwnedRowsWithManifestSurface(ownedVisible);
@@ -21072,7 +21082,11 @@ export async function createVerseReferral(req, res) {
     const verse = await verseModel.fetchVerseById(verseId);
     if (!verse) return sendError(res, traceId, 404, "Verse not found");
 
-    if (!verseAcceptsReferrals(verse)) {
+    // Track A / A2a (R3) — an outreach draft is never referrable. It is
+    // invite_only (so the check below already refuses it); this is the
+    // explicit second barrier, answered with the same not-public response.
+    if (!verseAcceptsReferrals(verse)
+      || await outreachDraftGuard.hidesVerse({ verseId, slug: verse.slug, ownerId: verse.owner_user_id })) {
       return res.status(403).json({
         error: "This Verse is not public, so it cannot be referred. Ask the owner for an invite.",
         code: "VERSE_NOT_PUBLIC",

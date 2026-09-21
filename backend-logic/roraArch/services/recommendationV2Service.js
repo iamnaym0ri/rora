@@ -33,6 +33,7 @@ import {
 import { loadSupportPolicy } from "../../verseArch/controlPlane/supportPolicyStore.js";
 import { RORA_SERVICE_KINDS } from "../../verseArch/controlPlane/roraSupportCatalog.js";
 import { logger } from "../../shared/logger.js";
+import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 
 const DISMISS_WINDOW_DAYS = 30;
 const TASTE_MODEL_VERSION = "v2-instance-aware.1";
@@ -523,10 +524,13 @@ export async function buildRecommendationV2({
   const engineAvailable = supportPolicy?.[RORA_SERVICE_KINDS.RECOMMENDATION_ENGINE]?.platformEnabled !== false;
   if (!engineAvailable) return emptyResult({ engineAvailable: false, reason: "platform_policy_disabled" });
 
-  const safeFleetRows = (blockedIds ? fleetRows : []).filter((row) => {
+  // Track A / A2a (R3) — outreach drafts are never recommended. The fleet is
+  // already public-only and drafts are invite_only; this is the explicit
+  // second barrier, applied before any candidate or metric is derived.
+  const safeFleetRows = await outreachDraftGuard.filterRows((blockedIds ? fleetRows : []).filter((row) => {
     const ownerId = positiveId(row?.owner_user_id);
     return ownerId !== uid && !blockedIds?.has(ownerId);
-  });
+  }));
   const fleetVerseIds = uniquePositiveIds(safeFleetRows.map((row) => row.verse_id));
   const predefinedVerseIds = uniquePositiveIds(predefinedRows.map((row) => row.verse_id));
   const [fleetRecipeRows, metricRows] = await Promise.all([

@@ -28,6 +28,7 @@ import { logger } from "../../shared/logger.js";
 import { buildRecommendationV2 } from "./recommendationV2Service.js";
 import { containedVerseIds } from "../../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS, blockStatesFor } from "../../verseSupportArch/verseAccessRegistry.js";
+import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 
 // ─── Per-user snapshot cache ─────────────────────────────────────────
 
@@ -849,10 +850,31 @@ export async function buildRecommendationSnapshot(userId) {
   // one set covers the snapshot and the search that reads it off the snapshot.
   const withheld = await safeValue("containedVerseIds",
     () => containedVerseIds({ states: blockStatesFor(ACCESS_CLASS.DISCOVERY) }), new Set());
-  const snapshotServed = withheld.size ? withholdContained(snapshot, withheld) : snapshot;
+  const snapshotContained = withheld.size ? withholdContained(snapshot, withheld) : snapshot;
+  // Track A / A2a (R3) — outreach drafts are withheld from every discovery list
+  // on the snapshot BEFORE it is cached, so neither a cached card nor search
+  // (which reads the snapshot) can surface one.
+  const snapshotServed = await withholdOutreachDrafts(snapshotContained);
 
   setCachedSnapshot(userId, snapshotServed);
   return snapshotServed;
+}
+
+// Unlike containment, drafts also leave the viewer's OWN seat lists: a draft
+// is the operator's workbench, managed from his drafts panel, and the quick
+// switcher (`subaccountPanel`) must not surface it either.
+async function withholdOutreachDrafts(snapshot) {
+  const exclusion = await outreachDraftGuard.exclusion();
+  if (!exclusion?.available || (exclusion.ids.size === 0 && exclusion.slugs.size === 0)) return snapshot;
+  const withheld = new Set([...exclusion.ids].map(String));
+  const draftFree = withholdContained(snapshot, withheld);
+  const keepSeat = (row) => !(row?.verseId != null && withheld.has(String(row.verseId)))
+    && !(row?.slug && exclusion.slugs.has(String(row.slug)));
+  return {
+    ...draftFree,
+    joinedVerses: (draftFree.joinedVerses || []).filter(keepSeat),
+    subaccountPanel: (draftFree.subaccountPanel || []).filter(keepSeat),
+  };
 }
 
 /**

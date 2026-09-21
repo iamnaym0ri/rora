@@ -12,6 +12,7 @@ import { getPresenceBatch } from "../contracts/presenceContract.js";
 import { logger } from "../../shared/logger.js";
 import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { resolveHeroFromParts } from "../../verseArch/shared/verseHeroImage.js";
+import { outreachDraftGuard, verseIdInList } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import {
   canViewAtVisibility,
@@ -64,14 +65,21 @@ async function loadRecentVersePosts(friendIds, metadataByKey) {
   for (let index = 0; index < friendIds.length; index += FRIEND_QUERY_BATCH) {
     const batch = friendIds.slice(index, index + FRIEND_QUERY_BATCH);
     const results = await Promise.all(batch.map(async (friendId) => {
-      const { data, error } = await supabase
+      // Track A / A2a (R3) — LOAD-BEARING: an invite_only draft publishes to
+      // the owner's friends by default, so Friends Corner must exclude drafts
+      // in the query itself (the limit then still yields real posts).
+      const draftExclusion = await outreachDraftGuard.exclusionForOwner(friendId);
+      if (draftExclusion.all) return [Number(friendId), []];
+      let query = supabase
         .from("verses")
         .select(FRIEND_VERSE_SELECT)
         .eq("owner_user_id", friendId)
         .eq("status", "active")
         .eq("is_predefined", false)
         .eq("publication.status", "published")
-        .in("publication.audience", ["public", "friends"])
+        .in("publication.audience", ["public", "friends"]);
+      if (draftExclusion.ids.length) query = query.not("verse_id", "in", verseIdInList(draftExclusion.ids));
+      const { data, error } = await query
         .order("created_at", { ascending: false })
         .order("verse_id", { ascending: false })
         .limit(RECENT_VERSE_LIMIT);

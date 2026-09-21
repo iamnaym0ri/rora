@@ -18,6 +18,7 @@ import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery, selfVerseScopeKey } from "./feedInstancePlan.js";
 import { buildVerseRouteTarget, buildVerseInstanceRefFromVerseRow } from "../../verseArch/shared/verseInstanceRef.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
+import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import {
   projectFeedV2Semantics,
@@ -124,7 +125,10 @@ export async function getJoinedVerseFeed(req, res) {
         // is what has to be dropped here.
         .not("status", "in", TERMINAL_STATUS_IN_LIST);
       if (verseErr) throw verseErr;
-      for (const v of verseRows || []) verseRowsById.set(Number(v.verse_id), v);
+      // Track A / A2a (R3) — an outreach draft feeds nobody's joined feed,
+      // including its operator's: its row is dropped here, so the seat below
+      // is dropped with it and none of its posts are queried.
+      for (const v of await outreachDraftGuard.filterRows(verseRows || [])) verseRowsById.set(Number(v.verse_id), v);
     }
 
     // Drop every seat whose Verse did not come back. `isSelfVerseSubaccount`
