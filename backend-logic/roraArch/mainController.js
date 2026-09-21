@@ -161,6 +161,7 @@ import * as authOnboarding from "./services/authOnboardingService.js";
 import { getOAuthLinkContext, cancelOAuthAccountLink } from "./services/oauthAccountLinkService.js";
 import passport from "./services/passportSetup.js";
 import { OAuthStateStore } from "./contracts/oauthStateStore.js";
+import { mobileTrialRouter, prepareMobileTrialOAuth, captureMobileTrialCallback } from "../mobileArch/mobileTrial.js";
 
 // Contract services (direct contract endpoints)
 import * as cockpit from "./contracts/subaccountCockpit.js";
@@ -941,6 +942,8 @@ router.get("/auth/oauth/tripwire", (req, res) => {
   });
 });
 
+router.use('/mobile-trial', mobileTrialRouter);
+
 // ─── OAuth: sign in / sign up ────────────────────────────────────────
 //
 // Both providers share ONE callback per provider. The connect flow rides the
@@ -969,6 +972,7 @@ const OAUTH_SCOPES = {
 for (const provider of ["google", "discord"]) {
   router.get(
     `/auth/${provider}/start`,
+    prepareMobileTrialOAuth(provider),
     async (req, res, next) => {
       if (String(req.query?.intent || "").toLowerCase() === "signup") {
         try { await assertSignupEligibility(req); }
@@ -982,6 +986,7 @@ for (const provider of ["google", "discord"]) {
 
   router.get(
     `/auth/${provider}/callback`,
+    captureMobileTrialCallback,
     logOAuthCallbackEntry(provider),
     oauthCallback(provider, {
       // A failure has to land where the person STARTED. Someone who pressed

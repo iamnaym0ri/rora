@@ -1,0 +1,14 @@
+{
+  "template_key": "aesthetic_club",
+  "builder_config": {
+    "name": "Trial Reading Room",
+    "slug": "b2-reading-room",
+    "archetype": "editorial_journal",
+    "recipe": "reader",
+    "tone": "intimate",
+    "privacy": "public",
+    "hero": {"type": "palette", "value": "#c2a35e"},
+    "variant": "research_archive",
+    "recipeStarter": "research_archive"
+  }
+}

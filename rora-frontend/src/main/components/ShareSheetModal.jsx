@@ -18,6 +18,8 @@ import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
+import { isNativeTrial, shareCanonicalLink } from '../../platform/native.js';
+import { registerNativeDismiss } from '../../platform/backStack.js';
 
 function normalizeFriendRow(row = {}) {
   const userId = Number(row?.userId ?? row?.friend_id ?? row?.friendId ?? row?.id ?? 0);
@@ -285,6 +287,7 @@ export default function ShareSheetModal({
   onClose,
 }) {
   const [shareLoading, setShareLoading] = useState(false);
+  useEffect(() => open && isNativeTrial() ? registerNativeDismiss(onClose) : undefined, [open, onClose]);
   const [shareError, setShareError] = useState("");
   const [resolvedShare, setResolvedShare] = useState(null);
   const [canonicalUrl, setCanonicalUrl] = useState("");
@@ -823,6 +826,11 @@ export default function ShareSheetModal({
         <Copy size={16} />
         <span>{isVerseInviteShare ? "Copy invite link" : "Copy Link"}</span>
       </button>
+
+      {isNativeTrial() ? <button type="button" className="main-share-sheet-copy-btn" disabled={!externalReady}
+        onClick={() => { void shareCanonicalLink(canonicalUrl, shareTitle).catch(() => toast.error('Sharing was cancelled or unavailable.')); }}>
+        <Share2 size={16} /><span>Share with another app</span>
+      </button> : null}
 
       <div className="main-share-sheet-action-grid">
         {externalActions.map((action) => {

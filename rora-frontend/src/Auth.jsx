@@ -12,6 +12,10 @@ import useAppearanceTheme from "./theme/useAppearanceTheme.js";
 import LegalConsentOverlay from "./components/LegalConsentOverlay.jsx";
 import BirthdayCompletion from "./pages/auth/BirthdayCompletion.jsx";
 import LoadingState from "./components/LoadingState.jsx";
+import './platform/accountRequests.js';
+import { isNativeTrial } from './platform/native.js';
+import { nativeSessionBoundary, accountDocumentDestination } from './platform/sessionBoundary.js';
+import { cancelMobileOAuth } from './platform/mobileOAuth.js';
 
 function wait(ms) {
   return new Promise((resolve) => {
@@ -83,6 +87,22 @@ export default function AuthProvider({ children }) {
     }, [navigate]);
 
     const setAuthedUser = (nextUser, source = "manual") => {
+        const nativeAccount = nextUser?.id ? String(nextUser.id) : null;
+        if (isNativeTrial() && nativeSessionBoundary.account() !== nativeAccount) {
+            nativeSessionBoundary.reset(nativeAccount);
+            void cancelMobileOAuth();
+        }
+        const nextDocument = isNativeTrial()
+            ? accountDocumentDestination(realtimeAccountIdRef.current, nativeAccount)
+            : null;
+        if (nextDocument) {
+            closeRealtime();
+            realtimeAccountIdRef.current = null;
+            setUser(null);
+            setLoading(true);
+            window.location.replace(nextDocument);
+            return;
+        }
         if (!nextUser || typeof nextUser !== "object") {
             closeRealtime();
             realtimeAccountIdRef.current = null;
@@ -206,7 +226,7 @@ export default function AuthProvider({ children }) {
             setAuthedUser(res.data.user, source);
             return res.data;
         } catch (err) {
-            console.error("Error inside login:", err);
+            if (!isNativeTrial()) console.error("Error inside login:", err);
             throw err; 
         }
     };
@@ -222,6 +242,7 @@ export default function AuthProvider({ children }) {
 
     //logout
     const logout = async () => {
+        if (isNativeTrial()) { nativeSessionBoundary.reset(); await cancelMobileOAuth(); }
         // Close the prior account's stream before the network request. Even if
         // logout fails, no session-bound subscription remains open in this tab.
         closeRealtime();
@@ -233,16 +254,19 @@ export default function AuthProvider({ children }) {
 
     //refresh
     const refreshUser = async ({ clearOnError = true, source = "session" } = {}) => {
+        const nativeVersion = nativeSessionBoundary.capture();
         try {
             const res = await axios.get("/rora/main/me", { withCredentials: true });
+            if (isNativeTrial() && !nativeSessionBoundary.current(nativeVersion)) return null;
             setAuthedUser(res.data.user, source);
             return res.data.user;
         } catch (err) {
+            if (isNativeTrial() && !nativeSessionBoundary.current(nativeVersion)) return null;
             if (shouldInvalidateAuthedSession(err)) {
                 setAuthedUser(null);
                 return null;
             }
-            console.error("Failed to refresh user:", err);
+            if (!isNativeTrial()) console.error("Failed to refresh user:", err);
             if (clearOnError) {
                 setAuthedUser(null);
             }

@@ -5,6 +5,7 @@ import InfoLink from "./legal/InfoLink.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import toast from "react-hot-toast";
+import { isNativeTrial } from '../platform/native.js';
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { validateUsername } from "../main/utils/usernamePolicy.js";
@@ -404,6 +405,7 @@ export default function Register() {
   };
 
   const startOAuth = async (provider) => {
+    if (isNativeTrial()) { toast.error('Provider signup is outside this trial. Use password signup or a prepared provider account.'); return; }
     const cleanProvider = String(provider || "").trim().toLowerCase();
     if (!cleanProvider || busy.oauth || busy.start || eligibilityBlocked) return;
 

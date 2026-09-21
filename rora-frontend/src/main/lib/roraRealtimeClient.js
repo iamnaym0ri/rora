@@ -56,6 +56,7 @@ let syncing = false;
 let pendingSync = false;
 let reconnectAttempt = 0;
 let reconnectTimer = null;
+let suspended = false;
 
 function emitDebug(event, extra = {}) {
   debugLog.push({ at: Date.now(), event, ...extra });
@@ -119,6 +120,7 @@ async function syncSubscriptions() {
 }
 
 function scheduleReconnect() {
+  if (suspended) return;
   if (reconnectTimer) return;
   // EventSource reconnects on its own, but only for a clean stream end. An
   // explicit close (a drain, a lifetime expiry, an auth failure) needs this.
@@ -142,7 +144,7 @@ function reopen() {
 
 function open() {
   if (typeof window === "undefined" || typeof EventSource === "undefined") return;
-  if (source || handlers.size === 0 || !enabled()) return;
+  if (suspended || source || handlers.size === 0 || !enabled()) return;
 
   const origin = apiOrigin();
   // Topics ride on the URL so a reconnect restores the whole subscription set
@@ -266,6 +268,18 @@ export function closeRealtime() {
 
 export function realtimeStatus() {
   return { status, connectionId, topics: currentTopics(), enabled: enabled() };
+}
+
+// Native lifecycle only; keep desired topics so ready triggers their rereads.
+export function suspendRealtime() {
+  suspended = true;
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  teardown();
+  status = "closed";
+}
+export function resumeRealtime() {
+  suspended = false;
+  reopen();
 }
 
 export function realtimeDebugSnapshot() {

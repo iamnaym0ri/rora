@@ -33,6 +33,9 @@ import ProfileRouteEntry from './pages/ProfileRouteEntry.jsx';
 import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
 import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
 import MainFrontDoor from './main/components/MainFrontDoor.jsx';
+import NativePlatformBridge from './platform/NativePlatformBridge.jsx';
+import NativeAccountScope from './platform/NativeAccountScope.jsx';
+import { isNativeTrial } from './platform/native.js';
 
 const removeMediaFallback = installMediaFallback({ document, backendUrl: import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL });
 if (import.meta.hot) import.meta.hot.dispose(removeMediaFallback);
@@ -50,10 +53,20 @@ if (import.meta.hot) import.meta.hot.dispose(removeDisplayScale);
 const removeTheme = installTheme();
 if (import.meta.hot) import.meta.hot.dispose(removeTheme);
 
+if (isNativeTrial() && window.location.pathname === '/') window.history.replaceState(null, '', '/app');
+
 createRoot(document.getElementById('root')).render(
+  isNativeTrial() && import.meta.env.VITE_MOBILE_CONFIGURED !== '1'
+  ? <main style={{ padding: 'max(32px, env(safe-area-inset-top)) 24px', fontFamily: 'system-ui' }}>
+      <h1>Rora trial setup required</h1>
+      <p>This installation checks packaging only. Rebuild with the approved test environment before signing in.</p>
+    </main>
+  :
   <StrictMode>
     <BrowserRouter>
        <AuthProvider>
+          <NativePlatformBridge />
+          <NativeAccountScope>
           {/* Block/restrict and report mount ABOVE the router: both decisions
               are reachable from Rora Main and from inside a Verse runtime, and
               a modal owned by either would unmount when the other took the
@@ -108,6 +121,7 @@ createRoot(document.getElementById('root')).render(
           </Routes>
           </InfoRouteHost>
           </UserModerationProvider>
+          </NativeAccountScope>
         </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

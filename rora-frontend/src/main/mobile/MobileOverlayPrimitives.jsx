@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "./useBodyScrollLock.js";
+import { registerNativeDismiss } from "../../platform/backStack.js";
 
 const SHEET_EXIT_MS = 260;
 
@@ -63,6 +64,11 @@ export function MobileBottomSheet({
   const [dragging, setDragging] = useState(false);
   const canExpand = expandable && placement === "bottom";
   const canSwipe = (dismissible && swipeToClose) || canExpand;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    return registerNativeDismiss(() => { if (dismissible) onClose?.(); });
+  }, [open, dismissible, onClose]);
 
   // Guarantee the modal contract for every sheet: while open, the page behind
   // is scroll-locked so you can't scroll/interact out of the overlay. Called

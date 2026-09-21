@@ -1,0 +1,139 @@
+# B2 installed-app trial
+
+This branch is an isolated development trial, not a store release. Start with the
+[B2 report](../reports/track-b-b2-device-trial-2026-09-21.md). The app ID is the
+provisional `com.rorasocial.trial`, version 1.0 / build 1. No store/signing identity
+has been approved. The original checkout remains untouched.
+
+## Reproduce builds
+
+Use Node 22+ and the committed lockfiles. In a fresh checkout, install root,
+backend and frontend dependencies with `npm ci` in each directory. The executor
+reused local backend/root dependencies through uncommitted symlinks; the frontend
+has its own installation.
+
+From `rora-frontend/`:
+
+```sh
+npm ci
+npm run test:mobile
+npm run build
+npm run mobile:prepare
+npx cap sync
+```
+
+`build` remains the ordinary web target and runs its existing prebuild contracts
+and postbuild private-data guard. `mobile:prepare` permits reserved `.invalid`
+hosts and shows a setup-only page; that build cannot establish product behavior.
+For the actual isolated environment:
+
+```sh
+VITE_BACKEND_URL=https://api.rora-trial.test:8443 \
+VITE_MOBILE_SITE_ORIGIN=https://rora-trial.test:8443 npm run build:mobile
+npx cap sync
+```
+
+Alternatively copy `.env.native-trial.example` to `.env.native-trial.local` and
+replace its two origins. Only public origins go there. The guard refuses the
+known production hosts, insecure origins and missing configuration. No
+`server.url`, wildcard navigation, native HTTP patch, cookie export or service
+credential is packaged. The native target excludes the unreferenced postponed
+avatar folder, leaving the ordinary web assets intact.
+
+## Android
+
+The local toolchain is under `~/.cache/rora-b2-toolchain/`: Temurin JDK 21,
+Android API 36, build-tools 36.0.0, platform-tools and command-line tools.
+The wrapper uses Gradle 8.14.3. `JAVA_HOME` must point at the extracted JDK;
+`ANDROID_HOME` must point at `android-sdk`. Android Studio is optional for this
+command-line build; the supported IDE baseline is Android Studio 2025.2.1+.
+The provisional minimum is API 24, not a tested support promise.
+
+```sh
+cd rora-frontend/android
+RORA_TRIAL_LINK_HOST=rora-trial.test ./gradlew assembleDebug assembleRelease --no-daemon
+adb devices
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+`assembleRelease` produces an **unsigned** APK. A debug-signed copy of the
+optimized release variant may be used for profiling after networking works;
+it is not a store artifact. Never put release keystores in Git. Android backup
+and cleartext traffic are disabled. Only debug builds honor a tester-installed
+CA, through `debug-overrides`; release builds trust system roots. FileProvider
+is limited to a `shared/` cache subdirectory and the implemented share action
+sends a canonical HTTPS link, not arbitrary files.
+
+## iOS
+
+Use a Mac or hosted Mac with Xcode 26+; buying a Mac is not required. The
+provisional deployment floor is iOS 15. Open `ios/App/App.xcodeproj`, resolve the
+pinned Swift packages, select the App target, set the actual development team,
+retain the trial bundle ID unless the owner approves another, and select the
+connected trusted iPhone with Developer Mode enabled. Select automatic signing
+for the development target and Run. A personal development team can cover
+limited on-device preparation; push/associated-domain capabilities need the
+appropriate account/profile. No iOS compile or signing was possible here.
+
+On a provisioned builder:
+
+```sh
+xcodebuild -project ios/App/App.xcodeproj -scheme App \
+  -configuration Debug -destination 'platform=iOS,id=DEVICE_UDID' \
+  DEVELOPMENT_TEAM=ACTUAL_TEAM_ID -allowProvisioningUpdates build
+```
+
+The iOS trial uses `ASWebAuthenticationSession` with an ephemeral browser
+session; Android uses the Browser plugin's system tab. Swift code remains
+uncompiled in this Linux environment. Camera/microphone descriptions and APNs
+registration forwarding are prepared. Final icons/splash, App Store archives,
+privacy manifests and signing automation belong to subsequent release work.
+
+## Local environment and access
+
+See [staging setup](staging/README.md). It is running on loopback HTTPS, with
+fresh keys and synthetic accounts. Device networking is **not ready**: a phone's
+localhost is not this machine. Before installation testing, provide a private
+LAN/VPN route and DNS mapping for both trial hosts to this machine, expose only
+the TLS gateway on that private interface, and trust the local CA on the test
+phone. Never publish Postgres, Redis, PostgREST or Storage to obtain connectivity.
+A publicly trusted, owner-controlled test hostname is needed for representative
+release networking and provider/HTTPS association proof. Update both build origins,
+backend origins, gateway hosts and link host together.
+
+## Provider handoff
+
+Configure exactly one provider in the isolated backend's restricted env file:
+
+- Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+  `GOOGLE_CALLBACK_URL=https://ACTUAL_TEST_API/rora/main/auth/google/callback`.
+- Or Discord: `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`,
+  `DISCORD_CALLBACK_URL=https://ACTUAL_TEST_API/rora/main/auth/discord/callback`.
+
+The provider returns to the existing **HTTPS backend** callback. After the
+existing account exchange succeeds, the backend returns only the short-lived
+attempt/state/one-use code to `roratrial://oauth/return`. That URI is a development
+callback, not verified HTTPS app links and not the provider's redirect URI.
+Existing-account login is the trial scope; provider signup/linking/2FA completion
+need separate coverage. Prepare an authorized existing provider-linked test
+account once provider access exists. Never seed a fictitious provider success.
+
+The app retains a verifier only in memory; redemption also requires its original
+HttpOnly session cookie. Redis transitions are atomic; attempts expire after
+5 minutes, codes and the temporary browser login after at most 2 minutes.
+Redemption revalidates the source account, destroys the temporary browser session,
+rotates the independent app session, and never copies cookies to JS. Process
+death abandons the attempt and requires a new login. API writes, SSE and media
+all use the WebView cookie jar; native cookie behavior and CORP compatibility
+remain unproved. Leaving an established account reloads the trusted bundled
+document to retire module-scoped recipe drafts as well as React state; login to
+the first account and same-account refresh do not reload. Unsaved in-memory drafts
+are discarded at logout/account switch. Persistent native files still need device
+cleanup verification.
+
+## HTTPS links and push
+
+[Links and push setup](links-and-push.md) supplies exact resources and the
+server-only test command. [Device evidence plan](device-evidence.md) defines the
+remaining acceptance journeys. Do not treat an APK, simulator or browser viewport
+as physical-device acceptance.

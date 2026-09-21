@@ -35,3 +35,11 @@ test-results
 *.sln
 *.sw?
 dist-recon
+dist-mobile/
+!.env.native-trial.example
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist

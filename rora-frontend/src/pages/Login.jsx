@@ -8,6 +8,8 @@ import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js"
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
+import { isNativeTrial } from '../platform/native.js';
+import { startMobileOAuth } from '../platform/mobileOAuth.js';
 import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
 import LoginLayout from "./auth/LoginLayout.jsx";
 import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
@@ -330,10 +332,18 @@ export default function Login() {
     }
   };
 
-  const startOAuth = (provider, intent = "login") => {
+  const startOAuth = async (provider, intent = "login") => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
     const cleanIntent = String(intent || "").trim().toLowerCase();
     if (!cleanProvider) return;
+
+    if (isNativeTrial()) {
+      setOauthBusy(cleanProvider);
+      try { await startMobileOAuth(cleanProvider, cleanIntent, nextPath); }
+      catch (error) { toast.error(error.message || 'System sign-in is unavailable.'); }
+      finally { setOauthBusy(''); }
+      return;
+    }
 
     setOauthBusy(cleanProvider);
     const pending = setPendingOAuthIntent({
