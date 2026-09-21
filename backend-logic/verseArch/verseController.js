@@ -88,6 +88,7 @@ import operationalTelemetryRoutes from "./operationalTelemetry/operationalTeleme
 import serviceOutletRoutes from "./serviceOutlet/serviceOutletRoutes.js";
 import verseRolesRoutes from "./governance/verseRolesRoutes.js";
 import { observeOperationalTelemetry } from "./operationalTelemetry/operationalTelemetryObserver.js";
+import outreachDraftRoutes from "./outreach/outreachDraftRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -122,6 +123,13 @@ router.use(containmentRouterGate({
   leadingSegment: true,
   pathPrefixes: ["enter"],
 }));
+
+// Track A / A2a — outreach drafts: the token preview route and the operator's
+// drafts panel. Mounted ABOVE the telemetry observer so a preview request never
+// reaches any observer or recipe router with its token in the path. Every
+// handler falls through (`next()`) while RORA_OUTREACH_DRAFTS_ENABLED is off,
+// so with the flag off this mount changes nothing below it.
+router.use("/", outreachDraftRoutes);
 
 // Command Panel V2, Phase 3 — response-finish observation is attached before
 // recipe sub-routers so it can see their settled status. It never delays or
