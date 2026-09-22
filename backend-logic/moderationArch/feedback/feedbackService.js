@@ -222,6 +222,26 @@ export async function assignFeedback(feedbackId, assigneeAccountId, callerAccoun
 
 // ─── Count (for stats) ─────────────────────────────────────────────
 
+/**
+ * Open requests for ONE Verse (Track A / A2c, R5).
+ *
+ * Returns null — never 0 — when the count cannot be read, so the metric can
+ * report `unavailable` instead of a confident zero. `countOpen` above keeps
+ * its 0-on-error behaviour because its caller is a dashboard tile that
+ * predates the three-state rule.
+ */
+export async function countOpenForVerse(verseId) {
+  const id = Number(verseId);
+  if (!Number.isInteger(id) || id <= 0) return null;
+  const { count, error } = await supabase
+    .from("feedback_submissions")
+    .select("*", { count: "exact", head: true })
+    .eq("verse_id", id)
+    .in("status", [FEEDBACK_STATUSES.OPEN, FEEDBACK_STATUSES.UNDER_REVIEW]);
+  if (error) return null;
+  return count || 0;
+}
+
 export async function countOpen() {
   const { count, error } = await supabase
     .from("feedback_submissions")
