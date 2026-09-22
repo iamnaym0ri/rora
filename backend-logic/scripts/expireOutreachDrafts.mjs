@@ -14,6 +14,10 @@
  * the preview route, so a late or skipped run never extends access; this job
  * only tidies state and closes the Verse.
  *
+ * It also enforces NAME RETENTION (Track A / A2c, R3): ninety days after a
+ * draft ends, its community's public name is replaced by a marker. The row,
+ * its id and its timestamps stay; the community stops being named.
+ *
  * Runs regardless of RORA_OUTREACH_DRAFTS_ENABLED: closing drafts is always
  * safe, and turning the feature off must not leave drafts open forever.
  *
@@ -26,19 +30,24 @@
 import { logger } from "../shared/logger.js";
 import { outreachDraftModel } from "../verseArch/outreach/outreachDraftModel.js";
 import { outreachDraftService } from "../verseArch/outreach/outreachDraftServiceInstance.js";
-import { STALE_RESERVATION_MS } from "../verseArch/outreach/outreachDraftService.js";
+import { NAME_RETENTION_MS, STALE_RESERVATION_MS } from "../verseArch/outreach/outreachDraftService.js";
 
 const dryRun = process.argv.includes("--dry-run");
 
 try {
   if (dryRun) {
     const now = Date.now();
-    const [overdue, stale] = await Promise.all([
+    const [overdue, stale, names] = await Promise.all([
       outreachDraftModel.listOverdueActive({ nowIso: new Date(now).toISOString() }),
       outreachDraftModel.listStaleUnbound({ beforeIso: new Date(now - STALE_RESERVATION_MS).toISOString() }),
+      outreachDraftModel.listRedactableNames({ beforeIso: new Date(now - NAME_RETENTION_MS).toISOString() }),
     ]);
-    logger.info({ dryRun: true, overdue: overdue.length, staleReservations: stale.length },
-      "Outreach draft expiry (dry run) — no writes");
+    logger.info({
+      dryRun: true,
+      overdue: overdue.length,
+      staleReservations: stale.length,
+      namesDue: names.length,
+    }, "Outreach draft expiry (dry run) — no writes");
     process.exit(0);
   }
 

@@ -5,6 +5,8 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import FoundingBadge from "../components/FoundingBadge.jsx";
+import { foundingAtOf } from "../components/foundingMarker.js";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import toast from "react-hot-toast";
@@ -630,7 +632,10 @@ export default function VersePreviewPage({ embeddedShell = false }) {
       ) : null}
 
       <div className="main-section-head main-verse-hub-head is-preview-mode">
-        <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`}>{nativeTitle}</h2>
+        <span className="main-verse-preview-titleRow">
+          <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`}>{nativeTitle}</h2>
+          <FoundingBadge foundingAt={foundingAtOf(preview?.verse)} showYear />
+        </span>
         {overlayDetails ? (
           <button
             type="button"
@@ -926,7 +931,16 @@ export default function VersePreviewPage({ embeddedShell = false }) {
               >
                 <Settings size={16} />
               </button>
-              <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
+              <SupportQuickActionButtons
+                onAfterAction={() => setTabletActionsOpen(false)}
+                // Track A / A2c — feedback sent from a Verse's page arrives
+                // attached to that Verse. The server re-proves access.
+                verseContext={preview?.verse?.verse_id ? {
+                  verseId: preview.verse.verse_id,
+                  verseName: previewTitle || preview.verse.slug,
+                  verseType: preview.verse.template_key || "",
+                } : null}
+              />
             </div>
           </div>
           <button

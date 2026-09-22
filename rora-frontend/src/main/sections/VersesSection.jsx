@@ -5,6 +5,8 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import FoundingBadge from "../../components/FoundingBadge.jsx";
+import { foundingAtOf } from "../../components/foundingMarker.js";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Crown, Heart, LibraryBig, MoreHorizontal, Plus, Settings, Settings2, SquarePen, Star } from "lucide-react";
 import toast from "react-hot-toast";
@@ -2786,6 +2788,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                         >
                           <span className="main-verse-library-cardBadgeRow">
                             <span className="main-verse-library-cardBadge">{resolveLibraryMetadataLabel(row)}</span>
+                            <FoundingBadge foundingAt={foundingAtOf(row)} />
                             <span className={`main-verse-library-cardStatus${comingSoon ? " is-coming-soon" : ""}`}>{statusLabel}</span>
                           </span>
                         </button>

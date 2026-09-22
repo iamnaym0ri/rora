@@ -1,4 +1,5 @@
 import { supabase } from "./db.js";
+import { notePostPublication } from "../verseArch/health/healthSignalRecorder.js";
 import { moderateSharedContent } from "../moderationArch/moderationHooks.js";
 import { logger } from "./logger.js";
 // PHASE 5b — content lifecycle observation, on the SAME fire-and-forget seam
@@ -378,6 +379,20 @@ export async function createVersePost({
         hasMedia: Array.isArray(media) ? media.length > 0 : media != null,
         visibility: visibility || row.visibility || null,
         recipeInstanceId: row.recipe_instance_id || null,
+      });
+
+      // Track A / A2c — first publication. This is the seam BOTH Reader and
+      // Showcase creation pass through. It records nothing for a private row
+      // or for an A2a scaffold container: row creation is not publication.
+      void notePostPublication({
+        verseId: selfVerseIdFrom(verseId, row.verse_id),
+        postId: row.id,
+        userId,
+        metadata,
+        visibility: visibility || row.visibility || null,
+        recipeKey: row.recipe_key || null,
+        recipeInstanceId: row.recipe_instance_id || null,
+        publishedAt: row.created_at ? new Date(row.created_at).toISOString() : null,
       });
     }
   }

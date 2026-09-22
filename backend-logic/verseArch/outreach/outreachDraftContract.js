@@ -55,6 +55,23 @@ export const DRAFT_ENDED_REASON = Object.freeze({
 
 export const DRAFT_TTL_DAYS = 30;
 
+/**
+ * NAME RETENTION (Track A / A2c, R3). A community's public name is the one
+ * fact about a prospect this table holds. Ninety days after a draft ends, it
+ * is replaced by a marker: the row, its id and its timestamps stay, so the
+ * lifecycle record survives, but the community stops being named.
+ *
+ * A marker rather than an empty string because the applied A2a migration
+ * checks `char_length(btrim(community_public_name)) between 1 and 40`, and
+ * loosening a live constraint is not an additive migration.
+ */
+export const NAME_RETENTION_DAYS = 90;
+export const REDACTED_COMMUNITY_NAME = "(removed)";
+
+export function isRedactedCommunityName(name) {
+  return String(name ?? "") === REDACTED_COMMUNITY_NAME;
+}
+
 // The three live recipes, and the label each preview names itself by.
 export const OUTREACH_RECIPES = Object.freeze({
   "editorial_journal.reader": "Reader",

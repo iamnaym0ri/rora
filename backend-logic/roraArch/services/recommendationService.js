@@ -645,6 +645,8 @@ export async function buildRecommendationSnapshot(userId) {
         archetype: membership.archetype || null,
         recipeKey: membership.recipeKey || null,
         ownerUserId: membership.ownerUserId || null,
+        // Track A / A2c — carried from the membership row; display only.
+        foundingAt: membership.foundingAt || null,
         title: membership.name || card?.title || `${vt} verse`,
         description: membership.isPredefined === true
           ? (card?.description || "")

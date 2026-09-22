@@ -22,6 +22,7 @@ const VERSE_SELECT = [
   "governance",
   "is_predefined",
   "created_at",
+  "founding_at",
 ].join(", ");
 
 const RECIPE_SELECT = [

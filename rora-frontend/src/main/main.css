@@ -18749,6 +18749,41 @@ body.main-shell-viewport-lock {
   transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
 }
 
+/* Track A / A2c — the preview header is a space-between row, so the title and
+   its founding badge travel together as one unit rather than being pushed to
+   opposite ends of the header. */
+.main-verse-preview-titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.main-verse-preview-titleRow .main-verse-hub-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Track A / A2c — support opened from inside a Verse states which Verse it is
+   about instead of asking. Reads as a filled field, not as a label, so it
+   overrides the uppercase label rule above. */
+.main-support-field .main-support-pinned {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--main-support-line, var(--rora-edge-a16));
+  background: var(--rora-tone-000000-a1);
+  color: var(--main-text);
+  padding: 12px 14px;
+  font-size: .95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .main-support-field input:focus,
 .main-support-field select:focus,
 .main-support-field textarea:focus {

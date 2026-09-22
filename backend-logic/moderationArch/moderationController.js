@@ -7,6 +7,7 @@
  */
 
 import { Router } from "express";
+import { VERSE_CONTEXT_ERROR, resolveFeedbackVerseContext } from "./feedback/feedbackVerseContext.js";
 import requireAuth from "../middlewares/requireAuth.js";
 import * as reportingService from "./moderation/reportingService.js";
 import * as bugReportService from "./bugReport/bugReportService.js";
@@ -149,10 +150,28 @@ router.post("/feedback", requireAuth, rateLimit("feedback", 3600, 10), validate(
       body,
       verse_type: verseType,
       origin_architecture: originArchitecture,
+      verse_id: verseIdInput,
     } = req.body;
 
     if (!category || !subject || !body) {
       return res.status(400).json({ error: "Missing required fields: category, subject, body" });
+    }
+
+    // Track A / A2c — a Verse is attached only after the server proves this
+    // person can reach it. A client-supplied id is never trusted, and the
+    // recipe snapshot is read from the database, never from the request.
+    let verseContext = null;
+    if (verseIdInput !== undefined && verseIdInput !== null && verseIdInput !== "") {
+      const resolved = await resolveFeedbackVerseContext({ verseId: verseIdInput, userId });
+      if (!resolved.ok) {
+        return res.status(resolved.code === VERSE_CONTEXT_ERROR.INVALID ? 400 : 403).json({
+          error: resolved.code === VERSE_CONTEXT_ERROR.INVALID
+            ? "That is not a Verse id."
+            : "You cannot send feedback about a Verse you are not in.",
+          code: resolved.code,
+        });
+      }
+      verseContext = resolved.context;
     }
 
     const feedback = await feedbackService.submitFeedback({
@@ -162,6 +181,9 @@ router.post("/feedback", requireAuth, rateLimit("feedback", 3600, 10), validate(
       body,
       verseType,
       originArchitecture,
+      verseId: verseContext?.verseId ?? null,
+      recipeKey: verseContext?.recipeKey ?? null,
+      recipeInstanceId: verseContext?.recipeInstanceId ?? null,
     });
 
     return res.status(201).json({ feedbackId: feedback.id });

@@ -223,6 +223,8 @@ export async function getJoinedVerses(req, res) {
       last_used_at: row.lastUsedAt || null,
       is_default: !!row.isDefault,
       is_pinned: !!row.isPinned,
+      // Track A / A2c — display only; null unless RORA_FOUNDING_ENABLED.
+      founding_at: row.foundingAt || null,
     }));
 
     return res.status(200).json(projectMediaDeep({

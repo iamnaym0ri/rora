@@ -1,4 +1,5 @@
 import {getBlockedUserIds,getBlockedByUserIds} from "../roraArch/models/blockModel.js";
+import { foundingAtFor } from "./founding/foundingProjection.js";
 import { inviteTokenHash } from "../roraArch/contracts/inviteToken.js";
 import {filterContactContent} from "../roraArch/services/contactBoundary.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
@@ -3551,7 +3552,7 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
   for (let offset = 0; offset < maxScan; offset += pageSize) {
     let req = supabase
       .from("verses")
-      .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined")
+      .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined, founding_at")
       .eq("visibility", "public")
       .eq("status", "active")
       .not("status", "in", `(${TERMINAL_STATUS_IN_LIST.slice(1, -1)},"provisioning","failed")`)
@@ -3619,6 +3620,8 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
       template_key: row.template_key,
       recipe_key: recipeKey,
       visibility:  row.visibility,
+      // Track A / A2c — display only; null unless RORA_FOUNDING_ENABLED.
+      founding_at: foundingAtFor(row),
       tagline:     surface.tagline || null,
       description: surface.description || null,
       // The compiled visuals are layered UNDER the stored block, because a

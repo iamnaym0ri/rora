@@ -22,6 +22,11 @@ export async function submitFeedback({
   body,
   verseType = null,
   originArchitecture = null,
+  // Track A / A2c. Defaulted, so the second caller of this function
+  // (`accountLifecycleService.recordLifecycleFeedback`) is unaffected.
+  verseId = null,
+  recipeKey = null,
+  recipeInstanceId = null,
 }) {
   if (!category || !subject || !body) {
     throw Object.assign(new Error("Missing required fields: category, subject, body"), { status: 400 });
@@ -39,6 +44,12 @@ export async function submitFeedback({
       body,
       verse_type: verseType,
       origin_architecture: originArchitecture,
+      // Written only when the caller proved access to the Verse. The recipe
+      // pair is a SNAPSHOT: it is never refreshed, so a later recipe change
+      // cannot re-file old feedback.
+      verse_id: verseId,
+      recipe_key: recipeKey,
+      recipe_instance_id: recipeInstanceId,
     })
     .select()
     .single();
@@ -210,6 +221,26 @@ export async function assignFeedback(feedbackId, assigneeAccountId, callerAccoun
 }
 
 // ─── Count (for stats) ─────────────────────────────────────────────
+
+/**
+ * Open requests for ONE Verse (Track A / A2c, R5).
+ *
+ * Returns null — never 0 — when the count cannot be read, so the metric can
+ * report `unavailable` instead of a confident zero. `countOpen` above keeps
+ * its 0-on-error behaviour because its caller is a dashboard tile that
+ * predates the three-state rule.
+ */
+export async function countOpenForVerse(verseId) {
+  const id = Number(verseId);
+  if (!Number.isInteger(id) || id <= 0) return null;
+  const { count, error } = await supabase
+    .from("feedback_submissions")
+    .select("*", { count: "exact", head: true })
+    .eq("verse_id", id)
+    .in("status", [FEEDBACK_STATUSES.OPEN, FEEDBACK_STATUSES.UNDER_REVIEW]);
+  if (error) return null;
+  return count || 0;
+}
 
 export async function countOpen() {
   const { count, error } = await supabase

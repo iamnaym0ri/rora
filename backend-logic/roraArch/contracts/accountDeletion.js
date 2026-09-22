@@ -131,6 +131,11 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "verse_memberships",               columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_chat_room_members",         columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_setup_tasks",               columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  // Track A / A2c health signals. Purged, not anonymised: both are per-person
+  // facts, and a (verse_id, NULL) row would be meaningless AND would collide
+  // on the second purge from the same Verse.
+  { table: "verse_member_first_join",         columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  { table: "verse_content_publications",      columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_join_requests",             columns: ["requester_user_id"], disposition: DISPOSITION.PURGE },
   { table: "verse_ownership_transfer_requests", columns: ["from_owner_user_id", "recipient_user_id"], disposition: DISPOSITION.PURGE },
   // A referral code is the departing user's own; the conversions it earned are
@@ -207,6 +212,13 @@ export const DISPOSITION_NOTES = Object.freeze({
   rora_posts:
     "Purged. Public authored content goes with the account. Switch to `anonymise` "
     + "if replies from other people should survive under a deleted-user byline.",
+  verse_member_first_join:
+    "Purged. When somebody first joined a Verse is a fact about them, and it "
+    + "leaves with them. Retention metrics lose that member from their cohort, "
+    + "which is correct: the person is gone, not quietly still counted.",
+  verse_content_publications:
+    "Purged, matching `rora_posts`. The record of having published goes with "
+    + "the content it describes; leaving it behind would outlive the work.",
 });
 
 // A table can appear more than once when its columns mean different things —

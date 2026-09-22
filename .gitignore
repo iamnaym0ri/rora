@@ -87,3 +87,7 @@ embed-worker/proofs/__pycache__/
 # and must not enter Git (see docs/reports/legal-release-execution-2026-09-07).
 rora-frontend/dist-legal-preview/
 rora-frontend/legal-review.html
+
+# A2a verification harness run file (scripts/verifyOutreachDraft.mjs). It holds
+# live preview links, which carry raw tokens, and is deleted by --cleanup.
+backend-logic/scripts/.outreach-verify-run.json

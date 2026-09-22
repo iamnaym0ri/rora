@@ -50,6 +50,7 @@ import { mapUploadError } from "./middlewares/multer.js";
 import { getRateLimitHealth } from "./shared/rateLimit.js";
 import observerRouter from "./observerArch/observerRouter.js";
 import connectorBridgeRouter from "./internalArch/connectorBridgeRouter.js";
+import audienceRouter from "./verseArch/audience/audienceRoutes.js";
 import { mountMediaGateway } from "./mediaArch/mediaRouter.js";
 import { startRealtimeBus, stopRealtimeBus } from "./realtimeArch/realtimeBus.js";
 import { drainAll as drainRealtime } from "./realtimeArch/realtimeHub.js";
@@ -177,6 +178,16 @@ app.use("/internal/control-plane/observer", observerRouter);
 // product traffic is contained. The router owns its auth, rate limit and the
 // single narrowly-typed action it accepts.
 app.use("/internal/connectors", connectorBridgeRouter);
+
+// Track A / A2c — the audience service API: the external audience project's
+// read-only window onto the Verses it has been granted. Mounted here for the
+// same reasons as the two routers above, and for one more: mounting BEFORE the
+// cookie and session stack is what exempts this bearer interface from
+// browser-session CSRF, without touching the exempt list that protects
+// everything else. It owns its own auth, scope checks, per-token rate limit
+// and Verse grants, and with RORA_AUDIENCE_API_ENABLED off every handler falls
+// through to the 404 that answered these paths before.
+app.use("/internal/audience", audienceRouter);
 
 app.use(cookieParser());
 // Historical local message attachments are not public static assets. They

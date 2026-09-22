@@ -15,7 +15,7 @@
 // transaction clock and a check constraint refuses any other pair.
 
 import { supabase } from "../../shared/db.js";
-import { DRAFT_STATUS } from "./outreachDraftContract.js";
+import { DRAFT_STATUS, REDACTED_COMMUNITY_NAME } from "./outreachDraftContract.js";
 
 const TABLE = "verse_outreach_drafts";
 
@@ -148,6 +148,41 @@ export async function listStaleUnbound({ beforeIso, limit = 200 }) {
 }
 
 /**
+ * Ended drafts whose community name is past its retention window and has not
+ * been replaced yet (Track A / A2c, R3).
+ */
+export async function listRedactableNames({ beforeIso, limit = 500 }) {
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select(DRAFT_COLUMNS)
+    .neq("status", DRAFT_STATUS.ACTIVE)
+    .lt("ended_at", beforeIso)
+    .neq("community_public_name", REDACTED_COMMUNITY_NAME)
+    .order("ended_at", { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Replaces one community name with the marker. Conditional, like every other
+ * write here: an active draft is never touched, and a row already redacted
+ * updates nothing, so running the job twice changes nothing the first did not.
+ */
+export async function redactCommunityName({ draftId }) {
+  const { data, error } = await supabase
+    .from(TABLE)
+    .update({ community_public_name: REDACTED_COMMUNITY_NAME })
+    .eq("id", draftId)
+    .neq("status", DRAFT_STATUS.ACTIVE)
+    .neq("community_public_name", REDACTED_COMMUNITY_NAME)
+    .select(DRAFT_COLUMNS)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+/**
  * Recently ended drafts — the expiry job re-checks that each one's Verse
  * really was closed (a closure can fail after the status transition
  * succeeded, and the job must finish it). Unbound rows are included: their
@@ -211,6 +246,8 @@ export const outreachDraftModel = Object.freeze({
   listOverdueActive,
   listStaleUnbound,
   listRecentlyEnded,
+  listRedactableNames,
+  redactCommunityName,
   listExcludedDraftCoordinates,
   findUnclaimedDraftForVerse,
 });
