@@ -1,12 +1,16 @@
-// This trial accepts only the existing-account OAuth login completed by the
-// ordinary provider callback. All other account flows remain Phase 2 work.
+import { isHandoffProvider } from './handoffProviders.js';
+
+// The completion predicates: one per intent, each the name of ONE outcome the
+// ordinary provider callback can leave behind. The provider allowlist is the
+// shared one in handoffProviders.js, so the store and these predicates can
+// never accept different providers.
 export function completedExistingLogin(session, { provider, startedAt = 0 } = {}) {
   const marker = session?.oauthLast;
   return Boolean(session?.user?.id && !session.pendingTwoFactor
     && marker?.bucket === 'existing_identity_login' && marker.intent === 'login'
     && marker.matchedBy === 'oauth_identity'
     && Number(marker.userId) === Number(session.user.id)
-    && ['google', 'discord'].includes(marker.provider)
+    && isHandoffProvider(marker.provider)
     && (!provider || marker.provider === provider)
     && Number.isFinite(marker.at) && marker.at >= startedAt);
 }
@@ -30,7 +34,7 @@ export function completedPendingSignup(session, { provider, startedAt = 0 } = {}
   const marker = session?.oauthLast;
   return Boolean(!session?.user?.id && !session?.pendingTwoFactor
     && marker?.bucket === 'pending_signup_created' && marker.intent === 'signup'
-    && ['google', 'discord'].includes(marker.provider)
+    && isHandoffProvider(marker.provider)
     && (!provider || marker.provider === provider)
     && Number.isFinite(marker.at) && marker.at >= startedAt);
 }
@@ -58,7 +62,7 @@ export function completedTwoFactorChallenge(session, { provider, startedAt = 0 }
     && marker?.bucket === 'existing_identity_two_factor' && marker.intent === 'login'
     && marker.matchedBy === 'oauth_identity'
     && Number(marker.userId) === Number(pending.userId)
-    && ['google', 'discord'].includes(marker.provider)
+    && isHandoffProvider(marker.provider)
     && (!provider || marker.provider === provider)
     && Number.isFinite(marker.at) && marker.at >= startedAt);
 }
@@ -81,7 +85,7 @@ export function completedLinkProof(session, { provider, startedAt = 0 } = {}) {
   const marker = session?.oauthLast;
   return Boolean(!session?.user?.id && !session?.pendingTwoFactor
     && marker?.bucket === 'mobile_link_proof' && marker.intent === 'link'
-    && ['google', 'discord'].includes(marker.provider)
+    && isHandoffProvider(marker.provider)
     && (!provider || marker.provider === provider)
     && Number.isFinite(marker.at) && marker.at >= startedAt);
 }

@@ -28,7 +28,7 @@ const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oau
 
 function normalizeOAuthProvider(value) {
   const clean = String(value || "").trim().toLowerCase();
-  if (clean === "google" || clean === "discord") return clean;
+  if (clean === "google" || clean === "discord" || clean === "apple") return clean;
   return "";
 }
 
@@ -43,6 +43,7 @@ function inferOauthProvider(payload, fallbackProvider = "") {
   const errorCode = String(payload.error || "").trim().toLowerCase();
   if (errorCode.startsWith("google")) return "google";
   if (errorCode.startsWith("discord")) return "discord";
+  if (errorCode.startsWith("apple")) return "apple";
 
   // Deliberately NOT defaulting to Discord any more. With Google live, a wrong
   // guess puts the wrong service's name in an error the person is trying to
@@ -171,6 +172,9 @@ export default function Login() {
   }), []);
   const visibleProviders = useMemo(() => {
     const providers = [];
+    // Apple leads when it is offered: its guidelines ask that it never sit
+    // below another sign-in button when the two are otherwise equal.
+    if (AUTH_PROVIDER_FLAGS.apple) providers.push("apple");
     if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
     if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
     return providers;
@@ -433,7 +437,7 @@ export default function Login() {
       // Which providers this account can actually sign in with, when the server
       // knows. Drives the inline CTA below the form.
       const providers = Array.isArray(error?.response?.data?.providers)
-        ? error.response.data.providers.filter((p) => p === "google" || p === "discord")
+        ? error.response.data.providers.filter((p) => normalizeOAuthProvider(p) && AUTH_PROVIDER_FLAGS[p])
         : [];
 
       if (code === "account_banned") {
@@ -725,7 +729,7 @@ export default function Login() {
                   ) : (
                     <>
                       <OAuthProviderIcon provider={provider} />
-                      Continue with {provider === "discord" ? "Discord" : "Google"}
+                      Continue with {providerLabel(provider)}
                     </>
                   )}
                 </button>

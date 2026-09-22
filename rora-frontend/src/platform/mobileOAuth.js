@@ -31,7 +31,11 @@ export async function cancelMobileOAuth() {
  */
 export async function startMobileOAuth(provider, intent = 'login', next = '/app') {
   if (!['login', 'signup', 'link'].includes(intent)) throw new Error('Unsupported sign-in intent');
-  if (!['google', 'discord'].includes(provider)) throw new Error('Unsupported provider');
+  // Mirrors backend mobileArch/handoffProviders.js. Apple rides the same
+  // system-browser round trip as the others: its start route already carries
+  // the handoff wrapper, and the button that reaches here only exists when the
+  // provider is configured (authProviders.js), so this list widens nothing.
+  if (!['google', 'discord', 'apple'].includes(provider)) throw new Error('Unsupported provider');
   await cancelMobileOAuth();
   const version = nativeSessionBoundary.capture();
   const verifier = randomToken();

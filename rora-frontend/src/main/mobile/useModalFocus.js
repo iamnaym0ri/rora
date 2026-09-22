@@ -1,0 +1,107 @@
+import { useEffect, useRef } from "react";
+
+export const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled]):not([type='hidden'])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+  "[contenteditable='true']",
+].join(",");
+
+function focusableWithin(root) {
+  if (!root) return [];
+  return Array.from(root.querySelectorAll(FOCUSABLE_SELECTOR)).filter((node) => {
+    if (node.closest("[inert]")) return false;
+    if (node.getAttribute("aria-hidden") === "true") return false;
+    return node.getClientRects().length > 0;
+  });
+}
+
+/**
+ * The modal contract every sheet and drawer shares.
+ *
+ * While `active`:
+ *   · focus moves into the container (unless something inside already has it,
+ *     so a sheet that focuses its own input keeps that choice);
+ *   · every sibling of the container's layer becomes `inert`, so the page
+ *     behind cannot be tabbed into or read by a screen reader;
+ *   · Tab and Shift+Tab wrap inside the container — `inert` alone lets the
+ *     browser tab OUT of the page entirely;
+ *   · Escape calls `onEscape`, which is the overlay's own close request.
+ *
+ * On deactivation the siblings are restored and focus returns to the element
+ * that had it when the overlay opened, after React has removed the overlay —
+ * restoring earlier aims `.focus()` at a node about to unmount and strands
+ * focus on <body>.
+ *
+ * The keydown listener is on `document` in the CAPTURE phase and never stops
+ * propagation: a host that also handles Escape (to clear its own state) still
+ * hears it, and closing twice is harmless because every close path is
+ * idempotent.
+ */
+export default function useModalFocus({ active, containerRef, onEscape }) {
+  const escapeRef = useRef(onEscape);
+  escapeRef.current = onEscape;
+
+  useEffect(() => {
+    if (!active || typeof document === "undefined") return undefined;
+    const container = containerRef.current;
+    if (!container) return undefined;
+
+    const trigger = document.activeElement;
+    const layer = container.parentElement;
+    const changed = [];
+    if (layer?.parentElement) {
+      for (const node of Array.from(layer.parentElement.children)) {
+        if (node === layer || node.inert) continue;
+        node.inert = true;
+        changed.push(node);
+      }
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      if (container.contains(document.activeElement)) return;
+      const [first] = focusableWithin(container);
+      (first || container).focus({ preventScroll: true });
+    });
+
+    const onKeyDown = (event) => {
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape") {
+        escapeRef.current?.(event);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const nodes = focusableWithin(container);
+      if (nodes.length === 0) {
+        event.preventDefault();
+        container.focus({ preventScroll: true });
+        return;
+      }
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      const current = document.activeElement;
+      if (event.shiftKey && (current === first || !container.contains(current))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (current === last || !container.contains(current))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKeyDown, true);
+      for (const node of changed) node.inert = false;
+      window.requestAnimationFrame(() => {
+        if (trigger?.isConnected && typeof trigger.focus === "function" && !trigger.closest?.("[inert]")) {
+          trigger.focus({ preventScroll: true });
+        }
+      });
+    };
+  }, [active, containerRef]);
+}

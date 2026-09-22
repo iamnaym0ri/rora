@@ -1,4 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { isHandoffProvider } from './handoffProviders.js';
 
 export const ATTEMPT_TTL = 300;
 export const CODE_TTL = 120;
@@ -71,7 +72,7 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
   }
   return {
     async create({ challenge, state, provider, sessionId, intent = INTENTS.LOGIN, eligibilityKey = null, linkUserId = null }) {
-      if (!validToken(challenge) || !validToken(state) || !['google', 'discord'].includes(provider) || !sessionId) throw new HandoffError();
+      if (!validToken(challenge) || !validToken(state) || !isHandoffProvider(provider) || !sessionId) throw new HandoffError();
       if (!INTENT_OUTCOMES[intent]) throw new HandoffError();
       // A signup attempt carries the app session's screened-birthday decision,
       // because the browser leg has a session of its own and would otherwise

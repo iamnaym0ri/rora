@@ -15,6 +15,11 @@ const linkMarker = (over = {}) => ({
   oauthLast: { bucket: "mobile_link_proof", intent: "link", provider: "google", at: 1_000, ...over },
 });
 
+test("Apple is a handoff provider and completes a link proof like the others", () => {
+  assert.equal(completedLinkProof(linkMarker({ provider: "apple" }), { provider: "apple", startedAt: 900 }), true);
+  assert.equal(completedLinkProof(linkMarker({ provider: "apple" }), { provider: "discord", startedAt: 900 }), false);
+});
+
 test("a link proof is recognised only when the browser stayed anonymous", () => {
   assert.equal(completedLinkProof(linkMarker(), { provider: "google", startedAt: 900 }), true);
 
@@ -37,7 +42,7 @@ test("the link marker refuses every wrong field, one at a time", () => {
     "a signup bucket": { bucket: "pending_signup_created" },
     "the login intent": { intent: "login" },
     "the connect intent": { intent: "connect" },
-    "an unknown provider": { provider: "apple" },
+    "an unknown provider": { provider: "github" },
     "no timestamp": { at: undefined },
   };
   for (const [label, over] of Object.entries(cases)) {

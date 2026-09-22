@@ -1,9 +1,12 @@
+import useDismissLayer from "../platform/useDismissLayer.js";
 import { useState } from 'react';
 import axios from '../axios.jsx';
 import InfoLink from '../pages/legal/InfoLink.jsx';
 export default function DeletionRecovery({ pending, onRestored, onExit }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // A gate, not a layer: hardware back neither dismisses it nor passes through.
+  useDismissLayer(true, () => {});
   const eligibilityClosure = pending.eligibilityClosure === true;
   const canRestore = !pending.forced && !eligibilityClosure && pending.status === 'pending' && new Date(pending.purge_after).getTime() > Date.now();
   return <div className="legal-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="recovery-title">

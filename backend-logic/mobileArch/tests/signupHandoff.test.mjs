@@ -33,7 +33,7 @@ test("the signup marker refuses every wrong field, one at a time", () => {
     "another bucket": { bucket: "existing_identity_login" },
     "the login intent": { intent: "login" },
     "the connect intent": { intent: "connect" },
-    "an unknown provider": { provider: "apple" },
+    "an unknown provider": { provider: "github" },
     "no timestamp": { at: undefined },
     "a non-numeric timestamp": { at: "soon" },
   };
@@ -53,6 +53,15 @@ test("the signup marker refuses every wrong field, one at a time", () => {
     completedPendingSignup(freshSignupMarker({ at: 899 }), { provider: "google", startedAt: 900 }),
     false,
     "a marker older than the attempt is a replay of an earlier round trip",
+  );
+});
+
+test("Apple is a handoff provider and completes a pending signup like the others", () => {
+  assert.equal(completedPendingSignup(freshSignupMarker({ provider: "apple" }), { provider: "apple", startedAt: 900 }), true);
+  assert.equal(
+    completedPendingSignup(freshSignupMarker({ provider: "apple" }), { provider: "google", startedAt: 900 }),
+    false,
+    "the provider must still match the attempt that started",
   );
 });
 

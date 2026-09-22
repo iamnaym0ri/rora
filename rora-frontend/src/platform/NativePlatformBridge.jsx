@@ -9,7 +9,7 @@ import { useAuth } from '../useAuth.js';
 import { isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
 import { parseInternalDestination, parseOAuthReturn } from './urlPolicy.js';
 import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
-import { dismissNativeTop } from './backStack.js';
+import { dismissNativeTop, escapeTopModal } from './backStack.js';
 import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
 
 export default function NativePlatformBridge() {
@@ -81,9 +81,12 @@ export default function NativePlatformBridge() {
     void App.getLaunchUrl().then(result => { if (!stopped && result?.url) void receiveUrl(result.url); }).catch(() => {});
     void add(App.addListener('appStateChange', ({ isActive }) => { if (isActive) void resume(); else suspendRealtime(); }));
     void add(App.addListener('backButton', () => {
+      // One back press closes exactly one layer: the most recently opened
+      // registered layer first; failing that, the topmost modal dialog that
+      // never registered, addressed through the Escape key it already handles.
+      // Only when nothing is open does back mean "one step of history".
       if (dismissNativeTop()) return;
-      // Unknown dialogs must never be navigated through or left behind.
-      if (document.querySelector('[aria-modal="true"]')) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return; }
+      if (escapeTopModal()) return;
       if ((window.history.state?.idx || 0) > 0) current.current.navigate(-1);
       else void App.minimizeApp();
     }));

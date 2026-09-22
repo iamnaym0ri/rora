@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Toaster } from 'react-hot-toast';
 import {BrowserRouter, Routes, Route, Navigate} from 'react-router';
 import './index.css'
+import './mobile/mobileExperience.css'
 import { installMediaFallback } from './utils/mediaFallback.js';
 import { installDisplayScale } from './displayScale/installDisplayScale.js';
 import { installTheme } from './theme/installTheme.js';

@@ -44,6 +44,7 @@ function providerLabel(via) {
   const clean = String(via || "").trim().toLowerCase();
   if (clean === "google") return "Google";
   if (clean === "discord") return "Discord";
+  if (clean === "apple") return "Apple";
   // Never show the word "OAuth" to someone finishing a signup.
   return "Provider";
 }
@@ -76,7 +77,8 @@ export default function RegisterComplete() {
   const via = signupParams.via;
   const nextPath = signupParams.next;
   const hasToken = !!token;
-  const hiddenProviderFlow = via === "google" && !AUTH_PROVIDER_FLAGS.google;
+  const hiddenProviderFlow = (via === "google" && !AUTH_PROVIDER_FLAGS.google)
+    || (via === "apple" && !AUTH_PROVIDER_FLAGS.apple);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);

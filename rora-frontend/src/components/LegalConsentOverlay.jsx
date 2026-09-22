@@ -1,3 +1,4 @@
+import useDismissLayer from "../platform/useDismissLayer.js";
 import { useEffect, useState } from "react";
 import InfoLink from "../pages/legal/InfoLink.jsx";
 import Galaxy from "../pages/auth/Galaxy.jsx";
@@ -15,6 +16,9 @@ export default function LegalConsentOverlay({
   const [confirmChecked, setConfirmChecked] = useState(false);
   const [exitError, setExitError] = useState("");
   const [exiting, setExiting] = useState(false);
+  // A gate is not a layer to dismiss: a hardware back press must neither
+  // close it nor reach whatever is registered beneath it.
+  useDismissLayer(Boolean(visible), () => {});
 
   useEffect(() => {
     if (!visible) {

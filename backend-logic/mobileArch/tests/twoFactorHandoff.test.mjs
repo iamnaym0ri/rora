@@ -65,6 +65,11 @@ test("an expired or malformed challenge is refused", () => {
   assert.equal(completedTwoFactorChallenge({ oauthLast: challenged().oauthLast }, ctx, NOW), false, "no challenge at all");
 });
 
+test("Apple is a handoff provider and a pending Apple challenge is recognised like Google's", () => {
+  assert.equal(completedTwoFactorChallenge(challenged({ provider: "apple" }), { ...ctx, provider: "apple" }, NOW), true);
+  assert.equal(completedTwoFactorChallenge(challenged({ provider: "apple" }), ctx, NOW), false, "the provider must match the attempt");
+});
+
 test("the marker must describe the same account the challenge is for", () => {
   assert.equal(
     completedTwoFactorChallenge(challenged({ userId: 9 }), ctx, NOW),
@@ -79,7 +84,7 @@ test("the marker refuses every wrong field, one at a time", () => {
     "a signup bucket": { bucket: "pending_signup_created" },
     "the connect intent": { intent: "connect" },
     "matched by email rather than identity": { matchedBy: "email" },
-    "an unknown provider": { provider: "apple" },
+    "an unknown provider": { provider: "github" },
     "no timestamp": { at: undefined },
   };
   for (const [label, over] of Object.entries(cases)) {

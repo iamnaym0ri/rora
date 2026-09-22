@@ -320,6 +320,11 @@ export default function AuthProvider({ children }) {
             }
             if (clearOnError) {
                 setAuthedUser(null);
+                // A named restriction (suspended, banned, review required…)
+                // is not "signed out". Keep the server's answer in the probe so
+                // the account state can name it; the user is still cleared,
+                // because that session cannot be used.
+                setProbe({ settled: true, failure: err, user: null });
             }
             return null;
         }
