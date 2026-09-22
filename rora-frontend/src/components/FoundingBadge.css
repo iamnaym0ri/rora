@@ -1,0 +1,68 @@
+/* The founding marker (Track A / A2c, R1).
+ *
+ * Dark, atmospheric, restrained: a hairline pill on a veiled ground, one
+ * small warm mark, and nothing that glows or competes with the Verse's own
+ * name. It borrows the measurements of the existing hub chips
+ * (`.main-verse-library-cardBadge`) so it sits in a badge row as an equal
+ * rather than an announcement. */
+
+.rora-founding-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.34em;
+  max-width: 100%;
+  padding: 0.22em 0.62em;
+  border: 1px solid var(--rora-edge-a12);
+  border-radius: 999px;
+  background: var(--rora-veil-a20);
+  color: var(--rora-type-a82);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+  vertical-align: middle;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* One warm point of light: the only colour the badge spends. */
+.rora-founding-badge__mark {
+  width: 0.42em;
+  height: 0.42em;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--rora-founding-mark, #e8b667);
+  box-shadow: 0 0 0.5em var(--rora-founding-glow, rgba(232, 182, 103, 0.35));
+}
+
+.rora-founding-badge__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Compact variant for dense controls (the launcher), where the pill's
+   padding would crowd the affordance it sits next to. */
+.rora-founding-badge.is-mark {
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  gap: 0.3em;
+  font-size: 0.58rem;
+  letter-spacing: 0.05em;
+  color: var(--rora-type-a70, var(--rora-type-a82));
+}
+
+@media (max-width: 480px) {
+  .rora-founding-badge {
+    font-size: 0.58rem;
+    padding: 0.2em 0.52em;
+  }
+}
+
+/* Reduced motion has nothing to disable here: the badge never animates. It is
+   listed so a later hand does not add one without noticing. */

@@ -287,6 +287,7 @@ import {
 // merges no vocabulary: each authority answers only for its own recipe.
 import { projectRecipeStateLayout } from "./recipeLayoutSelection.js";
 import { outreachDraftGuard } from "./outreach/outreachDraftGuardInstance.js";
+import { foundingAtFor } from "./founding/foundingProjection.js";
 import { buildChannelHubSetupControl } from "./channelHub/context/setupControl.js";
 import { absoluteLink, linkOriginForRequest } from "../shareArch/publicOrigin.js";
 import { resolveVerseHeroImages } from "./shared/verseHeroImage.js";
@@ -613,6 +614,8 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
       visibility: verse.visibility,
       status: verse.status || null,
       is_predefined: !!verse.is_predefined,
+      // Track A / A2c — display only, and null unless RORA_FOUNDING_ENABLED.
+      founding_at: foundingAtFor(verse),
     },
     showcase: {
       title: showcaseTitle,
@@ -7926,7 +7929,7 @@ export async function verse(req, res) {
     try {
       const { data, error } = await supabase
         .from("verses")
-        .select("owner_user_id, visibility, template_key, slug, compiled_payload, status, is_predefined, governance")
+        .select("owner_user_id, visibility, template_key, slug, compiled_payload, status, is_predefined, governance, founding_at")
         .eq("verse_id", verseId)
         .single();
       if (error) throw error;
@@ -8281,6 +8284,8 @@ export async function verse(req, res) {
       verse: {
         ...entryProjection,
         owner_user_id: verseRow.owner_user_id ?? null,
+        // Track A / A2c — display only; grants nothing inside the runtime.
+        founding_at: foundingAtFor(verseRow),
         member_count: memberCount,
         governance: isPredefinedVerse ? null : normalizeVerseGovernance(verseRow.governance),
         rooms,
@@ -17483,7 +17488,10 @@ async function enrichOwnedRowsWithManifestSurface(rows) {
   try {
     const { data, error } = await supabase
       .from("verses")
-      .select("verse_id, compiled_payload, builder_config")
+      // `founding_at` rides on this enrichment rather than on the
+      // `get_my_verses` RPC, whose SQL lives in the database, not this repo.
+      // Track A / A2c.
+      .select("verse_id, compiled_payload, builder_config, founding_at")
       .in("verse_id", ids);
     if (error) throw error;
     for (const row of data || []) {
@@ -17491,6 +17499,7 @@ async function enrichOwnedRowsWithManifestSurface(rows) {
       const runtime = row?.compiled_payload?.manifest?.runtime;
       if (!Number.isFinite(id)) continue;
       manifestById.set(id, {
+        founding_at:     foundingAtFor(row),
         default_surface: runtime?.defaultSurface || null,
         archetype:       runtime?.archetype || null,
         recipe_key:      row?.compiled_payload?.manifest?.recipe?.key || null,
@@ -17513,6 +17522,7 @@ async function enrichOwnedRowsWithManifestSurface(rows) {
       default_surface: row?.default_surface || enrichment.default_surface,
       archetype:       row?.archetype || enrichment.archetype,
       recipe_key:      row?.recipe_key || enrichment.recipe_key,
+      founding_at:     enrichment.founding_at,
       author_description: enrichment.author_description,
     };
   });

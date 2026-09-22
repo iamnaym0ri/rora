@@ -6,6 +6,8 @@
  * `predefined:<verse_key>` for backward compatibility with the platform fleet.
  */
 
+import { foundingAtFor } from "../../verseArch/founding/foundingProjection.js";
+
 function clean(value) {
   return String(value || "").trim();
 }
@@ -181,6 +183,8 @@ export function normalizeSelfVerseCandidate(row = {}, recipeInstance = null, met
     modeKey: modeKey || null,
     starterKey: starterKey || null,
     ownerUserId: positiveInt(row.owner_user_id),
+    // Track A / A2c — display only; carries no recommendation weight.
+    foundingAt: foundingAtFor(row),
     visibility: key(row.visibility),
     status: key(row.status),
     title,

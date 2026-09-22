@@ -347,6 +347,22 @@ export const VERSE_ACCESS_SURFACES = Object.freeze([
     covers: "Public report submission. Reporting a quarantined Verse must keep working.",
   },
   {
+    // Track A / A2c — the founding marker's operator routes. They serve no
+    // Verse content and read no Verse envelope: they set and clear one
+    // display-only date on a Verse the operator names by id. Containment is
+    // about who may READ a Verse; an operator labelling one — including a
+    // contained one, which may well be the reason to look — is the same class
+    // of act as the admin portal below. Both gates are still required: the
+    // flag and A2a's operator allowlist.
+    surface: "verse_founding_marker",
+    mount: "/verses",
+    file: "verseArch/founding/foundingRoutes.js",
+    site: "(operator routes)",
+    accessClass: ACCESS_CLASS.ADMIN,
+    gate: GATE_MECHANISM.EXEMPT,
+    covers: "GET /verses/founding and POST /verses/:verseId/founding — operator-only marker management, no Verse content.",
+  },
+  {
     surface: "admin_portal",
     mount: "/p/:token",
     file: "moderationArch/privilege/privilegeRouter.js",

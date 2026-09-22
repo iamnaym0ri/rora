@@ -15,6 +15,8 @@
 //     universal chrome such as Exit Verse; command rows remain role-gated
 //   • respects mobile safe areas; keyboard/focus accessible; z-index safe
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import FoundingBadge from "../../components/FoundingBadge.jsx";
+import { foundingAtOf } from "../../components/foundingMarker.js";
 import { Settings2, Terminal, X } from "lucide-react";
 import { useVerse } from "../../verseContext.js";
 import { readLayoutViewport, toLayoutLength, toLayoutRect } from "../../displayScale/displayScale.js";
@@ -54,7 +56,7 @@ function clampToViewport(pos, el) {
 }
 
 export default function SelfVerseCommandLauncher() {
-  const { emitIntent, verseActor } = useVerse();
+  const { emitIntent, verseActor, rawPayload } = useVerse();
 
   // COMMAND PANEL V2 — Phase 6. TIERED, NOT HIDDEN.
   //
@@ -200,6 +202,9 @@ export default function SelfVerseCommandLauncher() {
         {!collapsed && (
           <>
             <span className="rora-cmd-launcher__label">{label}</span>
+            {/* Track A / A2c — the Verse's founding marker, if it has one.
+                Display only: the panel's rows stay gated exactly as before. */}
+            <FoundingBadge foundingAt={foundingAtOf(rawPayload?.verse)} variant="mark" />
             <kbd className="rora-cmd-launcher__kbd" aria-hidden="true">⌘K</kbd>
           </>
         )}

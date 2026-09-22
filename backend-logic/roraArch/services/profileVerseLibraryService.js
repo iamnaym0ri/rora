@@ -1,4 +1,5 @@
 import { supabase } from "../../shared/db.js";
+import { foundingAtFor } from "../../verseArch/founding/foundingProjection.js";
 import { logger } from "../../shared/logger.js";
 import * as blockModel from "../models/blockModel.js";
 import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
@@ -23,7 +24,7 @@ import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurfac
 import { outreachDraftGuard, verseIdInList } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 
 const PROFILE_VERSE_SELECT = `
-  verse_id, slug, template_key, visibility, status, builder_config, is_predefined, created_at,
+  verse_id, slug, template_key, visibility, status, builder_config, is_predefined, created_at, founding_at,
   publication:profile_verse_publications!inner(audience, follows_verse_visibility, status, created_at),
   compiledName:compiled_payload->>name,
   recipeKey:compiled_payload->manifest->recipe->>key,
@@ -214,6 +215,8 @@ export async function fetchProfileVerseLibrary({
       verseId,
       slug: row.slug,
       name: displayName(row),
+      // Track A / A2c — display only; null unless RORA_FOUNDING_ENABLED.
+      foundingAt: foundingAtFor(row),
       tagline: String(config.tagline || config.showcase?.tagline || "").trim() || null,
       description: descriptionOf(row),
       templateKey: row.template_key,

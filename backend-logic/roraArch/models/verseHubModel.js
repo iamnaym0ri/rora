@@ -5,6 +5,7 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { supabase } from "../../shared/db.js";
+import { foundingAtFor } from "../../verseArch/founding/foundingProjection.js";
 import * as socialModel from "./socialModel.js";
 import { logger } from "../../shared/logger.js";
 import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
@@ -175,6 +176,7 @@ export async function getJoinedMemberships(userId) {
           owner_user_id,
           is_predefined,
           status,
+          founding_at,
           builder_config,
           compiled_payload
         )
@@ -214,6 +216,8 @@ export async function getJoinedMemberships(userId) {
           name:           row.verse?.compiled_payload?.name || null,
           ownerUserId:    Number(row.verse?.owner_user_id) || null,
           isPredefined:   row.verse?.is_predefined === true,
+          // Track A / A2c — display only; null unless RORA_FOUNDING_ENABLED.
+          foundingAt:     foundingAtFor(row.verse),
           defaultSurface: manifest?.runtime?.defaultSurface || null,
           archetype:      manifest?.runtime?.archetype || null,
           // PHASE 3 — surface recipe identity (e.g. channel_hub) from the

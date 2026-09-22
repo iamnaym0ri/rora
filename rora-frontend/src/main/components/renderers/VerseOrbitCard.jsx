@@ -23,6 +23,8 @@
 // alternative is printing a zero nobody counted.
 
 import { Pin, Star, Radio } from "lucide-react";
+import FoundingBadge from "../../../components/FoundingBadge.jsx";
+import { foundingAtOf } from "../../../components/foundingMarker.js";
 
 import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
 import { verseHeroStyle } from "../../utils/verseHeroStyle.js";
@@ -81,6 +83,7 @@ export default function VerseOrbitCard({
         >
           {verseName}
         </span>
+        <FoundingBadge foundingAt={foundingAtOf(slot, slot?.verse)} variant="mark" />
         <span className="main-orbit-card-flags" aria-hidden="true">
           {slot?.isDefault ? <Star size={12} /> : null}
           {slot?.isPinned ? <Pin size={12} /> : null}

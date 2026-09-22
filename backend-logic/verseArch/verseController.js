@@ -89,6 +89,7 @@ import serviceOutletRoutes from "./serviceOutlet/serviceOutletRoutes.js";
 import verseRolesRoutes from "./governance/verseRolesRoutes.js";
 import { observeOperationalTelemetry } from "./operationalTelemetry/operationalTelemetryObserver.js";
 import outreachDraftRoutes from "./outreach/outreachDraftRoutes.js";
+import foundingRoutes from "./founding/foundingRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -130,6 +131,12 @@ router.use(containmentRouterGate({
 // handler falls through (`next()`) while RORA_OUTREACH_DRAFTS_ENABLED is off,
 // so with the flag off this mount changes nothing below it.
 router.use("/", outreachDraftRoutes);
+
+// Track A / A2c — the founding marker's operator routes. Same posture as the
+// outreach mount above: every handler falls through (`next()`) while
+// RORA_FOUNDING_ENABLED is off or the caller is not the operator, so with the
+// flag off this mount changes nothing below it.
+router.use("/", foundingRoutes);
 
 // Command Panel V2, Phase 3 — response-finish observation is attached before
 // recipe sub-routers so it can see their settled status. It never delays or
