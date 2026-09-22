@@ -1,7 +1,7 @@
 import express from 'express';
 import { supabase } from '../shared/db.js';
 import { streamStorageObject, sendMediaFailure, StorageStreamError } from './storageObjectStream.js';
-import { MEDIA_ERROR, CORP, CACHE_POLICY, publicCacheControl, SHARED_MEDIA_STREAM_LIMIT_MS } from './mediaContract.js';
+import { MEDIA_ERROR, CORP, CACHE_POLICY, privateCorpPolicy, publicCacheControl, SHARED_MEDIA_STREAM_LIMIT_MS } from './mediaContract.js';
 import { validateSessionUser } from '../roraArch/contracts/sessionGuard.js';
 
 export async function authorizeOwnedMedia({ id, bucket, objectKey, viewerId = null }) {
@@ -58,7 +58,7 @@ async function serve(req, res) {
     const { object, viewerId } = delivery;
     const cacheControl = () => deliveryCacheControl(delivery, Boolean(req.query?.v));
     return await streamStorageObject({ req, res, bucket: object.bucket, objectKey: object.object_key,
-      cacheControl, corp: delivery.publicDelivery ? CORP.PUBLIC : CORP.PRIVATE,
+      cacheControl, corp: delivery.publicDelivery ? CORP.PUBLIC : privateCorpPolicy(),
       maxDurationMs: delivery.publicDelivery ? SHARED_MEDIA_STREAM_LIMIT_MS : null,
       beforeResponse: async () => {
         delivery.object = await authorizeOwnedMedia({ id: req.params.id, viewerId });

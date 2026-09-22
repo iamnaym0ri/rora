@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { mintCsrfToken } from "../../middlewares/csrfDoubleSubmit.js";
-import { webViewAllowedOrigins, CAPACITOR_WEBVIEW_ORIGINS } from "../webViewOrigins.js";
+import { webViewAllowedOrigins, configuredNativeOrigins, parseNativeOrigin, CAPACITOR_WEBVIEW_ORIGINS } from "../webViewOrigins.js";
 
 /** Captures what `res.cookie(name, value, options)` was called with. */
 function captureCookie() {
@@ -114,4 +114,57 @@ test("the exported origin list is frozen and matches capacitor.config.ts", () =>
   assert.equal(Object.isFrozen(CAPACITOR_WEBVIEW_ORIGINS), true);
   // androidScheme: 'https', iosScheme: 'capacitor', hostname: 'localhost'
   assert.deepEqual([...CAPACITOR_WEBVIEW_ORIGINS], ["https://localhost", "capacitor://localhost"]);
+});
+
+// ─── The release path, separate from the trial path ─────────────────
+
+test("a release deployment can allow native origins without any trial machinery", () => {
+  const origins = webViewAllowedOrigins({
+    RORA_NATIVE_APP_ORIGINS: "https://localhost, capacitor://localhost",
+    NODE_ENV: "production",
+    RORA_DEPLOYMENT_TIER: "production",
+  });
+  assert.deepEqual(origins, ["https://localhost", "capacitor://localhost"]);
+});
+
+test("the two paths are independent, and neither implies the other", () => {
+  // Production with no configuration: nothing, which is the correct default.
+  assert.deepEqual(webViewAllowedOrigins({ RORA_DEPLOYMENT_TIER: "production" }), []);
+
+  // Configured release origins do NOT switch on the trial's endpoints, and the
+  // trial does not require the release variable to be set.
+  assert.deepEqual(configuredNativeOrigins({ RORA_NATIVE_APP_ORIGINS: "https://localhost" }), ["https://localhost"]);
+  assert.deepEqual(configuredNativeOrigins({}), []);
+});
+
+test("a configured origin is an origin, or it is refused", () => {
+  for (const bad of [
+    "*", "", "   ", "localhost", "http://localhost", "ftp://localhost",
+    "https://localhost/app", "https://localhost?x=1", "https://localhost#f",
+    "https://user:pass@localhost", "not a url", "https://",
+  ]) {
+    assert.equal(parseNativeOrigin(bad), null, `bad=${JSON.stringify(bad)}`);
+  }
+  assert.equal(parseNativeOrigin("https://localhost"), "https://localhost");
+  assert.equal(parseNativeOrigin("capacitor://localhost"), "capacitor://localhost");
+  assert.equal(parseNativeOrigin("  https://app.example:8443  "), "https://app.example:8443");
+  assert.equal(parseNativeOrigin("https://localhost/"), "https://localhost", "a bare root path is still an origin");
+});
+
+test("a wildcard can never reach the allowlist", () => {
+  assert.deepEqual(webViewAllowedOrigins({ RORA_NATIVE_APP_ORIGINS: "*" }), []);
+  assert.deepEqual(webViewAllowedOrigins({ RORA_NATIVE_APP_ORIGINS: "*, https://localhost" }), ["https://localhost"]);
+});
+
+test("duplicate origins across both paths collapse", () => {
+  const origins = webViewAllowedOrigins({
+    RORA_NATIVE_APP_ORIGINS: "https://localhost",
+    RORA_MOBILE_TRIAL_ENABLED: "1",
+    RORA_DEPLOYMENT_TIER: "staging",
+    RORA_MOBILE_TRIAL_API_ORIGIN: "https://api.mobile-trial.example",
+    RORA_MOBILE_TRIAL_CALLBACK: "roratrial://oauth/return",
+    REDIS_URL: "redis://example",
+  });
+  assert.deepEqual(origins, ["https://localhost", "capacitor://localhost"]);
+  assert.equal(new Set(origins).size, origins.length, "no duplicates");
 });

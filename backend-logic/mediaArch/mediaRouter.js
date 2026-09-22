@@ -20,6 +20,7 @@ import express from "express";
 import { logger } from "../shared/logger.js";
 import {
   CORP,
+  privateCorpPolicy,
   MEDIA_ERROR,
   SHARED_MEDIA_STREAM_LIMIT_MS,
 } from "./mediaContract.js";
@@ -66,7 +67,7 @@ async function serveObject(req, res) {
         return Boolean(delivery.object);
       },
       maxDurationMs: delivery.publicDelivery ? SHARED_MEDIA_STREAM_LIMIT_MS : null,
-      corp: delivery.publicDelivery ? CORP.PUBLIC : CORP.PRIVATE,
+      corp: delivery.publicDelivery ? CORP.PUBLIC : privateCorpPolicy(),
       disposition,
     });
   } catch (error) {
