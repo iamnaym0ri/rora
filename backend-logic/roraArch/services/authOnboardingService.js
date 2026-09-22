@@ -18,6 +18,7 @@ import * as authModel from "../models/authOnboardingModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { isTwoFactorEnabled } from "../contracts/twoFactor.js";
+import { appleConfigured } from "../contracts/appleConfig.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
 import { resolveEmail } from "../contracts/protectedFields.js";
 import { stampSessionDevice } from "../contracts/sessionDevice.js";
@@ -46,7 +47,17 @@ import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDig
 import { notifyPrivilegedChange } from "../../moderationArch/privilege/privStreamNotify.js";
 import { PRIV_TOPIC } from "../../moderationArch/privilege/privStreamContract.js";
 
-const CONNECTABLE_PROVIDERS = ["google", "discord"];
+/**
+ * Which providers the account settings may connect and disconnect.
+ *
+ * Apple appears only when it is actually configured, so an unconfigured
+ * deployment shows no Apple affordance at all rather than one that cannot
+ * complete. The list is computed per request because configuration is
+ * environment, not a build-time constant.
+ */
+function connectableProviders() {
+  return appleConfigured() ? ["google", "discord", "apple"] : ["google", "discord"];
+}
 
 // ─── Helpers ─────────────────────────────────────────────────────────
 
@@ -352,14 +363,15 @@ export async function getConnectStatus(req, res) {
 
   try {
     const rows = await Promise.all(
-      CONNECTABLE_PROVIDERS.map((provider) =>
+      connectableProviders().map((provider) =>
         authModel.findOAuthIdentityByUserId(userId, provider)
       )
     );
 
     const providers = {};
-    for (let index = 0; index < CONNECTABLE_PROVIDERS.length; index += 1) {
-      const provider = CONNECTABLE_PROVIDERS[index];
+    const available = connectableProviders();
+    for (let index = 0; index < available.length; index += 1) {
+      const provider = available[index];
       const row = rows[index] || null;
       providers[provider] = {
         connected: Boolean(row),
@@ -877,12 +889,28 @@ export async function handleOAuthCallback(req, res, profile) {
         if (isTwoFactorEnabled(settingsRow?.settings)) {
           const { beginTwoFactorChallenge } = await import("./accountSecurityService.js");
           await beginTwoFactorChallenge(req, { userId: userRow.id, email: resolveEmail({ row: userRow }) });
+          // The provider round trip itself succeeded and matched a real
+          // identity; what is outstanding is the second factor. Recorded like
+          // every other branch so a caller can tell "challenge issued" apart
+          // from "provider failed", which otherwise look identical from
+          // outside. It is NOT a success marker: no session user exists.
+          setOAuthTripwireSnapshot(req, {
+            trace,
+            provider,
+            intent,
+            bucket: "existing_identity_two_factor",
+            matchedBy: "oauth_identity",
+            userId: userRow.id,
+          });
           return redirectWithSession(req, res, appendQueryParams(errorUrl, {
             error: "oauth_two_factor_required",
             provider,
             ...(oauthContext.next ? { next: oauthContext.next } : {}),
           }), "existing_identity_two_factor");
         }
+        // Apple re-issues a refresh token on every code exchange, so an
+        // ordinary sign-in is the reliable moment to keep a current one.
+        await keepAppleRevocationToken(userRow.id, provider, profile.providerRefreshToken);
         const userProfile = await identityModel.findUserProfile(userRow.id).catch(() => ({}));
         const sessionUser = buildSessionUser({ userRow, profileRow: userProfile || {} });
         await new Promise((resolve, reject) => {
@@ -1272,6 +1300,20 @@ export async function oauthCompleteProfile(req, res) {
  * already authenticated. Nothing here trusts a provider round trip to say who
  * the account is.
  */
+/**
+ * Keep Apple's refresh token, because account deletion has to revoke it.
+ *
+ * Apple only. Google and Discord have no revocation obligation of this shape,
+ * and holding a credential nothing will ever use is a liability, not a feature.
+ * Best effort: the column's migration is pending shared-table review, so a
+ * sign-in must never fail over it.
+ */
+async function keepAppleRevocationToken(userId, provider, refreshToken) {
+  if (provider !== "apple" || !refreshToken) return;
+  const { storeAppleRefreshToken } = await import("./appleRevocationService.js");
+  await storeAppleRefreshToken(userId, refreshToken);
+}
+
 export const LINK_OUTCOMES = Object.freeze({
   SUCCESS: "connect_success",
   ALREADY_MINE: "connect_already_mine",
@@ -1287,6 +1329,7 @@ export async function linkProviderIdentity({
   email,
   connectorSnapshot = null,
   profileImport = false,
+  providerRefreshToken = null,
   trace = "missing",
 }) {
   const account = Number(userId) || 0;
@@ -1313,6 +1356,7 @@ export async function linkProviderIdentity({
 
     // Already linked to THIS account. Report the true state, not a failure.
     if (existing && Number(existing.user_id) === account) {
+      await keepAppleRevocationToken(account, provider, providerRefreshToken);
       return { outcome: LINK_OUTCOMES.ALREADY_MINE, importResult: await importConnector() };
     }
     // Linked to someone else. Never steal it, never imply fault.
@@ -1326,6 +1370,7 @@ export async function linkProviderIdentity({
     }
 
     await authModel.createOAuthIdentity({ userId: account, provider, providerUserId, email });
+    await keepAppleRevocationToken(account, provider, providerRefreshToken);
     return { outcome: LINK_OUTCOMES.SUCCESS, importResult: await importConnector() };
   } catch (err) {
     // A race between the lookups and the insert lands here as a unique
@@ -1415,6 +1460,7 @@ export async function handleConnectCallback(req, res, profile, oauthContext = {}
     email,
     connectorSnapshot: profile.connectorSnapshot,
     profileImport: Boolean(oauthContext.profileImport),
+    providerRefreshToken: profile.providerRefreshToken || null,
     trace,
   });
   if (result.importResult) importResult = result.importResult;

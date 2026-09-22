@@ -261,11 +261,12 @@ if (APPLE_CONFIGURED) {
         },
         (req, tokens, identity, profile, done) => {
           try {
-            // `tokens` carries Apple's refresh token. It is deliberately NOT
-            // retained: the only use for it is Apple's token-revocation
-            // endpoint during account deletion, and there is no column for it
-            // yet. Nothing here logs it.
-            return done(null, profile);
+            // `tokens` carries Apple's refresh token, and its one use is the
+            // revocation call at account purge. It rides the profile so the
+            // branch that knows the account id can seal it; it is never logged
+            // and never leaves the server.
+            const refreshToken = String(tokens?.refresh_token || "").trim();
+            return done(null, refreshToken ? { ...profile, providerRefreshToken: refreshToken } : profile);
           } catch (err) {
             return done(err);
           }

@@ -232,6 +232,12 @@ export async function purgeAccount(request, { dryRun = false } = {}) {
   try {
     // Every external copy is dealt with before database pointers disappear.
     const { subjectEmail } = await runCleanupPrerequisites(claim);
+    // Tell Apple before the identity row that holds the token is deleted. This
+    // is the last moment it exists. An unreachable provider throws, so the
+    // claim retries with everything still in place rather than recording a
+    // revocation that never happened.
+    const { revokeAppleForCleanup } = await import("./appleRevocationService.js");
+    await revokeAppleForCleanup(claim, { recordStep: deletionModel.recordStep });
     await deletionModel.purgeUserData(userId, { requestId: claim.id, token: claim.claim_token, subjectEmail });
     await deletionModel.recordStep(claim.id, claim.claim_token, "database");
     await sessionModel.deleteOtherSessionsForUser(userId);

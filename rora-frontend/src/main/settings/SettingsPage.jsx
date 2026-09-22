@@ -37,7 +37,7 @@ import {
   STORED_ONLY_POLICY,
 } from "./settingsRegistry.js";
 import { buildBackendUrl } from "../utils/backendUrl.js";
-import { AUTH_PROVIDER_FLAGS } from "../utils/authProviders.js";
+import { AUTH_PROVIDER_FLAGS, isAuthProviderEnabled } from "../utils/authProviders.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import "../main.css";
 
@@ -159,6 +159,7 @@ export default function SettingsPage() {
   const [linkedAccounts, setLinkedAccounts] = useState(() => ({
     google: { connected: false, connectedAt: null, email: null },
     discord: { connected: false, connectedAt: null, email: null },
+    apple: { connected: false, connectedAt: null, email: null },
   }));
   const [loadingLinkedAccounts, setLoadingLinkedAccounts] = useState(true);
   const [linkedAccountsError, setLinkedAccountsError] = useState("");
@@ -318,6 +319,15 @@ export default function SettingsPage() {
         connectedAt: source?.google?.connectedAt || null,
         email: source?.google?.email || null,
       },
+      apple: {
+        // Present only when the server says Apple is configured; absent stays
+        // absent rather than rendering a control that cannot complete.
+        connected: source?.apple?.connected === true,
+        connectedAt: source?.apple?.connectedAt || null,
+        email: source?.apple?.email || null,
+        accountId: source?.apple?.accountId || null,
+        available: Boolean(source?.apple),
+      },
       discord: {
         connected: source?.discord?.connected === true,
         connectedAt: source?.discord?.connectedAt || null,
@@ -407,7 +417,7 @@ export default function SettingsPage() {
 
     if (!connected && !error) return;
 
-    if (connected === "google" || connected === "discord") {
+    if (connected === "google" || connected === "discord" || connected === "apple") {
       pendingConnectionRef.current = { provider: connected, already, userId: user.id, importResult: params.get("import_result") };
       setLinkedAccountsNotice("Checking the completed connection…");
       void loadConnectedAccounts();
@@ -1182,6 +1192,25 @@ export default function SettingsPage() {
                 onConnect={startProviderLink}
                 onDisconnect={disconnectProviderLink}
               />
+
+              {linkedAccounts.apple.available && isAuthProviderEnabled("apple") ? (
+                <SettingsProviderRow
+                  provider="apple"
+                  label="Apple"
+                  description="Use your Apple ID to sign in. Apple may give Rora a private relay address instead of your own."
+                  loading={loadingLinkedAccounts && !linkedAccountsLoaded}
+                  statusError={linkedAccountsError}
+                  known={linkedAccountsLoaded}
+                  connected={linkedAccounts.apple.connected}
+                  connectedAt={linkedAccounts.apple.connectedAt}
+                  email={linkedAccounts.apple.email}
+                  connecting={connectingProvider === "apple"}
+                  disconnecting={disconnectingProvider === "apple"}
+                  disabled={refreshingLinkedAccounts || loadingLinkedAccounts || !linkedAccountsLoaded}
+                  onConnect={startProviderLink}
+                  onDisconnect={disconnectProviderLink}
+                />
+              ) : null}
 
               {linkedAccounts.discord.connected ? (
                 <SettingsRow label="Import Discord profile" description="Optional: import your Discord display name, avatar and supported verified account names. Discord will ask for connection access. The import starts private; use Linked Accounts to share it.">
