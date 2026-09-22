@@ -1,16 +1,24 @@
-# B2 installed-app trial
+# Mobile construction foundation
 
-This branch is an isolated development trial, not a store release. Start with the
-[B2 report](../reports/track-b-b2-device-trial-2026-09-21.md). The app ID is the
+Construction uses the selected bundled Capacitor architecture. Start with the
+[Phase 1 report](../reports/mobile-construction-phase-01.md), [Phase 2 handoff](phase2-handoff.md),
+and the single [deferred evidence register](deferred-evidence.md). The
+[B2 report](../reports/track-b-b2-device-trial-2026-09-21.md) is retained provenance. The app ID is the
 provisional `com.rorasocial.trial`, version 1.0 / build 1. No store/signing identity
 has been approved. The original checkout remains untouched.
 
 ## Reproduce builds
 
 Use Node 22+ and the committed lockfiles. In a fresh checkout, install root,
-backend and frontend dependencies with `npm ci` in each directory. The executor
-reused local backend/root dependencies through uncommitted symlinks; the frontend
-has its own installation.
+backend and frontend dependencies with `npm ci` in each directory. Phase 1
+verified all three final lockfiles with independent installations; no dependency
+symlinks are required.
+
+```sh
+npm ci
+npm --prefix backend-logic ci
+npm --prefix rora-frontend ci
+```
 
 From `rora-frontend/`:
 
@@ -45,7 +53,7 @@ avatar folder, leaving the ordinary web assets intact.
 The local toolchain is under `~/.cache/rora-b2-toolchain/`: Temurin JDK 21,
 Android API 36, build-tools 36.0.0, platform-tools and command-line tools.
 The wrapper uses Gradle 8.14.3. `JAVA_HOME` must point at the extracted JDK;
-`ANDROID_HOME` must point at `android-sdk`. Android Studio is optional for this
+`ANDROID_HOME` must point at `android-sdk`. Put `$JAVA_HOME/bin` first on `PATH` too, including for `apksigner`. Android Studio is optional for this
 command-line build; the supported IDE baseline is Android Studio 2025.2.1+.
 The provisional minimum is API 24, not a tested support promise.
 

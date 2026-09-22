@@ -87,8 +87,16 @@ check("every live message renderer exposes sender-owned edit/delete and an appen
     assert.match(source, /editMessage|saveMessageEdit|saveEdit/);
     assert.match(source, /deleteMessage|removeMessage|confirmDelete/);
     assert.match(source, /\(edited\)/);
-    assert.match(source, /Trash2/);
+    assert.match(source, /<MessageRow/);
+    assert.match(source, /canDelete=/);
+    assert.match(source, /onConfirmDelete=/);
   }
+  const row = read("rora-frontend/src/components/threadActions/MessageRow.jsx");
+  const actions = read("rora-frontend/src/components/threadActions/ThreadMessageActions.jsx");
+  assert.match(row, /<ThreadMessageActions \{\.\.\.actionProps\}/);
+  assert.match(actions, /canDelete \?/);
+  assert.match(actions, /onConfirmDelete/);
+  assert.match(actions, /Trash2/);
   assert.match(chatBlock, /!m\.attachments\?\.length/);
   assert.match(phoneMessages, /!m\.attachments\?\.length/);
   assert.match(switchboardList, /m\.safeText && !m\.attachment/);

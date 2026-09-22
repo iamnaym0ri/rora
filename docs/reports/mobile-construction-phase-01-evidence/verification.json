@@ -1,0 +1,47 @@
+{
+  "focusedVitest": {
+    "passed": 27,
+    "files": 5
+  },
+  "legalArtifactAndHandoffStateNode": {
+    "passed": 4
+  },
+  "oauthContract": {
+    "passed": 72
+  },
+  "redisHandoff": {
+    "passed": 2,
+    "skipped": 0
+  },
+  "frontendMobile": {
+    "passed": 7
+  },
+  "mediaContract": {
+    "passed": 57
+  },
+  "mediaCacheVitest": {
+    "passed": 5,
+    "includedInFocused": true
+  },
+  "realtimeContract": {
+    "passed": 10
+  },
+  "recipeCrudContract": {
+    "passed": 7
+  },
+  "sharingContract": {
+    "passed": 19
+  },
+  "backendSyntax": "pass",
+  "frontendChangedFilesLint": "pass",
+  "gitDiffCheck": "pass",
+  "legalActivation": "not ready by design; activationAllowed false and prerequisites unchanged",
+  "audienceVitest": {
+    "passed": 5,
+    "includedInFocused": true
+  },
+  "pushProofVitest": {
+    "passed": 3,
+    "includedInFocused": true
+  }
+}

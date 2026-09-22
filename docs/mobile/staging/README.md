@@ -23,8 +23,8 @@ and a real Reader Verse (`b2-reading-room`, ID 1) created through the existing
 compiler. Its member joined by explicitly accepting an ordinary invite; member
 read and owner-only publication checks pass. Long Reader works are added in
 batches within the normal publishing rate limit.
-One deliberately private text post exposed an existing authorization defect; see
-the report. These accounts are local engineering fixtures, not founding-community
+The retained B2 private post is now denied to an unrelated viewer; see the Phase 1
+report and `phase1-privacy.mjs` regression proof. These accounts are local engineering fixtures, not founding-community
 activity or a store reviewer demo. No email is sent to the `.test` addresses.
 
 ## Start / stop the existing installation
@@ -40,8 +40,10 @@ curl --cacert docs/mobile/staging/.local/trial-root.crt \
 node docs/mobile/staging/smoke.mjs
 ```
 
-The smoke command intentionally exits nonzero while the confirmed private-post
-read defect remains. Its sanitized JSON evidence records individual successes.
+The smoke command retains its original private-post assertion and now passes.
+Run `node docs/mobile/staging/phase1-privacy.mjs` for the broader audience,
+mutation, pagination, preview-revocation and media-generation proof. Its SQL
+mutations target only the named synthetic Compose database.
 It uses real HTTPS sessions, CSRF, service routes and the isolated database; it
 does not emulate native browser cookie policy. Re-running preserves existing conversation messages and adds up to four Reader
 works toward twelve; wait at least a minute between these fixture batches. Do not use this helper against any other environment.
@@ -110,3 +112,9 @@ counts and immutable Reader identity are recorded in the report evidence.
 All local server secrets are fresh. Supabase account-level authorization still
 runs through the existing backend. This local stack is a testing environment,
 not a production operations, backup, high-availability or deletion-readiness proof.
+
+## Construction continuity
+
+Phase 1 reuses the existing schema-only input (SHA-256 `f4d8606e63ef319c2650e5f6ece11bbd0c1a56cfe75e69e6fd2a544836627d53`), keys and volumes. It did not recapture production or run a migration. Only API/frontend binds now point at the Phase 1 worktree. When switching worktrees, set `TRIAL_BACKEND_NODE_MODULES` in the restricted `.local/compose.env` to that worktree’s installed backend directory; never use `down -v`. `prepare.mjs` is for a fresh local installation and deliberately refuses existing keys. Keep using the retained approved schema input.
+
+Media runtime remains closed until its operational dependencies are satisfied; see [local media design](../media-local-design.md). No fake CDN credentials, public buckets, or global authorization bypass were added.

@@ -1,0 +1,19 @@
+
+> rora-frontend@0.0.0 test:mobile
+> node --test src/platform/*.test.mjs scripts/mobile/*.test.mjs
+
+✔ connected builds need explicit isolated HTTPS origins; preparation stays inert (1.621793ms)
+✔ association resources bind exact identities and reject placeholders/production host (0.530298ms)
+✔ OS links allow product destinations, strip credentials and never accept external routes (2.540689ms)
+✔ OAuth return accepts only the exact callback and unambiguous one-use proof (3.820084ms)
+✔ account change invalidates delayed work and clears every registered private resource (0.654598ms)
+✔ leaving an account retires module caches through a fresh trusted document (0.493298ms)
+✔ Android back dismisses nested surfaces before navigation and unregisters safely (1.926492ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.951541

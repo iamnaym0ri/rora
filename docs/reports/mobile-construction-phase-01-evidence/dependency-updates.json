@@ -1,0 +1,327 @@
+[
+  {
+    "lockfile": "package-lock.json",
+    "changes": [
+      {
+        "packagePath": "node_modules/fflate",
+        "before": "0.8.2",
+        "after": "0.8.3"
+      },
+      {
+        "packagePath": "node_modules/three-stdlib/node_modules/fflate",
+        "before": "0.6.10",
+        "after": "0.6.11"
+      },
+      {
+        "packagePath": "node_modules/ws",
+        "before": "8.19.0",
+        "after": "8.21.3"
+      }
+    ]
+  },
+  {
+    "lockfile": "backend-logic/package-lock.json",
+    "changes": [
+      {
+        "packagePath": "node_modules/@emnapi/core",
+        "before": "1.11.1",
+        "after": null
+      },
+      {
+        "packagePath": "node_modules/@emnapi/runtime",
+        "before": "1.11.1",
+        "after": null
+      },
+      {
+        "packagePath": "node_modules/@emnapi/wasi-threads",
+        "before": "1.2.2",
+        "after": null
+      },
+      {
+        "packagePath": "node_modules/@jridgewell/sourcemap-codec",
+        "before": "1.5.5",
+        "after": "1.6.0"
+      },
+      {
+        "packagePath": "node_modules/@napi-rs/wasm-runtime",
+        "before": "1.1.6",
+        "after": null
+      },
+      {
+        "packagePath": "node_modules/@oxc-project/types",
+        "before": "0.139.0",
+        "after": "0.150.0"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-android-arm-eabi",
+        "before": null,
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-android-arm64",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-darwin-arm64",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-darwin-x64",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-freebsd-x64",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-linux-arm-gnueabihf",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-linux-arm64-gnu",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-linux-arm64-musl",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-linux-ppc64-gnu",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-linux-s390x-gnu",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-linux-x64-gnu",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-linux-x64-musl",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-openharmony-arm64",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-wasm32-wasi",
+        "before": "1.1.5",
+        "after": null
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-win32-arm64-msvc",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@rolldown/binding-win32-x64-msvc",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/@tybys/wasm-util",
+        "before": "0.10.3",
+        "after": null
+      },
+      {
+        "packagePath": "node_modules/@types/estree",
+        "before": "1.0.8",
+        "after": "1.0.9"
+      },
+      {
+        "packagePath": "node_modules/@vitest/expect",
+        "before": "4.1.4",
+        "after": "4.1.11"
+      },
+      {
+        "packagePath": "node_modules/@vitest/mocker",
+        "before": "4.1.4",
+        "after": "4.1.11"
+      },
+      {
+        "packagePath": "node_modules/@vitest/pretty-format",
+        "before": "4.1.4",
+        "after": "4.1.11"
+      },
+      {
+        "packagePath": "node_modules/@vitest/runner",
+        "before": "4.1.4",
+        "after": "4.1.11"
+      },
+      {
+        "packagePath": "node_modules/@vitest/snapshot",
+        "before": "4.1.4",
+        "after": "4.1.11"
+      },
+      {
+        "packagePath": "node_modules/@vitest/spy",
+        "before": "4.1.4",
+        "after": "4.1.11"
+      },
+      {
+        "packagePath": "node_modules/@vitest/utils",
+        "before": "4.1.4",
+        "after": "4.1.11"
+      },
+      {
+        "packagePath": "node_modules/brace-expansion",
+        "before": "5.0.8",
+        "after": "5.0.12"
+      },
+      {
+        "packagePath": "node_modules/lightningcss",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-android-arm64",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-darwin-arm64",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-darwin-x64",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-freebsd-x64",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-linux-arm-gnueabihf",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-linux-arm64-gnu",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-linux-arm64-musl",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-linux-x64-gnu",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-linux-x64-musl",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-win32-arm64-msvc",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/lightningcss-win32-x64-msvc",
+        "before": "1.32.0",
+        "after": "1.33.0"
+      },
+      {
+        "packagePath": "node_modules/nanoid",
+        "before": "3.3.16",
+        "after": "3.3.19"
+      },
+      {
+        "packagePath": "node_modules/postcss",
+        "before": "8.5.22",
+        "after": "8.5.28"
+      },
+      {
+        "packagePath": "node_modules/rolldown",
+        "before": "1.1.5",
+        "after": "1.2.9"
+      },
+      {
+        "packagePath": "node_modules/tinyglobby/node_modules/picomatch",
+        "before": "4.0.5",
+        "after": "4.0.7"
+      },
+      {
+        "packagePath": "node_modules/tinyrainbow",
+        "before": "3.1.0",
+        "after": "3.1.1"
+      },
+      {
+        "packagePath": "node_modules/vite",
+        "before": "8.1.5",
+        "after": "8.3.0"
+      },
+      {
+        "packagePath": "node_modules/vite/node_modules/picomatch",
+        "before": "4.0.5",
+        "after": "4.0.7"
+      },
+      {
+        "packagePath": "node_modules/vitest",
+        "before": "4.1.4",
+        "after": "4.1.11"
+      }
+    ]
+  },
+  {
+    "lockfile": "rora-frontend/package-lock.json",
+    "changes": [
+      {
+        "packagePath": "node_modules/@humanfs/core",
+        "before": "0.19.1",
+        "after": "0.19.2"
+      },
+      {
+        "packagePath": "node_modules/@humanfs/node",
+        "before": "0.16.6",
+        "after": "0.16.8"
+      },
+      {
+        "packagePath": "node_modules/@humanfs/node/node_modules/@humanwhocodes/retry",
+        "before": "0.3.1",
+        "after": null
+      },
+      {
+        "packagePath": "node_modules/@humanfs/types",
+        "before": null,
+        "after": "0.15.0"
+      },
+      {
+        "packagePath": "node_modules/brace-expansion",
+        "before": "5.0.8",
+        "after": "5.0.12"
+      },
+      {
+        "packagePath": "node_modules/nanoid",
+        "before": "3.3.16",
+        "after": "3.3.19"
+      },
+      {
+        "packagePath": "node_modules/postcss",
+        "before": "8.5.22",
+        "after": "8.5.28"
+      }
+    ]
+  }
+]

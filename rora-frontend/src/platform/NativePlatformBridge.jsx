@@ -10,7 +10,7 @@ import { isNativeTrial, openExternal, trialSiteOrigin } from './native.js';
 import { parseInternalDestination, parseOAuthReturn } from './urlPolicy.js';
 import { cancelMobileOAuth, finishMobileOAuth } from './mobileOAuth.js';
 import { dismissNativeTop } from './backStack.js';
-import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeClient.js';
+import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
 
 export default function NativePlatformBridge() {
   const auth = useAuth();

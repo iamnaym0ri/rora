@@ -15,12 +15,14 @@
 import {
   REALTIME_REASON,
   closeRealtime,
+  suspendRealtime,
+  resumeRealtime,
   realtimeDebugSnapshot,
   realtimeStatus,
   subscribeRealtime,
 } from "./roraRealtimeClient.js";
 
-export { closeRealtime, realtimeDebugSnapshot, realtimeStatus, REALTIME_REASON };
+export { suspendRealtime, resumeRealtime, closeRealtime, realtimeDebugSnapshot, realtimeStatus, REALTIME_REASON };
 
 // ─── Topic builders — mirrors of backend-logic/realtimeArch/realtimeContract.js
 export const roraTopics = Object.freeze({

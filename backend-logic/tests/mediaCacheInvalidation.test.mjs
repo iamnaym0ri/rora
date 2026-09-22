@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 const logs=vi.hoisted(()=>[]);
+vi.mock('../shared/db.js',()=>({supabase:{}}));
 vi.mock('../shared/logger.js',()=>({logger:{warn:(...x)=>logs.push(x),error:(...x)=>logs.push(x),info:(...x)=>logs.push(x)}}));
 const {CACHE_POLICY,publicCacheControl}=await import('../mediaArch/mediaContract.js');
 const {purgeMediaReferences,PURGE_OUTCOME,resetCdnPurgeWarnings}=await import('../mediaArch/cdnPurge.js');
@@ -32,4 +33,15 @@ test('unconfigured, rejected and network-error purges cannot report success or l
   expect((await purgeMediaReferences([], {entireNamespace:true,env,fetchImpl})).outcome).toBe(PURGE_OUTCOME.FAILED);
  }
  expect(JSON.stringify(logs)).not.toMatch(/synthetic-secret|private-url/);
+});
+
+// Verify the actual caller, which distinguishes current anonymous audience
+// from independent source review. A helper default alone is not authority.
+test('delivery boundary keeps private and unreviewed independent objects uncacheable', async () => {
+ const { deliveryCacheControl } = await import('../mediaArch/ownedMedia.js');
+ expect(deliveryCacheControl({publicDelivery:false,object:{audience:'owner'}},true)).toBe(CACHE_POLICY.PRIVATE);
+ expect(deliveryCacheControl({publicDelivery:true,object:{audience:'independent'}},true)).toBe(CACHE_POLICY.PRIVATE);
+ expect(deliveryCacheControl({publicDelivery:true,object:{audience:'independent',cache_until:'invalid'}},true)).toBe(CACHE_POLICY.PRIVATE);
+ expect(deliveryCacheControl({publicDelivery:true,object:{audience:'owner'}},true)).toBe(CACHE_POLICY.PUBLIC_VERSIONED);
+ expect(deliveryCacheControl({publicDelivery:true,object:{audience:'independent',cache_until:new Date(Date.now()+86400000).toISOString()}},true)).toBe(CACHE_POLICY.PUBLIC_VERSIONED);
 });

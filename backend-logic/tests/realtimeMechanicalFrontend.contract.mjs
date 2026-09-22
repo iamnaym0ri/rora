@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -124,7 +125,26 @@ check("§5 badge, thread and profile doorbells retain authoritative rereads and 
   const profile = source("rora-frontend/src/main/profileActivity/ProfileActivityBar.jsx");
   assert.ok(profile.includes("/activity`)"));
   assert.ok(profile.includes("refreshConnectorActivity()"));
-  assert.match(profile, /setInterval[\s\S]*refreshConnectorActivity\(\)[\s\S]*30_000/);
+  // Execute the actual interval callback under a controlled clock. The
+  // adaptive polling floor moved its duration into named constants.
+  const callback = profile.match(/window\.setInterval\(\(\) => \{([\s\S]*?)\}, ACTIVITY_TICK_MS\)/)?.[1];
+  assert.ok(callback, 'missing activity sweep');
+  for (const scenario of [
+    { isSelf: false, status: 'open', topic: '', elapsed: 30000, expected: 2 },
+    { isSelf: true, status: 'closed', topic: '', elapsed: 30000, expected: 2 },
+    { isSelf: true, status: 'open', topic: 'CHANNEL_ERROR', elapsed: 30000, expected: 2 },
+    { isSelf: true, status: 'open', topic: '', elapsed: 30000, expected: 0 },
+    { isSelf: true, status: 'open', topic: '', elapsed: 300000, expected: 2 },
+  ]) {
+    let calls = 0;
+    const context = { isSelf: scenario.isSelf, realtimeStatusRef: {current: scenario.topic},
+      realtimeStatus: () => ({status: scenario.status}), lastSweepAtRef: {current: 1000},
+      Date: {now: () => 1000 + scenario.elapsed}, ACTIVITY_POLL_MS: 30000, REALTIME_FLOOR_POLL_MS: 300000,
+      refreshProfileActivity: () => {calls++;}, refreshConnectorActivity: () => {calls++;}, Promise };
+    vm.runInNewContext(`(() => {${callback}})()`, context);
+    assert.equal(calls, scenario.expected);
+  }
+  assert.match(profile, /clearInterval\(timer\)/);
   assert.ok(profile.includes("30_000"));
 });
 

@@ -1,0 +1,29 @@
+[
+  {
+    "directory": ".",
+    "dependencyDirectoryIsSymlink": false,
+    "lockSha256": "6a53ca91c7cc8493b1fea34f5ab6b641536f65e9793675c0e62f6efcc040548d",
+    "summary": [
+      "added 93 packages, and audited 94 packages in 7s",
+      "found 0 vulnerabilities"
+    ]
+  },
+  {
+    "directory": "backend-logic",
+    "dependencyDirectoryIsSymlink": false,
+    "lockSha256": "9e8bda3121120e79fcabc8e48bbfc78d612f3430ef2715f87b9e4e640405ad95",
+    "summary": [
+      "added 295 packages, and audited 296 packages in 11s",
+      "found 0 vulnerabilities"
+    ]
+  },
+  {
+    "directory": "rora-frontend",
+    "dependencyDirectoryIsSymlink": false,
+    "lockSha256": "043268bdb0cf396d4dc1ae117652641b473f98d52ab8e60ca36f54ca4f4f0647",
+    "summary": [
+      "added 284 packages, and audited 285 packages in 14s",
+      "3 moderate severity vulnerabilities"
+    ]
+  }
+]

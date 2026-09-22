@@ -1,0 +1,12 @@
+✔ only a fresh, matching completed provider login crosses the handoff boundary (2.784569ms)
+✔ redeem rechecks source identity, completion and finite unexpired browser lifetime (0.679092ms)
+✔ source drift names the offending file; a reviewed fingerprint repairs the build without activating policies (20.407571ms)
+✔ missing sources and changed policy bodies still fail with specific diagnostics (13.817045ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.163289

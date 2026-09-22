@@ -1,3 +1,4 @@
+import { completedExistingLogin, redeemableBrowserSession } from './handoffAccountState.js';
 import { Router } from 'express';
 import requireAuth from '../middlewares/requireAuth.js';
 import Redis from 'ioredis';
@@ -81,8 +82,7 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
     const result = await store.redeem(attempt, { verifier, state, code, sessionId: req.sessionID });
     const sourceId = decryptField({ purpose: 'mobile-handoff', context: attempt, ciphertext: result.encryptedSessionId });
     const source = await storeCall(req.sessionStore, 'get', sourceId);
-    if (!source || Number(source.user?.id) !== result.userId || source.pendingTwoFactor
-      || new Date(source.cookie?.expires || 0).getTime() <= Date.now()) throw new HandoffError('mobile_session_expired');
+    if (!redeemableBrowserSession(source, result.userId)) throw new HandoffError('mobile_session_expired');
     const sourceReq = { session: source };
     const auth = await validateSessionUser(sourceReq, null, { useCache: false, allowOnLookupFailure: false });
     if (!auth.ok || auth.indeterminate) throw new HandoffError('mobile_session_expired');
@@ -115,7 +115,7 @@ export function prepareMobileTrialOAuth(provider) {
     try {
       const { store } = await ready();
       if (!validToken(req.query.mobile_attempt) || req.query.intent !== 'login') throw new HandoffError();
-      req.session.mobileTrialOAuth = await store.begin(req.query.mobile_attempt, provider, req.sessionID);
+      req.session.mobileTrialOAuth = { ...await store.begin(req.query.mobile_attempt, provider, req.sessionID), startedAt: Date.now() };
       await sessionCall(req.session, 'save');
       next();
     } catch (error) { failure(res, error); }
@@ -137,7 +137,7 @@ export function captureMobileTrialCallback(req, res, next) {
       const { config, store } = await ready();
       // Successful existing-account login rotates the session. Pending signup,
       // linking, 2FA and provider errors cannot hand off an older browser login.
-      if (!req.session?.user?.id || digest(req.sessionID) === context.browserSession || req.session.pendingTwoFactor) {
+      if (!completedExistingLogin(req.session, context) || digest(req.sessionID) === context.browserSession) {
         return original(callbackUrl(config, context, { error: 'mobile_browser_step_required' }));
       }
       // A cancelled/abandoned handoff must not leave a 30-day browser session.
