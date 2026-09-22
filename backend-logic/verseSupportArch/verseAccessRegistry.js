@@ -363,6 +363,23 @@ export const VERSE_ACCESS_SURFACES = Object.freeze([
     covers: "GET /verses/founding and POST /verses/:verseId/founding — operator-only marker management, no Verse content.",
   },
   {
+    // Track A / A2c — the audience service API. Registered rather than omitted
+    // because it names Verses by id, even though it serves no Verse content:
+    // per-Verse AGGREGATES (counts, rates, states) and the feedback a
+    // community itself submitted to Rora. It is reachable only by an operator
+    // -minted bearer token holding an explicit grant for that Verse, which
+    // ends the moment the Verse changes owner. Containment governs who may
+    // READ A VERSE; this reads the operator's own record of Verses they
+    // onboarded, so it sits with the admin portal rather than behind the gate.
+    surface: "audience_service_api",
+    mount: "/internal/audience",
+    file: "verseArch/audience/audienceRoutes.js",
+    site: "(bearer token routes)",
+    accessClass: ACCESS_CLASS.ADMIN,
+    gate: GATE_MECHANISM.EXEMPT,
+    covers: "GET /internal/audience/verses/health and /verses/:verseId/feedback — granted Verses only, aggregates and submitted feedback.",
+  },
+  {
     surface: "admin_portal",
     mount: "/p/:token",
     file: "moderationArch/privilege/privilegeRouter.js",
