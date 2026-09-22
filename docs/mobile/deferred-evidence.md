@@ -19,3 +19,23 @@ Single current register for construction. B2 device-evidence and links/push docu
 | uuid development-chain advisory: retained | Monitor supported Capacitor CLI/xcode fix, validate sync on both native platforms, then update without a forced major/downgrade. Current xcode uses `uuid.v4()` without an external buffer; affected v3/v5/v6 path was not found there. Audit remains nonzero, not risk-free. | Phase 2 maintenance / Phase 7 release owner |
 
 Only an explicit later release instruction authorizes publication/submission. Phase 1 does not ask for hardware procurement or account enrollment.
+
+
+## Track B, construction Phase 2 closure (2026-09-22)
+
+The standing operator instruction applies: complete code, configuration templates and available
+local checks now; hardware, provider consoles and release validation are the **Phase 8 gate**. These
+rows are consolidated here rather than scattered across reports.
+
+| Item / state | Executor preparation / exact future action | Needed by / evidence owner |
+| --- | --- | --- |
+| **Apple registration: none** | Code complete and dark. Account holder performs the console steps in the Phase 2 report §5.2 (App ID with the capability, Services ID with the exact return URL, a downloaded `.p8` — Apple serves it once — Team ID, and the email-relay/SPF registration) and sets `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` or `APPLE_PRIVATE_KEY_PATH`, `APPLE_CALLBACK_URL`, then `VITE_AUTH_APPLE_ENABLED=true`. No identifier was invented | Phase 8, account holder |
+| **Apple revocation: unexercised** | Implemented and unit-proved against stubs. Needs a real registration to confirm Apple accepts the generated ES256 client secret and the revoke call, and one end-to-end deletion of a real Apple-linked test account | Phase 8, release lead |
+| **Apple token column: migration written, NOT applied** | `backend-logic/scripts/sql/TRACK_B_2026-09-22_apple_revocation_token.sql`. Additive nullable column on the shared `oauth_identities` table; needs both strategies' sign-off. Code tolerates its absence, so nothing is blocked | Before Apple ships; shared-table reviewers |
+| **Native origin allowlist: prepared, not enabled** | `RORA_NATIVE_APP_ORIGINS`, empty by default. A release deployment sets the app's exact origins. Deliberately independent of the trial gate, which also enables development endpoints | Phase 7 configuration; Phase 8 verification |
+| **WebView media bytes: unverified** | Images now use a credentialed fetch → blob adapter, which CORP does not govern. Needs a device to confirm actual WKWebView/Android WebView behaviour, cache behaviour and third-party-cookie handling | Phase 8, Astra |
+| **Video and Range in a bundled WebView: UNRESOLVED SOFTWARE** | Not a deferred check — an open architectural decision. A blob cannot stream or serve Range. Options: a dedicated authenticated media path with its own resource policy, or a native streaming adapter. Must be decided before video works in the app | Owner decision, then Phase 4/6 implementation |
+| **2FA over the handoff: unexercised live** | Implemented and unit-proved. Needs a real Google/Discord round trip into a real second factor on a device | Phase 8, Astra |
+| **Android compilation: toolchain absent** | No JDK and no Android SDK in the current environment, so `assembleDebug` could not run this pass. `npx cap sync` passes for android, ios and web. Restore the toolchain or build on a configured machine | Phase 8, Astra |
+| **iOS compilation / signing: unavailable** | Unchanged. No Mac | Phase 8, Astra |
+| **OAuth-only deactivation: open follow-up** | `requestDeactivationSchema` still requires a password, so an OAuth-only account cannot deactivate. Same shape as the deletion fix. Deliberately out of scope for this pass | Account lifecycle owner |

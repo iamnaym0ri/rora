@@ -1,5 +1,10 @@
 # Mobile construction Phase 2 — authentication, account flows and app transport
 
+> **Superseded in part by the [closure pass addendum](mobile-construction-phase-02-closure.md).**
+> The 2FA return path, the Apple token lifecycle and revocation, the Apple connect action, and the
+> WebView media/CORP incompatibility were all closed after this report was written. Read the
+> addendum alongside §5.2 and §4.
+
 **Recommendation: ready for Fable, with specifically isolated limitations.** The account-state,
 transport, deletion, signup-handoff, account-linking and compatibility work is implemented and
 locally verified. No provider is live, no device has been tested, and nothing is deployed.
@@ -298,7 +303,11 @@ and a user cancellation is handled. Captured in
 
 **Two gaps this leaves, both named rather than buried.**
 
-1. **Apple token revocation on account deletion is NOT implemented.** App Review expects an app that
+1. ~~**Apple token revocation on account deletion is NOT implemented.**~~ **Closed by the closure
+   pass** — the token is sealed and revocation runs at purge with a retryable, recorded failure
+   path. The original finding is kept below for the record.
+
+   **Apple token revocation on account deletion is NOT implemented.** App Review expects an app that
    offers Sign in with Apple to call `appleid.apple.com/auth/revoke` when an account is deleted. The
    refresh token needed to do that is received and then deliberately discarded — there is no column
    for it and no revocation call. This is a real pre-submission gap, not a deferral of evidence, and
@@ -309,6 +318,12 @@ and a user cancellation is handled. Captured in
    Apple was not added, because Apple's Human Interface Guidelines mandate specific button styling
    that does not exist in this codebase. Nothing is broken — the flag is false, so the provider is
    simply absent — but the button is a required Phase 3 follow-up and is written into the handoff.
+
+   *Corrected by the closure pass:* Settings now has a working, configuration-gated Apple **connect**
+   action, driven by the server's connectable-provider list, which includes Apple only when Apple is
+   configured. The missing piece is specifically the **sign-in button** on Login and Register. The
+   original wording implied the flag surfaced a button it also said was absent; both halves were
+   half-right and the combination was wrong.
 
 **Also worth recording.** `oauth_identities.provider` was verified live to be free `text` with no
 CHECK constraint, and only `discord` rows exist today, so Apple needs **no migration**. The nonce is

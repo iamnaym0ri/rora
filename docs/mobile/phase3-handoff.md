@@ -9,6 +9,16 @@ and the server decides it again on the next call regardless of what the UI belie
 
 Paths are under `rora-frontend/` unless marked backend.
 
+## Standing operator instruction — carried into this phase
+
+We do not currently have the hardware or external accounts needed for end-to-end validation.
+**Complete code, architecture, configuration templates, setup instructions and available local
+checks in this phase.** Physical iPhone/Android testing, live provider verification, signing,
+external configuration and release validation are the **Phase 8 gate**. Missing access must not stop
+construction — consolidate anything needing hardware, provider consoles, credentials or unavailable
+tooling into the deferred register (`docs/mobile/deferred-evidence.md`) and carry this instruction
+into the next handoff. Construction completion does not imply verified native operation.
+
 ---
 
 ## 1. Account state — read `accountState`, not `user`
@@ -72,13 +82,17 @@ way.
 | --- | --- |
 | Google | Enabled by default. Live on the backend |
 | Discord | Enabled by default. Live on the backend |
-| Apple | **Disabled by default.** Backend code is complete; no registration exists, and **the button does not exist yet** |
+| Apple | **Disabled by default.** Backend complete; Settings has a connect action; **the sign-in button does not exist yet** |
 
-**Phase 3 owns the Apple button.** `Login.jsx` and `Register.jsx` list providers explicitly and
-Apple is not among them, because Apple's Human Interface Guidelines mandate specific button styling
-(exact mark, wording, contrast and sizing) that this codebase does not have. Build it to those
-guidelines and gate it on `isAuthProviderEnabled('apple')` like the others, so it stays invisible
-until the registration exists.
+**Phase 3 owns the Apple sign-in button.** `Login.jsx` and `Register.jsx` list providers explicitly
+and Apple is not among them, because Apple's Human Interface Guidelines mandate specific button
+styling (exact mark, wording, contrast and sizing) that this codebase does not have. Build it to
+those guidelines and gate it on `isAuthProviderEnabled('apple')` like the others, so it stays
+invisible until the registration exists.
+
+Settings is already done: it has a working Apple **connect** row, shown only when the server reports
+Apple as connectable, which it does only when Apple is configured. Do not duplicate that logic —
+read `linkedAccounts.apple.available`.
 
 A disabled provider must simply not appear. Do not render a button that explains it is unavailable,
 and never render one that cannot complete — the report's deferred register tracks the missing
@@ -108,6 +122,9 @@ resolves to one of three outcomes:
 - `{ outcome: 'link', result, provider, already }` — **no session change at all**. The bridge emits
   a `rora:provider-linked` window event; Settings already listens and turns `result` into the same
   sentence the web redirect flow uses.
+- `{ outcome: 'two_factor', userId }` — the provider matched, but a second factor is outstanding and
+  **no session exists**. The bridge routes to `/login?error=oauth_two_factor_required`, the same
+  signal the web redirect uses, so the existing code form appears. Do not build a second one.
 
 `intent: 'link'` is the inverse of the other two: it requires a signed-in app session and attaches a
 provider to it. The system browser stays anonymous throughout.
@@ -151,12 +168,31 @@ and resync on reconnect. `NativePlatformBridge` already suspends it on backgroun
 foreground and on `online`, re-validating the account first. **Do not open a second realtime client**
 — the one existing violation of that rule was a Phase 1 regression and was removed.
 
-### Media
+### Media — ask `nativeMediaMode()` first
 
-Protected images and video are served from backend routes whose URLs are minted server-side and
-arrive inside API payloads. Render them as ordinary `<img>`/`<video>` `src` values. Do **not** add a
-`crossOrigin` attribute (there are none in the codebase today, deliberately), do not rebuild media
-URLs by hand, and never substitute a public URL for a protected object.
+Protected media URLs are minted server-side and arrive inside API payloads. **On web**, render them
+as ordinary `<img>`/`<video>` `src` values; do not add a `crossOrigin` attribute, do not rebuild
+media URLs by hand, and never substitute a public URL for a protected object.
+
+**On native this is not enough, and the reason is not cookies.** Private media answers
+`Cross-Origin-Resource-Policy: same-site`; a bundled document is `https://localhost` or
+`capacitor://localhost`, which is not the same site as the API origin, so the WebView drops the
+response regardless of how good the session cookie is.
+
+`src/platform/nativeMedia.js`:
+
+```js
+const mode = nativeMediaMode('image');       // 'direct' | 'blob' | 'unsupported'
+const { url, revoke } = await loadProtectedMedia(src);  // when mode === 'blob'
+```
+
+- `direct` — web. Use the `src` as-is.
+- `blob` — native images. A credentialed fetch is a CORS request, which CORP does not govern, so it
+  succeeds where `<img src>` cannot. **You must call `revoke()`** when the consumer unmounts; an
+  un-revoked blob holds the bytes for the life of the document.
+- `unsupported` — **native video**. A blob is the whole file in memory, so it cannot stream or serve
+  Range. Show an honest state; do not render an element that will silently never load. Closing this
+  needs an architectural decision and is tracked in the closure addendum.
 
 `src/utils/mediaFallback.js` already swaps in a placeholder for a failed protected image.
 
