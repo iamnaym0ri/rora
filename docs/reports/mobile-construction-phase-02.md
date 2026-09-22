@@ -297,6 +297,31 @@ address; a **replayed state is refused**; a **forged POST is refused**; a replay
 and a user cancellation is handled. Captured in
 [apple-flow-probe.txt](mobile-construction-phase-02-evidence/apple-flow-probe.txt).
 
+**Two gaps this leaves, both named rather than buried.**
+
+1. **Apple token revocation on account deletion is NOT implemented.** App Review expects an app that
+   offers Sign in with Apple to call `appleid.apple.com/auth/revoke` when an account is deleted. The
+   refresh token needed to do that is received and then deliberately discarded — there is no column
+   for it and no revocation call. This is a real pre-submission gap, not a deferral of evidence, and
+   it needs a bounded design of its own: somewhere to hold the token, a revoke call on the purge
+   path, and a decision about what happens when the call fails. It should be closed before
+   submission, and it is listed as an owner action.
+2. **No Apple button exists yet.** `Login.jsx` and `Register.jsx` list providers explicitly and
+   Apple was not added, because Apple's Human Interface Guidelines mandate specific button styling
+   that does not exist in this codebase. Nothing is broken — the flag is false, so the provider is
+   simply absent — but the button is a required Phase 3 follow-up and is written into the handoff.
+
+**Also worth recording.** `oauth_identities.provider` was verified live to be free `text` with no
+CHECK constraint, and only `discord` rows exist today, so Apple needs **no migration**. The nonce is
+compared verbatim, which is correct for the web OAuth flow; a future iOS-*native* `ASAuthorization`
+path uses a SHA-256-hashed nonce and would need that branch. And a local run with
+`ALLOW_INSECURE_LOCAL_COOKIES=1` uses `SameSite=Lax`, so an Apple sign-in **cannot** complete there
+— a property of the cookie, not a defect.
+
+The tests earned their place: the first implementation parsed Apple's `user` field twice, and
+because Apple sends a name exactly once ever, every Apple account would have been created
+permanently nameless with no way to recover it. Caught, fixed, and pinned by a regression check.
+
 **Status: code complete, disabled by configuration.** `VITE_AUTH_APPLE_ENABLED` defaults to
 **false** and the backend strategy is never registered unless fully configured — the server logs
 exactly which values are missing and continues. Confirmed on a live boot.
@@ -479,7 +504,10 @@ D-043 remain reserved and unrecorded — D-043's push half belongs to Phase 5, a
    strategy, and the Google and Discord callbacks already sit in the same position by being GET —
    but it is the one deliberate loosening in this phase and deserves another set of eyes (§5.2).
 5. **Apple registration** when ready — the exact console steps and configuration names are in §5.2.
-   No identifiers were invented and no live integration is claimed.
+   No identifiers were invented and no live integration is claimed. Note step 7: Apple's email
+   relay service must be configured or mail to private-relay users can be blocked.
+6. **Schedule the Apple revocation work before submission** (§5.2). It is a genuine gap, small but
+   not skippable, and it touches the account purge path.
 
 **No hardware acquisition or account enrollment is requested.** Nothing here authorises a merge, a
 deployment, a store submission or Phase 3 execution.

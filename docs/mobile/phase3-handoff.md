@@ -39,9 +39,10 @@ suspendedUntil, appealEligible }`.
 | `banned` | Permanent moderation removal | Banned, no appeal |
 | `account_missing` | Session referenced a deleted account | Sign-in |
 
-Use `allowsProtectedContent` to gate rendering — it is true **only** for `active`. Use
-`actions` (values from `ACCOUNT_ACTION`) to decide which affordances to offer; offering one never
-grants it.
+Use `allowsProtectedContent` to gate rendering. It is true for `active`, and — see the nuance below
+— for `backend_unavailable` when someone was already signed in. It is false for every other state.
+Use `actions` (values from `ACCOUNT_ACTION`) to decide which affordances to offer; offering one
+never grants it.
 
 **The distinction that matters most.** `backend_unavailable` is not a logout. It means the request
 never reached a verdict — offline, DNS, TLS, timeout, 5xx or 429. The last known account is kept in
@@ -71,7 +72,13 @@ way.
 | --- | --- |
 | Google | Enabled by default. Live on the backend |
 | Discord | Enabled by default. Live on the backend |
-| Apple | **Disabled by default.** Code is complete; no Apple registration exists yet |
+| Apple | **Disabled by default.** Backend code is complete; no registration exists, and **the button does not exist yet** |
+
+**Phase 3 owns the Apple button.** `Login.jsx` and `Register.jsx` list providers explicitly and
+Apple is not among them, because Apple's Human Interface Guidelines mandate specific button styling
+(exact mark, wording, contrast and sizing) that this codebase does not have. Build it to those
+guidelines and gate it on `isAuthProviderEnabled('apple')` like the others, so it stays invisible
+until the registration exists.
 
 A disabled provider must simply not appear. Do not render a button that explains it is unavailable,
 and never render one that cannot complete — the report's deferred register tracks the missing
@@ -252,6 +259,8 @@ message or push notification as a test.
   offer "connect a provider" on native until that lands. The report specifies the remaining work.
 - **No device verification exists.** Nothing below the WebView has been proven on a real phone.
   Treat WebView cookie, media byte and SSE behaviour as unverified until Phase 8.
-- **Apple is configuration-pending**, not code-pending.
+- **Apple is configuration-pending** on the backend, but its **button is genuine Phase 3 work**
+  (see §2). Apple token revocation on account deletion is also unimplemented and is a
+  pre-submission gap tracked in the Phase 2 report, not something to solve in a component.
 - Deactivation still requires a password and so is unreachable for an OAuth-only account. Deletion
   is fixed; deactivation is a recorded residual.
