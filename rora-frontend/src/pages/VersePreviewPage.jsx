@@ -632,8 +632,10 @@ export default function VersePreviewPage({ embeddedShell = false }) {
       ) : null}
 
       <div className="main-section-head main-verse-hub-head is-preview-mode">
-        <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`}>{nativeTitle}</h2>
-        <FoundingBadge foundingAt={foundingAtOf(preview?.verse)} showYear />
+        <span className="main-verse-preview-titleRow">
+          <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`}>{nativeTitle}</h2>
+          <FoundingBadge foundingAt={foundingAtOf(preview?.verse)} showYear />
+        </span>
         {overlayDetails ? (
           <button
             type="button"

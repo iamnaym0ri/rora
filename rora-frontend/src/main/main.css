@@ -18749,6 +18749,23 @@ body.main-shell-viewport-lock {
   transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
 }
 
+/* Track A / A2c — the preview header is a space-between row, so the title and
+   its founding badge travel together as one unit rather than being pushed to
+   opposite ends of the header. */
+.main-verse-preview-titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.main-verse-preview-titleRow .main-verse-hub-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Track A / A2c — support opened from inside a Verse states which Verse it is
    about instead of asking. Reads as a filled field, not as a label, so it
    overrides the uppercase label rule above. */
