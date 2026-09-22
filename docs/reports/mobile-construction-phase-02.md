@@ -363,6 +363,7 @@ Not attempted, and out of scope: full offline sync, background execution, picker
 | Live HTTP transport and boundary evidence | **25/25** |
 | Backend `check:syntax` (extended with the new files) | Pass |
 | Frontend lint on every changed file | Pass |
+| Frontend lint across `src/` | 14 errors in **5 files, none of them touched here** — pre-existing |
 | Apple identity verification (real keypair, real JWTs, stub JWKS) | **44/44** |
 | Existing OAuth contract, extended for Apple | **88/88** (was 72) |
 | Apple through **real passport** — start, callback, replay, forged POST, nonce replay, cancel | **6/6 legs** |
@@ -383,6 +384,11 @@ synthetic schema. No production data was touched and no real account was created
 - `mobileArch/tests/handoff.test.mjs` was updated because `store.complete` now requires an explicit
   outcome discriminator. The Phase 1 assertions are otherwise intact, including the ten-way
   concurrent redemption.
+
+Repository-wide `eslint src/` reports 14 errors across `collectionAtlasBlock.jsx`,
+`exploreBlock.jsx`, `ownerSetupBlock.jsx`, `FeedSection.jsx` and `verseContext.js`. None of those
+files appears in this phase's changed-path manifest, so they are pre-existing and are reported as
+such rather than attributed here or quietly fixed.
 
 ### 8.2 Not run
 
