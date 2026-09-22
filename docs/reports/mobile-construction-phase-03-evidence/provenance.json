@@ -1,0 +1,60 @@
+{
+  "phase": "Track B, construction Phase 3 — mobile experience",
+  "executor": "Fable",
+  "date": "2026-09-22",
+  "worktree": "/home/iamnaym0ri/projects/rora-p3-mobile-experience",
+  "branch": "track-b/p3-mobile-experience",
+  "base": {
+    "description": "Verified Phase 2 tip: the closure addendum (472c7df2) and its legal re-record (dd5b1fda) sit above the closure implementation fb50d68c",
+    "sha": "dd5b1fda9614db9779ba6e6febb402c829242258",
+    "phase2ClosureImplementation": "fb50d68cc3d58be910ef41300ef9dd1c11db20d6",
+    "phase2HeadBeforeClosure": "b0421b19730a18b7f62cfdd07754f1dd0888a73e",
+    "phase1Tip": "6a652bd6dfb06cacb84a38d1a736c8633d81ef6f",
+    "commonBaseWithMain": "f83748693d7decb0c9b7fdd2a02265e07e8b241f"
+  },
+  "implementation": {
+    "commits": [
+      { "sha": "be62907942c4ef27e2960fe788d713df51c2e29d", "subject": "feat(mobile): every account state has a screen, Apple has a button, and one back press closes one layer" },
+      { "sha": "e5b6d657fa4a3fb4f7e8ee24bee78a1fd460a96d", "subject": "feat(mobile): protected media reaches the bundled app, every overlay is on the back stack, and an unknown recipe says so" }
+    ],
+    "finalImplementationSha": "e5b6d657fa4a3fb4f7e8ee24bee78a1fd460a96d",
+    "reportOnlyCommit": "the commit that adds docs/reports/mobile-construction-phase-03.md — obtain with: git log -1 --format=%H -- docs/reports/mobile-construction-phase-03.md",
+    "legalReRecordCommit": "the final commit on the branch (chore(legal): re-record …); bindings only"
+  },
+  "trackA": {
+    "note": "Track A's A2a and A2c are MERGED on main; this line does not contain them. Overlap recomputed against main at integration time.",
+    "mainAtInspection": "878d9c4fbed96ee0adeb2e96eff0326adaa17fd0",
+    "a2cBranchTip": "3a436460b9704753036910e88ec36c2a86a73fbe",
+    "filesChangedByBothSinceCommonBase": [
+      "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx",
+      "rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx",
+      "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutParts.jsx",
+      "rora-frontend/src/blocks/features/showcase/roots/ShowcaseCabinetRoot.jsx",
+      "rora-frontend/src/blocks/features/showcase/roots/ShowcaseHomeRailRoot.jsx",
+      "rora-frontend/src/main.jsx",
+      "rora-frontend/src/main/components/renderers/VerseOrbitCard.jsx",
+      "rora-frontend/src/pages/VersePreviewPage.jsx"
+    ]
+  },
+  "inputs": [
+    { "path": "/home/iamnaym0ri/projects/rora/docs/parking2.md", "sha256": "c694d5fe0372e57fc79f3819442266d49ab669c8f518e6c8f8686712ba617aab", "note": "the Phase 3 brief; rewritten by the operator since Phase 2 recorded 509204a9…" },
+    { "path": "/home/iamnaym0ri/projects/docs/p1.md", "sha256": "d3d2fa8fc689e465be9b2b3a4f87f0d3c29cc401c61e22405c023a4d99e91bc9", "note": "byte-identical to the Phase 1 and Phase 2 records" },
+    { "path": "/home/iamnaym0ri/projects/docs/p2.md", "sha256": "82bc4851d0926205688a5895c5ea916431de470e3bfc853e3c40e99bf9778d2a", "note": "byte-identical to the Phase 1 and Phase 2 records" },
+    { "path": "docs/reports/mobile-construction-phase-02.md", "sha256": "55158efa9b4892847048102f3d250e12561bee5e5beb7efb9b086bad101c6503" },
+    { "path": "docs/reports/mobile-construction-phase-02-closure.md", "sha256": "f76bd4b33fe3e78f4701b05069090a33eaa14ad9905d9a515505d1f58e3d0d47" },
+    { "path": "docs/mobile/phase3-handoff.md", "sha256": "5e852d19f268e363ee496a7a5180080697fa16ededb2ded9c6eed918c4fac7eb" }
+  ],
+  "environment": {
+    "nodeHost": "v24.14.1",
+    "stagingStack": "rora-b2-trial Compose project running; api and gateway still bound to the Phase 2 worktree — not rebound and not used for evidence",
+    "playwrightPort": 4187,
+    "note": "4173 (the default Playwright port) is held by dev servers belonging to the original checkout; the Phase 3 config uses 4187 with strictPort so evidence can never be served by another worktree"
+  },
+  "untouched": [
+    "/home/iamnaym0ri/projects/rora (original checkout; its five dirty files and the untracked B1 report are unchanged)",
+    "/home/iamnaym0ri/projects/rora-p2-auth-networking (clean; a dev server was started on 4188 for one base comparison and stopped)",
+    "/home/iamnaym0ri/projects/rora-p1-foundation",
+    "/home/iamnaym0ri/projects/rora-b2-device-trial",
+    "production database, staging database, Railway, Vercel"
+  ]
+}
