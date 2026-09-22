@@ -1,10 +1,9 @@
-A	backend-logic/.apple-flow-probe.mjs
-A	backend-logic/.apple-routes-probe.mjs
 M	backend-logic/middlewares/csrfDoubleSubmit.js
 M	backend-logic/mobileArch/handoffAccountState.js
 M	backend-logic/mobileArch/handoffStore.js
 M	backend-logic/mobileArch/mobileTrial.js
 M	backend-logic/mobileArch/tests/handoff.test.mjs
+A	backend-logic/mobileArch/tests/linkHandoff.test.mjs
 A	backend-logic/mobileArch/tests/signupHandoff.test.mjs
 A	backend-logic/mobileArch/tests/transport.test.mjs
 A	backend-logic/mobileArch/webViewOrigins.js
@@ -19,14 +18,18 @@ M	backend-logic/roraArch/schemas/accountSecuritySchemas.js
 M	backend-logic/roraArch/services/accountDeletionService.js
 M	backend-logic/roraArch/services/accountSecurityService.js
 A	backend-logic/roraArch/services/appleOAuthStrategy.js
+M	backend-logic/roraArch/services/authOnboardingService.js
 M	backend-logic/roraArch/services/passportSetup.js
 M	backend-logic/server.js
 A	backend-logic/tests/accountDeletionReauth.test.mjs
 A	backend-logic/tests/appleIdentity.test.mjs
+A	backend-logic/tests/appleOAuthFlow.test.mjs
 M	backend-logic/tests/authOAuthContract.mjs
 A	backend-logic/tests/installedClient.test.mjs
 A	docs/mobile/phase3-handoff.md
 A	docs/mobile/staging/phase2-transport.mjs
+A	docs/reports/mobile-construction-phase-02-evidence/apple-flow-probe.txt
+A	docs/reports/mobile-construction-phase-02-evidence/changed-files.txt
 A	docs/reports/mobile-construction-phase-02-evidence/phase1-privacy-regression.txt
 A	docs/reports/mobile-construction-phase-02-evidence/provenance.json
 A	docs/reports/mobile-construction-phase-02-evidence/staging-smoke.txt
@@ -39,6 +42,7 @@ A	rora-frontend/src/main/contracts/accountState.js
 A	rora-frontend/src/main/contracts/accountState.test.mjs
 A	rora-frontend/src/main/contracts/installedClient.js
 M	rora-frontend/src/main/main.css
+M	rora-frontend/src/main/settings/SettingsPage.jsx
 M	rora-frontend/src/main/settings/components/SettingsDangerZone.jsx
 M	rora-frontend/src/main/utils/authProviders.js
 M	rora-frontend/src/main/utils/oauthErrorCopy.js
@@ -46,3 +50,4 @@ M	rora-frontend/src/platform/NativePlatformBridge.jsx
 M	rora-frontend/src/platform/mobileOAuth.js
 M	rora-frontend/src/platform/nativeBoundaries.test.mjs
 M	rora-frontend/src/platform/urlPolicy.js
+M	shared/legal/release.json

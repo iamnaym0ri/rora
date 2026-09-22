@@ -32,7 +32,7 @@ not modified here. The September 20 and 21 packets at `/home/iamnaym0ri/projects
 `p2.md` are **byte-identical** to Phase 1's recorded hashes. Hashes for every input are in
 [provenance.json](mobile-construction-phase-02-evidence/provenance.json).
 
-Exact changed paths (48: 23 added, 25 modified) are in
+Exact changed paths (53: 25 added, 28 modified) are in
 [changed-files.txt](mobile-construction-phase-02-evidence/changed-files.txt).
 
 A second executor is live in the same repository: Track A brief **A2c**
