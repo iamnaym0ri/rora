@@ -40,6 +40,12 @@ A second executor is live in the same repository: Track A brief **A2c**
 (`/home/iamnaym0ri/projects/docs/exeInstruct.md`, last edited the morning of 2026-09-22). It
 explicitly excludes Track B's zone, and this phase stayed out of Track A's.
 
+**Track A moved during this phase.** It was inspected at `876532b5` on
+`track-a/a2a-preview-system`; by the end of this phase the original checkout had advanced to
+`track-a/a2c-founding-metrics`. The overlap analysis in §2 is against the inspected point, and the
+integrator should recompute it against Track A's tip at integration time. The original checkout's
+five pre-existing dirty files were preserved throughout, and nothing in it was edited here.
+
 ### Context read before changing anything
 
 The Phase 1 report and its linked evidence (`inputs.json`, `changed-files.txt`,
@@ -369,6 +375,13 @@ Not attempted, and out of scope: full offline sync, background execution, picker
 | Apple through **real passport** — start, callback, replay, forged POST, nonce replay, cancel | **6/6 legs** |
 | Phase 1 privacy regression, re-run on this branch | **9/9 groups** |
 | Staging smoke (incl. credentialed SSE, logout invalidation) | **16 PASS** |
+
+**Environment note.** The retained `rora-b2-trial` Compose stack's `api` and `gateway` were
+**rebound from the Phase 1 worktree to this one** so the live checks would exercise Phase 2 code
+rather than Phase 1's. The named volumes, the restored schema and the synthetic fixtures were reused
+untouched — nothing was reset or recaptured. Phase 1 is closed and Track A uses its own disposable
+Postgres, so nothing else was using it. Whoever needs Phase 1's bindings back can point the same
+compose file at that worktree again.
 
 Evidence: [transport-http.json](mobile-construction-phase-02-evidence/transport-http.json),
 [provenance.json](mobile-construction-phase-02-evidence/provenance.json). The live checks ran
