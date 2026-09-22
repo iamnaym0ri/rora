@@ -16,6 +16,7 @@ import './platform/accountRequests.js';
 import { isNativeTrial } from './platform/native.js';
 import { nativeSessionBoundary, accountDocumentDestination } from './platform/sessionBoundary.js';
 import { cancelMobileOAuth } from './platform/mobileOAuth.js';
+import { ACCOUNT_STATUS, classifyAuthFailure, resolveAccountState } from './main/contracts/accountState.js';
 
 function wait(ms) {
   return new Promise((resolve) => {
@@ -72,6 +73,19 @@ export default function AuthProvider({ children }) {
     const [legalLoading, setLegalLoading] = useState(false);
     const [legalError, setLegalError] = useState("");
     const [legalAccepting, setLegalAccepting] = useState(false);
+    // Outcome of the last authoritative /me probe. Feeds resolveAccountState,
+    // which is what Phase 3 renders from.
+    const [probe, setProbe] = useState({ settled: false });
+    // Lets an unreachable-backend retry remember who was signed in without
+    // making `refreshUser` depend on render order.
+    const userRef = useRef(null);
+    // A correct password with 2FA on is a challenge, not a session. Tracked
+    // here so the account state can name it; the server is still the authority
+    // (req.session.pendingTwoFactor), and this flag grants nothing.
+    const [twoFactorPending, setTwoFactorPending] = useState(false);
+    // `refreshUser` is a plain function redefined each render; the retry
+    // callback stays stable by reaching it through a ref.
+    const refreshUserRef = useRef(null);
     const navigate = useNavigate();
     const location = useLocation();
     const realtimeAccountIdRef = useRef(null);
@@ -85,6 +99,9 @@ export default function AuthProvider({ children }) {
     useEffect(() => {
         navigateRef.current = navigate;
     }, [navigate]);
+    useEffect(() => {
+        userRef.current = user;
+    }, [user]);
 
     const setAuthedUser = (nextUser, source = "manual") => {
         const nativeAccount = nextUser?.id ? String(nextUser.id) : null;
@@ -111,6 +128,7 @@ export default function AuthProvider({ children }) {
             setLegalError("");
             setLegalAccepting(false);
             setUser(null);
+            setProbe({ settled: true, user: null });
             return;
         }
         const nextAccountId = String(nextUser.id ?? nextUser.userId ?? "").trim();
@@ -123,6 +141,7 @@ export default function AuthProvider({ children }) {
         realtimeAccountIdRef.current = nextAccountId || null;
         clearPendingOAuthIntent();
         setUser({ ...nextUser, source });
+        setProbe({ settled: true, user: nextUser });
     };
 
     //timeout useEffect
@@ -152,6 +171,7 @@ export default function AuthProvider({ children }) {
         const trace = String(pendingOAuth?.trace || "").trim();
 
         let authed = null;
+        let lastFailure = null;
         for (let index = 0; index < attemptDelays.length; index += 1) {
           const delay = attemptDelays[index];
           if (delay > 0) {
@@ -163,9 +183,11 @@ export default function AuthProvider({ children }) {
             const res = await axios.get("/rora/main/me", { withCredentials: true });
             if (cancelled) return;
             authed = res?.data?.user || null;
+            lastFailure = null;
             if (authed) break;
           } catch (error) {
             if (cancelled) return;
+            lastFailure = error;
             if (shouldRetryOAuthSession && import.meta.env.DEV) {
               console.warn("[oauth-session-retry] /me attempt failed", {
                 attempt: `${index + 1}/${attemptDelays.length}`,
@@ -182,11 +204,23 @@ export default function AuthProvider({ children }) {
 
         if (authed) {
           setAuthedUser(authed, shouldRetryOAuthSession ? "oauth-session" : "session");
+          setProbe({ settled: true, user: authed });
+          setLoading(false);
+          return;
+        }
+
+        // A backend we could not reach has told us nothing about the account.
+        // Signing the person out here is a guess, and on a phone — which cold
+        // starts offline routinely — it is usually the wrong one. Hold the
+        // session, surface a retryable state, and do not navigate anywhere.
+        if (lastFailure && classifyAuthFailure(lastFailure).status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE) {
+          setProbe({ settled: true, failure: lastFailure, lastKnownUser: null });
           setLoading(false);
           return;
         }
 
         setAuthedUser(null);
+        setProbe({ settled: true, failure: lastFailure, user: null });
         if (shouldRetryOAuthSession) {
           if (import.meta.env.DEV) {
             console.error("[oauth-session-retry] exhausted retries; redirecting to login", {
@@ -222,7 +256,11 @@ export default function AuthProvider({ children }) {
             // With 2FA on, a correct password is not a session yet — the server
             // returns a challenge and no user. Setting an undefined user here
             // would clear the auth state and look like a failed login.
-            if (res.data?.twoFactorRequired) return res.data;
+            if (res.data?.twoFactorRequired) {
+                setTwoFactorPending(true);
+                return res.data;
+            }
+            setTwoFactorPending(false);
             setAuthedUser(res.data.user, source);
             return res.data;
         } catch (err) {
@@ -235,6 +273,7 @@ export default function AuthProvider({ children }) {
     // cookie, so only the code travels.
     const verifyTwoFactor = async (code, source = "manual") => {
         const res = await axios.post("/rora/main/auth/2fa/verify", { code }, { withCredentials: true });
+        setTwoFactorPending(false);
         setAuthedUser(res.data.user, source);
         return res.data;
     };
@@ -267,12 +306,25 @@ export default function AuthProvider({ children }) {
                 return null;
             }
             if (!isNativeTrial()) console.error("Failed to refresh user:", err);
+            // Reaching nothing is not the same as being told "no". This runs on
+            // every native foreground, so clearing the account here logged
+            // people out for backgrounding the app on a bad connection. Record
+            // the retryable state and keep whoever we already had.
+            if (classifyAuthFailure(err).status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE) {
+                setProbe((previous) => ({
+                    settled: true,
+                    failure: err,
+                    lastKnownUser: previous?.user || userRef.current || null,
+                }));
+                return null;
+            }
             if (clearOnError) {
                 setAuthedUser(null);
             }
             return null;
         }
     };
+    refreshUserRef.current = refreshUser;
 
     const refreshLegalStatus = useCallback(async () => {
         if (!user?.id) {
@@ -360,6 +412,22 @@ export default function AuthProvider({ children }) {
     useAppearanceTheme(user);
     const shouldSuspendChildren = legalStatusPending || shouldShowLegalGate || shouldShowBirthdayGate || shouldShowRecovery;
 
+    // One name for the whole picture, projected from the server's own codes.
+    // The gates above still own what this provider renders; this is the stable
+    // value Phase 3 reads so it never re-derives an authorization decision.
+    const accountState = resolveAccountState({
+        probe,
+        legalStatus,
+        legalKnown: legalStatusKnown,
+        twoFactorPending,
+    });
+    // Retry for an unreachable backend. Never clears the account: an
+    // unsuccessful retry leaves the same retryable state in place.
+    const retryAccountState = useCallback(
+        () => refreshUserRef.current?.({ clearOnError: false, source: "retry" }),
+        [],
+    );
+
 
     return(
         <AuthContext.Provider value={{
@@ -376,6 +444,9 @@ export default function AuthProvider({ children }) {
             legalAccepting,
             refreshLegalStatus,
             acceptLegalPolicies,
+            accountState,
+            retryAccountState,
+            twoFactorPending,
         }}>
             {shouldSuspendChildren ? null : children}
             {legalStatusPending && !legalError ? <LoadingState fullScreen label="Loading Rora" /> : null}

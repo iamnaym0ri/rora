@@ -11,9 +11,15 @@ function generateToken() {
 
 function cookieOptions() {
   const allowInsecureLocalCookies = String(process.env.ALLOW_INSECURE_LOCAL_COOKIES || "").trim() === "1";
+  // `secure` is tied to the SAME flag as `sameSite`, exactly as the session
+  // cookie does it (server.js). SameSite=None without Secure is rejected
+  // outright by every current browser, so deriving `secure` from NODE_ENV
+  // instead meant a non-production HTTPS deployment — the mobile trial tier —
+  // issued a cookie the WebView threw away, failing every unsafe mutation
+  // while the session cookie survived. The two flags cannot disagree.
   return {
     sameSite: allowInsecureLocalCookies ? "lax" : "none",
-    secure: allowInsecureLocalCookies ? false : process.env.NODE_ENV === "production",
+    secure: !allowInsecureLocalCookies,
     path: "/",
     httpOnly: false,
   };

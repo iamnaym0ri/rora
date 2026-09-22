@@ -53,6 +53,7 @@ import connectorBridgeRouter from "./internalArch/connectorBridgeRouter.js";
 import { mountMediaGateway } from "./mediaArch/mediaRouter.js";
 import { startRealtimeBus, stopRealtimeBus } from "./realtimeArch/realtimeBus.js";
 import { drainAll as drainRealtime } from "./realtimeArch/realtimeHub.js";
+import { webViewAllowedOrigins } from "./mobileArch/webViewOrigins.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -132,6 +133,8 @@ const allowedOrigins = [
   normalizeOrigin(process.env.FRONTEND_URL),
   normalizeOrigin(process.env.FRONTEND_ORIGIN),
   ...parseOriginList(process.env.FRONTEND_ALLOWED_ORIGINS),
+  // Empty unless the mobile trial is configured on a non-production tier.
+  ...webViewAllowedOrigins().map((origin) => normalizeOrigin(origin)),
 ];
 const uniqueAllowedOrigins = Array.from(new Set(allowedOrigins.filter(Boolean)));
 
