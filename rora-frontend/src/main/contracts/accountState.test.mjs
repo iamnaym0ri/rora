@@ -26,10 +26,23 @@ test("an unreachable backend is not a logout", () => {
 
   assert.equal(state.status, ACCOUNT_STATUS.BACKEND_UNAVAILABLE);
   assert.equal(state.retryable, true);
-  assert.equal(state.allowsProtectedContent, false, "an unknown verdict must not reveal protected content");
   assert.equal(clearsAccountScope(state.status), false, "account-scoped state must survive an unreachable backend");
   assert.deepEqual(state.user, { id: 7 }, "the last known account is kept for the retry");
   assert.deepEqual(state.actions, [ACCOUNT_ACTION.RETRY]);
+});
+
+test("a connection that drops mid-session does not blank the screen", () => {
+  // Already signed in, then the connection went. Those bytes were authorized
+  // and delivered before the blip, and no new ones can arrive while the
+  // backend is unreachable, so hiding them buys nothing and costs the session.
+  const midSession = resolveAccountState({ ...activeInput, probe: settledFailure(transportError(), { id: 7 }) });
+  assert.equal(midSession.allowsProtectedContent, true);
+
+  // A cold start is the opposite case: nothing is known, so nothing shows.
+  const coldStart = resolveAccountState({ probe: settledFailure(transportError(), null) });
+  assert.equal(coldStart.status, ACCOUNT_STATUS.BACKEND_UNAVAILABLE);
+  assert.equal(coldStart.allowsProtectedContent, false, "an unknown account must never reveal protected content");
+  assert.equal(coldStart.user, null);
 });
 
 test("the server's own unavailable code maps to the same retryable state", () => {

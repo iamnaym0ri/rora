@@ -186,11 +186,17 @@ export function resolveAccountState({
   if (probe.failure) {
     const { status, code } = classifyAuthFailure(probe.failure);
     const data = probe.failure?.response?.data || {};
+    // A backend we could not reach tells us nothing about the account, so the
+    // last known user survives for the retry.
+    const lastKnown = status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE ? (probe.lastKnownUser || null) : null;
     return build(status, {
       code,
-      // A backend we could not reach tells us nothing about the account, so the
-      // last known user survives for the retry.
-      user: status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE ? (probe.lastKnownUser || null) : null,
+      user: lastKnown,
+      // Someone already signed in, whose connection then dropped, keeps the
+      // screen they were on: those bytes were authorized and delivered before
+      // the blip, and no new ones can arrive while the backend is unreachable.
+      // A COLD START is the opposite case — nothing is known, so nothing shows.
+      allowsProtectedContent: Boolean(lastKnown),
       pendingDeletion: data.pendingDeletion || null,
       suspendedUntil: data.suspended_until || null,
       appealEligible: data.appeal_eligible === true,

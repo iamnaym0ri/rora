@@ -50,6 +50,13 @@ never reached a verdict — offline, DNS, TLS, timeout, 5xx or 429. The last kno
 signed people out of a session the server still considered valid. Do not reintroduce that by
 treating every falsy `user` as signed out.
 
+`backend_unavailable` has one nuance worth knowing. If someone was **already signed in** when the
+connection dropped, `allowsProtectedContent` stays **true** and the screen they were on survives —
+those bytes were authorized and delivered before the blip, and no new ones can arrive while the
+backend is unreachable, so blanking the app buys nothing. On a **cold start**, where nothing is
+known, it is **false** and nothing protected renders. Design the offline state as a banner or an
+inline retry over the existing screen, not as a takeover.
+
 `classifyAuthFailure(error)` is exported if a surface needs to classify its own failed call the same
 way.
 
