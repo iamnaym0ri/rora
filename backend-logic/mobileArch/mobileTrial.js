@@ -1,4 +1,4 @@
-import { completedExistingLogin, completedPendingSignup, completedLinkProof, redeemableBrowserSession } from './handoffAccountState.js';
+import { completedExistingLogin, completedPendingSignup, completedLinkProof, completedTwoFactorChallenge, redeemableBrowserSession } from './handoffAccountState.js';
 import { Router } from 'express';
 import requireAuth from '../middlewares/requireAuth.js';
 import Redis from 'ioredis';
@@ -188,6 +188,24 @@ mobileTrialRouter.post('/redeem', async (req, res) => {
       return res.json({ outcome: OUTCOMES.SIGNUP, signupToken, provider: result.provider });
     }
 
+    if (result.outcome === OUTCOMES.TWO_FACTOR) {
+      // Move the CHALLENGE, never a session. The app still has to present the
+      // emailed code to the ordinary verify route, which is what actually
+      // establishes a session and re-runs every account gate.
+      const challengeSourceId = decryptField({ purpose: 'mobile-handoff', context: attempt, ciphertext: result.encryptedSessionId });
+      const challengeSource = await storeCall(req.sessionStore, 'get', challengeSourceId);
+      if (!completedTwoFactorChallenge(challengeSource, {})) throw new HandoffError('mobile_session_expired');
+      if (Number(challengeSource.pendingTwoFactor.userId) !== Number(result.userId)) throw new HandoffError();
+
+      await storeCall(req.sessionStore, 'destroy', challengeSourceId);
+      // A fresh app session carries the challenge, so a stale anonymous cookie
+      // cannot be reused alongside it.
+      await sessionCall(req.session, 'regenerate');
+      req.session.pendingTwoFactor = { ...challengeSource.pendingTwoFactor };
+      await sessionCall(req.session, 'save');
+      return res.json({ outcome: OUTCOMES.TWO_FACTOR, userId: result.userId });
+    }
+
     const sourceId = decryptField({ purpose: 'mobile-handoff', context: attempt, ciphertext: result.encryptedSessionId });
     const source = await storeCall(req.sessionStore, 'get', sourceId);
     if (!redeemableBrowserSession(source, result.userId)) throw new HandoffError('mobile_session_expired');
@@ -312,8 +330,25 @@ export function captureMobileTrialCallback(req, res, next) {
         return original(callbackUrl(config, context, result));
       }
 
+      // The provider matched an account but a second factor is outstanding.
+      // Checked BEFORE the success path, because a challenge and a session are
+      // mutually exclusive and only one of them can be true.
+      if (completedTwoFactorChallenge(req.session, context)) {
+        const encryptedSessionId = encryptField({ purpose: 'mobile-handoff', context: context.id, plaintext: req.sessionID });
+        const result = await store.complete(context, {
+          outcome: OUTCOMES.TWO_FACTOR,
+          userId: Number(req.session.pendingTwoFactor.userId),
+          encryptedSessionId,
+        });
+        // The browser session is holding a challenge, not a login. Cap it the
+        // same way, so an abandoned handoff cannot leave one lying around.
+        req.session.cookie.maxAge = CODE_TTL * 1000;
+        await sessionCall(req.session, 'save');
+        return original(callbackUrl(config, context, result));
+      }
+
       // Successful existing-account login rotates the session. Pending signup,
-      // linking, 2FA and provider errors cannot hand off an older browser login.
+      // linking and provider errors cannot hand off an older browser login.
       if (!completedExistingLogin(req.session, context) || digest(req.sessionID) === context.browserSession) {
         return original(callbackUrl(config, context, step));
       }

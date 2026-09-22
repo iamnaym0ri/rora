@@ -91,6 +91,11 @@ export async function finishMobileOAuth(value) {
   if (data.outcome === 'signup_continuation') {
     return { outcome: 'signup', signupToken: data.signupToken, provider: data.provider, next: '/register/complete' };
   }
+  // The provider matched, but a second factor is outstanding. No session
+  // exists yet; the app carries the challenge and must still present the code.
+  if (data.outcome === 'two_factor_continuation') {
+    return { outcome: 'two_factor', userId: data.userId, next: attempt.next };
+  }
   // A link changes no session at all. The caller refreshes its own view of the
   // connected providers; there is nothing to navigate to.
   if (data.outcome === 'link_proof') {

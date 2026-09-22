@@ -30,6 +30,13 @@ export default function NativePlatformBridge() {
         if (parseOAuthReturn(url)) {
           const result = await finishMobileOAuth(url);
           if (stopped || !result) return;
+          // A second factor is outstanding. Hand it to the sign-in screen with
+          // the SAME signal the web redirect uses, so the existing code form
+          // appears rather than a second one being built for native.
+          if (result.outcome === 'two_factor') {
+            current.current.navigate('/login?error=oauth_two_factor_required', { replace: true });
+            return;
+          }
           // A link changes no session, so there is nothing to verify and
           // nowhere to navigate. Tell the settings surface its providers moved.
           if (result.outcome === 'link') {

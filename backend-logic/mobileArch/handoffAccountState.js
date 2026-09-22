@@ -36,6 +36,34 @@ export function completedPendingSignup(session, { provider, startedAt = 0 } = {}
 }
 
 /**
+ * The provider matched a real account, and a second factor is outstanding.
+ *
+ * This is a login that is not finished, and the distinction is the whole point:
+ * the provider leg genuinely succeeded, so refusing it outright — which is what
+ * happened before — left the challenge stranded in a system browser the app
+ * cannot reach, and an account with 2FA enabled could never sign in on a phone.
+ *
+ * It is emphatically NOT a success marker. There is no session user, and
+ * `pendingTwoFactor` must be present and unexpired on its own terms. Redemption
+ * moves that challenge to the app and still requires the emailed code, so
+ * nothing here grants access.
+ */
+export function completedTwoFactorChallenge(session, { provider, startedAt = 0 } = {}, now = Date.now()) {
+  const marker = session?.oauthLast;
+  const pending = session?.pendingTwoFactor;
+  const expiresAt = Date.parse(pending?.expiresAt);
+  return Boolean(!session?.user?.id
+    && pending && Number.isInteger(Number(pending.userId)) && Number(pending.userId) > 0
+    && Number.isFinite(expiresAt) && expiresAt > now
+    && marker?.bucket === 'existing_identity_two_factor' && marker.intent === 'login'
+    && marker.matchedBy === 'oauth_identity'
+    && Number(marker.userId) === Number(pending.userId)
+    && ['google', 'discord'].includes(marker.provider)
+    && (!provider || marker.provider === provider)
+    && Number.isFinite(marker.at) && marker.at >= startedAt);
+}
+
+/**
  * The provider round trip proved an identity and did NOTHING else.
  *
  * The browser leg of a link is anonymous on purpose: the app is the

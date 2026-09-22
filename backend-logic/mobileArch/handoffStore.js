@@ -23,12 +23,25 @@ export class HandoffError extends Error {
  * only a verified provider identity, to be attached by the already-signed-in
  * app session to the account recorded when the attempt was created.
  */
-export const OUTCOMES = Object.freeze({ EXISTING_LOGIN: 'existing_login', SIGNUP: 'signup_continuation', LINK: 'link_proof' });
+export const OUTCOMES = Object.freeze({
+  EXISTING_LOGIN: 'existing_login',
+  TWO_FACTOR: 'two_factor_continuation',
+  SIGNUP: 'signup_continuation',
+  LINK: 'link_proof',
+});
 export const INTENTS = Object.freeze({ LOGIN: 'login', SIGNUP: 'signup', LINK: 'link' });
-const INTENT_OUTCOME = Object.freeze({
-  [INTENTS.LOGIN]: OUTCOMES.EXISTING_LOGIN,
-  [INTENTS.SIGNUP]: OUTCOMES.SIGNUP,
-  [INTENTS.LINK]: OUTCOMES.LINK,
+/**
+ * Which outcomes each intent may finish as.
+ *
+ * A login has two, because a correct provider round trip on an account with a
+ * second factor legitimately ends in a challenge rather than a session. Both
+ * are still logins; only one of them is done. Every other intent has exactly
+ * one, so a browser leg can never settle an attempt as something else.
+ */
+const INTENT_OUTCOMES = Object.freeze({
+  [INTENTS.LOGIN]: Object.freeze([OUTCOMES.EXISTING_LOGIN, OUTCOMES.TWO_FACTOR]),
+  [INTENTS.SIGNUP]: Object.freeze([OUTCOMES.SIGNUP]),
+  [INTENTS.LINK]: Object.freeze([OUTCOMES.LINK]),
 });
 /** sha256 hex, the shape signupEligibilityService derives from a session id. */
 const ELIGIBILITY_KEY = /^[a-f0-9]{64}$/;
@@ -59,7 +72,7 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
   return {
     async create({ challenge, state, provider, sessionId, intent = INTENTS.LOGIN, eligibilityKey = null, linkUserId = null }) {
       if (!validToken(challenge) || !validToken(state) || !['google', 'discord'].includes(provider) || !sessionId) throw new HandoffError();
-      if (!INTENT_OUTCOME[intent]) throw new HandoffError();
+      if (!INTENT_OUTCOMES[intent]) throw new HandoffError();
       // A signup attempt carries the app session's screened-birthday decision,
       // because the browser leg has a session of its own and would otherwise
       // arrive at the provider with no eligibility at all. Recorded here so the
@@ -102,10 +115,17 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
       // browser leg that somehow produced a login cannot complete a signup
       // attempt, and vice versa.
       const outcome = payload?.outcome;
-      if (!outcome || outcome !== INTENT_OUTCOME[intent]) throw new HandoffError();
+      if (!outcome || !(INTENT_OUTCOMES[intent] || []).includes(outcome)) throw new HandoffError();
 
       let settled;
       if (outcome === OUTCOMES.EXISTING_LOGIN) {
+        const { userId, encryptedSessionId } = payload;
+        if (!Number.isSafeInteger(userId) || userId <= 0 || !encryptedSessionId) throw new HandoffError();
+        settled = { userId, encryptedSessionId };
+      } else if (outcome === OUTCOMES.TWO_FACTOR) {
+        // A challenge, not a session. The sealed reference points at the
+        // browser session that holds the pending challenge; redemption moves
+        // it to the app and destroys the browser's copy.
         const { userId, encryptedSessionId } = payload;
         if (!Number.isSafeInteger(userId) || userId <= 0 || !encryptedSessionId) throw new HandoffError();
         settled = { userId, encryptedSessionId };
@@ -134,7 +154,7 @@ export function createHandoffStore(redis, { now = Date.now, randomToken = token 
       if (record.phase !== 'complete' || !validToken(proof.code) || !equal(record.codeHash, digest(proof.code))) throw new HandoffError();
       await swap(id, raw, null, 1);
       const outcome = record.outcome || OUTCOMES.EXISTING_LOGIN;
-      if (outcome === OUTCOMES.EXISTING_LOGIN) {
+      if (outcome === OUTCOMES.EXISTING_LOGIN || outcome === OUTCOMES.TWO_FACTOR) {
         return { outcome, userId: record.userId, encryptedSessionId: record.encryptedSessionId };
       }
       if (outcome === OUTCOMES.LINK) {
