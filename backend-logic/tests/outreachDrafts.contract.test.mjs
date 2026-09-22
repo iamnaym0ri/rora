@@ -87,6 +87,21 @@ function makeWorld({ start = Date.parse("2026-09-21T12:00:00Z") } = {}) {
     async listRecentlyEnded({ sinceIso }) {
       return [...drafts.values()].filter((d) => ["expired", "discarded"].includes(d.status) && d.ended_at >= sinceIso).map(clone);
     },
+    async listRedactableNames({ beforeIso, limit = 500 }) {
+      return [...drafts.values()]
+        .filter((d) => d.status !== "active" && d.ended_at && d.ended_at < beforeIso
+          && d.community_public_name !== "(removed)")
+        .slice(0, limit)
+        .map(clone);
+    },
+    // Conditional, exactly like the SQL update: active rows and already
+    // redacted rows match nothing and change nothing.
+    async redactCommunityName({ draftId }) {
+      const draft = drafts.get(Number(draftId));
+      if (!draft || draft.status === "active" || draft.community_public_name === "(removed)") return null;
+      draft.community_public_name = "(removed)";
+      return clone(draft);
+    },
     async listExcludedDraftCoordinates() {
       return [...drafts.values()].filter((d) => d.status !== "claimed").map((d) => ({ verse_id: d.verse_id, verse_slug: d.verse_slug }));
     },
@@ -424,6 +439,78 @@ describe("expiry job", () => {
 });
 
 // ── operator projection ─────────────────────────────────────────────────────
+
+describe("name retention (R3)", () => {
+  it("retires a community name 90 days after the draft ends, and keeps the row", async () => {
+    const world = makeWorld();
+    const kept = await reserveAndBind(world, { communityName: "Salt Line Writers" });
+    world.advance(30 * DAY + 1);
+    await world.service.expireOverdue();               // ends it
+    expect(world.drafts.get(kept.draft.id).status).toBe("expired");
+    expect(world.drafts.get(kept.draft.id).community_public_name).toBe("Salt Line Writers");
+
+    world.advance(89 * DAY);
+    const before = await world.service.expireOverdue();
+    expect(before).toMatchObject({ namesDue: 0, namesRedacted: 0 });
+    expect(world.drafts.get(kept.draft.id).community_public_name).toBe("Salt Line Writers");
+
+    world.advance(1 * DAY + 1);
+    const after = await world.service.expireOverdue();
+    expect(after).toMatchObject({ namesDue: 1, namesRedacted: 1 });
+
+    const row = world.drafts.get(kept.draft.id);
+    expect(row.community_public_name).toBe("(removed)");
+    // The record survives: same id, same timestamps, same lifecycle.
+    expect(row).toMatchObject({
+      id: kept.draft.id,
+      verse_id: kept.verse.verse_id,
+      verse_slug: kept.draft.verse_slug,
+      status: "expired",
+      ended_reason: "expired",
+      created_at: kept.draft.created_at,
+      expires_at: kept.draft.expires_at,
+    });
+    expect(row.ended_at).toBeTruthy();
+    expect(world.drafts.size).toBe(1);
+  });
+
+  it("is idempotent: a second run redacts nothing", async () => {
+    const world = makeWorld();
+    await reserveAndBind(world, { communityName: "Harbour Frames" });
+    world.advance(30 * DAY + 1);
+    await world.service.expireOverdue();
+    world.advance(91 * DAY);
+
+    const first = await world.service.redactEndedNames();
+    expect(first).toMatchObject({ due: 1, redacted: 1, lostRace: 0 });
+    const second = await world.service.redactEndedNames();
+    expect(second).toMatchObject({ due: 0, redacted: 0, lostRace: 0 });
+  });
+
+  it("never touches a live draft, however old", async () => {
+    const world = makeWorld();
+    const live = await reserveAndBind(world, { communityName: "Quiet Coast Collective" });
+    // Older than the retention window but still active: expiry has not run.
+    world.advance(200 * DAY);
+    const due = await world.model.listRedactableNames({
+      beforeIso: new Date(world.now() - 90 * DAY).toISOString(),
+    });
+    expect(due).toHaveLength(0);
+    expect(await world.model.redactCommunityName({ draftId: live.draft.id })).toBeNull();
+    expect(world.drafts.get(live.draft.id).community_public_name).toBe("Quiet Coast Collective");
+  });
+
+  it("retires a discarded draft's name on the same clock as an expired one", async () => {
+    const world = makeWorld();
+    const built = await reserveAndBind(world, { communityName: "The Frame Club" });
+    await world.service.discardDraft({ draftId: built.draft.id, operatorUserId: OPERATOR });
+    expect(world.drafts.get(built.draft.id).status).toBe("discarded");
+    world.advance(91 * DAY);
+    const report = await world.service.expireOverdue();
+    expect(report.namesRedacted).toBe(1);
+    expect(world.drafts.get(built.draft.id).community_public_name).toBe("(removed)");
+  });
+});
 
 describe("operator panel projection", () => {
   it("re-reveals the link for live drafts only, and never exposes the hash or seal", async () => {

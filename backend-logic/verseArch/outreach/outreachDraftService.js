@@ -38,6 +38,7 @@ import { logger as defaultLogger } from "../../shared/logger.js";
 import {
   DRAFT_ENDED_REASON,
   DRAFT_STATUS,
+  NAME_RETENTION_DAYS,
   OUTREACH_RECIPES,
   effectiveDraftStatus,
   generateDraftSlug,
@@ -63,6 +64,8 @@ export const OUTREACH_ERROR = Object.freeze({
 export const STALE_RESERVATION_MS = 15 * 60 * 1000;
 // How far back the expiry job re-checks that ended drafts' Verses were closed.
 export const RECLOSE_WINDOW_MS = 45 * 24 * 60 * 60 * 1000;
+/** How long a community's public name survives after its draft ends (R3). */
+export const NAME_RETENTION_MS = NAME_RETENTION_DAYS * 24 * 60 * 60 * 1000;
 const SLUG_ATTEMPTS = 6;
 const BIND_BACKOFF_MS = Object.freeze([150, 500]);
 const UNIQUE_VIOLATION = "23505";
@@ -342,11 +345,36 @@ export function makeOutreachDraftService(deps) {
    *   2. re-close any recently ended draft whose Verse is somehow still open;
    *   3. reconcile reservations a dead request left unbound.
    */
+  /**
+   * Retention (R3): ninety days after a draft ends, its community name is
+   * replaced by a marker. The row, its id and its timestamps survive — this
+   * forgets the community, it does not erase the record. Conditional and
+   * therefore idempotent; a second run redacts nothing.
+   */
+  async function redactEndedNames({ limit = 500 } = {}) {
+    const cutoff = iso(now() - NAME_RETENTION_MS);
+    const due = await model.listRedactableNames({ beforeIso: cutoff, limit });
+    let redacted = 0;
+    let lostRace = 0;
+    for (const draft of due) {
+      try {
+        const updated = await model.redactCommunityName({ draftId: draft.id });
+        updated ? (redacted += 1) : (lostRace += 1);
+      } catch (error) {
+        logger.warn({ err: error, draftId: draft.id, where: "outreachDraft.redactName" },
+          "Could not retire an outreach draft's community name");
+        lostRace += 1;
+      }
+    }
+    return { due: due.length, redacted, lostRace, truncated: due.length === limit };
+  }
+
   async function expireOverdue({ limit = 200 } = {}) {
     const startedAt = now();
     const report = {
       expired: 0, lostRace: 0, closed: 0, closeFailed: 0,
       reclosed: 0, reconciled: 0, reconciledVerses: 0,
+      namesRedacted: 0, namesDue: 0,
     };
 
     const overdue = await model.listOverdueActive({ nowIso: iso(startedAt), limit });
@@ -375,11 +403,16 @@ export function makeOutreachDraftService(deps) {
       if (closure.attempted) closure.ok ? (report.reconciledVerses += 1) : (report.closeFailed += 1);
     }
 
+    const names = await redactEndedNames();
+    report.namesDue = names.due;
+    report.namesRedacted = names.redacted;
+
     return report;
   }
 
   return {
     storeAvailable,
+    redactEndedNames,
     reserveDraft,
     bindDraftVerse,
     abandonReservation,
