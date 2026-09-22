@@ -139,10 +139,79 @@ check("both extractors agree on the field set", () => {
   assert.deepEqual(g, d, "the callback treats these interchangeably, so they must match");
 });
 
-check("provider allowlist covers exactly the two live providers", () => {
-  assert.deepEqual([...SUPPORTED_PROVIDERS].sort(), ["discord", "google"]);
+check("provider allowlist covers exactly the three wired providers", () => {
+  // handleOAuthCallback refuses any provider not named here, so this list — not
+  // the route table and not the strategy registration — is what decides whether
+  // a provider can reach an account at all.
+  assert.deepEqual([...SUPPORTED_PROVIDERS].sort(), ["apple", "discord", "google"]);
   assert.equal(isValidProvider("GOOGLE"), true);
+  assert.equal(isValidProvider("APPLE"), true);
   assert.equal(isValidProvider("facebook"), false);
+});
+
+check("REGRESSION: provider display names are a map, not a two-way ternary", async () => {
+  // `p === "google" ? "Google" : "Discord"` labelled every provider that was
+  // not Google as Discord. Adding a third provider turned that into telling an
+  // Apple user to sign in with a service they have never used.
+  const { describeProviders } = await import("../roraArch/contracts/oauthContracts.js");
+  assert.equal(describeProviders(["apple"]), "Apple");
+  assert.equal(describeProviders(["google"]), "Google");
+  assert.equal(describeProviders(["discord"]), "Discord");
+  assert.equal(describeProviders(["google", "apple"]), "Google or Apple");
+  assert.equal(describeProviders(["facebook"]), "another sign-in method");
+});
+
+const { extractAppleProfile, parseAppleUserPayload } =
+  await import("../roraArch/contracts/oauthContracts.js");
+
+// What verifyAppleIdToken returns once an id_token has been checked. Apple has
+// no profile endpoint — this IS the profile.
+const APPLE_IDENTITY = {
+  provider: "apple",
+  subject: "001234.fedcba9876543210fedcba9876543210.1234",
+  email: "ada@example.com",
+  emailVerified: true,
+  isPrivateEmail: false,
+};
+
+check("apple profile normalizes to the same shape as the other two", () => {
+  const out = extractAppleProfile(
+    APPLE_IDENTITY,
+    '{"name":{"firstName":"Ada","lastName":"Lovelace"},"email":"ada@example.com"}',
+  );
+  assert.equal(out.provider, "apple");
+  assert.equal(out.providerUserId, "001234.fedcba9876543210fedcba9876543210.1234");
+  assert.equal(out.email, "ada@example.com");
+  assert.equal(out.emailVerified, true);
+  assert.equal(out.name, "Ada Lovelace");
+  assert.equal(out.avatar, null, "Apple never supplies a photo");
+  assert.deepEqual(
+    Object.keys(out).sort(),
+    Object.keys(extractGoogleProfile(GOOGLE_PROFILE)).sort(),
+    "the callback treats all three interchangeably, so the field sets must match",
+  );
+});
+
+check("REGRESSION: an already-parsed Apple name payload survives a second pass", () => {
+  // The callback parses Apple's `user` field and hands the RESULT to
+  // extractAppleProfile, which parses again. Reading only Apple's nested wire
+  // shape made that second pass return empty strings — and because Apple sends
+  // a name exactly once, ever, the name would have been lost permanently.
+  const parsed = parseAppleUserPayload('{"name":{"firstName":"Ada","lastName":"Lovelace"}}');
+  assert.equal(extractAppleProfile(APPLE_IDENTITY, parsed).name, "Ada Lovelace");
+});
+
+check("a repeat Apple login carries no name and must not invent one", () => {
+  assert.equal(extractAppleProfile(APPLE_IDENTITY, null).name, null);
+  assert.equal(extractAppleProfile(APPLE_IDENTITY, "").name, null);
+});
+
+check("SECURITY: Apple's unsigned user payload cannot set the email", () => {
+  const out = extractAppleProfile(
+    APPLE_IDENTITY,
+    '{"name":{"firstName":"Mal"},"email":"victim@example.com"}',
+  );
+  assert.equal(out.email, "ada@example.com", "only the signed id_token decides the address");
 });
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -340,6 +409,124 @@ check("both strategies are registered behind an env guard", () => {
   assert.ok(passportSrc.includes("DISCORD_CLIENT_ID"));
 });
 
+// ── Apple ────────────────────────────────────────────────────────────
+
+check("Apple is registered behind a complete env guard and fails closed", () => {
+  // Every one of these is required. A partial configuration must leave the
+  // strategy unregistered, so the start route answers oauth_provider_unavailable
+  // instead of throwing "Unknown authentication strategy" out of passport.
+  for (const name of ["APPLE_CLIENT_ID", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_CALLBACK_URL"]) {
+    assert.ok(passportSrc.includes(name), `Apple guard must require ${name}`);
+  }
+  assert.ok(/APPLE_CONFIGURED\s*=\s*Boolean\(/.test(passportSrc), "the guard must be an explicit all-present check");
+});
+
+check("Apple's client secret is minted, never a static string", () => {
+  // Apple does not issue a client secret. It issues a .p8 key, and the secret
+  // is a short-lived ES256 JWT signed with it. A static value here would expire
+  // and take Apple sign-in down with no other symptom.
+  assert.ok(passportSrc.includes("createAppleClientSecretProvider"));
+  assert.ok(
+    /clientSecret:\s*\(\)\s*=>\s*clientSecretProvider\.get\(\)/.test(passportSrc),
+    "the secret must be resolved per exchange so it can be re-minted before expiry",
+  );
+});
+
+check("Apple's callback is a POST, with its own urlencoded parser", () => {
+  // response_mode=form_post is mandatory once name/email scopes are requested,
+  // so Apple returns the person by submitting a form. The app installs only
+  // express.json() globally, so without this the body is empty and every Apple
+  // sign-in fails on a missing code.
+  assert.ok(
+    /router\.post\(\s*"\/auth\/apple\/callback"/.test(controllerSrc),
+    "Apple's callback must be registered for POST",
+  );
+  assert.ok(
+    /express\.urlencoded\(\{\s*extended:\s*false/.test(controllerSrc),
+    "the POST body is application/x-www-form-urlencoded and needs a parser",
+  );
+});
+
+check("redirecting away from Apple's POST callback is a 303", () => {
+  assert.ok(
+    /original\(303,\s*args\[0\]\)/.test(controllerSrc),
+    "a 302 after a POST relies on a browser deviation rather than the spec",
+  );
+});
+
+check("Apple rides the SAME callback handler as the other providers", () => {
+  // The whole point: login, signup and linking all run through the existing
+  // gates. A parallel identity path would need its own copy of every check.
+  const block = controllerSrc.slice(controllerSrc.indexOf("appleCallbackHandlers"));
+  assert.ok(
+    /authOnboarding\.handleOAuthCallback\(req,\s*res,\s*user\)/.test(block),
+    "Apple must not have its own identity path",
+  );
+  assert.ok(controllerSrc.includes('requireStrategy("apple"'), "start must be guarded like the others");
+  assert.ok(controllerSrc.includes('/auth/connect/apple/start'), "linking must exist for Apple too");
+});
+
+check("Apple asks for the name scope, which is a one-time offer", () => {
+  // Apple supplies a person's name on the FIRST authorization only. Drop the
+  // scope and every Apple account arrives nameless, permanently.
+  assert.ok(/login:\s*\{[^}]*apple:\s*\["name",\s*"email"\]/s.test(controllerSrc));
+  assert.ok(/connect:\s*\{[^}]*apple:\s*\["name",\s*"email"\]/s.test(controllerSrc));
+});
+
+check("Apple's cross-site POST callback is exempted from CSRF, and only that path", () => {
+  // Apple submits the form itself, so no correct client can ever attach the
+  // double-submit header. The replacement protection is the session-bound
+  // single-use OAuth state plus the nonce inside the signed id_token — the
+  // same protection the Google and Discord GET callbacks already rely on.
+  const csrfSrc = readFileSync(repoFile("middlewares/csrfDoubleSubmit.js"), "utf8");
+  assert.ok(
+    csrfSrc.includes('"/rora/main/auth/apple/callback"'),
+    "without this the callback answers 403 csrf_invalid on every sign-in",
+  );
+  assert.ok(
+    /CROSS_SITE_PROVIDER_CALLBACKS\.includes\(req\.path\)/.test(csrfSrc),
+    "must be an EXACT path match; a startsWith entry could be widened by a crafted suffix",
+  );
+});
+
+check("the Apple strategy uses no private class fields", () => {
+  // passport runs Object.create(strategy) and calls authenticate() on the
+  // DERIVED object (passport/lib/middleware/authenticate.js:195). Private
+  // fields live on the instance and are unreachable through that prototype
+  // link, so a `#field` here throws on the first sign-in and never before.
+  const strategySrc = readFileSync(repoFile("roraArch/services/appleOAuthStrategy.js"), "utf8");
+  assert.ok(
+    !/this\.#/.test(strategySrc),
+    "a private field would be unreachable from passport's derived strategy object",
+  );
+});
+
+check("the Apple round trip is protected by state AND a nonce", () => {
+  const strategySrc = readFileSync(repoFile("roraArch/services/appleOAuthStrategy.js"), "utf8");
+  assert.ok(/stateStore/.test(strategySrc) && /verifyState\(/.test(strategySrc), "state must be verified");
+  assert.ok(/requireNonce:\s*true/.test(strategySrc), "the nonce check must not be optional");
+  assert.ok(
+    /consumeNonce\(req/.test(strategySrc),
+    "the nonce must be single-use or it is not a replay defence",
+  );
+  assert.ok(
+    passportSrc.includes('new OAuthStateStore("apple")'),
+    "Apple must use the same expiring, account-bound state store as Discord",
+  );
+});
+
+check("the Apple id_token verifier accepts RS256 only", () => {
+  // The alg-confusion guard. A verifier that let the token choose its own
+  // algorithm accepts `alg: "none"`, which anyone can mint.
+  const identitySrc = readFileSync(repoFile("roraArch/contracts/appleIdentity.js"), "utf8");
+  assert.ok(/header\.alg\s*!==\s*"RS256"/.test(identitySrc));
+  assert.ok(/APPLE_ISSUER\s*=\s*"https:\/\/appleid\.apple\.com"/.test(identitySrc));
+  assert.ok(
+    /AUDIENCE_NOT_CONFIGURED/.test(identitySrc),
+    "an unset client id must fail closed, never be read as 'accept any aud'",
+  );
+});
+
 check("start routes are guarded against an unregistered strategy", () => {
   assert.ok(
     controllerSrc.includes("requireStrategy"),
@@ -365,6 +552,7 @@ for (const src of [serviceSrc, controllerSrc]) {
 // Emitted via template literal: `${provider}_failed`.
 emitted.add("google_failed");
 emitted.add("discord_failed");
+emitted.add("apple_failed");
 
 // Codes that belong to other surfaces (appeals, rate limiting) and never reach
 // an OAuth screen as `?error=`.
@@ -426,13 +614,24 @@ check("provider names are never guessed as Discord by default", async () => {
 
 const flagsSrc = readFileSync(frontendFile("src/main/utils/authProviders.js"), "utf8");
 
-check("both providers are on by default", () => {
+check("both live providers are on by default", () => {
   assert.ok(
     /google:\s*envFlag\(import\.meta\.env\.VITE_AUTH_GOOGLE_ENABLED,\s*true\)/.test(flagsSrc),
     "Google is live on the backend; the frontend default must match reality",
   );
   assert.ok(
     /discord:\s*envFlag\(import\.meta\.env\.VITE_AUTH_DISCORD_ENABLED,\s*true\)/.test(flagsSrc),
+  );
+});
+
+check("Apple is OFF by default, because there is no Apple registration yet", () => {
+  // The same rule the Google default follows: the flag states what is actually
+  // reachable. With no Services ID and no key, a default of true would put a
+  // button on the login screen whose only possible outcome is
+  // "Apple sign-in is unavailable".
+  assert.ok(
+    /apple:\s*envFlag\(import\.meta\.env\.VITE_AUTH_APPLE_ENABLED,\s*false\)/.test(flagsSrc),
+    "Apple must stay off until the Apple Developer setup is finished",
   );
 });
 

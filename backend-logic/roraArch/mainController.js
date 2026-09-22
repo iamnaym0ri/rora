@@ -414,11 +414,24 @@ function beginOAuth(provider, strategy, options = {}, forcedIntent = "") {
  * different actions.
  */
 function classifyOAuthFailure(provider, err, info, req) {
-  const providerError = String(req?.query?.error || "").trim().toLowerCase();
+  // Apple posts its outcome in a form body rather than the query string
+  // (response_mode=form_post), so a cancelled Apple sign-in would otherwise
+  // read as a generic failure. Google and Discord always populate the query,
+  // so for them this reads exactly as it did before.
+  const providerError = String(req?.query?.error || req?.body?.error || "").trim().toLowerCase();
   if (providerError === "access_denied" || providerError === "user_cancelled_login") {
     return "oauth_cancelled";
   }
   if (providerError) return "oauth_provider_refused";
+
+  // An id_token that did not verify is its own outcome, and a distinct one:
+  // the provider answered, the round trip completed, and the thing it handed
+  // us was not a valid assertion about anybody. Classified before the text
+  // sniffing below, because several of the verification reasons contain words
+  // ("state" is not one, but "token" is) that would be read as something else.
+  if (err?.name === "AppleIdentityError" || info?.name === "AppleIdentityError") {
+    return "oauth_identity_unverified";
+  }
 
   const text = `${err?.message || ""} ${err?.name || ""} ${info?.message || ""}`.toLowerCase();
   if (text.includes("state")) return "oauth_state_mismatch";
@@ -482,8 +495,12 @@ function logOAuthCallbackEntry(provider) {
     const debugRequested = snapshot?.debugRequested === true;
     const intent = normalizeOAuthIntent(snapshot?.intent || req.query?.intent);
     const sessionUserId = Number(req.session?.user?.id) || null;
-    const hasCode = Boolean(String(req.query?.code || "").trim());
-    const hasState = Boolean(String(req.query?.state || "").trim());
+    // Query first, body second — identical output for Google and Discord,
+    // which only ever use the query. Apple's form_post callback puts both of
+    // these in the body, and a log line that always said hasCode:false would
+    // make a working Apple sign-in look like a broken one.
+    const hasCode = Boolean(String(req.query?.code || req.body?.code || "").trim());
+    const hasState = Boolean(String(req.query?.state || req.body?.state || "").trim());
 
     logger.info(
       {
@@ -967,14 +984,21 @@ router.use('/mobile-trial', mobileTrialRouter);
 // what populates the connector card — and a permission prompt is far easier to
 // justify on a button that says "Connect Discord" than on one that says
 // "Continue with Discord".
+//
+// Apple asks for the same thing in both flows, and `name` is not optional
+// greed: Apple supplies a person's name on the FIRST authorization only, in
+// the callback body, and never again. Dropping the scope would mean every
+// Apple account arriving with no name at all, for ever.
 const OAUTH_SCOPES = {
   login: {
     google: ["profile", "email"],
     discord: ["identify", "email"],
+    apple: ["name", "email"],
   },
   connect: {
     google: ["profile", "email"],
     discord: ["identify", "email"],
+    apple: ["name", "email"],
   },
 };
 
@@ -1022,6 +1046,104 @@ for (const provider of ["google", "discord"]) {
     beginOAuth(provider, provider, { scope: OAUTH_SCOPES.connect[provider] }, "connect"),
   );
 }
+
+// ─── OAuth: Apple ────────────────────────────────────────────────────
+//
+// Apple is registered outside the loop above because the loop assumes a GET
+// callback and Apple's is a POST. Everything else is deliberately identical:
+// the same start guard, the same intent stashing, the same
+// `handleOAuthCallback`, the same failure redirects. Apple is a third way into
+// the SAME identity path, not a second identity path.
+//
+// WHY THE CALLBACK IS A POST
+// Requesting the `name` or `email` scope obliges Apple to use
+// `response_mode=form_post`: instead of redirecting the browser back with a
+// query string, Apple renders a form on appleid.apple.com and submits it to us.
+// Three consequences, each handled below:
+//
+//   1. The body is `application/x-www-form-urlencoded`. The app only installs
+//      `express.json()` globally, so this route brings its own parser. It is
+//      scoped to this route so no other endpoint's body handling changes.
+//   2. Redirecting away from a POST must be 303, not 302. Browsers do convert
+//      a 302-after-POST into a GET in practice, but that is a deviation from
+//      the spec they all happen to share rather than a guarantee. 303 says
+//      exactly what we mean. `handleOAuthCallback` and the failure paths all
+//      call `res.redirect(url)` with a single argument, so the status is
+//      forced here rather than threaded through every call site.
+//   3. It is a CROSS-SITE POST, which has two implications worth stating
+//      plainly. The session cookie must be `SameSite=None; Secure` to survive
+//      it — production is (server.js), a local run with
+//      ALLOW_INSECURE_LOCAL_COOKIES=1 is not, and Apple sign-in therefore
+//      cannot complete on such a run. And the CSRF double-submit header can
+//      never be present, because Apple submits the form; that route is
+//      exempted in middlewares/csrfDoubleSubmit.js, where the reasoning and
+//      the replacement protection are written out.
+
+/**
+ * Force `res.redirect(url)` to answer 303 for the rest of this request.
+ *
+ * Installed before `captureMobileTrialCallback`, so the mobile-trial wrapper
+ * captures this patched version and its own redirects are 303 too.
+ */
+function seeOtherRedirects(req, res, next) {
+  const original = res.redirect.bind(res);
+  res.redirect = (...args) => (
+    args.length === 1 && typeof args[0] === "string"
+      ? original(303, args[0])
+      : original(...args)
+  );
+  next();
+}
+
+// 64kb is far more than Apple's largest realistic callback (a code, an
+// id_token, a state and a small JSON name blob) and far less than anything
+// worth trying to exhaust memory with.
+const appleCallbackBody = express.urlencoded({ extended: false, limit: "64kb" });
+
+const appleCallbackHandlers = [
+  seeOtherRedirects,
+  captureMobileTrialCallback,
+  logOAuthCallbackEntry("apple"),
+  oauthCallback("apple", {
+    onFailure: (req, code) => (
+      req.session?.oauthIntent?.intent === "connect"
+        ? oauthConnectFailureRedirect(req, code, "apple_connect_passport_failure", "apple")
+        : oauthFailureRedirect(req, code, "apple_passport_failure", "apple")
+    ),
+    onSuccess: (req, res, user) => authOnboarding.handleOAuthCallback(req, res, user),
+  }),
+];
+
+router.get(
+  "/auth/apple/start",
+  prepareMobileTrialOAuth("apple"),
+  async (req, res, next) => {
+    if (String(req.query?.intent || "").toLowerCase() === "signup") {
+      try { await assertSignupEligibility(req); }
+      catch (error) { return res.redirect(appendQueryParams(resolveFrontendRedirectTarget(undefined, "/register"), { error: error.status ? error.code : "eligibility_unavailable" })); }
+    }
+    next();
+  },
+  requireStrategy("apple", oauthErrorBase),
+  beginOAuth("apple", "apple", { scope: OAUTH_SCOPES.login.apple }),
+);
+
+router.post("/auth/apple/callback", appleCallbackBody, ...appleCallbackHandlers);
+
+// The same handler on GET. Apple only uses form_post while we request scopes,
+// so this should never fire — but a 404 with a raw HTML body is the worst
+// possible answer on an auth surface, and the strategy already reads the code
+// and state from the query when they arrive that way. If Apple ever returns
+// query-mode (or somebody opens the URL by hand), this lands them on the login
+// screen with a sentence instead.
+router.get("/auth/apple/callback", ...appleCallbackHandlers);
+
+router.get(
+  "/auth/connect/apple/start",
+  requireAuthForRedirect,
+  requireStrategy("apple", oauthConnectBase),
+  beginOAuth("apple", "apple", { scope: OAUTH_SCOPES.connect.apple }, "connect"),
+);
 
 // Unlinking a provider. POST rather than DELETE because it carries a password
 // in the body, and a reauthenticated write is not a plain resource deletion.

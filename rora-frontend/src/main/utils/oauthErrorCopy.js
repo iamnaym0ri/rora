@@ -23,6 +23,7 @@
 export const OAUTH_PROVIDER_LABELS = {
   google: "Google",
   discord: "Discord",
+  apple: "Apple",
   spotify: "Spotify",
 };
 
@@ -133,6 +134,17 @@ const CODES = {
     variant: "is-error",
     action: "retry",
   }),
+  // Apple's own shape of failure. Apple does not hand us a profile to read —
+  // it hands us a signed token, and this is what "the signature, the audience,
+  // the expiry or the one-time nonce did not check out" looks like from the
+  // outside. Deliberately says nothing about WHICH check failed: the person
+  // cannot act on that and anyone probing the callback should not learn it.
+  oauth_identity_unverified: (p) => ({
+    title: `Couldn't confirm that ${p} sign-in`,
+    message: `${p} sent us a sign-in we couldn't verify, so we stopped rather than guess. Nothing was changed. Try again from this page — if it keeps happening, sign in with your email and password.`,
+    variant: "is-error",
+    action: "retry",
+  }),
   oauth_provider_unavailable: (p) => ({
     title: `${p} sign-in is unavailable`,
     message: `${p} sign-in isn't switched on right now. Use your email and password, or another provider.`,
@@ -153,6 +165,7 @@ const CODES = {
   }),
   google_failed: () => CODES.oauth_failed("Google"),
   discord_failed: () => CODES.oauth_failed("Discord"),
+  apple_failed: () => CODES.oauth_failed("Apple"),
   not_authenticated: () => ({
     title: "Please sign in first",
     message: "That action needs you to be signed in.",
@@ -193,6 +206,7 @@ const CODES = {
   }),
   google_link_failed: () => CODES.connect_failed("Google"),
   discord_link_failed: () => CODES.connect_failed("Discord"),
+  apple_link_failed: () => CODES.connect_failed("Apple"),
 
   // ── Connectors (Spotify and anything that follows it) ───────────────
   // A connector round trip fails in the same shapes as sign-in, so it reads

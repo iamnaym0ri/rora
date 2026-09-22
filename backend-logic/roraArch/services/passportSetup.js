@@ -1,15 +1,18 @@
 import {discordImportRequested,mayReadDiscordConnections} from "../contracts/discordImport.js";
 /**
- * Passport Setup — Google + Discord OAuth strategies.
+ * Passport Setup — Google + Discord + Apple OAuth strategies.
  *
  * Uses passport.authenticate({ session: false }) to avoid Passport's
  * own session serialization — we use our existing req.session.user model.
  */
 
+import { readFileSync } from "node:fs";
 import passport from "passport";
 import { OAuthStateStore } from "../contracts/oauthStateStore.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { Strategy as DiscordStrategy } from "passport-discord-auth";
+import { AppleStrategy } from "./appleOAuthStrategy.js";
+import { createAppleClientSecretProvider } from "../contracts/appleClientSecret.js";
 import {
   extractGoogleProfile,
   extractDiscordProfile,
@@ -162,6 +165,127 @@ if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
   logger.info("Discord strategy registered");
 } else {
   logger.warn("Discord OAuth not configured - missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET");
+}
+
+// ─── Apple Strategy ──────────────────────────────────────────────────
+//
+// Sign in with Apple exists because Apple's App Review guideline 4.8 requires
+// an equivalent privacy-focused login wherever an app offers third-party
+// sign-in, and Rora offers Google and Discord. Without it the iOS build is
+// rejected.
+//
+// Four things are genuinely different from the two strategies above, and each
+// one is handled where it belongs:
+//
+//   1. THE CLIENT SECRET IS NOT A STRING. Apple issues a `.p8` ES256 private
+//      key; the secret is a JWT minted from it that expires. The provider below
+//      mints on demand and re-mints before expiry, so nothing has to remember
+//      to rotate it. It is never logged.
+//   2. THE CALLBACK IS A POST, because asking for the `name`/`email` scopes
+//      forces `response_mode=form_post`. The route in mainController.js mounts
+//      its own urlencoded parser for exactly this reason, and the callback
+//      answers 303 so the browser converts the POST into a GET on the way to
+//      the SPA.
+//   3. THE IDENTITY IS AN id_token. There is no profile endpoint to call; the
+//      signed JWT is the whole answer, and appleIdentity.js verifies it.
+//   4. CSRF STATE IS NOT A CONSTRUCTOR FLAG HERE. Google and Discord pass
+//      `state: true` because they sit on passport-oauth2, which picks a state
+//      store in its constructor. This strategy is ours, so it takes the
+//      OAuthStateStore directly and ALWAYS uses it — there is no way to
+//      configure it off. It adds a per-attempt `nonce` on top, echoed inside
+//      the signed token, which is protection Google and Discord do not have.
+//
+// Disabled by default: with no Apple registration in place, none of these
+// variables are set and the strategy simply is not registered — the start
+// route then lands on `oauth_provider_unavailable`, exactly like an
+// unconfigured Google would.
+
+const APPLE_PRIVATE_KEY = (() => {
+  const inline = String(process.env.APPLE_PRIVATE_KEY || "").trim();
+  if (inline) return inline;
+  const path = String(process.env.APPLE_PRIVATE_KEY_PATH || "").trim();
+  if (!path) return "";
+  try {
+    // Read once, at boot. A .p8 on disk is how a VPS deploy usually holds it;
+    // a failure here must not be silent, because the symptom otherwise is
+    // "Apple sign-in is unavailable" with no reason anywhere.
+    return readFileSync(path, "utf8");
+  } catch (err) {
+    logger.error({ err, context: "oauth.apple" }, "APPLE_PRIVATE_KEY_PATH could not be read");
+    return "";
+  }
+})();
+
+const APPLE_CONFIGURED = Boolean(
+  process.env.APPLE_CLIENT_ID
+  && process.env.APPLE_TEAM_ID
+  && process.env.APPLE_KEY_ID
+  && APPLE_PRIVATE_KEY
+  && process.env.APPLE_CALLBACK_URL,
+);
+
+if (APPLE_CONFIGURED) {
+  try {
+    const clientSecretProvider = createAppleClientSecretProvider({
+      teamId: process.env.APPLE_TEAM_ID,
+      clientId: process.env.APPLE_CLIENT_ID,
+      keyId: process.env.APPLE_KEY_ID,
+      privateKey: APPLE_PRIVATE_KEY,
+      ttlSec: Number(process.env.APPLE_CLIENT_SECRET_TTL_SECONDS) || undefined,
+    });
+
+    passport.use(
+      new AppleStrategy(
+        {
+          clientId: process.env.APPLE_CLIENT_ID,
+          // A FUNCTION, not a value. Called per exchange so the secret is
+          // always current; the strategy never holds an expiring string.
+          clientSecret: () => clientSecretProvider.get(),
+          // Apple validates this against the Return URL registered on the
+          // Services ID, byte for byte. It must be absolute and https, and a
+          // relative default (which Google and Discord tolerate) would be
+          // rejected outright — so there is no fallback here on purpose.
+          callbackUrl: process.env.APPLE_CALLBACK_URL,
+          // `name` is the only chance we ever get at a display name: Apple
+          // sends it on the first authorization and never again.
+          scope: ["name", "email"],
+          stateStore: new OAuthStateStore("apple"),
+          // A native iOS build signs in against the app's bundle id, so its
+          // id_token carries a different `aud`. Listing it here lets the same
+          // verification path serve both without weakening the check — an
+          // empty list still means "only the Services ID".
+          additionalAudiences: String(process.env.APPLE_NATIVE_CLIENT_IDS || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+        },
+        (req, tokens, identity, profile, done) => {
+          try {
+            // `tokens` carries Apple's refresh token. It is deliberately NOT
+            // retained: the only use for it is Apple's token-revocation
+            // endpoint during account deletion, and there is no column for it
+            // yet. Nothing here logs it.
+            return done(null, profile);
+          } catch (err) {
+            return done(err);
+          }
+        },
+      ),
+    );
+    logger.info("Apple strategy registered");
+  } catch (err) {
+    // A bad key must not take the process down — Google and Discord sign-in
+    // have to keep working. It must be loud, though: this is the difference
+    // between "Apple is off" and "Apple is broken".
+    logger.error(
+      { err: { name: err?.name, reason: err?.reason, message: err?.message }, context: "oauth.apple" },
+      "Apple OAuth is configured but the strategy could not be built",
+    );
+  }
+} else {
+  logger.warn(
+    "Apple OAuth not configured - missing APPLE_CLIENT_ID / APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY (or APPLE_PRIVATE_KEY_PATH) / APPLE_CALLBACK_URL",
+  );
 }
 
 export default passport;
