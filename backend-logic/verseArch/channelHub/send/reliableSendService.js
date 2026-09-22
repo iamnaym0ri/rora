@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { noteMessagePublication } from "../../health/healthSignalRecorder.js";
 import { messageColumns } from "../../../roraArch/contracts/protectedConversations.js";
 import {
   CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE,
@@ -219,6 +220,18 @@ export function createReliableSendService({
       const receipt = channelHubReliableSendReceiptSchema.parse(receiptInput);
 
       if (!committed.replayed) {
+        // Track A / A2c — this lane commits its own message and does NOT go
+        // through the canonical writer's content seam, so without this hook a
+        // Verse sending through the reliable lane would look silent. A
+        // replayed send records nothing (the table is write-once anyway).
+        void noteMessagePublication({
+          verseId: routeVerseId,
+          messageId: receipt.messageId,
+          userId: actorId,
+          recipeInstanceId: instance?.id || null,
+          publishedAt: committed.createdAt ? new Date(committed.createdAt).toISOString() : null,
+        });
+
         // Realtime doorbell, after the commit and outside the onCreated
         // try/catch that follows: this cannot throw by construction, and a
         // replayed (idempotent duplicate) send must not re-notify.

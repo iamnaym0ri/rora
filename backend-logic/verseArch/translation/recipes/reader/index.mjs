@@ -288,6 +288,12 @@ async function stepScaffold({ plan, actor, verseId, ResolverFailure }) {
       contentFamily: "text_only",
       layoutFamily: "column",
       focusMode: "reader",
+      // Track A / A2c — a positive marker, so a scaffold container can never
+      // be mistaken for a published work. Nothing else can tell them apart:
+      // a container carries `reader.kind = "work"` and a stamped
+      // `reader.publishedAt` exactly as a real work does. It sits OUTSIDE
+      // `reader`, whose key set is closed (`READER_FIELD_KEYS`).
+      readerScaffold: true,
       reader,
     };
 

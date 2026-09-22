@@ -6,6 +6,7 @@
 // the browser.
 
 import crypto from "node:crypto";
+import { notePostPublication } from "../health/healthSignalRecorder.js";
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
@@ -1340,6 +1341,19 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
   const semantic = mapMutationOutcome(Array.isArray(data) ? data[0] : data);
   const accepted = isObject(semantic.result) ? semantic.result : {};
   const acceptedReader = isObject(accepted.reader) ? accepted.reader : existingReader;
+  // Track A / A2c — a work written privately and made visible later publishes
+  // NOW, not when its row was created. Write-once, so an edit or a second
+  // flip records nothing; a work that was already visible was already counted.
+  void notePostPublication({
+    verseId: context.verseId,
+    postId: workId,
+    userId,
+    metadata: { ...(existing.metadata || {}), reader: acceptedReader },
+    visibility: accepted.visibility || existing.visibility,
+    recipeKey: "reader",
+    recipeInstanceId: context.instance?.id || null,
+    publishedAt: new Date().toISOString(),
+  });
   const curator = await loadStableCurator(context);
   const work = projectReaderWork({
     ...existing,

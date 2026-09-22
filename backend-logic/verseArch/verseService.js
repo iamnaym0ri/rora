@@ -288,6 +288,7 @@ import {
 import { projectRecipeStateLayout } from "./recipeLayoutSelection.js";
 import { outreachDraftGuard } from "./outreach/outreachDraftGuardInstance.js";
 import { foundingAtFor } from "./founding/foundingProjection.js";
+import { noteMessagePublication } from "./health/healthSignalRecorder.js";
 import { buildChannelHubSetupControl } from "./channelHub/context/setupControl.js";
 import { absoluteLink, linkOriginForRequest } from "../shareArch/publicOrigin.js";
 import { resolveVerseHeroImages } from "./shared/verseHeroImage.js";
@@ -10724,6 +10725,16 @@ export async function sendChatMessage(req, res) {
     // seam. This is the ONE canonical Channel Hub message writer; the model
     // functions beneath it (`sendRoomMessageByRoomId` / `sendRoomMessage`) are
     // two shapes of the same write and both land here.
+    // Track A / A2c — a message is published the moment it is sent; it has no
+    // private state to leave. Write-once per message id.
+    void noteMessagePublication({
+      verseId: sendVerseId,
+      messageId: msg?.id,
+      userId,
+      recipeInstanceId: resolvedRecipeInstanceId,
+      publishedAt: msg?.created_at ? new Date(msg.created_at).toISOString() : null,
+    });
+
     observeContentChange({
       verseId: sendVerseId,
       contentKind: CONTENT_KIND.MESSAGE,

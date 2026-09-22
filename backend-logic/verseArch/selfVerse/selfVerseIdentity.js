@@ -10,6 +10,7 @@
 // See: docs/self-verse-rebuild/phase-2/PHASE_2_IDENTITY_MODEL_DECISION.md
 
 import { supabase } from "../../shared/db.js";
+import { noteFirstJoin } from "../health/healthSignalRecorder.js";
 
 function normalizeVerseType(value) {
   return String(value || "").trim().toLowerCase();
@@ -112,6 +113,12 @@ export async function createSelfVerseIdentity(user, verse, role = "member") {
     err.code = "EMPTY_SELF_VERSE_IDENTITY_RESULT";
     throw err;
   }
+  // Track A / A2c — the stable first-join signal. Write-once: a rejoin
+  // conflicts and changes nothing, which is what `verse_memberships.joined_at`
+  // cannot do (the identity RPC resets it whenever the prior status was not
+  // active). Detached and best-effort: observing a join is not part of
+  // joining, and this must never fail one.
+  void noteFirstJoin({ verseId, userId: Number(user.id) });
   return row;
 }
 
