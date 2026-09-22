@@ -522,13 +522,13 @@ D-043 remain reserved and unrecorded — D-043's push half belongs to Phase 5, a
 
 ## 12. Owner actions
 
-1. **Review the branch** — four focused commits plus the Apple commit, on
-   `track-b/p2-auth-networking`, unpushed and unmerged.
+1. **Review the branch** — fourteen focused commits on `track-b/p2-auth-networking`, unpushed and
+   unmerged, with the legal fingerprint re-record last.
 2. **Route the shared-zone diff** to the actual Track A / Main / auth owners. Review remains
    genuinely pending; this report does not claim sign-off.
-3. **Decide on the two narrow items**: whether account linking from inside the app is a Phase 2
-   completion requirement or moves to a later phase (§7), and whether deactivation's identical
-   OAuth-only defect should be fixed now or tracked separately (§9).
+3. **Decide one narrow item**: whether deactivation's identical OAuth-only defect should be fixed
+   now or tracked separately (§9). Account linking, previously listed here as a decision, was
+   implemented and is described in §7.
 4. **Give the Apple CSRF exemption a second reader.** Apple's `form_post` callback is exempted from
    double-submit by exact path, because no correct client could satisfy it, and rests instead on the
    session-bound single-use state plus the per-attempt nonce. I verified both claims in the
