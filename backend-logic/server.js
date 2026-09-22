@@ -54,6 +54,7 @@ import { mountMediaGateway } from "./mediaArch/mediaRouter.js";
 import { startRealtimeBus, stopRealtimeBus } from "./realtimeArch/realtimeBus.js";
 import { drainAll as drainRealtime } from "./realtimeArch/realtimeHub.js";
 import { webViewAllowedOrigins } from "./mobileArch/webViewOrigins.js";
+import { installedClientMiddleware } from "./roraArch/contracts/installedClient.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -180,6 +181,11 @@ app.use("/internal/control-plane/observer", observerRouter);
 // product traffic is contained. The router owns its auth, rate limit and the
 // single narrowly-typed action it accepts.
 app.use("/internal/connectors", connectorBridgeRouter);
+
+// Purely descriptive, and deliberately before the session so a compatibility
+// decision can never be confused with an account decision. Attaches
+// `req.installedClient`; grants nothing.
+app.use(installedClientMiddleware);
 
 app.use(cookieParser());
 // Historical local message attachments are not public static assets. They
